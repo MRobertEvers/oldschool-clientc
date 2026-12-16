@@ -121,9 +121,9 @@ return {
         -- ---------------------------------------------------------------
         -- killRat (WitchsPotion.java): "Kill a rat in the house to the west
         -- for a rat tail." rat_indoors spawns at 2953-2960,3202-3205,0
-        -- (areas/world/configs/m46_50.spawn), the house west of Hetty's own
+        -- (areas/world/osrs243/m46_50.spawn), the house west of Hetty's own
         -- 2968,3205 -- rats_tail is a real ground drop from the kill
-        -- (drop_tables/scripts/rat.rs2's [ai_queue3,rat_indoors] block),
+        -- (drop_tables/osrs243/rat.rs2's [ai_queue3,rat_indoors] block),
         -- never a cheat (trap 16).
         -- ---------------------------------------------------------------
         -- Out of Hetty's house through her door, then on foot (8 tiles) to the rat

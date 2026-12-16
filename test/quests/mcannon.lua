@@ -8,7 +8,7 @@
 -- and mould, a dropped mould replaced), and the hand-in. Every page below is
 -- the recording's; docs/rsprox-analysis/quests/dwarf_cannon.md has the ticks.
 --
--- Content: quests/quest_mcannon/scripts/*.rs2, shop/misc/scripts/nulodion__1.rs2.
+-- Content: quests/quest_mcannon/scripts/*.rs2, shop/misc/osrs243/nulodion__1.rs2.
 --
 -- Travel is staging (the recorder broke Ardougne, Varrock and Falador
 -- tablets): a Camelot Teleport in and back, Falador to the Black Guard base.

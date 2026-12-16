@@ -41,9 +41,17 @@ import sys
 from pathlib import Path
 
 import config_text
+import world_lists
 
 ROOT = Path(__file__).resolve().parent.parent
-TOB = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/configs"
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+
+
+def tob(name: str) -> Path:
+    """The minigame_tob file `name` of the ones osrs243's lists name."""
+    return Path(world_lists.path(CONTENT, "osrs243", "minigames/minigame_tob/" + name))
+
+
 CACHE_DUMP = ROOT / "docs/minigames/theater_of_blood/sources/cache_npc_nylocas.txt"
 
 # (constant suffix, npc block, cache npc name, cache id)
@@ -65,7 +73,7 @@ def fail(msg):
 
 
 def read_constants():
-    text = (TOB / "tob.constant").read_text()
+    text = tob("tob.constant").read_text()
     out = {}
     for name in ("^tob_nylo_pillar_hp", "^tob_nylo_pillar_hp_hard",
                  "^tob_nylo_pillar_hp_entry", "^tob_nylo_pillar_hp_step"):
@@ -78,7 +86,7 @@ def read_constants():
 
 
 def read_npc_hitpoints():
-    text = config_text.read_text(TOB / "tob.npc")
+    text = config_text.read_text(tob("tob.npc"))
     out = {}
     for _, block, _, _ in MODES:
         m = re.search(r"^\[%s\]\n(.*?)(?=^\[|\Z)" % re.escape(block), text, re.M | re.S)

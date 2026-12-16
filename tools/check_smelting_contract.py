@@ -37,10 +37,10 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 WIKI = "docs/skills/mining/sources/Smithing.wiki"
-ROWS = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_smithing/configs/"
-        "smelting.dbrow")
+ROWS = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_smithing/smelting.dbrow")
 
 
 def wiki_bars(path):

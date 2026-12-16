@@ -320,7 +320,7 @@ return {
 
         -- ---------------------------------------------------------------
         -- goToEntrana: "Bank all combat gear." The gear was never taken out
-        -- of the bank; the monk's search (port_sarim/scripts/
+        -- of the bank; the monk's search (port_sarim/osrs243/
         -- monk_of_entrana.rs2 ~has_entrana_restricted_items, pack AND worn)
         -- is read off the player first.
         -- ---------------------------------------------------------------

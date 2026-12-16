@@ -3,7 +3,7 @@
 
 Same arguments, same output, same exit code: this sets TORIRS_QUEST_TESTS_DIR
 to test/waves and TORIRS_QUEST_PUBLISH_DIR to the minigame publish root
-(selftest/minigames/<game>/<unit>/play/), then runs the quest gate's gate.py.
+(selftest/osrs243/minigames/<game>/<unit>/play/), then runs the quest gate's gate.py.
 Copied from tools/raid_gate/gate.py at 94f55b306 (docs/minigames/waves_loop/FORKED_FROM.md).
 """
 

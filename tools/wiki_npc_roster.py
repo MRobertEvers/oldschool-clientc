@@ -13,8 +13,8 @@ meaning anything.
 
 ## What counts as "spawned"
 
-The first column of every `==== NPC ====` row in every `*.spawn` file under
-`server/scripts` — the same files `tools/gen_spawns.py` writes and
+The first column of every `==== NPC ====` row in every `*.spawn` file the
+worlds' lists name — the same files `tools/gen_spawns.py` writes and
 `docs/ITEM_AND_NPCS.md` describes. 5,941 distinct gameval symbols, last
 measured 2026-08-12.
 
@@ -35,7 +35,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import glob
 import os
 import re
 import subprocess
@@ -43,6 +42,8 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 CACHE = os.path.join(REPO, "cache.osrs239")
 DUMP_STATS_BIN = os.path.join(REPO, "tools", "dump_stats", "dump_stats")
 OUT_CSV = os.path.join(CONTENT, "wiki", "npc_roster.csv")
@@ -52,7 +53,7 @@ NPC_HEADER_RE = re.compile(r"^====\s*NPC\s*====\s*$")
 
 def spawned_names() -> set[str]:
     names = set()
-    for path in glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "*.spawn"), recursive=True):
+    for path in [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, (".spawn",))]:
         in_npc = False
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:

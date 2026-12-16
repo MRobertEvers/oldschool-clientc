@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit door/gate coverage in OSRS-Content and emit the work queue.
 
-`server/scripts/osrs243/doors/configs/doors.loc` names `tools/door_import.py` as its
+The osrs243 world's `doors/doors.loc` names `tools/door_import.py` as its
 generator, and that file is gone from this tree — there is no way left to
 regenerate the 784 pairings it produced, or to see what it missed. This is
 its replacement: read-only, and scoped one step wider than a re-import,
@@ -12,9 +12,11 @@ It joins four sources that each know part of the truth and none know all of
 it:
 
   osrs243's loc records (+ all.loc.compack)     every loc, whole in its home: ops, ids
-  server/scripts/osrs243/doors/configs/doors.loc the existing swing pairings
-  server/scripts/**/*.rs2                named `[oplocN,<loc>]` bindings
+  osrs243's doors/doors.loc               the existing swing pairings
+  every .rs2 the worlds' lists name       named `[oplocN,<loc>]` bindings
   maps/*.jl2                              where a loc is actually placed
+
+Every content file is found by the worlds' lists (tools/world_lists.py).
 
 A loc can only need fixing if it is *placed*: 62k cache records name
 "door" or "gate", most of them never appear on a map square. Placement
@@ -41,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 import config_text
 
@@ -105,17 +108,17 @@ def load_name_ids(tree):
     with open(os.path.join(tree, "pack", "osrs243", "loc.pack"), encoding="utf8", errors="replace") as f:
         for line in f:
             line = line.strip()
-            if "=" in line:
-                i, n = line.split("=", 1)
-                name2id[n] = int(i)
+            if line.startswith(("//", ";")) or "=" not in line:
+                continue
+            i, n = line.split("=", 1)
+            name2id[n] = int(i)
     return name2id
 
 
 def load_script_bindings(tree):
     bound = collections.defaultdict(set)
-    for p in glob.glob(os.path.join(tree, "server", "scripts", "**", "*.rs2"), recursive=True):
-        rel = os.path.relpath(p, tree).replace("\\", "/")
-        with open(p, encoding="utf8", errors="replace") as f:
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        with open(os.path.join(tree, rel), encoding="utf8", errors="replace") as f:
             for line in f:
                 m = OPLOC_BINDING_RE.match(line.strip())
                 if m:
@@ -165,22 +168,19 @@ def is_door_record(name, disp):
 def build_rows(tree):
     name2id = load_name_ids(tree)
     cache = revision_blocks(tree)
-    doors = parse_blocks(os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors.loc"))
+    doors = parse_blocks(world_lists.path(tree, "osrs243", "doors/doors.loc"))
     # doubledoors.loc uses door_left_*/door_right_* categories instead of
     # door_closed/door_opened, but it is the same pairing shape (category +
     # next_loc_stage) and a leaf named here is exactly as covered.
-    doubledoors_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doubledoors.loc")
-    if os.path.exists(doubledoors_path):
-        doors.update(parse_blocks(doubledoors_path))
+    for rel in world_lists.find_all(tree, "osrs243", "doors/doubledoors.loc"):
+        doors.update(parse_blocks(os.path.join(tree, rel)))
     # doors_selfstage.loc states `category=door_selfstage` and NO next_loc_stage,
     # because a self-staging door has no partner to name — it swings by re-adding
     # itself with its op renamed. Read here so those rows count as covered; this
     # file is generated FROM this tool (--write-selfstage), so a row appearing in
     # both the queue's gap list and here would be a loop, not coverage.
-    selfstage_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs",
-                                  "doors_selfstage.loc")
-    if os.path.exists(selfstage_path):
-        doors.update(parse_blocks(selfstage_path))
+    for rel in world_lists.find_all(tree, "osrs243", "doors/doors_selfstage.loc"):
+        doors.update(parse_blocks(os.path.join(tree, rel)))
     bound = load_script_bindings(tree)
     placed, shapes = load_placements(tree)
 
@@ -414,9 +414,8 @@ def load_placement_tiles(tree):
 def load_overlay_locs(tree):
     """loc name -> (source path, category, next_loc_stage) over every server .loc."""
     out = {}
-    for p in sorted(glob.glob(os.path.join(tree, "server", "scripts", "**", "*.loc"), recursive=True)):
-        rel = os.path.relpath(p, tree).replace("\\", "/")
-        for name, fields in parse_blocks(p).items():
+    for rel in sorted(world_lists.files(tree, None, (".loc",))):
+        for name, fields in parse_blocks(os.path.join(tree, rel)).items():
             if name in out:
                 continue
             cat = nxt = None
@@ -536,8 +535,8 @@ QUEUE_HEADER = """# Doors & gates coverage queue
 Generated by `tools/door_audit.py`, which replaces `tools/door_import.py`
 (named in `doors.loc`'s header, missing from this tree since before this
 queue existed — there was no way to regenerate its output or see what it
-missed). Re-run the tool after any `doors.loc` or `server/scripts/**/*.rs2`
-change; this file is derived, not authored.
+missed). Re-run the tool after any `doors.loc` or listed `.rs2` change; this
+file is derived, not authored.
 
 A loc only appears here if it is **placed on a map** — the cache names
 thousands of things "door" or "gate" that are furniture (excluded) or never
@@ -560,8 +559,8 @@ the result is:
    builder applies them over the loctype's (deob class69/class108) — and it
    is why the walk-through bucket below is now fifteen rows rather than
    182. `doors/scripts/doors_selfstage.rs2` has the full reasoning.
-2. **Bound to a named script** (`[oplocN,<name>]` somewhere in
-   `server/scripts`) — a quest, minigame, or skill-specific mechanism
+2. **Bound to a named script** (`[oplocN,<name>]` in any script a
+   world's list names) — a quest, minigame, or skill-specific mechanism
    (`skill_thieving/scripts/doors/locked_door.rs2`, `general_use/scripts/
    gates.rs2`, and so on).
 3. **Walk-through fallback** (`general_use/scripts/
@@ -634,7 +633,7 @@ def write_queue(rows, buckets, tree, path):
     lines.append("")
 
     claimed = load_content_claims(
-        tree, os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors_selfstage.loc"))
+        tree, world_lists.path(tree, "osrs243", "doors/doors_selfstage.loc"))
     lines.append("## Swing-door gap — in scope\n")
     lines.append("| id | loc | display | placements | ops | status |")
     lines.append("|---|---|---|---|---|---|")
@@ -732,7 +731,7 @@ SELFSTAGE_HEADER = """\
 //
 // DERIVED — regenerate with:
 //     tools/door_audit.py --tree OSRS-Content/osrs-content \\
-//         --write-selfstage OSRS-Content/osrs-content/server/scripts/osrs243/doors/configs/doors_selfstage.loc
+//         --write-selfstage <this file: the osrs243 world's doors/doors_selfstage.loc>
 //
 // Every record here has an `Open` op, is placed only as `wall_straight` or
 // `wall_diagonal`, and has NO opened counterpart anywhere in the cache — so
@@ -760,8 +759,8 @@ SELFSTAGE_HEADER = """\
 //     swing a centrepiece, a ground decoration or a wall decoration in, which
 //     is exactly the arm `~door_open` refuses.
 //
-// A name here must NOT also carry an `[oploc1,<name>]` binding anywhere in
-// `server/scripts` — a name binding wins over a category one, so the two
+// A name here must NOT also carry an `[oploc1,<name>]` binding in any script a
+// world's list names — a name binding wins over a category one, so the two
 // together are a door that silently keeps the old behaviour.
 """
 
@@ -794,10 +793,10 @@ def load_content_claims(tree, skip):
     """
     claimed = {}
     for pat in ("*.loc", "*.rs2"):
-        for p in glob.glob(os.path.join(tree, "server", "scripts", "**", pat), recursive=True):
+        for rel in world_lists.files(tree, None, (pat[1:],)):
+            p = os.path.join(tree, rel)
             if os.path.abspath(p) == os.path.abspath(skip):
                 continue
-            rel = os.path.relpath(p, tree).replace("\\", "/")
             with open(p, encoding="utf8", errors="replace") as f:
                 text = f.read()
             if pat == "*.loc":

@@ -12,10 +12,9 @@ import torirs_extras_world as world  # noqa: E402
 
 
 CONTENT = world.content()
-COMPONENT = world.scripts(CONTENT) / "rs2012_qbd"
-CONSTANTS = COMPONENT / "configs/rs2012_grotworm_route.constant"
-ROUTES = COMPONENT / "scripts/rs2012_grotworm_route.rs2"
-QBD_SESSION = COMPONENT / "scripts/rs2012_qbd_session.rs2"
+CONSTANTS = world.file(CONTENT, "rs2012_grotworm_route.constant")
+ROUTES = world.file(CONTENT, "rs2012_grotworm_route.rs2")
+QBD_SESSION = world.file(CONTENT, "rs2012_qbd_session.rs2")
 # The world's map squares, the Grotworm Lair's and the surface square the
 # entrance is added to (m46_50: the tree's square plus that one loc).
 MAPS = world.assets(CONTENT, "maps")

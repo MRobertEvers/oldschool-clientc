@@ -20,6 +20,7 @@ Run: python3 tools/test_droptable_versions.py
 
 from __future__ import annotations
 
+import fnmatch
 import glob
 import os
 import re
@@ -28,10 +29,21 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_droptable as wd  # noqa: E402
 import config_text  # noqa: E402
+import world_lists  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-TABLES = os.path.join(CONTENT, "server", "scripts", "osrs243", "drop_tables", "scripts")
+
+
+def drop_tables(pattern="wiki_*.rs2"):
+    """drop_tables' scripts of the osrs243 lists whose name matches `pattern`."""
+    out = []
+    for rel in world_lists.files(CONTENT, "osrs243", (".rs2",)):
+        name = rel.rsplit("/", 1)[-1]
+        if fnmatch.fnmatchcase(name, pattern) and world_lists.matches(rel, "drop_tables/" + name):
+            out.append(os.path.join(CONTENT, rel))
+    return sorted(out)
+
 # The roster: the npcs the wiki-stats derivation covers (one ledger each under
 # npc_stats/). Their records are authored whole in their homes since organize
 # (docs/ORGANIZE.md), read here through osrs243's npc list.
@@ -87,7 +99,7 @@ def test_every_binding_resolves_to_a_label() -> None:
     """A binding pointing at a label the file does not define is a compile
     error; a binding pointing at the *wrong* label is silent. Both are caught
     by reading them back out of the generated files."""
-    files = sorted(glob.glob(os.path.join(TABLES, "wiki_*.rs2")))
+    files = drop_tables()
     check(len(files) > 0, "no generated wiki_*.rs2 tables found")
     multi = 0
     for path in files:
@@ -120,10 +132,11 @@ def test_known_version_splits() -> None:
         ("wiki_dungeon_rat.rs2", "dungeon_rat2", "rats_tail", "raw_rat_meat"),
     ]
     for filename, gameval, mine, theirs in cases:
-        path = os.path.join(TABLES, filename)
-        if not os.path.exists(path):
+        found = drop_tables(filename)
+        if not found:
             failures.append("%s missing" % filename)
             continue
+        path = found[0]
         text = open(path, encoding="latin-1").read()
         m = re.search(r"^\[ai_queue3,_?%s\]\s*\n@([A-Za-z0-9_]+);" % re.escape(gameval),
                       text, re.M)
@@ -183,7 +196,7 @@ def test_no_table_repeats_the_death_drop() -> None:
         if m and current:
             dd[current] = m.group(1)
 
-    for path in sorted(glob.glob(os.path.join(TABLES, "wiki_*.rs2"))):
+    for path in drop_tables():
         text = open(path, encoding="latin-1").read()
         for chunk in re.split(r"^\[label,", text, flags=re.M)[1:]:
             label = chunk.split("]", 1)[0]

@@ -29,8 +29,8 @@ dump of the npcs near the recorder, so:
                (followers, other players' npcs).
            A cluster seen in only one session is dropped (a dynamic spawn
            seen once is not a spawn).
-           Writes areas/world_rsprox/configs/rsprox_world.spawn (kept OUT of
-           areas/world/configs, which gen_spawns.py rewrites wholesale).
+           Writes areas/world_rsprox/osrs243/rsprox_world.spawn (kept OUT of
+           areas/world/osrs243, which gen_spawns.py rewrites wholesale).
 
     python3 tools/rsprox/rsprox_spawns.py scan --out lives.tsv <transcript>...
     python3 tools/rsprox/rsprox_spawns.py build --lives lives.tsv [--write]
@@ -45,6 +45,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 from concurrent.futures import ProcessPoolExecutor
 
 # Single spawns our .spawn files already place where a wanderer's median
@@ -58,8 +59,17 @@ HAND_PLACED = {
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "osrs243", "areas", "world_rsprox", "configs", "rsprox_world.spawn")
+# the file this writes: osrs243's spawn list names it (tools/world_lists.py)
+OUT_SPEC = ("osrs243", "areas/world_rsprox/rsprox_world.spawn")
+
+
+def out_path():
+    return world_lists.path(CONTENT, *OUT_SPEC)
+
+
+def tree_files(exts):
+    """The files the tree's worlds' lists name ending in `exts`."""
+    return [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, exts)]
 
 NPC = re.compile(r"^\s+\[(add|walk|run|idle|crawl|teleport|telejump|del)\] npc=\(index=(\d+), id=([a-z0-9_]+) \((\d+)\)"
                  r"(?:, multinpc=[^)]*\))?, coord=\((\d+), (\d+), (\d+)\)\)(?:, newcoord=\((\d+), (\d+), (\d+)\))?")
@@ -130,16 +140,18 @@ def cmd_scan(args):
     return 0
 
 
-def read_records(path):
-    recs, cur = {}, None
-    for line in open(path, errors="replace"):
-        line = line.rstrip("\n")
-        if line.startswith("[") and line.endswith("]"):
-            cur = line[1:-1]
-            recs[cur] = {}
-        elif cur and "=" in line:
-            k, v = line.split("=", 1)
-            recs[cur].setdefault(k, v)
+def read_records(paths):
+    recs = {}
+    for path in paths:
+        cur = None
+        for line in open(path, errors="replace"):
+            line = line.rstrip("\n")
+            if line.startswith("[") and line.endswith("]"):
+                cur = line[1:-1]
+                recs[cur] = {}
+            elif cur and "=" in line:
+                k, v = line.split("=", 1)
+                recs[cur].setdefault(k, v)
     return recs
 
 
@@ -149,8 +161,9 @@ def norm(s):
 
 def our_spawns():
     rows = []
-    for p in glob.glob(os.path.join(SCRIPTS, "**", "*.spawn"), recursive=True):
-        if "/build" in p or os.path.abspath(p) == os.path.abspath(OUT):
+    out = os.path.abspath(out_path())
+    for p in tree_files((".spawn",)):
+        if os.path.abspath(p) == out:
             continue
         sec = None
         for line in open(p, errors="replace"):
@@ -171,21 +184,19 @@ def scripted_names():
     those are the world npcs this file exists to place."""
     names = set()
     word = re.compile(r"[a-z0-9_]+")
-    for root, dirs, files in os.walk(SCRIPTS):
-        dirs[:] = [d for d in dirs if not d.startswith("build") and d != "_explicit"]
-        for f in files:
-            path = os.path.join(root, f)
-            if f.endswith(".rs2"):
-                for line in open(path, errors="replace"):
-                    if "npc_add" in line or "npc_changetype" in line:
-                        names.update(word.findall(line))
-            elif f.endswith((".constant", ".enum", ".dbrow")) and ".generated." not in f:
-                names.update(word.findall(open(path, errors="replace").read()))
+    for path in tree_files((".rs2", ".constant", ".enum", ".dbrow")):
+        f = os.path.basename(path)
+        if f.endswith(".rs2"):
+            for line in open(path, errors="replace"):
+                if "npc_add" in line or "npc_changetype" in line:
+                    names.update(word.findall(line))
+        elif f.endswith((".constant", ".enum", ".dbrow")) and ".generated." not in f:
+            names.update(word.findall(open(path, errors="replace").read()))
     return names
 
 
 def cmd_build(args):
-    npcs = read_records(os.path.join(CONTENT, "configs", "osrs243", "all.npc"))
+    npcs = read_records([os.path.join(CONTENT, p) for p in world_lists.listed(CONTENT, "osrs243", "npc")])
     maps = set(os.path.basename(p)[:-4] for p in glob.glob(os.path.join(name_ids.tree_asset_dir(CONTENT, "maps"), "m*_*.jl2")))
     ours = our_spawns()
     grid = collections.defaultdict(list)
@@ -260,8 +271,8 @@ def cmd_build(args):
     print("rsprox_spawns: %d rows over %d types; %s" % (
         len(out_rows), len(set(r[0] for r in out_rows)), dict(why)))
     if args.write:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w") as f:
+        out = out_path()
+        with open(out, "w") as f:
             f.write("// World npcs the 2023-08-28 spawn dump never had, rebuilt from RSProx.\n")
             f.write("//\n// Generated by tools/rsprox/rsprox_spawns.py -- do not edit, re-run it\n")
             f.write("// (its docstring has the rules). One row per spawn: the median tile of\n")
@@ -269,7 +280,7 @@ def cmd_build(args):
             f.write("// saw it. docs/rsprox-analysis/missing_content_audit.\n\n==== NPC ====\n")
             for ty, x, z, lvl, s in out_rows:
                 f.write("%-45s %5d %5d %d // %d session(s)\n" % (ty, x, z, lvl, s))
-        print("rsprox_spawns: wrote %s" % OUT)
+        print("rsprox_spawns: wrote %s" % out)
     if args.report:
         with open(args.report, "w") as f:
             for r in out_rows:

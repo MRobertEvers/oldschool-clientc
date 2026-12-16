@@ -8,7 +8,7 @@
  * MESSAGES, panel <-> editor server (the maped wire, maped_wire.mjs; one
  * connection of this panel's own through the page's /maped/ proxy):
  *
- *   open    DOC_OPEN  (TEXT, "rs2:<path under server/scripts>" | "sources:<world>")
+ *   open    DOC_OPEN  (TEXT, "rs2:<path below EDITOR_RS2_ROOT>" | "sources:<world>")
  *           -> FACT_DOC_TEXT: status, dirty, the text
  *   splice  CMD TEXT_SPLICE (offset, before, after; UTF-8 bytes, <= 1024 each
  *           command), several in one STROKE when one burst of typing touched
@@ -33,26 +33,26 @@
  * MESSAGES, page <-> panel (postMessage, same origin; index.html):
  *
  *   page -> panel  { type: 'torirs-script', op: 'open', path, line, col }
- *                  path is content-relative ("server/scripts/...",
+ *                  path is content-relative ("scripts/<feature>/<world>/x.rs2",
  *                  "pack/<world>/script.packsources", "configs/...") or a doc key
  *   panel -> page  { type: 'torirs-script', op: 'ready' }
  *                  { type: 'torirs-script', op: 'state', open, dirty }
  *
  * WITH THE SESSION SERVICE (tools/websession/websession.py; the page is served
  * at /s/<world>/): Files lists what the revconfig compiles (its
- * script.packsources) and makes a New file where the world's scripts go
- * (server/scripts/<world>/<feature>/scripts/<name>.rs2, as the links' Add
- * trigger does); Save first asks the service for the file as it is on disk,
+ * script.packsources) and makes a New file where the tree's layout puts a
+ * feature's script of the world (scripts/<feature>/<world>/<name>.rs2,
+ * home() below, tools/content_layout.py's); Save first asks the service for the file as it is on disk,
  * and a file changed there since it was opened (VS Code, git) is a prompt --
  * Reload from the server or Overwrite -- never a silent overwrite; Submit
  * scripts and Submit queue the editor server's Submit (REQ_SUBMIT).
  *
- * READ-ONLY: a file outside the open world's own folders (an official
- * server/scripts/<rev>/ script every world on the revision compiles, or
- * another world's) opens read-only, with Make this world's copy for an
- * official .rs2 (as the Triggers panel's: the file copied under
- * server/scripts/<world>/replaces/, unsaved until Save; the save names it in
- * pack/<world>/script.packsources in place of the official file).
+ * READ-ONLY: a file that is not the open world's (an official script of a
+ * revision, scripts/<feature>/osrs<N>/, every world on the revision compiles,
+ * or another world's) opens read-only, with Make this world's copy for an
+ * official .rs2: the same feature's file of the world,
+ * scripts/<feature>/<world>/<name>.rs2, unsaved until Save; the save names it
+ * in pack/<world>/script.packsources in place of the official file.
  */
 
 import {
@@ -77,21 +77,57 @@ const host = window.parent !== window ? window.parent : window.opener;
 
 /* ---- paths and keys ------------------------------------------------------- */
 
+/* The folder the editor server reads an "rs2:<path>" TEXT key below (the
+ * TEXT branch of the key -> file switch in src/editor/editor_host_local.c).
+ * WAITS ON PK8: once the editor server reads an rs2: key as a path from the
+ * content root, this is '' and a key is "rs2:" + the list's own path; until
+ * then a file of the moved tree (scripts/...) has no key the server opens. */
+const EDITOR_RS2_ROOT = 'server/scripts/';
+
+/* The tree's layout, as tools/content_layout.py states it (its home() and
+ * split()): a feature's files of one world are scripts/<feature>/<world>/. */
+const SCRIPTS = 'scripts';
+const REVISION = /^osrs\d+$/;
+
+/** content_layout.home(): where a feature's file of a world goes. */
+export function home(feature, world, name) {
+  return `${SCRIPTS}/${feature}/${world}/${name}`;
+}
+
+/** content_layout.split(): [feature, world, name] of a feature's file, or
+ * null. `isWorld(folder)` says which folders are worlds. */
+export function split(path, isWorld) {
+  const parts = path.split('/');
+  if (parts[0] !== SCRIPTS || parts[1] === '_unpack') { return null; }
+  for (let i = 2; i < parts.length - 1; i++) {
+    if (isWorld(parts[i])) { return [parts.slice(1, i).join('/'), parts[i], parts.slice(i + 1).join('/')]; }
+  }
+  return null;
+}
+
+/** The world a listed file is shown as: the first of its folders named for
+ * `world` or for a revision (osrs<N>); '' for neither (another world's, or a
+ * file of no world). Display only: what a world builds is its lists'. */
+export function fileWorld(path, world) {
+  const folders = path.split('/').slice(0, -1);
+  return folders.find((f) => f === world || REVISION.test(f)) || '';
+}
+
 /** A content path or a doc key -> { key, path } or { error }. */
 export function keyFor(path) {
   if (/^(rs2|sources):/.test(path)) {
     const key = path;
-    const shown = key.startsWith('rs2:') ? `server/scripts/${key.slice(4)}` : `pack/${key.slice(8)}/script.packsources`;
+    const shown = key.startsWith('rs2:') ? `${EDITOR_RS2_ROOT}${key.slice(4)}` : `pack/${key.slice(8)}/script.packsources`;
     return { key, path: shown };
   }
   const rel = path.replace(/^\.?\//, '');
-  if (rel.startsWith('server/scripts/')) { return { key: `rs2:${rel.slice(15)}`, path: rel }; }
-  const sources = /^pack\/([^/]+)\/scripts\.sources$/.exec(rel);
+  const sources = /^pack\/([^/]+)\/script\.packsources$/.exec(rel);
   if (sources) { return { key: `sources:${sources[1]}`, path: rel }; }
-  /* The editor server opens a record of configs/<world>/*.npc by record
+  if (rel.startsWith(EDITOR_RS2_ROOT)) { return { key: `rs2:${rel.slice(EDITOR_RS2_ROOT.length)}`, path: rel }; }
+  /* The editor server opens a record of a record file by record
    * (npc:<name>@world:...), not the file whole: there is no text document of
-   * a whole configs/ file, so it cannot be shown here yet. */
-  return { error: `${rel}: the editor server has no text document for this file (only server/scripts/** and pack/<world>/script.packsources open whole)` };
+   * a whole record file, so it cannot be shown here yet. */
+  return { error: `${rel}: the editor server has no text document for this file (only files below ${EDITOR_RS2_ROOT || 'the content root'} and pack/<world>/script.packsources open whole)` };
 }
 
 /** Whether `key` is the world's own, and why not when it is not. */
@@ -99,13 +135,13 @@ export function ownership(key, world) {
   if (key.startsWith('sources:')) {
     return key === `sources:${world}` ? { own: true } : { own: false, why: `another world's script list` };
   }
-  const first = key.slice(4).split('/')[0];
-  if (first === world) { return { own: true }; }
-  if (/^osrs\d+$/.test(first)) {
-    return { own: false, official: true, rev: first,
-      why: `official ${first} script: every world built on ${first} compiles it` };
+  const of = fileWorld(keyFor(key).path, world);
+  if (of === world) { return { own: true }; }
+  if (of) {
+    return { own: false, official: true, rev: of,
+      why: `official ${of} script: every world built on ${of} compiles it` };
   }
-  return { own: false, why: `${first}'s file: another world's folder` };
+  return { own: false, why: `another world's file` };
 }
 
 /* ---- the panel ---------------------------------------------------------- */
@@ -690,15 +726,15 @@ function renderFiles() {
   list.textContent = '';
   if (!compileSet) { $('file-count').textContent = 'the file list did not load'; return; }
   const words = $('file-filter').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const own = `server/scripts/${world}/`;
+  const own = (f) => fileWorld(f, world) === world;
   const hits = compileSet.files.filter((f) => words.every((w) => f.toLowerCase().includes(w)))
-    .sort((a, b) => (b.startsWith(own) - a.startsWith(own)) || a.localeCompare(b));
+    .sort((a, b) => (own(b) - own(a)) || a.localeCompare(b));
   const shown = hits.slice(0, 400);
   for (const f of shown) {
     const row = document.createElement('div');
-    row.textContent = f.startsWith('server/scripts/') ? f.slice(15) : f;
+    row.textContent = f.startsWith(`${SCRIPTS}/`) ? f.slice(SCRIPTS.length + 1) : f;
     row.title = f;
-    row.className = `${f.startsWith(own) ? 'own' : ''}${tabs.some((t) => t.path === f) ? ' open' : ''}`;
+    row.className = `${own(f) ? 'own' : ''}${tabs.some((t) => t.path === f) ? ' open' : ''}`;
     row.onclick = () => open(f);
     list.append(row);
   }
@@ -707,10 +743,10 @@ function renderFiles() {
 }
 
 function newFilePath() {
-  const feature = $('new-feature').value.trim();
+  const feature = $('new-feature').value.trim().replace(/^\/+|\/+$/g, '');
   const name = $('new-name').value.trim().replace(/\.rs2$/, '');
-  if (!/^[a-z0-9_]+$/.test(feature) || !/^[a-z0-9_]+$/.test(name)) { return null; }
-  return `server/scripts/${world}/${feature}/scripts/${name}.rs2`;
+  if (!world || !/^[a-z0-9_]+(\/[a-z0-9_]+)*$/.test(feature) || !/^[a-z0-9_]+$/.test(name)) { return null; }
+  return home(feature, world, `${name}.rs2`);
 }
 
 /** Whether the world's script.packsources names `path` (it names every file). */
@@ -721,7 +757,7 @@ function compiled(path) {
 function updateNewWhere() {
   const path = newFilePath();
   $('btn-new').disabled = !path || !connected;
-  $('new-where').textContent = !path ? 'lower-case letters, digits and _: server/scripts/<world>/<feature>/scripts/<name>.rs2'
+  $('new-where').textContent = !path ? `lower-case letters, digits and _: ${home('<feature>', '<world>', '<name>.rs2')}`
     : compiled(path) ? `${path} (compiled: ${world}'s script.packsources names it)`
       : `${path} (saving it adds its line to pack/${world}/script.packsources)`;
 }
@@ -752,17 +788,21 @@ function undoRedo(type) {
 
 /**
  * Make this world's copy of the official script in `tab`: the bytes the
- * server has for it go to server/scripts/<world>/replaces/<path below the
- * revision folder>. One undo step; Save writes it, and that save names the
- * copy in pack/<world>/script.packsources in place of the official file, with
- * the official file's hash on a note above it (editor_host_local.c).
+ * server has for it go to the same feature's file of the world,
+ * scripts/<feature>/<world>/<name> (home(), as content_layout.py places it).
+ * One undo step; Save writes it, and that save names the copy in
+ * pack/<world>/script.packsources in place of the official file, with the
+ * official file's hash on a note above it (editor_host_local.c).
  */
 async function makeCopy(tab) {
   if (!world) { say('no world: the page did not say which world it edits', true); return; }
-  const below = tab.key.slice(4).split('/').slice(1).join('/');
-  const official = `server/scripts/${tab.key.slice(4)}`;
-  const copyKey = `rs2:${world}/replaces/${below}`;
-  const copyPath = `server/scripts/${world}/replaces/${below}`;
+  const official = tab.path;
+  const parts = split(official, (f) => f === tab.rev);
+  if (!parts) { say(`${official}: not a feature's file of ${tab.rev} (${home('<feature>', '<world>', '<name>')})`, true); return; }
+  const copyPath = home(parts[0], world, parts[2]);
+  const where = keyFor(copyPath);
+  if (where.error) { say(where.error, true); return; }
+  const copyKey = where.key;
   if (compiled(copyPath)) {
     say(`${world} already compiles its copy of ${official}; opened it`);
     open(copyKey, view.state.doc.lineAt(view.state.selection.main.head).number);

@@ -1,6 +1,6 @@
 -- The Stronghold of Security, all four floors, by one account, as RSProx
 -- index 4346 recorded it (docs/rsprox-analysis/stronghold_of_security.md).
--- Content: areas/area_stronghold/scripts/stronghold.rs2 (the hole, gates,
+-- Content: areas/area_stronghold/osrs243/stronghold.rs2 (the hole, gates,
 -- rewards, portals, ladders, ropes, the plaque), stronghold_npcs.rs2 (Count
 -- Check, Solztun), stronghold_questions.rs2 + .generated.rs2 (the questions).
 --

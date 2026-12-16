@@ -23,10 +23,10 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 CONTENT = "OSRS-Content/osrs-content"   # osrs243's npc records: the files its npc list names
-PROC = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_slayer/scripts/"
-        "slayer_superior.rs2")
+PROC = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_slayer/slayer_superior.rs2")
 
 # Suffixes/infixes that mark a cache record as a variant of a superior rather
 # than a superior in its own right.

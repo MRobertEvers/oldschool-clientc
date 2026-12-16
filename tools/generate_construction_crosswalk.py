@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 import config_text
 import name_ids
+import world_lists
 
 from check_construction_catalog import (
     CONSTRUCTION_STAT_ID,
@@ -758,14 +759,14 @@ def main() -> int:
         "--runtime-output",
         type=Path,
         default=None,
-        help="default: <--content>/server/scripts/osrs243/skill_construction/configs/"
-        "poh_runtime_generated.dbrow",
+        help="default: the osrs243 world's skill_construction/poh_runtime_generated.dbrow, "
+        "where its dbrow list names it",
     )
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.runtime_output is None:
-        args.runtime_output = (args.content / "server/scripts/osrs243/skill_construction"
-                               / "configs/poh_runtime_generated.dbrow")
+        args.runtime_output = Path(world_lists.path(
+            str(args.content), "osrs243", "skill_construction/poh_runtime_generated.dbrow"))
     try:
         crosswalk = generate(
             args.content,

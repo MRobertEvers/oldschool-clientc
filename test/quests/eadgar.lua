@@ -1,7 +1,7 @@
 -- Eadgar's Ruse. Rewritten from the generated scaffold against the quest's
--- own .rs2 scripts (server/scripts/osrs243/quests/quest_eadgar/, plus the offer/
--- turn-in half in areas/area_taverly/scripts/sanfew.rs2 and the state
--- machine in quests/quest_troll/scripts/troll_eadgar.rs2).
+-- own .rs2 scripts (scripts/quests/quest_eadgar/osrs243/, plus the offer/
+-- turn-in half in areas/area_taverly/osrs243/sanfew.rs2 and the state
+-- machine in quests/quest_troll/osrs243/troll_eadgar.rs2).
 --
 -- Every closed space is walked in AND out (owner rule 2026-10-03, b58
 -- re-drive): no goto_tile departs from or lands in a room, a cave or a
@@ -61,7 +61,7 @@ return {
         -- eadgar_troll_chief_cook.rs2's crate guard) and a fresh character's 10 hp cannot absorb more than one or two
         -- catches; this is armour against the quest's OWN guaranteed knockout mechanic, not a shortcut through it
         "::setlevel firemaking 99", -- lighting the logs to dry the thistle is a stat_random(firemaking, 64, 512)
-        -- roll every tick (skill_firemaking/scripts/firemaking.rs2:79); at level 1 that's a ~13% chance of
+        -- roll every tick (skill_firemaking/osrs243/firemaking.rs2:79); at level 1 that's a ~13% chance of
         -- a real timeout inside msg.await's budget. Firemaking is not this quest's deliverable (the dried
         -- thistle is), so boosting it is the same kind of prerequisite as the herblore 31 line above.
         "::complete quest_druidicritual", -- quest_cheat.rs2's dispatch row is quest_druidicritual, not quest_druid
@@ -782,7 +782,7 @@ return {
             dried_read == "ok" and dried_count == 1 and thistle_read == "ok" and thistle_count == 0,
             "inv.count(eadgar_dried_troll_thistle) -> " .. tostring(dried_read) .. " " .. tostring(dried_count)
                 .. "; inv.count(eadgar_troll_thistle) -> " .. tostring(thistle_read) .. " " .. tostring(thistle_count)
-                .. " -- ~eadgar_dry_troll_thistle, quest_eadgar/scripts/eadgar_troll_thistle.rs2:60-63")
+                .. " -- ~eadgar_dry_troll_thistle, quest_eadgar/osrs243/eadgar_troll_thistle.rs2:60-63")
 
         -- ---------------------------------------------------------------
         -- 11. Grind the dried thistle, then mix it into the ranarr potion
@@ -1099,7 +1099,7 @@ return {
         -- Walk, do not run, through the crate room: the hops are timed at a
         -- walk (b58 probe 5: the run had run out and the player walked one
         -- tile a tick into troll_sguard3). varp_option_run is the run
-        -- orb's own toggle (interface_orbs/scripts/orbs.rs2:82-87).
+        -- orb's own toggle (interface_orbs/osrs243/orbs.rs2:82-87).
         local run_r, run_v = t.var.varp("varp_option_run")
         if run_r == "ok" and run_v == 1 then
             local wr, wid = t.ui.widget("orbs:runbutton")
@@ -1199,7 +1199,7 @@ return {
 
         -- ---------------------------------------------------------------
         -- 17. Hand the goutweed to Sanfew -> quest complete
-        --     (areas/area_taverly/scripts/sanfew.rs2 sanfew_eadgar_turnin).
+        --     (areas/area_taverly/osrs243/sanfew.rs2 sanfew_eadgar_turnin).
         --     Reward: 11000 Herblore XP and 1 quest point,
         --     ~quest_complete_rewards(quest_eadgarsruse, ...), sanfew.rs2:190.
         -- ---------------------------------------------------------------

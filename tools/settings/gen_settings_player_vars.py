@@ -23,8 +23,8 @@ derives that set from the cache's own data -- nothing here is a hand list:
     0..1, a literal is itself, `min(K, ...)` / `~min(K, ...)` is 0..K; anything
     else is the varbit's whole bit width (all.varbit).
 
-Output: server/scripts/osrs243/interface_settings_side/configs/settings_player_vars.enum,
-one enum `settings_player_varbit`: varbit id -> the largest value a row writes.
+Output: the osrs243 world's interface_settings_side/settings_player_vars.enum (where
+pack/osrs243/enum.packsources names it), one enum `settings_player_varbit`: varbit id -> the largest value a row writes.
 The engine reads it at start (torirs_server_settings.c).
 
     python3 tools/settings/gen_settings_player_vars.py [--content DIR] [--check] [--report]
@@ -41,11 +41,12 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import home_blocks  # noqa: E402
+import world_lists  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONTENT = os.path.join(HERE, "..", "..", "OSRS-Content", "osrs-content")
-OUT_REL = os.path.join("server", "scripts", "osrs243", "interface_settings_side", "configs",
-                       "settings_player_vars.enum")
+# The output, found by the world's list (tools/world_lists.py).
+OUT_SPEC = "interface_settings_side/settings_player_vars.enum"
 
 HUB_MARK = re.compile(r"^%varbit_settings_selected_setting = \$\w+;$")
 HEADER = re.compile(r"^\[(proc|clientscript),([^\]]+)\]")
@@ -372,7 +373,7 @@ def main():
     content = os.path.abspath(args.content)
     rows, scripts, hubs, widths, bases, allowed = build(content)
     text = render(allowed)
-    out = os.path.join(content, OUT_REL)
+    out = world_lists.find(content, "osrs243", OUT_SPEC)
     if args.report:
         report(rows, scripts, hubs, widths, bases, allowed, content)
         return 0

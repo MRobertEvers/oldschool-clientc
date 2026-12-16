@@ -1,5 +1,5 @@
--- Enakhra's Lament. Stage values: OSRS-Content/osrs-content/server/scripts/osrs243/quests/
--- quest_enakhraslament/configs/enakhraslament.constant (enakh_quest 0/10/20/30/40/50/60/70, the
+-- Enakhra's Lament. Stage values: OSRS-Content/osrs-content/scripts/quests/osrs243/
+-- quest_enakhraslament/osrs243/enakhraslament.constant (enakh_quest 0/10/20/30/40/50/60/70, the
 -- canonical values Quest Helper's steps.put ladder reads).
 -- Guide: quest-helper helpers/quests/enakhraslament/EnakhrasLament.java; wiki Enakhra's_Lament
 -- (oldid 15365540), /Quick_guide (15276622), Transcript (15356267).

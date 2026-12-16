@@ -679,7 +679,7 @@ struct CP_Constant
 
 struct CP_Ctx
 {
-    /** `--server-out <dir>`: where the server pack goes; "" = <src>/server/pack. */
+    /** `--server-out <dir>`: where the server pack goes; "" = <src>/build/serverpack (RSCache_TreeServerPack). */
     char server_out[1024];
     /** This cachepack's identity (its executable's size and mtime), stamped into
      *  the server pack so a rebuilt cachepack rewrites a pack its tree has not
@@ -836,7 +836,7 @@ struct CP_Ctx
      *
      * `param=undead,^true` and `param=damagetype,^crush_style` are in this tree's
      * `.npc` overlays, and a `^name` is declared in a `.constant` file under
-     * `server/scripts` (4,878 of them across 265 files). Loaded lazily — most packs never
+     * a world's script.packsources names (4,878 of them across 265 files). Loaded lazily — most packs never
      * meet a caret, and the walk is only worth doing for one that does.
      *
      * Integer-valued constants only. A constant whose value is a name is not a
@@ -982,7 +982,7 @@ cp_pack_run(
     const char* out_cache_dir);
 
 /**
- * `pack --server-only`: rebuild `<src>/server/pack` and nothing else.
+ * `pack --server-only`: rebuild `<src>/build/serverpack` and nothing else.
  *
  * No cache is opened and no `--out` is needed, which is what makes it cheap
  * enough to run as a build step before every server boot. The bands it writes
@@ -1232,7 +1232,7 @@ cp_server_stamp_write(
     struct CP_Ctx* ctx,
     const char* server_dir);
 
-/** The server pack directory: `--server-out`, else <src>/server/pack. */
+/** The server pack directory: `--server-out`, else <src>/build/serverpack. */
 void
 cp_server_dir(
     const struct CP_Ctx* ctx,

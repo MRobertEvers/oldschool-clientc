@@ -1,8 +1,8 @@
 -- Vampyre Slayer. Rewritten from tools/quest_gate/new_quest.py's scaffold
--- against the quest's own .rs2 (OSRS-Content/osrs-content/server/scripts/
--- quests/quest_vampire/, areas/draynor/scripts/morgan.rs2,
--- areas/varrock/scripts/harlow.rs2, areas/varrock/scripts/bartender.rs2,
--- areas/draynor/scripts/garlic_cupboard.rs2, doors/scripts/doors.rs2).
+-- against the quest's own .rs2 (OSRS-Content/osrs-content/scripts/
+-- quests/quest_vampire/osrs243/, areas/draynor/osrs243/morgan.rs2,
+-- areas/varrock/osrs243/harlow.rs2, areas/varrock/osrs243/bartender.rs2,
+-- areas/draynor/osrs243/garlic_cupboard.rs2, doors/osrs243/doors.rs2).
 -- Re-driven in b60 for the door rule (docs/QUEST_ORCHESTRATOR.md, owner
 -- 2026-10-03): no goto_tile lands in or leaves a closed space; every door
 -- and staircase on the route is pressed on every visit.
@@ -12,7 +12,7 @@
 --     in and out with t.player.pass_door; its staircase by click both ways
 --     -- `stairs` 3099,3266,0 from the maplink src 3098,3267 lands
 --     3102,3266,1, `stairstop` 3100,3266,1 from 3102,3266 lands 3098,3266,0
---     (ladders_stairs/configs/maplink.dbrow maplink_0_48_51_26_3_up /
+--     (ladders_stairs/osrs243/maplink.dbrow maplink_0_48_51_26_3_up /
 --     maplink_1_48_51_30_2_down). The garlic cupboard (3096,3269,1) has no
 --     state guard, so the garlic is taken on the first visit.
 --   * The Blue Moon Inn: entered and left through its west doorway, whose
@@ -68,7 +68,7 @@ return {
                 complete = 3,
             },
             row = "quest_vampyreslayer",
-            display = "Vampyre Slayer", -- the quest-list dbrow text (configs/osrs243/all.dbrow:8572 "values=1:0:Vampyre Slayer")
+            display = "Vampyre Slayer", -- the quest-list dbrow text (scripts/_unpack/osrs243/all.dbrow:8572 "values=1:0:Vampyre Slayer")
             journal_title = "Vampyre Slayer", -- vampire_journal.rs2's ~quest_journal title (the 2020 rename)
             points = 3,
         })
@@ -284,7 +284,7 @@ return {
             "goDownToBasement.stairsGoNowhere")
         if crypt == nil then
             t.blocked("content_bug: Draynor Manor's crypt stairs did not land in the crypt. "
-                .. "OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_vampire/scripts/vampire_crypt_stairs.rs2:20-26 "
+                .. "OSRS-Content/osrs-content/scripts/quests/quest_vampire/osrs243/vampire_crypt_stairs.rs2:20-26 "
                 .. "[oploc1,cryptstairsdown] at 0_48_52_43_29 should p_telejump(0_48_152_5_43) (3077,9771,0), "
                 .. "LostCity_Server content/scripts/ladders+stairs/scripts/stairs.rs2:408-417; the press, its answer and "
                 .. "the chat are in goDownToBasement.stairsGoNowhere. The basement holds the coffin and Count Draynor "

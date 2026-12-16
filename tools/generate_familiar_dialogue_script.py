@@ -26,13 +26,14 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_lists  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 CORPUS = REPO / "docs/summoning_port/familiar_dialogue.json"
-OUT = (
-    REPO
-    / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
-    / "scripts/summoning_dialogue.rs2"
-)
+CONTENT = REPO / "OSRS-Content/osrs-content"
+# The torirs_extras world's summoning_dialogue.rs2, where its script list names it.
+OUT = CONTENT / world_lists.find(str(CONTENT), "torirs_extras", "summoning_dialogue.rs2")
 
 # One dialogue page. The body is 479px wide, lineheight 16, 67px tall -> four
 # lines; at this era's proportional font that is comfortably over 200 characters,

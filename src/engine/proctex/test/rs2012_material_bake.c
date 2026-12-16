@@ -17,7 +17,10 @@
  * Everything it reads and writes is the torirs_extras world's
  * (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"):
  *
- *   configs/torirs_extras/rs2012.{loc,npc,obj,spotanim}  retex rows, rewritten
+ *   the .loc, .npc, .obj and .spotanim files the world's lists name
+ *   (pack/torirs_extras/<type>.packsources) that state its rs2012_* records:
+ *   retex rows, rewritten (the Queen Black Dragon's rs2012.* and the Tormented
+ *   Demons' rs2012_tormented_demons.*, wherever they live)
  *   configs/torirs_extras/7_models.pack    the model closure (read only)
  *   configs/torirs_extras/8_sprites.pack   its rs2012_material_<n> rows, rewritten
  *                                          in place; every other line kept as is
@@ -50,6 +53,7 @@
 #include "dat2disk.h"
 #include "reference_table.h"
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "revisions/revisions.h"
 #include "rscache_profile.h"
 
@@ -96,6 +100,8 @@
 #define REASON_RETEXTURE 0x8u
 
 #define REMAP_MARKER "// rs2012-material-ledger-remapped-v1"
+/* The most files the world's lists may name that state its rs2012_* records. */
+#define WORLD_RECORD_FILES_MAX 32
 
 /* These five must remain first: their ids are reserved (DEST_OVERLAY_TEXTURE_BASE
  * + i, DEST_SPRITE_BASE + i), because an OSRS overlay stores its texture id in a u8. */
@@ -122,6 +128,14 @@ struct text_output
     char* bytes;
     size_t size;
     bool present;
+};
+
+/* The world's record files that state its rs2012_* records (retex rows), as
+ * its lists name them: collect_world_record_files. */
+struct world_record_files
+{
+    char paths[WORLD_RECORD_FILES_MAX][2048];
+    int count;
 };
 
 struct char_buffer
@@ -599,17 +613,88 @@ config_retexture_source(int value, bool remapped, const char* path)
     return source;
 }
 
-static int
-collect_config_retextures(const char* to_tree)
+/* Whether `bytes` states a record whose name starts rs2012_ (a `[rs2012_...]`
+ * header at the start of a line). */
+static bool
+states_rs2012_record(const char* bytes, size_t size)
 {
-    static const char* names[] = { "rs2012.loc", "rs2012.npc", "rs2012.obj",
-                                   "rs2012.spotanim" };
-    for( size_t file_index = 0; file_index < sizeof(names) / sizeof(names[0]); file_index++ )
+    static const char header[] = "[rs2012_";
+    const char* cursor = bytes;
+    const char* end = bytes + size;
+    while( cursor < end )
     {
-        char path[2048];
+        const char* newline = memchr(cursor, '\n', (size_t)(end - cursor));
+        const char* line_end = newline ? newline : end;
+        if( (size_t)(line_end - cursor) >= sizeof(header) - 1 &&
+            memcmp(cursor, header, sizeof(header) - 1) == 0 )
+            return true;
+        cursor = newline ? newline + 1 : end;
+    }
+    return false;
+}
+
+/*
+ * The files of the world's .loc, .npc, .obj and .spotanim lists
+ * (pack/torirs_extras/<type>.packsources, in list order) that state an
+ * rs2012_* record: where its retex rows are. Found by following the lists and
+ * reading each listed file, never by a path.
+ */
+static int
+collect_world_record_files(const char* to_tree, struct world_record_files* out)
+{
+    static const char* types[] = { "loc", "npc", "obj", "spotanim" };
+    out->count = 0;
+    for( size_t t = 0; t < sizeof(types) / sizeof(types[0]); t++ )
+    {
+        char list[2048], tail[32], why[512];
+        const char* tails[1] = { tail };
+        struct RSCache_PackSources sources;
+        snprintf(list, sizeof(list), "%s/pack/" WORLD "/%s.packsources", to_tree, types[t]);
+        snprintf(tail, sizeof(tail), ".%s", types[t]);
+        if( !RSCache_PackSourcesRead(list, tails, 1, &sources, why, sizeof(why)) )
+        {
+            fprintf(stderr, "rs2012_material_bake: %s\n", why);
+            return 0;
+        }
+        for( int i = 0; i < sources.count; i++ )
+        {
+            char path[2048];
+            size_t size = 0;
+            snprintf(path, sizeof(path), "%s/%s", to_tree, sources.paths[i]);
+            char* bytes = read_text(path, &size);
+            if( !bytes )
+            {
+                fprintf(stderr, "rs2012_material_bake: %s:%d: cannot read %s\n", list,
+                        sources.lines[i], path);
+                RSCache_PackSourcesFree(&sources);
+                return 0;
+            }
+            if( states_rs2012_record(bytes, size) )
+            {
+                assert(out->count < WORLD_RECORD_FILES_MAX);
+                snprintf(out->paths[out->count], sizeof(out->paths[0]), "%s", path);
+                out->count++;
+            }
+            free(bytes);
+        }
+        RSCache_PackSourcesFree(&sources);
+    }
+    if( out->count == 0 )
+    {
+        fprintf(stderr, "rs2012_material_bake: no file the " WORLD
+                        " world's lists name states an rs2012_ record\n");
+        return 0;
+    }
+    return 1;
+}
+
+static int
+collect_config_retextures(const struct world_record_files* files)
+{
+    for( int file_index = 0; file_index < files->count; file_index++ )
+    {
+        const char* path = files->paths[file_index];
         size_t size = 0;
-        snprintf(path, sizeof(path), "%s/configs/" WORLD "/%s", to_tree,
-                 names[file_index]);
         char* bytes = read_text(path, &size);
         if( !bytes )
         {
@@ -1146,10 +1231,9 @@ bake_required_materials(
 }
 
 static int
-prepare_config_output(const char* to_tree, const char* name, struct text_output* output)
+prepare_config_output(const char* path, struct text_output* output)
 {
-    snprintf(output->path, sizeof(output->path),
-             "%s/configs/" WORLD "/%s", to_tree, name);
+    snprintf(output->path, sizeof(output->path), "%s", path);
     size_t size = 0;
     char* bytes = read_text(output->path, &size);
     if( !bytes ) return 0;
@@ -1209,12 +1293,10 @@ prepare_config_output(const char* to_tree, const char* name, struct text_output*
 }
 
 static int
-prepare_config_outputs(const char* to_tree, struct text_output outputs[4])
+prepare_config_outputs(const struct world_record_files* files, struct text_output outputs[WORLD_RECORD_FILES_MAX])
 {
-    static const char* names[] = { "rs2012.loc", "rs2012.npc", "rs2012.obj",
-                                   "rs2012.spotanim" };
-    for( int i = 0; i < 4; i++ )
-        if( !prepare_config_output(to_tree, names[i], &outputs[i]) ) return 0;
+    for( int i = 0; i < files->count; i++ )
+        if( !prepare_config_output(files->paths[i], &outputs[i]) ) return 0;
     return 1;
 }
 
@@ -3386,9 +3468,9 @@ write_model_outputs_dir(
 }
 
 static int
-write_config_outputs(const struct text_output outputs[4])
+write_config_outputs(const struct text_output outputs[WORLD_RECORD_FILES_MAX])
 {
-    for( int i = 0; i < 4; i++ )
+    for( int i = 0; i < WORLD_RECORD_FILES_MAX; i++ )
         if( outputs[i].present && !write_bytes(outputs[i].path, outputs[i].bytes, outputs[i].size) )
             return 0;
     return 1;
@@ -3400,12 +3482,12 @@ free_all(
     struct RSCache_Dat2MaterialTable* materials,
     struct int_list* models,
     struct model_output* model_outputs,
-    struct text_output config_outputs[4])
+    struct text_output config_outputs[WORLD_RECORD_FILES_MAX])
 {
     if( model_outputs )
         for( int i = 0; i < models->count; i++ ) free(model_outputs[i].bytes);
     free(model_outputs);
-    for( int i = 0; i < 4; i++ ) free(config_outputs[i].bytes);
+    for( int i = 0; i < WORLD_RECORD_FILES_MAX; i++ ) free(config_outputs[i].bytes);
     free(models->values);
     RSCache_Dat2MaterialTableFree(materials);
     for( int source = 0; source < MAX_TEXTURES; source++ )
@@ -3590,13 +3672,15 @@ main(int argc, char** argv)
              "%s/port/rs2012_qbd_td.materials.tsv", to_tree);
     struct int_list models = {0};
     struct model_output* model_outputs = NULL;
-    struct text_output config_outputs[4] = {{0}};
+    struct text_output config_outputs[WORLD_RECORD_FILES_MAX] = {{0}};
+    static struct world_record_files record_files;
     struct text_output world_outputs[3] = {{0}};
     struct RSCache_Dat2MaterialTable* materials = NULL;
     int ok = load_material_ledger(ledger_path) && parse_model_pack(model_pack_path, &models);
     if( ok ) list_sort(&models);
     if( ok ) ok = collect_model_materials(disk, model_table, &models);
-    if( ok ) ok = collect_config_retextures(to_tree);
+    if( ok ) ok = collect_world_record_files(to_tree, &record_files);
+    if( ok ) ok = collect_config_retextures(&record_files);
     if( ok ) ok = allocate_material_mappings();
     if( ok ) ok = validate_destination_sprite_ids(to_tree);
     if( ok ) ok = load_texture_programs(disk, texture_table, &profile);
@@ -3610,7 +3694,7 @@ main(int argc, char** argv)
     if( ok ) ok = quantize_required_materials();
     if( ok ) ok = prepare_model_outputs(
         disk, model_table, materials, &models, &model_outputs);
-    if( ok ) ok = prepare_config_outputs(to_tree, config_outputs);
+    if( ok ) ok = prepare_config_outputs(&record_files, config_outputs);
     if( ok ) ok = prepare_sprite_pack(to_tree, &world_outputs[0]);
     if( ok ) ok = prepare_texture_index(to_tree, &world_outputs[1]);
     if( ok ) ok = prepare_texture_records(to_tree, materials, &world_outputs[2]);

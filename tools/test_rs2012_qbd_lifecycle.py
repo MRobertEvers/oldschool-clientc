@@ -15,16 +15,15 @@ import torirs_extras_world as world  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = world.content()
-QBD = world.scripts(CONTENT) / "rs2012_qbd"
-SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
-ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
-COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
-VARPS = QBD / "configs/rs2012_qbd.varp"
-CONSTANTS = QBD / "configs/rs2012_qbd.constant"
-# The world's own copies of the official logout and death scripts
-# (pack/torirs_extras/script.packsources).
-LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
-DEATH = world.compiled_script(CONTENT, "player/death.rs2")
+# The world's files, found by its lists (torirs_extras_world.file): the
+# official logout and death scripts or the world's own versions of them.
+SESSION = world.file(CONTENT, "rs2012_qbd_session.rs2")
+ADDS = world.file(CONTENT, "rs2012_qbd_adds.rs2")
+COMBAT = world.file(CONTENT, "rs2012_qbd_combat.rs2")
+VARPS = world.file(CONTENT, "rs2012_qbd.varp")
+CONSTANTS = world.file(CONTENT, "rs2012_qbd.constant")
+LOGOUT = world.file(CONTENT, "player/logout.rs2")
+DEATH = world.file(CONTENT, "player/death.rs2")
 WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
 # The coffer fixture below is a self-test stanza, and the self-test is its own
 # translation unit since it outgrew the world. Read both as one text.

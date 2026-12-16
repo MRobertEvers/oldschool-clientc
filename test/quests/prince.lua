@@ -4,7 +4,7 @@
 -- Osman's own princequest switch, Lady Keli, Joe and Prince Ali all had
 -- zero live *.spawn rows, so acceptance itself was unreachable. Two fixes
 -- landed since:
---   * OSRS-Content 033d83f61f added quest_prince/configs/quest_prince.spawn
+--   * OSRS-Content 033d83f61f added quest_prince/osrs243/quest_prince.spawn
 --     (hassan 3302,3163,0 / joe 3123,3245,0 / prince_ali_prison 3123,3242,0
 --     / lady_keli 3128,3244,0) -- all four now spawn.
 --   * osman.rs2's princequest switch moved into [label,osman_talk], reached
@@ -241,7 +241,7 @@ return {
         t.expect("quest.stage.spoken_osman", t.quest.expect_stage("spoken_osman"))
 
         -- ------------------------------------------------------- Ned: the wig
-        -- ned.rs2:20-43/64-74/138-158, areas/world/configs/m48_50.spawn.
+        -- ned.rs2:20-43/64-74/138-158, areas/world/osrs243/m48_50.spawn.
         -- Al Kharid's courtyard -> the street outside Ned's door (reach.py
         -- 3290,3182 -> 3102,3258: REACH closed-doors 438 at margin 80), then
         -- in by his door.
@@ -278,7 +278,7 @@ return {
         t.check("wig.dye.dyeGone", t.inv.expect_absent("yellowdye"))
 
         -- ------------------------------------------------------- Aggie: the paste
-        -- aggie.rs2's princequest-gated 5th option, areas/world/configs/m48_50.spawn.
+        -- aggie.rs2's princequest-gated 5th option, areas/world/osrs243/m48_50.spawn.
         -- Out of Ned's door, 13 tiles west along the street, in by Aggie's door.
         t.exec("talkToAggie.nedDoorOut", t.player.pass_door, { closed = "poordoor", open = "poordooropen",
             at = { 3101, 3258, 0 }, near = { 3101, 3258 }, far = { 3103, 3258 },
@@ -373,7 +373,7 @@ return {
         -- ------------------------------------------------------- Leela: prep finished
         -- leela.rs2's [label,leela_help] -- all four items held while
         -- %princequest = ^prince_spoken_osman advances it to prep_finished
-        -- in the same click, areas/world/configs/m48_50.spawn (3113,3263,0),
+        -- in the same click, areas/world/osrs243/m48_50.spawn (3113,3263,0),
         -- open ground east of Draynor (reach.py 3223,3254 -> 3113,3264 REACH
         -- closed-doors 120).
         t.exec("goto-leela", t.player.goto_tile, 3113, 3264, 0)

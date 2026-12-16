@@ -44,6 +44,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 # Name-addressed: no trigger finds these, only a call site.
 NAMED = ("proc", "label", "queue", "weakqueue", "timer", "softtimer", "walktrigger")
 HEADER = re.compile(r"^\[([a-z_0-9]+)\s*,\s*([^\]\(]+)\]")
@@ -82,12 +85,12 @@ def c_invoked_names(repo_root):
     return names
 
 
-def scan(root, include_debugproc=False, include_selftest=False):
+def scan(tree, include_debugproc=False, include_selftest=False):
+    """Every script any world's lists name (tools/world_lists.py)."""
     kinds = NAMED + (("debugproc",) if include_debugproc else ())
     decls, refs = {}, collections.Counter()
-    for path in glob.glob(os.path.join(root, "**", "*.rs2"), recursive=True):
-        if os.sep + "build" in path:
-            continue
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        path = os.path.join(tree, rel)
         # `selftest*.rs2` procs are invoked from C by name
         # (`SSVM_ProviderGetByName` in torirs_server_world.c), so no .rs2 call site
         # exists and every one of them reads as an orphan — 33 false positives.
@@ -100,7 +103,6 @@ def scan(root, include_debugproc=False, include_selftest=False):
                     refs[name] += 1
             continue
         text = open(path, encoding="utf8", errors="replace").read()
-        rel = os.path.relpath(path, root)
         for i, line in enumerate(text.split("\n"), 1):
             m = HEADER.match(line.strip())
             if m and m.group(1) in kinds:
@@ -123,8 +125,7 @@ def main():
                     help="exit 1 if any orphan is found (for a CI gate)")
     args = ap.parse_args()
 
-    root = os.path.join(args.tree, "server", "scripts")
-    decls, refs = scan(root, args.all, args.include_selftest)
+    decls, refs = scan(args.tree, args.all, args.include_selftest)
     from_c = c_invoked_names(args.repo_root)
     orphans = [(k, n, p, l) for n, (k, p, l) in decls.items()
                if refs[n] == 0 and n not in from_c]
@@ -137,8 +138,8 @@ def main():
     for kind, name, path, line in sorted(orphans):
         print(f"  [{kind},{name}]\n      {path}:{line}")
     print()
-    print("A `proc` under general/scripts/misc/ is usually a LostCity parity helper "
-          "kept deliberately uncalled, the same convention doors/scripts/door_procs.rs2 "
+    print("A `proc` of general's misc/ is usually a LostCity parity helper "
+          "kept deliberately uncalled, the same convention doors' door_procs.rs2 "
           "documents for its mirrored pair. A `label` almost never is.")
     return 1 if (args.fail_on_find and orphans) else 0
 

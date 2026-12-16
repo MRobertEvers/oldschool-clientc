@@ -7,9 +7,9 @@
 -- page below is the recording's; docs/rsprox-analysis/quests/fishing_contest.md
 -- has the ticks.
 --
--- Content: areas/area_white_wolf_mountain/scripts/mountain_dwarf.rs2,
--- areas/area_seers/scripts/hemenster/{bonzo,fishermen,grandpa_jack,
--- sinister_stranger}.rs2, areas/area_seers/scripts/mcgrubors_wood.rs2,
+-- Content: areas/area_white_wolf_mountain/osrs243/mountain_dwarf.rs2,
+-- areas/area_seers/osrs243/hemenster/{bonzo,fishermen,grandpa_jack,
+-- sinister_stranger}.rs2, areas/area_seers/osrs243/mcgrubors_wood.rs2,
 -- quests/quest_fishingcompo/scripts/*.rs2.
 --
 -- The spade and the coins are bring-alongs (the recorder banked for both);
@@ -30,7 +30,7 @@ return {
         "::give airrune 5", -- Camelot Teleport's cost (magic_spells.dbrow): 5 air + 1 law
         "::give lawrune 1",
         "::passive guarddog", -- McGrubor's Woods is thick with aggressive level-44 guard dogs
-                              -- (areas/world/configs/m41_54.spawn) between the railing and the red
+                              -- (areas/world/osrs243/m41_54.spawn) between the railing and the red
                               -- vine patch; this is setup housekeeping around the quest's own work,
                               -- never the quest's own work (trap "::passive").
     },
@@ -73,7 +73,7 @@ return {
                 won_comp = 4,
                 complete = 5,
             },
-            row = "quest_fishingcontest", -- configs/osrs243/all.dbrow:2839
+            row = "quest_fishingcontest", -- scripts/_unpack/osrs243/all.dbrow:2839
             display = "Fishing Contest", -- all.dbrow:2847 displayname, confirmed against the live row
             points = 1, -- configs/quest_fishingcompo.constant: ^fishingcompo_questpoints = 1
         })

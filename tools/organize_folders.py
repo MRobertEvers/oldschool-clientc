@@ -8,18 +8,21 @@ names their files.
     python3 tools/organize_folders.py apply --content <tree> --plan <plan dir>
 
 `plan` touches nothing. For each (old folder -> new folder) of the revision
-(server/scripts/<rev>/<old> -> server/scripts/<rev>/<new>; a world's files
-are whatever its lists name, and a list line naming a moved file follows it)
-it writes:
+(scripts/<old>/<rev>/ -> scripts/<new>/<rev>/, tools/content_layout.py; a
+feature inside the old one goes with it) the files to move are those the
+revision's lists (pack/<rev>/*.packsources) name in the old feature: another
+world's files are whatever its lists name and stay, and any list line naming a
+moved file follows it. It writes:
   moves.tsv      every file: old path, new path, kind (records, script, other),
                  and `merge` when the new path exists already (a records
                  file's blocks are appended to it; a script that exists at both
                  paths is a conflict and the plan refuses)
   lists.tsv      every `.packsources` line (any world's) that names a moved
                  file: list, old line, new line
-  refs.tsv       every other mention of an old folder path in the content tree's
-                 text files and (with --repo) in the code checkout's tools, src
-                 and docs: file:line and the text, for a person to change
+  refs.tsv       every other mention of an old folder path in the text files any
+                 world's lists name and pack/'s own files, and (with --repo) in
+                 the code checkout's tools, src and docs: file:line and the
+                 text, for a person to change
   report.txt     the counts
 `apply` performs a plan on a tree (moves, merges, list rewrites; lists stay
 sorted, spawn.packsources keeps its load order, a comment below a list's header
@@ -31,6 +34,9 @@ import collections
 import os
 import re
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 
 # The lists whose order is behaviour (tools/revconfig_lists.py ORDERED): kept
 # line for line, never re-sorted.
@@ -76,74 +82,99 @@ def constant_clash(a, b):
     return sorted(k for k in set(ca) & set(cb) if ca[k] != cb[k])
 
 
+def list_files(content):
+    """{list path from the content root: [its lines, as written]} of every
+    world's pack/<world>/*.packsources."""
+    out = {}
+    for world in content_layout.worlds(content):
+        d = os.path.join(content, "pack", world)
+        for f in sorted(os.listdir(d)):
+            if f.endswith(".packsources"):
+                with open(os.path.join(d, f), encoding="utf-8") as fh:
+                    out["pack/%s/%s" % (world, f)] = [l.strip() for l in fh]
+    return out
+
+
+def named(lines):
+    return [s for s in lines if s and not s.startswith(("//", "#", ";"))]
+
+
 def plan(args):
-    root = "server/scripts/%s/" % args.rev
-    base = os.path.join(args.content, root)
-    pairs = [p for p in pairs_from(args) if os.path.isdir(os.path.join(base, p[0]))]
+    lists_of = list_files(args.content)
+    # Every file a list names (any world's): what exists, for a merge.
+    every = {p for lines in lists_of.values() for p in named(lines)}
+    # The revision's files, by feature: those its own lists name.
+    by_feature = collections.defaultdict(list)
+    for lst, lines in sorted(lists_of.items()):
+        if lst.split("/")[1] != args.rev:
+            continue
+        for p in named(lines):
+            got = content_layout.split(p, [args.rev])
+            if got and p not in by_feature[got[0]]:
+                by_feature[got[0]].append(p)
+
+    def files_of(old):
+        """(path, the old feature's path to its file's feature, file) of each
+        file of the revision in feature `old` or a feature inside it."""
+        out = []
+        for feature in sorted(by_feature):
+            if feature == old or feature.startswith(old + "/"):
+                for p in sorted(by_feature[feature]):
+                    out.append((p, feature[len(old):], content_layout.split(p, [args.rev])[2]))
+        return out
+    pairs = [p for p in pairs_from(args) if files_of(p[0])]
     os.makedirs(args.out, exist_ok=True)
     moves, problems = [], []
     moved = {}
     per = collections.Counter()
-    tops = [root]
-    for (old, new, why), top in [(p, t) for p in pairs for t in tops]:
-        for dp, dn, fn in os.walk(os.path.join(args.content, top, old)):
-            dn.sort()
-            for f in sorted(fn):
-                src = os.path.relpath(os.path.join(dp, f), args.content).replace(os.sep, "/")
-                rest = src[len(top) + len(old) + 1:]
-                dst = top + new + "/" + rest
-                per[(old, new)] += 1
-                ext = f.rsplit(".", 1)[-1]
-                kind = "records" if ext in RECORD_EXT else "script" if ext in ("rs2", "constant") else "other"
-                exists = os.path.exists(os.path.join(args.content, dst))
-                how = why
-                if top != root:
-                    # a copy goes where its official file goes (renamed with it)
-                    official = moved.get(root + old + "/" + rest)
-                    if official:
-                        dst = top + official[len(root):]
-                    if os.path.exists(os.path.join(args.content, dst)):
-                        problems.append("%s -> %s: the world has a copy at both paths" % (src, dst))
-                    moves.append((src, dst, kind, "move", why + ",copy"))
-                    moved[src] = dst
-                    continue
-                if exists and f.endswith(".constant"):
-                    clash = constant_clash(os.path.join(args.content, src), os.path.join(args.content, dst))
-                    if clash:
-                        problems.append("%s -> %s: both define %s differently" % (src, dst, ", ".join(clash)))
-                    kind = "constants"   # disjoint (or equal) constants: merged like records
-                elif exists and kind != "records":
-                    # Two scripts of one name: a RuneScript file's name is not
-                    # what its triggers are found by, so the moved one is
-                    # renamed for the folder it came from.
-                    stem, ext2 = dst.rsplit(".", 1)
-                    dst = "%s_%s.%s" % (stem, re.sub(r"\W", "_", old.split("/")[-1]), ext2)
-                    if os.path.exists(os.path.join(args.content, dst)):
-                        problems.append("%s -> %s: a %s file exists at both paths" % (src, dst, kind))
-                    exists = False
-                    how = why + ",renamed"
-                moves.append((src, dst, kind, "merge" if exists else "move", how))
-                moved[src] = dst
+    for old, new, why in pairs:
+        for src, inner, name in files_of(old):
+            dst = content_layout.home(new + inner, args.rev, name)
+            per[(old, new)] += 1
+            ext = name.rsplit(".", 1)[-1]
+            kind = "records" if ext in RECORD_EXT else "script" if ext in ("rs2", "constant") else "other"
+            exists = dst in every
+            how = why
+            if exists and name.endswith(".constant"):
+                clash = constant_clash(os.path.join(args.content, src), os.path.join(args.content, dst))
+                if clash:
+                    problems.append("%s -> %s: both define %s differently" % (src, dst, ", ".join(clash)))
+                kind = "constants"   # disjoint (or equal) constants: merged like records
+            elif exists and kind != "records":
+                # Two scripts of one name: a RuneScript file's name is not
+                # what its triggers are found by, so the moved one is
+                # renamed for the folder it came from.
+                stem, ext2 = name.rsplit(".", 1)
+                dst = content_layout.home(new + inner, args.rev, "%s_%s.%s" % (
+                    stem, re.sub(r"\W", "_", old.split("/")[-1]), ext2))
+                if dst in every:
+                    problems.append("%s -> %s: a %s file exists at both paths" % (src, dst, kind))
+                exists = False
+                how = why + ",renamed"
+            moves.append((src, dst, kind, "merge" if exists else "move", how))
+            moved[src] = dst
     lists = []
-    for dp, dn, fn in os.walk(os.path.join(args.content, "pack")):
-        for f in sorted(fn):
-            if not f.endswith(".packsources"):
-                continue
-            p = os.path.relpath(os.path.join(dp, f), args.content).replace(os.sep, "/")
-            with open(os.path.join(dp, f), encoding="utf-8") as fh:
-                for n, line in enumerate(fh, 1):
-                    s = line.strip()
-                    if s in moved:
-                        lists.append((p, n, s, moved[s]))
+    for lst, lines in sorted(lists_of.items()):
+        for n, s in enumerate(lines, 1):
+            if s in moved:
+                lists.append((lst, n, s, moved[s]))
     olds = [p[0] for p in pairs]
-    # A mention: the folder from the revision (`<rev>/areas/x/`, `$rev/...`,
-    # `${rev}/...`, `%s/...`), from a staged
-    # server/scripts (`.../scripts/areas/x/`), or bare; a path that stops at the
-    # folder (`".../areas/x"`) too.
-    pat = re.compile(r"(?:(?<=%s/)|(?<=\$rev/)|(?<=\}/)|(?<=%%s/)|(?<=/scripts/)|(?<![A-Za-z0-9_/.\-]))"
-                     r"(%s)(?=/|\")" % (
-        re.escape(args.rev), "|".join(re.escape(o) for o in sorted(olds, key=len, reverse=True)))) if olds else None
+    # A mention: the folder after `scripts/` (`scripts/areas/x/<rev>/...`, a
+    # staged tree's `.../scripts/areas/x/`), or bare; a path that stops at the
+    # folder (`"scripts/areas/x"`) too.
+    pat = re.compile(r"(?:(?<=%s/)|(?<![A-Za-z0-9_/.\-]))(%s)(?=/|\")" % (
+        re.escape(content_layout.SCRIPTS), "|".join(re.escape(o) for o in sorted(olds, key=len, reverse=True)))) \
+        if olds else None
     refs = []
+
+    def scan_file(path, label, rel):
+        try:
+            with open(path, encoding="utf-8", errors="replace") as fh:
+                for n, line in enumerate(fh, 1):
+                    if pat.search(line) and content_layout.SCRIPTS + "/" in line:
+                        refs.append((label, rel, n, line.strip()[:200]))
+        except OSError:
+            pass
 
     def scan(top, label, skip_dirs):
         for dp, dn, fn in os.walk(top):
@@ -152,19 +183,18 @@ def plan(args):
                 if not f.endswith(TEXT_EXT):
                     continue
                 path = os.path.join(dp, f)
-                rel = os.path.relpath(path, top).replace(os.sep, "/")
-                if rel.startswith("pack/") and f.endswith(".packsources"):
-                    continue
-                try:
-                    with open(path, encoding="utf-8", errors="replace") as fh:
-                        for n, line in enumerate(fh, 1):
-                            if pat and pat.search(line) and ("server/scripts/" in line or "/configs/" in line
-                                                            or "/scripts/" in line):
-                                refs.append((label, rel, n, line.strip()[:200]))
-                except OSError:
-                    pass
+                scan_file(path, label, os.path.relpath(path, top).replace(os.sep, "/"))
     if pat:
-        scan(args.content, "content", {"build", "_unpack", "build_torirs", "build_torirs_extras"})
+        # The content tree: the files the lists name, and pack/'s own (its
+        # inis and notes; the lists are lists.tsv's).
+        for p in sorted(every):
+            if p.endswith(TEXT_EXT):
+                scan_file(os.path.join(args.content, p), "content", p)
+        for world in content_layout.worlds(args.content):
+            d = os.path.join(args.content, "pack", world)
+            for f in sorted(os.listdir(d)):
+                if f.endswith(TEXT_EXT) and not f.endswith(".packsources"):
+                    scan_file(os.path.join(d, f), "content", "pack/%s/%s" % (world, f))
         if args.repo:
             for sub in ("tools", "src", "docs", "3rd/rscache/tools"):
                 scan(os.path.join(args.repo, sub), "repo:" + sub, {"build", "organize_data"})
@@ -262,9 +292,9 @@ def apply(args):
         body = [n for path in paths for n in entries[path] + [path]] + notes
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(head + body) + "\n")
-    # the old folders, emptied, go (deepest first; never server/scripts/<rev>)
+    # the old folders, emptied, go (deepest first; never the top folder)
     for d in sorted({os.path.dirname(m[0]) for m in moves}, key=lambda x: -x.count("/")):
-        while d.count("/") > 2 and os.path.isdir(os.path.join(args.content, d)) and \
+        while "/" in d and os.path.isdir(os.path.join(args.content, d)) and \
                 not os.listdir(os.path.join(args.content, d)):
             os.rmdir(os.path.join(args.content, d))
             d = os.path.dirname(d)

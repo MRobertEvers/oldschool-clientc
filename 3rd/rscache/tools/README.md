@@ -231,7 +231,7 @@ resulting ledger:
   --inventory ../../../build/rs2012_map_inventory.tsv \
   --ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.map \
   --material-ledger ../../../OSRS-Content/osrs-content/port/rs2012_qbd_td.materials.tsv \
-  --out ../../../OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td \
+  --out ../../../OSRS-Content/osrs-content/scripts/bosses/boss_queen_black_dragon/torirs_extras/port \
   --base-tree ../../../OSRS-Content/osrs-content --apply
 ```
 
@@ -255,7 +255,7 @@ authoritative: newly discovered floors append after their established ids
 rather than shifting every previously emitted terrain operand.
 
 Server-dynamic source placements whose loc-map archive is absent are declared
-in the torirs_extras world's `configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv`. They are
+in the torirs_extras world's `scripts/bosses/boss_queen_black_dragon/torirs_extras/port/BASE_PLACEMENTS.tsv`. They are
 merged into the destination square (`maps/torirs_extras/`) through the loc import ledger;
 the checked-in OSRS terrain, loc member, filepack and auxiliary members remain
 unchanged.
@@ -741,7 +741,7 @@ A few things worth knowing:
   what they were: **14,702 / 14,702 map files byte-identical.**
 - **A jm2 holds no spawns.** MAP and LOC are the cache's. LostCity keeps a square's
   `==== NPC ====` and `==== OBJ ====` spawns in the same file; this tree keeps them in
-  `.spawn` files under `server/scripts/`, the server never opens a jm2, and packing
+  `.spawn` files a world's spawn.packsources names, the server never opens a jm2, and packing
   refuses a jm2 that still has a spawn section rather than skip a spawn nothing would
   load. Any other section it does not own is preserved when unpacking over an
   existing `.jm2` and skipped when packing.

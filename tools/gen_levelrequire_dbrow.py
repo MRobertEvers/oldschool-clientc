@@ -90,22 +90,27 @@ import sys
 
 import config_text
 import name_ids
+import world_lists
 
-CONFIG_DIR = 'server/scripts/osrs243/skill_combat/configs'
-SOURCES = ('equipment.obj', 'equipment_disputed.obj', 'equipment_lostcity.obj')
+# Every file below is found by its world's lists (tools/world_lists.py), by a
+# spec: the file name after any of its folders.
+WORLD = 'osrs243'
+SOURCES = ('skill_combat/equipment.obj', 'skill_combat/equipment_disputed.obj',
+           'skill_combat/equipment_lostcity.obj')
+OUT = 'skill_combat/levelrequire.dbrow'
 TABLE_NAME = 'levelrequire_table'
 
-# A lane's equipment cannot be authored in the three files above, because a
-# build that leaves the lane out has no symbol for the objs they would name.
-# Each entry below is its own render: the lane's own `.obj` in, a `.dbrow`
-# inside the lane out, and a row-name prefix so the two never collide. Same
-# table either way -- `db_find(levelrequire_table:obj, $obj)` walks rows, so
-# the gate does not care which file a row arrived in, and the lane's rows are
-# simply absent from a build the lane is absent from.
-LANE_OUTPUTS = (
+# Another world's equipment cannot be authored in the three files above,
+# because osrs243 has no symbol for the objs they would name. Each entry below
+# is its own render: that world's `.obj` in, a `.dbrow` of that world out, and
+# a row-name prefix so the two never collide. Same table either way --
+# `db_find(levelrequire_table:obj, $obj)` walks rows, so the gate does not care
+# which file a row arrived in, and the world's rows are simply absent from a
+# build without that world.
+WORLD_OUTPUTS = (
     {
-        'dir': 'server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs',
-        'sources': ('rs2012_equipment.obj',),
+        'world': 'torirs_extras',
+        'sources': ('rs2012.obj',),
         'out': 'rs2012_levelrequire.dbrow',
         'prefix': 'levelrequire_rs2012',
     },
@@ -120,7 +125,7 @@ def generated_header(sources):
         '// those and regenerate; a hand edit here is lost on the next run and the\n'
         '// selftest ("the level requirement gate is content\'s") turns red because\n'
         '// the two forms stop agreeing.\n'
-        '//\n' % ' / '.join(sources))
+        '//\n' % ' / '.join(os.path.basename(s) for s in sources))
 
 
 def stat_ids(tree):
@@ -134,11 +139,11 @@ def stat_ids(tree):
     return ids
 
 
-def read_requirements(tree, config_dir=CONFIG_DIR, sources=SOURCES):
+def read_requirements(tree, world=WORLD, sources=SOURCES):
     """{obj name: [(stat, level), ...]} in file order."""
     out = {}
     for source in sources:
-        path = os.path.join(tree, config_dir, source)
+        path = world_lists.path(tree, world, source)
         current = None
         with open(path, encoding='utf-8') as handle:
             for line in config_text.filter_lines(handle):
@@ -151,9 +156,9 @@ def read_requirements(tree, config_dir=CONFIG_DIR, sources=SOURCES):
     return out
 
 
-def render(tree, config_dir=CONFIG_DIR, sources=SOURCES, prefix='levelrequire'):
+def render(tree, world=WORLD, sources=SOURCES, prefix='levelrequire'):
     ids = stat_ids(tree)
-    requirements = read_requirements(tree, config_dir, sources)
+    requirements = read_requirements(tree, world, sources)
 
     rows = {}
     for obj, pairs in requirements.items():
@@ -181,12 +186,11 @@ def main():
                     help='exit non-zero if the file is not what would be written')
     args = ap.parse_args()
 
-    outputs = [(os.path.join(args.tree, CONFIG_DIR, 'levelrequire.dbrow'),
-                render(args.tree))]
-    for lane in LANE_OUTPUTS:
-        outputs.append((os.path.join(args.tree, lane['dir'], lane['out']),
-                        render(args.tree, lane['dir'], lane['sources'],
-                               lane['prefix'])))
+    outputs = [(world_lists.path(args.tree, WORLD, OUT), render(args.tree))]
+    for other in WORLD_OUTPUTS:
+        outputs.append((world_lists.path(args.tree, other['world'], other['out']),
+                        render(args.tree, other['world'], other['sources'],
+                               other['prefix'])))
 
     stale = 0
     outputs = [(path, config_text.completed(path, text, args.tree)) for path, text in outputs]

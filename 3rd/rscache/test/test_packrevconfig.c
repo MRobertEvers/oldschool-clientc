@@ -364,7 +364,7 @@ static const char k_base[] =
     "renames = renames.compack\n"
     "\n"
     "[sources]\n"
-    "configs = configs server/scripts\n"
+    "configs = scripts clientscripts\n"
     "\n"
     "[dat2_pack:client]\n"
     "master_index = 255\n"
@@ -455,7 +455,7 @@ test_layout(void)
     RSCACHE_CHECK(v >= 0);
     if( v >= 0 )
     {
-        RSCACHE_CHECK_STR_EQ(config.values[v].value, "configs server/scripts");
+        RSCACHE_CHECK_STR_EQ(config.values[v].value, "scripts clientscripts");
         RSCACHE_CHECK_EQ(config.values[v].line, 8);
         snprintf(want, sizeof(want), "%s/base", g_dir);
         RSCACHE_CHECK_STR_EQ(config.values[v].dir, want);

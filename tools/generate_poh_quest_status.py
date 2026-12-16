@@ -15,15 +15,18 @@ import re
 from pathlib import Path
 
 import config_text
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-QUEST_CHEAT = CONTENT / "server/scripts/osrs243/quests/scripts/quest_cheat.rs2"
-OUTPUT = (
-    CONTENT
-    / "server/scripts/osrs243/skill_construction/scripts/poh_quest_status_generated.rs2"
-)
+# Both found by the osrs243 world's script list (tools/world_lists.py).
+QUEST_CHEAT_SPEC = "quests/quest_cheat.rs2"
+OUTPUT_SPEC = "skill_construction/poh_quest_status_generated.rs2"
+
+
+def listed(spec: str) -> Path:
+    return Path(world_lists.path(str(CONTENT), "osrs243", spec))
 
 
 def quest_unstarted_states() -> dict[str, int]:
@@ -39,7 +42,7 @@ def quest_unstarted_states() -> dict[str, int]:
 
 
 def completion_arms() -> list[tuple[str, str, str]]:
-    source = QUEST_CHEAT.read_text()
+    source = listed(QUEST_CHEAT_SPEC).read_text()
     body = source[source.index("[proc,quest_cheat_complete]") :]
     arms: list[tuple[str, str, str]] = []
     position = 0
@@ -112,6 +115,7 @@ def main() -> None:
     )
     args = parser.parse_args()
     generated = render()
+    OUTPUT = listed(OUTPUT_SPEC)
     if args.check:
         if not OUTPUT.exists() or OUTPUT.read_text() != generated:
             raise SystemExit(

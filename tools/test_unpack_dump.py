@@ -34,6 +34,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout as layout  # noqa: E402
+
 FAILS = []
 
 
@@ -120,12 +123,12 @@ def pack_cache(cp, work, rev, number, records, table, out, inv=False):
     shutil.rmtree(tree, ignore_errors=True)
     keys = keys_of(cp, rev)
     write(os.path.join(tree, "meta.ini"), meta(rev, number))
-    write(os.path.join(tree, "configs", rev, "all.npc"),
+    write(os.path.join(tree, layout.home("fixture", rev, "all.npc")),
           "".join(block(keys, n, records[n]) for n in records))
     write(os.path.join(tree, "pack", rev, "npc.pack"), table)
     types = "npc"
     if inv:
-        write(os.path.join(tree, "configs", rev, "all.inv"), "[pu_inv]\nsize=5\nparam=default\n\n")
+        write(os.path.join(tree, layout.home("fixture", rev, "all.inv")), "[pu_inv]\nsize=5\nparam=default\n\n")
         write(os.path.join(tree, "pack", rev, "inv.pack"), "0=pu_inv\n")
         types = "npc,inv"
     write_lists(tree, rev, types.split(","))
@@ -142,10 +145,10 @@ LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", 
 
 def write_lists(tree, rev, types):
     """pack/<rev>/<type>.packsources for every type and script.packsources:
-    `types` name configs/<rev>/all.<type>, the rest nothing."""
+    `types` name the fixture's all.<type> (scripts/fixture/<rev>/), the rest nothing."""
     for t in LIST_TYPES + ("script",):
         write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
-              "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
+              layout.home("fixture", rev, "all.%s" % t) + "\n" if t in types else "// nothing\n")
 
 
 def snapshot(root):
@@ -159,7 +162,7 @@ def snapshot(root):
 
 def unpack_files(root, rev):
     """The dump files of a revision's _unpack (not its `.unpacked` marker)."""
-    d = os.path.join(root, "server", "scripts", rev, "_unpack")
+    d = os.path.join(root, layout.unpack_dir(rev))
     return sorted(n for n in os.listdir(d) if not n.startswith(".")) if os.path.isdir(d) else []
 
 
@@ -205,7 +208,7 @@ def main():
 
         # ---- 1. the full dump: its form, and twice = identical
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump of osrs242")
-        dump = os.path.join(root, "server", "scripts", "osrs242", "_unpack", "all.npc")
+        dump = os.path.join(root, layout.unpack_dir("osrs242"), "all.npc")
         keys = keys_of(cp, "osrs242")
         A = {"name": "Alpha", "model1": "100", "size": "1", "op1": "Talk-to"}
         B = {"name": "Beta", "model1": "101", "vislevel": "12"}
@@ -220,7 +223,7 @@ def main():
               "a table that names every id is not rewritten")
         origin = os.path.join(root, "pack", "osrs242", "unpack.origin")
         check(os.path.isfile(origin) and read(origin) ==
-              read(os.path.join(root, "server", "scripts", "osrs242", "_unpack", ".unpacked")),
+              read(os.path.join(root, layout.unpack_dir("osrs242"), ".unpacked")),
               "what the dump was made from is also in pack/<rev>/unpack.origin (git keeps it; not the dump)")
         first = snapshot(root)
         run(cp, ["unpack", "osrs242", prev_cache, "--src", root], "full dump again")
@@ -232,7 +235,7 @@ def main():
         write(os.path.join(t_root, "pack", "osrs242", "npc.serverfields"),
               "// the table\nhitpoints=10\nserver_param=attackrate,4\n")
         run(cp, ["unpack", "osrs242", prev_cache, "--src", t_root], "full dump with a table")
-        t_got = read(os.path.join(t_root, "server", "scripts", "osrs242", "_unpack", "all.npc"))
+        t_got = read(os.path.join(t_root, layout.unpack_dir("osrs242"), "all.npc"))
         table = ("server_param=attackrate,4", "hitpoints=10")
         t_want = dump_block(keys, "pu_a", A, table) + dump_block(keys, "pu_b", B, table)
         check(t_got == t_want, "a table's params join the param map, its other fields end the block")
@@ -262,7 +265,7 @@ def main():
         shutil.copytree(pristine, cmp_root)
         run(cp, ["unpack", "osrs243", new_cache, prev_cache, "--src", cmp_root],
             "osrs243 against osrs242 (the tree's revision)")
-        d = os.path.join(cmp_root, "server", "scripts", "osrs243", "_unpack")
+        d = os.path.join(cmp_root, layout.unpack_dir("osrs243"))
         check(unpack_files(cmp_root, "osrs243") == ["all.npc", "all.npc.merge"],
               "the new revision's _unpack holds all.npc and all.npc.merge only")
         new_text = read(os.path.join(d, "all.npc")) if os.path.exists(os.path.join(d, "all.npc")) else ""
@@ -292,7 +295,7 @@ def main():
         # ---- removed: the previous cache had a record this one has not
         run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
                  "--src", cmp_root], "osrs242 against osrs243 (a record removed)")
-        d2 = os.path.join(cmp_root, "server", "scripts", "osrs242", "_unpack")
+        d2 = os.path.join(cmp_root, layout.unpack_dir("osrs242"))
         check(unpack_files(cmp_root, "osrs242") == ["all.npc.merge", "all.npc.removed"],
               "a removal: .removed and .merge, no all.npc")
         removed = os.path.join(d2, "all.npc.removed")
@@ -306,7 +309,7 @@ def main():
         shutil.copytree(root, b_root)
         refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
                      "--src", b_root], b_root, "(b) a comparison over a full dump")
-        os.remove(os.path.join(b_root, "server", "scripts", "osrs242", "_unpack", ".unpacked"))
+        os.remove(os.path.join(b_root, layout.unpack_dir("osrs242"), ".unpacked"))
         refused(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
                      "--src", b_root], b_root, "(b) a comparison over a dump with no .unpacked")
         run(cp, ["unpack", "osrs242", prev_cache, new_cache, "--previous-rev", "osrs243",
@@ -319,36 +322,36 @@ def main():
         shutil.copytree(root, org_root)
         # A home states its record whole (docs/ORGANIZE.md): its client keys
         # are held to the cache's.
-        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu.npc"),
+        write(os.path.join(org_root, layout.home("area", "osrs242", "pu.npc")),
               block(keys, "pu_b", B))
         sources = os.path.join(org_root, "pack", "osrs242", "npc.packsources")
-        write(sources, "// npc records\nserver/scripts/osrs242/_unpack/all.npc\n"
-                       "server/scripts/osrs242/area/pu.npc\n")
+        write(sources, "// npc records\n%s/all.npc\n%s\n" % (layout.unpack_dir("osrs242"),
+                                                          layout.home("area", "osrs242", "pu.npc")))
         refused(cp, ["unpack", "osrs242", prev_cache, "--src", org_root], org_root,
                 "(c) the revision homes records elsewhere and no --organized")
         run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
             "full dump with --organized")
-        org_dump = os.path.join(org_root, "server", "scripts", "osrs242", "_unpack", "all.npc")
+        org_dump = os.path.join(org_root, layout.unpack_dir("osrs242"), "all.npc")
         check(os.path.exists(org_dump) and
               read(org_dump) == dump_block(keys, "pu_a", A),
               "--organized: a record a listed file states is left out")
-        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
+        write(os.path.join(org_root, layout.home("area", "osrs242", "pu2.npc")),
               block(keys, "pu_a", dict(A, op1="Trade")))
-        write(sources, "server/scripts/osrs242/_unpack/all.npc\nserver/scripts/osrs242/area/pu.npc\n"
-                       "server/scripts/osrs242/area/pu2.npc\n")
+        write(sources, "%s/all.npc\n%s\n%s\n" % (layout.unpack_dir("osrs242"), layout.home("area", "osrs242", "pu.npc"),
+                                            layout.home("area", "osrs242", "pu2.npc")))
         proc = subprocess.run([cp, "unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
         out = proc.stdout.decode("latin-1")
         check(proc.returncode != 0 and "pu2.npc:" in out and "npc [pu_a] op1=Trade: the cache states Talk-to" in out,
               "--organized: a home's client key that is not the cache's fails, naming its file:line")
-        write(os.path.join(org_root, "server", "scripts", "osrs242", "area", "pu2.npc"),
+        write(os.path.join(org_root, layout.home("area", "osrs242", "pu2.npc")),
               block(keys, "pu_a", A))
-        write(sources, "server/scripts/osrs242/_unpack/all.npc\nserver/scripts/osrs242/area/pu.npc\n"
-                       "server/scripts/osrs242/area/pu2.npc\n")
+        write(sources, "%s/all.npc\n%s\n%s\n" % (layout.unpack_dir("osrs242"), layout.home("area", "osrs242", "pu.npc"),
+                                            layout.home("area", "osrs242", "pu2.npc")))
         run(cp, ["unpack", "osrs242", prev_cache, "--src", org_root, "--organized", sources],
             "full dump with every record organized")
         check(not os.path.exists(org_dump), "a dump with nothing left is deleted, not written empty")
-        write(sources, "server/scripts/osrs242/area/missing.npc\n")
+        write(sources, layout.home("area", "osrs242", "missing.npc") + "\n")
         proc = subprocess.run([cp, "unpack", "osrs242", prev_cache, "--src", org_root,
                                "--organized", sources], stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT)

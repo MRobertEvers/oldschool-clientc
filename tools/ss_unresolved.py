@@ -8,8 +8,11 @@ is a work queue rather than a list: a name that appears 40 times in one
 namespace is a namespace to import, and a name that appears once is probably
 content nobody needs yet.
 
-    tools/ss_unresolved.py --src DIR [--pack DIR]... [--constants DIR]
-                           [--reference DIR] [--only SUBDIR]...
+    tools/ss_unresolved.py --sources <tree>/pack/<world>/script.packsources
+                           --content-root <tree> [--pack DIR]...
+                           [--reference DIR] [--only PREFIX]...
+
+The world's sources are every file its lists (pack/<world>/*.packsources) name.
 
 `--reference` points at a LostCity content tree; when given, each unresolved
 name is annotated with the namespace the reference's own packs put it in, which
@@ -103,19 +106,34 @@ def load_packs(dirs):
     return names
 
 
-# `_unpack` and `_test` are the reference's own decompiled dumps of the cache it
-# was built from, not its authored tree. Walking them compares this tree against
-# a machine export rather than against what LostCity states, and it multiplies
-# the name surface by ten.
-SKIP_DIRS = ('_unpack', '_test', 'build')
+class Tree:
+    """A world's sources: every file its lists name (pack/<world>/*.packsources,
+    one path from the content root per line), and the content root. Nothing
+    else is read: a file no list names is in no build."""
+
+    def __init__(self, sources, root):
+        self.root = root
+        world_dir = os.path.dirname(os.path.abspath(sources))
+        assert os.path.isfile(sources), sources
+        names = {}
+        for f in sorted(os.listdir(world_dir)):
+            if not f.endswith('.packsources'):
+                continue
+            with open(os.path.join(world_dir, f), encoding='utf-8') as handle:
+                for line in handle:
+                    s = line.strip()
+                    if s and not s.startswith(('//', ';', '#')):
+                        names.setdefault(os.path.join(root, s), None)
+        self.files = sorted(names)
+
+    def rel(self, path):
+        return os.path.relpath(path, self.root).replace(os.sep, '/')
 
 
-def walk(root, suffixes):
-    for base, dirs, files in os.walk(root):
-        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-        for f in sorted(files):
-            if f.endswith(suffixes):
-                yield os.path.join(base, f)
+def walk(tree, suffixes):
+    for path in tree.files:
+        if path.endswith(suffixes):
+            yield path
 
 
 def load_tree_symbols(src, constants):
@@ -231,7 +249,7 @@ def read_blocks(path):
 
 
 def dbtable_columns(root):
-    """table name -> [(column, type)], from every `.dbtable` under `root`.
+    """table name -> [(column, type)], from every `.dbtable` under the tree.
 
     A `.dbrow`'s `data=` lines are typed by its table, and without that type the
     checker cannot tell `data=name,Thick Skin` (a string) from
@@ -276,7 +294,7 @@ def config_references(root, cache):
     (cache_records) are not authored here."""
     tables = dbtable_columns(root)
     for path in walk(root, CONFIG_SUFFIXES):
-        rel = os.path.relpath(path, root)
+        rel = root.rel(path)
         kind = path.rsplit('.', 1)[1]
         for _block, lines in read_blocks(path):
             if _block in cache.get(kind, ()):
@@ -361,7 +379,7 @@ def bare_ids(root, tree, cache):
     refs = ref_fields(tree)
 
     for path in walk(root, CONFIG_SUFFIXES):
-        rel = os.path.relpath(path, root)
+        rel = root.rel(path)
         kind = path.rsplit('.', 1)[1]
         for block, lines in read_blocks(path):
             if block in cache.get(kind, ()):
@@ -388,7 +406,7 @@ def bare_ids(root, tree, cache):
                                % (block, parts[0], parts[1], pns), rel)
 
     for path in walk(root, ('.spawn',)):
-        rel = os.path.relpath(path, root)
+        rel = root.rel(path)
         with open(path, encoding='utf-8', errors='replace') as handle:
             for number, line in enumerate(handle, 1):
                 line = re.sub(r'//.*$', '', line).strip()
@@ -409,27 +427,30 @@ def command_names(meta_header):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--src', required=True)
+    ap.add_argument('--sources', required=True,
+                    help="a world's pack/<world>/script.packsources: every list "
+                         "beside it names the world's sources")
+    ap.add_argument('--content-root', required=True,
+                    help='the content tree the lists name files from')
     ap.add_argument('--pack', action='append', default=[])
-    ap.add_argument('--constants')
     ap.add_argument('--reference',
                     help='a LostCity content tree, to name each gap')
     ap.add_argument('--opcodes',
                     default='src/serverscript/ss_opcode.h')
     ap.add_argument('--only', action='append', default=[],
-                    help='restrict to these subdirectories of --src')
+                    help='restrict to files whose path from the content root starts so')
     ap.add_argument('--scripts-only', action='store_true',
                     help='the historical behaviour: .rs2 references only')
     ap.add_argument('--check', action='store_true',
                     help='exit non-zero on any unresolved name or bare id '
                          '(the build bar)')
-    ap.add_argument('--tree', help='content tree root (default two levels above '
-                                   '--src); read for fields/<type>.ini')
+    ap.add_argument('--tree', help='content tree root (default --content-root); '
+                                   'read for fields/<type>.ini')
     args = ap.parse_args()
 
-    constants = args.constants or args.src
+    constants = src = Tree(args.sources, args.content_root)
     known = load_packs(args.pack)
-    declared = load_tree_symbols(args.src, constants)
+    declared = load_tree_symbols(src, constants)
     commands = command_names(args.opcodes)
     reference = load_packs([os.path.join(args.reference, 'pack')]) if args.reference else {}
 
@@ -448,8 +469,8 @@ def main():
     # every field until 2026-08-01 (a `.npc`'s `param=death_anim,<seq>` resolved
     # to -1 in silence), which is exactly why it is the half worth a bar.
     scan_scripts = not args.check
-    for path in (walk(args.src, ('.rs2',)) if scan_scripts else ()):
-        rel = os.path.relpath(path, args.src)
+    for path in (walk(src, ('.rs2',)) if scan_scripts else ()):
+        rel = src.rel(path)
         if args.only and not any(rel.startswith(p) for p in args.only):
             continue
         with open(path, encoding='utf-8', errors='replace') as handle:
@@ -490,7 +511,7 @@ def main():
                   f'({sum(files.values())} use(s), first in {where}; '
                   f'the reference calls it {ns})', file=sys.stderr)
             problems += 1
-        tree = args.tree or os.path.normpath(os.path.join(args.src, '..', '..'))
+        tree = args.tree or args.content_root
         for what, where in bare_ids(constants, tree, cache_records(args.pack)):
             print(f'ss_unresolved: {where}: {what} — triage §13 bar 5',
                   file=sys.stderr)
@@ -498,7 +519,7 @@ def main():
         if problems:
             print(f'ss_unresolved: {problems} problem(s)', file=sys.stderr)
             return 1
-        print(f'ss_unresolved: every name in {args.src} resolves, '
+        print(f'ss_unresolved: every name in {args.sources} resolves, '
               f'and no content file carries a bare id')
         return 0
 
@@ -514,7 +535,7 @@ def main():
         ns = ','.join(sorted(reference.get(name, {'?'})))
         by_ns[ns].append((total, name, len(files)))
 
-    print(f'{len(unresolved)} unresolved name(s) in {args.src}\n')
+    print(f'{len(unresolved)} unresolved name(s) in {args.sources}\n')
     for ns in sorted(by_ns, key=lambda k: -sum(t for t, _, _ in by_ns[k])):
         rows = sorted(by_ns[ns], reverse=True)
         print(f'--- reference namespace: {ns}  '

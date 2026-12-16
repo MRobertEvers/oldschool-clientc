@@ -18,7 +18,7 @@
  * ## One grammar: the authored one
  *
  * Both types are written and read in LostCity's grammar, the one every authored
- * `.dbtable` / `.dbrow` under `server/scripts` already uses and the game server's own
+ * `.dbtable` / `.dbrow` a world's lists name already uses and the game server's own
  * reader (`load_dbtable_file` / `load_dbrow_file` in torirs_server_db.c) parses:
  *
  *     [quest]                            [quest_animalmagnetism]

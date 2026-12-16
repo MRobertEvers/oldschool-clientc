@@ -1,5 +1,5 @@
 -- Between a Rock... -- hand-driven against the quest's own scripts
--- (server/scripts/osrs243/quests/quest_betweenarock/) and docs/quests/between_a_rock.md.
+-- (scripts/quests/quest_betweenarock/osrs243/) and docs/quests/between_a_rock.md.
 -- Tier 1.
 --
 -- Real prerequisite (betweenarock_shared.rs2's own `dwarfrock_real_prereqs_met`)
@@ -884,7 +884,7 @@ return {
         -- the presses go round the copies the landing's walkable area touches
         -- (static collision, maps/m36_77.jl2), nearest first, each pressed by
         -- its own tile: stay on a rock until it pays or stops answering.
-        -- Only the goldrock1 copies: skill_mining/configs/mine.dbrow:80-90 maps
+        -- Only the goldrock1 copies: skill_mining/osrs243/mine.dbrow:80-90 maps
         -- goldrock2 to perfect_gold_ore (Family Crest's Witchaven rocks), which
         -- the flame's inv_total(inv, gold_ore) (betweenarock_realm.rs2:151,172)
         -- does not count -- OPEN content bug: half the realm's rocks pay the

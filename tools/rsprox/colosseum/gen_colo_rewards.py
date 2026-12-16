@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate minigame_colosseum/scripts/colosseum_reward_tables.rs2 from the
+"""Generate minigame_colosseum/osrs243/colosseum_reward_tables.rs2 from the
 pinned wiki chest page (tools/rsprox/colosseum/colo_wiki_rewards.py).
 
     python3 tools/rsprox/colosseum/gen_colo_rewards.py
@@ -11,8 +11,12 @@ from fractions import Fraction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from colo_wiki_rewards import tables, ROOT  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
-OUT = os.path.join(ROOT, "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_colosseum/scripts/colosseum_reward_tables.rs2")
+# the file osrs243's script list names
+OUT = world_lists.path(os.path.join(ROOT, "OSRS-Content", "osrs-content"), "osrs243",
+                       "minigames/minigame_colosseum/colosseum_reward_tables.rs2")
 OBJ = {
     "Sunfire splinters": "sunfiresplinter", "Rune platebody": "rune_platebody", "Death rune": "deathrune",
     "Chaos rune": "chaosrune", "Steel cannonball": "mcannonball", "Rune kiteshield": "rune_kiteshield",

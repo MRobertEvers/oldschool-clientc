@@ -97,7 +97,7 @@
 --     quest_blackarmgang.rs2 [label,unlock_weaponstore_door] after seam
 --     matthew-mbp-m4-b58-seam1 item b) and the fai_varrock_ladder 3252,3384.
 --   * Ladders and stairs here have no maplink row, so ~climb moves +/-1
---     level on the PLAYER's own tile (ladders_stairs/scripts/ladders.rs2):
+--     level on the PLAYER's own tile (ladders_stairs/osrs243/ladders.rs2):
 --     each climb walks to a stand tile whose other floor is open.
 
 return {
@@ -229,7 +229,7 @@ return {
         end
 
         -- A ladder or staircase with no maplink row: ~climb moves the player
-        -- +/-1 level on the tile he STANDS on (ladders_stairs/scripts/
+        -- +/-1 level on the tile he STANDS on (ladders_stairs/osrs243/
         -- ladders.rs2 [proc,climb]), so walk to a stand tile whose other floor
         -- is open, click that copy, wait for the level to change, then grade
         -- the landing.

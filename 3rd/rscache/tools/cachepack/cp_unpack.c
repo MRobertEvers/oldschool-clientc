@@ -4,6 +4,7 @@
 #include "cp_order.h"
 #include "cp_text.h"
 #include "cp_unpack.h"
+#include "rscache_treehome.h"
 #include "cp_organize.h"
 #include "cp_merge.h"
 #include "cp_assets.h"
@@ -2088,32 +2089,17 @@ cp_check_base_identity(const char* srcdir, const char* base_dir)
 }
 
 void
-cp_layout_rev_root(
-    char* out,
-    size_t size,
-    const char* rev)
-{
-    int n;
-
-    assert(out);
-    assert(rev);
-    n = snprintf(out, size, "server/scripts/%s/", rev);
-    assert(n > 0);
-    assert((size_t)n < size);
-}
-
-void
 cp_layout_dump_dir(
     char* out,
     size_t size,
     const char* rev)
 {
-    char root[256];
+    char dir[256];
     int n;
 
     assert(out);
-    cp_layout_rev_root(root, sizeof(root), rev);
-    n = snprintf(out, size, "%s_unpack/", root);
+    RSCache_TreeUnpackDir(rev, dir, sizeof(dir));
+    n = snprintf(out, size, "%s/", dir);
     assert(n > 0);
     assert((size_t)n < size);
 }
@@ -2136,22 +2122,22 @@ cp_layout_dump_file(
     assert((size_t)n < size);
 }
 
-const char*
-cp_layout_home_folder(
+int
+cp_layout_home_split(
     const char* home,
     const char* rev,
-    int* length)
+    char* folder,
+    size_t folder_size,
+    char* file,
+    size_t file_size)
 {
-    char root[256];
-    const char* folder;
-    const char* cut;
+    const char* worlds[1];
+    char world[256];
 
     assert(home);
-    assert(length);
-    cp_layout_rev_root(root, sizeof(root), rev);
-    assert(strncmp(home, root, strlen(root)) == 0);
-    folder = home + strlen(root);
-    cut = strstr(folder, "/configs/");
-    *length = cut ? (int)(cut - folder) : (int)strlen(folder);
-    return folder;
+    assert(rev);
+    worlds[0] = rev;
+    if( RSCache_TreeIsDump(home) )
+        return 0;
+    return RSCache_TreeSplit(home, worlds, 1, folder, folder_size, world, sizeof(world), file, file_size) ? 1 : 0;
 }

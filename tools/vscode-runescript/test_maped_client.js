@@ -35,7 +35,7 @@ function str(text) {
   const rows = Buffer.alloc(4);
   rows.writeUInt32LE(2, 0);
   const body = Buffer.concat([head, str('the compile failed'), rows,
-    str('server/scripts/torirs/a/scripts/a.rs2:12: unknown proc ~x'), str('a warning line')]);
+    str('scripts/a/torirs/a.rs2:12: unknown proc ~x'), str('a warning line')]);
   const job = client.decodeSubmit(body);
   check(job && job.id === 7 && job.nonce === 1234 && job.state === 4 && job.outcome === 3 && job.generation === 9,
     'FACT_SUBMIT decodes its words');

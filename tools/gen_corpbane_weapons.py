@@ -28,11 +28,6 @@ import home_blocks
 
 SRC = "docs/bosses/wiki/Corpbane_weapons.wiki"
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
-DEST_REL = ("server/scripts/osrs243/bosses/boss_corp/configs/"
-            "corpbane.generated.enum")
-# Replaced by main() from --content; the default spells the same path as before.
-DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)
-
 HEADER = """// Corpbane weapons -- GENERATED, do not hand-edit.
 //
 // Written by tools/gen_corpbane_weapons.py from the pinned wiki. Hand edits
@@ -77,20 +72,12 @@ def render(names):
 
 
 
-def from_cwd(path):
-    """`path` relative to the working directory when it is under it, so a
-    --content naming the default tree absolutely prints what it always did."""
-    rel = os.path.relpath(path)
-    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--content", default=DEFAULT_CONTENT,
                     help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
-    global DEST
-    DEST = from_cwd(os.path.join(args.content, DEST_REL))
 
     names = parse(SRC)
     spears = [n for n in names if "spear" in n.lower()]

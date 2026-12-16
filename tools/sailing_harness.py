@@ -18,6 +18,11 @@ import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+# sscompile's output for the osrs243 world (its pack revconfig's [sources] scripts)
+SCRIPTS_OUT = CONTENT / world_lists.scripts_out(str(CONTENT), "osrs243")
 DEFAULT_SESSION = Path("/tmp") / f"3draster-sailing-{os.getuid()}"
 POLL_SECONDS = 0.002
 
@@ -217,7 +222,7 @@ class Session:
             "TORIRSSERVER_SAVES": str(saves),
             "TORIRSSERVER_REV": "osrs239",
             "TORIRSSERVER_CONTENT": str(ROOT / "OSRS-Content/osrs-content"),
-            "TORIRSSERVER_SCRIPTS": str(ROOT / "OSRS-Content/osrs-content/server/scripts/build"),
+            "TORIRSSERVER_SCRIPTS": str(SCRIPTS_OUT),
             "TORIRS_STDERR_UNBUFFERED": "1",
             "TORIRS_NET_CHEAT": (
                 "setting 18314 50;setlevel sailing 99;setlevel construction 99;"

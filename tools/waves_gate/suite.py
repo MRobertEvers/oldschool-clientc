@@ -15,11 +15,14 @@ gate script with the same argv.
 Test ids are `<game>_<unit>`: `inferno_nibblers`, `inferno_zuk`,
 `colosseum_sol_heredit`. The publish subdirectory is the id split at its first
 `_` (quest_list.suite_publish_subdir), so a PASS lands under
-selftest/minigames/<game>/<unit>/play/.
+selftest/osrs243/minigames/<game>/<unit>/play/.
 """
 
 import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import content_layout  # noqa: E402  (tools/content_layout.py)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -27,11 +30,10 @@ QUEST_GATE_DIR = os.path.join(REPO_ROOT, "tools", "quest_gate")
 WAVES_TESTS_DIR = os.path.join(REPO_ROOT, "test", "waves")
 QUEST_TESTS_DIR = os.path.join(REPO_ROOT, "test", "quests")
 QUEUE_TSV_PATH = os.path.join(QUEST_TESTS_DIR, "QUEUE.tsv")
-# A passing unit's ledger and shots: selftest/minigames/<game>/<unit>/play/
+# A passing unit's ledger and shots: selftest/osrs243/minigames/<game>/<unit>/play/
 # (quest_list.suite_publish_subdir: inferno_nibblers -> inferno/nibblers).
-WAVES_PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
-                                 "osrs243",
-                                 "selftest", "minigames")
+WAVES_PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", content_layout.EVIDENCE,
+                                 "osrs243", "minigames")
 # The games a wave id may name (docs/WAVES_ORCHESTRATOR.md section 1).
 GAMES = ("inferno", "colosseum")
 

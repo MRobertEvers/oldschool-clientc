@@ -47,6 +47,7 @@ import sys
 
 import config_text
 import name_ids
+import world_lists
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -135,25 +136,21 @@ class Block:
         self.body = []
 
 
-def parse_tree(scripts_dir):
-    """Every `[kind,subject]` block in the tree, with its body lines."""
+def parse_tree(tree):
+    """Every `[kind,subject]` block of the scripts the tree's worlds' lists name
+    (tools/world_lists.py), with its body lines."""
     blocks = []
-    for root, _dirs, files in os.walk(scripts_dir):
-        if os.path.basename(root) == "build":
-            continue
-        for fn in sorted(files):
-            if not fn.endswith(".rs2"):
-                continue
-            path = os.path.join(root, fn)
-            cur = None
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                for n, raw in enumerate(fh, 1):
-                    m = TRIGGER_RE.match(raw.rstrip("\n"))
-                    if m:
-                        cur = Block(m.group(1), m.group(2), m.group(3), path, n)
-                        blocks.append(cur)
-                    elif cur is not None:
-                        cur.body.append(raw.rstrip("\n"))
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        path = os.path.join(tree, rel)
+        cur = None
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for n, raw in enumerate(fh, 1):
+                m = TRIGGER_RE.match(raw.rstrip("\n"))
+                if m:
+                    cur = Block(m.group(1), m.group(2), m.group(3), path, n)
+                    blocks.append(cur)
+                elif cur is not None:
+                    cur.body.append(raw.rstrip("\n"))
     return blocks
 
 
@@ -177,13 +174,12 @@ def resolve_body(block, labels, seen=None):
 
 
 def run(tree, report):
-    scripts = os.path.join(tree, "server", "scripts")
     npc_pack = load_pack(os.path.join(tree, "pack", "osrs243", "npc.pack"))
     cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
     npc_cat = load_npc_categories(tree)
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
 
-    blocks = parse_tree(scripts)
+    blocks = parse_tree(tree)
     # Both kinds, because resolve_body follows both. A proc and a label cannot
     # share a name in this grammar, so one dict is safe.
     labels = {b.subject: b for b in blocks if b.kind in ("label", "proc")}

@@ -19,7 +19,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #
 #   make -C src maped-script-check TORIRSSERVER_CONTENT_DIR=<tree> MAPED_CHECK_DIR=<live>/check
 #       maped_script_check (editor/builder/builder_ssc_main.c): the builders'
-#       stage of server/scripts under MAPED_CHECK_DIR/scripts, the server's
+#       stage of the tree's server scripts under MAPED_CHECK_DIR/scripts, the server's
 #       unsaved script documents (MAPED_CHECK_DIR/puts) over it, sscompile,
 #       one `<file>:<line>: [warning: ]<message>` line per diagnostic and a
 #       `check: ...` summary. Nothing is written in the content tree (the
@@ -27,8 +27,8 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #
 #   [MAPED_PACK_REVCONFIG=<world>]: on a world (MAPED_WORLD, live-editor.mk)
 #       Check compiles what the world compiles -- pack/<world>/script.packsources
-#       against the name tables torirsserver-scripts-<world> uses -- not the
-#       tree's walk of server/scripts, which never enters a `.revision` folder
+#       against the name tables torirsserver-scripts-<world> uses -- not a
+#       walk of the tree's folders, which never entered a world's own folder
 #       and so checked none of the world's own or editor-made scripts.
 # The lists check (editor/editor_host_local.c, Editor_HostListsCheck) and what
 # that file needs, linked into the tool as test-editor-lists links them.

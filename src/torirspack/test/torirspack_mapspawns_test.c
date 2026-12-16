@@ -288,7 +288,7 @@ write_world(void)
 
     /* The list's order is the load order; the files it does not name
      * (notes.txt, .hidden/h.spawn) are not read. */
-    put("t/server/scripts/a/m50_50.spawn",
+    put("t/scripts/a/w/m50_50.spawn",
         "// the generated square\n"
         "==== NPC ====\n"
         "man          3200 3200 0\n"
@@ -297,14 +297,14 @@ write_world(void)
         "\n"
         "==== OBJ ====\n"
         "bones        3205 3205 0 5\n");
-    put("t/server/scripts/a/sub/x.spawn",
+    put("t/scripts/a/w/sub/x.spawn",
         "==== NPC event=fest ====\n"
         "guard        3201 3201 0\n"
         "man          3202 3200 1\n"
         "==== OBJ ====\n"
         "bones        3205 3205 0\n"
         "coins        3205 3205 0 100\n");
-    put("t/server/scripts/b.spawn",
+    put("t/scripts/b/w/b.spawn",
         "==== NPC ====\n"
         "hans         3200 3264 0\n"
         "#1           3203 3203 0\n"
@@ -313,15 +313,15 @@ write_world(void)
         "man          3204 3204 0\n"
         "==== NPC event=fest ====\n"
         "guard        3206 3206 0\n");
-    put("t/server/scripts/notes.txt", "==== NPC ====\nnobody 1 1 0\n");
-    put("t/server/scripts/.hidden/h.spawn", "==== NPC ====\nnobody 1 1 0\n");
+    put("t/scripts/a/w/notes.txt", "==== NPC ====\nnobody 1 1 0\n");
+    put("t/scripts/a/w/.hidden/h.spawn", "==== NPC ====\nnobody 1 1 0\n");
     put("t/world1/l.spawn", "==== NPC event=worldfest ====\nhans 3210 3210 0\n");
     put("t/world2/l.spawn", "==== NPC ====\nman 3211 3211 0\n");
     put("t/pack/w/spawn.packsources",
         "// the world's spawn files, in load order\n"
-        "server/scripts/a/m50_50.spawn\n"
-        "server/scripts/a/sub/x.spawn\n"
-        "server/scripts/b.spawn\n"
+        "scripts/a/w/m50_50.spawn\n"
+        "scripts/a/w/sub/x.spawn\n"
+        "scripts/b/w/b.spawn\n"
         "world1/l.spawn\n"
         "world2/l.spawn\n");
 }
@@ -412,9 +412,9 @@ test_collect_and_build(void)
     CHECK(text.file_count == 5);
     if( text.file_count == 5 )
     {
-        CHECK(strcmp(text.files[0].path, "server/scripts/a/m50_50.spawn") == 0);
-        CHECK(strcmp(text.files[1].path, "server/scripts/a/sub/x.spawn") == 0);
-        CHECK(strcmp(text.files[2].path, "server/scripts/b.spawn") == 0);
+        CHECK(strcmp(text.files[0].path, "scripts/a/w/m50_50.spawn") == 0);
+        CHECK(strcmp(text.files[1].path, "scripts/a/w/sub/x.spawn") == 0);
+        CHECK(strcmp(text.files[2].path, "scripts/b/w/b.spawn") == 0);
         CHECK(strcmp(text.files[3].path, "world1/l.spawn") == 0);
         CHECK(strcmp(text.files[4].path, "world2/l.spawn") == 0);
         CHECK(text.files[1].npc_first == 2 && text.files[1].npc_count == 1);
@@ -482,13 +482,13 @@ test_list(void)
         const char* text;
         const char* says;
     } bad[] = {
-        { "server/scripts/b.spawn\nserver/scripts/a/\n",
-          "spawn.packsources:2: \"server/scripts/a/\" names a folder" },
-        { "server/scripts/b.spawn\nserver/scripts/a/m50_50.spawn -> world1/l.spawn\n",
-          "spawn.packsources:2: `server/scripts/a/m50_50.spawn -> world1/l.spawn` swaps one file" },
-        { "server/scripts/b.spawn\nserver/scripts/a/m.rs2\n", "is not a .spawn file" },
-        { "server/scripts/b.spawn\n// again\nserver/scripts/b.spawn\n",
-          "spawn.packsources:3: server/scripts/b.spawn is named twice (first on line 1)" },
+        { "scripts/b/w/b.spawn\nscripts/a/w/\n",
+          "spawn.packsources:2: \"scripts/a/w/\" names a folder" },
+        { "scripts/b/w/b.spawn\nscripts/a/w/m50_50.spawn -> world1/l.spawn\n",
+          "spawn.packsources:2: `scripts/a/w/m50_50.spawn -> world1/l.spawn` swaps one file" },
+        { "scripts/b/w/b.spawn\nscripts/a/w/m.rs2\n", "is not a .spawn file" },
+        { "scripts/b/w/b.spawn\n// again\nscripts/b/w/b.spawn\n",
+          "spawn.packsources:3: scripts/b/w/b.spawn is named twice (first on line 1)" },
     };
     struct Loaded l;
     struct ToriRSMapSpawns text;
@@ -544,9 +544,9 @@ refused(
     char rel[64];
     int ok;
 
-    snprintf(rel, sizeof(rel), "bad/server/scripts/bad.spawn");
+    snprintf(rel, sizeof(rel), "bad/scripts/bad/w/bad.spawn");
     put(rel, text);
-    put("bad/spawn.packsources", "server/scripts/bad.spawn\n");
+    put("bad/spawn.packsources", "scripts/bad/w/bad.spawn\n");
     snprintf(content, sizeof(content), "%s/bad", g_dir);
     snprintf(list, sizeof(list), "%s/spawn.packsources", content);
     memset(&errors, 0, sizeof(errors));

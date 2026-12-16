@@ -46,6 +46,9 @@ import re
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 RACY_S = 2.0
 WALL_SHAPES = (0, 2, 3, 9)
 SYMBOL_SHAPES = (10, 11, 22)
@@ -140,20 +143,14 @@ def identity_squares(content, rev):
 
 def loc_files(content, rev, world):
     """The loc record files the world builds from: what pack/<world>/
-    loc.packsources names (the revision's homes and its dump, then the world's
-    own), in list order; each with whether it is the world's own (configs/
-    <world>/ or server/scripts/<world>/): a world's record states the type whole
-    and replaces the revision's. Nothing is globbed."""
-    out = []
-    with open(os.path.join(content, "pack", world or rev, "loc.packsources"), encoding="utf-8") as f:
-        for line in f:
-            rel = line.strip()
-            if not rel or rel.startswith(("//", ";", "#")):
-                continue
-            own = bool(world) and (rel.startswith("configs/%s/" % world) or
-                                   rel.startswith("server/scripts/%s/" % world))
-            out.append((os.path.join(content, rel), own))
-    return out
+    loc.packsources names (the revision's homes, then the world's own), in list
+    order; each with whether it is the world's own -- a file the revision's
+    list (pack/<rev>/loc.packsources) does not name: a world's record states
+    the type whole and replaces the revision's. Nothing is globbed, and no
+    folder decides (tools/world_lists.py)."""
+    base = set(world_lists.listed(content, rev, "loc")) if world and world != rev else set()
+    return [(os.path.join(content, rel), bool(world) and rel not in base)
+            for rel in world_lists.listed(content, world or rev, "loc")]
 
 
 def symbol_locs(content, rev, world):

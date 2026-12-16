@@ -2,7 +2,8 @@
 """Generate the shooting-star landing sites from the pinned wiki page.
 
 Reads   docs/shooting_stars/sources/Shooting_Stars.wiki
-Writes  OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_shootingstars/configs/star_sites.enum
+Writes  the osrs243 world's star_sites.enum (minigames/game_shootingstars), the
+        file pack/osrs243/enum.packsources names
 
 The wiki lists every landing site as a map pin —
 `{{Map|mtype=pin|X,Y|...|title=<region>|desc=<place>}}` — which is a table, not
@@ -23,13 +24,13 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import world_lists  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs", "shooting_stars", "sources", "Shooting_Stars.wiki")
-OUT = os.path.join(
-    ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "minigames",
-    "game_shootingstars", "configs", "star_sites.enum",
-)
+CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+# The output, found by the world's list (tools/world_lists.py).
+OUT_SPEC = "minigames/game_shootingstars/star_sites.enum"
 
 PIN = re.compile(
     r"\{\{Map\|mtype=pin\|(\d{3,5}),(\d{3,5})\|[^}]*?title=([^|}]*)[^}]*?desc=([^|}]*)"
@@ -92,6 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    OUT = world_lists.path(CONTENT, "osrs243", OUT_SPEC)
 
     sites = collect()
     rendered = render(sites)
@@ -109,7 +111,6 @@ def main():
         print("gen_star_sites: up to date")
         return 0
 
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as handle:
         handle.write(rendered)
     print("gen_star_sites: %d landing site(s) -> %s" % (len(sites), os.path.relpath(OUT, ROOT)))

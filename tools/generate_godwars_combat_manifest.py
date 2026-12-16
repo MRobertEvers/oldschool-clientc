@@ -20,6 +20,7 @@ from pathlib import Path, PurePosixPath
 
 import config_text
 import home_blocks
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,17 +33,23 @@ HEADER = ROOT / "src/torirsserver/torirs_server_gwd_manifest.gen.h"
 def set_content(content: Path) -> None:
     """Point every content path at `content` (--content; default the tree
     beside this repository's root)."""
-    global CONTENT, SCRIPTS, GWD, OUT, SPAWNS
+    global CONTENT, OUT
     CONTENT = content
-    SCRIPTS = CONTENT / "server/scripts"
-    GWD = SCRIPTS / "osrs243/areas/area_godwars"
     OUT = CONTENT / "wiki/godwars_combat_manifest.csv"
-    SPAWNS = [
-        SCRIPTS / "osrs243/areas/world/configs/m44_82.spawn",
-        SCRIPTS / "osrs243/areas/world/configs/m44_83.spawn",
-        SCRIPTS / "osrs243/areas/world/configs/m45_82.spawn",
-        SCRIPTS / "osrs243/areas/world/configs/m45_83.spawn",
-    ]
+
+
+# The osrs243 files this reads, found by the world's lists (tools/world_lists.py).
+SPAWN_SPECS = [
+    "areas/world/m44_82.spawn",
+    "areas/world/m44_83.spawn",
+    "areas/world/m45_82.spawn",
+    "areas/world/m45_83.spawn",
+]
+GWD_NPC_SPEC = "areas/area_godwars/godwars.npc"
+
+
+def listed(spec: str) -> Path:
+    return Path(world_lists.path(str(CONTENT), "osrs243", spec))
 
 
 def shown(path: Path) -> str:
@@ -256,7 +263,7 @@ def merge_block(merged: dict[str, str], param_keys: set[str], entries) -> None:
 
 def roster() -> tuple[list[str], Counter[str]]:
     counts: Counter[str] = Counter()
-    for path in SPAWNS:
+    for path in map(listed, SPAWN_SPECS):
         for raw in path.read_text().splitlines():
             line = raw.strip()
             if not line or line.startswith("//") or line.startswith("["):
@@ -388,9 +395,9 @@ def build_rows() -> list[dict[str, str]]:
     # Every npc file osrs243's list names (the export and its layers before
     # `cachepack organize`, the homes and the dump after), God Wars' own file
     # last as before.
-    gwd_npc = GWD / "configs/godwars.npc"
-    listed = [CONTENT / rel for rel in home_blocks.listed(str(CONTENT), "osrs243", "npc")]
-    for path in [p for p in listed if p.resolve() != gwd_npc.resolve()] + [gwd_npc]:
+    gwd_npc = listed(GWD_NPC_SPEC)
+    npc_files = [CONTENT / rel for rel in home_blocks.listed(str(CONTENT), "osrs243", "npc")]
+    for path in [p for p in npc_files if p.resolve() != gwd_npc.resolve()] + [gwd_npc]:
         for name, entries in read_blocks(path).items():
             merge_block(params[name], param_keys[name], entries)
     # A record states every field (no absent ones): `null` is the stated "none"
@@ -400,7 +407,8 @@ def build_rows() -> list[dict[str, str]]:
             if p.get(key) == "null":
                 del p[key]
 
-    rs2_sources = [(p, p.read_text(errors="replace")) for p in SCRIPTS.rglob("*.rs2")]
+    rs2_sources = [(p, p.read_text(errors="replace"))
+                   for p in (CONTENT / rel for rel in world_lists.files(str(CONTENT), None, (".rs2",)))]
     rs2_text = "\n".join(text for _, text in rs2_sources)
     rs2_bindings = binding_files(rs2_sources)
     attack_counts = exact_bindings("ai_opplayer2", rs2_text)

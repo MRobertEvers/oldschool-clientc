@@ -36,6 +36,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
+
 FAILS = []
 REV = "osrs243"
 WORLD = "fxw"
@@ -194,7 +197,7 @@ def whole_block(t, name, stated=None):
 
 def rev_home(t):
     """Where the revision keeps type t's records."""
-    return "server/scripts/%s/areas/area_fx/configs/fx.%s" % (REV, t)
+    return content_layout.home("areas/area_fx", REV, "fx.%s" % t)
 
 
 def table_text(world, t, lines):
@@ -255,9 +258,9 @@ def build_tree(cp, work):
     for t, _g, records in TYPES:
         body = "".join(whole(t, name, stated) for name, stated in records)
         table = "".join("%d=%s\n" % (i, n) for i, (n, _s) in enumerate(records))
-        write(os.path.join(src, "configs", REV, "all." + t), body)
+        write(os.path.join(src, content_layout.home("fx", REV, "all." + t)), body)
         write(os.path.join(src, "pack", REV, "%s.pack" % t), table)
-        write(os.path.join(src, "pack", REV, "%s.packsources" % t), "configs/%s/all.%s\n" % (REV, t))
+        write(os.path.join(src, "pack", REV, "%s.packsources" % t), content_layout.home("fx", REV, "all." + t) + "\n")
         # the revision's id tables: an unpack keeps the names it finds
         write(os.path.join(root, "pack", REV, "%s.pack" % t),
               table_text(REV, t, ["%d=%s" % (i, n) for i, (n, _s) in enumerate(records)]))
@@ -273,7 +276,7 @@ def build_tree(cp, work):
         "the cache's group statements")
     write(os.path.join(root, "pack", REV, "2_configs.groups"), read(os.path.join(old, "pack", REV, "2_configs.groups")))
     write(os.path.join(root, "meta.ini"), meta)
-    dump = "server/scripts/%s/_unpack" % REV
+    dump = content_layout.unpack_dir(REV)
     revconfig(root, REV, False)
     # The cache as an exact build states it (the text-packed one stores its
     # containers otherwise; Jagex's cache is what an exact build reproduces,
@@ -372,9 +375,9 @@ def main():
         # 1. arbitrary paths, every type
         def where(t, world):
             if t == "loc":
-                return "server/scripts/areas/area_fx/%s/fx.loc" % world   # an area folder of the world
+                return content_layout.home("areas/area_fx", world, "fx.loc")   # an area folder of the world
             if t == "npc":
-                return "server/scripts/osrs1/odd/place/mobs.npc"         # another world's folder
+                return content_layout.home("odd/place", "osrs1", "mobs.npc")   # another world's folder
             if t == "obj":
                 return "models/%s/items.obj" % world                      # an asset folder
             return "anywhere/%s/%s/x.%s" % (world, t, t)

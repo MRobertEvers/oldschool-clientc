@@ -1,8 +1,8 @@
 """Reading cachepack config text: `[name]` blocks of `key=value` lines.
 
-The content tree's config text (rank 0 `configs/osrs243/all.<type>`, a world's own
-records `configs/<world>/*.<type>`, and the rank-1
-`server/scripts/**/configs/*.<type>` overlays) states every key of a record. A key the record does not set is written with a
+The content tree's config text (the record files each world's lists name,
+pack/<world>/<type>.packsources: a feature's `scripts/<feature>/<world>/*.<type>`)
+states every key of a record. A key the record does not set is written with a
 MARKER instead of being left out:
 
     name=default      the field is ABSENT -- exactly as if the line were missing
@@ -328,7 +328,7 @@ def complete_block(kind, lines, src, rev="osrs239", cachepack=None):
 def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
     """`text` (a whole config file of `kind`) with every NEW record completed:
     `key=default` appended for each key the block does not state. A block whose
-    name the cache already holds (`configs/osrs243/all.<kind>.compack`) is an overlay and
+    name the cache already holds (`pack/osrs243/<kind>.pack`) is an overlay and
     stays partial, as an overlay may. Generators pass their output through this
     before writing it, so a regenerated file is the file the tree keeps."""
     cache_names = set()
@@ -385,8 +385,8 @@ def completed(path, text, src=None):
         here = os.path.abspath(str(path))
         while here != os.path.dirname(here):
             here = os.path.dirname(here)
-            if os.path.isdir(os.path.join(here, "configs")) and \
-                    os.path.isdir(os.path.join(here, "server")):
+            if os.path.isfile(os.path.join(here, "meta.ini")) and \
+                    os.path.isdir(os.path.join(here, "pack")):
                 src = here
                 break
         assert src, "no content tree above %s" % path
@@ -504,7 +504,7 @@ def value_int(type_word_, text, names=None):
 # ---- params: `param=<name>,<value>` ------------------------------------
 #
 # Every param line, rank 0 and rank 1 alike, is LostCity's two-field form. The
-# value's kind is the PARAM's declared type (`type=` in `configs/osrs243/all.param`, a
+# value's kind is the PARAM's declared type (`type=` in osrs243's param records, a
 # word), not a column of the line: a string param's value is the text after the
 # first comma, commas and all; every other value is spelled by its type
 # (value_int).
@@ -587,7 +587,7 @@ def read_id_map(path, encoding="utf-8"):
 class Names:
     """Record names -> ids for one content tree (`.../osrs-content`).
 
-    A config type resolves through `configs/osrs243/all.<kind>.compack`; `stat` through
+    A config type resolves through `pack/osrs243/<kind>.pack`; `stat` through
     `pack/<rev>/stat.pack`; `category` through `pack/<rev>/category.pack`; a
     component `interface:child` through `pack/<rev>/3_interfaces.pack` and
     `interfaces/<interface>.compack` -- the same sources cachepack spells them

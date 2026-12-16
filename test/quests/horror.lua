@@ -343,7 +343,7 @@ return {
         local _, jr_detail = t.exec("killDagannoth.dead", t.npc.await_dead_engaged, 400, 30, { eat = { item = "shark", below = 40 } })
         -- Margin (brief: lowest hp >= a quarter of max AND food left). No horror .rs2 or gunnjorn.rs2
         -- branches on the combat level the setup's Magic 60 / Defence 60 / Hitpoints 99 stage
-        -- (grep combat_level quest_horror area_barbarian_outpost/scripts/gunnjorn.rs2 -> nothing).
+        -- (grep combat_level quest_horror area_barbarian_outpost/osrs243/gunnjorn.rs2 -> nothing).
         local jr_low = tonumber(string.match(tostring(jr_detail), "lowest hp (%d+)/") or "")
         local _, sharks_after_jr = t.inv.count("shark")
         t.check("killDagannoth.margin", jr_low ~= nil and jr_low >= 25 and sharks_after_jr >= 1,

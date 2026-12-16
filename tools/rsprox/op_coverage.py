@@ -38,8 +38,13 @@ ROOT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
 import home_blocks  # noqa: E402  (tools/home_blocks.py)
-SCR = os.path.join(ROOT, "server", "scripts")
+import world_lists  # noqa: E402  (tools/world_lists.py)
 ARCHIVE = os.path.expanduser("~/.rsprox-index-cache/home-default/.rsprox/binary/archive")
+def tree_files(ext):
+    """The `ext` files the tree's worlds' lists name (tools/world_lists.py)."""
+    return [os.path.join(ROOT, p) for p in world_lists.files(ROOT, None, (ext,))]
+
+
 HDR = re.compile(r"^\[([a-z_]+?)([0-9]|u|t)?,([^\]]+)\]", re.M)
 
 
@@ -85,7 +90,7 @@ class Tree:
                 self.cats[i.strip()] = n.strip()
         self.files = collections.defaultdict(set)  # (trigger, subject) -> files
         self.text = {}
-        for p in glob.glob(os.path.join(SCR, "**", "*.rs2"), recursive=True):
+        for p in tree_files(".rs2"):
             t = open(p, encoding="utf-8", errors="replace").read()
             self.text[p] = t
             for m in HDR.finditer(t):
@@ -143,7 +148,7 @@ def placements(tree):
                     placed["loc"][idname["loc"].get(int(line.split(":")[1].split()[0]), "?")] += 1
                 except ValueError:
                     pass
-    for p in glob.glob(os.path.join(SCR, "**", "*.spawn"), recursive=True):
+    for p in tree_files(".spawn"):
         sec = None
         for line in open(p, encoding="utf-8", errors="replace"):
             if line.startswith("===="):

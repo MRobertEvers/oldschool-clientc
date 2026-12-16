@@ -14,6 +14,7 @@ import json
 import os
 import shutil
 import socket
+import subprocess
 import sys
 import tempfile
 import time
@@ -21,9 +22,12 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(HERE))
 import websession  # noqa: E402
+from content_layout import folder, home  # noqa: E402  (fixtures in the tree's layout)
 
 TOKEN = "t0ken-for-tests"
+BP_FILE = home("feature", "torirs", "a.rs2")
 
 
 def make_tree(root, worlds=("torirs", "osrs243")):
@@ -35,12 +39,12 @@ def make_tree(root, worlds=("torirs", "osrs243")):
         os.makedirs(os.path.join(root, "revconfig", w))
         with open(os.path.join(root, "revconfig", w, "client_revconfig_%s.ini" % w), "w") as f:
             f.write("[pack]\nrevconfig = pack_revconfig_%s.ini\n" % w)
-        os.makedirs(os.path.join(content, "server", "scripts", w, "feature", "scripts"))
-        with open(os.path.join(content, "server", "scripts", w, "feature", "scripts", "a.rs2"), "w") as f:
+        os.makedirs(os.path.join(content, folder("feature", w)))
+        with open(os.path.join(content, home("feature", w, "a.rs2")), "w") as f:
             f.write("[proc,a]\n")
     with open(os.path.join(content, "pack", "torirs", "script.packsources"), "w") as f:
-        f.write("// the world\nserver/scripts/osrs243/other/b.constant\n"
-                "server/scripts/torirs/feature/scripts/a.rs2\nserver/scripts/torirs/other/a.rs2\n")
+        f.write("// the world\n%s\n%s\n%s\n" % (home("other", "osrs243", "b.constant"),
+                                                 home("feature", "torirs", "a.rs2"), home("other", "torirs", "a.rs2")))
     os.makedirs(os.path.join(root, "build-web"))
     with open(os.path.join(root, "build-web", "index.html"), "w") as f:
         f.write("<!doctype html>page")
@@ -144,13 +148,42 @@ class CompileSet(unittest.TestCase):
         try:
             content = make_tree(root)
             got = websession.compile_set(content, "torirs")
-            self.assertEqual(got["files"], ["server/scripts/torirs/feature/scripts/a.rs2",
-                                            "server/scripts/torirs/other/a.rs2"])
+            self.assertEqual(got["files"], sorted([home("feature", "torirs", "a.rs2"),
+                                                   home("other", "torirs", "a.rs2")]))
             with open(os.path.join(content, "pack", "torirs", "script.packsources"), "a") as f:
-                f.write("server/scripts/osrs243/\n")
+                f.write(folder("other", "osrs243") + "/\n")
             got = websession.compile_set(content, "torirs")
             self.assertEqual(got["files"], [])
-            self.assertIn("pack/torirs/script.packsources:5: \"server/scripts/osrs243/\" is the old form", got["error"])
+            self.assertIn("pack/torirs/script.packsources:5: \"%s/\" is the old form" % folder("other", "osrs243"),
+                          got["error"])
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+
+class Changes(unittest.TestCase):
+    """The Changes panel's rows: the world's own folders and every file its
+    lists name that git HEAD does not hold, wherever that file is."""
+
+    def test_the_listed_files_and_the_world_folders(self):
+        root = tempfile.mkdtemp(prefix="websession_ch_")
+        try:
+            content = make_tree(root)
+            git = ["git", "-C", content, "-c", "user.name=t", "-c", "user.email=t@t"]
+            subprocess.run(git + ["init", "-q"], check=True)
+            subprocess.run(git + ["add", "-A"], check=True)
+            subprocess.run(git + ["commit", "-q", "-m", "tree"], check=True)
+            for rel in (home("feature", "torirs", "a.rs2"),      # torirs' list names it
+                        home("feature", "osrs243", "a.rs2"),     # no torirs list names it
+                        "pack/torirs/pack_revconfig_torirs.ini", "maps/torirs/m50_50.jm2", "maps/osrs243/m1_1.jm2"):
+                os.makedirs(os.path.dirname(os.path.join(content, rel)), exist_ok=True)
+                with open(os.path.join(content, rel), "a") as f:
+                    f.write("changed\n")
+            svc = type("Svc", (), {"content_root": content})()
+            rows = asyncio.run(websession.Service.changes(svc, "torirs"))
+            self.assertEqual(sorted((r["state"], r["path"]) for r in rows),
+                             sorted([("modified", home("feature", "torirs", "a.rs2")),
+                                     ("modified", "pack/torirs/pack_revconfig_torirs.ini"),
+                                     ("new", "maps/torirs/m50_50.jm2")]))
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
@@ -240,7 +273,7 @@ class Gate(ServiceCase):
         self.assertEqual(status, 200)  # the boot root is the repository: inside it
 
     async def test_the_file_state_route_stays_in_the_content_tree(self):
-        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=server/scripts/torirs/feature/scripts/a.rs2&text=1")
+        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=%s&text=1" % home("feature", "torirs", "a.rs2"))
         self.assertEqual(status, 200)
         self.assertTrue(body["exists"])
         self.assertEqual(body["text"].replace("\r\n", "\n"), "[proc,a]\n")
@@ -249,7 +282,7 @@ class Gate(ServiceCase):
             status, _, raw = await self.http.request("GET", "/api/sessions/torirs/file?path=" + bad)
             self.assertEqual(status, 403, bad)
             self.assertNotIn(b"outside the web root", raw)
-        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=server/scripts/torirs/new.rs2")
+        status, body = await self.http.json("GET", "/api/sessions/torirs/file?path=%s" % home("feature", "torirs", "new.rs2"))
         self.assertEqual((status, body["exists"]), (200, False))
 
     async def test_a_bad_world_name_is_refused(self):
@@ -419,10 +452,10 @@ class Sessions(ServiceCase):
 
     async def test_breakpoints_are_kept_per_session(self):
         status, _, _ = await self.http.request("PUT", "/api/sessions/torirs/breakpoints",
-                                               body=b'{"server/scripts/torirs/a.rs2": [3, 1, 3, -2, "x"]}')
+                                               body=json.dumps({BP_FILE: [3, 1, 3, -2, "x"]}).encode())
         self.assertEqual(status, 200)
         status, body = await self.http.json("GET", "/api/sessions/torirs/breakpoints")
-        self.assertEqual(body, {"server/scripts/torirs/a.rs2": [1, 3]})
+        self.assertEqual(body, {BP_FILE: [1, 3]})
         status, _, _ = await self.http.request("PUT", "/api/sessions/torirs/breakpoints", body=b"[1]")
         self.assertEqual(status, 400)
 

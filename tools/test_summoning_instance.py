@@ -41,7 +41,6 @@ import torirs_extras_world as world
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks the runtime half here for a reason unrelated to instances. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree.
@@ -85,8 +84,8 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    core = (SCRIPT_LANE / "scripts/summoning_core.rs2").read_text(encoding="utf-8")
-    pet = (SCRIPT_LANE / "scripts/summoning_pet_clockwork_cat.rs2").read_text(
+    core = world.file(CONTENT, "summoning_core.rs2").read_text(encoding="utf-8")
+    pet = world.file(CONTENT, "summoning_pet_clockwork_cat.rs2").read_text(
         encoding="utf-8"
     )
     leash = core.split("[proc,summoning_familiar_leash]")[-1].split("\n[proc,")[0]

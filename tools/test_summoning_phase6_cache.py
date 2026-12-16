@@ -13,6 +13,7 @@ import config_text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import torirs_extras_world as world  # noqa: E402
+import content_layout  # noqa: E402
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -103,7 +104,8 @@ def main() -> int:
         )
         expect(result.returncode == 0,
                "cachepack could not unpack the pair's invs: " + result.stdout + result.stderr)
-        invs = unpack / "configs/osrs243/all.inv"
+        # `cachepack unpack`'s dump of the revision (content_layout.unpack_dir).
+        invs = unpack / content_layout.unpack_dir(args.rev) / "all.inv"
         names = unpack / "pack/osrs243/inv.pack"
         expect(invs.is_file() and names.is_file(), "pair client unpack omitted inv records")
         if invs.is_file() and names.is_file():

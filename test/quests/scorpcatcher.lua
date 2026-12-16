@@ -1,6 +1,6 @@
 -- Scorpion Catcher. quest_scorpcatcher's own content
--- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_scorpcatcher/,
--- areas/area_seers/scripts/{thormac,seer}.rs2): Thormac at the top of the
+-- (OSRS-Content/osrs-content/scripts/quests/quest_scorpcatcher/osrs243/,
+-- areas/area_seers/osrs243/{thormac,seer}.rs2): Thormac at the top of the
 -- Sorcerer's Tower, two Seers' visits, and three Kharid scorpions caught with
 -- a use of the cage (opnpcu) -- Taverley Dungeon's secret room, the Edgeville
 -- Monastery's upper floor and the Barbarian Outpost's prison room.
@@ -16,7 +16,7 @@
 --     cross_gate on all three crossings (in at the start, out to the
 --     monastery, back in for the outpost);
 --   * the Sorcerer's Tower: poordoor 2702,3401,0 and three ladders, each by
---     its maplink row (ladders_stairs/configs/maplink.dbrow 0_42_53_*);
+--     its maplink row (ladders_stairs/osrs243/maplink.dbrow 0_42_53_*);
 --   * Taverley Dungeon: the ladder at 2884,3397, then the strange floor
 --     (taverly_dungeon_floor_spikes_sc 2879,9813, maplink_agility.dbrow
 --     level 80) -- the ladder's 205-tile component never reaches the

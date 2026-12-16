@@ -31,6 +31,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -64,11 +67,15 @@ def main() -> int:
     parser.add_argument(
         "--scripts",
         type=Path,
-        default=REPO / "OSRS-Content/osrs-content/server/scripts/build_summoning",
+        default=None,
+        help="the scripts output (default: the torirs_extras world's, its pack revconfig's [sources] scripts)",
     )
     parser.add_argument("--manifest", type=Path, default=REPO / "manifests/manifest_osrs239.ini")
     parser.add_argument("--out", type=Path, default=REPO / "build/use-selection-clear")
     args = parser.parse_args()
+    if args.scripts is None:
+        content = REPO / "OSRS-Content/osrs-content"
+        args.scripts = content / world_lists.scripts_out(str(content), "torirs_extras")
 
     required = (
         ("client", args.client),

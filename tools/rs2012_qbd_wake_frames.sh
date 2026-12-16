@@ -37,9 +37,9 @@ mkdir -p build
 python3 - "$SEQ" <<'PY'
 import re, sys
 sys.path.insert(0, "tools")
-import config_text
-cfg = config_text.read_text(
-    "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq")
+import config_text, world_lists
+cfg = config_text.read_text(world_lists.path(
+    "OSRS-Content/osrs-content", "torirs_extras", "rs2012.seq"))
 block = re.search(rf"\[{sys.argv[1]}\]\n(.*?)(?=\n\[|\Z)", cfg, re.S).group(1)
 ids = [m.group(1) for m in re.finditer(r"frame=(\d+),(\d+)", block)]
 with open("build/wake.frames", "w", newline="\n") as f:

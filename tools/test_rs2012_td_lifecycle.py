@@ -20,16 +20,15 @@ import torirs_extras_world as world  # noqa: E402
 
 
 CONTENT = world.content()
-AREA = world.scripts(CONTENT) / "rs2012_tormented_demons"
-SCRIPT = AREA / "scripts/rs2012_td_encounter.rs2"
-CONSTANTS = AREA / "configs/rs2012_tormented_demons.constant"
-VARPS = AREA / "configs/rs2012_tormented_demons.varp"
-# The world's own copies of the official logout and death scripts
-# (pack/torirs_extras/script.packsources).
-LOGOUT = world.compiled_script(CONTENT, "player/logout.rs2")
-DEATH = world.compiled_script(CONTENT, "player/death.rs2")
+# The world's files, found by its lists (torirs_extras_world.file): the
+# official logout and death scripts or the world's own versions of them.
+SCRIPT = world.file(CONTENT, "rs2012_td_encounter.rs2")
+CONSTANTS = world.file(CONTENT, "rs2012_tormented_demons.constant")
+VARPS = world.file(CONTENT, "rs2012_tormented_demons.varp")
+LOGOUT = world.file(CONTENT, "player/logout.rs2")
+DEATH = world.file(CONTENT, "player/death.rs2")
 SOURCE_MAP = world.assets(CONTENT, "maps") / "m39_91.jl2"
-SOURCE_LOCS = world.configs(CONTENT) / "rs2012.loc"
+SOURCE_LOCS = world.file(CONTENT, "rs2012.loc")
 
 
 def block(text: str, header: str) -> str:
@@ -180,7 +179,7 @@ def main() -> None:
     # The source temple mouth (2,2527,5827) is solid floor inside a Hallowed
     # Sepulchre square in this world, so leaving and the gravestone land where
     # a death respawns (the constant's own comment: the b71 landing seam).
-    respawn = (CONTENT / "server/scripts/osrs243/player/configs/death.constant").read_text(encoding="utf-8")
+    respawn = world.file(CONTENT, "player/death.constant").read_text(encoding="utf-8")
     assert packed_coord(constants_text, "rs2012_td_outside_safe") == packed_coord(
         respawn, "respawn_coord")
 

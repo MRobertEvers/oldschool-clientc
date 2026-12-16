@@ -3,7 +3,7 @@
 contract the wire needs for them.
 
 The world pins 11 RS2012 npcs, 25000..25010 (pack/torirs_extras/npc.pack),
-each with its client record in configs/torirs_extras/rs2012.npc. The eleventh,
+each with its client record in the world's own npc records. The eleventh,
 `rs2012_qbd_prioritized_authored` (25010, "QBD_Original_Unported"), is the A/B
 npc that carries the preserved original QBD models 110660/110661
 (docs/backporting_zbuffer_models.md): it is spawned by id to compare against

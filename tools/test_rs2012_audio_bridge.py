@@ -100,9 +100,10 @@ def verify_tree(root: Path) -> None:
         require(path.stat().st_size == size, f"unexpected size for {path}")
         require(digest(path) == sha256, f"SHA-256 mismatch for {path}")
 
-    configs = world.configs(root)
+    # The world's rs2012 records: the QBD's and the Tormented Demons' files.
     seq_ids: list[int] = []
-    for line in config_text.read_lines(configs / "rs2012.seq"):
+    for line in (line for path in world.listed(root, "seq", "rs2012")
+                 for line in config_text.read_lines(path)):
         if line.startswith("sound="):
             seq_ids.append(int(line.split(",", 2)[1]))
     require(len(seq_ids) == 184, f"expected 184 sequence sound events, got {len(seq_ids)}")
@@ -114,7 +115,8 @@ def verify_tree(root: Path) -> None:
             "sequence contains an unresolved sound id")
 
     loc_ids: list[int] = []
-    for line in config_text.read_lines(configs / "rs2012.loc"):
+    for line in (line for path in world.listed(root, "loc", "rs2012")
+                 for line in config_text.read_lines(path)):
         if line.startswith("soundid=") or line.startswith("soundrandom"):
             loc_ids.append(int(line.split("=", 1)[1]))
     require(len(loc_ids) == 103 and len(set(loc_ids)) == 72,
@@ -126,7 +128,7 @@ def verify_tree(root: Path) -> None:
 
 
 def verify_authority(tree: Path) -> None:
-    session = (world.scripts(tree) / "rs2012_qbd/scripts/rs2012_qbd_session.rs2").read_text()
+    session = world.file(tree, "rs2012_qbd_session.rs2").read_text()
     awoken = session.index("midi_song(1119);")
     combat = session.index("if ($expected = 1) midi_song(1118);")
     require(awoken < combat, "QBD music dispatch order is not 1119 then 1118")

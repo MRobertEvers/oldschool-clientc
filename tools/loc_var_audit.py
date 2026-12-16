@@ -17,11 +17,13 @@ world*, and there is nothing at the map square to click that would tell you so.
 
 It joins four sources that each know part of the truth and none know all of it:
 
-  configs/osrs243/all.loc(.compack)     which locs transform, on what, into what
-  configs/osrs243/all.varbit(.compack)  the carrier varp and bit range behind each name
+  osrs243's loc records (+ loc.pack)    which locs transform, on what, into what
+  osrs243's varbit records (+ .pack)    the carrier varp and bit range behind each name
   maps/*.jl2                    where a base loc is actually placed
-  server/scripts/**/*.rs2       who reads the variable, who writes it, and
+  every .rs2 the worlds' lists name     who reads the variable, who writes it, and
                                 which locs have an `[oplocN,...]` binding
+
+Every content file is found by the worlds' lists (tools/world_lists.py).
 
 Placement is what separates a real gap from cache noise: 62k loc records exist,
 4,675 of them transform, and a record nothing places cannot be wrong on screen.
@@ -52,6 +54,7 @@ import name_ids  # noqa: E402  (tools/name_ids.py)
 
 import config_text
 import home_blocks  # noqa: E402  (tools/home_blocks.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 # `plane x z: loc shape [angle]` -- the angle is OMITTED when it is 0, which is
 # a third of this tree's placements. Same regex as tools/door_audit.py, and for
@@ -189,10 +192,8 @@ def load_scripts(tree):
     files = collections.defaultdict(set)
     bound = collections.defaultdict(set)
     swapped = collections.defaultdict(set)
-    root = os.path.join(tree, "server", "scripts")
-    for p in glob.glob(os.path.join(root, "**", "*.rs2"), recursive=True):
-        rel = os.path.relpath(p, root).replace("\\", "/")
-        with open(p, encoding="utf8", errors="replace") as f:
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        with open(os.path.join(tree, rel), encoding="utf8", errors="replace") as f:
             for line in f:
                 s = line.strip()
                 m = BINDING_RE.match(s)
@@ -211,12 +212,12 @@ def load_scripts(tree):
 
 
 def build_rows(tree):
-    cfg = os.path.join(tree, "configs")
+    tables = os.path.join(tree, "pack", "osrs243")
     loc_id_of = {}
-    for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "loc.pack")).items():
+    for i, n in parse_compack(os.path.join(tables, "loc.pack")).items():
         loc_id_of.setdefault(n, i)
-    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "varbit.pack")).items()}
-    varp_id_of = {n: i for i, n in parse_compack(os.path.join(os.path.dirname(cfg), "pack", "osrs243", "varp.pack")).items()}
+    varbit_id_of = {n: i for i, n in parse_compack(os.path.join(tables, "varbit.pack")).items()}
+    varp_id_of = {n: i for i, n in parse_compack(os.path.join(tables, "varp.pack")).items()}
 
     varbit_def = {}
     for name, fields in revision_blocks(tree, "varbit"):
@@ -399,7 +400,7 @@ def cmd_check_carriers(rows):
 
     This is the check the tree could not make from a comment. A varbit write is
     correct code, compiles, runs, and updates the server's copy; if the carrier
-    varp is not declared `transmit=yes` in some `server/scripts/**/*.varp`, the
+    varp is not declared `transmit=yes` in some listed `.varp` record, the
     value stops there and the multiloc never transforms. Nothing else in the
     build says so — sscompile only cares that the varbit resolves, and the
     runtime drops the packet silently in `ToriRSServer_WorldMarkVarp`.
@@ -421,8 +422,8 @@ def cmd_check_carriers(rows):
               f"{sum(r['placements'] for r in rs)} placement(s)")
         for r in sorted(rs, key=lambda r: -r["placements"])[:4]:
             print(f"      {r['name']} (written by {', '.join(r['files'][:1]) or 'a carrier write'})")
-    print("\nDeclare each in a server/scripts/**/*.varp with transmit=yes — see "
-          "server/scripts/osrs243/general/configs/loc_transform_carriers.varp.")
+    print("\nDeclare each in a .varp record with transmit=yes — see the osrs243 "
+          "world's general/loc_transform_carriers.varp.")
     return 1
 
 
@@ -480,7 +481,7 @@ def main():
                          "the content never declares transmit=yes")
     args = ap.parse_args()
 
-    if not os.path.isdir(os.path.join(args.tree, "configs")):
+    if not os.path.isdir(os.path.join(args.tree, "pack")):
         print(f"no content tree at {args.tree!r}", file=sys.stderr)
         return 2
     rows = build_rows(args.tree)

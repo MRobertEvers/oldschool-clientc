@@ -17,11 +17,12 @@ comments they are written into:
 
   group   mutual-exclusion sets, from Void_RS2011Server's prayers.toml.
 
-Writes under OSRS-Content/osrs-content/server/scripts/torirs_extras/curses (the
-torirs_extras world's):
-  configs/curses.constant  ^curse_* indices, ^curse_count, group ids
-  configs/curses.dbtable   the table
-  configs/curses.dbrow     20 rows
+Writes the torirs_extras world's files, where its lists name them (a file no
+list names yet goes to content_layout.home("skill_prayer", "torirs_extras",
+"curses/<name>"), and its line is the author's to add):
+  curses.constant  ^curse_* indices, ^curse_count, group ids
+  curses.dbtable   the table
+  curses.dbrow     20 rows
 """
 
 from __future__ import annotations
@@ -34,10 +35,23 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import content_layout  # noqa: E402
+import world_lists  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 BOOK = ROOT / "docs/rs558_ancient_curses/tables/curses_book.csv"
-OUT = ROOT / "OSRS-Content/osrs-content/server/scripts/torirs_extras/curses"
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+WORLD = "torirs_extras"
+
+
+def target(name: str) -> Path:
+    """The world's file `name`: where its lists name it, else its new home."""
+    found = world_lists.find_all(str(CONTENT), WORLD, "curses/" + name)
+    if len(found) > 1:
+        raise SystemExit(f"{name}: the {WORLD} lists name {len(found)} files: {found}")
+    path = CONTENT / (found[0] if found else content_layout.home("skill_prayer", WORLD, "curses/" + name))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    return path
 
 # drain = 3.6 / wiki-seconds-per-point (ANCIENT_CURSES.md §6.1)
 #
@@ -112,8 +126,6 @@ def main() -> int:
     rows = list(csv.DictReader(BOOK.open()))
     if len(rows) != 20:
         raise SystemExit(f"expected 20 curses, found {len(rows)}")
-    (OUT / "configs").mkdir(parents=True, exist_ok=True)
-    (OUT / "scripts").mkdir(parents=True, exist_ok=True)
 
     out = [GENERATED,
            "// Curse indices, in book order — the cache's enum 863 order, which is",
@@ -153,9 +165,9 @@ def main() -> int:
             "// number in the headicon column is indistinguishable from a wrong one."]
     out += [f"^headicon_curse_{slug(name)} = {icon}"
             for name, icon in sorted(HEADICON.items(), key=lambda kv: kv[1])]
-    (OUT / "configs/curses.constant").write_text("\n".join(out) + "\n")
+    target("curses.constant").write_text("\n".join(out) + "\n")
 
-    config_text.write_config(OUT / "configs/curses.dbtable", 
+    config_text.write_config(target("curses.dbtable"), 
         GENERATED +
         "//\n"
         "// Mirrors skill_prayer/configs/prayers.dbtable. `bit` and `curse` hold the\n"
@@ -188,7 +200,7 @@ def main() -> int:
                  f"data=headicon,{('^headicon_curse_' + s) if name in HEADICON else -1}"]
         body += [f"data=group,{g}" for g in GROUPS[name]]
         body.append("")
-    config_text.write_config(OUT / "configs/curses.dbrow", "\n".join(body) + "\n")
+    config_text.write_config(target("curses.dbrow"), "\n".join(body) + "\n")
 
     print(f"wrote curses.constant / .dbtable / .dbrow for {len(rows)} curses")
     return 0

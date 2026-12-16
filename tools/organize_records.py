@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Organize a revision's records into area/feature homes (the owner's ruling:
 records are authored whole in area/feature files, LostCity's layout; the
-revision's `_unpack/all.<type>` keeps only the records nobody organized).
+revision's dump, scripts/_unpack/<rev>/all.<type>, keeps only the records
+nobody organized). The revision's records and files are those its lists
+(pack/<rev>/*.packsources) name; a record's home folder is its file's feature
+(tools/organize_layout.py split_home).
 
     python3 tools/organize_records.py build --content <tree> --out <dir>
         [--lostcity <LostCity content dir>] [--squares <squares.tsv>] [--rev osrs243]
@@ -17,7 +20,7 @@ revision's `_unpack/all.<type>` keeps only the records nobody organized).
                       accuracy on the records that already have a home
                       (held out: does the rule give the home they have?)
   taxonomy.md         every home folder of the revision, what belongs there,
-                      the file convention inside configs/, how to propose one
+                      the file convention inside a folder, how to propose one
   folder_map.tsv      LostCity's folders -> ours, with the conflicts
   lostcity_squares.tsv  x, z, LostCity area folder, count (from LostCity's maps)
   batches/NNNN.jsonl  what the rules leave, ~250 records a batch, whole name
@@ -54,9 +57,9 @@ HOLDOUT_PER_BATCH = 6
 NO_STAY_FROM = 500
 AUTO_PCT = 0.9
 AUTO_MIN = 20
-# A file that is not a home: the generated server layers and the examine text
-# fold into each record's home; the per-square spawn dumps are placement data.
-NOT_HOME = re.compile(r"(\.generated\.|/_explicit/|/examine\.|/_unpack/)")
+# A file that is not a home: the generated server layers fold into each
+# record's home (an examine.<type> file's text is read as the record's desc).
+NOT_HOME = re.compile(r"\.generated\.")
 NAMELESS = re.compile(r"^(?:[a-z]+_)?\d+$")
 LOSTCITY_TYPES = {"underlay": "flo", "overlay": "flo"}
 SCRIPT_TOKEN = re.compile(r"[a-z_][a-z0-9_]*")
@@ -101,13 +104,10 @@ def read_table(path):
     return ids
 
 
-def home_of(rel):
-    """(folder, file) of a record file under server/scripts/<rev>/."""
-    parts = rel.split("/")[3:]
-    if "configs" in parts:
-        i = parts.index("configs")
-        return "/".join(parts[:i]), "/".join(parts[i:])
-    return "/".join(parts[:-1]), parts[-1]
+def read_list(path):
+    """The paths a .packsources list names."""
+    with open(path, encoding="utf-8") as f:
+        return [s.strip() for s in f if s.strip() and not s.strip().startswith(COMMENT)]
 
 
 # Per-aspect folders: homes only for a record with no area, quest or minigame
@@ -137,6 +137,11 @@ def stem_of(name):
 # ------------------------------------------------------------------ load ---
 
 class Tree:
+    """The revision, read through its lists (pack/<rev>/*.packsources): every
+    record they state (`export`: its dump or home block), the homes (the
+    feature and file of each list path organize_layout.split_home reads; an
+    old-layout path has none), the generated layers, the scripts and spawns."""
+
     def __init__(self, content, rev):
         self.content = content
         self.rev = rev
@@ -145,45 +150,49 @@ class Tree:
         self.homes = collections.defaultdict(lambda: collections.defaultdict(set))  # type -> name -> {(folder, file)}
         self.folder_files = collections.defaultdict(collections.Counter)  # (folder, type) -> file counts
         self.generated = collections.defaultdict(lambda: collections.defaultdict(dict))  # type -> name -> keys
+        self.home_blocks = []  # (type, name, keys) of every home file's block
         self.examine = {}
-        cfg = os.path.join(content, "configs", rev)
-        for path in sorted(glob.glob(os.path.join(cfg, "all.*"))):
-            t = path.rsplit(".", 1)[-1]
-            if t in ("compack", "order") or ".compack" in path or ".order" in path:
+        self.all_folders = set()  # the features of every file the lists name
+        self.scripts, self.spawns = [], []
+        pack = os.path.join(content, "pack", rev)
+        for lst in sorted(glob.glob(os.path.join(pack, "*.packsources"))):
+            t = os.path.basename(lst)[:-len(".packsources")]
+            listed = read_list(lst)
+            for p in listed:
+                got = layout.split_home(rev, p)
+                if got:
+                    self.all_folders.add(got[0])
+            if t == "script":
+                self.scripts = [p for p in listed if p.endswith(".rs2")]
                 continue
-            self.export[t] = {n: k for n, k, _ in parse_blocks(path)}
-            self.ids[t] = read_table(os.path.join(content, "pack", rev, "%s.pack" % t))
-        for t in ("npc", "loc"):
-            p = os.path.join(cfg, "examine.%s" % t)
-            if os.path.isfile(p):
-                for n, k, _ in parse_blocks(p):
-                    if k.get("desc"):
-                        self.examine[(t, n)] = k["desc"][0]
-        root = os.path.join(content, "server", "scripts", rev)
-        for dp, dn, fn in os.walk(root):
-            dn[:] = sorted(d for d in dn if not d.startswith("."))
-            for f in fn:
-                t = f.rsplit(".", 1)[-1]
-                if t not in self.export:
+            if t == "spawn":
+                self.spawns = listed
+                continue
+            self.export[t] = {}
+            self.ids[t] = read_table(os.path.join(pack, "%s.pack" % t))
+            for p in listed:
+                blocks = parse_blocks(os.path.join(content, p))
+                if os.path.basename(p).startswith("examine."):
+                    for n, k, _ in blocks:
+                        if k.get("desc"):
+                            self.examine[(t, n)] = k["desc"][0]
                     continue
-                path = os.path.join(dp, f)
-                rel = os.path.relpath(path, content).replace(os.sep, "/")
-                blocks = parse_blocks(path)
-                if NOT_HOME.search("/" + rel):
+                if NOT_HOME.search(os.path.basename(p)):
                     for n, k, _ in blocks:
                         self.generated[t][n].update(k)
                     continue
-                folder, file = home_of(rel)
+                for n, k, _ in blocks:
+                    self.export[t].setdefault(n, k)
+                if p == layout.dump_path(rev, t):
+                    continue
+                got = layout.split_home(rev, p)
+                if got is None:
+                    continue
+                folder, file = got
                 self.folder_files[(folder, t)][file] += len(blocks)
                 for n, k, _ in blocks:
                     self.homes[t][n].add((folder, file))
-        self.all_folders = set()
-        for dp, dn, fn in os.walk(root):
-            rel = os.path.relpath(dp, root).replace(os.sep, "/")
-            if rel.startswith(("_unpack", "_explicit")) or "/configs" in "/" + rel or "/scripts" in "/" + rel:
-                continue
-            if "configs" in dn or "scripts" in dn:
-                self.all_folders.add("" if rel == "." else rel)
+                    self.home_blocks.append((t, n, k))
         self.models = {}
         mp = os.path.join(content, "pack", rev, "7_models.pack")
         if os.path.isfile(mp):
@@ -206,14 +215,7 @@ def placements(tree):
     """npc and loc -> {name: Counter(square)} from the spawn files and maps."""
     c = tree.content
     npc = collections.defaultdict(collections.Counter)
-    lst = os.path.join(c, "pack", tree.rev, "spawn.packsources")
-    files = []
-    if os.path.isfile(lst):
-        files = [os.path.join(c, l.strip()) for l in open(lst) if l.strip() and not l.startswith(COMMENT)]
-    else:
-        for dp, dn, fn in os.walk(os.path.join(c, "server", "scripts", tree.rev)):
-            files += [os.path.join(dp, f) for f in fn if f.endswith(".spawn")]
-    for path in files:
+    for path in (os.path.join(c, p) for p in tree.spawns):
         sect = None
         for line in open(path, encoding="utf-8", errors="replace"):
             s = line.strip()
@@ -238,27 +240,20 @@ def placements(tree):
 
 
 def script_refs(tree, names):
-    """name -> Counter(folder) of the revision's scripts naming it."""
+    """name -> Counter(folder) of the revision's scripts (script.packsources)
+    naming it; a script's folder is its feature."""
     refs = collections.defaultdict(collections.Counter)
-    root = os.path.join(tree.content, "server", "scripts", tree.rev)
-    for dp, dn, fn in os.walk(root):
-        for f in fn:
-            if not f.endswith(".rs2"):
-                continue
-            rel = os.path.relpath(os.path.join(dp, f), tree.content).replace(os.sep, "/")
-            if "/_unpack/" in rel:
-                continue
-            folder = home_of(rel)[0] if "/scripts/" in rel[len("server/scripts/%s/" % tree.rev):] else \
-                "/".join(rel.split("/")[3:-1])
-            parts = rel.split("/")[3:]
-            if "scripts" in parts:
-                folder = "/".join(parts[:parts.index("scripts")])
-            seen = set()
-            with open(os.path.join(dp, f), encoding="utf-8", errors="replace") as fh:
-                for tok in SCRIPT_TOKEN.findall(fh.read()):
-                    if tok in names and tok not in seen:
-                        seen.add(tok)
-                        refs[tok][folder] += 1
+    for rel in tree.scripts:
+        got = layout.split_home(tree.rev, rel)
+        if got is None:
+            continue
+        folder = got[0]
+        seen = set()
+        with open(os.path.join(tree.content, rel), encoding="utf-8", errors="replace") as fh:
+            for tok in SCRIPT_TOKEN.findall(fh.read()):
+                if tok in names and tok not in seen:
+                    seen.add(tok)
+                    refs[tok][folder] += 1
     return refs
 
 
@@ -279,13 +274,7 @@ def record_refs(tree):
     for t, byname in tree.generated.items():
         for n, keys in byname.items():
             blocks.append((t, n, keys))
-    root = os.path.join(tree.content, "server", "scripts", tree.rev)
-    for dp, dn, fn in os.walk(root):
-        for f in fn:
-            t = f.rsplit(".", 1)[-1]
-            if t in tree.export and not NOT_HOME.search(dp + "/" + f):
-                for n, keys, _ in parse_blocks(os.path.join(dp, f)):
-                    blocks.append((t, n, keys))
+    blocks += tree.home_blocks
     skip = {"name", "desc", "op1", "op2", "op3", "op4", "op5", "iop1", "iop2", "iop3", "iop4", "iop5"}
     for t, n, keys in blocks:
         for k, vals in keys.items():
@@ -1277,12 +1266,12 @@ def write_taxonomy(tree, path, registry):
         if leaf.startswith("interface_"):
             return "the %s interface: its vars, enums, invs" % leaf[10:].replace("_", " ")
         return "%s: shared records of that system" % leaf.replace("_", " ")
-    lines = ["# Home folders of %s (server/scripts/%s/<folder>/configs/)" % (tree.rev, tree.rev), "",
-             "Each record lives whole (client and server keys in one block) in ONE file under its home",
-             "folder's configs/. A home is where a person would look for the thing: the area it stands in,",
+    lines = ["# Home folders of %s (scripts/<folder>/%s/)" % (tree.rev, tree.rev), "",
+             "Each record lives whole (client and server keys in one block) in ONE file in its home",
+             "folder's %s folder. A home is where a person would look for the thing: the area it stands in," % tree.rev,
              "the quest or minigame it belongs to, the skill it trains. Shared building blocks (seqs,",
              "spotanims, enums, structs, params) go with the one record or feature that uses them.", "",
-             "File convention inside configs/: one file per topic and type, named for the folder",
+             "File convention inside a folder: one file per topic and type, named for the folder",
              "(`<area>.npc`, `<quest>.obj`) unless the folder already splits by topic; a new record goes",
              "in the folder's existing file of its type (the most used one listed below).", "",
              "A NEW folder is proposed only when no existing folder fits and at least five records share",
@@ -1308,12 +1297,12 @@ def write_taxonomy(tree, path, registry):
     lines.append("their skill folder even when placed in an area.")
     lines.append("")
     lines.append("GENERIC creatures and people (one definition standing in many areas: cow, man, goblin,")
-    lines.append("guard, hill giant, hellhound) with real data (`real: 1`) go to `npc/configs/<family>.npc`")
+    lines.append("guard, hill giant, hellhound) with real data (`real: 1`) go to folder `npc`, `<family>.npc`")
     lines.append("-- the npc folder already keeps per-family files (barbarian.npc, dark_wizard.npc,")
     lines.append("highwayman.npc, skeleton_mage.npc ...): one file per family, named for the family. Without")
     lines.append("real data they `stay`. A generic one that ALSO has a quest/area use keeps the specific home.")
     lines.append("Generic objs (one item many features use: drop tables, shops) are proposed for")
-    lines.append("`general/configs/<family>.obj`, generic scenery locs for `general/configs/<family>.loc`:")
+    lines.append("folder `general`, `<family>.obj`, generic scenery locs for folder `general`, `<family>.loc`:")
     lines.append("not accepted yet, answer `stay` for those until they are.")
     lines.append("")
     lines.append("PROPOSED AND ACCEPTED (declared folders; also in answers/_folders.tsv): reuse these names.")
@@ -1344,7 +1333,7 @@ type	id	name	home_folder	home_file	confidence	reason
   type, id, name   as the batch line gives them (`t`, `id`, `n`)
   home_folder      a folder of taxonomy.md (`areas/area_lumbridge`, `quests/quest_cook`),
                    or one declared in answers/NNNN.proposals.tsv (folder<TAB>one sentence why)
-  home_file        the file under it, `configs/<name>.<type>` (the folder's existing file of
+  home_file        the file in it, `<name>.<type>` (the folder's existing file of
                    that type when it has one)
   confidence       high | medium | low
   reason           at most eight words

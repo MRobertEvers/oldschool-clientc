@@ -1,7 +1,7 @@
 -- A Tail of Two Cats (2 QP). Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_atailoftwocats/scripts/twocats.rs2
+-- OSRS-Content/osrs-content/scripts/quests/quest_atailoftwocats/osrs243/twocats.rs2
 -- (2052 lines) plus its delegation hosts:
---   quest_dragonslayer2/scripts/dragonslayer2.rs2 -- Bob's ONLY [opnpc1,...]
+--   quest_dragonslayer2/osrs243/dragonslayer2.rs2 -- Bob's ONLY [opnpc1,...]
 --     trigger (death_growncat_black) and the Sphinx's ([opnpc1,ics_little_sphinx]).
 --   areas/varrock/scripts/gertrude.rs2 -- [opnpc1,gertrude] (the BASE symbol
 --     the spawn row carries, trap 19); its ladder falls through to

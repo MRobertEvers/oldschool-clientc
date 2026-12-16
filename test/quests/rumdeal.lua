@@ -16,7 +16,7 @@
 --      joins each flight's foot outside floor 0 with its head on floor 1;
 --      before it, ladders.rs2 [proc,climb] dropped the player into a sealed
 --      pocket under floor 1 or onto a tile no walk left.
---   3. The Evil spirit's combat block, quest_rumdeal/configs/rumdeal.npc
+--   3. The Evil spirit's combat block, quest_rumdeal/osrs243/rumdeal.npc
 --      (wiki Evil_spirit oldid 15199641): 90 hp, 170/146/100, crush; since
 --      seam matthew-mbp-m4-b68-seam1 it swings the page's max hit 28
 --      (deal_combat.rs2 [ai_opplayer2,deal_evil_spirit],
@@ -247,7 +247,7 @@ return {
         end
         -- Floor 1 <-> outside floor 0 by the main stairs 2149,5088 (the
         -- guide's goDownstairs / goUpFromBottom), by their maplink rows
-        -- (quest_rumdeal/configs/rumdeal_maplink.dbrow): Climb-down from
+        -- (quest_rumdeal/osrs243/rumdeal_maplink.dbrow): Climb-down from
         -- 2149,5089,1 lands 2149,5087,0 (rumdeal_maplink_down_37_33);
         -- Climb-up from 2150,5087,0 lands 2150,5089,1 (_up_38_31), and from
         -- the flight's other approach tiles on 2149 or 2150,5089,1.
@@ -429,7 +429,7 @@ return {
         local spirit_present = t.npc.await_present("deal_evil_spirit", 10, 10)
         t.check("spirit.spawned", spirit_present == "ok",
             "npc.await_present(deal_evil_spirit,10,10) -> " .. tostring(spirit_present))
-        -- The spirit's block: quest_rumdeal/configs/rumdeal.npc (wiki
+        -- The spirit's block: quest_rumdeal/osrs243/rumdeal.npc (wiki
         -- Evil_spirit oldid 15199641, cache all.npc agrees): 90 hp,
         -- 170/146/100, crush, speed 4, aggressive; it swings the page's max
         -- hit 28 (deal_combat.rs2 [ai_opplayer2,deal_evil_spirit], seam

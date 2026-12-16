@@ -9,7 +9,7 @@
  *   cachepack unpack <rev> <cache> [<previous cache>] --src <content root>
  *
  * writes the RAW dump of a Jagex cache's config records to
- * `<src>/server/scripts/<rev>/_unpack/all.<type>`: one block per record the
+ * `<src>/scripts/_unpack/<rev>/all.<type>` (cp_layout_dump_file): one block per record the
  * cache holds, in id order, each `[name]` followed by exactly the keys the
  * cache states (no `key=default` line, no server key: nothing authored or
  * generated), then a blank line; no header; LF. With a previous cache (the
@@ -18,7 +18,7 @@
  * the new block, the old block) and `all.<type>.removed` the `id=name` of the
  * records the cache dropped. A file with nothing in it is not written, and a
  * stale one from an earlier run is deleted, so a run always leaves exactly what
- * a first run would. `_unpack/.unpacked` records what the dump was made from
+ * a first run would. `.unpacked` in the dump's folder records what the dump was made from
  * (tool state, not a record); a run that would compare a cache with itself,
  * mix two dumps in one folder, or dump records a packsources already homes
  * elsewhere is refused before anything is written (cp_unpack.c dump_allowed).
@@ -79,28 +79,22 @@ cp_unpack_dump_block(
 /*
  * The content layout's paths for a revision's records, from the content root:
  * the one place cachepack composes them (tools/organize_layout.py is the
- * Python twin). A home is `<rev root><area or feature folder>/configs/<stem>.
- * <type>` (its path comes from the resolved table, which the twin writes); a
- * record no home states is in the dump, `<rev root>_unpack/all.<type>`. A
- * layout move changes these and the twin, nothing else. Each asserts that
- * `out` holds the path.
+ * Python twin; both are rscache_treehome.h's, content_layout.py's twin). A
+ * home is `scripts/<area or feature folder>/<rev>/<stem>.<type>`
+ * (RSCache_TreeHome; its path comes from the resolved table, which the twin
+ * writes); a record no home states is in the dump,
+ * `scripts/_unpack/<rev>/all.<type>`. An EXISTING file is never found here: it
+ * is the file a list names. Each asserts that `out` holds the path.
  */
 
-/** `server/scripts/<rev>/`: the folder a revision's homes and dump are under. */
-void
-cp_layout_rev_root(
-    char* out,
-    size_t size,
-    const char* rev);
-
-/** `server/scripts/<rev>/_unpack/`: the dump's folder. */
+/** `scripts/_unpack/<rev>/`: the dump's folder (RSCache_TreeUnpackDir). */
 void
 cp_layout_dump_dir(
     char* out,
     size_t size,
     const char* rev);
 
-/** `server/scripts/<rev>/_unpack/all.<type>`: the dump of one type. */
+/** `scripts/_unpack/<rev>/all.<type>`: the dump of one type. */
 void
 cp_layout_dump_file(
     char* out,
@@ -108,14 +102,18 @@ cp_layout_dump_file(
     const char* rev,
     const char* type);
 
-/** The area or feature folder of a home path (`areas/area_town` of
- *  `server/scripts/<rev>/areas/area_town/configs/town.inv`): its start, in
- *  `home`, and its length into `*length` (to the end when there is no
- *  `/configs/`). `home` starts with the revision's root (cp_layout_rev_root). */
-const char*
-cp_layout_home_folder(
+/** A home path of the revision taken apart (RSCache_TreeSplit with the
+ *  revision as the one world): its area or feature folder (`areas/area_town`
+ *  of `scripts/areas/area_town/<rev>/town.inv`) and its file below the
+ *  revision's folder (`town.inv`). 1, or 0 for a path that is not a feature's
+ *  file of `rev` (the dump included). */
+int
+cp_layout_home_split(
     const char* home,
     const char* rev,
-    int* length);
+    char* folder,
+    size_t folder_size,
+    char* file,
+    size_t file_size);
 
 #endif

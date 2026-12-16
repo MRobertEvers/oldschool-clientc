@@ -16,7 +16,7 @@
 --    middle-floor walk reaches from the NE stairs (rows 3815-3816 solid): the ring is entered from
 --    the top floor by archeuus_stairs_upper 1638,3804,2. Route: NE stairs up (1643,3819,0), the
 --    middle-floor stairs up (1644,3828,1), the top floor walked to 1638,3803,2, its stairs down.
---    Landings: areas/area_arceuus/configs/arceuus_stairs_maplinks.dbrow (open end of the bottom <->
+--    Landings: areas/area_arceuus/osrs243/arceuus_stairs_maplinks.dbrow (open end of the bottom <->
 --    open end of the top, 7 tiles on): 1643,3825,1; 1650,3828,2; 1638,3810,1 in the ring.
 --  * Crabclaw Caves: entrance 1644,3449 (climb; frame 0 -> 1), crevice, stepping stones, rocks,
 --    rope (same frame: named by same_level), rubble -- each by its own op. The cave mouth lands on
@@ -35,7 +35,7 @@ return {
     setup = {
         "::clearinv",
         "::complete quest_xmarksthespot",
-        "::complete quest_clientofkourend", -- Veos still ferries once both are done (quest_clientofkourend/scripts/veos_ferry.rs2)
+        "::complete quest_clientofkourend", -- Veos still ferries once both are done (quest_clientofkourend/osrs243/veos_ferry.rs2)
         "::setlevel agility 30",
         "::setlevel attack 60",
         "::setlevel strength 60",

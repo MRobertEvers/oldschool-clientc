@@ -37,7 +37,31 @@
 # test-torirspack-incremental-quick).
 set -u
 TP=$1; SSC=$2; TREE=$3; WORLD=$4; S=$5
-REV=osrs243
+TOOLS=$(cd "$(dirname "$0")" && pwd)
+# lists <python expression>: its value over the tree's lists (w is
+# tools/world_lists.py, L tools/content_layout.py, T the tree, W the world); a
+# list prints one item a line. Every file a case edits is found so, by the
+# world's lists, and every file a case makes is placed by content_layout: no
+# folder of the tree is named here.
+lists() {
+	python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import world_lists as w, content_layout as L
+T, W = sys.argv[2], sys.argv[3]; r = eval(sys.argv[4])
+print("\n".join(r) if isinstance(r, list) else r)' "$TOOLS" "$TREE" "$WORLD" "$1"
+}
+REV=$(lists 'w.revision(T, W)') || exit 1
+# sscompile's output: the pack revconfig's [sources] scripts.
+OUT=$(lists 'w.scripts_out(T, W)') || exit 1
+HW26=$(lists 'w.find(T, W, "hw26_main.rs2")') || exit 1
+SPAWN=$(lists 'w.find(T, W, W + "/thistle.spawn")') || exit 1
+NPC=$(lists 'w.find(T, W, W + "/thistle.npc")') || exit 1
+LOC=$(lists 'w.find(T, W, W + "/thistle.loc")') || exit 1
+OBJ=$(lists 'w.find(T, W, W + "/thistle.obj")') || exit 1
+# The world's own colosseum.enum: a revision's records in a file of the world's.
+COLOSSEUM=$(lists 'w.find(T, W, W + "/colosseum.enum")') || exit 1
+SHOP=$(lists 'w.find(T, W, w.revision(T, W) + "/motherlode_shop.inv")') || exit 1
+NEW_NPC=$(lists 'L.home("edited", W, "thistle_elder_p5.npc")') || exit 1
+NEW_SPAWN=$(lists 'L.home("incremental_check", W, "m50_50.spawn")') || exit 1
+UNLISTED=$(lists 'L.folder("incremental_unlisted", W)') || exit 1
 mkdir -p "$S"
 fail=0
 step=0
@@ -73,8 +97,8 @@ manifest() {
 }
 
 compile() {
-	mkdir -p "$TREE/server/scripts/build_$WORLD"
-	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/server/scripts/build_$WORLD" \
+	mkdir -p "$TREE/$OUT"
+	"$SSC" --sources "$TREE/pack/$WORLD/script.packsources" --out "$TREE/$OUT" \
 		--pack "$TREE/pack/$WORLD" \
 		--content-root "$TREE" > "$S/ssc.log" 2>&1 || { echo "FAIL: sscompile (see $S/ssc.log)"; exit 1; }
 }
@@ -96,7 +120,7 @@ regen() {
 	(cd "$REGEN_REPO" && python3 tools/pack_revconfig_init.py --content "$TREE" --name "$WORLD" --pure \
 		--base "${REGEN_BASE:-$REGEN_REPO/cache.$REV}" \
 		--client-revconfig "$REGEN_REPO/revconfig/$WORLD/client_revconfig_$WORLD.ini" \
-		--scripts "$TREE/server/scripts/build_$WORLD" $args --force) > "$S/regen.log" 2>&1 ||
+		--scripts "$TREE/$OUT" $args --force) > "$S/regen.log" 2>&1 ||
 		{ echo "FAIL: pack_revconfig_init.py (see $S/regen.log)"; exit 1; }
 }
 
@@ -136,63 +160,40 @@ block() { awk -v want="[$2]" '$0 == want { on = 1; print; next } /^\[/ { on = 0 
 # revision's record (its list names it instead of the revision's file). Each is
 # built following the previous case and from nothing, and compared.
 records() {
-	local npc=configs/$WORLD/thistle.npc loc=configs/$WORLD/thistle.loc
-	case_ "an npc record's field" "$npc" 's/^name=Elder Bramwen$/name=Elder Bramwyn/'
-	case_ "a loc record's field" "$loc" 's/^name=Cellar door$/name=Cellar hatch/'
-	# The world's own colosseum.enum (a revision's records, the world's file:
-	# wherever its list says it is).
-	local colosseum
-	colosseum=$(grep -m1 '/colosseum\.enum$' "$TREE/pack/$WORLD/enum.packsources")
-	case "$colosseum" in
-	server/scripts/$REV/*) echo "FAIL: pack/$WORLD names the revision's colosseum.enum, not a world's" >&2; exit 1 ;;
-	"") echo "FAIL: pack/$WORLD names no colosseum.enum" >&2; exit 1 ;;
-	esac
+	case_ "an npc record's field" "$NPC" 's/^name=Elder Bramwen$/name=Elder Bramwyn/'
+	case_ "a loc record's field" "$LOC" 's/^name=Cellar door$/name=Cellar hatch/'
 	case_ "an enum's value (a world's own file of revision records)" \
-		"$colosseum" 's/^val=0,5 fps$/val=0,6 fps/'
-	case_ "a shop's stock (an inv record)" \
-		"server/scripts/$REV/minigames/minigame_motherlode/configs/motherlode_shop.inv" \
+		"$COLOSSEUM" 's/^val=0,5 fps$/val=0,6 fps/'
+	case_ "a shop's stock (an inv record)" "$SHOP" \
 		's/^stock1=motherlode_reward_hat,100,1$/stock1=motherlode_reward_hat,99,1/'
 	if [ -z "${REGEN_REPO:-}" ]; then
 		echo "skip the record cases that regenerate the pack folder: no REGEN_REPO"
 		return
 	fi
 	# Copy to new of an npc as the editor saves it (torirsmapedctl cfg-copy):
-	# the client section a new file of the world's records, the server section
-	# a new file under edited/, the name pinned; the copy renamed; deleted.
-	local snpc=server/scripts/$WORLD/thistle/thistle_elder/configs/thistle_elder.npc
-	local sloc=server/scripts/$WORLD/thistle/thistle_cellar_door/configs/thistle_cellar_door.loc
-	local cnew=configs/$WORLD/thistle_elder_p5.npc
-	local snew=server/scripts/$WORLD/edited/thistle_elder_p5/configs/thistle_elder_p5.npc
+	# the record whole in a new file of the world's, the name pinned; the copy
+	# renamed; deleted.
 	local f
 	cp -p "$TREE/pack/$WORLD/npc.pack" "$S/saved_npc.pack"
-	block "$TREE/$npc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$cnew"
+	mkdir -p "$(dirname "$TREE/$NEW_NPC")"
+	block "$TREE/$NPC" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$NEW_NPC"
 	pin "$TREE/pack/$WORLD/npc.pack" thistle_elder_p5
-	list_add "$cnew"
-	# Its server section a file of its own while the record is split; a whole
-	# record (tools/organize_worlds.py) is copied whole into the one file.
-	if [ -f "$TREE/$snpc" ] && grep -q '^\[thistle_elder\]' "$TREE/$snpc"; then
-		mkdir -p "$(dirname "$TREE/$snew")"
-		block "$TREE/$snpc" thistle_elder | sed 's/^\[thistle_elder\]$/[thistle_elder_p5]/' > "$TREE/$snew"
-		list_add "$snew"
-	else
-		snew=""
-	fi
-	regen; pair "Copy to new of an npc (a new name, new files)"
-	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$cnew" ${snew:+"$TREE/$snew"}
+	list_add "$NEW_NPC"
+	regen; pair "Copy to new of an npc (a new name, a new file)"
+	sed -i 's/^\[thistle_elder_p5\]$/[thistle_elder_p6]/' "$TREE/$NEW_NPC"
 	sed -i 's/=thistle_elder_p5$/=thistle_elder_p6/' "$TREE/pack/$WORLD/npc.pack"
 	regen; pair "a record renamed"
-	rm -rf "$TREE/$cnew" "$TREE/server/scripts/$WORLD/edited/thistle_elder_p5"
-	list_del "$cnew"; [ -z "$snew" ] || list_del "$snew"
-	rmdir "$TREE/server/scripts/$WORLD/edited" 2>/dev/null
+	rm -f "$TREE/$NEW_NPC"; rmdir -p "$(dirname "$TREE/$NEW_NPC")" 2>/dev/null
+	list_del "$NEW_NPC"
 	cp -p --remove-destination "$S/saved_npc.pack" "$TREE/pack/$WORLD/npc.pack"
 	regen; pair "a record deleted"
 	# Copy to new of a loc, deleted by the next case's put-back: the block in
-	# every file that states it (one whole block once the world's records are
-	# organized, tools/organize_worlds.py; a client and a server section before).
+	# every file of the world's loc list that states it.
 	local holds=()
-	for f in "$loc" "$sloc"; do
-		[ -f "$TREE/$f" ] && grep -q '^\[thistle_cellar_door\]' "$TREE/$f" && holds+=("$f")
+	for f in $(lists 'w.listed(T, W, "loc")'); do
+		grep -q '^\[thistle_cellar_door\]' "$TREE/$f" && holds+=("$f")
 	done
+	[ ${#holds[@]} -gt 0 ] || { echo "FAIL: no file of the $WORLD loc list states [thistle_cellar_door]" >&2; exit 1; }
 	for f in "${holds[@]}" "pack/$WORLD/loc.pack"; do cp -p "$TREE/$f" "$S/saved_$(basename "$f")"; done
 	for f in "${holds[@]}"; do
 		append "$TREE/$f" "$(echo; block "$TREE/$f" thistle_cellar_door | sed 's/^\[thistle_cellar_door\]$/[thistle_cellar_door_p5]/')"
@@ -207,11 +208,14 @@ records() {
 	# instead of the revision's file (a record is stated once; the file's
 	# folder decides nothing).
 	local official="" copy
-	for f in $(grep -x "server/scripts/$REV/.*\.underlay" "$TREE/pack/$WORLD/underlay.packsources"); do
+	for f in $(lists '[p for p in w.listed(T, W, "underlay") if w.revision(T, W) in p.split("/")[:-1]]'); do
 		grep -q '^\[underlay_63\]' "$TREE/$f" && official=$f && break
 	done
 	[ -n "$official" ] || { echo "FAIL: no listed revision file holds underlay_63" >&2; exit 1; }
-	copy=server/scripts/$WORLD/${official#server/scripts/$REV/}
+	# The world's copy: the revision file's path with its revision folder named
+	# for the world (content_layout.home of the same feature and name).
+	copy=${official/\/$REV\//\/$WORLD\/}
+	[ "$copy" != "$official" ] || { echo "FAIL: $official has no $REV folder" >&2; exit 1; }
 	[ ! -e "$TREE/$copy" ] || { echo "FAIL: $copy is already a file of the tree" >&2; exit 1; }
 	mkdir -p "$(dirname "$TREE/$copy")"
 	awk '/^\[/ { on = $0 == "[underlay_63]" } on && /^colour=/ { print "colour=0x4060E0"; next } { print }' \
@@ -280,8 +284,8 @@ pair() {
 		rm -rf "$S/cold$step" "$S/cold$step.log"
 	else
 		cp -al "$TREE" "$S/tree$step"
-		rm -rf "$S/tree$step/server/scripts/build_$WORLD"
-		cp -a "$TREE/server/scripts/build_$WORLD" "$S/tree$step/server/scripts/"
+		rm -rf "$S/tree$step/$OUT"
+		cp -a "$TREE/$OUT" "$S/tree$step/$OUT"
 	fi
 	prev="$S/inc$step"
 }
@@ -320,7 +324,7 @@ racy() {
 	cmp -s "$TREE/$file" "$S/saved" && { echo "FAIL $name: the first edit changed nothing"; fail=1; }
 	touch -d "@$stamp" "$TREE/$file"
 	pair "$name, under an mtime ahead of the clock"
-	dat=$(cksum < "$TREE/server/scripts/build_$WORLD/script.dat")
+	dat=$(cksum < "$TREE/$OUT/script.dat")
 	size=$(wc -c < "$TREE/$file")
 	cp -p "$TREE/$file" "$S/first"
 	sed -i "$second" "$TREE/$file"
@@ -329,7 +333,7 @@ racy() {
 	[ "$(wc -c < "$TREE/$file")" = "$size" ] || { echo "FAIL $name: the second edit moved the length"; fail=1; }
 	pair "$name, again: other bytes, same length, same mtime"
 	if [ -n "$compiled" ]; then
-		if [ "$(cksum < "$TREE/server/scripts/build_$WORLD/script.dat")" = "$dat" ]; then
+		if [ "$(cksum < "$TREE/$OUT/script.dat")" = "$dat" ]; then
 			echo "FAIL $name: sscompile did not recompile the edit"; fail=1
 		else
 			echo "ok   $name: sscompile recompiled the edit"
@@ -379,17 +383,18 @@ own() {
 	cp -p --remove-destination "$S/saved_pack" "$TREE/pack/$WORLD/$pack"
 }
 
-# unlisted <name> -- a file and a folder no list names, under the world's
-# configs and server/scripts roots (what the editor makes before a list names
-# it): the configs index (2) is reused, because the world's name tables are the
-# ones its layout names and never a folder's listing; built both ways,
-# compared, removed.
+# unlisted <name> -- a file and a folder no list names, beside the world's
+# records and in a feature folder of the world's own (what the editor makes
+# before a list names it): the configs index (2) is reused, because the world's
+# name tables are the ones its layout names and never a folder's listing; built
+# both ways, compared, removed.
 unlisted() {
-	local name=$1
-	mkdir -p "$TREE/configs/$WORLD/incremental_unlisted" "$TREE/server/scripts/$WORLD/incremental_unlisted"
-	printf 'not a source\n' > "$TREE/configs/$WORLD/incremental_unlisted.txt"
-	printf 'not a source\n' > "$TREE/configs/$WORLD/incremental_unlisted/notes.txt"
-	printf 'not a source\n' > "$TREE/server/scripts/$WORLD/incremental_unlisted/notes.txt"
+	local name=$1 here
+	here=$(dirname "$TREE/$NPC")
+	mkdir -p "$here/incremental_unlisted" "$TREE/$UNLISTED"
+	printf 'not a source\n' > "$here/incremental_unlisted.txt"
+	printf 'not a source\n' > "$here/incremental_unlisted/notes.txt"
+	printf 'not a source\n' > "$TREE/$UNLISTED/notes.txt"
 	pair "$name"
 	if grep -q "index 2 not reused" "$S/inc$step.log"; then
 		echo "FAIL $name: the configs index was packed anew:"; grep "index 2 not reused" "$S/inc$step.log" | head -3
@@ -397,8 +402,8 @@ unlisted() {
 	else
 		echo "ok   $name: the configs index (2) reused"
 	fi
-	rm -rf "$TREE/configs/$WORLD/incremental_unlisted" "$TREE/configs/$WORLD/incremental_unlisted.txt" \
-		"$TREE/server/scripts/$WORLD/incremental_unlisted"
+	rm -rf "$here/incremental_unlisted" "$here/incremental_unlisted.txt" "$TREE/$UNLISTED"
+	rmdir "$(dirname "$TREE/$UNLISTED")"
 }
 
 # case <name> <file under the tree> <sed expression> -- edit, build both ways, compare, put back.
@@ -426,31 +431,31 @@ fi
 prev="$S/first"
 cases=${CASES:-all}
 if [ "$cases" = quick ]; then
-case_ "an .rs2 body" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" '$a // torirspack_incremental_check'
-case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
+case_ "an .rs2 body" "$HW26" '$a // torirspack_incremental_check'
+case_ "a .spawn row" "$SPAWN" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
 case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 40: 312 10 1/'
-added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
+added "a spawn in a folder made for it" "$NEW_SPAWN" \
 	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
 own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 jl2 '$a 0 8 35: 65476 10 0'
 own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
 	18_worldmapgeography.pack worldmapgeo_12850 wmg 's/^0: s u48$/0: s u49/'
 unlisted "a file and a folder no list names"
 records
-case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
+case_ "a record's field" "$OBJ" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 fi
 if [ "$cases" = all ]; then
 case_ "nothing changed" "" ""
-case_ "an .rs2 body" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" '$a // torirspack_incremental_check'
-case_ "a .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
+case_ "an .rs2 body" "$HW26" '$a // torirspack_incremental_check'
+case_ "a .spawn row" "$SPAWN" '0,/^thistle_elder .*/s//&\nthistle_elder                                 4686  3660 0/'
 case_ "a map square's .jl2" "maps/$WORLD/m72_56.jl2" 's/^0 34 40: 312 10$/0 34 40: 312 10 1/'
 case_ "a revision square's .jl2" "maps/$REV/m50_50.jl2" 's/^0 5 57: 301 10$/0 5 57: 301 10 1/'
-case_ "a record's field" "configs/$WORLD/thistle.obj" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
+case_ "a record's field" "$OBJ" 's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay wagon./'
 records
 case_ "everything put back" "" ""
 unlisted "a file and a folder no list names"
-added "a new script" "server/scripts/$WORLD/halloween2026/scripts/hw26_incremental_check.rs2" \
+added "a new script" "$(dirname "$HW26")/hw26_incremental_check.rs2" \
 	'[proc,hw26_incremental_check]() mes("torirspack incremental check");'
-added "a spawn in a folder made for it" "server/scripts/$WORLD/incremental_check/edited/configs/m50_50.spawn" \
+added "a spawn in a folder made for it" "$NEW_SPAWN" \
 	"$(printf '==== NPC ====\nthistle_elder 3209 3233 0')"
 own "a world's first copy of a square" maps m50_50 5_maps.pack m50_50 jl2 '$a 0 8 35: 65476 10 0'
 own "world-map geography of an edited square" worldmap/geography worldmapgeo_12850 \
@@ -461,14 +466,14 @@ records
 case_ "everything put back" "" ""
 fi
 if [ "$cases" = all ] || [ "$cases" = racy ]; then
-racy "a racy .rs2 string" "server/scripts/$WORLD/halloween2026/scripts/hw26_main.rs2" \
+racy "a racy .rs2 string" "$HW26" \
 	's/world event is on\./world event is ON./' 's/world event is ON\./world event is On./' compiled
 racy "a racy map square" "maps/$WORLD/m72_56.jl2" \
 	's/^0 34 40: 312 10$/0 34 40: 312 10 1/' 's/^0 34 40: 312 10 1$/0 34 40: 312 10 2/'
-racy "a racy .spawn row" "server/scripts/$WORLD/thistle/thistle.spawn" \
+racy "a racy .spawn row" "$SPAWN" \
 	's/^thistle_elder                                 4686  3659 0$/thistle_elder                                 4686  3658 0/' \
 	's/^thistle_elder                                 4686  3658 0$/thistle_elder                                 4686  3657 0/'
-racy "a racy record field" "configs/$WORLD/thistle.obj" \
+racy "a racy record field" "$OBJ" \
 	's/^desc=An old iron key from the hay cart\.$/desc=An old iron key from the hay CART./' \
 	's/^desc=An old iron key from the hay CART\.$/desc=An old iron key from the hay Cart./'
 VERIFY=1 case_ "--verify-content, nothing changed" "" ""

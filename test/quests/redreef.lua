@@ -2,7 +2,7 @@
 -- Brought along (guide requirements): Sailing 52, Smithing 48, a boat, ranged weapon, melee armour, food.
 --
 -- Door rule (b69): nothing reaches the Great Conch on foot and no charter port is the Summer Shore
--- (transport_charter/configs/charter_port.dbrow), so the run walks Lumbridge -> Port Sarim's dock
+-- (transport_charter/osrs243/charter_port.dbrow), so the run walks Lumbridge -> Port Sarim's dock
 -- (reach.py 3206,3233 -> 3050,3192: REACH closed-doors len 359), boards the skiff moored there
 -- (varb19260 port 0 = sailing_dock_port_sarim dock_id 0) and sails it to the Summer Shore.
 -- The sea legs south of the Pandemonium are compass rays planned offline with four tiles of open

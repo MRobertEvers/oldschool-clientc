@@ -1,5 +1,5 @@
--- Zogre Flesh Eaters. Content: OSRS-Content/osrs-content/server/scripts/
--- quests/quest_zogreflesheaters/scripts/{zogreflesheaters,zogre_finish}.rs2.
+-- Zogre Flesh Eaters. Content: OSRS-Content/osrs-content/scripts/
+-- quests/quest_zogreflesheaters/osrs243/{zogreflesheaters,zogre_finish}.rs2.
 -- Guide: quest-helper ZogreFleshEaters.java (getPanels() is the step ladder
 -- driven below; the guide text is paraphrase, the .rs2 dialogue quoted here
 -- is verbatim). Progress varp %zogre (0..9, complete=14), side bits
@@ -67,7 +67,7 @@ return {
         "::setlevel attack 60",
         "::setlevel strength 60",
         -- quest_chompybird has no `[debugproc,quest_chompybird]` arm in
-        -- quests/scripts/quest_cheat.rs2's ~170-quest completion table (grepped;
+        -- quests/osrs243/quest_cheat.rs2's ~170-quest completion table (grepped;
         -- absent), so `::complete quest_chompybird` answers questcheat_unknown
         -- and does nothing -- a content gap in that cheat table, not this file.
         -- %chompybird is an ordinary varp (chompybird_complete=65), so ::setvar

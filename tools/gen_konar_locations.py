@@ -113,12 +113,6 @@ def render(rows):
 
 
 
-def from_cwd(path):
-    """`path` relative to the working directory when it is under it, so a
-    --content naming the default tree absolutely prints what it always did."""
-    rel = os.path.relpath(path)
-    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
@@ -142,8 +136,6 @@ def main():
               "8 per task -- widen the stride" % widest, file=sys.stderr)
         return 1
 
-    dest = from_cwd(os.path.join(args.content, "server/scripts/osrs243/skill_slayer/configs/"
-                                 "konar_locations.enum"))
     text = render(rows)
     # The records live in their homes (docs/ORGANIZE.md): this generator owns
     # the keys its rendered blocks state and updates exactly those, in place

@@ -324,11 +324,11 @@ return {
         -- The row that actually proves the DEATH PATH rather than the
         -- disappearance.
         --
-        -- `[ai_queue3,man]` (drop_tables/scripts/man.rs2:11) is only reached
+        -- `[ai_queue3,man]` (drop_tables/osrs243/man.rs2:11) is only reached
         -- from `ToriRSServer_WorldNpcDied`, which `npc_death_step` calls at the
         -- CORPSE stage and nowhere else. The first line of `man_drop_table`
         -- puts `npc_param(death_drop)` on the ground unconditionally, and
-        -- `death_drop` defaults to `bones` (skill_combat/configs/
+        -- `death_drop` defaults to `bones` (skill_combat/osrs243/
         -- npc_combat.param:43-46). So bones on the floor is the observable end
         -- of the whole chain: an `::kill` that deleted the npc instead -- or
         -- that only emptied its hitpoints -- leaves nothing here, and that is

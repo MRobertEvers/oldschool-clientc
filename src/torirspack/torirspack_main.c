@@ -40,7 +40,7 @@
  *   layout states (RSCache_PackRevLoadOptions.scripts_dir). The editor
  *   compiles a world's scripts into its session folder, so the content tree
  *   holds no build output while its committed layout keeps naming
- *   server/scripts/build_<world>.
+ *   build/scripts/<world> (RSCache_TreeBuildScripts).
  *
  *   `client`, `server` and `build` replace each output directory whole
  *   (torirs_pack_lock.h, ToriRSServer_PackStage*): the outputs are written

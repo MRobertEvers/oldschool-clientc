@@ -34,7 +34,6 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime
-import glob
 import json
 import os
 import re
@@ -46,6 +45,8 @@ import urllib.request
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 WIKI = os.path.join(CONTENT, "wiki")
 PAGES_TSV = os.path.join(WIKI, "npc_pages.tsv")
 OUT_DIR = os.path.join(WIKI, "transcripts")
@@ -330,7 +331,7 @@ def emit(items, depth, indent, out, ctx):
 def live_shop_labels() -> dict[str, str]:
     """Storefront title (as the wiki writes it in `opens=`) -> open label."""
     out = {}
-    for path in glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "*.rs2"), recursive=True):
+    for path in [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, (".rs2",))]:
         text = open(path, encoding="utf-8", errors="replace").read()
         for m in re.finditer(r"^\[label,(\w+_open)\]\s*\n~openshop\([^\n]*\"([^\"]+)\"\);", text, re.M):
             out[m.group(2)] = m.group(1)

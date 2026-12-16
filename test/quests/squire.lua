@@ -8,9 +8,9 @@
 -- to the Squire completes the quest.
 --
 -- Every gather step below is driven through real clicks against the
--- quest's own scripts (OSRS-Content/osrs-content/server/scripts/
--- quests/quest_squire/scripts/quest_squire.rs2, areas/falador/scripts/
--- squire.rs2, areas/varrock/scripts/reldo.rs2, areas/port_sarim/scripts/
+-- quest's own scripts (OSRS-Content/osrs-content/scripts/
+-- quests/quest_squire/osrs243/quest_squire.rs2, areas/falador/osrs243/
+-- squire.rs2, areas/varrock/osrs243/reldo.rs2, areas/port_sarim/osrs243/
 -- thurgo.rs2) -- redberry pie, both iron bars and a pickaxe are setup
 -- ::give's (Quest Helper's own getItemRequirements() -- a tool and two
 -- brought-along items, never the quest's own deliverable).

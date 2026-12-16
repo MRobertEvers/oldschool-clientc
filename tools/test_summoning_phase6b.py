@@ -91,9 +91,9 @@ def main() -> int:
            and (args.pair / "client" / "main_file_cache.dat2").is_file()
            and (args.pair / "server" / "main_file_cache.dat2").is_file(),
            "missing built client or torirs_extras pair")
-    script = (CONTENT / "server/scripts/torirs_extras/summoning/scripts/summoning_bob.rs2").read_text()
+    script = world.file(CONTENT, "summoning_bob.rs2").read_text()
     bob_interface = (CONTENT / "interfaces/torirs_extras/summoning_bob.if").read_text()
-    expect("^summoning_bob_slots = 12" in (CONTENT / "server/scripts/torirs_extras/summoning/configs/summoning.constant").read_text(), "terrorbird 12-slot limit absent")
+    expect("^summoning_bob_slots = 12" in world.file(CONTENT, "summoning.constant").read_text(), "terrorbird 12-slot limit absent")
     expect("[opnpc3,summoning_cohort_spirit_terrorbird_spirit_terrorbird]" in script, "real Store menu binding absent")
     expect(
         "onload=i:227,i:-2147483645,s:Spirit terrorbird inventory" in bob_interface

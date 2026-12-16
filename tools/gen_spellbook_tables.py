@@ -37,11 +37,6 @@ SRC = "docs/skills/magic/sources/spells"
 # under one.
 BOOKS = ("Normal", "Lunar", "Arceuus", "Ancient")
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
-DEST_REL = ("server/scripts/osrs243/skill_magic/configs/"
-            "spellbooks.generated.enum")
-# Replaced by main() from --content; the default spells the same path as before.
-DEST = os.path.join(DEFAULT_CONTENT, DEST_REL)
-
 HEADER = """// Lunar and Arceuus spellbooks -- GENERATED, do not hand-edit.
 //
 // Written by tools/gen_spellbook_tables.py from the per-spell pages pinned in
@@ -133,20 +128,12 @@ def render(rows):
 
 
 
-def from_cwd(path):
-    """`path` relative to the working directory when it is under it, so a
-    --content naming the default tree absolutely prints what it always did."""
-    rel = os.path.relpath(path)
-    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--content", default=DEFAULT_CONTENT,
                     help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
-    global DEST
-    DEST = from_cwd(os.path.join(args.content, DEST_REL))
 
     rows = parse()
     per_book = {b: sum(1 for r in rows if r["book"] == b) for b in BOOKS}

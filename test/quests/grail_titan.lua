@@ -1,5 +1,5 @@
--- The Black Knight Titan (Holy Grail): quests/quest_grail/scripts/black_knight_titan.rs2
--- and quests/quest_grail/configs/black_knight_titan.npc, against RSProx index 4435
+-- The Black Knight Titan (Holy Grail): quests/quest_grail/osrs243/black_knight_titan.rs2
+-- and quests/quest_grail/osrs243/black_knight_titan.npc, against RSProx index 4435
 -- [2086..2636] (the owner, 2026-10-30, rev 241; docs/rsprox-analysis/quests/
 -- holy_grail.md, "Black Knight Titan").
 --

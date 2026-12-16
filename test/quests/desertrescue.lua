@@ -22,7 +22,7 @@
 -- open tiles (reach.py REACH closed-doors, len 119-127).
 --
 -- Content source for every symbol/text/stage number below:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_desertrescue/
+-- OSRS-Content/osrs-content/scripts/quests/quest_desertrescue/osrs243/
 --   scripts/{mercenary_captain,mining_slave,mining_camp_gate,camp_guard,
 --   al_shabim,captain_siad,bedabin_nomad_guard,mine_cart_driver,ana,irena,
 --   quest_desertrescue}.rs2, configs/desertrescue.constant.

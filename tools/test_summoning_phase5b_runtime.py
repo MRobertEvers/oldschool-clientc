@@ -33,8 +33,6 @@ from summoning_script_sources import read_all, script_dir
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-WORLD_CONFIGS = world.configs(CONTENT)
-SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 
 DREAD_NPC = "summoning_cohort_dreadfowl_dreadfowl"
 DREAD_POUCH = "summoning_cohort_dreadfowl_dreadfowl_pouch"
@@ -256,11 +254,13 @@ def static_contract(expect: object) -> None:
     the type, body, ready bind, and composed sidebar head actually load.
     """
     check = expect
-    npc_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.npc"
-    obj_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.obj"
+    npc_path = world.file(CONTENT, "summoning_cohort_dreadfowl.npc")
+    obj_path = world.file(CONTENT, "summoning_cohort_dreadfowl.obj")
     scripts = script_dir(CONTENT)
-    constants_path = SCRIPT_LANE / "configs/summoning.constant"
-    varp_cfg_path = SCRIPT_LANE / "configs/summoning.varp"
+    constants_path = world.file(CONTENT, "summoning.constant")
+    # The world's summoning.varp files (its list may name more than one).
+    varp_cfg_paths = world.listed(CONTENT, "varp", "summoning.varp")
+    varp_cfg_path = varp_cfg_paths[0]
     names_path = world.table(CONTENT, "varp")
     seq_alloc_path = world.table(CONTENT, "seq")
 
@@ -359,7 +359,7 @@ def static_contract(expect: object) -> None:
     for name in SERVER_ONLY_VARPS:
         check(name in listed and listed[name] is None,
               f"{name} is not a bare (server-only) line of the world's varp.pack: {listed.get(name, 'absent')!r}")
-    varp_cfg = config_text.filter_text(read(varp_cfg_path))
+    varp_cfg = config_text.filter_text("".join(read(path) for path in varp_cfg_paths))
     for name in (
         "varp_torirs_summoning_familiar_active",
         "varp_torirs_summoning_familiar_point_accumulator",

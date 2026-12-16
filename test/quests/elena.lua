@@ -240,7 +240,7 @@ return {
         t.expect("quest.stage.shown_picture", t.quest.expect_stage("shown_picture"))
         t.exec("talkToJethick.book", t.inv.await, "turnip_book", 1, 10)
 
-        -- West Ardougne's houses use walk-through doors (area_ardougne_west/scripts/doors.rs2
+        -- West Ardougne's houses use walk-through doors (area_ardougne_west/osrs243/doors.rs2
         -- [proc,west_ardy_walk_door]: the press telejumps the player across, no opened leaf stays),
         -- so each crossing is cross_gate graded on the tiles either side.
         -- enterMarthasHouse: rehnisondoorshut 2531,3328 (north edge of its tile; the house is z >= 3329).

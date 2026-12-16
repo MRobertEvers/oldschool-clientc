@@ -366,7 +366,7 @@ try {
 
       /* Stage 3: Files, the conflict rule, Submit scripts. */
       const files = await f2.evaluate(() => window.torirsScriptPanel.files());
-      check(!!files && files.files.includes(SCRIPT) && !files.files.some((f) => !f.startsWith('server/scripts/')),
+      check(!!files && files.files.includes(SCRIPT) && !files.files.some((f) => !f.endsWith('.rs2')),
         'Files lists the revconfig\'s compile set', files && `${files.files.length} files, folders ${files.folders.join(' ')}`);
       /* The first page's copy was saved before the second page's revert: its
        * Save must now stop and ask. */

@@ -11,6 +11,7 @@
 #include "cp_records.h"
 #include "cp_register.h"
 #include "cp_walk.h"
+#include "rscache_treehome.h"
 #include "tool_posix_compat.h"
 
 #include "archive.h"
@@ -133,7 +134,7 @@ cp_server_dir(
     if( ctx->server_out[0] )
         snprintf(out, out_size, "%s", ctx->server_out);
     else
-        snprintf(out, out_size, "%s/server/pack", ctx->srcdir);
+        snprintf(out, out_size, "%s/%s", ctx->srcdir, RSCache_TreeServerPack());
 }
 
 /** Names are the id authority: a `[name]` with no pack line has no id to write to. */
@@ -185,12 +186,12 @@ struct CP_PackStats
 /* ---- the server pack ----------------------------------------------------- */
 
 /*
- * `server/pack/` — the half of a record the client cache cannot hold.
+ * `build/serverpack/` (RSCache_TreeServerPack) — the half of a record the client cache cannot hold.
  *
  * A cache npc record says what the client needs and nothing about hitpoints,
  * respawn rate or hunt mode, because no client opcode exists for them. Until now
  * those reached the server by being re-parsed out of the `.npc` files under
- * `server/scripts` at every boot, which is the "two tools write a derived cache
+ * the world's lists at every boot, which is the "two tools write a derived cache
  * and they do not compose" problem of `docs/CONTENT_ARCHITECTURE.md` §3.5.
  *
  * So `pack` now emits both halves from the *same* merged record: the client band
@@ -2245,7 +2246,7 @@ unstated_refused(
  * `stat` and `category` are not records the client ignores — they are types it
  * has no concept of. They have lived as `pack/<rev>/<ns>.pack` text re-read at every
  * boot, which is the same problem the server band removed for npc, so they get
- * the same destination: an archive in `server/pack`, at a group id from the
+ * the same destination: an archive in the server pack, at a group id from the
  * reserved space `cp_fields.h` justifies.
  *
  * Flat rather than an opcode band, because that is what they are. A band is a
@@ -2290,7 +2291,7 @@ pack_server_names(
         memset(&pack, 0, sizeof(pack));
         /* A missing file is a normal state: `lc_pack_load` returns an empty
          * pack, `max` 0. `cachepack pack` on a tree with no
-         * `server/pack/<name>.pack` once segfaulted here on a NULL table. */
+         * `pack/<world>/<name>.pack` once segfaulted here on a NULL table. */
         if( !lc_pack_load(&pack, path, groups[g].name, 1) || pack.max <= 0 )
         {
             /* Absent is a normal state, not a failure: a tree that has not named

@@ -40,10 +40,13 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(HERE, "OSRS-Content", "osrs-content")
-SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-OUT = os.path.join(SCRIPTS, "osrs243", "general_use", "scripts", "search_generated.rs2")
+# The output, found by the osrs243 world's script list.
+OUT_SPEC = "general_use/search_generated.rs2"
 HDR = re.compile(r"^\[(oploc[1-5]),([a-z0-9_]+)\]", re.M)
 
 CRATE = "You search the crate but find nothing."
@@ -80,15 +83,15 @@ MECHANIC_RECORDS = {
 }
 
 
-def bound_elsewhere():
+def bound_elsewhere(out_path):
+    """Every (trigger, loc) a script of any world's lists binds, but the output's."""
     out = set()
-    for root, dirs, files in os.walk(SCRIPTS):
-        dirs[:] = [d for d in dirs if not d.startswith("build")]
-        for f in files:
-            if f.endswith(".rs2") and os.path.join(root, f) != OUT:
-                with open(os.path.join(root, f), errors="replace") as h:
-                    for m in HDR.finditer(h.read()):
-                        out.add((m.group(1), m.group(2)))
+    for rel in world_lists.files(CONTENT, None, (".rs2",)):
+        path = os.path.join(CONTENT, rel)
+        if path != out_path:
+            with open(path, errors="replace") as h:
+                for m in HDR.finditer(h.read()):
+                    out.add((m.group(1), m.group(2)))
     return out
 
 
@@ -110,7 +113,8 @@ def main():
         plain = [a for a in answers if not NOT_PLAIN.search(a)]
         recorded[parts[0]] = plain[0] if plain else answers[0]
 
-    bound = bound_elsewhere()
+    OUT = world_lists.path(CONTENT, "osrs243", OUT_SPEC)
+    bound = bound_elsewhere(OUT)
     rows, leftover = [], []
     for line in open(args.static, errors="replace"):
         p = line.rstrip("\n").split("\t")

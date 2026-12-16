@@ -7,13 +7,21 @@ import re
 from pathlib import Path
 
 import config_text
+import world_lists
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-SCRIPT = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_league_hall.rs2"
-BUILD = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_build.rs2"
-DISPATCH = CONTENT / "server/scripts/osrs243/skill_construction/scripts/poh_chapel_functions.rs2"
-RUNTIME = CONTENT / "server/scripts/osrs243/skill_construction/configs/poh_runtime_generated.dbrow"
+
+
+def poh(name: str) -> Path:
+    """The skill_construction file `name` of the ones osrs243's lists name."""
+    return Path(world_lists.path(CONTENT, "osrs243", "skill_construction/" + name))
+
+
+SCRIPT = poh("poh_league_hall.rs2")
+BUILD = poh("poh_build.rs2")
+DISPATCH = poh("poh_chapel_functions.rs2")
+RUNTIME = poh("poh_runtime_generated.dbrow")
 
 
 def require(condition: bool, message: str) -> None:

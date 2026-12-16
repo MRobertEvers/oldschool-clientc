@@ -3,7 +3,8 @@
 
 Reads   OSRS-Content/osrs-content/wiki/monsters/*.wikitext
         OSRS-Content/osrs-content/npc_stats/*/*.stats     (title -> gameval)
-Writes  OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_trail/configs/trail_clue_drops.dbrow
+Writes  the osrs243 world's trail_clue_drops.dbrow (minigames/game_trail), the file
+        pack/osrs243/dbrow.packsources names
 
 WHY THIS EXISTS
 ---------------
@@ -50,14 +51,14 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import world_lists  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 MONSTERS = os.path.join(CONTENT, "wiki", "monsters")
 STATS = os.path.join(CONTENT, "npc_stats")
-OUT = os.path.join(
-    CONTENT, "server", "scripts", "osrs243", "minigames", "game_trail", "configs", "trail_clue_drops.dbrow"
-)
+# The output, found by the world's list (tools/world_lists.py).
+OUT_SPEC = "minigames/game_trail/trail_clue_drops.dbrow"
 
 TIERS = {"beginner": 0, "easy": 1, "medium": 2, "hard": 3, "elite": 4, "master": 5}
 SOURCE_RE = re.compile(r"//\s*Source: OSRS Wiki '([^']+)'")
@@ -184,6 +185,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    OUT = world_lists.path(CONTENT, "osrs243", OUT_SPEC)
 
     rows, unjoined, odd_rates = collect()
     rendered = render(rows, unjoined, odd_rates)

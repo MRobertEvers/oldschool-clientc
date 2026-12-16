@@ -14,24 +14,26 @@ import torirs_extras_world as world  # noqa: E402
 
 
 CONTENT = world.content()
-QBD = "server/scripts/torirs_extras/rs2012_qbd"
 # Every contract below is checked; the failures are reported together.
 FAILURES: list[str] = []
 
 
-def read(relative: str) -> str:
-    return (CONTENT / relative).read_text(encoding="utf-8")
+def read(spec: str) -> str:
+    """The file of the world's lists `spec` names, as the world compiles it
+    (its own version where its list names one; torirs_extras_world.file)."""
+    return world.file(CONTENT, spec).read_text(encoding="utf-8")
 
 
-def read_compiled(relative: str) -> str:
-    """server/scripts/<relative> as the world compiles it (its own copy when
-    pack/torirs_extras/script.packsources names one)."""
-    return world.compiled_script(CONTENT, relative).read_text(encoding="utf-8")
-
-
-def read_config(relative: str) -> str:
+def read_config(spec: str) -> str:
     """A `[name]` config file with `key=default`/`key=empty` lines dropped."""
-    return config_text.read_text(CONTENT / relative, encoding="utf-8")
+    return config_text.read_text(world.file(CONTENT, spec), encoding="utf-8")
+
+
+def read_records(kind: str, prefix: str) -> str:
+    """read_config() of every file of the world's <kind> list named <prefix>...,
+    one after another (the QBD's and the Tormented Demons' rs2012 records)."""
+    return "".join(config_text.read_text(path, encoding="utf-8")
+                   for path in world.listed(CONTENT, kind, prefix))
 
 
 def block(text: str, name: str) -> str:
@@ -58,35 +60,27 @@ def config_field(config: str, field: str, context: str) -> str:
 
 
 def main() -> None:
-    reward = read(
-        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
-        "rs2012_qbd_reward_items.rs2"
-    )
-    coffer = read(
-        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
-        "rs2012_qbd_rewards.rs2"
-    )
-    qbd_selftest = read(
-        "server/scripts/torirs_extras/rs2012_qbd/scripts/"
-        "rs2012_qbd_selftest.rs2"
-    )
-    qbd_obj = read_config(f"{QBD}/configs/rs2012_qbd.obj")
-    qbd_rows = read_config(f"{QBD}/configs/rs2012_qbd.dbrow")
-    imported = read_config("configs/torirs_extras/rs2012.obj")
+    reward = read("rs2012_qbd_reward_items.rs2")
+    coffer = read("rs2012_qbd_rewards.rs2")
+    qbd_selftest = read("rs2012_qbd_selftest.rs2")
+    # The world's rs2012 obj records: the QBD's and the Tormented Demons'.
+    imported = read_records("obj", "rs2012")
+    qbd_obj = imported
+    qbd_rows = read_config("rs2012_qbd.dbrow")
     # The Royal bindings live in the world's own scripts: an official script
     # names no `rs2012_obj_*`. The panel and the batch loop they call are the
     # official ones.
-    leather = read(f"{QBD}/scripts/rs2012_royal_leather.rs2")
+    leather = read("rs2012_royal_leather.rs2")
     # The tanners are the official scripts unless the world keeps its own copy.
-    tanner = read_compiled("areas/area_alkharid/scripts/tanner.rs2")
-    sbott = read_compiled("areas/area_canifis/scripts/sbott.rs2")
+    tanner = read("areas/area_alkharid/tanner.rs2")
+    sbott = read("areas/area_canifis/sbott.rs2")
     # The world's wearing gates: its own obj sections and the levelrequire rows
     # tools/gen_levelrequire_dbrow.py generates from them.
-    disputed = read_config(f"{QBD}/configs/rs2012_equipment.obj")
-    level_rows = read_config(f"{QBD}/configs/rs2012_levelrequire.dbrow")
+    disputed = imported
+    level_rows = read_config("rs2012_levelrequire.dbrow")
     # The Royal crossbow's ammo pairing: the world's ranged swing asks its proc.
-    ranged = read_compiled("skill_combat/scripts/player/player_ranged.rs2")
-    crossbow = read(f"{QBD}/scripts/rs2012_royal_crossbow.rs2")
+    ranged = read("skill_combat/player/player_ranged.rs2")
+    crossbow = read("rs2012_royal_crossbow.rs2")
 
     conversions = (
         ("magictraining_infinityhat", "rs2012_obj_24354"),
@@ -145,7 +139,7 @@ def main() -> None:
         "Royal hide-to-leather conversion",
     )
     require(
-        read("server/scripts/osrs243/areas/area_alkharid/configs/tanner.constant"),
+        read("areas/area_alkharid/tanner.constant"),
         "^tanner_dragonhide_cost = 20",
         "period 20-coin tanning cost",
     )
@@ -156,7 +150,7 @@ def main() -> None:
     )
     require(sbott, "@tan_leather_choices;", "Sbott shares Royal tanning menu")
     require(
-        read("server/scripts/osrs243/areas/area_alkharid/configs/tanner.constant"),
+        read("areas/area_alkharid/tanner.constant"),
         "^werewolftanner_dragonhide_cost = 45",
         "Sbott 45-coin tanning cost",
     )

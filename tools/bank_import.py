@@ -56,6 +56,7 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 # The cache menu verb the engine used to answer. It is spelled here, in the
 # tool that reads the cache, and nowhere in C — that is the whole point of the
@@ -139,7 +140,9 @@ def collect(records, verb):
 # A (slot, record) some other script already binds is left to that script.
 CHEST_NAME = re.compile(r"^bank chest$", re.I)
 DEPOSIT_NAME = re.compile(r"deposit (box|chest|pot)$", re.I)
-CHEST_FILE = os.path.join("interface_bank", "scripts", "bank_chests.rs2")
+# The two outputs, found by the osrs243 world's script list (tools/world_lists.py).
+CHEST_SPEC = "interface_bank/bank_chests.rs2"
+BOOTHS_SPEC = "interface_bank/bank_booths.rs2"
 HEADER_RE = re.compile(r"^\[(oploc[1-5]),([a-z0-9_]+)\]", re.M)
 
 CHEST_HEADER = """\
@@ -155,19 +158,16 @@ CHEST_HEADER = """\
 """
 
 
-def existing_bindings(scripts_dir, skip):
+def existing_bindings(content, skip):
+    """Every (trigger, subject) a script of any world's lists binds."""
     bound = set()
-    for root, dirs, files in os.walk(scripts_dir):
-        dirs[:] = [d for d in dirs if not d.startswith("build")]
-        for f in files:
-            if not f.endswith(".rs2"):
-                continue
-            path = os.path.join(root, f)
-            if os.path.abspath(path) in skip:
-                continue
-            with open(path, errors="replace") as handle:
-                for m in HEADER_RE.finditer(handle.read()):
-                    bound.add((m.group(1), m.group(2)))
+    for rel in world_lists.files(content, None, (".rs2",)):
+        path = os.path.join(content, rel)
+        if os.path.abspath(path) in skip:
+            continue
+        with open(path, errors="replace") as handle:
+            for m in HEADER_RE.finditer(handle.read()):
+                bound.add((m.group(1), m.group(2)))
     return bound
 
 
@@ -221,15 +221,14 @@ def main():
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--report", action="store_true")
     parser.add_argument("--chests", action="store_true",
-                        help="write only interface_bank/scripts/bank_chests.rs2 (bank chests and deposit "
+                        help="write only the osrs243 world's interface_bank/bank_chests.rs2 (bank chests and deposit "
                              "boxes no other script binds); with --check, compare it instead")
     args = parser.parse_args()
 
     if args.chests:
         records = read_configs(args.content)
-        scripts_dir = os.path.join(args.content, "server", "scripts")
-        chest_path = os.path.join(scripts_dir, CHEST_FILE)
-        bound = existing_bindings(scripts_dir, {os.path.abspath(chest_path)})
+        chest_path = world_lists.path(args.content, "osrs243", CHEST_SPEC)
+        bound = existing_bindings(args.content, {os.path.abspath(chest_path)})
         chest_text, chest_count = render_chests(records, bound)
         if args.check:
             try:
@@ -264,9 +263,7 @@ def main():
         return 1
 
     text = render(booths, len(dead))
-    out_path = os.path.join(
-        args.content, "server", "scripts", "osrs243", "interface_bank", "scripts", "bank_booths.rs2"
-    )
+    out_path = world_lists.path(args.content, "osrs243", BOOTHS_SPEC)
 
     if args.report:
         print("bank_import: %d records say %r" % (len(booths), BANK_VERB))

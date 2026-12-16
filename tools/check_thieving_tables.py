@@ -25,11 +25,12 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 WIKI = "docs/skills/thieving/sources/Thieving.wiki"
-BASE = "OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/configs"
-CHESTS = os.path.join(BASE, "chests", "trapped_chest.dbrow")
-DOORS = os.path.join(BASE, "doors", "locked_door.dbrow")
+CONTENT = "OSRS-Content/osrs-content"
+CHESTS = world_lists.path(CONTENT, "osrs243", "skill_thieving/chests/trapped_chest.dbrow")
+DOORS = world_lists.path(CONTENT, "osrs243", "skill_thieving/doors/locked_door.dbrow")
 
 
 def wiki_table(text, start_marker, stop_marker):

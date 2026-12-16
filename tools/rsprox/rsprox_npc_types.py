@@ -13,7 +13,8 @@ For each type (pooled over every transcript given), one row:
     count of adds, sessions it appears in, the first add (session [tick] tile), the first
     [say] on an add, and our reference:
 
-    SCRIPTED    named in a .rs2 / .constant / .enum / .dbrow, or by a value in a .npc, under --scripts
+    SCRIPTED    named in a .rs2 / .constant / .enum / .dbrow, or by a value in a .npc, the worlds'
+                lists name (or under --scripts)
     SPAWNED     only in a .spawn (placed by the world, no behaviour of ours)
     NONE        nothing of ours names it
 
@@ -36,6 +37,8 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 DEFAULT_CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 TICK = re.compile(r"^\[(\d+)\]\s*$")
 ADD_NEW = re.compile(r"\[add\] npc=\(index=\d+, id=([a-z0-9_]+) \((\d+)\)(?:, multinpc=[^,]+)?, coord=\((\d+), (\d+), (\d+)\)\)")
@@ -57,31 +60,41 @@ def cache_symbols(content):
     return out
 
 
-def references(scripts, symbols):
+def walked_files(root):
+    """Every script-like file under a folder (--scripts: another checkout)."""
+    out = []
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = [d for d in dirnames if not d.startswith("build")]
+        out += [os.path.join(dirpath, n) for n in filenames if n.endswith(SCRIPT_EXT)]
+    return out
+
+
+def content_files(content):
+    """The script-like files the tree's worlds' lists name (tools/world_lists.py)."""
+    return [os.path.join(content, p) for p in world_lists.files(content, None, SCRIPT_EXT)]
+
+
+def references(paths, symbols):
     """symbol -> set of kinds ('scripted', 'spawned')."""
     found = collections.defaultdict(set)
     pats = {s: re.compile(r"(?<![a-z0-9_])" + re.escape(s) + r"(?![a-z0-9_])") for s in symbols}
-    for dirpath, dirnames, filenames in os.walk(scripts):
-        dirnames[:] = [d for d in dirnames if not d.startswith("build")]
-        for name in filenames:
-            if not name.endswith(SCRIPT_EXT):
-                continue
-            path = os.path.join(dirpath, name)
-            try:
-                text = open(path, encoding="utf-8", errors="replace").read()
-            except OSError:
-                continue
-            if name.endswith(".npc"):
-                # Every npc record is authored whole in a home (docs/ORGANIZE.md):
-                # its own `[name]` header is not a use of it, a value naming it is.
-                text = re.sub(r"^\[[a-z0-9_]+\][ \t]*$", "", text, flags=re.M)
-            if name.endswith(".spawn"):
-                kind = "spawned"
-            else:
-                kind = "scripted"
-            for s, p in pats.items():
-                if s in text and p.search(text):
-                    found[s].add(kind)
+    for path in paths:
+        name = os.path.basename(path)
+        try:
+            text = open(path, encoding="utf-8", errors="replace").read()
+        except OSError:
+            continue
+        if name.endswith(".npc"):
+            # Every npc record is authored whole in a home (docs/ORGANIZE.md):
+            # its own `[name]` header is not a use of it, a value naming it is.
+            text = re.sub(r"^\[[a-z0-9_]+\][ \t]*$", "", text, flags=re.M)
+        if name.endswith(".spawn"):
+            kind = "spawned"
+        else:
+            kind = "scripted"
+        for s, p in pats.items():
+            if s in text and p.search(text):
+                found[s].add(kind)
     return found
 
 
@@ -89,11 +102,12 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("transcripts", nargs="+")
     ap.add_argument("--content", default=DEFAULT_CONTENT)
-    ap.add_argument("--scripts", default=None, help="default <content>/server/scripts")
+    ap.add_argument("--scripts", default=None,
+                    help="a folder to read instead of the files the worlds' lists name")
     ap.add_argument("--quest", default=None, help="regex on the symbol: quest-named types to flag")
     ap.add_argument("--unscripted", action="store_true", help="print only types not SCRIPTED")
     args = ap.parse_args()
-    scripts = args.scripts or os.path.join(args.content, "server", "scripts")
+    scripts = walked_files(args.scripts) if args.scripts else content_files(args.content)
     by_id = None
 
     types = {}

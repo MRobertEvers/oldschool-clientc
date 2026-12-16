@@ -29,7 +29,7 @@ return {
         "::wield rune_platelegs",
         "::wield rune_scimitar",
         "::complete quest_xmarksthespot", -- requirements (taleoftherighteous.rs2 tor_qualify_fail_reason): X Marks the Spot, Client of Kourend, Str 16, Mining 10
-        "::complete quest_clientofkourend", -- Veos still ferries once both are done (quest_clientofkourend/scripts/veos_ferry.rs2)
+        "::complete quest_clientofkourend", -- Veos still ferries once both are done (quest_clientofkourend/osrs243/veos_ferry.rs2)
     },
 
     run = function(t)

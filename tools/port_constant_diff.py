@@ -49,6 +49,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
 DEFAULT_REF = os.path.expanduser("~/Documents/git_repos/LostCity_Server")
@@ -70,29 +73,42 @@ ROW = re.compile(r"^(\S+)\t(\S+)\t(.*?) \| (.*?) \| (.*)$")
 DEST_VALUE = re.compile(r"^(.*?)\s*=\s*(.*)$")
 
 
-def read_constants(root):
-    """name -> (value, relative path, line). Verbatim text: a constant expands to
-    whatever the grammar accepts, so parsing the value here would be a second
-    opinion about a thing only the use site can decide."""
-    found = {}
+def reference_constants(root):
+    """[(path, path from root)] of every .constant file under a reference checkout."""
+    out = []
     if not os.path.isdir(root):
-        return found
+        return out
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = [d for d in dirnames if d not in ("_unpack", "_test", "build")]
         for filename in sorted(filenames):
-            if not filename.endswith(".constant"):
-                continue
-            path = os.path.join(dirpath, filename)
-            rel = os.path.relpath(path, root)
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                for number, line in enumerate(handle, 1):
-                    match = DECL.match(line.rstrip("\n"))
-                    if not match:
-                        continue
-                    value = match.group(2)
-                    if "//" in value:
-                        value = value.split("//")[0].strip()
-                    found[match.group(1)] = (value, rel, number)
+            if filename.endswith(".constant"):
+                path = os.path.join(dirpath, filename)
+                out.append((path, os.path.relpath(path, root)))
+    return out
+
+
+def tree_constants(tree):
+    """[(path, path from the content root)] of every .constant file the tree's
+    worlds' lists name (tools/world_lists.py)."""
+    return [(os.path.join(tree, p), p) for p in world_lists.files(tree, None, (".constant",))]
+
+
+def read_constants(files):
+    """name -> (value, relative path, line) of the [(path, rel)] files. Verbatim
+    text: a constant expands to whatever the grammar accepts, so parsing the
+    value here would be a second opinion about a thing only the use site can
+    decide."""
+    found = {}
+    for path, rel in files:
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            for number, line in enumerate(handle, 1):
+                match = DECL.match(line.rstrip("\n"))
+                if not match:
+                    continue
+                value = match.group(2)
+                if "//" in value:
+                    value = value.split("//")[0].strip()
+                found[match.group(1)] = (value, rel, number)
     return found
 
 
@@ -129,8 +145,8 @@ def check(tree, ref, verbose):
               "is the failure" % MAP_NAME, file=sys.stderr)
         return 1
 
-    here = read_constants(os.path.join(tree, "server", "scripts"))
-    there = read_constants(os.path.join(ref, "content", "scripts")) if ref else {}
+    here = read_constants(tree_constants(tree))
+    there = read_constants(reference_constants(os.path.join(ref, "content", "scripts"))) if ref else {}
 
     problems = []
 
@@ -217,7 +233,7 @@ def check(tree, ref, verbose):
 
 def report(tree, ref):
     rows, tree_only = read_map(os.path.join(tree, MAP_NAME))
-    here = read_constants(os.path.join(tree, "server", "scripts"))
+    here = read_constants(tree_constants(tree))
     print("name\tdisposition\tlc_value\tthis_value\tdestination\tlc_file")
     for name, (dispo, value, dest, origin) in sorted(rows.items()):
         mine = here[name][0] if name in here else "-"
@@ -228,7 +244,7 @@ def report(tree, ref):
 
 def unclassified(tree, ref):
     rows, _ = read_map(os.path.join(tree, MAP_NAME))
-    there = read_constants(os.path.join(ref, "content", "scripts"))
+    there = read_constants(reference_constants(os.path.join(ref, "content", "scripts")))
     missing = sorted(n for n in there if n not in rows)
     for name in missing:
         value, path, line = there[name]

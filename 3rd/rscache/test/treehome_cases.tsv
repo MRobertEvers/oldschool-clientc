@@ -1,0 +1,63 @@
+# The content layout's one table: tools/content_layout.py and its C twin
+# 3rd/rscache/src/rscache_treehome.{h,c} must both give every answer below.
+# Read by tools/test_content_layout.py (Python) and 3rd/rscache/test/test_treehome.c (C).
+# Columns (tab-separated): function, arg1, arg2, arg3, expected.
+#   An argument "~" is the empty string; "-" is no argument.
+#   split's arg2 is the tree's worlds, comma-separated ("~": none); its expected
+#   value is feature|world|name, or None for a path that is not a feature's.
+#   is_dump's expected value is 1 or 0. "!assert" means the call is a contract
+#   violation and must assert.
+folder	areas/area_lumbridge	osrs243	-	scripts/areas/area_lumbridge/osrs243
+folder	bosses/boss_queen_black_dragon	torirs_extras	-	scripts/bosses/boss_queen_black_dragon/torirs_extras
+folder	~	osrs243	-	!assert
+folder	/areas	osrs243	-	!assert
+folder	areas/	osrs243	-	!assert
+folder	areas	~	-	!assert
+folder	areas	osrs/243	-	!assert
+home	areas/area_lumbridge	osrs243	hans.rs2	scripts/areas/area_lumbridge/osrs243/hans.rs2
+home	player	osrs243	gear/charges.dbrow	scripts/player/osrs243/gear/charges.dbrow
+home	bosses/boss_tormented_demons	torirs_extras	rs2012_tormented_demons.npc	scripts/bosses/boss_tormented_demons/torirs_extras/rs2012_tormented_demons.npc
+home	areas	osrs243	~	!assert
+home	areas	osrs243	/hans.rs2	!assert
+home	~	osrs243	hans.rs2	!assert
+home	areas	~	hans.rs2	!assert
+split	scripts/areas/area_lumbridge/osrs243/hans.rs2	osrs243,osrs1	-	areas/area_lumbridge|osrs243|hans.rs2
+split	scripts/areas/area_town/osrs243/bas/x.obj	osrs243	-	areas/area_town|osrs243|bas/x.obj
+split	scripts/a/osrs243/osrs1/x.rs2	osrs243,osrs1	-	a|osrs243|osrs1/x.rs2
+split	scripts/a/osrs1/osrs243/x.rs2	osrs243,osrs1	-	a|osrs1|osrs243/x.rs2
+split	scripts/skill_prayer/torirs/curses/curses.varp	osrs243,torirs	-	skill_prayer|torirs|curses/curses.varp
+split	scripts/wx/x.rs2	wx	-	None
+split	scripts/a/osrs243	osrs243	-	None
+split	scripts/a/b/c.rs2	osrs243	-	None
+split	scripts/a/osrs243/x.rs2	~	-	None
+split	scripts/_unpack/osrs243/all.obj	osrs243	-	None
+split	scripts/_unpack/x/osrs243/all.obj	osrs243	-	None
+split	scripts/_unpackx/osrs243/all.obj	osrs243	-	_unpackx|osrs243|all.obj
+split	clientscripts/osrs243/a.cs2	osrs243	-	None
+split	scriptsx/a/osrs243/b.rs2	osrs243	-	None
+split	configs/osrs243/x.pack	osrs243	-	None
+split	scripts	osrs243	-	None
+split	scripts/a	osrs243	-	None
+split	~	osrs243	-	None
+unpack_dir	osrs243	-	-	scripts/_unpack/osrs243
+unpack_dir	~	-	-	!assert
+unpack_dir	osrs/243	-	-	!assert
+clientscript	osrs243	x.cs2	-	clientscripts/osrs243/x.cs2
+clientscript	torirs	sub/x.cs2	-	clientscripts/torirs/sub/x.cs2
+clientscript	~	x.cs2	-	!assert
+clientscript	osrs/243	x.cs2	-	!assert
+clientscript	osrs243	~	-	!assert
+clientscript	osrs243	/x.cs2	-	!assert
+build_scripts	osrs243	-	-	build/scripts/osrs243
+build_scripts	~	-	-	!assert
+build_scripts	osrs/243	-	-	!assert
+evidence	osrs243	-	-	selftest/osrs243
+server_pack	-	-	-	build/serverpack
+evidence	~	-	-	!assert
+evidence	osrs/243	-	-	!assert
+is_dump	scripts/_unpack/osrs243/all.obj	-	-	1
+is_dump	scripts/_unpack/osrs243/	-	-	1
+is_dump	scripts/_unpack/osrs243	-	-	0
+is_dump	scripts/_unpack//all.obj	-	-	0
+is_dump	scripts/areas/osrs243/x.rs2	-	-	0
+is_dump	x/scripts/_unpack/osrs243/all.obj	-	-	0

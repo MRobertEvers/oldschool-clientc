@@ -33,35 +33,48 @@ tree — run it when a course's coordinates change.
 """
 
 import argparse
-import glob
+import fnmatch
 import os
 import re
 import subprocess
 import sys
 
 import config_text
+import world_lists
 
 COORD = re.compile(r"\b(\d)_(\d+)_(\d+)_(\d+)_(\d+)\b")
 
 # Course scripts whose coord literals are landings. Shared helpers are excluded:
 # `agility.rs2` has none, and the marks enum is checked by the same rule through
-# its own file.
+# its own file. Each is a file name pattern of skill_agility's files that the
+# osrs243 world's lists name (tools/world_lists.py).
 SCRIPT_GLOBS = (
-    "server/scripts/osrs243/skill_agility/scripts/rooftop_*.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/gnome_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/barbarian_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/wilderness_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/shayzien_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/shayzien_advanced.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/apeatoll_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/werewolf_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/penguin_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/wyrm_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/prif_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/dorgesh_course.rs2",
-    "server/scripts/osrs243/skill_agility/scripts/pyramid_course.rs2",
-    "server/scripts/osrs243/skill_agility/configs/agility_marks.enum",
+    "rooftop_*.rs2",
+    "gnome_course.rs2",
+    "barbarian_course.rs2",
+    "wilderness_course.rs2",
+    "shayzien_course.rs2",
+    "shayzien_advanced.rs2",
+    "apeatoll_course.rs2",
+    "werewolf_course.rs2",
+    "penguin_course.rs2",
+    "wyrm_course.rs2",
+    "prif_course.rs2",
+    "dorgesh_course.rs2",
+    "pyramid_course.rs2",
+    "agility_marks.enum",
 )
+
+
+def course_files(tree, pattern):
+    """skill_agility's files of the osrs243 lists whose name matches `pattern`."""
+    out = []
+    for rel in world_lists.files(tree, "osrs243"):
+        name = rel.rsplit("/", 1)[-1]
+        if fnmatch.fnmatchcase(name, pattern) and world_lists.matches(rel, "skill_agility/" + name):
+            out.append(os.path.join(tree, rel))
+    assert out, "agility_landing_audit: skill_agility/%s: no file of the osrs243 lists" % pattern
+    return sorted(out)
 
 
 def main():
@@ -82,7 +95,7 @@ def main():
     checked = 0
     failures = 0
     for pattern in SCRIPT_GLOBS:
-        for path in sorted(glob.glob(os.path.join(args.tree, pattern))):
+        for path in course_files(args.tree, pattern):
             if path.endswith(".enum"):
                 text = config_text.read_text(path, encoding="utf-8")
             else:

@@ -17,7 +17,7 @@
 -- it -- [oplocu,piratechest]; op1 alone answers "The chest is locked."),
 -- reading the pirate message it holds ([opheld1,piratemessage]), and
 -- digging at the Falador Park cross ([opheld1,spade] recognises the tile
--- 0_46_52_55_55 = 2999,3383,0 and jumps to quest_hunt/scripts/dig.rs2's
+-- 0_46_52_55_55 = 2999,3383,0 and jumps to quest_hunt/osrs243/dig.rs2's
 -- [label,hunt_dig]).
 --
 -- dig.rs2's hunt_dig redirects to [label,pirate_irate_gardener_attack]
@@ -480,7 +480,7 @@ return {
         -- A white apron is Wydin's own health-and-safety requirement for
         -- the job, not the quest's own deliverable (trap 16) -- pick up
         -- the guide's one in the Port Sarim fishing shop (getWhiteApron,
-        -- 3016,3229; areas/world/configs/m47_50.spawn:53) rather than cheat
+        -- 3016,3229; areas/world/osrs243/m47_50.spawn:53) rather than cheat
         -- it in. The shop (x 3011-3016, z 3221-3229, maps/m47_50) has one
         -- doorway, 3014,3220's south edge, whose poordooropen the map
         -- plants open. click_obj answers `ok` with a nil detail (trap 12's

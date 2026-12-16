@@ -39,14 +39,14 @@ What differs here, and it is the whole design of this tool. In the reference the
 crawl **mints** the id — `pack.max++` over its own records. Here
 `content.ini` says `[namespace:category] ids = cache`, and the cache already
 states the number: config opcode 18 on an npc record, decoded into
-`RSCache_Dat2ConfigNpc.category` and exported to `configs/osrs243/all.npc` on 9,149 of
+`RSCache_Dat2ConfigNpc.category` and stated in osrs243's npc records on 9,149 of
 16,292 records. So the crawl's job is to attach the reference's *name* to the id
 **this tree's own records carry**, member by member, resolved by name:
 
     LostCity `.npc` blocks with `category=bank_teller`
         -> 6 record names
         -> resolved through pack/osrs243/npc.pack (name -> osrs239 id)
-        -> each of those records' own `category=` in configs/osrs243/all.npc
+        -> each of those records' own `category=` (pack/osrs243/npc.packsources' files)
         -> all six say 249
         -> `249=bank_teller` is READ, not chosen.
 
@@ -86,6 +86,7 @@ import sys
 
 import config_text
 import name_ids
+import world_lists
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -237,20 +238,19 @@ def reference_trigger_refs(ref):
 
 
 def tree_records(tree, kind):
-    """record name -> {key: value} from `configs/osrs243/all.<kind>` (layer 0)."""
-    path = os.path.join(tree, "configs", "osrs243", "all." + kind)
+    """record name -> {key: value} of osrs243's `kind` records, each whole in the
+    home its list names (pack/osrs243/<kind>.packsources; tools/world_lists.py)."""
     records = {}
-    current = None
-    if not os.path.isfile(path):
-        return records
-    with open(path, encoding="utf-8", errors="replace") as handle:
-        for line in config_text.filter_lines(handle):
-            text = line.strip()
-            if text.startswith("[") and text.endswith("]"):
-                current = records.setdefault(text[1:-1], {})
-            elif current is not None and "=" in text and not text.startswith("//"):
-                key, value = text.split("=", 1)
-                current[key.strip()] = value.strip()
+    for rel in world_lists.listed(tree, "osrs243", kind):
+        current = None
+        with open(os.path.join(tree, rel), encoding="utf-8", errors="replace") as handle:
+            for line in config_text.filter_lines(handle):
+                text = line.strip()
+                if text.startswith("[") and text.endswith("]"):
+                    current = records.setdefault(text[1:-1], {})
+                elif current is not None and "=" in text and not text.startswith("//"):
+                    key, value = text.split("=", 1)
+                    current[key.strip()] = value.strip()
     return records
 
 

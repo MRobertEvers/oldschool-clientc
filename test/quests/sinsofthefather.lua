@@ -428,7 +428,7 @@ return {
         "::setlevel agility 52",
         -- Not needed to start, needed on the way (wiki): Attack 50, Slayer 50
         -- (the laboratory's Mutated Bloodveld is a Bloodveld-task creature,
-        -- skill_slayer/scripts/slayer_level_gate.rs2), Magic 49.
+        -- skill_slayer/osrs243/slayer_level_gate.rs2), Magic 49.
         "::setlevel slayer 50",
         "::setlevel attack 99",
         "::setlevel strength 99",

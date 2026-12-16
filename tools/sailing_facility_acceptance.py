@@ -11,7 +11,7 @@ import hashlib
 import json
 from pathlib import Path
 import time
-from sailing_harness import HarnessError, ROOT, Session, parser as harness_parser
+from sailing_harness import HarnessError, ROOT, SCRIPTS_OUT, Session, parser as harness_parser
 
 
 def require(ok: bool, message: str):
@@ -229,7 +229,7 @@ def run(s: Session, output: Path) -> dict:
         result["elapsed_ms"] = round((time.perf_counter() - started) * 1000, 3)
         result["loaded_script_sha256"] = s.metadata().get("script_sha256")
         result["binary_sha256"] = s.metadata().get("binary_sha256")
-        result["script_pack_on_disk_sha256"] = hashlib.sha256((ROOT / "OSRS-Content/osrs-content/server/scripts/build/script.dat").read_bytes()).hexdigest()
+        result["script_pack_on_disk_sha256"] = hashlib.sha256((SCRIPTS_OUT / "script.dat").read_bytes()).hexdigest()
         return result
     finally:
         (output / "activity-results.json").write_text(json.dumps(result, indent=2) + "\n")

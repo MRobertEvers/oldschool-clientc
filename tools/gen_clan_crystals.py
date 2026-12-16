@@ -103,12 +103,6 @@ def render(rows, crowns, keys):
 
 
 
-def from_cwd(path):
-    """`path` relative to the working directory when it is under it, so a
-    --content naming the default tree absolutely prints what it always did."""
-    rel = os.path.relpath(path)
-    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--content", default="OSRS-Content/osrs-content")
@@ -140,9 +134,6 @@ def main():
               "crystal; the cache disagrees", file=sys.stderr)
         return 1
 
-    dest = os.path.join(args.content, "server", "scripts", "osrs243", "areas",
-                        "area_prifddinas", "configs", "clan_crystal.enum")
-    dest = from_cwd(dest)
     text = render(rows, crowns, keys)
     # The records live in their homes (docs/ORGANIZE.md): this generator owns
     # the keys its rendered blocks state and updates exactly those, in place

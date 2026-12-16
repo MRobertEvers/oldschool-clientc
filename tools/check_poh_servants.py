@@ -5,11 +5,14 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_lists  # noqa: E402
+
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_construction"
-SCRIPT = CONTENT / "scripts/poh_servants.rs2"
-CONSTANTS = CONTENT / "configs/construction.constant"
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+SCRIPT = Path(world_lists.path(CONTENT, "osrs243", "skill_construction/poh_servants.rs2"))
+CONSTANTS = Path(world_lists.path(CONTENT, "osrs243", "skill_construction/construction.constant"))
 ENGINE = ROOT / "src/torirsserver/torirs_server_poh.c"
 HEADER = ROOT / "src/torirsserver/torirs_server_poh.h"
 

@@ -1,5 +1,5 @@
 -- Roving Elves. Rewritten by hand from quest_rovingelves's own scripts
--- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_rovingelves/) --
+-- (OSRS-Content/osrs-content/scripts/quests/quest_rovingelves/osrs243/) --
 -- the scaffold's Quest Helper guess (real-OSRS Waterfall Quest traversal:
 -- log raft, ropes, falls door, crate key) does not match this port at all.
 -- This pack's rovingelves_seed.rs2 plants the seed at a fixed zone/coord
@@ -775,7 +775,7 @@ return {
         -- Out of Glarial's Tomb by its own ladder:
         -- ladder_from_cellar_directional at 2556,9844, maplink
         -- 0_39_153_61_52 -> 0_39_53_61_52 (2557,9844 -> 2557,3444,
-        -- ladders_stairs/configs/maplink.dbrow). The climb can answer
+        -- ladders_stairs/osrs243/maplink.dbrow). The climb can answer
         -- before it lands, so wait for the surface before grading it.
         local tomb_ladder_result, tomb_ladder_detail = t.player.click_loc("ladder_from_cellar_directional", 1)
         local tomb_out_result, tomb_out = await_tile(function(tt)

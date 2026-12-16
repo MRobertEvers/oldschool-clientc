@@ -19,7 +19,6 @@ CONTENT = REPO / "OSRS-Content/osrs-content"
 INTERFACES = world.assets(CONTENT, "interfaces")
 # The Obelisk's id is the world's pin (pack/torirs_extras/loc.pack).
 OBELISK = world.pinned(CONTENT, "loc")["summoning_obelisk"]
-SUMMONING_SCRIPTS = CONTENT / "server/scripts/torirs_extras/summoning"
 # Where the Obelisk (0_50_50_24_20) draws, standing on world.HOME in the
 # manifest's 807-wide frame, and the infuse panel's Spirit wolf pouch row.
 OBELISK_XY = (505, 195)
@@ -57,8 +56,8 @@ def main() -> int:
     interface = read(INTERFACES / "summoning_infuse.if")
     interface_pack = read(INTERFACES / "summoning_infuse.compack")
     interface_groups = world.pack_rows(CONTENT, "3_interfaces.pack")
-    script = read(SUMMONING_SCRIPTS / "scripts/summoning_infuse.rs2")
-    points_script = read(SUMMONING_SCRIPTS / "scripts/summoning_points.rs2")
+    script = read(world.file(CONTENT, "summoning_infuse.rs2"))
+    points_script = read(world.file(CONTENT, "summoning_points.rs2"))
     import_manifest = read(REPO / "docs/summoning_port/spirit_wolf_import.ini")
 
     expect(interface_groups.get(12001) == "summoning_infuse",

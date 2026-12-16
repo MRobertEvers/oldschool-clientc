@@ -35,8 +35,11 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_lists  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
-SUMMONING = REPO / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
+CONTENT = REPO / "OSRS-Content/osrs-content"
 CORPUS = REPO / "docs/summoning_port/familiar_dialogue.json"
 API = "https://runescape.wiki/api.php"
 UA = "3draster-summoning-port/1.0 (one-off familiar dialogue transcript pull)"
@@ -64,8 +67,9 @@ PAGE_OVERRIDE = {
 
 
 def registry() -> tuple[dict[int, str], dict[int, int]]:
-    source = (SUMMONING / "scripts/summoning_registry.rs2").read_text(encoding="utf-8")
-    constants = (SUMMONING / "configs/summoning.constant").read_text(encoding="utf-8")
+    # The torirs_extras world's files, found by its lists.
+    source = (CONTENT / world_lists.find(str(CONTENT), "torirs_extras", "summoning_registry.rs2")).read_text(encoding="utf-8")
+    constants = (CONTENT / world_lists.find(str(CONTENT), "torirs_extras", "summoning.constant")).read_text(encoding="utf-8")
     consts = {m.group(1): m.group(2) for m in re.finditer(r"^\^(\S+) = (\S+)$", constants, re.M)}
 
     def value(token: str) -> str:
@@ -169,7 +173,7 @@ BOB_ITEMS = re.compile(r"^With .+ having (\d+)( or less)? items in inventory\.?$
 # from THIS cache, and most of the wiki's items either don't exist in this
 # content pack under the expected name or need a mechanic (area, familiar-
 # carried state) this port has nothing to check against. Each is verified
-# against `configs/osrs243/all.obj` and `pack/<rev>/category.pack` before being listed here —
+# against the osrs243 obj records and `pack/<rev>/category.pack` before being listed here —
 # see docs/summoning_port/FAMILIAR_INTERACT.md for the full per-condition audit.
 # Anything not in this table stays in `conditional`, unimplemented, with the
 # reason recorded in that doc rather than guessed at here.

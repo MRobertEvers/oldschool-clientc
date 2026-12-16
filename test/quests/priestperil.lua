@@ -29,7 +29,7 @@
 --   * The underground: trapdoor 3405,3507 (trapdoors.rs2: telejump +6400 to
 --     3405,9906), ladder_from_cellar 3405,9907 (maplink 0_53_154_13_50 ->
 --     3405,3506), pip_underground_door1 3405,9895 and door2 3431,9897
---     (walk-throughs, area_mausoleum/scripts/gates.rs2), the holy barrier
+--     (walk-throughs, area_mausoleum/osrs243/gates.rs2), the holy barrier
 --     3440,9886 (p_telejump to 3423,3485, mausoleum_interactions.rs2:26-30).
 --     The old east trapdoor goto (3422,3484) landed on the MORYTANIA bank
 --     (comp.py: that component never reaches the temple) and is gone.

@@ -1,5 +1,5 @@
 -- Mountain Daughter, driven end to end against
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_mountaindaughter/.
+-- OSRS-Content/osrs-content/scripts/quests/quest_mountaindaughter/osrs243/.
 -- docs/quests/mountain_daughter.md is the pinned brief (wiki oldids + the
 -- port's own breakpoint derivation); this file follows its stage table.
 --
@@ -36,7 +36,7 @@
 --    ~mesbox (the wiki Transcript's {{tbox|'...'}} form), never
 --    ~chatnpc/~chatnpc_anim (mountaindaughter_spirit.rs2's own header note).
 --  * The 5-muddy-rock requirement only has FOUR ground spawns in
---    areas/world/configs/m43_57.spawn, so a fifth needs one of the four to
+--    areas/world/osrs243/m43_57.spawn, so a fifth needs one of the four to
 --    respawn -- collectRocks below loops passes over the four spots.
 --  * mdaughter_burialmound (5862) is a multiloc CHILD with no map placement
 --    of its own; the scene holds its base wrapper mdaughter_multimound
@@ -309,8 +309,8 @@ return {
         })
 
         -- speakToBrundt: the shared npc's SPAWNED (base) symbol is
-        -- "viking_brundt" (areas/world/configs/m41_57.spawn:54) --
-        -- quest_viking/scripts/viking_brundt.rs2's own [opnpc1,viking_brundt]
+        -- "viking_brundt" (areas/world/osrs243/m41_57.spawn:54) --
+        -- quest_viking/osrs243/viking_brundt.rs2's own [opnpc1,viking_brundt]
         -- checks ~mdq_brundt_relevant first (trap 19).
         t.exec("goto-brundt", t.player.goto_tile, 2660, 3670, 0)
         t.exec("speakToBrundt", t.player.talk_to, "viking_brundt")

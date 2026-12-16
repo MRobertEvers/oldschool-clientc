@@ -2,11 +2,11 @@
 """
 wiki_droptable — parse `{{DropsLine}}` tables out of a cached OSRS Wiki
 monster page and emit the RuneScript threshold-walk shape every hand-ported
-table in server/scripts/osrs243/drop_tables/scripts/ already uses.
+table in scripts/drop_tables/osrs243/ already uses.
 
     tools/wiki_droptable.py --report <gameval> [<gameval> ...]
     tools/wiki_droptable.py --batch <file-of-gamevals> --write
-    tools/wiki_droptable.py --regenerate <drop_tables/scripts/wiki_x.rs2> --write --out-dir <scratch>
+    tools/wiki_droptable.py --regenerate <drop_tables/osrs243/wiki_x.rs2> --write --out-dir <scratch>
 
 See docs/NPC_WIKI_DROPTABLES_PLAN.md §4. The id join is not re-derived here —
 it is read straight out of npc_stats/<shard>/<gameval>.stats, the same ledger
@@ -16,7 +16,6 @@ by id, never by name, and the id match already happened once).
 from __future__ import annotations
 
 import argparse
-import glob
 import os
 import re
 import sys
@@ -25,7 +24,9 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import content_layout  # noqa: E402
 import home_blocks  # noqa: E402
+import world_lists  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
 
 NPC_STATS_DIR = os.path.join(CONTENT, "npc_stats")
@@ -514,9 +515,10 @@ _REGENERATING: set[str] = set()
 # anywhere else is refused like any other duplicate. Any unowned npc sharing
 # that table calls the same proc from its generated binding.
 #
-# gameval -> the owner file, relative to server/scripts/.
+# gameval -> the owner file: its feature folders and name, found by osrs243's
+# script list (tools/world_lists.py).
 MINIGAME_DEATH_QUEUES: dict[str, str] = {
-    "tob_xarpus_combat_story": "minigames/minigame_tob/scripts/tob_xarpus.rs2",
+    "tob_xarpus_combat_story": "minigames/minigame_tob/tob_xarpus.rs2",
 }
 
 
@@ -524,27 +526,32 @@ def owner_path(gameval: str) -> str | None:
     rel = MINIGAME_DEATH_QUEUES.get(gameval)
     if rel is None:
         return None
-    return os.path.join(CONTENT, "server", "scripts", rel)
+    return world_lists.path(CONTENT, "osrs243", rel)
+
+
+def tree_scripts() -> list[str]:
+    """Every .rs2 file the tree's worlds' lists name."""
+    return [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, (".rs2",))]
 
 
 def existing_bindings() -> dict[str, list[str]]:
     """Every gameval already bound by an [ai_queue3,<gameval>] anywhere in the
-    whole content tree -- NOT just drop_tables/scripts/ -- mapped to the files
+    whole content tree -- NOT just drop_tables/osrs243/ -- mapped to the files
     that bind it. Quest, minigame and
     boss scripts routinely declare their own ai_queue3 death-drop handler
-    outside that directory (e.g. quest_legends/scripts/ranalph_devere.rs2),
+    outside that directory (e.g. quest_legends/osrs243/ranalph_devere.rs2),
     and port_droptables_check.py's duplicate-trigger bar scans the whole tree
     for exactly this reason. A first version of this scan only checked
-    drop_tables/scripts/ and produced 51 real duplicate-trigger bindings on
+    drop_tables/osrs243/ and produced 51 real duplicate-trigger bindings on
     its first batch run -- checked fresh from every .rs2 file, not from the
-    CSV ledger, which also only tracked drop_tables/scripts/ and so
+    CSV ledger, which also only tracked drop_tables/osrs243/ and so
     undercounts true coverage the same way."""
     global _EXISTING_BINDINGS
     if _EXISTING_BINDINGS is not None:
         return _EXISTING_BINDINGS
     seen: dict[str, list[str]] = {}
     binding_re = re.compile(r"^\[ai_queue3,([A-Za-z0-9_]+)\]")
-    for path in glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "*.rs2"), recursive=True):
+    for path in tree_scripts():
         if os.path.realpath(path) in _REGENERATING:
             continue
         with open(path, encoding="utf-8", errors="replace") as f:
@@ -581,7 +588,7 @@ QUEST_TERTIARY_HOOKS: dict[str, tuple[str, str]] = {
     # OSRS Wiki 'Rag and Bone Man I' rev 15292348, Collecting the bones: the
     # Goblin skull comes from [[Goblin]]; "Each bone is a guaranteed drop"
     # (Mod Ash, 21 March 2019). The quest gate (collecting stage, bone not yet
-    # handed in) is quest_ragandboneman/scripts/ragandboneman_drops.rs2.
+    # handed in) is quest_ragandboneman/osrs243/ragandboneman_drops.rs2.
     "rag_goblin_bone": ("rag_try_quest_bone", "~rag_try_quest_bone(rag_goblin_bone);"),
 }
 
@@ -613,7 +620,7 @@ def validate_quest_tertiary_hooks() -> None:
     objs = {g for gs in obj_name_index().values() for g in gs}
     procs = set()
     proc_re = re.compile(r"^\[proc,([A-Za-z0-9_]+)\]")
-    for path in glob.glob(os.path.join(CONTENT, "server", "scripts", "**", "*.rs2"), recursive=True):
+    for path in tree_scripts():
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
                 m = proc_re.match(line)
@@ -623,7 +630,7 @@ def validate_quest_tertiary_hooks() -> None:
         if gameval not in objs:
             problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no obj {gameval} among osrs243's obj records")
         if proc not in procs:
-            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no [proc,{proc}] in server/scripts")
+            problems.append(f"QUEST_TERTIARY_HOOKS[{gameval!r}]: no [proc,{proc}] in the worlds' scripts")
     if problems:
         print(f"wiki_droptable: {len(problems)} quest tertiary hook(s) cannot apply -- nothing written:", file=sys.stderr)
         for p in problems:
@@ -640,7 +647,7 @@ def report_one(gameval: str) -> dict:
         if others:
             return {"gameval": gameval, "ok": False, "reason": f"death queue is owned by {MINIGAME_DEATH_QUEUES[gameval]} but also bound in {', '.join(os.path.relpath(p, REPO) for p in others)}"}
     elif bound:
-        return {"gameval": gameval, "ok": False, "reason": "already exact-bound in drop_tables/scripts/ -- ledger is stale, skipping"}
+        return {"gameval": gameval, "ok": False, "reason": "already exact-bound in drop_tables/osrs243/ -- ledger is stale, skipping"}
     res = resolved_title(gameval)
     if res is None:
         return {"gameval": gameval, "ok": False, "reason": "no confirmed wiki join in npc_stats"}
@@ -707,7 +714,8 @@ def find_stats_id_candidates(gameval: str, ids: list[int]):
         yield i
 
 
-DROP_TABLES_DIR = os.path.join(CONTENT, "server", "scripts", "osrs243", "drop_tables", "scripts")
+# where a NEW table file goes (tools/content_layout.py)
+DROP_TABLES_DIR = os.path.join(CONTENT, content_layout.folder("drop_tables", "osrs243"))
 
 
 def title_slug(title: str) -> str:
@@ -855,7 +863,7 @@ def main() -> None:
                     help="re-run a generated wiki_*.rs2: its [ai_queue3,...] gamevals, in file order, "
                          "with that file's own bindings not counted as already bound (pair with --out-dir)")
     ap.add_argument("--out-dir", default=DROP_TABLES_DIR,
-                    help="where --write puts files (default: the content tree's drop_tables/scripts); "
+                    help="where --write puts files (default: the content tree's drop_tables/osrs243); "
                          "an existing file there is never clobbered")
     args = ap.parse_args()
 

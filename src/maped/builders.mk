@@ -23,7 +23,7 @@ MAPED_CLIENT_SRCS += $(BUILDER_PANEL_SRCS)
 # shell in all.loc / all.npc (read-only), regenerate / save / undo / detach
 # through an embedded ToriRSMapEd on a temp tree, the panels over the real
 # chrome model, and a generated Talk-to compiled by sscompile against a stage
-# copy of server/scripts. Everything written lands under $(OBJ_DIR)/tmp/builder;
+# copy of the tree's server scripts. Everything written lands under $(OBJ_DIR)/tmp/builder;
 # OSRS-Content is only read. The authority is linked the way torirsmaped is:
 # with every fragment's MAPED_SERVER_SRCS (the config and interface codecs
 # editor_cmd.c calls, the view launcher torirs_maped.c calls).

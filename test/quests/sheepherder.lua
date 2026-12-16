@@ -1,7 +1,7 @@
 -- Sheep Herder quest test.
 -- Scaffolded from Quest Helper's helpers/quests/sheepherder/, rewritten
 -- against the real content scripts under
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_sheepherder/.
+-- OSRS-Content/osrs-content/scripts/quests/quest_sheepherder/osrs243/.
 -- Tier (quest_inventory.tsv): 1.
 --
 -- Rewards (councillor_halgrive.rs2 [label,halgrive_sheep_herder_complete],

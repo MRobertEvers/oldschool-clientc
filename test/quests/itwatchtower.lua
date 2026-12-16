@@ -1,5 +1,5 @@
--- Watchtower. Authored against OSRS-Content/osrs-content/server/scripts/
--- quests/quest_itwatchtower/scripts/*.rs2 (watchtower_wizard.rs2, grew.rs2,
+-- Watchtower. Authored against OSRS-Content/osrs-content/scripts/
+-- quests/quest_itwatchtower/osrs243/*.rs2 (watchtower_wizard.rs2, grew.rs2,
 -- og.rs2, toban.rs2, gorad.rs2, ogre_guard.rs2, city_guard.rs2, skavid.rs2,
 -- enclave_guard.rs2, ogre_potion.rs2, ogre_shaman.rs2, quest_itwatchtower.rs2)
 -- and Quest Helper's helpers/quests/watchtower/Watchtower.java (step order
@@ -199,7 +199,7 @@ return {
         end
 
         -- The Watchtower's ladders. No maplink row for any of them
-        -- (ladders_stairs/configs/maplink.dbrow has none at 39_48_48_39 /
+        -- (ladders_stairs/osrs243/maplink.dbrow has none at 39_48_48_39 /
         -- 53_39): watchladderup/down p_teleport to 2549,3112 on the next
         -- floor (quest_itwatchtower.rs2:291-302); qip_watchtower_ladder_top
         -- and towerladder climb one plane on the tile stood on.
@@ -1016,7 +1016,7 @@ return {
         t.exec("inv.nightshade_spent", t.inv.expect_absent, "nightshade")
 
         -- ================= Use the potion on the six ogre shamans =================
-        -- Base spawn symbols (areas/world/configs/m40_147.spawn); the
+        -- Base spawn symbols (areas/world/osrs243/m40_147.spawn); the
         -- "_normal" child QH names has no spawn row in this pack. The sixth
         -- grants powering_crystal3 (ogre_shaman.rs2:39-86).
         local shamans = {

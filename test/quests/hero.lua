@@ -309,7 +309,7 @@ return {
             vitals()
         end
 
-        -- A ladder with maplink rows (ladders_stairs/configs/maplink.dbrow
+        -- A ladder with maplink rows (ladders_stairs/osrs243/maplink.dbrow
         -- keys ~maplink_try on the PLAYER's coord): walk to the src tile,
         -- click that copy, wait for the landing, grade it on the dest tile.
         local function climb(name, sym, lx, lz, src_x, src_z, dest_x, dest_z)
@@ -854,7 +854,7 @@ return {
         -- ---------------------------------------------------------------
         -- Gerrant: Blamish snail slime for the lava-proof rod.
         -- gerrant.rs2:3-45 straven-style p_choice menu, option 3, real
-        -- click. *.spawn tile areas/world/configs/m47_50.spawn:10. His
+        -- click. *.spawn tile areas/world/osrs243/m47_50.spawn:10. His
         -- shop's door is placed OPEN by the map (poordooropen 3014,3220;
         -- the wall line is the north edge of z 3219).
         -- ---------------------------------------------------------------
@@ -1090,7 +1090,7 @@ return {
 
         -- ---------------------------------------------------------------
         -- Fish a lava eel at Taverley Dungeon's own lava-fishing spot
-        -- (skill_fishing/scripts/fishing_spots/lavafish.rs2, category 1313,
+        -- (skill_fishing/osrs243/fishing_spots/lavafish.rs2, category 1313,
         -- spots 2889-2891,9766 on the lava, m45_152.spawn:8-10), from the
         -- walkable bank 2890,9767. op1 resolves to `@attempt_fish_lava_eel`.
         -- ---------------------------------------------------------------
@@ -1148,7 +1148,7 @@ return {
         -- ---------------------------------------------------------------
         -- goToEntrana, first: leave the weaponry and armour behind. The
         -- monk's own line is "you must leave your weaponry and armour
-        -- behind"; his search (LostCity area_port_sarim/scripts/
+        -- behind"; his search (LostCity area_port_sarim/osrs243/
         -- monk_of_entrana.rs2:26-50, ~has_entrana_restricted_items: every
         -- armour_* and weapon_* category, worn OR carried -- maces, bows,
         -- pickaxes included) is only DEFERRED in this pack
@@ -1207,7 +1207,7 @@ return {
         -- Entrana: the Quest Helper guide's own goToEntrana step is the
         -- Port Sarim monk's boat (monk_of_entrana.rs2's shipmonk_talk/
         -- shipmonk_ready labels, *.spawn tile
-        -- areas/world/configs/m47_50.spawn:32), boarded with no weapon or
+        -- areas/world/osrs243/m47_50.spawn:32), boarded with no weapon or
         -- armour (above).
         -- The crossing ends on the ship's deck (p_telejump(1_44_52_18_3) =
         -- 2834,3331,1); ship_from_entrana_off (2834,3333) is the way ashore.
@@ -1235,7 +1235,7 @@ return {
 
         -- Entrana firebird: real fight (hp5/atk1, trivial) for hot_feather,
         -- UNARMED (the weapons are in the Draynor bank), with a margin row.
-        -- fire_bird *.spawn tile areas/world/configs/m44_52.spawn:20, an
+        -- fire_bird *.spawn tile areas/world/osrs243/m44_52.spawn:20, an
         -- overland hop from the jetty (reach.py 88 tiles, every door shut).
         -- No quest-state check on the fight itself (entrana_firebird.rs2's
         -- ai_queue3 only gates the FEATHER drop on %heroquest < hero_complete,

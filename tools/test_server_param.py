@@ -40,14 +40,15 @@ def main():
         # a bare line is server-only) and its record, named by the param list.
         for world in (t.REV, "fxw"):
             t.write(os.path.join(root, "pack", world, "param.pack"), "// ours\nfx_price\n")
-        t.write(os.path.join(root, "server/scripts", t.REV, "shop/configs/fx.param"),
+        param = t.layout.home("shop", t.REV, "fx.param")
+        t.write(os.path.join(root, param),
                 "[fx_price]\ntype=int\ndefault=0\nautodisable=yes\n")
         for world in (t.REV, "fxw"):
             t.write(os.path.join(root, "pack", world, "param.packsources"),
-                    "server/scripts/%s/shop/configs/fx.param\n" % t.REV)
+                    param + "\n")
         src = os.path.join(work, "src")
         t.write(os.path.join(src, "meta.ini"), t.read(os.path.join(root, "meta.ini")))
-        t.write(os.path.join(src, "configs", t.REV, "all.inv"), t.read(os.path.join(root, "configs", t.REV, "all.inv")))
+        t.write(os.path.join(src, t.layout.home("base", t.REV, "all.inv")), t.read(os.path.join(root, t.DUMP)))
         t.write(os.path.join(src, "pack", t.REV, "inv.pack"), t.read(os.path.join(root, "pack", t.REV, "inv.pack")))
         t.write_lists(src, t.REV, ("inv",))
         cache = os.path.join(work, "cache")
@@ -57,7 +58,7 @@ def main():
               "state the base cache's groups")
         t.write(os.path.join(root, "pack", t.REV, "2_configs.groups"),
                 t.read(os.path.join(old, "pack", t.REV, "2_configs.groups")))
-        town = "configs/%s/all.inv" % t.REV
+        town = t.DUMP  # the revision's file stating fx_shop
         before = t.pack(cp, root, "fxw", cache, os.path.join(work, "before"))
 
         set_line(root, town, "stock1=fx_bread,5,100\n", "server_param=fx_price,7")

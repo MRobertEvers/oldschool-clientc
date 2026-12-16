@@ -72,7 +72,7 @@ dir_name_ignored(const char* name)
 
 /* 1 when `dir` holds, at any depth, a file whose name is not ignored
  * (dir_name_ignored); remembered per path for the life of the build. A folder
- * the editor makes to hold a world's first spawns (areas/edited/configs/) has
+ * the editor makes to hold a world's first spawns (scripts/areas/edited/<world>/) has
  * none, and its name leaves its parent's signature alone. */
 static struct
 {

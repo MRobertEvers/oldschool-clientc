@@ -14,7 +14,7 @@
  *
  * The one reader every C consumer shares (sscompile, torirspack, cachepack).
  * It refuses, naming `<list>:<line>`:
- *   - a folder line (`server/scripts/torirs/`) and an `<official> -> <copy>`
+ *   - a folder line (`scripts/areas/torirs/`) and an `<official> -> <copy>`
  *     line: the retired forms (tools/revconfig_lists.py convert rewrites them);
  *   - a file whose extension is not one the list takes;
  *   - a file named twice.

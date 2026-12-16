@@ -14,12 +14,12 @@ the pathing audit looked at the monsters and never at the modifier npcs or the g
     python3 tools/rsprox/npc_movement_audit.py paths --rec <transcript|@list>... \\
         --ours <ticklog.tsv>... [--match <regex on the npc name>]
 
-<content dir> is a directory under OSRS-Content/osrs-content/server/scripts (e.g.
-minigames/minigame_colosseum). "spawned": a .rs2 under it names the type in npc_add /
+<content dir> is a feature of the osrs243 world (e.g. minigames/minigame_colosseum): the
+files osrs243's lists name in its folders. "spawned": a .rs2 of it names the type in npc_add /
 npc_changetype, or a .spawn lists it; "named": mentioned anywhere else in the content (a
 type spawned through a variable); "block only": the content's .npc has a block for it.
 
-`paths` prints, per npc type (recordings by name, ours by id through all.npc.compack):
+`paths` prints, per npc type (recordings by name, ours by id through pack/osrs243/npc.pack):
 lives, steps per life, the step-gap histogram (ticks between consecutive steps: 1 = walk
 or run every tick, 2 = a crawl or a two-tick script), the recorded move kinds (walk /
 run / crawl / teleport), and for ours the share of diagonal steps and of steps that undo
@@ -32,8 +32,9 @@ import sys
 from collections import Counter, defaultdict
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SCRIPTS = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts")
-CONFIGS = os.path.join(ROOT, "OSRS-Content", "osrs-content", "configs")
+CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 FIELDS = ("defaultmode", "wanderrange", "moverestrict", "huntmode", "nomove")
 
 
@@ -44,39 +45,45 @@ def npc_blocks(text):
     return out
 
 
+def feature_files(feature):
+    """The files osrs243's lists name in the feature's folders (tools/world_lists.py)."""
+    want = set(feature.strip("/").split("/"))
+    out = [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, "osrs243")
+           if want <= set(p.split("/")[:-1])]
+    assert out, "%s: osrs243's lists name no file of it" % feature
+    return out
+
+
 def cmd_defaults(content):
-    base = os.path.join(SCRIPTS, content)
-    assert os.path.isdir(base), base
+    files = feature_files(content)
     spawned = Counter()
     own = {}
-    for dirpath, _, files in os.walk(base):
-        for f in files:
-            p = os.path.join(dirpath, f)
-            text = open(p, errors="replace").read()
-            if f.endswith(".rs2"):
-                for m in re.finditer(r"\b(?:npc_add|npc_changetype)\s*\([^;]*?,\s*([a-z][a-z0-9_]*)\s*[,)]", text):
-                    spawned[m.group(1)] += 1
-            elif f.endswith(".spawn"):
-                for m in re.finditer(r"^\s*([a-z][a-z0-9_]*)\s", text, re.M):
-                    spawned[m.group(1)] += 1
-            elif f.endswith(".npc"):
-                own.update(npc_blocks(text))
+    for p in files:
+        f = os.path.basename(p)
+        text = open(p, errors="replace").read()
+        if f.endswith(".rs2"):
+            for m in re.finditer(r"\b(?:npc_add|npc_changetype)\s*\([^;]*?,\s*([a-z][a-z0-9_]*)\s*[,)]", text):
+                spawned[m.group(1)] += 1
+        elif f.endswith(".spawn"):
+            for m in re.finditer(r"^\s*([a-z][a-z0-9_]*)\s", text, re.M):
+                spawned[m.group(1)] += 1
+        elif f.endswith(".npc"):
+            own.update(npc_blocks(text))
     # The generated layer is folded into the homes (docs/ORGANIZE.md): every npc
     # record osrs243's list names, whole.
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import home_blocks  # noqa: E402  (tools/home_blocks.py)
-    gen = npc_blocks(home_blocks.revision_text(os.path.dirname(CONFIGS), "osrs243", "npc"))
+    gen = npc_blocks(home_blocks.revision_text(CONTENT, "osrs243", "npc"))
     known = set(gen) | set(own)
     # A type spawned through a variable (npc_add($at, $type, ..)) is named somewhere else
     # in the content: a table, an enum, a constant, a comparison. Every npc name the
     # content mentions is a candidate.
     named = Counter()
-    for dirpath, _, files in os.walk(base):
-        for f in files:
-            if f.endswith((".rs2", ".constant", ".enum", ".dbrow", ".spawn")):
-                for w in re.findall(r"\b[a-z][a-z0-9_]{3,}\b", open(os.path.join(dirpath, f), errors="replace").read()):
-                    if w in gen:
-                        named[w] += 1
+    for p in files:
+        if p.endswith((".rs2", ".constant", ".enum", ".dbrow", ".spawn")):
+            for w in re.findall(r"\b[a-z][a-z0-9_]{3,}\b", open(p, errors="replace").read()):
+                if w in gen:
+                    named[w] += 1
     names = sorted(n for n in set(spawned) | set(own) | set(named) if n in known)
     wanders = 0
     for n in names:
@@ -95,7 +102,7 @@ def cmd_defaults(content):
 
 def load_names():
     names = {}
-    p = os.path.join(os.path.dirname(CONFIGS), "pack", "osrs243", "npc.pack")
+    p = os.path.join(CONTENT, "pack", "osrs243", "npc.pack")
     for m in re.finditer(r"^(\d+)=(\S+)", open(p, errors="replace").read(), re.M):
         names[int(m.group(1))] = m.group(2)
     return names

@@ -86,7 +86,8 @@ test-editor-panels:
 		$(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/overlay.pack $(OBJ_DIR)/tmp/editor_panels/pack/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
 	# The fixture's revision is t (meta.ini): its generated spawns are t's.
-	cp $(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs/m50_50.spawn \
+	# The revision's m50_50.spawn is the one its spawn.packsources names.
+	cp $(EDITOR_CONTENT_DIR)/$$(grep -m1 '/m50_50\.spawn$$' $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/spawn.packsources) \
 		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/world/configs/
 	./$(OBJ_DIR)/editor_panels_test $(OBJ_DIR)/tmp/editor_panels
 

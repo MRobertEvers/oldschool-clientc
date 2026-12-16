@@ -78,7 +78,8 @@ class Capture:
             sheet.save(self.folder/f'{phase}-sheet.png')
 
 
-# Cache sequence IDs and counts are checked against configs/osrs243/all.seq below.
+# Cache sequence IDs and frame counts, as the osrs243 seq records state them; the
+# rendered frames are checked against these below.
 TRACKS = {'chop':[(867,6,40,'player'),(3304,17,93,'loc')],
           'carve':[(3285,24,140,'player')],
           'push':[(3301,16,67,'player'),(3304,17,93,'loc')],

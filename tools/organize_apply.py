@@ -20,13 +20,13 @@ are absent or differ from the revision's table). `cachepack organize` reads
 none of that: it reads the one table this command writes.
 
 resolved.tsv, one line per record of the revision (every record the
-revision's lists state: the cache's, in the export or the `_unpack` dump, and
-the server's own):
+revision's lists, pack/<rev>/<type>.packsources, state: the cache's, in the
+`_unpack` dump or a home, and the server's own):
 
     type  id  name  home  source
 
   home    the record's home file, a path from the content root, or `_unpack`
-          (the revision's dump, server/scripts/<rev>/_unpack/all.<type>)
+          (the revision's dump, scripts/_unpack/<rev>/all.<type>)
   id      the record's id in the revision's id table, `-` for a name the build
           numbers (a server-only record)
   source  what decided it, by precedence:
@@ -51,11 +51,14 @@ the server's own):
           tree has the same place under an old spelling (`areas/varrock` for
           `areas/area_varrock`), goes to the tree's folder: never two folders
           for one place (--folder-renames lists them for an explicit rename).
+          The tree's folders are the features (organize_layout.split_home) of
+          the files the revision's lists name; a path that is no feature's file
+          of the revision (an old-layout path) has none.
 
 Checks (each failure is printed with what it names; exit 1 when any):
   every record of the revision has exactly one line; every home's extension is
   its type; every home folder exists in the tree or is declared; no home is a
-  generated file, the export or the dump; a tree record keeps its file unless
+  generated file or the dump; a tree record keeps its file unless
   an override moves it; an override applies only to its own round's answers.
 """
 
@@ -66,6 +69,7 @@ import os
 import re
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 import organize_layout as layout  # noqa: E402
 
 COMMENT = ("//", ";", "#")
@@ -80,7 +84,7 @@ FOLLOW = re.compile(r"^=([a-z]+):(.+)$")
 RULE2_FILES = ("rules_unpack.tsv", "rules_lostcity_tables.tsv", "rules_unused.tsv")
 UNUSED = "=unused"
 UNPACK = layout.UNPACK
-HOME_FILE = re.compile(r"^configs/([\w.-]+/)*[\w-]+(\.[\w-]+)*\.[a-z]+$")
+HOME_FILE = re.compile(r"^([\w.-]+/)*[\w-]+(\.[\w-]+)*\.[a-z]+$")
 
 
 def rows(path):
@@ -128,48 +132,49 @@ def read_ids(path):
 
 class Revision:
     """What the revision's lists state, per type: every record and the files
-    that state it, by kind (export or dump, feature, generated)."""
+    that state it, by kind (dump, feature, generated). A file is the
+    revision's when pack/<rev>/<type>.packsources names it."""
 
     def __init__(self, content, rev):
         self.content = content
         self.rev = rev
         self.types = []
-        self.cache = {}       # type -> [name] in file order (export or dump)
+        self.cache = {}       # type -> [name] in file order (the dump)
         self.feature = {}     # type -> {name: [path]}
         self.generated = {}   # type -> {name: [path]}
         self.ids = {}         # type -> {name: id}
-        self.folders = set()  # folders under server/scripts/<rev>/ (relative to it)
+        # The features of the files the revision's lists name (every list,
+        # script.packsources and spawn.packsources included), and how many
+        # script files (.rs2, .constant) each holds.
+        self.folders = set()
+        self.scripts = collections.Counter()
         self.examined = {}    # type -> {name}: stated by an examine.<type> file (its text is data)
         pack = os.path.join(content, "pack", rev)
-        root = layout.rev_root(rev)
-        export_dir = "configs/%s/" % rev
         for lst in sorted(glob.glob(os.path.join(pack, "*.packsources"))):
             t = os.path.basename(lst)[:-len(".packsources")]
+            listed = read_list(lst)
+            for p in listed:
+                got = layout.split_home(rev, p)
+                if got:
+                    self.folders.add(got[0])
+                    if p.endswith((".rs2", ".constant")):
+                        self.scripts[got[0]] += 1
             if t in ("script", "spawn"):
                 continue
             self.types.append(t)
             self.cache[t], self.feature[t], self.generated[t] = [], {}, {}
-            for p in read_list(lst):
+            for p in listed:
                 path = os.path.join(content, p)
-                dump = p == layout.dump_path(rev, t)
-                if p == export_dir + "all." + t or dump:
+                if p == layout.dump_path(rev, t):
                     self.cache[t] += [n for n, _ in headers(path)]
                     continue
                 if os.path.basename(p).startswith("examine."):
                     self.examined.setdefault(t, set()).update(n for n, _ in headers(path))
                 kind = self.generated if GENERATED.search("/" + p) else self.feature
-                if not p.startswith(root) and kind is self.feature:
-                    continue  # not the revision's (a world's own file)
                 for n, _ in headers(path):
                     kind[t].setdefault(n, []).append(p)
             # The revision's id table's pins (pack/<rev>/<type>.pack).
             self.ids[t] = read_ids(os.path.join(content, "pack", rev, "%s.pack" % t))
-        sroot = os.path.join(content, root)
-        for dp, dn, fn in os.walk(sroot):
-            dn[:] = [d for d in dn if not d.startswith(".")]
-            r = os.path.relpath(dp, sroot).replace(os.sep, "/")
-            if r != ".":
-                self.folders.add(r)
 
     def records(self, t):
         seen = set()
@@ -190,7 +195,7 @@ class Mapping:
         self.rule2 = {}       # rules_unpack.tsv: the same, for a record that would stay in `_unpack`
         self.answer = {}      # (type, name) -> (folder, file, batch)
         self.override = {}    # round -> {(type, name): (folder, file, why)}
-        self.fallback = {}    # (type, name) -> (home path under server/scripts/<rev>, why)
+        self.fallback = {}    # (type, name) -> (home path from the content root, why)
         self.spell = {}
         self.declared = set()
         self.problems = []
@@ -275,25 +280,28 @@ def spelling_only(old, canon):
         "/" not in old.split("/", 1)[1] and canon == "areas/area_" + old.split("/", 1)[1]
 
 
+def under(folder, old):
+    """Whether feature `folder` is `old` or a feature inside it."""
+    return folder == old or folder.startswith(old + "/")
+
+
 def folder_renames(rev, mp, lines, path):
     """Each tree folder under a spelling the table renames: old, canonical,
-    the records resolved into it, the script files it holds."""
-    root = layout.rev_root(rev.rev)
+    the records resolved into it, the script files the revision's
+    script.packsources names in it."""
     count = collections.Counter()
     for _, _, _, home, _ in lines:
-        if home.startswith(root):
-            rel = home[len(root):]
+        got = layout.split_home(rev.rev, home)
+        if got:
             for old in mp.spell:
-                if rel.startswith(old + "/"):
+                if under(got[0], old):
                     count[old] += 1
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("old_spelling\tcanonical\tspelling_only\tcanonical_in_tree\trecords\tscript_files\n")
         for old in sorted(mp.spell):
             if old not in rev.folders:
                 continue
-            scripts = 0
-            for dp, dn, fn in os.walk(os.path.join(rev.content, root, old)):
-                scripts += sum(1 for x in fn if x.endswith((".rs2", ".constant")))
+            scripts = sum(n for f, n in rev.scripts.items() if under(f, old))
             f.write("%s\t%s\t%s\t%s\t%d\t%d\n" % (
                 old, mp.spell[old], "yes" if spelling_only(old, mp.spell[old]) else "no",
                 "yes" if mp.spell[old] in rev.folders else "no", count[old], scripts))
@@ -307,14 +315,16 @@ def family(name):
     return f or name
 
 
-def is_aspect(path, root):
-    rel = path[len(root):]
-    return rel.split("/")[0] in ASPECT_FOLDERS or bool(ASPECT_FILES.match(os.path.basename(rel)))
+def is_aspect(path, rev):
+    """An aspect file: in an aspect feature (the revision's file), or of an
+    aspect file name."""
+    got = layout.split_home(rev, path)
+    return (got is not None and got[0].split("/")[0] in ASPECT_FOLDERS) or \
+        bool(ASPECT_FILES.match(os.path.basename(path)))
 
 
 def resolve(rev, mp):
     """(lines [(type, id, name, home, source)], problems [sentence], notes Counter)."""
-    root = layout.rev_root(rev.rev)
     out, problems = [], list(mp.problems)
     notes = collections.Counter()
     used_override = set()
@@ -337,8 +347,8 @@ def resolve(rev, mp):
         return folder, layout.home_path(rev.rev, folder, hfile)
 
     def valid(folder, hfile, where):
-        """A mapping line names a folder and `configs/<stem>.<type>`; one that
-        does not is not applied (the record is as if that line were absent)."""
+        """A mapping line names a folder and `<stem>.<type>` (which may name a
+        subfolder); one that does not is not applied (the record is as if that line were absent)."""
         if folder == "stay":
             return True
         if folder and not folder.startswith("/") and not folder.endswith("/") and \
@@ -371,7 +381,7 @@ def resolve(rev, mp):
                 if len(feat) == 1:
                     home, source = feat[0], "tree"
                 else:
-                    main = [p for p in feat if not is_aspect(p, root)]
+                    main = [p for p in feat if not is_aspect(p, rev.rev)]
                     pick = (main or feat)[0]
                     home = pick
                     source = "tree:%d-of-%d" % (feat.index(pick) + 1, len(feat))
@@ -425,7 +435,7 @@ def resolve(rev, mp):
                 # (a follower takes its target's home first; the fallback
                 # only if the target stays: below)
                 fb = mp.fallback[key]
-                home, source = root + fb[0], "fallback:" + fb[1]
+                home, source = fb[0], "fallback:" + fb[1]
             elif home == UNPACK and name in rev.examined.get(t, ()):
                 # Its examine text is authored data the dump does not hold:
                 # a family home, as fallback.py's rule (3) gives one.
@@ -456,7 +466,7 @@ def resolve(rev, mp):
     for key in follows:
         if at[key][3] == UNPACK and key in mp.fallback:
             fb = mp.fallback[key]
-            at[key][3], at[key][4] = root + fb[0], "fallback:" + fb[1]
+            at[key][3], at[key][4] = fb[0], "fallback:" + fb[1]
         if at[key][3] == UNPACK:
             notes["follow rule whose target stays in _unpack (it follows once the target has a home)"] += 1
     out = [tuple(l) for l in out]
@@ -467,12 +477,12 @@ def resolve(rev, mp):
         if home != UNPACK:
             if not home.endswith("." + t):
                 problems.append("%s [%s]: home %s is not a .%s file (%s)" % (t, name, home, t, source))
-            if GENERATED.search("/" + home) or "/%s/" % UNPACK in home or home.startswith("configs/"):
-                problems.append("%s [%s]: home %s is a generated file, the export or the dump (%s)"
+            if GENERATED.search("/" + home) or content_layout.is_dump(home):
+                problems.append("%s [%s]: home %s is a generated file or the dump (%s)"
                                 % (t, name, home, source))
-            if home.startswith(root):
-                rel = home[len(root):]
-                folder = rel.split("/configs/")[0] if "/configs/" in rel else os.path.dirname(rel)
+            got = layout.split_home(rev.rev, home)
+            if got:
+                folder = got[0]
                 if folder in mp.spell and (source.startswith("tree") or folder in kept.values()):
                     # The tree's own folder keeps its spelling: renaming a
                     # folder moves its scripts too, which is not organize's.
@@ -515,7 +525,7 @@ def resolve(rev, mp):
     return out, problems, notes
 
 
-def summary(lines, notes):
+def summary(rev, lines, notes):
     by_top = collections.Counter()
     by_source = collections.Counter()
     by_type = collections.defaultdict(collections.Counter)
@@ -523,8 +533,8 @@ def summary(lines, notes):
         if home == UNPACK:
             top = UNPACK
         else:
-            rel = home.split("/", 3)[3] if home.startswith("server/scripts/") else home
-            top = rel.split("/")[0]
+            got = layout.split_home(rev, home)
+            top = (got[0] if got else home).split("/")[0]
         by_top[top] += 1
         kind = source.split(":")[0]
         if kind.startswith("override"):
@@ -909,7 +919,7 @@ def main(argv):
         write_resolved(args.out, lines)
     if args.folder_renames:
         folder_renames(rev, mp, lines, args.folder_renames)
-    print(summary(lines, notes))
+    print(summary(rev.rev, lines, notes))
     for pr in problems[:args.max_problems]:
         print("organize_apply: " + pr)
     if len(problems) > args.max_problems:

@@ -1,7 +1,7 @@
 -- The Feud (thefeud), following RSProx index 4448 (part 1), 4452 (part 2),
 -- 4451 (part 3) and 4453 (the end), rev 241, 2026-11-01: every stage is
 -- Jagex's feud_var value at the click that wrote it. Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_thefeud/scripts/
+-- OSRS-Content/osrs-content/scripts/quests/quest_thefeud/osrs243/
 -- {feud_alimorrisane,feud_town,feud_gangs,feud_lessons,feud_heist,
 -- feud_traitor,feud_confrontation,feud_journal}.rs2;
 -- docs/rsprox-analysis/quests/the_feud.md.

@@ -42,9 +42,9 @@
 -- blocker -- it just means every stage read past not_started goes through
 -- ui.journal_open/t.inv.* instead of t.quest.expect_stage/t.var.server):
 -- `[makinghistory]` has an EMPTY body in
--- `OSRS-Content/osrs-content/configs/osrs243/all.varp` (`quest_makinghistory/
+-- `OSRS-Content/osrs-content/scripts/_unpack/osrs243/all.varp` (`quest_makinghistory/
 -- configs/` holds only the `.constant` file -- no `makinghistory.varp`
--- declaring `transmit=yes`, unlike `quest_runemysteries/configs/
+-- declaring `transmit=yes`, unlike `quest_runemysteries/osrs243/
 -- quest_runemysteries.varp`'s own `[runemysteries] transmit=yes`), so the
 -- CLIENT'S copy of every varbit on it never updates. Confirmed here too
 -- (`prog.serverProbeAfterOffer`): even `t.var.server` reads 0 for
@@ -839,7 +839,7 @@ return {
         -- ------------------------------------------------- the committed state
         -- The varp seam this file used to block on (see queue.py's
         -- last_failure after 68c5e8d9d, and the RESUMED banner) is fixed:
-        -- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_makinghistory/
+        -- OSRS-Content/osrs-content/scripts/quests/quest_makinghistory/osrs243/
         -- configs/quest_makinghistory.varp now declares `[makinghistory]
         -- transmit=yes`, so %makinghistory_prog (and every other varbit on
         -- that basevar) reaches the client for real: t.quest.expect_stage

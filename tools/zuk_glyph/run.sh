@@ -54,7 +54,9 @@ BIN=src/torirs_zukglyph
 OBJ=build_zukglyph
 MANIFEST=tools/zuk_glyph/world.ini
 CACHE=cache.osrs239.baked
-PACK=OSRS-Content/osrs-content/server/scripts/build/script.dat
+# The compiled scripts world.ini names: the osrs243 pack revconfig's [sources] scripts.
+PACK=OSRS-Content/osrs-content/$(python3 -c 'import sys; sys.path.insert(0, "tools"); import world_lists
+print(world_lists.scripts_out("OSRS-Content/osrs-content", "osrs243"))')/script.dat
 
 # The camera, and it is load-bearing. Whether the seam exception fires at all is
 # a function of where the eye sits relative to a tile, so the gate is only as

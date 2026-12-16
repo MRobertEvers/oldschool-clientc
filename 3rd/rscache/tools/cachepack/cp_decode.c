@@ -1414,7 +1414,7 @@ const struct CP_AssetCodec cp_codec_interface = { "if", NULL, interface_write, i
  *
  * **A spawn is never in the jm2.** LostCity keeps a square's `==== NPC ====` and
  * `==== OBJ ====` spawns in the same file as its terrain; this tree does not. They
- * are server content and live in `.spawn` files under `server/scripts/`, and the
+ * are server content and live in `.spawn` files a world's spawn.packsources names, and the
  * server never opens a jm2. So a spawn banner here is a tree in the old format, and
  * packing refuses it by name (map_read) rather than skipping it: skipped, it would
  * be a spawn nothing loads, and the world would just be missing an npc.
@@ -1895,7 +1895,7 @@ map_read(
             {
                 fprintf(stderr,
                         "cachepack: %s: `%s` — spawns are not map data; move this "
-                        "section into a .spawn file under server/scripts/\n",
+                        "section into a .spawn file a world's spawn.packsources names\n",
                         path, line);
                 ok = 0;
                 break;
@@ -3314,7 +3314,7 @@ cp_scripts_long_vars_export(struct CP_Ctx* ctx)
     table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
     if( table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
         return 1;
-    snprintf(path, sizeof(path), "%s/scripts", ctx->srcdir);
+    snprintf(path, sizeof(path), "%s/%s", ctx->srcdir, cp_asset(CP_ASSET_SCRIPT)->dir);
     {
         struct stat st;
         if( stat(path, &st) != 0 || !S_ISDIR(st.st_mode) )

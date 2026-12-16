@@ -5,17 +5,25 @@
 # such variable (it would expand empty), recipes use them freely.
 
 # The `.spawn` codec: edit operations, and the byte-exact round trip over every
-# generated spawn file (server/scripts/osrs243/areas/world/configs, ~970 files) plus
-# every hand-authored one elsewhere under server/scripts. Read-only over the
-# content tree.
+# generated spawn file (the folder of the revision's m50_50.spawn, as its
+# spawn.packsources names it: ~970 files) plus every hand-authored one below
+# the folder every world's spawn.packsources line is in (the lists' common
+# folder; nothing here spells the tree's layout). Read-only over the content
+# tree.
+SPAWN_CODEC_LINES = sed -e 's\#//.*\#\#' -e '/^[[:space:]]*$$/d' $(EDITOR_CONTENT_DIR)/pack/*/spawn.packsources
 .PHONY: test-spawn-codec
 test-spawn-codec:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_spawn_test $(TORIMEM_SRCS) \
 		editor/editor_spawn.c editor/test/editor_spawn_test.c $(MAPED_TEST_LDFLAGS)
+	gen=$$(grep -m1 '/m50_50\.spawn$$' $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/spawn.packsources) && \
+	root=$$($(SPAWN_CODEC_LINES) | awk -F/ 'NR == 1 { n = NF - 1; for (i = 1; i <= n; i++) p[i] = $$i; next } \
+		{ m = 0; while (m < n && m < NF - 1 && p[m + 1] == $$(m + 1)) m++; n = m } \
+		END { s = p[1]; for (i = 2; i <= n; i++) s = s "/" p[i]; print (n ? s : ".") }') && \
+	echo "test-spawn-codec: generated: $$(dirname $$gen); every other spawn file below $$root" && \
 	./$(OBJ_DIR)/editor_spawn_test \
-		$(EDITOR_CONTENT_DIR)/server/scripts/osrs243/areas/world/configs \
-		$(EDITOR_CONTENT_DIR)/server/scripts
+		$(EDITOR_CONTENT_DIR)/$$(dirname $$gen) \
+		$(EDITOR_CONTENT_DIR)/$$root
 
 # The server loader's suppression row (`-name x z level`), through
 # ToriRSServer_ContentLoadSpawns on a temp two-file spawn tree written under

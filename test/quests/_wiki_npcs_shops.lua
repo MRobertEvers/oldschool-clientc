@@ -3,8 +3,8 @@
 --   * Betty's Trade op: was a stacked empty [opnpc3,betty] header, i.e. no
 --     shop at all (areas/port_sarim/scripts/betty.rs2).
 --   * The Gem trader's Trade op: was "nothing to trade with yet"; the shop
---     itself is new (shop/al_kharid/scripts/gem_trader.rs2).
---   * Phials un-noting a banknote used on him (general/scripts/
+--     itself is new (shop/al_kharid/osrs243/gem_trader.rs2).
+--   * Phials un-noting a banknote used on him (general/osrs243/
 --     banknote_exchange.rs2): 3 noted bones -> 3 bones for 15 coins.
 --   * Ali the Leaflet Dropper's Take-flyer op: hands over one flyer
 --     (areas/alkharid/scripts/alkharid_wiki_npcs.rs2).

@@ -7,8 +7,8 @@ the world carries only the records roster_boundary_530.json admits by name.
 Phase 5b admits one much smaller projection alongside it: the Dreadfowl
 familiar and pouch, their three models, two ready/walk sequences, one
 animation archive, and one framemap. This test proves that the world holds
-exactly that closure at its reserved ids (configs/torirs_extras: the records,
-the pins, the index packs; the assets under <kind>/torirs_extras/), and that
+exactly that closure at its reserved ids (the world's own records its lists
+name, its pins and index packs; the assets under <kind>/torirs_extras/), and that
 no review-only roster record reached the world unadmitted.
 
 Runtime interaction, lifecycle, and client-render assertions belong in
@@ -297,14 +297,14 @@ def main() -> int:
         path = world.assets(tree, kind) / filename
         expect(path.is_file() and path.stat().st_size > 0, f"Dreadfowl asset is missing or empty: {path}")
 
-    naming = {path.name for path in configs.iterdir()
-              if path.is_file() and COHORT.encode() in path.read_bytes()}
+    naming = {path.name for path in world.own_records_and_tables(tree)
+              if COHORT.encode() in path.read_bytes()}
     expect(naming == EXPECTED_NAMING_FILES,
            f"Dreadfowl records escaped their exact config closure: {sorted(naming)}")
 
-    npc_path = configs / f"{COHORT}.npc"
-    obj_path = configs / f"{COHORT}.obj"
-    seq_path = configs / f"{COHORT}.seq"
+    npc_path = world.file(tree, f"{COHORT}.npc")
+    obj_path = world.file(tree, f"{COHORT}.obj")
+    seq_path = world.file(tree, f"{COHORT}.seq")
     try:
         npc_records = config_records(npc_path)
         obj_records = config_records(obj_path)
@@ -352,10 +352,10 @@ def main() -> int:
                     continue
                 expect(frame_id >> 16 == 23000,
                        f"{name} frame {frame_id} does not use Dreadfowl animation archive 23000")
-    for empty in (f"{COHORT}.loc", f"{COHORT}.spotanim"):
-        path = configs / empty
-        expect(not path.exists() or path.stat().st_size == 0,
-               f"Dreadfowl import unexpectedly contains a {path.suffix[1:]} closure")
+    for kind in ("loc", "spotanim"):
+        for path in world.listed(tree, kind, f"{COHORT}."):
+            expect(path.stat().st_size == 0,
+                   f"Dreadfowl import unexpectedly contains a {kind} closure")
 
     # ---- the preserved experiment stays out, except what is admitted by name ----
     review_names = {name for table in ("npc", "obj", "seq", "loc", "spotanim")

@@ -21,17 +21,17 @@ filename: `gem.dbtable` declares `gem_cutting_table`. Keying on the filename is
 what made my first pass report 47 false positives.
 """
 import argparse
-import glob
 import io
 import os
 import re
 import sys
 
 import config_text
+import world_lists
 
 DEFAULT_CONTENT = "OSRS-Content/osrs-content"
 # Both replaced by main() from --content; the default spells the same paths.
-SCRIPTS = DEFAULT_CONTENT + "/server/scripts"
+CONTENT = DEFAULT_CONTENT   # the record files: the ones every world's lists name
 
 # Tables that legitimately have no rows anywhere, with the reason. A NEW name
 # appearing outside this list is the finding; these are known and documented at
@@ -43,7 +43,8 @@ CACHE_INDEX = DEFAULT_CONTENT + "/pack/osrs243/dbtable.pack"
 
 def declared_tables():
     out = {}
-    for path in glob.glob(SCRIPTS + "/**/*.dbtable", recursive=True):
+    for rel in world_lists.files(CONTENT, None, (".dbtable",)):
+        path = os.path.join(CONTENT, rel)
         text = config_text.read_text(path, encoding="utf-8", errors="replace")
         for m in re.finditer(r"^\[([a-z0-9_]+)\]", text, re.M):
             out.setdefault(m.group(1), []).append(path)
@@ -52,7 +53,8 @@ def declared_tables():
 
 def tables_with_rows():
     out = {}
-    for path in glob.glob(SCRIPTS + "/**/*.dbrow", recursive=True):
+    for rel in world_lists.files(CONTENT, None, (".dbrow",)):
+        path = os.path.join(CONTENT, rel)
         text = config_text.read_text(path, encoding="utf-8", errors="replace")
         for m in re.finditer(r"^table=([a-z0-9_]+)", text, re.M):
             out.setdefault(m.group(1), set()).add(path)
@@ -76,8 +78,8 @@ def main():
     ap.add_argument("--content", default=DEFAULT_CONTENT,
                     help="the content tree (default: %(default)s, from the repository root)")
     args = ap.parse_args()
-    global SCRIPTS, CACHE_INDEX
-    SCRIPTS = args.content + "/server/scripts"
+    global CONTENT, CACHE_INDEX
+    CONTENT = args.content
     CACHE_INDEX = args.content + "/pack/osrs243/dbtable.pack"
 
     declared = declared_tables()

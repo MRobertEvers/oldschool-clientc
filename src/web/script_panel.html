@@ -112,8 +112,8 @@
 <header>
   <button id="btn-files" title="The files this revconfig compiles, and New file">Files</button>
   <span>Script</span>
-  <input id="open-path" class="grow" spellcheck="false" placeholder="open: server/scripts/...rs2[:line[:col]]"
-         title="A content path (server/scripts/..., pack/&lt;world&gt;/script.packsources), Enter opens it">
+  <input id="open-path" class="grow" spellcheck="false" placeholder="open: scripts/...rs2[:line[:col]]"
+         title="A content path (scripts/&lt;feature&gt;/&lt;world&gt;/....rs2, pack/&lt;world&gt;/script.packsources), Enter opens it">
   <button id="btn-undo" title="Undo the editor server's last change (Ctrl+Z): the same history the map has">Undo</button>
   <button id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
   <button id="btn-goto" title="Go to line (Ctrl+G)">Line</button>
@@ -132,7 +132,7 @@
   <div id="file-count"></div>
   <div id="new-file">
     <div class="head">New file</div>
-    <div class="row"><input id="new-feature" spellcheck="false" placeholder="feature (folder)" title="The feature folder: server/scripts/&lt;world&gt;/&lt;feature&gt;/scripts/"><input id="new-name" spellcheck="false" placeholder="name" title="The file's name, without .rs2"></div>
+    <div class="row"><input id="new-feature" spellcheck="false" placeholder="feature (folder)" title="The feature: the new file is scripts/&lt;feature&gt;/&lt;world&gt;/&lt;name&gt;.rs2"><input id="new-name" spellcheck="false" placeholder="name" title="The file's name, without .rs2"></div>
     <div class="row"><button id="btn-new" disabled>Create</button></div>
     <div class="where" id="new-where"></div>
   </div>

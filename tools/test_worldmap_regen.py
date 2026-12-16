@@ -14,6 +14,7 @@ import time
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 import worldmap_regen  # noqa: E402
 
 REV = "osrs243"
@@ -56,10 +57,13 @@ class WorldMapRegen(unittest.TestCase):
         # The world's loc ids (its table restates the revision's).
         write(os.path.join(t, "pack", REV, "loc.pack"), "100=bank_icon\n101=flowers\n102=fence\n")
         write(os.path.join(t, "pack", WORLD, "loc.pack"), "100=bank_icon\n101=flowers\n102=fence\n")
-        write(os.path.join(t, "configs", REV, "all.loc"),
+        locs = content_layout.home("areas/area_fixture", REV, "fixture.loc")
+        write(os.path.join(t, locs),
               "[bank_icon]\nmapfunction=33\nmapscene=default\n\n[flowers]\nmapfunction=default\n\n[fence]\n")
-        # The world's loc list: the loc records it builds from (worldmap_regen reads no other).
-        write(os.path.join(t, "pack", WORLD, "loc.packsources"), "configs/%s/all.loc\n" % REV)
+        # The loc lists: the records each builds from (worldmap_regen reads no
+        # other); the world's names the revision's file, so it has none of its own.
+        write(os.path.join(t, "pack", REV, "loc.packsources"), locs + "\n")
+        write(os.path.join(t, "pack", WORLD, "loc.packsources"), locs + "\n")
         for sq, u in (("50_50", 48), ("50_51", 50)):
             write(os.path.join(t, "maps", REV, "m%s.jm2" % sq), square(u))
             write(os.path.join(t, "maps", REV, "m%s.jl2" % sq), "==== LOC ====\n0 5 5: 102 0 1\n")

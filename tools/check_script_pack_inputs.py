@@ -1,74 +1,56 @@
 #!/usr/bin/env python3
-"""Every script source the server's boot would find under a pack's roots is an
-input of that pack.
+"""Every script source a pack's world lists is an input of that pack.
 
 usage: check_script_pack_inputs.py <content root> <pack.manifest>...
 
 The server checks a compiled pack against its sources at boot
-(src/torirsserver/torirs_server_packcheck.c, walk_new_sources): it walks every
-`root` line of the pack's manifest -- leaving out the `exclude` lines and the
-other roots, and every sub-folder that holds `.revision` -- and calls each
-`.rs2`, `.constant`, `.dbtable` and `.varp` file no `input` or `unit` line
-names "new". A pack the compiler wrote is fresh by definition, so a file this
-walk finds and the manifest does not list is a source the compiler never read:
-the boot then calls a freshly built pack stale on every start.
+(src/torirsserver/torirs_server_packcheck.c, report_listed_new): every file the
+world's lists name -- script.packsources (.rs2, .constant), dbtable.packsources,
+varp.packsources, varbit.packsources -- that no `input` or `unit` line of the
+pack's manifest names is "new". A pack the compiler wrote is fresh by
+definition, so a listed file the manifest does not list is a source the
+compiler never read: the boot then calls a freshly built pack stale on every
+start.
 
 That happened on 2026-12-12: sscompile read `.varp` declarations from the first
-`--sources` directory only, so the torirs world's own
-server/scripts/torirs/**/*.varp were in no manifest, and every boot of a
-freshly built torirs pair printed "2 stale".
+`--sources` directory only, so the torirs world's own .varp files were in no
+manifest, and every boot of a freshly built torirs pair printed "2 stale".
+
+A manifest's world is the one whose pack revconfig puts sscompile's output in
+the manifest's folder (`[sources] scripts`, tools/world_lists.py scripts_out).
 
 Exit 0 when every pack lists all it should, 1 otherwise.
 """
 import os
 import sys
 
-SOURCES = (".rs2", ".constant", ".dbtable", ".varp")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
+# The lists the boot's check reads, and what each may name.
+LISTS = (("script", (".rs2", ".constant")), ("dbtable", (".dbtable",)),
+         ("varp", (".varp",)), ("varbit", (".varbit",)))
 
 
 def read_manifest(path):
-    roots, excludes, listed = [], [], set()
+    """{path from the content root} of every `input` and `unit` line."""
+    listed = set()
     for line in open(path, encoding="utf-8", errors="replace"):
         words = line.split()
-        if not words:
-            continue
-        if words[0] == "root" and len(words) >= 2:
-            roots.append(words[-1])
-        elif words[0] == "exclude" and len(words) >= 2:
-            excludes.append(words[1])
-        elif words[0] in ("input", "unit") and len(words) >= 2:
+        if len(words) >= 2 and words[0] in ("input", "unit"):
             listed.add(words[-1])
-    return roots, excludes, listed
+    return listed
 
 
-def under(rel, prefix):
-    return rel == prefix or rel.startswith(prefix + "/")
-
-
-def walk(content, root, skip):
-    """The boot's walk: (rel path) of every script source under `root`."""
-    out = []
-    top = os.path.join(content, root)
-    for dirpath, dirnames, filenames in os.walk(top):
-        rel_dir = os.path.relpath(dirpath, content).replace(os.sep, "/")
-        keep = []
-        for d in sorted(dirnames):
-            if d.startswith("."):
-                continue
-            rel = rel_dir + "/" + d
-            if any(under(rel, s) for s in skip):
-                continue
-            if os.path.exists(os.path.join(dirpath, d, ".revision")):
-                continue
-            keep.append(d)
-        dirnames[:] = keep
-        for f in filenames:
-            # A file the list replaces (`<official> -> <copy>`) is an
-            # exclusion of one file, written like a folder's.
-            if not f.startswith(".") and f.endswith(SOURCES) and \
-                    not any(rel_dir + "/" + f == s for s in skip):
-                out.append(rel_dir + "/" + f)
-    return out
+def manifest_world(content, manifest):
+    """The world whose sscompile output folder holds `manifest`."""
+    folder = os.path.relpath(os.path.dirname(os.path.abspath(manifest)),
+                             os.path.abspath(content)).replace(os.sep, "/")
+    found = [w for w in world_lists.worlds(content) if world_lists.scripts_out(content, w) == folder]
+    if len(found) != 1:
+        raise SystemExit("check_script_pack_inputs: %s: %d world(s) put sscompile's output in %s/"
+                         % (manifest, len(found), folder))
+    return found[0]
 
 
 def main():
@@ -78,15 +60,14 @@ def main():
     content = sys.argv[1]
     bad = 0
     for manifest in sys.argv[2:]:
-        roots, excludes, listed = read_manifest(manifest)
-        missing = []
-        for root in roots:
-            # The compiler's rule: every other root is an exclusion too, and
-            # an exclusion never cancels the root it is.
-            skip = [e for e in excludes + roots if e != root and not under(root, e)]
-            missing += [rel for rel in walk(content, root, skip) if rel not in listed]
-        print("%s: %d root(s), %d listed, %d source(s) the boot would call new"
-              % (manifest, len(roots), len(listed), len(missing)))
+        world = manifest_world(content, manifest)
+        listed = read_manifest(manifest)
+        named = []
+        for kind, tails in LISTS:
+            named += [p for p in world_lists.listed(content, world, kind) if p.endswith(tails)]
+        missing = [p for p in named if p not in listed]
+        print("%s: world %s, %d listed source(s), %d in the manifest, %d the boot would call new"
+              % (manifest, world, len(named), len(listed), len(missing)))
         for rel in missing[:40]:
             print("   new  " + rel)
         bad += len(missing)

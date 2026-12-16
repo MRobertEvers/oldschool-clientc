@@ -1,5 +1,5 @@
 -- Spirits of the Elid (spiritsoftheelid) -- brief docs/quests/spirits_of_the_elid.md,
--- content quest_spiritsoftheelid (OSRS-Content/osrs-content/server/scripts/osrs243/quests/
+-- content quest_spiritsoftheelid (OSRS-Content/osrs-content/scripts/quests/osrs243/
 -- quest_spiritsoftheelid/). Progress varp %elidquest, constants from
 -- configs/quest_spiritsoftheelid.constant (0..60, ten steps.put plateaus + complete).
 --
@@ -13,7 +13,7 @@
 --     cast_on_ground_obj_and_loc), never a hand Take.
 --   * the three golems are NOT a `::skipboss` stub -- quest_inventory.tsv's
 --     boss_fight/boss_npcs flag is stale for this quest: each golem is an
---     ordinary op2=Attack npc (configs/osrs243/all.npc, stat1-4 present) whose weakness
+--     ordinary op2=Attack npc (scripts/_unpack/osrs243/all.npc, stat1-4 present) whose weakness
 --     is pure defence-table (stabdefence/slashdefence/crushdefence = 1 vs 300
 --     for the other two), exactly like hero.lua's Ice Queen -- driven with
 --     t.player.attack + t.npc.await_dead_engaged per golem, real fights.
@@ -22,7 +22,7 @@
 --     never sent. It answers a plain mes() with no page and no npc movement,
 --     which is exactly what t.player.press's fourth outcome (content line,
 --     "it said '...' and did not move") is for.
--- Weapon styles (configs/osrs243/all.npc + skill_combat/configs/combat.dbrow default
+-- Weapon styles (scripts/_unpack/osrs243/all.npc + skill_combat/osrs243/combat.dbrow default
 -- %com_mode=0 per category): rune_sword (category 25, weapon_stab_sword,
 -- mode0=stab) for the White Golem (stabdefence=1); rune_scimitar (category
 -- 21, weapon_slash_sword, mode0=slash) for the Grey Golem (slashdefence=1);
@@ -48,7 +48,7 @@
 --   * The shrine house north of the fountain (cupboard, table, plinth) is
 --     entered and left on foot through its arch, icthalarins_door_arch
 --     3426-3427,2923: blockwalk=0 and op1=Open in all.loc, but no [oploc]
---     handler anywhere in the pack and no doors/configs/doors.loc stage, so
+--     handler anywhere in the pack and no doors/osrs243/doors.loc stage, so
 --     there is nothing to press; the crossing is graded on the tiles.
 --   * The key on Shiratti's table sits behind elid_temple_railing
 --     (blockrange=0): the cast is made from the shrine floor across the

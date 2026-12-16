@@ -108,7 +108,7 @@ class ResolvedManifestPathTest(unittest.TestCase):
                     "dir=../cache.demo\n"
                     "\n"
                     "[derived:scripts]\n"
-                    "out=../content/server/scripts/build\n"
+                    "out=../content/build/scripts/osrs243\n"
                     "check=checker.py --out {out}\n"
                     "target=scripts\n")
             profile = Profile(
@@ -133,7 +133,7 @@ class ResolvedManifestPathTest(unittest.TestCase):
                 resolved.cache_dir)
             self.assertEqual(
                 os.path.normpath(
-                    os.path.join(root, "content", "server", "scripts", "build")),
+                    os.path.join(root, "content", "build", "scripts", "osrs243")),
                 resolved.resolve_path(derived["out"]))
 
 

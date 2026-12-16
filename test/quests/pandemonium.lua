@@ -1,5 +1,5 @@
 -- Pandemonium, end to end in RSProx index 4407's order (2026-10-29, rev 241).
--- content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_pandemonium/
+-- content: OSRS-Content/osrs-content/scripts/quests/quest_pandemonium/osrs243/
 -- audit:   docs/rsprox-analysis/quests/pandemonium.md
 --
 -- Every page row below is the recording's text (a name-bearing page is

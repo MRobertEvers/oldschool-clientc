@@ -18,6 +18,8 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import world_lists  # noqa: E402
 DEFAULT_CACHEPACK = os.path.join(HERE, "..", "3rd", "rscache", "tools", "cachepack", "cachepack")
 
 
@@ -36,19 +38,14 @@ def missing(cachepack, src, rev):
 
 
 def find_block(src, kind, record):
-    """The file holding `[record]` among the walked `.<kind>` files (a world's
-    own records sit in configs/<world>/, under the configs walk)."""
-    roots = ["configs", "server/scripts"]
+    """The first file holding `[record]` among the `.<kind>` record files the
+    worlds' lists name."""
     header = "[%s]" % record
-    for root in roots:
-        for dirpath, _dirs, files in os.walk(os.path.join(src, root)):
-            for name in sorted(files):
-                if not name.endswith("." + kind):
-                    continue
-                path = os.path.join(dirpath, name)
-                with open(path, encoding="latin-1") as handle:
-                    if any(line.strip() == header for line in handle):
-                        return path
+    for rel in world_lists.files(src, None, ("." + kind,)):
+        path = os.path.join(src, rel)
+        with open(path, encoding="latin-1") as handle:
+            if any(line.strip() == header for line in handle):
+                return path
     raise AssertionError("no file holds %s (%s)" % (header, kind))
 
 

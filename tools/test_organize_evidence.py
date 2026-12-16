@@ -37,24 +37,25 @@ def write(root, rel, text):
 def main():
     work = tempfile.mkdtemp(prefix="organize_evidence_")
     try:
-        s = "server/scripts/rv/"
-        write(work, s + "town/configs/town.obj",
+        obj, param = "scripts/town/rv/town.obj", "scripts/town/rv/town.param"
+        write(work, obj,
               "[a_obj]\nname=A\nparam=next_obj,b_obj\n\n"
               "[c_obj]\nname=C\nserver_param=next_obj,d_obj\nserver_param=weight_kg,7\n\n"
               "[e_obj]\nname=E\nserver_param=weight_kg,0\n\n[b_obj]\nname=B\n\n[d_obj]\nname=D\n\n")
-        write(work, s + "town/configs/town.param", "[next_obj]\ntype=obj\n\n[weight_kg]\ntype=int\ndefault=0\n\n")
-        write(work, "pack/rv/obj.packsources", "// objs\n%stown/configs/town.obj\n" % s)
-        write(work, "pack/rv/param.packsources", "// params\n%stown/configs/town.param\n" % s)
+        write(work, param, "[next_obj]\ntype=obj\n\n[weight_kg]\ntype=int\ndefault=0\n\n")
+        write(work, "pack/rv/obj.packsources", "// objs\n%s\n" % obj)
+        write(work, "pack/rv/param.packsources", "// params\n%s\n" % param)
         write(work, "pack/rv/script.packsources", "// scripts\n")
         write(work, "pack/rv/spawn.packsources", "// spawns, in load order\n")
 
-        blocks = {n: k for n, k, _ in orec.parse_blocks(os.path.join(work, s + "town/configs/town.obj"))}
+        blocks = {n: k for n, k, _ in orec.parse_blocks(os.path.join(work, obj))}
         check(blocks["a_obj"]["param"] == ["next_obj,b_obj"], "parse_blocks: a param= line is a param")
         check(blocks["c_obj"]["param"] == ["next_obj,d_obj", "weight_kg,7"],
               "parse_blocks: server_param= lines are params too, in order")
         check("server_param" not in blocks["c_obj"], "parse_blocks: no separate server_param key")
 
         tree = ounp.Tree(work, "rv")
+        check(tree.home_folder("obj", "a_obj") == "town", "the tree: a record's home folder is its file's feature")
         g = ounp.Graph(tree)
         g.load_types()
         g.load_records()

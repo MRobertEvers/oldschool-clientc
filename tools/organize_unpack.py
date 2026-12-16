@@ -22,8 +22,10 @@ tree has:
           format types it: enum/struct/param/dbrow values by their declared
           type, `param=` and `server_param=` by the param's type, seq keys,
           obj links, basevar...)
-    rs2   a server script or constant file (its folder)
-    cs2   a clientscript (scripts/<rev>/*.cs2: names, `~proc` calls, hooks)
+    rs2   a server script or constant file the revision's script.packsources
+          names (its feature)
+    cs2   a clientscript (the .cs2 files pack/<rev>/12_clientscripts.pack names,
+          clientscripts/<world>/: names, `~proc` calls, hooks)
     if    an interface (interfaces/<rev>/*.if: hook script ids, varp/inv/stat
           triggers, cs1 varp/varbit/inv ops, model anims)
   placement (where it is put)
@@ -35,7 +37,8 @@ tree has:
     varbit -> its base varp; dbrow -> its table; obj -> the obj its cert /
     placeholder / bought form stands for; LostCity's record of the same name
 
-A user's FOLDER: a homed record's home folder, a server file's folder. A
+A user's FOLDER: a homed record's home folder, a server file's feature
+(organize_layout.split_home; an old-layout path has none). A
 clientscript, an interface or an unhomed record has no folder of its own: its
 folders are its own users' folders, through any chain (an enum read by a struct
 read by a clientscript hooked by an interface a quest's script opens: the quest).
@@ -65,6 +68,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import organize_records as orec  # noqa: E402
 import organize_layout as layout  # noqa: E402
+import content_layout  # noqa: E402
 
 REV = "osrs243"
 UNPACK = layout.UNPACK
@@ -167,13 +171,15 @@ def read_list(path):
 
 
 def server_folder(rel, rev):
-    """The feature folder of a file under server/scripts/<rev>/ ("(root)" for
-    a file at the top)."""
-    parts = rel.split("/")[3:]
-    for cut in ("configs", "scripts"):
-        if cut in parts[:-1]:
-            return "/".join(parts[:parts.index(cut)]) or "(root)"
-    return "/".join(parts[:-1]) or "(root)"
+    """The feature of a file of the revision (organize_layout.split_home), or
+    None for a path that is no feature's file of the revision."""
+    got = layout.split_home(rev, rel)
+    return got[0] if got else None
+
+
+def home_file(rel, rev):
+    """The file of a home path inside its feature (split_home)."""
+    return layout.split_home(rev, rel)[1]
 
 
 def strip_comment(line):
@@ -188,11 +194,11 @@ def strip_comment(line):
 # ------------------------------------------------------------------ tree ---
 
 class Tree:
-    """The organized tree, read through the revision's lists."""
+    """The organized tree, read through the revision's lists: a file is the
+    revision's when pack/<rev>/<type>.packsources names it."""
 
     def __init__(self, content, rev):
         self.content, self.rev = content, rev
-        self.root = layout.rev_root(rev)
         self.types = []
         self.blocks = collections.defaultdict(list)   # (t, n) -> [(path, keys)]
         self.homes = collections.defaultdict(set)     # (t, n) -> {home path}
@@ -205,9 +211,7 @@ class Tree:
                 continue
             self.types.append(t)
             for p in read_list(lst):
-                if not p.startswith(self.root):
-                    continue
-                dump = "/%s/" % UNPACK in p
+                dump = p == layout.dump_path(rev, t)
                 for n, keys, _ in orec.parse_blocks(os.path.join(content, p)):
                     self.blocks[(t, n)].append((p, keys))
                     if dump:
@@ -220,8 +224,8 @@ class Tree:
         self.names = collections.defaultdict(set)    # name -> {type}
         for t, n in self.blocks:
             self.names[n].add(t)
-        self.scripts = [p for p in read_list(os.path.join(pack, "script.packsources")) if p.startswith(self.root)]
-        self.spawns = [p for p in read_list(os.path.join(pack, "spawn.packsources")) if p.startswith(self.root)]
+        self.scripts = read_list(os.path.join(pack, "script.packsources"))
+        self.spawns = read_list(os.path.join(pack, "spawn.packsources"))
 
     def keys(self, t, n):
         """The record's block (its home block, else its dump block)."""
@@ -229,18 +233,17 @@ class Tree:
         if not b:
             return {}
         for p, k in b:
-            if "/%s/" % UNPACK not in p:
+            if p in self.homes.get((t, n), ()):
                 return k
         return b[0][1]
 
     def home_folder(self, t, n):
-        """The record's home folder; None in the dump, and None for the
-        tree's `_explicit/` (a generated layer kept as a file, not a topic)."""
+        """The record's home folder; None in the dump, and None for a home
+        that is no feature's file of the revision."""
         h = self.homes.get((t, n))
         if not h:
             return None
-        f = server_folder(sorted(h)[0], self.rev)
-        return None if f == "_explicit" else f
+        return server_folder(sorted(h)[0], self.rev)
 
 
 # ---------------------------------------------------------------- graph ---
@@ -266,9 +269,9 @@ class Graph:
         """A user that is test content (selftest/): its uses say nothing
         about where a record belongs."""
         if user[0] == "rs2":
-            return server_folder(user[1], self.tree.rev).startswith("selftest")
+            return (server_folder(user[1], self.tree.rev) or "").startswith("selftest")
         if user[0] == "rec":
-            return any(server_folder(h, self.tree.rev).startswith("selftest")
+            return any((server_folder(h, self.tree.rev) or "").startswith("selftest")
                        for h in self.tree.homes.get((user[1], user[2]), ()))
         return False
 
@@ -316,8 +319,17 @@ class Graph:
                 self.dbtable_cols[n] = cols
 
     def load_clientscripts(self):
+        """The clientscripts the revision's 12_clientscripts.pack names
+        (`file("<world>/<name>")`: clientscripts/<world>/<name>.cs2, as
+        cachepack reads it; a bytecode-only `.cs2b` has no text to read)."""
         tr = self.tree
-        for path in sorted(glob.glob(os.path.join(tr.content, "scripts", tr.rev, "*.cs2"))):
+        with open(os.path.join(tr.content, "pack", tr.rev, "12_clientscripts.pack"), encoding="utf-8",
+                  errors="replace") as f:
+            named = re.findall(r'file\("([^"/]+)/([^"]+)"\)', f.read())
+        for world, name in sorted(named):
+            path = os.path.join(tr.content, content_layout.clientscript(world, name + ".cs2"))
+            if not os.path.isfile(path):
+                continue
             with open(path, encoding="utf-8", errors="replace") as f:
                 head = f.read(400)
             m = re.search(r"^\[(?:clientscript|proc),([^\]]+)\]", head, re.M)
@@ -352,19 +364,7 @@ class Graph:
 
     def load_scripts(self):
         tr = self.tree
-        files = list(tr.scripts)
-        # Server files of no config type that no list names as a record file
-        # (hunt, mesanim, vars, varn ...): their names are uses too.
-        listed = set(files)
-        known = set(tr.types) | {"rs2", "constant", "spawn"}
-        for dp, dn, fn in os.walk(os.path.join(tr.content, tr.root)):
-            dn[:] = [d for d in dn if not d.startswith((".", UNPACK, "_explicit"))]
-            for f in fn:
-                ext = f.rsplit(".", 1)[-1]
-                rel = os.path.relpath(os.path.join(dp, f), tr.content).replace(os.sep, "/")
-                if ext not in known and rel not in listed and "." in f and not f.endswith((".md", ".txt")):
-                    files.append(rel)
-        for rel in files:
+        for rel in tr.scripts:
             with open(os.path.join(tr.content, rel), encoding="utf-8", errors="replace") as f:
                 self.scan_text(("rs2", rel), f.read(), True)
         for name, path in self.cs2.items():
@@ -534,7 +534,7 @@ class Graph:
                         sq = (((c >> 14) & 0x3FFF) >> 6, (c & 0x3FFF) >> 6)
                         self.place[("mapelement", mebyid[int(m.group(1))])][sq] += 1
         for rel in tr.spawns:
-            folder = server_folder(rel, tr.rev)
+            folder = server_folder(rel, tr.rev)  # None: no spawn folder to count
             sect = None
             with open(os.path.join(tr.content, rel), encoding="utf-8", errors="replace") as f:
                 for line in f:
@@ -547,7 +547,8 @@ class Graph:
                     p = s.split()
                     if len(p) >= 3 and p[1].isdigit() and p[2].isdigit():
                         self.place[(sect, p[0])][(int(p[1]) >> 6, int(p[2]) >> 6)] += 1
-                        self.spawned[(sect, p[0])][folder] += 1
+                        if folder is not None:
+                            self.spawned[(sect, p[0])][folder] += 1
 
     # -- folders through chains ----------------------------------------------
 
@@ -686,7 +687,7 @@ class Planner:
         for (t, n) in tree.homes:
             f = tree.home_folder(t, n)
             if f and not nameless(t, n):
-                rel = sorted(tree.homes[(t, n)])[0][len(tree.root) + len(f) + 1:]
+                rel = home_file(sorted(tree.homes[(t, n)])[0], tree.rev)
                 for p in orec.name_prefixes(n):
                     self.prefix[(t, p)][f] += 1
                     self.prefix_files.setdefault((t, p, f), collections.Counter())[rel] += 1
@@ -732,7 +733,7 @@ class Planner:
         direct, chain, unresolved, kinds, amb, users = user_summary(g, t, n, held_out)
         if users and not unresolved and not amb:
             allf = set(direct) | set(chain)
-            if len(allf) == 1 and "*many*" not in allf and "(root)" not in allf:
+            if len(allf) == 1 and "*many*" not in allf:
                 f = allf.pop()
                 out["users_one_folder" if not chain else "users_one_folder_chain"] = f
         ft = follow_target(tree, t, n)
@@ -818,7 +819,7 @@ def lostcity_table(tree, g, t, n):
     (rule, folder, file) for the owner: every floor a map paints in
     scripts/floors/{overlay,underlay}.flo (an unpainted one stays in its
     `_unpack`), every identity kit in scripts/player/configs/{man,woman}.idk by
-    the body part (0-6 man, 7-13 woman). Our homes need configs/."""
+    the body part (0-6 man, 7-13 woman). Ours: the folder's <stem>.<type>."""
     if t in ("overlay", "underlay") and g.place.get((t, n)):
         return "lostcity_floors", "floors", layout.home_file(t, t)
     if t == "idk":
@@ -1029,7 +1030,7 @@ def rule_file(tree, g, plan, rule, folder, t, n):
         for h in tree.homes.get((u[1], u[2]), ()):
             if server_folder(h, tree.rev) != folder:
                 continue
-            rel = h[len(tree.root) + len(folder) + 1:]
+            rel = home_file(h, tree.rev)
             files[rel if u[1] == t else rel[:-len(u[1])] + t] += 1
     if files:
         return files.most_common(1)[0][0]
@@ -1037,15 +1038,15 @@ def rule_file(tree, g, plan, rule, folder, t, n):
 
 
 def default_file(tree, folder, t, cache={}):
-    """The folder's own file of the type: configs/<leaf>.<type> (an existing
-    one spelt with the folder's prefix, `configs/quest_x.varbit`, when the
-    folder has that instead). Never the folder's biggest file of another topic."""
+    """The folder's own file of the type: <leaf>.<type> (an existing one
+    spelt with the folder's prefix, `quest_x.varbit`, when the folder has that
+    instead). Never the folder's biggest file of another topic."""
     if not cache:
         for (tt, nm), hs in tree.homes.items():
             for h in hs:
-                f = server_folder(h, tree.rev)
-                rel = h[len(tree.root) + len(f) + 1:] if f != "(root)" else h[len(tree.root):]
-                cache.setdefault((f, tt), collections.Counter())[rel] += 1
+                got = layout.split_home(tree.rev, h)
+                if got:
+                    cache.setdefault((got[0], tt), collections.Counter())[got[1]] += 1
     full = folder.split("/")[-1]
     leaf = re.sub(r"^(area|quest|game|minigame|skill|boss|interface)_", "", full) or folder
     have = cache.get((folder, t), {})
@@ -1072,11 +1073,11 @@ def build(args):
         # tree. (A `<type>_<id>` name is no name: ids are not stable across
         # revisions; osrs1's npc 6 is a Woman, osrs243's an aberrant spectre.)
         other = load_resolved(args.namesake)
-        oroot = layout.rev_root(args.namesake_rev)
         for k in target:
             v = other.get(k)
-            if v and not nameless(*k) and v[1].startswith(oroot):
-                namesake[k] = tree.root + v[1][len(oroot):]
+            got = layout.split_home(args.namesake_rev, v[1]) if v and not nameless(*k) else None
+            if got:
+                namesake[k] = layout.home_path(tree.rev, got[0], got[1])
         for k, path in namesake.items():
             tree.homes[k].add(path)
             tree.virtual.add(k)
@@ -1123,8 +1124,6 @@ def build(args):
     report = []
     report.append("TARGET: %d records the organized tree leaves in _unpack: %d resolved there (%s), and %s"
                   % (len(target), in_res, args.resolved, ", ".join("%s %d" % kv for kv in sorted(kept.items()))))
-    report.append("  records whose tree home is _explicit/ (not used as a folder here): %d"
-                  % sum(1 for k, h in tree.homes.items() if any("/_explicit/" in x for x in h)))
 
     # ---- held-out accuracy of each rule on records that have a home -----
     acc = collections.defaultdict(lambda: [0, 0])
@@ -1253,9 +1252,8 @@ def build(args):
                 # classifier can use that, so it is batched too
                 descs.append(descs_by[(t, n)])
     for (t, n), path in sorted(namesake.items()):
-        folder = server_folder(path, tree.rev)
-        rows.append((t, tree.ids.get(t, {}).get(n, "-"), n, "%s_namesake" % args.namesake_rev, folder,
-                     path[len(tree.root) + len(folder) + 1:]))
+        folder, hfile = layout.split_home(tree.rev, path)
+        rows.append((t, tree.ids.get(t, {}).get(n, "-"), n, "%s_namesake" % args.namesake_rev, folder, hfile))
         filed[t]["%s_namesake" % args.namesake_rev] += 1
     # A cert/placeholder form the mapping sent to `stay` and a fallback homed in
     # a file of its own: it follows its item (the resolver applies this only
@@ -1378,7 +1376,7 @@ def write_batches(args, tree, g, plan, squares, res, descs):
             d = evidence(tree, g, plan, squares, ht, hn, held_out=own)
             mixed.insert((zlib.crc32(hn.encode()) + j * 41) % (len(mixed) + 1), d)
             hp = sorted(tree.homes[(ht, hn)])[0]
-            key_rows.append(["%04d" % nb, ht, hn, own, hp[len(tree.root) + len(own) + 1:]])
+            key_rows.append(["%04d" % nb, ht, hn, own, home_file(hp, tree.rev)])
         with open(os.path.join(args.batches, "%04d.jsonl" % nb), "w", encoding="utf-8", newline="\n") as f:
             for d in mixed:
                 f.write(json.dumps(d, separators=(",", ":")) + "\n")

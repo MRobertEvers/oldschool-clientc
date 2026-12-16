@@ -15,7 +15,7 @@
  * The editor parts: a breakpoint gutter (click a line number's left), the
  * paused line, and diagnostics as underlined lines with the message as their
  * tooltip. A file is named to both servers by its content path
- * ("server/scripts/..."): the debugger matches it by its path suffix
+ * ("scripts/<feature>/<world>/..."): the debugger matches it by its path suffix
  * (docs/SCRIPT_DEBUGGER.md 3.1), the language server by the file URI under
  * the content root the service gives.
  */

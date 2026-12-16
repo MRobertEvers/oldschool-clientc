@@ -21,7 +21,7 @@ Five files have to agree or the npc is half-present in a way nothing reports:
     models/torirs_extras/*.ob3               the geometry
     configs/torirs_extras/7_models.pack      `id = name file("torirs_extras/name")`,
                                              how the packer finds it
-    configs/torirs_extras/rs2012.npc         the record itself
+    rs2012.npc (found by the world's list)  the record itself
     pack/torirs_extras/npc.pack              `id=symbol`: pinned, the client sees it
     port/rs2012_qbd_td.map                   the provenance ledger
 """
@@ -31,11 +31,13 @@ import re
 import shutil
 import sys
 
+import world_lists
+
 REPO = pathlib.Path(__file__).resolve().parents[1]
 TREE = REPO / "OSRS-Content" / "osrs-content"
-# The torirs_extras world's own records and index packs (docs/PACK_REVCONFIG.md,
-# "The extras world: torirs_extras").
-WORLD = TREE / "configs" / "torirs_extras"
+# The torirs_extras world's tables (docs/PACK_REVCONFIG.md, "The extras world:
+# torirs_extras"); its records are found by its lists.
+TABLES = TREE / "configs" / "torirs_extras"
 MODELS = TREE / "models" / "torirs_extras"
 SOLVED = REPO / "docs" / "rs2012_qbd_priorities" / "run"
 
@@ -56,7 +58,7 @@ def main() -> int:
             return 1
         shutil.copyfile(src, MODELS / f"rs2012_model_{src_id}_authored.ob3")
 
-    pack = WORLD / "7_models.pack"
+    pack = TABLES / "7_models.pack"
     dests = {str(dest) for _, dest in PAIRS}
     lines = [l for l in pack.read_text().splitlines()
              if l.partition("=")[0].strip() not in dests]
@@ -67,7 +69,7 @@ def main() -> int:
 
     # Cloned field by field from the form it is being compared against, so the
     # only difference between the two npcs is the models they name.
-    cfg = WORLD / "rs2012.npc"
+    cfg = TREE / world_lists.find(str(TREE), "torirs_extras", "rs2012.npc")
     text = re.sub(rf"\n\[{NPC_SYMBOL}\].*?(?=\n\[|\Z)", "", cfg.read_text(), flags=re.S)
     donor = re.search(rf"\[{CLONE_OF}\]\n(.*?)(?=\n\[)", text, re.S)
     if not donor:

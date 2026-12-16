@@ -40,6 +40,9 @@ import sys
 import threading
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 checks = 0
 failed = 0
 
@@ -150,11 +153,16 @@ def edit(tree, rel, pattern, replace):
     return rel
 
 
-SCRIPT = "server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2"
-NPC = "configs/torirs/thistle.npc"
-SPAWN = "server/scripts/torirs/thistle/thistle.spawn"
+# The files the edits are made in, found by the world's lists (find_files).
+SCRIPT = NPC = SPAWN = None
 SQUARE = "maps/torirs/m72_57.jm2"
-CLIENTSCRIPT = "scripts/torirs/torirs_fps_cap_index.cs2"
+
+
+def find_files(tree, world):
+    global SCRIPT, NPC, SPAWN
+    SCRIPT = world_lists.find(tree, world, "thistle_den.rs2")
+    NPC = world_lists.find(tree, world, world + "/thistle.npc")
+    SPAWN = world_lists.find(tree, world, world + "/thistle.spawn")
 
 
 def edit_kind(tree, kind, n):
@@ -468,6 +476,7 @@ def main():
     a.tree = os.path.abspath(a.tree)
     if a.sync_from:
         sync_tree(os.path.abspath(a.sync_from), a.tree)
+    find_files(a.tree, a.world)
     session = os.path.join(os.path.abspath(a.scratch), "session")
     log = os.path.join(os.path.abspath(a.scratch), "serve.log")
     shutil.rmtree(session, ignore_errors=True)

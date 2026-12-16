@@ -22,8 +22,11 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 WIKI = "docs/skills/agility/sources"
-SCRIPTS = "OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/scripts"
+CONTENT = "OSRS-Content/osrs-content"   # each course script: the one skill_agility file osrs243's lists name
 
 # Every proc in agility.rs2 that awards Agility experience from its first
 # argument. See ours_tenths' docstring for why this is a list and not a guess.
@@ -173,7 +176,7 @@ def main():
     unreadable = []
     for course, script in sorted(COURSES.items()):
         wpath = os.path.join(WIKI, course + ".wiki")
-        spath = os.path.join(SCRIPTS, script)
+        spath = world_lists.path(CONTENT, "osrs243", "skill_agility/" + script)
         if not os.path.exists(wpath):
             print("check_agility_course_contract: %s is not pinned" % course,
                   file=sys.stderr)

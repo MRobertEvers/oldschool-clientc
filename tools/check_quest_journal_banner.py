@@ -2,7 +2,7 @@
 """Every quest journal must carry the QUEST COMPLETE! banner.
 
 A quest journal is a script body that calls `~quest_journal(<name>, $text)`
-(interface_questjournal/scripts/quest_journal.rs2). Its done branch ends with
+(interface_questjournal/osrs243/quest_journal.rs2). Its done branch ends with
 the red banner:
 
     $text = append($text, ^journal_complete);      // "<col=ff0000>"
@@ -26,7 +26,7 @@ NOT_A_QUEST_JOURNAL with the reason.
 
 Exit status: 0 when every quest journal carries the banner, 1 otherwise.
 
-  python3 tools/check_quest_journal_banner.py [--brief] [--scripts DIR]
+  python3 tools/check_quest_journal_banner.py [--brief] [--content DIR]
 """
 
 import argparse
@@ -34,23 +34,27 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SCRIPTS = os.path.join(REPO, "OSRS-Content", "osrs-content", "server", "scripts")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 
 BANNER = "QUEST COMPLETE"
 CALL = "~quest_journal("
 
-# (relative path, script header) -> why it is not a quest journal.
+# (file, script header) -> why it is not a quest journal. The file is a
+# world_lists.matches() spec: its name after its folders, in any order.
 NOT_A_QUEST_JOURNAL = {
-    ("osrs243/interface_questjournal/scripts/quest_journal.rs2", "[proc,quest_journal_unwritten]"):
+    ("interface_questjournal/osrs243/quest_journal.rs2", "[proc,quest_journal_unwritten]"):
         "placeholder for a quest this world does not run",
-    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[oploc1,poh_quest_list]"):
+    ("skill_construction/osrs243/poh_achievement_gallery.rs2", "[oploc1,poh_quest_list]"):
         "POH quest list reuses the journal interface",
-    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[label,poh_adventure_log_read]"):
+    ("skill_construction/osrs243/poh_achievement_gallery.rs2", "[label,poh_adventure_log_read]"):
         "POH adventure log reuses the journal interface",
-    ("osrs243/skill_construction/scripts/poh_achievement_gallery.rs2", "[debugproc,pohslayerlog]"):
+    ("skill_construction/osrs243/poh_achievement_gallery.rs2", "[debugproc,pohslayerlog]"):
         "POH slayer kill log reuses the journal interface",
-    ("osrs243/quests/quest_recipefordisaster/scripts/recipefordisaster_journal.rs2", "[proc,rfd_overview_journal]"):
+    ("quests/quest_recipefordisaster/osrs243/recipefordisaster_journal.rs2", "[proc,rfd_overview_journal]"):
         "Recipe for Disaster's own row: text only at stages 1-2, then the subquest menu "
         "(clientscript 3757, RSProx index 4402 [53]); each subquest's journal carries the banner",
 }
@@ -58,37 +62,41 @@ NOT_A_QUEST_JOURNAL = {
 HEADER = re.compile(r"(?m)^(\[[a-z_0-9]+,[^\]]+\])")
 
 
-def sweep(scripts):
+def exemption(rel, header):
+    """The NOT_A_QUEST_JOURNAL key naming this file's script, or None."""
+    for spec, head in NOT_A_QUEST_JOURNAL:
+        if head == header and world_lists.matches(rel, spec):
+            return spec, head
+    return None
+
+
+def sweep(content):
+    """Every .rs2 file a world's script list names."""
     checked = 0
     misses = []
     seen_exempt = set()
-    for root, dirs, files in os.walk(scripts):
-        dirs[:] = sorted(d for d in dirs if d != "build")
-        for name in sorted(files):
-            if not name.endswith(".rs2"):
+    for rel in sorted(world_lists.files(content, None, (".rs2",))):
+        path = os.path.join(content, rel)
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            source = handle.read()
+        if CALL not in source:
+            continue
+        parts = HEADER.split(source)
+        line = 1 + parts[0].count("\n")
+        for index in range(1, len(parts), 2):
+            header = parts[index]
+            body = parts[index + 1]
+            header_line = line
+            line += header.count("\n") + body.count("\n")
+            if CALL not in body:
                 continue
-            path = os.path.join(root, name)
-            # '/' on every host: NOT_A_QUEST_JOURNAL is keyed that way.
-            rel = os.path.relpath(path, scripts).replace(os.sep, "/")
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                source = handle.read()
-            if CALL not in source:
+            key = exemption(rel, header)
+            if key:
+                seen_exempt.add(key)
                 continue
-            parts = HEADER.split(source)
-            line = 1 + parts[0].count("\n")
-            for index in range(1, len(parts), 2):
-                header = parts[index]
-                body = parts[index + 1]
-                header_line = line
-                line += header.count("\n") + body.count("\n")
-                if CALL not in body:
-                    continue
-                if (rel, header) in NOT_A_QUEST_JOURNAL:
-                    seen_exempt.add((rel, header))
-                    continue
-                checked += 1
-                if BANNER not in body:
-                    misses.append((rel, header_line, header))
+            checked += 1
+            if BANNER not in body:
+                misses.append((rel, header_line, header))
     stale = sorted(set(NOT_A_QUEST_JOURNAL) - seen_exempt)
     return checked, misses, stale
 
@@ -96,10 +104,10 @@ def sweep(scripts):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--brief", action="store_true")
-    parser.add_argument("--scripts", default=SCRIPTS,
-                        help="script tree to sweep (default: the osrs239 pack)")
+    parser.add_argument("--content", default=CONTENT,
+                        help="content tree whose worlds' script lists are swept (default: the submodule's)")
     args = parser.parse_args()
-    checked, misses, stale = sweep(args.scripts)
+    checked, misses, stale = sweep(args.content)
     for rel, line, header in misses:
         print("check-quest-journal-banner: %s:%d %s calls ~quest_journal "
               "with no \"%s\" banner in its done branch" % (rel, line, header, BANNER))

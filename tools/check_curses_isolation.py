@@ -6,9 +6,9 @@ differently and two of them fail silently:
 
   1. every ServerScript entry point opens with a ^curses_enabled test, so a
      flag-off script pack can be loaded and still do nothing;
-  2. the client half lives in the torirs_extras world's folders
-     (configs/torirs_extras/curses/ and the records beside it), which only
-     that world's pack revconfig lists;
+  2. the curses' records and scripts are files the torirs_extras world's lists
+     name (its `curses*` record files, its own scripts), which only that
+     world's pack revconfig reads;
   3. no script another world's list names (pack/<world>/script.packsources)
      states a curses name: a world's files are whatever its lists name, so a
      script is the torirs_extras world's alone when no other list names it.
@@ -26,8 +26,9 @@ import re
 import sys
 from pathlib import Path
 
-CLIENT_DIR = Path("configs/torirs_extras") / "curses"
-SERVER_DIR = Path("server/scripts/torirs_extras") / "curses"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import world_lists  # noqa: E402
+
 # The world whose lists may name the curses scripts.
 WORLD = "torirs_extras"
 # A symbol that could only be this port's. Two families of false positive have
@@ -86,15 +87,7 @@ def listed_worlds(tree: Path) -> list[str]:
 
 def script_list(tree: Path, world: str) -> list[str]:
     """The files pack/<world>/script.packsources names."""
-    path = tree / "pack" / world / "script.packsources"
-    if not path.is_file():
-        return []
-    out = []
-    for line in path.read_text().splitlines():
-        line = line.split("//", 1)[0].strip()
-        if line:
-            out.append(line)
-    return out
+    return world_lists.listed(str(tree), world, "script")
 
 
 def main() -> int:
@@ -107,25 +100,26 @@ def main() -> int:
     failures: list[str] = []
     checks = 0
 
-    client = tree / CLIENT_DIR
-    server = tree / SERVER_DIR
-    for path in (client, server):
-        checks += 1
-        if not path.is_dir():
-            failures.append(f"missing world directory: {path}")
-
-    # 1. provenance must exist, or the stager refuses to run at all
+    # The world's own scripts: the ones its list names and torirs' does not.
+    content = str(tree)
+    base = set(script_list(tree, "torirs"))
+    own_scripts = [p for p in script_list(tree, WORLD) if p.endswith(".rs2") and p not in base]
     checks += 1
-    if not (client / "ANCIENT_CURSES.md").is_file():
-        failures.append(f"missing provenance: {client / 'ANCIENT_CURSES.md'}")
+    if not own_scripts:
+        failures.append(f"pack/{WORLD}/script.packsources names no script of its own")
+    for kind in ("obj", "varp", "varbit"):
+        checks += 1
+        if not [p for p in world_lists.listed(content, WORLD, kind)
+                if p.rsplit("/", 1)[-1].startswith("curses")]:
+            failures.append(f"pack/{WORLD}/{kind}.packsources names no curses* record file")
 
+    # 1. the port's translation ledger
     checks += 1
     if not (tree / "port/curses_558.map").is_file():
         failures.append("missing translation ledger: port/curses_558.map")
 
     # 2. every entry point fails closed
-    server_text = "\n".join(
-        p.read_text() for p in sorted(server.rglob("*.rs2"))) if server.is_dir() else ""
+    server_text = "\n".join((tree / p).read_text() for p in own_scripts)
     for header in GATED_ENTRY_POINTS:
         checks += 1
         body = proc_body(server_text, header)

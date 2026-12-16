@@ -17,62 +17,67 @@ from collections import Counter
 from pathlib import Path
 
 import config_text
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
-GWD = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_godwars"
-NEX = (GWD / "scripts/godwars_nex.rs2").read_text()
-NEX_DROPS = (GWD / "scripts/godwars_nex_drops.rs2").read_text()
-PRISON = (GWD / "scripts/godwars_prison.rs2").read_text()
-PRISON_DROPS = (GWD / "scripts/godwars_prison_drops.rs2").read_text()
-AMBIENT_DROPS = (GWD / "scripts/godwars_ambient_drops.rs2").read_text()
-DROPS = (GWD / "scripts/godwars_drops.rs2").read_text()
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+
+
+def src(spec: str) -> Path:
+    """The one file of osrs243's lists `spec` names (tools/world_lists.py find)."""
+    return Path(world_lists.path(CONTENT, "osrs243", spec))
+
+
+GWD = "areas/area_godwars/"
+
+NEX = (src(GWD + "godwars_nex.rs2")).read_text()
+NEX_DROPS = (src(GWD + "godwars_nex_drops.rs2")).read_text()
+PRISON = (src(GWD + "godwars_prison.rs2")).read_text()
+PRISON_DROPS = (src(GWD + "godwars_prison_drops.rs2")).read_text()
+AMBIENT_DROPS = (src(GWD + "godwars_ambient_drops.rs2")).read_text()
+DROPS = (src(GWD + "godwars_drops.rs2")).read_text()
 WIKI_IMP = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/drop_tables/scripts/wiki_imp.rs2"
+    src("drop_tables/wiki_imp.rs2")
 ).read_text()
-FROZEN = (GWD / "scripts/godwars_frozen_door.rs2").read_text()
-ENTRANCE = (GWD / "scripts/godwars_entrance.rs2").read_text()
-BOSSES = (GWD / "scripts/godwars_bosses.rs2").read_text()
-CHAMBER = (GWD / "scripts/godwars_chamber.rs2").read_text()
-PRIVATE = (GWD / "scripts/godwars_private.rs2").read_text()
-AMBIENT = (GWD / "scripts/godwars_ambient.rs2").read_text()
-AGGRESSION = (GWD / "scripts/godwars_aggression.rs2").read_text()
-GODSWORD = (GWD / "scripts/godwars_godsword.rs2").read_text()
-GWD_VARP = config_text.read_text(GWD / "configs/godwars.varp")
-NPC = config_text.read_text(GWD / "configs/godwars.npc")
-LOC = config_text.read_text(GWD / "configs/godwars.loc")
-CONSTANT = (GWD / "configs/godwars.constant").read_text()
+FROZEN = (src(GWD + "godwars_frozen_door.rs2")).read_text()
+ENTRANCE = (src(GWD + "godwars_entrance.rs2")).read_text()
+BOSSES = (src(GWD + "godwars_bosses.rs2")).read_text()
+CHAMBER = (src(GWD + "godwars_chamber.rs2")).read_text()
+PRIVATE = (src(GWD + "godwars_private.rs2")).read_text()
+AMBIENT = (src(GWD + "godwars_ambient.rs2")).read_text()
+AGGRESSION = (src(GWD + "godwars_aggression.rs2")).read_text()
+GODSWORD = (src(GWD + "godwars_godsword.rs2")).read_text()
+GWD_VARP = config_text.read_text(src(GWD + "godwars.varp"))
+NPC = config_text.read_text(src(GWD + "godwars.npc"))
+LOC = config_text.read_text(src(GWD + "godwars.loc"))
+CONSTANT = (src(GWD + "godwars.constant")).read_text()
 COMBAT_PARAM = config_text.read_text(
-    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/configs/combat.param"
+    src("skill_combat/combat.param")
 )
 RANGED_COMBAT = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/npc_combat_ranged.rs2"
+    src("skill_combat/npc_combat_ranged.rs2")
 ).read_text()
 ANCIENT_GODSWORD = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_ancient_godsword.rs2"
+    src("skill_combat/player/specs/pvm_ancient_godsword.rs2")
 ).read_text()
 SARADOMIN_GODSWORD = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_sgs.rs2"
+    src("skill_combat/player/specs/pvm_sgs.rs2")
 ).read_text()
 ZAMORAK_GODSWORD = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_zgs.rs2"
+    src("skill_combat/player/specs/pvm_zgs.rs2")
 ).read_text()
 PLAYER_LOGIN = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/login.rs2"
+    src("player/login.rs2")
 ).read_text()
 PLAYER_LOGOUT = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/logout.rs2"
+    src("player/logout.rs2")
 ).read_text()
 PLAYER_DEATH = (
-    ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/player/death.rs2"
+    src("player/death.rs2")
 ).read_text()
 SLAYER_LEVEL_GATE = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_slayer/scripts/slayer_level_gate.rs2"
+    src("skill_slayer/slayer_level_gate.rs2")
 ).read_text()
 CONTENT_ENGINE = (ROOT / "src/torirsserver/torirs_server_content.c").read_text()
 SCRIPT_HOST = (ROOT / "src/torirsserver/torirs_server_scripts.c").read_text()

@@ -16,6 +16,7 @@ GENERATOR = REPO / "tools/gen_dbindex.py"
 sys.path.insert(0, str(REPO / "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
 import home_blocks  # noqa: E402  (tools/home_blocks.py)
+import content_layout  # noqa: E402  (tools/content_layout.py)
 
 
 def run(content: Path, mode: str) -> subprocess.CompletedProcess[str]:
@@ -33,14 +34,12 @@ def main() -> int:
     checks = 0
     with tempfile.TemporaryDirectory(prefix="summoning-dbindex-") as raw_tmp:
         content = Path(raw_tmp) / "content"
-        configs = content / "configs"
         rev = name_ids.tree_rev(str(SOURCE))
-        records = configs / rev
-        records.mkdir(parents=True)
         # The revision's rows and tables, as one file each that its lists name
         # (the tree's are its homes, docs/ORGANIZE.md; the generator reads the
         # lists, not where the files are).
-        home = content / "server/scripts" / rev / "dbtest/configs"
+        home_rel = content_layout.folder("dbtest", rev)
+        home = content / home_rel
         home.mkdir(parents=True)
         (content / "pack" / rev).mkdir(parents=True)
         for kind in ("dbrow", "dbtable"):
@@ -49,7 +48,7 @@ def main() -> int:
                     data = (SOURCE / rel).read_bytes()
                     joined.write(data if data.endswith(b"\n") or not data else data + b"\n")
             (content / "pack" / rev / f"{kind}.packsources").write_text(
-                f"// test\nserver/scripts/{rev}/dbtest/configs/all.{kind}\n", encoding="utf-8")
+                f"// test\n{home_rel}/all.{kind}\n", encoding="utf-8")
         # A row names what it references (`data=icon,invis_rod`), so the
         # generator reads every name source cachepack spells values from:
         # each type's id table (the server-only rows' bare names among the
@@ -124,9 +123,10 @@ def main() -> int:
         with open(pack / "dbrow.pack", "a", encoding="utf-8") as names_file:
             names_file.write("70000=summoning_test_subsection\n"
                              "70001=summoning_test_empty\n")
-        authored = configs / "authored/test.dbrow"
+        authored_rel = content_layout.home("authored", rev, "test.dbrow")
+        authored = content / authored_rel
         with open(pack / "dbrow.packsources", "a", encoding="utf-8") as listing:
-            listing.write("configs/authored/test.dbrow\n")
+            listing.write(authored_rel + "\n")
         authored.parent.mkdir(parents=True)
         authored.write_text(
             "[summoning_test_subsection]\n"
@@ -177,14 +177,14 @@ def main() -> int:
                   file=sys.stderr)
             return 1
 
-        # A world's rows (configs/<world>/, a .revision folder, pinned in its
-        # own pack/<world>/dbrow.pack) index in the world's own file and never in the
-        # tree's: dbindex/<world>/dbindex_212.{dbi,compack}.
+        # A world's rows (a file its list adds, pinned in its own
+        # pack/<world>/dbrow.pack; its revision from its pack revconfig) index in
+        # the world's own file and never in the tree's:
+        # dbindex/<world>/dbindex_212.{dbi,compack}.
         tree_212 = (tree / "dbindex_212.dbi").read_bytes()
-        world = configs / "testworld"
-        world.mkdir()
-        (world / ".revision").write_text("", encoding="utf-8")
-        (world / "testworld.dbrow").write_text(
+        world_rel = content_layout.home("dbtest", "testworld", "testworld.dbrow")
+        (content / world_rel).parent.mkdir(parents=True)
+        (content / world_rel).write_text(
             "[testworld_subsection]\n"
             "table=skill_guide_subsections\n"
             "data=skill,26\n"
@@ -195,7 +195,7 @@ def main() -> int:
         (content / "pack/testworld/dbrow.pack").write_text(
             (pack / "dbrow.pack").read_text(encoding="utf-8") + "70100=testworld_subsection\n", encoding="utf-8")
         (content / "pack/testworld/dbrow.packsources").write_text(
-            (pack / "dbrow.packsources").read_text(encoding="utf-8") + "configs/testworld/testworld.dbrow\n",
+            (pack / "dbrow.packsources").read_text(encoding="utf-8") + world_rel + "\n",
             encoding="utf-8")
         (content / "pack/testworld/pack_revconfig_testworld.ini").write_text(
             "[sources]\ncontent = ../..\nrev = %s\n" % rev, encoding="utf-8")
@@ -227,7 +227,7 @@ def main() -> int:
                   file=sys.stderr)
             return 1
         # A world that adds nothing any more has no index of its own.
-        (world / "testworld.dbrow").unlink()
+        (content / world_rel).unlink()
         (content / "pack/testworld/dbrow.packsources").write_text(
             (pack / "dbrow.packsources").read_text(encoding="utf-8"), encoding="utf-8")
         run(content, "--write")

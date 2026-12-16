@@ -20,6 +20,7 @@ extern const struct CP_AssetCodec cp_codec_defaults;
 #include "dat2disk.h"
 #include "filelist.h"
 #include "reference_table.h"
+#include "rscache_treehome.h"
 #include "xtea_config.h"
 
 #include "datatypes/dat2_config_idk.h"
@@ -114,6 +115,9 @@ static const struct CP_Asset g_assets[CP_ASSET_COUNT] = {
         "binary", "10_binary", "binary", "bin", RSCACHE_DAT2_TABLE_BINARY, 0, -1, NULL },
     [CP_ASSET_JINGLE] = {
         "jingles", "11_musicjingles", "jingle", "jmid", RSCACHE_DAT2_TABLE_MUSIC_JINGLES, 0, -1, NULL },
+    /* A pack line's file("<world>/<name>") is below this folder: scripts/ until
+     * the layout move puts the clientscripts in clientscripts/<world>/
+     * (RSCACHE_TREE_CLIENTSCRIPTS); this folder changes in the move's commit. */
     [CP_ASSET_SCRIPT] = {
         "scripts", "12_clientscripts", "script", "cs2b", RSCACHE_DAT2_TABLE_CLIENTSCRIPT, 0, -1, &cp_codec_script },
     [CP_ASSET_FONT] = {

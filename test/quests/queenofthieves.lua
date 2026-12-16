@@ -48,7 +48,7 @@ return {
         t.expect("quest.stage.not_started", t.quest.expect_stage("not_started"))
 
         -- ---- Obtain the stew (guide step talkToOReilly: "give him the bowl of stew") ----
-        -- Making one is a content gap: skill_cooking/configs/cooking_generic.dbrow has no uncooked_stew
+        -- Making one is a content gap: skill_cooking/osrs243/cooking_generic.dbrow has no uncooked_stew
         -- row, so a range answers "You can't cook that." (cooking.rs2:254; tried on run 3, 3230,3196).
         -- The Cloak and Stagger (Shayzien) sells stew (the_cloak_and_stagger.inv stock5), so it is bought.
         -- Door rule (b70): the pub is a walled room (x 1548-1553, z 3560-3568). Stand on the open street

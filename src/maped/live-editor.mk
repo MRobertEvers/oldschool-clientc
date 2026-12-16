@@ -35,14 +35,14 @@ MAPED_MAP_ARCHIVES ?=
 MAPED_CACHE_REV ?= $(OSRS_REV)
 .PHONY: maped-client-cache
 # MAPED_WORLD: see maped-world-pair below.
-MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_REVCONFIG)/.revision),$(MAPED_PACK_REVCONFIG),),)
+MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(filter-out $(OSRS_REV),$(MAPED_PACK_REVCONFIG)),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_PACK_REVCONFIG)/pack_revconfig_$(MAPED_PACK_REVCONFIG).ini),$(MAPED_PACK_REVCONFIG),),),)
 # A labelled revision is a name tools/pack_revconfig_init.py's is_labelled
 # matches, ^osrs[0-9]+$ (editor_alloc.h Editor_AllocIsLabelledRevision):
 # non-empty when $1 is one.
 maped_no_digits = $(subst 0,,$(subst 1,,$(subst 2,,$(subst 3,,$(subst 4,,$(subst 5,,$(subst 6,,$(subst 7,,$(subst 8,,$(subst 9,,$1))))))))))
 maped_labelled = $(if $(filter osrs%,$1),$(if $(patsubst osrs%,%,$1),$(if $(call maped_no_digits,$(patsubst osrs%,%,$1)),,yes),),)
 # A name that is neither a world (MAPED_WORLD) nor a labelled revision: a
-# world not made yet (no configs/<name>/.revision). The editor refuses to
+# world not made yet (no pack/<name>/pack_revconfig_<name>.ini). The editor refuses to
 # serve it (Editor_AllocWorld EDITOR_ALLOC_WORLD_UNMADE); the build refuses
 # it too, rather than building the tree's layout under its name.
 MAPED_PACK_UNMADE := $(if $(MAPED_PACK_REVCONFIG),$(if $(MAPED_WORLD),,$(if $(call maped_labelled,$(MAPED_PACK_REVCONFIG)),,$(MAPED_PACK_REVCONFIG))),)
@@ -103,7 +103,7 @@ maped-live-seed:
 		echo "maped-live-seed: $$what seeded from $$src"; \
 	}; \
 	seed "$(SERVPACK_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/pack" "server pack"; \
-	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack"
+	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(abspath $(TORIRSSERVER_CONTENT_DIR))/$(call WORLD_SCRIPTS_DIR,$(OSRS_REV))" "script pack"
 
 # The manifest's pack revconfig, regenerated from the session's tree before
 # anything packs (the owner's ruling of 2026-12-11): a Save that adds a name
@@ -113,7 +113,7 @@ maped-live-seed:
 # name (torirs, osrs243), empty for a session that named none.
 .PHONY: maped-pack-revconfig
 maped-pack-revconfig:
-	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-pack-revconfig: $(MAPED_PACK_UNMADE) is not a world yet: no $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_UNMADE)/.revision (refused, not built as the tree's layout)" >&2; exit 2; }
+	@test -z "$(MAPED_PACK_UNMADE)" || { echo "maped-pack-revconfig: $(MAPED_PACK_UNMADE) is not a world yet: no $(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_PACK_UNMADE)/pack_revconfig_$(MAPED_PACK_UNMADE).ini (refused, not built as the tree's layout)" >&2; exit 2; }
 	@if [ -n "$(MAPED_PACK_REVCONFIG)" ]; then \
 		$(MAKE) --no-print-directory pack-revconfig-$(MAPED_PACK_REVCONFIG) > /dev/null && \
 		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
@@ -126,8 +126,10 @@ maped-pack-revconfig:
 # or reloads that pair (torirs_maped_live.c). The tree's `cachepack pack
 # --src` and the server pack stay for a manifest with no world: they build the
 # tree's layout, which holds none of a world's records or squares.
-# MAPED_WORLD is MAPED_PACK_REVCONFIG when the session's tree gives it a folder
-# of its own (configs/<world>/.revision), else empty.
+# MAPED_WORLD is MAPED_PACK_REVCONFIG when the session's tree has its pack
+# revconfig (pack/<world>/pack_revconfig_<world>.ini) and it is not the tree's
+# own revision (OSRS_REV, whose layout is the tree's), else empty: a world is
+# what its inis say, never a marker file.
 #
 # Every build writes a NEW folder, MAPED_PAIR_OUT (the editor gives
 # <live>/pair/<generation>): client/, server/ and its build state pack.state
@@ -196,7 +198,7 @@ maped-world-tools-stamp:
 
 .PHONY: maped-world-pair
 maped-world-pair: maped-world-tools
-	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
+	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no pack/$(MAPED_PACK_REVCONFIG)/pack_revconfig_$(MAPED_PACK_REVCONFIG).ini, or the tree's own revision $(OSRS_REV))" >&2; exit 2; }
 	@test -n "$(MAPED_PAIR_OUT)" || { echo "maped-world-pair: MAPED_PAIR_OUT (the new pair's folder) is required" >&2; exit 2; }
 	$(abspath $(TORIRSPACK_BIN)) submit --content $(abspath $(TORIRSSERVER_CONTENT_DIR)) \
 		--world $(MAPED_WORLD) --pair-out $(abspath $(MAPED_PAIR_OUT)) \
@@ -214,8 +216,8 @@ print-maped-world:
 	@echo "world=$(MAPED_WORLD) unmade=$(MAPED_PACK_UNMADE)"
 test-maped-world:
 	@d="$(abspath $(OBJ_DIR))/tmp/maped_world"; rm -rf "$$d"; \
-	for w in torirs torirs_extras osrs1; do mkdir -p "$$d/configs/$$w" && echo "$$w" > "$$d/configs/$$w/.revision"; done; \
-	mkdir -p "$$d/configs/osrs243" "$$d/configs/half"; fail=0; \
+	for w in torirs torirs_extras osrs1 osrs243; do mkdir -p "$$d/pack/$$w" && printf '[pack]\n' > "$$d/pack/$$w/pack_revconfig_$$w.ini"; done; \
+	mkdir -p "$$d/pack/half"; fail=0; \
 	expect() { got=$$($(MAKE) -s --no-print-directory print-maped-world TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG="$$1"); \
 		if [ "$$got" = "$$2" ]; then echo "ok: $$1 -> $$got"; else echo "FAIL: $$1 -> '$$got', expected '$$2'"; fail=1; fi; }; \
 	expect torirs "world=torirs unmade="; \
@@ -228,8 +230,8 @@ test-maped-world:
 	expect "" "world= unmade="; \
 	if $(MAKE) -s --no-print-directory maped-pack-revconfig TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG=half \
 		> "$$d/half.log" 2>&1; then echo "FAIL: maped-pack-revconfig built the unmade world half"; fail=1; \
-	elif grep -q "configs/half/.revision" "$$d/half.log"; then echo "ok: an unmade world is refused, naming its marker"; \
-	else echo "FAIL: the refusal does not name configs/half/.revision: $$(cat "$$d/half.log")"; fail=1; fi; \
+	elif grep -q "pack/half/pack_revconfig_half.ini" "$$d/half.log"; then echo "ok: an unmade world is refused, naming its revconfig"; \
+	else echo "FAIL: the refusal does not name pack/half/pack_revconfig_half.ini: $$(cat "$$d/half.log")"; fail=1; fi; \
 	exit $$fail
 test-editor: test-maped-world
 
@@ -326,7 +328,8 @@ EDITOR_TREE_TESTS += test-live-editor
 # ---------------------------------------------------------------------------
 # The incremental client pack (cp_incremental.h) on a miniature tree copied
 # under $(OBJ_DIR)/tmp/cp_incremental: meta.ini, content.ini, fields/, pack/,
-# configs/osrs243/all.{underlay,overlay,varp} and the raw config groups. Only the
+# the files the revision's underlay, overlay and varp lists name and the raw
+# config groups (the revision's config_<n> tables). Only the
 # changed type repacks, only its archive is written, the reference table is
 # bumped, the result equals a full pack's, a comment edit writes nothing, and
 # maped-client-cache drives it (and refuses a cache inside the tree).

@@ -3,7 +3,7 @@
 
 This is deliberately a container *foundation*, not a shop or a Beast-of-Burden
 UI.  The world states one cache-native, player-owned thirty-slot inventory
-(configs/torirs_extras/summoning_bob.inv), pins it in the world's own inv
+(summoning_bob.inv, named by its inv.packsources), pins it in the world's own inv
 table (pack/torirs_extras/inv.pack), and leaves it out of the tree's and
 the torirs world's tables, so neither osrs243 nor torirs carries it.
 """
@@ -117,7 +117,7 @@ def main() -> int:
 
     content = tree / "content.ini"
     fields = tree / "fields/inv.ini"
-    config = world.configs(tree) / "summoning_bob.inv"
+    config = world.file(tree, "summoning_bob.inv")
     root_names = Path(name_ids.tree_pack(str(tree))) / "inv.pack"
     torirs_names = tree / "pack/torirs/inv.pack"
     world_names = world.table(tree, "inv")

@@ -168,10 +168,8 @@ function readCacheContext(project) {
  */
 function readCounts(contentDir) {
     const counts = {};
-    const tables = { varp: 'all.varp.compack', varbit: 'all.varbit.compack',
-                     varc: 'all.varc.compack', inv: 'all.inv.compack' };
-    for( const [kind, file] of Object.entries(tables) ) {
-        const path = join(contentDir, 'configs', file);
+    for( const kind of ['varp', 'varbit', 'varc', 'inv'] ) {
+        const path = join(contentDir, 'pack', 'osrs243', `${kind}.pack`);
         if( !existsSync(path) ) continue;
         let highest = -1;
         for( const id of readCompack(path).values() )
@@ -187,13 +185,13 @@ function readCounts(contentDir) {
  * The tree states this in two halves: the varbit records osrs243's
  * `pack/osrs243/varbit.packsources` names (each whole in its home,
  * docs/ORGANIZE.md) hold one named block per varbit with `basevar=<varp name>`,
- * and the `.compack` files turn both names back into ids. Reading it from the tree rather than from a built cache is deliberate —
+ * and the world's id tables (pack/osrs243/<type>.pack) turn both names back into ids. Reading it from the tree rather than from a built cache is deliberate —
  * a varbit the author added this morning is one the build should already know.
  */
 export function readVarbitVarps(contentDir) {
     const varbits = readRevisionConfig(contentDir, 'osrs243', 'varbit');
-    const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
-    const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
+    const varbitIds = readCompack(join(contentDir, 'pack', 'osrs243', 'varbit.pack'));
+    const varpIds = readCompack(join(contentDir, 'pack', 'osrs243', 'varp.pack'));
 
     const varbitVarp = {};
     for( const [name, fields] of varbits ) {

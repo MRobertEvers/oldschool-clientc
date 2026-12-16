@@ -8,7 +8,7 @@ recolours the merged model with `palette[0] -> palette[colour]`.
 
 The server has to know how long each is, so the design panel's arrows wrap in
 the right place, and it does not link the renderer. So the counts are copied
-into `player/configs/player_design.constant` -- and a copy that nothing checks
+into `player/osrs243/player_design.constant` -- and a copy that nothing checks
 is a copy that drifts. The symptom would be one arrow on one row doing nothing
 at one end, which is about as quiet as a bug gets.
 
@@ -18,13 +18,13 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILD = os.path.join(ROOT, "src", "engine", "entity_model_build.c")
-CONST = os.path.join(
-    ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
-    "osrs243",
-    "player", "configs", "player_design.constant",
-)
+CONST = world_lists.path(os.path.join(ROOT, "OSRS-Content", "osrs-content"), "osrs243",
+                         "player/player_design.constant")
 ROWS = ["hair", "torso", "legs", "feet", "skin"]
 
 

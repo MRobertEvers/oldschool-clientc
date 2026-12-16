@@ -26,11 +26,11 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-CROPS = os.path.join(CONTENT, "server", "scripts", "osrs243", "skill_farming", "configs",
-                     "crops.dbrow")
+CROPS = world_lists.path(CONTENT, "osrs243", "skill_farming/crops.dbrow")
 
 WATERED_OFFSET = 64
 

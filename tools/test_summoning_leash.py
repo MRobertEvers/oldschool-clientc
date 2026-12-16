@@ -38,7 +38,6 @@ import torirs_extras_world as world
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks the runtime half here for a reason unrelated to the leash. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree.
@@ -78,12 +77,12 @@ def main() -> int:
     # were already in the tree. A future edit that gives the teleport its own
     # distance would leave a familiar the engine has already stopped fighting
     # with standing wherever it was dropped.
-    constants = (SCRIPT_LANE / "configs/summoning.constant").read_text(encoding="utf-8")
+    constants = world.file(CONTENT, "summoning.constant").read_text(encoding="utf-8")
     expect(
         f"^summoning_leash_range = {LEASH_RANGE}" in constants,
         f"^summoning_leash_range is not {LEASH_RANGE}",
     )
-    combat = (SCRIPT_LANE / "scripts/summoning_combat.rs2").read_text(encoding="utf-8")
+    combat = world.file(CONTENT, "summoning_combat.rs2").read_text(encoding="utf-8")
     expect(
         f"if (distance(coord, $victim_coord) > {LEASH_RANGE}) return(false);" in combat,
         "the assist leash no longer agrees with the teleport leash",
@@ -93,7 +92,7 @@ def main() -> int:
         f"#define TORIRSSERVER_FAMILIAR_LEASH {LEASH_RANGE}" in engine,
         "the engine's familiar leash no longer agrees with the teleport leash",
     )
-    core = (SCRIPT_LANE / "scripts/summoning_core.rs2").read_text(encoding="utf-8")
+    core = world.file(CONTENT, "summoning_core.rs2").read_text(encoding="utf-8")
     tick = core.split("[timer,summoning_tick]")[1].split("\n[")[0]
     leash = core.split("[proc,summoning_familiar_leash]")[-1].split("\n[proc,")[0]
     # A commented-out call still contains the call, so the line has to be a

@@ -35,6 +35,7 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 FAMILIES = ("memberfish", "freshfish", "saltfish", "rarefish", "lavafish")
 # 0_<mx>_<mz>_<family>, the only shape any fishing-spot spawn uses.
@@ -53,9 +54,11 @@ ENUM_HEADER = """// Fishing spot relocation targets, one enum per map-square-sco
 
 def collect_spawns(content: pathlib.Path):
     spawns = {}  # identifier -> list[(level, mx, mz, lx, lz)] deduped
-    spawn_dir = content / "server/scripts/osrs243/areas/world/configs"
-    for path in sorted(spawn_dir.glob("*.spawn")):
-        for line in path.read_text().splitlines():
+    # The world roster's files (areas/world), as the osrs243 spawn list names them.
+    for rel in sorted(world_lists.listed(str(content), "osrs243", "spawn")):
+        if not world_lists.matches(rel, "areas/world/" + rel.rsplit("/", 1)[-1]):
+            continue
+        for line in (content / rel).read_text().splitlines():
             m = SPAWN_RE.match(line.strip())
             if not m:
                 continue
@@ -137,8 +140,8 @@ def main():
         print("gen_fishing_movement: no fishing-spot spawns found", file=sys.stderr)
         return 1
 
-    enum_path = args.content / "server/scripts/osrs243/skill_fishing/configs/fishing_movement.enum"
-    npc_path = args.content / "server/scripts/osrs243/skill_fishing/configs/fishing.npc"
+    enum_path = pathlib.Path(world_lists.path(str(args.content), "osrs243", "skill_fishing/fishing_movement.enum"))
+    npc_path = pathlib.Path(world_lists.path(str(args.content), "osrs243", "skill_fishing/fishing.npc"))
 
     enum_text = render_enum(spawns)
     npc_text, missing = splice_params(npc_path, set(spawns))

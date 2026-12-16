@@ -310,7 +310,7 @@ return {
         -- father_lawrence.spawn: 3254 3484 0, inside the church; the goto
         -- lands on the street south of its doorway (note 2).
         t.exec("goto-talkToLawrence", t.player.goto_tile, 3255, 3468, 0)
-        -- The doorway's two leaves have no op (configs/osrs243/all.loc
+        -- The doorway's two leaves have no op (scripts/_unpack/osrs243/all.loc
         -- fai_varrock_museum_door_inactive_*): they stand open for good, so
         -- the row asserts the west leaf on its own tile and walks through.
         local function church_doorway(prefix, near_x, near_z, far_x, far_z, far_ok, far_desc)

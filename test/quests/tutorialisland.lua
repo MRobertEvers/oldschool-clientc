@@ -7,7 +7,7 @@
 -- The step NUMBERS are Jagex's, read off RSProx (index 4289, a whole rev-241
 -- run, 2026-10-20; docs/rsprox-analysis/tutorial/README.md). Before that they
 -- were this port's own, held only to the three the cache fixes (200, 400, 671).
--- Content: server/scripts/osrs243/tutorial/.
+-- Content: scripts/tutorial/osrs243/.
 --
 -- Start: fresh_tutorial.ini, a save with no varps standing in the Gielinor
 -- Guide's house. The display name (tutorial_displayname, 558: typed, looked
@@ -20,7 +20,7 @@
 -- on a chicken completes the quest; Home Teleport leaves the island with the
 -- wiki's reward kit.
 --
--- Spawns: areas/world/configs/m48_48.spawn, m48_148.spawn, m49_48.spawn.
+-- Spawns: areas/world/osrs243/m48_48.spawn, m48_148.spawn, m49_48.spawn.
 return {
     id = "tutorialisland",
     fixture = "fresh_tutorial.ini",

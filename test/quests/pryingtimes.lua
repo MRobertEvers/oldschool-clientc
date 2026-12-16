@@ -1,5 +1,5 @@
 -- Prying Times -- 'Squawking' Steve Beanie's crowbar quest (after Pandemonium).
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_pryingtimes/.
+-- OSRS-Content/osrs-content/scripts/quests/quest_pryingtimes/osrs243/.
 --
 -- RE-AUTHORED 2026-09-26 against parity1o's content rebuild (both
 -- pryingtimes.rs2 and pryingtimes_locs.rs2 were rewritten that pass -- read
@@ -16,11 +16,11 @@
 --   * `pry_steve_talk` opens on a STANDARD menu ("Yarr! What will it be?",
 --     `~p_choice5`) whose third row is the quest's own context-sensitive
 --     line (`[proc,pry_steve_quest_row]`) -- never a bare quest question.
---   * The 0->5 leg writes port task 600 (configs/osrs243/all.dbrow
+--   * The 0->5 leg writes port task 600 (scripts/_unpack/osrs243/all.dbrow
 --     port_task_prying_times) into a free Captain's log slot
 --     (`[label,pry_steve_write_log]`); the 5->10 leg is that port task
 --     itself on the GENERIC port-task engine
---     (sailing/scripts/port_tasks.rs2): Take-cargo at Port Sarim's ledger,
+--     (sailing/osrs243/port_tasks.rs2): Take-cargo at Port Sarim's ledger,
 --     sail the player's OWN skiff, Deposit-cargo at the Pandemonium's
 --     ledger (`[proc,pry_looty_delivered]` writes 10) -- no Tobias courier
 --     branch, no ground crate, no p_teleport anywhere in this leg.
@@ -140,7 +140,7 @@ return {
                 complete = 35,
             },
             row = "quest_pryingtimes",
-            display = "Prying Times", -- configs/osrs243/all.dbrow [quest_pryingtimes] displayname
+            display = "Prying Times", -- scripts/_unpack/osrs243/all.dbrow [quest_pryingtimes] displayname
             points = 1,
         })
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
@@ -339,7 +339,7 @@ return {
         t.check("quest.stage.get_key", stage3_result == "ok" and stage3_value == 15,
             "quest_pry = " .. tostring(stage3_value) .. " (" .. tostring(stage3_result) .. "), want 15")
 
-        -- getKey -- Thurgo (server/scripts/osrs243/areas/world/configs/m46_49.spawn
+        -- getKey -- Thurgo (scripts/areas/world/osrs243/m46_49.spawn
         -- 3001,3144). Off the island in the player's own skiff, ashore on
         -- Port Sarim's dock (3050,3192), then overland: reach.py
         -- 3050,3192 -> 3001,3144 REACH closed-doors len 135 (margins
@@ -447,7 +447,7 @@ return {
         -- on the drink alone). Content parity1p fixed the `[opnpc2,...]`
         -- binding (pryingtimes_locs.rs2:199-201 `~npc_retaliate(0);
         -- @player_combat_start;`), so a real Attack lands real damage. The
-        -- troll's stats are the cache record's (configs/osrs243/all.npc stat1-4 =
+        -- troll's stats are the cache record's (scripts/_unpack/osrs243/all.npc stat1-4 =
         -- 9/9/9/25, pryingtimes_locs.rs2:185-189). Fought unarmed with the
         -- setup's 20s; lobsters eaten inside the presses below 10 hp.
         local troll = "sailing_charting_drink_crate_prying_times_effect_troll"

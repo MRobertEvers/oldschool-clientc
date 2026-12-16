@@ -236,7 +236,7 @@ return {
         colony_gate_in("openColonyGate")
         t.exec("goto-talkToHermanInBuilding", t.player.goto_tile, 2351, 3679, 0)
         herman_in("talkToHermanInBuilding.doorIn")
-        -- Herman stands on 2354,3683 (areas/world/configs/m36_57.spawn:31) behind swan_desk (width 2, 2353-2354,3682);
+        -- Herman stands on 2354,3683 (areas/world/osrs243/m36_57.spawn:31) behind swan_desk (width 2, 2353-2354,3682);
         -- the office's floor is x 2352-2355, z 3678-3681, so no floor tile is beside him. Before b72 the test
         -- goto'd ONTO the desk (2354,3682, solid_landings CHEAT); now he is talked to across it
         -- (swansong_colony.rs2 [apnpc1,swan_herman] answers from anywhere on the office floor; p_aprange(2) only for a click from outside).

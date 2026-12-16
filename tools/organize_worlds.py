@@ -4,25 +4,26 @@
     python3 tools/organize_worlds.py --content <tree> --world <world> [--check]
 
 `cachepack organize` writes a revision's records whole into their homes
-(docs/ORGANIZE.md) and leaves a world's own files alone. A world's record of
-its own was written in up to three layers, which the packer merged by rank
-(cp_merge_rank_for):
+(docs/ORGANIZE.md) and leaves a world's own files alone. A world's OWN files are
+those its lists (pack/<world>/<type>.packsources) name that its revision's
+(`[sources] rev` of its pack revconfig) do not. A world's record of its own was
+once written in up to three of them, layered:
 
-    configs/<world>/<x>.<type>                          rank 1, its client keys
-    server/scripts/<world>/.../server_fields.generated.<type>  rank 2
-    server/scripts/<world>/.../<x>.<type>               rank 3, its server fields
+    the first own, not generated file its list names    its client keys
+    a generated file (`.generated.` in its name)         the generated layer
+    any other own file stating it                       its server fields
 
-This writes each such record ONE block, in its `configs/<world>/` file (the
-folder of the world's client tables: the pure client takes a world's records
-from there, cp_pack.c), holding exactly what the packer merged from those
-layers: the client block's lines in their order, each later layer's statement
-of a line put in the place of the one it replaces (a `param=<name>,...` line is
-that param's, a `val=<key>,...` line that key's) or added after, a later
-`key=default` (absent) never replacing a value. The server and generated
-layers lose the record; a file left with no record is deleted and its line
-taken out of every list that names it (`pack/*/<type>.packsources`). The
-packer projects a world's whole block to its client keys for the client cache
-(the register's server fields and the server-only params are left out).
+The packer now takes each record from the ONE block that states it (cp_merge.h)
+and refuses a second. This writes each such record ONE block, in that first
+file, holding exactly what the layers merged to: the client block's lines in
+their order, each later layer's statement of a line put in the place of the one
+it replaces (a `param=<name>,...` line is that param's, a `val=<key>,...` line
+that key's) or added after, a later `key=default` (absent) never replacing a
+value; the generated layers first, then the others in list order. The other
+files lose the record; a file left with no record is deleted and its line taken
+out of every list that names it (`pack/*/<type>.packsources`). The packer
+projects a world's whole block to its client keys for the client cache (the
+register's server fields and the server-only params are left out).
 
 The client packs what the client block stated and nothing more ("The client
 and server should never disagree. The server may have additional fields."): a
@@ -49,6 +50,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from name_ids import listed_worlds  # noqa: E402
+import world_lists  # noqa: E402
 
 HEADER = re.compile(r"^\[([^\]]+)\]\s*$")
 KEY_LINE = re.compile(r"^([A-Za-z_][\w:]*)=(.*)$")
@@ -178,10 +180,8 @@ def reaches_client(line, kind_server_keys, params):
     return key not in kind_server_keys and key.rstrip("0123456789") not in kind_server_keys
 
 
-def rank(world, rel):
-    if rel.startswith("configs/%s/" % world):
-        return 1
-    return 2 if ".generated." in os.path.basename(rel) else 3
+def generated(rel):
+    return ".generated." in os.path.basename(rel)
 
 
 def merge(client_body, layers):
@@ -250,7 +250,7 @@ def organize_world(content, world, check):
             p = os.path.join(content, "pack", d, "%s.packsources" % t)
             if os.path.isfile(p):
                 lists[(d, t)] = read_list(p)
-    own = ("configs/%s/" % world, "server/scripts/%s/" % world)
+    rev = world_lists.revision(content, world)
     keys_of = {t: server_keys(content, t) for t in TYPES}
     # Pass 1: what the client and the server state differently today. A whole
     # block cannot say both, and the tool does not pick: it stops, listing them.
@@ -259,7 +259,10 @@ def organize_world(content, world, check):
     for t in TYPES:
         if (world, t) not in lists:
             continue
-        rels = sorted((r for r in listed(lists[(world, t)]) if r.startswith(own)), key=lambda r: (rank(world, r), r))
+        # The world's own files, in its list's order. A world that is its own
+        # revision has none: its records are cachepack organize's.
+        of_rev = set(listed(read_list(os.path.join(content, "pack", rev, "%s.packsources" % t))))
+        rels = [r for r in listed(lists[(world, t)]) if r not in of_rev]
         files = {r: RecordFile(content, r) for r in rels}
         where = {}
         for r in rels:
@@ -267,15 +270,13 @@ def organize_world(content, world, check):
                 where.setdefault(name, []).append(r)
         todo = []
         for name, rs in sorted(where.items()):
-            clients = [r for r in rs if rank(world, r) == 1]
-            others = [r for r in rs if rank(world, r) != 1]
-            if not others or (not clients and len(others) == 1):
+            if len(rs) == 1:
                 continue
-            if len(clients) != 1:
-                disagree.append("%s [%s]: %s -- %s" % (
-                    t, name, ", ".join(rs), "no client block in configs/%s/" % world if not clients
-                    else "in %d files of configs/%s/" % (len(clients), world)))
+            clients = [r for r in rs if not generated(r)][:1]
+            if not clients:
+                disagree.append("%s [%s]: %s -- only generated files state it" % (t, name, ", ".join(rs)))
                 continue
+            others = [r for r in rs if generated(r)] + [r for r in rs if not generated(r) and r != clients[0]]
             c = files[clients[0]]
             _lead, h, end = c.blocks()[name]
             client_body = c.lines[h + 1:end]
@@ -309,7 +310,7 @@ def organize_world(content, world, check):
                 print("organize_worlds: %s [%s] is split: %s" % (t, name, ", ".join([client] + others)))
         print("organize_worlds: %s: %d record(s) split" % (world, split))
         return 1 if split else 0
-    # Pass 2: each record one block in its configs/<world>/ file.
+    # Pass 2: each record one block in its first file.
     merged_count = 0
     deleted = []
     for t, (rels, files, todo) in plan.items():

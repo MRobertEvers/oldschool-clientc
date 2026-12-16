@@ -64,7 +64,7 @@ cp_register_wire_bytes(enum RSCache_RegisterWire wire);
 /* ---- the archive -------------------------------------------------------- */
 
 /*
- * `server/pack/` is a dat2 with no reference table.
+ * The server pack (build/serverpack/) is a dat2 with no reference table.
  *
  * `RSCache_Dat2DiskWriteArchive` will create `main_file_cache.dat2` and an
  * `idx<n>` from nothing, which is what makes the server pack a real cache
@@ -187,7 +187,7 @@ struct CP_ServerGroup
 {
     /** Namespace as `pack/<rev>/<name>.pack` spells it. */
     const char* name;
-    /** idx number inside `server/pack`, 128..255. */
+    /** idx number inside the server pack, 128..255. */
     int group;
 };
 

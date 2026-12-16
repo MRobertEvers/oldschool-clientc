@@ -25,14 +25,17 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SERVER = os.path.join(ROOT, "src", "build_botrun_opt", "torirsserver")
 LOADOUTS = os.path.join(ROOT, "test", "raids", "fixtures", "loadouts")
 BASE = os.path.join(ROOT, "test", "raids", "fixtures", "fresh_lumbridge.ini")
 KEEP = ("stats", "inv", "inv_var", "worn", "worn_var")
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-QUEST_CHEAT = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "scripts",
-                           "quest_cheat.rs2")
+# the ::questmark cheat's script, found by osrs243's lists
+QUEST_CHEAT = ("osrs243", "quests/quest_cheat.rs2")
 
 
 def all_quests():
@@ -40,7 +43,7 @@ def all_quests():
     a new account has them all done (owner 2026-10-07: "just unlock all quests
     and prayers"). Prayers need nothing past the level here -- prayer.rs2
     ~prayer_checks reads only the Prayer level -- and the kits set 99."""
-    rows = re.findall(r"if \(\$row = ([a-z0-9_]+)\)", open(QUEST_CHEAT).read())
+    rows = re.findall(r"if \(\$row = ([a-z0-9_]+)\)", open(world_lists.path(CONTENT, *QUEST_CHEAT)).read())
     return sorted(set(rows))
 
 # The kits a loadout is made from: seat -> ticks of cheats (each tick a list,

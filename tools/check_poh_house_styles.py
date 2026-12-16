@@ -7,11 +7,15 @@ import re
 from pathlib import Path
 
 import config_text
+import world_lists
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-SCRIPTS = CONTENT / "server/scripts/osrs243/skill_construction/scripts"
-CONFIGS = CONTENT / "server/scripts/osrs243/skill_construction/configs"
+
+
+def poh(name: str) -> Path:
+    """The skill_construction file `name` of the ones osrs243's lists name."""
+    return Path(world_lists.path(CONTENT, "osrs243", "skill_construction/" + name))
 
 
 def require(condition: bool, message: str) -> None:
@@ -30,12 +34,12 @@ def proc(text: str, name: str) -> str:
 
 
 def main() -> None:
-    constants = (CONFIGS / "construction.constant").read_text(encoding="utf-8")
-    construct = (SCRIPTS / "poh_construct.rs2").read_text(encoding="utf-8")
-    estate = (SCRIPTS / "poh_estate_agent.rs2").read_text(encoding="utf-8")
-    rooms = (SCRIPTS / "poh_rooms.rs2").read_text(encoding="utf-8")
-    build = (SCRIPTS / "poh_build.rs2").read_text(encoding="utf-8")
-    runtime = config_text.read_text(CONFIGS / "poh_runtime_generated.dbrow", encoding="utf-8")
+    constants = poh("construction.constant").read_text(encoding="utf-8")
+    construct = poh("poh_construct.rs2").read_text(encoding="utf-8")
+    estate = poh("poh_estate_agent.rs2").read_text(encoding="utf-8")
+    rooms = poh("poh_rooms.rs2").read_text(encoding="utf-8")
+    build = poh("poh_build.rs2").read_text(encoding="utf-8")
+    runtime = config_text.read_text(poh("poh_runtime_generated.dbrow"), encoding="utf-8")
     header = (ROOT / "src/torirsserver/torirs_server_poh.h").read_text(encoding="utf-8")
     engine = (ROOT / "src/torirsserver/torirs_server_poh.c").read_text(encoding="utf-8")
     save = (ROOT / "src/torirsserver/torirs_server_save.c").read_text(encoding="utf-8")

@@ -39,9 +39,10 @@ test-editor-save: TORIMEM_SRCS += $(RSCACHE_DIR)/src/rscache_nameids.c
 test-editor-cmd test-editor-jm2 test-editor-region-ops test-editor-npc test-editor-cfg: \
 	TORIMEM_SRCS += $(RSCACHE_DIR)/src/rscache_nameids.c
 
-# The codec: the byte-exact round trip over every configs/osrs243/all.* and every
-# server/scripts/**/configs/*.{loc,npc,obj,varp,varbit,enum,struct,param,inv}
-# (plus the typed files elsewhere and the sessions' configs, counted apart), an
+# The codec: the byte-exact round trip over every record file of the tree
+# (*.{loc,npc,obj,varp,varbit,enum,struct,param,inv}; editor/test/editor_cfg_test.c
+# says where it reads them), the typed files elsewhere and the sessions' configs
+# counted apart, an
 # edit-and-undo probe on real records, the edit operations, and CFG_FIELD /
 # CFG_BLOCK through Editor_CmdApply and the undo stack. Read-only.
 .PHONY: test-editor-cfg

@@ -75,6 +75,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import name_ids  # noqa: E402
+import world_lists  # noqa: E402
 from collections import Counter, defaultdict
 
 import config_text
@@ -216,15 +217,15 @@ class Trees(object):
             for name, ident in name_ids.id_map(tree, ns).items():
                 self.here_name[ns][name] = ident
                 self.here_id[ns][ident] = name
-            self.here_rec[ns] = read_config(
-                os.path.join(tree, "configs", "osrs243", "all.%s" % ns), full_key=True)
-            # This tree's own authored overlays can name a record too.
-            for base, dirs, files in os.walk(os.path.join(tree, "server", "scripts")):
-                dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-                for name in files:
-                    if name.endswith("." + ns):
-                        for key in read_config(os.path.join(base, name)):
-                            self.here_name[ns].setdefault(key, None)
+            # osrs243's records, each whole in the home its list names
+            # (tools/world_lists.py, docs/ORGANIZE.md).
+            self.here_rec[ns] = {}
+            for rel in world_lists.listed(tree, "osrs243", ns):
+                read_config(os.path.join(tree, rel), into=self.here_rec[ns], full_key=True)
+            # Every other world's own records can name a record too.
+            for rel in world_lists.files(tree, None, ("." + ns,)):
+                for key in read_config(os.path.join(tree, rel)):
+                    self.here_name[ns].setdefault(key, None)
             self.lc_name[ns], _ = read_pack(
                 os.path.join(ref, "content", "pack", "%s.pack" % ns))
             authored = walk_configs(scripts, "." + ns)

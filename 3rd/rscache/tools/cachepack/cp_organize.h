@@ -15,16 +15,19 @@
  * The world is opened as its build opens it (cp_rev_open: its lists, its
  * registers, its parked contradictions), and each config type's records are
  * merged as the build merges them, from the files of the world's lists that
- * are its REVISION's (configs/<rev>/, server/scripts/<rev>/); a world's own
- * files are not touched (the world keeps naming them). Each merged record is
- * then written WHOLE to the home tools/organize_apply.py resolved for it:
+ * are its REVISION's (the files pack/<rev>/<type>.packsources names: where a
+ * file lives says nothing); a world's own files are not touched (the world
+ * keeps naming them). Each merged record is then written WHOLE to the home
+ * tools/organize_apply.py resolved for it:
  *
- *   - a home file under server/scripts/<rev>/: the merged lines in merged order,
+ *   - a home file: one the revision's list names, or a new one at a feature's
+ *     path of the revision, scripts/<feature>/<rev>/<stem>.<type>
+ *     (RSCache_TreeHome): the merged lines in merged order,
  *     every client key (`key=default` where the record does not state it) and
  *     every server field; the comments attached to the record or its keys in
  *     any source file, each once (cp_organize.c says how they attach); a new
  *     file starts with a one-line header saying what it holds;
- *   - `_unpack` (server/scripts/<rev>/_unpack/all.<type>): the record's dump
+ *   - `_unpack` (scripts/_unpack/<rev>/all.<type>): the record's dump
  *     block, the bytes `cachepack unpack` writes (cp_unpack_dump_block), and
  *     only when that block says what the merged record says: one that carries
  *     data the dump does not is an error naming it (it needs a home).

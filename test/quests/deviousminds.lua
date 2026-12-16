@@ -1,4 +1,4 @@
--- Devious Minds. Content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deviousminds/
+-- Devious Minds. Content: OSRS-Content/osrs-content/scripts/quests/quest_deviousminds/osrs243/
 -- Setup stages the four prerequisite quests, the three skill levels and what the guide
 -- lists as brought along (mithril 2h sword, bow string, large pouch).
 --
@@ -78,7 +78,7 @@ return {
 
         local wr, wv = t.var.server("varbit_wanted_main")
         -- deviousminds_monk.rs2:193 gates the quest on %varbit_wanted_main >= ^wanted_complete
-        -- (= 11, quest_wanted/configs/wanted.constant:28).
+        -- (= 11, quest_wanted/osrs243/wanted.constant:28).
         t.check("prereq.wanted_main", wr == "ok" and wv == 11,
             "varbit_wanted_main = " .. tostring(wv) .. " (" .. tostring(wr) .. ") (want 11, ^wanted_complete)")
 

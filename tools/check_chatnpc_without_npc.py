@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sweep the server script pack for npc dialogue reached with no npc bound.
 
-`~chatnpc`/`~chatnpc_anim` (interface_chat/scripts/chat.rs2) read the ACTIVE
+`~chatnpc`/`~chatnpc_anim` (interface_chat/osrs243/chat.rs2) read the ACTIVE
 npc -- `npc_type` for the head, `npc_name` for the label, `npc_coord` and
 `npc_facesquare` to turn both ends -- and every one of those aborts the script
 ("npc_coord with no active npc") when nothing is bound. The page has already
@@ -40,7 +40,10 @@ import sys
 from collections import deque
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts")
+DEFAULT_CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
 
 # The procs that read the active npc. ~chatnpc gosubs ~chatnpc_anim, so it is
 # reached through the walk; naming both keeps the chain short in the report.
@@ -86,26 +89,22 @@ def strip_strings(line):
 
 
 def load(content_dir):
-    """Return {(kind, name): [(file, line, text), ...]} of script bodies."""
+    """Return {(kind, name): [(file, line, text), ...]} of script bodies: every
+    .rs2 file a world's script list names."""
     bodies = {}
-    for dirpath, _, files in os.walk(content_dir):
-        if os.sep + "build" in dirpath:
-            continue
-        for fname in files:
-            if not fname.endswith(".rs2"):
+    for rel in world_lists.files(content_dir, None, (".rs2",)):   # every world's scripts
+        path = os.path.join(content_dir, rel)
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = strip_comments(fh.read())
+        current = None
+        for lineno, line in enumerate(text.split("\n"), 1):
+            m = HEADER.match(line)
+            if m:
+                current = (m.group(1), m.group(2).strip())
+                bodies.setdefault(current, [])
                 continue
-            path = os.path.join(dirpath, fname)
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                text = strip_comments(fh.read())
-            current = None
-            for lineno, line in enumerate(text.split("\n"), 1):
-                m = HEADER.match(line)
-                if m:
-                    current = (m.group(1), m.group(2).strip())
-                    bodies.setdefault(current, [])
-                    continue
-                if current is not None:
-                    bodies[current].append((path, lineno, strip_strings(line)))
+            if current is not None:
+                bodies[current].append((path, lineno, strip_strings(line)))
     return bodies
 
 
@@ -202,7 +201,7 @@ def main():
     new_hits = 0
     for key, chain, where in hits:
         head = "[%s,%s]" % key
-        is_quest = where.startswith("quests" + os.sep)
+        is_quest = "quests" in where.replace(os.sep, "/").split("/")[:-1]   # a quests/ feature's file
         quest_hits += is_quest
         known = KNOWN_OPEN.get(head)
         if known is None:

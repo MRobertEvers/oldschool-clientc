@@ -42,8 +42,6 @@ import config_text
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-WORLD_CONFIGS = world.configs(CONTENT)
-SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 # `make -C src` by anyone relinks src/torirs without the embedded server, which
 # breaks every runtime check here for a reason unrelated to the test. Point
 # TORIRS_CLIENT at a privately built binary to sidestep a shared tree:
@@ -67,7 +65,7 @@ SOURCE_TELEPORTS = {
 
 def familiar_npc_names() -> list[str]:
     """The 78 npc records `~summoning_familiar_npc` can return."""
-    source = (SCRIPT_LANE / "scripts/summoning_registry.rs2").read_text(encoding="utf-8")
+    source = world.file(CONTENT, "summoning_registry.rs2").read_text(encoding="utf-8")
     body = source.split("[proc,summoning_familiar_npc](int $type)(npc)")[1].split("[proc,")[0]
     return re.findall(r"return\((summoning_[a-z0-9_]+)\);", body)
 
@@ -75,7 +73,7 @@ def familiar_npc_names() -> list[str]:
 def npc_ops(names: set[str]) -> dict[str, dict[str, str]]:
     """op1..op5 for each named npc record in the world's client records."""
     found: dict[str, dict[str, str]] = {}
-    for path in sorted(WORLD_CONFIGS.glob("*.npc")):
+    for path in world.own(CONTENT, "npc"):
         current = None
         # `op2=default` is no op2 at all, not an option labelled "default".
         for raw in config_text.read_lines(path, encoding="utf-8"):
@@ -171,12 +169,12 @@ def main() -> int:
         if not ok:
             errors.append(message)
 
-    bindings = (SCRIPT_LANE / "scripts/summoning_bindings.rs2").read_text(encoding="utf-8")
-    interact = (SCRIPT_LANE / "scripts/summoning_interact.rs2").read_text(encoding="utf-8")
-    core = (SCRIPT_LANE / "scripts/summoning_core.rs2").read_text(encoding="utf-8")
-    dialogue = (SCRIPT_LANE / "scripts/summoning_dialogue.rs2").read_text(encoding="utf-8")
-    tab = (SCRIPT_LANE / "scripts/summoning_tab.rs2").read_text(encoding="utf-8")
-    constants = (SCRIPT_LANE / "configs/summoning.constant").read_text(encoding="utf-8")
+    bindings = world.file(CONTENT, "summoning_bindings.rs2").read_text(encoding="utf-8")
+    interact = world.file(CONTENT, "summoning_interact.rs2").read_text(encoding="utf-8")
+    core = world.file(CONTENT, "summoning_core.rs2").read_text(encoding="utf-8")
+    dialogue = world.file(CONTENT, "summoning_dialogue.rs2").read_text(encoding="utf-8")
+    tab = world.file(CONTENT, "summoning_tab.rs2").read_text(encoding="utf-8")
+    constants = world.file(CONTENT, "summoning.constant").read_text(encoding="utf-8")
 
     names = familiar_npc_names()
     expect(len(names) == 78, f"the roster should resolve 78 familiar npcs, got {len(names)}")
@@ -315,7 +313,7 @@ def main() -> int:
     # terrorbird's own beast-of-burden partition, wired before this change).
     expect(len(guarded) == 18, f"expected 18 total guarded conversations, found {len(guarded)}")
     expect(
-        "[debugproc,summoning_dialogue_guard_kit]" in (SCRIPT_LANE / "scripts/summoning_debug.rs2").read_text(),
+        "[debugproc,summoning_dialogue_guard_kit]" in world.file(CONTENT, "summoning_debug.rs2").read_text(),
         "the guard-kit provisioning debugproc for acceptance runs is missing",
     )
     # Regression guard for the collision this change found live: `bones` is

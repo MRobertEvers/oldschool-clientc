@@ -19,12 +19,11 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = os.path.join(
-    ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "minigames",
-    "minigame_dagannothkings", "configs", "dks.npc",
-)
+CONFIG = world_lists.path(os.path.join(ROOT, "OSRS-Content", "osrs-content"), "osrs243",
+                          "minigames/minigame_dagannothkings/dks.npc")
 SOURCES = os.path.join(ROOT, "docs", "bosses", "dagannoth_kings", "sources")
 
 # The cache record -> its wiki page and the attack style that page states.

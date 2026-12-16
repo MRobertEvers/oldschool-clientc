@@ -5,7 +5,7 @@
 
 Reads the wave dataset downloaded to
 `docs/minigames/theater_of_blood/sources/blert_nylocas-waves.json` and writes
-two tables under `minigame_tob/configs/`:
+two tables of the osrs243 world's minigames/minigame_tob (the files its lists name):
 
   * `tob_nylo_wave`  — one row per wave: the natural stall in ticks.
   * `tob_nylo_spawn` — **one row per nylocas**, not per wave. Lane, slot, size,
@@ -45,15 +45,15 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import world_lists  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(REPO, "docs", "minigames", "theater_of_blood", "sources",
                    "blert_nylocas-waves.json")
-OUT_DIR = os.path.join(REPO, "OSRS-Content", "osrs-content", "server", "scripts",
-                       "osrs243",
-                       "minigames", "minigame_tob", "configs")
-TABLE_OUT = os.path.join(OUT_DIR, "tob_nylo.dbtable")
-ROW_OUT = os.path.join(OUT_DIR, "tob_nylo.dbrow")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+# The outputs, found by the world's lists (tools/world_lists.py).
+TABLE_SPEC = "minigames/minigame_tob/tob_nylo.dbtable"
+ROW_SPEC = "minigames/minigame_tob/tob_nylo.dbrow"
 
 # Must match ^tob_nylo_style_* / ^tob_nylo_lane_* / ^tob_nylo_pillar_* in
 # tob.constant.
@@ -311,7 +311,8 @@ def main() -> None:
         print("\n(dry run; pass --write)")
         return
 
-    os.makedirs(OUT_DIR, exist_ok=True)
+    TABLE_OUT = world_lists.path(CONTENT, "osrs243", TABLE_SPEC)
+    ROW_OUT = world_lists.path(CONTENT, "osrs243", ROW_SPEC)
     config_text.write_config(TABLE_OUT, table)
     config_text.write_config(ROW_OUT, rows)
     with open(LUA_OUT, "w", encoding="utf-8") as fh:

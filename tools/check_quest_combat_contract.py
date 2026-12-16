@@ -11,318 +11,340 @@ import sys
 from pathlib import Path
 
 import config_text
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "OSRS-Content/osrs-content/server/scripts"
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+
+
+def src(spec: str) -> Path:
+    """The one file of osrs243's lists `spec` names: its name after its folders,
+    in any order (tools/world_lists.py find). A spec naming no listed file gives
+    a path that does not exist, so the check reading it fails with its name
+    (main reports OSError), as a missing file did; two files stop at import."""
+    found = world_lists.find_all(str(CONTENT), "osrs243", spec)
+    assert len(found) < 2, "%s names %d files of osrs243's lists: %s" % (spec, len(found), found)
+    return CONTENT / found[0] if found else CONTENT / ("(no file osrs243's lists name for %s)" % spec)
+
+
+def beside(listed: str, name: str) -> Path:
+    """File `name` that no list names (a .varn or .vars record file: the world
+    has no list of its kind), in the folder of the listed file `listed`."""
+    return src(listed).parent / name
+
+
+# A generated layer organize folded into the homes (_config reads it as the
+# revision's records of its type): a name, in no folder.
+GONE_LAYER = Path("<gone layer>")
 MANIFEST = ROOT / "docs/bosses/quest_combat_manifest.json"
-DELRITH = CONTENT / "osrs243/quests/quest_demon/scripts/delrith.rs2"
-DELRITH_NPC = CONTENT / "osrs243/quests/quest_demon/configs/quest_demon.npc"
-DELRITH_VARP = CONTENT / "osrs243/quests/quest_demon/configs/quest_demon.varp"
-ARIS = CONTENT / "osrs243/areas/area_varrock/scripts/aris.rs2"
-WITCH_SCRIPT = CONTENT / "osrs243/quests/quest_ball/scripts/quest_ball_locs.rs2"
-WITCH_NPC = CONTENT / "osrs243/quests/quest_ball/configs/witches_house.npc"
-WITCH_VARP = CONTENT / "osrs243/quests/quest_ball/configs/quest_ball.varp"
-ARENA = CONTENT / "osrs243/quests/quest_arena/scripts/arena_cutscenes.rs2"
-ARENA_LOCS = CONTENT / "osrs243/quests/quest_arena/scripts/arena_locs.rs2"
-ARENA_NPC = CONTENT / "osrs243/quests/quest_arena/configs/quest_arena.npc"
-ARENA_SPAWN = CONTENT / "osrs243/quests/quest_arena/configs/quest_arena.spawn"
-ARENA_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m40_49.spawn"
-ARENA_LADY = CONTENT / "osrs243/quests/quest_arena/scripts/lady_servil.rs2"
-ARENA_SAMMY = CONTENT / "osrs243/quests/quest_arena/scripts/sammy_servil.rs2"
-HAZEEL_ALOMONE = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/alomone.rs2"
-HAZEEL_LOCS = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/quest_hazeelcult_locs.rs2"
-HAZEEL_CLIVET = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/clivet.rs2"
-HAZEEL_CERIL = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/ceril_carnillean.rs2"
-HAZEEL_CLAUS = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/claus_the_chef.rs2"
-HAZEEL_NPC = CONTENT / "osrs243/quests/quest_hazeelcult/configs/quest_hazeelcult.npc"
-SOTN = CONTENT / "osrs243/quests/quest_secretsofthenorth/scripts/secretsofthenorth.rs2"
-GRAND_DEMON = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_black_demon.rs2"
-GRAND_GLOUGH = CONTENT / "osrs243/quests/quest_grandtree/scripts/glough.rs2"
-GRAND_FOREMAN = CONTENT / "osrs243/quests/quest_grandtree/scripts/foreman.rs2"
-GRAND_PILLARS = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_locs_chest.rs2"
-GRAND_ROOTS = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_locs_roots.rs2"
-GRAND_KING = CONTENT / "osrs243/quests/quest_grandtree/scripts/king_narnode.rs2"
-GRAND_NPC = CONTENT / "osrs243/quests/quest_grandtree/configs/quest_grandtree.npc"
-GRAND_VARP = CONTENT / "osrs243/quests/quest_grandtree/configs/quest_grandtree.varp"
-UPASS = CONTENT / "osrs243/quests/quest_upass/scripts/upass_encounters.rs2"
-UPASS_NPC = CONTENT / "osrs243/quests/quest_upass/configs/quest_upass.npc"
-UPASS_CONSTANT = CONTENT / "osrs243/quests/quest_upass/configs/quest_upass.constant"
-UPASS_JERRO = CONTENT / "osrs243/quests/quest_upass/scripts/sir_jerro.rs2"
-UPASS_CARL = CONTENT / "osrs243/quests/quest_upass/scripts/sir_carl.rs2"
-UPASS_HARRY = CONTENT / "osrs243/quests/quest_upass/scripts/sir_harry.rs2"
-UPASS_DEMONS = CONTENT / "osrs243/quests/quest_upass/scripts/upass_demon_drops.rs2"
-UPASS_KALRAG = CONTENT / "osrs243/quests/quest_upass/scripts/kalrag.rs2"
-UPASS_DISCIPLE = CONTENT / "osrs243/quests/quest_upass/scripts/iban_disciple.rs2"
-UPASS_CAGES = CONTENT / "osrs243/quests/quest_upass/scripts/upass_cages.rs2"
-UPASS_TOMB = CONTENT / "osrs243/quests/quest_upass/scripts/upass_tomb.rs2"
-UPASS_IBAN = CONTENT / "osrs243/quests/quest_upass/scripts/lord_iban.rs2"
-UPASS_BLOODWELL = CONTENT / "osrs243/quests/quest_upass/scripts/upass_bloodwell.rs2"
-UPASS_WELL = CONTENT / "osrs243/quests/quest_upass/scripts/upass_well.rs2"
-UPASS_KOFTIK = CONTENT / "osrs243/quests/quest_upass/scripts/koftik.rs2"
-UPASS_OBSTACLES = CONTENT / "osrs243/quests/quest_upass/scripts/upass_obstacles.rs2"
+DELRITH = src("quests/quest_demon/delrith.rs2")
+DELRITH_NPC = src("quests/quest_demon/quest_demon.npc")
+DELRITH_VARP = src("quests/quest_demon/quest_demon.varp")
+ARIS = src("areas/area_varrock/aris.rs2")
+WITCH_SCRIPT = src("quests/quest_ball/quest_ball_locs.rs2")
+WITCH_NPC = src("quests/quest_ball/witches_house.npc")
+WITCH_VARP = src("quests/quest_ball/quest_ball.varp")
+ARENA = src("quests/quest_arena/arena_cutscenes.rs2")
+ARENA_LOCS = src("quests/quest_arena/arena_locs.rs2")
+ARENA_NPC = src("quests/quest_arena/quest_arena.npc")
+ARENA_SPAWN = src("quests/quest_arena/quest_arena.spawn")
+ARENA_WORLD_SPAWN = src("areas/world/m40_49.spawn")
+ARENA_LADY = src("quests/quest_arena/lady_servil.rs2")
+ARENA_SAMMY = src("quests/quest_arena/sammy_servil.rs2")
+HAZEEL_ALOMONE = src("quests/quest_hazeelcult/alomone.rs2")
+HAZEEL_LOCS = src("quests/quest_hazeelcult/quest_hazeelcult_locs.rs2")
+HAZEEL_CLIVET = src("quests/quest_hazeelcult/clivet.rs2")
+HAZEEL_CERIL = src("quests/quest_hazeelcult/ceril_carnillean.rs2")
+HAZEEL_CLAUS = src("quests/quest_hazeelcult/claus_the_chef.rs2")
+HAZEEL_NPC = src("quests/quest_hazeelcult/quest_hazeelcult.npc")
+SOTN = src("quests/quest_secretsofthenorth/secretsofthenorth.rs2")
+GRAND_DEMON = src("quests/quest_grandtree/grandtree_black_demon.rs2")
+GRAND_GLOUGH = src("quests/quest_grandtree/glough.rs2")
+GRAND_FOREMAN = src("quests/quest_grandtree/foreman.rs2")
+GRAND_PILLARS = src("quests/quest_grandtree/grandtree_locs_chest.rs2")
+GRAND_ROOTS = src("quests/quest_grandtree/grandtree_locs_roots.rs2")
+GRAND_KING = src("quests/quest_grandtree/king_narnode.rs2")
+GRAND_NPC = src("quests/quest_grandtree/quest_grandtree.npc")
+GRAND_VARP = src("quests/quest_grandtree/quest_grandtree.varp")
+UPASS = src("quests/quest_upass/upass_encounters.rs2")
+UPASS_NPC = src("quests/quest_upass/quest_upass.npc")
+UPASS_CONSTANT = src("quests/quest_upass/quest_upass.constant")
+UPASS_JERRO = src("quests/quest_upass/sir_jerro.rs2")
+UPASS_CARL = src("quests/quest_upass/sir_carl.rs2")
+UPASS_HARRY = src("quests/quest_upass/sir_harry.rs2")
+UPASS_DEMONS = src("quests/quest_upass/upass_demon_drops.rs2")
+UPASS_KALRAG = src("quests/quest_upass/kalrag.rs2")
+UPASS_DISCIPLE = src("quests/quest_upass/iban_disciple.rs2")
+UPASS_CAGES = src("quests/quest_upass/upass_cages.rs2")
+UPASS_TOMB = src("quests/quest_upass/upass_tomb.rs2")
+UPASS_IBAN = src("quests/quest_upass/lord_iban.rs2")
+UPASS_BLOODWELL = src("quests/quest_upass/upass_bloodwell.rs2")
+UPASS_WELL = src("quests/quest_upass/upass_well.rs2")
+UPASS_KOFTIK = src("quests/quest_upass/koftik.rs2")
+UPASS_OBSTACLES = src("quests/quest_upass/upass_obstacles.rs2")
 UPASS_WORLD_SPAWNS = (
-    CONTENT / "osrs243/areas/world/configs/m37_151.spawn",
-    CONTENT / "osrs243/areas/world/configs/m36_154.spawn",
-    CONTENT / "osrs243/areas/world/configs/m33_71.spawn",
-    CONTENT / "osrs243/areas/world/configs/m33_72.spawn",
+    src("areas/world/m37_151.spawn"),
+    src("areas/world/m36_154.spawn"),
+    src("areas/world/m33_71.spawn"),
+    src("areas/world/m33_72.spawn"),
 )
-OBS_GUARD = CONTENT / "osrs243/quests/quest_itgronigen/scripts/goblin_guard.rs2"
-OBS_NPC = CONTENT / "osrs243/quests/quest_itgronigen/configs/quest_itgronigen.npc"
-OBS_DUNGEON = CONTENT / "osrs243/quests/quest_itgronigen/scripts/observatory_dungeon.rs2"
-OBS_PROFESSOR = CONTENT / "osrs243/quests/quest_itgronigen/scripts/observatory_professor.rs2"
-OBS_GLASS = CONTENT / "osrs243/skill_crafting/scripts/glass/glass.rs2"
-OBS_GENERIC_GOBLIN = CONTENT / "osrs243/drop_tables/scripts/goblin.rs2"
-OBS_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m36_146.spawn"
-TOURIST_CAPTAIN = CONTENT / "osrs243/quests/quest_desertrescue/scripts/mercenary_captain.rs2"
-TOURIST_GATE = CONTENT / "osrs243/quests/quest_desertrescue/scripts/mining_camp_gate.rs2"
-TOURIST_NPC = CONTENT / "osrs243/quests/quest_desertrescue/configs/desertrescue.npc"
-TOURIST_VARP = CONTENT / "osrs243/quests/quest_desertrescue/configs/desertrescue.varp"
-TOURIST_GENERIC_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_mercenary_captain.rs2"
-WATCH_GORAD = CONTENT / "osrs243/quests/quest_itwatchtower/scripts/gorad.rs2"
-WATCH_GREW = CONTENT / "osrs243/quests/quest_itwatchtower/scripts/grew.rs2"
-WATCH_NPC = CONTENT / "osrs243/quests/quest_itwatchtower/configs/quest_itwatchtower.npc"
-LEGENDS_NEZI = CONTENT / "osrs243/quests/quest_legends/scripts/nezikchened.rs2"
-LEGENDS_NPC = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.npc"
-LEGENDS_VARP = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.varp"
-LEGENDS_VARS = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.vars"
-LEGENDS_UNGADULU = CONTENT / "osrs243/quests/quest_legends/scripts/ungadulu.rs2"
-LEGENDS_ECHNED = CONTENT / "osrs243/quests/quest_legends/scripts/echned_zekin.rs2"
-LEGENDS_GUJUO = CONTENT / "osrs243/quests/quest_legends/scripts/gujuo.rs2"
-LEGENDS_BOOK = CONTENT / "osrs243/quests/quest_legends/scripts/book_of_binding.rs2"
-LEGENDS_BOULDER = CONTENT / "osrs243/quests/quest_legends/scripts/legends_boulder.rs2"
-LEGENDS_YOMMI = CONTENT / "osrs243/quests/quest_legends/scripts/legends_yommi.rs2"
-LEGENDS_QUEST = CONTENT / "osrs243/quests/quest_legends/scripts/quest_legends.rs2"
+OBS_GUARD = src("quests/quest_itgronigen/goblin_guard.rs2")
+OBS_NPC = src("quests/quest_itgronigen/quest_itgronigen.npc")
+OBS_DUNGEON = src("quests/quest_itgronigen/observatory_dungeon.rs2")
+OBS_PROFESSOR = src("quests/quest_itgronigen/observatory_professor.rs2")
+OBS_GLASS = src("skill_crafting/glass/glass.rs2")
+OBS_GENERIC_GOBLIN = src("drop_tables/goblin.rs2")
+OBS_WORLD_SPAWN = src("areas/world/m36_146.spawn")
+TOURIST_CAPTAIN = src("quests/quest_desertrescue/mercenary_captain.rs2")
+TOURIST_GATE = src("quests/quest_desertrescue/mining_camp_gate.rs2")
+TOURIST_NPC = src("quests/quest_desertrescue/desertrescue.npc")
+TOURIST_VARP = src("quests/quest_desertrescue/desertrescue.varp")
+TOURIST_GENERIC_DROP = src("drop_tables/wiki_mercenary_captain.rs2")
+WATCH_GORAD = src("quests/quest_itwatchtower/gorad.rs2")
+WATCH_GREW = src("quests/quest_itwatchtower/grew.rs2")
+WATCH_NPC = src("quests/quest_itwatchtower/quest_itwatchtower.npc")
+LEGENDS_NEZI = src("quests/quest_legends/nezikchened.rs2")
+LEGENDS_NPC = src("quests/quest_legends/quest_legends.npc")
+LEGENDS_VARP = src("quests/quest_legends/quest_legends.varp")
+LEGENDS_VARS = beside("quests/quest_legends/quest_legends.constant", "quest_legends.vars")
+LEGENDS_UNGADULU = src("quests/quest_legends/ungadulu.rs2")
+LEGENDS_ECHNED = src("quests/quest_legends/echned_zekin.rs2")
+LEGENDS_GUJUO = src("quests/quest_legends/gujuo.rs2")
+LEGENDS_BOOK = src("quests/quest_legends/book_of_binding.rs2")
+LEGENDS_BOULDER = src("quests/quest_legends/legends_boulder.rs2")
+LEGENDS_YOMMI = src("quests/quest_legends/legends_yommi.rs2")
+LEGENDS_QUEST = src("quests/quest_legends/quest_legends.rs2")
 LEGENDS_HEROES = (
-    CONTENT / "osrs243/quests/quest_legends/scripts/san_tojalon.rs2",
-    CONTENT / "osrs243/quests/quest_legends/scripts/irvig_senay.rs2",
-    CONTENT / "osrs243/quests/quest_legends/scripts/ranalph_devere.rs2",
+    src("quests/quest_legends/san_tojalon.rs2"),
+    src("quests/quest_legends/irvig_senay.rs2"),
+    src("quests/quest_legends/ranalph_devere.rs2"),
 )
-PLAYER_RANGED = CONTENT / "osrs243/skill_combat/scripts/player/player_ranged.rs2"
-CHOMPY_BIRD = CONTENT / "osrs243/quests/quest_chompybird/scripts/chompy_bird.rs2"
-CHOMPY_BAIT = CONTENT / "osrs243/quests/quest_chompybird/scripts/bloated_toad.rs2"
-CHOMPY_RANTZ = CONTENT / "osrs243/quests/quest_chompybird/scripts/rantz.rs2"
-CHOMPY_RECIPE = CONTENT / "osrs243/quests/quest_chompybird/scripts/raw_chompy.rs2"
-CHOMPY_NPC = CONTENT / "osrs243/quests/quest_chompybird/configs/quest_chompybird.npc"
-CHOMPY_VARN = CONTENT / "osrs243/quests/quest_chompybird/configs/quest_chompybird.varn"
-CHOMPY_ARROWS = CONTENT / "osrs243/skill_fletching/scripts/ogre_arrows.rs2"
-CHOMPY_CHEST = CONTENT / "osrs243/quests/quest_chompybird/scripts/ogre_chest.rs2"
-CHOMPY_TOAD = CONTENT / "osrs243/quests/quest_chompybird/scripts/swamp_toad.rs2"
-CHOMPY_CAVES = CONTENT / "osrs243/quests/quest_chompybird/scripts/chompy_caves.rs2"
-OSF_RELAY = CONTENT / "osrs243/quests/quest_onesmallfavour/scripts/onesmallfavour_relay.rs2"
-OSF_PUZZLES = CONTENT / "osrs243/quests/quest_onesmallfavour/scripts/onesmallfavour_puzzles.rs2"
-OSF_CONSTANT = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.constant"
-OSF_VARP = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.varp"
-OSF_NPC = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.npc"
-OSF_GENERATED_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-OSF_DWARF_SPAWN = CONTENT / "osrs243/areas/world/configs/m46_153.spawn"
-CONTACT_NPC = CONTENT / "osrs243/quests/quest_contact/configs/contact.npc"
-CONTACT_SCARAB = CONTENT / "osrs243/quests/quest_contact/scripts/contact_scarab.rs2"
-CONTACT_DUNGEON = CONTENT / "osrs243/quests/quest_contact/scripts/contact_dungeon.rs2"
-EYEGLO_NPC = CONTENT / "osrs243/quests/quest_theeyesofglouphrie/configs/eyeglo.npc"
-EYEGLO_QUEST = CONTENT / "osrs243/quests/quest_theeyesofglouphrie/scripts/eyeglo_quest.rs2"
-SWANSONG_NPC = CONTENT / "osrs243/quests/quest_swansong/configs/swansong.npc"
-DREAMMENTOR_NPC = CONTENT / "osrs243/quests/quest_dreammentor/configs/dreammentor.npc"
-SHADOWSTORM_NPC = CONTENT / "osrs243/quests/quest_shadowstorm/configs/shadowstorm.npc"
-SHADOWSTORM_CONSTANT = CONTENT / "osrs243/quests/quest_shadowstorm/configs/shadowstorm.constant"
-SHADOWSTORM_RITUAL = CONTENT / "osrs243/quests/quest_shadowstorm/scripts/shadowstorm_fight.rs2"
-BETWEENAROCK_NPC = CONTENT / "osrs243/quests/quest_betweenarock/configs/betweenarock.npc"
-BETWEENAROCK_REALM = CONTENT / "osrs243/quests/quest_betweenarock/scripts/betweenarock_realm.rs2"
-RUMDEAL_NPC = CONTENT / "osrs243/quests/quest_rumdeal/configs/rumdeal.npc"
-RUMDEAL_COMBAT = CONTENT / "osrs243/quests/quest_rumdeal/scripts/deal_combat.rs2"
-RUMDEAL_CONSTANT = CONTENT / "osrs243/quests/quest_rumdeal/configs/rumdeal.constant"
-WANTED_NPC = CONTENT / "osrs243/quests/quest_wanted/configs/wanted.npc"
-WANTED_HUNT = CONTENT / "osrs243/quests/quest_wanted/scripts/wanted_hunt.rs2"
-SCORPION_STATS_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-DREAMMENTOR_DREAM = CONTENT / "osrs243/quests/quest_dreammentor/scripts/dreammentor_dream.rs2"
-ASCENT_NPC = CONTENT / "osrs243/quests/quest_ascentofarceuus/configs/ascentofarceuus.npc"
-ASCENT_LOCS = CONTENT / "osrs243/quests/quest_ascentofarceuus/scripts/ascentofarceuus_locs.rs2"
-SWANSONG_CONSTANT = CONTENT / "osrs243/quests/quest_swansong/configs/quest_swansong.constant"
-SWANSONG_COLONY = CONTENT / "osrs243/quests/quest_swansong/scripts/swansong_colony.rs2"
-SWANSONG_FINALE = CONTENT / "osrs243/quests/quest_swansong/scripts/swansong_finale.rs2"
-TT_NPC = CONTENT / "osrs243/quests/quest_troubledtortugans/configs/troubledtortugans.npc"
-TT_FIGHTS = CONTENT / "osrs243/quests/quest_troubledtortugans/scripts/troubledtortugans_fights.rs2"
-TT_CORE = CONTENT / "osrs243/quests/quest_troubledtortugans/scripts/troubledtortugans.rs2"
-SLICE_NPC = CONTENT / "osrs243/quests/quest_anothersliceofham/configs/slice.npc"
-SLICE_HAMMAGE = CONTENT / "osrs243/quests/quest_anothersliceofham/scripts/slice_hammage.rs2"
-MAG_NPC = CONTENT / "osrs243/quests/quest_meatandgreet/configs/meatandgreet.npc"
-MAG_FIGHTS = CONTENT / "osrs243/quests/quest_meatandgreet/scripts/meatandgreet_fights.rs2"
-MAG_NPCS = CONTENT / "osrs243/quests/quest_meatandgreet/scripts/meatandgreet_npcs.rs2"
-PLAYER_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-ELEM1_CORE = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/quest_elemental_workshop.rs2"
-ELEM1_BOOK = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/elemental_workshop_shield_book.rs2"
-ELEM1_DROPS = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/elemental_drops.rs2"
-ELEM1_NPC = CONTENT / "osrs243/quests/quest_elemental_workshop/configs/quest_elemental_workshop.npc"
-ELEM_GATHER = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_gather.rs2"
-ELEM2_HELM = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_helm.rs2"
-ELEM2_REPAIR = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_repair.rs2"
-ELEM2_PRIMING = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_priming.rs2"
-ELEM2_SHARED = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_shared.rs2"
-NATURE_GHAST = CONTENT / "osrs243/quests/quest_druidspirit/scripts/ghast.rs2"
-NATURE_NPC = CONTENT / "osrs243/quests/quest_druidspirit/configs/quest_druidspirit.npc"
-NATURE_CORE = CONTENT / "osrs243/quests/quest_druidspirit/scripts/quest_druidspirit.rs2"
-NATURE_FILLIMAN = CONTENT / "osrs243/quests/quest_druidspirit/scripts/filliman.rs2"
-NATURE_DECAY = CONTENT / "osrs243/quests/quest_druidspirit/scripts/swamp_decay.rs2"
-NATURE_GROTTO_SPAWN = CONTENT / "osrs243/areas/world/configs/m53_152.spawn"
-PIP_GUARDIAN = CONTENT / "osrs243/quests/quest_priestperil/scripts/temple_guardian.rs2"
-PIP_NPC = CONTENT / "osrs243/quests/quest_priestperil/configs/quest_priestperil.npc"
-PIP_MONKS = CONTENT / "osrs243/quests/quest_priestperil/scripts/evil_monks.rs2"
-PIP_MONUMENTS = CONTENT / "osrs243/quests/quest_priestperil/scripts/monuments.rs2"
-PIP_WELL = CONTENT / "osrs243/quests/quest_priestperil/scripts/mausoleum_interactions.rs2"
-PIP_DREZEL = CONTENT / "osrs243/quests/quest_priestperil/scripts/mausoleum_drezel.rs2"
-PIP_TRAPPED_DREZEL = CONTENT / "osrs243/quests/quest_priestperil/scripts/trapped_drezel.rs2"
-PIP_COFFIN = CONTENT / "osrs243/quests/quest_priestperil/scripts/vampire_coffin.rs2"
-PIP_TEMPLE_DOORS = CONTENT / "osrs243/quests/quest_priestperil/scripts/temple_doors.rs2"
-PIP_QUEST_SPAWN = CONTENT / "osrs243/quests/quest_priestperil/configs/quest_priestperil.spawn"
-PIP_TRAPDOORS = CONTENT / "osrs243/general_use/scripts/trapdoors.rs2"
-PIP_LADDERS = CONTENT / "osrs243/ladders_stairs/scripts/ladders.rs2"
-PIP_GATES = CONTENT / "osrs243/areas/area_mausoleum/scripts/gates.rs2"
-PIP_KING = CONTENT / "osrs243/areas/area_varrock/scripts/king_roald.rs2"
-REG_ROUTE = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_route.rs2"
-REG_TRAPS = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_traps.rs2"
-REG_GUARD = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_tyras_guard.rs2"
-REG_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_tyras_guard.rs2"
-REG_BOMB = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_bombcraft.rs2"
-REG_STILL = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_fractionalising_still.rs2"
-REG_KING = CONTENT / "osrs243/areas/area_ardougne_east/scripts/king_lathas.rs2"
-REG_SHARED_STILL = CONTENT / "osrs243/quests/quest_mourningsendparti/scripts/mend1_poison.rs2"
-TBWT_CORE = CONTENT / "osrs243/quests/quest_tbwt/scripts/quest_tbwt.rs2"
-TBWT_MONKEY = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_monkey.rs2"
-TBWT_TAMAYU = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_tamayu.rs2"
-TBWT_JOGRE = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_jogre_bones.rs2"
-TBWT_SHAIKAHAN = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_shaikahan.rs2"
-TBWT_GRIND = CONTENT / "osrs243/quests/quest_tbwt/configs/tbwt_grind.dbrow"
-TBWT_NPC = CONTENT / "osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc"
-TBWT_COOKING = CONTENT / "osrs243/skill_cooking/scripts/cooking.rs2"
-TBWT_COOKING_ROWS = CONTENT / "osrs243/skill_cooking/configs/cooking_generic.dbrow"
-TBWT_FIREMAKING = CONTENT / "osrs243/skill_firemaking/scripts/firemaking.rs2"
-TBWT_SUPERHEAT = CONTENT / "osrs243/skill_magic/scripts/spells/superheat.rs2"
-TBWT_POISON = CONTENT / "osrs243/skill_combat/scripts/weapon_poison.rs2"
-TBWT_TAMAYU_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tamayu_final.rs2"
-TBWT_TIADECHE_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tiadeche_final.rs2"
-TBWT_TINSAY_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tinsay_final.rs2"
-TBWT_TAMAYU_SHOP = CONTENT / "osrs243/shop/tai_bwo_wannai/scripts/tamayus_spear_stall__1.rs2"
-TBWT_TIADECHE_SHOP = CONTENT / "osrs243/shop/tai_bwo_wannai/scripts/tiadeches_karambwan_stall.rs2"
-TBWT_TAMAYU_STOCK = CONTENT / "osrs243/shop/tai_bwo_wannai/configs/tamayus_spear_stall__1.inv"
-TBWT_TIADECHE_STOCK = CONTENT / "osrs243/shop/tai_bwo_wannai/configs/tiadeches_karambwan_stall.inv"
-TBWT_COMBAT_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-TROLL_CORE = CONTENT / "osrs243/quests/quest_troll/scripts/quest_troll.rs2"
-TROLL_DAD = CONTENT / "osrs243/quests/quest_troll/scripts/troll_champion.rs2"
-TROLL_GUARDS = CONTENT / "osrs243/quests/quest_troll/scripts/troll_stronghold_camp_guard.rs2"
-TROLL_NPC = CONTENT / "osrs243/quests/quest_troll/configs/quest_troll.npc"
-TROLL_GENERAL_DROP = CONTENT / "osrs243/drop_tables/scripts/troll_commander.rs2"
-TROLL_GUARD_DROP = CONTENT / "osrs243/drop_tables/scripts/mountain_troll.rs2"
-TROLL_DENULTH = CONTENT / "osrs243/quests/quest_death/scripts/death_denulth.rs2"
-TROLL_DUNSTAN = CONTENT / "osrs243/quests/quest_death/scripts/death_dunstan.rs2"
-TROLL_DAD_SPAWN = CONTENT / "osrs243/areas/world/configs/m45_56.spawn"
-TROLL_PRISON_SPAWN = CONTENT / "osrs243/areas/world/configs/m44_157.spawn"
-MORTTON_CORE = CONTENT / "osrs243/quests/quest_mortton/scripts/quest_mortton.rs2"
-MORTTON_RAZMIRE = CONTENT / "osrs243/quests/quest_mortton/scripts/razmire_keelgan.rs2"
-MORTTON_ULSQUIRE = CONTENT / "osrs243/quests/quest_mortton/scripts/ulsquire_shauncy.rs2"
-MORTTON_AFFLICTED = CONTENT / "osrs243/quests/quest_mortton/scripts/afflicted.rs2"
-MORTTON_SHADES = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_shades.rs2"
-MORTTON_TEMPLE = CONTENT / "osrs243/minigames/game_mortton/scripts/flamtaer_temple.rs2"
-MORTTON_PYRE = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_pyre.rs2"
-MORTTON_CATACOMBS = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_catacombs.rs2"
-MORTTON_COFFIN = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_coffin.rs2"
-MORTTON_PYRE_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/flamtaer_pyre.struct"
-MORTTON_SHADE_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/mortton_shades.struct"
-MORTTON_COFFIN_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/mortton_coffin.inv"
-VIKING_NPC = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.npc"
-VIKING_CONSTANT = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.constant"
-VIKING_VARP = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.varp"
-VIKING_SIGLI = CONTENT / "osrs243/quests/quest_viking/scripts/viking_sigli.rs2"
-VIKING_THORVALD = CONTENT / "osrs243/quests/quest_viking/scripts/viking_thorvald.rs2"
-VIKING_PEER = CONTENT / "osrs243/quests/quest_viking/scripts/viking_peer.rs2"
-VIKING_CITIZENS = CONTENT / "osrs243/quests/quest_viking/scripts/viking_citizen_drops.rs2"
-VIKING_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HORROR_INTERACTIONS = CONTENT / "osrs243/quests/quest_horror/scripts/horror_interactions.rs2"
-HORROR_ENCOUNTER = CONTENT / "osrs243/quests/quest_horror/scripts/horror_encounter.rs2"
-HORROR_JOSSIK = CONTENT / "osrs243/quests/quest_horror/scripts/horror_jossik.rs2"
-HORROR_NPC = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.npc"
-HORROR_VARP = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.varp"
-HORROR_CONSTANT = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.constant"
-HORROR_GUNNJORN = CONTENT / "osrs243/areas/area_barbarian_outpost/scripts/gunnjorn.rs2"
-HORROR_MAGIC = CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2"
-HORROR_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HORROR_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-MM1_DEMON = CONTENT / "osrs243/quests/quest_mm/scripts/mm_demon.rs2"
-MM1_NPC = CONTENT / "osrs243/quests/quest_mm/configs/quest_mm.npc"
-MM1_VARP = CONTENT / "osrs243/quests/quest_mm/configs/quest_mm.varp"
-MM1_GARKOR = CONTENT / "osrs243/quests/quest_mm/scripts/mm_garkor.rs2"
-MM1_ZOOKNOCK = CONTENT / "osrs243/quests/quest_mm/scripts/mm_zooknock.rs2"
-MM1_NARNODE = CONTENT / "osrs243/quests/quest_mm/scripts/mm_narnode.rs2"
-MM1_DAERO = CONTENT / "osrs243/quests/quest_mm/scripts/mm_daero.rs2"
-MM1_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HMQ_DAYTH = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dayth.rs2"
-HMQ_DUNGEON = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dungeon.rs2"
-HMQ_ZEALOT = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_zealot.rs2"
-HMQ_NPC = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.npc"
-HMQ_VARP = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.varp"
-HMQ_CONSTANT = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.constant"
-HMQ_STRINGING = CONTENT / "osrs243/skill_crafting/scripts/jewellery/stringing.rs2"
-HMQ_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-TROLLLOVE_ARRG = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_arrg.rs2"
-TROLLLOVE_ARRG_FIGHT = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_arrg_fight.rs2"
-TROLLLOVE_BURTHORPE = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_burthorpe.rs2"
-TROLLLOVE_SLED = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_sled.rs2"
-TROLLLOVE_UG = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_ug.rs2"
-TROLLLOVE_NPC = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.npc"
-TROLLLOVE_VARP = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.varp"
-TROLLLOVE_CONSTANT = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.constant"
-TROLLLOVE_DUNSTAN = CONTENT / "osrs243/quests/quest_death/scripts/death_dunstan.rs2"
-TROLLLOVE_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-ROUTEQUEST_ROUTE = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_start_and_route.rs2"
-ROUTEQUEST_HIDEOUT = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_hideout.rs2"
-ROUTEQUEST_HOUND = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_hound.rs2"
-MDQ_KENDAL = CONTENT / "osrs243/quests/quest_mountaindaughter/scripts/mountaindaughter_kendal.rs2"
-ROUTEQUEST_NPC = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.npc"
-ROUTEQUEST_VARP = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.varp"
-ROUTEQUEST_CONSTANT = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.constant"
-ROUTEQUEST_MYREQUE2 = CONTENT / "osrs243/quests/quest_inaidofthemyreque/scripts/myreque2_hideout.rs2"
-FENK_CORE = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain.rs2"
-FENK_FINISH = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_finish.rs2"
-FENK_PARTS = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_parts.rs2"
-FENK_LIGHTNING = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_lightning.rs2"
-FENK_CONSTANT = CONTENT / "osrs243/quests/quest_fenkenstrain/configs/fenkenstrain.constant"
-FENK_EXPERIMENT_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_experiment.rs2"
-FENK_SMELTING = CONTENT / "osrs243/skill_smithing/scripts/smelting/smelting.rs2"
-FENK_GENERATED_COMBAT = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-ROVING_CONSTANT = CONTENT / "osrs243/quests/quest_rovingelves/configs/quest_rovingelves.constant"
-ROVING_MOSS = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_mossgiant.rs2"
-ROVING_SEED = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_seed.rs2"
-ROVING_ELUNED = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_eluned.rs2"
-ROVING_ISLWYN = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_islwyn.rs2"
-ROVING_WATERFALL_LOCS = CONTENT / "osrs243/quests/quest_waterfall/scripts/quest_waterfall_locs.rs2"
-ROVING_LEVEL_REQUIRE = CONTENT / "osrs243/skill_combat/scripts/levelrequire.rs2"
-ROVING_GENERATED_COMBAT = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-AHOY_CONSTANT = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.constant"
-AHOY_VARP = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.varp"
-AHOY_NPC = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.npc"
-AHOY_BOOK = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_book.rs2"
-AHOY_HUB = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_hub.rs2"
-AHOY_MANUAL = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_manual.rs2"
-AHOY_ROBES = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_robes.rs2"
-AHOY_SHARED = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_shared.rs2"
-AHOY_CRONE = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_crone.rs2"
-AHOY_COOKING = CONTENT / "osrs243/skill_cooking/scripts/cooking.rs2"
-AHOY_DYES = CONTENT / "osrs243/skill_crafting/scripts/dye_cape.rs2"
-COMBAT_STATS = CONTENT / "osrs243/skill_combat/combat_stats.rs2"
-PLAYER_DEATH = CONTENT / "osrs243/player/death.rs2"
-PLAYER_LOGOUT = CONTENT / "osrs243/player/logout.rs2"
-PLAYER_LOGIN = CONTENT / "osrs243/player/login.rs2"
-PLAYER_DROP = CONTENT / "osrs243/player/scripts/drop.rs2"
-CRUMBLE_UNDEAD = CONTENT / "osrs243/skill_combat/scripts/player/spells/crumble_undead.rs2"
-COMBAT_XP = CONTENT / "osrs243/skill_combat/combat.rs2"
+PLAYER_RANGED = src("skill_combat/player/player_ranged.rs2")
+CHOMPY_BIRD = src("quests/quest_chompybird/chompy_bird.rs2")
+CHOMPY_BAIT = src("quests/quest_chompybird/bloated_toad.rs2")
+CHOMPY_RANTZ = src("quests/quest_chompybird/rantz.rs2")
+CHOMPY_RECIPE = src("quests/quest_chompybird/raw_chompy.rs2")
+CHOMPY_NPC = src("quests/quest_chompybird/quest_chompybird.npc")
+CHOMPY_VARN = beside("quests/quest_chompybird/quest_chompybird.constant", "quest_chompybird.varn")
+CHOMPY_ARROWS = src("skill_fletching/ogre_arrows.rs2")
+CHOMPY_CHEST = src("quests/quest_chompybird/ogre_chest.rs2")
+CHOMPY_TOAD = src("quests/quest_chompybird/swamp_toad.rs2")
+CHOMPY_CAVES = src("quests/quest_chompybird/chompy_caves.rs2")
+OSF_RELAY = src("quests/quest_onesmallfavour/onesmallfavour_relay.rs2")
+OSF_PUZZLES = src("quests/quest_onesmallfavour/onesmallfavour_puzzles.rs2")
+OSF_CONSTANT = src("quests/quest_onesmallfavour/onesmallfavour.constant")
+OSF_VARP = src("quests/quest_onesmallfavour/onesmallfavour.varp")
+OSF_NPC = src("quests/quest_onesmallfavour/onesmallfavour.npc")
+OSF_GENERATED_NPC = GONE_LAYER / "combat_stats.generated.npc"
+OSF_DWARF_SPAWN = src("areas/world/m46_153.spawn")
+CONTACT_NPC = src("quests/quest_contact/contact.npc")
+CONTACT_SCARAB = src("quests/quest_contact/contact_scarab.rs2")
+CONTACT_DUNGEON = src("quests/quest_contact/contact_dungeon.rs2")
+EYEGLO_NPC = src("quests/quest_theeyesofglouphrie/eyeglo.npc")
+EYEGLO_QUEST = src("quests/quest_theeyesofglouphrie/eyeglo_quest.rs2")
+SWANSONG_NPC = src("quests/quest_swansong/swansong.npc")
+DREAMMENTOR_NPC = src("quests/quest_dreammentor/dreammentor.npc")
+SHADOWSTORM_NPC = src("quests/quest_shadowstorm/shadowstorm.npc")
+SHADOWSTORM_CONSTANT = src("quests/quest_shadowstorm/shadowstorm.constant")
+SHADOWSTORM_RITUAL = src("quests/quest_shadowstorm/shadowstorm_fight.rs2")
+BETWEENAROCK_NPC = src("quests/quest_betweenarock/betweenarock.npc")
+BETWEENAROCK_REALM = src("quests/quest_betweenarock/betweenarock_realm.rs2")
+RUMDEAL_NPC = src("quests/quest_rumdeal/rumdeal.npc")
+RUMDEAL_COMBAT = src("quests/quest_rumdeal/deal_combat.rs2")
+RUMDEAL_CONSTANT = src("quests/quest_rumdeal/rumdeal.constant")
+WANTED_NPC = src("quests/quest_wanted/wanted.npc")
+WANTED_HUNT = src("quests/quest_wanted/wanted_hunt.rs2")
+SCORPION_STATS_NPC = GONE_LAYER / "combat_stats.generated.npc"
+DREAMMENTOR_DREAM = src("quests/quest_dreammentor/dreammentor_dream.rs2")
+ASCENT_NPC = src("quests/quest_ascentofarceuus/ascentofarceuus.npc")
+ASCENT_LOCS = src("quests/quest_ascentofarceuus/ascentofarceuus_locs.rs2")
+SWANSONG_CONSTANT = src("quests/quest_swansong/quest_swansong.constant")
+SWANSONG_COLONY = src("quests/quest_swansong/swansong_colony.rs2")
+SWANSONG_FINALE = src("quests/quest_swansong/swansong_finale.rs2")
+TT_NPC = src("quests/quest_troubledtortugans/troubledtortugans.npc")
+TT_FIGHTS = src("quests/quest_troubledtortugans/troubledtortugans_fights.rs2")
+TT_CORE = src("quests/quest_troubledtortugans/troubledtortugans.rs2")
+SLICE_NPC = src("quests/quest_anothersliceofham/slice.npc")
+SLICE_HAMMAGE = src("quests/quest_anothersliceofham/slice_hammage.rs2")
+MAG_NPC = src("quests/quest_meatandgreet/meatandgreet.npc")
+MAG_FIGHTS = src("quests/quest_meatandgreet/meatandgreet_fights.rs2")
+MAG_NPCS = src("quests/quest_meatandgreet/meatandgreet_npcs.rs2")
+PLAYER_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+ELEM1_CORE = src("quests/quest_elemental_workshop/quest_elemental_workshop.rs2")
+ELEM1_BOOK = src("quests/quest_elemental_workshop/elemental_workshop_shield_book.rs2")
+ELEM1_DROPS = src("quests/quest_elemental_workshop/elemental_drops.rs2")
+ELEM1_NPC = src("quests/quest_elemental_workshop/quest_elemental_workshop.npc")
+ELEM_GATHER = src("quests/quest_elementalworkshopii/elem2_gather.rs2")
+ELEM2_HELM = src("quests/quest_elementalworkshopii/elem2_helm.rs2")
+ELEM2_REPAIR = src("quests/quest_elementalworkshopii/elem2_repair.rs2")
+ELEM2_PRIMING = src("quests/quest_elementalworkshopii/elem2_priming.rs2")
+ELEM2_SHARED = src("quests/quest_elementalworkshopii/elem2_shared.rs2")
+NATURE_GHAST = src("quests/quest_druidspirit/ghast.rs2")
+NATURE_NPC = src("quests/quest_druidspirit/quest_druidspirit.npc")
+NATURE_CORE = src("quests/quest_druidspirit/quest_druidspirit.rs2")
+NATURE_FILLIMAN = src("quests/quest_druidspirit/filliman.rs2")
+NATURE_DECAY = src("quests/quest_druidspirit/swamp_decay.rs2")
+NATURE_GROTTO_SPAWN = src("areas/world/m53_152.spawn")
+PIP_GUARDIAN = src("quests/quest_priestperil/temple_guardian.rs2")
+PIP_NPC = src("quests/quest_priestperil/quest_priestperil.npc")
+PIP_MONKS = src("quests/quest_priestperil/evil_monks.rs2")
+PIP_MONUMENTS = src("quests/quest_priestperil/monuments.rs2")
+PIP_WELL = src("quests/quest_priestperil/mausoleum_interactions.rs2")
+PIP_DREZEL = src("quests/quest_priestperil/mausoleum_drezel.rs2")
+PIP_TRAPPED_DREZEL = src("quests/quest_priestperil/trapped_drezel.rs2")
+PIP_COFFIN = src("quests/quest_priestperil/vampire_coffin.rs2")
+PIP_TEMPLE_DOORS = src("quests/quest_priestperil/temple_doors.rs2")
+PIP_QUEST_SPAWN = src("quests/quest_priestperil/quest_priestperil.spawn")
+PIP_TRAPDOORS = src("general_use/trapdoors.rs2")
+PIP_LADDERS = src("ladders_stairs/ladders.rs2")
+PIP_GATES = src("areas/area_mausoleum/gates.rs2")
+PIP_KING = src("areas/area_varrock/king_roald.rs2")
+REG_ROUTE = src("quests/quest_regicide/regicide_route.rs2")
+REG_TRAPS = src("quests/quest_regicide/regicide_traps.rs2")
+REG_GUARD = src("quests/quest_regicide/regicide_tyras_guard.rs2")
+REG_DROP = src("drop_tables/wiki_tyras_guard.rs2")
+REG_BOMB = src("quests/quest_regicide/regicide_bombcraft.rs2")
+REG_STILL = src("quests/quest_regicide/regicide_fractionalising_still.rs2")
+REG_KING = src("areas/area_ardougne_east/king_lathas.rs2")
+REG_SHARED_STILL = src("quests/quest_mourningsendparti/mend1_poison.rs2")
+TBWT_CORE = src("quests/quest_tbwt/quest_tbwt.rs2")
+TBWT_MONKEY = src("quests/quest_tbwt/tbwt_monkey.rs2")
+TBWT_TAMAYU = src("quests/quest_tbwt/tbwt_tamayu.rs2")
+TBWT_JOGRE = src("quests/quest_tbwt/tbwt_jogre_bones.rs2")
+TBWT_SHAIKAHAN = src("quests/quest_tbwt/tbwt_shaikahan.rs2")
+TBWT_GRIND = src("quests/quest_tbwt/tbwt_grind.dbrow")
+TBWT_NPC = src("quests/quest_tbwt/tbwt_npcs.npc")
+TBWT_COOKING = src("skill_cooking/cooking.rs2")
+TBWT_COOKING_ROWS = src("skill_cooking/cooking_generic.dbrow")
+TBWT_FIREMAKING = src("skill_firemaking/firemaking.rs2")
+TBWT_SUPERHEAT = src("skill_magic/spells/superheat.rs2")
+TBWT_POISON = src("skill_combat/weapon_poison.rs2")
+TBWT_TAMAYU_FINAL = src("areas/area_karamja/tbwt_tamayu_final.rs2")
+TBWT_TIADECHE_FINAL = src("areas/area_karamja/tbwt_tiadeche_final.rs2")
+TBWT_TINSAY_FINAL = src("areas/area_karamja/tbwt_tinsay_final.rs2")
+TBWT_TAMAYU_SHOP = src("shop/tai_bwo_wannai/tamayus_spear_stall__1.rs2")
+TBWT_TIADECHE_SHOP = src("shop/tai_bwo_wannai/tiadeches_karambwan_stall.rs2")
+TBWT_TAMAYU_STOCK = src("shop/tai_bwo_wannai/tamayus_spear_stall__1.inv")
+TBWT_TIADECHE_STOCK = src("shop/tai_bwo_wannai/tiadeches_karambwan_stall.inv")
+TBWT_COMBAT_NPC = GONE_LAYER / "combat_stats.generated.npc"
+TROLL_CORE = src("quests/quest_troll/quest_troll.rs2")
+TROLL_DAD = src("quests/quest_troll/troll_champion.rs2")
+TROLL_GUARDS = src("quests/quest_troll/troll_stronghold_camp_guard.rs2")
+TROLL_NPC = src("quests/quest_troll/quest_troll.npc")
+TROLL_GENERAL_DROP = src("drop_tables/troll_commander.rs2")
+TROLL_GUARD_DROP = src("drop_tables/mountain_troll.rs2")
+TROLL_DENULTH = src("quests/quest_death/death_denulth.rs2")
+TROLL_DUNSTAN = src("quests/quest_death/death_dunstan.rs2")
+TROLL_DAD_SPAWN = src("areas/world/m45_56.spawn")
+TROLL_PRISON_SPAWN = src("areas/world/m44_157.spawn")
+MORTTON_CORE = src("quests/quest_mortton/quest_mortton.rs2")
+MORTTON_RAZMIRE = src("quests/quest_mortton/razmire_keelgan.rs2")
+MORTTON_ULSQUIRE = src("quests/quest_mortton/ulsquire_shauncy.rs2")
+MORTTON_AFFLICTED = src("quests/quest_mortton/afflicted.rs2")
+MORTTON_SHADES = src("minigames/game_mortton/mortton_shades.rs2")
+MORTTON_TEMPLE = src("minigames/game_mortton/flamtaer_temple.rs2")
+MORTTON_PYRE = src("minigames/game_mortton/mortton_pyre.rs2")
+MORTTON_CATACOMBS = src("minigames/game_mortton/mortton_catacombs.rs2")
+MORTTON_COFFIN = src("minigames/game_mortton/mortton_coffin.rs2")
+MORTTON_PYRE_CONFIG = src("minigames/game_mortton/flamtaer_pyre.struct")
+MORTTON_SHADE_CONFIG = src("minigames/game_mortton/mortton_shades.struct")
+MORTTON_COFFIN_CONFIG = src("minigames/game_mortton/mortton_coffin.inv")
+VIKING_NPC = src("quests/quest_viking/quest_viking.npc")
+VIKING_CONSTANT = src("quests/quest_viking/quest_viking.constant")
+VIKING_VARP = src("quests/quest_viking/quest_viking.varp")
+VIKING_SIGLI = src("quests/quest_viking/viking_sigli.rs2")
+VIKING_THORVALD = src("quests/quest_viking/viking_thorvald.rs2")
+VIKING_PEER = src("quests/quest_viking/viking_peer.rs2")
+VIKING_CITIZENS = src("quests/quest_viking/viking_citizen_drops.rs2")
+VIKING_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HORROR_INTERACTIONS = src("quests/quest_horror/horror_interactions.rs2")
+HORROR_ENCOUNTER = src("quests/quest_horror/horror_encounter.rs2")
+HORROR_JOSSIK = src("quests/quest_horror/horror_jossik.rs2")
+HORROR_NPC = src("quests/quest_horror/quest_horror.npc")
+HORROR_VARP = src("quests/quest_horror/quest_horror.varp")
+HORROR_CONSTANT = src("quests/quest_horror/quest_horror.constant")
+HORROR_GUNNJORN = src("areas/area_barbarian_outpost/gunnjorn.rs2")
+HORROR_MAGIC = src("skill_combat/player/player_magic.rs2")
+HORROR_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HORROR_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+MM1_DEMON = src("quests/quest_mm/mm_demon.rs2")
+MM1_NPC = src("quests/quest_mm/quest_mm.npc")
+MM1_VARP = src("quests/quest_mm/quest_mm.varp")
+MM1_GARKOR = src("quests/quest_mm/mm_garkor.rs2")
+MM1_ZOOKNOCK = src("quests/quest_mm/mm_zooknock.rs2")
+MM1_NARNODE = src("quests/quest_mm/mm_narnode.rs2")
+MM1_DAERO = src("quests/quest_mm/mm_daero.rs2")
+MM1_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HMQ_DAYTH = src("quests/quest_hauntedmine/hauntedmine_dayth.rs2")
+HMQ_DUNGEON = src("quests/quest_hauntedmine/hauntedmine_dungeon.rs2")
+HMQ_ZEALOT = src("quests/quest_hauntedmine/hauntedmine_zealot.rs2")
+HMQ_NPC = src("quests/quest_hauntedmine/quest_hauntedmine.npc")
+HMQ_VARP = src("quests/quest_hauntedmine/quest_hauntedmine.varp")
+HMQ_CONSTANT = src("quests/quest_hauntedmine/quest_hauntedmine.constant")
+HMQ_STRINGING = src("skill_crafting/jewellery/stringing.rs2")
+HMQ_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+TROLLLOVE_ARRG = src("quests/quest_troll_love/trollromance_arrg.rs2")
+TROLLLOVE_ARRG_FIGHT = src("quests/quest_troll_love/trollromance_arrg_fight.rs2")
+TROLLLOVE_BURTHORPE = src("quests/quest_troll_love/trollromance_burthorpe.rs2")
+TROLLLOVE_SLED = src("quests/quest_troll_love/trollromance_sled.rs2")
+TROLLLOVE_UG = src("quests/quest_troll_love/trollromance_ug.rs2")
+TROLLLOVE_NPC = src("quests/quest_troll_love/quest_troll_love.npc")
+TROLLLOVE_VARP = src("quests/quest_troll_love/quest_troll_love.varp")
+TROLLLOVE_CONSTANT = src("quests/quest_troll_love/quest_troll_love.constant")
+TROLLLOVE_DUNSTAN = src("quests/quest_death/death_dunstan.rs2")
+TROLLLOVE_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+ROUTEQUEST_ROUTE = src("quests/quest_routequest/routequest_start_and_route.rs2")
+ROUTEQUEST_HIDEOUT = src("quests/quest_routequest/routequest_hideout.rs2")
+ROUTEQUEST_HOUND = src("quests/quest_routequest/routequest_hound.rs2")
+MDQ_KENDAL = src("quests/quest_mountaindaughter/mountaindaughter_kendal.rs2")
+ROUTEQUEST_NPC = src("quests/quest_routequest/quest_routequest.npc")
+ROUTEQUEST_VARP = src("quests/quest_routequest/quest_routequest.varp")
+ROUTEQUEST_CONSTANT = src("quests/quest_routequest/quest_routequest.constant")
+ROUTEQUEST_MYREQUE2 = src("quests/quest_inaidofthemyreque/myreque2_hideout.rs2")
+FENK_CORE = src("quests/quest_fenkenstrain/fenkenstrain.rs2")
+FENK_FINISH = src("quests/quest_fenkenstrain/fenkenstrain_finish.rs2")
+FENK_PARTS = src("quests/quest_fenkenstrain/fenkenstrain_parts.rs2")
+FENK_LIGHTNING = src("quests/quest_fenkenstrain/fenkenstrain_lightning.rs2")
+FENK_CONSTANT = src("quests/quest_fenkenstrain/fenkenstrain.constant")
+FENK_EXPERIMENT_DROP = src("drop_tables/wiki_experiment.rs2")
+FENK_SMELTING = src("skill_smithing/smelting/smelting.rs2")
+FENK_GENERATED_COMBAT = GONE_LAYER / "combat_stats.generated.npc"
+ROVING_CONSTANT = src("quests/quest_rovingelves/quest_rovingelves.constant")
+ROVING_MOSS = src("quests/quest_rovingelves/rovingelves_mossgiant.rs2")
+ROVING_SEED = src("quests/quest_rovingelves/rovingelves_seed.rs2")
+ROVING_ELUNED = src("quests/quest_rovingelves/rovingelves_eluned.rs2")
+ROVING_ISLWYN = src("quests/quest_rovingelves/rovingelves_islwyn.rs2")
+ROVING_WATERFALL_LOCS = src("quests/quest_waterfall/quest_waterfall_locs.rs2")
+ROVING_LEVEL_REQUIRE = src("skill_combat/levelrequire.rs2")
+ROVING_GENERATED_COMBAT = GONE_LAYER / "combat_stats.generated.npc"
+AHOY_CONSTANT = src("quests/quest_ghostsahoy/ghostsahoy.constant")
+AHOY_VARP = src("quests/quest_ghostsahoy/ghostsahoy.varp")
+AHOY_NPC = src("quests/quest_ghostsahoy/ghostsahoy.npc")
+AHOY_BOOK = src("quests/quest_ghostsahoy/ahoy_book.rs2")
+AHOY_HUB = src("quests/quest_ghostsahoy/ahoy_hub.rs2")
+AHOY_MANUAL = src("quests/quest_ghostsahoy/ahoy_manual.rs2")
+AHOY_ROBES = src("quests/quest_ghostsahoy/ahoy_robes.rs2")
+AHOY_SHARED = src("quests/quest_ghostsahoy/ahoy_shared.rs2")
+AHOY_CRONE = src("quests/quest_ghostsahoy/ahoy_crone.rs2")
+AHOY_COOKING = src("skill_cooking/cooking.rs2")
+AHOY_DYES = src("skill_crafting/dye_cape.rs2")
+COMBAT_STATS = src("skill_combat/combat_stats.rs2")
+PLAYER_DEATH = src("player/death.rs2")
+PLAYER_LOGOUT = src("player/logout.rs2")
+PLAYER_LOGIN = src("player/login.rs2")
+PLAYER_DROP = src("player/drop.rs2")
+CRUMBLE_UNDEAD = src("skill_combat/player/spells/crumble_undead.rs2")
+COMBAT_XP = src("skill_combat/combat.rs2")
 SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
 QUEST_MANIFEST_GENERATOR = ROOT / "tools/generate_quest_combat_manifest.py"
-PIP_MYREQUE_WELL = CONTENT / "osrs243/quests/quest_inaidofthemyreque/scripts/myreque2_rod.rs2"
-PIP_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m53_154.spawn"
-POWERED_STAFF = CONTENT / "osrs243/skill_combat/scripts/player/gear/powered_staff.rs2"
-PLAYER_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-COMBAT_PARAM = CONTENT / "osrs243/skill_combat/configs/combat.param"
-SPELL_CONSTANTS = CONTENT / "osrs243/skill_combat/configs/magic/spells.constant"
-PLAYER_MAGIC = CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2"
+PIP_MYREQUE_WELL = src("quests/quest_inaidofthemyreque/myreque2_rod.rs2")
+PIP_WORLD_SPAWN = src("areas/world/m53_154.spawn")
+POWERED_STAFF = src("skill_combat/player/gear/powered_staff.rs2")
+PLAYER_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+COMBAT_PARAM = src("skill_combat/combat.param")
+SPELL_CONSTANTS = src("skill_combat/magic/spells.constant")
+PLAYER_MAGIC = src("skill_combat/player/player_magic.rs2")
 MOCK_HEADER = ROOT / "src/torirsserver/torirs_server.h"
 MOCK_WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
 # The self-test was split out of the world; its assertions are still part of
@@ -387,16 +409,19 @@ _TREE = ROOT / "OSRS-Content/osrs-content"
 
 def _config(path: Path, **_) -> str:
     """A config file's text as config_text.read_text gives it, `server_param=`
-    read as `param=` (the record's param, docs/ORGANIZE.md part 4). The gone
-    export `configs/osrs243/all.<type>` reads as osrs243's <type> records."""
+    read as `param=` (the record's param, docs/ORGANIZE.md part 4). A gone
+    generated layer (GONE_LAYER / <name>) reads as osrs243's records of its type."""
     path = Path(path)
-    if path.name in _GONE_LAYERS and not path.exists():
+    if path.parent == GONE_LAYER:
         kind = _GONE_LAYERS[path.name]
         return config_text.revision_text(_TREE, "osrs243", kind) if kind else ""
-    gone_export = re.fullmatch(r"all\.([a-z]+)", path.name)
-    if gone_export and path.parent.name == "osrs243" and not path.exists():
-        return config_text.revision_text(_TREE, "osrs243", gone_export.group(1))
     return re.sub(r"^server_param=", "param=", config_text.read_text(path), flags=re.M)
+
+
+def _records(kind: str) -> str:
+    """Every osrs243 <kind> record, as its list names the files (`server_param=`
+    read as `param=`)."""
+    return re.sub(r"^server_param=", "param=", config_text.revision_text(_TREE, "osrs243", kind), flags=re.M)
 
 
 def _blocks_stating(text: str, names: tuple[str, ...], line: str) -> int:
@@ -2595,7 +2620,7 @@ def check_regicide() -> None:
     shared_still = REG_SHARED_STILL.read_text()
     require("if (inv_total(inv, regicide_barrel_tar) >= 1)" not in shared_still,
             "Regicide: shared MEP handler restored the ten-coal still shortcut")
-    grind = (CONTENT / "osrs243/skill_herblore/scripts/grind_ingredient.rs2").read_text()
+    grind = (src("skill_herblore/grind_ingredient.rs2")).read_text()
     require_text(
         grind,
         (
@@ -2916,8 +2941,7 @@ def check_troll_stronghold() -> None:
     require_text(_config(COMBAT_PARAM),
                  ("[combat_xp_multiplier]", "default=0"),
                  "Troll Stronghold combat-XP parameter")
-    require_text(_config(
-                     CONTENT / "osrs243/_explicit/configs/server_fields.generated.npc"),
+    require_text(_config(GONE_LAYER / "server_fields.generated.npc"),
                  ("param=combat_xp_multiplier,1000",),
                  "every unboosted npc states combat_xp_multiplier=1000")
     require_text(COMBAT_XP.read_text(),
@@ -4094,8 +4118,8 @@ def check_twilightspromise() -> None:
     no block they fought on npc_default.npc's 10 hp and died in a tick). Wiki
     Knight_of_Varlamore_(Twilight's_Promise) oldid 15200510, Cultist oldid 15326762,
     Twilight's_Promise oldid 15356498."""
-    base = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_twilightspromise"
-    npc = _config(base / "configs/twilightspromise.npc")
+    base = "quests/quest_twilightspromise/"
+    npc = _config(src(base + "twilightspromise.npc"))
     for name, needles in (
         ("vmq2_knight_6_combat", ("hitpoints=100", "attack=70", "strength=70", "defence=40",
                                   "magic=20", "param=attackrate,5", "param=damagetype,^slash_style",
@@ -4114,7 +4138,7 @@ def check_twilightspromise() -> None:
         block = _npc_block(npc, name)
         for line in needles:
             require(line in block, f"Twilight's Promise: [{name}] lacks `{line}`")
-    colosseum = (base / "scripts/twilightspromise_colosseum.rs2").read_text()
+    colosseum = (src(base + "twilightspromise_colosseum.rs2")).read_text()
     require_text(
         colosseum,
         # RSProx index 4444 [1401..1641] / 1679 [1649..1702]: the copy, his spawn
@@ -4133,10 +4157,10 @@ def check_twilightspromise() -> None:
          "queue(tp_mezan_beaten, 1, 0);", "%varbit_vmq2_colosseum_knight = 2;"),
         "Twilight's Promise colosseum script",
     )
-    funnel = (ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2").read_text()
+    funnel = src("skill_combat/player/player_hit_npc_prepare.rs2").read_text()
     require("~tp_mezan_prepare_hit($prepared, $style, $hit_success)" in funnel,
             "Twilight's Promise: player_hit_npc_prepare does not call ~tp_mezan_prepare_hit")
-    battle = (base / "scripts/twilightspromise_battle.rs2").read_text()
+    battle = (src(base + "twilightspromise_battle.rs2")).read_text()
     require_text(
         battle,
         # RSProx index 4444 [2252..2430]: a copy, the cast in pairs, one cultist
@@ -4778,12 +4802,11 @@ def _strip_comment(line: str) -> str:
 
 
 def load_script_blocks() -> dict[tuple[str, str], list[tuple[str, int, str]]]:
-    """Every `[trigger,name]` script in the pack's source, keyed by both halves."""
+    """Every `[trigger,name]` script in the pack's source (every .rs2 file a
+    world's script list names), keyed by both halves."""
     blocks: dict[tuple[str, str], list[tuple[str, int, str]]] = {}
-    for path in sorted(CONTENT.rglob("*.rs2")):
-        relative = path.relative_to(CONTENT)
-        if relative.parts and relative.parts[0].startswith("build"):
-            continue
+    for relative in sorted(world_lists.files(str(CONTENT), None, (".rs2",))):
+        path = CONTENT / relative
         current: list | None = None
         for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
             match = SCRIPT_HEADER.match(line)
@@ -5026,8 +5049,6 @@ PROGRESS_VARP_OVERRIDES = {
     "quest_zombiequeen": ("varp_zombiequeen",),                  # was zq_map_mechanisms
 }
 QUEST_INVENTORY = ROOT / "tools/quest_gate/quest_inventory.tsv"
-ALL_VARP = ROOT / "OSRS-Content/osrs-content/configs/osrs243/all.varp"
-ALL_VARBIT = ROOT / "OSRS-Content/osrs-content/configs/osrs243/all.varbit"
 
 
 def load_content_varp_defs() -> dict[str, dict]:
@@ -5035,39 +5056,34 @@ def load_content_varp_defs() -> dict[str, dict]:
 
     The pack merges every block for a name key by key (cachepack's merge): an
     authored file outranks a `.generated.` one (cp_merge_rank_for), so the
-    generated layer that states every varp's fields explicitly
-    (server/scripts/osrs243/_explicit/) only answers for a key nothing hand-written
-    states. A varp no .varp file names has no def: never transmitted, never
-    saved.
+    generated layer that states every varp's fields explicitly only answers for
+    a key nothing hand-written states. The .varp files are the ones every
+    world's varp list names; a varp none of them names has no def: never
+    transmitted, never saved.
     """
     keys: dict[str, dict[str, tuple[int, str, str]]] = {}
 
-    def walk(directory: Path) -> None:
-        for name in sorted(os.listdir(directory)):
-            if name.startswith("."):
+    def read(relative: str) -> None:
+        path = CONTENT / relative
+        rank = 1 if ".generated." in path.name else 2
+        current = None
+        for raw in config_text.read_lines(path, errors="replace"):
+            line = _strip_comment(raw).strip()
+            if not line:
                 continue
-            path = directory / name
-            if path.is_dir():
-                walk(path)
-            elif name.endswith(".varp"):
-                rank = 1 if ".generated." in name else 2
-                current = None
-                for raw in config_text.read_lines(path, errors="replace"):
-                    line = _strip_comment(raw).strip()
-                    if not line:
-                        continue
-                    header = re.match(r"^\[([^\]]+)\]$", line)
-                    if header:
-                        current = keys.setdefault(header.group(1), {})
-                        continue
-                    if current is None or "=" not in line:
-                        continue
-                    key, value = (part.strip() for part in line.split("=", 1))
-                    if key in ("transmit", "scope") and value != "default" and \
-                            rank >= current.get(key, (0, "", ""))[0]:
-                        current[key] = (rank, value, str(path.relative_to(CONTENT)))
+            header = re.match(r"^\[([^\]]+)\]$", line)
+            if header:
+                current = keys.setdefault(header.group(1), {})
+                continue
+            if current is None or "=" not in line:
+                continue
+            key, value = (part.strip() for part in line.split("=", 1))
+            if key in ("transmit", "scope") and value != "default" and \
+                    rank >= current.get(key, (0, "", ""))[0]:
+                current[key] = (rank, value, relative)
 
-    walk(CONTENT)
+    for relative in world_lists.files(str(CONTENT), None, (".varp",)):
+        read(relative)
     defs: dict[str, dict] = {}
     for symbol, stated in keys.items():
         files = sorted({where for _, _, where in stated.values()})
@@ -5083,14 +5099,14 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
     """(misses, vars checked): each quest's progress varp must transmit and persist."""
     basevar: dict[str, str] = {}
     current = None
-    for raw in _config(ALL_VARBIT, errors="replace").splitlines():
+    for raw in _records("varbit").splitlines():
         line = raw.strip()
         header = re.match(r"^\[([^\]]+)\]$", line)
         if header:
             current = header.group(1)
         elif line.startswith("basevar=") and current:
             basevar[current] = line.split("=", 1)[1].strip()
-    known = set(re.findall(r"^\[([^\]]+)\]", _config(ALL_VARP, errors="replace"), re.M))
+    known = set(re.findall(r"^\[([^\]]+)\]", _records("varp"), re.M))
     known |= our_names("varp")
     defs = load_content_varp_defs()
     misses = []
@@ -5109,7 +5125,7 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
                 found = defs.get(carrier)
                 if not found or not found["transmit"] or not found["perm"]:
                     via = f" (varbit on [{carrier}])" if carrier != name else ""
-                    state = ("undeclared in server/scripts/**/*.varp" if not found else
+                    state = ("undeclared in any listed .varp" if not found else
                              f"{found['file']}: transmit={'yes' if found['transmit'] else 'no'}"
                              f" scope={'perm' if found['perm'] else 'temp'}")
                     misses.append((quest, name, via, state))
@@ -5369,70 +5385,70 @@ def check_wanted() -> None:
 
 
 # The test-fought npcs that fought on the engine default (matthew-mbp-m4-b68-seam1):
-# (manifest quest name, .npc file under CONTENT, symbol, wiki oldid, hitpoints,
+# (manifest quest name, .npc file (an osrs243 src() spec), symbol, wiki oldid, hitpoints,
 #  lines the block must carry; a leading "!" is a line it must NOT carry).
 # Values: each npc's OSRS wiki Infobox Monster at the oldid, compared with its
-# configs/osrs243/all.npc record (the block's own header cites both).
+# osrs243 cache npc record (the block's own header cites both).
 TEST_FOUGHT_NPC_BLOCKS: tuple[tuple[str, str, str, int, int, tuple[str, ...]], ...] = (
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_white", 15338923, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_white", 15338923, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,1", "param=slashdefence,300", "param=crushdefence,300", "param=magicdefence,300", "param=rangedefence,300")),
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_grey", 15338925, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_grey", 15338925, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,300", "param=slashdefence,1", "param=crushdefence,300", "param=magicdefence,300", "param=rangedefence,300")),
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_black", 15338922, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_black", 15338922, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,300", "param=slashdefence,300", "param=crushdefence,1", "param=magicdefence,300", "param=rangedefence,300")),
-    ("The Feud", "quests/quest_thefeud/configs/thefeud.npc", "feud_menap_toughguy", 15292989, 75,
+    ("The Feud", "quests/quest_thefeud/thefeud.npc", "feud_menap_toughguy", 15292989, 75,
      ("attack=85", "strength=50", "defence=50", "magic=80", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,9", "param=strengthbonus,9", "param=rangebonus,0", "param=stabdefence,9", "param=slashdefence,8", "param=crushdefence,10", "param=magicdefence,0", "param=rangedefence,0")),
-    ("The Feud", "quests/quest_thefeud/configs/thefeud.npc", "feud_bandit_toughguy", 15292988, 50,
+    ("The Feud", "quests/quest_thefeud/thefeud.npc", "feud_bandit_toughguy", 15292988, 50,
      ("attack=59", "strength=80", "defence=50", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,9", "param=crushattack,0", "param=strengthbonus,9", "param=rangebonus,0", "param=stabdefence,9", "param=slashdefence,8", "param=crushdefence,10", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Biohazard", "areas/area_ardougne_west/configs/mourner.npc", "mournerstew2", 15238134, 19,
+    ("Biohazard", "areas/area_ardougne_west/mourner.npc", "mournerstew2", 15238134, 19,
      ("attack=10", "strength=10", "defence=10", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,3", "param=slashdefence,2", "param=crushdefence,4", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Mourning's End Part I", "quests/quest_mourningsendparti/configs/mend1.npc", "mourning_overpass_mourner", 15242506, 19,
+    ("Mourning's End Part I", "quests/quest_mourningsendparti/mend1.npc", "mourning_overpass_mourner", 15242506, 19,
      ("attack=8", "strength=8", "defence=8", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,6", "param=strengthbonus,2", "param=rangebonus,0", "param=stabdefence,6", "param=slashdefence,6", "param=crushdefence,9", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Recruitment Drive", "quests/quest_recruitmentdrive/configs/recruitmentdrive.npc", "rd_combat_npc_room_3", 15262507, 20,
+    ("Recruitment Drive", "quests/quest_recruitmentdrive/recruitmentdrive.npc", "rd_combat_npc_room_3", 15262507, 20,
      ("attack=18", "strength=18", "defence=15", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,5", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Prying Times", "quests/quest_pryingtimes/configs/pryingtimes.npc", "sailing_charting_drink_crate_prying_times_effect_troll", 15200619, 25,
+    ("Prying Times", "quests/quest_pryingtimes/pryingtimes.npc", "sailing_charting_drink_crate_prying_times_effect_troll", 15200619, 25,
      ("attack=9", "strength=9", "defence=9", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
     # No attackrate pin: the page's 5 is wrong. RSProx 4374 swings every six ticks, the cache's
-    # 6, stated by npc/configs/npc_anims.generated.npc (a second statement fails the servpack).
-    ("Below Ice Mountain", "quests/quest_belowicemountain/configs/belowicemountain.npc", "bim_golem_boss", 15200249, 40,
+    # 6, stated by the npc_anims.generated.npc layer (a second statement fails the servpack).
+    ("Below Ice Mountain", "quests/quest_belowicemountain/belowicemountain.npc", "bim_golem_boss", 15200249, 40,
      ("attack=25", "strength=33", "defence=25", "magic=1", "ranged=1", "param=damagetype,^crush_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,50", "param=rangebonus,0", "param=stabdefence,40", "param=slashdefence,40", "param=crushdefence,0", "param=magicdefence,5", "param=rangedefence,30")),
-    ("The Ribbiting Tale of a Lily Pad Labour Dispute", "quests/quest_ribbitingtale/configs/ribbitingtale.npc", "frog_quest_cuthbert_combat", 15207602, 1,
+    ("The Ribbiting Tale of a Lily Pad Labour Dispute", "quests/quest_ribbitingtale/ribbitingtale.npc", "frog_quest_cuthbert_combat", 15207602, 1,
      ("attack=1", "strength=1", "defence=1", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("The Depths of Despair", "quests/quest_depthsofdespair/configs/depthsofdespair.npc", "hosidiusquest_snake", 15364396, 60,
+    ("The Depths of Despair", "quests/quest_depthsofdespair/depthsofdespair.npc", "hosidiusquest_snake", 15364396, 60,
      ("attack=30", "strength=20", "defence=20", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Olaf's Quest", "quests/quest_olafsquest/configs/olafsquest.npc", "olaf2_ulfric", 15351186, 60,
+    ("Olaf's Quest", "quests/quest_olafsquest/olafsquest.npc", "olaf2_ulfric", 15351186, 60,
      ("attack=100", "strength=100", "defence=82", "magic=1", "ranged=1", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Porcine of Interest", "quests/quest_porcineofinterest/configs/porcineofinterest.npc", "porcine_sourhog_second", 15275486, 40,
+    ("A Porcine of Interest", "quests/quest_porcineofinterest/porcineofinterest.npc", "porcine_sourhog_second", 15275486, 40,
      ("attack=35", "strength=30", "defence=25", "magic=25", "ranged=35", "param=damagetype,^crush_style", "param=attackrate,5", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,20", "param=stabdefence,0", "param=slashdefence,30", "param=crushdefence,10", "param=magicdefence,30", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_anger_unicorn", 15199351, 200,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_anger_unicorn", 15199351, 200,
      ("attack=37", "strength=38", "defence=38", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_fear_reaper", 15199746, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_fear_reaper", 15199746, 25,
      ("attack=39", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_confu_creeper", 15199269, 28,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_confu_creeper", 15199269, 28,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_confu_creeper_fake1", 15199269, 28,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_confu_creeper_fake1", 15199269, 28,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst3", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst3", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst2", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst2", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst1", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst1", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna1", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna1", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna2", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna2", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna3", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna3", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("Troll Stronghold", "quests/quest_troll/configs/quest_troll.npc", "troll_prison_guard1_awake", 15326896, 90,
+    ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard1_awake", 15326896, 90,
      ("attack=40", "strength=90", "defence=25", "magic=0", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,6", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,20", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,10", "param=magicdefence,200", "param=rangedefence,200")),
-    ("Troll Stronghold", "quests/quest_troll/configs/quest_troll.npc", "troll_prison_guard2_awake", 15326895, 90,
+    ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard2_awake", 15326895, 90,
      ("attack=40", "strength=90", "defence=25", "magic=0", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,6", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,20", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,10", "param=magicdefence,200", "param=rangedefence,200")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie1", 15199510, 70,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie1", 15199510, 70,
      ("attack=85", "strength=80", "defence=80", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie2", 15199510, 70,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie2", 15199510, 70,
      ("attack=58", "strength=54", "defence=58", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,15", "param=crushattack,0", "param=strengthbonus,15", "param=rangebonus,0", "param=stabdefence,5", "param=slashdefence,5", "param=crushdefence,5", "param=magicdefence,5", "param=rangedefence,5")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie3", 15199510, 80,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie3", 15199510, 80,
      ("attack=85", "strength=80", "defence=80", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
 )
 
@@ -5447,8 +5463,7 @@ def check_test_fought_npc_blocks() -> None:
     for quest, path, symbol, oldid, hitpoints, lines in TEST_FOUGHT_NPC_BLOCKS:
         scope = f"{quest} [{symbol}]"
         if path not in texts:
-            # The table's paths predate the revision folder: they are osrs243's.
-            texts[path] = _config(CONTENT / "osrs243" / path)
+            texts[path] = _config(src(path))   # osrs243's file the spec names
         text = texts[path]
         require(f"oldid {oldid}" in text, f"{scope}: {path} does not cite wiki oldid {oldid}")
         block = _npc_block(text, symbol)
@@ -5478,8 +5493,8 @@ def check_taleoftherighteous() -> None:
     huntmode until the entrance scene lets it go (~tor_boss_engage), poison 15,
     Bones and 3 Xerician fabric always. It is met in the player's own copy of
     m18_155, and its death writes the altar stage from the npc's own queue."""
-    base = CONTENT / "osrs243/quests/quest_taleoftherighteous"
-    block = _npc_block(_config(base / "configs/taleoftherighteous.npc"),
+    base = "quests/quest_taleoftherighteous/"
+    block = _npc_block(_config(src(base + "taleoftherighteous.npc")),
                        "shayzienquest_lizardman_boss")
     for line in ("hitpoints=50", "attack=38", "strength=38", "defence=38", "magic=1",
                  "ranged=38", "param=huntrange,5",
@@ -5492,7 +5507,7 @@ def check_taleoftherighteous() -> None:
         require(line in block, f"Tale of the Righteous: [shayzienquest_lizardman_boss] lacks `{line}`")
     require("huntmode=" not in block,
             "Tale of the Righteous: the boss hunts before its entrance scene lets it go")
-    boss = (base / "scripts/tor_boss.rs2").read_text()
+    boss = (src(base + "tor_boss.rs2")).read_text()
     require_text(
         boss,
         ("[opnpc2,shayzienquest_lizardman_boss]\n@player_combat_start;",
@@ -5507,12 +5522,12 @@ def check_taleoftherighteous() -> None:
     require(boss.count("obj_add(npc_coord, xeric_fabric, 1, ^lootdrop_duration);") == 3,
             "Tale of the Righteous: the boss no longer drops 3 Xerician fabric")
     require_text(
-        (base / "scripts/tor_cave.rs2").read_text(),
+        (src(base + "tor_cave.rs2")).read_text(),
         ("npc_add(~tor_cave_tile($handle, 1172, 9948), shayzienquest_lizardman_boss, 3000);",
          "~map_instance_from_square(^tor_cave_template)"),
         "Tale of the Righteous cave fight",
     )
-    archive = (base / "scripts/tor_archive.rs2").read_text()
+    archive = (src(base + "tor_archive.rs2")).read_text()
     require_text(
         archive,
         ("[opnpc1,shayzienquest_puzzle_piece]", "[opnpc2,shayzienquest_puzzle_piece]",
@@ -5523,7 +5538,7 @@ def check_taleoftherighteous() -> None:
     require("~pvm_spell_fail" not in archive.split("[proc,tor_device_cast]")[1].split("[proc,tor_device_hit]")[0],
             "Tale of the Righteous: the device's cast calls ~pvm_spell_fail, which retaliates and walks it at the player")
     require("~tor_device_cast($spell, $spell_data);" in
-            (CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2").read_text(),
+            (src("skill_combat/player/player_magic.rs2")).read_text(),
             "Tale of the Righteous: ~pvm_default_spell no longer hands the Strange Device its spells")
 
 

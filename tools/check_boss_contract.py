@@ -5,7 +5,7 @@ Why this is a script and not a selftest: an authored npc `param=` row lands in
 the server's own def, which only `npc_param` sees, and that needs a live npc —
 which the C-driven selftest has no scene to provide. Every param reads back 0
 there whether the config is right or wrong. See
-`minigame_dagannothkings/scripts/dks.rs2`'s verification note.
+`minigame_dagannothkings/osrs243/dks.rs2`'s verification note.
 
 Checks, per boss:
 

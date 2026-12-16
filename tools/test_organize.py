@@ -17,8 +17,8 @@ Each world is packed (client --exact, server over the base cache) before and aft
   1. every client group and every server group is byte for byte the same;
   2. `cachepack unpack --organized` regenerates the dump organize wrote, byte
      for byte, and finds no home block that says other than the cache;
-  3. a home states every field, the comments are where they were, the export
-     is gone, the lists name the homes;
+  3. a home states every field, the comments are where they were, the dump
+     keeps only the record homed in it, the lists name the homes;
   4. every line organize did not write is in organize.lines.tsv with a reason;
   5. a second run changes nothing (idempotent);
   6. `--missed=standard` writes the table's values for the missed record (and
@@ -44,8 +44,16 @@ import sys
 import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import content_layout as layout  # noqa: E402
+
 FAILS = []
 REV = "osrs243"
+# The revision's files (content_layout's paths): its raw dump, which here is
+# also the cache's export (the cache's records as text), and a feature's home.
+DUMP = layout.unpack_dir(REV) + "/all.inv"
+TOWN = layout.home("areas/area_town", REV, "town.inv")
+OWN = layout.home("shop", "fxw", "fxw.inv")  # the fxw world's own file
 TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq", "spotanim",
          "varbit", "varp", "varc", "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable")
 
@@ -135,7 +143,7 @@ def tree(root):
         write(os.path.join(root, "fields", "inv.ini"), f.read())
     names = ["fx_shop", "fx_bag", "fx_absent"]
     table = dict(l.split("=", 1) for l in TABLE.splitlines())
-    write(os.path.join(root, "configs", REV, "all.inv"), EXPORT_HEADER +
+    write(os.path.join(root, DUMP), EXPORT_HEADER +
           "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\nallstock=no\nstackall=no\n"
           "stock1=fx_bread,5,100\n\n" + inv_block("fx_bag", 28, table) + inv_block("fx_absent", 5))
     # Each world's id table restates every name it packs: the cache's pinned,
@@ -144,9 +152,8 @@ def tree(root):
         write(os.path.join(root, "pack", world, "inv.pack"),
               "".join("%d=%s\n" % (i, n) for i, n in enumerate(names)) +
               "".join("%s\n" % n for n in bare))
-    s = "server/scripts/%s/" % REV
     # a server-only record, whole, with comments
-    write(os.path.join(root, s + "areas/area_town/configs/town.inv"),
+    write(os.path.join(root, TOWN),
           "// The town's shops.\n\n"
           "// The general store's stockroom.\n"
           "[fx_server_only]\n"
@@ -160,10 +167,10 @@ def tree(root):
           "stock=empty\n"
           "// end of the stockroom\n\n")
     write(os.path.join(root, "pack", REV, "inv.serverfields"), TABLE)
-    lists = {"inv": ["configs/%s/all.inv" % REV, s + "areas/area_town/configs/town.inv"]}
+    lists = {"inv": [DUMP, TOWN]}
     for world in (REV, "fxw"):
         d = os.path.join(root, "pack", world)
-        extra = ["server/scripts/fxw/fxw.inv"] if world == "fxw" else []
+        extra = [OWN] if world == "fxw" else []
         for t in TYPES:
             write(os.path.join(d, "%s.packsources" % t),
                   "// The .%s record files the %s world builds.\n" % (t, world) +
@@ -179,7 +186,7 @@ def tree(root):
               "[dat2_pack:client]\nmaster_index = 255\n2 = 2_configs.client.pack\n\n"
               "[dat2_pack:server]\nmaster_index = 255\n2 = 2_configs.server.pack\n"
               % (REV, "statements = ../%s\n" % REV if world == "fxw" else ""))
-    write(os.path.join(root, "server/scripts/fxw/fxw.inv"), "// The world's own bag.\n\n"
+    write(os.path.join(root, OWN), "// The world's own bag.\n\n"
                                                          "[fx_world_bag]\nsize=4\nparam=default\n"
                                                          "scope=perm\nrestock=no\nallstock=no\n"
                                                          "stackall=yes\nstock=empty\n\n")
@@ -189,8 +196,8 @@ def mapping(root):
     m = os.path.join(root, "mapping")
     head = "type\tid\tname\thome_folder\thome_file\tconfidence\treason\n"
     write(os.path.join(m, "rules.tsv"), "type\tid\tname\trule\thome_folder\thome_file\n"
-                                        "inv\t0\tfx_shop\tfollows_owner\tareas/area_town\tconfigs/town.inv\n"
-                                        "inv\t2\tfx_absent\tfollows_owner\tareas/area_town\tconfigs/town.inv\n")
+                                        "inv\t0\tfx_shop\tfollows_owner\tareas/area_town\ttown.inv\n"
+                                        "inv\t2\tfx_absent\tfollows_owner\tareas/area_town\ttown.inv\n")
     write(os.path.join(m, "answers", "0000.tsv"), head + "inv\t1\tfx_bag\tstay\t-\tlow\tr\n")
     for f in ("overrides.tsv", "overrides2.tsv", "overrides3.tsv"):
         write(os.path.join(m, "reconcile", f), "type\tid\tname\told_home_folder\tnew_home_folder\t"
@@ -228,10 +235,10 @@ LIST_TYPES = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", 
 
 def write_lists(tree, rev, types):
     """pack/<rev>/<type>.packsources for every type and script.packsources:
-    `types` name configs/<rev>/all.<type>, the rest nothing."""
+    `types` name the base tree's all.<type> (scripts/base/<rev>/), the rest nothing."""
     for t in LIST_TYPES + ("script",):
         write(os.path.join(tree, "pack", rev, "%s.packsources" % t),
-              "configs/%s/all.%s\n" % (rev, t) if t in types else "// nothing\n")
+              layout.home("base", rev, "all.%s" % t) + "\n" if t in types else "// nothing\n")
 
 
 def organize(cp, root, world, resolved, report, missed="keep", want_rc=0, what=None, allow_unpack=True):
@@ -257,7 +264,7 @@ def main():
         # The base cache: the export's records packed from text.
         src = os.path.join(work, "src")
         write(os.path.join(src, "meta.ini"), read(os.path.join(root, "meta.ini")))
-        write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
+        write(os.path.join(src, layout.home("base", REV, "all.inv")), read(os.path.join(root, DUMP)))
         write(os.path.join(src, "pack", REV, "inv.pack"), read(os.path.join(root, "pack", REV, "inv.pack")))
         write_lists(src, REV, ("inv",))
         cache = os.path.join(work, "cache")
@@ -293,14 +300,14 @@ def main():
         run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
              "--resolved",
              resolved, "--missed=standard", "--dry-run", dry, "--allow-unpack"], "a --missed=standard dry run")
-        town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
+        town = read(os.path.join(dry, "tree", TOWN))
         check("[fx_absent]\nsize=5\nparam=default\nscope=temp\nrestock=no\nallstock=no\nstackall=no\n"
               "stock=empty\n" in town, "  standard: the missed record states the table's values")
         check("inv\tfx_absent\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
         check(snapshot(root) == snap, "  ... and the dry run touched nothing in the tree")
         # 6c'. a home file the tree does not have yet: written with a one-line
-        # header naming its folder (cp_layout_home_folder)
-        market = "server/scripts/%s/areas/area_market/configs/market.inv" % REV
+        # header naming its folder (cp_layout_home_split)
+        market = layout.home("areas/area_market", REV, "market.inv")
         moved_table = os.path.join(work, "market.tsv")
         write(moved_table, "".join(
             "\t".join(l.split("\t")[:3] + [market] + l.split("\t")[4:]) if "\tfx_absent\t" in l else l
@@ -323,7 +330,7 @@ def main():
         run([cp, "organize", os.path.join(root, "pack", REV, "pack_revconfig_%s.ini" % REV).replace(os.sep, "/"),
              "--resolved", resolved, "--missed=effective", "--effective", eff, "--dry-run", dry, "--allow-unpack"],
             "a --missed=effective dry run")
-        town = read(os.path.join(dry, "tree", "server/scripts/%s/areas/area_town/configs/town.inv" % REV))
+        town = read(os.path.join(dry, "tree", TOWN))
         check("[fx_absent]\nsize=5\nparam=default\nscope=perm\nrestock=no\nallstock=yes\nstackall=no\n"
               "stock=empty\n" in town, "  effective: the missed record states the effective values")
         check("\teffective\t" in read(os.path.join(dry, "organize.missed.tsv")), "  ... and is listed")
@@ -347,15 +354,14 @@ def main():
         # The real run, both worlds, --missed=keep.
         organize(cp, root, REV, resolved, os.path.join(work, "r2"))
         organize(cp, root, "fxw", resolved, os.path.join(work, "r3"))
-        s = os.path.join(root, "server", "scripts", REV)
-        dump_by_organize = read(os.path.join(s, "_unpack", "all.inv"))
+        dump_by_organize = read(os.path.join(root, DUMP))
         # The revision's cache as the exact build states it (the text-packed
         # base stores its containers otherwise; Jagex's cache is what an exact
         # build reproduces, and so is this).
         exact_cache = os.path.join(work, "before", REV, "client")
         run([cp, "unpack", REV, exact_cache, "--src", root] + sum((["--organized", l] for l in lists), []),
             "unpack --organized after organize")
-        check(read(os.path.join(s, "_unpack", "all.inv")) == dump_by_organize,
+        check(read(os.path.join(root, DUMP)) == dump_by_organize,
               "2. the regenerated dump is byte for byte organize's")
         check(os.path.isfile(os.path.join(root, "pack", REV, "client.crcs")), "   ... and it wrote client.crcs")
         after = {w: pack(cp, root, w, cache, os.path.join(work, "after", w)) for w in (REV, "fxw")}
@@ -367,7 +373,7 @@ def main():
                       % (w, h, len(after[w][h]), "" if not diff else ": differ %s" % diff))
 
         # 3. what organize wrote
-        town = read(os.path.join(s, "areas/area_town/configs/town.inv"))
+        town = read(os.path.join(root, TOWN))
         print(town)
         check(town.startswith("// The town's shops.\n\n"), "3. the home keeps its file header")
         check("// The general store's stockroom.\n[fx_server_only]\n" in town, "   a lead comment stays above its record")
@@ -379,18 +385,19 @@ def main():
         check("[fx_absent]\nsize=5\nparam=default\nscope=default\n" in town,
               "   keep: the missed record keeps today's lines (absent fields stated `default`)")
         check("[fx_server_only]\nsize=3\nparam=default\n" in town, "   the server-only record keeps its home")
-        check(not os.path.exists(os.path.join(root, "configs", REV, "all.inv")), "   the export is gone")
+        check("[fx_bag]" in dump_by_organize and "[fx_shop]" not in dump_by_organize and
+              "[fx_absent]" not in dump_by_organize, "   the dump keeps only the record homed in it")
         lst = read(os.path.join(root, "pack", REV, "inv.packsources"))
-        check(lst.splitlines()[1:] == ["server/scripts/%s/_unpack/all.inv" % REV,
-                                       "server/scripts/%s/areas/area_town/configs/town.inv" % REV],
+        check(lst.splitlines()[1:] == [DUMP, TOWN],
               "   the revision's list names the dump and the home")
-        check("server/scripts/fxw/fxw.inv" in read(os.path.join(root, "pack", "fxw", "inv.packsources")),
+        check(OWN in read(os.path.join(root, "pack", "fxw", "inv.packsources")),
               "   the world's list keeps its own file")
-        check(read(os.path.join(root, "server/scripts/fxw/fxw.inv")).endswith("stackall=yes\nstock=empty\n\n"),
+        check(read(os.path.join(root, OWN)).endswith("stackall=yes\nstock=empty\n\n"),
               "   the world's own file is untouched")
         # 4. every line not written is reported
         rep = read(os.path.join(work, "r2", "organize.lines.tsv"))
-        check("all.inv:1\theader of a file organize deletes" in rep, "4. a deleted file's header is reported")
+        check(DUMP + ":1\theader of the dump (it holds no comment)" in rep,
+              "4. the header of the file that becomes the dump is reported")
         # 5. idempotent
         snap = snapshot(root)
         organize(cp, root, REV, resolved, os.path.join(work, "r4"), what="organize again")
@@ -398,7 +405,7 @@ def main():
         check(snapshot(root) == snap, "5. a second run changes nothing")
         # 7. the checks a changed home block fails
         bad = town.replace("[fx_shop]\nsize=10\n", "[fx_shop]\nsize=11\n")
-        write(os.path.join(s, "areas/area_town/configs/town.inv"), bad)
+        write(os.path.join(root, TOWN), bad)
         out = pack(cp, root, REV, cache, os.path.join(work, "bad"), want_rc=1,
                    what="7. the revision's own build fails on a home block that is not the cache's")
         check("client config group 5 (inv) is not the cache's" in out, "   ... naming the config group")
@@ -406,10 +413,10 @@ def main():
                   "unpack --organized holds a changed home block to the cache", want_rc=1)
         check("town.inv:" in out and "inv [fx_shop] size=11: the cache states 10" in out,
               "   ... naming its file:line and the cache's value")
-        write(os.path.join(s, "areas/area_town/configs/town.inv"), town)
+        write(os.path.join(root, TOWN), town)
         # 8. one record, one statement: a second block of a listed name is
         # refused by the pack and by organize, naming both places
-        twice = "server/scripts/%s/shop/configs/shops.inv" % REV
+        twice = layout.home("shop", REV, "shops.inv")
         write(os.path.join(root, twice), "// A second statement of the general store.\n\n"
                                          "[fx_shop]\nsize=10\nparam=default\nscope=shared\nrestock=yes\n"
                                          "allstock=no\nstackall=no\nstock=empty\n\n")
@@ -432,7 +439,7 @@ def main():
         out = pack(cp, root, REV, cache, os.path.join(work, "ckeys"), want_rc=1,
                    what="   a `[sources] client_keys` line fails the pack")
         check("[sources] client_keys is gone" in out, "   ... saying it is gone")
-        write(ini, ini_text.replace("[sources]\n", "[sources]\nconfigs = configs/%s server/scripts/%s\n" % (REV, REV)))
+        write(ini, ini_text.replace("[sources]\n", "[sources]\nconfigs = %s\n" % layout.SCRIPTS))
         out = pack(cp, root, REV, cache, os.path.join(work, "croots"), want_rc=1,
                    what="   a `[sources] configs` line fails the pack")
         check("[sources] configs is gone" in out, "   ... saying it is gone")

@@ -15,14 +15,14 @@ And a world's lists name every file it builds (the owner's ruling "Revconfigs
 spell out EVERY FILE ALWAYS"; tools/revconfig_lists.py): pack/<world>/
 script.packsources, spawn.packsources and every <type>.packsources hold one path
 per line, sorted, each once, each a file that exists, no folder line and no
-`<official> -> <copy>` line, and a file under the world's own configs/<world>/
-or server/scripts/<world>/ that no list names is reported "in no revconfig"
-(unless the list says `// unlisted: <path> <why>`).
+`<official> -> <copy>` line, and a file in one of the world's own folders
+(tools/content_layout.py: scripts/<feature>/<world>/) that no list names is
+reported "in no revconfig" (unless the list says `// unlisted: <path> <why>`).
 
-And no list names a revision's raw dump (server/scripts/<rev>/_unpack/) once
-the content repository does not keep it (its .gitignore ignores `_unpack/`):
-every record has a home, and a list naming a file a clone does not have would
-break every build (docs/UNPACK.md, docs/ORGANIZE.md).
+And no list names a revision's raw dump (content_layout.unpack_dir:
+scripts/_unpack/<rev>/), which the content repository never keeps: every
+record has a home, and a list naming a file a clone does not have would break
+every build (docs/UNPACK.md, docs/ORGANIZE.md).
 
 And the tree's worlds are the ones meta.ini's `[worlds] list` names (the id
 allocator and every tool read that list; nothing walks pack/ for worlds): a
@@ -34,8 +34,7 @@ Unlike `check-pack-revconfigs` this needs no base cache and writes nothing.
     python3 tools/check_world_files.py --content OSRS-Content/osrs-content [world ...]
 
 Exit 1, naming each stale line, when any is found; with no worlds named,
-every listed world that has a folder of its own (configs/<w>/.revision) for
-the asset lines, and every listed world for the lists.
+every listed world that has a pack revconfig (pack/<w>/pack_revconfig_<w>.ini).
 """
 
 import argparse
@@ -44,6 +43,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 import revconfig_lists  # noqa: E402
 from name_ids import listed_worlds  # noqa: E402
 
@@ -101,19 +101,6 @@ def check_world(content, world):
     return problems
 
 
-def dump_untracked(content):
-    """Whether the content repository ignores the revisions' raw dumps."""
-    for d in (content, os.path.dirname(os.path.abspath(content))):
-        p = os.path.join(d, ".gitignore")
-        if os.path.isfile(p):
-            with open(p, encoding="utf-8") as f:
-                for line in f:
-                    s = line.strip()
-                    if s and not s.startswith("#") and "_unpack" in s and not s.startswith("!"):
-                        return True
-    return False
-
-
 def dump_lines(content):
     """[problem] for every list line naming a revision's raw dump."""
     out = []
@@ -127,7 +114,7 @@ def dump_lines(content):
                 continue
             with open(os.path.join(d, f), encoding="utf-8") as fh:
                 for n, line in enumerate(fh, 1):
-                    if "/_unpack/" in line and not line.lstrip().startswith("//"):
+                    if content_layout.is_dump(line.strip()):
                         out.append("pack/%s/%s:%d: names %s, a revision's raw dump, which the content "
                                    "repository does not keep: give its records homes (docs/ORGANIZE.md)"
                                    % (w, f, n, line.strip()))
@@ -155,17 +142,15 @@ def main(argv):
     args = parser.parse_args(argv)
     tree_worlds = listed_worlds(args.content)
     worlds = args.worlds or [w for w in tree_worlds
-                             if os.path.isfile(os.path.join(args.content, "configs", w, ".revision"))]
+                             if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w))]
     problems = []
     for w in worlds:
         problems += check_world(args.content, w)
-    listed = args.worlds or [w for w in tree_worlds
-                             if os.path.isfile(os.path.join(args.content, "pack", w, "pack_revconfig_%s.ini" % w))]
+    listed = worlds
     list_problems = revconfig_lists.check(args.content, listed, LISTS)
     if not args.worlds:
         list_problems += world_list_problems(args.content, tree_worlds)
-    if dump_untracked(args.content):
-        list_problems += dump_lines(args.content)
+    list_problems += dump_lines(args.content)
     for p in problems + list_problems:
         print("check_world_files: " + p)
     print("check_world_files: %d world(s), %d stale line(s); %d world(s)' lists, %d problem(s)"

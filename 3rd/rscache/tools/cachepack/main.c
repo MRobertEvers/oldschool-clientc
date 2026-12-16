@@ -12,6 +12,7 @@
 #include "tool_profile.h"
 #include "cp_revconfig.h"
 #include "rscache_nameids.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -30,7 +31,7 @@ usage(void)
         "\n"
         "  cachepack unpack REV CACHE [PREVIOUS_CACHE [--previous-rev NAME]] --src DIR\n"
         "                   [--types a,b] [--organized PACKSOURCES]... [--redump]\n"
-        "                   (the _unpack raw dump: server/scripts/REV/_unpack/, docs/UNPACK.md)\n"
+        "                   (the _unpack raw dump: scripts/_unpack/REV/, docs/UNPACK.md)\n"
         "  cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep|effective\n"
         "                   [--effective TSV] [--dry-run DIR] [--report DIR]\n"
         "                   (each record of the world's revision written whole to its home,\n"
@@ -84,7 +85,7 @@ usage(void)
         "          you want if you expect a base cache's untouched records to survive.\n"
         "          Either way the container appends rather than compacts, so re-packing\n"
         "          the same --out repeatedly grows the file.\n"
-        "          Also writes <src>/server/pack — the fields no client opcode can\n"
+        "          Also writes <src>/build/serverpack — the fields no client opcode can\n"
         "          express (hitpoints, respawnrate, door stages), one archive per\n"
         "          record at (config kind, id), under the opcodes fields/<type>.ini\n"
         "          declares; plus the name tables of the namespaces the cache has no\n"
@@ -92,7 +93,7 @@ usage(void)
         "          run, so --types makes the config half of it partial. --server-only\n"
         "          writes just that server pack — no cache is opened, no --out needed.\n"
         "          --server-out puts the server pack somewhere other than\n"
-        "          <src>/server/pack. The pack is stamped with its tree's fingerprint;\n"
+        "          <src>/build/serverpack. The pack is stamped with its tree's fingerprint;\n"
         "          a --server-only run whose stamp matches does nothing (--force\n"
         "          rewrites), and the server refuses a pack whose stamp does not.\n"
         "          --defaults=warn (the default) reports every server field a record\n"
@@ -123,7 +124,7 @@ usage(void)
         "          --check-only writes nothing at all: it holds the files against the\n"
         "          routing they state — a name no config layer states, a name in\n"
         "          <ns>.server the tree says nothing about, a record under\n"
-        "          server/scripts neither file claims — and exits non-zero on any of\n"
+        "          the world's lists neither file claims — and exits non-zero on any of\n"
         "          them. The id-range half of that check runs in ToriRSServer_Pack, where\n"
         "          the allocation bases live.\n"
         "\n"
@@ -1041,7 +1042,7 @@ main(int argc, char** argv)
         if( server_out )
             snprintf(server_dir, sizeof(server_dir), "%s", server_out);
         else
-            snprintf(server_dir, sizeof(server_dir), "%s/server/pack", src_dir);
+            snprintf(server_dir, sizeof(server_dir), "%s/%s", src_dir, RSCache_TreeServerPack());
         if( cp_server_up_to_date(src_dir, server_dir, argv[0]) )
             return 0;
     }

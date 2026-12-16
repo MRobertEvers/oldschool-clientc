@@ -6,6 +6,7 @@
 #include "cp_unpack.h"
 #include "cp_walk.h"
 #include "rscache_register.h"
+#include "rscache_treehome.h"
 #include "tool_posix_compat.h"
 
 #include <assert.h>
@@ -66,7 +67,7 @@ struct OrgFile
     const char* path; /* the walk's (the merge's origin pointer) */
     const char* rel;  /* from the content root */
     int index;        /* in found[] */
-    int cache;        /* the export or the dump: the cache's own records */
+    int cache;        /* the dump: the cache's own records */
     char* text;
     char** lines;
     int line_count;
@@ -527,7 +528,6 @@ struct OrgType
     struct Att* atts;
     int att_count;
     int att_capacity;
-    char rev_root[256]; /* "server/scripts/<rev>/" */
     /* the counts the summary prints */
     long to_home, to_unpack, missed_filled, missed_kept, comments_written,
         comments_reported, lines_superseded, lines_restated, lines_replaced;
@@ -1167,10 +1167,9 @@ cmp_str(
 }
 
 /*
- * The dump block of a record the cache holds (cp_unpack_dump_block, so it is
- * the bytes `cachepack unpack` writes), into `out`; and whether it says what
- * the merged record says. A block already in the dump file is its own dump
- * block. 1 equal, 0 different (`why` says the first difference), -1 no block.
+ * The dump block of a record the cache holds (its block in the dump file,
+ * the bytes `cachepack unpack` writes: cp_unpack_dump_block), into `out`; and
+ * whether it says what the merged record says. 1 equal, 0 different (`why` says the first difference), -1 no block.
  */
 static int
 dump_block(
@@ -1194,19 +1193,9 @@ dump_block(
         return -1;
     f = &T->files[r->cache_file];
     c = &f->parsed.configs[r->cache_block];
+    assert(f->cache); /* the dump: its block is already the dump's */
     for( int l = 0; l < c->count; l++ )
-    {
-        /* The export states every server field `key=default`: the table's
-         * values replace them. A dump block is already the dump's. */
-        if( strstr(f->rel, "/_unpack/") == NULL && is_server_key_line(T, c->lines[l].key) )
-            continue;
         cp_lines_addf(out, "%s=%s", c->lines[l].key, c->lines[l].value);
-    }
-    if( strstr(f->rel, "/_unpack/") == NULL && !cp_unpack_dump_block(T->ctx, T->type_id, rec->debugname, out) )
-    {
-        snprintf(why, why_size, "its dump block does not state every field");
-        return 0;
-    }
     /* A server field stated `default` says what its absence says (a revision
      * whose records state no server key, `server_keys = optional`): neither
      * side's counts. */
@@ -1502,7 +1491,59 @@ struct Written
     int per_type_count[CP_TYPE_COUNT];
     char** listed[CP_TYPE_COUNT]; /* the revision files each list named */
     int listed_count[CP_TYPE_COUNT];
+    char** revision[CP_TYPE_COUNT]; /* pack/<rev>/<type>.packsources' files, sorted */
+    int revision_count[CP_TYPE_COUNT];
 };
+
+/* The revision's files of a type: the files its own list,
+ * pack/<rev>/<type>.packsources, names (none when it has no such list). A
+ * world's list names them and its own files; where a file lives says nothing
+ * about whose it is. */
+static void
+revision_files_load(
+    struct CP_Ctx* ctx,
+    enum CP_TypeId type_id,
+    struct Written* written)
+{
+    char path[1400];
+    char line[2048];
+    FILE* in;
+
+    if( written->revision[type_id] )
+        return;
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.packsources", ctx->srcdir, ctx->rev_name,
+             cp_type(type_id)->name);
+    /* "" (no list line is empty) marks the list read, a missing one too. */
+    push_str(&written->revision[type_id], &written->revision_count[type_id], "");
+    in = fopen(path, "rb");
+    if( in )
+    {
+        while( fgets(line, sizeof(line), in) )
+        {
+            const char* s;
+
+            line[strcspn(line, "\r\n")] = '\0';
+            s = skip_blank(line);
+            if( !*s || line_is_comment(s) )
+                continue;
+            push_str(&written->revision[type_id], &written->revision_count[type_id], s);
+        }
+        fclose(in);
+    }
+    qsort(written->revision[type_id], (size_t)written->revision_count[type_id], sizeof(char*), cmp_str);
+}
+
+/* Whether the revision's list names `rel` (revision_files_load first). */
+static int
+revision_has(
+    const struct Written* written,
+    enum CP_TypeId type_id,
+    const char* rel)
+{
+    assert(written->revision[type_id]);
+    return bsearch(&rel, written->revision[type_id], (size_t)written->revision_count[type_id], sizeof(char*),
+                   cmp_str) != NULL;
+}
 
 static int
 organize_type(
@@ -1515,7 +1556,6 @@ organize_type(
     static const char* found[ORG_MAX_FILES];
     struct OrgType T;
     int found_count;
-    char cfg_prefix[1200], srv_prefix[1200];
     size_t src_length = strlen(ctx->srcdir);
     struct OutSet outs;
     int ok = 1;
@@ -1534,9 +1574,7 @@ organize_type(
     if( T.type->flags & CP_TYPE_NO_ENCODER )
         return 1;
     T.fields = cp_ctx_fields(ctx, type_id);
-    cp_layout_rev_root(T.rev_root, sizeof(T.rev_root), ctx->rev_name);
-    snprintf(cfg_prefix, sizeof(cfg_prefix), "%s/configs/%s/", ctx->srcdir, ctx->rev_name);
-    snprintf(srv_prefix, sizeof(srv_prefix), "%s/%s", ctx->srcdir, T.rev_root);
+    revision_files_load(ctx, type_id, written);
 
     found_count = cp_walk_find(&ctx->walk, T.type->name, found, ORG_MAX_FILES);
     T.files = calloc((size_t)found_count + 1, sizeof(*T.files));
@@ -1544,18 +1582,16 @@ organize_type(
     for( int i = 0; i < found_count; i++ )
     {
         struct OrgFile* f;
-        char cache_a[256], cache_b[256];
+        char dump[256];
 
-        if( strncmp(found[i], cfg_prefix, strlen(cfg_prefix)) != 0 &&
-            strncmp(found[i], srv_prefix, strlen(srv_prefix)) != 0 )
+        if( !revision_has(written, type_id, found[i] + src_length + 1) )
             continue; /* the world's own: not the revision's, kept as it is */
         f = &T.files[T.file_count++];
         f->path = found[i];
         f->rel = found[i] + src_length + 1;
         f->index = i;
-        snprintf(cache_a, sizeof(cache_a), "configs/%s/all.%s", ctx->rev_name, T.type->name);
-        cp_layout_dump_file(cache_b, sizeof(cache_b), ctx->rev_name, T.type->name);
-        f->cache = strcmp(f->rel, cache_a) == 0 || strcmp(f->rel, cache_b) == 0;
+        cp_layout_dump_file(dump, sizeof(dump), ctx->rev_name, T.type->name);
+        f->cache = strcmp(f->rel, dump) == 0;
         push_str(&written->listed[type_id], &written->listed_count[type_id], f->rel);
     }
     if( T.file_count == 0 )
@@ -1823,13 +1859,24 @@ organize_type(
             T.to_unpack++;
             continue;
         }
-        if( strncmp(R->home, T.rev_root, strlen(T.rev_root)) != 0 || strlen(R->home) < strlen(T.type->name) + 2 ||
-            strcmp(R->home + strlen(R->home) - strlen(T.type->name), T.type->name) != 0 ||
-            R->home[strlen(R->home) - strlen(T.type->name) - 1] != '.' || strstr(R->home, "/_unpack/") )
+        /* A home is a file the revision's list names, or a new one at a
+         * feature's path of the revision (RSCache_TreeHome): a .<type> file,
+         * never the dump. */
         {
-            org_error("%s [%s]: home %s is not a .%s file of server/scripts/%s/", T.type->name, rec->debugname,
-                      R->home, T.type->name, ctx->rev_name);
-            continue;
+            char folder[512], file[512];
+            size_t hl = strlen(R->home), tl = strlen(T.type->name);
+            int typed = hl > tl + 1 && strcmp(R->home + hl - tl, T.type->name) == 0 && R->home[hl - tl - 1] == '.';
+
+            if( !typed || RSCache_TreeIsDump(R->home) ||
+                (!revision_has(written, type_id, R->home) &&
+                 !cp_layout_home_split(R->home, ctx->rev_name, folder, sizeof(folder), file, sizeof(file))) )
+            {
+                org_error("%s [%s]: home %s is not a .%s file pack/%s/%s.packsources names, nor a new one at "
+                          "scripts/<feature>/%s/",
+                          T.type->name, rec->debugname, R->home, T.type->name, ctx->rev_name, T.type->name,
+                          ctx->rev_name);
+                continue;
+            }
         }
         outfile_add(outset_get(&outs, R->home), r);
         T.to_home++;
@@ -1898,6 +1945,20 @@ organize_type(
         g_report.written_files++;
         if( o->unpack )
         {
+            /* The dump holds no comment: a file header or trailer it had is
+             * reported, as a deleted file's is. */
+            if( o->existing >= 0 )
+            {
+                const struct OrgFile* f = &T.files[o->existing];
+
+                for( int h = 0; h < f->header_count; h++ )
+                {
+                    if( !line_is_blank(f->header[h]) )
+                        report_line(f->rel, h + 1, "header of the dump (it holds no comment)", f->header[h]);
+                }
+                for( int h = 0; h < f->trailer_count; h++ )
+                    report_line(f->rel, 0, "trailer of the dump (it holds no comment)", f->trailer[h]);
+            }
             for( int j = 0; j < o->count; j++ )
             {
                 const struct CP_MergedRecord* rec = &T.merged.records[o->records[j]];
@@ -1930,11 +1991,11 @@ organize_type(
             }
             else if( o->existing < 0 )
             {
-                int length;
-                const char* folder = cp_layout_home_folder(o->rel, ctx->rev_name, &length);
+                char folder[512], file[512];
+                int split = cp_layout_home_split(o->rel, ctx->rev_name, folder, sizeof(folder), file, sizeof(file));
 
-                fprintf(out, "// The %s records of %.*s (%s).\n\n", T.type->name, length, folder,
-                        ctx->rev_name);
+                assert(split); /* a home no list names is a feature's (checked above) */
+                fprintf(out, "// The %s records of %s (%s).\n\n", T.type->name, folder, ctx->rev_name);
                 g_report.new_files++;
             }
             for( int j = 0; j < o->count; j++ )
@@ -2174,20 +2235,18 @@ rewrite_list(
  * entries none): what organize replaces in it. */
 static int
 list_revision_files(
-    struct CP_Ctx* ctx,
+    const struct Written* written,
+    enum CP_TypeId type_id,
     const char* path,
     char*** out)
 {
     FILE* in = fopen(path, "rb");
     char line[2048];
-    char cfg[256], srv[256];
     int count = 0;
 
     *out = NULL;
     if( !in )
         return -1;
-    snprintf(cfg, sizeof(cfg), "configs/%s/", ctx->rev_name);
-    cp_layout_rev_root(srv, sizeof(srv), ctx->rev_name);
     while( fgets(line, sizeof(line), in) )
     {
         const char* s;
@@ -2196,7 +2255,7 @@ list_revision_files(
         s = skip_blank(line);
         if( !*s || line_is_comment(s) )
             continue;
-        if( strncmp(s, cfg, strlen(cfg)) == 0 || strncmp(s, srv, strlen(srv)) == 0 )
+        if( revision_has(written, type_id, s) )
             push_str(out, &count, s);
     }
     fclose(in);
@@ -2249,7 +2308,7 @@ rewrite_lists(
         if( entry->d_name[0] == '.' || strcmp(entry->d_name, self) == 0 )
             continue;
         snprintf(path, sizeof(path), "%s/%s/%s.packsources", dir, entry->d_name, cp_type(type_id)->name);
-        n = list_revision_files(ctx, path, &theirs);
+        n = list_revision_files(written, type_id, path, &theirs);
         if( n <= 0 )
         {
             free(theirs);
@@ -2410,6 +2469,9 @@ cp_organize_run(
         for( int i = 0; i < written.listed_count[t]; i++ )
             free(written.listed[t][i]);
         free(written.listed[t]);
+        for( int i = 0; i < written.revision_count[t]; i++ )
+            free(written.revision[t][i]);
+        free(written.revision[t]);
     }
     resolved_free(&resolved);
     resolved_free(&g_effective);

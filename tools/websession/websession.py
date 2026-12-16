@@ -229,11 +229,30 @@ def compile_set(content_root, world):
             continue
         if " -> " in line or line.endswith("/"):
             return {"files": [], "error": "pack/%s/script.packsources:%d: \"%s\" is the old form; a world's lists "
-                                         "name every file (run tools/revconfig_lists.py convert)"
-                                         % (world, n, line)}
+                                         "name every file, one per line" % (world, n, line)}
         if line.endswith(".rs2"):
             files.add(line)
     return {"files": sorted(files)}
+
+
+def listed_files(content_root, world):
+    """Every file pack/<w>/*.packsources names (paths from the content root),
+    read now: the editor names a new file in its list as it saves it, so a
+    long-running service never keeps an old reading (tools/world_lists.py
+    caches its readings for one-shot tools)."""
+    out = set()
+    pack = os.path.join(content_root, "pack", world)
+    try:
+        names = sorted(f for f in os.listdir(pack) if f.endswith(".packsources"))
+    except OSError:
+        return out
+    for name in names:
+        with open(os.path.join(pack, name), "r", encoding="utf-8", errors="replace") as f:
+            for raw in f:
+                line = raw.strip()
+                if line and not line.startswith(("//", ";", "#")):
+                    out.add(line)
+    return out
 
 
 # ---- WebSocket (RFC 6455, the server side) -----------------------------------------
@@ -1368,13 +1387,17 @@ class Service:
             at = up
 
     async def changes(self, world):
-        """What the revconfig's own folders hold that git HEAD does not
-        (read only: the editor's Changes panel does Discard)."""
-        folders = ["maps/%s" % world, "configs/%s" % world, "server/scripts/%s" % world, "pack/%s" % world]
+        """What the revconfig's own folders (maps/, configs/ and pack/ of the
+        world) and every file its lists name hold that git HEAD does not (read
+        only: the editor's Changes panel does Discard). The lists name the
+        world's scripts, spawns and records wherever they are: no folder of
+        the tree is the world's by its name."""
+        folders = ["maps/%s" % world, "configs/%s" % world, "pack/%s" % world]
+        listed = listed_files(self.content_root, world)
         try:
             proc = await asyncio.create_subprocess_exec(
                 "git", "-C", self.content_root, "status", "--porcelain=v1", "-z", "--untracked-files=all", "--",
-                *folders, stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
+                ".", stdin=asyncio.subprocess.DEVNULL, stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.DEVNULL)
         except OSError:
             return []
@@ -1395,7 +1418,9 @@ class Service:
                 code = entry[:2]
                 state = {"??": "new", "A ": "added", "D ": "deleted", " D": "deleted"}.get(code, "modified")
                 path = entry[3:]
-                rows.append({"state": state, "path": path[len(prefix):] if path.startswith(prefix) else path})
+                path = path[len(prefix):] if path.startswith(prefix) else path
+                if path in listed or any(path.startswith(d + "/") for d in folders):
+                    rows.append({"state": state, "path": path})
         return rows
 
     def play_manifest(self, world, rev):

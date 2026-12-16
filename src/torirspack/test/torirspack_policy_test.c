@@ -139,8 +139,8 @@ has_error(
 static void
 write_world(void)
 {
-    put("world/content/configs/osrs243/all.npc", "");
-    put("world/content/server/scripts/x.rs2", "");
+    put("world/content/scripts/f/osrs243/f.npc", "");
+    put("world/content/scripts/f/osrs243/x.rs2", "");
     put("world/content/port/renames.compack", "npc old_guard=guard\n");
     put("world/pack/w/pack_revconfig_w.ini",
         "[pack]\nrevision = 243\nepoch = dat2\n"
@@ -266,7 +266,7 @@ test_wide_stated(void)
                           "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("unstated/c.pack", "9 = npc @ npc.compack\n");
     put("unstated/npc.compack", "0=hans\n");
-    put("unstated/content/configs/osrs243/all.npc", "");
+    put("unstated/content/scripts/f/osrs243/f.npc", "");
     load(&l, "unstated/r.ini");
     CHECK(l.result == RSCACHE_PACKREV_OK);
     CHECK(has_error(&l.policy.wide_errors, "r.ini", 0, "is not stated"));
@@ -277,7 +277,7 @@ test_wide_stated(void)
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("none/c.pack", "9 = npc @ npc.compack\n");
     put("none/npc.compack", "0=hans\n");
-    put("none/content/configs/osrs243/all.npc", "");
+    put("none/content/scripts/f/osrs243/f.npc", "");
     load(&l, "none/r.ini");
     CHECK(l.result == RSCACHE_PACKREV_OK);
     CHECK(l.policy.wide_errors.count == 0);
@@ -312,7 +312,7 @@ test_wide_sets(void)
         { "loc loc npc obj", "out of order or named twice" },
     };
 
-    put("sets/content/configs/osrs243/all.npc", "");
+    put("sets/content/scripts/f/osrs243/f.npc", "");
     put("sets/c.pack", "9 = npc @ npc.compack\n6 = loc @ loc.compack\n10 = obj @ obj.compack\n"
                        "12 = seq @ seq.compack\n16 = varp @ varp.compack\n"
                        "14 = varbit @ varbit.compack\n");
@@ -362,7 +362,7 @@ test_errors(void)
     struct TorirsPack_Carried carried;
     struct TorirsPack_Errors errors;
 
-    put("bad/content/configs/osrs243/all.npc", "");
+    put("bad/content/scripts/f/osrs243/f.npc", "");
     put("bad/content/renames.txt", "npc a=b\nnot a rename\nnpc c=c\nnpc d = e\n");
     put("bad/pack_revconfig_bad.ini",
         "[pack]\nrevision = 243\nepoch = dat2\nrenames = content/renames.txt\n"

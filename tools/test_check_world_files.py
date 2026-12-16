@@ -11,6 +11,9 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_world_files  # noqa: E402
+import content_layout  # noqa: E402
+
+H = content_layout.home
 
 
 def write(root, rel, text):
@@ -24,7 +27,9 @@ class CheckWorldFiles(unittest.TestCase):
     def tree(self, pack):
         root = tempfile.mkdtemp(prefix="check_world_files_")
         write(root, "meta.ini", "[worlds]\nlist = wa\n")
-        write(root, "configs/wa/.revision", "w\n")
+        write(root, "pack/wa/pack_revconfig_wa.ini", "[pack]\n[sources]\nrev = osrs243\n")
+        for name in check_world_files.LISTS:
+            write(root, "pack/wa/" + name, "// wa\n")
         write(root, "maps/wa/m50_50.jm2", "==== MAP ====\n")
         write(root, "maps/wa/m50_50.jl2", "==== LOC ====\n")
         write(root, "pack/wa/5_maps.pack", pack)
@@ -38,14 +43,14 @@ class CheckWorldFiles(unittest.TestCase):
         self.assertIn('file("osrs243/m50_50")', problems[0])
         self.assertEqual(check_world_files.main(["--content", root]), 1)
 
-    def test_dump_line_fails_only_when_the_dump_is_not_kept(self):
+    def test_dump_line_fails(self):
+        """The dump (scripts/_unpack/<rev>/) is never kept: a list line naming it fails."""
         root = tempfile.mkdtemp(prefix="check_world_files_")
-        write(root, "pack/rv/npc.packsources", "// npc records\nserver/scripts/rv/_unpack/all.npc\n"
-                                               "server/scripts/rv/areas/a/configs/a.npc\n")
-        self.assertEqual(check_world_files.dump_lines(root)[0][:27], "pack/rv/npc.packsources:2: ")
-        self.assertFalse(check_world_files.dump_untracked(root))
-        write(root, ".gitignore", "# the raw dumps\nserver/scripts/*/_unpack/\n")
-        self.assertTrue(check_world_files.dump_untracked(root))
+        write(root, "pack/rv/npc.packsources", "// npc records\n%s/all.npc\n%s\n"
+              % (content_layout.unpack_dir("rv"), H("areas/a", "rv", "a.npc")))
+        problems = check_world_files.dump_lines(root)
+        self.assertEqual(len(problems), 1)
+        self.assertEqual(problems[0][:27], "pack/rv/npc.packsources:2: ")
 
     def test_own_line_passes(self):
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n12851 = m50_51 file("osrs243/m50_51")\n')
@@ -76,21 +81,17 @@ class CheckWorldFiles(unittest.TestCase):
 
     def test_lists(self):
         """A world with a pack revconfig has every list checked: a folder line
-        fails, naming the converter; lists naming every file pass; a record
-        file of the world's own that no <type>.packsources names fails, and
-        so does a list missing."""
+        fails; lists naming every file pass; a record file of the world's own
+        that no <type>.packsources names fails, and so does a list missing."""
         root = self.tree('12850 = m50_50 file("wa/m50_50")\n')
-        write(root, "pack/wa/pack_revconfig_wa.ini", "[pack]\n")
-        write(root, "server/scripts/wa/a.rs2", "[proc,a]\n")
-        for name in check_world_files.LISTS:
-            write(root, "pack/wa/" + name, "// wa\n")
-        write(root, "pack/wa/script.packsources", "server/scripts/wa/\n")
+        write(root, H("a", "wa", "a.rs2"), "[proc,a]\n")
+        write(root, "pack/wa/script.packsources", content_layout.folder("a", "wa") + "/\n")
         self.assertEqual(check_world_files.main(["--content", root]), 1)
-        write(root, "pack/wa/script.packsources", "// wa\nserver/scripts/wa/a.rs2\n")
+        write(root, "pack/wa/script.packsources", "// wa\n%s\n" % H("a", "wa", "a.rs2"))
         self.assertEqual(check_world_files.main(["--content", root]), 0)
-        write(root, "configs/wa/copy.npc", "[copy]\n")
+        write(root, H("a", "wa", "copy.npc"), "[copy]\n")
         self.assertEqual(check_world_files.main(["--content", root]), 1)
-        write(root, "pack/wa/npc.packsources", "// wa\nconfigs/wa/copy.npc\n")
+        write(root, "pack/wa/npc.packsources", "// wa\n%s\n" % H("a", "wa", "copy.npc"))
         self.assertEqual(check_world_files.main(["--content", root]), 0)
         os.remove(os.path.join(root, "pack/wa/varc.packsources"))
         self.assertEqual(check_world_files.main(["--content", root]), 1)
