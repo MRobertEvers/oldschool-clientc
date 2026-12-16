@@ -685,7 +685,7 @@ Editor_Minimap_SetMapscene(
             here += square->locs[i].loc_id == loc_id;
     }
     snprintf(self->reach, sizeof(self->reach),
-        "Scenery symbol of %s: writes mapscene=%d in configs/%s/ (the world's copy of the loc record); reach: %d "
+        "Scenery symbol of %s: writes mapscene=%d in %s's file for the loc record (new if not its own); reach: %d "
         "placement%s in the loaded window and every other placement of it in this world; reloads live on Submit",
         name, mapscene, self->label[0] ? self->label : "<tree>", here, here == 1 ? "" : "s");
     minimap_set_reach(ui, self, self->reach);

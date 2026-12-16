@@ -2,6 +2,7 @@
 
 #include "builder_text.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -650,6 +651,29 @@ Builder_ModelAutoLayout(struct Builder_Model* model)
 
 /* ---- paths --------------------------------------------------------------- */
 
+/** The extension of the builder's file `file` of a `subject`: the EDITED
+ *  kind's `ext` (editor_worldfile.h). */
+static const char*
+builder_file_ext(
+    enum Builder_Subject subject,
+    enum Builder_File file)
+{
+    switch( file )
+    {
+    case BUILDER_FILE_MODEL:
+        return "interaction";
+    case BUILDER_FILE_SCRIPT:
+        return "rs2";
+    case BUILDER_FILE_CONFIG:
+        return subject == BUILDER_SUBJECT_NPC ? "npc" : "loc";
+    case BUILDER_FILE_DBROW:
+        return "dbrow";
+    default:
+        assert(0 && "Builder_FilePath: unknown file");
+        return NULL;
+    }
+}
+
 int
 Builder_FilePath(
     enum Builder_Subject subject,
@@ -658,32 +682,15 @@ Builder_FilePath(
     char* out,
     size_t out_size)
 {
-    int written = 0;
+    const char* ext;
 
     assert(name);
     assert(out);
     assert(Builder_NameValid(name));
-
-    switch( file )
-    {
-    case BUILDER_FILE_MODEL:
-        written = snprintf(out, out_size, "edited/%s/%s.interaction", name, name);
-        break;
-    case BUILDER_FILE_SCRIPT:
-        written = snprintf(out, out_size, "edited/%s/scripts/%s.rs2", name, name);
-        break;
-    case BUILDER_FILE_CONFIG:
-        written = snprintf(out, out_size, "edited/%s/configs/%s.%s", name, name,
-                           subject == BUILDER_SUBJECT_NPC ? "npc" : "loc");
-        break;
-    case BUILDER_FILE_DBROW:
-        written = snprintf(out, out_size, "edited/%s/configs/%s.dbrow", name, name);
-        break;
-    default:
-        assert(0 && "Builder_FilePath: unknown file");
+    ext = builder_file_ext(subject, file);
+    if( !ext )
         return 0;
-    }
-    return written > 0 && (size_t)written < out_size;
+    return Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, name, ext, out, out_size);
 }
 
 int
@@ -695,15 +702,20 @@ Builder_FileKey(
     char* out,
     size_t out_size)
 {
-    char path[EDITOR_DOC_KEY_MAX];
+    char path[EDITOR_DOC_KEY_MAX + sizeof(EDITOR_WORLDFILE_SCRIPTS)];
+    const char* ext;
     int written;
 
     assert(root);
     assert(root[0]);
+    assert(name);
     assert(out);
-    if( !Builder_FilePath(subject, name, file, path, sizeof(path)) )
+    assert(Builder_NameValid(name));
+    ext = builder_file_ext(subject, file);
+    if( !ext || !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, ext, path, sizeof(path)) )
         return 0;
-    written = snprintf(out, out_size, "rs2:%s/%s", root, path);
+    assert(Editor_WorldFileDocKey(path));
+    written = snprintf(out, out_size, "rs2:%s", Editor_WorldFileDocKey(path));
     return written > 0 && (size_t)written < out_size;
 }
 

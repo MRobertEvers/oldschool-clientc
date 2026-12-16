@@ -11,6 +11,7 @@
  */
 #include "torirspack_submit.h"
 #include "torirspack_gen.h"
+#include "torirspack_seed.h"
 
 #include "../devstore/devstore.h"
 
@@ -1085,7 +1086,7 @@ submit_usage(void)
 {
     fprintf(stderr, "usage: torirspack submit --content DIR --world NAME --pair-out DIR [--pair-previous DIR]\n"
                     "                         --repo DIR --cache-base DIR [--session DIR] [--scripts DIR]\n"
-                    "                         [--sscompile EXE] [--python EXE]\n");
+                    "                         [--sscompile EXE] [--python EXE] [--seed DIR]\n");
 }
 
 int
@@ -1586,8 +1587,9 @@ submit_nothing_moved(
         snprintf(why, why_size, "a script or a table the compile reads moved");
         return 0;
     }
+    /* No world map step (a labelled revision): no stamp of it to ask. */
     snprintf(path, sizeof(path), "%s/submit/worldmap_regen.stamp", previous);
-    if( !TorirsPack_StampUnchanged(path, wm->n, (const char* const*)wm->v) )
+    if( wm->n > 0 && !TorirsPack_StampUnchanged(path, wm->n, (const char* const*)wm->v) )
     {
         snprintf(why, why_size, "the world map's inputs moved");
         return 0;
@@ -2641,6 +2643,16 @@ TorirsPack_Submit(
     double mark;
     int skipped;
     int rc;
+    int labelled;
+    /* The tree's own revision (meta.ini [cache] rev_name): its pack folder is
+     * generated against its base cache (make's PACK_REVCONFIG_OSRS243_ARGS). */
+    char tree_rev[64] = "";
+    /* --seed DIR: a session's FIRST generation (no generation before it)
+     * follows DIR when it is a whole seed of this pack revconfig
+     * (torirspack_seed.h, TorirsPack_SeedCheck); else it is built from
+     * nothing. `seeded`: it does. */
+    char seed_dir[SUBMIT_PATH] = "";
+    int seeded = 0;
 
     assert(argv);
     assert(command);
@@ -2663,6 +2675,7 @@ TorirsPack_Submit(
             { "--sscompile", sscompile, sizeof(sscompile) },
             { "--python", python, sizeof(python) },
             { "--generation", generation, sizeof(generation) },
+            { "--seed", seed_dir, sizeof(seed_dir) },
         };
         int known = 0;
         if( strcmp(argv[i], "--trusted") == 0 )
@@ -2705,11 +2718,20 @@ TorirsPack_Submit(
     submit_slashes(content);
     submit_slashes(repo);
     submit_slashes(cache_base);
-    /* The refusals `make maped-world-pair` made, in its words. */
-    if( submit_labelled(world) || !submit_world_listed(content, world) )
+    /* The refusals `make maped-world-pair` made, in its words. A labelled
+     * revision (osrs243, osrs1) builds its own pair as a world does: the
+     * pure client, its cache byte for byte (cp_client_crcs_check), and its
+     * server half. A world is one meta.ini's [worlds] list names (never a
+     * marker file in a folder). */
+    labelled = submit_labelled(world);
+    snprintf(path, sizeof(path), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+    if( labelled ? submit_kind(path) != 1 : !submit_world_listed(content, world) )
     {
-        printf("maped-world-pair: %s is not a world (meta.ini [worlds] list does not name it, "
-               "or it is a labelled revision)\n", world);
+        if( labelled )
+            printf("maped-world-pair: %s has no pack revconfig (no pack/%s/pack_revconfig_%s.ini)\n", world, world,
+                world);
+        else
+            printf("maped-world-pair: %s is not a world (meta.ini [worlds] list does not name it)\n", world);
         return 2;
     }
     if( !pair_out[0] )
@@ -2775,6 +2797,26 @@ TorirsPack_Submit(
         else if( submit_kind(a) != 1 || submit_kind(path) != 2 || submit_kind(b) != 1 )
             previous[0] = '\0';
     }
+    /* The session's first generation: the seed, when it is whole (it is
+     * then followed as any build follows the one before), else nothing. */
+    if( seed_dir[0] && !previous[0] && (!generation[0] || DevStore_Current(generation) == DEVSTORE_GEN_NONE) )
+    {
+        char ini[SUBMIT_PATH];
+
+        submit_slashes(seed_dir);
+        snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
+        if( TorirsPack_SeedCheck(seed_dir, ini, why, sizeof(why)) )
+        {
+            snprintf(previous, sizeof(previous), "%s", seed_dir);
+            seeded = 1;
+            printf("maped-world-pair: the first generation follows the seed %s (read only)\n", seed_dir);
+        }
+        else
+            printf("maped-world-pair: no seed followed (%s): the pair is built from nothing\n", why);
+    }
+    else if( !previous[0] && (!generation[0] || DevStore_Current(generation) == DEVSTORE_GEN_NONE) )
+        printf("maped-world-pair: no generation before this one and no seed asked: the pair is built from "
+               "nothing\n");
     {
         static const char* const ssc_dirs[] = { "src/serverscript", NULL };
         static const char* const pack_dirs[] = { "src/torirspack", "3rd/rscache/tools/cachepack", "3rd/rscache/src",
@@ -2817,41 +2859,65 @@ TorirsPack_Submit(
     snprintf(path, sizeof(path), "%s/sscompile.stamp", session);
     av_add(&ssc_args, path);
 
+    /* A labelled revision's world map is its cache's: no step regenerates
+     * it (wm_args stays empty and the step is skipped). */
     memset(&wm_args, 0, sizeof(wm_args));
-    av_add(&wm_args, "--content");
-    av_add(&wm_args, content);
-    av_add(&wm_args, "--world");
-    av_add(&wm_args, world);
-    av_add(&wm_args, "--state");
-    snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
-    av_add(&wm_args, path);
-    av_add(&wm_args, "--quiet");
+    if( !labelled )
+    {
+        av_add(&wm_args, "--content");
+        av_add(&wm_args, content);
+        av_add(&wm_args, "--world");
+        av_add(&wm_args, world);
+        av_add(&wm_args, "--state");
+        snprintf(path, sizeof(path), "%s/worldmap_regen.state", session);
+        av_add(&wm_args, path);
+        av_add(&wm_args, "--quiet");
+    }
 
+    /* The pack folder's generator, with the arguments `make
+     * pack-revconfig-<name>` gives it: a world's (PACK_REVCONFIG_WORLD_ARGS
+     * and `make-args <world> pack`), the tree's own revision's
+     * (PACK_REVCONFIG_OSRS243_ARGS), another labelled revision's
+     * (PACK_REVCONFIG_OSRS1_ARGS: read from its unpack). */
+    snprintf(path, sizeof(path), "%s/meta.ini", content);
+    submit_ini_get(path, "cache", "rev_name", tree_rev, sizeof(tree_rev));
     memset(&pk_args, 0, sizeof(pk_args));
     av_add(&pk_args, "--content");
     av_add(&pk_args, content);
     av_add(&pk_args, "--name");
     av_add(&pk_args, world);
-    av_add(&pk_args, "--pure");
-    av_add(&pk_args, "--base");
-    av_add(&pk_args, cache_base);
-    av_add(&pk_args, "--client-revconfig");
-    snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
-    av_add(&pk_args, path);
-    av_add(&pk_args, "--scripts");
-    snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
-    av_add(&pk_args, path);
-    av_add(&pk_args, "--wire");
-    av_add(&pk_args, layout.rev);
-    for( int w = 0; w < layout.world_count; w++ )
+    if( labelled && strcmp(world, tree_rev) == 0 )
     {
-        av_add(&pk_args, "--world");
-        av_add(&pk_args, layout.worlds[w]);
+        av_add(&pk_args, "--pure");
+        av_add(&pk_args, "--base");
+        av_add(&pk_args, cache_base);
+        av_add(&pk_args, "--scripts");
+        snprintf(path, sizeof(path), "%s/server/scripts/build", content);
+        av_add(&pk_args, path);
     }
-    if( strcmp(layout.wide, "none") != 0 )
+    else if( !labelled )
     {
-        av_add(&pk_args, "--wide");
-        av_add(&pk_args, layout.wide);
+        av_add(&pk_args, "--pure");
+        av_add(&pk_args, "--base");
+        av_add(&pk_args, cache_base);
+        av_add(&pk_args, "--client-revconfig");
+        snprintf(path, sizeof(path), "%s/revconfig/%s/client_revconfig_%s.ini", repo, world, world);
+        av_add(&pk_args, path);
+        av_add(&pk_args, "--scripts");
+        snprintf(path, sizeof(path), "%s/server/scripts/build_%s", content, world);
+        av_add(&pk_args, path);
+        av_add(&pk_args, "--wire");
+        av_add(&pk_args, layout.rev);
+        for( int w = 0; w < layout.world_count; w++ )
+        {
+            av_add(&pk_args, "--world");
+            av_add(&pk_args, layout.worlds[w]);
+        }
+        if( strcmp(layout.wide, "none") != 0 )
+        {
+            av_add(&pk_args, "--wide");
+            av_add(&pk_args, layout.wide);
+        }
     }
     av_add(&pk_args, "--force");
 
@@ -2859,7 +2925,7 @@ TorirsPack_Submit(
      * generation is published, and the editor server reloads nothing (its
      * Submit says "no change"). A debugger launch with nothing edited is
      * this. */
-    if( previous[0] && !trusted )
+    if( previous[0] && !trusted && !seeded )
     {
         mark = submit_now();
         if( submit_nothing_moved(previous, content, world, repo, cache_base, &ssc_args, &wm_args, &pk_args, scripts,
@@ -2945,7 +3011,8 @@ TorirsPack_Submit(
     }
     printf("maped-world-pair: scripts compiled in %.2f s\n", submit_now() - mark);
 
-    /* 2. The world map (tools/worldmap_regen.py). */
+    /* 2. The world map (tools/worldmap_regen.py); none on a labelled
+     *    revision, whose world map is its cache's. */
     mark = submit_now();
     if( !submit_mkdirs(session) )
     {
@@ -2953,6 +3020,12 @@ TorirsPack_Submit(
         return 1;
     }
     snprintf(path, sizeof(path), "%s/worldmap_regen.stamp", session);
+    if( labelled )
+    {
+        rc = 0;
+        skipped = 1;
+    }
+    else
     {
         struct submit_listing before;
         char dir[SUBMIT_PATH];
@@ -2975,8 +3048,11 @@ TorirsPack_Submit(
         printf("maped-world-pair: the world map's regeneration failed (exit %d)\n", rc);
         return 1;
     }
-    printf("maped-world-pair: world map %s in %.2f s\n",
-        skipped ? "unchanged (nothing it reads moved; python not started)" : "regenerated", submit_now() - mark);
+    if( labelled )
+        printf("maped-world-pair: world map: %s's own (a labelled revision's is its cache's)\n", world);
+    else
+        printf("maped-world-pair: world map %s in %.2f s\n",
+            skipped ? "unchanged (nothing it reads moved; python not started)" : "regenerated", submit_now() - mark);
 
     /* 3. The pack folder (src/makefile PACK_REVCONFIG_INIT,
      *    PACK_REVCONFIG_WORLD_ARGS and `make-args <world> pack`). */
@@ -3055,7 +3131,7 @@ TorirsPack_Submit(
         char prev_client[SUBMIT_PATH];
         char prev_server[SUBMIT_PATH];
         char prev_state[SUBMIT_PATH];
-        char* build[30];
+        char* build[34];
         int n = 0;
 
         snprintf(ini, sizeof(ini), "%s/pack/%s/pack_revconfig_%s.ini", content, world, world);
@@ -3072,7 +3148,15 @@ TorirsPack_Submit(
         build[n++] = server;
         build[n++] = "--state";
         build[n++] = state;
-        if( previous[0] && generation[0] )
+        /* A labelled revision's build refuses a client group that is not its
+         * cache's: read back from the cache, the refusal names the records
+         * and keys. */
+        if( labelled )
+        {
+            build[n++] = "--official";
+            build[n++] = cache_base;
+        }
+        if( previous[0] && generation[0] && !seeded )
         {
             uint32_t current = DevStore_Current(generation);
 

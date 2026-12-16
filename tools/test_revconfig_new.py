@@ -78,7 +78,8 @@ class Fixture(unittest.TestCase):
         put(c, "server/scripts/torirs/.revision", "torirs\n")
         put(c, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n")
         put(c, "pack/torirs/script.packsources",
-            "// torirs\nserver/scripts/torirs/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n")
+            "// torirs\n// version of server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/areas/a.rs2\n"
+            "server/scripts/torirs/thistle/scripts/t.rs2\n")
         put(c, "pack/torirs/spawn.packsources", "// torirs\nserver/scripts/osrs243/areas/m50_50.spawn\n")
         for t in rn.RECORD_TYPES:
             put(c, "pack/torirs/%s.packsources" % t, "// torirs\n")
@@ -230,7 +231,7 @@ class NewFrom(Fixture):
         self.assertNotIn("configs =", rc)
         self.assertIn("\nassets = torirs scratch_b\n", rc)
         self.assertIn("9 = npc @ npc.pack", read(self.c, "pack/scratch_b/2_configs.client.pack"))
-        # The lists: torirs's, every line (its copy of a.rs2 included).
+        # The lists: torirs's, every line (its own a.rs2 included).
         for lst in rn.LISTS:
             self.assertEqual([l for l in read(self.c, "pack/scratch_b/" + lst).split("\n")
                               if l and not l.startswith("//")],

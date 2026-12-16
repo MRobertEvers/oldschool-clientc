@@ -45,8 +45,7 @@ DEP_CFLAGS := -std=c11 -O3 -g -w $(INCLUDES)
 #
 # Windows sets $(OS) itself, so it is told apart without a shell: every
 # $(shell) here is a sh.exe started at parse time, 0.1-0.2 s each on Windows,
-# and the map editor's RUN parses this file once per build
-# (src/maped/live-editor.mk, maped-run-tools).
+# and every build that makes cachepack parses this file.
 ifneq ($(OS),Windows_NT)
 ifeq ($(shell uname -s),Linux)
 CFLAGS     += -D_GNU_SOURCE

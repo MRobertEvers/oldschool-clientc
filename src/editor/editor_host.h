@@ -292,12 +292,13 @@ Editor_HostListFor(const char* rel);
 
 /** A list's text (one path per line; `//`, `;`, `#` comment lines kept) with
  *  `add` put in its place (under `add_note`, a comment line, when given) and
- *  `remove` taken out with the `// official-hash` note above it. Either may be
+ *  `remove` taken out with the version note above it (editor_worldfile.h,
+ *  `// version of <path>`). Either may be
  *  NULL; `add` already listed is not added twice. A sorted list (`ordered` 0)
  *  puts `add` in its sorted place. An ORDERED list (`ordered` 1: spawn.packsources,
  *  whose order is the load order) is never re-sorted: `add` takes the place of
- *  `remove` when both are given (a copy for its original, the original back for
- *  a removed copy), else goes after the last line. 1 and a new buffer in `out`
+ *  `remove` when both are given (a world's version for the file it is a version
+ *  of, that file back for a removed version), else goes after the last line. 1 and a new buffer in `out`
  *  (ToriMem_Editor) when the text changed, 0 when not. */
 int
 Editor_HostListTextEdit(
@@ -324,9 +325,10 @@ typedef void (*Editor_HostListProblem)(
 
 /** Revconfig `world`'s lists (pack/<world>/script.packsources,
  *  spawn.packsources and every <type>.packsources) against its own folders
- *  (configs/<world>/, server/scripts/<world>/), before a build trips over
- *  them: an ERROR for a list missing and for each line whose file is gone
- *  (the build stops on it), a WARNING for each file a list takes that no
+ *  (Editor_WorldFileRoot), before a build trips over them: an ERROR for a
+ *  list missing, for each line whose file is gone (the build stops on it),
+ *  and for a line or a folder under a world's old replaces/ folder (there is
+ *  none: a world's file is at its own path), a WARNING for each file a list takes that no
  *  list names ("in no revconfig": nothing builds it; a list's
  *  `// unlisted: <path> <why>` line says it is meant). The world Check and
  *  the Changes panel both report what this finds. Returns the errors. */
@@ -540,10 +542,23 @@ Editor_HostLocalListNote(
     const char* relative,
     int present);
 
+/** The file `relative` that a later save makes is the open world's version
+ *  of `of` (Make copy's plan says so: torirs_maped_links_wire.c, PLAN_COPY):
+ *  that save's list line takes `of`'s, with the version note above it
+ *  (editor_worldfile.h). Said explicitly, never worked out from the path: a
+ *  new file may have another world's relative path and be no version of it.
+ *  Used by the first save that makes `relative`. `host` must be a local
+ *  binding. */
+void
+Editor_HostLocalVersionOf(
+    struct EditorHost* host,
+    const char* relative,
+    const char* of);
+
 /** The files (from the content root) the last document save of the local
  *  binding wrote or removed, its lists included: a record organized out of
  *  the dump writes its home and the dump, a world's first edit of a home
- *  record its copy and its list. */
+ *  record its version of the home file and its list. */
 int
 Editor_HostLocalSavedCount(void);
 
@@ -1045,6 +1060,10 @@ struct EditorHost_CatalogSource
     uint32_t provenance;
     /** 1-based line of the record in that file (its block header). */
     uint32_t line;
+    /** Another revconfig's list names the file too (the lists alone say so):
+     *  a world's save of it writes a file of the world's own, and swaps its
+     *  list line to that (editor_host_local.c cfg_base_files). */
+    int shared;
 };
 
 struct EditorHost_CatalogRecordField

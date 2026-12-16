@@ -1801,7 +1801,7 @@ doc_outside_world(const struct RS_Doc* doc)
 
 /**
  * The one thing said about a file the world does not compile: that, and the
- * copy it compiles instead when there is one. Its names are not checked —
+ * world's version of it when a version note names one. Its names are not checked —
  * they would be checked against a world the file never meets, which is the
  * wrong answer either way.
  */
@@ -1809,31 +1809,31 @@ static void
 append_outside_world_diagnostic(struct Buf* out, const struct RS_Doc* doc)
 {
     const struct RS_World* world = &g_workspace.world;
-    const char* copy = RS_WorldReplacementFor(world, doc->path);
+    const char* version = RS_WorldVersionOf(world, doc->path);
     uint32_t end = doc->line_count > 1 ? doc->line_starts[1] - 1 : (uint32_t)doc->length;
     struct Buf message = { 0 };
 
     if( end > 0 && end <= doc->length && doc->text[end - 1] == '\r' )
         end--;
     Buf_Printf(&message, "not compiled by world %s", world->name);
-    if( copy )
-        Buf_Printf(&message, "; world %s compiles %s instead", world->name,
-                   RS_WorldRelative(world, copy));
+    if( version )
+        Buf_Printf(&message, "; world %s compiles %s, its version of this file", world->name,
+                   RS_WorldRelative(world, version));
     Buf_Printf(out, "{\"range\":{\"start\":{\"line\":0,\"character\":0},"
                     "\"end\":{\"line\":0,\"character\":%u}},\"severity\":3,"
                     "\"source\":\"runescript\",\"code\":\"outside-world\",\"message\":",
                doc->line_count ? RS_DocUtf16Column(doc, 0, end) : 0);
     Buf_AppendJsonString(out, message.data);
-    if( copy )
+    if( version )
     {
-        char* uri = Uri_FromPath(copy);
+        char* uri = Uri_FromPath(version);
 
         Buf_AppendStr(out, ",\"relatedInformation\":[{\"location\":{\"uri\":");
         Buf_AppendJsonString(out, uri);
         Buf_AppendStr(out, ",\"range\":{\"start\":{\"line\":0,\"character\":0},"
                            "\"end\":{\"line\":0,\"character\":0}}},\"message\":");
         Buf_Reset(&message);
-        Buf_Printf(&message, "the copy world %s compiles", world->name);
+        Buf_Printf(&message, "world %s's version of this file", world->name);
         Buf_AppendJsonString(out, message.data);
         Buf_AppendStr(out, "}]");
         free(uri);
@@ -2761,12 +2761,12 @@ build_index(void)
     if( g_workspace.has_world )
         snprintf(message, sizeof(message),
                  "runescript-lsp: world %s (%s) of %s: indexed %d names from %d files (%d scripts, "
-                 "%d records, %d name tables; %d replaced official scripts) in %.0f ms (%.0f ms of it "
+                 "%d records, %d name tables; %d files that are its version of another) in %.0f ms (%.0f ms of it "
                  "resolving the world's files)",
                  g_workspace.world.name, requested[0] ? "asked for" : "the tree's revision",
                  g_workspace.content_root, g_index.count, g_index.file_count,
                  g_workspace.world.script_count, g_workspace.world.record_count,
-                 g_workspace.world.table_count, g_workspace.world.arrow_count,
+                 g_workspace.world.table_count, g_workspace.world.version_count,
                  g_workspace.index_ms, g_workspace.resolve_ms);
     else
         snprintf(message, sizeof(message),

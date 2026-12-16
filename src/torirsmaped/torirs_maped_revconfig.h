@@ -248,9 +248,8 @@ ToriRSMapEdRc_GroupOf(
     uint32_t repo,
     const char* path);
 
-/** 1 when content-relative `path` is in one of revconfig `world`'s own
- *  folders (`<kind>/<world>/`, `server/scripts/<world>/`,
- *  `worldmap/<x>/<world>/`, `pack/<world>/`). */
+/** 1 when content-relative `path` is in revconfig `world`'s place
+ *  (editor_worldfile.h Editor_WorldFileInPlace, the one path rule). */
 int
 ToriRSMapEdRc_PathIsWorlds(
     const char* path,

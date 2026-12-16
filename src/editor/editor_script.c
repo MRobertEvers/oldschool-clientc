@@ -7,6 +7,7 @@
 #include "editor/editor_script.h"
 
 #include "editor/builder/builder_emit.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -202,7 +203,20 @@ Editor_ScriptEditedPath(
     assert(subject);
     assert(out);
     assert(out_size > 0);
-    written = snprintf(out, out_size, "%s/edited/%s/scripts/%s.rs2", root, subject, subject);
+    {
+        /* The path is editor_worldfile.h's, without its server/scripts/. */
+        char path[1024];
+        const char* key;
+        out[0] = '\0';
+        if( !subject[0] )
+            return 0;
+        if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, subject, "rs2", path, sizeof(path)) )
+            return 0;
+        key = Editor_WorldFileDocKey(path);
+        if( !key )
+            return 0;
+        written = snprintf(out, out_size, "%s", key);
+    }
     return written > 0 && (size_t)written < out_size && (size_t)written < EDITOR_SCRIPT_PATH_MAX;
 }
 

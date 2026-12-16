@@ -9,8 +9,15 @@
 #   2. A tile height (a client-side square) and a loc record field are
 #      refused; the square and the record stay the tree's.
 #   3. A spawn row and a script line are saved, under server/scripts/osrs243/.
-#   4. Check compiles the tree's walk (no world list).
-#   5. Every path changed in the mirror is under server/scripts/osrs243/, or
+#   4. Check compiles what the revision's pair compiles: its own
+#      pack/osrs243/script.packsources.
+#   5. The session's pair builds (BUILD packs: the revision's own pair,
+#      torirspack submit) and its client is Jagex's cache in every group of
+#      every index. A client-visible edit made by hand in the mirror (a loc's
+#      name: the editor refuses it at save, step 2) is refused by the build,
+#      naming the record and the key, and the session keeps the generation it
+#      had; put back, the next build is Jagex's cache again.
+#   6. Every path changed in the mirror is under server/scripts/osrs243/, or
 #      is one of the revision's own lists: the spawn file the save made is
 #      named by pack/osrs243/spawn.packsources (the revision's session is the
 #      open revconfig; every pack names its sources).
@@ -93,11 +100,54 @@ check "the spawn is in server/scripts/$rev/areas/edited/configs/m50_50.spawn" \
 check "the script is saved in place under server/scripts/$rev/" \
     $(ok $(grep -q "here, editor?" "$dir/content/server/scripts/$rev/areas/area_lumbridge/scripts/hans.rs2"; echo $?)) ""
 
-# Check on a revision: the tree's walk, not a world's list.
+# Check on a revision: what its pair compiles, its own script list.
 $ctl build check 600 > "$dir/check.log" 2>&1
-check "Check on $rev compiles the tree's walk" \
-    $(ok $(grep -q '\] check: ok, ' "$dir/check.log" && ! grep -q 'check: world' "$dir/check.log"; echo $?)) \
+check "Check on $rev compiles its own script list, as its pair does" \
+    $(ok $(grep -q '\] check: ok, ' "$dir/check.log" && grep -q "check: world $rev: compiling exactly .*pack/$rev/script.packsources" "$dir/check.log"; echo $?)) \
     "$(grep '\] check: ' "$dir/check.log" | tail -1)"
+
+# The session's pair: the revision's own, its client Jagex's cache.
+newest() { ls "$dir/live/pair" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail -1; }
+$ctl build packs 3600 > "$dir/build1.log" 2>&1
+build_rc=$?
+g1=$(newest)
+check "the session's pair builds (the revision's own)" $(ok $([ $build_rc = 0 ] && [ -n "$g1" ]; echo $?)) \
+    "generation ${g1:-none}; $(grep 'maped-world-pair: pair built\|seed' "$dir/live/logs/build.log" | tail -2 | tr '\n' ' ')"
+if [ -n "$g1" ]; then
+    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$dir/live/pair/$g1/client" > "$dir/diff1.txt"
+    check "its client is cache.$rev in every group of every index" $(ok $?) \
+        "$(wc -l < "$dir/diff1.txt") group(s) differ: $(head -4 "$dir/diff1.txt" | tr '\n' ' ')"
+fi
+if [ -n "$loc_file" ] && [ -n "$g1" ]; then
+    # The file as it stands (a link into OSRS-Content, or the session's own
+    # copy once a save wrote it), put back below as it was.
+    cp -p "$dir/content/$loc_file" "$dir/loc.keep"
+    link=""
+    [ -L "$dir/content/$loc_file" ] && link=$(readlink "$dir/content/$loc_file")
+    rm "$dir/content/$loc_file"
+    awk 'BEGIN{p=0} /^\[blueflower\]$/{p=1} /^\[/{if($0!="[blueflower]")p=0} p&&/^name=/{print "name=E2e flower";p=0;next} {print}' \
+        "$dir/loc.keep" > "$dir/content/$loc_file"
+    $ctl build packs 3600 > "$dir/build2.log" 2>&1
+    build_rc=$?
+    grep -q 'refused: '"$rev"' is a labelled revision and its client is Jagex.s cache: loc blueflower (id [0-9]*) states `name` = `E2e flower` where Jagex.s cache says `[^`]*`.*make this change in a world' \
+        "$dir/live/logs/build.log"
+    named=$?
+    check "a hand edit of a loc's name is refused by the build, naming the record and key" \
+        $(ok $([ $build_rc != 0 ] && [ $named = 0 ]; echo $?)) \
+        "$(grep 'refused: ' "$dir/live/logs/build.log" | tail -1 | cut -c1-220)"
+    check "and the session keeps generation $g1" $(ok $([ "$(newest)" = "$g1" ]; echo $?)) "newest $(newest)"
+    rm "$dir/content/$loc_file"
+    if [ -n "$link" ]; then ln -s "$link" "$dir/content/$loc_file"; else cp -p "$dir/loc.keep" "$dir/content/$loc_file"; fi
+    # The link put back reads as it did for generation 1: the build says
+    # "no change" and the session stays on it, or builds the next.
+    $ctl build packs 3600 > "$dir/build3.log" 2>&1
+    build_rc=$?
+    g3=$(newest)
+    check "put back, the build succeeds" $(ok $([ $build_rc = 0 ]; echo $?)) \
+        "generation $g3: $(grep 'no change\|pair built' "$dir/live/logs/build.log" | tail -1 | cut -c1-120)"
+    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$dir/live/pair/$g3/client" > "$dir/diff3.txt"
+    check "and its client is cache.$rev again in every group" $(ok $?) "$(wc -l < "$dir/diff3.txt") group(s) differ"
+fi
 
 (
     cd "$dir/content" || exit 1

@@ -89,15 +89,15 @@ Editor_RecordsListed(
     const char* rel);
 
 /**
- * What a listed record file of `type` is, as the packer reads it (cachepack
- * cp_walk.c: every record is stated once, whole, in one listed file; no file
- * overrides another):
- *   0  the revision's: its export when the type's list names one
- *      (configs/<rev>/all.<type>), else a file of its folder
- *      server/scripts/<rev>/, or a world's whole copy of one of those
- *      (server/scripts/<world>/replaces/<path>)
- *   1  a world's own record file (configs/<world>/)
- *   3  every other file (a world's own server-only records)
+ * Who else builds a listed record file of `type` (the packer reads only what
+ * the lists name; every record is stated once, whole, in one listed file, and
+ * no file overrides another), from the lists alone -- never a folder:
+ *   0  the revision's list names it too (on a revision: every file it lists)
+ *   1  no other revconfig's list names it: the open world's alone, which a
+ *      save may write in place
+ *   2  another world's list names it: a save makes the world a new file
+ *   3  a server section over the export (a script file, only on a tree whose
+ *      lists still name the revision's export configs/<rev>/all.<type>)
  * The lookup lists places in this order, then by path.
  */
 int
@@ -106,13 +106,24 @@ Editor_RecordsRank(
     int type,
     const char* rel);
 
-/** One file stating a record: its path and the 1-based line of its header. */
+/** One file stating a record: its path, the 1-based line of its header, its
+ *  rank, and which other revconfigs' lists name the file
+ *  (Editor_RecordsShared's bits). */
 struct Editor_RecordsPlace
 {
     char rel[EDITOR_RECORDS_PATH_MAX];
     int line;
     int rank;
+    int shared;
 };
+
+/** Which other revconfigs' lists (pack/<name>/<type>.packsources, every one
+ *  but the open revconfig's) name `rel`: 1 the revision's, 2 another
+ *  world's, both bits when both do; 0 none -- the open world's alone. */
+int
+Editor_RecordsShared(
+    const char* content_dir,
+    const char* rel);
 
 /**
  * Every listed file of `type` whose `[name]` header states the record, in
@@ -154,8 +165,8 @@ Editor_RecordsBase(
 
 /**
  * Whether a listed file of `rank` holds records' BASE blocks (opened by the
- * plain document key): the revision's files and the copies of them (rank 0),
- * or a world's own record file (rank 1).
+ * plain document key): a file of any owner (ranks 0-2); not a server
+ * section over the old export (3).
  */
 int
 Editor_RecordsIsBase(
@@ -210,8 +221,8 @@ Editor_RecordsReset(void);
 
 /* ---- a snapshot for another thread ---------------------------------------- */
 
-/** Every listed record file of every type with its type and rank, sorted by
- *  path. Owned by the caller. */
+/** Every listed record file of every type with its type, rank and sharing,
+ *  sorted by path. Owned by the caller. */
 struct Editor_RecordsSnapshot
 {
     char** paths;
@@ -219,6 +230,9 @@ struct Editor_RecordsSnapshot
     unsigned char* ranks;
     /** A file of records' base blocks (Editor_RecordsIsBase). */
     unsigned char* bases;
+    /** Which other revconfigs' lists name the file (Editor_RecordsShared's
+     *  bits; 0 the open revconfig's alone). */
+    unsigned char* shared;
     int count;
 };
 

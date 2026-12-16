@@ -223,8 +223,12 @@ edp_ensure_record(
 struct EdpRecordLayers
 {
     char base[EDITOR_DOC_KEY_MAX];
-    /** On a world, its own file in configs/<world>/ that states it. */
-    char world_file[64];
+    /** On a world, its own record file (outside the script tree) that states
+     *  it: the base, when it is in the world's place. */
+    char world_file[EDITOR_DOC_KEY_MAX];
+    /** On a world, the base's file is in another world's place: a save
+     *  writes the world a file of its own (Editor_WorldFileInPlace). */
+    int base_elsewhere;
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
     int overlay_count;

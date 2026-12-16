@@ -3,6 +3,7 @@
  * from the files that already hold them. Nothing here writes.
  */
 #include "editor_quest.h"
+#include "editor_worldfile.h"
 
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -1340,9 +1341,10 @@ Editor_QuestRead(
                 size_t length;
                 char* model = NULL;
                 int nodes = 0;
-                quest_fmt(model_rel, sizeof(model_rel), "edited/%s/%s.interaction", scan.blocks[op].subject,
-                    scan.blocks[op].subject);
-                if( quest_find_rel(content_root, root, model_rel, found_rel, sizeof(found_rel)) )
+                if( scan.blocks[op].subject[0]
+                    && Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, scan.blocks[op].subject, "interaction",
+                        model_rel, sizeof(model_rel))
+                    && quest_find_rel(content_root, root, model_rel, found_rel, sizeof(found_rel)) )
                 {
                     quest_fmt(model_path, sizeof(model_path), "%s/%s", content_root, found_rel);
                     model = quest_read(model_path, &length);

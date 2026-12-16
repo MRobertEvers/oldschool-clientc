@@ -180,12 +180,31 @@ struct RSCache_Register
 /**
  * Parse a register from memory. `type` is the config type the file describes;
  * rows for other types' sections are ignored. Diagnostics go to stderr, prefixed
- * `fields/<type>.ini`. Returns the field count.
+ * `fields/<type>.ini`. A key's sections are one declaration read in file order
+ * (the files group them by aspect: its scope, its band opcode, its spelling,
+ * its words), but each ROW of a key is stated once: a second `scope`,
+ * `client`, ... for the same key is refused, naming both lines (which one won
+ * depended on the order). Returns the field count.
  */
 int
 RSCache_RegisterParse(
     struct RSCache_Register* reg,
     const char* type,
+    const char* text,
+    size_t size);
+
+/**
+ * `text` over `base` (the engine's built-in defaults under a tree's file):
+ * each parsed as RSCache_RegisterParse parses one text, `text`'s rows
+ * overriding `base`'s. A row stated twice within one of them is refused; a
+ * row `text` states that `base` stated too is the override it is for.
+ */
+int
+RSCache_RegisterParseOverlay(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* base,
+    size_t base_size,
     const char* text,
     size_t size);
 

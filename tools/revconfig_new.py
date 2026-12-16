@@ -51,7 +51,7 @@ NAME_MIN, NAME_MAX = 2, 40
 DEVICES = {"con", "prn", "aux", "nul"} | {"com%d" % i for i in range(1, 10)} \
     | {"lpt%d" % i for i in range(1, 10)}
 # Folder names the tree already gives a meaning below a world's folders.
-RESERVED = {"build", "tables", "replaces", "edited"}
+RESERVED = {"build", "tables", "edited"}
 
 # The record types the client holds in 16 bits on osrs243, with the wide set's
 # spelling (RSCACHE_WIDE_* order, 3rd/rscache/src/rscache_profile.h).

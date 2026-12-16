@@ -29,11 +29,17 @@
 
 export const REQ = {
   HELLO: 1, CMD: 10, UNDO: 11, REDO: 12, STROKE: 13, SAVE_ALL: 14,
-  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8, SUBMIT: 60
+  DOC_OPEN: 17, DOC_CLOSE: 18, SAVE: 19, BYE: 8, LINKS: 23, SUBMIT: 60
 };
 export const FACT = {
-  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139, SUBMIT: 181
+  HELLO: 129, STATUS: 132, CMD: 136, SAVED: 137, STATE: 138, DOC_TEXT: 139, LINKS: 141, SUBMIT: 181
 };
+/** TORIRSMAPED_CAP_* bits FACT_HELLO v2 reports (torirs_maped.h). */
+export const CAP = { LINKS: 16384 };
+/** enum ToriRSMapEdLinksOp (torirs_maped_links.h). */
+export const LINKS_OP = { ENTITY: 1, CONFIG: 2, SPAWNS: 3, TILE: 4, PLAN_ADD: 5, PLAN_COPY: 6, MAKE_COPY: 7 };
+/** enum ToriRSMapEdCopyStatus. */
+export const COPY = { OK: 0, ALREADY: 1, REFUSED: 2 };
 /** enum ToriRSMapEdSubmitScope / State / Outcome (torirs_maped_build.h). */
 export const SUBMIT_SCOPE = { EVERYTHING: 0, SCRIPTS: 1 };
 export const SUBMIT_STATE = ['', 'queued', 'building', 'applying', 'done', 'superseded', 'cancelled'];
@@ -187,6 +193,58 @@ export function decodeFactSubmit(payload) {
 export function decodeStatus(payload) {
   const r = new Reader(payload);
   return { request: r.u32(), status: r.u32(), extra: r.u32() };
+}
+
+/** FACT_HELLO: version, writable, clientId and, from v2, capabilities. */
+export function decodeFactHello(payload) {
+  const r = new Reader(payload);
+  const out = { version: r.u32(), writable: r.u32(), clientId: r.u32(), capabilities: 0 };
+  if (r.at + 4 <= payload.length) { out.capabilities = r.u32(); }
+  out.bad = r.bad;
+  return out;
+}
+
+/**
+ * REQ_LINKS (torirs_maped_links.h "over the wire";
+ * ToriRSMapEd_LinksQueryEncode): u32 op, string type, name, category,
+ * trigger, feature, quest, file, i32 x, z, level, u32 has_tile. `file` is a
+ * content-relative path (PLAN_COPY / MAKE_COPY: the file to make the world's
+ * version of).
+ */
+export function encodeLinks(q) {
+  return new Writer().u32(q.op).string(q.type || '').string(q.name || '').string(q.category || '')
+    .string(q.trigger || '').string(q.feature || '').string(q.quest || '').string(q.file || '')
+    .u32(q.x | 0).u32(q.z | 0).u32(q.level | 0).u32(q.hasTile ? 1 : 0).done();
+}
+
+/**
+ * FACT_LINKS for a request of `op` (ToriRSMapEd_LinksAnswerDecode, field for
+ * field): { status, world, why, rows, plan?, copy?, bad }. `copy` (PLAN_COPY
+ * and MAKE_COPY, when status is ok): { status (COPY), official, copy, hash,
+ * why, line, officialText: the official file's bytes, or null when the server
+ * could not read it }. Bytes left over make the answer bad, as in C.
+ */
+export function decodeFactLinks(op, payload) {
+  const r = new Reader(payload);
+  const out = { status: r.u32(), world: r.string(), why: r.string(), rows: [] };
+  const count = r.u32();
+  for (let i = 0; i < count && !r.bad; i++) {
+    out.rows.push({
+      header: r.string(), trigger: r.string(), subject: r.string(), rel: r.string(), line: r.u32() | 0,
+      tier: r.u32(), origin: r.u32(), effective: r.u32(), configRank: r.u32() | 0, note: r.string()
+    });
+  }
+  if (out.status === 0 && op === LINKS_OP.PLAN_ADD) {
+    out.plan = { rule: r.u32() | 0, rel: r.string(), header: r.string(), note: r.string(), copyOf: r.string(),
+      copyLine: r.u32() | 0 };
+  } else if (out.status === 0 && (op === LINKS_OP.PLAN_COPY || op === LINKS_OP.MAKE_COPY)) {
+    out.copy = { status: r.u32(), official: r.string(), copy: r.string(), hash: r.string(), why: r.string(),
+      line: r.u32() | 0, officialText: null };
+    const sizePlus = r.u32();
+    if (sizePlus > 0) { out.copy.officialText = r.raw(sizePlus - 1).slice(); }
+  }
+  out.bad = r.bad || r.at !== payload.length;
+  return out;
 }
 
 /* ---- the connection --------------------------------------------------------- */

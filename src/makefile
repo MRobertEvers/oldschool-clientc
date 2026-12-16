@@ -8958,7 +8958,7 @@ torirsserver-servpack-direct:
 # contracts (`torirsserver-scripts` does, for the default pack).
 .PHONY: torirsserver-packs
 torirsserver-packs: sscompile
-	$(if $(MAPED_RUN_TOOLS_BUILT),,@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 	@cd $(REPO_ROOT) && python3 tools/build_packs.py \
 		--sscompile src/$(SSC_BIN) --cachepack $(CACHEPACK_BIN) \
 		--content $(TORIRSSERVER_CONTENT_DIR) \
@@ -9597,6 +9597,28 @@ test-torirspack-incremental: torirspack sscompile
 		bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
 		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
 		$(word 2,$(INCREMENTAL_CHECK_ARGS))
+
+.PHONY: test-torirspack-seed
+# A session's first generation follows the repository's seed of its pair
+# (torirspack submit --seed, torirspack/torirspack_seed.h) only when the seed
+# is whole and this torirspack's, and writes the bytes a build from nothing
+# writes either way: a seed of the same tree, one built while a record
+# differed, one truncated, another torirspack's, one without its server half,
+# one with a stray file, one mid-write, one of another pack revconfig, and a
+# following generation whose previous pair another torirspack built
+# (torirspack/test/seed_check.sh). It edits the tree it is given, a private
+# copy under $(OBJ_DIR)/tmp/seed with rsync (synced on each run).
+SEED_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/seed
+SEED_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(SEED_CHECK_DIR)/tree $(SEED_CHECK_DIR)/scratch)
+test-torirspack-seed: torirspack sscompile
+	@test -n "$(SEED_CHECK_ARGS)" || { echo "test-torirspack-seed: set" \
+		"SEED_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
+	@if [ "$(word 1,$(SEED_CHECK_ARGS))" = "$(SEED_CHECK_DIR)/tree" ]; then mkdir -p $(SEED_CHECK_DIR)/tree && \
+		echo "test-torirspack-seed: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(SEED_CHECK_DIR)/tree/; fi
+	bash torirspack/test/seed_check.sh $(abspath $(TORIRSPACK_BIN)) $(abspath $(SSC_BIN)) \
+		$(word 1,$(SEED_CHECK_ARGS)) $(word 2,$(SEED_CHECK_ARGS)) $(abspath $(REPO_ROOT)) \
+		$(abspath $(TORIRSSERVER_CACHE_BASE))
 
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every
@@ -10804,9 +10826,8 @@ test-wasm-link-recipe:
 # object, and make stats none of them but still parses them all). So a make
 # whose goals are ALL in PACK_ONLY_GOALS reads those two tools' .d files and
 # no other. Any other goal beside them, or no goal at all, reads everything.
-PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-live-seed maped-live-packs \
-	maped-client-cache maped-script-check torirsserver-packs sscompile \
-	maped-world-pair torirsserver-scripts-% pack-revconfig-% torirspack torirspack-lib
+PACK_ONLY_GOALS := maped-run-build maped-live-packs maped-client-cache maped-script-check sscompile \
+	maped-world-pair maped-world-named torirsserver-scripts-% pack-revconfig-% torirspack torirspack-lib
 # The last line: the goals maped-world-pair gives the makes under it (a
 # world's scripts, its pack revconfig, the packer). The packer is built from
 # its sources in one command and its library by its own makefile, so none
@@ -10930,7 +10951,7 @@ TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
 	torirspack/torirspack_clientids.c \
 	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
 	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c \
-	torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c \
+	torirspack/torirspack_seed.c torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c \
 	devstore/devstore_scripts.c
 # What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
 # every fopen, stat and opendir of the packer goes through
@@ -11030,7 +11051,7 @@ torirsserver-servcache:
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
 		--exact \
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
-		--state $(SERVCACHE_OUT)/pack.state
+		--state $(SERVCACHE_OUT)/pack.state --seed
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) client-ids $(SERVCACHE_OUT)/client \
 		$(TORIRSSERVER_CONTENT_DIR)
@@ -11130,7 +11151,7 @@ torirsserver-servcache-%:
 		--exact \
 		--client-out $(REPO_ROOT)/build/servcache/$*/client \
 		--server-out $(REPO_ROOT)/build/servcache/$*/server \
-		--state $(REPO_ROOT)/build/servcache/$*/pack.state \
+		--state $(REPO_ROOT)/build/servcache/$*/pack.state --seed \
 		--scripts-dir $(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(REPO_ROOT)/build/servcache/$*/client \
 		$(REPO_ROOT)/build/servcache/$*/server
@@ -11216,7 +11237,7 @@ torirsserver-servcache-world: $(SSC_BIN)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --exact \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
-		--state $(WORLD_SERVCACHE_OUT)/pack.state
+		--state $(WORLD_SERVCACHE_OUT)/pack.state --seed
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
 	@$(MAKE) --no-print-directory torirsserver

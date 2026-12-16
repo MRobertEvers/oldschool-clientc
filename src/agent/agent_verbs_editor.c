@@ -2152,9 +2152,9 @@ const struct AgentVerb g_agent_verbs_editor[] = {
         "Place marker loc `loc` (a loc type with mapfunction=) as a map icon at x, z: a shape-22 loc in the .jl2." },
     { "minimap_recolour", "x z colour dry_run", AGENT_VERB_EDITOR, verb_minimap_recolour,
         "The floor under x, z and what recolouring it reaches; dry_run=false writes the minimap colour (colour, "
-        "else the panel's field): the underlay's colour= or the overlay's blendcolour=, the world's copy." },
+        "else the panel's field): the underlay's colour= or the overlay's blendcolour=, in the world's file." },
     { "minimap_mapscene", "loc mapscene dry_run", AGENT_VERB_EDITOR, verb_minimap_mapscene,
-        "Scenery symbol: mapscene= of loc type `loc` (default the selected loc's), the world's copy of the record; "
+        "Scenery symbol: mapscene= of loc type `loc` (default the selected loc's), in the world's file for the record; "
         "dry_run (default true) states the reach only." },
     { "minimap_new_icon", "from name element", AGENT_VERB_EDITOR, verb_minimap_new_icon,
         "New icon type: Copy to new of marker loc `from` (default the chosen one) as `name`, mapfunction= "
