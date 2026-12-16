@@ -1400,7 +1400,6 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_hpbar.c \
 	torirsserver/torirs_server_helper.c \
 	torirsserver/torirs_server_scripts.c torirsserver/torirs_server_ws.c torirsserver/torirs_server_content.c \
-	torirsserver/torirs_server_listdir.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_debug.c torirsserver/torirs_server_debug_halt.c \
 	torirsserver/torirs_server_debug_json.c \
@@ -8891,7 +8890,7 @@ test-summoning-phase3: test-wire-player-info
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase3.py --tree $(TORIRSSERVER_CONTENT_DIR)
 
 # The server band, `torirsserver-scripts`' sibling (PORTING_GUIDE Â§3.6 item 1): the
-# npc/loc server fields the boot reads from <content>/server/pack instead of
+# npc/loc server fields the boot reads from <content>/build/serverpack instead of
 # re-parsing the text overlays. `--server-only` is the cheap form â no cache is
 # copied or opened; a full `cachepack pack` writes the identical bands. Without
 # this the boot warns and falls back to the text parse â which is still a real
@@ -8942,7 +8941,7 @@ SERVPACK_OUT ?=
 # `error` refuses the pack (cachepack --defaults; no implicit defaults).
 CACHEPACK_DEFAULTS ?= warn
 #
-# This target used to clear the stamp and rewrite <content>/server/pack in place
+# This target used to clear the stamp and rewrite <content>/build/serverpack in place
 # for ~150 s, and every run booting meanwhile died "has no stamp"; the default
 # tree's pack then went through tools/quest_gate/pack_fingerprint.py, which built
 # into a staging directory and swapped it in whole. The quest runners still call
@@ -8969,7 +8968,7 @@ torirsserver-servpack-direct:
 #   make -C src torirsserver-packs
 #
 # Two builds side by side: the script pack (TORIRSSERVER_SCRIPT_OUT) and the
-# server pack (SERVPACK_OUT, default <content>/server/pack). Each is incremental — a script edit recompiles that
+# server pack (SERVPACK_OUT, default <content>/build/serverpack). Each is incremental — a script edit recompiles that
 # file and what depends on it, a config edit repacks that record's type — and a
 # build with nothing to do takes a fraction of a second, so there is no separate
 # "is it fresh?" step to run first. Every tool's output is printed in full, in
@@ -9208,7 +9207,6 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # The name tables (pack/<rev>/<ns>.pack) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
-	torirsserver/torirs_server_listdir.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
 	torirsserver/torirs_server_boot.c torirsserver/torirs_server_structinfo.c \
 	torirsserver/torirs_server_db.c \
@@ -9496,7 +9494,7 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # cache must be the one the same `torirspack build` wrote (the stamp check).
 # Defaults: the tree's own inputs and the pair `make -C src torirsserver-servcache`
 # writes, so the target runs from a clean checkout once that has.
-SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/server/pack \
+SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/build/serverpack \
 	$(SERVCACHE_OUT)/server $(TORIRSSERVER_SCRIPT_OUT) \
 	$(SERVCACHE_OUT)/client $(abspath $(OBJ_DIR))/servcache_equal_scratch
 .PHONY: test-torirsserver-servcache
@@ -9691,7 +9689,7 @@ test-content: check-content-audits check-content-contracts test-content-register
 # be exactly as git left them: configs/ (the cache's member indexes and text
 # exports), pack/$(OSRS_REV)/*.pack (layer-0 name tables) and pack/$(OSRS_REV)/*.client
 # (explicit client claims). The allocator writes pack/<rev>/<ns>.alloc, the compiler writes
-# the world's script pack (TORIRSSERVER_SCRIPT_OUT), the band writes server/pack â and nothing else moves.
+# the world's script pack (TORIRSSERVER_SCRIPT_OUT), the band writes build/serverpack â and nothing else moves.
 # This is the gate that turns "server content stays out of the client cache"
 # from a design intent into a failure you can see, and it fails on the tree
 # this refactor started from (ss_allocate appended to the compacks).
@@ -9814,7 +9812,8 @@ test-membership:
 test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets
 	@echo "--- port: the name-resolution gate ---"
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
+		--sources $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/script.packsources \
+		--content-root $(TORIRSSERVER_CONTENT_DIR) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
@@ -11198,9 +11197,9 @@ check-pack-revconfigs:
 			$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$$w,$$scripts) $$args --check || exit 1; \
 		done; \
 	else echo "check-pack-revconfigs: pack/$(OSRS_REV) and its worlds not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
-	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
+	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/pack/osrs1/pack_revconfig_osrs1.ini ]; then \
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
+	else echo "check-pack-revconfigs: osrs1 not checked: the tree has no pack/osrs1/pack_revconfig_osrs1.ini"; fi
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
@@ -11252,16 +11251,14 @@ torirsserver-servcache-world: $(SSC_BIN)
 		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
 		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
 
-# The pack revconfig generator, the first-seen unpack (tools/content_assets.py,
-# tools/cache_upgrade.py's steps after it) and the script pack's staleness
-# check, on small trees they write (tools/test_pack_revconfig_init.py,
-# tools/test_content_assets.py, tools/test_cache_upgrade_first_seen.py,
+# The pack revconfig generator, the first-seen unpack (tools/content_assets.py)
+# and the script pack's staleness check, on small trees they write
+# (tools/test_pack_revconfig_init.py, tools/test_content_assets.py,
 # tools/test_server_scripts_stale.py). Hermetic, a few seconds.
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
-	@cd $(REPO_ROOT) && python3 tools/test_cache_upgrade_first_seen.py
 	@cd $(REPO_ROOT) && python3 tools/test_new_revision_scripts.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
@@ -11406,12 +11403,6 @@ test-organize-worlds:
 # `server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own params"):
 # never in a client body, the server's record as a `param` line, a name stated
 # both ways refused; on test_organize's small world.
-# tools/server_param_convert.py: every param a client does not get stated
-# server_param (the owner's rule), on a small tree the test writes.
-.PHONY: test-server-param-convert
-test-server-param-convert:
-	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_server_param_convert.py
-
 # tools/scripts_move.py (package pk12): a content tree moved to the
 # area-then-world layout (scripts/<feature>/<world>/) on a small tree and
 # repository the test writes: lists line for line, mentions, the rs2012
@@ -11420,6 +11411,27 @@ test-server-param-convert:
 .PHONY: test-scripts-move
 test-scripts-move:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_scripts_move.py
+
+# 3rd/rscache/src/rscache_treehome.{h,c}, the C twin of tools/content_layout.py:
+# where a new file of the content tree goes (scripts/<feature>/<world>/,
+# clientscripts/<world>/, the unpack dump, the build outputs). Its own checks, then
+# both held to one table of cases (3rd/rscache/test/treehome_cases.tsv).
+.PHONY: test-treehome
+test-treehome:
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) -std=c11 -D_GNU_SOURCE -g -O1 -I$(RSCACHE_DIR)/src -I$(RSCACHE_DIR)/test -o $(OBJ_DIR)/test_treehome \
+		$(RSCACHE_DIR)/test/test_treehome.c $(RSCACHE_DIR)/src/rscache_treehome.c
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_content_layout.py --c-test $(OBJ_DIR)/test_treehome
+
+# tools/check_old_paths.py (package pk12): no reader in src/, 3rd/, tools/ or
+# test/ still spells a place of the content tree's old layout (its docstring
+# names them; the moved layout is tools/content_layout.py's). Its allow list
+# names the history docs, and, marked pending, the files packages pk8 and pk11
+# still own; the pending part is emptied when the layout move is applied.
+.PHONY: test-old-paths
+test-old-paths:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_check_old_paths.py
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/check_old_paths.py --repo $(REPO_ROOT) --content $(TORIRSSERVER_CONTENT_DIR)
 
 .PHONY: test-server-param
 test-server-param:

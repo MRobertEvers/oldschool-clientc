@@ -53,6 +53,28 @@
 #include <mach-o/dyld.h>
 #endif
 
+/* The server pack's folder and every folder above it: its default place,
+ * build/serverpack/ (RSCache_TreeServerPack), is two folders deep in a tree
+ * that has neither until the first build. */
+static void
+cp_mkdir_tree(const char* dir)
+{
+    char buf[1200];
+    size_t length = strlen(dir);
+
+    assert(length < sizeof(buf));
+    memcpy(buf, dir, length + 1);
+    for( size_t i = 1; i < length; i++ )
+    {
+        if( buf[i] != '/' && buf[i] != '\\' )
+            continue;
+        buf[i] = '\0';
+        cp_mkdir(buf);
+        buf[i] = '/';
+    }
+    cp_mkdir(buf);
+}
+
 enum
 {
     STATE_MAGIC = 0x54535043u, /* "CPST" */
@@ -1585,7 +1607,7 @@ cp_pack_server_incremental(
     memset(&manifest, 0, sizeof(manifest));
     g_ctx = ctx;
 
-    cp_mkdir(server_dir);
+    cp_mkdir_tree(server_dir);
     if( !lock_take(&lock, server_dir) )
     {
         fprintf(stderr, "cachepack: cannot lock %s/.pack.lock\n", server_dir);

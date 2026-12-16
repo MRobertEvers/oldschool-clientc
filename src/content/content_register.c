@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 /*
  * The defaults.
@@ -557,15 +556,4 @@ ContentRegister_Load(
     ToriMem_Free(ToriMem_ServerContent(), data);
     reg->from_file = 1;
     return reg->count;
-}
-
-int
-ContentRegister_IsRevisionDir(const char* dir)
-{
-    char marker[2048];
-    struct stat info;
-
-    assert(dir);
-    snprintf(marker, sizeof(marker), "%s/.revision", dir);
-    return stat(marker, &info) == 0;
 }

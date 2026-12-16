@@ -71,15 +71,6 @@
 
 #include "rscache_nameids.h"
 
-/* How deep scripts_scan_newer goes. It follows links -- an editor lane's
- * content is mostly links to the base's directories (a symbolic link, or a
- * junction on Windows; torirsmaped/torirs_maped_lanes.c, "sparse lanes"), and
- * an lstat() walk stopped at every one, so a source edited under a linked
- * directory never named the pack stale. Following is what can loop on a link
- * back to an ancestor; no content tree has one, and this bound ends the walk
- * if one ever appears. server/scripts is under ten levels deep. */
-#define SCRIPTS_SCAN_DEPTH_MAX 32
-
 /*
  * ToriRSServer_SendSynthSound is defined in torirs_server_encode.c (WEAPON_FX.md §6).
  * It is declared here rather than in torirs_server.h because torirs_server.h is out of
@@ -202,188 +193,11 @@ coord_z(int32_t coord)
 /* Container                                                           */
 /* ------------------------------------------------------------------ */
 
-/* The source extensions the pack is compiled from. */
-static int
-scripts_is_source(const char* name)
-{
-    const char* dot = strrchr(name, '.');
-
-    if( !dot )
-        return 0;
-    return strcmp(dot, ".rs2") == 0 || strcmp(dot, ".constant") == 0 ||
-           strcmp(dot, ".dbrow") == 0 || strcmp(dot, ".dbtable") == 0 ||
-           strcmp(dot, ".varp") == 0;
-}
-
-/*
- * First source file newer than `pack_mtime`, depth-first, stopping at the first
- * hit. Returns 1 and fills `out_path` / `out_delta`, or 0.
- */
-static int
-scripts_scan_newer(
-    const char* dir,
-    int depth,
-    time_t pack_mtime,
-    char* out_path,
-    size_t out_len,
-    long* out_delta)
-{
-    DIR* dirp;
-    struct dirent* ent;
-    int stale = 0;
-
-    if( depth > SCRIPTS_SCAN_DEPTH_MAX )
-        return 0;
-    dirp = opendir(dir);
-    if( !dirp )
-        return 0;
-
-    while( !stale && (ent = readdir(dirp)) != NULL )
-    {
-        char child[1024];
-        struct stat sbuf;
-
-        if( ent->d_name[0] == '.' )
-            continue; /* `.`, `..`, and dotfiles the compiler does not read */
-        /* `build` holds the pack itself; comparing it to itself proves nothing. */
-        if( strcmp(ent->d_name, "build") == 0 )
-            continue;
-
-        snprintf(child, sizeof(child), "%s/%s", dir, ent->d_name);
-        /* stat, not lstat: a link is typed and dated by what it names. */
-        if( stat(child, &sbuf) != 0 )
-            continue;
-
-        if( S_ISDIR(sbuf.st_mode) )
-        {
-            /* A revision's own folder (`server/scripts/osrs1/`) is not a
-             * source of this pack: a newer file there says nothing about it. */
-            if( !ContentRegister_IsRevisionDir(child) )
-                stale = scripts_scan_newer(child, depth + 1, pack_mtime, out_path, out_len,
-                                           out_delta);
-        }
-        else if( S_ISREG(sbuf.st_mode) && scripts_is_source(ent->d_name) &&
-                 sbuf.st_mtime > pack_mtime )
-        {
-            snprintf(out_path, out_len, "%s", child);
-            *out_delta = (long)(sbuf.st_mtime - pack_mtime);
-            stale = 1;
-        }
-    }
-
-    closedir(dirp);
-    return stale;
-}
-
-/*
- * Is the compiled pack older than the content it was compiled from?
- *
- * This exists because a whole session was spent chasing a `[debugproc]` that
- * "did not work" and was correct the entire time: the pack is a separate build
- * from the binary, `run-live.sh` built only the binary, and the running server
- * loaded a script.dat from days earlier. Nothing anywhere said so. The C was
- * current, the scripts were stale, and every symptom pointed at the content.
- *
- * One source newer than `script.dat` is already proof the pack does not
- * describe the tree, so the walk stops at the first one and names it.
- *
- * **This used to be a shell pipeline** — `find | xargs stat | sort -rn | head -1`
- * through popen — which is how it came to hang a login. Three things were wrong
- * with it and all three mattered:
- *
- *   - `sort` cannot emit until its input closes, so `head -1` does not shorten
- *     anything: the pipeline walked the entire content tree and forked a `stat`
- *     per batch every single time, on a path a player is waiting on.
- *   - `head` exiting killed `sort` mid-write, which is the `sort: Broken pipe`
- *     that appeared in the server log with nothing to attribute it to.
- *   - `pclose` then blocks in `wait4` for every member of that pipeline. The
- *     login response has already gone out at this point, so the client sits on
- *     "Connecting to server..." with no error at either end — and the server
- *     looks idle at 0% CPU, because it is: it is waiting on `sort`.
- *
- * A directory walk that returns at the first hit has none of that, and it is a
- * diagnostic, so it must never be the most expensive thing in the function it
- * decorates.
- *
- * Deliberately a warning and not a refusal — a stale pack still runs, and
- * someone deliberately testing an old pack against new C should be able to.
- * The point is that they know they are doing it.
- */
-static int
-scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* out_delta)
-{
-    char pack[1024];
-    char tree[1024];
-    struct stat pack_st;
-    char* slash;
-
-    snprintf(pack, sizeof(pack), "%s/script.dat", dir);
-    if( stat(pack, &pack_st) != 0 )
-        return 0; /* no pack at all is the louder banner below */
-
-    /* `dir` is <tree>/build; the sources are its parent. */
-    snprintf(tree, sizeof(tree), "%s", dir);
-    slash = strrchr(tree, '/');
-    if( slash )
-        *slash = '\0';
-    else
-        snprintf(tree, sizeof(tree), "%s", ".");
-
-    if( scripts_scan_newer(tree, 0, pack_st.st_mtime, out_path, out_len, out_delta) )
-        return 1;
-
-    /*
-     * Our name tables, which live outside the script tree. Compiled bytecode
-     * carries resolved ids — `(table << 12) | column` constants, enum and
-     * varp numbers — and the build numbers a table's names
-     * (rscache_nameids.h), so an edited `pack/<rev>/<ns>.pack` re-points them
-     * while the script sources' mtimes say nothing changed. The tree is
-     * `<content>/server/scripts`; the tables sit two levels up in the
-     * tree's revision folder, `<content>/pack/<rev>` (RSCache_TreePackDir).
-     */
-    {
-        char root[1024];
-        char packdir[1100];
-        DIR* dirp;
-        struct dirent* ent;
-        int stale = 0;
-
-        snprintf(root, sizeof(root), "%s/../..", tree);
-        if( !RSCache_TreePackDir(root, packdir, sizeof(packdir)) )
-            return 0;
-        dirp = opendir(packdir);
-        if( !dirp )
-            return 0;
-        while( !stale && (ent = readdir(dirp)) != NULL )
-        {
-            const char* dot = strrchr(ent->d_name, '.');
-            char child[1200];
-            struct stat sbuf;
-
-            /* An id table: `<type>.pack` (a digit first is an index's pack
-             * file, two dots the generated layout). */
-            if( !dot || strcmp(dot, ".pack") != 0 || strchr(ent->d_name, '.') != dot
-                || (ent->d_name[0] >= '0' && ent->d_name[0] <= '9') )
-                continue;
-            snprintf(child, sizeof(child), "%s/%s", packdir, ent->d_name);
-            if( stat(child, &sbuf) != 0 )
-                continue;
-            if( sbuf.st_mtime > pack_st.st_mtime )
-            {
-                snprintf(out_path, out_len, "%s", child);
-                *out_delta = (long)(sbuf.st_mtime - pack_st.st_mtime);
-                stale = 1;
-            }
-        }
-        closedir(dirp);
-        return stale;
-    }
-}
-
 /*
  * Is this binary older than the compiler that built the pack?
  *
- * The other direction from `scripts_newer_than_pack`, and it cannot be told by
+ * The other direction from the pack's staleness check (its manifest against
+ * the world's lists, torirs_server_packcheck.c), and it cannot be told by
  * mtimes: the pack is current, the server is not. The compiler emits only
  * opcodes it has a signature for, so an opcode this binary has NO signature
  * for was added to the engine after this binary was linked. The VM can only
@@ -1469,8 +1283,8 @@ ToriRSServer_ScriptsLoad(
      * (torirs_server_packcheck.c): every stale source is NAMED, and the pack
      * runs as built unless TORIRSSERVER_STALE=refuse. Another session's edit to
      * a file this run never touches is not a reason to refuse it; an edit of
-     * your own shows up in the list by name. A pack with no manifest is held to
-     * the old whole-tree mtime rule below.
+     * your own shows up in the list by name. A pack with no manifest is
+     * refused below.
      */
     if( ToriRSServer_ServCacheEnv() )
     {
@@ -1493,57 +1307,29 @@ ToriRSServer_ScriptsLoad(
         if( stale != TORIRSSERVER_PACKCHECK_NO_MANIFEST )
             goto checked;
     }
+    /*
+     * No manifest: what the pack was compiled from cannot be told, and there
+     * is no walk of the tree to guess it with (a world's files are the ones
+     * its lists name, and only the manifest says which the build read). A
+     * REFUSAL, not a warning: a banner in a wall of boot output was scrolled
+     * past for a whole session once while every symptom was blamed on content
+     * the pack did not hold. Testing an old pack on purpose is a deliberate
+     * act, and is spelled TORIRSSERVER_ALLOW_STALE_SCRIPTS=1.
+     */
+    fprintf(stderr,
+            "torirsserver: ============================================================\n"
+            "torirsserver: the script pack at %s has no pack.manifest: whether it is\n"
+            "torirsserver: the world's scripts as they are now cannot be told.\n"
+            "torirsserver: Rebuild it:  make -C src torirsserver-scripts\n"
+            "torirsserver: Deliberately running it anyway?  TORIRSSERVER_ALLOW_STALE_SCRIPTS=1\n"
+            "torirsserver: ============================================================\n",
+            dir);
+    if( !getenv("TORIRSSERVER_ALLOW_STALE_SCRIPTS") )
     {
-        char newer[1024] = { 0 };
-        long delta = 0;
-
-        if( scripts_newer_than_pack(dir, newer, sizeof(newer), &delta) )
-        {
-            fprintf(stderr,
-                    "torirsserver: ============================================================\n"
-                    "torirsserver: STALE SCRIPT PACK — the tree is newer than script.dat\n"
-                    "torirsserver:   %s\n"
-                    "torirsserver:   is %ld second(s) newer than the compiled pack.\n"
-                    "torirsserver:   pack: %s\n"
-                    "torirsserver: This server would be running content that does NOT match\n"
-                    "torirsserver: the tree. A script you just edited is not the one that\n"
-                    "torirsserver: would run.\n"
-                    "torirsserver: Rebuild it:  ./tools/tob_build_packs.sh\n"
-                    "torirsserver:          or: make -C src torirsserver-scripts\n"
-                    "torirsserver: Deliberately testing an old pack against new C?\n"
-                    "torirsserver:   TORIRSSERVER_ALLOW_STALE_SCRIPTS=1\n"
-                    "torirsserver: ============================================================\n",
-                    newer, delta, dir);
-            /*
-             * A REFUSAL, not a warning.
-             *
-             * This was a warning for exactly the reason the comment on
-             * `scripts_newer_than_pack` gives — someone testing an old pack
-             * against new C should be able to — and that reason is still
-             * honoured, by an env var, because it is a deliberate act and
-             * should have to be spelled.
-             *
-             * What it cannot be is the default. A banner in a wall of boot
-             * output is not a guarantee; it is something to scroll past, and it
-             * was scrolled past for an entire session while every symptom was
-             * blamed on the content it was announcing was not loaded. The whole
-             * cost of that mistake is paid at boot, once, by a `stat` walk that
-             * stops at the first hit.
-             *
-             * Every consumer is covered by putting it here rather than in the
-             * launchers: `ToriRSServer`, `ToriRSServer --selftest`, the embedded server
-             * inside the client, and anything else that ever loads a pack.
-             */
-            if( !getenv("TORIRSSERVER_ALLOW_STALE_SCRIPTS") )
-            {
-                fprintf(stderr,
-                        "torirsserver: refusing to run on a stale script pack.\n");
-                exit(1);
-            }
-            fprintf(stderr,
-                    "torirsserver: TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 — continuing anyway.\n");
-        }
+        fprintf(stderr, "torirsserver: refusing to run on a script pack with no manifest.\n");
+        exit(1);
     }
+    fprintf(stderr, "torirsserver: TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 — continuing anyway.\n");
 checked:
     if( scripts_pack_newer_than_server(srv->scripts) > 0 )
     {

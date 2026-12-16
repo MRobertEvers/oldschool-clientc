@@ -653,8 +653,8 @@ def organize_tables(tree, repo):
                         n += 1
                 for a in homes:
                     if len(r) > a and "/configs/" in r[a] and not r[a].startswith("server/"):
-                        got = layout.split(tree.server_path(world, r[a]), tree.worlds)
-                        r[a] = got[0] + "/" + got[2]
+                        # the home in full, from the content root (organize_apply reads it so)
+                        r[a] = tree.server_path(world, r[a])
                         n += 1
                 lines[k] = "\t".join(r)
             if n:

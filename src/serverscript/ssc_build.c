@@ -954,15 +954,6 @@ entry_kind_path_equal(void* context, int32_t value, const void* key)
     return strcmp(build->entry_kinds[value].path, (const char*)key) == 0;
 }
 
-static int build_entry_is_dir(struct Build* build, const struct dirent* entry, const char* path);
-
-/** The symbol loaders' SSC_EntryIsDirAsker: the build's own answers. */
-static int
-symbols_entry_is_dir(void* context, const struct dirent* entry, const char* path)
-{
-    return build_entry_is_dir((struct Build*)context, entry, path);
-}
-
 /** SSC_DirEntryIsDir, asked once per path in a build (struct Build). */
 static int
 build_entry_is_dir(
@@ -1558,15 +1549,15 @@ walk_file_compare(const void* a, const void* b)
 /* ------------------------------------------------------------------ */
 
 /*
- * What a directory the loaders listed (or searched) holds that they could read:
- * its subdirectories and its files with a symbol-source extension, by name.
+ * What a directory the loaders searched holds that they could read: its files
+ * with a symbol-source extension, by name. Not its subdirectories: no loader
+ * reads below the folder it was given.
  *
  * Not its mtime. A build writes its pack beside the tables, a selftest drops
  * screenshots, and the allocator keeps its stamp in build/ — each moves a
  * directory mtime that the symbol loaders list, and
  * with the mtime as the test every build after one of those reloaded the whole
- * symbol table for nothing. A new `.constant` in an existing directory, or a new
- * subdirectory that may hold one, still changes this.
+ * symbol table for nothing. A new table in a world's folder still changes this.
  */
 static int
 symbol_source_name(const char* name)
@@ -1612,15 +1603,13 @@ dir_listing_hash(
         char name[600];
         int is_dir;
 
-        if( entry->d_name[0] == '.' )
+        if( entry->d_name[0] == '.' || !symbol_source_name(entry->d_name) )
             continue;
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
         is_dir = build_entry_is_dir(build, entry, path);
-        if( is_dir < 0 || (!is_dir && !symbol_source_name(entry->d_name)) )
+        if( is_dir != 0 )
             continue;
-        if( is_dir && ssc_revision_dir(path) )
-            continue;
-        snprintf(name, sizeof(name), "%s%s", entry->d_name, is_dir ? "/" : "");
+        snprintf(name, sizeof(name), "%s", entry->d_name);
         if( count == capacity )
         {
             capacity = capacity ? capacity * 2 : 64;
@@ -2618,7 +2607,6 @@ load_symbols_once(struct Build* build)
         return 1;
     SSC_SymbolsInit(&build->symbols);
     build->symbols.observe_input = observe_input;
-    build->symbols.entry_is_dir = symbols_entry_is_dir;
     build->symbols.observe_context = build;
     if( !build->options->load_symbols(build->options->load_context, &build->symbols, say_text, build) )
     {
@@ -2626,7 +2614,6 @@ load_symbols_once(struct Build* build)
         return 0;
     }
     build->symbols.observe_input = NULL;
-    build->symbols.entry_is_dir = NULL;
     build->symbols_loaded = 1;
     return 1;
 }

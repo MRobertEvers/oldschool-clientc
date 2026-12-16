@@ -67,6 +67,7 @@ test-exact: tools
 	mkdir -p $(EXACT_TMP)
 	$(CACHEPACK) unpack --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
 		--assets > $(EXACT_TMP)/unpack.log 2>&1 || (tail -20 $(EXACT_TMP)/unpack.log; exit 1)
+	sh test/unpack_lists.sh $(EXACT_TMP)/tree $(EXACT_REV)
 	$(CACHEPACK) exact --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
 		--tmp $(EXACT_TMP)/gate
 	rm -rf $(EXACT_TMP)

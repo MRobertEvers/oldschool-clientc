@@ -1743,7 +1743,7 @@ record_loc(
  * builds share one copy of the rules below.
  */
 /* The revision-239 cache's ocean overlay families, not player BLOCK flags.
- * Map overlay IDs are one-based; configs/osrs243/all.overlay records 441..624 are
+ * Map overlay IDs are one-based; the cache's overlay records 441..624 are
  * the sea textures. The transparent middle record of each triplet is an
  * underlay companion, not proof of water. Partial shore tiles also refuse a
  * hull. See docs/sailing_collision.md for cache evidence and fixture coords.

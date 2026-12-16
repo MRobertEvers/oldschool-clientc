@@ -330,11 +330,12 @@ def decoded(cp, root, cache, work, label, types):
         names = "".join(l + "\n" for l in read(os.path.join(root, "pack", REV, "%s.pack" % t)).splitlines()
                         if l and not l.startswith("//"))
         names += "%d=%s\n" % (own[1], own[0]) if own else ""
-        write(os.path.join(u, "configs", REV, "all.%s.compack" % t), names)
         write(os.path.join(u, "pack", REV, "%s.pack" % t), names)
     run([cp, "unpack", "--cache", cache, "--rev", REV, "--src", u, "--types", ",".join(types)],
         "  decode %s's client (%s)" % (label, ",".join(types)))
-    return {t: read(os.path.join(u, "configs", REV, "all." + t)) if os.path.isfile(os.path.join(u, "configs", REV, "all." + t))
+    # The unpack's records are its dump (content_layout.unpack_dir).
+    dump = os.path.join(u, content_layout.unpack_dir(REV))
+    return {t: read(os.path.join(dump, "all." + t)) if os.path.isfile(os.path.join(dump, "all." + t))
             else "" for t in types}
 
 

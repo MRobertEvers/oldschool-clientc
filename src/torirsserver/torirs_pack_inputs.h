@@ -12,14 +12,13 @@
  * The text, one line each, ending `\n`:
  *
  *   torirs-server-cache-inputs 3
- *   spawns <dir> | -            [sources] spawns, relative to the content root
+ *   spawns -                    always `-` (an older build's spawn folder: the
+ *                               check refuses it, the cache is rebuilt)
  *   blobs <dir> | -             the scripts' blob directory, a <path> (below)
  *   root <..[/..]>              optional (TorirsPackInputs_SetRoot): the tree the
  *                               content root sits in, as the way up to it
- *   walk <dir>... | -           optional (TorirsPackInputs_SetWalk): the
- *                               directories walked in place of the tree's
- *                               server-pack inputs, relative to the content root;
- *                               `-` (TorirsPackInputs_SetListed): none, every
+ *   walk -                      optional (TorirsPackInputs_SetListed): no
+ *                               server-pack inputs are gathered; every
  *                               input is a file a world's lists name (or the
  *                               layout reached) and the lists are inputs, so a
  *                               new file is built only through a changed list
@@ -29,7 +28,7 @@
  * content root the build read, or absolute (it starts with `/`, or a drive
  * letter and `:`) when the file was outside it: sscompile's output usually
  * is. With a `root` line, a file outside the content root but under the root
- * is spelled through it (`../../server/scripts/osrs243/areas/x.spawn` for a content
+ * is spelled through it (`../../build/scripts/osrs243/scripts.info` for a content
  * root of `assets/osrs1`), so a package that stages the tree as it is boots
  * fresh wherever it is unpacked. <hash> is 16 hex digits of ssc_hash_bytes over the file's bytes
  * (SSC_HASH_SEED), the hash sscompile's and cachepack's own manifests use.
@@ -38,14 +37,11 @@
  * whether it changed.
  *
  * What the build lists (TorirsPackInputs_AddWalks, then each AddFile):
- *   - the record sources and name tables in the tree: RSCache_ServerPackInputs,
- *     less what TorirsPackInputs_IsCacheInput leaves out (configs/, fields/,
- *     pack/, interfaces/'s .compack files, server/scripts' config files): the
- *     same set, by the same function, as
- *     today's server pack's fingerprint and manifest, since the server output's
+ *   - without `walk -`: the record sources and name tables the tree's lists
+ *     and tables name (RSCache_ServerPackInputs, less what
+ *     TorirsPackInputs_IsCacheInput leaves out): the same set, by the same
+ *     function, as the server pack's fingerprint, since the server output's
  *     records are gathered by the same cachepack code;
- *   - every `.spawn` file under the spawns directory (ToriRSSpawnText_Walk, the
- *     walk the mapspawns index is built by);
  *   - every file in the blobs directory (one compiled script each);
  *   - the files the caller adds: the pack revconfig, its includes, every pack
  *     file and name table it reached (RSCache_PackRevConfig.files, which
@@ -53,12 +49,12 @@
  *
  * The check: every `input` is stat'd; a missing one is `removed`, one whose
  * bytes differ `edited`. Then the walks above are made again over the content
- * tree with the manifest's spawns, blobs and walk lines; a file no `input`
+ * tree with the manifest's blobs and walk lines; a file no `input`
  * line names is `new`. A file the caller added from outside those walks (a
  * revconfig outside pack/) is held to its bytes; a new one there cannot be
  * found, and needs a line in a file that is listed to be read at all.
  *
- * libc, rscache (RSCache_ServerPackInputs) and torirs_spawn_text only: the
+ * libc and rscache (RSCache_ServerPackInputs) only: the
  * server and torirspack both link it.
  */
 
@@ -124,12 +120,6 @@ TorirsPackInputs_Free(struct TorirsPackInputs* inputs);
 void
 TorirsPackInputs_SetListed(struct TorirsPackInputs* inputs);
 
-/** `[sources] spawns`, relative to the content root. */
-void
-TorirsPackInputs_SetSpawns(
-    struct TorirsPackInputs* inputs,
-    const char* spawns_dir);
-
 /** Is `dir` a strict ancestor of `path` (both made canonical, links not
  *  followed)? */
 int
@@ -156,16 +146,6 @@ TorirsPackInputs_SetRoot(
     const char* root_dir);
 
 /** The scripts' blob directory (`<[sources] scripts>/blobs`), as a path. */
-/** A directory, relative to the content root, walked (every file in it,
- *  recursively) in place of the tree's server-pack inputs
- *  (RSCache_ServerPackInputs): a revision that keeps its own names in
- *  pack/<rev>/ and configs/<rev>/ reads nothing else of the tree's. Repeatable;
- *  before AddWalks. */
-void
-TorirsPackInputs_SetWalk(
-    struct TorirsPackInputs* inputs,
-    const char* dir);
-
 void
 TorirsPackInputs_SetBlobs(
     struct TorirsPackInputs* inputs,

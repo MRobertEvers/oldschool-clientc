@@ -53,6 +53,7 @@
 #include "rscache_alloc.h"
 #include "rscache_band.h"
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "rscache_serverpack.h"
 
 #include <assert.h>
@@ -654,14 +655,29 @@ spawn_reload_refused(const char* content)
     struct ToriRSServer* srv;
     const struct ToriRSServerMapNpcSpawn* npcs;
     struct ToriRSServerMapNpcSpawn* before;
-    char scripts_dir[1100];
-    const char* file = "areas/area_lumbridge/configs/lumbridge.spawn";
+    static const char* const tails[] = { ".spawn" };
+    struct RSCache_PackSources listed;
+    char list[1100];
+    char why[1400];
+    const char* file;
     int count_before = 0;
     int count_after = 0;
     int ok = 1;
     int unchanged_line = 0;
 
-    snprintf(scripts_dir, sizeof(scripts_dir), "%s/server/scripts", content);
+    /* A spawn file the tree revision's list names, as the list spells it. */
+    if( !RSCache_TreePackDir(content, list, sizeof(list) - 32) )
+    {
+        fprintf(stderr, "servcache-equal: %s/meta.ini names no revision\n", content);
+        return 0;
+    }
+    strcat(list, "/spawn.packsources");
+    if( !RSCache_PackSourcesRead(list, tails, 1, &listed, why, sizeof(why)) || listed.count == 0 )
+    {
+        fprintf(stderr, "servcache-equal: no spawn file to reload: %s\n", why[0] ? why : list);
+        return 0;
+    }
+    file = listed.paths[0];
     npcs = ToriRSServer_ContentNpcSpawns(&count_before);
     before = malloc(((size_t)count_before + 1) * sizeof(*before));
     assert(before);
@@ -671,7 +687,7 @@ spawn_reload_refused(const char* content)
     /* The content half, as ToriRSServer_WorldReloadSpawns calls it. */
     result = calloc(1, sizeof(*result));
     assert(result);
-    if( ToriRSServer_ContentReloadSpawnFiles(scripts_dir, &file, 1, result) != 0 )
+    if( ToriRSServer_ContentReloadSpawnFiles(content, &file, 1) != 0 )
     {
         fprintf(stderr, "servcache-equal: ToriRSServer_ContentReloadSpawnFiles re-read %s over "
                         "the server cache's spawns\n",
@@ -714,6 +730,7 @@ spawn_reload_refused(const char* content)
     free(request);
     free(result);
     free(srv);
+    RSCache_PackSourcesFree(&listed);
     return ok;
 }
 

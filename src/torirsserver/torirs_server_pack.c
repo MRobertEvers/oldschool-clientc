@@ -28,6 +28,7 @@
 #include "mem/torirs_mem.h"
 #include <assert.h>
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "torirs_server.h"
 #include "torirs_server_content.h"
 #include "torirs_server_db.h"
@@ -528,67 +529,67 @@ door_rejected(int loc_id)
     return 0;
 }
 
-/*
- * Rewrite doors.loc without the pairs the cache rejected.
- *
- * This is the step that turns the door pairings' guesswork into data. They were
- * derived from naming conventions — the only way past OpenRune's 13 curated ones —
- * and about one in seven of those turns out to be
- * scenery that merely reads like a door (`wooden_fur_door_always_closed`,
- * `lassar_door_closed_noop`, a dozen Colosseum gates). Deriving broadly and
- * then deleting whatever the cache disagrees with is more honest than either
- * trusting the names or hand-curating four hundred pairs.
- *
- * Both halves of a rejected pair are removed: half a door is worse than none.
- */
+/* Is the record `[symbol]` one validate_doors rejected (either half of its
+ * pair)? */
 static int
-prune_doors(const char* content)
+door_section_rejected(const char* header)
 {
-    char path[1024];
-    char temp[1100];
+    char symbol[256];
+    char* end;
+    int loc_id;
+    const struct ToriRSServerLocDef* def;
+
+    snprintf(symbol, sizeof(symbol), "%s", header + 1);
+    end = strchr(symbol, ']');
+    if( end )
+        *end = '\0';
+    loc_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, symbol);
+    def = loc_id >= 0 ? ToriRSServer_ContentLoc(loc_id) : NULL;
+    return def && (door_rejected(def->loc_id) || door_rejected(def->next_loc_stage));
+}
+
+/* Copy `path` without its rejected records' sections (a section runs from its
+ * `[name]` to the next blank line). Returns how many it dropped; a file with
+ * none is left untouched. -1 when it cannot be rewritten. */
+static int
+prune_doors_file(const char* path)
+{
+    char temp[1200];
+    char raw[1024];
     FILE* in;
     FILE* out;
-    char raw[1024];
     int dropped = 0;
     int skipping = 0;
 
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/doors/configs/doors.loc", content);
-    snprintf(temp, sizeof(temp), "%s.new", path);
     in = fopen(path, "rb");
     if( !in )
     {
-        fprintf(stderr, "ToriRSServer_Pack: no %s to prune\n", path);
-        return 0;
+        fprintf(stderr, "ToriRSServer_Pack: the loc list names %s, which does not open\n", path);
+        return -1;
     }
-    out = fopen(temp, "wb");
-    if( !out )
+    while( fgets(raw, sizeof(raw), in) )
+    {
+        if( raw[0] == '[' && door_section_rejected(raw) )
+            dropped++;
+    }
+    if( dropped == 0 )
     {
         fclose(in);
         return 0;
     }
-
+    rewind(in);
+    snprintf(temp, sizeof(temp), "%s.new", path);
+    out = fopen(temp, "wb");
+    if( !out )
+    {
+        fclose(in);
+        fprintf(stderr, "ToriRSServer_Pack: cannot write %s\n", temp);
+        return -1;
+    }
     while( fgets(raw, sizeof(raw), in) )
     {
         if( raw[0] == '[' )
-        {
-            char symbol[256];
-            char* end;
-            int loc_id;
-            const struct ToriRSServerLocDef* def;
-
-            snprintf(symbol, sizeof(symbol), "%s", raw + 1);
-            end = strchr(symbol, ']');
-            if( end )
-                *end = '\0';
-            loc_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, symbol);
-            def = loc_id >= 0 ? ToriRSServer_ContentLoc(loc_id) : NULL;
-
-            /* A section is dropped when either half of its pair was rejected. */
-            skipping = def && (door_rejected(def->loc_id) ||
-                               door_rejected(def->next_loc_stage));
-            if( skipping )
-                dropped++;
-        }
+            skipping = door_section_rejected(raw);
         else if( raw[0] == '\n' || raw[0] == '\r' )
         {
             if( skipping )
@@ -605,10 +606,71 @@ prune_doors(const char* content)
     if( rename(temp, path) != 0 )
     {
         fprintf(stderr, "ToriRSServer_Pack: cannot replace %s\n", path);
+        return -1;
+    }
+    return dropped;
+}
+
+/*
+ * Rewrite the loc files that state the door pairs the cache rejected.
+ *
+ * This is the step that turns the door pairings' guesswork into data. They were
+ * derived from naming conventions — the only way past OpenRune's 13 curated ones —
+ * and about one in seven of those turns out to be
+ * scenery that merely reads like a door (`wooden_fur_door_always_closed`,
+ * `lassar_door_closed_noop`, a dozen Colosseum gates). Deriving broadly and
+ * then deleting whatever the cache disagrees with is more honest than either
+ * trusting the names or hand-curating four hundred pairs.
+ *
+ * Which file a record is in is the tree revision's loc list's to say
+ * (pack/<rev>/loc.packsources: each record stated once, wherever its file
+ * is): every file it names is read for its `[name]` headers, and a file
+ * stating a rejected record is rewritten without it. No file is found by its
+ * name or its folder.
+ *
+ * Both halves of a rejected pair are removed: half a door is worse than none.
+ */
+static int
+prune_doors(const char* content)
+{
+    static const char* const tails[] = { ".loc" };
+    struct RSCache_PackSources listed;
+    char list[1100];
+    char why[1600];
+    int dropped = 0;
+    int files = 0;
+    int ok = 1;
+
+    if( !RSCache_TreePackDir(content, list, sizeof(list) - 32) )
+    {
+        fprintf(stderr, "ToriRSServer_Pack: %s/meta.ini names no revision, so no loc list\n", content);
         return 0;
     }
-    fprintf(stderr, "        pruned %d loc sections from doors.loc\n", dropped);
-    return 1;
+    strcat(list, "/loc.packsources");
+    if( !RSCache_PackSourcesRead(list, tails, 1, &listed, why, sizeof(why)) )
+    {
+        fprintf(stderr, "ToriRSServer_Pack: %s\n", why);
+        return 0;
+    }
+    for( int i = 0; i < listed.count; i++ )
+    {
+        char path[1200];
+        int n;
+
+        snprintf(path, sizeof(path), "%s/%s", content, listed.paths[i]);
+        n = prune_doors_file(path);
+        if( n < 0 )
+            ok = 0;
+        else if( n > 0 )
+        {
+            dropped += n;
+            files++;
+            fprintf(stderr, "        pruned %d loc section(s) from %s\n", n, listed.paths[i]);
+        }
+    }
+    RSCache_PackSourcesFree(&listed);
+    fprintf(stderr, "        pruned %d loc section(s) from %d file(s) of %s\n", dropped, files, list);
+    return ok;
 }
 
 /*
@@ -949,8 +1011,8 @@ usage(void)
             "                   documented invocation rather than changing anything\n"
             "  --content DIR    content tree (default OSRS-Content/osrs-content)\n"
             "  --cache DIR      source cache (default cache.osrs239)\n"
-            "  --prune-doors    rewrite doors.loc without the pairs the cache\n"
-            "                   rejects\n"
+            "  --prune-doors    rewrite the loc files (of the loc list) stating\n"
+            "                   the door pairs the cache rejects, without them\n"
             "  -v               list every definition as it is checked\n");
 }
 

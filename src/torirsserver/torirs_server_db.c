@@ -18,7 +18,7 @@
  * would silently reinterpret every tuple after it in that column.
  *
  * **One grammar, read the way LostCity and cachepack read it.** The authored
- * files under `server/scripts` and cachepack's rank-0 `configs/osrs243/all.dbtable` are
+ * files under `scripts/` and cachepack's rank-0 the cache's dbtable records are
  * the same grammar (3rd/rscache/tools/cachepack/config/cp_db.c is the reference):
  *
  *   - a column's id is its POSITION among the block's `column=` lines, and a hole
@@ -441,7 +441,7 @@ ToriRSServer_DbRowCount(int table_id)
  * `charter_map.rs2` turns the clicked pin's sub-id back into a row here.
  *
  * **Why it was not already true.** Rows are stored in the order
- * `configs/osrs243/all.dbrow` is parsed, and the exporter happens to emit them sorted —
+ * the cache's dbrow records is parsed, and the exporter happens to emit them sorted —
  * so across this cache's 144 indexed tables storage order and master order
  * agree 143 times. They disagree on table 118 `action`, where the file is short
  * one row the master block has and every position from index 1675 on is off by

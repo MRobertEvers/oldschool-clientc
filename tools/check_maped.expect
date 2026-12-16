@@ -239,8 +239,6 @@ test-organize-evidence fast
 test-organize-worlds fast
 test-server-param fast
 
-# ---- server_param everywhere (tools/server_param_convert.py; package pk7, append-only) ----
-test-server-param-convert fast
 
 # ---- a world's record files at any path, the labelled revision's refusals, the
 # ---- listed-file backstop (tools/test_world_files.py; package pk10, append-only) ----
@@ -251,3 +249,5 @@ test-editor-records-lookup fast
 
 # ---- the area-then-world move: tools/scripts_move.py (package pk12, append-only) ----
 test-scripts-move fast
+test-treehome fast
+test-old-paths fast

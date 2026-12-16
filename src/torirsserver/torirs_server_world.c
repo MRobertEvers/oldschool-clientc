@@ -1879,7 +1879,7 @@ interaction_category(const struct ToriRSServerInteraction* interaction)
  * (`[oplocu,golem_statuettea]` in quest_golem/scripts/golem_portal.rs2:67,
  * `[oploc1,dt2_digsite_crevice]`, the Fremennik Isles rope bridges, Beneath
  * Cursed Sands' plaques and urns). The wrapper is the id an author reads off
- * `configs/osrs243/all.loc`; the children are generated art states, and the state test
+ * the cache's loc records; the children are generated art states, and the state test
  * the child id would have encoded is written inside the script instead.
  *
  * With the child lookup alone every one of those bindings is dead code, and the
@@ -13767,7 +13767,7 @@ handle_cheat_packet(
  * as MESSAGE_GAME 28 npc_examine / 29 loc_examine, as Jagex's does (RSProx
  * index 4563 [1374] `[opnpc6] id=mm_skeleton` -> `npc_examine "It looks just
  * a bit... underfed."`; 4558 [4366] `[oploc6_v2]` -> loc_examine). The text
- * is the record's (content's configs/osrs243/examine.{npc,loc}). A record with none
+ * is the record's (the cache's examine text). A record with none
  * answers "It's a <name>." -- [divergence] ours, what this repo's client used
  * to print locally, for the ~59,000 locs no import covers.
  */
@@ -24018,8 +24018,8 @@ ground_spawn_remove(
 /*
  * The spawn half of a live reload. The contract lists spawns as boot-only;
  * the editor needs them most, so: the edited lane's changed files are read
- * again (ToriRSServer_ContentReloadSpawnFiles, which refuses the generated
- * lane), the new roster is paired with the old by (id, tile, level), an npc
+ * again (ToriRSServer_ContentReloadSpawnFiles: every file alike, the
+ * generated world files too), the new roster is paired with the old by (id, tile, level), an npc
  * standing for a spawn that went is taken out the way the roster sync retires
  * one (the ordinary NPC_INFO remove, no death), the survivors are re-indexed,
  * and a spawn that is new stands up through world_static_npcs_sync like any
@@ -24440,10 +24440,9 @@ ToriRSServer_WorldWaitingRow(
 int
 ToriRSServer_WorldReloadSpawns(
     struct ToriRSServer* srv,
-    const char* scripts_dir,
+    const char* content_dir,
     const char* const* files,
-    int file_count,
-    struct ToriRSServerReloadResult* result)
+    int file_count)
 {
     struct SpawnReloadOld old;
 
@@ -24452,7 +24451,7 @@ ToriRSServer_WorldReloadSpawns(
         return 0;
     /* The old tables, copied: the reload rebuilds the arrays in place. */
     spawn_reload_capture(&old);
-    if( !ToriRSServer_ContentReloadSpawnFiles(scripts_dir, files, file_count, result) )
+    if( !ToriRSServer_ContentReloadSpawnFiles(content_dir, files, file_count) )
     {
         spawn_reload_old_free(&old);
         return 0;

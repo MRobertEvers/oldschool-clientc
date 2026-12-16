@@ -51,6 +51,8 @@ if ! "$CP" unpack --cache "$CACHE" --rev osrs1 --src "$T" --assets > "$TMP/unpac
     rm -rf "$TMP"
     exit 1
 fi
+# The packer reads what the world's lists name: here, the unpack's dump.
+sh test/unpack_lists.sh "$T" osrs1
 script=$(ls "$T/scripts" | grep '^script_5\.' | head -1)
 check "the unpack wrote sprite 970 and script 5 at their names" \
     '[ -d "$T/sprites/sprite_970" ] && [ -n "$script" ]'

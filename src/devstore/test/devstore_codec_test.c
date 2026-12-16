@@ -152,7 +152,8 @@ test_delta(const char* scratch)
 static void
 test_request(void)
 {
-    const char* paths[3] = { "server/scripts/torirs/hans.rs2", "configs/torirs/npc.npc",
+    const char* paths[3] = { "scripts/areas/area_lumbridge/torirs/hans.rs2",
+                             "scripts/areas/area_lumbridge/torirs/hans.npc",
                              "maps/torirs/m50_50.jm2 with a space" };
     struct DevStore_Request req;
     struct DevStore_Request back;
@@ -193,7 +194,7 @@ test_answer(void)
 {
     struct DevStore_Answer a;
     struct DevStore_Answer back;
-    char* rows[2] = { "unbuilt configs/torirs/npc.npc", "unbuilt maps/torirs/m50_50.jm2" };
+    char* rows[2] = { "unbuilt scripts/areas/area_lumbridge/torirs/hans.npc", "unbuilt maps/torirs/m50_50.jm2" };
     char why[256];
     char* text;
     size_t size;

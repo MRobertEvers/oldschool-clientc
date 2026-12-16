@@ -247,11 +247,6 @@ enum SSC_Query
 typedef void (*SSC_QueryObserver)(void* context, int query, const char* name, int32_t arg);
 /** `is_dir`: a directory listed, or searched for a file that was not there. */
 typedef void (*SSC_InputObserver)(void* context, const char* path, int is_dir);
-struct dirent;
-/** SSC_DirEntryIsDir's question, answered by the incremental build from what
- *  it already knows (ssc_build.c): an editor save lane's tree is one symlink per
- *  file, and every loader's walk would stat the same ~56,000 again. */
-typedef int (*SSC_EntryIsDirAsker)(void* context, const struct dirent* entry, const char* path);
 
 /** One distinct name's chain in the symbol index: its first and last entry. */
 struct SSC_SymbolSlot
@@ -280,8 +275,6 @@ struct SSC_Symbols
     /** Optional observers; NULL for an ordinary build. */
     SSC_QueryObserver observe;
     SSC_InputObserver observe_input;
-    /** The loaders' directory test; NULL: SSC_DirEntryIsDir. */
-    SSC_EntryIsDirAsker entry_is_dir;
     void* observe_context;
 
     /** Carriers, keyed by varp id, in insertion order. See SSC_SymbolsCarrier. */
@@ -308,11 +301,6 @@ struct SSC_Symbols
     int read_exempt_count;
     int read_exempt_capacity;
 };
-
-/** Does `path` (a directory) hold `.revision`? SSC_SymbolsLoadPackDir does
- *  not descend into another revision's folder of tables. */
-int
-ssc_revision_dir(const char* path);
 
 void
 SSC_SymbolsInit(struct SSC_Symbols* symbols);
@@ -350,18 +338,11 @@ SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path);
 
-/** The file a pack revconfig's directory holds (`pack_revconfig_<name>.ini`). */
-#define SSC_PACK_REVCONFIG_PREFIX "pack_revconfig_"
-
-/** 1 when `dir` holds a pack revconfig (a `pack_revconfig_*.ini`): a
- *  directory tools/pack_revconfig_init.py wrote, whose tables restate the
- *  tree's. 0 for any other directory, or one that cannot be read. */
-int
-SSC_IsPackRevConfigDir(const char* dir);
-
-/** Loads every `*.pack` in a directory, mapping the filename to a kind.
- *  Recurses, except into a pack revconfig's directory (SSC_IsPackRevConfigDir),
- *  which is reported to the input observer as a directory and not read. */
+/** Loads a world's tables, `<dir>/<ns>.pack` for each namespace the register
+ *  names (pack/<world>/npc.pack, pack/<world>/3_interfaces.pack), by name: the
+ *  folder is not listed and nothing below it is read. A table that is not
+ *  there is reported to the input observer as the folder. -1 when `dir` is not
+ *  a directory or a table does not read, else the number of names loaded. */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,

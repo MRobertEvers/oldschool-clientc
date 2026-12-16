@@ -725,7 +725,7 @@ struct CP_Ctx
      * When set, the flag form's whole-tree export (`unpack --cache`, into a scratch
      * --src) still rewrites its `all.<type>` from the *new* cache (so the scratch
      * tree matches what the client ships) and additionally writes a
-     * review queue under `configs/_unpack/<rev_name>/`: new ids and `.merge`
+     * review queue beside it in `scripts/_unpack/<rev_name>/`: `.new` ids and `.merge`
      * files for records whose text changed. See cp_unpack.c.
      */
     struct Tool_Dat2Cache compare;

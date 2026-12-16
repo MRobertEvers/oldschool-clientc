@@ -610,17 +610,18 @@ int
 ToriRSServer_WorldReloadOweRebuild(struct ToriRSServer* srv);
 
 /**
- * The edited lane's spawn files changed: re-read them, diff the roster, take
- * the removed spawns out of the world and let the added ones stand up through
- * the ordinary roster sync. Returns spawns added plus removed.
+ * Spawn files changed: re-read them (`files` relative to `content_dir`, as the
+ * world's spawn.packsources spells them, or absolute under it), diff the
+ * roster, take the removed spawns out of the world and let the added ones
+ * stand up through the ordinary roster sync. Returns spawns added plus
+ * removed.
  */
 int
 ToriRSServer_WorldReloadSpawns(
     struct ToriRSServer* srv,
-    const char* scripts_dir,
+    const char* content_dir,
     const char* const* files,
-    int file_count,
-    struct ToriRSServerReloadResult* result);
+    int file_count);
 
 /**
  * The server-cache reload's spawn half: install `staged` (the rebuilt cache's
@@ -720,11 +721,11 @@ ToriRSServer_SendCacheInvalidate(
 /* torirs_server_content.c */
 
 /**
- * Re-read `files` (paths under `scripts_dir`, or absolute) into the spawn
- * tables: their old rows and suppression rows are dropped and the files
- * parsed again where they still exist; suppressions are then re-applied over
- * the merged rows. The generated lane (areas/world/configs) is boot-only and
- * is refused into `result`'s restart list. Refused whole (0, nothing read)
+ * Re-read `files` (paths relative to `content_dir`, as the world's
+ * spawn.packsources spells them, or absolute under it) into the spawn tables:
+ * their old rows and suppression rows are dropped and the files parsed again
+ * where they still exist; suppressions are then re-applied over the merged
+ * rows. Every file alike, the generated world files too. Refused whole (0, nothing read)
  * while the tables are a server cache's mapspawns index
  * (ToriRSServer_ContentLoadSpawnsFromCache): those reload from the rebuilt
  * cache (ToriRSServer_WorldReloadSpawnsStaged). Returns 1 when the tables were
@@ -733,10 +734,9 @@ ToriRSServer_SendCacheInvalidate(
  */
 int
 ToriRSServer_ContentReloadSpawnFiles(
-    const char* scripts_dir,
+    const char* content_dir,
     const char* const* files,
-    int file_count,
-    struct ToriRSServerReloadResult* result);
+    int file_count);
 
 struct ToriRSServerCache;
 

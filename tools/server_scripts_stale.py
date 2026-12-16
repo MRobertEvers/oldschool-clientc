@@ -47,8 +47,8 @@ DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 # (src/serverscript/ssc_service.c, SSC_BuildConfigParse).
 LISTS = ("script.packsources", "dbtable.packsources", "varp.packsources", "varbit.packsources")
 
-# sscompile reads only the world folder's own tables (`<type>.pack`, the id
-# tables, and the index packs; SSC_SymbolsLoadPackDir in
+# sscompile reads only the world folder's own tables, by name (`<type>.pack`,
+# the id tables, and the index packs; SSC_SymbolsLoadPackDir in
 # src/serverscript/ssc_symbols.c): not its subfolders, not the pack
 # revconfig and server revconfig inis tools/pack_revconfig_init.py writes
 # beside them, nor the layout's own packs it writes there

@@ -27,6 +27,7 @@
 #include "torirs_pack_lock.h"
 #include "torirs_server_control.h"
 #include "ssc_hash.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -612,6 +613,64 @@ make_dir(const char* path)
     }
 }
 
+/* mkdir -p of the folders of `rel` (a file) under `root`. */
+static void
+make_parents(
+    const char* root,
+    const char* rel)
+{
+    char path[700];
+    size_t root_length = strlen(root);
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    for( char* p = path + root_length + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        if( mkdir(path, 0755) != 0 && errno != EEXIST )
+        {
+            printf("  FAIL cannot make %s: %s\n", path, strerror(errno));
+            exit(1);
+        }
+        *p = '/';
+    }
+}
+
+/* The fixture world's lists (a world's pack/<world>/ holds the same four):
+ * its script and `extra_rel` when not NULL, and no dbtable, varp or varbit
+ * file. A file is compiled when the list names it, and only then. */
+static void
+write_fixture_lists(
+    const char* dir,
+    const char* extra_rel)
+{
+    static const char* const k_empty[] = { "dbtable", "varp", "varbit" };
+    char path[600];
+    FILE* f;
+
+    snprintf(path, sizeof(path), "%s/lists", dir);
+    if( mkdir(path, 0755) != 0 && errno != EEXIST )
+    {
+        printf("  FAIL cannot make %s: %s\n", path, strerror(errno));
+        exit(1);
+    }
+    snprintf(path, sizeof(path), "%s/lists/script.packsources", dir);
+    f = fopen(path, "wb");
+    assert(f);
+    fprintf(f, "// the debugger fixture's scripts\n%s\n", g_src_rel);
+    if( extra_rel )
+        fprintf(f, "%s\n", extra_rel);
+    fclose(f);
+    for( int i = 0; i < 3; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/lists/%s.packsources", dir, k_empty[i]);
+        f = fopen(path, "wb");
+        assert(f);
+        fclose(f);
+    }
+}
+
 static void
 compile_fixture(
     const char* sscompile,
@@ -641,25 +700,27 @@ compile_fixture(
     snprintf(out_dir, cap, "%s/out", dir);
     ToriRSServer_PackRemoveTree(dir);
     make_dir(dir);
-    /* The fixture is its own content tree: the scripts under src/, and an
+    /* The fixture is its own content tree: the script where a feature's
+     * file of a world goes, the world's lists naming it (lists/), and an
      * empty name folder, pack/, for --pack (the scripts name no config).
      * sscompile has no default root for a tree without meta.ini. */
-    snprintf(sub, sizeof(sub), "%s/src", dir);
-    make_dir(sub);
+    RSCache_TreeHome("debugger", "fixture", "dbg.rs2", g_src_rel, sizeof(g_src_rel));
+    make_parents(dir, g_src_rel);
     snprintf(sub, sizeof(sub), "%s/pack", dir);
     make_dir(sub);
     make_dir(out_dir);
-    snprintf(g_src_path, sizeof(g_src_path), "%s/src/dbg.rs2", dir);
+    write_fixture_lists(dir, NULL);
+    snprintf(g_src_path, sizeof(g_src_path), "%s/%s", dir, g_src_rel);
     f = fopen(g_src_path, "wb");
     assert(f);
     fputs(k_source, f);
     fclose(f);
-    snprintf(g_src_rel, sizeof(g_src_rel), "src/dbg.rs2");
     /* The pack records the source relative to the content root; the server
      * joins it to its own content dir, which is that root here. */
     setenv("TORIRSSERVER_CONTENT", dir, 1);
     snprintf(command, sizeof(command),
-             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile.log 2>&1",
+             "%s --sources %s/lists/script.packsources --content-root %s --pack %s/pack --out %s > "
+             "%s/sscompile.log 2>&1",
              sscompile, dir, dir, dir, out_dir, dir);
     if( system(command) != 0 )
     {
@@ -695,7 +756,8 @@ recompile_fixture_b(
         fputs(k_source, f);
     fclose(f);
     snprintf(command, sizeof(command),
-             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile_b.log 2>&1",
+             "%s --sources %s/lists/script.packsources --content-root %s --pack %s/pack --out %s > "
+             "%s/sscompile_b.log 2>&1",
              sscompile, dir, dir, dir, out_dir, dir);
     if( system(command) != 0 )
     {
@@ -929,7 +991,8 @@ recompile_fixture(const char* out_dir)
     char command[1400];
 
     snprintf(command, sizeof(command),
-             "%s --src %s/src --content-root %s --pack %s/pack --out %s > %s/sscompile2.log 2>&1",
+             "%s --sources %s/lists/script.packsources --content-root %s --pack %s/pack --out %s > "
+             "%s/sscompile2.log 2>&1",
              g_sscompile, g_fixture_dir, g_fixture_dir, g_fixture_dir, out_dir, g_fixture_dir);
     return system(command) == 0;
 }
@@ -1518,23 +1581,19 @@ debugger_and_editor(const char* out_dir)
     {
         char spawn_dir[300];
         char spawn_path[400];
-        const char* files[1] = { "areas/edited/configs/m54_54.spawn" };
-        struct ToriRSServerReloadResult* result = calloc(1, sizeof(*result));
+        char spawn_rel[300];
+        const char* files[1] = { spawn_rel };
         struct ToriRSServerNpc* npc = &srv.npcs[20];
         FILE* f;
         int t;
 
-        assert(result);
         if( srv.npc_slot_max < 64 )
             srv.npc_slot_max = 64;
         snprintf(spawn_dir, sizeof(spawn_dir), "%s/spawns", g_fixture_dir);
-        snprintf(spawn_path, sizeof(spawn_path), "%s/areas", spawn_dir);
         mkdir(spawn_dir, 0755);
-        mkdir(spawn_path, 0755);
-        snprintf(spawn_path, sizeof(spawn_path), "%s/areas/edited", spawn_dir);
-        mkdir(spawn_path, 0755);
-        snprintf(spawn_path, sizeof(spawn_path), "%s/areas/edited/configs", spawn_dir);
-        mkdir(spawn_path, 0755);
+        /* Named from the content root, as a world's spawn.packsources does. */
+        RSCache_TreeHome("areas/edited", "fixture", "m54_54.spawn", spawn_rel, sizeof(spawn_rel));
+        make_parents(spawn_dir, spawn_rel);
         snprintf(spawn_path, sizeof(spawn_path), "%s/%s", spawn_dir, files[0]);
         for( int round = 0; round < 2; round++ )
         {
@@ -1544,7 +1603,7 @@ debugger_and_editor(const char* out_dir)
             assert(f);
             fputs("==== NPC ====\n#42 3501 3501 0\n", f);
             fclose(f);
-            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1, result);
+            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1);
             ToriRSServer_ContentNpcSpawns(&count);
             CHECK(count == 1, "the spawn is in the roster");
             /* The npc that stands for it (no player window here to stand it
@@ -1565,7 +1624,7 @@ debugger_and_editor(const char* out_dir)
             assert(f);
             fputs("==== NPC ====\n", f);
             fclose(f);
-            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1, result);
+            ToriRSServer_WorldReloadSpawns(&srv, spawn_dir, files, 1);
             CHECK(npc->active && held_state(t) && !ToriRSServer_ScriptsSubjectRemoved(held_state(t)),
                   "the spawn's removal waits: the npc stands, its held script keeps its subject");
             CHECK(ToriRSServer_WorldWaitingCount() == 1, "one change waits on the halted zone");
@@ -1608,7 +1667,6 @@ debugger_and_editor(const char* out_dir)
             }
             ToriRSServer_WorldNpcReap(&srv);
         }
-        free(result);
         memset(npc, 0, sizeof(*npc));
     }
 
@@ -1616,18 +1674,22 @@ debugger_and_editor(const char* out_dir)
     backlog_clear();
     {
         char extra[400];
+        char extra_rel[300];
         FILE* f;
         int t;
 
-        snprintf(extra, sizeof(extra), "%s/src/extra.rs2", g_fixture_dir);
+        RSCache_TreeHome("debugger", "fixture", "extra.rs2", extra_rel, sizeof(extra_rel));
+        snprintf(extra, sizeof(extra), "%s/%s", g_fixture_dir, extra_rel);
         f = fopen(extra, "wb");
         assert(f);
         fputs("[proc,dbg_extra]()(int)\ndef_int $e = 5;\nreturn($e);\n", f);
         fclose(f);
+        write_fixture_lists(g_fixture_dir, extra_rel);
         CHECK(reload_fixture(out_dir), "a new file's script is submitted");
         CHECK(call("torirs/runTrigger", "{\"script\":\"proc,dbg_extra\"}"), "Debug it");
         t = await_stopped("entry");
         remove(extra);
+        write_fixture_lists(g_fixture_dir, NULL);
         CHECK(reload_fixture(out_dir), "the file is deleted and the scripts submitted again");
         CHECK(held_count() == 1, "the paused thread is still held");
         CHECK(thread_name_of(t, text, sizeof(text)) && strstr(text, "previous build") != NULL,

@@ -21,7 +21,7 @@
  *       [GROUND_DECOR_SERVER_CACHE=<the pair's server half>]
  *   (without a server cache the records come from the server pack, as
  *   ToriRSServer_ServPackDir finds it: TORIRSSERVER_PACK_DIR, `<cache>.serverpack`
- *   or the content's server/pack)
+ *   or the content's build/serverpack)
  */
 
 #include "torirs_server_scene.h"
@@ -62,7 +62,7 @@ struct Spot
 };
 
 /* m51_82 is 3264,5248; (2,43) level 0. raids_wall_top_corner_outer is 29784
- * (configs/osrs243/all.loc.compack). */
+ * (the cache's loc member list). */
 static const struct Spot k_spots[] = {
     { "CoX wall top on an open tile", 3266, 5291, 0, "raids_wall_top_corner_outer", 29784 },
 };

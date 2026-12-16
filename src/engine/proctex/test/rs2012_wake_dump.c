@@ -4,9 +4,9 @@
  * dir and profile the live client reads) — no rendering, no camera, no pose
  * math that could hide or fake a decode bug. One line per (frame, bone).
  *
- * Usage: rs2012_wake_dump --cache DIR --seq NAME
- *   NAME is a [rs2012_seq_NNNNN] section in
- *   OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq
+ * Usage: rs2012_wake_dump --cache DIR --seqcfg FILE --seq NAME
+ *   NAME is a [rs2012_seq_NNNNN] section of FILE, the rs2012 seq file
+ *   torirs_extras's seq list (pack/torirs_extras/seq.packsources) names.
  */
 #include "datatypes/dat2_frame.h"
 #include "datatypes/dat2_framemap.h"
@@ -32,8 +32,7 @@ int
 main(int argc, char** argv)
 {
     const char* cache_dir = NULL;
-    const char* seq_cfg =
-        "OSRS-Content/osrs-content/configs/torirs_extras/rs2012.seq";
+    const char* seq_cfg = NULL;
     const char* seq_name = NULL;
 
     for( int i = 1; i < argc; i++ )
@@ -45,9 +44,9 @@ main(int argc, char** argv)
         else if( strcmp(argv[i], "--seqcfg") == 0 && i + 1 < argc )
             seq_cfg = argv[++i];
     }
-    if( !cache_dir || !seq_name )
+    if( !cache_dir || !seq_cfg || !seq_name )
     {
-        fprintf(stderr, "usage: %s --cache DIR --seq rs2012_seq_16714\n", argv[0]);
+        fprintf(stderr, "usage: %s --cache DIR --seqcfg FILE --seq rs2012_seq_16714\n", argv[0]);
         return 2;
     }
 

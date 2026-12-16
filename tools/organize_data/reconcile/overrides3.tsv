@@ -7449,8 +7449,6 @@ obj	31228	placeholder_hw25_pumpkin_lantern_reward	stay	seasonal	configs/hallowee
 obj	31230	placeholder_hw25_grim_reaper_top	stay	seasonal	configs/halloween.obj	R1 placeholder follows base hw25_grim_reaper_top
 obj	31232	placeholder_hw25_grim_reaper_bottoms	stay	seasonal	configs/halloween.obj	R1 placeholder follows base hw25_grim_reaper_bottoms
 obj	31234	placeholder_hw25_grim_reaper_gloves	stay	seasonal	configs/halloween.obj	R1 placeholder follows base hw25_grim_reaper_gloves
-obj	31242	placeholder_horn_of_plenty	stay	general/scripts/enchanted_jewellry	horn_of_plenty.obj	R1 placeholder follows base horn_of_plenty
-obj	31244	cert_horn_of_plenty_uncharged	stay	general/scripts/enchanted_jewellry	horn_of_plenty.obj	R1 cert follows base horn_of_plenty_uncharged
 obj	31249	cert_belles_folly	stay	general	configs/belles_folly.obj	R1 cert follows base belles_folly
 obj	31250	placeholder_belles_folly	stay	general	configs/belles_folly.obj	R1 placeholder follows base belles_folly
 obj	31259	cert_kraken_colada	stay	sailing	configs/sailing.obj	R1 cert follows base kraken_colada
@@ -9336,7 +9334,6 @@ dbrow	7015	fenkenstrains_castle_teleport	skill_magic	seasonal	configs/seasonal.d
 dbrow	7016	west_ardougne_teleport	skill_magic	seasonal	configs/seasonal.dbrow	R2 follows owner (all)
 dbrow	7017	harmony_island_teleport	skill_magic	seasonal	configs/seasonal.dbrow	R2 follows owner (all)
 dbrow	7018	forgotten_cemetery_teleport	skill_magic	seasonal	configs/seasonal.dbrow	R2 follows owner (all)
-dbrow	7039	charges_horn_of_plenty	skill_combat/scripts/player/gear	general/scripts/enchanted_jewellry	horn_of_plenty.dbrow	R2 follows owner (all)
 dbrow	7040	charges_sailors_amulet	skill_combat/scripts/player/gear	sailing	configs/salvaging.dbrow	R2 follows owner (all)
 dbrow	7060	cluehelper_target_coord_0_49_38_47_21	trail	trail	configs/game_trail.dbrow	R2 follows owner (all)
 dbrow	7061	cluehelper_target_coord_0_47_46_41_22	trail	trail	configs/game_trail.dbrow	R2 follows owner (all)

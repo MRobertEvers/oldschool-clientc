@@ -17,7 +17,7 @@ sys.path.insert(0, HERE)
 import content_layout  # noqa: E402
 
 # Where osrs1's config records go: its dump, named by no list.
-OSRS1_NPC_NAMES = content_layout.unpack_dir("osrs1") + "/all.npc.compack"
+OSRS1_NPC_NAMES = content_layout.unpack_dir("osrs1") + "/all.npc"
 
 # A dat2 cache, small: `groups` is {index: {group: (payload, file ids)}}.
 # Containers are stored uncompressed (or as `encrypt` asks), the reference
@@ -129,11 +129,12 @@ while [ $# -gt 0 ]; do
   shift
 done
 P="$SRC/pack/$REV"
-mkdir -p "$SRC/configs" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts"
+mkdir -p "$SRC/configs/$REV" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts/_unpack/$REV"
 printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/scripts/script_25.cs2"
 printf '25=script_25\\n' > "$P/12_clientscripts.pack"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
-printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
+printf '[npc_0]\\nname=npc\\n\\n' > "$SRC/scripts/_unpack/$REV/all.npc"
+printf '// order\\n' > "$SRC/configs/$REV/all.npc.order"
 printf '9=npc\\n' > "$P/2_configs.pack"
 printf 'protocol=6\\n' > "$P/8_sprites.groups"
 printf 'm' > "$SRC/maps/m50_50.map"
@@ -226,7 +227,7 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
-        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/groups.pack",
+        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/groups.pack", "configs/osrs1/all.npc.order",
                     "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
                     "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest"):
             self.assertTrue(self.exists(rel), rel)
@@ -454,7 +455,7 @@ class ContentAssets(unittest.TestCase):
         self.assertNotEqual(self.run_tool("osrs1", "--check").returncode, 0)
         forced = self.run_tool("osrs1", "--force")
         self.assertEqual(forced.returncode, 0, forced.stdout)
-        self.assertEqual(self.read(OSRS1_NPC_NAMES), "0=npc_0\n")
+        self.assertEqual(self.read(OSRS1_NPC_NAMES), "[npc_0]\nname=npc\n\n")
 
 
 class GroupKeys(unittest.TestCase):

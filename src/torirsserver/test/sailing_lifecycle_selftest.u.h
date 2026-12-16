@@ -7,11 +7,9 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
     if( !srv->scripts_ok )
     {
         const char* scripts = getenv("TORIRSSERVER_SCRIPTS");
-        scripts_owned = ToriRSServer_ScriptsLoad(srv, scripts ? scripts :
-            "OSRS-Content/osrs-content/server/scripts/build");
+        scripts_owned = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
         if( !scripts_owned && !scripts )
-            scripts_owned = ToriRSServer_ScriptsLoad(srv,
-                "../OSRS-Content/osrs-content/server/scripts/build");
+            scripts_owned = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir_from_src());
     }
     SELFTEST_CHECK(srv->scripts_ok, "lifecycle validation requires the real compiled content");
     if( !srv->scripts_ok ) return;
@@ -424,7 +422,7 @@ selftest_sailing_lifecycle(struct ToriRSServer* srv, struct ToriRSServerPlayer* 
                      * gate, not a restatement of the write. */
                     SELFTEST_CHECK(carrier && carrier->transmit,
                                    "content declares varp %d transmit=yes so the varbit reaches "
-                                   "the client (server/scripts/**/chat_filter.varp)",
+                                   "the client (the varp.packsources file declaring chat_filter)",
                                    chat_private_varp);
 
                     /* A public/trade-only change must not disturb it. This is

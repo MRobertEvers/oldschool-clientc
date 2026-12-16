@@ -2,7 +2,7 @@
  * The server boots from the server pack alone.
  *
  * Every config record the server holds is the pack's: the client record cachepack
- * merged from configs/ and server/scripts, and its server band. So three things
+ * merged from the files its world's lists name, and its server band. So three things
  * have to hold, and this checks each:
  *
  *   1. A real tree's pack loads, and every table the engine reads is populated
@@ -26,6 +26,7 @@
 #include "torirs_server_shop.h"
 
 #include "rscache_serverpack.h"
+#include "rscache_treehome.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -76,12 +77,12 @@ main(
     char path[1024];
     struct stat info;
 
-    snprintf(path, sizeof(path), "%s/server/pack/main_file_cache.dat2", content);
+    snprintf(path, sizeof(path), "%s/%s/main_file_cache.dat2", content, RSCache_TreeServerPack());
     if( !getenv("TORIRSSERVER_PACK_DIR") && stat(path, &info) != 0 )
     {
-        printf("servpack-boot: SKIPPED — no server pack at %s/server/pack (build it with "
+        printf("servpack-boot: SKIPPED — no server pack at %s/%s (build it with "
                "`cachepack pack --src %s --server-only`)\n",
-               content, content);
+               content, RSCache_TreeServerPack(), content);
         return 0;
     }
 
@@ -128,14 +129,14 @@ main(
 
             memset(&stamp, 0, sizeof(stamp));
             /* 3. Stale: a stamp from some other tree. */
-            stamp.fingerprint = RSCache_ServerPackFingerprint(content, NULL, 0) ^ 1;
+            stamp.fingerprint = RSCache_ServerPackFingerprint(content) ^ 1;
             check(RSCache_ServerPackStampWrite(dir, &stamp), "a stamp writes");
             check(ToriRSServer_BootLoadContent(content, NULL) == TORIRSSERVER_BOOT_NO_PACK,
                   "a stale pack refuses to boot");
             ToriRSServer_BootFree();
 
             /* 4. Fresh stamp, damaged archive. */
-            stamp.fingerprint = RSCache_ServerPackFingerprint(content, NULL, 0);
+            stamp.fingerprint = RSCache_ServerPackFingerprint(content);
             check(RSCache_ServerPackStampWrite(dir, &stamp), "a stamp writes");
             check(ToriRSServer_BootLoadContent(content, NULL) == TORIRSSERVER_BOOT_NO_PACK,
                   "an archive that does not validate refuses to boot");

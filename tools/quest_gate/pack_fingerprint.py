@@ -40,7 +40,7 @@ exclusive flock on build/quest_gate/.pack_build.lock; a check holds it
 shared, so a runner arriving mid-rebuild waits for it and then re-checks
 instead of compiling again.
 
-The SERVER pack (<content>/server/pack: every config record the embedded
+The SERVER pack (<content>/build/serverpack: every config record the embedded
 server boots from, `cachepack pack --server-only`, stamped with a content
 fingerprint in stamp.txt) is kept under the same lock (ensure_server_pack).
 It used to be nobody's job here: a fixer's `make -C src torirsserver-servpack`
@@ -73,7 +73,9 @@ import sys
 import time
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import world_files  # noqa: E402  (the world's files, by its lists; the script pack's place)
+import content_layout  # noqa: E402  (the server pack's place, RSCache_TreeServerPack)
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
@@ -362,29 +364,26 @@ def rebuild_after_refusal(run, label="scripts"):
 
 # ---------------------------------------------------------------- server pack
 #
-# <content>/server/pack, the config records the embedded server boots from
+# <content>/build/serverpack, the config records the embedded server boots from
 # (torirs_server_boot.c). The server checks its stamp.txt against
 # RSCache_ServerPackFingerprint (rscache_serverpack.c) -- a BYTE hash over the
-# tree -- and refuses a pack with no stamp or a stamp that does not match.
-# Here a STAT fingerprint over exactly the files that hash reads decides
-# whether to ask cachepack at all; cachepack's own stamp check (the same hash
-# the server runs) decides whether to write.
+# files the tree's lists and revconfig name -- and refuses a pack with no stamp
+# or a stamp that does not match. Here a STAT fingerprint over exactly the
+# files that hash reads decides whether to ask cachepack at all; cachepack's
+# own stamp check (the same hash the server runs) decides whether to write.
+# Which files those are is the C side's answer, never a copy of it here: the
+# live pack's pack.manifest names every one (`input` lines, written by
+# cachepack from RSCache_ServerPackInputs, plus meta.ini and content.ini).
 
-SERVPACK_DIR = os.path.join(CONTENT, "server", "pack")
+SERVPACK_DIR = os.path.join(CONTENT, content_layout.server_pack())
 SERVPACK_STAMP = "stamp.txt"
 SERVPACK_DAT2 = "main_file_cache.dat2"
+SERVPACK_MANIFEST = "pack.manifest"
 SERVPACK_FINGERPRINT_PATH = os.path.join(REPO_ROOT, "build", "quest_gate", ".servpack.fingerprint")
 # Siblings of the pack in <content>/server/: a rebuild's staging directory and,
 # where the filesystem has no atomic exchange, the pack it retires.
 SERVPACK_STAGING_PREFIX = ".pack.staging."
 SERVPACK_RETIRED_PREFIX = ".pack.retired."
-# fingerprint_config_file() in rscache_serverpack.c: the record files (named by
-# the world's lists) the server pack's hash reads.
-SERVPACK_SCRIPT_CONFIG_EXTENSIONS = frozenset(
-    "." + ext for ext in (
-        "underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq",
-        "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar", "struct",
-        "mapelement", "dbrow", "dbtable", "constant", "compack"))
 # The refusals of torirs_server_servpack.c / torirs_server_boot.c.
 SERVPACK_MARKERS = ("torirsserver: no server pack at",
                     "torirsserver: the server pack at",
@@ -393,27 +392,33 @@ SERVPACK_MARKERS = ("torirsserver: no server pack at",
 SERVPACK_ALLOWED = "booting anyway"
 
 
+def servpack_inputs():
+    """The files the live server pack was built from, relative to the content
+    root, as its pack.manifest's `input` lines name them (cachepack writes
+    them: RSCache_ServerPackInputs, the set its fingerprint hashes). None when
+    there is no manifest: nothing says what the pack read, so it is never
+    current."""
+    try:
+        with open(os.path.join(SERVPACK_DIR, SERVPACK_MANIFEST), "r", encoding="utf-8",
+                  errors="replace") as handle:
+            # `input <size> <mtime_ns> <hash> <path>`
+            return [line.rstrip("\n").split(" ", 4)[4] for line in handle
+                    if line.startswith("input ") and line.count(" ") >= 4]
+    except FileNotFoundError:
+        return None
+
+
 def servpack_input_fingerprint():
-    """(hex digest, files counted) over the files RSCache_ServerPackFingerprint
-    reads for the default pack: configs/ (the worlds' tables), fields/, pack/
-    whole; interfaces/**.compack; every record file of a config kind the
-    world's lists (pack/<world>/*.packsources) name."""
+    """(hex digest, files counted): a stat line for each file the live pack's
+    manifest names (servpack_inputs). A new input is a changed one: it is
+    reached only through a list, table or revconfig the manifest names."""
     digest = hashlib.sha256()
+    inputs = servpack_inputs()
+    if inputs is None:
+        digest.update(("no manifest in %s\n" % SERVPACK_DIR).encode("utf-8"))
+        return digest.hexdigest(), 0
     count = 0
-    for tree in ("configs", "fields", "pack"):
-        digest.update(("tree %s\n" % tree).encode("utf-8"))
-        count += _walk(os.path.join(CONTENT, tree), digest)
-    digest.update(b"interfaces\n")
-    count += _walk(os.path.join(CONTENT, "interfaces"), digest,
-                   accept=lambda name: name.endswith(".compack"))
-    digest.update(b"listed\n")
-    world = world_files.world(CONTENT)
-    named = set()
-    for name in sorted(os.listdir(os.path.join(CONTENT, "pack", world))):
-        if name.endswith(".packsources"):
-            named.update(rel for rel in world_files.listed(name[:-len(".packsources")], CONTENT)
-                         if os.path.splitext(rel)[1] in SERVPACK_SCRIPT_CONFIG_EXTENSIONS)
-    for rel in sorted(named):
+    for rel in sorted(inputs):
         count += _stat_or_missing(os.path.join(CONTENT, rel), digest)
     return digest.hexdigest(), count
 
@@ -518,9 +523,16 @@ def ensure_server_pack(run, label="servpack", force=False):
                           % (label, detail), flush=True)
                     return 0
             invalidate_server_pack()
+            named = servpack_inputs()
             code = _servpack_build(run, label)
             if code != 0:
                 return code
+            # The build's manifest names the inputs from now on; when it names
+            # other files than the one the digest above was taken over, take it
+            # again (an edit made during the build is the server's refusal to
+            # catch, as for any other pack written outside this helper).
+            if servpack_inputs() != named:
+                inputs, count = servpack_input_fingerprint()
             outputs = servpack_output_fingerprint()
             assert outputs, "the server pack build succeeded and left no stamped pack in %s" \
                 % SERVPACK_DIR
@@ -596,7 +608,7 @@ def _packs_not_current():
 
 
 def boot_hold(run, label="run", attempts=3):
-    """Take the pack lock SHARED with both packs (script.dat and server/pack)
+    """Take the pack lock SHARED with both packs (script.dat and the server pack)
     current, for the caller to hold across its client's boot -- the server
     reads both packs then and never again. A pack that is not current is
     rebuilt first (exclusive, so this waits for every other booting run) and

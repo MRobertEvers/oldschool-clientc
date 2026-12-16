@@ -44,9 +44,11 @@
  * writes only deltas under `scripts/_unpack/<rev>/`. Here the equivalent is:
  *
  *   - the flag form (`unpack --cache`, a scratch --src) always rewrites its
- *     whole-tree export's `all.<type>` from the *new* cache (tree matches bytes)
- *   - when `--compare` is set, also write under `configs/_unpack/<rev_name>/`:
- *       all.<type>         ids present only in the new cache
+ *     whole-tree export, the dump `scripts/_unpack/<rev>/all.<type>`
+ *     (cp_layout_dump_file), from the *new* cache (tree matches bytes); the
+ *     stored opcode orders are tables, `configs/<rev>/all.<type>.order`
+ *   - when `--compare` is set, also write beside the export:
+ *       all.<type>.new     ids present only in the new cache
  *       all.<type>.merge   ids whose unpacked text differs (new block, then old)
  *       stale.<type>.pack  pack lines whose ids are gone from the new cache
  */
@@ -294,8 +296,8 @@ report_stale_names(
     if( !stale )
         return;
     if( wrote )
-        printf("            %6d stale pack names -> configs/_unpack/%s/stale.%s.pack\n", stale,
-               ctx->rev_name[0] ? ctx->rev_name : "?", type->name);
+        printf("            %6d stale pack names -> %s/stale.%s.pack\n", stale,
+               unpack_dir + strlen(ctx->srcdir) + 1, type->name);
     else
         printf("            %6d stale pack names (ids gone from cache; names kept)\n", stale);
 }
@@ -324,10 +326,18 @@ unpack_type(
             printf("  %-11s compare: absent in --compare cache\n", type->name);
     }
 
+    /* The export is the revision's dump, scripts/_unpack/<rev>/all.<type>
+     * (cp_layout_dump_file); its comparison files go beside it. */
     char path[1400];
-    char configs_dir[1100];
-    cp_tree_dir(configs_dir, sizeof(configs_dir), ctx->srcdir, "configs");
-    snprintf(path, sizeof(path), "%s/all.%s", configs_dir, type->name);
+    char unpack_dir[1200];
+    {
+        char rel[256];
+
+        cp_layout_dump_dir(rel, sizeof(rel), ctx->rev_name);
+        snprintf(unpack_dir, sizeof(unpack_dir), "%s/%s", ctx->srcdir, rel);
+        unpack_dir[strlen(unpack_dir) - 1] = '\0'; /* the folder, without its `/` */
+    }
+    snprintf(path, sizeof(path), "%s/all.%s", unpack_dir, type->name);
     FILE* out = fopen(path, "wb");
     if( !out )
     {
@@ -349,21 +359,6 @@ unpack_type(
 
     FILE* new_out = NULL;
     FILE* merge_out = NULL;
-    char unpack_dir[1200];
-    unpack_dir[0] = '\0';
-    if( have_compare && ctx->rev_name[0] )
-    {
-        snprintf(unpack_dir, sizeof(unpack_dir), "%s/configs/_unpack/%s", ctx->srcdir,
-                 ctx->rev_name);
-        if( ensure_dir_p(unpack_dir) != 0 )
-        {
-            fprintf(stderr, "cachepack: cannot create %s\n", unpack_dir);
-            fclose(out);
-            cp_group_free(&group);
-            cp_group_free(&compare_group);
-            return 0;
-        }
-    }
 
     struct CP_Lines lines;
     struct CP_Lines compare_lines;
@@ -432,7 +427,7 @@ unpack_type(
         {
             if( !new_out )
             {
-                snprintf(path, sizeof(path), "%s/all.%s", unpack_dir, type->name);
+                snprintf(path, sizeof(path), "%s/all.%s.new", unpack_dir, type->name);
                 new_out = fopen(path, "wb");
                 if( new_out )
                     fprintf(new_out,
@@ -497,16 +492,18 @@ unpack_type(
     if( merge_out )
         fclose(merge_out);
 
-    printf("  %-11s %6d records -> %s\n", type->name, written, path + strlen(ctx->srcdir) + 1);
+    {
+        const char* rel = unpack_dir + strlen(ctx->srcdir) + 1;
+
+        printf("  %-11s %6d records -> %s/all.%s\n", type->name, written, rel, type->name);
+        if( have_compare && n_new )
+            printf("            %6d new ids     -> %s/all.%s.new\n", n_new, rel, type->name);
+        if( have_compare && n_merge )
+            printf("            %6d changed     -> %s/all.%s.merge\n", n_merge, rel, type->name);
+    }
     if( have_compare )
     {
-        if( n_new )
-            printf("            %6d new ids     -> configs/_unpack/%s/all.%s\n", n_new,
-                   ctx->rev_name, type->name);
-        if( n_merge )
-            printf("            %6d changed     -> configs/_unpack/%s/all.%s.merge\n", n_merge,
-                   ctx->rev_name, type->name);
-        report_stale_names(ctx, type_id, &group, unpack_dir[0] ? unpack_dir : NULL);
+        report_stale_names(ctx, type_id, &group, unpack_dir);
         cp_group_free(&compare_group);
     }
     else
@@ -628,12 +625,24 @@ cp_unpack_run(
         fprintf(stderr, "cachepack: cannot create %s\n", ctx->srcdir);
         return 0;
     }
-    /* The records folder, configs/<rev>/ (cp_tree_dir), two levels below srcdir. */
+    /* The tables folder, configs/<rev>/ (cp_tree_dir: the stored opcode
+     * orders), and the dump's, scripts/_unpack/<rev>/ (the records). */
     cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "configs");
     if( ensure_dir_p(dir) != 0 )
     {
         fprintf(stderr, "cachepack: cannot create %s\n", dir);
         return 0;
+    }
+    {
+        char rel[256];
+
+        cp_layout_dump_dir(rel, sizeof(rel), ctx->rev_name);
+        snprintf(dir, sizeof(dir), "%s/%s", ctx->srcdir, rel);
+        if( ensure_dir_p(dir) != 0 )
+        {
+            fprintf(stderr, "cachepack: cannot create %s\n", dir);
+            return 0;
+        }
     }
     /* The names folder, pack/<rev>/ (cp_tree_dir), two levels below srcdir. */
     cp_tree_dir(dir, sizeof(dir), ctx->srcdir, "pack");
@@ -657,8 +666,7 @@ cp_unpack_run(
     printf("  existing pack names are kept (re-unpack never renames)\n");
 
     if( ctx->compare_open )
-        printf("Comparing against previous cache; deltas -> configs/_unpack/%s/\n",
-               ctx->rev_name[0] ? ctx->rev_name : "?");
+        printf("Comparing against previous cache; deltas beside the export in the dump's folder\n");
 
     printf("Unpacking configs into %s\n", ctx->srcdir);
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
@@ -677,8 +685,8 @@ cp_unpack_run(
     printf("Done. %d short decodes, %d unresolved names.\n", ctx->warn_short_decode,
            ctx->warn_unresolved_name);
     if( ctx->compare_open )
-        printf("Review configs/_unpack/%s/ before absorbing server overlays for the new rev.\n",
-               ctx->rev_name[0] ? ctx->rev_name : "?");
+        printf("Review the dump's .new, .merge and stale files before absorbing server overlays "
+               "for the new rev.\n");
     return 1;
 }
 

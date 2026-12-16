@@ -7,8 +7,8 @@
  *      kept while the player is parked on it and freed when they are not.
  *   2. A square reload sends exactly one REBUILD to the player whose window
  *      covers it, and none for a square nobody's window covers.
- *   3. The edited lane's spawns: a file added, then emptied, stands an npc up
- *      and takes it away; the generated lane is refused as restart-needed.
+ *   3. Spawn files: a file added, then emptied, stands an npc up and takes it
+ *      away; a file of the generated world folder reloads the same way.
  *   4. The control link: 0xED on a real loopback socket through the
  *      connection layer's first-byte select, HELLO, STATUS, RELOAD (lines and
  *      RELOAD_DONE), CHEAT, SUBSCRIBE, BYE; and behind the gate a HELLO
@@ -45,6 +45,7 @@
 #include "torirsserver/torirs_pack_lock.h"
 
 #include <datatypes/dat2_configs.h>
+#include "rscache_treehome.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -470,6 +471,73 @@ write_text(
     return 1;
 }
 
+/* mkdir -p of `path`'s folders under `root` (the path itself is a file). */
+static void
+mkdir_parents(
+    const char* root,
+    const char* rel)
+{
+    char path[1400];
+    size_t root_length = strlen(root);
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    mkdir(root, 0755);
+    for( char* p = path + root_length + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        mkdir(path, 0755);
+        *p = '/';
+    }
+}
+
+/* A spawn file at `rel` (content-root relative, as a world's
+ * spawn.packsources spells it) with `man` at x, z stands up on a reload, and
+ * goes when the file is emptied. */
+static void
+spawn_reload_round(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const char* lane,
+    const char* rel,
+    int man,
+    int x,
+    int z,
+    const char* what)
+{
+    char path[1400];
+    char row[256];
+    char line[300];
+    int changed;
+
+    mkdir_parents(lane, rel);
+    snprintf(path, sizeof(path), "%s/%s", lane, rel);
+    snprintf(row, sizeof(row), "==== NPC ====\nman %d %d %d\n", x, z, player->level);
+    snprintf(line, sizeof(line), "%s: the file is written under the work dir", what);
+    check(write_text(path, row), line);
+
+    snprintf(line, sizeof(line), "%s: no man stands there before the reload", what);
+    check(!npc_at(srv, man, x, z), line);
+    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1);
+    for( int i = 0; i < 2; i++ )
+        tick(srv, player);
+    snprintf(line, sizeof(line), "%s: one spawn added", what);
+    check(changed == 1, line);
+    snprintf(line, sizeof(line), "%s: the added spawn stands up beside the player", what);
+    check(npc_at(srv, man, x, z), line);
+
+    snprintf(line, sizeof(line), "%s: the file is emptied", what);
+    check(write_text(path, "==== NPC ====\n"), line);
+    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1);
+    for( int i = 0; i < 2; i++ )
+        tick(srv, player);
+    snprintf(line, sizeof(line), "%s: one spawn removed", what);
+    check(changed == 1, line);
+    snprintf(line, sizeof(line), "%s: the removed spawn is taken out of the world", what);
+    check(!npc_at(srv, man, x, z), line);
+}
+
 static void
 test_spawn_reload(
     struct ToriRSServer* srv,
@@ -477,49 +545,20 @@ test_spawn_reload(
     const char* work_dir)
 {
     char lane[1200];
-    char path[1400];
-    char row[256];
-    const char* rel = "areas/edited/configs/livereload_test.spawn";
-    const char* generated = "areas/world/configs/m50_50.spawn";
+    char edited[512];
+    char generated[512];
     int man = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "man");
-    int x = player->x + 2;
-    int z = player->z + 2;
-    struct ToriRSServerReloadResult* result = calloc(1, sizeof(*result));
-    int changed;
 
-    check(man >= 0 && result, "the npc symbol `man` resolves");
+    check(man >= 0, "the npc symbol `man` resolves");
+    /* Both named the way a world's spawn.packsources names them, from the
+     * content root; the generated world file reloads like any other. */
+    RSCache_TreeHome("areas/edited", "osrs243", "livereload_test.spawn", edited, sizeof(edited));
+    RSCache_TreeHome("areas/world", "osrs243", "livereload_world_test.spawn", generated,
+                     sizeof(generated));
     snprintf(lane, sizeof(lane), "%s/spawn_tree", work_dir);
-    snprintf(path, sizeof(path), "%s/areas", lane);
-    mkdir(lane, 0755);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/areas/edited", lane);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/areas/edited/configs", lane);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/%s", lane, rel);
-    snprintf(row, sizeof(row), "==== NPC ====\nman %d %d %d\n", x, z, player->level);
-    check(write_text(path, row), "the edited lane file is written under the work dir");
-
-    check(!npc_at(srv, man, x, z), "no man stands there before the reload");
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1, result);
-    for( int i = 0; i < 2; i++ )
-        tick(srv, player);
-    check(changed == 1, "one spawn added");
-    check(npc_at(srv, man, x, z), "the added spawn stands up beside the player");
-
-    check(write_text(path, "==== NPC ====\n"), "the lane file is emptied");
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1, result);
-    for( int i = 0; i < 2; i++ )
-        tick(srv, player);
-    check(changed == 1, "one spawn removed");
-    check(!npc_at(srv, man, x, z), "the removed spawn is taken out of the world");
-
-    memset(result, 0, sizeof(*result));
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &generated, 1, result);
-    check(changed == 0, "the generated lane is not reloaded");
-    check(result->restart_count == 1 && strstr(result->restart[0], "boot-only"),
-          "and is named restart-needed");
-    free(result);
+    spawn_reload_round(srv, player, lane, edited, man, player->x + 2, player->z + 2, "an edited file");
+    spawn_reload_round(srv, player, lane, generated, man, player->x + 3, player->z + 2,
+                       "a generated world file");
 }
 
 /* ------------------------------------------------------------------ */

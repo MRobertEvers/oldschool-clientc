@@ -221,15 +221,24 @@ RSCache_ServerPackIdsDecode(
  * the server recomputes it at boot and refuses a pack that does not match.
  *
  * The inputs are every file's path and contents (not its mtime: a pack shipped in
- * a zip or a fresh checkout has new mtimes and the same bytes) under:
- *   configs/  fields/  pack/  interfaces/ (its .compack files)
- *   server/scripts/  -- the config files only (a config type's extension,
- *                       .constant, .compack), so a script edit does not stale it
+ * a zip or a fresh checkout has new mtimes and the same bytes) that a build of
+ * the tree's revision (meta.ini's rev_name) reads, and nothing found by a walk:
+ *   pack/<rev>/<type>.packsources and every file it names, <type>.pack,
+ *   <type>.serverfields, fields/<type>.ini (cachepack's config types);
+ *   pack/<rev>/{category,stat,varn,vars}.pack;
+ *   the .constant files pack/<rev>/script.packsources names (not the list, so a
+ *   new script does not stale it);
+ *   pack/<rev>/pack_revconfig_<rev>.ini, its includes, every pack file its
+ *   [dat2_pack:*] sections name except under its [sources] scripts, and the
+ *   interfaces/<member>.compack files its interfaces pack's lines name, and
+ *   pack/<rev>/client.crcs beside it;
+ *   every world's (meta.ini [worlds]) pack revconfig and <type>.pack tables
  * hashed in sorted path order with the pack format version, so the answer does
- * not depend on directory order.
+ * not depend on list order.
  */
 /**
- * The files RSCache_ServerPackFingerprint reads, relative to `srcdir`, sorted —
+ * The files RSCache_ServerPackFingerprint reads, relative to `srcdir`, sorted (and
+ * each once) —
  * the input set of a server pack. Returns the count; `*out_paths` is a malloc'd
  * array of malloc'd strings the caller frees.
  */
@@ -244,7 +253,7 @@ RSCache_ServerPackInputs(
  * save lane's content is a mirror of one symlink per file, so every entry is such
  * a one, each stat goes through its link, and a tool that walks the tree twice
  * (cachepack's content walk, then the server pack's input list) paid for the
- * ~56,000 entries under server/scripts twice. Only for a walk over a tree that
+ * ~56,000 entries under scripts/ twice. Only for a walk over a tree that
  * does not change type under it: one tool run, never a long-lived process.
  */
 struct RSCache_EntryKinds;
@@ -261,7 +270,7 @@ RSCache_EntryKindsIsDir(
     struct RSCache_EntryKinds* kinds,
     const char* path);
 
-/** RSCache_ServerPackInputs, typing entries through `kinds`. */
+/** RSCache_ServerPackInputs; `kinds` is unused (nothing is walked any more). */
 int
 RSCache_ServerPackInputsKinds(
     const char* srcdir,

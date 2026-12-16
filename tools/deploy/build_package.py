@@ -177,10 +177,10 @@ def scripts_stale() -> bool:
 # paths relative to it, and the staged content (which carries pack/ and the
 # compiled scripts already) holds every input under the same relative path
 # with the same bytes. That is how a freshly staged package boots "fresh", the
-# way today's server pack does (its pack.manifest is relative too). sscompile's
-# symbol walk does not read a pack revconfig's directory
-# (SSC_IsPackRevConfigDir), so the revconfig left in the tree by one build does
-# not change what the next compile produces.
+# way today's server pack does (its pack.manifest is relative too). sscompile
+# reads a world's tables by name (SSC_SymbolsLoadPackDir: `<ns>.pack` for each
+# namespace), never the revconfig's own files beside them, so the revconfig
+# left in the tree by one build does not change what the next compile produces.
 def server_cache_dir() -> str:
     """The server cache's directory in the stage, beside cache.<world>."""
     return f"cache.{WORLD}.server"

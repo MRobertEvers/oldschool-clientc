@@ -29,25 +29,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* A revision's own folder (it holds `.revision`): that revision's scripts,
- * compiled only when its pack names them (`--sources`), never by a walk of
- * the tree around it (docs/PACK_REVCONFIG.md, "Nothing inherits"). Here, not
- * in ssc_build.c: the symbol and compile walks ask it too, and a test that
- * links the compiler without the build driver must still link. */
-int
-ssc_revision_dir(const char* path)
-{
-    return ContentRegister_IsRevisionDir(path);
-}
-
 static FILE*
 symbols_fopen(
     const struct SSC_Symbols* symbols,
     const char* path);
-static DIR*
-symbols_opendir(
-    const struct SSC_Symbols* symbols,
-    const char* dir);
 
 /* ------------------------------------------------------------------ */
 
@@ -276,7 +261,7 @@ ensure_sorted(struct SSC_Symbols* symbols)
  * CONTENT_ARCHITECTURE.md gives about the allocator: a second copy of a
  * membership list is a list that silently stops agreeing. Defaults only — the
  * compiler is handed `--pack DIR` paths, not a tree root, so it has no
- * `content.ini` to overlay, exactly as `kind_for_pack` already assumes.
+ * `content.ini` to overlay, exactly as SSC_SymbolsLoadPackDir already assumes.
  */
 static int
 shared_var_kinds(unsigned char* out)
@@ -772,77 +757,6 @@ SSC_SymbolKindForNamespace(const char* ns)
     return SSC_SYM_UNKNOWN;
 }
 
-/**
- * 1 when this index names the *archives* of a cache index rather than records
- * inside one — `pack/<rev>/7_models.pack`, `pack/<rev>/2_configs.pack`. The register states it
- * as `cache_index`, so this reads the fact rather than pattern-matching the name.
- */
-static int
-pack_is_archive_level(const char* filename)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-    const struct ContentNamespace* ns;
-
-    if( !loaded )
-    {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
-    }
-    ns = ContentRegister_ForPackFile(&registry, filename);
-    return ns && ns->cache_index >= 0;
-}
-
-/* Does the register name this pack file's namespace at all? */
-static int
-pack_is_registered(const char* filename)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-
-    if( !loaded )
-    {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
-    }
-    return ContentRegister_ForPackFile(&registry, filename) != NULL;
-}
-
-static enum SSC_SymbolKind
-kind_for_pack(const char* filename)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-    const struct ContentNamespace* ns;
-
-    /* Defaults only: the compiler is handed `--pack DIR` paths rather than a
-     * tree root, so it has no `content.ini` to read. The defaults are the union
-     * of what every consumer knows, which is what makes them safe here — a
-     * namespace a tree adds without telling the compiler simply resolves
-     * unqualified, exactly as an unlisted pack always did. */
-    if( !loaded )
-    {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
-    }
-
-    ns = ContentRegister_ForPackFile(&registry, filename);
-    if( !ns )
-        return SSC_SYM_UNKNOWN;
-    return SSC_SymbolKindForNamespace(ns->name);
-}
-
-static int
-has_suffix(
-    const char* name,
-    const char* suffix)
-{
-    size_t name_length = strlen(name);
-    size_t suffix_length = strlen(suffix);
-
-    return name_length >= suffix_length && strcmp(name + name_length - suffix_length, suffix) == 0;
-}
-
 int
 SSC_DirEntryIsDir(
     const struct dirent* entry,
@@ -869,20 +783,8 @@ SSC_DirEntryIsDir(
     return (info.st_mode & S_IFDIR) != 0;
 }
 
-/** SSC_DirEntryIsDir, through the build's asker when it set one. */
-static int
-symbols_entry_is_dir(
-    const struct SSC_Symbols* symbols,
-    const struct dirent* entry,
-    const char* path)
-{
-    if( symbols->entry_is_dir )
-        return symbols->entry_is_dir(symbols->observe_context, entry, path);
-    return SSC_DirEntryIsDir(entry, path);
-}
-
 /*
- * Every file and directory the loaders read goes through these two, so an
+ * Every file the loaders read goes through this, so an
  * incremental build (ssc_build.c) learns the complete set of symbol inputs
  * without a second list of them that could drift. A probe that finds nothing
  * reports the directory it looked in: a file appearing there changes that
@@ -917,43 +819,6 @@ symbols_fopen(
     }
     return file;
 }
-
-static DIR*
-symbols_opendir(
-    const struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = opendir(dir);
-
-    if( handle && symbols->observe_input )
-        symbols->observe_input(symbols->observe_context, dir, 1);
-    return handle;
-}
-
-int
-SSC_IsPackRevConfigDir(const char* dir)
-{
-    DIR* handle;
-    struct dirent* entry;
-    int found = 0;
-
-    assert(dir);
-    handle = opendir(dir);
-    if( !handle )
-        return 0;
-    while( !found && (entry = readdir(handle)) != NULL )
-    {
-        size_t length = strlen(entry->d_name);
-
-        found = length > strlen(SSC_PACK_REVCONFIG_PREFIX) + 4 &&
-                strncmp(entry->d_name, SSC_PACK_REVCONFIG_PREFIX,
-                        strlen(SSC_PACK_REVCONFIG_PREFIX)) == 0 &&
-                strcmp(entry->d_name + length - 4, ".ini") == 0;
-    }
-    closedir(handle);
-    return found;
-}
-
 
 /*
  * One world's id table, `<dir>/<ns>.pack` (pack/<world>/npc.pack; rscache_nameids.h):
@@ -991,112 +856,57 @@ load_id_table(
     return loaded;
 }
 
+/*
+ * A world's tables, read by name: `<dir>/<ns>.pack` for each namespace the
+ * register names, and nothing else (docs/PACK_REVCONFIG.md, "Nothing
+ * inherits"). Two kinds: `pack/<world>/7_models.pack` names the archives of a
+ * cache index (the register's `cache_index`), and `pack/<world>/npc.pack` is
+ * the world's id table of a namespace (rscache_nameids.h: its bare lines are
+ * numbered by the build, so it is read through the one loader every reader
+ * shares). An archive's members (`interfaces/<name>.compack`) are composed by
+ * SSC_SymbolsLoadComponentDir, not read here.
+ *
+ * The folder is never listed. What else it holds is no namespace's table: a
+ * pack revconfig's own files (`2_configs.client.pack`, `32_server.pack`,
+ * `24_gamevals.pack`) restate the groups or index the layout's own indexes,
+ * and reading them once resolved `inv` to a config group.
+ *
+ * Defaults only: the compiler is handed `--pack DIR` paths rather than a tree
+ * root, so it has no `content.ini` to read; the defaults are the union of what
+ * every consumer knows.
+ */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
     const char* dir)
 {
-    DIR* handle = symbols_opendir(symbols, dir);
-    struct dirent* entry;
+    static struct ContentRegister registry;
+    static int registry_loaded;
+    struct stat info;
     int loaded = 0;
-    /* The tree's revision folder (`pack/osrs243/`) holds its source tables
-     * beside the pack revconfig the generator writes from them
-     * (tools/pack_revconfig_init.py). Only the sources are symbols: its
-     * folders (`tables/`) restate them by side, `2_configs.client.pack` and
-     * `*.server.pack` restate the groups with their tables, and an index pack
-     * no namespace registers (`24_gamevals`, `32_server`, `34_mapspawns`) is
-     * the layout's own. */
-    int revision_folder = SSC_IsPackRevConfigDir(dir);
 
-    if( !handle )
+    assert(symbols);
+    assert(dir);
+    if( stat(dir, &info) != 0 || !(info.st_mode & S_IFDIR) )
         return -1;
-
-    while( (entry = readdir(handle)) != NULL )
+    if( !registry_loaded )
     {
-        char path[1024];
+        ContentRegister_Defaults(&registry);
+        registry_loaded = 1;
+    }
+    for( int i = 0; i < registry.count; i++ )
+    {
+        const struct ContentNamespace* ns = &registry.entries[i];
+        enum SSC_SymbolKind kind = SSC_SymbolKindForNamespace(ns->name);
+        char file[sizeof(ns->name) + 8];
+        char path[1600];
         int count;
-        enum SSC_SymbolKind kind;
 
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        /*
-         * Recurse: not doing so is why nothing under a subdirectory was ever
-         * reachable.
-         */
-        if( symbols_entry_is_dir(symbols, entry, path) == 1 )
-        {
-            if( revision_folder )
-                continue;
-            /*
-             * Not a pack revconfig's directory (`pack/<name>/`, which
-             * tools/pack_revconfig_init.py writes and `torirspack build`
-             * reads; docs/PACK_REVCONFIG.md). Its tables restate the tree's
-             * own (split by side), so reading them made what a compile
-             * produces depend on whether a revconfig had been generated in
-             * the tree since. The directory is reported, not read: an ini removed
-             * from it changes its mtime, which is what makes the next
-             * incremental build read it again.
-             */
-            /*
-             * Nor a revision's own folder of tables (OS1's, beside 243's: it
-             * holds `.revision`). Its names are that revision's, and they
-             * collide with this tree's: its `groups.pack` says
-             * `5=inv`, the config *group*, under no kind, so every untyped
-             * `inv` in a 243 compile resolved to 5 instead of the inv 93
-             * (inv_setvar wrote a container nothing reads; selftest charge
-             * vars and ::hunterrun). A revision compiles its own scripts with
-             * its own names (`--sources`); nothing here inherits them.
-             */
-            if( entry->d_name[0] != '.' && (SSC_IsPackRevConfigDir(path) || ssc_revision_dir(path)) )
-            {
-                if( symbols->observe_input )
-                    symbols->observe_input(symbols->observe_context, path, 1);
-                continue;
-            }
-            if( entry->d_name[0] != '.' )
-            {
-                int nested = SSC_SymbolsLoadPackDir(symbols, path);
-
-                if( nested > 0 )
-                    loaded += nested;
-            }
-            continue;
-        }
-        /*
-         * Two kinds of `.pack`: `pack/<world>/7_models.pack` names the archives
-         * of a cache index (a digit first), and `pack/<world>/npc.pack` is the
-         * world's id table of a namespace (rscache_nameids.h: its bare lines
-         * are numbered by the build, so it is read through the one loader
-         * every reader shares). An archive's members (`interfaces/<name>.compack`)
-         * are composed by SSC_SymbolsLoadComponentDir, not read here.
-         */
-        if( !has_suffix(entry->d_name, ".pack") )
-            continue;
-        {
-            const char* dot = strchr(entry->d_name, '.');
-            int digit = entry->d_name[0] >= '0' && entry->d_name[0] <= '9';
-
-            if( dot != entry->d_name + strlen(entry->d_name) - 5 )
-                continue;
-            if( !digit )
-            {
-                count = load_id_table(symbols, dir, entry->d_name, kind_for_pack(entry->d_name));
-                if( count < 0 )
-                {
-                    closedir(handle);
-                    return -1;
-                }
-                loaded += count;
-                continue;
-            }
-            if( revision_folder && !pack_is_registered(entry->d_name) )
-                continue;
-        }
-        kind = kind_for_pack(entry->d_name);
         /*
          * An *archive-level* index whose names the language cannot refer to is not
          * a symbol source.
          *
-         * `pack/` holds one index per cache index. Some of those do name symbols —
+         * A world has one index per cache index. Some of those do name symbols —
          * `3_interfaces.pack` is archive-level and interfaces are addressable — but
          * most name things RuneScript has no way to mention: 61,615 models, 8,534
          * sprites, and `2_configs.pack`, whose twenty entries are config *group*
@@ -1108,13 +918,30 @@ SSC_SymbolsLoadPackDir(
          * The test is both halves. A member-level index with no kind (`hitsplat`)
          * still loads, because its names *are* referenced and resolve unqualified.
          */
-        if( kind == SSC_SYM_UNKNOWN && pack_is_archive_level(entry->d_name) )
+        if( kind == SSC_SYM_UNKNOWN && ns->cache_index >= 0 )
             continue;
+        snprintf(file, sizeof(file), "%s.pack", ns->name);
+        snprintf(path, sizeof(path), "%s/%s", dir, file);
+        if( stat(path, &info) != 0 )
+        {
+            /* The folder is the input: a table that appears in it later changes
+             * its listing, which is what makes the next incremental build read it. */
+            if( symbols->observe_input )
+                symbols->observe_input(symbols->observe_context, dir, 1);
+            continue;
+        }
+        if( ns->cache_index < 0 )
+        {
+            count = load_id_table(symbols, dir, file, kind);
+            if( count < 0 )
+                return -1;
+            loaded += count;
+            continue;
+        }
         count = SSC_SymbolsLoadPack(symbols, path, kind);
         if( count > 0 )
             loaded += count;
     }
-    closedir(handle);
     return loaded;
 }
 
@@ -1183,7 +1010,6 @@ SSC_SymbolsLoadComponentDir(
                  ifaces[i].file);
         SSC_SymbolsInit(&children);
         children.observe_input = symbols->observe_input;
-        children.entry_is_dir = symbols->entry_is_dir;
         children.observe_context = symbols->observe_context;
         if( SSC_SymbolsLoadPack(&children, path, SSC_SYM_COMPONENT) > 0 )
         {

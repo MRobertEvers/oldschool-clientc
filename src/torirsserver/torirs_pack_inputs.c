@@ -5,7 +5,6 @@
 
 #include "../serverscript/ssc_hash.h"
 #include "torirs_server_revconfig.h"
-#include "torirs_spawn_text.h"
 
 #include "rscache_alloc.h"
 #include "rscache_dirkind.h"
@@ -55,10 +54,9 @@ struct TorirsPackInputs
     /* TorirsPackInputs_SetOutside: a directory outside the content root whose
      * files keep their absolute paths. Empty: none. */
     char outside_canon[PATH_CAP];
-    char spawns[PATH_CAP];
     char blobs[PATH_CAP];
-    /* TorirsPackInputs_SetWalk: the directories walked in place of the
-     * tree's server-pack inputs, space-separated. Empty: the tree's. */
+    /* TorirsPackInputs_SetListed: `-`. Empty: the tree's server-pack inputs
+     * (RSCache_ServerPackInputs, the files its lists name). */
     char walk[PATH_CAP];
     struct Entry* entries;
     int count;
@@ -575,39 +573,11 @@ previous_hash(
 }
 
 void
-TorirsPackInputs_SetSpawns(
-    struct TorirsPackInputs* inputs,
-    const char* spawns_dir)
-{
-    assert(inputs);
-    assert(spawns_dir);
-    assert(!path_is_absolute(spawns_dir));
-    snprintf(inputs->spawns, sizeof(inputs->spawns), "%s", spawns_dir);
-}
-
-void
 TorirsPackInputs_SetListed(struct TorirsPackInputs* inputs)
 {
     assert(inputs);
     assert(!inputs->walk[0]);
     snprintf(inputs->walk, sizeof(inputs->walk), "%s", TORIRS_PACK_INPUTS_LISTED);
-}
-
-void
-TorirsPackInputs_SetWalk(
-    struct TorirsPackInputs* inputs,
-    const char* dir)
-{
-    size_t at;
-
-    assert(inputs);
-    assert(dir);
-    assert(dir[0]);
-    assert(!path_is_absolute(dir));
-    assert(!strchr(dir, ' '));
-    at = strlen(inputs->walk);
-    assert(at + 1 + strlen(dir) < sizeof(inputs->walk));
-    snprintf(inputs->walk + at, sizeof(inputs->walk) - at, "%s%s", at ? " " : "", dir);
 }
 
 void
@@ -856,13 +826,6 @@ walk_listing(
     FindClose(handle);
 }
 
-static void walk_dir(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user);
-
 static void
 walk_blobs(
     const char* dir,
@@ -872,17 +835,6 @@ walk_blobs(
     void* user)
 {
     walk_listing(dir, 0, file, NULL, user);
-}
-
-static void
-walk_dir(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user)
-{
-    walk_listing(dir, 1, file, walk_dir, user);
 }
 #else
 /* The blob directory's files, sorted, each as `<dir>/<name>`. */
@@ -920,51 +872,15 @@ walk_blobs(
     closedir(handle);
 }
 
-/* Every regular file under `dir`, recursively (a `walk` directory). */
-static void
-walk_dir(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-
-    while( handle && (entry = readdir(handle)) != NULL )
-    {
-        char path[PATH_CAP * 2];
-        struct stat info;
-        int kind;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        kind = RSCache_DirEntryKind(handle, entry);
-        if( kind < 0 )
-        {
-            if( stat(path, &info) != 0 )
-                continue;
-            kind = S_ISDIR(info.st_mode) ? 1 : S_ISREG(info.st_mode) ? 0 : -1;
-        }
-        if( kind == 1 )
-            walk_dir(path, file, user);
-        else if( kind == 0 && TorirsPackInputs_IsCacheInput(path) )
-            file(user, path);
-    }
-    if( handle )
-        closedir(handle);
-}
 #endif
 
-/* The walks both ends make: `file` gets a path it can open. `walk`, when not
- * empty, names the directories walked in place of the tree's server-pack
- * inputs (a revision that keeps its own names: TorirsPackInputs_SetWalk). */
+/* What both ends read besides the `input` lines they hold: `file` gets a
+ * path it can open. `walk` `-` (a listed build): nothing; empty: the tree's
+ * server-pack inputs (RSCache_ServerPackInputs: the files the tree's lists
+ * and tables name, never a folder walk). Then the blob directory's files. */
 static void
 walk_all(
     const char* content_dir,
-    const char* spawns,
     const char* blobs,
     const char* walk,
     void (*file)(
@@ -974,31 +890,7 @@ walk_all(
 {
     char path[PATH_CAP * 2];
 
-    /* `walk -`: a listed build (every input a world's lists name, each its
-     * own `input` line, and the lists among them): nothing to walk. */
-    if( walk && strcmp(walk, TORIRS_PACK_INPUTS_LISTED) == 0 )
-        ;
-    else if( walk && walk[0] )
-    {
-        const char* word = walk;
-
-        /* Split by hand (no strtok: the check calls this from inside its own
-         * line parse). */
-        while( *word )
-        {
-            size_t length = strcspn(word, " ");
-
-            if( length > 0 )
-            {
-                snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, word);
-                walk_dir(path, file, user);
-            }
-            word += length;
-            while( *word == ' ' )
-                word++;
-        }
-    }
-    else
+    if( !(walk && strcmp(walk, TORIRS_PACK_INPUTS_LISTED) == 0) )
     {
         char** listed = NULL;
         int listed_count = RSCache_ServerPackInputs(content_dir, &listed);
@@ -1011,26 +903,6 @@ walk_all(
             RSCACHE_FREE(listed[i]); /* RSCache_ServerPackInputs' */
         }
         RSCACHE_FREE(listed);
-    }
-    if( spawns && spawns[0] )
-    {
-        /* One or more directories (a world names its own spawn folder, which
-         * the tree's walk does not enter, after the tree's). */
-        const char* word = spawns;
-
-        while( *word )
-        {
-            size_t length = strcspn(word, " ");
-
-            if( length > 0 )
-            {
-                snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, word);
-                ToriRSSpawnText_Walk(path, file, user);
-            }
-            word += length;
-            while( *word == ' ' )
-                word++;
-        }
     }
     if( blobs && blobs[0] )
     {
@@ -1047,8 +919,7 @@ TorirsPackInputs_AddWalks(struct TorirsPackInputs* inputs)
     assert(inputs);
     walk.inputs = inputs;
     walk.added = 0;
-    walk_all(inputs->content, inputs->spawns, inputs->blobs,
-             inputs->walk, walk_add_file, &walk);
+    walk_all(inputs->content, inputs->blobs, inputs->walk, walk_add_file, &walk);
     return walk.added;
 }
 
@@ -1065,7 +936,7 @@ TorirsPackInputs_Text(
     struct TorirsPackInputs* inputs,
     size_t* out_length)
 {
-    size_t capacity = 256 + sizeof(inputs->spawns) + sizeof(inputs->blobs) +
+    size_t capacity = 256 + sizeof(inputs->blobs) +
                       sizeof(inputs->walk);
     size_t at = 0;
     char* text;
@@ -1112,9 +983,9 @@ TorirsPackInputs_Text(
     }
     text = malloc(capacity);
     assert(text);
-    at += (size_t)snprintf(text + at, capacity - at, "%s\nspawns %s\nblobs %s\n",
+    /* `spawns -`: kept in format 3; no build walks a spawn folder now. */
+    at += (size_t)snprintf(text + at, capacity - at, "%s\nspawns -\nblobs %s\n",
                            TORIRS_PACK_INPUTS_HEADER,
-                           inputs->spawns[0] ? inputs->spawns : "-",
                            inputs->blobs[0] ? inputs->blobs : "-");
     if( inputs->root_up[0] )
         at += (size_t)snprintf(text + at, capacity - at, "root %s\n", inputs->root_up);
@@ -1772,7 +1643,6 @@ TorirsPackInputs_Check(
     char* copy;
     char* line;
     char* next;
-    const char* spawns = NULL;
     const char* blobs = NULL;
     const char* walk = NULL;
     int capacity = 0;
@@ -1809,7 +1679,11 @@ TorirsPackInputs_Check(
         }
         if( strncmp(line, "spawns ", 7) == 0 )
         {
-            spawns = strcmp(line + 7, "-") == 0 ? NULL : line + 7;
+            /* A spawn folder (or a `walk` of folders, below) was walked by an
+             * older build; nothing walks one now: the cache is rebuilt. */
+            if( strcmp(line + 7, "-") != 0 )
+                result = check_fail(why, why_size, "a spawns folder (builds walk none now)",
+                                    line_number);
             continue;
         }
         if( strncmp(line, "blobs ", 6) == 0 )
@@ -1820,6 +1694,9 @@ TorirsPackInputs_Check(
         if( strncmp(line, "walk ", 5) == 0 )
         {
             walk = line + 5;
+            if( strcmp(walk, TORIRS_PACK_INPUTS_LISTED) != 0 )
+                result = check_fail(why, why_size, "a walk of folders (builds walk none now)",
+                                    line_number);
             continue;
         }
         if( strncmp(line, "root ", 5) == 0 )
@@ -1943,7 +1820,7 @@ TorirsPackInputs_Check(
 #if defined(_WIN32)
     listed_free(&listed);
 #endif
-    walk_all(content_dir, spawns, blobs, walk, check_new, &check);
+    walk_all(content_dir, blobs, walk, check_new, &check);
 
     free(check.slots);
     free(check.entries);

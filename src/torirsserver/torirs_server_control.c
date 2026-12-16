@@ -623,14 +623,13 @@ ToriRSServer_Reload(
     if( request->spawn_count > 0 )
     {
         const char* files[TORIRSSERVER_RELOAD_SPAWNS_MAX];
-        char scripts_dir[1100];
 
+        /* Named as the world's spawn.packsources names them: relative to the
+         * content root. */
         for( int i = 0; i < request->spawn_count; i++ )
             files[i] = request->spawn_files[i];
-        snprintf(scripts_dir, sizeof(scripts_dir), "%s/server/scripts",
-                 ToriRSServer_BootContentDir());
-        result->spawns_changed = ToriRSServer_WorldReloadSpawns(srv, scripts_dir, files,
-                                                                request->spawn_count, result);
+        result->spawns_changed = ToriRSServer_WorldReloadSpawns(srv, ToriRSServer_BootContentDir(),
+                                                                files, request->spawn_count);
         ToriRSServer_ReloadLine(result, "spawns: %d added or removed", result->spawns_changed);
     }
 

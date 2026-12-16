@@ -120,6 +120,8 @@ def fixture(c, r):
           "npc\t1\thans\tr\tareas/area_town\tconfigs/town.npc\n"
           "obj\t2\tcake\tr\tskill_cooking\tconfigs/inv/configs/cakes/cakes.obj\n"
           "npc\t3\tx\tr\tstay\t-\n")
+    write(r, "tools/organize_data/fallback_homes.tsv", "type\tname\twhy\tfallback\thome\n"
+          "npc\thans\tabsent\t3 family\tareas/area_town/configs/town.npc\n")
 
 
 def main():
@@ -184,6 +186,8 @@ def main():
         rows = read(r, "tools/organize_data/rules.tsv").split("\n")
         check(rows[1].endswith("areas/area_town\ttown.npc") and rows[2].endswith("skill_cooking\tinv/cakes/cakes.obj")
               and rows[3].endswith("stay\t-"), "the organize tables' homes")
+        check(read(r, "tools/organize_data/fallback_homes.tsv").split("\n")[1].endswith(
+            "\tscripts/areas/area_town/osrs243/town.npc"), "a table's home column, in full from the content root")
         rc, out = tool("plan", "--content", c, "--repo", r, "--out", p)
         check(rc == 0 and "plan: 0 file(s) move" in out and " 0 mention(s) in 0 file(s)" in out
               and " 0 organize table(s)" in out and " 0 split" in out, "a second plan finds nothing: " + out.split("\n")[0])

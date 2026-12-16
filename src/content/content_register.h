@@ -206,15 +206,4 @@ ContentRegister_ForPackFile(
     const struct ContentRegister* reg,
     const char* filename);
 
-/**
- * Does `dir` hold a `.revision` marker?
- *
- * Only the compiler's folder walks still ask (ssc_build.c, ssc_symbols.c): they
- * skip such a folder. A world's files are what its pack/<world>/*.packsources
- * name and its revision is its inis' (`[sources] rev`), never a marker; this
- * test goes with the last walk that asks it.
- */
-int
-ContentRegister_IsRevisionDir(const char* dir);
-
 #endif

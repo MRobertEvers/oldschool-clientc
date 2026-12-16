@@ -627,19 +627,6 @@ def first_seen(seen, gid, key):
     return hit[1] if hit else None
 
 
-# What stays in a world's configs/<rev>/: its tables (tools/check_old_paths.py's
-# TABLE); every other file of the unpack's configs is a record file of the dump.
-CONFIG_TABLE = re.compile(r"\.(bin|memberpack|order|pack)$")
-
-
-def record_home(rev, name):
-    """Where a file of a revision's config unpack goes: a table to
-    configs/<rev>/, a record file to the revision's dump."""
-    if CONFIG_TABLE.search(name):
-        return "configs/%s/%s" % (rev, name)
-    return "%s/%s" % (content_layout.unpack_dir(rev), name)
-
-
 def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, changed_from=None,
          replace=None, earlier_unpacked=None, curate=None, carry=None, folded=None,
          conflicts=None, curated_rec=None, accept_curated=False, force=False):
@@ -925,13 +912,16 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
                       " (%d naming another group's file of %s)"
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev,
                          folded_here, rev))
-    # The unpack's records: the revision's dump (content_layout.unpack_dir);
-    # its tables (the stored opcode orders, all.<type>.order) with the world's
-    # other tables in configs/<rev>/. The tree's own revision's records are
-    # the files its lists name, not this command's.
-    for rel in ([] if own_rev else rel_files(os.path.join(scratch, "configs"))):
-        dst = rel[len(rev) + 1:] if rel.startswith(rev + "/") else rel
-        out[record_home(rev, dst)] = os.path.join(scratch, "configs", rel)
+    # The unpack's records: the revision's dump (content_layout.unpack_dir),
+    # where the unpack wrote it; its tables (the stored opcode orders,
+    # all.<type>.order) with the world's other tables in configs/<rev>/. The
+    # tree's own revision's records are the files its lists name, not this
+    # command's.
+    dump = content_layout.unpack_dir(rev)
+    for rel in ([] if own_rev else rel_files(os.path.join(scratch, dump))):
+        out["%s/%s" % (dump, rel)] = os.path.join(scratch, dump, rel)
+    for rel in ([] if own_rev else rel_files(os.path.join(scratch, "configs", rev))):
+        out["configs/%s/%s" % (rev, rel)] = os.path.join(scratch, "configs", rev, rel)
     # The unpack's statements beside its pack files (pack/<rev>/: each index's
     # <stem>.groups, 8_sprites.encoding, 12_clientscripts.long.vars,
     # 5_maps.xteas.json, the map keys), keyed by group id: copied as they are.
@@ -1141,10 +1131,12 @@ def tree_names(scratch, content, rev, report):
         tree_ids = read_ids(name_ids.table_path(content, ty))
         if not mine_ids or not tree_ids:
             continue
-        mine = read_records(os.path.join(scratch, "configs", rev, "all.%s" % ty))
+        # The scratch unpack's records: its dump (content_layout.unpack_dir).
+        dump = os.path.join(scratch, content_layout.unpack_dir(rev))
+        mine = read_records(os.path.join(dump, "all.%s" % ty))
         tree = tree_records(content, ty)
         if ty == "seq":
-            seq_delays(os.path.join(scratch, "configs", rev, "all.seq"), mine)
+            seq_delays(os.path.join(dump, "all.seq"), mine)
         count = 0
         for i, old in sorted(mine_ids.items()):
             new = tree_ids.get(i)
