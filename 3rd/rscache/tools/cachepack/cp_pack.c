@@ -1946,7 +1946,7 @@ client_view_build(
     /*
      * Then the projection.
      *
-     * Skipped when the record states the param itself: `configs/<rev>/all.npc` already
+     * Skipped when the record states the param itself: the npc dump already
      * carries `param=attackrate,int,4` for 2,196 npcs, and injecting a second
      * entry for the same param would write the map twice. The record's own
      * statement is also the *merged* one, so an authored override has already won
@@ -2761,19 +2761,8 @@ pack_type(
         return 1;
     }
 
-    /*
-     * Found by walking, not by constructing a path.
-     *
-     * `configs/<rev>/all.<type>` was the only place a config record could live, and the
-     * packer knew that as a `snprintf`. Discovery by extension is what lets a
-     * second layer exist at all — the `server/scripts` tree states the same types in
-     * the same grammar — so the path stops being knowledge the packer holds and
-     * becomes something the tree answers.
-     *
-     * Still one file per type at this phase: `configs/` is the only root, so this
-     * finds exactly what the `snprintf` found and the packed bytes are unchanged.
-     * That is the bar for the change.
-     */
+    /* The type's files: the ones the world's list names, in list order
+     * (cp_walk_find), wherever they are. */
     const char* found[CP_PACK_MAX_SOURCES];
     int found_count = cp_walk_find(&ctx->walk, type->name, found, CP_PACK_MAX_SOURCES);
     struct CP_MergeSet merged;
@@ -3616,11 +3605,8 @@ cp_verify_run(
         /*
          * A per-record digest of the bytes `pack` would write.
          *
-         * Captured now, while the packer's output is still a pure function of
-         * `configs/<rev>/all.<type>`. Once a server overlay is merged in before encoding,
-         * the only way to show that an *unoverlaid* record did not move is to
-         * compare against a snapshot taken before the merge existed — a golden
-         * captured afterwards proves nothing.
+         * A record moving is shown against a snapshot taken before the change
+         * that might move it — a golden captured afterwards proves nothing.
          *
          * Per record, not a whole-cache hash: a whole-cache hash says a byte moved
          * and not which record moved it, and the assertion this feeds is set
