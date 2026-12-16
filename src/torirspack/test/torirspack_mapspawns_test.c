@@ -279,11 +279,11 @@ write_world(void)
         "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n"
         "34 = 34_mapspawns.pack\n");
-    put("w/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n"
+    put("w/2_server.pack", "9 = npc @ npc.compack\n"
                            "10 = obj @ obj.compack\n");
     put("w/34_mapspawns.pack", "0 = spawns\n1 = spawn_squares\n");
-    put("w/npc.compack", "0=hans\n1=man\n3=guard\n");
-    put("w/npc.server.compack", "bank_ghost\n");
+    /* Every npc ships in the world's client, so its table pins each one. */
+    put("w/npc.compack", "0=hans\n1=man\n3=guard\n4=bank_ghost\n");
     put("w/obj.compack", "526=bones\n995=coins\n");
 
     /* The list's order is the load order; the files it does not name
@@ -394,7 +394,7 @@ test_collect_and_build(void)
     CHECK(npc_is(&text, 2, 1, 3202, 3200, 1, "fest")); /* the guard before it is gone */
     CHECK(npc_is(&text, 3, 0, 3200, 3264, 0, NULL));
     CHECK(npc_is(&text, 4, 1, 3203, 3203, 0, NULL)); /* #1 */
-    CHECK(npc_is(&text, 5, 0x01000000, 3203, 3204, 0, NULL)); /* server-only */
+    CHECK(npc_is(&text, 5, 4, 3203, 3204, 0, NULL)); /* bank_ghost, pinned */
     CHECK(npc_is(&text, 6, 1, 3204, 3204, 0, "yule"));
     CHECK(npc_is(&text, 7, 3, 3206, 3206, 0, "fest"));
     CHECK(npc_is(&text, 8, 0, 3210, 3210, 0, "worldfest"));
@@ -449,7 +449,7 @@ test_collect_and_build(void)
     put("w2/pack_revconfig_w2.ini",
         "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = 2_server.pack\n");
-    put("w2/2_server.pack", "9 = npc @ ../w/npc.compack ../w/npc.server.compack\n"
+    put("w2/2_server.pack", "9 = npc @ ../w/npc.compack\n"
                             "10 = obj @ ../w/obj.compack\n");
     {
         struct Loaded l2;

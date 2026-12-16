@@ -82,7 +82,17 @@ check(
 /* Packs                                                               */
 /* ------------------------------------------------------------------ */
 
-static const char k_probe_rel[] = "livereload_test/livereload_probe.rs2";
+/* The probe's path from the content root, as a new file of the tree's revision
+ * is placed (rscache_treehome.h): the stage takes a script under scripts/ only. */
+static const char*
+probe_rel(void)
+{
+    static char rel[256];
+
+    if( !rel[0] )
+        RSCache_TreeHome("livereload_test", "osrs243", "livereload_probe.rs2", rel, sizeof(rel));
+    return rel;
+}
 
 static void
 probe_text(
@@ -188,7 +198,7 @@ build_packs(
     if( !Builder_SscStage(&ssc) )
         return 0;
     probe_text(text, sizeof(text), "old");
-    if( !Builder_SscPut(&ssc, k_probe_rel, text, strlen(text)) )
+    if( !Builder_SscPut(&ssc, probe_rel(), text, strlen(text)) )
         return 0;
     if( Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, &result) != BUILDER_SSC_OK )
     {
@@ -200,7 +210,7 @@ build_packs(
     if( !copy_tree(ssc.out, pack_a) )
         return 0;
     probe_text(text, sizeof(text), "new");
-    if( !Builder_SscPut(&ssc, k_probe_rel, text, strlen(text)) )
+    if( !Builder_SscPut(&ssc, probe_rel(), text, strlen(text)) )
         return 0;
     if( Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, &result) != BUILDER_SSC_OK )
     {
