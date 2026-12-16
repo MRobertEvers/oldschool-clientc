@@ -136,17 +136,18 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "65ce7e0e1"
 LEDGER_COMMIT = "d2b3188d1e"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_losttribe/play/ledger.tsv"
+LEDGER = ("quests", "quest_losttribe", "play", "ledger.tsv")
 GOTO_LINE = 't.exec("goto-enterHamLair", t.player.goto_tile, 3152, 9644, 0)'
 CLIMB_LINE = 't.exec("enterHamLair", t.player.click_loc, "osf_trapdoor_open", 1)'
 JUMP = "teleport: 3166,3253,0 -> 3152,9644,0 (a jump no walk makes, held 2 tick(s)) -- "
 
 DEATH_LUA_COMMIT = "f7728f806"
 DEATH_LEDGER_COMMIT = "ba3189266c"
-DEATH_LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_death/play/ledger.tsv"
+DEATH_LEDGER = ("quests", "quest_death", "play", "ledger.tsv")
 DEATH_DOOR_ROW = "goToHaroldStairs1.castleDoorOut"
 HAROLD_PRESS = "talk_to death_guard_equiproom op1 -> ok map_flag; dialogue npc is up"
 
@@ -155,9 +156,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/losttribe.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     assert GOTO_LINE in lua, "the accepted Lua no longer carries %r" % GOTO_LINE
     assert "\tham.picklock\tPASS\t" in ledger and "\tgoto-enterHamLair\tPASS\t" in ledger
     return lua, ledger
@@ -167,9 +166,7 @@ def death_accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           DEATH_LUA_COMMIT + ":test/quests/death.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             DEATH_LEDGER_COMMIT + ":" + DEATH_LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(DEATH_LEDGER_COMMIT, *DEATH_LEDGER)
     door = [line.split("\t") for line in ledger.split("\n") if line.split("\t")[1:2] == [DEATH_DOOR_ROW]]
     assert len(door) == 1 and door[0][2] == "PASS" and door[0][5].startswith("pass_door castledoubledoorl"), \
         "the b62 death ledger no longer carries row %r as a pass_door" % DEATH_DOOR_ROW
@@ -216,10 +213,10 @@ def cases():
 
 MCANNON_LUA_COMMIT = "69f7e7bd8"
 MCANNON_LEDGER_COMMIT = "22669be78"
-MCANNON_LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/play/ledger.tsv"
+MCANNON_LEDGER = ("quests", "quest_mcannon", "play", "ledger.tsv")
 WATCHTOWER_LUA_COMMIT = "16ad11389"
 WATCHTOWER_LEDGER_COMMIT = "c436ddab5a"
-WATCHTOWER_LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_itwatchtower/play/ledger.tsv"
+WATCHTOWER_LEDGER = ("quests", "quest_itwatchtower", "play", "ledger.tsv")
 HM_FULLROUTE = os.path.join(helper_coverage.REPO_ROOT, "build", "orchestrator", "fix_b63")
 VERDICT = "(verdict)"
 ABSENT = "absent"
@@ -242,8 +239,7 @@ def git_show(repo, commit, path):
 
 def mcannon_committed():
     lua = git_show(helper_coverage.REPO_ROOT, MCANNON_LUA_COMMIT, "test/quests/mcannon.lua")
-    ledger = git_show(os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), MCANNON_LEDGER_COMMIT,
-                      MCANNON_LEDGER)
+    ledger = world_files.committed_evidence(MCANNON_LEDGER_COMMIT, *MCANNON_LEDGER)
     for row, detail in (("goto-gotoTower", "at 2570,3439,0"), ("goto-gotoCave", "at 2622,3392,0"),
                         ("goto-searchCrates", "at 2571,9850,0"), ("goto-talkToNulodion", "at 3011,3453,0")):
         assert ("\t%s\tPASS\t" % row) in ledger and detail in ledger, "the mcannon fixture no longer carries %r" % row
@@ -255,8 +251,7 @@ def watchtower_goto_off_island(press_first=False):
     leaveGrewIsland2's cross_trap replaced by a goto off the island, stamped
     from the tile Grew's talk left the player on."""
     lua = git_show(helper_coverage.REPO_ROOT, WATCHTOWER_LUA_COMMIT, "test/quests/itwatchtower.lua")
-    ledger = git_show(os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), WATCHTOWER_LEDGER_COMMIT,
-                      WATCHTOWER_LEDGER)
+    ledger = world_files.committed_evidence(WATCHTOWER_LEDGER_COMMIT, *WATCHTOWER_LEDGER)
     assert "\tuseRopeOnBranchAgain\tPASS\t" in ledger and "landed 2505,3087,0" in ledger
     out = []
     for line in ledger.split("\n"):
@@ -278,8 +273,7 @@ def watchtower_goto_off_island(press_first=False):
 def start_fixture(test_id):
     lua_commit, ledger_commit = START_FIXTURES[test_id]
     lua = git_show(helper_coverage.REPO_ROOT, lua_commit, "test/quests/%s.lua" % test_id)
-    ledger = git_show(os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), ledger_commit,
-                      "osrs-content/server/scripts/osrs243/selftest/quests/quest_%s/play/ledger.tsv" % test_id)
+    ledger = world_files.committed_evidence(ledger_commit, "quests", "quest_" + test_id, "play", "ledger.tsv")
     return lua, ledger
 
 

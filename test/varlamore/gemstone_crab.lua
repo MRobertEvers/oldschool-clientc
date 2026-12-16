@@ -1,7 +1,7 @@
 -- gemstone_crab: the Gemstone Crab (Tlati Rainforest world boss) through one
 -- whole life, its shell and a crawl through the caves to its next nest.
--- Content: OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_varlamore/
--- scripts/gemstone_crab*.rs2; recordings and rules:
+-- Content: the osrs243 world's area_varlamore scripts gemstone_crab*.rs2 (named
+-- by pack/osrs243/script.packsources); recordings and rules:
 -- docs/rsprox-analysis/gemstone_crab.md (RSProx index 4509, 4508, 1095, 3258).
 --
 -- The world's crab is replaced at the north nest with a 70-tick life

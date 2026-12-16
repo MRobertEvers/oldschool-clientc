@@ -5,8 +5,8 @@
  * The two marker values of the full-key config text, and the one escape that
  * keeps them apart from a string that happens to spell them.
  *
- * Every block of `configs/osrs243/all.<type>` (and every NEW record anywhere in the
- * content tree) states every key of its type. A field the record does not set
+ * Every block of cachepack's dump (`scripts/_unpack/<rev>/all.<type>`) and every NEW
+ * record a world's lists name states every key of its type. A field the record does not set
  * is written with a marker instead of being left out:
  *
  *     name=default      the key is ABSENT -- behave exactly as if the line were

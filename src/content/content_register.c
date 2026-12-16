@@ -182,8 +182,8 @@ static const struct ContentNamespace k_defaults[] = {
      * stops at 5704. Records the group has no file for are still spoken for.
      *
      * So `%com_attackanim`..`%mock_mapzone_log` were handed 5705..5724 — every one
-     * of them on top of somebody's packed bits, in a region `configs/osrs243/all.varp`
-     * cannot show because it is an export of the varp group alone. Both directions
+     * of them on top of somebody's packed bits, in a region cachepack's varp dump
+     * (`scripts/_unpack/<rev>/all.varp`) cannot show because it is the varp group alone. Both directions
      * corrupt: `~player_combat_stat` writing a whole 32-bit stat destroys fifteen
      * varbits under `%com_slashattack`, and their owner writes the stat back. It
      * surfaced as the whole-varp complaints out of `torirs_server_world.c`, which read

@@ -105,22 +105,24 @@ revision whose text must not be renamed, OS1's). Only the asset packs
 TWO MODES.
 
   - A revision of its own (osrs1; any revision but the tree's): its config
-    records go to `configs/<rev>/` whole, with the config group list as
-    `configs/<rev>/groups.pack` (the generator writes
-    `pack/<rev>/2_configs.pack`); the pack files to `pack/<rev>/`, the
-    unpack's `meta.ini` to `pack/<rev>/meta.ini`, and its statements (each
-    index's `<stem>.groups`, `8_sprites.encoding`,
-    `12_clientscripts.long.vars`, `5_maps.xteas.json`; the opcode orders
-    `configs/<rev>/all.<type>.order`) beside them. Every folder it writes
-    holds `.revision`, so no walk of the tree enters it, and
-    `pack/<rev>/assets.manifest` lists every file written with its sha256:
+    records are the cache's dump, written whole to content_layout.unpack_dir
+    (`scripts/_unpack/<rev>/all.<type>`: named by no list; organize gives
+    each record its feature's home and the world's lists name those), and
+    its tables beside the world's other tables in `configs/<rev>/`: the
+    config group list (`groups.pack`; the generator writes
+    `pack/<rev>/2_configs.pack`) and the opcode orders (`all.<type>.order`).
+    The pack files go to `pack/<rev>/`, the unpack's `meta.ini` to
+    `pack/<rev>/meta.ini`, and its statements (each index's `<stem>.groups`,
+    `8_sprites.encoding`, `12_clientscripts.long.vars`, `5_maps.xteas.json`)
+    beside them. No folder is marked: a world builds what its lists name and
+    its revision is its inis'. `pack/<rev>/assets.manifest` lists every file
+    written with its sha256:
     a second run changes nothing, a written file that no longer matches is
     refused unless `--force`, and `--check` verifies and writes nothing.
   - The tree's own revision (`--own`, assumed when --rev is meta.ini's
     rev_name): only the asset folders and the asset packs'
     lines are written; the config records, meta.ini and the name tables
-    are the tree's and the cache upgrade's (tools/cache_upgrade.py). Its
-    folders hold no `.revision` (the tree's walks must see them) and there
+    are the tree's and the cache upgrade's (tools/cache_upgrade.py). There
     is no manifest: a file already in `<kind>/<rev>/` that the unpack
     would write differently is the tree's text (curated names) and is
     kept, and listed, unless `--force`. `--changed-from CACHE` (an older
@@ -148,7 +150,9 @@ import subprocess
 import sys
 import zlib
 
+import content_layout
 import name_ids
+import world_lists
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -623,6 +627,19 @@ def first_seen(seen, gid, key):
     return hit[1] if hit else None
 
 
+# What stays in a world's configs/<rev>/: its tables (tools/check_old_paths.py's
+# TABLE); every other file of the unpack's configs is a record file of the dump.
+CONFIG_TABLE = re.compile(r"\.(bin|memberpack|order|pack)$")
+
+
+def record_home(rev, name):
+    """Where a file of a revision's config unpack goes: a table to
+    configs/<rev>/, a record file to the revision's dump."""
+    if CONFIG_TABLE.search(name):
+        return "configs/%s/%s" % (rev, name)
+    return "%s/%s" % (content_layout.unpack_dir(rev), name)
+
+
 def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, changed_from=None,
          replace=None, earlier_unpacked=None, curate=None, carry=None, folded=None,
          conflicts=None, curated_rec=None, accept_curated=False, force=False):
@@ -652,7 +669,6 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
     conflicts = [] if conflicts is None else conflicts
     out = {}
     group_of = {}          # a written file -> its group's unpack name
-    kind_dirs = set()
     report = []
     matched = set()
     refs = reference_tables(cache)
@@ -692,7 +708,6 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             die("%s: no unpack folder holds its groups" % pack_name)
         src_root = os.path.join(scratch, kind)
         src_groups = groups_of(rel_files(src_root))
-        kind_dirs.add(kind)
         index = int(m.group(1))
         file_ids = refs.get(index, {})
         # First seen: what an earlier revision already had, by its value (the
@@ -910,12 +925,13 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
                       " (%d naming another group's file of %s)"
                       % (pack_name, kind, reused + written, reused, kind, written, kind, rev,
                          folded_here, rev))
-    # The unpack's records, and its statements about them (configs/<rev>/
-    # all.<type>.order: the stored opcode order), into one folder. The tree's
-    # own revision's records are the tree's configs/, not this command's.
+    # The unpack's records: the revision's dump (content_layout.unpack_dir);
+    # its tables (the stored opcode orders, all.<type>.order) with the world's
+    # other tables in configs/<rev>/. The tree's own revision's records are
+    # the files its lists name, not this command's.
     for rel in ([] if own_rev else rel_files(os.path.join(scratch, "configs"))):
         dst = rel[len(rev) + 1:] if rel.startswith(rev + "/") else rel
-        out["configs/%s/%s" % (rev, dst)] = os.path.join(scratch, "configs", rel)
+        out[record_home(rev, dst)] = os.path.join(scratch, "configs", rel)
     # The unpack's statements beside its pack files (pack/<rev>/: each index's
     # <stem>.groups, 8_sprites.encoding, 12_clientscripts.long.vars,
     # 5_maps.xteas.json, the map keys), keyed by group id: copied as they are.
@@ -925,24 +941,18 @@ def plan(scratch, content, rev, cache, own_rev=False, earlier=None, seeds=None, 
             continue
         out["pack/%s/%s" % (rev, rel)] = os.path.join(pack_dir, rel)
     if own_rev:
-        # The tree's own revision: its folders are the ones the tree's walks
-        # read (no `.revision`), its meta.ini is the tree's, and its names are
-        # the tree's already (`--names`).
+        # The tree's own revision: its meta.ini is the tree's, and its names
+        # are the tree's already (`--names`).
         return out, report
     out["pack/%s/meta.ini" % rev] = os.path.join(scratch, "meta.ini")
-    # Each folder this revision writes is marked as the revision's own: no
-    # walk of the tree (cachepack's record roots, sscompile, the server
-    # pack's inputs, spawns) enters it, so another revision's build is the
-    # same with it there or not.
-    for top in sorted(kind_dirs | {"configs", "pack"}):
-        out["%s/%s/.revision" % (top, rev)] = ("%s\n" % rev).encode()
     if own:
         report.append("  names: %d group(s) named by the cache's own name hash" % len(own))
         for old, new in own.items():
             rename.setdefault(old, new)
     for rel in sorted(out):
         src = out[rel]
-        text_file = rel.startswith("configs/%s/" % rev) and not rel.endswith((".bin", ".memberpack"))
+        text_file = rel.startswith((content_layout.unpack_dir(rev) + "/", "configs/%s/" % rev)) \
+            and not rel.endswith((".bin", ".memberpack"))
         text_file = text_file or (rel.startswith(("interfaces/%s/" % rev, "scripts/%s/" % rev))
                                   and rel.endswith(TEXT_SUFFIXES))
         text_file = text_file or rel.startswith("pack/%s/3_interfaces" % rev) or \
@@ -1104,6 +1114,22 @@ def interface_blocks(if_path, compack_path):
     return out
 
 
+def tree_records(content, ty):
+    """{name: {key: value}} of the tree world's `ty` records: the files its
+    pack/<world>/<ty>.packsources names (no list: none)."""
+    world = name_ids.tree_rev(content)
+    if not os.path.isfile(os.path.join(content, "pack", world, ty + ".packsources")):
+        return {}
+    out = {}
+    for rel in world_lists.listed(content, world, ty):
+        recs = read_records(os.path.join(content, rel))
+        if ty == "seq":
+            seq_delays(os.path.join(content, rel), recs)
+        for name, rec in recs.items():
+            out.setdefault(name, rec)
+    return out
+
+
 def tree_names(scratch, content, rev, report):
     """{old name: new name}, qualified component names included."""
     rename = {}
@@ -1116,10 +1142,9 @@ def tree_names(scratch, content, rev, report):
         if not mine_ids or not tree_ids:
             continue
         mine = read_records(os.path.join(scratch, "configs", rev, "all.%s" % ty))
-        tree = read_records(os.path.join(content, "configs", name_ids.tree_rev(content), "all.%s" % ty))
+        tree = tree_records(content, ty)
         if ty == "seq":
             seq_delays(os.path.join(scratch, "configs", rev, "all.seq"), mine)
-            seq_delays(os.path.join(content, "configs", name_ids.tree_rev(content), "all.seq"), tree)
         count = 0
         for i, old in sorted(mine_ids.items()):
             new = tree_ids.get(i)

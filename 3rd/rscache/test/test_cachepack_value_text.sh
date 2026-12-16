@@ -34,12 +34,40 @@ if [ ! -x "$CP" ]; then
     echo "cachepack-value-text: FAILED — no cachepack at $CP (make -C tools cachepack)"
     exit 1
 fi
+
+# The fixture's files are one feature's (`t`) of the world osrs239, where the
+# layout puts them (scripts/<feature>/<world>/, tools/content_layout.py home());
+# the packer reads them because the world's lists name them, not because of
+# where they are. `cachepack unpack <rev> <cache>` writes its dump to
+# scripts/_unpack/<rev>/ (RSCache_TreeUnpackDir).
+HOME_T=scripts/t/osrs239
+DUMP=scripts/_unpack/osrs239
+
+# Every config type's list and script.packsources (cp_walk_content opens each):
+# `lists DIR FILE...` names each FILE (from DIR) in the list of its extension
+# (a .constant in script.packsources); every other list names nothing.
+lists() {
+    dir=$1
+    shift
+    mkdir -p "$dir/pack/osrs239"
+    for t in underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc \
+        hitsplat healthbar struct mapelement dbrow dbtable script; do
+        echo "// the fixture's $t files" >"$dir/pack/osrs239/$t.packsources"
+    done
+    for f in "$@"; do
+        ext=${f##*.}
+        [ "$ext" = constant ] && ext=script
+        echo "$f" >>"$dir/pack/osrs239/$ext.packsources"
+    done
+}
+
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
-    "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" "$TMP/re/configs/osrs239"
+mkdir -p "$TMP/tree/$HOME_T" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
+    "$TMP/un/pack/osrs239" "$TMP/re/$HOME_T"
 
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
+lists "$T" "$HOME_T/t.constant" "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
 printf '0=e_coord\n1=e_obj\n2=e_str\n3=e_bool\n4=e_comp\n5=e_empty\n6=e_varbit\n7=e_synth\n' \
     >"$T/pack/osrs239/enum.pack"
 printf '0=p_coord\n1=p_bool\n2=p_obj\n3=p_synth\n4=p_str\n5=p_dbrow\n' >"$T/pack/osrs239/param.pack"
@@ -53,11 +81,11 @@ printf '7=tone\n' >"$T/pack/osrs239/4_soundeffects.pack"
 printf '0=attack\n2=strength\n' >"$T/pack/osrs239/stat.pack"
 printf '5=toplevel\n' >"$T/pack/osrs239/3_interfaces.pack"
 printf '3=chat\n' >"$T/interfaces/toplevel.compack"
-cat >"$T/server/scripts/t/t.constant" <<'EOF'
+cat >"$T/$HOME_T/t.constant" <<'EOF'
 ^home = 0_50_50_1_1
 ^greeting = Hello there
 EOF
-cat >"$T/configs/osrs239/all.enum" <<'EOF'
+cat >"$T/$HOME_T/t.enum" <<'EOF'
 [e_coord]
 inputtype=int
 outputtype=coord
@@ -112,7 +140,7 @@ val=2,\^not a constant
 val=3,^greeting
 default=none
 EOF
-cat >"$T/configs/osrs239/all.param" <<'EOF'
+cat >"$T/$HOME_T/t.param" <<'EOF'
 [p_coord]
 type=coord
 typechar=default
@@ -155,7 +183,7 @@ typeid=74
 default=row_one
 autodisable=default
 EOF
-cat >"$T/configs/osrs239/all.struct" <<'EOF'
+cat >"$T/$HOME_T/t.struct" <<'EOF'
 [s_one]
 param=p_coord,0_50_50_2_3
 param=p_bool,no
@@ -165,7 +193,7 @@ param=p_str,a, b
 param=p_dbrow,null
 EOF
 # Built with printf: an editor would strip the trailing blank a heredoc line needs.
-printf 'val=4,ends in a blank\\ \n' >>"$T/configs/osrs239/all.enum"
+printf 'val=4,ends in a blank\\ \n' >>"$T/$HOME_T/t.enum"
 
 TYPES=enum,param,struct
 if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
@@ -175,18 +203,20 @@ if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
     exit 1
 fi
 
-cp -R "$T/pack" "$TMP/un/"
-"$CP" unpack --cache "$TMP/c1" --rev osrs239 --src "$TMP/un" --types "$TYPES" \
+# The id tables only: a list naming the fixture's files would make unpack refuse
+# to dump their records a second time.
+cp "$T"/pack/osrs239/*.pack "$TMP/un/pack/osrs239/"
+"$CP" unpack osrs239 "$TMP/c1" --src "$TMP/un" --types "$TYPES" \
     >"$TMP/un.log" 2>&1 || { echo "cachepack-value-text: FAILED — unpack"; cat "$TMP/un.log"; exit 1; }
 
 expect() {
-    if ! grep -qxF -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
+    if ! grep -qxF -- "$2" "$TMP/un/$DUMP/all.$1"; then
         echo "cachepack-value-text: FAILED — all.$1 lacks the line: $2"
         fail=1
     fi
 }
 refuse() {
-    if grep -q -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
+    if grep -q -- "$2" "$TMP/un/$DUMP/all.$1"; then
         echo "cachepack-value-text: FAILED — all.$1 still has: $2"
         fail=1
     fi
@@ -243,8 +273,13 @@ expect struct 'param=p_str,a, b'
 expect struct 'param=p_dbrow,null'
 
 # And the unpacked text packs to the same bytes: the grammar's fixed point.
-cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
-cp -R "$TMP/un/pack" "$TMP/re/"
+# The dump becomes the feature's files of a new tree, named by its lists.
+for t in enum param struct; do
+    cp "$TMP/un/$DUMP/all.$t" "$TMP/re/$HOME_T/t.$t"
+done
+mkdir -p "$TMP/re/pack/osrs239"
+cp "$TMP/un/pack/osrs239/"*.pack "$TMP/re/pack/osrs239/"
+lists "$TMP/re" "$HOME_T/t.enum" "$HOME_T/t.param" "$HOME_T/t.struct"
 mkdir -p "$TMP/re/interfaces"
 cp "$T/interfaces/"* "$TMP/re/interfaces/"
 if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
@@ -254,23 +289,24 @@ if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
     fail=1
 else
     rm -rf "$TMP/un2"
-    mkdir -p "$TMP/un2/configs/osrs239"
-    cp -R "$TMP/un/pack" "$TMP/un2/"
-    "$CP" unpack --cache "$TMP/c2" --rev osrs239 --src "$TMP/un2" --types "$TYPES" \
+    mkdir -p "$TMP/un2/pack/osrs239"
+    cp "$TMP/un/pack/osrs239/"*.pack "$TMP/un2/pack/osrs239/"
+    "$CP" unpack osrs239 "$TMP/c2" --src "$TMP/un2" --types "$TYPES" \
         >/dev/null 2>&1
     for t in enum param struct; do
-        if ! cmp -s "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t"; then
+        if ! cmp -s "$TMP/un/$DUMP/all.$t" "$TMP/un2/$DUMP/all.$t"; then
             echo "cachepack-value-text: FAILED — all.$t is not a fixed point of unpack -> pack"
-            diff "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t" | head -10
+            diff "$TMP/un/$DUMP/all.$t" "$TMP/un2/$DUMP/all.$t" | head -10
             fail=1
         fi
     done
 fi
 
 # The retired spellings are refused, not read: one spelling per field.
-mkdir -p "$TMP/old/configs/osrs239"
-cp -R "$T/pack" "$TMP/old/"
-cat >"$TMP/old/configs/osrs239/all.enum" <<'EOF'
+mkdir -p "$TMP/old/$HOME_T" "$TMP/old/pack/osrs239"
+cp "$T"/pack/osrs239/*.pack "$TMP/old/pack/osrs239/"
+lists "$TMP/old" "$HOME_T/t.enum"
+cat >"$TMP/old/$HOME_T/t.enum" <<'EOF'
 [e_str]
 inputtype=int
 outputtype=string

@@ -3,8 +3,8 @@
 -- switch both ways: the cast is absent until `::event halloween2026 on`, and
 -- the cast and the map's onion crate go again with `off`.
 --
--- The event is the torirs world's (server/scripts/torirs/halloween2026, read
--- only by pack/torirs) and RETIRED since 2026-11-18: this test runs against
+-- The event is the torirs world's (the seasonal/halloween2026 files that only
+-- pack/torirs's lists name) and RETIRED since 2026-11-18: this test runs against
 -- that world's pair (make -C src torirsserver-servcache-torirs). Last run
 -- 78/78, 882 ticks, against OpenRS2 #2772, whose cache no longer has the
 -- trick-or-treaters: they are the tree's own npcs 27410..27441.

@@ -36,10 +36,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "9813e5044"
 LEDGER_COMMIT = "30d5622731"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_theeyesofglouphrie/play/ledger.tsv"
+LEDGER = ("quests", "quest_theeyesofglouphrie", "play", "ledger.tsv")
 STEP = "enterCave"
 INTO_CAVE = ("goto-repairMachine", "goto-killCreature1", "goto-allDead")
 IN_CAVE = "2400,9820,0"
@@ -49,9 +50,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/theeyesofglouphrie.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     for step in INTO_CAVE:
         assert ("\t%s\tPASS\t" % step) in ledger, "the fixture ledger no longer carries %r" % step
     return lua, ledger

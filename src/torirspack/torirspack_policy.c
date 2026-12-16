@@ -448,8 +448,8 @@ read_sources(
             /* The retired form: folders whose `.spawn` files were walked. */
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                      "[sources] spawns names folders; the spawn files are the lines "
-                                     "of spawn.packsources beside the layout (run "
-                                     "tools/revconfig_lists.py convert, then make pack-revconfig-<world>)");
+                                     "of spawn.packsources beside the layout (name each spawn file "
+                                     "there, then make pack-revconfig-<world>)");
         else if( strcmp(value->key, "statements") == 0 )
         {
             /* cachepack's (cp_rev_open): the revision folder whose statements

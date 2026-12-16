@@ -40,12 +40,23 @@ import re
 import sys
 from pathlib import Path
 
-import config_text
+ROOT = Path(__file__).resolve().parent.parent
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+sys.path.insert(0, str(ROOT / "tools"))
+import config_text  # noqa: E402
+import server_scripts_stale  # noqa: E402  (the tree's world)
+import world_lists  # noqa: E402  (the world's files, by its lists)
 
-ROOT =Path(__file__).resolve().parent.parent
-PKG = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox"
-PUZZLES = PKG / "scripts/cox_puzzles.rs2"
-NPC_CONFIG = PKG / "configs/cox.npc"
+
+def listed(spec: str) -> Path:
+    """The one file of the tree's world's lists that `spec` names (its file
+    name after the folders it is in: tools/world_lists.py find())."""
+    world = server_scripts_stale.tree_world(CONTENT)
+    return Path(world_lists.path(str(CONTENT), world, spec))
+
+
+PUZZLES = listed("minigame_cox/cox_puzzles.rs2")
+NPC_CONFIG = listed("minigame_cox/cox.npc")
 
 TRIGGER = re.compile(r"^\[([a-z_0-9]+),([a-z_0-9]+)\]", re.M)
 NPC_HEADER = re.compile(r"^\[([a-z_0-9]+)\]", re.M)

@@ -49,10 +49,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "03d4ac076"
 LEDGER_COMMIT = "b52050c293"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_mortton/play/ledger.tsv"
+LEDGER = ("quests", "quest_mortton", "play", "ledger.tsv")
 TEST_ID = "mortton"
 NOT_DRIVEN = ("use207OnFlame", "use208OnRazmire", "use208OnUlsquire")
 FAMILY_DRIVEN = ("useOilOnFlame", "use207OnUlsquire")
@@ -64,9 +65,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/%s.lua" % TEST_ID],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     assert RAZMIRE in lua and ULSQUIRE in lua, "the fixture Lua no longer carries the two cures"
     for step in ("razmire.cure", "ulsquire.cure", "temple.sanctifyOil"):
         assert ("\t%s\tPASS\t" % step) in ledger, "the fixture ledger no longer carries %r" % step
@@ -202,7 +201,7 @@ NAMED_LUA = SCORP_LUA.replace('"catch.scorpiona"', '"catchOutpostScorpion"')
 NAMED_LEDGER = SCORP_LEDGER.replace("\tcatch.scorpiona\t", "\tcatchOutpostScorpion\t")
 COG_LUA_COMMIT = "5e3675055"
 COG_LEDGER_COMMIT = "6762eaf875"
-COG_LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/play/ledger.tsv"
+COG_LEDGER = ("quests", "quest_cog", "play", "ledger.tsv")
 
 
 def grade_id(test_id, lua, ledger_text):
@@ -224,9 +223,7 @@ def b66_cases():
     cog_lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                               COG_LUA_COMMIT + ":test/quests/cog.lua"],
                              capture_output=True, text=True, check=True).stdout
-    cog_ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                                 COG_LEDGER_COMMIT + ":" + COG_LEDGER],
-                                capture_output=True, text=True, check=True).stdout
+    cog_ledger = world_files.committed_evidence(COG_LEDGER_COMMIT, *COG_LEDGER)
     assert "\tenterBasement-black\tPASS\t" in cog_ledger and "beside ladder_from_cellar 2566,9642" in cog_ledger, \
         "the cog fixture ledger no longer carries row 39's landing"
 

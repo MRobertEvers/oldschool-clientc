@@ -3,7 +3,7 @@
  *
  * These two types were decode-only: `cachepack` carried `CP_TYPE_NO_ENCODER` for
  * them, so 16,712 dbrows and 247 dbtables exported as text that could never be
- * packed back — editing `configs/osrs243/all.dbrow` did nothing, silently. The decode had
+ * packed back — editing a dbrow record did nothing, silently. The decode had
  * been derived and validated; the column *packing* was left unverified, so no
  * encoder was written.
  *

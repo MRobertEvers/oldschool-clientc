@@ -431,8 +431,9 @@ struct CP_Names
      * is the table, key n >= 2 is column n-2 (see `keyed_gameval_name`). They are
      * held here rather than written to a file of their own because a column is not
      * separately addressable: it is a position in a table, so its name belongs
-     * beside the types it names, in `configs/osrs243/all.dbtable`'s `column=` lines and in
-     * every `all.dbrow` that fills it.
+     * beside the types it names, in its table's `column=` lines (a `.dbtable` file
+     * the world's dbtable.packsources names, or the dump's `all.dbtable`) and in
+     * every dbrow record that fills it.
      *
      * Not an `LC_Pack` keyed on `(table << 12) | (column << 4)`, which is how the
      * client addresses one and how `components` handles the analogous case: that
@@ -721,8 +722,9 @@ struct CP_Ctx
     /**
      * Previous revision's cache, opened for LC-style unpack diffs.
      *
-     * When set, unpack still rewrites `configs/osrs243/all.<type>` from the *new* cache
-     * (so the tree matches what the client ships) and additionally writes a
+     * When set, the flag form's whole-tree export (`unpack --cache`, into a scratch
+     * --src) still rewrites its `all.<type>` from the *new* cache (so the scratch
+     * tree matches what the client ships) and additionally writes a
      * review queue under `configs/_unpack/<rev_name>/`: new ids and `.merge`
      * files for records whose text changed. See cp_unpack.c.
      */
@@ -1462,7 +1464,8 @@ cp_resolve_category(
 
 /*
  * There is deliberately no `cp_emit_category`. The unpack writes the id, exactly
- * as `cp_npc.c` has always written `category=249`: `configs/osrs243/all.<type>` is the
+ * as `cp_npc.c` has always written `category=249`: an unpack's `all.<type>` (the
+ * dump, scripts/_unpack/<rev>/, or the flag form's whole-tree export) is the
  * machine export of the cache, and naming its values would make 8,407 lines of it
  * depend on a file the cache does not contain. Names are for what a human writes.
  */

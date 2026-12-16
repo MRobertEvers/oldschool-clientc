@@ -76,9 +76,9 @@ struct ContentNamespace
      * shape the cache actually has and a reader never has to know that "animset"
      * means index 0 or that "base" means the framemaps.
      *
-     * A namespace that lists the *records inside* one archive is a member index and
-     * lives beside what it indexes, as `configs/osrs243/all.<name>.compack`. See
-     * `cache_index`.
+     * A namespace that lists the *records inside* one archive is a member index: one
+     * table per world too, `pack/<world>/<name>.pack` (an interface's children are the
+     * exception, `interfaces/<name>.compack`). See `cache_index`.
      */
     char name[48];
     enum ContentNameAuthority names;
@@ -207,14 +207,12 @@ ContentRegister_ForPackFile(
     const char* filename);
 
 /**
- * Is `dir` a revision's own folder -- does it hold a `.revision` marker?
+ * Does `dir` hold a `.revision` marker?
  *
- * `configs/osrs1/`, `server/scripts/osrs1/`, `pack/osrs1/`, ... hold one
- * revision's files beside the tree's. Their names are that revision's and
- * collide with the tree's (`configs/osrs1/groups.pack` says `5=inv`), so no
- * walk of the tree enters one: a revision's pack names its folders as roots
- * instead (docs/PACK_REVCONFIG.md, "Nothing inherits"). Every walker of the
- * content tree asks this one function; the table of them is in that section.
+ * Only the compiler's folder walks still ask (ssc_build.c, ssc_symbols.c): they
+ * skip such a folder. A world's files are what its pack/<world>/*.packsources
+ * name and its revision is its inis' (`[sources] rev`), never a marker; this
+ * test goes with the last walk that asks it.
  */
 int
 ContentRegister_IsRevisionDir(const char* dir);

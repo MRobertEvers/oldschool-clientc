@@ -13,6 +13,11 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "content_assets.py")
+sys.path.insert(0, HERE)
+import content_layout  # noqa: E402
+
+# Where osrs1's config records go: its dump, named by no list.
+OSRS1_NPC_NAMES = content_layout.unpack_dir("osrs1") + "/all.npc.compack"
 
 # A dat2 cache, small: `groups` is {index: {group: (payload, file ids)}}.
 # Containers are stored uncompressed (or as `encrypt` asks), the reference
@@ -221,12 +226,14 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
-        for rel in ("configs/osrs1/all.npc.compack", "configs/osrs1/groups.pack",
+        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/groups.pack",
                     "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
-                    "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest",
-                    "sprites/osrs1/.revision", "pack/osrs1/.revision"):
+                    "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest"):
             self.assertTrue(self.exists(rel), rel)
         self.assertFalse(self.exists("pack/osrs1/2_configs.pack"))
+        # No folder is marked: a world's revision is its inis'.
+        marked = [d for d, _, files in os.walk(self.content) if ".revision" in files]
+        self.assertEqual(marked, [])
 
     def test_dedupe_against_the_earlier_revision(self):
         self.assertEqual(self.run_tool().returncode, 0)
@@ -252,9 +259,9 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs243/flower_0/0.bmp"), "green")
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=script_25 file("osrs1/script_25")\n')
-        # The tree's own revision: no `.revision`, no configs, no manifest,
+        # The tree's own revision: no dump, no configs, no manifest,
         # and nothing written at the top of <kind>/.
-        for rel in ("sprites/osrs243/.revision", "configs/osrs243", "pack/osrs243/assets.manifest",
+        for rel in (content_layout.unpack_dir("osrs243"), "configs/osrs243", "pack/osrs243/assets.manifest",
                     "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth"):
             self.assertFalse(self.exists(rel), rel)
 
@@ -439,15 +446,15 @@ class ContentAssets(unittest.TestCase):
 
     def test_refuses_edited(self):
         self.assertEqual(self.run_tool().returncode, 0)
-        with open(os.path.join(self.content, "configs/osrs1/all.npc.compack"), "a") as f:
+        with open(os.path.join(self.content, OSRS1_NPC_NAMES), "a") as f:
             f.write("1=edited\n")
         refused = self.run_tool()
         self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("edited   configs/osrs1/all.npc.compack", refused.stdout)
+        self.assertIn("edited   " + OSRS1_NPC_NAMES, refused.stdout)
         self.assertNotEqual(self.run_tool("osrs1", "--check").returncode, 0)
         forced = self.run_tool("osrs1", "--force")
         self.assertEqual(forced.returncode, 0, forced.stdout)
-        self.assertEqual(self.read("configs/osrs1/all.npc.compack"), "0=npc_0\n")
+        self.assertEqual(self.read(OSRS1_NPC_NAMES), "0=npc_0\n")
 
 
 class GroupKeys(unittest.TestCase):

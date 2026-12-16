@@ -40,7 +40,8 @@ for has no [apnpcN,<type>] / [apnpcN,_<category>] twin (column uncovered_ops).
 
 Gate (--gate): exit 1 on a HIT that the baseline (--baseline, default
 tools/quest_gate/npc_reach_audit_baseline.tsv; absent = empty) does not list. A baseline row is keyed by
-the spawn FILE (no line), the npc, the tile and the class, with a reason. A row no hit matches is STALE
+the spawn file's NAME (no folder, no line: the same wherever the world's list keeps it), the npc, the
+tile and the class, with a reason. A row no hit matches is STALE
 (printed, does not fail). --write-baseline <path> seeds one from the current hits. `make -C src
 check-npc-reach` runs the gate.
 
@@ -490,7 +491,7 @@ BASELINE_COLS = ("file", "npc", "tile", "class", "reason")
 
 def hit_key(row):
     lv, x, z = row["coord"]
-    return (row["source"].rsplit(":", 1)[0], row["npc"], "%d,%d,%d" % (x, z, lv), row["cls"])
+    return (la.source_name(row["source"]), row["npc"], "%d,%d,%d" % (x, z, lv), row["cls"])
 
 
 def load_baseline(path):

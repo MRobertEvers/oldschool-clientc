@@ -30,8 +30,34 @@ if [ -z "${CACHEPACK:-}" ] && ! make -s -C tools cachepack >/dev/null; then
     echo "cachepack-npc-recolall: FAILED — cachepack did not build"
     exit 1
 fi
+
+# The fixture's npc file is one feature's (`t`) of the world, where the layout
+# puts it (scripts/<feature>/<world>/, tools/content_layout.py home()); the
+# packer reads it because the world's npc.packsources names it.
+# `cachepack unpack <rev> <cache>` writes its dump to scripts/_unpack/<rev>/
+# (RSCache_TreeUnpackDir).
+HOME_T=scripts/t/$REV
+DUMP=scripts/_unpack/$REV
+
+# Every config type's list and script.packsources (cp_walk_content opens each):
+# `lists DIR FILE...` names each FILE (from DIR) in the list of its extension;
+# every other list names nothing.
+lists() {
+    dir=$1
+    shift
+    mkdir -p "$dir/pack/$REV"
+    for t in underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc \
+        hitsplat healthbar struct mapelement dbrow dbtable script; do
+        echo "// the fixture's $t files" >"$dir/pack/$REV/$t.packsources"
+    done
+    for f in "$@"; do
+        echo "$f" >>"$dir/pack/$REV/${f##*.}.packsources"
+    done
+}
+
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs/$REV" "$TMP/tree/pack/$REV" "$TMP/tree/server/scripts" "$TMP/un"
+mkdir -p "$TMP/tree/$HOME_T" "$TMP/tree/pack/$REV" "$TMP/un"
+lists "$TMP/tree" "$HOME_T/t.npc"
 
 # Every key of the type, `default` unless the block states it (the packer
 # refuses a record missing one).
@@ -60,7 +86,7 @@ printf '0=fairy_recolall\n1=fairy_plain\n' >"$TMP/tree/pack/$REV/npc.pack"
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8" "recolall=4660"
     block fairy_plain "name=Treasure fairy" "model1=2857" "size=1" "vislevel=0" \
         "recol1s=22753" "recol1d=43239" "recol2s=9447" "recol2d=8"
-} >"$TMP/tree/configs/$REV/all.npc"
+} >"$TMP/tree/$HOME_T/t.npc"
 
 if ! "$CP" pack --src "$TMP/tree" --out "$TMP/cache" --rev "$REV" --types npc \
     >"$TMP/pack.log" 2>&1; then
@@ -84,11 +110,13 @@ if [ "$fail" = 0 ]; then
         echo "ok: binary -> text -> binary, both records byte-identical"
     fi
 
-    mkdir -p "$TMP/un/configs/$REV" "$TMP/un/pack/$REV"
+    # The id table only: a list naming the fixture's file would make unpack
+    # refuse to dump its records a second time.
+    mkdir -p "$TMP/un/pack/$REV"
     cp "$TMP/tree/pack/$REV/npc.pack" "$TMP/un/pack/$REV/"
-    "$CP" unpack --cache "$TMP/cache" --rev "$REV" --src "$TMP/un" --types npc \
+    "$CP" unpack "$REV" "$TMP/cache" --src "$TMP/un" --types npc \
         >"$TMP/unpack.log" 2>&1
-    text="$TMP/un/configs/$REV/all.npc"
+    text="$TMP/un/$DUMP/all.npc"
     with=$(awk '/^\[/{b=$0} b=="[fairy_recolall]" && /^recolall=/' "$text")
     without=$(awk '/^\[/{b=$0} b=="[fairy_plain]" && /^recolall/' "$text")
     if [ "$with" = "recolall=4660" ]; then
@@ -105,9 +133,10 @@ if [ "$fail" = 0 ]; then
     fi
 
     # A block that leaves the key out is refused, and the refusal names it.
-    mkdir -p "$TMP/short/configs/$REV" "$TMP/short/pack/$REV" "$TMP/short/server/scripts"
+    mkdir -p "$TMP/short/$HOME_T" "$TMP/short/pack/$REV"
+    lists "$TMP/short" "$HOME_T/t.npc"
     cp "$TMP/tree/pack/$REV/npc.pack" "$TMP/short/pack/$REV/"
-    grep -v '^recolall=default$' "$TMP/tree/configs/$REV/all.npc" >"$TMP/short/configs/$REV/all.npc"
+    grep -v '^recolall=default$' "$TMP/tree/$HOME_T/t.npc" >"$TMP/short/$HOME_T/t.npc"
     if "$CP" pack --src "$TMP/short" --out "$TMP/short_cache" --rev "$REV" --types npc \
         >"$TMP/short.log" 2>&1; then
         echo "FAIL: a block with no recolall line packed"

@@ -98,13 +98,13 @@ RSCache_PackSourcesRead(
         if( strstr(p, " -> ") )
             return packsources_fail(out, file, why, why_size,
                                     "%s:%d: `%s` swaps one file for another; a pack's sources name every "
-                                    "file, the copy in place of the original (run tools/revconfig_lists.py "
-                                    "convert)",
+                                    "file, the copy in place of the original (write one line per file "
+                                    "instead)",
                                     list, number, p);
         if( p[n - 1] == '/' || p[n - 1] == '\\' )
             return packsources_fail(out, file, why, why_size,
-                                    "%s:%d: \"%s\" names a folder; a pack's sources name every file (run "
-                                    "tools/revconfig_lists.py convert)",
+                                    "%s:%d: \"%s\" names a folder; a pack's sources name every file (write "
+                                    "one line per file instead)",
                                     list, number, p);
         for( t = 0; t < tail_count && !packsources_ends_with(p, n, tails[t]); t++ )
             ;

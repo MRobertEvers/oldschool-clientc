@@ -1196,7 +1196,7 @@ run_sources_sequence(void)
             printf("  refused: %.*s\n", (int)result->diagnostics_length, result->diagnostics);
             CHECK(memmem_text(result->diagnostics, result->diagnostics_length, refused[r].said));
             CHECK(r == 2 ||
-                  memmem_text(result->diagnostics, result->diagnostics_length, "revconfig_lists.py convert"));
+                  memmem_text(result->diagnostics, result->diagnostics_length, "one line per file instead"));
             SSC_ServiceResultRelease(result);
         }
         write_text(list_dir, "varp.packsources", "// no varps\n");

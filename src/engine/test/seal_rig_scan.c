@@ -18,12 +18,12 @@
  * whatever it is called.
  *
  * Prints, for every model given, its label sets, then every candidate sequence
- * ranked by coverage. Sequences come from the frame ids in the content tree's
- * all.seq (the frame file itself carries the framemap id), so no config-group
- * decode is needed here.
+ * ranked by coverage. Sequences come from the frame ids of the osrs243 world's
+ * seq records, the files its pack/osrs243/seq.packsources names (the frame file
+ * itself carries the framemap id), so no config-group decode is needed here.
  *
  *   make -C src test-seal-rig
- *   ./src/build/seal_rig_scan <cache-dir> <all.seq> <model-id>[,<model-id>...]
+ *   ./src/build/seal_rig_scan <cache-dir> <content-dir> <model-id>[,<model-id>...]
  */
 
 #include "datatypes/dat2_framemap.h"
@@ -32,13 +32,14 @@
 #include "dat2disk.h"
 #include "filelist.h"
 #include "rscache.h"
+#include "rscache_packsources.h"
 #include "revisions/revisions.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define MAX_SEQS 16384
+#define MAX_SEQS 32768
 #define LABELS 256
 
 struct SeqInfo
@@ -58,11 +59,14 @@ struct SeqInfo
 static struct SeqInfo g_seqs[MAX_SEQS];
 static int g_seq_count;
 
-/* all.seq is the exported config: `[name]` then `frame=<id>,<delay>` lines. The
- * frame id packs the archive group in its high 16 bits and the file in its low
- * 16, which is all that is needed to reach the framemap. */
+/* The world whose seq records are read: the files its seq list names. */
+#define SEAL_RIG_WORLD "osrs243"
+
+/* A seq record file: `[name]` then `frame=<id>,<delay>` lines. The frame id
+ * packs the archive group in its high 16 bits and the file in its low 16, which
+ * is all that is needed to reach the framemap. */
 static void
-load_seqs(char const* path)
+load_seq_file(char const* path)
 {
     FILE* f = fopen(path, "rb");
     char line[512];
@@ -103,6 +107,30 @@ load_seqs(char const* path)
         }
     }
     fclose(f);
+}
+
+/* Every file of the world's seq list. */
+static void
+load_seqs(char const* content)
+{
+    static const char* const tails[] = { ".seq" };
+    struct RSCache_PackSources list;
+    char list_path[1024];
+    char path[1024];
+    char why[512];
+
+    snprintf(list_path, sizeof(list_path), "%s/pack/%s/seq.packsources", content, SEAL_RIG_WORLD);
+    if( !RSCache_PackSourcesRead(list_path, tails, 1, &list, why, sizeof(why)) )
+    {
+        fprintf(stderr, "seal_rig_scan: %s\n", why);
+        exit(1);
+    }
+    for( int i = 0; i < list.count; i++ )
+    {
+        snprintf(path, sizeof(path), "%s/%s", content, list.paths[i]);
+        load_seq_file(path);
+    }
+    RSCache_PackSourcesFree(&list);
 }
 
 /* Resolve one sequence's framemap and record every label its groups drive. */
@@ -372,7 +400,7 @@ main(int argc, char** argv)
 {
     struct RSCache_Dat2Disk* disk;
     char const* cache_dir = argc > 1 ? argv[1] : "cache.osrs239";
-    char const* seq_path = argc > 2 ? argv[2] : "OSRS-Content/osrs-content/configs/osrs243/all.seq";
+    char const* content = argc > 2 ? argv[2] : "OSRS-Content/osrs-content";
     char const* models = argc > 3 ? argv[3] : "33033,33035,33037,33039,33040,33034,33038";
     char const* p;
 
@@ -392,8 +420,9 @@ main(int argc, char** argv)
         RSCache_Dat2DiskSetProfile(disk, &profile);
     }
 
-    load_seqs(seq_path);
-    printf("seal_rig_scan: %d sequences from %s\n", g_seq_count, seq_path);
+    load_seqs(content);
+    printf("seal_rig_scan: %d sequences from %s/pack/%s/seq.packsources\n", g_seq_count, content,
+           SEAL_RIG_WORLD);
     for( int i = 0; i < g_seq_count; i++ )
         resolve_seq(disk, &g_seqs[i]);
     {

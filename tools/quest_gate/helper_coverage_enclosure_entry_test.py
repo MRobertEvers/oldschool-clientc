@@ -46,10 +46,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "8f3c5b544"
 LEDGER_COMMIT = "b6c144c108"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_taleoftherighteous/play/ledger.tsv"
+LEDGER = ("quests", "quest_taleoftherighteous", "play", "ledger.tsv")
 TEST_ID = "taleoftherighteous"
 STEPS = ("talkToPhileasAgain", "returnToPhileasTent")
 AGAIN, RETURN = "goto-talkToPhileasAgain", "returnToPhileasTent"
@@ -61,9 +62,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/%s.lua" % TEST_ID],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     for step in (AGAIN, RETURN):
         assert ("\t%s\tPASS\t" % step) in ledger, "the fixture ledger no longer carries %r" % step
     return lua, ledger

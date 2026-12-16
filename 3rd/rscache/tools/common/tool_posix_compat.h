@@ -43,7 +43,8 @@
  *
  * The stream is locked once per line and read with _getc_nolock: msvcrt's
  * fgetc takes and drops the stream's lock on every byte, and the record files
- * this reads are large (configs/osrs243/all.loc is 89 MB), so per-byte locking
+ * this reads are large (a cache's whole loc dump, scripts/_unpack/osrs243/all.loc,
+ * is about 89 MB), so per-byte locking
  * was 6% of a `torirspack build` of the torirs pair on Windows (2026-12-13:
  * 1.6 s against 0.24 s to read all.loc byte by byte).
  */

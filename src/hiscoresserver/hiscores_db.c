@@ -20,7 +20,7 @@
 #include <time.h>
 
 #define HISCORES_SCHEMA_VERSION 2
-/* configs/osrs243/all.varp varp_qp, as a save's [varps] names it; as a save written
+/* The varp record varp_qp, as a save's [varps] names it; as a save written
  * before var names lost their ids spelled it (port/renames.compack carries
  * `varp varp101_qp=varp_qp` (pack-names: old spelling), which the server follows and this reader does
  * not load); and as a save from before names numbered it. */
@@ -1006,7 +1006,7 @@ struct ImportFields
 };
 
 /* Whether a save's `[varps]` key is the quest-point varp. A save names a varp
- * by its full spelling, exactly as configs/osrs243/all.varp has it (`varp_qp`), and
+ * by its full spelling, exactly as its varp record has it (`varp_qp`), and
  * a load matches only that (docs/PACK_REVCONFIG.md, "Names, not ids, on
  * disk"), or a spelling the rename table maps to it: the one rename that
  * reaches this varp is `varp101_qp` (pack-names: old spelling), the spelling before ids left var names,

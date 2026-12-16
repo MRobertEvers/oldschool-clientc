@@ -33,9 +33,9 @@ level-1 floor flag carries the bridge bit (2) acts on level L-1 (the Slepe basem
 Burrow's cave exit stand on bridged tiles; read raw, their way out was invisible).
 
 Gate (--gate): exit 1 when a landing is a HIT -- POCKET, or SOLID with "no step-off" -- that
-tools/quest_gate/landing_audit_baseline.tsv does not list. A baseline row is keyed by the source FILE
-(no line number), the symbol, the tile and the class, so an edit elsewhere in the file does not
-unbaseline it; each row carries the reason it is not fixed (a mid-course hop the next obstacle takes,
+tools/quest_gate/landing_audit_baseline.tsv does not list. A baseline row is keyed by the source file's
+NAME (no folder, no line number: the same wherever the world's list keeps the file), the symbol, the
+tile and the class, so an edit elsewhere in the file, or a move of it, does not unbaseline it; each row carries the reason it is not fixed (a mid-course hop the next obstacle takes,
 a landing another agent owns, ...). A baseline row no hit matches any more is printed as STALE --
 delete it -- but does not fail the gate (the list only shrinks). `make -C src check-landings`.
 
@@ -654,9 +654,15 @@ def is_hit(row):
     return row["cls"] == "POCKET" or (row["cls"] == "SOLID" and "no step-off" in row["note"])
 
 
+def source_name(source):
+    """A hit's file as a baseline keys it: the file name of `path:line`, without its folders (the
+    world's lists say where a file is; its place is no part of what was triaged)."""
+    return os.path.basename(source.rsplit(":", 1)[0])
+
+
 def hit_key(row):
     lv, x, z = row["coord"]
-    return (row["source"].rsplit(":", 1)[0], row["symbol"], "%d,%d,%d" % (x, z, lv), row["cls"])
+    return (source_name(row["source"]), row["symbol"], "%d,%d,%d" % (x, z, lv), row["cls"])
 
 
 def load_baseline(path):

@@ -1,5 +1,5 @@
 /*
- * packfile — patch LostCity `content/pack/<type>.pack` id registries.
+ * packfile — patch a world's id tables, `pack/<world>/<type>.pack`.
  *
  * A pack file is the id authority for a LostCity build: nothing in the content
  * tree carries a number, so `52=inferno_zuk` in `npc.pack` is the only thing
@@ -12,13 +12,16 @@
  * a hole, idempotent by name) for the packs that tool does not touch — obj,
  * inv, param, script, varp and the rest — and can validate every pack in a tree.
  *
- *   ./packfile <content_dir> list npc zuk
- *   ./packfile <content_dir> add obj inferno_cape --apply
- *   ./packfile <content_dir> add texture 60=inferno_lava --apply
- *   ./packfile <content_dir> rename npc old_name new_name --apply
- *   ./packfile <content_dir> remove obj inferno_cape --apply
- *   ./packfile <content_dir> patch ports/inferno_ids.ini --apply
- *   ./packfile <content_dir> check
+ *   ./packfile <content_dir> osrs243 list npc zuk
+ *   ./packfile <content_dir> osrs243 add obj inferno_cape --apply
+ *   ./packfile <content_dir> osrs243 add texture 60=inferno_lava --apply
+ *   ./packfile <content_dir> osrs243 rename npc old_name new_name --apply
+ *   ./packfile <content_dir> osrs243 remove obj inferno_cape --apply
+ *   ./packfile <content_dir> osrs243 patch ports/inferno_ids.ini --apply
+ *   ./packfile <content_dir> osrs243 check
+ *
+ * A world's tables are its own (never shared between worlds), so the world is
+ * always named: the tool edits `<content_dir>/pack/<world>/` and nothing else.
  *
  * Dry run by default, like every other tool here: without `--apply` the change
  * list is printed and nothing is written.
@@ -40,14 +43,15 @@ usage(const char* argv0)
     fprintf(
         stderr,
         "Usage:\n"
-        "  %s <content_dir> list   <type> [substring]\n"
-        "  %s <content_dir> add    <type> <name|id=name>...   [--apply]\n"
-        "  %s <content_dir> remove <type> <name|id>...        [--apply]\n"
-        "  %s <content_dir> rename <type> <old> <new>         [--apply]\n"
-        "  %s <content_dir> patch  <file.ini>                 [--apply]\n"
-        "  %s <content_dir> check  [type]...\n"
+        "  %s <content_dir> <world> list   <type> [substring]\n"
+        "  %s <content_dir> <world> add    <type> <name|id=name>...   [--apply]\n"
+        "  %s <content_dir> <world> remove <type> <name|id>...        [--apply]\n"
+        "  %s <content_dir> <world> rename <type> <old> <new>         [--apply]\n"
+        "  %s <content_dir> <world> patch  <file.ini>                 [--apply]\n"
+        "  %s <content_dir> <world> check  [type]...\n"
         "\n"
-        "  <type>     pack basename, e.g. npc for pack/osrs243/npc.pack\n"
+        "  <world>    a folder of <content_dir>/pack/: its tables are the ones edited\n"
+        "  <type>     table basename, e.g. npc for pack/<world>/npc.pack\n"
         "  add        appends at the next id past the highest listed one, and is\n"
         "             idempotent: a name already listed keeps the id it has. The\n"
         "             id=name form binds an explicit id and refuses an id in use\n"
@@ -130,26 +134,22 @@ struct pack_edit
 };
 
 /*
- * Where a namespace's index lives, probed rather than assumed.
+ * Where a namespace's table lives: `<tables_dir>/<type>.pack`, the world's own
+ * (`pack/<world>/npc.pack` names the npc records, `pack/<world>/7_models.pack`
+ * the archives of a cache index). Every table of a world is in that one folder.
  *
- * There are two levels and they are in different directories:
- * `pack/7_models.pack` names the archives of a cache index, while
- * `pack/osrs243/npc.pack` names the records inside one archive. This tool used
- * to build `pack/<type>.pack` unconditionally — which for a config type meant
- * `packfile <tree> add npc foo --apply` would *create* a brand new `pack/npc.pack`
- * shadowing the real index, seeded from nothing.
- *
- * So: take whichever exists. If neither does, say so and write nothing — this
- * tool edits an index, and inventing one at a guessed path is how the shadow got
- * made. Returns 0 when there is nothing to edit.
+ * A table that does not exist is not made: this tool edits a table, and
+ * inventing one at a guessed path is how a shadow of the real one was once made
+ * (`add npc foo` created a `pack/npc.pack` seeded from nothing). Returns 0 when
+ * there is nothing to edit.
  */
 static int
-pack_path(char* dst, size_t cap, const char* content_dir, const char* type)
+pack_path(char* dst, size_t cap, const char* tables_dir, const char* type)
 {
     char candidate[1024];
     FILE* probe;
 
-    snprintf(candidate, sizeof(candidate), "%s/configs/osrs243/all.%s.compack", content_dir, type);
+    snprintf(candidate, sizeof(candidate), "%s/%s.pack", tables_dir, type);
     probe = fopen(candidate, "rb");
     if( probe )
     {
@@ -157,30 +157,19 @@ pack_path(char* dst, size_t cap, const char* content_dir, const char* type)
         snprintf(dst, cap, "%s", candidate);
         return 1;
     }
-    snprintf(candidate, sizeof(candidate), "%s/pack/%s.pack", content_dir, type);
-    probe = fopen(candidate, "rb");
-    if( probe )
-    {
-        fclose(probe);
-        snprintf(dst, cap, "%s", candidate);
-        return 1;
-    }
-    fprintf(stderr,
-            "packfile: no index for `%s` — looked for %s/configs/osrs243/all.%s.compack and "
-            "%s/pack/%s.pack\n",
-            type, content_dir, type, content_dir, type);
+    fprintf(stderr, "packfile: no table for `%s` — %s does not exist\n", type, candidate);
     return 0;
 }
 
 static int
 pack_edit_open(
     struct pack_edit* edit,
-    const char* content_dir,
+    const char* tables_dir,
     const char* type,
     int allow_missing)
 {
     memset(edit, 0, sizeof(*edit));
-    if( !pack_path(edit->path, sizeof(edit->path), content_dir, type) )
+    if( !pack_path(edit->path, sizeof(edit->path), tables_dir, type) )
         return 0;
     return lc_pack_load(&edit->pack, edit->path, type, allow_missing);
 }
@@ -367,7 +356,7 @@ op_rename(
  */
 static int
 check_pack(
-    const char* content_dir,
+    const char* tables_dir,
     const char* type,
     int* out_entries)
 {
@@ -376,7 +365,7 @@ check_pack(
 
     /* `check` reports rather than edits, so a namespace with no index is a line
      * of output, not an error. pack_path already printed which paths it tried. */
-    if( !pack_path(path, sizeof(path), content_dir, type) )
+    if( !pack_path(path, sizeof(path), tables_dir, type) )
     {
         printf("  %-10s (no file)\n", type);
         return 0;
@@ -499,7 +488,7 @@ check_pack(
 
 static int
 run_patch(
-    const char* content_dir,
+    const char* tables_dir,
     const char* patch_path,
     int apply,
     struct changes* log)
@@ -570,7 +559,7 @@ run_patch(
                 ok = 0;
                 break;
             }
-            if( !pack_edit_open(&edits[edit_count], content_dir, type, 1) )
+            if( !pack_edit_open(&edits[edit_count], tables_dir, type, 1) )
             {
                 ok = 0;
                 break;
@@ -679,7 +668,32 @@ main(int argc, char** argv)
         return 2;
     }
 
-    const char* content_dir = positional[0];
+    /* `<content_dir> <world>` become the world's tables folder; the rest of the
+     * arguments are read as `<tables_dir> <command> ...` from here on. */
+    if( positional_count < 3 )
+    {
+        usage(argv[0]);
+        return 2;
+    }
+    char world_tables[1024];
+    struct stat tables_stat;
+    if( positional[1][0] == '\0' || strchr(positional[1], '/') )
+    {
+        fprintf(stderr, "packfile: `%s` is not a world (a folder name of pack/)\n", positional[1]);
+        return 2;
+    }
+    snprintf(world_tables, sizeof(world_tables), "%s/pack/%s", positional[0], positional[1]);
+    if( stat(world_tables, &tables_stat) != 0 || !S_ISDIR(tables_stat.st_mode) )
+    {
+        fprintf(stderr, "packfile: no world `%s`: %s is not a folder\n", positional[1], world_tables);
+        return 2;
+    }
+    positional[1] = world_tables;
+    for( int i = 1; i < positional_count; i++ )
+        positional[i - 1] = positional[i];
+    positional_count--;
+
+    const char* tables_dir = positional[0];
     const char* command = positional[1];
 
     struct changes log;
@@ -693,14 +707,14 @@ main(int argc, char** argv)
         if( positional_count > 2 )
         {
             for( int i = 2; i < positional_count; i++ )
-                problems += check_pack(content_dir, positional[i], &entries);
+                problems += check_pack(tables_dir, positional[i], &entries);
         }
         else
         {
             for( size_t i = 0; i < sizeof(known_types) / sizeof(known_types[0]); i++ )
-                problems += check_pack(content_dir, known_types[i], &entries);
+                problems += check_pack(tables_dir, known_types[i], &entries);
         }
-        printf("\n%s: %d problems\n", content_dir, problems);
+        printf("\n%s: %d problems\n", tables_dir, problems);
         return problems ? 1 : 0;
     }
 
@@ -711,7 +725,7 @@ main(int argc, char** argv)
             usage(argv[0]);
             return 2;
         }
-        if( !run_patch(content_dir, positional[2], apply, &log) )
+        if( !run_patch(tables_dir, positional[2], apply, &log) )
             status = 1;
     }
     else if( strcmp(command, "list") == 0 )
@@ -722,7 +736,7 @@ main(int argc, char** argv)
             return 2;
         }
         struct pack_edit edit;
-        if( !pack_edit_open(&edit, content_dir, positional[2], 0) )
+        if( !pack_edit_open(&edit, tables_dir, positional[2], 0) )
             return 1;
         const char* filter = positional_count > 3 ? positional[3] : NULL;
         int shown = 0;
@@ -749,7 +763,7 @@ main(int argc, char** argv)
         struct pack_edit edit;
         /* `add` may be the line that creates the pack; the others need it to
          * already hold what they are being asked to change. */
-        if( !pack_edit_open(&edit, content_dir, positional[2], strcmp(command, "add") == 0) )
+        if( !pack_edit_open(&edit, tables_dir, positional[2], strcmp(command, "add") == 0) )
             return 1;
 
         if( strcmp(command, "rename") == 0 )

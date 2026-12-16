@@ -2505,7 +2505,8 @@ cs2_seed_pack_names(
  * Varc names, split by kind. A varc is int or string only by which opcodes the
  * scripts use on it — the cache's varc config has no field for it — so
  * `%chatout_readpos` cannot be compiled until the tree says which. It says so in
- * `configs/osrs243/all.varc` with `type=string` (the default is int), the way a
+ * the varc's record (a `.varc` file the world's varc.packsources names) with
+ * `type=string` (the default is int), the way a
  * RuneScript varc declaration does; cp_pack_varc accepts the key and encodes
  * nothing for it.
  */

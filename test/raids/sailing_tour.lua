@@ -1,6 +1,6 @@
 -- sailing_tour: the Sailing flows a player drives, one after the other, on
--- one account. Content: OSRS-Content/osrs-content/server/scripts/osrs243/sailing/
--- (boat_selection, boat_gangplank, boat_customisation, boat_crew,
+-- one account. Content: the osrs243 world's sailing scripts
+-- (pack/osrs243/script.packsources names them: boat_selection, boat_gangplank, boat_customisation, boat_crew,
 -- boat_facilities, boat_sidepanel) and quest_pandemonium's Junior Jim.
 --
 --   1. buy      Junior Jim (the Pandemonium's shipwright) sells a skiff; the
@@ -31,7 +31,7 @@
 --               delivered at the ledger table for the task's xp. Every gust
 --               met under way is trimmed at the mast.
 --
--- The part tables are generated from configs/osrs243/all.dbrow (sailing_boat_skiff's
+-- The part tables are generated from the osrs243 world's dbrow records (sailing_boat_skiff's
 -- keel/hull/sail/steering options and its seven hotspot rows; schematic-gated
 -- parts left out) -- cache data, not hand numbers. `xp` is the whole
 -- Construction xp a self-build grants: sailing/scripts/boat_build_xp.rs2's
@@ -91,7 +91,7 @@ local function hotspot_varbit(hotspot)
     return string.format("varb%d_sailing_boat_1_hotspot_%d", 19273 + hotspot, hotspot)
 end
 
--- The docks (configs/osrs243/all.dbrow sailing_dock_*: dock_id) and their planks.
+-- The docks (the osrs243 world's dbrow records sailing_dock_*: dock_id) and their planks.
 local DOCKS = {
     pandemonium = { id = 1, plank = "sailing_gangplank_the_pandemonium", berth = { 3074, 2984 } },
     port_sarim = { id = 0, plank = "sailing_gangplank_port_sarim", berth = { 3057, 3189 } },

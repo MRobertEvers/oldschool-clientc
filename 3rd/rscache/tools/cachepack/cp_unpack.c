@@ -43,7 +43,8 @@
  * LostCity's Unpack.ts compares the new cache against the previous built pack and
  * writes only deltas under `scripts/_unpack/<rev>/`. Here the equivalent is:
  *
- *   - always rewrite `configs/osrs243/all.<type>` from the *new* cache (tree matches bytes)
+ *   - the flag form (`unpack --cache`, a scratch --src) always rewrites its
+ *     whole-tree export's `all.<type>` from the *new* cache (tree matches bytes)
  *   - when `--compare` is set, also write under `configs/_unpack/<rev_name>/`:
  *       all.<type>         ids present only in the new cache
  *       all.<type>.merge   ids whose unpacked text differs (new block, then old)

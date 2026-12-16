@@ -179,7 +179,7 @@ rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 #
 # `test/digests/<type>.digests` is `<id>=<crc32>` over the bytes `pack` would
 # write, snapshotted while the packer's output is still a pure function of
-# `configs/osrs243/all.<type>`. Once a server overlay is merged in before encoding, the
+# the revision's record text. Once a server overlay is merged in before encoding, the
 # only way to show an *unoverlaid* record did not move is a snapshot taken before
 # the merge existed — one captured afterwards proves nothing.
 #

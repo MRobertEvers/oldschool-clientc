@@ -2,9 +2,10 @@
 #
 # dbtable / dbrow text: the authored grammar, both directions.
 #
-# `configs/osrs239/all.dbtable` and `all.dbrow` are written and read in LostCity's grammar
-# (`column=` / `default=`, `table=` / `data=`), the one the authored tree and the
-# game server already use. Two bars:
+# A world's `.dbtable` and `.dbrow` files (the ones pack/<world>/dbtable.packsources
+# and dbrow.packsources name) and unpack's dump of them are written and read in
+# LostCity's grammar (`column=` / `default=`, `table=` / `data=`), the one the
+# authored tree and the game server already use. Two bars:
 #
 #   synthetic  a hand-written tree exercising what the cache needs and LostCity
 #              never wrote -- an ABSENT hole in the column numbering, a comma in a
@@ -29,16 +30,44 @@ if [ ! -x "$CP" ]; then
     echo "cachepack-db-text: FAILED — no cachepack at $CP (make -C tools cachepack)"
     exit 1
 fi
+
+# The fixture's files are one feature's (`t`) of the world osrs239, where the
+# layout puts them (scripts/<feature>/<world>/, tools/content_layout.py home());
+# the packer reads them because the world's lists name them, not because of
+# where they are. `cachepack unpack <rev> <cache>` writes its dump to
+# scripts/_unpack/<rev>/ (RSCache_TreeUnpackDir).
+HOME_T=scripts/t/osrs239
+DUMP=scripts/_unpack/osrs239
+
+# Every config type's list and script.packsources (cp_walk_content opens each):
+# `lists DIR FILE...` names each FILE (from DIR) in the list of its extension
+# (a .constant in script.packsources); every other list names nothing.
+lists() {
+    dir=$1
+    shift
+    mkdir -p "$dir/pack/osrs239"
+    for t in underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc \
+        hitsplat healthbar struct mapelement dbrow dbtable script; do
+        echo "// the fixture's $t files" >"$dir/pack/osrs239/$t.packsources"
+    done
+    for f in "$@"; do
+        ext=${f##*.}
+        [ "$ext" = constant ] && ext=script
+        echo "$f" >>"$dir/pack/osrs239/$ext.packsources"
+    done
+}
+
 rm -rf "$TMP"
-mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" \
-    "$TMP/un/pack/osrs239" "$TMP/re/configs/osrs239" "$TMP/re/pack/osrs239"
+mkdir -p "$TMP/tree/$HOME_T" "$TMP/tree/pack/osrs239" "$TMP/un/pack/osrs239" "$TMP/re/$HOME_T" \
+    "$TMP/re/pack/osrs239"
 
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
+lists "$T" "$HOME_T/t.dbtable" "$HOME_T/t.dbrow" "$HOME_T/t.constant"
 printf '0=t_test\n' >"$T/pack/osrs239/dbtable.pack"
 printf '0=r_one\n1=r_two\n' >"$T/pack/osrs239/dbrow.pack"
 printf '0=coins\n1=bones\n' >"$T/pack/osrs239/obj.pack"
-cat >"$T/configs/osrs239/all.dbtable" <<'EOF'
+cat >"$T/$HOME_T/t.dbtable" <<'EOF'
 [t_test]
 column=id,int
 column=hole,ABSENT
@@ -48,7 +77,7 @@ column=thing,obj,string,LIST
 column=flag,boolean
 default=flag,true
 EOF
-cat >"$T/configs/osrs239/all.dbrow" <<'EOF'
+cat >"$T/$HOME_T/t.dbrow" <<'EOF'
 [r_one]
 table=t_test
 data=id,7  // a trailing comment the server's line cleaner drops
@@ -65,8 +94,8 @@ data=text,\^not a constant,-1
 data=flag,true
 EOF
 # Built with printf: an editor would strip the trailing blank a heredoc line needs.
-printf 'data=thing,bones,ends in blanks\\ \\ \n' >>"$T/configs/osrs239/all.dbrow"
-printf '^answer = 42 // the constant\n' >"$T/server/scripts/t/t.constant"
+printf 'data=thing,bones,ends in blanks\\ \\ \n' >>"$T/$HOME_T/t.dbrow"
+printf '^answer = 42 // the constant\n' >"$T/$HOME_T/t.constant"
 
 if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
         >"$TMP/pack1.log" 2>&1; then
@@ -75,14 +104,16 @@ if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types dbtable,dbrow \
     exit 1
 fi
 
+# The id tables only: a list naming the fixture's files would make unpack refuse
+# to dump their records a second time.
 cp "$T"/pack/osrs239/*.pack "$TMP/un/pack/osrs239/"
-"$CP" unpack --cache "$TMP/c1" --rev osrs239 --src "$TMP/un" --types dbtable,dbrow \
+"$CP" unpack osrs239 "$TMP/c1" --src "$TMP/un" --types dbtable,dbrow \
     >"$TMP/un.log" 2>&1 || { echo "cachepack-db-text: FAILED — unpack"; cat "$TMP/un.log"; exit 1; }
 
 # The cache carries no column names (a gameval table does), so they come back
 # as col<N>; the values are what is checked.
 expect() {
-    if ! grep -qxF -- "$2" "$TMP/un/configs/osrs239/all.$1"; then
+    if ! grep -qxF -- "$2" "$TMP/un/$DUMP/all.$1"; then
         echo "cachepack-db-text: FAILED — all.$1 lacks the line: $2"
         fail=1
     fi
@@ -101,7 +132,10 @@ expect dbrow 'data=col4,bones,ends in blanks\ \ '
 expect dbrow 'data=col5,false'
 
 # And the unpacked text packs to the same bytes: the grammar's fixed point.
-cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
+# The dump becomes the feature's files of a new tree, named by its lists.
+cp "$TMP/un/$DUMP/all.dbtable" "$TMP/re/$HOME_T/t.dbtable"
+cp "$TMP/un/$DUMP/all.dbrow" "$TMP/re/$HOME_T/t.dbrow"
+lists "$TMP/re" "$HOME_T/t.dbtable" "$HOME_T/t.dbrow"
 cp "$TMP/un/pack/osrs239/"*.pack "$TMP/re/pack/osrs239/"
 if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types dbtable,dbrow \
         >"$TMP/pack2.log" 2>&1; then
@@ -110,14 +144,14 @@ if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types dbtable,db
     fail=1
 else
     rm -rf "$TMP/un2"
-    mkdir -p "$TMP/un2/configs/osrs239" "$TMP/un2/pack/osrs239"
+    mkdir -p "$TMP/un2/pack/osrs239"
     cp "$TMP/un/pack/osrs239/"*.pack "$TMP/un2/pack/osrs239/"
-    "$CP" unpack --cache "$TMP/c2" --rev osrs239 --src "$TMP/un2" --types dbtable,dbrow \
+    "$CP" unpack osrs239 "$TMP/c2" --src "$TMP/un2" --types dbtable,dbrow \
         >/dev/null 2>&1
     for t in dbtable dbrow; do
-        if ! cmp -s "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t"; then
+        if ! cmp -s "$TMP/un/$DUMP/all.$t" "$TMP/un2/$DUMP/all.$t"; then
             echo "cachepack-db-text: FAILED — all.$t is not a fixed point of unpack -> pack"
-            diff "$TMP/un/configs/osrs239/all.$t" "$TMP/un2/configs/osrs239/all.$t" | head -10
+            diff "$TMP/un/$DUMP/all.$t" "$TMP/un2/$DUMP/all.$t" | head -10
             fail=1
         fi
     done
