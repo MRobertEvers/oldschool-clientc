@@ -64,9 +64,10 @@ import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import organize_records as orec  # noqa: E402
+import organize_layout as layout  # noqa: E402
 
 REV = "osrs243"
-UNPACK = "_unpack"
+UNPACK = layout.UNPACK
 BATCH = 250
 HOLDOUT_PER_BATCH = 6
 TRUST_PCT = 0.90
@@ -191,7 +192,7 @@ class Tree:
 
     def __init__(self, content, rev):
         self.content, self.rev = content, rev
-        self.root = "server/scripts/%s/" % rev
+        self.root = layout.rev_root(rev)
         self.types = []
         self.blocks = collections.defaultdict(list)   # (t, n) -> [(path, keys)]
         self.homes = collections.defaultdict(set)     # (t, n) -> {home path}
@@ -819,11 +820,11 @@ def lostcity_table(tree, g, t, n):
     `_unpack`), every identity kit in scripts/player/configs/{man,woman}.idk by
     the body part (0-6 man, 7-13 woman). Our homes need configs/."""
     if t in ("overlay", "underlay") and g.place.get((t, n)):
-        return "lostcity_floors", "floors", "configs/%s.%s" % (t, t)
+        return "lostcity_floors", "floors", layout.home_file(t, t)
     if t == "idk":
         bp = (tree.keys(t, n).get("bodypart") or ["0"])[0]
         part = int(bp) if bp.lstrip("-").isdigit() else 0
-        return "lostcity_idk", "player", "configs/%s.idk" % ("woman" if part >= 7 else "man")
+        return "lostcity_idk", "player", layout.home_file("woman" if part >= 7 else "man", "idk")
     return None
 
 
@@ -1049,9 +1050,9 @@ def default_file(tree, folder, t, cache={}):
     leaf = re.sub(r"^(area|quest|game|minigame|skill|boss|interface)_", "", full) or folder
     have = cache.get((folder, t), {})
     for stem in (leaf, full):
-        if "configs/%s.%s" % (stem, t) in have:
-            return "configs/%s.%s" % (stem, t)
-    return "configs/%s.%s" % (leaf, t)
+        if layout.home_file(stem, t) in have:
+            return layout.home_file(stem, t)
+    return layout.home_file(leaf, t)
 
 
 def build(args):
@@ -1071,7 +1072,7 @@ def build(args):
         # tree. (A `<type>_<id>` name is no name: ids are not stable across
         # revisions; osrs1's npc 6 is a Woman, osrs243's an aberrant spectre.)
         other = load_resolved(args.namesake)
-        oroot = "server/scripts/%s/" % args.namesake_rev
+        oroot = layout.rev_root(args.namesake_rev)
         for k in target:
             v = other.get(k)
             if v and not nameless(*k) and v[1].startswith(oroot):
@@ -1404,18 +1405,18 @@ def taxonomy(args):
     """taxonomy.md from a resolved table (the folders as they will be, not as
     an old tree had them): the preface of the previous taxonomy, then one row
     per folder: records by type and its biggest files."""
-    root = "server/scripts/%s/" % args.rev
     folders = collections.defaultdict(collections.Counter)
     files = collections.defaultdict(collections.Counter)
     with open(args.resolved, encoding="utf-8") as f:
         next(f)
         for line in f:
             t, _, n, h, src = line.rstrip("\n").split("\t")
-            if not h.startswith(root) or "/configs/" not in h[len(root):]:
+            split = layout.split_home(args.rev, h)
+            if not split:
                 continue
-            folder, rel = h[len(root):].split("/configs/", 1)
+            folder, hfile = split
             folders[folder][t] += 1
-            files[folder]["configs/" + rel] += 1
+            files[folder][hfile] += 1
     for p in glob.glob(os.path.join(args.mapping, "reconcile", "folders*.tsv")):
         with open(p, encoding="utf-8") as f:
             next(f)

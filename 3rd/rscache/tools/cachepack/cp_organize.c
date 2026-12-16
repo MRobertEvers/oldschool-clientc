@@ -1534,9 +1534,9 @@ organize_type(
     if( T.type->flags & CP_TYPE_NO_ENCODER )
         return 1;
     T.fields = cp_ctx_fields(ctx, type_id);
-    snprintf(T.rev_root, sizeof(T.rev_root), "server/scripts/%s/", ctx->rev_name);
+    cp_layout_rev_root(T.rev_root, sizeof(T.rev_root), ctx->rev_name);
     snprintf(cfg_prefix, sizeof(cfg_prefix), "%s/configs/%s/", ctx->srcdir, ctx->rev_name);
-    snprintf(srv_prefix, sizeof(srv_prefix), "%s/server/scripts/%s/", ctx->srcdir, ctx->rev_name);
+    snprintf(srv_prefix, sizeof(srv_prefix), "%s/%s", ctx->srcdir, T.rev_root);
 
     found_count = cp_walk_find(&ctx->walk, T.type->name, found, ORG_MAX_FILES);
     T.files = calloc((size_t)found_count + 1, sizeof(*T.files));
@@ -1554,7 +1554,7 @@ organize_type(
         f->rel = found[i] + src_length + 1;
         f->index = i;
         snprintf(cache_a, sizeof(cache_a), "configs/%s/all.%s", ctx->rev_name, T.type->name);
-        snprintf(cache_b, sizeof(cache_b), "server/scripts/%s/_unpack/all.%s", ctx->rev_name, T.type->name);
+        cp_layout_dump_file(cache_b, sizeof(cache_b), ctx->rev_name, T.type->name);
         f->cache = strcmp(f->rel, cache_a) == 0 || strcmp(f->rel, cache_b) == 0;
         push_str(&written->listed[type_id], &written->listed_count[type_id], f->rel);
     }
@@ -1817,7 +1817,7 @@ organize_type(
         {
             char rel[300];
 
-            snprintf(rel, sizeof(rel), "server/scripts/%s/_unpack/all.%s", ctx->rev_name, T.type->name);
+            cp_layout_dump_file(rel, sizeof(rel), ctx->rev_name, T.type->name);
             outfile_add(outset_get(&outs, rel), r);
             outset_get(&outs, rel)->unpack = 1;
             T.to_unpack++;
@@ -1930,11 +1930,11 @@ organize_type(
             }
             else if( o->existing < 0 )
             {
-                const char* folder = o->rel + strlen(T.rev_root);
-                const char* cut = strstr(folder, "/configs/");
+                int length;
+                const char* folder = cp_layout_home_folder(o->rel, ctx->rev_name, &length);
 
-                fprintf(out, "// The %s records of %.*s (%s).\n\n", T.type->name,
-                        cut ? (int)(cut - folder) : (int)strlen(folder), folder, ctx->rev_name);
+                fprintf(out, "// The %s records of %.*s (%s).\n\n", T.type->name, length, folder,
+                        ctx->rev_name);
                 g_report.new_files++;
             }
             for( int j = 0; j < o->count; j++ )
@@ -2187,7 +2187,7 @@ list_revision_files(
     if( !in )
         return -1;
     snprintf(cfg, sizeof(cfg), "configs/%s/", ctx->rev_name);
-    snprintf(srv, sizeof(srv), "server/scripts/%s/", ctx->rev_name);
+    cp_layout_rev_root(srv, sizeof(srv), ctx->rev_name);
     while( fgets(line, sizeof(line), in) )
     {
         const char* s;

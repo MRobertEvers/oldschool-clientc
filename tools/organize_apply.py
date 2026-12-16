@@ -65,6 +65,8 @@ import glob
 import os
 import re
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import organize_layout as layout  # noqa: E402
 
 COMMENT = ("//", ";", "#")
 GENERATED = re.compile(r"(\.generated\.|/examine\.[a-z]+$)")
@@ -77,7 +79,7 @@ ROUNDS = ((1, 0, 40, "overrides.tsv"), (2, 41, 50, "overrides2.tsv"), (3, 51, 49
 FOLLOW = re.compile(r"^=([a-z]+):(.+)$")
 RULE2_FILES = ("rules_unpack.tsv", "rules_lostcity_tables.tsv", "rules_unused.tsv")
 UNUSED = "=unused"
-UNPACK = "_unpack"
+UNPACK = layout.UNPACK
 HOME_FILE = re.compile(r"^configs/([\w.-]+/)*[\w-]+(\.[\w-]+)*\.[a-z]+$")
 
 
@@ -139,7 +141,7 @@ class Revision:
         self.folders = set()  # folders under server/scripts/<rev>/ (relative to it)
         self.examined = {}    # type -> {name}: stated by an examine.<type> file (its text is data)
         pack = os.path.join(content, "pack", rev)
-        root = "server/scripts/%s/" % rev
+        root = layout.rev_root(rev)
         export_dir = "configs/%s/" % rev
         for lst in sorted(glob.glob(os.path.join(pack, "*.packsources"))):
             t = os.path.basename(lst)[:-len(".packsources")]
@@ -149,7 +151,7 @@ class Revision:
             self.cache[t], self.feature[t], self.generated[t] = [], {}, {}
             for p in read_list(lst):
                 path = os.path.join(content, p)
-                dump = p == root + "%s/all.%s" % (UNPACK, t)
+                dump = p == layout.dump_path(rev, t)
                 if p == export_dir + "all." + t or dump:
                     self.cache[t] += [n for n, _ in headers(path)]
                     continue
@@ -275,7 +277,7 @@ def spelling_only(old, canon):
 def folder_renames(rev, mp, lines, path):
     """Each tree folder under a spelling the table renames: old, canonical,
     the records resolved into it, the script files it holds."""
-    root = "server/scripts/%s/" % rev.rev
+    root = layout.rev_root(rev.rev)
     count = collections.Counter()
     for _, _, _, home, _ in lines:
         if home.startswith(root):
@@ -311,7 +313,7 @@ def is_aspect(path, root):
 
 def resolve(rev, mp):
     """(lines [(type, id, name, home, source)], problems [sentence], notes Counter)."""
-    root = "server/scripts/%s/" % rev.rev
+    root = layout.rev_root(rev.rev)
     out, problems = [], list(mp.problems)
     notes = collections.Counter()
     used_override = set()
@@ -331,7 +333,7 @@ def resolve(rev, mp):
         if folder in kept:
             notes["mapping home in %s kept in the tree's %s (spelling only)" % (folder, kept[folder])] += 1
             folder = kept[folder]
-        return folder, root + folder + "/" + hfile
+        return folder, layout.home_path(rev.rev, folder, hfile)
 
     def valid(folder, hfile, where):
         """A mapping line names a folder and `configs/<stem>.<type>`; one that
@@ -427,7 +429,8 @@ def resolve(rev, mp):
                 # Its examine text is authored data the dump does not hold:
                 # a family home, as fallback.py's rule (3) gives one.
                 folder = "npc" if t == "npc" else "general"
-                home, source = root + "%s/configs/%s.%s" % (folder, family(name), t), "fallback:examine"
+                home, source = layout.home_path(rev.rev, folder, layout.home_file(family(name), t)), \
+                    "fallback:examine"
             out.append([t, rid, name, home, source])
             feats[key] = feat
     # The follows, once every other record is resolved (a chain is followed
