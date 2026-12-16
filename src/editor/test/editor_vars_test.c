@@ -6,8 +6,8 @@
  * Names: varp<id>_<name> / varb<id>_<name> are coined and read back, and a
  * name is never prefixed twice. The bit map, the overlap check, the free-range
  * search and the new-varbit commands on a small index, the commands applied
- * to a CFG document. Then the real tree: every varbit in configs/osrs243/all.varbit
- * and the server overlays is read, every basevar resolves, a known varp's map
+ * to a CFG document. Then the real tree: every varbit in the files the
+ * revision's varbit list names is read, every basevar resolves, a known varp's map
  * is right, an overlay field beats the cache's, and the overlap pairs the
  * cache really has are counted and listed (they are the cache's, so they are
  * reported, not failed).
@@ -231,13 +231,13 @@ list_pair(
             b->endbit);
 }
 
-/** The record headers ("[name]" at a line's start) in configs/osrs243/all.varbit,
- *  counted without the editor's reader; -1 when the file will not open. */
+/** The record headers ("[name]" at a line's start) in the files the
+ *  revision's varbit list names, counted without the editor's reader; -1
+ *  when the list will not open. */
 static int
 count_varbit_headers(const char* content_dir)
 {
-    /* Every file the revision's varbit list names (the dump and the homes,
-     * once organized; the export before). */
+    /* Every file the revision's varbit list names (its home files). */
     char list_path[1024];
     char line[1024];
     FILE* list;

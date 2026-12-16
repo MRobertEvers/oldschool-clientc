@@ -197,24 +197,21 @@ edp_ensure_record(
  * editor and the encounter builder. The server's catalog sources are exactly
  * the files the open revconfig's lists name (editor_records.h), in merge order.
  *
- *   base     the file of the record's base block (a CACHE source: the
- *            revision's export today, its home or the dump once organized;
- *            on a world its own copy over the revision's), opened by the plain
- *            key "<type>:<name>"; "" when no file states it yet
- *   overlays every other source under server/scripts, a path below it, with
- *            the line of its header
+ *   base     the file of the record's base block: the first source in
+ *            merge order, opened by the plain key "<type>:<name>"; "" when
+ *            no file states it yet
+ *   overlays every other source under scripts/, its path from the content
+ *            root, with the line of its header, ranked by
+ *            Editor_CfgLayerRank (generated before authored)
  *   own      1 when the record needs the editor's own overlay
- *            (<root>/edited/<name>/configs/<name>.<type>) to write a server
- *            field to: no authored overlay states it, and its base is the
- *            export or a world's configs file (a record stated WHOLE in a home
- *            or the dump is edited in that one block: base_whole)
+ *            (scripts/edited/<name>/<world>/<name>.<type>) to write a server
+ *            field to: no authored overlay states it, and it has overlays or
+ *            no base (a record stated WHOLE in its base alone is edited in
+ *            that one block: base_whole)
  */
 struct EdpRecordLayers
 {
     char base[EDITOR_DOC_KEY_MAX];
-    /** On a world, its own record file (outside the script tree) that states
-     *  it: the base, when it is in the world's place. */
-    char world_file[EDITOR_DOC_KEY_MAX];
     /** On a world, the base's file is in another world's place: a save
      *  writes the world a file of its own (Editor_WorldFileInPlace). */
     int base_elsewhere;
@@ -222,10 +219,17 @@ struct EdpRecordLayers
     int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
     int overlay_count;
     int own;
-    /** The base states the record WHOLE (a home, the dump, a world's copy of
-     *  a revision file): edits may be written there (base_writable). */
+    /** The base states the record WHOLE (no overlay is listed over it):
+     *  edits may be written there (base_writable). */
     int base_whole;
 };
+
+/** The worlds this window knows (the active world and the tree's revision,
+ *  as the editor server said them): what a path's world is read against
+ *  when a panel asks Editor_WorldFileInPlace. */
+struct Editor_WorldFileWorlds;
+void
+edp_known_worlds(struct Editor_WorldFileWorlds* out);
 
 /** Fill `out` from `record` (status OK) for config type `type`, at most
  *  `max_overlays` overlays (the own one included when `own`). */
@@ -265,7 +269,7 @@ edp_ensure_doc_async(
  *
  * The record-edit path the Palette's Recolour takes: the record's CFG
  * document ("<type>:<name>"; on a world, a cache record's key is the world's
- * copy of it, configs/<world>/<name>.<type>, read from the revision's block
+ * copy of it, scripts/<npc|general>/<world>/<name>.<type>, read from the revision's block
  * until it exists), one CFG_FIELD command, one undo step. */
 
 /** Field `key` of record `type`:`name` to `value`: 1 applied, 0 it reads so

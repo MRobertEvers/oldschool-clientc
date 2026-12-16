@@ -16,7 +16,7 @@
  *   conflicts  a hand-authored trigger makes the subject read-only
  *   splices    text diffs cut into TEXT_SPLICEs apply and undo exactly
  *   shell      multiloc/multinpc: 1-based, -1 hidden, last default; every
- *              real shell in all.loc / all.npc parses to no-op commands;
+ *              real shell in the loc / npc records parses to no-op commands;
  *              edits apply and undo byte-exact through Editor_CmdApply
  *   preview    STATE_VAR_PREVIEW encoding
  *   authority  regenerate / save / undo / detach through an embedded
@@ -41,6 +41,7 @@
  * rest is content-free.
  */
 #include "editor/test/editor_test_lists.h"
+#include "rscache_packsources.h"
 #include "editor/builder/builder_chat.h"
 #include "editor/test/editor_test_text.h"
 #include "platform/launch_sessions.h"
@@ -118,9 +119,12 @@ test_var_name(
     return 0;
 }
 
+/** A fixture tree's meta.ini: its revision and its one world. */
+static const char k_meta_ini[] = "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n";
+
 static int g_checks;
 static int g_failed;
-/** The content dir holds configs/osrs243/all.loc (OSRS-Content is checked out). */
+/** The content dir holds the osrs243 world's loc list (OSRS-Content is checked out). */
 static int g_have_content;
 
 static void
@@ -682,9 +686,9 @@ test_conflicts(void)
     struct Builder_Model* model = model_new();
     struct Builder_Issues issues;
     struct Builder_ExistingTrigger rows[] = {
-        { "oploc1,viking_crate", "server/scripts/osrs243/areas/area_rellekka/scripts/rellekka.rs2" },
-        { "oploc2,viking_crate", "server/scripts/edited/viking_crate/scripts/viking_crate.rs2" },
-        { "oploc1,viking_crate_2", "server/scripts/osrs243/areas/x.rs2" },
+        { "oploc1,viking_crate", "scripts/areas/area_rellekka/osrs243/rellekka.rs2" },
+        { "oploc2,viking_crate", "scripts/edited/viking_crate/torirs/viking_crate.rs2" },
+        { "oploc1,viking_crate_2", "scripts/areas/area_x/osrs243/x.rs2" },
     };
 
     fixture_loc(model);
@@ -856,9 +860,12 @@ shell_sweep(
     struct Editor_Doc* doc)
 {
     char path[1024];
+    char list[1024];
+    char why[256];
     size_t size;
     char* text;
     struct Editor_CfgFile file;
+    struct RSCache_PackSources sources;
     int shells = 0;
     int noop_ok = 0;
     int resolve_ok = 1;
@@ -866,12 +873,19 @@ shell_sweep(
     int edits_ok = 0;
     char what[160];
     const char* type = subject == BUILDER_SUBJECT_NPC ? "npc" : "loc";
+    const char* const tails[1] = { subject == BUILDER_SUBJECT_NPC ? ".npc" : ".loc" };
 
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s", content, type);
+    /* The records are where the world's list names them (read-only). */
+    snprintf(list, sizeof(list), "%s/pack/osrs243/%s.packsources", content, type);
+    memset(&sources, 0, sizeof(sources));
+    check(RSCache_PackSourcesRead(list, tails, 1, &sources, why, sizeof(why)) && sources.count > 0,
+          "the osrs243 world's <loc|npc> list reads");
+    for( int s = 0; s < sources.count; s++ )
+    {
+    snprintf(path, sizeof(path), "%s/%s", content, sources.paths[s]);
     text = slurp(path, &size);
-    check(text != NULL, "all.<loc|npc> reads (read-only)");
     if( !text )
-        return;
+        continue;
     Editor_CfgFileIndex(&file, text, size);
     for( int b = 0; b < file.block_count; b++ )
     {
@@ -932,18 +946,20 @@ shell_sweep(
                 edits_ok++;
         }
     }
-    snprintf(what, sizeof(what), "all.%s: %d shells, each reads back to no commands (%d did)", type,
-             shells, noop_ok);
-    check(shells > 100 && noop_ok == shells, what);
-    snprintf(what, sizeof(what), "all.%s: every shell resolves values the way the client does", type);
-    check(resolve_ok, what);
-    snprintf(what, sizeof(what), "all.%s: %d sampled edits apply and undo byte-exact (%d did)", type, edits,
-             edits_ok);
-    check(edits > 0 && edits_ok == edits, what);
-    printf("  shell sweep all.%s: %d shells, %d no-op, %d edits round-tripped\n", type, shells, noop_ok,
-           edits_ok);
     Editor_CfgFileFree(&file);
     free(text);
+    }
+    RSCache_PackSourcesFree(&sources);
+    snprintf(what, sizeof(what), "the %s records: %d shells, each reads back to no commands (%d did)", type,
+             shells, noop_ok);
+    check(shells > 100 && noop_ok == shells, what);
+    snprintf(what, sizeof(what), "the %s records: every shell resolves values the way the client does", type);
+    check(resolve_ok, what);
+    snprintf(what, sizeof(what), "the %s records: %d sampled edits apply and undo byte-exact (%d did)", type, edits,
+             edits_ok);
+    check(edits > 0 && edits_ok == edits, what);
+    printf("  shell sweep of the %s records: %d shells, %d no-op, %d edits round-tripped\n", type, shells, noop_ok,
+           edits_ok);
 }
 
 static void
@@ -1013,7 +1029,7 @@ test_shell(const char* content)
         shell_sweep(content, BUILDER_SUBJECT_NPC, doc);
     }
     else
-        printf("  shell: the sweep over all.loc / all.npc skipped (no content tree at %s)\n", content);
+        printf("  shell: the sweep over the loc / npc records skipped (no content tree at %s)\n", content);
     Editor_DocFree(doc);
     free(doc);
 }
@@ -1221,7 +1237,7 @@ fake_triggers(
     if( strcmp(subject, "taken_npc") == 0 )
     {
         snprintf(out->names[0], sizeof(out->names[0]), "%s", "opnpc1,taken_npc");
-        snprintf(out->files[0], sizeof(out->files[0]), "%s", "server/scripts/osrs243/areas/a.rs2");
+        snprintf(out->files[0], sizeof(out->files[0]), "%s", "scripts/areas/area_a/osrs243/a.rs2");
         out->rows[0].name = out->names[0];
         out->rows[0].file = out->files[0];
         out->count = 1;
@@ -1484,17 +1500,16 @@ test_authority(const char* tmp)
     snprintf(content, sizeof(content), "%s/content", tmp);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/server/scripts", content);
-    mkdir_p(path);
-    /* The tree's records are its revision's, configs/<rev>/ (meta.ini). */
-    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
+    /* The tree's records are its revision's, in its place of a feature
+     * (scripts/general/osrs243/), named by its lists. */
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243", content);
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/meta.ini", content);
-    spit(path, "[cache]\nrev_name = osrs243\n", 27);
+    spit(path, k_meta_ini, sizeof(k_meta_ini) - 1);
     {
-        static const char k_all_loc[] = "// all.loc (test)\n\n[ed_other]\nname=Other\n\n"
+        static const char k_all_loc[] = "// ed_test.loc (test)\n\n[ed_other]\nname=Other\n\n"
                                         "[ed_test_crate]\nname=Crate\nop1=Search\nop2=hidden\n\n";
-        snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", content);
+        snprintf(path, sizeof(path), "%s/scripts/general/osrs243/ed_test.loc", content);
         spit(path, k_all_loc, sizeof(k_all_loc) - 1);
     }
     /* Its record lists (editor/editor_records.h). */
@@ -1531,19 +1546,20 @@ test_authority(const char* tmp)
 
     Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
     {
-        /* The files are under the server root of the world being edited: on
-         * torirs, torirs's own folder (the one it compiles); never the bare
-         * server/scripts/edited. The longest subject fits under the longest
-         * root (a world's name of EDITOR_WORLD_NAME_LEN_MAX), every file. */
+        /* The files are in the place of the world being edited: on torirs,
+         * torirs's folder of the feature edited/<subject>. The longest
+         * subject fits in the longest world's place (a world's name of
+         * EDITOR_WORLD_NAME_LEN_MAX), every file. */
         char world_key[EDITOR_DOC_KEY_MAX];
         char longest[BUILDER_SUBJECT_MAX];
         char longest_root[EDITOR_HOST_SERVER_ROOT_MAX];
         char want[EDITOR_DOC_KEY_MAX + 64];
         int fits = 1;
         check(Builder_FileKey("torirs", BUILDER_SUBJECT_NPC, "hans", BUILDER_FILE_SCRIPT, world_key, sizeof(world_key))
-                  && strcmp(world_key, "rs2:torirs/edited/hans/scripts/hans.rs2") == 0,
-              "a builder's script on a world is in the world's folder");
-        check(strncmp(key, "rs2:osrs243/edited/", 19) == 0, "...and on the tree, in its revision's folder");
+                  && strcmp(world_key, "rs2:scripts/edited/hans/torirs/hans.rs2") == 0,
+              "a builder's script on a world is in the world's place");
+        snprintf(want, sizeof(want), "rs2:scripts/edited/%s/osrs243/%s.rs2", model->name, model->name);
+        check(strcmp(key, want) == 0, "...and on the tree, in its revision's place");
         memset(longest, 'a', sizeof(longest) - 1);
         longest[sizeof(longest) - 1] = '\0';
         memset(longest_root, 'w', sizeof(longest_root) - 1);
@@ -1554,7 +1570,7 @@ test_authority(const char* tmp)
                 sizeof(world_key));
         check(fits && Builder_NameValid(longest), "the longest subject's keys fit under a 40-character root");
         Builder_FileKey(longest_root, BUILDER_SUBJECT_NPC, longest, BUILDER_FILE_MODEL, world_key, sizeof(world_key));
-        snprintf(want, sizeof(want), "rs2:%s/edited/%s/%s.interaction", longest_root, longest, longest);
+        snprintf(want, sizeof(want), "rs2:scripts/edited/%s/%s/%s.interaction", longest, longest_root, longest);
         check(strcmp(world_key, want) == 0, "...whole: no byte of the root or the subject is cut");
     }
     text = mirror_text(&mirror, key, &length);
@@ -1583,8 +1599,7 @@ test_authority(const char* tmp)
     }
 
     /* Nothing is on disk before Save; Save writes all four files. */
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/edited/%s/scripts/%s.rs2", content, model->name,
-             model->name);
+    snprintf(path, sizeof(path), "%s/scripts/edited/%s/osrs243/%s.rs2", content, model->name, model->name);
     disk = slurp(path, &disk_size);
     check(disk == NULL, "nothing is written before a save");
     free(disk);
@@ -1597,10 +1612,9 @@ test_authority(const char* tmp)
     Builder_FileKey("osrs243", BUILDER_SUBJECT_NPC, model->name, BUILDER_FILE_SCRIPT, key, sizeof(key));
     text = mirror_text(&mirror, key, &length);
     check(disk && disk_size == length && memcmp(disk, text, length) == 0,
-          "Save writes the script under server/scripts/<rev>/edited/<subject>/scripts/ (the tree's revision)");
+          "Save writes the script in scripts/edited/<subject>/<rev>/ (the tree's revision)");
     free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/edited/%s/%s.interaction", content, model->name,
-             model->name);
+    snprintf(path, sizeof(path), "%s/scripts/edited/%s/osrs243/%s.interaction", content, model->name, model->name);
     disk = slurp(path, &disk_size);
     check(disk && disk_size > 0, "...and the model beside it");
     free(disk);
@@ -2272,7 +2286,7 @@ fake_movement(
         Editor_NpcWaypointFormat(&g_fake_route[i], value, sizeof(value));
         (void)Editor_NpcMovementRead(out, key, value);
     }
-    snprintf(target, target_size, "areas/area_lumbridge/configs/lumbridge.npc");
+    snprintf(target, target_size, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc");
     return 1;
 }
 
@@ -2417,7 +2431,7 @@ test_movement_panel(void)
           "the Movement tab holds the three patrol rows as a route");
     check(route.legs[0] == 4 && route.legs[1] == -1 && route.legs[2] == -1,
           "legs: 4 steps, then NO PATH across the wall both ways");
-    check(strcmp(route.target, "areas/area_lumbridge/configs/lumbridge.npc") == 0, "the write target is the authored file");
+    check(strcmp(route.target, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0, "the write target is the authored file");
     check(route.effective->lap_pause == 10 && route.effective->unused_wanderrange,
           "the lap carries the pause; wanderrange 5 is dead data");
     {
@@ -2527,13 +2541,10 @@ test_graph_panel(const char* tmp)
     snprintf(content, sizeof(content), "%s/content_graph", tmp);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/server/scripts", content);
-    mkdir_p(path);
-    /* The tree's records are its revision's, configs/<rev>/ (meta.ini). */
-    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
+    snprintf(path, sizeof(path), "%s/scripts", content);
     mkdir_p(path);
     snprintf(path, sizeof(path), "%s/meta.ini", content);
-    spit(path, "[cache]\nrev_name = osrs243\n", 27);
+    spit(path, k_meta_ini, sizeof(k_meta_ini) - 1);
     memset(&host, 0, sizeof(host));
     check(Editor_HostOpenMapEdEmbed(&host, content, NULL) == 1, "the embedded authority opens the graph's tree");
     memset(&mirror, 0, sizeof(mirror));
@@ -2937,9 +2948,9 @@ test_graph_panel(const char* tmp)
               "...and returns at once, with nothing compiled in the window");
         check(Builder_PanelCheck(&ui, BUILDER_PANEL_NPC) == 0 && g_job_sends == 1 && strstr(view.status, "refused"),
               "a second Check while the first runs is refused");
-        g_job_lines[0] = "check: staging server/scripts (copied 3, dropped 0, kept 40)";
-        g_job_lines[1] = "osrs243/edited/graph_npc/scripts/graph_npc.rs2:12: unknown command `mes2`";
-        g_job_lines[2] = "areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes3`";
+        g_job_lines[0] = "check: staged (copied 3, dropped 0, kept 40)";
+        g_job_lines[1] = "scripts/edited/graph_npc/osrs243/graph_npc.rs2:12: unknown command `mes2`";
+        g_job_lines[2] = "scripts/areas/area_lumbridge/osrs243/hans.rs2:19: unknown command `mes3`";
         g_job_line_count = 3;
         panel->tick(&ui, panel->self);
         Builder_PanelInspect(&ui, BUILDER_PANEL_NPC, &view);
@@ -2982,12 +2993,12 @@ put_model(
     Builder_IssuesClear(&issues);
     Builder_BufInit(&buf);
     Builder_EmitScript(model, &buf, &issues);
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_SCRIPT, path, sizeof(path));
+    Builder_FilePath("osrs243", model->subject, model->name, BUILDER_FILE_SCRIPT, path, sizeof(path));
     check(Builder_SscPut(ssc, path, Builder_BufText(&buf), buf.length), "the generated script is staged");
     Builder_BufFree(&buf);
     Builder_BufInit(&buf);
     Builder_EmitConfig(model, &buf, &issues);
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_CONFIG, path, sizeof(path));
+    Builder_FilePath("osrs243", model->subject, model->name, BUILDER_FILE_CONFIG, path, sizeof(path));
     Builder_SscPut(ssc, path, Builder_BufText(&buf), buf.length);
     Builder_BufFree(&buf);
 }
@@ -3056,7 +3067,7 @@ fixture_compile_loc(
     static const char* const k_candidates[] = { "viking_crate", "digcrate1", "digcrate2" };
     char scripts[1200];
 
-    snprintf(scripts, sizeof(scripts), "%s/server/scripts", content);
+    snprintf(scripts, sizeof(scripts), "%s/scripts", content);
     for( size_t c = 0; c < sizeof(k_candidates) / sizeof(k_candidates[0]); c++ )
     {
         char names[16][BUILDER_TRIGGER_NAME_MAX];
@@ -3092,7 +3103,7 @@ test_compile(
 
     assert(ssc);
     assert(result);
-    snprintf(inside, sizeof(inside), "%s/server/scripts/build_maped_probe", content);
+    snprintf(inside, sizeof(inside), "%s/build/maped_probe", content);
     check(!Builder_SscInit(ssc, sscompile, content, inside), "the runner refuses a work dir inside the content tree");
     snprintf(work, sizeof(work), "%s/ssc", tmp);
     check(Builder_SscInit(ssc, sscompile, content, work), "the runner takes a work dir under tmp");
@@ -3103,8 +3114,8 @@ test_compile(
     printf("  stage: %d copied, %d kept, %d dropped\n", ssc->last_copied, ssc->last_kept, ssc->last_dropped);
     put_model(ssc, npc);
     put_model(ssc, loc);
-    Builder_FilePath(npc->subject, npc->name, BUILDER_FILE_SCRIPT, script_path, sizeof(script_path));
-    Builder_FilePath(loc->subject, loc->name, BUILDER_FILE_SCRIPT, loc_path, sizeof(loc_path));
+    Builder_FilePath("osrs243", npc->subject, npc->name, BUILDER_FILE_SCRIPT, script_path, sizeof(script_path));
+    Builder_FilePath("osrs243", loc->subject, loc->name, BUILDER_FILE_SCRIPT, loc_path, sizeof(loc_path));
 
     Builder_SscRun(ssc, BUILDER_SSC_COMPILE, result);
     printf("  sscompile: status %d, exit %d, %.2f s, %s\n", (int)result->status, result->exit_code,
@@ -3150,16 +3161,16 @@ test_compile(
     check(result->status == BUILDER_SSC_OK, "--dry-run runs (it lists stale units, compiles nothing)");
 
     {
-        char parse_stage[] = "/s/scripts";
+        char parse_stage[] = "/s/world_osrs243";
         static const char k_output[] =
-            "sscompile: /s/scripts/edited/a/scripts/a.rs2:12: warning: 'inv' names two\n"
-            "/s/scripts/edited/a/scripts/a.rs2:14: unknown proc 'x'\n"
+            "sscompile: /s/world_osrs243/scripts/edited/a/osrs243/a.rs2:12: warning: 'inv' names two\n"
+            "/s/world_osrs243/scripts/edited/a/osrs243/a.rs2:14: unknown proc 'x'\n"
             "lanes: 0 of 3 compiled\n"
             "sscompile: 1 compiled, 3183 reused, 0 removed; 5 scripts\n";
         memset(result, 0, sizeof(*result));
         Builder_SscParseOutput(parse_stage, k_output, sizeof(k_output) - 1, result);
         check(result->diag_count == 2 && result->diags[0].warning && result->diags[0].line == 12
-                  && strcmp(result->diags[1].file, "edited/a/scripts/a.rs2") == 0
+                  && strcmp(result->diags[1].file, "scripts/edited/a/osrs243/a.rs2") == 0
                   && strcmp(result->diags[1].message, "unknown proc 'x'") == 0
                   && strncmp(result->summary, "1 compiled", 10) == 0,
               "compiler output parses into located diagnostics and the summary");
@@ -3198,7 +3209,7 @@ main(
     {
         char probe[1200];
         struct stat st;
-        snprintf(probe, sizeof(probe), "%s/configs/osrs243/all.loc", content);
+        snprintf(probe, sizeof(probe), "%s/pack/osrs243/loc.packsources", content);
         g_have_content = stat(probe, &st) == 0;
         if( !g_have_content )
             printf("no content tree at %s: the shell sweep and the compile section are skipped\n", content);

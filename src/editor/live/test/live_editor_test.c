@@ -740,10 +740,6 @@ world_pair_checks(
     mkdir(content, 0755);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs", content);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs/tw", content);
-    mkdir(path, 0755);
     /* tw is a world: meta.ini's [worlds] list names it. */
     snprintf(path, sizeof(path), "%s/meta.ini", content);
     write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n");
@@ -1702,8 +1698,8 @@ main(
         job.quest[0] = '\0';
 
         mkdir(live, 0755);
-        check(ToriRSMapEd_BuildLineUnit("compiled  server/scripts/a/b.rs2 — edited", unit, sizeof(unit))
-                  && strcmp(unit, "server/scripts/a/b.rs2") == 0,
+        check(ToriRSMapEd_BuildLineUnit("compiled  scripts/a/w/b.rs2 — edited", unit, sizeof(unit))
+                  && strcmp(unit, "scripts/a/w/b.rs2") == 0,
             "unit: an sscompile line");
         check(ToriRSMapEd_BuildLineUnit("cachepack: repacked varp — its files changed", unit, sizeof(unit))
                   && strcmp(unit, "varp") == 0,
@@ -1712,8 +1708,8 @@ main(
             "unit: a summary is not a unit");
         {
             static const char* const failed[] = { "== script pack (base) -> live/scripts",
-                "compiled  server/scripts/a.rs2 — edited",
-                "sscompile: quests/quest_wanted/configs/wanted.varp:4: varp9514 lacks clientcode",
+                "compiled  scripts/a/w/a.rs2 — edited",
+                "sscompile: scripts/quests/quest_wanted/osrs243/wanted.varp:4: varp9514 lacks clientcode",
                 "build_packs: script pack failed", "make[1]: *** [torirsserver-packs] Error 1",
                 "make: *** [torirsserver-packs] Error 2" };
             static const char* const quiet[] = { "== packs", "progress 50%", "make: *** [x] Error 2" };
@@ -1724,19 +1720,19 @@ main(
                 "mingw32-make[1]: *** [C:/r/src/maped/live-editor.mk:145: maped-world-pair] Error 1",
                 "C:\\r\\toolchains\\mingw64\\bin\\mingw32-make.exe: *** [makefile:2: maped-run-build] Error 2" };
             static const char* const compiled[] = { "sscompile: compiling 3438 scripts",
-                "server/scripts/torirs/q/q.rs2:12: error: unknown command mes2",
-                "server/scripts/torirs/q/q.rs2:13: error: expected ';'", "sscompile: 2 error(s)",
+                "scripts/quests/quest_q/torirs/q.rs2:12: error: unknown command mes2",
+                "scripts/quests/quest_q/torirs/q.rs2:13: error: expected ';'", "sscompile: 2 error(s)",
                 "make[1]: *** [torirsserver-scripts-torirs] Error 1" };
             char why[256];
             check(ToriRSMapEd_BuildFailureLine(failed, 6, why, sizeof(why))
-                      && strcmp(why, "sscompile: quests/quest_wanted/configs/wanted.varp:4: varp9514 lacks clientcode")
+                      && strcmp(why, "sscompile: scripts/quests/quest_wanted/osrs243/wanted.varp:4: varp9514 lacks clientcode")
                              == 0,
                 "failure line: the failing tool's own line (sscompile), not a wrapper's summary or make's");
             check(ToriRSMapEd_BuildFailureLine(windows, 4, why, sizeof(why))
                       && strncmp(why, "torirspack: C:/l/pair/server: already holds a cache", 51) == 0,
                 "failure line: torirspack's reason, not mingw32-make's Error tail");
             check(ToriRSMapEd_BuildFailureLine(compiled, 5, why, sizeof(why))
-                      && strcmp(why, "server/scripts/torirs/q/q.rs2:12: error: unknown command mes2") == 0,
+                      && strcmp(why, "scripts/quests/quest_q/torirs/q.rs2:12: error: unknown command mes2") == 0,
                 "failure line: a compiler's first diagnostic");
             check(ToriRSMapEd_BuildFailureLine(failed, 3, why, sizeof(why)) && strstr(why, "wanted.varp"),
                 "failure line: the compiler's line when it is the newest error");
@@ -1852,7 +1848,7 @@ main(
     mock->setup = setup;
     {
         static const char* const pack_lines[] = { "== script pack (base) -> live/scripts",
-            "compiled  server/scripts/osrs243/areas/edited/scripts/live_test.rs2 — edited",
+            "compiled  scripts/edited/live_test/osrs243/live_test.rs2 — edited",
             "cachepack: repacked npc — its files changed", "== packs: ok" };
         static const char* const client_lines[] = { "Packing client configs from content",
             "cachepack: repacked varp — its files changed; archive 2/16 changed",
@@ -1869,7 +1865,7 @@ main(
         /* RUN's build: both halves in one job (-j2 interleaves their lines). */
         static const char* const run_lines[] = { "== script pack (base) -> live/scripts",
             "Packing client configs from content",
-            "compiled  server/scripts/osrs243/areas/edited/scripts/live_test.rs2 — edited",
+            "compiled  scripts/edited/live_test/osrs243/live_test.rs2 — edited",
             "cachepack: repacked varp — its files changed; archive 2/16 changed",
             "cachepack: repacked npc — its files changed", "Client pack: 1 type(s) repacked, 19 reused",
             "== packs: ok" };
@@ -2120,7 +2116,7 @@ main(
     check(strstr(line, path) != NULL, "RELOAD: the session's script manifest");
     check(strstr(line, "\"archives\": [[2, 16]]") != NULL, "RELOAD: the client build's archive");
     check(strstr(line, "\"squares\": [[60, 60]]") != NULL, "RELOAD: the square saved in the earlier RUN");
-    check(strstr(line, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn") != NULL, "RELOAD: the spawn file");
+    check(strstr(line, "scripts/areas/edited/osrs243/m50_50.spawn") != NULL, "RELOAD: the spawn file");
     check(strstr(line, "\"well_formed\": true") != NULL, "RELOAD: the payload parses to its end");
     check(b.model.pending_squares == 0 && b.model.pending_spawns == 0 && b.model.pending_archives == 0,
         "RUN: nothing pending after a good reload");
@@ -2145,7 +2141,7 @@ main(
         mark(&a);
         mock->command_count = 0;
         static const char* const failing_lines[] = { "== script pack (base) -> live/scripts",
-            "sscompile: quests/quest_wanted/configs/wanted.varp:4: varp9514 lacks clientcode",
+            "sscompile: scripts/quests/quest_wanted/osrs243/wanted.varp:4: varp9514 lacks clientcode",
             "make[1]: *** [torirsserver-packs] Error 1", "make: *** [torirsserver-packs] Error 2" };
         const char* const* const ok_lines = mock->scripts[TORIRSMAPED_BUILD_RUN].lines;
         int const ok_count = mock->scripts[TORIRSMAPED_BUILD_RUN].line_count;
@@ -2180,7 +2176,7 @@ main(
             for( int i = 0; i < a.model.log_count && i < 12; i++ )
             {
                 const char* text = Editor_LiveLogLine(&a.model, i);
-                if( text && strstr(text, "> ") == text && strstr(text, "  sscompile: quests/quest_wanted") )
+                if( text && strstr(text, "> ") == text && strstr(text, "  sscompile: scripts/quests/quest_wanted") )
                     found = 1;
             }
             check(found, "fail packs: the build's last lines are repeated at the end of the log");

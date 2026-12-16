@@ -556,8 +556,8 @@ Editor_VarsIndexLoad(
     feed_table(index, content_dir, "varp", Editor_VarsAddVarps);
     feed_table(index, content_dir, "varbit", Editor_VarsAddVarbits);
     /* The varbit records: every file the open revconfig's varbit.packsources
-     * names (the revision's export and server sections today; its homes and
-     * dump once organized), never a fixed file. */
+     * names (the revision's home files, a world's own), never a fixed
+     * file. */
     {
         char** files = NULL;
         int const n = Editor_RecordsFiles(content_dir, Editor_RecordsType("varbit", 6), &files);

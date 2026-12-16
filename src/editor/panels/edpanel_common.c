@@ -1041,6 +1041,20 @@ edp_floor_record_name(
 }
 
 void
+edp_known_worlds(struct Editor_WorldFileWorlds* out)
+{
+    const char* names[2];
+    int count = 0;
+
+    assert(out);
+    if( Editor_AllocActiveWorld() )
+        names[count++] = Editor_AllocActiveWorld();
+    if( Editor_AllocTreeRev() )
+        names[count++] = Editor_AllocTreeRev();
+    Editor_WorldFileWorldsSet(out, names, count);
+}
+
+void
 edp_record_layers(
     const struct EditorHost_CatalogRecord* record,
     const char* type,
@@ -1049,46 +1063,53 @@ edp_record_layers(
 {
     const char* world = Editor_AllocActiveWorld();
     size_t const type_length = strlen(type);
-    int base_export = 0;
+    struct Editor_WorldFileWorlds worlds;
     int authored = 0;
+    int base_index = -1;
 
     assert(record);
     assert(type);
     assert(out);
     assert(max_overlays <= EDITOR_CFG_RECORD_LAYERS_MAX);
     memset(out, 0, sizeof(*out));
-    for( int i = 0; i < record->source_count; i++ )
+    edp_known_worlds(&worlds);
+    /* The first source in merge order states the record's base; every other
+     * source the lists name is an overlay on it, the overlays ranked by
+     * Editor_CfgLayerRank (a generated layer before an authored one), each
+     * rank in merge order. */
+    for( int rank = 0; rank <= 2; rank++ )
     {
-        const char* path = record->sources[i].path;
-        size_t const length = strlen(path);
-        /* The world's own file is one in its place (editor_worldfile.h, the
-         * save's one path rule): edited in place, whoever else's lists name
-         * it; a record file outside the script tree holds no server fields. */
-        int const own = world && Editor_WorldFileInPlace(path, world);
-        int const configs = !Editor_WorldFileDocKey(path);
-
-        if( length <= type_length + 1 || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
-            continue;
-        if( record->sources[i].provenance == TORIRSMAPED_PROV_CACHE )
+        for( int i = 0; i < record->source_count; i++ )
         {
-            if( (!out->base[0] || own) && length < sizeof(out->base) )
+            const char* path = record->sources[i].path;
+            size_t const length = strlen(path);
+            int const path_rank = Editor_CfgLayerRank(path);
+
+            if( length <= type_length + 1 || path[length - type_length - 1] != '.'
+                || strcmp(path + length - type_length, type) != 0 )
+                continue;
+            if( !Editor_WorldFileDocKey(path) || length >= sizeof(out->base) )
+                continue;
+            if( !out->base[0] )
             {
                 snprintf(out->base, sizeof(out->base), "%s", path);
-                out->base_elsewhere = !own;
-                out->world_file[0] = '\0';
-                if( own && configs && length < sizeof(out->world_file) )
-                    snprintf(out->world_file, sizeof(out->world_file), "%s", path);
-                base_export = own ? configs : Editor_RecordsIsExport(path);
+                /* The world's own file is one in its place (editor_worldfile.h,
+                 * the save's one path rule): edited in place, whoever else's
+                 * lists name it. */
+                out->base_elsewhere = !(world && Editor_WorldFileInPlace(path, world, &worlds));
+                base_index = i;
+                continue;
             }
-            continue;
+            if( i == base_index || path_rank != rank || out->overlay_count >= max_overlays - 1 )
+                continue;
+            out->overlay_lines[out->overlay_count] = (int)record->sources[i].line;
+            snprintf(out->overlays[out->overlay_count++], sizeof(out->overlays[0]), "%s", path);
+            authored += path_rank == 2;
         }
-        if( strncmp(path, "server/scripts/", 15) != 0 || strlen(path + 15) >= sizeof(out->overlays[0])
-            || out->overlay_count >= max_overlays - 1 )
-            continue;
-        out->overlay_lines[out->overlay_count] = (int)record->sources[i].line;
-        snprintf(out->overlays[out->overlay_count++], sizeof(out->overlays[0]), "%s", path + 15);
-        authored += Editor_CfgLayerRank(path + 15) == 2;
     }
-    out->base_whole = out->base[0] && !base_export;
+    /* A base with no overlay states the record whole: it is edited in its one
+     * block. A record with overlays is edited in them (an authored one, else
+     * the editor's own), so no edit hides under a generated layer. */
+    out->base_whole = out->base[0] != '\0' && out->overlay_count == 0;
     out->own = !authored && !out->base_whole;
 }

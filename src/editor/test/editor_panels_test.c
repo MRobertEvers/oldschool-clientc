@@ -1099,53 +1099,47 @@ write_catalog_fixture(const char* root)
 
     snprintf(path, sizeof(path), "%s/pack", root);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs/t", root);
-    mkdir(path, 0755);
-    write_text(root, "configs/t/all.loc",
+    {
+        static const char* const k_dirs[] = { "scripts", "scripts/general", "scripts/general/t", "scripts/npc",
+            "scripts/npc/t", "scripts/quest_fixture", "scripts/quest_fixture/t", "scripts/areas",
+            "scripts/areas/area_test", "scripts/areas/area_test/t" };
+        for( size_t i = 0; i < sizeof(k_dirs) / sizeof(k_dirs[0]); i++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", root, k_dirs[i]);
+            mkdir(path, 0755);
+        }
+    }
+    write_text(root, "scripts/general/t/all.loc",
         "// test locs\n\n[test_crate]\nname=Crate\nmodels=15402\nop1=Search\n\n[test_door]\nname=Door\nop1=Open\n");
-    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
-    snprintf(path, sizeof(path), "%s/server", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/quest_fixture", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
-    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    /* test_guard's base: it sorts first in the lists, so it is the base
+     * (edp_record_layers: the first source in merge order). */
+    write_text(root, "scripts/areas/area_test/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
+    write_text(root, "scripts/quest_fixture/t/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
+    write_text(root, "scripts/general/t/all.obj", "[test_knife]\nname=Knife\n");
+    /* Its tables: pack/t/; its one world, t. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     snprintf(path, sizeof(path), "%s/pack/t", root);
     mkdir(path, 0755);
     /* The spawn files the tree's revision builds: its list names them. */
-    write_text(root, "pack/t/spawn.packsources", "// t\nserver/scripts/quest_fixture/fixture.spawn\n");
+    write_text(root, "pack/t/spawn.packsources", "// t\nscripts/quest_fixture/t/fixture.spawn\n");
+    /* The scripts it compiles: its script list names them. */
+    write_text(root, "pack/t/script.packsources", "// t\nscripts/areas/area_test/t/test.rs2\n");
     /* The world's id tables (pack/t/<type>.pack): every record's id. */
     write_text(root, "pack/t/loc.pack", "// our loc ids\n0=test_crate\n1=test_door\n");
     write_text(root, "pack/t/npc.pack", "0=test_guard\n");
     write_text(root, "pack/t/obj.pack", "0=test_knife\n");
 
     /* test_guard's server half: a generated layer and an authored overlay
-     * over it (the merge order the Record panel resolves). */
-    snprintf(path, sizeof(path), "%s/server/scripts/_explicit", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test/configs", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/_explicit/configs/server_fields.generated.npc",
+     * over it, in the lists' merge order (base, generated, authored: the
+     * order the Record panel and the catalog resolve). */
+    write_text(root, "scripts/areas/area_test/t/server_fields.generated.npc",
         "// generated\n\n[test_guard]\nwanderrange=9\nmaxrange=12\nrespawnrate=30 // "
         "wiki\nparam=death_drop,bones\n\n// trailing note\n");
-    write_text(root, "server/scripts/areas/test/configs/test.npc",
+    write_text(root, "scripts/areas/area_test/t/test.npc",
         "// authored\n[test_guard]\nwanderrange=2\nparam=huntrange,4\n");
     /* Two triggers the catalog indexes (the Record panel's Scripts rows, the
      * Script panel). */
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test/scripts", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/areas/test/scripts/test.rs2",
+    write_text(root, "scripts/areas/area_test/t/test.rs2",
         "// test triggers\n[oploc1,test_crate]\nmes(\"A crate.\");\n\n[opnpc1,test_guard]\nmes(\"Halt.\");\n");
     write_field_register(root);
     /* Its lists (editor/editor_records.h: records are found through them). */
@@ -7195,13 +7189,13 @@ test_record_editor(void)
     int row;
     int n;
 
-    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.npc"), "keys: an overlay key");
+    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"), "keys: an overlay key");
     CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a plain key keeps its meaning");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@../configs/t/all.npc"), "keys: no .. in an overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.loc"),
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/../areas/area_test/t/all.npc"), "keys: no .. in an overlay");
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.loc"),
         "keys: the overlay's extension is the type");
     CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@"), "keys: an empty overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:@areas/x.npc"), "keys: an empty name");
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:@scripts/areas/x.npc"), "keys: an empty name");
 
     CHECK(Editor_Record_Open(&g_cat_ui, TORIRSMAPED_CATALOG_NPC, "test_guard") == 1, "record: opens test_guard");
     cat_frame();
@@ -7253,7 +7247,7 @@ test_record_editor(void)
         struct Editor_DocHandle handle;
         CHECK(n == 1
                   && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG,
-                      "npc:test_guard@_explicit/configs/server_fields.generated.npc", &handle)
+                      "npc:test_guard@scripts/areas/area_test/t/server_fields.generated.npc", &handle)
                   && handle.text && strstr(handle.text->text, "respawnrate=50 // wiki"),
             "record: respawnrate 50 written into the generated block, comment kept");
     }
@@ -7319,10 +7313,10 @@ test_record_editor(void)
         struct Editor_CfgRecord fresh;
         struct Editor_Cmd commands[2];
         struct Editor_DocHandle handle;
-        const char* key = "npc:test_guard@areas/test/configs/more.npc";
+        const char* key = "npc:test_guard@scripts/areas/area_test/t/more.npc";
         Editor_CfgRecordInit(&fresh, "npc", "test_guard");
         CHECK(Editor_OpenDoc(&g_editor, EDITOR_DOC_CFG, key), "record: a new overlay's block opens empty");
-        Editor_CfgRecordAddLayer(&fresh, "areas/test/configs/more.npc", "", 0);
+        Editor_CfgRecordAddLayer(&fresh, "scripts/areas/area_test/t/more.npc", "", 0);
         Editor_CfgRecordResolve(&fresh, NULL, 0);
         n = Editor_CfgRecordFieldCommands(&fresh, "wanderrange", "", 0, "3", 0, commands, 2);
         CHECK(n == 2 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[1].kind == EDITOR_CMD_CFG_FIELD,
@@ -7337,9 +7331,9 @@ test_record_editor(void)
     /* Save writes the overlay block back over itself, nothing else. */
     n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "4", -1);
     CHECK(n == 1, "record: wanderrange 4");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.npc"),
+    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"),
         "record: save the authored overlay");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@_explicit/configs/server_fields.generated.npc")
+    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/server_fields.generated.npc")
               || 1,
         "record: saving an unchanged block is harmless");
     {
@@ -7347,7 +7341,7 @@ test_record_editor(void)
         FILE* f;
         char text[512] = "";
         size_t got;
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/test/configs/test.npc", g_tmp_root);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/test.npc", g_tmp_root);
         f = fopen(path, "rb");
         got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
         if( f )
@@ -7355,7 +7349,7 @@ test_record_editor(void)
         text[got] = '\0';
         CHECK(strcmp(text, "// authored\n[test_guard]\nwanderrange=4\nparam=huntrange,4\n") == 0,
             "record: the overlay file holds exactly the edit (%s)", text);
-        snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs/server_fields.generated.npc", g_tmp_root);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/server_fields.generated.npc", g_tmp_root);
         f = fopen(path, "rb");
         got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
         if( f )
@@ -9704,10 +9698,10 @@ test_live_log_rows(void)
 static void
 test_triggers(void)
 {
-    static const char* const k_test_rel = "areas/test/scripts/test.rs2";
-    /* The subject's own script is in the tree's revision's folder (meta.ini:
-     * t): the bare server/scripts/edited is compiled by no world. */
-    static const char* const k_edited = "rs2:t/edited/test_crate/scripts/test_crate.rs2";
+    static const char* const k_test_rel = "scripts/areas/area_test/t/test.rs2";
+    /* The subject's own script is in the tree's revision's place (meta.ini:
+     * t). */
+    static const char* const k_edited = "rs2:scripts/edited/test_crate/t/test_crate.rs2";
     struct Editor_ScriptRef rows[16];
     char opened_log[2048];
     char open_cmd[2300];
@@ -9755,7 +9749,7 @@ test_triggers(void)
     CHECK(n == 1 && strcmp(rows[0].kind, "oploc1") == 0 && strcmp(rows[0].rel, k_test_rel) == 0 && rows[0].line == 2,
         "triggers: oploc1 at test.rs2:2");
     CHECK(list >= 0 && cat_vrow(list, 0) && strstr(cat_vrow(list, 0), "oploc1")
-              && strstr(cat_vrow(list, 0), "test.rs2:2") && strstr(cat_vrow(list, 0), "areas/test/scripts"),
+              && strstr(cat_vrow(list, 0), "test.rs2:2") && strstr(cat_vrow(list, 0), "scripts/areas/area_test/t"),
         "triggers: the row reads kind, file:line, directory (%s)", list >= 0 && cat_vrow(list, 0) ? cat_vrow(list, 0) : "-");
     {
         int const kinds = cat_widget(panel, TORIRS_CHROME_W_DROPDOWN, "Trigger");
@@ -9782,7 +9776,7 @@ test_triggers(void)
         char root_abs[PATH_MAX];
         if( !realpath(g_tmp_root, root_abs) )
             snprintf(root_abs, sizeof(root_abs), "%s", g_tmp_root);
-        snprintf(expect, sizeof(expect), "%s/server/scripts/areas/test/scripts/test.rs2:2\n", root_abs);
+        snprintf(expect, sizeof(expect), "%s/scripts/areas/area_test/t/test.rs2:2\n", root_abs);
         CHECK(wait_file_has(opened_log, "test.rs2:2", got, sizeof(got)) && strcmp(got, expect) == 0,
             "triggers: Open in editor ran TORIRS_EDITOR_OPEN_CMD with the path and line (%s)", got);
 #endif
@@ -9802,7 +9796,7 @@ test_triggers(void)
         "triggers: file mode lists both headers of test.rs2 (%d)", n);
     CHECK(cat_vrow(list, 1) && strstr(cat_vrow(list, 1), "[opnpc1,test_guard]"),
         "triggers: a file row names its subject");
-    CHECK(Editor_Triggers_ShowFile(&g_cat_ui, "../x.rs2") == 0, "triggers: a path out of server/scripts is refused");
+    CHECK(Editor_Triggers_ShowFile(&g_cat_ui, "../x.rs2") == 0, "triggers: a path out of scripts/ is refused");
 
     /* Follow: the Record panel's record. */
     CHECK(Editor_Record_Open(&g_cat_ui, TORIRSMAPED_CATALOG_LOC, "test_crate") == 1, "triggers: record test_crate");
@@ -9848,14 +9842,14 @@ test_triggers(void)
             "triggers: ONE History row holding the field and the trigger");
         n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
         CHECK(n == 2 && strcmp(rows[1].kind, "oploc3") == 0
-                  && strcmp(rows[1].rel, "t/edited/test_crate/scripts/test_crate.rs2") == 0 && rows[1].line == 3
+                  && strcmp(rows[1].rel, "scripts/edited/test_crate/t/test_crate.rs2") == 0 && rows[1].line == 3
                   && rows[1].unsaved && ToriRSChrome_VListSelected(&g_cat_chrome, list) == 1,
             "triggers: the new trigger is a row (unsaved), selected (%d)", n);
 
         /* A trigger the tree already declares is refused. */
         ToriRSChrome_DropdownSetSelected(&g_cat_chrome, kinds, 0);
         cat_activate(add);
-        CHECK(cat_console_has("already declared in areas/test/scripts/test.rs2:2"),
+        CHECK(cat_console_has("already declared in scripts/areas/area_test/t/test.rs2:2"),
             "triggers: oploc1 exists in test.rs2: refused");
 
         /* Open in editor on the unsaved row saves it first. */
@@ -9864,9 +9858,9 @@ test_triggers(void)
         cat_activate(cat_widget(panel, TORIRS_CHROME_W_BUTTON, "Open in editor"));
         {
             char disk[2048];
-            snprintf(disk, sizeof(disk), "%s/server/scripts/t/edited/test_crate/scripts/test_crate.rs2", g_tmp_root);
+            snprintf(disk, sizeof(disk), "%s/scripts/edited/test_crate/t/test_crate.rs2", g_tmp_root);
             CHECK(read_file_text(disk, got, sizeof(got)) && strcmp(got, text_of(k_edited)) == 0
-                      && cat_console_has("saved t/edited/test_crate/scripts/test_crate.rs2 first"),
+                      && cat_console_has("saved scripts/edited/test_crate/t/test_crate.rs2 first"),
                 "triggers: Open in editor saved the edited script before handing it over");
             CHECK(wait_file_has(opened_log, OPENED_AT("test_crate.rs2", "3"), got, sizeof(got)),
                 "triggers: and handed over line 3");
@@ -9889,7 +9883,7 @@ test_triggers(void)
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6 && !rows[2].unsaved,
                 "triggers: the trigger written outside is a row at once (%d)", n);
             CHECK(Editor_Triggers_ReloadFromDisk(&g_cat_ui) == 1 && read_file_text(disk, got, sizeof(got))
-                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload t/edited/test_crate"),
+                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload scripts/edited/test_crate"),
                 "triggers: Reload from disk makes the document the disk's text, one undo step");
             n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6,
@@ -9897,7 +9891,7 @@ test_triggers(void)
             /* Saved and written outside again: Add trigger writes into the
              * file as it is now (it refused until 2026-11-11, and sent the
              * person to Refresh and Reload from disk after every save). */
-            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:t/edited/test_crate/scripts/test_crate.rs2") >= 0,
+            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:scripts/edited/test_crate/t/test_crate.rs2") >= 0,
                 "triggers: the reloaded copy saved");
             {
                 FILE* file = fopen(disk, "ab");
@@ -9933,8 +9927,8 @@ test_triggers(void)
 
     /* Check: a result's rows; no compiler here, and the hotkeys reach it. */
     {
-        static const char k_out[] = "/stage/areas/x/scripts/y.rs2:7: warning: unused local $a\n"
-                                    "/stage/areas/test/scripts/test.rs2:3: unknown command 'mess'\n"
+        static const char k_out[] = "/stage/scripts/areas/area_x/t/y.rs2:7: warning: unused local $a\n"
+                                    "/stage/scripts/areas/area_test/t/test.rs2:3: unknown command 'mess'\n"
                                     "sscompile: 1 compiled, 0 reused, 1 failed\n";
         struct Builder_SscResult* result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
         int diags;
@@ -9946,7 +9940,7 @@ test_triggers(void)
         cat_frame();
         diags = cat_widget(panel, TORIRS_CHROME_W_VLIST, "Problems");
         CHECK(diags >= 0 && cat_vrow(diags, 0)
-                  && strcmp(cat_vrow(diags, 0), "test.rs2:3: unknown command 'mess'   areas/test/scripts") == 0,
+                  && strcmp(cat_vrow(diags, 0), "test.rs2:3: unknown command 'mess'   scripts/areas/area_test/t") == 0,
             "triggers: the Problems row is file:line: message, directory (%s)",
             diags >= 0 && cat_vrow(diags, 0) ? cat_vrow(diags, 0) : "-");
         ToriRSChrome_VListSetSelected(&g_cat_chrome, diags, 0);
@@ -9954,10 +9948,10 @@ test_triggers(void)
         cat_activate(cat_widget(panel, TORIRS_CHROME_W_BUTTON, "Open problem"));
         /* The path as this machine spells it (triggers_native_path). */
 #ifdef _WIN32
-        CHECK(wait_file_has(opened_log, OPENED_AT("areas\\test\\scripts\\test.rs2", "3"), got, sizeof(got)),
+        CHECK(wait_file_has(opened_log, OPENED_AT("scripts\\areas\\area_test\\t\\test.rs2", "3"), got, sizeof(got)),
             "triggers: Open problem hands over its file and line (errors listed before warnings)");
 #else
-        CHECK(wait_file_has(opened_log, OPENED_AT("areas/test/scripts/test.rs2", "3"), got, sizeof(got)),
+        CHECK(wait_file_has(opened_log, OPENED_AT("scripts/areas/area_test/t/test.rs2", "3"), got, sizeof(got)),
             "triggers: Open problem hands over its file and line (errors listed before warnings)");
 #endif
         /* Check is the editor server's BUILD job (workbench 6.6), heard

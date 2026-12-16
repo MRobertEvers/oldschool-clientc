@@ -5,9 +5,10 @@
  * The config text codec: `[name]` blocks of `key=value` lines
  * (docs/MAPED_DESIGN.html #documents, "Config record").
  *
- * One grammar covers every file this reads: the cache half
- * (`configs/osrs243/all.<type>`, and the `id=name` member indexes beside them) and the
- * server overlays (`server/scripts/.../configs/<file>.<type>`). A file is a
+ * One grammar covers every file this reads: every record file a world's
+ * lists name (`scripts/<feature>/<world>/<file>.<type>`), the revision's raw
+ * dump (`scripts/_unpack/<rev>/all.<type>`) and the `id=name` member indexes.
+ * A file is a
  * preamble followed by blocks; a block runs from its header line to the next
  * header or the end of the file, so the blank separator and any comment that
  * precedes the next header belong to the block above it. That is the extent
@@ -367,15 +368,15 @@ Editor_CfgKeySplit(
 
 /**
  * OVERLAY KEYS. "<type>:<name>@<overlay>" addresses the record's `[name]`
- * block in a SERVER OVERLAY file -- `<overlay>` is a path under
- * server/scripts ending in `.<type>` ("npc:giantspider1@areas/lumbridge/
- * configs/lumbridge.npc", "npc:giantspider1@_explicit/configs/
+ * block in a SERVER OVERLAY file -- `<overlay>` is its path from the content
+ * root, ending in `.<type>` ("npc:giantspider1@scripts/areas/area_lumbridge/
+ * osrs243/lumbridge.npc", "npc:giantspider1@scripts/general/osrs243/
  * server_fields.generated.npc") -- instead of in the record's base block. The
  * document is still just that block (a 10 MB generated overlay is never
  * loaded whole), saved back over it with every other byte kept. A key with
  * no '@' means the record's BASE block, in whatever file the open revconfig's
  * lists say holds it (editor_records.h; editor_host_local.c cfg_base_files):
- * the revision's export today, its home or the dump once organized.
+ * the revision's home file, a world's own file.
  *
  * Editor_CfgKeyOverlay: the overlay path of a key, or NULL for a base-block
  * key. Editor_CfgOverlayKey: the key for (type, name, overlay or NULL/"");
@@ -399,7 +400,8 @@ Editor_CfgOverlayKey(
  *
  *   rank 0   the record's block (the revision's file, a world's own file,
  *            or the dump: editor_records.h)
- *   rank 1   a world's own record (configs/<world>/)
+ *   rank 1   a world's own new record ("@world:<path>", editor_alloc.h
+ *            Editor_AllocRecordKey) or a `.generated.` file
  *   rank 2   every other `.<type>` file a document names
  *
  * so a record has one present layer; `param=<name>,<value>` lines are one
@@ -605,7 +607,7 @@ struct Editor_CfgRecordLayer
     /** The CFG document key: "npc:x" or "npc:x@<overlay>". */
     char doc_key[EDITOR_DOC_KEY_MAX];
     /** The base block's file (Editor_CfgRecord base_label) or the overlay
-     *  path under server/scripts. */
+     *  path from the content root. */
     char label[EDITOR_DOC_KEY_MAX];
     /** 0, 1 or 2 (above). */
     int rank;
@@ -657,7 +659,7 @@ struct Editor_CfgRecord
     char base_label[EDITOR_DOC_KEY_MAX];
     /** The base block states the record WHOLE (a home, the dump, a world's
      *  copy: EdpRecordLayers.own is 0), so an edit may be written there
-     *  (Editor_CfgRecordWriteLayerFor); a base in the export takes no server
+     *  (Editor_CfgRecordWriteLayerFor); a base that does not takes no server
      *  field, only its overlays do. */
     int base_writable;
     struct Editor_CfgRecordLayer layers[EDITOR_CFG_RECORD_LAYERS_MAX];
@@ -680,7 +682,7 @@ Editor_CfgRecordFree(struct Editor_CfgRecord* record);
 
 /** The rank of a layer: NULL / "" (the record's base block, wherever the
  *  lists put it) 0, a `.generated.` basename or a world's own record
- *  ("world:<world>/...") 1, else 2. The packer's rank merge, which this
+ *  ("world:<path>") 1, else 2. The packer's rank merge, which this
  *  mirrors, goes at step 4 of the content plan (one block per record). */
 int
 Editor_CfgLayerRank(const char* overlay);
@@ -694,8 +696,8 @@ Editor_CfgRecordSetBase(
     int writable);
 
 /**
- * Add a layer: `overlay` NULL for the record's base block, else the path under
- * server/scripts; `text` its CFG document's text (the block, or empty when
+ * Add a layer: `overlay` NULL for the record's base block, else its path from
+ * the content root; `text` its CFG document's text (the block, or empty when
  * the file has no block for the record yet). Layers are kept in merge order
  * (rank, then path), so an index can move when a layer is added; find one
  * again by doc_key. Returns 1, 0 when full or the key does not fit.

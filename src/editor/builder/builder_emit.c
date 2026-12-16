@@ -557,11 +557,10 @@ put_header(
     const struct Builder_Model* model,
     struct Builder_Buf* out)
 {
-    char path[EDITOR_DOC_KEY_MAX];
-
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_MODEL, path, sizeof(path));
-    Builder_BufPrintf(out, BUILDER_HEADER_PREFIX "%s builder from %s.\n", subject_word(model->subject),
-                      path);
+    /* The model is the .interaction file beside this one (Builder_FilePath:
+     * one folder holds the builder's files of a subject). */
+    Builder_BufPrintf(out, BUILDER_HEADER_PREFIX "%s builder from %s.interaction.\n",
+                      subject_word(model->subject), model->name);
     Builder_BufPuts(out, "// The builder regenerates this file from that model: edit the model, not\n"
                          "// this file. Detach in the builder to keep this file as hand-authored.\n");
 }
@@ -1391,24 +1390,19 @@ Builder_FindConflicts(
     struct Builder_Issues* issues)
 {
     char names[BUILDER_TRIGGERS_MAX + BUILDER_NODES_MAX + 4][BUILDER_TRIGGER_NAME_MAX];
-    char own[EDITOR_DOC_KEY_MAX];
     int count;
     int conflicts = 0;
-    size_t own_length;
 
     assert(model);
     assert(existing || existing_count == 0);
     assert(issues);
 
     count = Builder_ScriptTriggerNames(model, names, (int)(sizeof(names) / sizeof(names[0])));
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-    own_length = strlen(own);
     for( int i = 0; i < existing_count; i++ )
     {
         const char* file = existing[i].file ? existing[i].file : "";
-        size_t file_length = strlen(file);
 
-        if( file_length >= own_length && strcmp(file + file_length - own_length, own) == 0 )
+        if( Builder_FileIsOwn(file, model->subject, model->name, BUILDER_FILE_SCRIPT) )
             continue;
         for( int n = 0; n < count; n++ )
         {

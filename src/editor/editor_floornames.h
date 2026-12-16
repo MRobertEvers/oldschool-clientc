@@ -4,9 +4,9 @@
 /**
  * What a mapper calls a floor record, headless.
  *
- * The cache's underlays and overlays have no names: configs/osrs243/all.underlay is
- * `[underlay_47] colour=0x35720A`, 256 of them, and configs/osrs243/all.overlay 659
- * more. So the Palette was two wells of unlabelled cells, and "which of
+ * The cache's underlays and overlays have no names: osrs243's underlay records
+ * (scripts/floors/osrs243/underlay.underlay) are `[underlay_47]
+ * colour=0x35720A`, 256 of them, and its overlay records 659 more. So the Palette was two wells of unlabelled cells, and "which of
  * these is a dirt road, a stone floor, wood planks or water" had no answer
  * on the screen (2026-11-11). This module gives one, three ways:
  *

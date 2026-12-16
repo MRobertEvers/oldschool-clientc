@@ -23,7 +23,7 @@
  *                  worn layout: slot plates, the empty slots' silhouettes,
  *                  the links), Backpack (4 x 7), Bank and every
  *                  `[container.<inv>]` the save holds (paged 8 x 7 grids
- *                  sized from configs/osrs243/all.inv), or any inv opened by name
+ *                  sized from the inv records), or any inv opened by name
  *                  (Inv + Open inv; the save gets it on the first Set). The
  *                  items draw as their own icons (EditorUiAppServices.obj_icon;
  *                  their ids without one). A click selects a slot and fills

@@ -92,11 +92,9 @@ Editor_NpcDocOpen(
         doc->base_writable = layers.base_whole;
     }
     Editor_HostCatalogRecordFree(&record);
-    /* No authored file: the editor's own (3.8 rule 3), in the folder of the
-     * world being edited -- the one it compiles. A file saved before worlds
-     * under the bare server/scripts/edited is still authored: the catalog
-     * lists it above, and it is kept. A record stated whole in a home or the
-     * dump needs none (edp_record_layers). */
+    /* No authored file: the editor's own (3.8 rule 3), in the place of the
+     * world being edited (editor_worldfile.h EDITED). A record stated whole
+     * in a home or the dump needs none (edp_record_layers). */
     if( !authored )
     {
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
@@ -105,7 +103,7 @@ Editor_NpcDocOpen(
         if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
             Editor_UiLog(ui, "editor: %s has no authored overlay, and no world folder is known to make one in", name);
         else if( Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
-            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s", Editor_WorldFileDocKey(file));
+            n = snprintf(doc->overlays[doc->overlay_count], sizeof(doc->overlays[0]), "%s", file);
         if( n > 0 && (size_t)n < sizeof(doc->overlays[0]) )
             doc->overlay_count++;
         else if( n >= 0 )

@@ -10,9 +10,9 @@
  *                        dialogue graph as `[label,ed_<s>_talk]` walked into
  *                        nested if/else, and one `[label,ed_<s>_<node>]` per
  *                        shared tail (a node more than one port reaches)
- *   Builder_EmitConfig   configs/<s>.<loc|npc>: the server-overlay block
+ *   Builder_EmitConfig   <s>.<loc|npc>: the server-overlay block
  *                        (category, params, the door and ladder presets)
- *   Builder_EmitDbrow    configs/<s>.dbrow: the ladder preset's maplink rows
+ *   Builder_EmitDbrow    <s>.dbrow: the ladder preset's maplink rows
  *
  * Output is a pure function of the model -- byte-stable, so golden files can
  * hold it -- and every generated file that says anything opens with the

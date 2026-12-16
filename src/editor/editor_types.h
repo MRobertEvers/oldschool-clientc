@@ -134,7 +134,8 @@ struct Editor_SquareNote
  *     and a re-encode without it is short.
  *   - `foreign` is every `.jm2` section after `==== MAP ====` that the editor
  *     does not own, kept verbatim. Spawns are not among them: they live in
- *     `.spawn` files under `server/scripts/`, and cachepack refuses a square
+ *     `.spawn` files under `scripts/` (pack/<world>/spawn.packsources), and
+ *     cachepack refuses a square
  *     that still carries an `==== NPC ====` or `==== OBJ ====` section.
  */
 struct Editor_Square

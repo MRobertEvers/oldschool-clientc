@@ -6,7 +6,8 @@
  * built from (pack/<label>/<type>.packsources), and the editor finds records
  * only through them (editor/editor_records.h), as the packer does. A test
  * that writes record files into a fixture calls this once they are written:
- * it names every record file under configs/ and server/scripts/ in
+ * it names every record file under scripts/ (every world's feature files,
+ * scripts/<feature>/<world>/) in
  * pack/<label>/<type>.packsources, one path per line, sorted, as
  * tools/revconfig_lists.py writes them for a real tree. A list that exists
  * is rewritten. Files a test makes later through the editor's saves join the
@@ -101,7 +102,7 @@ editor_test_lists_cmp(
 }
 
 /** Write pack/<label>/<type>.packsources for every type, naming every record
- *  file of the type under `root`/configs and `root`/server/scripts. Returns
+ *  file of the type under `root`/scripts. Returns
  *  the number of files named. */
 static int
 editor_test_lists_write(
@@ -111,8 +112,7 @@ editor_test_lists_write(
     struct editor_test_lists found = { label, NULL, 0, 0 };
     char path[4096];
 
-    editor_test_lists_walk(root, "configs", &found);
-    editor_test_lists_walk(root, "server/scripts", &found);
+    editor_test_lists_walk(root, "scripts", &found);
     if( found.count > 1 )
         qsort(found.paths, (size_t)found.count, sizeof(*found.paths), editor_test_lists_cmp);
     snprintf(path, sizeof(path), "%s/pack", root);

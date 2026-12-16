@@ -1672,7 +1672,7 @@ Editor_CfgLayerRank(const char* overlay)
      * so, and Editor_CfgRecordAddLayer passes it for that layer). */
     if( !overlay || !overlay[0] )
         return 0;
-    /* A world's own record (configs/<world>/, editor_alloc.h), or a file a
+    /* A world's own new record ("world:<path>", editor_alloc.h), or a file a
      * tool writes (`.generated.`: the editor keeps its own hands off it). */
     if( strncmp(overlay, "world:", 6) == 0 )
         return 1;

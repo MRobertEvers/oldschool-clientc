@@ -1,9 +1,9 @@
 /*
  * NPC and obj spawns of one square (design #placement), now documents: the
- * square's EDITED `.spawn` (server/scripts/<world>/areas/edited/configs/m<x>_<z>.spawn,
+ * square's EDITED `.spawn` (scripts/areas/edited/<world>/m<x>_<z>.spawn,
  * a SPAWN document, every edit an EDITOR_CMD_SPAWN* command with undo and a
- * relay to every window) over its GENERATED one (areas/world/configs, read as
- * a TEXT document and never written).
+ * relay to every window) over its GENERATED one (scripts/areas/world/<rev>/,
+ * read as a TEXT document and never written).
  *
  *   Place       a row in the edited file: the name typed (a pack symbol), or
  *               the catalog's npc / obj pick resolved to its symbol through

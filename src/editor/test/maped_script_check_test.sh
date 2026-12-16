@@ -1,17 +1,18 @@
 #!/bin/sh
 # The Check job's tool (editor/builder/builder_ssc_main.c) end to end over a
 # SYNTHETIC tree with a stand-in sscompile (no OSRS-Content, no compiler):
-# an unsaved script the server left in <work>/puts is staged over the tree's
-# and its error is a job line with the stage-relative path; the put is gone
+# an unsaved script the server left in <work>/puts (by its content path) is
+# staged over the tree's and its error is a job line with its content path
+# (the stage mirrors the content tree's paths); the put is gone
 # afterwards; the next run reads the disk's script again and is clean; a work
 # dir inside the content tree is refused. Then a WORLD (--world): the tree's
 # list never names the world's own script, so a broken script of the world's
 # own is not compiled; with --world the tool compiles exactly the world's
 # script.packsources, with the world's packs, and its error is a job line; the
 # stage holds exactly the files the world's lists name (the dbtable a record
-# list names from configs/ included: before 2026-12-14 it was not under the
-# stage and no column resolved); an unsaved put over a world script is staged
-# where the list reads it; a file under the world's own folders no list names
+# list names included, so its columns resolve); an unsaved put over a world
+# script is staged where the list reads it; a file in the world's own place
+# (scripts/<feature>/<world>/) no list names
 # is a warning ("in no revconfig") and a list line whose file is gone an
 # error; a world with no script.packsources is refused.
 #
@@ -36,14 +37,14 @@ check() {
 }
 
 rm -rf "$t"
-mkdir -p "$t/content/server/scripts/osrs243/areas/x/scripts" "$t/content/pack/t" "$t/content/configs/t" \
-    "$t/work/puts/osrs243/areas/x/scripts"
-# The tree's pack folder is its revision's, pack/<rev_name>/ (meta.ini).
-printf '[cache]\nrev_name = t\n' > "$t/content/meta.ini"
-printf '[opnpc1,hans]\nmes("a");\n' > "$t/content/server/scripts/osrs243/areas/x/scripts/hans.rs2"
-printf '[opnpc1,hans]\nmes2("a");\n' > "$t/work/puts/osrs243/areas/x/scripts/hans.rs2"
+mkdir -p "$t/content/scripts/areas/area_x/t" "$t/content/pack/t" "$t/work/puts/scripts/areas/area_x/t"
+# The tree's pack folder is its revision's, pack/<rev_name>/ (meta.ini); its
+# worlds are the revision t and the world tw.
+printf '[cache]\nrev_name = t\n\n[worlds]\nlist = t tw\n' > "$t/content/meta.ini"
+printf '[opnpc1,hans]\nmes("a");\n' > "$t/content/scripts/areas/area_x/t/hans.rs2"
+printf '[opnpc1,hans]\nmes2("a");\n' > "$t/work/puts/scripts/areas/area_x/t/hans.rs2"
 # The revision is checked as a world: exactly what its list names.
-printf 'server/scripts/osrs243/areas/x/scripts/hans.rs2\n' > "$t/content/pack/t/script.packsources"
+printf 'scripts/areas/area_x/t/hans.rs2\n' > "$t/content/pack/t/script.packsources"
 cat > "$t/fake_sscompile" <<'EOF'
 #!/bin/sh
 # sscompile --sources <list> --content-root <root>: an error for every `mes2`
@@ -80,8 +81,8 @@ out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
 [ "$code" = 1 ]
 check $? "an unsaved script with an error exits 1 (exit $code)"
-echo "$out" | grep -qx 'osrs243/areas/x/scripts/hans.rs2:2: unknown command mes2'
-check $? "its error is a line with the stage-relative path"
+echo "$out" | grep -qx 'scripts/areas/area_x/t/hans.rs2:2: unknown command mes2'
+check $? "its error is a line with the script's content path"
 grep -q -- "--sources $t/work/world_t/pack/t/script.packsources " "$t/work/world_t/args"
 check $? "the revision compiles its list (staged under its root), never a walk"
 echo "$out" | grep -qx 'check: 1 unsaved script(s) over the stage'
@@ -108,18 +109,17 @@ check $? "and says why"
 check $? "and nothing is written there"
 
 # ---- a world ----
-mkdir -p "$t/content/server/scripts/tw/x/scripts" "$t/content/pack/tw" "$t/content/configs/tw" \
-    "$t/work/puts/tw/x/scripts"
-printf '[proc,tw_x]\nmes2("world");\n' > "$t/content/server/scripts/tw/x/scripts/x.rs2"
-printf '[t]\ncolumn=a,int\n' > "$t/content/configs/tw/t.dbtable"
+mkdir -p "$t/content/scripts/areas/area_x/tw" "$t/content/pack/tw" "$t/work/puts/scripts/areas/area_x/tw"
+printf '[proc,tw_x]\nmes2("world");\n' > "$t/content/scripts/areas/area_x/tw/x.rs2"
+printf '[t]\ncolumn=a,int\n' > "$t/content/scripts/areas/area_x/tw/t.dbtable"
 # Every list a world has, empty but for the two this test names files in.
 for l in spawn underlay overlay idk inv loc enum npc obj param seq spotanim varbit varp varc hitsplat \
     healthbar struct mapelement dbrow; do
     printf '// nothing\n' > "$t/content/pack/tw/$l.packsources"
 done
-printf '// tw compiles the official script, then its own.\nserver/scripts/osrs243/areas/x/scripts/hans.rs2\nserver/scripts/tw/x/scripts/x.rs2\n' \
+printf '// tw compiles the revision script, then its own.\nscripts/areas/area_x/t/hans.rs2\nscripts/areas/area_x/tw/x.rs2\n' \
     > "$t/content/pack/tw/script.packsources"
-printf 'configs/tw/t.dbtable\n' > "$t/content/pack/tw/dbtable.packsources"
+printf 'scripts/areas/area_x/tw/t.dbtable\n' > "$t/content/pack/tw/dbtable.packsources"
 
 out=$("$tool" "$ssc" "$t/content" "$t/work")
 code=$?
@@ -130,8 +130,8 @@ out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t
 code=$?
 [ "$code" = 1 ]
 check $? "with --world tw the world's own broken script is compiled and fails (exit $code)"
-echo "$out" | grep -qx 'tw/x/scripts/x.rs2:2: unknown command mes2'
-check $? "its error is a line relative to server/scripts"
+echo "$out" | grep -qx 'scripts/areas/area_x/tw/x.rs2:2: unknown command mes2'
+check $? "its error is a line with the script's content path"
 echo "$out" | grep -q "^check: world tw: compiling exactly $t/content/pack/tw/script.packsources"
 check $? "the job says which list it compiles"
 grep -q -- "--sources $t/work/world_tw/pack/tw/script.packsources " "$t/work/world_tw/args"
@@ -147,14 +147,14 @@ check $? "against the world's own pack folder (its id tables)"
 real_content="$(cd "$t/content" && { pwd -W 2>/dev/null || pwd -P; })"
 grep -q -- "--component-root $real_content" "$t/work/world_tw/args"
 check $? "with the tree's interfaces"
-echo "$out" | grep -q 'osrs243/areas/x/scripts/hans.rs2'
-check $((1 - $?)) "the official script, fixed on disk, is compiled clean"
-[ -f "$t/work/world_tw/configs/tw/t.dbtable" ]
+echo "$out" | grep -q 'scripts/areas/area_x/t/hans.rs2'
+check $((1 - $?)) "the revision's script, fixed on disk, is compiled clean"
+[ -f "$t/work/world_tw/scripts/areas/area_x/tw/t.dbtable" ]
 check $? "the dbtable dbtable.packsources names is staged under the world root, where the list's line reads it"
 echo "$out" | grep -q 'check: world tw: its lists checked against its own folders (0 error(s))'
 check $? "the world's lists are checked: nothing wrong"
 
-printf '[proc,tw_x]\nmes("world");\n' > "$t/work/puts/tw/x/scripts/x.rs2"
+printf '[proc,tw_x]\nmes("world");\n' > "$t/work/puts/scripts/areas/area_x/tw/x.rs2"
 out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t")
 code=$?
 [ "$code" = 0 ]
@@ -163,17 +163,17 @@ echo "$out" | grep -qx 'check: 1 unsaved script(s) over the stage'
 check $? "and is said"
 
 # A file of the world's that no list names, and a list line whose file is gone.
-printf '[proc,tw_y]\nmes("y");\n' > "$t/content/server/scripts/tw/x/scripts/y.rs2"
-printf 'server/scripts/tw/x/scripts/z.rs2\n' >> "$t/content/pack/tw/script.packsources"
+printf '[proc,tw_y]\nmes("y");\n' > "$t/content/scripts/areas/area_x/tw/y.rs2"
+printf 'scripts/areas/area_x/tw/z.rs2\n' >> "$t/content/pack/tw/script.packsources"
 out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t")
 code=$?
 [ "$code" = 1 ]
 check $? "a list line whose file is gone fails the Check (exit $code)"
-echo "$out" | grep -q '^pack/tw/script.packsources:4: server/scripts/tw/x/scripts/z.rs2 does not exist'
+echo "$out" | grep -q '^pack/tw/script.packsources:4: scripts/areas/area_x/tw/z.rs2 does not exist'
 check $? "it is an error at the list's line"
-echo "$out" | grep -q '^server/scripts/tw/x/scripts/y.rs2:1: warning: in no revconfig: pack/tw/script.packsources does not name it'
+echo "$out" | grep -q '^scripts/areas/area_x/tw/y.rs2:1: warning: in no revconfig: pack/tw/script.packsources does not name it'
 check $? "a file of the world's own no list names is a warning: in no revconfig"
-printf '// unlisted: server/scripts/tw/x/scripts/y.rs2 kept for a later quest\n' >> "$t/content/pack/tw/script.packsources"
+printf '// unlisted: scripts/areas/area_x/tw/y.rs2 kept for a later quest\n' >> "$t/content/pack/tw/script.packsources"
 out=$("$tool" "$ssc" "$t/content" "$t/work" --world tw --pack "$t/content/pack/t")
 echo "$out" | grep -q 'y.rs2:1: warning: in no revconfig'
 check $((1 - $?)) "a list's // unlisted: line says the file is meant: no warning"

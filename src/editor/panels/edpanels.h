@@ -1008,7 +1008,7 @@ Editor_Spawns_WanderRects(
     int max);
 
 /* The Record panel (edpanel_catalog.c): one config record across every file
- * that states it -- configs/osrs243/all.<type> and each server overlay -- every field
+ * that states it -- the world's records where its lists name them, and each overlay -- every field
  * editable with undo. "record" */
 
 void
@@ -1193,7 +1193,7 @@ struct Editor_ProblemRow
      *  pushing panel's ("record", "shop", "quest:<id>",
      *  "npcbuilder:<npc>"). */
     char source[EDITOR_PROBLEM_SOURCE_MAX];
-    /** Relative to server/scripts for a script ("" when it names none). */
+    /** A content path for a script, scripts/... ("" when it names none). */
     char file[256];
     /** 1-based, 0 when it names none. */
     int line;
@@ -1782,7 +1782,7 @@ enum Editor_TriggersMode
     EDITOR_TRIGGERS_FOLLOW = 0,
     /** A record name typed in Subject. */
     EDITOR_TRIGGERS_NAME,
-    /** Every trigger in one file (File, under server/scripts). */
+    /** Every trigger in one file (File, a content path under scripts/). */
     EDITOR_TRIGGERS_FILE,
 };
 
@@ -1794,7 +1794,7 @@ Editor_Triggers_ShowSubject(
     const char* type,
     const char* name);
 
-/** Show every trigger declared in `rel_path` (under server/scripts). */
+/** Show every trigger declared in `rel_path` (a content path under scripts/). */
 int
 Editor_Triggers_ShowFile(
     struct EditorUi* ui,
@@ -1809,7 +1809,7 @@ struct Editor_ScriptRef
 {
     char kind[24];
     char subject[128];
-    /** Under server/scripts. */
+    /** A content path, scripts/<feature>/<world>/<file>. */
     char rel[124];
     /** 1-based. */
     int line;
@@ -1847,7 +1847,7 @@ Editor_Triggers_ForSubject(
  * Add trigger `kind` to the subject shown: when the kind answers a menu
  * entry the record lacks, the field (op<N> / ifop<N> = `op_label`, through
  * the Record panel, written where it would write it) and the template
- * appended to server/scripts/<world>/edited/<s>/scripts/<s>.rs2 (opened empty when
+ * appended to scripts/edited/<s>/<world>/<s>.rs2 (opened empty when
  * it has no file), ONE undo step, one History row "Add [kind,s] (op3=X)".
  * A trigger the tree already declares is refused (Open in editor shows it).
  * Returns 1 when added.
@@ -1861,10 +1861,10 @@ Editor_Triggers_AddTrigger(
 /**
  * New quest (File > New quest..., action file.new_quest; the panel's New
  * quest button): a quest named `typed` -- NULL: what the panel's Quest name
- * field holds -- started as server/scripts/<world>/quests/quest_<name> (the
- * folder of the world being edited, Editor_HostServerRoot) with its
- * variable (configs/quest_<name>.varp), its stages (configs/quest_<name>
- * .constant) and a script that builds (scripts/quest_<name>.rs2:
+ * field holds -- started as scripts/quests/quest_<name>/<world>/ (the
+ * world being edited, Editor_HostServerRoot) with its
+ * variable (quest_<name>.varp), its stages (quest_<name>.constant)
+ * and a script that builds (quest_<name>.rs2:
  * editor_snippets.h Editor_QuestFileText). Written through the documents as
  * one History row and saved at once, into the content tree; then the folder
  * is shown as the panel's rows (Show: File) and opened in the user's editor with the script in view. Says the
@@ -1879,7 +1879,7 @@ Editor_Triggers_NewQuest(
     struct EditorUi* ui,
     const char* typed);
 
-/** Hand server/scripts/`rel_path` at `line` to the user's editor
+/** Hand the content path `rel_path` at `line` to the user's editor
  *  (Editor_HostLocalOpenInEditor). A document of that file with unsaved
  *  edits here is saved first, so the editor opens what the session holds.
  *  Returns 1 when handed over; 0 when it could not be (the panel shows the
@@ -1906,8 +1906,8 @@ Editor_Triggers_OpenInEditor(
 #endif
 
 /**
- * Show `content_path` -- relative to the content root: "configs/osrs243/all.npc",
- * "server/scripts/torirs/edited/x/scripts/x.rs2", a folder -- in the desktop's file
+ * Show `content_path` -- relative to the content root: "scripts/npc/osrs243/man.npc",
+ * "scripts/edited/x/torirs/x.rs2", a folder -- in the desktop's file
  * manager (Editor_HostLocalRevealInFileManager): a file selected in its
  * folder, a folder opened, and for a path that is not on disk yet its
  * nearest folder that is. Says which in the status bar and logs the command
@@ -2589,7 +2589,7 @@ Editor_Encounter_Widgets(
  *
  * One coin shop as the tree writes it: the .rs2 and the .inv
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h), under
- * server/scripts/<world>/shop/edited/<key>/. Hidden until View > Shop builder. */
+ * scripts/shop/edited/<key>/<world>/. Hidden until View > Shop builder. */
 
 struct Editor_Shop;
 
@@ -2652,7 +2652,7 @@ struct Editor_QuestBoard;
 void
 Editor_Quest_Register(struct EditorUi* ui);
 
-/** The content tree (server/scripts) and the repository (test/quests,
+/** The content tree (its scripts/) and the repository (test/quests,
  *  tools/quest_gate, build/) the board reads. */
 void
 Editor_Quest_SetPaths(

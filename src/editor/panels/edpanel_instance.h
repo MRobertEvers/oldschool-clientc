@@ -17,7 +17,7 @@
 /** A check row's sentence: what a chrome label holds
  *  (TORIRS_CHROME_INPUT_MAX). */
 #define EDITOR_INSTANCE_MESSAGE_MAX 192
-/** "areas/area_lumbridge/scripts/ladders.rs2:12": where a trigger is. */
+/** "scripts/ladders_stairs/osrs243/ladders.rs2:12": where a trigger is. */
 #define EDITOR_INSTANCE_WHERE_FILE_MAX 96
 
 /** What the session's catalog says of a name the form holds. The dialog asks;

@@ -8,11 +8,12 @@
  *
  * A revconfig's `pack/<world>/<type>.packsources` names every file its records
  * of <type> are built from ("Revconfigs spell out EVERY FILE ALWAYS"). Those
- * files are the only place a record is looked for: today the revision's export
- * (configs/<rev>/all.<type>), its server sections and the world's own files;
- * once the revision is organized (docs/ORGANIZE.md) its home files and the raw
- * dump server/scripts/<rev>/_unpack/all.<type>. No reader opens a file by a
- * fixed path: what the lists name is what is read, on either layout.
+ * files are the only place a record is looked for: the revision's home files
+ * (docs/ORGANIZE.md), the features' record files of every world
+ * (scripts/<feature>/<world>/<file>.<type>) and the world's own files. The
+ * revision's raw dump (`cachepack unpack`'s scripts/_unpack/<rev>/all.<type>)
+ * is named by no list. No reader opens a file by a fixed path: what the lists
+ * name is what is read.
  *
  * The lists read are the open revconfig's (Editor_AllocPackRevconfigLabel);
  * with none open, the tree revision's own (pack/<rev>/). A tree with no list
@@ -96,8 +97,6 @@ Editor_RecordsListed(
  *   1  no other revconfig's list names it: the open world's alone, which a
  *      save may write in place
  *   2  another world's list names it: a save makes the world a new file
- *   3  a server section over the export (a script file, only on a tree whose
- *      lists still name the revision's export configs/<rev>/all.<type>)
  * The lookup lists places in this order, then by path.
  */
 int
@@ -152,9 +151,8 @@ Editor_RecordsWhereIn(
     int max);
 
 /**
- * The record's BASE block: the first place in merge order (the export today,
- * the record's home or the dump once organized). 0 when no listed file
- * states it.
+ * The record's BASE block: the first place in merge order (the record's home
+ * or the file of the world that states it). 0 when no listed file states it.
  */
 int
 Editor_RecordsBase(
@@ -165,29 +163,25 @@ Editor_RecordsBase(
 
 /**
  * Whether a listed file of `rank` holds records' BASE blocks (opened by the
- * plain document key): a file of any owner (ranks 0-2); not a server
- * section over the old export (3).
+ * plain document key): a file of any owner (ranks 0-2).
  */
 int
 Editor_RecordsIsBase(
     const char* rel,
     int rank);
 
-/** Whether `rel` is a revision's raw dump (server/scripts/<rev>/_unpack/all.<type>). */
+/** Whether `rel` is a revision's raw dump (scripts/_unpack/<rev>/all.<type>,
+ *  RSCache_TreeUnpackDir). */
 int
 Editor_RecordsIsDump(const char* rel);
 
-/** Whether `rel` is a revision's export (configs/<rev>/all.<type>). */
-int
-Editor_RecordsIsExport(const char* rel);
-
 /**
  * Where a revision's record that has no home goes (a record of the dump saved
- * on its revision, a new record): the revision's export while the type's list
- * names one (today's layout: every base block is there); else
- * organize_apply.py's family rule, server/scripts/<rev>/<npc|general>/configs/
- * <family>.<type>, `family` the name without its trailing numbers and one form
- * word. 0 when it does not fit `out_size` or the tree names no revision.
+ * on its revision, a new record): organize_apply.py's family rule,
+ * scripts/<npc|general>/<rev>/<family>.<type> (editor_worldfile.h
+ * EDITOR_WORLDFILE_HOME), `family` the name without its trailing numbers and
+ * one form word. 0 when it does not fit `out_size` or the tree names no
+ * revision.
  */
 int
 Editor_RecordsHomeFor(

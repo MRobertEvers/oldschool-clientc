@@ -13,7 +13,8 @@
  *     window and every person who checks the tree out, and it is versioned
  *     and reviewed with the content it names.
  *   - Under its own `editor/` directory because nothing that builds the game
- *     reads it: sscompile reads server/scripts, cachepack reads configs,
+ *     reads it: sscompile reads the scripts a world lists, cachepack the
+ *     record files its lists name and configs,
  *     maps, interfaces and the asset trees, the catalog indexes those. A file
  *     no pack step reads cannot change a pack, so naming an area is never a
  *     content change and can never break a build.

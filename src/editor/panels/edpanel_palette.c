@@ -52,7 +52,7 @@
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
  * Record panel's Copy to new: the id is the next pinned one, the `id=name`
  * line goes into pack/<rev>/<type>.pack (a client cache holds it), the block into
- * configs/osrs243/all.<type>), sets its `colour` to the picker's, and picks it, so
+ * the world's own file of the type, editor_worldfile.h RECORD), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
@@ -2431,7 +2431,7 @@ palette_new_done(
     self->pend_rgb = made->rgb;
     self->pend_minimap = made->minimap;
     snprintf(self->pend_name, sizeof(self->pend_name), "%s", name);
-    /* In a world the copy is the world's own file (configs/<world>/), pinned
+    /* In a world the copy is the world's own file (editor_worldfile.h RECORD), pinned
      * in the world's id table: those are the documents it made dirty, and
      * the ones this window opens, so its colour lands in the record that is
      * saved and the unsaved list counts both. (Opening "<type>:<name>"

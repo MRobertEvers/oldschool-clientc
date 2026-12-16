@@ -12,8 +12,7 @@
  *
  * The facts come from the text, never the cache: the varbit records of every
  * file the open revconfig's varbit.packsources names (editor_records.h: the
- * revision's export and server sections today, its homes and dump once
- * organized), laid over each other field by field in list order (a later
+ * revision's home files and the world's own), laid over each other field by field in list order (a later
  * statement of a field wins), and the varp names that `basevar=` values spell
  * (the varp member index, `pack/<rev>/varp.pack`).
  *

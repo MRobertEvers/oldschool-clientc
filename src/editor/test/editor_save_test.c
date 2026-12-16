@@ -123,9 +123,9 @@ write_text_file(
 
 /*
  * Where what the editor makes for the server goes (Editor_HostServerRoot):
- * the folder the world being edited compiles, never the bare server/scripts
- * no world compiles; and the scripted spawns a world previews are only the
- * folders its [sources] spawns lists. The fixture names its revision t
+ * the world being edited, whose place of a feature is
+ * scripts/<feature>/<world>/; and the scripted spawns a world previews are
+ * only the files its spawn.packsources names. The fixture names its revision t
  * (meta.ini) and has the world w1 (meta.ini's [worlds] list).
  */
 static void
@@ -141,7 +141,7 @@ test_server_root(const char* content)
     check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "t") == 0,
         "server root: the tree's revision when no pack revconfig is named");
     check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
-              && strcmp(rel, "server/scripts/t/areas/edited/configs/m50_50.spawn") == 0,
+              && strcmp(rel, "scripts/areas/edited/t/m50_50.spawn") == 0,
         "server root: the tree's edited spawns are in its revision's folder");
     snprintf(path, sizeof(path), "%s/no_such_tree", content);
     check(!Editor_HostServerRoot(path, root, sizeof(root)) && root[0] == '\0',
@@ -157,7 +157,7 @@ test_server_root(const char* content)
     check(Editor_HostServerRoot(NULL, root, sizeof(root)) && strcmp(root, "w1") == 0,
         "server root: the same for a window with no tree of its own");
     check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
-              && strcmp(rel, "server/scripts/w1/areas/edited/configs/m50_50.spawn") == 0,
+              && strcmp(rel, "scripts/areas/edited/w1/m50_50.spawn") == 0,
         "server root: a world's edited spawns are in its own folder");
     check(Editor_HostTreeRevision(content, root, sizeof(root)) && strcmp(root, "t") == 0,
         "server root: the generated spawns stay the revision's");
@@ -168,22 +168,21 @@ test_server_root(const char* content)
     {
         struct EditorHost second;
         struct EditorHost_Blob blob = { NULL, 0 };
-        static const char* const k_dirs[] = { "server", "server/scripts", "server/scripts/t", "server/scripts/t/quest",
-            "server/scripts/w1", "server/scripts/w1/quest", "server/scripts/w2", "server/scripts/w2/quest" };
+        static const char* const k_dirs[] = { "scripts/quest/t", "scripts/quest/w1", "scripts/quest/w2" };
 
         for( size_t i = 0; i < sizeof(k_dirs) / sizeof(k_dirs[0]); i++ )
         {
             snprintf(path, sizeof(path), "%s/%s", content, k_dirs[i]);
             mkdir_p(path);
         }
-        snprintf(path, sizeof(path), "%s/server/scripts/t/quest/base.spawn", content);
+        snprintf(path, sizeof(path), "%s/scripts/quest/t/base.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_base 3201 3201 0\n");
-        snprintf(path, sizeof(path), "%s/server/scripts/w1/quest/w1.spawn", content);
+        snprintf(path, sizeof(path), "%s/scripts/quest/w1/w1.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_w1 3202 3202 0\n");
-        snprintf(path, sizeof(path), "%s/server/scripts/w2/quest/w2.spawn", content);
+        snprintf(path, sizeof(path), "%s/scripts/quest/w2/w2.spawn", content);
         write_text_file(path, "==== NPC ====\nsheep_w2 3203 3203 0\n");
         snprintf(path, sizeof(path), "%s/pack/w1/spawn.packsources", content);
-        write_text_file(path, "// w1\nserver/scripts/t/quest/base.spawn\nserver/scripts/w1/quest/w1.spawn\n");
+        write_text_file(path, "// w1\nscripts/quest/t/base.spawn\nscripts/quest/w1/w1.spawn\n");
         Editor_HostOpenLocal(&second, content, NULL);
         check(second.vtable->doc_load(second.user_data, EDITOR_DOC_TEXT, "spawns:m50_50", 0, &blob) == EDITOR_HOST_OK
                   && blob.data && strstr(blob.data, "sheep_base") && strstr(blob.data, "sheep_w1")
@@ -194,7 +193,7 @@ test_server_root(const char* content)
 
         /* The tree itself reads its revision's list: no folder is walked. */
         snprintf(path, sizeof(path), "%s/pack/t/spawn.packsources", content);
-        write_text_file(path, "// t\nserver/scripts/t/quest/base.spawn\n");
+        write_text_file(path, "// t\nscripts/quest/t/base.spawn\n");
         Editor_AllocSetPackRevconfig(NULL);
         Editor_AllocSetActiveWorld(NULL);
         Editor_HostOpenLocal(&second, content, NULL);
@@ -213,9 +212,8 @@ test_server_root(const char* content)
     check(Editor_HostServerRoot(content, root, sizeof(root)) && strcmp(root, "lab") == 0,
         "server root: a labelled revision's own folder");
     check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel))
-              && strcmp(rel, "server/scripts/lab/areas/edited/configs/m50_50.spawn") == 0,
+              && strcmp(rel, "scripts/areas/edited/lab/m50_50.spawn") == 0,
         "server root: a labelled revision's edited spawns are in its folder");
-    check(strncmp(rel, "server/scripts/areas", 20) != 0, "server root: never the bare server/scripts");
     Editor_AllocSetPackRevconfig(NULL);
     Editor_AllocSetActiveWorld(NULL);
 }
@@ -238,7 +236,7 @@ long_name(
 /*
  * A world of the longest name (EDITOR_WORLD_NAME_LEN_MAX, tools/revconfig_new.py
  * NAME_MAX) with the longest names under it: every document the editor makes
- * for the server is keyed whole under the world's folder, saves to that
+ * for the server is keyed whole by its path in the world's place, saves to that
  * path through the host (the store the embedded server saves through) and
  * loads back the same. The key forms are the writers' own, which their tests
  * check: Builder_FileKey's model, script and dbrow (a 47-character subject;
@@ -287,16 +285,16 @@ test_long_world(
         "long world: its server root is its whole name");
     check(Editor_HostDocPath(content, EDITOR_DOC_SPAWN, "m50_50", 0, rel, sizeof(rel)),
         "long world: the edited spawn has a path");
-    snprintf(path, sizeof(path), "server/scripts/%s/areas/edited/configs/m50_50.spawn", world);
+    snprintf(path, sizeof(path), "scripts/areas/edited/%s/m50_50.spawn", world);
     check(strcmp(rel, path) == 0, "long world: ...in the world's own folder, whole");
 
-    snprintf(keys[0], sizeof(keys[0]), "rs2:%s/edited/%s/%s.interaction", world, subject, subject);
-    snprintf(keys[1], sizeof(keys[1]), "rs2:%s/edited/%s/configs/%s.dbrow", world, subject, subject);
-    snprintf(keys[2], sizeof(keys[2]), "rs2:%s/edited/%s/scripts/%s.rs2", world, subject, subject);
-    snprintf(keys[3], sizeof(keys[3]), "rs2:%s/shop/edited/%s/scripts/%s.rs2", world, subject, subject);
-    snprintf(keys[4], sizeof(keys[4]), "rs2:%s/shop/edited/%s/configs/%s.inv", world, subject, subject);
-    snprintf(keys[5], sizeof(keys[5]), "rs2:%s/quests/quest_%s/scripts/quest_%s.rs2", world, quest, quest);
-    n = snprintf(keys[6], sizeof(keys[6]), "rs2:%s/edited/%s/configs/%s.npc", world, record, record);
+    snprintf(keys[0], sizeof(keys[0]), "rs2:scripts/edited/%s/%s/%s.interaction", subject, world, subject);
+    snprintf(keys[1], sizeof(keys[1]), "rs2:scripts/edited/%s/%s/%s.dbrow", subject, world, subject);
+    snprintf(keys[2], sizeof(keys[2]), "rs2:scripts/edited/%s/%s/%s.rs2", subject, world, subject);
+    snprintf(keys[3], sizeof(keys[3]), "rs2:scripts/shop/edited/%s/%s/%s.rs2", subject, world, subject);
+    snprintf(keys[4], sizeof(keys[4]), "rs2:scripts/shop/edited/%s/%s/%s.inv", subject, world, subject);
+    snprintf(keys[5], sizeof(keys[5]), "rs2:scripts/quests/quest_%s/%s/quest_%s.rs2", quest, world, quest);
+    n = snprintf(keys[6], sizeof(keys[6]), "rs2:scripts/edited/%s/%s/%s.npc", record, world, record);
     check(n > 0 && (size_t)n < sizeof(keys[6]), "long world: the longest key fits a document key");
     for( int i = 0; i < 7; i++ )
     {
@@ -311,9 +309,9 @@ test_long_world(
                   && host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, keys[i], 0, body, strlen(body))
                          == EDITOR_HOST_OK,
             what);
-        snprintf(path, sizeof(path), "%s/server/scripts/%s", content, keys[i] + 4);
+        snprintf(path, sizeof(path), "%s/%s", content, keys[i] + 4);
         disk = slurp(path, &size);
-        snprintf(what, sizeof(what), "long world: ...at server/scripts/%s, whole", keys[i] + 4);
+        snprintf(what, sizeof(what), "long world: ...at %s, whole", keys[i] + 4);
         check(disk && strcmp(disk, body) == 0, what);
         free(disk);
         snprintf(what, sizeof(what), "long world: ...and loads back (%s)", keys[i] + 4);
@@ -324,7 +322,7 @@ test_long_world(
     }
 
     /* The authored overlay as the record editor opens it: a CFG document. */
-    n = snprintf(cfg_key, sizeof(cfg_key), "npc:%s@%s/edited/%s/configs/%s.npc", record, world, record, record);
+    n = snprintf(cfg_key, sizeof(cfg_key), "npc:%s@scripts/edited/%s/%s/%s.npc", record, record, world, record);
     check(n > 0 && (size_t)n < sizeof(cfg_key), "long world: a 34-character record's overlay key fits");
     snprintf(cfg_text, sizeof(cfg_text), "[%s]\nhitpoints=7\n", record);
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_CFG, cfg_key, 0, cfg_text, strlen(cfg_text))
@@ -368,47 +366,47 @@ test_asset_world(
     snprintf(path, sizeof(path), "%s/pack/aw/pack_revconfig_aw.ini", content);
     write_text_file(path, "[sources]\n");
     snprintf(path, sizeof(path), "%s/meta.ini", content);
-    write_text_file(path, "[cache]\nrev_name = t\n[worlds]\nlist = w1 aw\n");
+    write_text_file(path, "[cache]\nrev_name = t\n[worlds]\nlist = t w1 aw\n");
     snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
     write_text_file(path, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n");
-    snprintf(path, sizeof(path), "%s/scripts/t", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/t", content);
     mkdir_p(path);
-    snprintf(path, sizeof(path), "%s/scripts/t/scr.cs2", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/t/scr.cs2", content);
     write_text_file(path, "old\n");
     Editor_AllocSetPackRevconfig("pack_revconfig_aw.ini");
     check(Editor_AllocSetActiveWorld(content) == EDITOR_ALLOC_WORLD_OWN, "asset world: aw is OWN");
 
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, "new\n", 4) == EDITOR_HOST_OK,
         "asset world: a clientscript in another world's place saves");
-    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/aw/scr.cs2", content);
     disk = slurp(path, &size);
-    check(disk && strcmp(disk, "new\n") == 0, "asset world: ...into the world's own file, scripts/t/aw/scr.cs2");
+    check(disk && strcmp(disk, "new\n") == 0, "asset world: ...into the world's own file, clientscripts/aw/scr.cs2");
     free(disk);
-    snprintf(path, sizeof(path), "%s/scripts/t/scr.cs2", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/t/scr.cs2", content);
     disk = slurp(path, &size);
     check(disk && strcmp(disk, "old\n") == 0, "asset world: ...and the file the line named is unchanged");
     free(disk);
     snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
     disk = slurp(path, &size);
-    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"t/aw/scr\")\n") == 0,
+    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"aw/scr\")\n") == 0,
         "asset world: the world's line names its file, the old file() in the note above");
     free(disk);
 
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, "newer\n", 6) == EDITOR_HOST_OK,
         "asset world: a second save...");
-    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/aw/scr.cs2", content);
     disk = slurp(path, &size);
     check(disk && strcmp(disk, "newer\n") == 0, "asset world: ...edits the world's file in place");
     free(disk);
     snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
     disk = slurp(path, &size);
-    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"t/aw/scr\")\n") == 0,
+    check(disk && strcmp(disk, "// aw's clientscripts\n// version of t/scr\n5 = scr file(\"aw/scr\")\n") == 0,
         "asset world: ...and leaves the line as it was");
     free(disk);
 
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:scr", 0, NULL, 0) == EDITOR_HOST_OK,
         "asset world: removing the world's file");
-    snprintf(path, sizeof(path), "%s/scripts/t/aw/scr.cs2", content);
+    snprintf(path, sizeof(path), "%s/clientscripts/aw/scr.cs2", content);
     { struct stat gone; check(stat(path, &gone) != 0, "asset world: ...removes it"); }
     snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
     disk = slurp(path, &size);
@@ -418,8 +416,8 @@ test_asset_world(
 
     check(host->vtable->doc_save(host->user_data, EDITOR_DOC_TEXT, "cs2:fresh", 0, "x\n", 2) == EDITOR_HOST_OK,
         "asset world: a clientscript no line names saves");
-    snprintf(path, sizeof(path), "%s/scripts/aw/fresh.cs2", content);
-    { struct stat made; check(stat(path, &made) == 0, "asset world: ...in the world's place, scripts/aw/fresh.cs2"); }
+    snprintf(path, sizeof(path), "%s/clientscripts/aw/fresh.cs2", content);
+    { struct stat made; check(stat(path, &made) == 0, "asset world: ...in the world's place, clientscripts/aw/fresh.cs2"); }
     snprintf(path, sizeof(path), "%s/pack/aw/12_clientscripts.pack", content);
     disk = slurp(path, &size);
     check(disk && strcmp(disk, "// aw's clientscripts\n5 = scr file(\"t/scr\")\n6 = fresh file(\"aw/fresh\")\n") == 0,

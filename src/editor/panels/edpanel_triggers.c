@@ -6,8 +6,8 @@
  *   Show       Record / selection -- the Record panel's record, else the
  *              selected loc, else the Spawns panel's selected npc / obj, else
  *              the catalog's pick; Name -- a record name typed in Subject;
- *              File -- every trigger declared in one file (File, under
- *              server/scripts).
+ *              File -- every trigger declared in one file (File, a path
+ *              from the content root: scripts/<feature>/<world>/...).
  *   rows       the catalog's TRIGGER contributions (trigger, subject, file,
  *              line), the subject's edited script read from this window's
  *              document when it is open (a trigger added and not saved shows,
@@ -17,7 +17,7 @@
  *              Explorer / Finder on the picked row's file (else the folder
  *              the subject's scripts are in), Copy path, Copy name (the
  *              record's name as a script writes it), and New script file --
- *              edited/<s>/scripts/<s>.rs2 with a two-line header, through
+ *              scripts/edited/<s>/<world>/<s>.rs2 with a two-line header, through
  *              the document as Add trigger writes, then opened in the editor.
  *   Snippets   RuneScript to paste (editor_snippets.h): the titles for the
  *              subject's kind, then the ones any record can use; the text
@@ -27,7 +27,7 @@
  *   Add        a kind from the record type's list (editor_script.h, the
  *              builders' names), Op text, "Add trigger...": the op's menu
  *              field through the Record panel when the record lacks it, and
- *              the template appended to edited/<s>/scripts/<s>.rs2 -- one
+ *              the template appended to scripts/edited/<s>/<world>/<s>.rs2 -- one
  *              stroke, one History row. Open in editor saves that file first.
  *   Refresh    the user edits in their editor: the catalog is asked again (it
  *              re-stats changed files at most every 2 s) and every shown file
@@ -87,8 +87,8 @@
 #define TRIGGERS_MAX 128
 #define TRIGGERS_STALE_MAX 8
 #define TRIGGERS_PATH_MAX 1024
-/** A path under server/scripts as the file buttons build it: a row's file,
- *  or a subject's folder ("edited/<subject>/scripts"). */
+/** A path from the content root as the file buttons build it: a row's file,
+ *  or a subject's folder ("scripts/edited/<subject>/<world>"). */
 #define TRIGGERS_REL_MAX 256
 /** The snippet preview's rows (the chrome's row pool is shared by every
  *  list of every panel: ten, as the Quest board's code view takes); the
@@ -98,8 +98,8 @@
 #define TRIGGERS_WARM_POLL_MS 250
 #define TRIGGERS_SNIPPETS_MAX 24
 #define TRIGGERS_SNIPPET_LINES_MAX 96
-/** How deep File mode lists a folder: a quest's folder holds configs/ and
- *  scripts/, and a file or two under each. */
+/** How deep File mode lists a folder: a quest's feature folder holds a
+ *  folder per world, and its files (in a subfolder or two) under each. */
 #define TRIGGERS_FOLDER_DEPTH 3
 
 static const char* const k_modes[] = { "Record / selection", "Name", "File" };
@@ -222,12 +222,12 @@ struct TriggersPanel
     int remote_pending;
     unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
-     *  "torirs": a new quest goes to server/scripts/<world>/quests and its
-     *  variable to pack/<world>/varp.pack. "" for the tree's own. */
+     *  "torirs": a new quest goes to scripts/quests/quest_<name>/<world>/ and
+     *  its variable to pack/<world>/varp.pack. "" for the tree's own. */
     char world[64];
-    /** The server root the quest being worked on lives in ("torirs",
-     *  "osrs243"); "" for a quest saved before worlds under the bare
-     *  server/scripts/quests. */
+    /** The world whose folder of the quest being worked on is shown
+     *  ("torirs", "osrs243": scripts/quests/quest_<name>/<world>/); "" when
+     *  the path shown named none: the panel's own (triggers_root). */
     char quest_world[64];
     /** The content root's revision (meta.ini), read once when the root is
      *  given: the server root of a window that knows no other
@@ -309,14 +309,6 @@ triggers_self(struct EditorUi* ui)
     return Editor_UiPanelSelf(ui, "triggers");
 }
 
-/** The server root the quest being worked on lives in, NULL for the bare
- *  server/scripts a quest made before worlds is in (Editor_QuestFolder's
- *  sentinel). */
-static const char*
-triggers_quest_world(const struct TriggersPanel* self)
-{
-    return self->quest_world[0] ? self->quest_world : NULL;
-}
 
 /** The server root what this panel makes goes under: the folder of the world
  *  being edited (Editor_HostServerRoot), else the content root's revision.
@@ -332,6 +324,19 @@ triggers_root(
         return 0;
     snprintf(out, EDITOR_HOST_SERVER_ROOT_MAX, "%s", self->content_rev);
     return 1;
+}
+
+/** The world whose folder of the quest being worked on its files are in: the
+ *  one the path shown named, else the panel's (triggers_root), in `buf`.
+ *  NULL when neither is known. */
+static const char*
+triggers_quest_world(
+    const struct TriggersPanel* self,
+    char buf[EDITOR_HOST_SERVER_ROOT_MAX])
+{
+    if( self->quest_world[0] )
+        return self->quest_world;
+    return triggers_root(self, buf) ? buf : NULL;
 }
 
 /** The subject's own script under that root (Editor_ScriptEditedPath). 0
@@ -426,7 +431,7 @@ triggers_doc(
     return NULL;
 }
 
-/** server/scripts/`rel` read from disk (owned; NULL when there is no file
+/** `rel` (from the content root) read from disk (owned; NULL when there is no file
  *  or no content root). */
 static char*
 triggers_read_disk(
@@ -464,7 +469,7 @@ triggers_read_disk(
         *out_length = handle.text->length;
         return text;
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     file = fopen(path, "rb");
     if( !file )
         return NULL;
@@ -504,7 +509,7 @@ triggers_native_path(
 
 /**
  * The absolute path of `content_rel` (a path under the content root:
- * "server/scripts/osrs243/quests/x/scripts/x.rs2", a folder) on this machine, for a
+ * "scripts/quests/quest_x/osrs243/quest_x.rs2", a folder) on this machine, for a
  * program OUTSIDE the editor -- the user's text editor, the file manager,
  * the clipboard. Saves go straight to the content tree, so the tree's own
  * path is the answer; nothing is asked of the server. `*out_on_disk` says
@@ -545,9 +550,8 @@ triggers_outside_path(
     return 1;
 }
 
-/** 1 when server/scripts/`rel` is on disk (a file or a folder). */
 /**
- * No local tree: server/scripts/`rel`'s folder listing through the editor
+ * No local tree: `rel`'s folder listing (from the content root) through the editor
  * server (FILE_LIST, torirs_maped_files.h), asked without waiting. NULL while
  * it is on its way (the tick refreshes once it is in: remote_pending) or when
  * there is none.
@@ -563,7 +567,7 @@ triggers_remote_list(
 
     if( !self->editor )
         return NULL;
-    if( (size_t)snprintf(folder, sizeof(folder), "server/scripts%s%s", rel[0] ? "/" : "", rel) >= sizeof(folder) )
+    if( (size_t)snprintf(folder, sizeof(folder), "%s", rel[0] ? rel : EDITOR_WORLDFILE_SCRIPTS) >= sizeof(folder) )
         return NULL;
     if( !Editor_HostMapEdAskFileList(&self->editor->host, folder, &status, &list) )
     {
@@ -573,7 +577,7 @@ triggers_remote_list(
     return status == EDITOR_HOST_OK ? list : NULL;
 }
 
-/** No local tree: whether server/scripts/`rel` exists (1 file, 2 folder, 0
+/** No local tree: whether `rel` exists (1 file, 2 folder, 0
  *  not, -1 not known yet), from its parent's listing. */
 static int
 triggers_remote_kind(
@@ -595,6 +599,7 @@ triggers_remote_kind(
     return 0;
 }
 
+/** 1 when `rel` (from the content root) is on disk (a file or a folder). */
 static int
 triggers_rel_on_disk(
     const struct TriggersPanel* self,
@@ -605,7 +610,7 @@ triggers_rel_on_disk(
 
     if( !self->content_root[0] )
         return triggers_remote_kind(self, rel) > 0;
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     return stat(path, &info) == 0;
 }
 
@@ -718,6 +723,7 @@ Editor_Triggers_ForSubject(
      * on, which Add trigger also writes (Write to) -- its new row was not
      * listed until the file was saved and the catalog had read it. */
     char rels[2][EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const struct Editor_TextDoc* docs[2] = { NULL, NULL };
     int count = 0;
 
@@ -729,9 +735,9 @@ Editor_Triggers_ForSubject(
         return 0;
     docs[0] = triggers_doc(ui, rels[0]);
     rels[1][0] = '\0';
-    if( self && self->quest[0] )
+    if( self && self->quest[0] && triggers_quest_world(self, quest_world) )
     {
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, rels[1],
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, rels[1],
             sizeof(rels[1]));
         docs[1] = triggers_doc(ui, rels[1]);
     }
@@ -809,7 +815,7 @@ triggers_for_file(
         const struct EditorHost_CatalogPage* page = NULL;
         enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_PATH_MAX + 32];
-        snprintf(filter, sizeof(filter), "file=server/scripts/%s", rel);
+        snprintf(filter, sizeof(filter), "file=%s", rel);
         /* Asked without waiting: the panel refreshes once it is in. */
         if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
         {
@@ -852,7 +858,7 @@ triggers_ref_compare(
     return strcmp(((const struct Editor_ScriptRef*)a)->rel, ((const struct Editor_ScriptRef*)b)->rel);
 }
 
-/** The files of server/scripts/`rel` (a folder), TRIGGERS_FOLDER_DEPTH
+/** The files of `rel` (a folder, from the content root), TRIGGERS_FOLDER_DEPTH
  *  levels down, one row each. Run on a Show or a Refresh, never per frame. */
 static void
 triggers_folder_walk(
@@ -898,7 +904,7 @@ triggers_folder_walk(
         }
         return;
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     dir = opendir(path);
     if( !dir )
         return;
@@ -915,7 +921,7 @@ triggers_folder_walk(
         written = snprintf(sub, sizeof(sub), "%s/%s", rel, entry->d_name);
         if( written < 0 || (size_t)written >= sizeof(out->rel) )
             continue;
-        snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, sub);
+        snprintf(path, sizeof(path), "%s/%s", self->content_root, sub);
         if( stat(path, &info) != 0 )
             continue;
         if( S_ISDIR(info.st_mode) )
@@ -973,7 +979,7 @@ triggers_for_folder(
     return count;
 }
 
-/** 1 when server/scripts/`rel` is a folder on disk. */
+/** 1 when `rel` (from the content root) is a folder on disk. */
 static int
 triggers_rel_is_folder(
     const struct TriggersPanel* self,
@@ -984,7 +990,7 @@ triggers_rel_is_folder(
 
     if( !self->content_root[0] )
         return triggers_remote_kind(self, rel) == 2;
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
@@ -1264,8 +1270,8 @@ triggers_follow_target(
 /* ---- open in editor --------------------------------------------------------------- */
 
 /**
- * server/scripts/`rel_path` at `line` to the user's editor; with
- * `folder_rel` (under server/scripts) that folder as the editor's workspace
+ * `rel_path` (from the content root) at `line` to the user's editor; with
+ * `folder_rel` (from the content root) that folder as the editor's workspace
  * and the file in view (triggers_outside_path). Says in the panel and the
  * status bar what was started and with which program; the command line goes
  * to the Console.
@@ -1279,7 +1285,6 @@ triggers_open(
     int line)
 {
     struct Editor_TextDoc* doc;
-    char content_rel[TRIGGERS_REL_MAX + 32];
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char folder[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char command[2048];
@@ -1290,7 +1295,8 @@ triggers_open(
 
     if( !Editor_ScriptFileValid(rel_path) || (folder_rel && !Editor_ScriptFileValid(folder_rel)) )
     {
-        snprintf(text, sizeof(text), "Open in editor refused: %s is not a path under server/scripts", rel_path);
+        snprintf(text, sizeof(text), "Open in editor refused: %s is not a path under " EDITOR_WORLDFILE_SCRIPTS,
+            rel_path);
         triggers_say(ui, self, text);
         return 0;
     }
@@ -1310,8 +1316,7 @@ triggers_open(
         if( Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key) > 0 && was_dirty )
             Editor_UiLog(ui, "editor: saved %s first, so the editor opens what the session holds", rel_path);
     }
-    snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel_path);
-    if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    if( !triggers_outside_path(self, rel_path, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "Open in editor refused: %s (%s:%d)", why, rel_path, line);
         triggers_say(ui, self, text);
@@ -1319,8 +1324,7 @@ triggers_open(
     }
     if( folder_rel )
     {
-        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder_rel);
-        if( !triggers_outside_path(self, content_rel, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
+        if( !triggers_outside_path(self, folder_rel, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
         {
             snprintf(text, sizeof(text), "Open in editor refused: %s (%s)", why, folder_rel);
             triggers_say(ui, self, text);
@@ -1421,10 +1425,10 @@ Editor_Triggers_Reveal(
 }
 
 /**
- * What Show in Explorer and Copy path act on, as a path under server/scripts:
+ * What Show in Explorer and Copy path act on, as a path from the content root:
  * the picked row's file; else, in File mode, the file shown; else the folder
  * the subject's scripts are in -- its first trigger's, or with no trigger
- * yet <root>/edited/<s>/scripts, where Add trigger and New script file write.
+ * yet scripts/edited/<s>/<world>, where Add trigger and New script file write.
  * 0 when the panel shows nothing (or the path does not fit).
  */
 static int
@@ -1480,7 +1484,6 @@ triggers_reveal(
     struct TriggersPanel* self)
 {
     char rel[TRIGGERS_REL_MAX];
-    char content_path[TRIGGERS_REL_MAX + 32];
     int is_folder;
 
     if( !triggers_target(ui, self, rel, sizeof(rel), &is_folder) )
@@ -1489,8 +1492,7 @@ triggers_reveal(
             EDITOR_REVEAL_CAPTION ": show a record or a file first (Record panel, a selection, Name or File)");
         return;
     }
-    snprintf(content_path, sizeof(content_path), "server/scripts/%s", rel);
-    (void)Editor_Triggers_Reveal(ui, content_path);
+    (void)Editor_Triggers_Reveal(ui, rel);
 }
 
 /** Copy path: the absolute path of what Show in Explorer would show. */
@@ -1500,7 +1502,6 @@ triggers_copy_path(
     struct TriggersPanel* self)
 {
     char rel[TRIGGERS_REL_MAX];
-    char content_rel[TRIGGERS_REL_MAX + 32];
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char why[512];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
@@ -1512,11 +1513,10 @@ triggers_copy_path(
         triggers_say(ui, self, "Copy path: show a record or a file first (Record panel, a selection, Name or File)");
         return;
     }
-    snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel);
     if( !self->content_root[0] )
         /* No content folder on this machine: the path inside the tree. */
-        snprintf(path, sizeof(path), "%s", content_rel);
-    else if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
+        snprintf(path, sizeof(path), "%s", rel);
+    else if( !triggers_outside_path(self, rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "Copy path refused: %s (%s)", why, rel);
         triggers_say(ui, self, text);
@@ -1530,7 +1530,7 @@ triggers_copy_path(
     }
     /* The bar names the file inside the tree (a whole machine path does not
      * fit it); the Console has what was copied. */
-    snprintf(text, sizeof(text), "Copied the path of %s%s", rel[0] ? rel : "server/scripts",
+    snprintf(text, sizeof(text), "Copied the path of %s%s", rel,
         is_folder ? " (the folder its scripts are in)" : "");
     triggers_say(ui, self, text);
     Editor_UiLog(ui, "editor: copied %s", path);
@@ -1566,7 +1566,7 @@ triggers_copy_name(
 /* ---- snippets ---------------------------------------------------------------------- */
 
 /** The record name the snippets are written for: the subject; in File mode
- *  the file's own name ("quest_cook" of quests/quest_cook/scripts/
+ *  the file's own name ("quest_cook" of scripts/quests/quest_cook/osrs243/
  *  quest_cook.rs2), which is what a file's triggers are usually named after.
  *  "" when nothing is shown or the name is longer than a record's. */
 static void
@@ -1722,7 +1722,7 @@ triggers_snippets_follow(
         triggers_snippet_fill(ui, self);
 }
 
-/** 1 when server/scripts/`rel` is a builder's output (its header line): the
+/** 1 when `rel` (from the content root) is a builder's output (its header line): the
  *  builder writes the file again from its model, so text pasted into it is
  *  lost unless the file is detached there first. Asked on a click, never
  *  per frame: with no document of the file open here it reads the disk. */
@@ -1762,6 +1762,7 @@ triggers_snippet_where(
 {
     int const row = ToriRSChrome_VListSelected(ui->chrome, self->list_rows);
     char edited[EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const char* rel = NULL;
 
     if( file != EDITOR_SNIPPET_FILE_SCRIPT )
@@ -1771,28 +1772,25 @@ triggers_snippet_where(
         const char* extension = Editor_SnippetFileExtension(file);
         const char* quest = self->quest[0] ? self->quest : self->snippet_name;
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
-        const char* world = self->quest[0] ? triggers_quest_world(self) : (triggers_root(self, root) ? root : NULL);
+        const char* world = self->quest[0] ? triggers_quest_world(self, root) : (triggers_root(self, root) ? root : NULL);
         char path[EDITOR_SCRIPT_PATH_MAX + 32];
         int placed = 0;
         /* The quest's file is editor_worldfile.h's (QUEST, the extension
-         * without its dot); the doc key form, as the rows show paths. */
+         * without its dot), in the world's folder of the quest. */
         if( quest[0] && world && world[0] )
-            placed = Editor_WorldFile(world, EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path))
-                     && Editor_WorldFileDocKey(path);
-        else if( quest[0] )
-            placed = Editor_WorldFileInTree(EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path));
+            placed = Editor_WorldFile(world, EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path));
         snprintf(out, out_size, "%s %s", self->quest[0] ? "the quest's" : "a file like",
-            !placed ? "(no quest named)" : world && world[0] ? Editor_WorldFileDocKey(path) : path);
+            !placed ? (quest[0] ? "(no world is known)" : "(no quest named)") : path);
         return;
     }
     if( row >= 0 && row < self->row_count && Editor_ScriptPathValid(self->rows[row].rel) )
         rel = self->rows[row].rel;
     else if( self->mode == EDITOR_TRIGGERS_FILE && !self->file_is_folder && Editor_ScriptPathValid(self->file) )
         rel = self->file;
-    else if( self->quest[0] )
+    else if( self->quest[0] && triggers_quest_world(self, quest_world) )
     {
         /* The quest being worked on: its script, whatever is shown. */
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, edited,
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, edited,
             sizeof(edited));
         snprintf(out, out_size, "%s (the quest's script)", edited);
         return;
@@ -1849,7 +1847,7 @@ triggers_copy_snippet(
 /* ---- a new script file ------------------------------------------------------------- */
 
 /**
- * New script file: the subject's own script, <root>/edited/<s>/scripts/<s>.rs2
+ * New script file: the subject's own script, scripts/edited/<s>/<world>/<s>.rs2
  * in the folder of the world being edited (the one it compiles) --
  * the file Add trigger writes into, so a trigger added later lands beside
  * what was pasted -- started as a two-line header and handed to the user's
@@ -1894,17 +1892,6 @@ triggers_new_file(
                 self->subject);
         triggers_say(ui, self, text);
         return 0;
-    }
-    {
-        /* One saved before worlds, under the bare server/scripts/edited, is
-         * compiled by no world: say so, and make the world's own beside it. */
-        char legacy[EDITOR_SCRIPT_PATH_MAX];
-        if( self->subject[0]
-            && Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, self->subject, "rs2", legacy, sizeof(legacy))
-            && triggers_rel_on_disk(self, legacy) && !triggers_rel_on_disk(self, rel) )
-            Editor_UiLog(ui, "editor: server/scripts/%s is from before worlds and no world compiles it: move its "
-                             "triggers into %s",
-                legacy, rel);
     }
     snprintf(key, sizeof(key), "rs2:%s", rel);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !(doc = triggers_doc(ui, rel)) )
@@ -2197,8 +2184,8 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, "New quest: finish the stroke in progress first");
         return 0;
     }
-    /* In the folder of the world being edited, the one its script.packsources
-     * compiles: never the bare server/scripts, which no world compiles. */
+    /* In the folder of the world being edited (its script.packsources names
+     * the files when they are saved). */
     if( !triggers_root(self, root) )
     {
         triggers_say(ui, self, "New quest refused: no world is named and the tree's meta.ini names no revision, so no "
@@ -2311,12 +2298,10 @@ Editor_Triggers_NewQuest(
     {
         /* Where it is, in full: the Console keeps it, on a line of its own
          * (a status sentence has no room for a machine path). */
-        char content_rel[TRIGGERS_REL_MAX + 32];
         char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
         char why[256];
         int on_disk;
-        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder);
-        if( triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
+        if( triggers_outside_path(self, folder, path, sizeof(path), &on_disk, why, sizeof(why)) )
         {
             Editor_UiLog(ui, "editor: quest %s is in the folder:", name);
             Editor_UiLog(ui, "%s", path);
@@ -2329,11 +2314,11 @@ Editor_Triggers_NewQuest(
         snprintf(text, sizeof(text), "Quest %s made, its variable %%%s: %s, opened in %s", name, var, folder,
             Editor_HostLocalEditorWho(1));
     else if( opened )
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s and opened it in %s. RUN gives %%%s_quest "
+        snprintf(text, sizeof(text), "Made quest %s in %s and opened it in %s. RUN gives %%%s_quest "
                                      "its id",
             name, folder, Editor_HostLocalEditorWho(1), name);
     else
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s; your editor did not start (Copy path "
+        snprintf(text, sizeof(text), "Made quest %s in %s; your editor did not start (Copy path "
                                      "copies the folder)",
             name, folder);
     triggers_say(ui, self, text);
@@ -2637,14 +2622,16 @@ triggers_read_quest_var(
     struct TriggersPanel* self)
 {
     char rel[EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const struct Editor_TextDoc* doc;
     size_t length = 0;
     char* disk;
 
     self->quest_var[0] = '\0';
-    if( !self->quest[0] )
+    if( !self->quest[0] || !triggers_quest_world(self, quest_world) )
         return;
-    Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_VARP, rel, sizeof(rel));
+    Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_VARP, rel,
+        sizeof(rel));
     doc = triggers_doc(ui, rel);
     if( doc )
     {
@@ -2658,38 +2645,36 @@ triggers_read_quest_var(
     ToriMem_Free(ToriMem_Editor(), disk);
 }
 
-/** The quest `rel_path` (under server/scripts) belongs to, remembered with
- *  its variable: a file or folder under quests/quest_<name>. Any other path
- *  leaves the quest being worked on as it was. */
+/** The quest `rel_path` (from the content root) belongs to, remembered with
+ *  its variable and the world whose folder of it the path is in: a file or
+ *  folder of the feature quests/quest_<name>
+ *  (scripts/quests/quest_<name>[/<world>[/...]], editor_worldfile.h's QUEST).
+ *  Any other path leaves the quest being worked on as it was. */
 static void
 triggers_note_quest(
     struct EditorUi* ui,
     struct TriggersPanel* self,
     const char* rel_path)
 {
-    static const char k_prefix[] = "quests/quest_";
+    static const char k_prefix[] = EDITOR_WORLDFILE_SCRIPTS "quests/quest_";
     char segment[EDITOR_SCRIPT_PATH_MAX];
     char name[EDITOR_QUEST_NAME_MAX];
     char world[sizeof(self->quest_world)];
     char* slash;
-    const char* first = strchr(rel_path, '/');
 
-    /* A quest in a server root, "<root>/quests/quest_<name>" (a world's own,
-     * or osrs243's official ones); or one saved before worlds under the
-     * bare "quests/quest_<name>". */
     world[0] = '\0';
-    if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 && first
-        && (size_t)(first - rel_path) < sizeof(world) )
-    {
-        snprintf(world, sizeof(world), "%.*s", (int)(first - rel_path), rel_path);
-        rel_path = first + 1;
-    }
     if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
         return;
     snprintf(segment, sizeof(segment), "%s", rel_path + sizeof(k_prefix) - 1);
     slash = strchr(segment, '/');
     if( slash )
+    {
+        /* The folder below the quest's: its world's. */
+        char* end = strchr(slash + 1, '/');
+        if( slash[1] && (end ? (size_t)(end - slash - 1) : strlen(slash + 1)) < sizeof(world) )
+            snprintf(world, sizeof(world), "%.*s", end ? (int)(end - slash - 1) : (int)strlen(slash + 1), slash + 1);
         *slash = '\0';
+    }
     if( !Editor_QuestNameFrom(segment, name, sizeof(name)) )
         return;
     snprintf(self->quest, sizeof(self->quest), "%s", name);
@@ -2722,7 +2707,7 @@ triggers_write_to_follow(
     self->write_to_listed = 1;
 }
 
-/** The script Add trigger appends to, under server/scripts: the quest's when
+/** The script Add trigger appends to (from the content root): the quest's when
  *  Write to says so, else the subject's own edited script. 0 when the path
  *  does not fit. */
 static int
@@ -2732,10 +2717,14 @@ triggers_write_target(
     char* out,
     size_t out_size)
 {
-    if( self->quest[0] && ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_write_to) == 1 )
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
+
+    if( self->quest[0] && ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_write_to) == 1
+        && triggers_quest_world(self, quest_world) )
     {
         assert(out_size >= EDITOR_SCRIPT_PATH_MAX);
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, out, out_size);
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, out,
+            out_size);
         return 1;
     }
     return triggers_edited_path(self, self->subject, out, out_size);
@@ -2962,7 +2951,8 @@ Editor_Triggers_ShowFile(
     if( !Editor_ScriptFileValid(rel_path) )
     {
         char text[EDITOR_UI_CONSOLE_LINE_MAX];
-        snprintf(text, sizeof(text), "Show: %s is not a path under server/scripts (quests/quest_cook, or a file in it)",
+        snprintf(text, sizeof(text),
+            "Show: %s is not a path under " EDITOR_WORLDFILE_SCRIPTS " (scripts/quests/quest_cook, or a file in it)",
             rel_path);
         triggers_say(ui, self, text);
         return 0;
@@ -3189,15 +3179,15 @@ links_open(
         Editor_UiLog(ui, "editor: open in the Script panel: %s:%d", content_rel, line);
     return 1;
 #endif
-    if( !dry_run && strncmp(content_rel, "server/scripts/", 15) == 0 )
+    if( !dry_run && Editor_WorldFileDocKey(content_rel) )
     {
         /* Whenever the window holds it, not only when it reads dirty here
          * (triggers_open says why: an edit's echo may still be on its way). */
-        struct Editor_TextDoc* doc = triggers_doc(ui, content_rel + 15);
+        struct Editor_TextDoc* doc = triggers_doc(ui, content_rel);
         if( doc )
         {
             char key[EDITOR_DOC_KEY_MAX];
-            snprintf(key, sizeof(key), "rs2:%s", content_rel + 15);
+            snprintf(key, sizeof(key), "rs2:%s", content_rel);
             (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
         }
     }
@@ -3327,7 +3317,7 @@ links_write_trigger(
     int line = 1;
     int ok;
 
-    snprintf(key, sizeof(key), "rs2:%s", plan->rel + 15);
+    snprintf(key, sizeof(key), "rs2:%s", plan->rel);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle)
         || !handle.text )
         return 0;
@@ -3393,7 +3383,7 @@ links_write_copy(
         return 0;
     if( !Editor_WorldFileDocKey(plan->copy) )
         return 0;
-    snprintf(key, sizeof(key), "rs2:%s", Editor_WorldFileDocKey(plan->copy));
+    snprintf(key, sizeof(key), "rs2:%s", plan->copy);
     if( !links_doc_ready(ui, key) )
         return -1;
     snprintf(label, sizeof(label), "Make %s's own file of %s", self->links_world, plan->official);
@@ -3910,16 +3900,16 @@ Editor_Links_Start(
     {
         /* The active quest's script: its path is the panel's to say, nothing
          * to look up. */
-        char rel[EDITOR_SCRIPT_PATH_MAX];
-        char content_rel[EDITOR_SCRIPT_PATH_MAX + 32];
-        if( !self->quest[0] )
+        char content_rel[EDITOR_SCRIPT_PATH_MAX];
+        char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !self->quest[0] || !triggers_quest_world(self, quest_world) )
         {
             snprintf(out->status, sizeof(out->status),
                 "Open quest: no quest is active (New quest, or Show: File on a quest's folder)");
             return 1;
         }
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, rel, sizeof(rel));
-        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel);
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT,
+            content_rel, sizeof(content_rel));
         snprintf(out->target, sizeof(out->target), "%s", content_rel);
         out->target_line = 1;
         if( !links_open(ui, self, content_rel, 1, req->dry_run, out->command, sizeof(out->command), why, sizeof(why)) )
@@ -3991,16 +3981,15 @@ links_write_docs_ready(
 
     if( self->links_req.dry_run )
         return 1;
-    if( self->links_req.action == EDITOR_LINKS_ADD_TRIGGER && self->links_answer->plan.rel[0]
-        && strlen(self->links_answer->plan.rel) > 15 )
+    if( self->links_req.action == EDITOR_LINKS_ADD_TRIGGER && self->links_answer->plan.rel[0] )
     {
-        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->plan.rel + 15);
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->plan.rel);
         ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
     }
     if( self->links_req.action == EDITOR_LINKS_MAKE_COPY && self->links_answer->copy.status != TORIRSMAPED_COPY_REFUSED
-        && self->links_answer->copy.status != TORIRSMAPED_COPY_ALREADY && strlen(self->links_answer->copy.copy) > 15 )
+        && self->links_answer->copy.status != TORIRSMAPED_COPY_ALREADY && self->links_answer->copy.copy[0] )
     {
-        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy + 15);
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy);
         ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
     }
     return ready;
@@ -4275,7 +4264,7 @@ triggers_fill(
     if( self->check_valid && ToriRSChrome_VListWindow(ui->chrome, self->list_diags, &first, &shown) )
         for( int r = first; r < first + shown && r < self->check->diag_count; r++ )
         {
-            /* "hans.rs2:19: message   areas/area_lumbridge/scripts": the file name,
+            /* "hans.rs2:19: message   scripts/areas/area_lumbridge/osrs243": the file name,
              * line and message first, as the trigger rows. */
             const struct Builder_SscDiag* diag = &self->check->diags[r];
             const char* slash = strrchr(diag->file, '/');
@@ -4736,7 +4725,7 @@ Editor_Triggers_Register(struct EditorUi* ui)
     self->input_subject = ToriRSChrome_TextInput(chrome, self->panel, "Subject", "");
     ToriRSChrome_SetTooltip(chrome, self->input_subject, "a loc, npc or obj name (Show: Name)");
     self->input_file = ToriRSChrome_TextInput(chrome, self->panel, "File", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_file, "under server/scripts (Show: File)");
+    ToriRSChrome_SetTooltip(chrome, self->input_file, "a path from the content root, scripts/... (Show: File)");
     /* Not "Show": the dropdown above is labelled that, and a control found by
      * its label (the agent API, a screen reader) must be the only one. */
     self->button_show = ToriRSChrome_Button(chrome, self->panel, "Show rows");

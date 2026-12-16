@@ -65,8 +65,8 @@ editor_replace_file(
 #endif
 }
 
-/* The scripted spawns' walk (every .spawn under server/scripts that is not
- * the generated areas/world one or the edited one) runs on a worker thread
+/* The scripted spawns' read (every .spawn file the world's spawn list names
+ * but the generated areas/world one and the edited one) runs on a worker thread
  * where the platform has one, as the catalog's warm build does; the web and
  * win32 lanes walk inline. The walk allocates through
  * ToriMem_Editor(), a HEAP group, which the catalog's thread does too. */
@@ -83,9 +83,10 @@ editor_replace_file(
 
 /**
  * The scripted spawns, every row of every quest's and skill's .spawn file,
- * as one snapshot the "spawns:m<x>_<z>" documents are cut from. The walk is
- * a stat of every entry under server/scripts (58k on an OSRS tree, 2-3 s on
- * a cold disk), and until 2026-11-08 every square open ran it on
+ * as one snapshot the "spawns:m<x>_<z>" documents are cut from. The read is
+ * a parse of every file the world's spawn list names (about 1,000 on an OSRS
+ * tree; once a stat of the whole script tree, 2-3 s on a cold disk), and
+ * until 2026-11-08 every square open ran it on
  * the UI thread; now the first open joins the walk the host's open started,
  * and every later one answers from the snapshot.
  */
@@ -594,12 +595,14 @@ Editor_HostListTextEdit(
     return 1;
 }
 
-/* ---- the lists against the world's own folders ----------------------------- */
+/* ---- the lists against the world's own files ------------------------------- */
 
 struct lists_check
 {
     const char* content_dir;
     const char* world;
+    /* The tree's worlds: which world's place a file is in. */
+    struct Editor_WorldFileWorlds worlds;
     Editor_HostListProblem problem;
     void* context;
     /* "<list>\n<path>" for every line of every list and every
@@ -641,20 +644,6 @@ lists_check_cmp(
     const void* b)
 {
     return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
-/* Whether `rel` is under a world's old `replaces/` folder (the first folder of
- * its tree), or with `exact` is that folder ("<root><world>/replaces/"):
- * there is none, and a list line or the folder is an error. */
-static int
-lists_old_version_folder(
-    const char* rel,
-    int exact)
-{
-    size_t root = 0;
-    const char* rest = editor_worldfile_rest(rel, &root);
-
-    return rest && strncmp(rest, "replaces/", 9) == 0 && (!exact || rest[9] == '\0');
 }
 
 /* One list: each path line's file must be there; its lines and its
@@ -706,17 +695,6 @@ lists_check_list(
             struct stat info;
 
             snprintf(file, sizeof(file), "%s/%.*s", check->content_dir, (int)(end - at), blob.data + at);
-            snprintf(subject, sizeof(subject), "%.*s", (int)(end - at), blob.data + at);
-            if( lists_old_version_folder(subject, 0) )
-            {
-                check->errors++;
-                snprintf(message, sizeof(message),
-                    "%s is under a replaces/ folder: there is none any more. A world's file is at its own path and "
-                    "its list names it there (`// version of <file>` above the line when it was made from "
-                    "another's)",
-                    subject);
-                check->problem(check->context, 1, rel, line, subject, message);
-            }
             if( stat(file, &info) != 0 || !S_ISREG(info.st_mode) )
             {
                 check->errors++;
@@ -732,8 +710,10 @@ lists_check_list(
     Editor_HostBlobFree(&blob);
 }
 
-/* The files under `rel` (a folder from the content root) that a list takes
- * and no list line or note names. */
+/* The files under `rel` (a folder from the content root) in the world's place
+ * (Editor_WorldFileOwner) that a list takes and no list line or note names:
+ * tools/revconfig_lists.py check's report, file for file. A revision's raw
+ * dump is in no world's place. */
 static void
 lists_check_walk(
     struct lists_check* check,
@@ -762,21 +742,11 @@ lists_check_walk(
             continue;
         if( S_ISDIR(info.st_mode) )
         {
-            char probe[1200];
-
-            snprintf(probe, sizeof(probe), "%s/", child);
-            if( lists_old_version_folder(probe, 1) )
-            {
-                check->errors++;
-                check->problem(check->context, 1, child, 0, child,
-                    "a replaces/ folder: there is none any more; a world's files are at their own paths, each "
-                    "named by its list");
-            }
             lists_check_walk(check, child);
             continue;
         }
         list = Editor_HostListFor(child);
-        if( !list || !S_ISREG(info.st_mode) )
+        if( !list || !S_ISREG(info.st_mode) || !Editor_WorldFileInPlace(child, check->world, &check->worlds) )
             continue;
         {
             char key[1200];
@@ -805,8 +775,6 @@ Editor_HostListsCheck(
     void* context)
 {
     struct lists_check check;
-    char rel[300];
-
     assert(content_dir);
     assert(world);
     assert(world[0]);
@@ -816,16 +784,17 @@ Editor_HostListsCheck(
     check.world = world;
     check.problem = problem;
     check.context = context;
+    (void)Editor_WorldFileWorldsRead(content_dir, &check.worlds);
     lists_check_list(&check, "script.packsources");
     lists_check_list(&check, "spawn.packsources");
     for( size_t t = 0; t < sizeof(k_list_types) / sizeof(k_list_types[0]); t++ )
         lists_check_list(&check, k_list_types[t][1]);
     if( check.named_count > 0 )
         qsort(check.named, (size_t)check.named_count, sizeof(*check.named), lists_check_cmp);
-    /* The world's own folders: what only its lists build (a revision's
-     * included, when the open revconfig is the revision). */
-    for( int i = 0; Editor_WorldFileRoot(world, i, rel, sizeof(rel)); i++ )
-        lists_check_walk(&check, rel);
+    /* The files in the world's place (a revision's included, when the open
+     * revconfig is the revision): every world's features are under the
+     * scripts folder, each world's in its own folder of the feature. */
+    lists_check_walk(&check, RSCACHE_TREE_SCRIPTS);
     for( int i = 0; i < check.named_count; i++ )
         ToriMem_Free(ToriMem_Editor(), check.named[i]);
     ToriMem_Free(ToriMem_Editor(), check.named);
@@ -1921,9 +1890,9 @@ Editor_HostServerRoot(
     if( Editor_AllocActiveWorld() )
         name = Editor_AllocActiveWorld();
     else if( Editor_AllocPackRevconfig()[0] )
-        /* A labelled revision: its own folder, server/scripts/<name>, the one
-         * its script.packsources lists. Also a world whose folder this process
-         * could not look for (no content tree): its name is its folder's. */
+        /* A labelled revision: its own files are in its folders
+         * (scripts/<feature>/<name>/). Also a world this process could not
+         * look for (no content tree): its name is its folders'. */
         name = Editor_AllocPackRevconfigLabel();
     else if( Editor_HostTreeRevision(content_dir, rev, sizeof(rev)) )
         name = rev;
@@ -1943,16 +1912,15 @@ Editor_HostServerRoot(
  *
  *   `from`   where the block's text is now: the one listed file that states
  *            it (a record is stated once, whole: cachepack refuses a second
- *            block): the revision's home, its dump
- *            server/scripts/<rev>/_unpack/all.<type>, a world's version of a
- *            revision file, or the world's own record file. "" when no listed
- *            file does (a new record).
+ *            block): the revision's home, a world's version of a revision
+ *            file, or the world's own record file. "" when no listed file
+ *            does (a new record).
  *   `write`  where a save puts it:
  *     on the revision itself: `from`; a record of the DUMP is organized by
  *            the save (`organize`): its whole block goes to its home
  *            (Editor_RecordsHomeFor) and leaves the dump, which is then what
  *            `cachepack unpack --organized` regenerates; a new record goes to
- *            its home (the export, while the list names one).
+ *            its home.
  *     on a world (THE RULE, the owner's 2026-12-15): the record's file is
  *            the one its lists name that states it. When that file is in the
  *            world's place (editor_worldfile.h Editor_WorldFileInPlace, the
@@ -1967,11 +1935,11 @@ Editor_HostServerRoot(
  *            (provenance only); the other world's file and lists never
  *            change. When the world's list already names the new path, the
  *            other file's blocks join it (`append`) and the other file's line
- *            goes. A record in the revision's raw dump or old export (every
- *            record of its type) is refused: organize it in the revision
- *            first. A record no listed file states is the world's new record
- *            (EDITOR_WORLDFILE_RECORD). Never a write into another world's
- *            file, never a second statement of one
+ *            goes. A record in the revision's raw dump (every record of its
+ *            type, scripts/_unpack/<rev>/, should a list name it) is refused:
+ *            organize it in the revision first. A record no listed file states
+ *            is the world's new record (EDITOR_WORLDFILE_RECORD). Never a
+ *            write into another world's file, never a second statement of one
  *            name.
  */
 struct cfg_base
@@ -1993,6 +1961,7 @@ cfg_base_files(
     const char* name = colon + 1;
     const char* world = Editor_RecordsWorld();
     struct Editor_RecordsPlace places[16];
+    struct Editor_WorldFileWorlds worlds;
     int type;
     int count;
     int base = -1;
@@ -2022,8 +1991,9 @@ cfg_base_files(
         return Editor_RecordsHomeFor(content_dir, type, name, out->write, sizeof(out->write));
     }
     /* A file in the world's place: in place, whoever else's lists name it. */
+    (void)Editor_WorldFileWorldsRead(content_dir, &worlds);
     for( int i = 0; i < count; i++ )
-        if( Editor_WorldFileInPlace(places[i].rel, world) )
+        if( Editor_WorldFileInPlace(places[i].rel, world, &worlds) )
         {
             snprintf(out->from, sizeof(out->from), "%s", places[i].rel);
             snprintf(out->write, sizeof(out->write), "%s", places[i].rel);
@@ -2034,7 +2004,7 @@ cfg_base_files(
         const char* rel = places[0].rel;
 
         snprintf(out->from, sizeof(out->from), "%s", rel);
-        if( Editor_RecordsIsDump(rel) || Editor_RecordsIsExport(rel) )
+        if( Editor_RecordsIsDump(rel) )
         {
             TORIRS_ERR("editor: %s is in %s, which states every record of its type: %s would have its own file of "
                        "the file that holds the record, so organize the record first (open %s and save it there)\n",
@@ -2048,7 +2018,7 @@ cfg_base_files(
         {
             char path[2200];
 
-            if( !Editor_WorldFileNew(world, rel, attempt, out->write, sizeof(out->write)) )
+            if( !Editor_WorldFileNew(world, rel, &worlds, attempt, out->write, sizeof(out->write)) )
                 break;
             if( strcmp(out->write, rel) == 0 )
                 continue;
@@ -2139,10 +2109,12 @@ Editor_HostDocPath(
         /* "<type>:<name>@<overlay>": the block lives in that server overlay. */
         overlay = Editor_CfgKeyOverlay(key);
         if( overlay && strncmp(overlay, "world:", 6) == 0 )
-            /* A world's own record: configs/<world>/<file> (editor_alloc.h). */
-            written = snprintf(out, out_size, "configs/%s", overlay + 6);
+            /* A world's own new record, at the path the key names
+             * (editor_alloc.h Editor_AllocRecordKey). */
+            written = snprintf(out, out_size, "%s", overlay + 6);
         else if( overlay )
-            written = snprintf(out, out_size, "server/scripts/%s", overlay);
+            /* The record's block in the listed file the key names. */
+            written = snprintf(out, out_size, "%s", overlay);
         else
         {
             /* The record's base block, where the open revconfig's lists say
@@ -2186,9 +2158,12 @@ Editor_HostDocPath(
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
         if( strncmp(key, "rs2:", 4) == 0 )
-            written = snprintf(out, out_size, "server/scripts/%s", key + 4);
+            /* A script-tree file: the key names its path from the content
+             * root (editor_worldfile.h Editor_WorldFileDocKey). */
+            written = snprintf(out, out_size, "%s", key + 4);
         else if( strncmp(key, "cs2:", 4) == 0 )
-            return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), "scripts", key + 4, "cs2", out, out_size);
+            return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), RSCACHE_TREE_CLIENTSCRIPTS, key + 4,
+                "cs2", out, out_size);
         else if( strncmp(key, "pack:", 5) == 0 )
         {
             /* The tree's own revision folder: there is no pack/ root. */
@@ -2293,7 +2268,7 @@ cfg_block_extent(
 /*
  * "spawns:m<x>_<z>": the rows of the square from every .spawn file that is
  * neither the generated areas/world one nor the edited one -- the files quests
- * and skills keep in their own configs/. A read-only document cut from the
+ * and skills keep with their features. A read-only document cut from the
  * snapshot (struct scripted_spawns) of the tree as it stands, so a new file
  * needs no index. Suppression rows in those files are not listed: they hide a
  * spawn, they are not one.
@@ -2306,10 +2281,12 @@ cfg_block_extent(
  */
 struct scripted_spawns_skip
 {
-    /** "<rev>/areas/world": the generated document (Editor_SpawnGeneratedKey). */
-    char generated[EDITOR_HOST_SERVER_ROOT_MAX + 16];
-    /** "<root>/areas/edited": the edited document (Editor_HostDocPath). */
-    char edited[EDITOR_HOST_SERVER_ROOT_MAX + 16];
+    /** "scripts/areas/world/<rev>": the generated document's folder
+     *  (Editor_SpawnGeneratedKey). */
+    char generated[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+    /** "scripts/areas/edited/<root>": the edited document's folder
+     *  (Editor_HostDocPath, EDITOR_WORLDFILE_SPAWN). */
+    char edited[EDITOR_HOST_SERVER_ROOT_MAX + 64];
 };
 
 /* One .spawn file's rows into `out`, its suppressions too: they hide
@@ -2341,7 +2318,7 @@ scripted_spawns_file(
     Editor_HostBlobFree(&blob);
 }
 
-/** 1 when `rel` (under server/scripts) is `folder` or inside it. */
+/** 1 when `rel` (from the content root) is `folder` or inside it. */
 static int
 spawns_rel_under(
     const char* rel,
@@ -2363,7 +2340,6 @@ scripted_spawns_listed(
     const struct scripted_spawns_skip* skip,
     struct Editor_SpawnFile* out)
 {
-    static const char k_prefix[] = "server/scripts/";
     char name[EDITOR_HOST_SERVER_ROOT_MAX];
     char path[1400];
     struct EditorHost_Blob list = { NULL, 0 };
@@ -2389,18 +2365,16 @@ scripted_spawns_listed(
         char rel[1024];
         char file_path[2600];
 
-        if( !list_line(list.data, list.size, at, &end, &next) || end - at <= sizeof(k_prefix) - 1
-            || strncmp(list.data + at, k_prefix, sizeof(k_prefix) - 1) != 0 || end - at >= sizeof(rel) )
+        if( !list_line(list.data, list.size, at, &end, &next) || end - at >= sizeof(rel) )
         {
             at = next;
             continue;
         }
-        snprintf(rel, sizeof(rel), "%.*s", (int)(end - at - (sizeof(k_prefix) - 1)),
-            list.data + at + sizeof(k_prefix) - 1);
+        snprintf(rel, sizeof(rel), "%.*s", (int)(end - at), list.data + at);
         at = next;
         if( spawns_rel_under(rel, skip->generated) || spawns_rel_under(rel, skip->edited) )
             continue;
-        snprintf(file_path, sizeof(file_path), "%s/server/scripts/%s", host->content_dir, rel);
+        snprintf(file_path, sizeof(file_path), "%s/%s", host->content_dir, rel);
         scripted_spawns_file(file_path, out);
         count++;
     }
@@ -2419,7 +2393,18 @@ scripted_spawns_run(struct local_host* host)
 
     memset(&skip, 0, sizeof(skip));
     if( Editor_HostTreeRevision(host->content_dir, rev, sizeof(rev)) )
-        snprintf(skip.generated, sizeof(skip.generated), "%s/areas/world", rev);
+    {
+        /* The revision's generated spawns' folder (editor_worldfile.h): the
+         * generated document shows those. */
+        char generated[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+        char* slash;
+        if( Editor_WorldFile(rev, EDITOR_WORLDFILE_GENERATED, "m0_0", NULL, generated, sizeof(generated))
+            && (slash = strrchr(generated, '/')) != NULL )
+        {
+            *slash = '\0';
+            snprintf(skip.generated, sizeof(skip.generated), "%s", generated);
+        }
+    }
     if( Editor_HostServerRoot(host->content_dir, root, sizeof(root)) )
     {
         /* The open world's own edited spawns' folder (editor_worldfile.h):
@@ -2427,10 +2412,10 @@ scripted_spawns_run(struct local_host* host)
         char spawn[EDITOR_HOST_SERVER_ROOT_MAX + 64];
         char* slash;
         if( Editor_WorldFile(root, EDITOR_WORLDFILE_SPAWN, "m0_0", NULL, spawn, sizeof(spawn))
-            && Editor_WorldFileDocKey(spawn) && (slash = strrchr(spawn, '/')) != NULL )
+            && (slash = strrchr(spawn, '/')) != NULL )
         {
             *slash = '\0';
-            snprintf(skip.edited, sizeof(skip.edited), "%s", Editor_WorldFileDocKey(spawn));
+            snprintf(skip.edited, sizeof(skip.edited), "%s", spawn);
         }
     }
 
@@ -3252,7 +3237,7 @@ asset_doc(
     }
     if( kind == EDITOR_DOC_TEXT && strncmp(key, "cs2:", 4) == 0 )
     {
-        *out_dir = "scripts";
+        *out_dir = RSCACHE_TREE_CLIENTSCRIPTS;
         *out_ext = "cs2";
         *out_name = key + 4;
         return 1;
@@ -3327,6 +3312,7 @@ asset_to_world(
     char of[EDITOR_RECORDS_PATH_MAX];
     char file[EDITOR_RECORDS_PATH_MAX];
     char made[1024];
+    struct Editor_WorldFileWorlds worlds;
     enum EditorHost_Status status;
 
     if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name) )
@@ -3335,7 +3321,8 @@ asset_to_world(
     assert(stem);
     if( !asset_file_value(rel, dir, ext, of, sizeof(of)) )
         return EDITOR_HOST_REFUSED;
-    if( Editor_WorldFileInPlace(rel, world) )
+    (void)Editor_WorldFileWorldsRead(host->content_dir, &worlds);
+    if( Editor_WorldFileInPlace(rel, world, &worlds) )
     {
         /* The world's own file: edited in place; its line names it already,
          * unless the group is new (no line yet). */
@@ -3346,7 +3333,7 @@ asset_to_world(
     {
         char path[2200];
 
-        if( !Editor_WorldFileNew(world, rel, attempt, made, sizeof(made)) )
+        if( !Editor_WorldFileNew(world, rel, &worlds, attempt, made, sizeof(made)) )
             return EDITOR_HOST_REFUSED;
         snprintf(path, sizeof(path), "%s/%s", host->content_dir, made);
         if( access(path, F_OK) != 0 )
@@ -3384,6 +3371,7 @@ asset_to_world(
  * a delete there removes no file, only the world's line. */
 static int
 asset_elsewhere(
+    const struct local_host* host,
     enum Editor_DocKind kind,
     const char* key,
     const char* rel)
@@ -3392,8 +3380,12 @@ asset_elsewhere(
     const char* dir;
     const char* ext;
     const char* name;
+    struct Editor_WorldFileWorlds worlds;
 
-    return world && world[0] && asset_doc(kind, key, &dir, &ext, &name) && !Editor_WorldFileInPlace(rel, world);
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name) )
+        return 0;
+    (void)Editor_WorldFileWorldsRead(host->content_dir, &worlds);
+    return !Editor_WorldFileInPlace(rel, world, &worlds);
 }
 
 /* After an asset document's delete (its file removed when it was the
@@ -3414,7 +3406,7 @@ asset_removed(
     if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name)
         || !asset_file_value(rel, dir, ext, file, sizeof(file)) )
         return;
-    if( kind == EDITOR_DOC_IFACE && Editor_WorldFileInPlace(rel, world) )
+    if( kind == EDITOR_DOC_IFACE && !asset_elsewhere(host, kind, key, rel) )
     {
         char compack[2300];
 
@@ -3462,7 +3454,7 @@ local_doc_save(
     {
         int const existed = access(path, F_OK) == 0;
 
-        if( asset_elsewhere(kind, key, relative) )
+        if( asset_elsewhere(host, kind, key, relative) )
         {
             /* Another world's file is never removed: the world drops its
              * line of the group. */
@@ -3766,7 +3758,7 @@ EM_JS(int, editor_web_script_open_at, (const char* path, int line, int col), {
 /* A browser tab starts no program: an editor link opens the file in the
  * page's Script panel instead, on the editor server's own document (design
  * "Editing rs2 in the browser": every editor link opens there, at the line).
- * `path` is content-relative here ("server/scripts/..."): the panel names the
+ * `path` is content-relative here ("scripts/..."): the panel names the
  * document by it. */
 enum EditorHost_Status
 Editor_HostLocalOpenAt(

@@ -23,7 +23,7 @@
  * (and typing on narrows the held hits), `shape=` classes resolve to the
  * shapes, loc rows carry shapes/size/layer, kind "all" is scoped (its first
  * page costs what the page holds; ids first) and is timed against the
- * unscoped scan; the warm build parses configs/t/all.loc in byte parts, merges
+ * unscoped scan; the warm build parses scripts/general/t/all.loc in byte parts, merges
  * source by source with locs first, answers PROGRESS queries from the
  * partial index meanwhile, and ends as a full merge would have.
  *
@@ -197,19 +197,21 @@ write_tree(const char* root)
 {
     FILE* config;
     FILE* compack;
+    FILE* scripts;
     char name[64];
 
     mkdir(root, 0755);
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
-    make_dir(root, "server");
-    make_dir(root, "server/scripts");
-    make_dir(root, "server/scripts/osrs243");
-    make_dir(root, "server/scripts/osrs243/areas");
-    config = open_out(root, "configs/t/all.loc");
+    /* Its tables: pack/t/; its one world, t. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
+    make_dir(root, "scripts/areas");
+    config = open_out(root, "scripts/general/t/all.loc");
     compack = open_out(root, "pack/t/loc.pack");
     for( int i = 0; i < PERF_LOCS; i++ )
     {
@@ -222,28 +224,32 @@ write_tree(const char* root)
     fclose(compack);
     /* A few npcs: kind "all" tests them after the locs. guard_captain's id
      * is 700, a number that is also in hundreds of loc names. */
-    write_text(root, "configs/t/all.npc", "[hans]\nname=Hans\n\n[guard_captain]\nname=Guard captain\n");
+    write_text(root, "scripts/npc/t/all.npc", "[hans]\nname=Hans\n\n[guard_captain]\nname=Guard captain\n");
     write_text(root, "pack/t/npc.pack", "3=hans\n700=guard_captain\n");
+    /* The scripts, each named in the world's script list (the catalog's
+     * trigger index reads what the lists name). */
+    scripts = open_out(root, "pack/t/script.packsources");
     for( int d = 0; d < PERF_SCRIPT_DIRS; d++ )
     {
         char rel[256];
-        snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d", d);
+        snprintf(rel, sizeof(rel), "scripts/areas/area_%d", d);
         make_dir(root, rel);
-        snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d/scripts", d);
+        snprintf(rel, sizeof(rel), "scripts/areas/area_%d/t", d);
         make_dir(root, rel);
         for( int s = 0; s < PERF_SCRIPTS_PER_DIR; s++ )
         {
             char text[256];
             int const loc = (d * PERF_SCRIPTS_PER_DIR + s) * 7;
             loc_name(loc, name, sizeof(name));
-            snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d/scripts/s%d.rs2", d, s);
+            snprintf(rel, sizeof(rel), "scripts/areas/area_%d/t/s%d.rs2", d, s);
             snprintf(text, sizeof(text), "[oploc1,%s]\nmes(\"An oak.\");\n", name);
             write_text(root, rel, text);
+            fprintf(scripts, "%s\n", rel);
         }
     }
+    fclose(scripts);
     /* An authored overlay over loc 5, for the stale-record check. */
-    make_dir(root, "server/scripts/osrs243/areas/area_0/configs");
-    write_text(root, "server/scripts/osrs243/areas/area_0/configs/perf.loc", "[perf_loc_5]\nop2=Kick\n");
+    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nop2=Kick\n");
     /* Its record lists (editor/editor_records.h). */
     editor_test_lists_write(root, "t");
 }
@@ -701,7 +707,7 @@ test_synthetic(const char* root)
     CHECK(after.stats - before.stats >= files, "the sweep stat'ed the tree (%ld)", after.stats - before.stats);
     CHECK(after.merges == before.merges, "an unchanged tree merges nothing");
 
-    write_text(root, "server/scripts/osrs243/areas/area_3/scripts/s7.rs2",
+    write_text(root, "scripts/areas/area_3/t/s7.rs2",
         "[oploc1,oaktree_2149]\nmes(\"An oak.\");\n[oploc2,perf_loc_1]\nmes(\"Edited.\");\n");
     ask_query(catalog, TORIRSMAPED_CATALOG_TRIGGER, "oploc2", 0, &answer);
     CHECK(answer.total == 0, "the edit is not in the index before a sweep sees it (%u)", answer.total);
@@ -794,7 +800,7 @@ test_synthetic(const char* root)
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick") == 0,
         "perf_loc_5 carries its overlay's op2 (%s)", value);
-    write_text(root, "server/scripts/osrs243/areas/area_0/configs/perf.loc", "[perf_loc_5]\nop2=Kick hard\n");
+    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nop2=Kick hard\n");
     before = counters(catalog);
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick hard") == 0,
@@ -870,7 +876,7 @@ test_partial_build(const char* root)
         partial_answers);
     CHECK(progress_rose, "the progress only rises");
     CHECK(c.parts >= 4 && c.part_bytes_max <= 256 * 1024,
-        "configs/t/all.loc is parsed in byte slices, none past the part size (%ld parts, largest %ld)", c.parts,
+        "scripts/general/t/all.loc is parsed in byte slices, none past the part size (%ld parts, largest %ld)", c.parts,
         c.part_bytes_max);
     CHECK(c.merges == 1 && c.incremental > 3,
         "the warm build merges source by source and runs no full merge (%ld incremental, %ld whole)", c.incremental,

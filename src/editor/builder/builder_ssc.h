@@ -11,8 +11,8 @@
  * of exactly the files the checked world's lists name (pack/<world>/
  * script.packsources, dbtable/varp/varbit.packsources beside it; the tree's
  * own revision is checked as a world, Builder_SscInit), with the generated
- * files written over it and listed. Nothing is walked. --out is a sibling
- * directory of the stage.
+ * files written over it and listed. Nothing is walked. --out is the world's
+ * build/scripts/<world> (RSCache_TreeBuildScripts) under the stage.
  * Both live under a work directory the caller names, which this module
  * refuses to put inside the content root: the work directory is the only
  * place it writes.
@@ -40,9 +40,10 @@
  * unsaved documents the server put under <work>/puts written over the stage,
  * Run -- and prints what it found in the job's line stream:
  *
- *   check: staging server/scripts (copied 3, dropped 0, kept 4180)
+ *   check: staging what torirs's lists name under <work>/world_torirs
+ *   check: staged (copied 3, dropped 0, kept 4180)
  *   check: 2 unsaved script(s) over the stage
- *   areas/area_lumbridge/scripts/hans.rs2:19: unknown command `mes2`
+ *   scripts/areas/area_lumbridge/torirs/hans.rs2:19: unknown command `mes2`
  *   check: 1 error(s), 0 warning(s), 0.6 s
  *
  * The diagnostics are Builder_SscFormatDiag's, the last line
@@ -76,7 +77,7 @@ enum Builder_SscStatus
 
 struct Builder_SscDiag
 {
-    /** Relative to server/scripts when it names a staged file. */
+    /** A path from the content root when it names a staged file. */
     char file[256];
     int line;
     int warning;
@@ -100,15 +101,15 @@ struct Builder_SscResult
 struct Builder_Ssc
 {
     char sscompile[BUILDER_SSC_PATH_MAX];
-    /** The revision content root (holds server/, pack/, configs/). */
+    /** The content root (holds scripts/, pack/, meta.ini). */
     char content_root[BUILDER_SSC_PATH_MAX];
     char work_dir[BUILDER_SSC_PATH_MAX];
-    /** work_dir/scripts, work_dir/out. */
+    /** The stage (the world root) and the compile's output under it. */
     char stage[BUILDER_SSC_PATH_MAX];
     char out[BUILDER_SSC_PATH_MAX];
     int staged;
-    /** Files written over the stage this session (relative to
-     *  server/scripts); the stage's refresh keeps them. */
+    /** Files written over the stage this session (paths from the content
+     *  root); the stage's refresh keeps them. */
     char puts[BUILDER_SSC_PUTS_MAX][256];
     int put_count;
     /** Files copied / dropped by the last Stage. */
@@ -117,8 +118,8 @@ struct Builder_Ssc
     int last_kept;
     /** The world checked (the tree's revision unless Builder_SscSetWorld
      *  named another): its name, its script list, the folder the list's
-     *  lines are read under (the stage is its server/scripts), and the name
-     *  tables it compiles against. */
+     *  lines are read under (the stage), and the name tables it compiles
+     *  against. */
     char world[64];
     char sources[BUILDER_SSC_PATH_MAX];
     char world_root[BUILDER_SSC_PATH_MAX];
@@ -128,7 +129,7 @@ struct Builder_Ssc
 
 /**
  * Set the runner up, checking the tree's own revision (meta.ini's rev_name:
- * pack/<rev>/script.packsources against pack/<rev>/ and configs/<rev>/).
+ * pack/<rev>/script.packsources against pack/<rev>/).
  * Returns 0 -- and the runner stays unusable -- when `work_dir` is inside
  * `content_root` (the content tree is never written), the tree names no
  * revision or has no script list for it, or a path does not fit. Creates
@@ -155,10 +156,10 @@ Builder_SscInit(
  * Check what the world `world` compiles instead of the tree's revision
  * (Builder_SscInit's default): exactly <content_root>/pack/<world>/
  * script.packsources (sscompile --sources), against `packs` (the --pack set
- * torirsserver-scripts-<world> compiles with). The list's lines name
- * server/scripts/... under a content root, so the stage moves to
- * <work_dir>/world_<world>/server/scripts and <work_dir>/world_<world> is the
- * compiler's content root; the interfaces are still read from the real tree.
+ * torirsserver-scripts-<world> compiles with). The list's lines are paths
+ * from a content root, so the stage is <work_dir>/world_<world>, the
+ * compiler's content root, holding each listed file at its path; the
+ * interfaces are still read from the real tree.
  * Call after Builder_SscInit, before anything is staged. Returns 0, changing
  * nothing, when the world has no script.packsources or a path does not fit.
  */
@@ -175,9 +176,9 @@ int
 Builder_SscStage(struct Builder_Ssc* ssc);
 
 /**
- * Write `text` over the stage at `rel_path` (relative to server/scripts,
- * "edited/x/scripts/x.rs2"); `length` 0 writes an empty file. Returns 0 for
- * a path that would leave the stage.
+ * Write `text` over the stage at `rel_path` (a script's path from the
+ * content root, "scripts/edited/x/torirs/x.rs2"); `length` 0 writes an empty
+ * file. Returns 0 for a path not under scripts/ or that would leave it.
  */
 int
 Builder_SscPut(

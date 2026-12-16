@@ -9,12 +9,12 @@
  *           under `maps/<world>/`),
  *           parsed into Editor_Square by editor_jm2.c.
  *   SPAWN   a square's EDITED spawn file
- *           (`server/scripts/<root>/areas/edited/configs/m<x>_<z>.spawn`, the
- *           world being edited's folder: Editor_HostServerRoot), parsed
+ *           (`scripts/areas/edited/<root>/m<x>_<z>.spawn`, the world being
+ *           edited's folder of the feature: Editor_HostServerRoot), parsed
  *           into lines and rows by editor_spawn.c.
  *   CFG     one config record ("loc:newbie_door1"): the `[name]` block's text.
  *   IFACE   one interface ("if:bank"): the `.if` file's text.
- *   TEXT    a script (`rs2:<path under server/scripts>`, `cs2:<name>`), or a
+ *   TEXT    a script (`rs2:<path from the content root>`, `cs2:<name>`), or a
  *           name table / member-index file a new record appends to
  *           (`pack:<ns>.names|pack`, `compack:<type>`).
  *   AREAS   the named areas and square collections ("areas",
@@ -395,8 +395,8 @@ Editor_DocSquareSetStorage(
 /**
  * The key of the open CFG document that holds record `type`:`name`'s own
  * block: "<type>:<name>" (its base block, where the lists say) when that document is open and
- * not empty, else an open "<type>:<name>@world:<world>/<file>" (a world's
- * own record, editor_alloc.h). 0 when neither is open.
+ * not empty, else an open "<type>:<name>@world:<path>" (a world's own new
+ * record, editor_alloc.h). 0 when neither is open.
  */
 int
 Editor_DocRecordKey(

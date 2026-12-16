@@ -748,7 +748,7 @@ minimap_new_icon_made(
         return; /* the copy's refusal is on the status line */
     snprintf(value, sizeof(value), "%d", icon->element);
     done = edp_record_field_set(ui, "loc", icon->new_name, "mapfunction", value, said, sizeof(said));
-    Editor_UiStatus(ui, "New icon type %s (a copy of %s): %s%s; reach: the world (configs/%s/)", icon->new_name,
+    Editor_UiStatus(ui, "New icon type %s (a copy of %s): %s%s; reach: the world %s", icon->new_name,
         icon->from, said, done < 0 ? " (refused)" : "", self && self->label[0] ? self->label : "<tree>");
 }
 

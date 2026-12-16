@@ -428,15 +428,13 @@ test_check(void)
         char inv[256];
         char longest[EDITOR_SHOP_KEY_MAX];
         Editor_ShopDocKeys("torirs", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
-        CHECK(strcmp(rs2, "rs2:torirs/shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0
-                  && strcmp(inv, "rs2:torirs/shop/edited/lumbridge_general/configs/lumbridge_general.inv") == 0,
-            "check: the documents live in the builder's own directory, in the world's folder (%s, %s)", rs2, inv);
+        CHECK(strcmp(rs2, "rs2:scripts/shop/edited/lumbridge_general/torirs/lumbridge_general.rs2") == 0
+                  && strcmp(inv, "rs2:scripts/shop/edited/lumbridge_general/torirs/lumbridge_general.inv") == 0,
+            "check: the documents are the builder's own feature, in the world's place (%s, %s)", rs2, inv);
         Editor_ShopDocKeys("osrs243", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
-        CHECK(strncmp(rs2, "rs2:osrs243/shop/edited/", 24) == 0 && strncmp(inv, "rs2:osrs243/shop/edited/", 24) == 0,
-            "check: on a labelled revision, in the revision's folder (%s)", rs2);
-        Editor_ShopDocKeys(NULL, "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
-        CHECK(strcmp(rs2, "rs2:shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0,
-            "check: a shop saved before worlds is found in the bare server/scripts (%s)", rs2);
+        CHECK(strcmp(rs2, "rs2:scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.rs2") == 0
+                  && strcmp(inv, "rs2:scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.inv") == 0,
+            "check: on a labelled revision, in the revision's place (%s)", rs2);
         /* The longest key under the longest root (a world's name of
          * EDITOR_WORLD_NAME_LEN_MAX) is still a document key. */
         char longest_root[EDITOR_WORLD_NAME_LEN_MAX + 1];
@@ -447,7 +445,7 @@ test_check(void)
         longest_root[sizeof(longest_root) - 1] = '\0';
         CHECK(Editor_ShopKeyValid(longest) && strlen(longest) == 47, "check: the longest key (47) is valid");
         Editor_ShopDocKeys(longest_root, longest, rs2, EDITOR_DOC_KEY_MAX, inv, EDITOR_DOC_KEY_MAX);
-        snprintf(want, sizeof(want), "rs2:%s/shop/edited/%s/scripts/%s.rs2", longest_root, longest, longest);
+        snprintf(want, sizeof(want), "rs2:scripts/shop/edited/%s/%s/%s.rs2", longest, longest_root, longest);
         CHECK(strcmp(rs2, want) == 0 && strlen(inv) < EDITOR_DOC_KEY_MAX,
             "check: and its keys under a 40-character world fit a document key, whole");
     }

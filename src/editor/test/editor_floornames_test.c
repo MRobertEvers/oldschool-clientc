@@ -241,7 +241,7 @@ read_file(const char* path)
 
 /* Every record file of `type` the revision's list names
  * (pack/<rev>/<type>.packsources), one after another: the records are where
- * the lists say (the export today, the homes and the dump once organized). */
+ * the lists say (the revision's home files). */
 static char*
 read_listed(
     const char* content_dir,

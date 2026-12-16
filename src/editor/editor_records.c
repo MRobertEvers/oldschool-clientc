@@ -198,14 +198,6 @@ Editor_RecordsIsBase(
     return rank <= 2;
 }
 
-int
-Editor_RecordsIsExport(const char* rel)
-{
-    const char* type = Editor_WorldFileExportType(rel);
-
-    return type && Editor_RecordsType(type, strlen(type)) >= 0;
-}
-
 /* ---- the context: which tree, which lists -------------------------------- */
 
 static void
@@ -553,8 +545,7 @@ static int
 rec_rank(
     const struct rec_type* type,
     int t,
-    const char* rel,
-    int export_listed)
+    const char* rel)
 {
     int const by = rec_other_by(type, rel);
 
@@ -562,11 +553,7 @@ rec_rank(
     /* Who else builds the file, from the lists alone (never its folder): the
      * revision's list names it (0), another world's list does (2), or no
      * other list does: the open world's alone (1). On a revision every file
-     * it lists is its own (0). On a tree whose lists still name the
-     * revision's export (configs/<rev>/all.<type>, the records before they
-     * had homes) a script file is a server section over it (3). */
-    if( export_listed && Editor_WorldFileDocKey(rel) )
-        return 3;
+     * it lists is its own (0). */
     if( !g_rec.world[0] || (by & 1) )
         return 0;
     if( by & 2 )
@@ -587,7 +574,6 @@ rec_list(int t)
     struct rec_file* files = NULL;
     int count = 0;
     int capacity = 0;
-    int export_listed = 0;
     char* text;
     size_t length;
 
@@ -631,16 +617,13 @@ rec_list(int t)
             files[count].rel[end - at] = '\0';
             files[count].dirty = 1;
             files[count].mtime = -1;
-            /* An export (configs/<rev>/all.<type>, every record of the type)
-             * listed: the tree's records are not organized yet. */
-            export_listed |= Editor_RecordsIsExport(files[count].rel);
             count++;
         }
         at = next;
     }
     ToriMem_Free(ToriMem_Editor(), text);
     for( int i = 0; i < count; i++ )
-        files[i].rank = rec_rank(type, t, files[i].rel, export_listed);
+        files[i].rank = rec_rank(type, t, files[i].rel);
 
     /* What the index has of a file still listed stays; the rest goes. */
     if( type->indexed )
@@ -1073,7 +1056,6 @@ Editor_RecordsRank(
     const char* rel)
 {
     struct rec_type* type;
-    int export_listed = 0;
 
     assert(rel);
     assert(t >= 0);
@@ -1081,8 +1063,9 @@ Editor_RecordsRank(
     rec_lock();
     if( !rec_context(content_dir) )
     {
+        /* No revision and no revconfig: every file is the tree's own. */
         rec_unlock();
-        return 3;
+        return 0;
     }
     type = rec_list(t);
     for( int i = 0; i < type->file_count; i++ )
@@ -1093,11 +1076,10 @@ Editor_RecordsRank(
             rec_unlock();
             return rank;
         }
-        export_listed |= type->files[i].rank == 0 && Editor_RecordsIsExport(type->files[i].rel);
     }
     /* Not listed (a file a save is about to make): where it would rank. */
     {
-        int const rank = rec_rank(type, t, rel, export_listed);
+        int const rank = rec_rank(type, t, rel);
         rec_unlock();
         return rank;
     }
@@ -1146,19 +1128,6 @@ rec_home_for(
     out[0] = '\0';
     if( !rec_context(content_dir) )
         return 0;
-    /* A type whose list still names the revision's export: its base is that
-     * file, and a new base block joins it (as before the lists). */
-    {
-        const struct rec_type* listed = rec_list(type);
-        for( int i = 0; i < listed->file_count; i++ )
-            if( listed->files[i].rank == 0 && Editor_RecordsIsExport(listed->files[i].rel) )
-            {
-                if( strlen(listed->files[i].rel) >= out_size )
-                    return 0;
-                snprintf(out, out_size, "%s", listed->files[i].rel);
-                return 1;
-            }
-    }
     /* organize_apply.py family(): re.sub(r"(_?\d+)+$", "", name), then one
      * form word; the name itself when that leaves nothing. */
     length = strlen(name);

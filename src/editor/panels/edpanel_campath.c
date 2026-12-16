@@ -1133,7 +1133,7 @@ campath_set_frame(
     path->frame = ToriRSChrome_Checked(ui->chrome, self->check_frame) ? 1 : 0;
     if( campath_write(ui, self, path->name, path, "camera path frame") )
         Editor_UiStatus(ui, "%s", path->frame ? "The proc now fades out, locks the HUD, plays, unlocks and fades in "
-                                                "(general/scripts/cutscene_frame.rs2)"
+                                                "(scripts/general/osrs243/cutscene_frame.rs2)"
                                               : "The proc is the bare camera moves: the caller frames them");
     self->built = 0;
     ToriMem_Free(ToriMem_Editor(), path);

@@ -267,9 +267,9 @@ Editor_InstanceCopyCommands(
 enum Editor_DocTemplate
 Editor_InstanceTemplate(unsigned copy);
 
-/** "rs2:<root>/edited/<name>/scripts/<name>.rs2": the trigger's TEXT key (the
- *  file server/scripts/<root>/edited/<name>/scripts/<name>.rs2, a directory
- *  the helper owns, in the folder of the world being edited:
+/** "rs2:scripts/edited/<name>/<root>/<name>.rs2": the trigger's TEXT key (the
+ *  file's path from the content root, editor_worldfile.h EDITED: a feature
+ *  the helper owns, in the place of the world being edited,
  *  Editor_HostServerRoot). 0 when the key does not fit (a long name under a
  *  long root). */
 int

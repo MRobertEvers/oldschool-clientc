@@ -6,10 +6,8 @@
  * tools/gen_shop_scripts.py would write (editor/editor_shop.h).
  *
  *   Shop        a key; Open reads the builder's own pair under
- *               server/scripts/<world>/shop/edited/<key>/ (the folder of the
- *               world being edited), else one saved before worlds under the
- *               bare server/scripts/shop/edited/<key>/ (Save writes it to the
- *               world's), else the generator's (the catalog's
+ *               scripts/shop/edited/<key>/<world>/ (the place of the world
+ *               being edited), else the generator's (the catalog's
  *               [label,<key>_open], read-only), else starts a new shop
  *   Owner npc   a name; Pick takes the Spawns panel's selected npc, else the
  *               Catalog's npc pick. op: op1..op5 with the owner's menu text
@@ -45,6 +43,7 @@
 #include "edpanels.h"
 #include "editor/builder/builder_text.h"
 #include "editor/editor_host.h"
+#include "editor/editor_worldfile.h"
 #include "editor/editor_shop.h"
 #include "editor/live/live_client.h"
 #include "editor/live/live_panel.h"
@@ -165,9 +164,9 @@ shop_self(struct EditorUi* ui)
     return Editor_UiPanelSelf(ui, "shop");
 }
 
-/** The server root a shop made here goes under (Editor_HostServerRoot): the
- *  folder of the world being edited, which its script.packsources compiles. 0
- *  when none is known. */
+/** The world a shop made here is made in (Editor_HostServerRoot): the world
+ *  being edited, whose lists name the files when it saves them. 0 when none
+ *  is known. */
 static int
 shop_root(
     const struct ShopPanel* self,
@@ -642,7 +641,7 @@ shop_ops(
 /* ---- open ------------------------------------------------------------------------- */
 
 /** The generator's pair of `key`, through the catalog's [label,<key>_open]:
- *  its .rs2 and the .inv beside it (<area>/scripts -> <area>/configs). -1
+ *  its .rs2 and <key>.inv beside it (scripts/shop/<area>/<world>/). -1
  *  while the catalog's answer is on its way. */
 static int
 shop_find_generated(
@@ -674,18 +673,16 @@ shop_find_generated(
             if( strcmp(page.rows[i].fields[f].key, "file") == 0 )
                 file = page.rows[i].fields[f].value;
         }
-        if( file && strncmp(file, "server/scripts/", 15) == 0 )
+        if( file && Editor_WorldFileDocKey(file) )
         {
-            const char* scripts = strstr(file, "/scripts/");
-            const char* last = scripts;
-            /* The LAST "/scripts/": server/scripts/osrs243/shop/<area>/scripts/<k>.rs2. */
-            while( last && (scripts = strstr(last + 1, "/scripts/")) != NULL )
-                last = scripts;
-            if( last && last > file + 14 )
+            /* The file's folder, a path from the content root. */
+            const char* const slash = strrchr(file, '/');
+            int const folder = (int)(slash - file);
+            if( slash && strlen(file) + 4 < EDITOR_DOC_KEY_MAX
+                && (size_t)folder + strlen(key) + 10 < EDITOR_DOC_KEY_MAX )
             {
-                snprintf(out_rs2, EDITOR_DOC_KEY_MAX, "rs2:%s", file + 15);
-                snprintf(out_inv, EDITOR_DOC_KEY_MAX, "rs2:%.*s/configs/%s.inv", (int)(last - (file + 15)), file + 15,
-                    key);
+                snprintf(out_rs2, EDITOR_DOC_KEY_MAX, "rs2:%s", file);
+                snprintf(out_inv, EDITOR_DOC_KEY_MAX, "rs2:%.*s/%s.inv", folder, file, key);
                 found = 1;
             }
         }
@@ -770,21 +767,6 @@ Editor_Shop_Open(
     kept_inv_revision = self->inv_revision;
     Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
     read = shop_read_pair(ui, self, why, sizeof(why));
-    if( read == -1 )
-    {
-        /* One saved before worlds, in the bare server/scripts/shop/edited. */
-        Editor_ShopDocKeys(NULL, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
-        read = shop_read_pair(ui, self, why, sizeof(why));
-        if( read > 0 )
-        {
-            char world_rs2[sizeof(self->rs2_key)];
-            char world_inv[sizeof(self->inv_key)];
-            Editor_ShopDocKeys(root, key, world_rs2, sizeof(world_rs2), world_inv, sizeof(world_inv));
-            Editor_UiLog(ui, "editor: shop %s is from before worlds (server/scripts/%s), which no world compiles: Save "
-                             "writes it to server/scripts/%s",
-                key, self->rs2_key + 4, world_rs2 + 4);
-        }
-    }
     if( read == -1 )
     {
         int const generated = shop_find_generated(ui, key, self->rs2_key, self->inv_key);
@@ -917,7 +899,7 @@ shop_check(
                     else if( strcmp(page.rows[r].fields[f].key, "line") == 0 )
                         line = page.rows[r].fields[f].value;
                 }
-                if( strncmp(file, "server/scripts/", 15) == 0 && strcmp(file + 15, rs2_path) == 0 )
+                if( strcmp(file, rs2_path) == 0 )
                     continue;
                 shop_problem(self, "[%s] is already declared in %s:%s; a second one will not compile.", header, file,
                     line);
@@ -951,9 +933,9 @@ shop_check(
             for( int s = 0; s < record.source_count; s++ )
             {
                 const char* path = record.sources[s].path;
-                if( record.sources[s].provenance != TORIRSMAPED_PROV_OVERLAY || strncmp(path, "server/scripts/", 15) != 0 )
+                if( record.sources[s].provenance != TORIRSMAPED_PROV_OVERLAY || !Editor_WorldFileDocKey(path) )
                     continue;
-                if( strcmp(path + 15, self->inv_key + 4) == 0 )
+                if( strcmp(path, self->inv_key + 4) == 0 )
                     continue;
                 shop_problem(self, "inv %s is already stocked by %s.", shop->inv, path);
             }
@@ -1110,7 +1092,7 @@ Editor_Shop_Save(struct EditorUi* ui)
     if( rs2_result == BUILDER_SYNC_UNCHANGED && inv_result == BUILDER_SYNC_UNCHANGED && saved == 0 )
         shop_say(ui, self, "Save: shop %s is already what is on disk", self->shop.key);
     else
-        shop_say(ui, self, "Saved shop %s: server/scripts/%s and its .inv (one undo step)", self->shop.key,
+        shop_say(ui, self, "Saved shop %s: %s and its .inv (one undo step)", self->shop.key,
             self->rs2_key + 4);
     return 1;
 }

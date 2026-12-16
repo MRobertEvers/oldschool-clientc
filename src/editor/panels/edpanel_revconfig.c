@@ -553,7 +553,7 @@ revconfig_new_creates(
     ToriRSChrome_SetText(ui->chrome, self->para_creates[0], line);
     snprintf(line, sizeof(line), "In this repository: revconfig/%s/client_revconfig_%s.ini.", shown, shown);
     ToriRSChrome_SetText(ui->chrome, self->para_creates[1], line);
-    snprintf(line, sizeof(line), "Its own work goes in configs/%s/ and server/scripts/%s/, made empty.", shown,
+    snprintf(line, sizeof(line), "Its own work goes in its own place of each feature, scripts/<feature>/%s/.",
         shown);
     ToriRSChrome_SetText(ui->chrome, self->para_creates[2], line);
     if( self->new_mode == REVCONFIG_NEW_FROM && base[0] )

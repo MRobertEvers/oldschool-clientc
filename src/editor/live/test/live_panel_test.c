@@ -474,7 +474,7 @@ main(
     assert(mock);
     mock->setup = setup;
     {
-        static const char* const lines[] = { "compiled  server/scripts/x.rs2 — edited", "== packs: ok" };
+        static const char* const lines[] = { "compiled  scripts/x/osrs243/x.rs2 — edited", "== packs: ok" };
         static const uint32_t archives[] = { 2, 16 };
         mock->scripts[TORIRSMAPED_BUILD_PACKS].lines = lines;
         mock->scripts[TORIRSMAPED_BUILD_PACKS].line_count = 2;
@@ -664,10 +664,6 @@ main(
         char path[1300];
         FILE* f;
         int kind = -1;
-        snprintf(path, sizeof(path), "%s/configs", content);
-        test_mkdir(path);
-        snprintf(path, sizeof(path), "%s/configs/tw", content);
-        test_mkdir(path);
         /* tw is a world: meta.ini's [worlds] list names it. */
         snprintf(path, sizeof(path), "%s/meta.ini", content);
         f = fopen(path, "wb");

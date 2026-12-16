@@ -751,7 +751,7 @@ Editor_Problems_Activate(
     }
     if( !Editor_ScriptPathValid(row->file) )
     {
-        Editor_UiStatus(ui, "Open refused: %s is not a script under server/scripts (copy: %s:%d)", row->file, row->file,
+        Editor_UiStatus(ui, "Open refused: %s is not a script under scripts/ (copy: %s:%d)", row->file, row->file,
             row->line);
         return 0;
     }

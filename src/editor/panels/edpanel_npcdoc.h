@@ -4,7 +4,7 @@
 /**
  * One npc's record across its config layers, as the NPC editor edits it
  * (docs/NPC_EDITOR_DESIGN.md 3.5, 3.8): the layers the catalog names for the
- * record (configs/osrs243/all.npc, every server overlay), opened as CFG documents
+ * record (its base block and every overlay), opened as CFG documents
  * and resolved to one Editor_CfgRecord; the write-target rule
  * (Editor_CfgRecordWriteLayerFor); a field edit and a route edit as ONE
  * undo step, the route edit carrying the movement ledger's line
@@ -28,8 +28,8 @@ struct EditorUi;
 struct Editor_NpcDoc
 {
     char name[EDITOR_CMD_NAME_MAX];
-    /** The server overlays stating the record, paths under server/scripts;
-     *  the last may be the editor's own `<root>/edited/<name>/configs/<name>.npc`
+    /** The overlays stating the record, paths from the content root; the
+     *  last may be the editor's own `scripts/edited/<name>/<world>/<name>.npc`
      *  when no authored file states it (3.8 rule 3). */
     char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
     int overlay_count;
@@ -73,8 +73,8 @@ Editor_NpcDocMovement(
     struct Editor_NpcDoc* doc,
     struct Editor_NpcMovement* out);
 
-/** The file an edit of `key` would be written to (3.8), as its path under
- *  server/scripts, into `out`. The layer index, -1 when there is none. */
+/** The file an edit of `key` would be written to (3.8), as its path from
+ *  the content root, into `out`. The layer index, -1 when there is none. */
 int
 Editor_NpcDocWriteTarget(
     struct EditorUi* ui,

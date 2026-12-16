@@ -171,18 +171,23 @@ write_fixture(void)
 {
     char rel[256];
     char text[1024];
+    char list[4096];
+    size_t listed;
 
     make_dirs(g_content);
-    write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    write_at(g_content, "configs/osrs243/all.npc",
+    /* Its revision and its one world; its records are where its lists name them. */
+    write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    /* The npcs' base file sorts first in the lists, so it is their base
+     * (edp_record_layers: the first source in merge order). */
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/all.npc",
         "[goblin]\nname=Goblin\nsize=1\ndesc=An ugly green creature.\nop1=Attack\nmembers=no\n\n"
         "[hans]\nname=Hans\nop1=Talk-to\n");
     write_at(g_content, "pack/osrs243/npc.pack", "3029=goblin\n3105=hans\n");
-    write_at(g_content, "configs/osrs243/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
+    write_at(g_content, "scripts/general/osrs243/all.obj", "[bones]\nname=Bones\ncost=1\n\n[bronze_sword]\nname=Bronze sword\ncost=26\n");
     write_at(g_content, "pack/osrs243/obj.pack", "526=bones\n1277=bronze_sword\n");
-    write_at(g_content, "configs/osrs243/all.param", "[known_param]\ntype=int\n");
+    write_at(g_content, "scripts/general/osrs243/all.param", "[known_param]\ntype=int\n");
     write_at(g_content, "pack/osrs243/param.pack", "2700=known_param\n");
-    write_at(g_content, "configs/osrs243/all.loc", "[fence_gate]\nname=Gate\nop1=Open\n");
+    write_at(g_content, "scripts/general/osrs243/all.loc", "[fence_gate]\nname=Gate\nop1=Open\n");
     write_at(g_content, "pack/osrs243/loc.pack", "100=fence_gate\n");
     write_at(g_content, "fields/npc.ini",
         "[npc.hitpoints]\nscope = server\nserver = opcode:77:u2\n\n"
@@ -192,31 +197,37 @@ write_fixture(void)
         "[npc.respawnrate]\ntype = int\n\n"
         "[npc.desc]\nscope = client\nclient = native\n\n"
         "[npc.name]\nscope = client\nclient = native\n");
-    write_at(g_content, "server/scripts/osrs243/_explicit/configs/server_fields.generated.npc",
+    write_at(g_content, "scripts/general/osrs243/server_fields.generated.npc",
         "[goblin]\nhitpoints=5\nrespawnrate=25\n");
-    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/configs/lumbridge.npc",
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc",
         "[goblin]\nhitpoints=10\nhuntmode=aggressive\ncategory=goblins\nparam=death_drop,bones\nparam=huntrange2,4\n"
         "param=known_param,3\n\n[hans]\nnext=goblin\n");
-    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/scripts/goblin.rs2",
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/goblin.rs2",
         "[opnpc1,goblin]\n~chatnpc(^chat_neutral, \"Grr.\");\n\n[proc,goblin_helper]\n"
         "npc_add(0_50_50_10_10, goblin, 100);\n");
-    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/lumbridge.spawn",
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/lumbridge.spawn",
         "goblin 3222 3218 0\ngoblin 3223 3218 0\nhans 3221 3218 0\ngoblin 3300 3300 0\n");
     write_at(g_content, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 100 10 0\n0 3 4: 101 10 1\n0 5 5: 100 0 2\n");
     write_at(g_content, "editor/palettes.txt",
         "# ToriRSMapEd catalog palettes (editor/palettes.txt).\npalette Lumbridge | slot 1 | npc:goblin\n"
         "palette Lumbridge | slot 2 | loc:fence_gate | shape 0 rot 1\n");
     write_at(g_content, "editor/stamps/gate.stamp", "# stamp\nloc 0 0 0 100 0 1\nloc 1 0 0 100 0 1\n");
-    write_at(g_content, "scripts/bank_sort.cs2", "// 5\n[clientscript,bank_sort]\nreturn;\n");
+    write_at(g_content, "clientscripts/osrs243/bank_sort.cs2", "// 5\n[clientscript,bank_sort]\nreturn;\n");
     /* Enough mentions that one Where used slice cannot list them all. */
+    listed = (size_t)snprintf(list, sizeof(list), "// osrs243\nscripts/areas/area_lumbridge/osrs243/goblin.rs2\n");
     for( int f = 0; f < 40; f++ )
     {
         size_t at = 0;
         for( int l = 0; l < 8; l++ )
             at += (size_t)snprintf(text + at, sizeof(text) - at, "[proc,noise%d_%d]\nnpc_find(goblin);\n", f, l);
-        snprintf(rel, sizeof(rel), "server/scripts/noise/scripts/noise%02d.rs2", f);
+        snprintf(rel, sizeof(rel), "scripts/noise/osrs243/noise%02d.rs2", f);
         write_at(g_content, rel, text);
+        listed += (size_t)snprintf(list + listed, sizeof(list) - listed, "%s\n", rel);
     }
+    /* The scripts and spawns it builds: its lists name them. */
+    write_at(g_content, "pack/osrs243/script.packsources", list);
+    write_at(g_content, "pack/osrs243/spawn.packsources",
+        "// osrs243\nscripts/areas/area_lumbridge/osrs243/lumbridge.spawn\n");
     make_dirs(g_repo);
     /* Its lists (editor/editor_records.h: records are found through them). */
     editor_test_lists_write(g_content, "osrs243");
@@ -471,7 +482,7 @@ test_record(void)
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM, "record: huntrange2 is an unknown param");
     at = row_named(record, "param", "known_param");
     CHECK(at >= 0 && record->rows[at].issue == EDITOR_CFG_ISSUE_NONE,
-        "record: a param the catalog knows (configs/osrs243/all.param) is not unknown");
+        "record: a param the catalog knows (scripts/general/osrs243/all.param) is not unknown");
 
     /* Problems: the two issues, each with its file and line. */
     at = problem_index("record", "category");
@@ -480,7 +491,7 @@ test_record(void)
     if( at >= 0 )
     {
         const struct Editor_ProblemRow* row = Editor_Problems_Row(&g_ui, at);
-        CHECK(strcmp(row->file, "osrs243/areas/area_lumbridge/configs/lumbridge.npc") == 0 && row->line == 4
+        CHECK(strcmp(row->file, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc") == 0 && row->line == 4
                   && row->severity == EDITOR_PROBLEM_WARNING && strcmp(row->record_field, "category") == 0,
             "problems: category is lumbridge.npc line 4, a warning, about goblin's category (%s:%d)", row->file,
             row->line);
@@ -716,11 +727,11 @@ test_problems(void)
     CHECK(g_chrome.panels[panel].visible, "problems: and shows the panel");
 
     /* Lines read as rows. */
-    CHECK(Editor_ProblemsParseLine("areas/x/scripts/hans.rs2:19: unknown command `mes2`", &row) && row.line == 19
-              && strcmp(row.file, "areas/x/scripts/hans.rs2") == 0 && row.severity == EDITOR_PROBLEM_ERROR
+    CHECK(Editor_ProblemsParseLine("scripts/areas/area_x/osrs243/hans.rs2:19: unknown command `mes2`", &row) && row.line == 19
+              && strcmp(row.file, "scripts/areas/area_x/osrs243/hans.rs2") == 0 && row.severity == EDITOR_PROBLEM_ERROR
               && strcmp(row.text, "unknown command `mes2`") == 0,
         "parse: <file>:<line>: <message>");
-    CHECK(Editor_ProblemsParseLine("sscompile: quests/q.rs2:3: warning: unused label", &row)
+    CHECK(Editor_ProblemsParseLine("sscompile: scripts/quests/osrs243/q.rs2:3: warning: unused label", &row)
               && row.severity == EDITOR_PROBLEM_WARNING && strcmp(row.text, "unused label") == 0,
         "parse: sscompile's prefix, and a warning");
     CHECK(Editor_ProblemsParseLine("error: no session bound", &row) && row.file[0] == '\0', "parse: a placeless error");
@@ -731,8 +742,8 @@ test_problems(void)
 
     /* The push API. */
     before = Editor_Problems_Count(&g_ui);
-    Editor_Problems_Report(&g_ui, "lint", "quests/q/scripts/q.rs2", 3, EDITOR_PROBLEM_WARNING, "an orphan node");
-    Editor_Problems_Report(&g_ui, "lint", "quests/q/scripts/q.rs2", 3, EDITOR_PROBLEM_WARNING, "an orphan node");
+    Editor_Problems_Report(&g_ui, "lint", "scripts/quests/quest_q/osrs243/q.rs2", 3, EDITOR_PROBLEM_WARNING, "an orphan node");
+    Editor_Problems_Report(&g_ui, "lint", "scripts/quests/quest_q/osrs243/q.rs2", 3, EDITOR_PROBLEM_WARNING, "an orphan node");
     Editor_Problems_Report(&g_ui, "shop", "", 0, EDITOR_PROBLEM_ERROR, "inv lumbridge_general holds 2, the shop 3");
     CHECK(Editor_Problems_Count(&g_ui) == before + 2, "push: a duplicate is one row (%d)", Editor_Problems_Count(&g_ui) - before);
     frames(2);
@@ -791,10 +802,10 @@ static void
 test_jobs(void)
 {
     static const char* const k_check_lines[] = {
-        "check: staging /c/server/scripts under /l/check/scripts",
+        "check: staging what osrs243's lists name under /l/check/world_osrs243",
         "check: 1 unsaved script(s) over the stage",
-        "areas/area_lumbridge/scripts/goblin.rs2:2: unknown command `chatnpc2`",
-        "quests/q.rs2:3: warning: unused label",
+        "scripts/areas/area_lumbridge/osrs243/goblin.rs2:2: unknown command `chatnpc2`",
+        "scripts/quests/osrs243/q.rs2:3: warning: unused label",
         "check: 1 error(s), 1 warning(s), 0.6 s",
     };
     static const char* const k_clean_lines[] = { "check: staged (copied 0, dropped 0, kept 44)", "check: ok, 0.2 s" };
@@ -832,7 +843,7 @@ test_jobs(void)
     CHECK(g_mock->command_count == commands + 1 && strstr(g_mock->commands[commands], " maped-script-check ")
               && strstr(g_mock->commands[commands], "MAPED_CHECK_DIR="),
         "check: the job is make maped-script-check (%s)", g_mock->command_count > commands ? g_mock->commands[commands] : "-");
-    text = read_at(g_live, "check/puts/osrs243/edited/goblin/scripts/goblin.rs2");
+    text = read_at(g_live, "check/puts/scripts/edited/goblin/osrs243/goblin.rs2");
     CHECK(text && strstr(text, "[opnpc3,goblin]"), "check: the server wrote the unsaved script for the job to stage");
     free(text);
     CHECK(Editor_Problems_CountOf(&g_ui, "check", EDITOR_PROBLEM_ERROR) == 1
@@ -841,7 +852,7 @@ test_jobs(void)
     {
         int const at = problem_index("check", "chatnpc2");
         const struct Editor_ProblemRow* row = at >= 0 ? Editor_Problems_Row(&g_ui, at) : NULL;
-        CHECK(row && row->line == 2 && strcmp(row->file, "areas/area_lumbridge/scripts/goblin.rs2") == 0,
+        CHECK(row && row->line == 2 && strcmp(row->file, "scripts/areas/area_lumbridge/osrs243/goblin.rs2") == 0,
             "check: the error's file and line");
     }
     {
@@ -850,7 +861,7 @@ test_jobs(void)
             if( g_chrome.widgets[i].panel == module_panel("triggers") && g_chrome.widgets[i].kind == TORIRS_CHROME_W_LABEL
                 && strncmp(g_chrome.widgets[i].text, "check: ", 7) == 0 )
                 label = i;
-        CHECK(label >= 0 && strstr(g_chrome.widgets[label].text, "check: 1 error(s), 0.6 s; first areas/area_lumbridge"),
+        CHECK(label >= 0 && strstr(g_chrome.widgets[label].text, "check: 1 error(s), 0.6 s; first scripts/areas/area_lumbridge"),
             "check: the Triggers panel says the count and the first error (%s)",
             label >= 0 ? g_chrome.widgets[label].text : "-");
         CHECK(strstr(status(), "check: 1 error(s)") != NULL, "check: so does the status bar (%s)", status());
@@ -858,7 +869,7 @@ test_jobs(void)
 
     /* A put a failed Check left behind (the tool never got to it) is not
      * staged again: the next Check empties puts/ first. */
-    write_at(g_live, "check/puts/areas/old/stale.rs2", "[opnpc1,nobody]\nmes2(\"gone\");\n");
+    write_at(g_live, "check/puts/scripts/areas/area_old/osrs243/stale.rs2", "[opnpc1,nobody]\nmes2(\"gone\");\n");
 
     /* A clean Check clears the kind's rows. */
     g_mock->scripts[TORIRSMAPED_BUILD_CHECK].lines = k_clean_lines;
@@ -879,10 +890,10 @@ test_jobs(void)
     CHECK(Editor_Problems_CountOf(&g_ui, "check", -1) == 0, "check: a clean one clears its rows (%d)",
         Editor_Problems_CountOf(&g_ui, "check", -1));
     CHECK(strstr(status(), "check: ok, 0.2 s") != NULL, "check: and says ok (%s)", status());
-    text = read_at(g_live, "check/puts/areas/old/stale.rs2");
+    text = read_at(g_live, "check/puts/scripts/areas/area_old/osrs243/stale.rs2");
     CHECK(text == NULL, "check: a put an earlier Check left behind is gone before the next one");
     free(text);
-    text = read_at(g_live, "check/puts/osrs243/edited/goblin/scripts/goblin.rs2");
+    text = read_at(g_live, "check/puts/scripts/edited/goblin/osrs243/goblin.rs2");
     CHECK(text && strstr(text, "[opnpc3,goblin]"), "check: ...and the still-unsaved script is put again");
     free(text);
 

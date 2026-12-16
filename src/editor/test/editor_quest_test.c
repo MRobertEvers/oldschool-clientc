@@ -22,7 +22,14 @@
  *   refusals  Scaffold and Run gate refused with the reason where a
  *             prerequisite is missing, allowed where none is
  *   no index  without a catalog the dbrow is "not indexed" and the triggers
- *             are read from the quest's scripts/ directory alone
+ *             are read from the quest's own listed files alone
+ *   lists     the open world (torirs) builds osrs243's quest files and its
+ *             own npc builder's script: the board reads what torirs's
+ *             script list names, whichever world's place each file is in; a
+ *             file in the quest's folder that no list names is never read
+ *
+ * The tree is the area-then-world layout: meta.ini's `[worlds] list`, the
+ * worlds' pack/<world>/script.packsources naming every file.
  */
 
 #include "editor/editor_quest.h"
@@ -165,6 +172,27 @@ static const char k_script[] = "// The cook.\n"
                                "%varp_cookquest = ^cook_complete;\n"
                                "~send_quest_complete(questlist:cook);\n";
 
+static const char k_meta[] = "[cache]\n"
+                             "rev_name = osrs243\n"
+                             "\n"
+                             "[worlds]\n"
+                             "list = osrs1 osrs243 torirs\n";
+
+static const char k_list_osrs243[] = "// The files sscompile compiles for the osrs243 world.\n"
+                                     "scripts/quests/quest_cook/journal/osrs243/quest_cook_journal.rs2\n"
+                                     "scripts/quests/quest_cook/osrs243/quest_cook.constant\n"
+                                     "scripts/quests/quest_cook/osrs243/quest_cook.rs2\n";
+
+/* torirs builds osrs243's quest and its own npc builder's script. */
+static const char k_list_torirs[] = "// The files sscompile compiles for the torirs world.\n"
+                                    "scripts/edited/cook/torirs/cook.rs2\n"
+                                    "scripts/quests/quest_cook/journal/osrs243/quest_cook_journal.rs2\n"
+                                    "scripts/quests/quest_cook/osrs243/quest_cook.constant\n"
+                                    "scripts/quests/quest_cook/osrs243/quest_cook.rs2\n";
+
+static const char k_journal_osrs1[] = "[questjournal,quest_cook]\n"
+                                      "~send_quest_journal(\"osrs1's journal.\");\n";
+
 static const char k_journal[] = "[questjournal,quest_cook]\n"
                                 "~send_quest_journal(\"<str>I spoke to the cook.\");\n"
                                 "~send_quest_journal(\"He needs milk, an egg and flour.\");\n"
@@ -213,7 +241,7 @@ fake_record(
     (void)user;
     if( kind != TORIRSMAPED_CATALOG_DBROW || strcmp(name, "quest_cook") != 0 )
         return 0;
-    snprintf(out_where, where_size, "%s", "configs/osrs243/all.dbrow:12");
+    snprintf(out_where, where_size, "%s", "scripts/quests/quest_cook/osrs243/cook.dbrow:12");
     snprintf(out_summary, summary_size, "%s", "points 1");
     return 1;
 }
@@ -226,13 +254,15 @@ fake_triggers(
     int max)
 {
     static const char* const k_rows[][2] = {
-        { "opnpc1,cook", "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2" },
-        { "label,cook_start", "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2" },
-        { "questjournal,quest_cook", "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2" },
+        { "opnpc1,cook", "scripts/quests/quest_cook/osrs243/quest_cook.rs2" },
+        { "label,cook_start", "scripts/quests/quest_cook/osrs243/quest_cook.rs2" },
+        { "questjournal,quest_cook", "scripts/quests/quest_cook/journal/osrs243/quest_cook_journal.rs2" },
+        /* osrs1's version, which torirs's list does not name. */
+        { "questjournal,quest_cook", "scripts/quests/quest_cook/journal/osrs1/quest_cook_journal.rs2" },
     };
     int count = 0;
     (void)user;
-    if( strcmp(dir, "server/scripts/osrs243/quests/quest_cook/") != 0 )
+    if( strcmp(dir, "scripts/quests/quest_cook/") != 0 )
         return 0;
     for( size_t i = 0; i < sizeof(k_rows) / sizeof(k_rows[0]) && count < max; i++ )
     {
@@ -270,9 +300,16 @@ write_tree(void)
     write_at(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv", k_ledger);
     write_at(g_repo, "build/maped_quest_board/cooks_assistant.gate", k_gate_green);
     write_at(g_repo, "quest-helper/cooksassistant/CooksAssistant.java", "// stand-in\n");
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/configs/quest_cook.constant", k_constants);
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2", k_script);
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2", k_journal);
+    write_at(g_content, "meta.ini", k_meta);
+    write_at(g_content, "pack/osrs243/script.packsources", k_list_osrs243);
+    write_at(g_content, "pack/torirs/script.packsources", k_list_torirs);
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook.constant", k_constants);
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook.rs2", k_script);
+    write_at(g_content, "scripts/quests/quest_cook/journal/osrs243/quest_cook_journal.rs2", k_journal);
+    write_at(g_content, "scripts/quests/quest_cook/journal/osrs1/quest_cook_journal.rs2", k_journal_osrs1);
+    /* In the quest's folder, but no list names it: never read. */
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook_journal_old.rs2", k_journal);
+    write_at(g_content, "scripts/edited/cook/torirs/cook.rs2", "// The npc builder's script for the cook.\n");
     {
         char model[4096] = "[interaction]\nversion=1\nsubject=npc\nname=cook\n\n[op1]\ndialogue=1\n\n[dialogue]\nstart=n0\n";
         for( int i = 0; i < 14; i++ )
@@ -280,7 +317,7 @@ write_tree(void)
             size_t at = strlen(model);
             snprintf(model + at, sizeof(model) - at, "\n[node,n%d]\nkind=npc\ntext=line %d\n", i, i);
         }
-        write_at(g_content, "server/scripts/edited/cook/cook.interaction", model);
+        write_at(g_content, "scripts/edited/cook/torirs/cook.interaction", model);
     }
     /* The gate's verdict is newer than the ledger it graded. */
     set_mtime(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv", 1700000000);
@@ -296,7 +333,7 @@ test_board(void)
     int rows;
 
     Editor_QuestBoardInit(&board);
-    rows = Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    rows = Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(rows == 8, "board: dbrow, var, start, two stages, complete, journal, test (got %d rows)", rows);
     CHECK(board.queue_found && strcmp(board.quest_dir, "quest_cook") == 0, "board: QUEUE.tsv names the quest's dir");
     CHECK(strcmp(board.display, "Cook's Assistant") == 0 && strcmp(board.var, "varp_cookquest") == 0
@@ -309,7 +346,7 @@ test_board(void)
 
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "dbrow quest_cook (points 1)") == 0
-              && strcmp(row->where, "configs/osrs243/all.dbrow:12") == 0 && row->open == EDITOR_QUEST_OPEN_RECORD
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/cook.dbrow:12") == 0 && row->open == EDITOR_QUEST_OPEN_RECORD
               && row->open_kind == TORIRSMAPED_CATALOG_DBROW,
         "board: dbrow row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_VAR, 0);
@@ -317,35 +354,35 @@ test_board(void)
               && strcmp(row->what, "var varp_cookquest \xc2\xb7 not_started 0 \xc2\xb7 started 1 \xc2\xb7 gathering 2 "
                                    "\xc2\xb7 complete 3")
                      == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/configs/quest_cook.constant") == 0
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.constant") == 0
               && row->open == EDITOR_QUEST_OPEN_VARS,
         "board: var row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_START, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "start: opnpc1 cook (npc builder, 14 nodes)") == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:2") == 0
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.rs2:2") == 0
               && row->open == EDITOR_QUEST_OPEN_NPC_BUILDER && strcmp(row->open_name, "cook") == 0,
         "board: the start is the opnpc1 that jumps to the label setting ^cook_started (%s | %s)",
         row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_STAGE, 0);
     CHECK(row && row->state == EDITOR_QUEST_NO_TEST_ROW && strcmp(row->what, "stage started: opnpc1 cook") == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:6") == 0
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.rs2:6") == 0
               && row->open == EDITOR_QUEST_OPEN_TRIGGERS
-              && strcmp(row->open_file, "osrs243/quests/quest_cook/scripts/quest_cook.rs2") == 0,
+              && strcmp(row->open_file, "scripts/quests/quest_cook/osrs243/quest_cook.rs2") == 0,
         "board: stage started is tested by opnpc1 cook and no test row names it (%s | %s | %s)",
         row ? row->what : "-", row ? row->where : "-", row ? Editor_QuestStateWord(row->state) : "-");
     row = row_of(&board, EDITOR_QUEST_PART_STAGE, 1);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "stage gathering: label cook_talk") == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:19") == 0,
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.rs2:19") == 0,
         "board: stage gathering is a switch_int case and quest.stage.gathering names it (%s | %s | %s)",
         row ? row->what : "-", row ? row->where : "-", row ? Editor_QuestStateWord(row->state) : "-");
     row = row_of(&board, EDITOR_QUEST_PART_COMPLETE, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "complete: ~cook_complete") == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:24") == 0,
+              && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.rs2:24") == 0,
         "board: complete row (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     row = row_of(&board, EDITOR_QUEST_PART_JOURNAL, 0);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "journal lines (3)") == 0
-              && strcmp(row->where, "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2:1") == 0,
-        "board: the journal is read from the file the catalog names (%s | %s)", row ? row->what : "-",
+              && strcmp(row->where, "scripts/quests/quest_cook/journal/osrs243/quest_cook_journal.rs2:1") == 0,
+        "board: the journal is read from the listed file the catalog names, not osrs1's (%s | %s)", row ? row->what : "-",
         row ? row->where : "-");
 
     CHECK(board.test_present && board.test_rows == 9 && board.test_shots == 4,
@@ -371,49 +408,67 @@ test_board(void)
 
     /* The verdict goes stale when the ledger is newer than the gate's. */
     set_mtime(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv", 1700000200);
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_STALE, "verdict: a ledger newer than the gate's word is stale (%s)",
         Editor_QuestStateWord(board.verdict));
     write_at(g_repo, "build/maped_quest_board/cooks_assistant.gate", k_gate_red);
     set_mtime(g_repo, "build/maped_quest_board/cooks_assistant.gate", 1700000300);
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_RED && strcmp(board.gate_word, "RED") == 0, "verdict: gate.py's RED (%s)",
         Editor_QuestStateWord(board.verdict));
     remove_at(g_repo, "build/maped_quest_board/cooks_assistant.gate");
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_NOT_GATED, "verdict: a ledger with no gate run is not gated (%s)",
         Editor_QuestStateWord(board.verdict));
     remove_at(g_repo, "build/quest_gate/cooks_assistant/ledger.tsv");
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(board.verdict == EDITOR_QUEST_NOT_RUN && !board.ledger.present, "verdict: no ledger is not run (%s)",
         Editor_QuestStateWord(board.verdict));
 
     /* Without the npc builder's model the dialogue is counted from the
      * scripts: opnpc1's ~chatnpc and the labels it jumps to. */
-    remove_at(g_content, "server/scripts/edited/cook/cook.interaction");
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    remove_at(g_content, "scripts/edited/cook/torirs/cook.interaction");
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     row = row_of(&board, EDITOR_QUEST_PART_START, 0);
     CHECK(row && strcmp(row->what, "start: opnpc1 cook (dialogue, 5 calls)") == 0
               && row->open == EDITOR_QUEST_OPEN_TRIGGERS,
         "board: without a model the dialogue calls are counted (%s)", row ? row->what : "-");
 
-    /* No index: the dbrow cannot be asked and the journal file, outside
-     * scripts/, is not found. */
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", NULL);
+    /* No index: the dbrow cannot be asked and the journal file, in a feature
+     * below the quest's, is not found; nor is the unlisted one in the quest's
+     * own folder. */
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", NULL);
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_UNKNOWN, "no index: the dbrow is not indexed");
     row = row_of(&board, EDITOR_QUEST_PART_JOURNAL, 0);
-    CHECK(row && row->state == EDITOR_QUEST_MISSING, "no index: the journal outside scripts/ is not found");
+    CHECK(row && row->state == EDITOR_QUEST_MISSING,
+        "no index: the journal below the quest's feature, and the unlisted one in it, are not found");
     row = row_of(&board, EDITOR_QUEST_PART_START, 0);
-    CHECK(row && row->state == EDITOR_QUEST_OK, "no index: the scripts/ directory still gives the start");
+    CHECK(row && row->state == EDITOR_QUEST_OK, "no index: the quest's listed scripts still give the start");
+
+    /* osrs243's list names the quest but not torirs's npc builder script:
+     * its board has no model, and a world with no list has no quest. */
+    write_at(g_content, "scripts/edited/cook/torirs/cook.interaction", "[interaction]\n[node,n0]\n");
+    Editor_QuestRead(&board, g_repo, g_content, "osrs243", "cooks_assistant", &catalog);
+    row = row_of(&board, EDITOR_QUEST_PART_START, 0);
+    CHECK(row && strcmp(row->what, "start: opnpc1 cook (dialogue, 5 calls)") == 0,
+        "lists: osrs243 does not build torirs's npc builder script (%s)", row ? row->what : "-");
+    row = row_of(&board, EDITOR_QUEST_PART_VAR, 0);
+    CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->where, "scripts/quests/quest_cook/osrs243/quest_cook.constant") == 0,
+        "lists: osrs243 builds its own quest (%s)", row ? row->where : "-");
+    Editor_QuestRead(&board, g_repo, g_content, "osrs1", "cooks_assistant", &catalog);
+    CHECK(board.constant_file[0] == '\0', "lists: osrs1 has no list, so no quest file (%s)", board.constant_file);
+    row = row_of(&board, EDITOR_QUEST_PART_START, 0);
+    CHECK(row && row->state != EDITOR_QUEST_OK, "lists: osrs1 has no start (%s)", row ? row->what : "-");
+    remove_at(g_content, "scripts/edited/cook/torirs/cook.interaction");
 
     /* A quest with a QUEUE row and nothing else. */
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "new_quest", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "new_quest", &catalog);
     CHECK(board.queue_found && board.verdict == EDITOR_QUEST_MISSING, "board: no test file is missing");
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(row && row->state == EDITOR_QUEST_MISSING && strcmp(row->what, "dbrow quest_new") == 0,
         "board: a dbrow the catalog lacks is missing (%s)", row ? row->what : "-");
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "nobody", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "nobody", &catalog);
     row = row_of(&board, EDITOR_QUEST_PART_DBROW, 0);
     CHECK(!board.queue_found && row && strcmp(row->what, "dbrow: nobody has no QUEUE.tsv row") == 0,
         "board: an id QUEUE.tsv lacks says so (%s)", row ? row->what : "-");
@@ -477,7 +532,7 @@ test_refusals(void)
 
     snprintf(helper, sizeof(helper), "%s/quest-helper", g_repo);
     Editor_QuestBoardInit(&board);
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "cooks_assistant", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "cooks_assistant", &catalog);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)) && strstr(why, "refuses to clobber"),
         "refusals: Scaffold refuses an existing test file (%s)", why);
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)) && strstr(why, "src/torirs_questtest"),
@@ -485,19 +540,19 @@ test_refusals(void)
     write_at(g_repo, "src/torirs_questtest", "stand-in\n");
     CHECK(Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)), "refusals: then Run gate may run (%s)", why);
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_repo, why, sizeof(why)) && strstr(why, "OSRS-Content"),
-        "refusals: a content root without scripts is refused (%s)", why);
+        "refusals: a content root without the world's script list is refused (%s)", why);
     remove_at(g_repo, "tools/quest_gate/gate.py");
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)) && strstr(why, "gate.py"),
         "refusals: no gate.py is refused (%s)", why);
 
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "new_quest", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "new_quest", &catalog);
     CHECK(Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)), "refusals: new_quest may be scaffolded (%s)",
         why);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, "/nowhere/quest-helper", why, sizeof(why))
               && strstr(why, "Quest Helper"),
         "refusals: without the guides Scaffold is refused (%s)", why);
     CHECK(!Editor_QuestCanGate(&board, g_repo, g_content, why, sizeof(why)), "refusals: no test file, no gate");
-    Editor_QuestRead(&board, g_repo, g_content, NULL, "nobody", &catalog);
+    Editor_QuestRead(&board, g_repo, g_content, "torirs", "nobody", &catalog);
     CHECK(!Editor_QuestCanScaffold(&board, g_repo, helper, why, sizeof(why)) && strstr(why, "QUEUE.tsv"),
         "refusals: no QUEUE row, no scaffold (%s)", why);
     CHECK(Editor_QuestIdValid("cooks_assistant") && !Editor_QuestIdValid("Cooks") && !Editor_QuestIdValid("a b")

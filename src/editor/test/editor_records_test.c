@@ -114,16 +114,16 @@ test_cache_layer_sentinel(void)
 
     CHECK(Editor_CfgLayerRank(NULL) == 0, "NULL is the cache's layer: rank 0");
     CHECK(Editor_CfgLayerRank("") == 0, "\"\" is too");
-    CHECK(Editor_CfgLayerRank("world:torirs") == 1, "a world's own record is rank 1");
-    CHECK(Editor_CfgLayerRank("areas/x/configs/x.generated.loc") == 1, "a generated overlay is rank 1");
-    CHECK(Editor_CfgLayerRank("areas/x/configs/x.loc") == 2, "an authored overlay is rank 2");
+    CHECK(Editor_CfgLayerRank("world:scripts/general/torirs/crate.loc") == 1, "a world's own record is rank 1");
+    CHECK(Editor_CfgLayerRank("scripts/areas/area_x/osrs243/x.generated.loc") == 1, "a generated overlay is rank 1");
+    CHECK(Editor_CfgLayerRank("scripts/areas/area_x/osrs243/x.loc") == 2, "an authored overlay is rank 2");
     Editor_CfgRecordInit(&record, "loc", "crate");
     /* The base layer is labelled by the file the lists say holds the block
      * (the catalog's answer, editor_records.h); no path is assumed. */
-    Editor_CfgRecordSetBase(&record, "server/scripts/osrs243/areas/x/configs/x.loc", 1);
+    Editor_CfgRecordSetBase(&record, "scripts/areas/area_x/osrs243/x.loc", 1);
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_block, strlen(k_block)), "a loc's cache layer is added");
     CHECK(record.layer_count == 1 && record.layers[0].rank == 0 && record.layers[0].present
-              && strcmp(record.layers[0].label, "server/scripts/osrs243/areas/x/configs/x.loc") == 0,
+              && strcmp(record.layers[0].label, "scripts/areas/area_x/osrs243/x.loc") == 0,
         "as rank 0, labelled by the file that holds the block, holding it");
     Editor_CfgRecordFree(&record);
 }
@@ -135,9 +135,9 @@ make_record(
 {
     Editor_CfgRecordInit(record, "npc", "goblin");
     CHECK(Editor_CfgRecordAddLayer(record, NULL, k_cache, strlen(k_cache)), "the cache layer");
-    CHECK(Editor_CfgRecordAddLayer(record, "areas/area_lumbridge/configs/lumbridge.npc", authored, strlen(authored)),
+    CHECK(Editor_CfgRecordAddLayer(record, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", authored, strlen(authored)),
         "the authored overlay");
-    CHECK(Editor_CfgRecordAddLayer(record, "_explicit/configs/server_fields.generated.npc", k_generated,
+    CHECK(Editor_CfgRecordAddLayer(record, "scripts/npc/osrs243/server_fields.generated.npc", k_generated,
               strlen(k_generated)),
         "the generated overlay");
     Editor_CfgRecordResolve(record, g_fields, g_field_count);
@@ -348,7 +348,7 @@ test_changed(void)
     /* The same value moved to another layer is a change. */
     Editor_CfgRecordInit(&now, "npc", "goblin");
     (void)Editor_CfgRecordAddLayer(&now, NULL, k_cache, strlen(k_cache));
-    (void)Editor_CfgRecordAddLayer(&now, "areas/area_lumbridge/configs/lumbridge.npc", "[goblin]\nname=Goblin\n", 21);
+    (void)Editor_CfgRecordAddLayer(&now, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", "[goblin]\nname=Goblin\n", 21);
     Editor_CfgRecordResolve(&now, g_fields, g_field_count);
     CHECK(Editor_CfgRecordRowChanged(&now, Editor_CfgRecordFindRow(&now, "name", "", 0), &base),
         "changed: a field another layer now wins");
@@ -385,7 +385,7 @@ test_check_lines(void)
     Builder_SscFormatDiag(&made->diags[1], line, sizeof(line));
     CHECK(Builder_SscTakeLine(read, line) == 1 && read->diags[1].warning && strcmp(read->diags[1].message, "unused label") == 0,
         "check: a warning read back");
-    CHECK(Builder_SscTakeLine(read, "check: staging /c/server/scripts under /w/scripts") == 0
+    CHECK(Builder_SscTakeLine(read, "check: staging what torirs's lists name under /w/world_torirs") == 0
               && Builder_SscTakeLine(read, "check: sscompile: 3184 compiled, 0 reused") == 0 && read->diag_count == 2,
         "check: the job's progress lines are nothing");
     Builder_SscFormatSummary(made, line, sizeof(line));

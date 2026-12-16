@@ -1010,8 +1010,8 @@ Editor_SpawnDocKeyAt(
     int world_z);
 
 /** The TEXT key of a square's GENERATED spawn file
- *  (server/scripts/<rev>/areas/world/configs/m<x>_<z>.spawn, the tree's
- *  revision: Editor_HostTreeRevision), read only. */
+ *  (scripts/areas/world/<rev>/m<x>_<z>.spawn, the tree's revision:
+ *  Editor_HostTreeRevision), read only; "" when no revision is known. */
 void
 Editor_SpawnGeneratedKey(
     char out[EDITOR_DOC_KEY_MAX],

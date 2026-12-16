@@ -32,18 +32,19 @@
  * pays, `buy` what the shop pays, both per mille of the obj's cost; `delta`
  * the per-mille move per unit away from baseline stock.
  *
- * WHERE THE EDITOR WRITES. Its own directory, never the generator's, in the
- * folder of the world being edited (<root>, Editor_HostServerRoot: torirs/,
- * the one its script.packsources compiles -- a shop made on torirs is not
- * osrs243's):
+ * WHERE THE EDITOR WRITES. Its own feature, never the generator's, in the
+ * place of the world being edited (<root>, Editor_HostServerRoot: torirs,
+ * whose lists name the files when it saves them -- a shop made on torirs is
+ * not osrs243's; editor_worldfile.h EDITOR_WORLDFILE_SHOP):
  *
- *   server/scripts/<root>/shop/edited/<key>/scripts/<key>.rs2
- *   server/scripts/<root>/shop/edited/<key>/configs/<key>.inv
+ *   scripts/shop/edited/<key>/<root>/<key>.rs2
+ *   scripts/shop/edited/<key>/<root>/<key>.inv
  *
- * TEXT documents "rs2:<root>/shop/edited/<key>/..." edited through the authority,
- * opening with EDITOR_SHOP_MARK. A pair the generator wrote (its own mark,
- * under shop/<area>/) parses the same, but is generated output and is never
- * saved over (Editor_ShopSaveRefusal).
+ * TEXT documents "rs2:scripts/shop/edited/<key>/<root>/..." (the path from the
+ * content root) edited through the authority, opening with EDITOR_SHOP_MARK.
+ * A pair the generator wrote (its own mark, feature shop/<area>) parses the
+ * same, but is generated output and is never saved over
+ * (Editor_ShopSaveRefusal).
  *
  * PRICES: LostCity's [proc,calc_shop_value], SHOPS_PLAN section 2:
  *
@@ -158,12 +159,9 @@ Editor_ShopKeyValid(const char* key);
 int
 Editor_ShopNameValid(const char* name);
 
-/** The two TEXT document keys of shop `key` (which must be valid) under the
- *  server root `root` ("torirs"):
- *  "rs2:<root>/shop/edited/<key>/scripts/<key>.rs2" and ".../configs/<key>.inv".
- *  `root` NULL: the bare server/scripts/shop/edited, where a shop made before
- *  worlds was saved and which no world compiles -- for finding one, never
- *  for making one. */
+/** The two TEXT document keys of shop `key` (which must be valid) in the
+ *  world `root` ("torirs"; never NULL):
+ *  "rs2:scripts/shop/edited/<key>/<root>/<key>.rs2" and ".../<key>.inv". */
 void
 Editor_ShopDocKeys(
     const char* root,

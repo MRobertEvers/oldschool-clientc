@@ -716,7 +716,7 @@ test_plan(const char* scratch_dir)
                 "world: a world square's key splits into its storage and square");
         }
         Editor_AllocRecordKey("loc", "wt_crate", "torirs", key, sizeof(key));
-        check(strcmp(key, "loc:wt_crate@world:torirs/wt_crate.loc") == 0, "world: a world record's CFG key");
+        check(strcmp(key, "loc:wt_crate@world:scripts/general/torirs/wt_crate.loc") == 0, "world: a world record's CFG key");
         Editor_AllocRecordKey("loc", "wt_crate", NULL, key, sizeof(key));
         check(strcmp(key, "loc:wt_crate") == 0, "world: the tree's record key");
     }
@@ -850,7 +850,7 @@ test_copy_one(
     int fields = 0;
 
     /* A record of the revision, in the first file its list names that has
-     * one (every record has a home under configs/: docs/ORGANIZE.md). */
+     * one (every record has a home file in the revision's place: docs/ORGANIZE.md). */
     {
         char rel[4096];
 
@@ -1092,8 +1092,8 @@ test_copy_overlay(void)
                                    "wanderrange=20\n"
                                    "param=attack_anim,human_unarmedpunch\n";
     struct Editor_AllocOverlayLayer layers[2] = {
-        { "areas/town/configs/town.npc", authored, sizeof(authored) - 1 },
-        { "_explicit/configs/server_fields.generated.npc", generated, sizeof(generated) - 1 },
+        { "scripts/areas/area_town/osrs243/town.npc", authored, sizeof(authored) - 1 },
+        { "scripts/general/osrs243/server_fields.generated.npc", generated, sizeof(generated) - 1 },
     };
     struct Editor_Cmd* commands;
     struct Editor_UndoStack undo;
@@ -1103,14 +1103,14 @@ test_copy_overlay(void)
     int capacity;
     int count;
 
-    /* In the server folder of the world (or revision) the copy is made in:
-     * never the bare server/scripts/edited, which no world compiles. */
+    /* In the place of the world (or revision) the copy is made in, of the
+     * copy's own feature: scripts/edited/<name>/<world>/. */
     check(Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, sizeof(path))
-              && strcmp(path, "osrs243/edited/my_man/configs/my_man.npc") == 0,
-        "overlay copy: the copy's server fields go to the record editor's own file, in the revision's folder");
+              && strcmp(path, "scripts/edited/my_man/osrs243/my_man.npc") == 0,
+        "overlay copy: the copy's server fields go to the record editor's own file, in the revision's place");
     check(Editor_AllocCopyOverlayPath("npc", "my_man", "torirs", path, sizeof(path))
-              && strcmp(path, "torirs/edited/my_man/configs/my_man.npc") == 0 && strncmp(path, "edited/", 7) != 0,
-        "overlay copy: on a world, in the world's own folder");
+              && strcmp(path, "scripts/edited/my_man/torirs/my_man.npc") == 0,
+        "overlay copy: on a world, in the world's place");
     check(!Editor_AllocCopyOverlayPath("npc", "my_man", "osrs243", path, 8), "overlay copy: a path that does not fit says so");
 
     capacity = Editor_AllocCopyOverlayBound(layers, 2);
@@ -1126,7 +1126,7 @@ test_copy_overlay(void)
               == -1,
         "overlay copy: a name whose overlay key does not fit is refused");
     {
-        struct Editor_AllocOverlayLayer other = { "areas/town/configs/town.npc", "[somebody_else]\nhitpoints=9\n", 28 };
+        struct Editor_AllocOverlayLayer other = { "scripts/areas/area_town/osrs243/town.npc", "[somebody_else]\nhitpoints=9\n", 28 };
         check(Editor_AllocCopyOverlayPlan("npc", "src_man", "my_man", "osrs243", &other, 1, commands, capacity) == 0,
             "overlay copy: a layer with no block of the source states nothing");
     }
@@ -1139,7 +1139,7 @@ test_copy_overlay(void)
         return;
     }
     check(commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[0].doc_kind == EDITOR_DOC_CFG
-              && strcmp(commands[0].doc_key, "npc:my_man@osrs243/edited/my_man/configs/my_man.npc") == 0,
+              && strcmp(commands[0].doc_key, "npc:my_man@scripts/edited/my_man/osrs243/my_man.npc") == 0,
         "overlay copy: the block is added to the copy's overlay document");
 
     memset(&g_doc, 0, sizeof(g_doc));
@@ -1208,8 +1208,8 @@ test_world(const char* scratch_dir)
      * torirs and torirs_extras; osrs243 is not one here, half and nopack
      * neither. */
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t osrs1 torirs torirs_extras\n");
-    write_text(root, "configs/osrs243/all.loc", "[x]\n");
-    write_text(root, "configs/half/thing.loc", "[x]\n");
+    write_text(root, "scripts/general/osrs243/all.loc", "[x]\n");
+    write_text(root, "scripts/general/half/thing.loc", "[x]\n");
     write_text(root, "pack/osrs1/pack_revconfig_osrs1.ini",
         "[sources]\n");
     write_text(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\n");
@@ -1360,7 +1360,7 @@ test_world_name(const char* scratch_dir)
         "a 40-character world is served, by its whole name");
     memset(copy_name, 'c', sizeof(copy_name) - 1);
     copy_name[sizeof(copy_name) - 1] = '\0';
-    snprintf(want, sizeof(want), "%s/edited/%s/configs/%s.npc", name40, copy_name, copy_name);
+    snprintf(want, sizeof(want), "scripts/edited/%s/%s/%s.npc", copy_name, name40, copy_name);
     check(Editor_AllocCopyOverlayPath("npc", copy_name, name40, path, sizeof(path)) && strcmp(path, want) == 0,
         "Copy to new under a 40-character world: the overlay's path, whole");
     snprintf(want, sizeof(want), "npc:%s@%s", copy_name, path);

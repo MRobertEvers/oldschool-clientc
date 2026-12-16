@@ -1238,24 +1238,15 @@ Editor_AllocCopyOverlayPath(
     char* out,
     size_t out_size)
 {
-    char file[EDITOR_DOC_KEY_MAX + sizeof(EDITOR_WORLDFILE_SCRIPTS)];
-    const char* key;
-    int written;
-
     assert(ns);
     assert(new_name);
     assert(root);
     assert(root[0]);
     assert(out);
-    /* The copy's server half is a new file of the world it is made in (as
-     * configs/torirs/thistle.npc's is); the path below server/scripts/ is
-     * what the caller keys it by. */
-    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, new_name, ns, file, sizeof(file)) )
-        return 0;
-    key = Editor_WorldFileDocKey(file);
-    assert(key);
-    written = snprintf(out, out_size, "%s", key);
-    return written > 0 && (size_t)written < out_size;
+    /* The copy's server half is a new file of the world it is made in, at
+     * the editor's own place for what it makes (editor_worldfile.h); its
+     * path from the content root is what the caller keys it by. */
+    return Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, new_name, ns, out, out_size);
 }
 
 int
@@ -1512,7 +1503,14 @@ Editor_AllocRecordKey(
     assert(name);
     assert(out);
     if( world )
-        written = snprintf(out, out_size, "%s:%s@world:%s/%s.%s", ns, name, world, name, ns);
+    {
+        char file[512];
+
+        file[0] = '\0';
+        (void)Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, ns, file, sizeof(file));
+        assert(file[0]);
+        written = snprintf(out, out_size, "%s:%s@world:%s", ns, name, file);
+    }
     else
         written = snprintf(out, out_size, "%s:%s", ns, name);
     assert(written > 0 && (size_t)written < out_size);
@@ -1697,9 +1695,9 @@ Editor_AllocWorldDescribe(
         snprintf(out, out_size,
             "serving NO world (no pack revconfig named, e.g. --pack-revconfig pack_revconfig_torirs.ini): saves "
             "go to the tree's own files -- records where pack/%s/<type>.packsources says, ids to pack/%s/<ns>.pack, "
-            "squares to the tree's maps folder, spawns to server/scripts/osrs243/areas/edited/ -- never to a "
-            "world's folders",
-            rev, rev);
+            "squares to the tree's maps folder, spawns to scripts/areas/edited/%s/ -- never to a world's "
+            "folders",
+            rev, rev, rev);
     }
     else if( kind == EDITOR_ALLOC_WORLD_OWN )
         snprintf(out, out_size,

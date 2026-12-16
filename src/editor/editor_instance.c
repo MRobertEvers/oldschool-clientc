@@ -545,7 +545,6 @@ Editor_InstanceTriggerKey(
     char out[EDITOR_DOC_KEY_MAX])
 {
     char path[EDITOR_DOC_KEY_MAX + 32];
-    const char* key;
     int written;
 
     assert(root);
@@ -557,10 +556,8 @@ Editor_InstanceTriggerKey(
     /* The path is editor_worldfile.h's (the one place that knows the layout). */
     if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "rs2", path, sizeof(path)) )
         return 0;
-    key = Editor_WorldFileDocKey(path);
-    if( !key )
-        return 0;
-    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", key);
+    assert(Editor_WorldFileDocKey(path));
+    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", path);
     return written > 0 && written < EDITOR_DOC_KEY_MAX;
 }
 
@@ -748,7 +745,7 @@ Editor_InstanceTriggerText(
     instance_template_text(plan, squares, sizeof(squares));
 
     instance_emit(&text,
-        "// edited/%s/scripts/%s.rs2, in the world's server/scripts folder: written by the ToriRSEd instance helper\n"
+        "// scripts/edited/%s/<world>/%s.rs2, in the world's own place: written by the ToriRSEd instance helper\n"
         "// (File > New instance...) for the instance %s. It is yours to edit from here.\n"
         "//\n"
         "// WHERE THINGS ARE\n"

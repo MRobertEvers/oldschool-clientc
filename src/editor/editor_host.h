@@ -137,13 +137,13 @@ struct EditorHost_VTable
      * Write one square's EDITED spawn file -- the hand-authored file beside
      * the generated one.
      *
-     * `server/scripts/<root>/areas/edited/configs/m<x>_<z>.spawn` (the
-     * folder of the world being edited, Editor_HostServerRoot), never the
-     * generated `areas/world` file: that one opens with "do not hand-edit,
-     * the next run overwrites it", and writing into it would hand the next
-     * regeneration our edits to destroy. The server loader recurses the whole
-     * scripts tree and merges every .spawn it finds, so the second file needs
-     * no registration anywhere. Atomic like square_save. NULL text with zero
+     * `scripts/areas/edited/<root>/m<x>_<z>.spawn` (the world being edited's
+     * folder of the feature, Editor_HostServerRoot), never the generated
+     * `areas/world` file: that one opens with "do not hand-edit, the next run
+     * overwrites it", and writing into it would hand the next regeneration
+     * our edits to destroy. The world spawns from every file its
+     * spawn.packsources names, and the save that makes the file names it
+     * there. Atomic like square_save. NULL text with zero
      * length deletes the file (a square whose session spawns were all
      * removed).
      */
@@ -178,7 +178,7 @@ struct EditorHost_VTable
      *   CFG     part 0, the `[name]` block's text out of the file the lists say
      *           holds the record's base block (editor_records.h)
      *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
-     *           `server/scripts/<overlay>` (editor_cfg.h) -- from its header
+     *           the file at <overlay> (editor_cfg.h) -- from its header
      *           to the next header; ABSENT when the record does not exist.
      *   IFACE   part 0, `interfaces/<name>.if`.
      *   TEXT    part 0, the script.
@@ -234,20 +234,18 @@ Editor_HostDocPath(
 
 /** Bytes of a server root, the terminator included: a world's name of up to
  *  EDITOR_WORLD_NAME_LEN_MAX characters. EDITOR_DOC_KEY_MAX grows with it, so
- *  "rs2:<root>/edited/<name>/configs/<name>.interaction" fits for a builder
+ *  "rs2:scripts/edited/<name>/<root>/<name>.interaction" fits for a builder
  *  subject, a shop key or an instance name of its full length. */
 #define EDITOR_HOST_SERVER_ROOT_MAX (EDITOR_WORLD_NAME_LEN_MAX + 1)
 
 /**
- * The folder under server/scripts that what the editor makes for the server
- * goes in -- a record's own overlay and script (`<root>/edited/<name>/`), a
- * new quest (`<root>/quests/quest_<name>/`), a shop
- * (`<root>/shop/edited/<key>/`), the edited spawns
- * (`<root>/areas/edited/configs/`): the folder the world being edited
- * compiles and packs, and that no world reads unless its lists name the file
- * (pack/<world>/script.packsources, spawn.packsources; a save that makes a file
- * names it in the open revconfig's list). The bare server/scripts is never
- * the answer: no world lists it.
+ * The world whose folders what the editor makes for the server goes in
+ * (editor_worldfile.h: scripts/<feature>/<root>/) -- a record's own overlay
+ * and script (feature `edited/<name>`), a new quest (`quests/quest_<name>`),
+ * a shop (`shop/edited/<key>`), the edited spawns (`areas/edited`): files no
+ * world reads unless its lists name them (pack/<world>/script.packsources,
+ * spawn.packsources; a save that makes a file names it in the open
+ * revconfig's list).
  *
  *   a world (Editor_AllocActiveWorld)    its own folder, "torirs"
  *   a labelled revision (a pack          that revision's folder, the pack
@@ -271,7 +269,7 @@ Editor_HostServerRoot(
 
 /** The tree's own revision (meta.ini's rev_name) of `content_dir`, or with
  *  NULL of the tree a local host was last opened on: whose folder holds the
- *  generated per-square spawns (`<rev>/areas/world/configs/`), which a world
+ *  generated per-square spawns (`scripts/areas/world/<rev>/`), which a world
  *  reads from the revision it is built on. 0 (out "") when none is known. */
 int
 Editor_HostTreeRevision(
@@ -282,8 +280,8 @@ Editor_HostTreeRevision(
 /* ---- a world's lists ------------------------------------------------------- */
 
 /** Which of a world's lists names a file the editor makes, by its path from
- *  the content root: "script.packsources" (a server/scripts .rs2 or
- *  .constant), "spawn.packsources" (a .spawn), "<type>.packsources" (a
+ *  the content root: "script.packsources" (a .rs2 or .constant),
+ *  "spawn.packsources" (a .spawn), "<type>.packsources" (a
  *  record file of a config type: `.npc` -> "npc.packsources"), or NULL. A local host's save adds
  *  the file's line to the open revconfig's pack/<world>/<list> when it makes
  *  the file and takes it out when it removes it. */
@@ -324,11 +322,11 @@ typedef void (*Editor_HostListProblem)(
     const char* message);
 
 /** Revconfig `world`'s lists (pack/<world>/script.packsources,
- *  spawn.packsources and every <type>.packsources) against its own folders
- *  (Editor_WorldFileRoot), before a build trips over them: an ERROR for a
- *  list missing, for each line whose file is gone (the build stops on it),
- *  and for a line or a folder under a world's old replaces/ folder (there is
- *  none: a world's file is at its own path), a WARNING for each file a list takes that no
+ *  spawn.packsources and every <type>.packsources) against the files in its
+ *  place (editor_worldfile.h Editor_WorldFileOwner: scripts/<feature>/<world>/,
+ *  the tree's worlds from meta.ini), before a build trips over them: an ERROR
+ *  for a list missing and for each line whose file is gone (the build stops
+ *  on it), a WARNING for each file a list takes that no
  *  list names ("in no revconfig": nothing builds it; a list's
  *  `// unlisted: <path> <why>` line says it is meant). The world Check and
  *  the Changes panel both report what this finds. Returns the errors. */

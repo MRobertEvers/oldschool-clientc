@@ -3,6 +3,7 @@
 #include "editor_if.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -283,8 +284,9 @@ Editor_DocKeyValid(
                 return 0;
         }
         /* "<type>:<name>@<overlay>": the record's block in a SERVER OVERLAY,
-         * a path under server/scripts whose extension is the type
-         * ("npc:goblin@areas/area_lumbridge/configs/lumbridge.npc"). Without the
+         * a listed file's path from the content root whose extension is the
+         * type ("npc:goblin@scripts/areas/area_lumbridge/osrs243/lumbridge.npc").
+         * Without the
          * suffix the key means the record's base block, where the lists
          * say (editor_records.h). */
         {
@@ -300,9 +302,9 @@ Editor_DocKeyValid(
             memcpy(name, colon + 1, (size_t)(at - (colon + 1)));
             name[at - (colon + 1)] = '\0';
             overlay = at + 1;
-            /* "world:<world>/<file>": the record's block in a world's own
-             * folder, configs/<world>/<file> (editor_alloc.h, the active
-             * world), not a server overlay. */
+            /* "world:<path>": the record's block in the world's own new
+             * record file at <path> (editor_alloc.h Editor_AllocRecordKey,
+             * the active world). */
             if( strncmp(overlay, "world:", 6) == 0 )
             {
                 overlay += 6;
@@ -330,8 +332,11 @@ Editor_DocKeyValid(
         /* One per content tree (editor_scenes.h). */
         return strcmp(key, "scenes") == 0;
     case EDITOR_DOC_TEXT:
+        /* A script-tree file by its path from the content root: under the
+         * scripts folder (editor_worldfile.h Editor_WorldFileDocKey). */
         if( strncmp(key, "rs2:", 4) == 0 )
-            return relative_path_valid(key + 4);
+            return strncmp(key + 4, RSCACHE_TREE_SCRIPTS "/", sizeof(RSCACHE_TREE_SCRIPTS)) == 0
+                   && relative_path_valid(key + 4);
         if( strncmp(key, "cs2:", 4) == 0 )
             return name_valid(key + 4);
         /* An index pack of a namespace with no id table: pack/<rev>/<ns>.pack. */
@@ -600,7 +605,7 @@ const char*
 Editor_DocTreeAssetPack(const char* kind) /* editor_doc.h */
 {
     static const char* const k_packs[][2] = {
-        { "interfaces", "3_interfaces" },     { "scripts", "12_clientscripts" },
+        { "interfaces", "3_interfaces" },     { RSCACHE_TREE_CLIENTSCRIPTS, "12_clientscripts" },
         { "worldmap/areas", "19_worldmap" },  { "maps", "5_maps" },
         { "models", "7_models" },             { "sprites", "8_sprites" },
         { "fonts", "13_fonts" },              { "synth", "4_soundeffects" },

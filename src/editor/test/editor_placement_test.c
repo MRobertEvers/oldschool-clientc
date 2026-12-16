@@ -127,14 +127,17 @@ static void
 write_fixture(const char* root)
 {
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
-    write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n\n[test_crate]\nname=Crate\n");
+    write_text(root, "scripts/general/t/test.loc", "[test_wall]\nname=Wall\n\n[test_crate]\nname=Crate\n");
     write_text(root, "pack/t/loc.pack", "0=test_wall\n1=test_crate\n");
     write_text(root, "maps/m50_50.jm2", "==== MAP ====\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n");

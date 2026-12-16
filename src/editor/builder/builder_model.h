@@ -7,18 +7,16 @@
  * record the builder reads back when it re-opens. The scripts are DERIVED
  * from it (builder_emit.h) and never parsed back.
  *
- * Where it lives. Everything the builder writes sits in a directory it owns,
- * under the server folder of the world being edited (<root>,
- * Editor_HostServerRoot: server/scripts/torirs/, the folder the world's
- * script.packsources compiles):
+ * Where it lives. Everything the builder writes sits in one folder it owns,
+ * the world's place of the feature edited/<subject> (editor_worldfile.h
+ * EDITED; <world> the world being edited, Editor_HostServerRoot):
  *
- *   <root>/edited/<subject>/<subject>.interaction   this model (INI)
- *   <root>/edited/<subject>/scripts/<subject>.rs2   triggers, labels
- *   <root>/edited/<subject>/configs/<subject>.<loc|npc>
- *                                                   server fields
- *   <root>/edited/<subject>/configs/<subject>.dbrow maplink rows
+ *   scripts/edited/<subject>/<world>/<subject>.interaction  this model (INI)
+ *   scripts/edited/<subject>/<world>/<subject>.rs2          triggers, labels
+ *   scripts/edited/<subject>/<world>/<subject>.<loc|npc>    server fields
+ *   scripts/edited/<subject>/<world>/<subject>.dbrow        maplink rows
  *
- * All four are TEXT documents ("rs2:<root>/edited/<subject>/..."), edited through
+ * All four are TEXT documents ("rs2:" and that path), edited through
  * the authority as TEXT_SPLICE strokes (builder_text.h); the builder writes no
  * file itself. The server loader reads none of the .interaction files (it
  * reads only the extensions it knows), and sscompile only walks `.rs2`.
@@ -49,7 +47,7 @@
  *  63 bytes (80 varbits, 47 locs), so names hold what a CFG_FIELD value can. */
 #define BUILDER_NAME_MAX 128
 /** A SUBJECT is shorter: its name is spelled twice in its files' document
- *  keys ("rs2:<root>/edited/<s>/configs/<s>.interaction" fits
+ *  keys ("rs2:scripts/edited/<s>/<world>/<s>.interaction" fits
  *  EDITOR_DOC_KEY_MAX, which grows with the world's name: the root never
  *  costs the subject). */
 #define BUILDER_SUBJECT_MAX 48
@@ -280,7 +278,7 @@ struct Builder_Param
     char value[BUILDER_NAME_MAX];
 };
 
-/** A `maplink` dbrow (ladders_stairs/configs/maplink.dbtable): pressing the
+/** A `maplink` dbrow (scripts/ladders_stairs/<world>/maplink.dbtable): pressing the
  *  subject at `src` lands on `dest`. Coords are level_mx_mz_lx_lz. */
 struct Builder_Maplink
 {
@@ -289,7 +287,7 @@ struct Builder_Maplink
     int dir;
 };
 
-/** The server-overlay half: what `configs/<subject>.<loc|npc>` states. */
+/** The server-overlay half: what `<subject>.<loc|npc>` states. */
 struct Builder_Server
 {
     char category[BUILDER_NAME_MAX];
@@ -314,7 +312,7 @@ struct Builder_Server
 struct Builder_Model
 {
     enum Builder_Subject subject;
-    /** The loc / npc record, as configs/osrs243/all.<loc|npc> names it. */
+    /** The loc / npc record, as its .loc / .npc block names it. */
     char name[BUILDER_NAME_MAX];
     struct Builder_Server server;
     struct Builder_Trigger triggers[BUILDER_TRIGGERS_MAX];
@@ -530,27 +528,27 @@ Builder_NodeKindParse(const char* token);
 
 enum Builder_File
 {
-    /** edited/<s>/<s>.interaction */
+    /** <s>.interaction */
     BUILDER_FILE_MODEL = 0,
-    /** edited/<s>/scripts/<s>.rs2 */
+    /** <s>.rs2 */
     BUILDER_FILE_SCRIPT,
-    /** edited/<s>/configs/<s>.loc | .npc */
+    /** <s>.loc | .npc */
     BUILDER_FILE_CONFIG,
-    /** edited/<s>/configs/<s>.dbrow */
+    /** <s>.dbrow */
     BUILDER_FILE_DBROW,
     BUILDER_FILE_COUNT
 };
 
 /**
- * The file's path under the server root ("edited/<s>/scripts/<s>.rs2": the
- * same in every world's folder, so a path that ends in it is the builder's
- * own wherever it was saved), and its TEXT document key under the server
- * root `root` ("rs2:<root>/" + that path; `root` from Editor_HostServerRoot,
- * never ""). Returns 0 when it does not fit, which a valid name under a root
+ * The file's path from the content root in the world `root`'s place
+ * ("scripts/edited/<s>/<root>/<s>.rs2", editor_worldfile.h EDITED; `root`
+ * from Editor_HostServerRoot, never ""), and its TEXT document key ("rs2:" +
+ * that path). Returns 0 when it does not fit, which a valid name in a world
  * of up to EDITOR_HOST_SERVER_ROOT_MAX bytes never hits.
  */
 int
 Builder_FilePath(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     enum Builder_File file,
@@ -565,6 +563,16 @@ Builder_FileKey(
     enum Builder_File file,
     char* out,
     size_t out_size);
+
+/** Whether `path` (from the content root) is the builder's file `file` of
+ *  `name` in any world's place: the builder's own, whichever world saved it
+ *  (Editor_WorldFileIsOf). */
+int
+Builder_FileIsOwn(
+    const char* path,
+    enum Builder_Subject subject,
+    const char* name,
+    enum Builder_File file);
 
 /* ---- the INI ------------------------------------------------------------- */
 

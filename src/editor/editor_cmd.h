@@ -67,8 +67,8 @@ enum Editor_DocKind
 #define EDITOR_WORLD_NAME_LEN_MAX 40
 #define EDITOR_WORLD_NAME_LEN_MIN 2
 /** Bytes in a document key, the terminator included. What the editor makes
- *  for the server is keyed under the world's own folder
- *  ("rs2:<world>/edited/<s>/configs/<s>.interaction"), so a key is the 128
+ *  for the server is keyed by its path in the world's place
+ *  ("rs2:scripts/edited/<s>/<world>/<s>.interaction"), so a key is the 128
  *  bytes it had before worlds plus "<world>/": a world's name never costs a
  *  builder subject, a shop key or an instance name any of theirs. */
 #define EDITOR_DOC_KEY_MAX (128 + EDITOR_WORLD_NAME_LEN_MAX + 1)

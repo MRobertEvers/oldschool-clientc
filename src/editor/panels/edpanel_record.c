@@ -84,8 +84,8 @@ record_host(struct EditorUi* ui)
  *
  * A loc / npc / obj record is not one block. Its fields are spread over the
  * base block (where the lists say: editor_records.h) and every server overlay that states the
- * record -- the generated layer (_explicit/configs/server_fields.generated.<type>)
- * and authored files (areas/<area>/configs/<file>.<type>) -- and the pack the
+ * record -- a generated layer (a `.generated.` file a tool writes)
+ * and authored files (scripts/areas/<area>/<world>/<file>.<type>) -- and the pack the
  * server reads merges them in a fixed order (editor_cfg.h, "a record across
  * its layers"). This panel opens one CFG document per layer (the overlay ones
  * as "<type>:<name>@<overlay>", block-scoped: the 10 MB generated file is
@@ -209,15 +209,11 @@ struct RecordPanel
     uint32_t layers_done;
     uint32_t layers_of;
     int64_t layers_next_ms;
-    /** On a world: the world's own file that states the record
-     *  ("thistle.obj" of configs/<world>/), where its client half is saved;
-     *  empty when the world has no copy yet (the save makes <name>.<type>). */
-    char world_file[EDITOR_DOC_KEY_MAX];
     /* The base's file is in another world's place (edp_record_layers). */
     int base_elsewhere;
     /** The file the record's base block is in now, as the catalog answers
-     *  from the open revconfig's lists (the export, a home, the dump, the
-     *  world's own copy); "" when none states it yet. */
+     *  from the open revconfig's lists (a home, a feature's file, the
+     *  world's own); "" when none states it yet. */
     char base_label[EDITOR_DOC_KEY_MAX];
     /** It needs the editor's own overlay to write a server field to
      *  (EdpRecordLayers.own). */
@@ -565,10 +561,7 @@ record_resolve(
              * which its list then names in that file's place. */
             const char* base = strrchr(self->base_label, '/');
 
-            if( self->world_file[0] )
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %.50s (world's own)",
-                    self->world_file);
-            else if( self->base_whole && base && !self->base_elsewhere )
+            if( self->base_whole && base && !self->base_elsewhere )
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %.50s (world's own)", base + 1);
             else if( self->base_whole && base && !Editor_RecordsIsDump(self->base_label) )
                 snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s's own file for %.40s",
@@ -1663,9 +1656,9 @@ record_find_in_world(
 
 /**
  * Show in Explorer / Finder: the file the tab in front is about. A layer's
- * tab shows that layer's file (the base block's file, or the overlay under
- * server/scripts); Triggers the picked trigger's script, else the folder the
- * record's own script goes in (<world>/edited/<name>/scripts); Where used the picked
+ * tab shows that layer's file (the base block's file, or the overlay's);
+ * Triggers the picked trigger's script, else the folder the record's own
+ * script goes in (scripts/edited/<name>/<world>); Where used the picked
  * use's file. Anything else: the file an edit of this record is written to.
  * The Triggers panel does the showing: it holds the content root.
  */
@@ -1690,7 +1683,7 @@ record_reveal(
         int const v = ToriRSChrome_VListSelected(ui->chrome, self->list_triggers);
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         if( v >= 0 && v < self->trigger_shown_count )
-            snprintf(path, sizeof(path), "server/scripts/%s", self->triggers[self->trigger_shown[v]].rel);
+            snprintf(path, sizeof(path), "%s", self->triggers[self->trigger_shown[v]].rel);
         else if( Editor_HostServerRoot(NULL, root, sizeof(root)) && self->name[0]
                  && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->name, "rs2", path, sizeof(path)) )
         {
@@ -1717,10 +1710,8 @@ record_reveal(
             Editor_UiStatus(ui, "%s refused: open a record first", EDITOR_REVEAL_CAPTION);
             return;
         }
-        /* The cache half's label is its path from the content root; an
-         * overlay's is its path under server/scripts. */
-        snprintf(path, sizeof(path), "%s%s", self->record.layers[layer].rank == 0 ? "" : "server/scripts/",
-            self->record.layers[layer].label);
+        /* Every layer's label is its file's path from the content root. */
+        snprintf(path, sizeof(path), "%s", self->record.layers[layer].label);
     }
     (void)Editor_Triggers_Reveal(ui, path);
 }
@@ -2038,7 +2029,8 @@ record_use_cells(
         use->view.use == TORIRSMAPED_USE_MORE ? "more lines" : use->text, where, right);
 }
 
-/** A use row's file in the user's editor (a script under server/scripts). */
+/** A use row's file in the user's editor (a script under scripts/, its path
+ *  from the content root). */
 static void
 record_use_open(
     struct EditorUi* ui,
@@ -2046,12 +2038,10 @@ record_use_open(
     int index)
 {
     const struct RecordUse* use = &self->uses[index];
-    static const char k_scripts[] = "server/scripts/";
 
-    if( strncmp(use->path, k_scripts, sizeof(k_scripts) - 1) == 0 && Editor_UiPanelSelf(ui, "triggers")
-        && Editor_ScriptPathValid(use->path + sizeof(k_scripts) - 1) )
+    if( Editor_UiPanelSelf(ui, "triggers") && Editor_ScriptPathValid(use->path) )
     {
-        (void)Editor_Triggers_OpenInEditor(ui, use->path + sizeof(k_scripts) - 1, (int)use->view.line);
+        (void)Editor_Triggers_OpenInEditor(ui, use->path, (int)use->view.line);
         return;
     }
     Editor_UiStatus(ui, "Open refused: %s is not a script this window opens (%s:%u)", use->path, use->path,
@@ -2706,7 +2696,6 @@ Editor_Record_Open(
         static const struct EditorHost_CatalogRecord none;
         const struct EditorHost_CatalogRecord* asked = NULL;
         enum EditorHost_Status status = EDITOR_HOST_BUSY;
-        self->world_file[0] = '\0';
         self->base_elsewhere = 0;
         self->base_label[0] = '\0';
         self->base_own = 1;
@@ -2736,7 +2725,6 @@ Editor_Record_Open(
             struct EdpRecordLayers layers;
 
             edp_record_layers(rec, type, EDITOR_CFG_RECORD_LAYERS_MAX, &layers);
-            snprintf(self->world_file, sizeof(self->world_file), "%s", layers.world_file);
             self->base_elsewhere = layers.base_elsewhere;
             snprintf(self->base_label, sizeof(self->base_label), "%s", layers.base);
             self->base_own = layers.own;
@@ -2752,13 +2740,11 @@ Editor_Record_Open(
         Editor_UiLog(ui, "editor: no catalog: only the %s's base block is edited (the files the lists name are not "
                          "known here)", type);
     /* A record no authored file states gets the editor's own overlay to
-     * write to -- `server/scripts/<root>/edited/<name>/configs/<name>.<type>`
-     * in the folder of the world being edited (Editor_HostServerRoot), the
-     * builder's directory (docs/NPC_EDITOR_DESIGN.md 3.8 rule 3) -- so an
-     * edit never lands in the generated file, and the world compiles it. The
-     * document opens empty; the first Set adds the block, Save creates the
-     * file. One saved before worlds under the bare server/scripts/edited is
-     * authored already: the catalog listed it above. */
+     * write to -- `scripts/edited/<name>/<world>/<name>.<type>` in the place
+     * of the world being edited (Editor_HostServerRoot), the builder's
+     * folder (docs/NPC_EDITOR_DESIGN.md 3.8 rule 3) -- so an edit never lands
+     * in the generated file. The document opens empty; the first Set adds the
+     * block, Save creates the file. */
     {
         /* edp_record_layers says whether it needs one (a record stated
          * whole in a home or the dump is edited in that one block). */
@@ -2769,13 +2755,12 @@ Editor_Record_Open(
             char root[EDITOR_HOST_SERVER_ROOT_MAX];
             int const n = Editor_HostServerRoot(NULL, root, sizeof(root))
                                   && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->name, type, file, sizeof(file))
-                              ? (int)strlen(Editor_WorldFileDocKey(file))
+                              ? (int)strlen(file)
                               : -1;
             if( n > 0 && (size_t)n < sizeof(self->overlays[0]) )
             {
                 self->overlay_lines[self->overlay_count] = 0;
-                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s",
-                    Editor_WorldFileDocKey(file));
+                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", file);
             }
             else if( n >= 0 )
                 Editor_UiLog(ui, "editor: %s's own overlay %s is past the %d bytes a document key holds: it has none "

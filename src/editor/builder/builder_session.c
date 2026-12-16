@@ -141,7 +141,7 @@ session_npcdoc(
 /**
  * An npc the catalog index does not list yet: a Copy to new that has not
  * been saved lives only in the session's documents (its block in
- * configs/osrs243/all.npc), and the index is rebuilt on Save. The NPC editor must
+ * its .npc file), and the index is rebuilt on Save. The NPC editor must
  * open it anyway -- "make its own type, then give it a route" is one
  * sitting -- so the record is read from the documents instead. Its id is
  * not known here (-1): the spawn rows match on the name.

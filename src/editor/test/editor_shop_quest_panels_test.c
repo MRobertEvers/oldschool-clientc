@@ -157,19 +157,20 @@ write_fixture(void)
     struct Editor_Shop shop;
 
     make_dirs(g_content);
-    write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    write_at(g_content, "configs/osrs243/all.npc",
+    /* Its revision and its one world; its records are where its lists name them. */
+    write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    write_at(g_content, "scripts/npc/osrs243/all.npc",
         "[shop_keeper_lumbridge]\nname=Shop keeper\nop1=Talk-to\nop3=Trade\n\n[other_keeper]\nname=Other\nop3=Trade\n\n"
         "[cook]\nname=Cook\nop1=Talk-to\n");
     write_at(g_content, "pack/osrs243/npc.pack", "2813=shop_keeper_lumbridge\n2814=other_keeper\n4626=cook\n");
-    write_at(g_content, "configs/osrs243/all.obj",
+    write_at(g_content, "scripts/general/osrs243/all.obj",
         "[pot]\nname=Pot\ncost=1\n\n[bread]\nname=Bread\ncost=12\n\n[feather]\nname=Feather\ncost=2\n");
     write_at(g_content, "pack/osrs243/obj.pack", "1931=pot\n2309=bread\n314=feather\n");
-    write_at(g_content, "configs/osrs243/all.inv", "[lumbridge_general]\nsize=2\n\n[generalshop1]\nsize=40\n");
+    write_at(g_content, "scripts/general/osrs243/all.inv", "[lumbridge_general]\nsize=2\n\n[generalshop1]\nsize=40\n");
     write_at(g_content, "pack/osrs243/inv.pack", "900=lumbridge_general\n3=generalshop1\n");
-    write_at(g_content, "configs/osrs243/all.dbrow", "[quest_cook]\ntable=quest\ndata=points,1\ndata=difficulty,novice\n");
+    write_at(g_content, "scripts/general/osrs243/all.dbrow", "[quest_cook]\ntable=quest\ndata=points,1\ndata=difficulty,novice\n");
     write_at(g_content, "pack/osrs243/dbrow.pack", "1=quest_cook\n");
-    write_at(g_content, "server/scripts/osrs243/areas/area_lumbridge/scripts/keepers.rs2",
+    write_at(g_content, "scripts/areas/area_lumbridge/osrs243/keepers.rs2",
         "[opnpc3,other_keeper]\nmes(\"I've nothing to trade just now.\");\n");
     write_at(g_content, "wiki/shop_stock.csv",
         "shop_key,item_name,obj_gameval,stock,restock,match_rule,review\n"
@@ -189,14 +190,14 @@ write_fixture(void)
     Editor_ShopOwnerAdd(&shop, "generalshopkeeper1");
     Editor_ShopStockAdd(&shop, "pot", 5, 10);
     Editor_ShopEmitRs2(&shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
-    write_at(g_content, "server/scripts/osrs243/shop/misthalin/scripts/lumbridge_general_store.rs2", text);
+    write_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.rs2", text);
     Editor_ShopEmitInv(&shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
-    write_at(g_content, "server/scripts/osrs243/shop/misthalin/configs/lumbridge_general_store.inv", text);
+    write_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.inv", text);
 
     /* A quest: the reader's own fixture, smaller. */
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/configs/quest_cook.constant",
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook.constant",
         "^cook_not_started = 0\n^cook_started = 1\n^cook_complete = 2\n^cook_questpoints = 1\n");
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2",
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook.rs2",
         "[opnpc1,cook]\n"
         "if (%varp_cookquest = ^cook_not_started) {\n"
         "    @cook_start;\n"
@@ -211,7 +212,7 @@ write_fixture(void)
         "\n"
         "[proc,cook_complete]\n"
         "%varp_cookquest = ^cook_complete;\n");
-    write_at(g_content, "server/scripts/osrs243/quests/quest_cook/journal/quest_cook_journal.rs2",
+    write_at(g_content, "scripts/quests/quest_cook/osrs243/quest_cook_journal.rs2",
         "[questjournal,quest_cook]\n~send_quest_journal(\"I spoke to the cook.\");\n");
 
     make_dirs(g_repo);
@@ -234,8 +235,16 @@ write_fixture(void)
         "1\tcook.reset\tPASS\t3\t\tstage not_started (0)\n"
         "2\tcook.greet\tPASS\t10\t01-cook-greet\tok talked to Cook\n"
         "SUMMARY\t3\tPASS\t13\texit=0\tpass=2 fail=0\n");
-    /* Its lists (editor/editor_records.h: records are found through them). */
+    /* Its lists (editor/editor_records.h: records are found through them;
+     * the scripts and constants it compiles, its script list). */
     editor_test_lists_write(g_content, "osrs243");
+    write_at(g_content, "pack/osrs243/script.packsources",
+        "// osrs243\n"
+        "scripts/areas/area_lumbridge/osrs243/keepers.rs2\n"
+        "scripts/quests/quest_cook/osrs243/quest_cook.constant\n"
+        "scripts/quests/quest_cook/osrs243/quest_cook.rs2\n"
+        "scripts/quests/quest_cook/osrs243/quest_cook_journal.rs2\n"
+        "scripts/shop/misthalin/osrs243/lumbridge_general_store.rs2\n");
 }
 
 /* ---- the harness ------------------------------------------------------------------ */
@@ -400,8 +409,8 @@ test_shop(void)
     groups = history_applied();
     CHECK(Editor_Shop_Save(&g_ui) == 1, "shop: Save (%s)", status());
     CHECK(history_applied() == groups + 1, "shop: Save is ONE undo step (%d -> %d)", groups, history_applied());
-    rs2 = read_at(g_content, "server/scripts/osrs243/shop/edited/lumbridge_general/scripts/lumbridge_general.rs2");
-    inv = read_at(g_content, "server/scripts/osrs243/shop/edited/lumbridge_general/configs/lumbridge_general.inv");
+    rs2 = read_at(g_content, "scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.rs2");
+    inv = read_at(g_content, "scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.inv");
     Editor_ShopEmitRs2(Editor_Shop_Model(&g_ui), EDITOR_SHOP_MARK, want, sizeof(want));
     CHECK(rs2 && strcmp(rs2, want) == 0, "shop: the .rs2 on disk is the emitter's bytes");
     CHECK(rs2 && strstr(rs2, "[opnpc3,shop_keeper_lumbridge] @lumbridge_general_open;\n")
@@ -440,7 +449,7 @@ test_shop(void)
             const char* p = Editor_Shop_Problem(&g_ui, i);
             overflow |= strstr(p, "overflow inv lumbridge_general's 2 slots") != NULL;
             trigger |= strstr(p, "[opnpc3,other_keeper] is already declared in "
-                                 "server/scripts/osrs243/areas/area_lumbridge/scripts/keepers.rs2:1")
+                                 "scripts/areas/area_lumbridge/osrs243/keepers.rs2:1")
                        != NULL;
             missing |= strstr(p, "unobtainium is not an obj") != NULL;
         }
@@ -497,7 +506,7 @@ test_shop(void)
     /* Test: no spawn of the owner anywhere -> refused; then with one. */
     CHECK(!Editor_Shop_Test(&g_ui) && strstr(status(), "no spawn of shop_keeper_lumbridge"),
         "shop: Test refuses an owner with no spawn here (%s)", status());
-    write_at(g_content, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
+    write_at(g_content, "scripts/areas/edited/osrs243/m50_50.spawn",
         "==== NPC ====\nshop_keeper_lumbridge                         3222  3218 0\n");
     CHECK(Editor_OpenDoc(&g_editor, EDITOR_DOC_SPAWN, "m50_50"), "shop: the square's spawn file opens");
     {
@@ -603,7 +612,7 @@ test_quest(void)
         board ? board->row_count : -1);
     row = board_row(EDITOR_QUEST_PART_DBROW);
     CHECK(row && row->state == EDITOR_QUEST_OK && strcmp(row->what, "dbrow quest_cook") == 0
-              && strcmp(row->where, "configs/osrs243/all.dbrow:1") == 0,
+              && strcmp(row->where, "scripts/general/osrs243/all.dbrow:1") == 0,
         "quest: the dbrow from the catalog, where its block is (%s | %s)", row ? row->what : "-", row ? row->where : "-");
     CHECK(board && board->points == 1, "quest: the points from the .constant");
     row = board_row(EDITOR_QUEST_PART_JOURNAL);

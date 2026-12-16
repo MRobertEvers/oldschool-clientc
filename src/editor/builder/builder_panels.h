@@ -146,7 +146,7 @@ struct Builder_Services
      *  pick (an npc), the selected loc (a loc) -- into `out`. 0 when
      *  nothing is selected. May be NULL (the button then says so). */
     int (*selection)(void* user_data, enum Builder_Subject subject, char* out, size_t out_size);
-    /** "Open in editor": `rel_path` under server/scripts at `line` in the
+    /** "Open in editor": `rel_path` (from the content root) at `line` in the
      *  external editor (the Triggers panel's TORIRS_EDITOR_OPEN_CMD). 1 when
      *  it opened. May be NULL. */
     int (*open_file)(void* user_data, const char* rel_path, int line);

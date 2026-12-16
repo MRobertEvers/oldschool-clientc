@@ -3,8 +3,9 @@
  *
  *   editor_spawn_test <generated-configs-dir> [<scripts-root>]
  *
- * The round trip is the whole contract: every generated file under
- * `server/scripts/osrs243/areas/world/configs/` parses and emits back byte for byte,
+ * The round trip is the whole contract: every generated file in the folder
+ * the revision's spawn list names its m50_50.spawn in (scripts/areas/world/
+ * <rev>/ on the tree; test-spawn-codec finds it) parses and emits back byte for byte,
  * because a save rewrites the file and anything else would put edits the
  * user never made into the diff. With a scripts root, every other `.spawn`
  * under it (the hand-authored areas) is held to the same rule.

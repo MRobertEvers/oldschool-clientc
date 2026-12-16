@@ -102,7 +102,7 @@ class World:
     def __init__(self):
         self.tick = 100
         self.reloads = 0
-        self.stale = ["server/scripts/osrs243/areas/edited/scripts/stale_example.rs2"]
+        self.stale = ["scripts/edited/stale_example/osrs243/stale_example.rs2"]
         self.fail_next = False
         self.restart_next = False
         self.restart_pair_next = False

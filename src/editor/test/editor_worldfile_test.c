@@ -1,11 +1,14 @@
 /*
- * Where a world's new file goes (editor/editor_worldfile.h): the one place
- * that knows the tree's layout. Every kind of new file, the owner of a path,
- * a world's own folders, the document key, the dump and export recognizers,
- * and the version note a list carries above a world's version of a file.
+ * Where a world's new file goes (editor/editor_worldfile.h): the editor's one
+ * place that knows the tree's layout (rscache_treehome.h's). Every kind of new
+ * file, the owner of a path, a world's new file for another world's, the
+ * document key, the dump recognizer, and the version note a list carries above
+ * a world's version of a file.
  */
 #include "editor/editor_worldfile.h"
 
+#include <assert.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -45,142 +48,200 @@ check_path(
 int
 main(void)
 {
+    static const char* const k_names[] = { "osrs1", "osrs243", "torirs", "torirs_extras", "w1" };
+    struct Editor_WorldFileWorlds worlds;
     char out[300];
     char hash[40];
 
-    /* A world's version of a listed file: the same path in its own tree,
-     * whoever's file it was. Never a folder of its own for versions. */
-    check_path("torirs", EDITOR_WORLDFILE_VERSION, "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2", NULL,
-        "server/scripts/torirs/skill_cooking/scripts/cooking.rs2");
-    check_path("torirs_extras", EDITOR_WORLDFILE_VERSION, "server/scripts/torirs/skill_cooking/scripts/cooking.rs2",
-        NULL, "server/scripts/torirs_extras/skill_cooking/scripts/cooking.rs2");
-    check_path("torirs", EDITOR_WORLDFILE_VERSION, "configs/osrs243/thing.loc", NULL, "configs/torirs/thing.loc");
-    check_path("torirs", EDITOR_WORLDFILE_VERSION, "pack/osrs243/loc.packsources", NULL, NULL);
-    check_path("torirs", EDITOR_WORLDFILE_VERSION, "server/scripts/osrs243", NULL, NULL);
+    Editor_WorldFileWorldsSet(&worlds, k_names, 5);
+    CHECK(worlds.count == 5 && strcmp(worlds.names[3], "torirs_extras") == 0, "the world list");
+    /* The list holds no pointer into itself: a copy (a struct that holds it,
+     * moved or saved and loaded) answers alone once the original is gone.
+     * Until 2026-12-16 it held one, and Make this world's own file in a
+     * running editor found no path at all. */
     {
-        char version[300];
+        struct Editor_WorldFileWorlds* original = malloc(sizeof(*original));
+        struct Editor_WorldFileWorlds copy;
 
-        CHECK(Editor_WorldFile("torirs", EDITOR_WORLDFILE_VERSION, "server/scripts/osrs243/a/b.rs2", NULL, version,
-                  sizeof(version)),
-            "a version");
-        CHECK(strstr(version, "replaces") == NULL, "no replaces/ in %s", version);
+        assert(original);
+        Editor_WorldFileWorldsSet(original, k_names, 5);
+        memcpy(&copy, original, sizeof(copy));
+        memset(original, 0, sizeof(*original));
+        free(original);
+        CHECK(Editor_WorldFileNew("torirs", "scripts/areas/area_lumbridge/osrs243/hans.rs2", &copy, 0, out, sizeof(out))
+                  && strcmp(out, "scripts/areas/area_lumbridge/torirs/hans.rs2") == 0,
+            "a copied world list still places the world's new file (%s)", out);
     }
 
     /* Whose place a file is in: the save's one path rule (the owner's
-     * 2026-12-15 ruling), never who else's lists name it. */
-    CHECK(Editor_WorldFileInPlace("server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2",
-              "torirs"),
+     * 2026-12-15 ruling), never who else's lists name it. Under scripts/ the
+     * first folder below the feature's first named for a world. */
+    CHECK(Editor_WorldFileInPlace("scripts/quests/quest_thistlewick/torirs/quest_thistlewick.rs2", "torirs", &worlds),
         "torirs's quest script is in torirs's place");
-    CHECK(!Editor_WorldFileInPlace("server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2",
-              "torirs_extras"),
+    CHECK(!Editor_WorldFileInPlace("scripts/quests/quest_thistlewick/torirs/quest_thistlewick.rs2", "torirs_extras",
+              &worlds),
         "and not in torirs_extras's (a prefix of a name is not the name)");
-    CHECK(Editor_WorldFileInPlace("configs/torirs/thistle.npc", "torirs")
-              && !Editor_WorldFileInPlace("configs/osrs243/thing.loc", "torirs"),
-        "configs/<world>/ is the world's place, configs/osrs243/ is not");
-    CHECK(Editor_WorldFileInPlace("server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", "osrs243")
-              && !Editor_WorldFileInPlace("server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2", "torirs"),
-        "osrs243's file is in osrs243's place, not torirs's");
-    CHECK(!Editor_WorldFileInPlace("server/scripts/areas/torirs/x.rs2", "torirs")
-              && !Editor_WorldFileInPlace("configs/thing.loc", "torirs"),
-        "under the script or record root only the owner folder counts");
-    CHECK(Editor_WorldFileInPlace("maps/torirs/m50_50.jm2", "torirs")
-              && Editor_WorldFileInPlace("models/area_lumbridge/torirs/x.ob2", "torirs")
-              && Editor_WorldFileInPlace("weird/place/torirs/x.npc", "torirs")
-              && !Editor_WorldFileInPlace("weird/place/x.npc", "torirs")
-              && !Editor_WorldFileInPlace("maps/osrs243/m50_50.jm2", "torirs")
-              && !Editor_WorldFileInPlace("maps/torirs", "torirs")
-              && !Editor_WorldFileInPlace("torirs/x.npc", "torirs"),
-        "an asset's <asset>/<world>/ or <asset>/<feature>/<world>/ is the world's place; a file name is not");
-    CHECK(!Editor_WorldFileNew("torirs", "x.npc", 0, out, sizeof(out)) && !out[0],
+    CHECK(Editor_WorldFileInPlace("scripts/areas/area_alkharid/osrs243/tanner.rs2", "osrs243", &worlds),
+        "osrs243's file is in osrs243's place");
+    CHECK(!Editor_WorldFileInPlace("scripts/areas/area_alkharid/osrs243/tanner.rs2", "torirs", &worlds),
+        "osrs243's file is not in torirs's place");
+    CHECK(Editor_WorldFileInPlace("scripts/skill_prayer/torirs_extras/curses/curses.varp", "torirs_extras", &worlds),
+        "a subfolder below the world's folder is the world's");
+    CHECK(Editor_WorldFileInPlace("scripts/a/osrs243/torirs/x.rs2", "osrs243", &worlds),
+        "the FIRST world folder is the owner");
+    CHECK(!Editor_WorldFileInPlace("scripts/a/osrs243/torirs/x.rs2", "torirs", &worlds),
+        "a folder named for a world below the owner's is a subfolder");
+    CHECK(!Editor_WorldFileInPlace("scripts/torirs/x.rs2", "torirs", &worlds),
+        "a feature has at least one folder: scripts/<world>/ is no world's place");
+    CHECK(!Editor_WorldFileInPlace("scripts/_unpack/torirs/all.npc", "torirs", &worlds),
+        "a revision's raw dump is no world's place");
+    CHECK(!Editor_WorldFileInPlace("scripts/areas/torirs", "torirs", &worlds), "a folder is not a file");
+    CHECK(!Editor_WorldFileInPlace("scripts/areas/area_x/nobody/x.rs2", "nobody", &worlds),
+        "a folder the tree's worlds do not name is no world's");
+    CHECK(Editor_WorldFileInPlace("maps/torirs/m50_50.jm2", "torirs", &worlds), "<asset>/<world>/ is the world's place");
+    CHECK(Editor_WorldFileInPlace("models/area_lumbridge/torirs/x.ob2", "torirs", &worlds),
+        "<asset>/<feature>/<world>/ is the world's place");
+    CHECK(Editor_WorldFileInPlace("clientscripts/torirs/x.cs2", "torirs", &worlds), "clientscripts/<world>/");
+    CHECK(!Editor_WorldFileInPlace("maps/osrs243/m50_50.jm2", "torirs", &worlds), "another world's asset");
+    CHECK(!Editor_WorldFileInPlace("maps/torirs", "torirs", &worlds), "an asset folder is not a file");
+    CHECK(!Editor_WorldFileInPlace("torirs/x.npc", "torirs", &worlds), "a top folder is an asset's, never a world's");
+    CHECK(Editor_WorldFileOwner("scripts/bosses/boss_tormented_demons/torirs_extras/rs2012_tormented_demons.npc",
+              &worlds, out, sizeof(out))
+              && strcmp(out, "torirs_extras") == 0,
+        "owner %s", out);
+    CHECK(!Editor_WorldFileOwner("x.npc", &worlds, out, sizeof(out)) && !out[0], "a file at the root has no owner");
+
+    /* The world's new file for a file in another world's place: the same
+     * feature, this world, the same name; then "_<world>[n]" before the
+     * extension. Which attempt is free is the caller's (the lists'). */
+    CHECK(Editor_WorldFileNew("torirs", "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", &worlds, 0, out,
+              sizeof(out))
+              && strcmp(out, "scripts/areas/area_lumbridge/torirs/lumbridge.npc") == 0,
+        "new 0: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "scripts/skill_prayer/torirs_extras/curses/curses.varp", &worlds, 0, out,
+              sizeof(out))
+              && strcmp(out, "scripts/skill_prayer/torirs/curses/curses.varp") == 0,
+        "new 0 keeps the subfolder: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "scripts/areas/area_thistlewick/torirs/thistle.rs2", &worlds, 0, out,
+              sizeof(out))
+              && strcmp(out, "scripts/areas/area_thistlewick/torirs/thistle.rs2") == 0,
+        "new 0 of a file already in the world's place is the file itself (the caller passes it over): %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "scripts/areas/area_thistlewick/torirs/thistle.rs2", &worlds, 1, out,
+              sizeof(out))
+              && strcmp(out, "scripts/areas/area_thistlewick/torirs/thistle_torirs.rs2") == 0,
+        "new 1: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "scripts/areas/area_thistlewick/torirs/thistle.rs2", &worlds, 2, out,
+              sizeof(out))
+              && strcmp(out, "scripts/areas/area_thistlewick/torirs/thistle_torirs2.rs2") == 0,
+        "new 2: %s", out);
+    CHECK(Editor_WorldFileNew("torirs", "interfaces/osrs243/123.if", &worlds, 0, out, sizeof(out))
+              && strcmp(out, "interfaces/torirs/123.if") == 0,
+        "new of an asset's file: this world's folder for the owner's: %s", out);
+    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", &worlds, 0, out, sizeof(out))
+              && strcmp(out, "weird/place/w1/x.npc") == 0,
+        "new of a file in no world's place: the world's folder beside it: %s", out);
+    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", &worlds, 1, out, sizeof(out))
+              && strcmp(out, "weird/place/w1/x_w1.npc") == 0,
+        "new 1 of a file in no world's place: %s", out);
+    CHECK(!Editor_WorldFileNew("torirs", "x.npc", &worlds, 0, out, sizeof(out)) && !out[0],
         "a file at the content root has no place for a new file");
+    CHECK(!Editor_WorldFileNew("torirs", "scripts/a/b.rs2", &worlds, 0, out, sizeof(out)) && !out[0],
+        "a script with no world folder has no place for a new file");
+    CHECK(!Editor_WorldFileNew("torirs", "scripts/areas/area_x/osrs243/a.rs2", &worlds, 0, out, 8) && !out[0],
+        "new: does not fit");
     {
         /* A new file is always in the world's place. */
-        static const char* const of[] = { "server/scripts/osrs243/a/b.rs2", "configs/osrs243/thing.loc",
-            "weird/place/x.npc", "server/scripts/torirs/thistle/thistle.rs2" };
-        for( int i = 0; i < 4; i++ )
+        static const char* const of[] = { "scripts/areas/area_x/osrs243/b.rs2", "scripts/general/osrs243/thing.loc",
+            "weird/place/x.npc", "scripts/areas/area_thistlewick/torirs/thistle.rs2", "maps/osrs243/m50_50.jm2" };
+        for( int i = 0; i < 5; i++ )
             for( int attempt = 0; attempt < 3; attempt++ )
-                if( Editor_WorldFileNew("torirs_extras", of[i], attempt, out, sizeof(out)) )
-                    CHECK(Editor_WorldFileInPlace(out, "torirs_extras"), "%s (attempt %d) is in torirs_extras's place",
-                        out, attempt);
+                if( Editor_WorldFileNew("torirs_extras", of[i], &worlds, attempt, out, sizeof(out)) )
+                    CHECK(Editor_WorldFileInPlace(out, "torirs_extras", &worlds),
+                        "%s (attempt %d) is in torirs_extras's place", out, attempt);
     }
 
-    check_path("torirs", EDITOR_WORLDFILE_RECORD, "thistle_elder_e2e", "npc", "configs/torirs/thistle_elder_e2e.npc");
-    check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", "server/scripts/torirs/edited/fenwick/scripts/fenwick.rs2");
-    check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "npc", "server/scripts/torirs/edited/fenwick/configs/fenwick.npc");
+    /* Every kind of new file: rscache_treehome.h's home(feature, world, name). */
+    check_path("torirs", EDITOR_WORLDFILE_RECORD, "thistle_elder_e2e", "npc",
+        "scripts/npc/torirs/thistle_elder_e2e.npc");
+    check_path("torirs", EDITOR_WORLDFILE_RECORD, "thistle_gate", "loc", "scripts/general/torirs/thistle_gate.loc");
+    check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", "scripts/edited/fenwick/torirs/fenwick.rs2");
+    check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "npc", "scripts/edited/fenwick/torirs/fenwick.npc");
     check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "interaction",
-        "server/scripts/torirs/edited/fenwick/fenwick.interaction");
+        "scripts/edited/fenwick/torirs/fenwick.interaction");
     check_path("torirs", EDITOR_WORLDFILE_QUEST, "thistlewick", "rs2",
-        "server/scripts/torirs/quests/quest_thistlewick/scripts/quest_thistlewick.rs2");
+        "scripts/quests/quest_thistlewick/torirs/quest_thistlewick.rs2");
     check_path("torirs", EDITOR_WORLDFILE_QUEST, "thistlewick", "varp",
-        "server/scripts/torirs/quests/quest_thistlewick/configs/quest_thistlewick.varp");
-    check_path("torirs", EDITOR_WORLDFILE_QUEST, "thistlewick", NULL, "server/scripts/torirs/quests/quest_thistlewick");
-    check_path("torirs", EDITOR_WORLDFILE_SHOP, "bob", "inv", "server/scripts/torirs/shop/edited/bob/configs/bob.inv");
-    check_path("torirs", EDITOR_WORLDFILE_SPAWN, "m50_50", NULL, "server/scripts/torirs/areas/edited/configs/m50_50.spawn");
-    check_path("torirs", EDITOR_WORLDFILE_FEATURE, "thistle", NULL, "server/scripts/torirs/thistle/scripts/thistle.rs2");
-    check_path("osrs243", EDITOR_WORLDFILE_HOME, "goblin", "npc", "server/scripts/osrs243/npc/configs/goblin.npc");
-    check_path("osrs243", EDITOR_WORLDFILE_HOME, "crate", "loc", "server/scripts/osrs243/general/configs/crate.loc");
-    check_path("torirs", EDITOR_WORLDFILE_BESIDE, "server/scripts/osrs243/areas/area_alkharid/configs/tanner.npc", NULL,
-        "server/scripts/torirs/areas/area_alkharid/scripts/area_alkharid.rs2");
-    check_path("torirs", EDITOR_WORLDFILE_BESIDE, "configs/torirs/thistle.npc", NULL,
-        "server/scripts/torirs/thistle/scripts/thistle.rs2");
-    check_path("torirs", EDITOR_WORLDFILE_BESIDE, "server/scripts/osrs243/_unpack/all.npc", NULL, NULL);
-    check_path("torirs", EDITOR_WORLDFILE_BESIDE, "configs/osrs243/all.npc", NULL, NULL);
+        "scripts/quests/quest_thistlewick/torirs/quest_thistlewick.varp");
+    check_path("torirs", EDITOR_WORLDFILE_QUEST, "thistlewick", NULL, "scripts/quests/quest_thistlewick/torirs");
+    check_path("torirs", EDITOR_WORLDFILE_SHOP, "bob", "inv", "scripts/shop/edited/bob/torirs/bob.inv");
+    check_path("torirs", EDITOR_WORLDFILE_SPAWN, "m50_50", NULL, "scripts/areas/edited/torirs/m50_50.spawn");
+    check_path("osrs243", EDITOR_WORLDFILE_GENERATED, "m50_50", NULL, "scripts/areas/world/osrs243/m50_50.spawn");
+    check_path("torirs", EDITOR_WORLDFILE_FEATURE, "areas/area_thistlewick", NULL,
+        "scripts/areas/area_thistlewick/torirs/area_thistlewick.rs2");
+    check_path("osrs243", EDITOR_WORLDFILE_HOME, "goblin", "npc", "scripts/npc/osrs243/goblin.npc");
+    check_path("osrs243", EDITOR_WORLDFILE_HOME, "crate", "loc", "scripts/general/osrs243/crate.loc");
+    check_path("torirs", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", "scripts/edited/fenwick/torirs/fenwick.rs2");
+    check_path("osrs/243", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", NULL);
+    {
+        char longname[400];
 
-    /* The world's new file in place of a shared one: attempt 0 is the file's
-     * place in the world's tree, then "_<world>[n]" before the extension; a
-     * file under no root this header knows gets the world's folder beside
-     * it. Which attempt is free is the caller's (the lists'). */
-    CHECK(Editor_WorldFileNew("torirs", "server/scripts/osrs243/areas/area_lumbridge/scripts/hans.rs2", 0, out,
+        memset(longname, 'a', sizeof(longname) - 1);
+        longname[sizeof(longname) - 1] = '\0';
+        check_path("torirs", EDITOR_WORLDFILE_EDITED, longname, "rs2", NULL);
+    }
+
+    /* The script beside a record file, in the world's place. */
+    CHECK(Editor_WorldFileBeside("torirs", "scripts/areas/area_alkharid/osrs243/tanner.npc", &worlds, out, sizeof(out))
+              && strcmp(out, "scripts/areas/area_alkharid/torirs/area_alkharid.rs2") == 0,
+        "beside %s", out);
+    CHECK(Editor_WorldFileBeside("torirs", "scripts/skill_prayer/torirs_extras/curses/curses.varp", &worlds, out,
               sizeof(out))
-              && strcmp(out, "server/scripts/torirs/areas/area_lumbridge/scripts/hans.rs2") == 0,
-        "new 0: %s", out);
-    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 0, out, sizeof(out))
-              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle.rs2") == 0,
-        "new 0 of a file already in the world's tree is the file itself (the caller passes it over): %s", out);
-    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 1, out, sizeof(out))
-              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle_torirs.rs2") == 0,
-        "new 1: %s", out);
-    CHECK(Editor_WorldFileNew("torirs", "server/scripts/torirs/thistle/scripts/thistle.rs2", 2, out, sizeof(out))
-              && strcmp(out, "server/scripts/torirs/thistle/scripts/thistle_torirs2.rs2") == 0,
-        "new 2: %s", out);
-    CHECK(Editor_WorldFileNew("torirs", "configs/osrs243/sheep.npc", 0, out, sizeof(out))
-              && strcmp(out, "configs/torirs/sheep.npc") == 0,
-        "new of a record file: %s", out);
-    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", 0, out, sizeof(out))
-              && strcmp(out, "weird/place/w1/x.npc") == 0,
-        "new of a file at any path: the world's folder beside it: %s", out);
-    CHECK(Editor_WorldFileNew("w1", "weird/place/x.npc", 1, out, sizeof(out))
-              && strcmp(out, "weird/place/w1/x_w1.npc") == 0,
-        "new 1 of a file at any path: %s", out);
-    CHECK(!Editor_WorldFileNew("torirs", "server/scripts/osrs243/a.rs2", 0, out, 8) && !out[0], "new: does not fit");
-    CHECK(Editor_WorldFileRoot("torirs", 0, out, sizeof(out)) && strcmp(out, "configs/torirs") == 0, "root 0 %s", out);
-    CHECK(Editor_WorldFileRoot("torirs", 1, out, sizeof(out)) && strcmp(out, "server/scripts/torirs") == 0, "root 1 %s",
-        out);
-    CHECK(!Editor_WorldFileRoot("torirs", 2, out, sizeof(out)), "two roots");
+              && strcmp(out, "scripts/skill_prayer/torirs/skill_prayer.rs2") == 0,
+        "beside %s", out);
+    CHECK(!Editor_WorldFileBeside("torirs", "scripts/_unpack/osrs243/all.npc", &worlds, out, sizeof(out)) && !out[0],
+        "the dump has no feature");
 
-    CHECK(Editor_WorldFileDocKey("server/scripts/torirs/a.rs2") && strcmp(Editor_WorldFileDocKey("server/scripts/torirs/a.rs2"), "torirs/a.rs2") == 0,
-        "doc key");
-    CHECK(!Editor_WorldFileDocKey("configs/torirs/a.npc"), "no doc key outside the scripts");
-    CHECK(Editor_WorldFileDumpType("server/scripts/osrs243/_unpack/all.npc")
-              && strcmp(Editor_WorldFileDumpType("server/scripts/osrs243/_unpack/all.npc"), "npc") == 0,
+    /* A match of the editor's own file in whichever world saved it. */
+    CHECK(Editor_WorldFileIsOf("scripts/edited/fenwick/osrs243/fenwick.rs2", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2",
+              out, sizeof(out))
+              && strcmp(out, "osrs243") == 0,
+        "is of %s", out);
+    CHECK(Editor_WorldFileIsOf("scripts/quests/quest_cook/torirs/quest_cook.varp", EDITOR_WORLDFILE_QUEST, "cook",
+              "varp", NULL, 0),
+        "is of: a quest's varp");
+    CHECK(!Editor_WorldFileIsOf("scripts/edited/fenwick/fenwick.rs2", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", NULL,
+              0),
+        "is of: no world folder");
+    CHECK(!Editor_WorldFileIsOf("scripts/edited/fenwick/a/b/fenwick.rs2", EDITOR_WORLDFILE_EDITED, "fenwick", "rs2",
+              NULL, 0),
+        "is of: one world folder");
+    CHECK(!Editor_WorldFileIsOf("scripts/edited/fenwickx/osrs243/fenwick.rs2", EDITOR_WORLDFILE_EDITED, "fenwick",
+              "rs2", NULL, 0),
+        "is of: the feature whole");
+
+    CHECK(Editor_WorldFileDocKey("scripts/areas/area_x/torirs/a.rs2")
+              && strcmp(Editor_WorldFileDocKey("scripts/areas/area_x/torirs/a.rs2"), "scripts/areas/area_x/torirs/a.rs2")
+                     == 0,
+        "the doc key is the path from the content root");
+    CHECK(!Editor_WorldFileDocKey("clientscripts/torirs/a.cs2"), "no doc key outside the scripts");
+    CHECK(!Editor_WorldFileDocKey("scripts/_unpack/osrs243/all.npc"), "no doc key for the dump");
+    CHECK(Editor_WorldFileDumpType("scripts/_unpack/osrs243/all.npc")
+              && strcmp(Editor_WorldFileDumpType("scripts/_unpack/osrs243/all.npc"), "npc") == 0,
         "dump");
-    CHECK(!Editor_WorldFileDumpType("server/scripts/osrs243/_unpack/all.npc.merge"), "not a dump");
-    CHECK(Editor_WorldFileExportType("configs/osrs243/all.loc")
-              && strcmp(Editor_WorldFileExportType("configs/osrs243/all.loc"), "loc") == 0,
-        "export");
-    CHECK(!Editor_WorldFileExportType("configs/osrs243/sub/all.loc"), "not an export");
+    CHECK(!Editor_WorldFileDumpType("scripts/_unpack/osrs243/all.npc.merge"), "not a dump");
+    CHECK(!Editor_WorldFileDumpType("scripts/general/osrs243/all.npc"), "not a dump: a feature's file");
 
     /* The version note, written and read back. */
-    CHECK(Editor_WorldFileNote("server/scripts/osrs243/a.rs2", "0123456789abcdef", out, sizeof(out))
-              && strcmp(out, "// version of server/scripts/osrs243/a.rs2 hash 0123456789abcdef") == 0,
+    CHECK(Editor_WorldFileNote("scripts/areas/area_x/osrs243/a.rs2", "0123456789abcdef", out, sizeof(out))
+              && strcmp(out, "// version of scripts/areas/area_x/osrs243/a.rs2 hash 0123456789abcdef") == 0,
         "note %s", out);
     {
         char of[200];
 
         CHECK(Editor_WorldFileNoteParse(out, strlen(out), of, sizeof(of), hash, sizeof(hash))
-                  && strcmp(of, "server/scripts/osrs243/a.rs2") == 0 && strcmp(hash, "0123456789abcdef") == 0,
+                  && strcmp(of, "scripts/areas/area_x/osrs243/a.rs2") == 0 && strcmp(hash, "0123456789abcdef") == 0,
             "parse %s %s", of, hash);
-        CHECK(Editor_WorldFileNote("server/scripts/osrs243/a.rs2", NULL, out, sizeof(out))
+        CHECK(Editor_WorldFileNote("scripts/areas/area_x/osrs243/a.rs2", NULL, out, sizeof(out))
                   && Editor_WorldFileNoteParse(out, strlen(out), of, sizeof(of), hash, sizeof(hash)) && !hash[0],
             "no hash");
         CHECK(Editor_WorldFileNoteParse("// version of x.rs2 hash ab  \r", 30, of, sizeof(of), hash, sizeof(hash))
@@ -191,24 +252,6 @@ main(void)
         CHECK(!Editor_WorldFileNoteParse("// version of x.rs2 and y", 25, of, sizeof(of), hash, sizeof(hash)),
             "a note is a path and a hash");
     }
-
-    /* Below a world's folder: the same in every world's tree. */
-    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", out, sizeof(out))
-              && strcmp(out, "edited/fenwick/scripts/fenwick.rs2") == 0,
-        "in tree %s", out);
-    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "interaction", out, sizeof(out))
-              && strcmp(out, "edited/fenwick/fenwick.interaction") == 0,
-        "in tree %s", out);
-    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_QUEST, "thistlewick", NULL, out, sizeof(out))
-              && strcmp(out, "quests/quest_thistlewick") == 0,
-        "in tree %s", out);
-    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_SHOP, "bob", "rs2", out, sizeof(out))
-              && strcmp(out, "shop/edited/bob/scripts/bob.rs2") == 0,
-        "in tree %s", out);
-    CHECK(Editor_WorldFileInTree(EDITOR_WORLDFILE_RECORD, "thistle", "npc", out, sizeof(out))
-              && strcmp(out, "thistle.npc") == 0,
-        "in tree %s", out);
-    CHECK(!Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, "fenwick", "rs2", out, 10) && !out[0], "in tree: no fit");
 
     printf("editor_worldfile_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;

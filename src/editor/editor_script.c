@@ -204,18 +204,15 @@ Editor_ScriptEditedPath(
     assert(out);
     assert(out_size > 0);
     {
-        /* The path is editor_worldfile.h's, without its server/scripts/. */
+        /* The path is editor_worldfile.h's, from the content root. */
         char path[1024];
-        const char* key;
         out[0] = '\0';
         if( !subject[0] )
             return 0;
         if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, subject, "rs2", path, sizeof(path)) )
             return 0;
-        key = Editor_WorldFileDocKey(path);
-        if( !key )
-            return 0;
-        written = snprintf(out, out_size, "%s", key);
+        assert(Editor_WorldFileDocKey(path));
+        written = snprintf(out, out_size, "%s", path);
     }
     return written > 0 && (size_t)written < out_size && (size_t)written < EDITOR_SCRIPT_PATH_MAX;
 }
@@ -229,6 +226,10 @@ Editor_ScriptFileValid(const char* rel_path)
     length = strlen(rel_path);
     if( length < 1 || length >= EDITOR_SCRIPT_PATH_MAX || rel_path[0] == '/' || rel_path[length - 1] == '/'
         || strstr(rel_path, "..") || strchr(rel_path, '\\') || strstr(rel_path, "//") )
+        return 0;
+    /* The scripts folder itself, or a path below it (EDITOR_WORLDFILE_SCRIPTS). */
+    if( strcmp(rel_path, RSCACHE_TREE_SCRIPTS) != 0
+        && strncmp(rel_path, EDITOR_WORLDFILE_SCRIPTS, sizeof(EDITOR_WORLDFILE_SCRIPTS) - 1) != 0 )
         return 0;
     for( const char* p = rel_path; *p; p++ )
         if( (unsigned char)*p <= ' ' )
@@ -252,15 +253,10 @@ Editor_ScriptRelFromContentPath(
     char* out,
     size_t out_size)
 {
-    static const char k_prefix[] = "server/scripts/";
-
     assert(content_path);
     assert(out);
     assert(out_size > 0);
     out[0] = '\0';
-    if( strncmp(content_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
-        return 0;
-    content_path += sizeof(k_prefix) - 1;
     if( !Editor_ScriptPathValid(content_path) || strlen(content_path) >= out_size )
         return 0;
     snprintf(out, out_size, "%s", content_path);

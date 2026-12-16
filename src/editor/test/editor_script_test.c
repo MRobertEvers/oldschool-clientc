@@ -124,16 +124,14 @@ test_paths(void)
 {
     char out[EDITOR_SCRIPT_PATH_MAX];
 
-    /* Under the folder of the world being edited: the bare server/scripts
-     * (edited/...) is compiled by no world. */
+    /* In the place of the world being edited (editor_worldfile.h EDITED:
+     * scripts/edited/<subject>/<world>/), from the content root. */
     CHECK(Editor_ScriptEditedPath("torirs", "crate", out, sizeof(out))
-              && strcmp(out, "torirs/edited/crate/scripts/crate.rs2") == 0,
+              && strcmp(out, "scripts/edited/crate/torirs/crate.rs2") == 0,
         "path: on a world, the builders' edited script is the world's (%s)", out);
-    CHECK(strncmp(out, "torirs/", 7) == 0 && strncmp(out, "edited/", 7) != 0,
-        "path: a world's script starts with its folder, never the bare edited/ (%s)", out);
     CHECK(Editor_ScriptEditedPath("osrs243", "crate", out, sizeof(out))
-              && strcmp(out, "osrs243/edited/crate/scripts/crate.rs2") == 0,
-        "path: on a labelled revision, the revision's folder (%s)", out);
+              && strcmp(out, "scripts/edited/crate/osrs243/crate.rs2") == 0,
+        "path: on a labelled revision, the revision's place (%s)", out);
     {
         /* The longest world's name never costs a 47-character subject its
          * path; a subject of half the path budget does not fit, and says so. */
@@ -144,24 +142,27 @@ test_paths(void)
         world[sizeof(world) - 1] = '\0';
         memset(subject, 's', 47);
         subject[47] = '\0';
-        snprintf(want, sizeof(want), "%s/edited/%s/scripts/%s.rs2", world, subject, subject);
+        snprintf(want, sizeof(want), "scripts/edited/%s/%s/%s.rs2", subject, world, subject);
         CHECK(Editor_ScriptEditedPath(world, subject, out, sizeof(out)) && strcmp(out, want) == 0,
             "path: a 47-character subject under a 40-character world, whole (%s)", out);
         memset(subject, 's', sizeof(subject) - 1);
         subject[sizeof(subject) - 1] = '\0';
         CHECK(!Editor_ScriptEditedPath(world, subject, out, sizeof(out)), "path: one that does not fit says so");
     }
-    CHECK(Editor_ScriptPathValid("areas/area_lumbridge/scripts/hans.rs2"), "path: hans.rs2 valid");
-    CHECK(!Editor_ScriptPathValid("/abs/x.rs2") && !Editor_ScriptPathValid("../x.rs2")
-              && !Editor_ScriptPathValid("a/../x.rs2") && !Editor_ScriptPathValid("x.cs2")
-              && !Editor_ScriptPathValid("a b.rs2") && !Editor_ScriptPathValid(".rs2")
-              && !Editor_ScriptPathValid("a//b.rs2"),
+    CHECK(Editor_ScriptPathValid("scripts/areas/area_lumbridge/osrs243/hans.rs2"), "path: hans.rs2 valid");
+    CHECK(!Editor_ScriptPathValid("/abs/x.rs2") && !Editor_ScriptPathValid("scripts/../x.rs2")
+              && !Editor_ScriptPathValid("scripts/a/../x.rs2") && !Editor_ScriptPathValid("scripts/x.cs2")
+              && !Editor_ScriptPathValid("scripts/a b.rs2") && !Editor_ScriptPathValid(".rs2")
+              && !Editor_ScriptPathValid("scripts/a//b.rs2"),
         "path: absolute, .., not .rs2, a space, empty stem, // refused");
-    CHECK(Editor_ScriptRelFromContentPath("server/scripts/osrs243/areas/x/scripts/y.rs2", out, sizeof(out))
-              && strcmp(out, "osrs243/areas/x/scripts/y.rs2") == 0,
-        "path: a catalog source path to the document's");
-    CHECK(!Editor_ScriptRelFromContentPath("configs/osrs243/all.loc", out, sizeof(out)) && out[0] == '\0',
-        "path: a config is not a script");
+    CHECK(!Editor_ScriptPathValid("areas/area_lumbridge/osrs243/hans.rs2")
+              && !Editor_ScriptPathValid("clientscripts/osrs243/x.rs2"),
+        "path: a script path is from the content root, under scripts/");
+    CHECK(Editor_ScriptRelFromContentPath("scripts/areas/x/osrs243/y.rs2", out, sizeof(out))
+              && strcmp(out, "scripts/areas/x/osrs243/y.rs2") == 0,
+        "path: a catalog source path is the document's");
+    CHECK(!Editor_ScriptRelFromContentPath("scripts/general/osrs243/thing.loc", out, sizeof(out)) && out[0] == '\0',
+        "path: a record file is not a script");
 }
 
 static void
@@ -210,8 +211,8 @@ test_plan(void)
     /* A new file, a loc with no op3: the field and the trigger. */
     st = Editor_ScriptPlanAddTrigger("torirs", "loc", "crate", "oploc3", "default", " Search ", "", 0, &plan);
     CHECK(st == EDITOR_SCRIPT_PLAN_OK, "plan: oploc3 on a new file (%s)", Editor_ScriptPlanStatusText(st));
-    CHECK(strcmp(plan.rel_path, "torirs/edited/crate/scripts/crate.rs2") == 0
-              && strcmp(plan.doc_key, "rs2:torirs/edited/crate/scripts/crate.rs2") == 0,
+    CHECK(strcmp(plan.rel_path, "scripts/edited/crate/torirs/crate.rs2") == 0
+              && strcmp(plan.doc_key, "rs2:scripts/edited/crate/torirs/crate.rs2") == 0,
         "plan: the subject's edited script, in the world's folder (%s)", plan.doc_key);
     CHECK(strcmp(plan.field, "op3") == 0 && strcmp(plan.field_value, "Search") == 0,
         "plan: op3=Search (trimmed) because the record states none (%s=%s)", plan.field, plan.field_value);
@@ -277,14 +278,16 @@ test_plan(void)
 static void
 test_diags(void)
 {
-    static const char k_stage[] = "/tmp/work/scripts";
+    /* The stage is the compiler's content root: a diagnostic's file is a
+     * path from it, as every path the editor keeps. */
+    static const char k_stage[] = "/tmp/work";
     static const char k_output[] =
         "sscompile: reading 3184 units\n"
-        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'\n"
-        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:21: expected ';'\n"
-        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:9: warning: unused local $x\n"
-        "/tmp/work/scripts/areas/area_lumbridge/scripts/hans.rs2:4: type mismatch\n"
-        "/tmp/work/scripts/edited/crate/scripts/crate.rs2:3: unknown loc 'crate'\n"
+        "/tmp/work/scripts/areas/area_lumbridge/osrs243/hans.rs2:21: unknown command 'mes_typo'\n"
+        "/tmp/work/scripts/areas/area_lumbridge/osrs243/hans.rs2:21: expected ';'\n"
+        "/tmp/work/scripts/areas/area_lumbridge/osrs243/hans.rs2:9: warning: unused local $x\n"
+        "/tmp/work/scripts/areas/area_lumbridge/osrs243/hans.rs2:4: type mismatch\n"
+        "/tmp/work/scripts/edited/crate/osrs243/crate.rs2:3: unknown loc 'crate'\n"
         "sscompile: 3183 compiled, 0 reused, 2 failed\n";
     struct Builder_SscResult* result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
     int lines[8];
@@ -295,18 +298,18 @@ test_diags(void)
     Builder_SscParseOutput(k_stage, k_output, strlen(k_output), result);
     CHECK(result->diag_count == 5 && strcmp(result->summary, "3183 compiled, 0 reused, 2 failed") == 0,
         "diags: five located lines and the summary (%d)", result->diag_count);
-    n = Editor_ScriptDiagLines(result, "areas/area_lumbridge/scripts/hans.rs2", lines, 8);
+    n = Editor_ScriptDiagLines(result, "scripts/areas/area_lumbridge/osrs243/hans.rs2", lines, 8);
     CHECK(n == 2 && lines[0] == 3 && lines[1] == 20,
         "diags: hans.rs2's errors on 0-based lines 3 and 20, sorted, once; the warning left out (%d: %d %d)", n,
         n > 0 ? lines[0] : -1, n > 1 ? lines[1] : -1);
-    n = Editor_ScriptDiagLines(result, "areas/area_lumbridge/scripts/hans.rs2", lines, 1);
+    n = Editor_ScriptDiagLines(result, "scripts/areas/area_lumbridge/osrs243/hans.rs2", lines, 1);
     CHECK(n == 1 && lines[0] == 3, "diags: max respected (the lowest kept)");
-    n = Editor_ScriptDiagLines(result, "edited/crate/scripts/crate.rs2", lines, 8);
+    n = Editor_ScriptDiagLines(result, "scripts/edited/crate/osrs243/crate.rs2", lines, 8);
     CHECK(n == 1 && lines[0] == 2, "diags: another file's own");
-    CHECK(Editor_ScriptDiagLines(result, "areas/x.rs2", lines, 8) == 0, "diags: none for a clean file");
+    CHECK(Editor_ScriptDiagLines(result, "scripts/areas/x/osrs243/x.rs2", lines, 8) == 0, "diags: none for a clean file");
     Editor_ScriptDiagFormat(&result->diags[0], text, sizeof(text));
-    CHECK(strcmp(text, "areas/area_lumbridge/scripts/hans.rs2:21: unknown command 'mes_typo'") == 0,
-        "diags: the row text is relative to server/scripts (%s)", text);
+    CHECK(strcmp(text, "scripts/areas/area_lumbridge/osrs243/hans.rs2:21: unknown command 'mes_typo'") == 0,
+        "diags: the row text is from the content root (%s)", text);
     Editor_ScriptDiagFormat(&result->diags[2], text, sizeof(text));
     CHECK(strstr(text, ":9: warning: unused local $x") != NULL, "diags: a warning says so");
     ToriMem_Free(ToriMem_Editor(), result);
@@ -391,25 +394,33 @@ test_open_command(void)
 }
 
 /** What may be handed to the user's editor or the file manager: a script, any
- *  other file of a quest, a folder -- always inside server/scripts. */
+ *  other file of a quest, a folder -- always inside scripts/, from the
+ *  content root. */
 static void
 test_file_paths(void)
 {
-    CHECK(Editor_ScriptPathValid("quests/quest_cook/scripts/quest_cook.rs2") && !Editor_ScriptPathValid("quests/quest_cook")
-              && !Editor_ScriptPathValid("quests/quest_cook/configs/quest_cook.varp"),
+    CHECK(Editor_ScriptPathValid("scripts/quests/quest_cook/osrs243/quest_cook.rs2")
+              && !Editor_ScriptPathValid("scripts/quests/quest_cook")
+              && !Editor_ScriptPathValid("scripts/quests/quest_cook/osrs243/quest_cook.varp"),
         "paths: a script path ends .rs2");
-    CHECK(Editor_ScriptFileValid("quests/quest_cook/scripts/quest_cook.rs2")
-              && Editor_ScriptFileValid("quests/quest_cook/configs/quest_cook.varp")
-              && Editor_ScriptFileValid("quests/quest_cook/configs/quest_cook.constant")
-              && Editor_ScriptFileValid("quests/quest_cook") && Editor_ScriptFileValid("edited"),
-        "paths: a quest's other files and its folder are files under server/scripts");
-    CHECK(!Editor_ScriptFileValid("") && !Editor_ScriptFileValid("/etc/passwd") && !Editor_ScriptFileValid("quests/../../x")
-              && !Editor_ScriptFileValid("quests\\quest_cook") && !Editor_ScriptFileValid("quests//quest_cook")
-              && !Editor_ScriptFileValid("quests/quest_cook/") && !Editor_ScriptFileValid("my quest/x.rs2"),
-        "paths: empty, absolute, .., a backslash, an empty segment, a trailing slash and a space are refused");
+    CHECK(Editor_ScriptFileValid("scripts/quests/quest_cook/osrs243/quest_cook.rs2")
+              && Editor_ScriptFileValid("scripts/quests/quest_cook/osrs243/quest_cook.varp")
+              && Editor_ScriptFileValid("scripts/quests/quest_cook/osrs243/quest_cook.constant")
+              && Editor_ScriptFileValid("scripts/quests/quest_cook/osrs243")
+              && Editor_ScriptFileValid("scripts/quests/quest_cook") && Editor_ScriptFileValid("scripts/edited")
+              && Editor_ScriptFileValid("scripts"),
+        "paths: a quest's other files and its folders are files under scripts/");
+    CHECK(!Editor_ScriptFileValid("") && !Editor_ScriptFileValid("/etc/passwd")
+              && !Editor_ScriptFileValid("scripts/quests/../../x") && !Editor_ScriptFileValid("scripts\\quest_cook")
+              && !Editor_ScriptFileValid("scripts/quests//quest_cook") && !Editor_ScriptFileValid("scripts/quests/")
+              && !Editor_ScriptFileValid("scripts/my quest/x.rs2") && !Editor_ScriptFileValid("quests/quest_cook")
+              && !Editor_ScriptFileValid("scriptsx/a") && !Editor_ScriptFileValid("pack/osrs243/script.packsources"),
+        "paths: empty, absolute, .., a backslash, an empty segment, a trailing slash, a space and a path outside "
+        "scripts/ are refused");
     {
         char longest[EDITOR_SCRIPT_PATH_MAX + 4];
         memset(longest, 'a', sizeof(longest));
+        memcpy(longest, "scripts/", 8);
         longest[EDITOR_SCRIPT_PATH_MAX - 1] = '\0';
         CHECK(Editor_ScriptFileValid(longest), "paths: the longest a TEXT document key holds is taken");
         longest[EDITOR_SCRIPT_PATH_MAX - 1] = 'a';
@@ -465,12 +476,12 @@ test_compile(
     Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, result);
     for( int t = 0; t < 3; t++ )
     {
-        snprintf(path, sizeof(path), "osrs243/edited/%s/scripts/%s.rs2", k_subjects[t], k_subjects[t]);
+        snprintf(path, sizeof(path), "scripts/edited/%s/osrs243/%s.rs2", k_subjects[t], k_subjects[t]);
         CHECK(Builder_SscErrorsFor(result, path) == 0, "compile: every %s template compiles (%d errors in %s)",
             k_types[t], Builder_SscErrorsFor(result, path), path);
     }
     for( int i = 0; i < result->diag_count && i < 6; i++ )
-        if( strncmp(result->diags[i].file, "osrs243/edited/", 15) == 0 )
+        if( strncmp(result->diags[i].file, "scripts/edited/", 15) == 0 )
             printf("  %s:%d: %s\n", result->diags[i].file, result->diags[i].line, result->diags[i].message);
     printf("editor_script_test: compile %s in %.1f s (%s)\n",
         result->status == BUILDER_SSC_OK ? "ok" : result->status == BUILDER_SSC_FAILED ? "failed" : "not run",

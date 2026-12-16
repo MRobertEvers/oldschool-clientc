@@ -7,18 +7,18 @@
  *   maped_script_check <sscompile> <content-root> <work-dir>
  *                      [--world <name> --pack <dir>...]
  *
- * Stages <content-root>/server/scripts under <work-dir>/scripts (the
- * builders' stage, builder_ssc.h: never in the content tree), writes every
- * file the editor server left under <work-dir>/puts (its unsaved script
- * documents, by their path under server/scripts) over the stage and deletes
+ * Stages the files the world's lists name under <work-dir>/world_<world>
+ * (the builders' stage, builder_ssc.h: never in the content tree), writes
+ * every file the editor server left under <work-dir>/puts (its unsaved script
+ * documents, by their path from the content root) over the stage and deletes
  * it, runs sscompile, and prints the job's lines (builder_ssc.h "AS A BUILD
  * JOB"). Exits 0 when the scripts compile, 1 when they do not, 2 when the
  * compiler could not run.
  *
  * --world: the editor serves a world (src/maped/live-editor.mk MAPED_WORLD),
  * and Check compiles what that world compiles -- its pack/<world>/
- * script.packsources against the --pack name tables -- not the tree's walk,
- * which never enters a world's own `.revision` folder (Builder_SscSetWorld).
+ * script.packsources against the --pack name tables (Builder_SscSetWorld);
+ * without --world, the tree's own revision's (meta.ini's rev_name).
  */
 
 #if defined(__linux__) && !defined(_GNU_SOURCE)
@@ -200,7 +200,7 @@ main(
         }
         printf("check: world %s: compiling exactly %s\n", world, ssc->sources);
     }
-    printf("check: staging %s/server/scripts under %s\n", argv[2], ssc->stage);
+    printf("check: staging what %s's lists name under %s\n", ssc->world, ssc->stage);
     if( !Builder_SscStage(ssc) )
     {
         printf("check: sscompile could not run (no binary or stage)\n");

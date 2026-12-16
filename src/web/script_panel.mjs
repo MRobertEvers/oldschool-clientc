@@ -8,7 +8,7 @@
  * MESSAGES, panel <-> editor server (the maped wire, maped_wire.mjs; one
  * connection of this panel's own through the page's /maped/ proxy):
  *
- *   open    DOC_OPEN  (TEXT, "rs2:<path below EDITOR_RS2_ROOT>" | "sources:<world>")
+ *   open    DOC_OPEN  (TEXT, "rs2:<content path of a scripts/ file>" | "sources:<world>")
  *           -> FACT_DOC_TEXT: status, dirty, the text
  *   splice  CMD TEXT_SPLICE (offset, before, after; UTF-8 bytes, <= 1024 each
  *           command), several in one STROKE when one burst of typing touched
@@ -84,13 +84,10 @@ const host = window.parent !== window ? window.parent : window.opener;
 
 /* ---- paths and keys ------------------------------------------------------- */
 
-/* The folder the editor server reads an "rs2:<path>" TEXT key below (the
- * TEXT branch of the key -> file switch in src/editor/editor_host_local.c).
- * WAITS ON PK8: once the editor server reads an rs2: key as a path from the
- * content root, this is '' and a key is "rs2:" + the list's own path; until
- * then a file of the moved tree (scripts/...) has no key the server opens. */
-const EDITOR_RS2_ROOT = 'server/scripts/';
-
+/* An "rs2:<path>" TEXT key carries the file's path from the content root,
+ * as the lists name it (Editor_HostDocPath in src/editor/editor_host_local.c
+ * opens key+4; editor_doc.c accepts only a path under scripts/). The
+ * revision's dump, scripts/_unpack/, is no document. */
 /* The tree's layout, as tools/content_layout.py states it (its home() and
  * split()): a feature's files of one world are scripts/<feature>/<world>/. */
 const SCRIPTS = 'scripts';
@@ -124,17 +121,17 @@ export function fileWorld(path, world) {
 export function keyFor(path) {
   if (/^(rs2|sources):/.test(path)) {
     const key = path;
-    const shown = key.startsWith('rs2:') ? `${EDITOR_RS2_ROOT}${key.slice(4)}` : `pack/${key.slice(8)}/script.packsources`;
+    const shown = key.startsWith('rs2:') ? key.slice(4) : `pack/${key.slice(8)}/script.packsources`;
     return { key, path: shown };
   }
   const rel = path.replace(/^\.?\//, '');
   const sources = /^pack\/([^/]+)\/script\.packsources$/.exec(rel);
   if (sources) { return { key: `sources:${sources[1]}`, path: rel }; }
-  if (rel.startsWith(EDITOR_RS2_ROOT)) { return { key: `rs2:${rel.slice(EDITOR_RS2_ROOT.length)}`, path: rel }; }
+  if (rel.startsWith(`${SCRIPTS}/`) && !rel.startsWith(`${SCRIPTS}/_unpack/`)) { return { key: `rs2:${rel}`, path: rel }; }
   /* The editor server opens a record of a record file by record
    * (npc:<name>@world:...), not the file whole: there is no text document of
    * a whole record file, so it cannot be shown here yet. */
-  return { error: `${rel}: the editor server has no text document for this file (only files below ${EDITOR_RS2_ROOT || 'the content root'} and pack/<world>/script.packsources open whole)` };
+  return { error: `${rel}: the editor server has no text document for this file (only files below ${SCRIPTS}/, not its _unpack/ dump, and pack/<world>/script.packsources open whole)` };
 }
 
 /** Whether `key` is the world's own, and why not when it is not. */

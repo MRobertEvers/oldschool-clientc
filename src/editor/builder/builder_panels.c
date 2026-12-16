@@ -428,18 +428,13 @@ bp_existing_kind(
 {
     const char* file = self->existing->files[index];
     const char* base = strrchr(file, '/');
-    char own[EDITOR_DOC_KEY_MAX];
-    size_t own_length;
-    size_t const file_length = strlen(file);
 
     base = base ? base + 1 : file;
     if( strncmp(base, "selftest_", 9) == 0 )
         return 2;
     if( !self->has_model )
         return 1;
-    Builder_FilePath(self->subject, self->model->name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-    own_length = strlen(own);
-    if( file_length >= own_length && strcmp(file + file_length - own_length, own) == 0 )
+    if( Builder_FileIsOwn(file, self->subject, self->model->name, BUILDER_FILE_SCRIPT) )
         return 0;
     return 1;
 }
@@ -1780,8 +1775,8 @@ bp_open(
         bp_status(ui, self, "a subject is a record name: [a-z0-9_]");
         return 0;
     }
-    /* Its files go in the folder of the world being edited, the one that
-     * world compiles: never the bare server/scripts. */
+    /* Its files go in the place of the world being edited
+     * (Builder_FilePath). */
     if( !Editor_HostServerRoot(NULL, self->root, sizeof(self->root)) )
     {
         bp_status(ui, self, "no world folder to write in (no world, no meta.ini)");
@@ -1929,17 +1924,11 @@ bp_open(
          * about: it is nobody's content (D3). */
         for( int i = 0; i < existing->count; i++ )
         {
-            char own[EDITOR_DOC_KEY_MAX];
-            size_t own_length;
-            size_t file_length = strlen(existing->files[i]);
             const char* comma = strchr(existing->names[i], ',');
             const char* base = strrchr(existing->files[i], '/');
-            Builder_FilePath(self->subject, name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-            own_length = strlen(own);
             if( !comma || strcmp(comma + 1, name) != 0 )
                 continue;
-            if( file_length >= own_length
-                && strcmp(existing->files[i] + file_length - own_length, own) == 0 )
+            if( Builder_FileIsOwn(existing->files[i], self->subject, name, BUILDER_FILE_SCRIPT) )
                 continue;
             if( strncmp(base ? base + 1 : existing->files[i], "selftest_", 9) == 0 )
                 continue;
@@ -2069,19 +2058,19 @@ bp_watch_check(
     if( !self->has_model )
         return;
     {
-        /* The thing's own files: what its script's and its record's paths
-         * (editor_worldfile.h) have in common, below server/scripts/. */
+        /* The thing's own files: what its script's and its model's paths
+         * (Builder_FilePath, from the content root as the diagnostics name
+         * them) have in common. */
         char script[EDITOR_DOC_KEY_MAX + 32];
-        char record[EDITOR_DOC_KEY_MAX + 32];
-        const char* prefix = "";
+        char model[EDITOR_DOC_KEY_MAX + 32];
+        const char* prefix = script;
         size_t prefix_length = 0;
-        if( Editor_WorldFile(self->root, EDITOR_WORLDFILE_EDITED, self->model->name, "rs2", script, sizeof(script))
-            && Editor_WorldFile(self->root, EDITOR_WORLDFILE_EDITED, self->model->name, "npc", record, sizeof(record))
-            && Editor_WorldFileDocKey(script) )
+        if( Builder_FilePath(self->root, self->subject, self->model->name, BUILDER_FILE_SCRIPT, script,
+                sizeof(script))
+            && Builder_FilePath(self->root, self->subject, self->model->name, BUILDER_FILE_MODEL, model,
+                sizeof(model)) )
         {
-            size_t const below = (size_t)(Editor_WorldFileDocKey(script) - script);
-            prefix = script + below;
-            while( prefix[prefix_length] && prefix[prefix_length] == record[below + prefix_length] )
+            while( prefix[prefix_length] && prefix[prefix_length] == model[prefix_length] )
                 prefix_length++;
         }
         for( int i = 0; i < self->check->diag_count; i++ )
@@ -2815,11 +2804,9 @@ bp_activate(
             bp_status(ui, self, "no editor to open scripts in here");
         else
         {
-            const char* file = self->existing->files[row];
-            /* The catalog's file is under the content root; the editor
-             * opens it relative to server/scripts. */
-            const char* rel = strncmp(file, "server/scripts/", 15) == 0 ? file + 15 : file;
-            (void)self->services.open_file(self->services.user_data, rel, 1);
+            /* The catalog's file, a path from the content root, as the
+             * editor opens it. */
+            (void)self->services.open_file(self->services.user_data, self->existing->files[row], 1);
         }
         return 1;
     }
@@ -5029,17 +5016,11 @@ bp_mv_refresh(
         {
             size_t const length = strlen(self->mv_target);
             /* The editor's own: one of the builder's files of this model
-             * (Builder_FilePath, editor_worldfile.h's place), in a world's
-             * tree or, saved before worlds, the bare server/scripts. */
-            const char* const slash = strchr(self->mv_target, '/');
+             * (Builder_FilePath), in any world's place. */
             int own = 0;
             for( int file = 0; file < BUILDER_FILE_COUNT && !own; file++ )
-            {
-                char mine[EDITOR_DOC_KEY_MAX];
-                if( Builder_FilePath(self->model->subject, self->model->name, (enum Builder_File)file, mine,
-                        sizeof(mine)) )
-                    own = strcmp(self->mv_target, mine) == 0 || (slash && strcmp(slash + 1, mine) == 0);
-            }
+                own = Builder_FileIsOwn(self->mv_target, self->model->subject, self->model->name,
+                    (enum Builder_File)file);
             snprintf(line, sizeof(line), "Movement is written to %s:", own ? "the editor's own file" : "its authored file");
             if( length < sizeof(path) )
                 snprintf(path, sizeof(path), "%s", self->mv_target);

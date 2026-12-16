@@ -167,12 +167,23 @@ write_fixture(const char* root)
     make_dir(path);
     snprintf(path, sizeof(path), "%s/editor", g_tree);
     make_dir(path);
-    snprintf(path, sizeof(path), "%s/configs/osrs243", g_tree);
+    snprintf(path, sizeof(path), "%s/scripts", g_tree);
     make_dir(path);
+    snprintf(path, sizeof(path), "%s/scripts/general", g_tree);
+    make_dir(path);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243", g_tree);
+    make_dir(path);
+    snprintf(path, sizeof(path), "%s/pack", g_tree);
+    make_dir(path);
+    snprintf(path, sizeof(path), "%s/pack/osrs243", g_tree);
+    make_dir(path);
+    /* Its revision and its one world; its records where its list names them. */
     snprintf(path, sizeof(path), "%s/meta.ini", g_tree);
-    write_text(path, "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.loc", g_tree);
+    write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243/all.loc", g_tree);
     write_text(path, "[test_wall]\nname=Wall\n");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/loc.packsources", g_tree);
+    write_text(path, "// osrs243\nscripts/general/osrs243/all.loc\n");
     snprintf(path, sizeof(path), "%s/maps/m50_50.jm2", g_tree);
     write_text(path, k_jm2);
     snprintf(path, sizeof(path), "%s/maps/m50_50.jl2", g_tree);

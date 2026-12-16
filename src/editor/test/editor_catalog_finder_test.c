@@ -18,7 +18,7 @@
  *
  * Part 3, the registered Catalog and Preview over an embedded ToriRSMapEd on
  * a synthetic tree written under the directory given (150 locs whose
- * configs/t/all.loc states shape lines, an npc, an obj; no OSRS-Content): the
+ * scripts/general/t/fixture.loc states shape lines, an npc, an obj; no OSRS-Content): the
  * cells rows and their thumbnails (asked for the rows on screen only), a
  * scroll that lands on the prefetched page, chips typed and removed, a shape
  * keycap click, the favourite star through the authority and its undo, the
@@ -911,12 +911,15 @@ write_fixture(const char* root)
     size_t cat = 0;
 
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
     at += (size_t)snprintf(config + at, sizeof(config) - at,
         "[fence_wood]\nname=Fence\nshape1=0,100\nshape2=2,101\nshape3=9,102\ncategory=fence\n\n"
@@ -929,11 +932,11 @@ write_fixture(const char* root)
             (i % 3) + 1);
         cat += (size_t)snprintf(compack + cat, sizeof(compack) - cat, "%d=thing_%03d\n", i, i);
     }
-    write_text(root, "configs/t/all.loc", config);
+    write_text(root, "scripts/general/t/fixture.loc", config);
     write_text(root, "pack/t/loc.pack", compack);
-    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\n");
+    write_text(root, "scripts/npc/t/test_guard.npc", "[test_guard]\nname=Guard\n");
     write_text(root, "pack/t/npc.pack", "0=test_guard\n");
-    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
+    write_text(root, "scripts/general/t/test_knife.obj", "[test_knife]\nname=Knife\n");
     write_text(root, "pack/t/obj.pack", "0=test_knife\n");
     /* Its lists (editor/editor_records.h: records are found through them). */
     editor_test_lists_write(root, "t");
@@ -1530,13 +1533,14 @@ test_atlas_locs(const char* base)
 
     snprintf(root, sizeof(root), "%s_atlas", base);
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
-    write_text(root, "configs/t/all.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n"); /* its tables: pack/t/ */
+    write_text(root, "scripts/general/t/fence.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
     write_text(root, "pack/t/loc.pack", "0=fence_wood\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 0 0 0\n0 3 4: 0 0 1\n");
     /* Its lists (editor/editor_records.h: records are found through them). */

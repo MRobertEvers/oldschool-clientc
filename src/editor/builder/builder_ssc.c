@@ -6,6 +6,7 @@
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
 #include "rscache_packsources.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -418,16 +419,11 @@ Builder_SscInit(
         || !copy_path(ssc->content_root, sizeof(ssc->content_root), content_real)
         || !copy_path(ssc->work_dir, sizeof(ssc->work_dir), work_real) )
         return 0;
-    if( snprintf(ssc->stage, sizeof(ssc->stage), "%s/scripts", work_real) >= (int)sizeof(ssc->stage)
-        || snprintf(ssc->out, sizeof(ssc->out), "%s/out", work_real) >= (int)sizeof(ssc->out) )
-        return 0;
     /* The tree's own revision is checked as a world is: exactly what its
      * lists name (pack/<rev>/script.packsources and the record lists beside
      * it), against its id tables and index packs, pack/<rev>/ (meta.ini's
      * rev_name). A world's check replaces it (Builder_SscSetWorld). Nothing
-     * is walked: until the records were organized the revision's check was
-     * sscompile's walk of server/scripts, which read the varbit bases from
-     * the export configs/<rev>/all.varbit. */
+     * is walked. */
     {
         char pack[PATH_MAX];
         const char* packs[1] = { pack };
@@ -512,7 +508,7 @@ Builder_SscSetWorld(
 {
     char sources[PATH_MAX];
     char root[PATH_MAX];
-    char stage[PATH_MAX];
+    char build[PATH_MAX];
     char out[PATH_MAX];
     struct stat info;
 
@@ -532,8 +528,12 @@ Builder_SscSetWorld(
     if( snprintf(sources, sizeof(sources), "%s/pack/%s/script.packsources", ssc->content_root, world)
             >= (int)sizeof(sources)
         || snprintf(root, sizeof(root), "%s/world_%s", ssc->work_dir, world) >= (int)sizeof(root)
-        || snprintf(stage, sizeof(stage), "%s/server/scripts", root) >= (int)sizeof(stage)
-        || snprintf(out, sizeof(out), "%s/out", root) >= (int)sizeof(out) )
+        || strlen(world) + sizeof(RSCACHE_TREE_BUILD_SCRIPTS) + 1 > sizeof(build) )
+        return 0;
+    /* The compile's output is where the world's build puts it
+     * (RSCache_TreeBuildScripts), under the world root: never the tree's. */
+    RSCache_TreeBuildScripts(world, build, sizeof(build));
+    if( snprintf(out, sizeof(out), "%s/%s", root, build) >= (int)sizeof(out) )
         return 0;
     if( stat(sources, &info) != 0 || !S_ISREG(info.st_mode) )
         return 0;
@@ -545,7 +545,7 @@ Builder_SscSetWorld(
     }
     if( !copy_path(ssc->sources, sizeof(ssc->sources), sources)
         || !copy_path(ssc->world_root, sizeof(ssc->world_root), root)
-        || !copy_path(ssc->stage, sizeof(ssc->stage), stage) || !copy_path(ssc->out, sizeof(ssc->out), out) )
+        || !copy_path(ssc->stage, sizeof(ssc->stage), root) || !copy_path(ssc->out, sizeof(ssc->out), out) )
         return 0;
     snprintf(ssc->world, sizeof(ssc->world), "%s", world);
     ssc->pack_count = pack_count;
@@ -579,7 +579,7 @@ stage_list(
         struct stat info;
         struct stat staged;
 
-        if( strncmp(rel, "server/scripts/", 15) == 0 && is_put(ssc, rel + 15) )
+        if( is_put(ssc, rel) )
             continue;
         if( snprintf(source, sizeof(source), "%s/%s", ssc->content_root, rel) >= (int)sizeof(source)
             || snprintf(target, sizeof(target), "%s/%s", ssc->world_root, rel) >= (int)sizeof(target) )
@@ -607,10 +607,7 @@ Builder_SscStage(struct Builder_Ssc* ssc)
     /* Exactly the files the world's lists name (the script list and the
      * three record lists the compiler reads beside it: the dbtable columns,
      * the varps' whole-write declarations, the varbits' bases), nothing
-     * walked. Until 2026-12-14 a world's stage was the walk of
-     * server/scripts, and the dbtable files dbtable.packsources names from
-     * configs/ were not under the world root: no column resolved and every
-     * Check failed. */
+     * walked. */
     static const char* const script_tails[] = { ".rs2", ".constant" };
     static const char* const dbtable_tails[] = { ".dbtable" };
     static const char* const varp_tails[] = { ".varp" };
@@ -698,16 +695,14 @@ stage_lists(
                 const char* put = ssc->puts[p];
                 size_t length = strlen(put);
                 int named = 0;
-                char line[300];
 
                 if( !(length > 4 && strcmp(put + length - 4, ".rs2") == 0)
                     && !(length > 9 && strcmp(put + length - 9, ".constant") == 0) )
                     continue;
-                snprintf(line, sizeof(line), "server/scripts/%s", put);
                 for( int i = 0; i < listed.count && !named; i++ )
-                    named = strcmp(listed.paths[i], line) == 0;
+                    named = strcmp(listed.paths[i], put) == 0;
                 if( !named )
-                    fprintf(file, "%s\n", line);
+                    fprintf(file, "%s\n", put);
             }
             RSCache_PackSourcesFree(&listed);
             if( fclose(file) != 0 )
@@ -732,7 +727,10 @@ Builder_SscPut(
     assert(rel_path);
     assert(text || length == 0);
 
-    if( rel_path[0] == '\0' || rel_path[0] == '/' || strstr(rel_path, "..") || strlen(rel_path) >= 256 )
+    /* A script's path from the content root: under scripts/, never over a
+     * list or anything else of the stage. */
+    if( strncmp(rel_path, RSCACHE_TREE_SCRIPTS "/", sizeof(RSCACHE_TREE_SCRIPTS)) != 0 || strstr(rel_path, "..")
+        || strlen(rel_path) >= 256 )
         return 0;
     if( snprintf(target, sizeof(target), "%s/%s", ssc->stage, rel_path) >= (int)sizeof(target) )
         return 0;
@@ -799,7 +797,7 @@ Builder_SscRun(
         return result->status;
     snprintf(result->log_path, sizeof(result->log_path), "%s/sscompile.log", ssc->work_dir);
     /* A world (the tree's revision is one, Builder_SscInit): exactly its
-     * lists, read under the world root (whose server/scripts is the stage),
+     * lists, read under the world root (the stage),
      * its name tables as the caller gave them, and the interfaces of the real
      * tree (the world root has none). */
     if( !stage_lists(ssc, sources, sizeof(sources)) )

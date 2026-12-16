@@ -272,8 +272,8 @@ struct Editor_AllocRequest
      *  this text: Editor_AllocNsLoadWith it). */
     struct Editor_AllocText names_file;
     /** The active world (Editor_AllocWorld: "torirs"), or NULL for the tree
-     *  itself. Set: the record goes to the world's folder
-     *  ("<ns>:<name>@world:<world>/<name>.<ns>", configs/<world>/). The table
+     *  itself. Set: the record goes to the world's own new record file
+     *  ("<ns>:<name>@world:<path>", Editor_AllocRecordKey). The table
      *  line always goes to the state's world's table. */
     const char* world;
 };
@@ -355,16 +355,17 @@ Editor_AllocCopyPlan(
  * A record is not one block (editor_cfg.h, "a record across its layers"): an
  * npc's hitpoints, its attack / defend / death anims, attackrate, damagetype,
  * its wander and leash, huntmode -- everything the SERVER reads -- are
- * stated in server overlays (server/scripts/.../configs/<file>.<type>: the
- * generated layers and the authored one), not in configs/osrs243/all.<type>. A copy
- * that carried only the cache block made a monster that looked like its
- * source and fought like nothing (engine defaults; 2026-11-09). So the copy
- * also gets ONE authored overlay of its own -- the record editor's file,
- * server/scripts/<root>/edited/<name>/configs/<name>.<type> -- holding what the
- * source's overlays resolve to, in the same undo step.
+ * stated in server overlays (a feature's <file>.<type> beside its scripts:
+ * the generated layers and the authored one), not in the record's base
+ * block. A copy that carried only the cache block made a monster that looked
+ * like its source and fought like nothing (engine defaults; 2026-11-09). So
+ * the copy also gets ONE authored overlay of its own -- the record editor's
+ * file, scripts/edited/<name>/<root>/<name>.<type> (editor_worldfile.h
+ * EDITOR_WORLDFILE_EDITED) -- holding what the source's overlays resolve to,
+ * in the same undo step.
  */
 
-/** One server overlay of the source: its path under server/scripts and the
+/** One server overlay of the source: its path from the content root and the
  *  text of the source's block in it (its CFG document; empty when the file
  *  has no block for the record). */
 struct Editor_AllocOverlayLayer
@@ -374,10 +375,10 @@ struct Editor_AllocOverlayLayer
     size_t length;
 };
 
-/** "<root>/edited/<new_name>/configs/<new_name>.<ns>": where the copy's
- *  server fields go, under server/scripts, in the server root `root` of the
- *  world it is made in (Editor_HostServerRoot: "torirs"; never NULL or "").
- *  0 when it does not fit. */
+/** "scripts/edited/<new_name>/<root>/<new_name>.<ns>": where the copy's
+ *  server fields go, from the content root, in the world `root` it is made in
+ *  (Editor_HostServerRoot: "torirs"; never NULL or ""). 0 when it does not
+ *  fit. */
 int
 Editor_AllocCopyOverlayPath(
     const char* ns,
@@ -394,7 +395,7 @@ Editor_AllocCopyOverlayBound(
 
 /**
  * The source record's server fields as commands on the copy's own overlay
- * document ("<ns>:<new_name>@<root>/edited/<new_name>/configs/<new_name>.<ns>",
+ * document ("<ns>:<new_name>@scripts/edited/<new_name>/<root>/<new_name>.<ns>",
  * Editor_AllocCopyOverlayPath with `world` as its root):
  * a CFG_BLOCK add, then one line per field the layers RESOLVE to -- merged
  * as the pack merges them (Editor_CfgRecordResolve: rank, then path; a param
@@ -405,7 +406,7 @@ Editor_AllocCopyOverlayBound(
  * or no block in any of them); -1 when `max` is under
  * Editor_AllocCopyOverlayBound, a layer cannot be added (more than the
  * record editor's layers) or the overlay's document key does not fit (a
- * long name: "<ns>:<name>@<root>/edited/<name>/configs/<name>.<ns>" spells
+ * long name: "<ns>:<name>@scripts/edited/<name>/<root>/<name>.<ns>" spells
  * it three times).
  */
 int
@@ -446,9 +447,10 @@ Editor_AllocCopyOverlayPlan(
  * boot).
  */
 
-/** A record's CFG document key: "<ns>:<name>" (configs/osrs243/all.<ns>), or in the
- *  world `world` "<ns>:<name>@world:<world>/<name>.<ns>" (its own file under
- *  configs/<world>/). */
+/** A record's CFG document key: "<ns>:<name>" (its base block, where the lists
+ *  say), or in the world `world` "<ns>:<name>@world:<path>", the world's own
+ *  new record file (editor_worldfile.h EDITOR_WORLDFILE_RECORD,
+ *  scripts/<npc|general>/<world>/<name>.<ns>). */
 void
 Editor_AllocRecordKey(
     const char* ns,

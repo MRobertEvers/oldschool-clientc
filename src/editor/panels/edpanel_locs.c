@@ -42,7 +42,7 @@
 static const char* const k_rotation_names[4] = { "0", "90", "180", "270" };
 static const char* const k_layer_names[4] = { "wall layer", "wall decor layer", "ground layer", "ground decor layer" };
 
-/* Type flags: fields of the subject's configs/osrs243/all.loc block. They belong to
+/* Type flags: fields of the subject's .loc block. They belong to
  * the loc type, so they are written to the record, never to a placement.
  * A flag is on when its key states `word` (cp_loc.c's spelling); off is the
  * block's `default`. */

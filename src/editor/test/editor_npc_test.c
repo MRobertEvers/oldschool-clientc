@@ -256,9 +256,9 @@ test_route_plan(void)
 
     Editor_CfgRecordInit(&record, "npc", "hans");
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, "[hans]\nname=Hans\n", strlen("[hans]\nname=Hans\n")), "plan: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "_explicit/configs/server_fields.generated.npc", k_generated, strlen(k_generated)),
+    CHECK(Editor_CfgRecordAddLayer(&record, "scripts/npc/osrs243/server_fields.generated.npc", k_generated, strlen(k_generated)),
         "plan: generated layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "areas/area_lumbridge/configs/lumbridge.npc", k_authored, strlen(k_authored)),
+    CHECK(Editor_CfgRecordAddLayer(&record, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", k_authored, strlen(k_authored)),
         "plan: authored layer");
     Editor_CfgRecordResolve(&record, NULL, 0);
     layer = Editor_CfgRecordWriteLayerFor(&record, -1);
@@ -369,7 +369,7 @@ test_clone_route(void)
 
     Editor_CfgRecordInit(&record, "npc", "thistle_watchman");
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_clone, strlen(k_clone)), "clone: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "edited/thistle_watchman/configs/thistle_watchman.npc", "", 0),
+    CHECK(Editor_CfgRecordAddLayer(&record, "scripts/edited/thistle_watchman/torirs/thistle_watchman.npc", "", 0),
         "clone: the editor's own overlay, no file yet");
     Editor_CfgRecordResolve(&record, NULL, 0);
     layer = Editor_CfgRecordWriteLayerFor(&record, Editor_CfgRecordFindRow(&record, "patrol1", "", 0));
@@ -419,7 +419,7 @@ test_route_marker(void)
     CHECK(Editor_CfgRecordAddLayer(&record, NULL, "[thistle_patrol]\nname=Man\npatrol=default\n",
               strlen("[thistle_patrol]\nname=Man\npatrol=default\n")),
         "marker: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "edited/thistle_patrol/configs/thistle_patrol.npc", k_overlay, strlen(k_overlay)),
+    CHECK(Editor_CfgRecordAddLayer(&record, "scripts/edited/thistle_patrol/torirs/thistle_patrol.npc", k_overlay, strlen(k_overlay)),
         "marker: the overlay Copy to new wrote");
     Editor_CfgRecordResolve(&record, NULL, 0);
     layer = Editor_CfgRecordWriteLayerFor(&record, -1);

@@ -277,7 +277,7 @@ test_quest_names(void)
         "quest: a loc's op moves the quest on, not a variable named for the loc");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "New quest variable (.varp)", "fenwick", "thistle", text)
               && strstr(text, "\n[varp_torirs_thistle_quest]\nscope=perm\n")
-              && strstr(text, "quests/quest_thistle/configs/quest_thistle.varp"),
+              && strstr(text, "scripts/quests/quest_thistle/<world>/quest_thistle.varp"),
         "quest: the variable snippet declares the quest's variable, in the quest's folder");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Quest stage list (.constant)", "fenwick", "thistle", text)
               && strstr(text, "\n^thistle_not_started = 0\n^thistle_started = 1\n^thistle_complete = 2\n"),
@@ -363,7 +363,7 @@ test_quest_kit(void)
         "kit: the cutscene fades, locks, holds the camera, and puts everything back");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Npc: patrol route (.npc)", "fenwick", "thistle", text)
               && strncmp(text, "// Goes in a .npc ", 18) == 0 && strstr(text, "\n[fenwick]\nmaxrange=30\ndefaultmode=patrol\npatrol1=")
-              && strstr(text, "quests/quest_thistle/configs/quest_thistle.npc"),
+              && strstr(text, "scripts/quests/quest_thistle/<world>/quest_thistle.npc"),
         "kit: the patrol route is an .npc overlay for the npc, in the quest's folder");
     CHECK(render_titled(EDITOR_SNIPPET_ANY, "Quest journal proc", "thistle", "thistle", text)
               && strstr(text, "\n[proc,thistle_journal]\n") && strstr(text, "if (%varp_torirs_thistle_quest = ^thistle_not_started) {\n")
@@ -398,33 +398,30 @@ test_new_quest(void)
               && !Editor_QuestNameFrom("a_quest_name_as_long_as_it_gets_x", name, sizeof(name)),
         "new quest: empty, capitals, a space, a digit first, a slash and a name too long are refused");
 
-    Editor_QuestFolder("thistle", NULL, path, sizeof(path));
-    CHECK(strcmp(path, "quests/quest_thistle") == 0, "new quest: the folder (%s)", path);
-    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
-    CHECK(strcmp(path, "quests/quest_thistle/configs/quest_thistle.varp") == 0, "new quest: the variable's file (%s)", path);
-    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
-    CHECK(strcmp(path, "quests/quest_thistle/configs/quest_thistle.constant") == 0, "new quest: the stages' file (%s)", path);
-    Editor_QuestFilePath("thistle", NULL, EDITOR_SNIPPET_FILE_SCRIPT, path, sizeof(path));
-    CHECK(strcmp(path, "quests/quest_thistle/scripts/quest_thistle.rs2") == 0, "new quest: the script (%s)", path);
-    /* In a world, the world's own server folder. */
+    /* In a world, the world's own place (editor_worldfile.h QUEST), from the
+     * content root. */
     Editor_QuestFolder("thistle", "torirs", path, sizeof(path));
-    CHECK(strcmp(path, "torirs/quests/quest_thistle") == 0, "new quest: a world's folder (%s)", path);
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/torirs") == 0, "new quest: a world's folder (%s)", path);
     Editor_QuestFilePath("thistle", "torirs", EDITOR_SNIPPET_FILE_VARP, path, sizeof(path));
-    CHECK(strcmp(path, "torirs/quests/quest_thistle/configs/quest_thistle.varp") == 0, "new quest: a world's variable file (%s)", path);
-    /* A labelled revision's (or the tree's) server root: its own folder, the
-     * one its script.packsources lists -- never the bare quests/, which only a
-     * quest made before worlds is found in (the NULL root above). */
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/torirs/quest_thistle.varp") == 0,
+        "new quest: a world's variable file (%s)", path);
+    Editor_QuestFilePath("thistle", "torirs", EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/torirs/quest_thistle.constant") == 0,
+        "new quest: the stages' file (%s)", path);
+    Editor_QuestFilePath("thistle", "torirs", EDITOR_SNIPPET_FILE_SCRIPT, path, sizeof(path));
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/torirs/quest_thistle.rs2") == 0, "new quest: the script (%s)", path);
+    /* A labelled revision's (or the tree's): its own place, whose lists name
+     * the files once they are saved. */
     Editor_QuestFolder("thistle", "osrs243", path, sizeof(path));
-    CHECK(strcmp(path, "osrs243/quests/quest_thistle") == 0, "new quest: a revision's folder (%s)", path);
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/osrs243") == 0, "new quest: a revision's folder (%s)", path);
     Editor_QuestFilePath("thistle", "osrs243", EDITOR_SNIPPET_FILE_SCRIPT, path, sizeof(path));
-    CHECK(strcmp(path, "osrs243/quests/quest_thistle/scripts/quest_thistle.rs2") == 0,
+    CHECK(strcmp(path, "scripts/quests/quest_thistle/osrs243/quest_thistle.rs2") == 0,
         "new quest: a revision's script (%s)", path);
+    /* "rs2:" + the path is a TEXT document key: 128 bytes with its
+     * terminator. */
     Editor_QuestFilePath(k_long, "torirs_extra_xx", EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
     CHECK(strlen(path) + 4 < 128, "new quest: the longest path under the longest root is a document key (%u bytes)",
         (unsigned)strlen(path));
-    /* "rs2:" + the path is a TEXT document key: 128 bytes with its terminator. */
-    Editor_QuestFilePath(k_long, NULL, EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
-    CHECK(strlen(path) + 4 < 128, "new quest: the longest path is a document key (%u bytes)", (unsigned)strlen(path));
     Editor_QuestFilePath(k_long, "torirs", EDITOR_SNIPPET_FILE_CONSTANT, path, sizeof(path));
     CHECK(strlen(path) + 4 < 128, "new quest: the longest world path is a document key (%u bytes)", (unsigned)strlen(path));
 

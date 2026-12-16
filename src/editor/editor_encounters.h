@@ -359,8 +359,9 @@ enum Editor_CombatTemplate
     EDITOR_COMBAT_TEMPLATE_COUNT
 };
 
-/** Where the caster template is read from, under server/scripts. */
-#define EDITOR_COMBAT_CASTER_SOURCE "osrs243/npc/scripts/dark_wizard.rs2"
+/** Where the caster template is read from: osrs243's, a path from the content
+ *  root. */
+#define EDITOR_COMBAT_CASTER_SOURCE "scripts/npc/osrs243/dark_wizard.rs2"
 
 /** "melee", "caster", "ranger", "healer". */
 const char*

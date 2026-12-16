@@ -199,25 +199,27 @@ static void
 write_fixture(const char* root)
 {
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    /* Its tables: pack/t/; its one world, t. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     make_dir(root, "editor");
-    make_dir(root, "server");
-    make_dir(root, "server/scripts");
-    /* The tree's spawns are its revision's folder's (meta.ini: t). */
-    make_dir(root, "server/scripts/t");
-    make_dir(root, "server/scripts/t/areas");
-    make_dir(root, "server/scripts/t/areas/edited");
-    make_dir(root, "server/scripts/t/areas/edited/configs");
-    make_dir(root, "server/scripts/t/areas/world");
-    make_dir(root, "server/scripts/t/areas/world/configs");
-    write_text(root, "server/scripts/t/areas/edited/configs/m50_50.spawn", k_spawn_edited);
-    write_text(root, "server/scripts/t/areas/world/configs/m50_50.spawn", k_spawn_generated);
-    write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n\n[test_table]\nname=Table\n");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    /* The tree's spawns are its revision's (meta.ini: t): the edited ones and
+     * the generated ones, each feature's place of t. */
+    make_dir(root, "scripts/areas");
+    make_dir(root, "scripts/areas/edited");
+    make_dir(root, "scripts/areas/edited/t");
+    make_dir(root, "scripts/areas/world");
+    make_dir(root, "scripts/areas/world/t");
+    write_text(root, "scripts/areas/edited/t/m50_50.spawn", k_spawn_edited);
+    write_text(root, "scripts/areas/world/t/m50_50.spawn", k_spawn_generated);
+    write_text(root, "pack/t/spawn.packsources", "// t\nscripts/areas/edited/t/m50_50.spawn\nscripts/areas/world/t/m50_50.spawn\n");
+    write_text(root, "scripts/general/t/all.loc", "[test_wall]\nname=Wall\n\n[test_table]\nname=Table\n");
+    write_text(root, "pack/t/loc.packsources", "// t\nscripts/general/t/all.loc\n");
     write_text(root, "pack/t/loc.pack", "1902=test_wall\n2097=test_table\n");
     write_text(root, "maps/m50_50.jm2", k_jm2);
     write_text(root, "maps/m50_50.jl2", k_jl2);
@@ -350,7 +352,7 @@ activate(int widget)
     frame();
 }
 
-/** The primary's configs/t/all.loc block holds this exact line. */
+/** The primary's scripts/general/t/all.loc block holds this exact line. */
 static int
 wall_block_has(const char* line)
 {

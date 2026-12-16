@@ -3,7 +3,8 @@
 
 /**
  * A loc / npc / obj definition from its TEXT: the `[name]` block of
- * configs/osrs243/all.<type> decoded into the record the client draws from.
+ * a .<type> record file (one the world's pack/<world>/<type>.packsources lists)
+ * decoded into the record the client draws from.
  *
  * Why this exists. The editor's own client reads the baked cache it booted
  * on, and that cache holds no record a session made since (Copy to new). Until

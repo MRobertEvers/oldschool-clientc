@@ -16,7 +16,7 @@
  * pages `page_lines` at a time.
  *
  * THE NUMBERS. The dialogue procs (`~chatnpc` and friends, OSRS-Content's
- * server/scripts) page their text through `split_init(text, width, lines,
+ * scripts) page their text through `split_init(text, width, lines,
  * p12_full)`. Their exact width and line count are the content's; this tree
  * builds without the OSRS-Content checkout, so the defaults below are the
  * editor's own reading of the chat box (the text column right of the 46 px

@@ -52,9 +52,9 @@ Editor_ShopNameValid(const char* name)
     return 1;
 }
 
-/** "rs2:" and the shop's file `ext` below server/scripts: in `root`'s tree
- *  (editor_worldfile.h), or, NULL root, the bare server/scripts. What
- *  snprintf returns (-1 when it has no place). */
+/** "rs2:" and the shop's file `ext` in world `root`'s place
+ *  (editor_worldfile.h), from the content root. What snprintf returns (-1
+ *  when it has no place). */
 static int
 shop_doc_key(
     const char* root,
@@ -65,10 +65,6 @@ shop_doc_key(
 {
     char path[512];
 
-    if( !root )
-        return Editor_WorldFileInTree(EDITOR_WORLDFILE_SHOP, key, ext, path, sizeof(path))
-                   ? snprintf(out, out_size, "rs2:%s", path)
-                   : -1;
     if( !Editor_WorldFile(root, EDITOR_WORLDFILE_SHOP, key, ext, path, sizeof(path)) )
         return -1;
     assert(Editor_WorldFileDocKey(path));
@@ -86,8 +82,8 @@ Editor_ShopDocKeys(
 {
     int written;
 
-    /* null-sentinel: NULL root is the bare server/scripts (the header) */
-    assert(!root || root[0]);
+    assert(root);
+    assert(root[0]);
     assert(key);
     assert(out_rs2);
     assert(out_inv);

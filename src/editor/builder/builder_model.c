@@ -676,6 +676,7 @@ builder_file_ext(
 
 int
 Builder_FilePath(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     enum Builder_File file,
@@ -684,13 +685,31 @@ Builder_FilePath(
 {
     const char* ext;
 
+    assert(root);
+    assert(root[0]);
     assert(name);
     assert(out);
     assert(Builder_NameValid(name));
     ext = builder_file_ext(subject, file);
     if( !ext )
         return 0;
-    return Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, name, ext, out, out_size);
+    return Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, ext, out, out_size);
+}
+
+int
+Builder_FileIsOwn(
+    const char* path,
+    enum Builder_Subject subject,
+    const char* name,
+    enum Builder_File file)
+{
+    const char* ext;
+
+    assert(path);
+    assert(name);
+    assert(Builder_NameValid(name));
+    ext = builder_file_ext(subject, file);
+    return ext && Editor_WorldFileIsOf(path, EDITOR_WORLDFILE_EDITED, name, ext, NULL, 0);
 }
 
 int
@@ -702,20 +721,13 @@ Builder_FileKey(
     char* out,
     size_t out_size)
 {
-    char path[EDITOR_DOC_KEY_MAX + sizeof(EDITOR_WORLDFILE_SCRIPTS)];
-    const char* ext;
+    char path[EDITOR_WORLDFILE_PATH_MAX];
     int written;
 
-    assert(root);
-    assert(root[0]);
-    assert(name);
     assert(out);
-    assert(Builder_NameValid(name));
-    ext = builder_file_ext(subject, file);
-    if( !ext || !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, ext, path, sizeof(path)) )
+    if( !Builder_FilePath(root, subject, name, file, path, sizeof(path)) )
         return 0;
-    assert(Editor_WorldFileDocKey(path));
-    written = snprintf(out, out_size, "rs2:%s", Editor_WorldFileDocKey(path));
+    written = snprintf(out, out_size, "rs2:%s", path);
     return written > 0 && (size_t)written < out_size;
 }
 

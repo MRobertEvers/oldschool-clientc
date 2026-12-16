@@ -494,6 +494,7 @@ quest_open(
     int show)
 {
     struct Editor_QuestCatalog catalog;
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     if( !Editor_QuestIdValid(id) )
     {
@@ -505,18 +506,19 @@ quest_open(
         quest_say(ui, self, "Open refused: the board knows no repository or content tree (manifest repo_root)");
         return 0;
     }
+    /* The quest's files are the ones the world being edited lists. */
+    if( !Editor_HostServerRoot(self->content_root, root, sizeof(root)) )
+    {
+        quest_say(ui, self, "Open refused: no world is open (the tree names none), so no list names %s's files", id);
+        return 0;
+    }
     if( show )
         ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
     catalog.user = ui;
     catalog.record = quest_catalog_on(ui) ? quest_catalog_record : NULL;
     catalog.triggers = quest_catalog_on(ui) ? quest_catalog_triggers : NULL;
-    {
-        /* The world being edited first: its quests are in its own folder. */
-        char root[EDITOR_HOST_SERVER_ROOT_MAX];
-        int const rooted = Editor_HostServerRoot(self->content_root, root, sizeof(root));
-        g_quest_read_busy = 0;
-        (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, rooted ? root : NULL, id, &catalog);
-    }
+    g_quest_read_busy = 0;
+    (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, root, id, &catalog);
     self->open = 1;
     self->rows_dirty = 1;
     self->shot_row = -1;

@@ -129,46 +129,48 @@ write_fixture(const char* root)
     snprintf(content, sizeof(content), "%s/content", root);
     make_dir(root, "");
     make_dir(root, "content");
-    make_dir(root, "content/configs");
-    make_dir(root, "content/configs/osrs243");
     make_dir(root, "content/maps");
     make_dir(root, "content/pack");
-    make_dir(root, "content/server");
-    make_dir(root, "content/server/scripts");
-    make_dir(root, "content/server/scripts/osrs243");
-    make_dir(root, "content/server/scripts/osrs243/quests");
-    make_dir(root, "content/server/scripts/osrs243/quests/scripts");
-    make_dir(root, "content/server/scripts/osrs243/quests/configs");
+    make_dir(root, "content/pack/osrs243");
+    make_dir(root, "content/scripts");
+    make_dir(root, "content/scripts/general");
+    make_dir(root, "content/scripts/general/osrs243");
+    make_dir(root, "content/scripts/quests");
+    make_dir(root, "content/scripts/quests/osrs243");
     make_dir(root, "live");
     make_dir(root, "live/saves");
-    write_text(content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    write_text(content, "configs/osrs243/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
+    /* Its revision and its one world; its records are where its lists name them. */
+    write_text(content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    write_text(content, "scripts/general/osrs243/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
     write_text(content, "pack/osrs243/varp.pack", "29=varp_cookquest\n281=varp_tutorial\n");
-    write_text(content, "configs/osrs243/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
+    write_text(content, "scripts/general/osrs243/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
     write_text(content, "pack/osrs243/varbit.pack", "5078=varbit_soulbearer\n");
-    write_text(content, "configs/osrs243/all.obj",
+    write_text(content, "scripts/general/osrs243/all.obj",
         "[coins]\nname=Coins\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n");
     write_text(content, "pack/osrs243/obj.pack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
-    write_text(content, "configs/osrs243/all.dbrow",
+    write_text(content, "scripts/general/osrs243/all.dbrow",
         "[quest_cooksassistant]\ntable=quest\ndata=displayname,Cook's Assistant\n\n[miniquest_bearyoursoul]\ntable=quest\n"
         "data=displayname,Bear Your Soul\n");
-    write_text(content, "server/scripts/osrs243/quests/scripts/quest_cheat.rs2",
+    write_text(content, "scripts/quests/osrs243/quest_cheat.rs2",
         "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
         "if ($row = miniquest_bearyoursoul) {\n    if (%varbit_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
-    write_text(content, "server/scripts/osrs243/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
-    write_text(content, "configs/osrs243/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
+    write_text(content, "scripts/quests/osrs243/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
+    write_text(content, "scripts/general/osrs243/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
     write_text(content, "pack/osrs243/inv.pack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
-    make_dir(root, "content/server/scripts/osrs243/player");
-    make_dir(root, "content/server/scripts/osrs243/player/configs");
-    write_text(content, "server/scripts/osrs243/player/configs/appearance.enum",
+    make_dir(root, "content/scripts/player");
+    make_dir(root, "content/scripts/player/osrs243");
+    write_text(content, "scripts/player/osrs243/appearance.enum",
         "[default_appearance]\ninputtype=int\noutputtype=int\ndefault=-1\nval=4,18\nval=8,0\n");
     write_text(root, "live/saves/tester.ini",
         "; a save\n[player]\nversion = 1\nname = tester\nx = 3206\nz = 3233\nlevel = 0\n\n[appearance]\ngender = 1\n"
         "kit8 = 7\ncolours = 1 2 3 4 5\n\n[varps]\n281 = 1000\n\n[inv]\n0 = 1277 1\n\n[worn]\n3 = 1277 1\n");
     write_text(root, "fixture.ini", "[player]\nversion = 1\nname = fixture\nx = 3100\nz = 3100\nlevel = 0\n");
     write_text(root, "live/accounts.ini", "; test registry\n[passwords]\ntester = Secret123x\n");
-    /* Its lists (editor/editor_records.h: records are found through them). */
+    /* Its lists (editor/editor_records.h: records are found through them;
+     * the scripts and constants it compiles, its script list). */
     editor_test_lists_write(content, "osrs243");
+    write_text(content, "pack/osrs243/script.packsources",
+        "// osrs243\nscripts/quests/osrs243/q.constant\nscripts/quests/osrs243/quest_cheat.rs2\n");
 }
 
 static void

@@ -26,7 +26,7 @@
  *               (editor_npcstats.h)
  *   Combat      an ai_* template (melee, caster, ranger, healer) put into the
  *               npc's step builder as its `[ai_opplayer2]` trigger
- *               (server/scripts/<world>/edited/<npc>/scripts/<npc>.rs2), the NPC
+ *               (scripts/edited/<npc>/<world>/<npc>.rs2), the NPC
  *               builder opened on it
  *   Drops       the npc's death drops as its `[ai_queue3,<npc>]` script states
  *               them (Editor_DropsRead), READ-ONLY: the tree has no drop-table
@@ -582,7 +582,7 @@ enc_record(
             int n = -1;
             if( Editor_HostServerRoot(NULL, root, sizeof(root))
                 && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "npc", file, sizeof(file)) )
-                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s", Editor_WorldFileDocKey(file));
+                n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "%s", file);
             if( n > 0 && (size_t)n < sizeof(r->overlays[0]) )
                 r->overlay_count++;
             else if( n >= 0 )
@@ -642,7 +642,7 @@ enc_value_int(
 /**
  * The layer a write of (key, sub) goes to: the authored overlay that states
  * it, else the record's authored overlay (the editor's own
- * <world>/edited/<npc>/configs/<npc>.npc when it has no other: enc_record) -- the
+ * scripts/edited/<npc>/<world>/<npc>.npc when it has no other: enc_record) -- the
  * rule the NPC editor writes by (Editor_CfgRecordWriteLayerFor), so one
  * npc's movement and combat fields land in one file. Only a record with no
  * overlay at all falls back to where the field is stated, never a GENERATED
@@ -1498,7 +1498,7 @@ enc_apply_fields(
     {
         /* Where they went: the file a person opens to see them. */
         int const layer = enc_write_layer(r, "huntmode", "");
-        Editor_UiStatus(ui, "%s: %d field%s set in server/scripts/%s (unsaved; Save writes it, RUN builds it)", self->npc,
+        Editor_UiStatus(ui, "%s: %d field%s set in %s (unsaved; Save writes it, RUN builds it)", self->npc,
             applied, applied == 1 ? "" : "s", layer >= 0 ? r->record.layers[layer].label : "its record");
     }
     else if( enc_stroke_abandon(ui, was_open, applied_before) )
@@ -1718,9 +1718,9 @@ enc_trigger_file(
     char out[EDITOR_DOC_KEY_MAX]);
 
 /** The file that holds the npc's own [ai_opplayer2,<npc>] when it is NOT the
- *  step builder's (<world>/edited/<npc>/scripts/<npc>.rs2, or the bare
- *  edited/<npc>/... it was saved in before worlds): a boss whose combat is
- *  written by hand. Its path under server/scripts into `out`; 0 when the
+ *  step builder's (scripts/edited/<npc>/<world>/<npc>.rs2 in any world's
+ *  place): a boss whose combat is written by hand. Its path from the content
+ *  root into `out`; 0 when the
  *  tree has no such trigger outside the builder's file, -1 while the
  *  catalog's answer is on its way. */
 static int
@@ -1732,22 +1732,16 @@ enc_combat_scripted(
 {
     char trigger[EDITOR_CMD_NAME_MAX * 2];
     char key[EDITOR_DOC_KEY_MAX];
-    char own[EDITOR_DOC_KEY_MAX];
 
     snprintf(trigger, sizeof(trigger), "ai_opplayer2,%s", npc);
     if( !enc_trigger_file(ui, trigger, key) )
         return -1;
     if( !key[0] )
         return 0;
-    if( !Editor_WorldFileInTree(EDITOR_WORLDFILE_EDITED, npc, "rs2", own, sizeof(own)) )
-        own[0] = '\0';
-    {
-        /* "rs2:<root>/edited/..." in any server root, or "rs2:edited/...". */
-        const char* const rel = key + 4;
-        const char* const slash = strchr(rel, '/');
-        if( strcmp(rel, own) == 0 || (slash && strcmp(slash + 1, own) == 0) )
-            return 0;
-    }
+    /* "rs2:<content path>": the builder's own file in any world's place is
+     * the template's, not a hand-written fight. */
+    if( Editor_WorldFileIsOf(key + 4, EDITOR_WORLDFILE_EDITED, npc, "rs2", NULL, 0) )
+        return 0;
     snprintf(out, out_size, "%s", key + 4);
     return 1;
 }
@@ -1772,7 +1766,7 @@ enc_combat_row(
         char path[512];
         if( Editor_HostServerRoot(NULL, root, sizeof(root))
             && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->npc, "rs2", path, sizeof(path)) )
-            snprintf(file, sizeof(file), "%s", Editor_WorldFileDocKey(path));
+            snprintf(file, sizeof(file), "%s", path);
         else
             snprintf(file, sizeof(file), "%s", "(no world folder is known)");
     }
@@ -1830,7 +1824,7 @@ enc_open_builder(
             return;
         if( scripted )
         {
-            Editor_UiStatus(ui, "Open in step builder refused: %s's combat is scripted in server/scripts/%s; edit it "
+            Editor_UiStatus(ui, "Open in step builder refused: %s's combat is scripted in %s; edit it "
                                 "there (the Triggers panel opens it)",
                 self->npc, file);
             return;
@@ -1848,7 +1842,7 @@ enc_open_builder(
     length = Editor_CombatTemplateBody(kind, source, source_length, trigger_name, body, sizeof(body));
     if( length < 0 )
     {
-        Editor_UiStatus(ui, "Caster refused: server/scripts/%s has no [ai_opplayer2] swing to copy",
+        Editor_UiStatus(ui, "Caster refused: %s has no [ai_opplayer2] swing to copy",
             EDITOR_COMBAT_CASTER_SOURCE);
         return;
     }
@@ -1953,10 +1947,9 @@ enc_trigger_file(
     status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_TRIGGER, -1, trigger, &record);
     if( status == EDITOR_HOST_BUSY )
         return 0;
-    if( status == EDITOR_HOST_OK && record.source_count > 0
-        && strncmp(record.sources[0].path, "server/scripts/", 15) == 0
-        && strlen(record.sources[0].path + 15) + 4 < EDITOR_DOC_KEY_MAX )
-        snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", record.sources[0].path + 15);
+    if( status == EDITOR_HOST_OK && record.source_count > 0 && Editor_WorldFileDocKey(record.sources[0].path)
+        && strlen(record.sources[0].path) + 4 < EDITOR_DOC_KEY_MAX )
+        snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", record.sources[0].path);
     Editor_HostCatalogRecordFree(&record);
     return 1;
 }
@@ -2485,7 +2478,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
         self->dropdown_template =
             ToriRSChrome_Dropdown(chrome, self->panel, "Template", templates, EDITOR_COMBAT_TEMPLATE_COUNT, 0);
     }
-    enc_tip(ui, self->dropdown_template, "caster copies osrs243/npc/scripts/dark_wizard.rs2's swing");
+    enc_tip(ui, self->dropdown_template, "caster copies " EDITOR_COMBAT_CASTER_SOURCE "'s swing");
     self->row_combat = ToriRSChrome_Label(chrome, self->panel, "");
     self->row_combat_file = ToriRSChrome_Label(chrome, self->panel, "");
     self->button_open_builder = ToriRSChrome_Button(chrome, self->panel, "Open in step builder");
