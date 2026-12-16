@@ -733,7 +733,11 @@ def step_tables(args, report: list[str]) -> None:
     # the encoder has dropped every send of it (it is past the client's varp
     # array), and at the band the server refuses it at boot. So `transmit=yes`
     # becomes `transmit=no`: the statement of what has always happened.
-    if planned and not args.write:
+    # The tables this step writes are `.names`, which the build no longer reads
+    # (one pack/<world>/<type>.pack per world, tools/world_tables.py): judge by
+    # what this step planned, and by the build's tables only on a tree with no
+    # `.alloc` left.
+    if planned:
         server_varps = {n for n, pinned in planned.get("varp", {}).items() if not pinned}
     else:
         rows = name_ids.name_ids(str(tree), "varp", repeats=True)

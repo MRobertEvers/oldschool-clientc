@@ -109,17 +109,15 @@ TABLE_OF = {"npc": "npc", "obj": "obj", "seq": "seq"}
 PACK_OF = {"model": "7_models.pack", "frame_archive": "0_animations.pack",
            "framemap": "1_skeletons.pack"}
 
-# The world's files that name the cohort: its three records, the shared skill
-# guide (UI metadata that may point at an admitted pouch), and the name
-# tables and index packs that list its rows.
+# The world's config files that name the cohort: its three records, the shared
+# skill guide (UI metadata that may point at an admitted pouch), and the index
+# packs that list its rows. (Its id tables are pack/torirs_extras/<type>.pack,
+# checked by the pins above.)
 EXPECTED_NAMING_FILES = {
     "summoning_cohort_dreadfowl.npc",
     "summoning_cohort_dreadfowl.obj",
     "summoning_cohort_dreadfowl.seq",
     "summoning_guide.dbrow",
-    "npc.pack",
-    "obj.pack",
-    "seq.pack",
     "0_animations.pack",
     "1_skeletons.pack",
     "7_models.pack",
