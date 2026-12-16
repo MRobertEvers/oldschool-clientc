@@ -11333,6 +11333,7 @@ test-torirspack-server: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test \
 		torirspack/test/torirspack_server_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		torirsserver/torirs_pack_inputs.c torirsserver/torirs_spawn_text.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_server_test
 

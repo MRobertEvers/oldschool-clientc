@@ -358,7 +358,7 @@ write_world(void)
     put("w/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n");
     put("w/32_server.pack", "0 = stamp\n1 = client_ids\n2 = fields\n3 = stat @ stat.pack\n");
     put("w/npc.compack", "0=hans\n1=man\n3=guard\n");
-    put("w/npc.server.compack", "; ours, server only\nbank_ghost\n");
+    put("w/npc.server.compack", "; ours, server only (an npc is always pinned)\n5=bank_ghost\n");
     put("w/stat.pack", "// skills\n0=attack\n3=hitpoints\n");
     /* the client output's bytes, for RSCache_PackFileSourceNew */
     put("src/2/npc/hans", "\x02\x10");
@@ -461,7 +461,7 @@ test_build(void)
     }
     CHECK(TorirsPack_ServerAddBand(server, "npc", 0, "hans", &g_reg, &r));
     /* A server-only record: a band, no body. */
-    CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+    CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
     RSCache_BandRecordReset(&d);
     RSCache_BandRecordSet(&d, band("hitpoints"), 10);
     CHECK(TorirsPack_ServerAddBand(server, "npc", -1, "default", &g_reg, &d));
@@ -476,7 +476,7 @@ test_build(void)
     if( files.count == 5 )
     {
         CHECK(files.ids[0] == 0 && files.ids[1] == 1 && files.ids[2] == 3);
-        CHECK(files.ids[3] == TORIRSPACK_DEFAULT_RECORD && files.ids[4] == 0x01000000u);
+        CHECK(files.ids[3] == 5 && files.ids[4] == TORIRSPACK_DEFAULT_RECORD);
         /* hans: body, then the section, then the trailer */
         CHECK(files.sizes[0] == sizeof(hans) + sizeof(k_sample_section) + 4);
         CHECK(memcmp(files.data[0], hans, sizeof(hans)) == 0);
@@ -487,11 +487,11 @@ test_build(void)
         CHECK(files.sizes[1] == 1 + 4 && files.data[1][0] == 0 && files.data[1][4] == 1);
         CHECK(files.sizes[2] == 2 + 4 && memcmp(files.data[2], guard, 2) == 0);
         /* [default]: no client section, then hitpoints 10 */
-        CHECK(files.sizes[3] == 12 + 4 && files.data[3][7] == 10);
-        CHECK(files.data[3][15] == 0);
+        CHECK(files.sizes[4] == 12 + 4 && files.data[4][7] == 10);
+        CHECK(files.data[4][15] == 0);
         /* the server-only record: no client section, then the section */
-        CHECK(files.sizes[4] == sizeof(k_sample_section) + 4);
-        CHECK(memcmp(files.data[4], k_sample_section, sizeof(k_sample_section)) == 0);
+        CHECK(files.sizes[3] == sizeof(k_sample_section) + 4);
+        CHECK(memcmp(files.data[3], k_sample_section, sizeof(k_sample_section)) == 0);
         for( int f = 0; f < files.count; f++ )
         {
             uint32_t client_size = 0;
@@ -582,7 +582,7 @@ test_build(void)
         CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
         TorirsPack_ServerFree(server);
         /* A name the tables list with no record refuses the build: the
-         * server-only bank_ghost (a bare line) stated by nothing... */
+         * server-only bank_ghost (listed by the server pack alone) stated by nothing... */
         server = TorirsPack_ServerNew(&l.config, output);
         CHECK(TorirsPack_ServerDeclare(server, "npc"));
         CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
@@ -598,7 +598,7 @@ test_build(void)
         CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
-        CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
         CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
         CHECK(strstr(err.message, "agree") != NULL);
         TorirsPack_ServerFree(server);
@@ -609,7 +609,7 @@ test_build(void)
         CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 3, "guard", guard, sizeof(guard)));
-        CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
         CHECK(TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
         TorirsPack_ServerFree(server);
     }
