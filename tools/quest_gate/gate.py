@@ -1445,7 +1445,7 @@ PLAYER_OP_TRIGGER_RE = re.compile(r"^(op|ap)(loc|npc|obj|held)")
 
 def rs2_blocks():
     """[(content-relative path, [(start line, kind, subject)], [lines])] for
-    every .rs2 under the content scripts, comments stripped like the sweep
+    every .rs2 the world's script list names, comments stripped like the sweep
     (read once per gate run)."""
     global _RS2_BLOCKS
     if _RS2_BLOCKS is not None:
@@ -1453,20 +1453,15 @@ def rs2_blocks():
     import helper_coverage as hc
     header = re.compile(r"^\[(\w+),([\w:]+)\]")
     out = []
-    for directory, dirnames, filenames in os.walk(hc.CONTENT_ROOT):
-        dirnames[:] = [d for d in dirnames if d != "selftest"]
-        for filename in sorted(filenames):
-            if not filename.endswith(".rs2"):
-                continue
-            path = os.path.join(directory, filename)
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                lines = [line.split("//", 1)[0] for line in handle.read().split("\n")]
-            blocks = []
-            for number, line in enumerate(lines, 1):
-                match = header.match(line)
-                if match:
-                    blocks.append((number, match.group(1), match.group(2)))
-            out.append((os.path.relpath(path, hc.CONTENT_ROOT), blocks, lines))
+    for rel in hc.world_files.scripts(hc.CONTENT_ROOT):
+        with open(os.path.join(hc.CONTENT_ROOT, rel), "r", encoding="utf-8", errors="replace") as handle:
+            lines = [line.split("//", 1)[0] for line in handle.read().split("\n")]
+        blocks = []
+        for number, line in enumerate(lines, 1):
+            match = header.match(line)
+            if match:
+                blocks.append((number, match.group(1), match.group(2)))
+        out.append((rel, blocks, lines))
     _RS2_BLOCKS = out
     return out
 
@@ -1608,7 +1603,8 @@ def cutscene_exemptions(name, rows, sites):
                             % (where, reason, ("guide step(s) %s with no PASS row" % ", ".join(named))
                                if named else "no guide step", ", ".join(sorted(guide_steps))))
             continue
-        content_prefix = "OSRS-Content/osrs-content/server/scripts/"
+        # A site's file is repository-relative; the script index is content-relative.
+        content_prefix = os.path.relpath(hc.CONTENT_ROOT, hc.REPO_ROOT).replace(os.sep, "/") + "/"
         site_rel = site["file"][len(content_prefix):] if site["file"].startswith(content_prefix) else site["file"]
         entries, unresolved = site_entry_triggers(site_rel, site["line"])
         on_route = ["[%s,%s] <- guide step %s" % (kind, subject, "/".join(sorted(set(route[subject]))))

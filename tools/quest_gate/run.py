@@ -120,6 +120,7 @@ QUEST_REV = os.environ.get("QUEST_REV", "osrs243")
 import build_support  # noqa: E402
 import ledger  # noqa: E402
 import pack_fingerprint  # noqa: E402
+import world_files  # noqa: E402  (the world's evidence folder and script pack)
 import lint_quest  # noqa: E402  (legs_layout: where a relay file's legs are)
 import quest_list  # noqa: E402
 
@@ -181,9 +182,8 @@ DEFAULT_FIXTURE = "fresh_lumbridge.ini"
 # so the shots a quest test took are versioned with the content they
 # photograph, and everything about one quest's evidence sits under one
 # directory (2026-09-23, selftest/quests/README.md).
-PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
-                           "osrs243",
-                           "selftest", "quests")
+PUBLISH_DIR = world_files.evidence("quests", content=os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content"),
+                                   world_name=QUEST_REV)
 # tools/raid_gate/run.py moves it (TORIRS_QUEST_PUBLISH_DIR, quest_list.py):
 # a raid room's evidence is kept under selftest/minigames/<raid>/<room>/play/.
 PUBLISH_DIR_OVERRIDDEN = quest_list.publish_dir_override(REPO_ROOT) is not None
@@ -559,12 +559,7 @@ CHECKPOINT_HEADER = "[checkpoint]"
 # The server script pack the embedded server boots on (ensure_scripts builds
 # it; a stale one is refused at boot). A checkpoint is only as good as the
 # scripts that wrote its varps.
-PACK_FILES = [
-    os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "build",
-                 "script.dat"),
-    os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "build",
-                 "script.idx"),
-]
+# Where the world's pack revconfig puts it (pack_fingerprint.pack_files).
 # The manifest keys compared for staleness, and what each one means when it
 # differs -- the refusal names the key in these words.
 STALE_KEYS = [
@@ -572,7 +567,7 @@ STALE_KEYS = [
     ("setup_hash", "the file's setup list changed"),
     ("bind_hash", "the file's bind field changed"),
     ("fixture", "the file's fixture changed"),
-    ("pack_hash", "the content pack (server/scripts/build/script.dat) changed"),
+    ("pack_hash", "the content pack (the world's script.dat) changed"),
     ("binary_id", "the engine binary changed"),
 ]
 CHECKPOINT_RUN_RE = re.compile(r"^(?P<id>.+)\.leg(?P<leg>\d+)$")
@@ -604,7 +599,7 @@ def text_sha256(text):
 
 def pack_hash():
     digest = hashlib.sha256()
-    for path in PACK_FILES:
+    for path in pack_fingerprint.pack_files():
         assert os.path.isfile(path), "no content pack at %s (make -C src torirsserver-scripts)" % path
         digest.update(os.path.basename(path).encode("utf-8"))
         digest.update(file_sha256(path).encode("utf-8"))

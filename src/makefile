@@ -4466,13 +4466,14 @@ define RS2012_REQUIRE_SRC_CACHE
 		echo "  Copy it there, or pass RS2012_SRC_CACHE=<dir>." >&2; exit 1; }
 endef
 
-# The bake reads and writes the torirs_extras world's folders
+# The bake reads and writes the torirs_extras world's files
 # (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"): its records and
-# index packs in configs/torirs_extras/, its assets in models/, sprites/ and
-# textures/torirs_extras/. The tool names those paths itself under --tree; this
-# is the one the recipe checks. Recursive `=` so TORIRSSERVER_CONTENT_DIR
-# (defined further down, and overridable) is expanded when a recipe runs.
-RS2012_WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/configs/torirs_extras
+# index packs, its assets in models/, sprites/ and textures/torirs_extras/. The
+# tool names those paths itself under --tree; the recipe checks the world is
+# there (its pack folder, pack/torirs_extras/). Recursive `=` so
+# TORIRSSERVER_CONTENT_DIR (defined further down, and overridable) is expanded
+# when a recipe runs.
+RS2012_WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/pack/torirs_extras
 
 # Both the source cache and the tree are usually supplied from outside, and on
 # Windows the usual mistake is a backslash path, which make's shell eats
@@ -4482,7 +4483,7 @@ define RS2012_REQUIRE_WORLD
 	@test -d "$(RS2012_WORLD_DIR)" || { \
 		echo "rs2012-bake: no torirs_extras world at $(RS2012_WORLD_DIR)" >&2; \
 		echo "  TORIRSSERVER_CONTENT_DIR=$(TORIRSSERVER_CONTENT_DIR)" >&2; \
-		echo "  is not a content tree carrying configs/torirs_extras." >&2; \
+		echo "  is not a content tree carrying the torirs_extras world (pack/torirs_extras/)." >&2; \
 		case '$(TORIRSSERVER_CONTENT_DIR)' in *\\*) \
 			echo "  (that path contains backslashes -- use forward slashes)" >&2;; esac; \
 		exit 1; }
@@ -5544,6 +5545,11 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 
 # The compiler is a superset: it links the VM sources so a test can compile a
 # script and immediately run it.
+#
+# SSC_TEST_DIR_SRC is SSC_CompileDir (ssc.h): a test's fixture folder compiled
+# whole. Tests only: the compiler compiles what a world's script.packsources
+# names and walks no folder for sources.
+SSC_TEST_DIR_SRC = serverscript/test/ssc_test_dir.c
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
 	serverscript/ssc_compile.c \
@@ -5644,8 +5650,9 @@ $(SSC_BIN): $(SSC_SRCS) $(SSC_MAIN_SRCS) $(wildcard serverscript/*.h) $(wildcard
 # Compiler end to end: each case writes real RuneScript, compiles it, loads it
 # back through the container and runs it on the VM. Bytecode that is structurally
 # valid but semantically wrong only shows up when it runs.
-test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c -lm
+test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c $(SSC_TEST_DIR_SRC)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c \
+		$(SSC_TEST_DIR_SRC) -lm
 	./$(OBJ_DIR)/ssc_test
 
 # 32-bit ids in the VM and compiler (docs/PACK_REVCONFIG.md): a var operand's
@@ -5653,9 +5660,9 @@ test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
 # one, the compiler's server-only varp operands, and table:column handles on a
 # server-only dbtable beside Jagex's packing on a client one. Synthetic, no
 # corpus. -lm: the VM's math ops (atan2, lround) need it on Linux.
-test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c
+test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c $(SSC_TEST_DIR_SRC)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_wide_ids_test $(TORIMEM_SRCS) $(SSC_SRCS) \
-		serverscript/test/ss_wide_ids_test.c -lm
+		serverscript/test/ss_wide_ids_test.c $(SSC_TEST_DIR_SRC) -lm
 	./$(OBJ_DIR)/ss_wide_ids_test $(OBJ_DIR)/ss_wide_ids_scratch
 
 # sscompile's scripts-as-blobs writer (ssc_build.h, SSC_BlobsWrite): what the
@@ -6490,7 +6497,7 @@ test-websession-browser:
 	  --test-latency-ms $(WEBSESSION_E2E_LATENCY) \
 	  --bin-dir src/$(OBJ_DIR) > $$out/service.log 2>&1 & echo $$! > $$out/service.pid ); sleep 2; \
 	WEBSESSION_URL=http://localhost:$(WEBSESSION_E2E_PORT)/ WEBSESSION_TOKEN=$$tok \
-	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-server/scripts/torirs/thistle/thistle_den/scripts/thistle_den.rs2} \
+	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-$$(grep -m1 '/thistle_den\.rs2$$' $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/torirs/script.packsources)} \
 	  node ../tools/web/websession_e2e.mjs $$out; rc=$$?; \
 	kill $$(cat $$out/service.pid) 2>/dev/null; exit $$rc
 
@@ -8570,8 +8577,10 @@ test-torirsserver-bank: torirsserver-bank
 # command line. A command-line assignment still wins over both.
 TORIRSSERVER_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
 # A world's own content is its pack revconfig (pack/<world>/,
-# docs/PACK_REVCONFIG.md): its configs/<world> and server/scripts/<world>
-# folders and its script.packsources lines. Nothing here names one.
+# docs/PACK_REVCONFIG.md): the files its lists (pack/<world>/*.packsources)
+# name, wherever they are. Nothing here names one, and nothing here spells
+# where a world's script pack goes: its pack revconfig's `[sources] scripts`
+# says (WORLD_SCRIPTS_DIR, below).
 #
 # `pack/` is the one symbol file per namespace (docs/CONTENT_PACK_PLAN.md Â§3).
 # `names/` is the layer it replaced and may not exist; sscompile skips a missing
@@ -8661,7 +8670,7 @@ check-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contra
 test-godwars-restart: torirsserver
 	@cd $(REPO_ROOT) && python3 tools/test_godwars_restart.py \
 		--server src/$(OBJ_DIR)/torirsserver \
-		--scripts OSRS-Content/osrs-content/server/scripts/build
+		--scripts $(TORIRSSERVER_SCRIPT_OUT)
 
 check-quest-combat-manifest:
 	@cd $(REPO_ROOT) && python3 tools/generate_quest_combat_manifest.py --check
@@ -8848,7 +8857,20 @@ test-poh-servants:
 # what pack/<rev>/script.packsources names (with dbtable.packsources and
 # varp.packsources beside it): nothing is walked. A world's scripts are its own build
 # (torirsserver-scripts-<world>, below).
-TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+#
+# Where a world's script pack is: its pack revconfig's `[sources] scripts`
+# (pack/<world>/pack_revconfig_<world>.ini, relative to that folder), read by
+# tools/server_scripts_stale.py --print-out; the place is never spelled here.
+# WORLD_SCRIPTS_DIR is the make function ($(call WORLD_SCRIPTS_DIR,<world>),
+# expanded when a recipe runs); SCRIPTS_PLACE is the command, for a recipe's
+# shell loop (`$$($(SCRIPTS_PLACE) $$w)`). A world with no such line stops
+# the build, naming the file.
+SCRIPTS_PLACE = $(if $(filter Windows_NT,$(OS)),python,python3) \
+	$(abspath $(REPO_ROOT))/tools/server_scripts_stale.py \
+	--tree $(abspath $(TORIRSSERVER_CONTENT_DIR)) --print-out --world
+WORLD_SCRIPTS_DIR = $(or $(shell $(SCRIPTS_PLACE) $(1)),$(error the $(1) script pack's place is not known: \
+	pack/$(1)/pack_revconfig_$(1).ini names no [sources] scripts))
+TORIRSSERVER_SCRIPT_OUT ?= $(call WORLD_SCRIPTS_DIR,$(OSRS_REV))
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
 # and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
@@ -9262,7 +9284,7 @@ test-torirsserver-coverage:
 # were authored on a branch where that was not yet true, which is why the merge
 # was textually clean and then failed at `_wordpack_pack, referenced from`.
 PARAM_TEST_SRCS = $(TORIRSSERVER_CORE_SRCS) net/jbase37.c net/wordpack.c net/chat_huffman.c \
-	serverscript/ssc_lex.c serverscript/ssc_symbols.c serverscript/ssc_compile.c
+	serverscript/ssc_lex.c serverscript/ssc_symbols.c serverscript/ssc_compile.c $(SSC_TEST_DIR_SRC)
 .PHONY: test-torirsserver-param
 test-torirsserver-param: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
@@ -9475,7 +9497,7 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # Defaults: the tree's own inputs and the pair `make -C src torirsserver-servcache`
 # writes, so the target runs from a clean checkout once that has.
 SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/server/pack \
-	$(SERVCACHE_OUT)/server $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
+	$(SERVCACHE_OUT)/server $(TORIRSSERVER_SCRIPT_OUT) \
 	$(SERVCACHE_OUT)/client $(abspath $(OBJ_DIR))/servcache_equal_scratch
 .PHONY: test-torirsserver-servcache
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
@@ -9669,7 +9691,7 @@ test-content: check-content-audits check-content-contracts test-content-register
 # be exactly as git left them: configs/ (the cache's member indexes and text
 # exports), pack/$(OSRS_REV)/*.pack (layer-0 name tables) and pack/$(OSRS_REV)/*.client
 # (explicit client claims). The allocator writes pack/<rev>/<ns>.alloc, the compiler writes
-# server/scripts/build, the band writes server/pack â and nothing else moves.
+# the world's script pack (TORIRSSERVER_SCRIPT_OUT), the band writes server/pack â and nothing else moves.
 # This is the gate that turns "server content stays out of the client cache"
 # from a design intent into a failure you can see, and it fails on the tree
 # this refactor started from (ss_allocate appended to the compacks).
@@ -10988,14 +11010,14 @@ $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/lib
 SERVCACHE_NAME ?= $(OSRS_REV)
 SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
 # The live world (docs/PACK_REVCONFIG.md, "The torirs world"): the 243 cache
-# with the world's own records (configs/torirs) and files (<kind>/torirs) over
-# it, on the 243 wire; its pair is what build_package.py ships.
+# with the world's own records and files (<kind>/torirs; what its lists name)
+# over it, on the 243 wire; its pair is what build_package.py ships.
 SERVCACHE_WORLD_NAME ?= torirs
 SERVCACHE_WORLD_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_WORLD_NAME)
 # The extras world (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"):
 # torirs plus Summoning, the Queen Black Dragon and Tormented Demons, and the
-# Ancient Curses, each the world's own folders (configs/torirs_extras,
-# server/scripts/torirs_extras, <kind>/torirs_extras). Never the live world.
+# Ancient Curses, each the world's own files (the ones its lists name, and
+# <kind>/torirs_extras). Never the live world.
 SERVCACHE_EXTRAS_NAME ?= torirs_extras
 SERVCACHE_EXTRAS_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_EXTRAS_NAME)
 PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
@@ -11009,8 +11031,8 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 #   torirsserver-servcache         pack/osrs243: the 243 cache and nothing else,
 #                                  byte for byte.
 #   torirsserver-servcache-torirs  pack/torirs: the live world, the 243 cache
-#                                  plus exactly configs/torirs and the files
-#                                  under <kind>/torirs its pack lines name.
+#                                  plus exactly the records its lists and the
+#                                  files under <kind>/torirs its pack lines name.
 #
 # Neither reads a base cache: both are --exact, every group restated from
 # pack/osrs243/*.groups (the torirs layout reads them through `statements`).
@@ -11052,15 +11074,15 @@ test-client-ids: torirspack-lib
 # targets, and no world is named here:
 #   pack-revconfig-<name>            regenerate pack/<name>/ (then commit it)
 #   torirsserver-scripts-<name>      compile pack/<name>/script.packsources into
-#                                    server/scripts/build_<name>
+#                                    the world's script pack (its pack
+#                                    revconfig's `[sources] scripts`)
 #   torirsserver-servcache-<name>    the world's pair into build/servcache/<name>
 # What differs between worlds is read from the world's own files by
 # tools/revconfig_new.py (`make-args`): the revision (its pack revconfig's
-# `[sources] rev`: the wire, and the names its scripts compile against) and
-# the world's config roots in order (the `configs/<x>` roots of `[sources]
-# configs` after the revision's: torirs is configs/torirs, torirs_extras
-# configs/torirs then configs/torirs_extras). tools/revconfig_new.py new and
-# new-from make a world (with its pack revconfig).
+# `[sources] rev`: the wire) and the names its scripts compile against (its
+# own pack folder, pack/<world>/: its id tables restate every name it packs).
+# tools/revconfig_new.py new and new-from make a world (with its pack
+# revconfig).
 WORLD_ARGS = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
 	--content $(abspath $(TORIRSSERVER_CONTENT_DIR)) make-args
 WORLD_LIST = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
@@ -11076,17 +11098,18 @@ SERVCACHE_ABOUT_torirs_extras = the EXTRAS WORLD: torirs plus Summoning, QBD/Tor
 # world root's (configs/<x>/: its .names, which the last root restates whole,
 # and its stat.pack and index packs).
 # WORLD_SCRIPTS_OUT: where they are compiled (and sscompile's ssc.state kept).
-# Unset: server/scripts/build_<name> in the tree, the place the committed
-# pack/<name>/ layout names. An editor session compiles into its own folder
+# Unset: the place the committed pack/<name>/ layout names (its `[sources]
+# scripts`, WORLD_SCRIPTS_DIR). An editor session compiles into its own folder
 # (maped-world-pair) and tells torirspack and the server where
 # (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR), so its tree holds no build output.
 WORLD_SCRIPTS_OUT ?=
 torirsserver-scripts-%: sscompile
 	@packs="$$($(WORLD_ARGS) $* scripts)" || exit 1; \
-	mkdir -p $(or $(WORLD_SCRIPTS_OUT),$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$*) && set -x && \
+	out="$(or $(WORLD_SCRIPTS_OUT),$(call WORLD_SCRIPTS_DIR,$*))" && \
+	mkdir -p "$$out" && set -x && \
 	$(abspath $(SSC_BIN)) \
 		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$*/script.packsources \
-		--out $(or $(WORLD_SCRIPTS_OUT),$(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$*) \
+		--out "$$out" \
 		$$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
 # Every script source the boot would find under a compiled pack's roots is an
@@ -11100,10 +11123,11 @@ check-script-pack-inputs:
 	@worlds="$$($(WORLD_LIST))" || exit 1; manifests=; \
 	for w in $$worlds; do \
 		$(MAKE) --no-print-directory torirsserver-scripts-$$w || exit 1; \
-		manifests="$$manifests $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$$w/pack.manifest"; \
+		out="$$($(SCRIPTS_PLACE) $$w)" || exit 1; \
+		manifests="$$manifests $$out/pack.manifest"; \
 	done; set -x; \
 	python3 $(REPO_ROOT)/tools/check_script_pack_inputs.py $(TORIRSSERVER_CONTENT_DIR) \
-		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/pack.manifest $$manifests
+		$(TORIRSSERVER_SCRIPT_OUT)/pack.manifest $$manifests
 
 # A world's pair, built from its COMMITTED pack revconfig with --exact (no base
 # cache) and stamp-checked. The live world's build compiles and checks the
@@ -11137,14 +11161,17 @@ torirsserver-servcache-%:
 
 # The committed layouts, regenerated (then commit what changed). Each is the
 # generator with every argument that reproduces the committed files byte for
-# byte; the check runs the same with --check and writes nothing.
+# byte; the check runs the same with --check and writes nothing. `--scripts`
+# is the place the committed layout already names (its `[sources] scripts`):
+# a regeneration keeps it; a new world's is chosen by tools/revconfig_new.py.
 PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(call WORLD_SCRIPTS_DIR,$(OSRS_REV))
 # A world's (any world; see "Any world" above): the fixed half here, the
 # derived half (--wire, each --world, --wide) from `make-args <world> pack`.
+# $(2) is the world's script pack place (a recipe's shell names the world).
 PACK_REVCONFIG_WORLD_ARGS = --name $(1) --pure --base $(TORIRSSERVER_CACHE_BASE) \
 	--client-revconfig $(REPO_ROOT)/revconfig/$(1)/client_revconfig_$(1).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(1)
+	--scripts $(2)
 PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
 .PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-osrs1 check-pack-revconfigs
 pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-osrs1
@@ -11154,7 +11181,7 @@ pack-revconfig-$(OSRS_REV):
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
 pack-revconfig-%:
 	@args="$$($(WORLD_ARGS) $* pack)" || exit 1; set -x; \
-	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$*) $$args --force
+	$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$*,$(call WORLD_SCRIPTS_DIR,$*)) $$args --force
 pack-revconfig-osrs1:
 	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
 # The pure layouts are held to the base cache, and the OS1 one is read from its
@@ -11167,7 +11194,8 @@ check-pack-revconfigs:
 		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check || exit 1; \
 		for w in $$worlds; do \
 			args="$$($(WORLD_ARGS) $$w pack)" || exit 1; \
-			$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$$w) $$args --check || exit 1; \
+			scripts="$$($(SCRIPTS_PLACE) $$w)" || exit 1; \
+			$(PACK_REVCONFIG_INIT) $(call PACK_REVCONFIG_WORLD_ARGS,$$w,$$scripts) $$args --check || exit 1; \
 		done; \
 	else echo "check-pack-revconfigs: pack/$(OSRS_REV) and its worlds not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
 	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
@@ -11184,7 +11212,8 @@ check-pack-revconfigs:
 # is how those files are regenerated from the cache, and says "unchanged" on a
 # tree that is at the committed state. In order: the scripts
 # pack/$(WORLD)/script.packsources lists, compiled against the revision's names
-# into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
+# into the world's script pack (its pack revconfig's `[sources] scripts`,
+# WORLD_SCRIPTS_DIR); `torirspack build` of the COMMITTED
 # pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
 # check-pack-revconfigs holds it to the generator) with --exact: no base
 # cache, the client packed from the tree alone and equal to cache.$(WORLD)
@@ -11199,17 +11228,15 @@ WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
 WORLD_SOURCES = $(WORLD_PACK)/script.packsources
-# world.ini's `[sources] scripts` (sscompile's output), read when the recipe
-# runs. The world's names are its own pack folder's id tables.
-WORLD_INI_READ = python3 -c 'import configparser,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(c["sources"]["scripts"])' $(WORLD_PACK)/world.ini
+# The world's names are its own pack folder's id tables.
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
 	@$(WORLD_FILES_CHECK) $(WORLD)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
-		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
-		mkdir -p $$scripts && cd $(WORLD_TREE) && \
-		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
+		scripts="$(call WORLD_SCRIPTS_DIR,$(WORLD))" && \
+		mkdir -p "$$scripts" && cd $(WORLD_TREE) && \
+		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out "$$scripts" \
 			--pack pack/$(WORLD) --content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)

@@ -42,6 +42,7 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import content_layout  # noqa: E402  (tools/content_layout.py; helper_coverage puts tools/ on the path)
 
 FIXTURE = """\
 // a fixture quest
@@ -80,6 +81,32 @@ p_telejump(0_50_50_10_10);
 FAILED = []
 
 
+def write_tree(content):
+    """A content tree of one world (osrs243) on the new layout: the fixture
+    script and one record of each kind content_index reads, each named by
+    the world's list (helper_coverage finds files only through the lists)."""
+    files = {
+        content_layout.home("quests/quest_fixture", "osrs243", "fixture.rs2"): FIXTURE,
+        content_layout.home("quests/quest_fixture", "osrs243", "fixture.loc"): "[door_left]\nname=Door\n",
+        content_layout.home("quests/quest_fixture", "osrs243", "fixture.npc"): "[academic_01]\nname=Academic\n",
+        content_layout.home("quests/quest_fixture", "osrs243", "fixture.obj"): "[fixture_obj]\nname=Thing\n",
+    }
+    lists = {"script": [], "loc": [], "npc": [], "obj": []}
+    for rel, text in files.items():
+        path = os.path.join(content, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        lists["script" if rel.endswith(".rs2") else rel.rsplit(".", 1)[1]].append(rel)
+    os.makedirs(os.path.join(content, "pack", "osrs243"))
+    with open(os.path.join(content, "meta.ini"), "w", encoding="utf-8") as handle:
+        handle.write("[cache]\nrev_name = osrs243\n")
+    for kind, rels in lists.items():
+        with open(os.path.join(content, "pack", "osrs243", kind + ".packsources"), "w", encoding="utf-8") as handle:
+            handle.write("".join(rel + "\n" for rel in rels))
+    return lists["script"][0]
+
+
 def check(name, condition, detail=""):
     print("%-14s %s%s" % (name, "ok" if condition else "FAIL", "" if condition else "  " + detail))
     if not condition:
@@ -113,11 +140,8 @@ def main():
     check("empty_last", not "".join(trailing).strip(), repr(trailing))
 
     with tempfile.TemporaryDirectory() as scratch:
-        root = os.path.join(scratch, "server", "scripts")
-        os.makedirs(os.path.join(root, "osrs243", "quests", "quest_fixture"))
-        rel = os.path.join("quests", "quest_fixture", "fixture.rs2")
-        with open(os.path.join(root, rel), "w", encoding="utf-8") as handle:
-            handle.write(FIXTURE)
+        root = os.path.join(scratch, "osrs-content")
+        rel = write_tree(root)
         reset(root)
         try:
             check("reaches_first",
@@ -130,9 +154,9 @@ def main():
         finally:
             reset(real_root)
 
-    eaa = os.path.join("quests", "quest_ethicallyacquiredantiquities", "scripts",
-                       "ethicallyacquiredantiquities.rs2")
-    if not os.path.isfile(os.path.join(real_root, eaa)):
+    eaa = (helper_coverage.world_files.find("ethicallyacquiredantiquities.rs2", content=real_root)
+           if os.path.isfile(os.path.join(real_root, "meta.ini")) else None)
+    if eaa is None:
         print("%-14s skipped (no OSRS-Content checkout)" % "eaa_live")
     else:
         with open(os.path.join(real_root, eaa), "r", encoding="utf-8") as handle:

@@ -28,7 +28,6 @@
 #include "ssc_lex.h"
 #include "ssvm_provider.h"
 
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -4410,124 +4409,20 @@ compare_paths(const void* a, const void* b)
     return strcmp(*(const char* const*)a, *(const char* const*)b);
 }
 
-/**
- * Is `path` this exclusion, or inside it?
- *
- * Compared as whole path components, so excluding `.../cooking` cannot also
- * take `.../cooking_extra` with it.
- */
-static int
-path_is_within(const char* path, const char* prefix)
-{
-    size_t length = strlen(prefix);
-
-    while( length > 0 && prefix[length - 1] == '/' )
-        length--;
-    if( strncmp(path, prefix, length) != 0 )
-        return 0;
-    return path[length] == '\0' || path[length] == '/';
-}
-
-/* An exclusion that names one script: the official file a world's `--sources`
- * list replaces with its own copy (`<official> -> <copy>`, ssc_main.c). A
- * folder exclusion stops the walk before it gets here. */
-static int
-path_excluded(
-    const char* path,
-    const char* const* excludes,
-    int exclude_count)
-{
-    for( int i = 0; i < exclude_count; i++ )
-    {
-        if( strcmp(path, excludes[i]) == 0 )
-            return 1;
-    }
-    return 0;
-}
-
-/** Collect every `.rs2` under `dir`, recursively, minus the excluded subtrees. */
-static int
-collect_sources(
-    const char* dir,
-    const char* const* excludes,
-    int exclude_count,
-    char*** out_paths,
-    int* out_count,
-    int* out_capacity)
-{
-    DIR* handle;
-    struct dirent* entry;
-    int i;
-
-    for( i = 0; i < exclude_count; i++ )
-    {
-        if( path_is_within(dir, excludes[i]) )
-            return 0;
-    }
-
-    handle = opendir(dir);
-    if( !handle )
-        return 0;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        struct stat info;
-        size_t length;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &info) != 0 )
-            continue;
-
-        if( S_ISDIR(info.st_mode) )
-        {
-            if( ssc_revision_dir(path) )
-                continue;
-            collect_sources(path, excludes, exclude_count, out_paths, out_count, out_capacity);
-            continue;
-        }
-
-        length = strlen(entry->d_name);
-        if( length < 4 || strcmp(entry->d_name + length - 4, ".rs2") != 0 )
-            continue;
-        if( path_excluded(path, excludes, exclude_count) )
-            continue;
-
-        if( *out_count == *out_capacity )
-        {
-            int capacity = *out_capacity ? *out_capacity * 2 : 64;
-            char** grown = (char**)ToriMem_Realloc(
-                ToriMem_Compiler(), *out_paths, (size_t)capacity * sizeof(char*));
-
-            *out_paths = grown;
-            *out_capacity = capacity;
-        }
-        (*out_paths)[(*out_count)++] = ToriMem_Strdup(ToriMem_Compiler(), path);
-    }
-    closedir(handle);
-    return 1;
-}
-
 int
-SSC_CompileRoots(
+SSC_CompileFiles(
     struct SSC_Compiler* compiler,
-    const struct SSC_SourceRoot* roots,
-    int root_count,
-    const char* const* excludes,
-    int exclude_count,
+    const char* const* paths,
+    int count,
     struct SSC_Diag* diag)
 {
-    char** sources = NULL;
-    int source_count = 0;
-    int source_capacity = 0;
+    char** sources;
     int ok = 1;
     int i;
 
     assert(compiler);
-    assert(roots);
-    assert(root_count > 0);
+    assert(paths);
+    assert(count > 0);
 
     /* SSC_Declare runs before SSC_CompileFile ever sets compiler->diag, but
      * both go through fail(), which only writes compiler->diag when it is
@@ -4535,70 +4430,29 @@ SSC_CompileRoots(
      * drops its message and the caller sees an empty diagnostic. */
     compiler->diag = diag;
 
-    for( i = 0; i < root_count; i++ )
-    {
-        /*
-         * An exclusion subtracts a subtree from the roots that *contain* it; it
-         * never cancels a root of its own.
-         *
-         * Every other root is an exclusion too, and that is not a convenience:
-         * a world's own folder (server/scripts/torirs/) lives *inside* the
-         * tree's `server/scripts/`, so without this it is walked twice — once by the root that
-         * contains it and once as itself — and every name in it is a duplicate
-         * declaration. Deriving it here rather than asking each caller to
-         * subtract its own roots is what keeps that from being a footgun with
-         * one correct spelling and several plausible wrong ones.
-         */
-        const char* kept[128];
-        int kept_count = 0;
-        int j;
-
-        assert(roots[i].dir);
-        for( j = 0; j < exclude_count + root_count; j++ )
-        {
-            const char* exclusion =
-                j < exclude_count ? excludes[j] : roots[j - exclude_count].dir;
-
-            if( path_is_within(roots[i].dir, exclusion) )
-                continue;
-            /* Dropping one silently is a subtree that quietly compiles back
-             * into the pack — abort instead. */
-            assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
-            kept[kept_count++] = exclusion;
-        }
-        collect_sources(roots[i].dir, kept, kept_count, &sources, &source_count,
-                        &source_capacity);
-    }
     /* Sorted so script ids are stable across machines — the container indexes
-     * by id, and a gosub compiled today must still resolve tomorrow. Sorted
-     * across roots rather than per root, so which root a file arrived through
-     * cannot move it. */
-    qsort(sources, (size_t)source_count, sizeof(char*), compare_paths);
+     * by id, and a gosub compiled today must still resolve tomorrow. The
+     * incremental build (ssc_build.c) numbers a list from nothing in the same
+     * order. */
+    sources = (char**)ToriMem_Calloc(ToriMem_Compiler(), (size_t)count, sizeof(char*));
+    assert(sources);
+    for( i = 0; i < count; i++ )
+    {
+        assert(paths[i]);
+        sources[i] = ToriMem_Strdup(ToriMem_Compiler(), paths[i]);
+        assert(sources[i]);
+    }
+    qsort(sources, (size_t)count, sizeof(char*), compare_paths);
 
-    for( i = 0; i < source_count && ok; i++ )
+    for( i = 0; i < count && ok; i++ )
         ok = SSC_Declare(compiler, sources[i], diag);
-    for( i = 0; i < source_count && ok; i++ )
+    for( i = 0; i < count && ok; i++ )
         ok = SSC_CompileFile(compiler, sources[i], diag);
 
-    for( i = 0; i < source_count; i++ )
+    for( i = 0; i < count; i++ )
         ToriMem_Free(ToriMem_Compiler(), sources[i]);
     ToriMem_Free(ToriMem_Compiler(), sources);
     return ok;
-}
-
-int
-SSC_CompileDir(
-    struct SSC_Compiler* compiler,
-    const char* dir,
-    struct SSC_Diag* diag)
-{
-    struct SSC_SourceRoot root;
-
-    assert(compiler);
-    assert(dir);
-
-    root.dir = dir;
-    return SSC_CompileRoots(compiler, &root, 1, NULL, 0, diag);
 }
 
 /* ------------------------------------------------------------------ */

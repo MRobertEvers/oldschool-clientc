@@ -40,17 +40,27 @@ def build_fixture(root: Path, now: float) -> tuple[Path, Path, Path]:
 
     old = now - 100
     tree = root / "content"
-    put(tree / "configs/osrs243/all.npc", "[maiden]\n", mtime=old)
+    put(tree / "meta.ini", "[cache]\nrev_name = osrs243\n", mtime=old)
+    # The world's lists name every record file it packs and the scripts it
+    # compiles; nothing else is read for its records.
+    put(tree / "pack/osrs243/npc.packsources",
+        "scripts/_records/osrs243/all.npc\nscripts/minigames/minigame_tob/osrs243/tob.npc\n", mtime=old)
+    put(tree / "pack/osrs243/script.packsources",
+        "scripts/minigames/minigame_tob/osrs243/tob_maiden.rs2\n", mtime=old)
+    put(tree / "scripts/_records/osrs243/all.npc", "[maiden]\n", mtime=old)
     put(tree / "pack/osrs243/npc.pack", "0=maiden\n", mtime=old)
     put(tree / "fields/npc.ini", "hitpoints=1\n", mtime=old)
     put(tree / "models/rs_model_1.ob3", mtime=old)
     put(tree / "interfaces/161/0.ifb", mtime=old)
-    # A config authored beside the scripts that use it -- rank 1 of cachepack's
-    # two config roots -- and the .rs2 sources it sits among.
-    put(tree / "server/scripts/minigame_tob/configs/tob.npc", "[maiden]\n", mtime=old)
-    put(tree / "server/scripts/minigame_tob/scripts/tob_maiden.rs2", mtime=old)
+    put(tree / "clientscripts/osrs243/a.cs2", mtime=old)
+    # A config authored beside the scripts that use it, and the .rs2 sources
+    # it sits among.
+    put(tree / "scripts/minigames/minigame_tob/osrs243/tob.npc", "[maiden]\n", mtime=old)
+    put(tree / "scripts/minigames/minigame_tob/osrs243/tob_maiden.rs2", mtime=old)
+    # A record file no list names: not an input.
+    put(tree / "scripts/minigames/minigame_tob/osrs243/unlisted.npc", "[x]\n", mtime=old)
     # sscompile's output, rewritten on every launch.
-    put(tree / "server/scripts/build/script.dat", mtime=old)
+    put(tree / "build/scripts/osrs243/script.dat", mtime=old)
 
     base = root / "cache.base"
     put(base / "main_file_cache.dat2", mtime=old)
@@ -101,8 +111,10 @@ def main() -> int:
         del os.environ["TORIRS_FORCE_CACHE_BAKE"]
 
         for label, member in (
-            ("exported config", "configs/osrs243/all.npc"),
-            ("authored config beside its scripts", "server/scripts/minigame_tob/configs/tob.npc"),
+            ("listed record", "scripts/_records/osrs243/all.npc"),
+            ("authored config beside its scripts", "scripts/minigames/minigame_tob/osrs243/tob.npc"),
+            ("npc list", "pack/osrs243/npc.packsources"),
+            ("clientscript", "clientscripts/osrs243/a.cs2"),
             ("name table", "pack/osrs243/npc.pack"),
             ("field register", "fields/npc.ini"),
             ("asset payload", "models/rs_model_1.ob3"),
@@ -119,8 +131,9 @@ def main() -> int:
         # rewritten by every launch -- either one, unfiltered, would rebake
         # 440 MB on every keystroke and never settle.
         for label, member in (
-            ("server script source", "server/scripts/minigame_tob/scripts/tob_maiden.rs2"),
-            ("compiled script pack", "server/scripts/build/script.dat"),
+            ("server script source", "scripts/minigames/minigame_tob/osrs243/tob_maiden.rs2"),
+            ("compiled script pack", "build/scripts/osrs243/script.dat"),
+            ("record no list names", "scripts/minigames/minigame_tob/osrs243/unlisted.npc"),
         ):
             path = tree / member
             os.utime(path, (now + 10, now + 10))
@@ -142,6 +155,11 @@ def main() -> int:
         # A --tree that is not a content tree cannot be answered, and "nothing
         # changed" is the one answer that must never be invented.
         check("no content tree", run(tool, root / "nowhere", baked, base), tool.ERROR, failures)
+
+        # A record a list names that is not there: the bake fails loudly, so
+        # the predicate must not call the cache current.
+        (tree / "scripts/minigames/minigame_tob/osrs243/tob.npc").unlink()
+        check("listed record missing", run(tool, tree, baked, base), tool.STALE, failures)
 
     if failures:
         print(f"test_content_cache_stale: FAIL ({len(failures)})")

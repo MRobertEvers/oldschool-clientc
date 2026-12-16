@@ -26,9 +26,9 @@
 #
 # How to read the result
 # ----------------------
-# Traversal is alphabetical. `minigames/minigame_cox` therefore compiles before
-# `quests/`, and an error first reported outside minigame_cox means the CoX
-# files passed. Do not take that on faith — run with `--selftest`, which appends
+# The list is compiled in path order. `minigames/minigame_cox` therefore
+# compiles before `quests/`, and an error first reported outside minigame_cox
+# means the CoX files passed. Do not take that on faith — run with `--selftest`, which appends
 # a deliberately broken proc to a CoX file and checks the compiler reports it.
 # A gate that cannot fail is not a gate.
 #
@@ -56,13 +56,17 @@ SSC="$ROOT/src/build_opt/sscompile"
 echo "staging an isolated tree in $WORK"
 rm -rf "$ISO"
 mkdir -p "$ISO" "$OUT"
-# Only `server` and `interfaces` are needed. Copying the whole content dir would
-# be 1.9G of maps and models for no benefit; components come from `interfaces`,
-# which is why pointing --src at a bare scripts copy drops 26,951 components to
-# 351 and produces a cascade of bogus "not a symbol" errors.
-cp -R "$CONTENT/server" "$ISO/"
-cp -R "$CONTENT/interfaces" "$ISO/"
-cp -R "$CONTENT/pack" "$ISO/"
+# What the world is: every file its lists name (pack/<rev>/*.packsources: the
+# scripts, the constants, the records, the spawns), wherever each file is.
+# Nothing else is copied: copying the whole content dir would be 1.9G of maps
+# and models for no benefit. Components come from `interfaces`, which is why a
+# copy without it drops 26,951 components to 351 and produces a cascade of
+# bogus "not a symbol" errors; the names come from `pack/`.
+INPUTS="$WORK/inputs"
+cat "$CONTENT/pack/$REV/"*.packsources | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
+    | grep -v -e '^$' -e '^//' -e '^;' -e '^#' | sort -u > "$INPUTS"
+(cd "$CONTENT" && tar cf - -T "$INPUTS" meta.ini interfaces pack) | (cd "$ISO" && tar xf -)
+LIST="$ISO/pack/$REV/script.packsources"
 
 # Files the CoX work owns but which live OUTSIDE the package. Reverting these
 # would silently drop the change under test: the points hook lives in the shared
@@ -71,32 +75,43 @@ cp -R "$CONTENT/pack" "$ISO/"
 # with any CoX edit made outside minigame_cox/.
 KEEP='minigame_cox|skill_combat/npc_combat\.rs2'
 
+# Every other session's in-flight edit of a file the world's lists name goes
+# back to HEAD; a new file one of them added is dropped from the copy and from
+# the copy's lists.
 reverted=0
-for f in $(git -C "$CONTENT" diff --name-only HEAD | grep 'server/scripts/' || true); do
+for f in $(git -C "$CONTENT" diff --name-only HEAD || true); do
     rel=${f#osrs-content/}
+    grep -Fxq "$rel" "$INPUTS" || continue
     echo "$rel" | grep -Eq "$KEEP" && continue
-    [ -e "$ISO/$rel" ] || continue
-    git -C "$CONTENT" show "HEAD:$f" > "$ISO/$rel" 2>/dev/null && reverted=$((reverted + 1))
+    # Through a temporary: a file HEAD does not have must not be emptied.
+    git -C "$CONTENT" show "HEAD:$f" > "$WORK/head.tmp" 2>/dev/null || continue
+    mv "$WORK/head.tmp" "$ISO/$rel" && reverted=$((reverted + 1))
 done
 removed=0
-for f in $(git -C "$CONTENT" ls-files --others --exclude-standard | grep 'server/scripts/' || true); do
+for f in $(git -C "$CONTENT" ls-files --others --exclude-standard || true); do
     rel=${f#osrs-content/}
+    grep -Fxq "$rel" "$INPUTS" || continue
     echo "$rel" | grep -Eq "$KEEP" && continue
-    [ -e "$ISO/$rel" ] || continue
-    rm -f "$ISO/$rel" && removed=$((removed + 1))
+    rm -f "$ISO/$rel"
+    for list in "$ISO/pack/$REV/"*.packsources; do
+        grep -Fxv "$rel" "$list" > "$list.tmp" || true
+        mv "$list.tmp" "$list"
+    done
+    removed=$((removed + 1))
 done
 echo "reverted $reverted in-flight script(s), removed $removed untracked"
 
 # --content-root is the isolated tree; --pack is its own `pack/<rev>/`, whose
 # id tables are every name it compiles against.
 compile() {
-    "$SSC" --src "$ISO/server/scripts" --out "$OUT" \
+    "$SSC" --sources "$LIST" --out "$OUT" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" 2>&1 | sed "s|$ISO/server/scripts/||"
+        --pack "$ISO/pack/$REV" 2>&1 | sed "s|$ISO/||"
 }
 
 if [ "$1" = "--selftest" ]; then
-    target="$ISO/server/scripts/$PKG/scripts/cox_tekton.rs2"
+    target="$ISO/$(grep "$PKG/.*cox_tekton\.rs2\$" "$INPUTS" | head -1)"
+    [ -f "$target" ] || { echo "FAIL: the $REV lists name no $PKG cox_tekton.rs2" >&2; exit 1; }
     cp "$target" "$WORK/selftest.bak"
     printf '\n[proc,cox_selftest_deliberate_break]\n~this_proc_does_not_exist;\n' >> "$target"
     echo "--- selftest: with a deliberate error in $PKG ---"

@@ -80,6 +80,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 import questhelper_extract as qhe  # noqa: E402  (reused, not copied)
+sys.path.append(str(HERE))
+import world_files  # noqa: E402  (the world's files, by its lists)
 
 DEFAULT_QH = qhe.DEFAULT_QH
 DEFAULT_CONTENT = qhe.DEFAULT_CONTENT
@@ -370,17 +372,20 @@ def match_inventory_row(helper_name: str, inventory: list[dict]) -> dict | None:
 
 
 def load_constants(dir_name: str) -> dict[str, int]:
-    """`^name = <int>` lines from the quest's own configs/<dir>.constant --
+    """`^name = <int>` lines from the quest's own <dir>.constant (the one the
+    world's script list names in the quest's feature, quests/<dir>) --
     a coord/string-valued constant (`^cook_coord = 0_50_50_6_14`) is skipped,
     not stringified, because quest.bind's constants table is documented as
     plain integers (quest.lua's own banner) and a coord literal there would
     silently make quest.expect_stage compare a stage varp against a tile
     encoding."""
-    path = REPO / "OSRS-Content" / "osrs-content" / "server" / "scripts" \
-        / "quests" / dir_name / "configs" / f"{dir_name}.constant"
     values: dict[str, int] = {}
-    if not path.is_file():
+    named = [rel for rel in world_files.scripts(exts=(".constant",))
+             if world_files.in_feature(rel, "quests/" + dir_name)
+             and rel.rsplit("/", 1)[-1] == f"{dir_name}.constant"]
+    if len(named) != 1:
         return values
+    path = Path(world_files.CONTENT) / named[0]
     for line in path.read_text(errors="replace").splitlines():
         m = re.match(r"^\^([A-Za-z0-9_]+)\s*=\s*(-?\d+)\s*$", line.strip())
         if m:
@@ -777,8 +782,14 @@ def resolve_quest_prereq(token: str, inventory: list[dict]) -> str | None:
     return row["dir"] if row else None
 
 
-QUEST_CHEAT_RS2 = (Path(__file__).resolve().parents[2] / "OSRS-Content" / "osrs-content" / "server"
-                   / "scripts" / "osrs243" / "quests" / "scripts" / "quest_cheat.rs2")
+
+
+def quest_cheat_rs2() -> Path | None:
+    """quest_cheat.rs2, as the world's script list names it; None when no
+    line (or several) does."""
+    rel = world_files.find("quest_cheat.rs2")
+    return Path(world_files.CONTENT) / rel if rel else None
+
 _CHEAT_ARM_RE = re.compile(r"if\s*\(\s*\$row\s*=\s*(\w+)\s*\)\s*\{\s*if\s*\(\s*(%\w+)\s*>=")
 _COMPLETE_REWARDS_RE = re.compile(r"~quest_complete_rewards\(\s*((?:mini)?quest_\w+)")
 
@@ -791,8 +802,11 @@ def cheat_row_for(prereq_dir: str, inventory: list[dict]) -> str:
     varp names the row. Falls back to the dir when no arm exists (the cheat
     then answers no_row and setup fails loudly, which is the honest result)."""
     varp = next((r["varp"] for r in inventory if r["dir"] == prereq_dir), "")
+    cheat = quest_cheat_rs2()
+    if cheat is None:
+        return prereq_dir
     try:
-        text = QUEST_CHEAT_RS2.read_text(encoding="utf-8")
+        text = cheat.read_text(encoding="utf-8")
     except OSError:
         return prereq_dir
     rows = [row for row, var in _CHEAT_ARM_RE.findall(text) if var == varp]
@@ -801,11 +815,12 @@ def cheat_row_for(prereq_dir: str, inventory: list[dict]) -> str:
     # The inventory's varp column is not always the completion carrier
     # (quest_chompybird lists %chompybird_kills), so fall back to the row the
     # quest's own completion site pays out: `~quest_complete_rewards(<row>, ...)`
-    # in its folder. Still the ROW name, armed or not -- an unarmed row makes
+    # in its feature's scripts (quests/<dir>, as the world's script list names
+    # them). Still the ROW name, armed or not -- an unarmed row makes
     # ::complete answer "no arm", which names the real gap.
-    quest_root = QUEST_CHEAT_RS2.parents[1] / prereq_dir
     paid = set()
-    for rs2 in quest_root.rglob("*.rs2"):
+    for rs2 in [Path(world_files.CONTENT) / rel for rel in world_files.scripts()
+                if world_files.in_feature(rel, "quests/" + prereq_dir)]:
         try:
             paid.update(_COMPLETE_REWARDS_RE.findall(rs2.read_text(encoding="utf-8", errors="replace")))
         except OSError:
@@ -916,7 +931,7 @@ def _chebyshev(a: tuple[int, int], b: tuple[int, int]) -> int:
 # npc; it says nothing about where THIS content pack spawns it, and the two
 # disagree often enough (romeojuliet's father_lawrence/apothecary, 2026-09-19
 # review) that a goto built from the WorldPoint alone lands the player in an
-# empty scene. Every *.spawn file under content's server/scripts/ carries
+# empty scene. Every .spawn file the world's spawn list names carries
 # this pack's own placements -- one NPC section row per spawn, `symbol x z
 # level` (confirmed: 23,162 NPC rows across every *.spawn in this tree are
 # exactly that shape, no trailing direction field, 2026-09-19) -- and that is
@@ -966,8 +981,8 @@ _SPAWN_INDEX: dict[str, list[tuple[int, int, int]]] | None = None
 
 def load_spawn_index(content: Path) -> dict[str, list[tuple[int, int, int]]]:
     """symbol -> [(x, z, level), ...], one entry per NPC spawn row across
-    EVERY *.spawn file under content/server/scripts/ (areas/world/configs'
-    per-map-square dumps and every other area's own configs/*.spawn) --
+    EVERY .spawn file the world's spawn list names (the per-map-square
+    dumps of areas/world and every other area's own .spawn files) --
     built once per process and cached at module scope, so `--all`'s ~180
     quests share one parse (docs/QUEST_SUITE_KIT.md: '--all must not get
     slower than ~2x')."""
@@ -975,8 +990,7 @@ def load_spawn_index(content: Path) -> dict[str, list[tuple[int, int, int]]]:
     if _SPAWN_INDEX is not None:
         return _SPAWN_INDEX
     index: dict[str, list[tuple[int, int, int]]] = {}
-    scripts_root = content / "server" / "scripts"
-    for path in sorted(scripts_root.rglob("*.spawn")):
+    for path in [content / rel for rel in world_files.listed("spawn", str(content), (".spawn",))]:
         section = None
         for line in path.read_text(errors="replace").splitlines():
             stripped = line.strip()
@@ -1156,8 +1170,7 @@ def load_opnpc1_index(content: Path) -> dict[str, Path]:
     if _OPNPC1_INDEX is not None:
         return _OPNPC1_INDEX
     index: dict[str, Path] = {}
-    scripts_root = content / "server" / "scripts"
-    for path in sorted(scripts_root.rglob("*.rs2")):
+    for path in [content / rel for rel in world_files.scripts(str(content))]:
         text = path.read_text(errors="replace")
         for m in OPNPC1_RE.finditer(text):
             index.setdefault(m.group(1), path)

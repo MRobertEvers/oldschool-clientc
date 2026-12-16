@@ -186,12 +186,12 @@ CACHE_DIR=$(manifest_path "$RAW_CACHE_DIR")
 #
 # run-live.ps1 does the same, in the same order, and the two must stay in step.
 content_tree_ok() {
-    [ -f "$1/meta.ini" ] && [ -d "$1/server/scripts" ] && [ -d "$1/pack" ]
+    [ -f "$1/meta.ini" ] && [ -d "$1/pack" ]
 }
 
 if [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
     content_tree_ok "$TORIRSSERVER_CONTENT_DIR" || echo \
-        "run-live.sh: TORIRSSERVER_CONTENT_DIR=$TORIRSSERVER_CONTENT_DIR is not a content tree (meta.ini, pack/, server/scripts/) -- the builds will likely fail" >&2
+        "run-live.sh: TORIRSSERVER_CONTENT_DIR=$TORIRSSERVER_CONTENT_DIR is not a content tree (meta.ini, pack/) -- the builds will likely fail" >&2
 else
     # The submodule first -- what everyone actually commits to -- then
     # checkouts under build/. See run-live.ps1.
@@ -393,13 +393,15 @@ fi
 build_scripts() {
     # Most manifests carry no scripts= at all -- it only needs stating when the
     # pack goes somewhere other than torirsserver-scripts' own default output,
-    # which is $TORIRSSERVER_CONTENT_DIR/server/scripts/build (src/makefile). The
+    # the world's pack revconfig `[sources] scripts` (src/makefile, asked of
+    # tools/server_scripts_stale.py --print-out). The
     # content-tree discovery above has already run by this point, so
     # TORIRSSERVER_CONTENT_DIR is set unless no candidate tree was found at all --
     # in which case sscompile itself is about to fail on a missing --pack dir,
     # and this predicate failing the same way is the right answer.
     _out="$SERVER_SCRIPTS"
-    [ -z "$_out" ] && [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ] && _out="$TORIRSSERVER_CONTENT_DIR/server/scripts/build"
+    [ -z "$_out" ] && [ -n "${TORIRSSERVER_CONTENT_DIR:-}" ] && \
+        _out=$(python3 tools/server_scripts_stale.py --tree "$TORIRSSERVER_CONTENT_DIR" --print-out)
     # `SERVER_SCRIPTS` is already absolute (see where it is set, and why). The
     # fallback below is not, and `make -C src` would resolve it against src/.
     case "$_out" in

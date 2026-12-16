@@ -854,7 +854,7 @@ SSC_DirEntryIsDir(
     assert(path);
     /*
      * d_type first: it costs nothing, and a stat() per entry was what made every
-     * walk of server/scripts pay for the ~50,000 selftest screenshots under it.
+     * walk of the content tree pay for the ~50,000 selftest screenshots in it.
      * MinGW's dirent has no d_type, and a filesystem may answer DT_UNKNOWN (or a
      * symlink, which stat follows), so stat() is the fallback, not the rule.
      */
@@ -1019,8 +1019,8 @@ SSC_SymbolsLoadPackDir(
 
         snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
         /*
-         * Recurse. `SSC_SymbolsLoadConstantDir` below already does, and this one
-         * not doing so is why nothing under a subdirectory was ever reachable.
+         * Recurse: not doing so is why nothing under a subdirectory was ever
+         * reachable.
          */
         if( symbols_entry_is_dir(symbols, entry, path) == 1 )
         {
@@ -1037,9 +1037,9 @@ SSC_SymbolsLoadPackDir(
              * incremental build read it again.
              */
             /*
-             * Nor a revision's own folder (`configs/osrs1/`, `pack/osrs1/`: it
+             * Nor a revision's own folder of tables (OS1's, beside 243's: it
              * holds `.revision`). Its names are that revision's, and they
-             * collide with this tree's: `configs/osrs1/groups.pack` says
+             * collide with this tree's: its `groups.pack` says
              * `5=inv`, the config *group*, under no kind, so every untyped
              * `inv` in a 243 compile resolved to 5 instead of the inv 93
              * (inv_setvar wrote a container nothing reads; selftest charge
@@ -1207,49 +1207,6 @@ SSC_SymbolsLoadComponentDir(
     return loaded;
 }
 
-int
-SSC_SymbolsLoadConstantDir(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = symbols_opendir(symbols, dir);
-    struct dirent* entry;
-    int loaded = 0;
-
-    if( !handle )
-        return -1;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        int is_dir;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        is_dir = symbols_entry_is_dir(symbols, entry, path);
-        if( is_dir < 0 )
-            continue;
-
-        if( is_dir )
-        {
-            int count = ssc_revision_dir(path) ? 0 : SSC_SymbolsLoadConstantDir(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-        else if( has_suffix(entry->d_name, ".constant") )
-        {
-            int count = SSC_SymbolsLoadConstants(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-    }
-    closedir(handle);
-    return loaded;
-}
-
 /* ------------------------------------------------------------------ */
 /* Database columns                                                    */
 /* ------------------------------------------------------------------ */
@@ -1262,7 +1219,7 @@ SSC_SymbolsLoadConstantDir(
  *   column=spellcom,component
  *
  * A column's id is its POSITION among the block's `column=` lines. The cache
- * export (`configs/osrs243/all.dbtable`, written by cachepack in the same grammar) has
+ * export (the unpack's `all.dbtable`, written by cachepack in the same grammar) has
  * holes in its numbering, and says so with a line per hole that occupies its
  * position and names nothing:
  *
@@ -1422,46 +1379,6 @@ load_dbtable_file(
     return loaded;
 }
 
-int
-SSC_SymbolsLoadDbTableDir(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = symbols_opendir(symbols, dir);
-    struct dirent* entry;
-    int loaded = 0;
-
-    if( !handle )
-        return -1;
-
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        int is_dir;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        is_dir = symbols_entry_is_dir(symbols, entry, path);
-        if( is_dir < 0 )
-            continue;
-
-        if( is_dir )
-        {
-            int count = ssc_revision_dir(path) ? 0 : SSC_SymbolsLoadDbTableDir(symbols, path);
-
-            if( count > 0 )
-                loaded += count;
-        }
-        else if( has_suffix(entry->d_name, ".dbtable") )
-        {
-            loaded += load_dbtable_file(symbols, path);
-        }
-    }
-    closedir(handle);
-    return loaded;
-}
-
 /* ------------------------------------------------------------------ */
 /* Carrier varps                                                       */
 /* ------------------------------------------------------------------ */
@@ -1470,34 +1387,12 @@ SSC_SymbolsLoadDbTableDir(
  * Which varps have varbits packed into them.
  *
  * The relation is one key — `basevar=` on a varbit record — and it exists in
- * exactly one place, `configs/osrs243/all.<varbit>`, written by `cachepack unpack` out of
- * config group 14. Nothing here re-derives it, guesses it, or keeps a list; the
- * compiler reads the same file `torirs_server_varbit.c`'s header calls the authority.
- *
- * The filename is composed from the register rather than typed, so a tree that
- * spells the namespace differently is still read: `ContentRegister` says which
- * namespace becomes SSC_SYM_VARBIT and the record file is `all.<that>`, the same
- * convention `pack/<world>/<ns>.pack` already follows one level down.
+ * exactly one place, the varbit records `cachepack unpack` writes out of
+ * config group 14 (and a world's own `.varbit` files), each named by the
+ * world's varbit.packsources. Nothing here re-derives it, guesses it, or keeps
+ * a list; the compiler reads the same files `torirs_server_varbit.c`'s header
+ * calls the authority.
  */
-static const char*
-varbit_namespace(void)
-{
-    static struct ContentRegister registry;
-    static int loaded;
-
-    if( !loaded )
-    {
-        ContentRegister_Defaults(&registry);
-        loaded = 1;
-    }
-    for( int i = 0; i < registry.count; i++ )
-    {
-        if( SSC_SymbolKindForNamespace(registry.entries[i].name) == SSC_SYM_VARBIT )
-            return registry.entries[i].name;
-    }
-    return NULL;
-}
-
 static struct SSC_VarpCarrier*
 carrier_slot(
     struct SSC_Symbols* symbols,
@@ -1615,22 +1510,6 @@ varbit_width_record(
     varbit_width_grow(&symbols->varbit_widths, &symbols->varbit_width_capacity, varbit->value,
                       32768);
     symbols->varbit_widths[varbit->value] = (uint8_t)width;
-}
-
-int
-SSC_SymbolsLoadVarbitBases(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    const char* ns = varbit_namespace();
-    char path[1024];
-
-    if( !ns )
-        return -1;
-    assert(symbols);
-    assert(dir);
-    snprintf(path, sizeof(path), "%s/all.%s", dir, ns);
-    return SSC_SymbolsLoadVarbitFile(symbols, path);
 }
 
 int
@@ -1858,40 +1737,6 @@ SSC_SymbolsLoadVarpDeclFile(
     assert(symbols);
     assert(path);
     return load_varp_decl_file(symbols, path);
-}
-
-int
-SSC_SymbolsLoadVarpDecls(
-    struct SSC_Symbols* symbols,
-    const char* dir)
-{
-    DIR* handle = symbols_opendir(symbols, dir);
-    struct dirent* entry;
-    int loaded = 0;
-
-    if( !handle )
-        return 0;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        int is_dir;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        is_dir = symbols_entry_is_dir(symbols, entry, path);
-        if( is_dir < 0 )
-            continue;
-        if( is_dir )
-        {
-            if( !ssc_revision_dir(path) )
-                loaded += SSC_SymbolsLoadVarpDecls(symbols, path);
-        }
-        else if( has_suffix(entry->d_name, ".varp") )
-            loaded += load_varp_decl_file(symbols, path);
-    }
-    closedir(handle);
-    return loaded;
 }
 
 /* ------------------------------------------------------------------ */

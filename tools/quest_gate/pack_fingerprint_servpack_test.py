@@ -22,8 +22,9 @@ cachepack, no client.
                           RSCache_ServerPackFingerprint reads (configs/ with
                           the worlds' configs/<world>/, fields/, pack/ with
                           the worlds' pack/<world>/, interfaces/**.compack,
-                          server/scripts/** config files) and not for others
-                          (.rs2, a .txt in interfaces/)
+                          the config files the world's lists name) and not
+                          for others (a listed .rs2, a record file no list
+                          names, a .txt in interfaces/)
   current_after_build     a build records the fingerprint; the next ensure
                           says current without calling cachepack; an input
                           edit makes it call cachepack again
@@ -58,6 +59,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_fingerprint as pf  # noqa: E402
 
 FAILURES = []
+# A world's files where tools/content_layout.py puts them (scripts/<feature>/<world>/).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import content_layout  # noqa: E402
+A_RS2 = content_layout.home("area", "osrs243", "a.rs2")
+B_OBJ = content_layout.home("area", "osrs243", "b.obj")
+UNLISTED_OBJ = content_layout.home("area", "osrs243", "unlisted.obj")
 
 
 def check(case, condition, detail=""):
@@ -82,9 +89,13 @@ class Tree:
         self.content = os.path.join(self.root, "content")
         for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.pack",
                     "interfaces/bank.compack", "interfaces/notes.txt",
-                    "server/scripts/a.rs2", "server/scripts/area/b.obj",
+                    A_RS2, B_OBJ, UNLISTED_OBJ,
                     "pack/torirs_extras/script.packsources", "configs/torirs_extras/y.obj"):
             write(os.path.join(self.content, rel), "v1\n")
+        # The world (meta.ini) and its lists: what the pack is built from.
+        write(os.path.join(self.content, "meta.ini"), "[cache]\nrev_name = osrs243\n")
+        write(os.path.join(self.content, "pack/osrs243/script.packsources"), A_RS2 + "\n")
+        write(os.path.join(self.content, "pack/osrs243/obj.packsources"), B_OBJ + "\n")
         self.saved = {name: getattr(pf, name) for name in (
             "CONTENT", "SERVPACK_DIR", "SERVPACK_FINGERPRINT_PATH", "LOCK_PATH",
             "TURNSTILE_PATH", "_packs_not_current")}
@@ -190,9 +201,9 @@ def case_fingerprint_scope():
     try:
         base, _ = pf.servpack_input_fingerprint()
         moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.pack", "interfaces/bank.compack",
-                 "server/scripts/area/b.obj", "pack/torirs_extras/script.packsources",
+                 B_OBJ, "pack/torirs_extras/script.packsources",
                  "configs/torirs_extras/y.obj"]
-        stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]
+        stays = [A_RS2, UNLISTED_OBJ, "interfaces/notes.txt"]
         for rel in moves + stays:
             before, _ = pf.servpack_input_fingerprint()
             write(os.path.join(tree.content, rel), "v2 %s\n" % rel)

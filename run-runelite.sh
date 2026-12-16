@@ -333,7 +333,7 @@ esac
 # thing duplicated from that file, because the bake below is a child process and
 # cannot export a variable back to this one.
 content_tree_ok() {
-    [ -f "$1/meta.ini" ] && [ -d "$1/server/scripts" ] && [ -d "$1/pack" ]
+    [ -f "$1/meta.ini" ] && [ -d "$1/pack" ]
 }
 if [ -z "${TORIRSSERVER_CONTENT_DIR:-}" ]; then
     for candidate in OSRS-Content/osrs-content build/*/osrs-content; do

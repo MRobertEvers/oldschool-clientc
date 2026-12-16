@@ -101,10 +101,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
-CONFIGS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "configs")
 CONTENT_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.dirname(HERE))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+sys.path.append(HERE)
+import world_files  # noqa: E402  (the world's files, by its lists)
 
 PACK_NPC = "npc"
 PACK_OBJ = "obj"
@@ -262,11 +263,10 @@ def _literal_kind(arg_text):
 
 
 def load_compack(name):
-    """The symbol set of OSRS-Content/.../configs/osrs243/all.<name>.compack --
+    """The symbol set of OSRS-Content/.../pack/osrs243/<name>.pack --
     `id=symbol`, one per line (verified against the file on disk, not
-    assumed: `29=cookquest` in all.varp.compack, `4626=cook` in
-    all.npc.compack)."""
-    path = os.path.join(os.path.dirname(CONFIGS_DIR), "pack", "osrs243", "%s.pack" % name)
+    assumed: `29=cookquest` in varp.pack, `4626=cook` in npc.pack)."""
+    path = os.path.join(CONTENT_DIR, "pack", "osrs243", "%s.pack" % name)
     symbols = set()
     if not os.path.isfile(path):
         return symbols
@@ -693,8 +693,6 @@ def check_complete_own_row(text):
     return findings
 
 
-QUEST_CHEAT_RS2 = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests",
-                               "scripts", "quest_cheat.rs2")
 _CHEAT_ARM_RE = re.compile(r'\$row\s*=\s*(?:~quest_cheat_row\(\s*)?([A-Za-z_]\w*)')
 _cheat_arms_cache = None
 
@@ -706,9 +704,13 @@ def load_cheat_arms():
     global _cheat_arms_cache
     if _cheat_arms_cache is None:
         try:
-            with open(QUEST_CHEAT_RS2, "r", encoding="utf-8", errors="replace") as handle:
+            # quest_cheat.rs2, as the world's script list names it.
+            rel = world_files.find("quest_cheat.rs2", content=CONTENT_DIR)
+            if rel is None:
+                raise OSError("no quest_cheat.rs2 in the world's script list")
+            with open(os.path.join(CONTENT_DIR, rel), "r", encoding="utf-8", errors="replace") as handle:
                 _cheat_arms_cache = set(_CHEAT_ARM_RE.findall(handle.read()))
-        except OSError:
+        except (OSError, ValueError):
             _cheat_arms_cache = False
     return _cheat_arms_cache or None
 
@@ -1314,9 +1316,6 @@ def lint_text(text, allow_check=False, packs=None, test_id=None):
     return findings
 
 
-QUESTS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests")
-
-
 def check_content_player_names(test_id):
     """A line of the quest's own scripts holding a non-breaking space is a recorded
     player's display name copied from an RSProx transcript (OSRS writes the space in
@@ -1324,21 +1323,21 @@ def check_content_player_names(test_id):
     "Welcome back, <displayname>." -- every other player would be greeted by the
     recorder's name. A one-word name carries no NBSP and is not caught here."""
     findings = []
-    content = os.path.join(QUESTS_DIR, "quest_" + test_id)
-    if not os.path.isdir(content):
-        return findings
-    for folder, _, names in os.walk(content):
-        for name in sorted(names):
-            if not name.endswith(".rs2"):
-                continue
-            path = os.path.join(folder, name)
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                for number, line in enumerate(handle, 1):
-                    if "\u00a0" in line:
-                        findings.append((1, "%s:%d holds a non-breaking space -- a recorded player's "
-                                            "display name (\"%s\"); write <displayname> instead" % (
-                                                os.path.relpath(path, REPO_ROOT), number,
-                                                line.strip().replace("\u00a0", " ")[:80])))
+    if not os.path.isfile(os.path.join(CONTENT_DIR, "meta.ini")):
+        return findings   # no content tree checked out: nothing of the quest's to read
+    # The quest's own scripts: the .rs2 files of its feature (quests/quest_<id>)
+    # the world's script list names.
+    for rel in world_files.scripts(CONTENT_DIR):
+        if not world_files.in_feature(rel, "quests/quest_" + test_id):
+            continue
+        path = os.path.join(CONTENT_DIR, rel)
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            for number, line in enumerate(handle, 1):
+                if "\u00a0" in line:
+                    findings.append((1, "%s:%d holds a non-breaking space -- a recorded player's "
+                                        "display name (\"%s\"); write <displayname> instead" % (
+                                            os.path.relpath(path, REPO_ROOT), number,
+                                            line.strip().replace("\u00a0", " ")[:80])))
     return findings
 
 

@@ -130,7 +130,8 @@ test_fixture(const char* build_dir)
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, pack);
     SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
+    snprintf(path, sizeof(path), "%s/all.dbtable", configs);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
     /* After the packs: it needs the interface ids to compose against. */
     SSC_SymbolsLoadComponentDir(&symbols, root);
 
@@ -308,30 +309,27 @@ test_revconfig_dir(const char* build_dir)
 /* ------------------------------------------------------------------ */
 
 /*
- * `configs/osrs1/` (it holds `.revision`) is the OS1 world's, beside the
- * tree's own configs. The pack walk recursed into it, read its `groups.pack`
- * -- the config *group* names, `5=inv`, under no kind -- and every untyped
- * `inv` in a 243 compile resolved to 5 instead of the inv 93: inv_setvar
- * wrote container 5, which nothing reads (selftest charge vars, ::hunterrun).
- * The dbtable and `.varp` walks recursed the same way.
+ * OS1's folder of tables (it holds `.revision`), beside the tree's own. The
+ * pack walk recursed into it, read its `groups.pack` -- the config *group*
+ * names, `5=inv`, under no kind -- and every untyped `inv` in a 243 compile
+ * resolved to 5 instead of the inv 93: inv_setvar wrote container 5, which
+ * nothing reads (selftest charge vars, ::hunterrun). The dbtable and `.varp`
+ * files are read only as a world's lists name them, so no walk of theirs is
+ * left to test.
  */
 static void
 test_revision_dir(const char* build_dir)
 {
     struct SSC_Symbols symbols;
     const struct SSC_Symbol* inv;
-    char root[512], configs[512], rev[600], scripts[512], rev_scripts[600], path[700];
+    char root[512], configs[512], rev[600], path[700];
 
     snprintf(root, sizeof(root), "%s/ssc_symbols_revision", build_dir);
     snprintf(configs, sizeof(configs), "%s/configs", root);
     snprintf(rev, sizeof(rev), "%s/osrs1", configs);
-    snprintf(scripts, sizeof(scripts), "%s/scripts", root);
-    snprintf(rev_scripts, sizeof(rev_scripts), "%s/osrs1", scripts);
     mkdir(root, 0755);
     mkdir(configs, 0755);
     mkdir(rev, 0755);
-    mkdir(scripts, 0755);
-    mkdir(rev_scripts, 0755);
 
     snprintf(path, sizeof(path), "%s/inv.pack", configs);
     write_file(path, "93=inv\n94=worn\n");
@@ -343,20 +341,9 @@ test_revision_dir(const char* build_dir)
     write_file(path, "1=underlay\n5=inv\n");
     snprintf(path, sizeof(path), "%s/obj.pack", rev);
     write_file(path, "70000=osrs1_only_obj\n");
-    snprintf(path, sizeof(path), "%s/dbtable.pack", rev);
-    write_file(path, "900=osrs1_only_table\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable", rev);
-    write_file(path, "[osrs1_only_table]\ncolumn=name,string\n");
-    snprintf(path, sizeof(path), "%s/.revision", rev_scripts);
-    write_file(path, "osrs1\n");
-    snprintf(path, sizeof(path), "%s/rev.varp", rev_scripts);
-    write_file(path, "[osrs1_only_varp]\nwholewrite=allow\n");
 
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
-    check(SSC_SymbolsLoadVarpDecls(&symbols, scripts) == 0 && symbols.exempt_count == 0,
-          "revision: nor its `.varp` declarations");
 
     inv = SSC_SymbolsFindValue(&symbols, "inv");
     check(inv && inv->value == 93 && inv->kind == SSC_SYM_INV,
@@ -379,8 +366,6 @@ test_revision_dir(const char* build_dir)
           "revision: its groups.pack does not reach the compile");
     check(SSC_SymbolsFind(&symbols, "osrs1_only_obj", SSC_SYM_UNKNOWN) == NULL,
           "revision: nor its id tables");
-    check(SSC_SymbolsFind(&symbols, "osrs1_only_table:name", SSC_SYM_DBCOLUMN) == NULL,
-          "revision: nor its dbtables");
     SSC_SymbolsFree(&symbols);
 
     /* The marker gone, the folder is the tree's again. */
@@ -399,8 +384,9 @@ test_revision_dir(const char* build_dir)
 
 /*
  * `key=default` / `key=empty` (content/content_value.h) through the three
- * config-text readers the compiler has: the dbtable schema walk, the varbit
- * carrier walk over `all.varbit`, and the `.varp` declaration walk.
+ * config-text readers the compiler has: the dbtable schema reader, the varbit
+ * carrier reader over `all.varbit`, and the `.varp` declaration reader, each
+ * given the files by name as a world's lists name them.
  *
  * Each was a silent wrong answer before: `column=default` composed a
  * `table:default` column symbol a script could reference, `startbit=default`
@@ -465,10 +451,14 @@ test_markers(const char* build_dir)
 
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, scripts);
-    SSC_SymbolsLoadVarbitBases(&symbols, configs);
-    SSC_SymbolsLoadVarpDecls(&symbols, scripts);
+    snprintf(path, sizeof(path), "%s/all.dbtable", configs);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/t.dbtable", scripts);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/all.varbit", configs);
+    SSC_SymbolsLoadVarbitFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/t.varp", scripts);
+    SSC_SymbolsLoadVarpDeclFile(&symbols, path);
 
     check(resolved(&symbols, "poh_room:name", SSC_SYM_DBCOLUMN) == ((111 << 12) | (0 << 4)),
           "markers: a plain column beside `default=empty` still composes");

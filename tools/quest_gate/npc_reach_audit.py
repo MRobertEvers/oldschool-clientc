@@ -10,14 +10,14 @@ are only [opnpcN,<npc>], so Talk-to answers "I can't reach that!". The fix was a
 with p_aprange(2).
 
 Spawns collected:
-  * every NPC row of every *.spawn under server/scripts (`name x z level`);
+  * every NPC row of every .spawn the world's spawn list names (`name x z level`);
   * npc_add(<coord>, <npc>, ...) whose coord is a coord literal, a ^constant (chains followed), a $local
     assigned one in the same block, or movecoord(<one of those>, dx, dy, dz), and whose npc is a literal,
     a ^constant naming one or a $local assigned one. Anything else (relative to the player, instance
     coords, map_findsquare) is counted as unresolved and not classified.
 Only npc types with an [opnpcN,<type>] or [opnpcN,_<category>] handler are classified (the attack
-default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: configs/osrs243/all.npc, overlaid by
-every *.npc under server/scripts (npc_movement.generated.npc states wanderrange/moverestrict);
+default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: every npc record the world's npc
+list names (npc_movement.generated.npc states wanderrange/moverestrict);
 categories by name from pack/<rev>/category.pack. The engine default wanderrange is 5.
 
 The reach model is the engine's npc approach (LostCity reachRectangle): the player stands on a tile
@@ -61,6 +61,7 @@ import landing_audit as la  # noqa: E402  (its parsers, constants, maplinks and 
 sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 reach = la.reach
 REPO = la.REPO
+world_files = la.world_files
 
 FLOOD_CAP = 300     # a flood this big is the wider map
 MARGIN = 48         # box around a map square: wander (<=20) + a flood that leaves it is not a pocket
@@ -143,21 +144,18 @@ def size_of(cfg):
 
 # ---------------------------------------------------------------- handlers
 
-def load_handlers(scripts):
-    """{('op'|'ap', subject): {op: [file:line]}} -- subject an npc type or '_category' or '_'."""
+def load_handlers(content):
+    """{('op'|'ap', subject): {op: [file:line]}} -- subject an npc type or '_category' or '_' -- from
+    every .rs2 the world's script list names."""
     out = defaultdict(lambda: defaultdict(list))
-    for dp, ds, fs in os.walk(scripts):
-        ds.sort()
-        for f in sorted(fs):
-            if not f.endswith(".rs2"):
+    for rel in world_files.scripts(content):
+        p = os.path.join(content, rel)
+        for n, line in enumerate(open(p, errors="replace"), 1):
+            if not line.startswith("[") or "npc" not in line[:8]:
                 continue
-            p = os.path.join(dp, f)
-            for n, line in enumerate(open(p, errors="replace"), 1):
-                if not line.startswith("[") or "npc" not in line[:8]:
-                    continue
-                m = OP_HDR_RE.match(line)
-                if m:
-                    out[(m[1], m[3].strip())][int(m[2])].append("%s:%d" % (os.path.relpath(p, REPO), n))
+            m = OP_HDR_RE.match(line)
+            if m:
+                out[(m[1], m[3].strip())][int(m[2])].append("%s:%d" % (os.path.relpath(p, REPO), n))
     return out
 
 
@@ -174,28 +172,25 @@ def handler_ops(handlers, npc, category):
 
 # ---------------------------------------------------------------- spawns
 
-def load_spawn_files(scripts):
-    """[dict(source, npc, coord)] for every NPC row of every *.spawn."""
+def load_spawn_files(content):
+    """[dict(source, npc, coord)] for every NPC row of every .spawn the world's spawn list names
+    (in its load order)."""
     out = []
-    for dp, ds, fs in os.walk(scripts):
-        ds.sort()
-        for f in sorted(fs):
-            if not f.endswith(".spawn"):
+    for rel in world_files.listed("spawn", content, (".spawn",)):
+        p = os.path.join(content, rel)
+        sec = None
+        for n, line in enumerate(open(p, errors="replace"), 1):
+            s = la.strip_comment(line).strip()
+            m = re.match(r"^====\s*([A-Z]+)\s*====", s)
+            if m:
+                sec = m[1]
                 continue
-            p = os.path.join(dp, f)
-            sec = None
-            for n, line in enumerate(open(p, errors="replace"), 1):
-                s = la.strip_comment(line).strip()
-                m = re.match(r"^====\s*([A-Z]+)\s*====", s)
-                if m:
-                    sec = m[1]
-                    continue
-                if sec != "NPC" or not s:
-                    continue
-                parts = s.split()
-                if len(parts) >= 4 and parts[1].isdigit() and parts[2].isdigit() and parts[3].isdigit():
-                    out.append(dict(source="%s:%d" % (os.path.relpath(p, REPO), n), npc=parts[0],
-                                    coord=(int(parts[3]), int(parts[1]), int(parts[2])), kind="spawn"))
+            if sec != "NPC" or not s:
+                continue
+            parts = s.split()
+            if len(parts) >= 4 and parts[1].isdigit() and parts[2].isdigit() and parts[3].isdigit():
+                out.append(dict(source="%s:%d" % (os.path.relpath(p, REPO), n), npc=parts[0],
+                                coord=(int(parts[3]), int(parts[1]), int(parts[2])), kind="spawn"))
     return out
 
 
@@ -235,7 +230,7 @@ def resolve_npc(block, consts, text, npcs, depth=0):
 
 def load_npc_adds(content, consts, npcs):
     """([dict(source, npc, coord)], unresolved count)."""
-    blocks = la.load_blocks(os.path.join(content, "server/scripts"))
+    blocks = la.load_blocks(content)
     res = la.Resolver(consts)
     out, unresolved = [], 0
     for b in blocks:
@@ -484,11 +479,7 @@ def quests_for(row, status, words):
 
 
 def area_of(source):
-    m = re.search(r"server/scripts/(.+?)/(?:scripts|configs)/", source)
-    if m:
-        return m[1]
-    m = re.search(r"server/scripts/([^/]+)/", source)
-    return m[1] if m else source
+    return la.area_of(source)
 
 
 # ---------------------------------------------------------------- gate
@@ -579,7 +570,7 @@ def print_groups(rows, status, limit):
             lv, x, z = r["coord"]
             others = [q for q in r["quests"] if q != owner]
             print("  %-11s %s %d,%d,%d ops=%s  %s%s" % (r["cls"], r["npc"], x, z, lv, r["uncovered"],
-                                                     r["source"].split("server/scripts/")[-1],
+                                                     la.content_rel(r["source"]),
                                                      ("  also " + ",".join(others)) if others else ""))
             print("              %s" % r["note"][:150])
 
@@ -600,14 +591,13 @@ def main(argv):
     if args.root:
         reach.set_root(args.root)
     content = reach.BASE
-    scripts = os.path.join(content, "server/scripts")
     out = args.out or os.path.join(REPO, "build/orchestrator/npc_reach_audit.tsv")
     t0 = time.time()
     npcs = load_npc_configs(content)
     cats = load_categories(content)
-    handlers = load_handlers(scripts)
+    handlers = load_handlers(content)
     consts = la.load_constants(content)
-    spawns = load_spawn_files(scripts)
+    spawns = load_spawn_files(content)
     adds, unresolved_adds = load_npc_adds(content, consts, npcs)
     spawns += adds
     rows = []

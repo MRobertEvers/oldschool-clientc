@@ -309,9 +309,8 @@ struct SSC_Symbols
     int read_exempt_capacity;
 };
 
-/** Does `path` (a directory) hold `.revision`? A revision's own folder
- *  (`server/scripts/osrs1/`) is compiled only when its pack lists its files
- *  (`--sources`); no walk of the tree around it enters it. */
+/** Does `path` (a directory) hold `.revision`? SSC_SymbolsLoadPackDir does
+ *  not descend into another revision's folder of tables. */
 int
 ssc_revision_dir(const char* path);
 
@@ -368,15 +367,10 @@ SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
     const char* dir);
 
-/** Loads every `*.dbtable` under a directory tree, adding `table:column`
- *  symbols. Requires dbtable.pack to be loaded first. */
-int
-SSC_SymbolsLoadDbTableDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
 /**
- * Build the carrier set from a directory's varbit record file (`all.varbit`).
+ * One varbit record file's carriers and widths: the files a world's
+ * varbit.packsources names (the revision's homes, its unpack's `all.varbit`,
+ * the world's own), so a varbit is read where it is authored and nowhere else.
  *
  * The `basevar=` key on each varbit record is the only statement anywhere of
  * which varp a varbit lives inside, and the cache is its author — the same file
@@ -385,21 +379,8 @@ SSC_SymbolsLoadDbTableDir(
  * would be a second opinion that can drift.
  *
  * Call *after* the pack directories: it resolves `basevar=<name>` through the
- * varp symbols they load. Returns the number of carrier varps found, or -1 when
- * the directory has no varbit record file (not an error — `pack/` does not).
- */
-int
-SSC_SymbolsLoadVarbitBases(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
-/**
- * One varbit record file's carriers and widths (SSC_SymbolsLoadVarbitBases's
- * step): a listed world reads exactly the files its varbit.packsources names
- * (the revision's homes, `_unpack/all.varbit`, the world's own), so a varbit
- * is read where it is authored and nowhere else. Call after the pack
- * directories, as SSC_SymbolsLoadVarbitBases. Returns the carrier varps known
- * so far, or -1 when the file does not open.
+ * varp symbols they load. Returns the carrier varps known so far, or -1 when
+ * the file does not open.
  */
 int
 SSC_SymbolsLoadVarbitFile(
@@ -407,7 +388,8 @@ SSC_SymbolsLoadVarbitFile(
     const char* path);
 
 /**
- * Read `wholewrite=allow` out of every `*.varp` under a directory tree.
+ * One `.varp` file's `wholewrite=` / `wholeread=` declarations: the files a
+ * world's `varp.packsources` names. Returns the exemptions read.
  *
  * The escape hatch for the carrier rule, and it is content's to state, not a
  * compiler flag: a tree that genuinely must write a shared container whole says
@@ -417,23 +399,8 @@ SSC_SymbolsLoadVarbitFile(
  * the namespace, and a rule content states in a place only the compiler reads is
  * the same bug wearing a different hat.
  *
- * Call after SSC_SymbolsLoadVarbitBases. Returns the number of exemptions read.
+ * Call after the varbit files.
  */
-int
-SSC_SymbolsLoadVarpDecls(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
-/** One `.dbtable` file's columns (SSC_SymbolsLoadDbTableDir's per-file step):
- *  the files a world's `dbtable.packsources` names. Returns the columns added. */
-int
-SSC_SymbolsLoadDbTableFile(
-    struct SSC_Symbols* symbols,
-    const char* path);
-
-/** One `.varp` file's `wholewrite=` / `wholeread=` declarations
- *  (SSC_SymbolsLoadVarpDecls' per-file step): the files a world's
- *  `varp.packsources` names. Returns the exemptions read. */
 int
 SSC_SymbolsLoadVarpDeclFile(
     struct SSC_Symbols* symbols,
@@ -465,7 +432,14 @@ SSC_SymbolsCarrier(
 void
 SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols);
 
-/** Loads every `*.constant` under a directory tree. */
+/** One `.dbtable` file's columns, adding `table:column` symbols: the files a
+ *  world's `dbtable.packsources` names. Requires dbtable.pack to be loaded
+ *  first. Returns the columns added. */
+int
+SSC_SymbolsLoadDbTableFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
 /**
  * Component symbols, composed as `(interface << 16) | child` from
  * `<content_dir>/interfaces/<name>.compack`. Call *after* the pack directories:
@@ -475,11 +449,6 @@ int
 SSC_SymbolsLoadComponentDir(
     struct SSC_Symbols* symbols,
     const char* content_dir);
-
-int
-SSC_SymbolsLoadConstantDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
 
 /*
  * Refuse to compile against a symbol table that answers a name two ways.
@@ -677,35 +646,28 @@ SSC_CompileFile(
     const char* path,
     struct SSC_Diag* diag);
 
-/** Compile every `.rs2` under `dir`, recursively, in sorted order. */
+/**
+ * Compile exactly these `.rs2` files as one pack (a world's script list:
+ * nothing is walked), declared and compiled in sorted path order so script
+ * ids are stable. At least one.
+ */
+int
+SSC_CompileFiles(
+    struct SSC_Compiler* compiler,
+    const char* const* paths,
+    int count,
+    struct SSC_Diag* diag);
+
+/**
+ * TEST HELPER, not in the compiler: compile every `.rs2` under a fixture
+ * folder, recursively, in sorted order (SSC_CompileFiles). Defined in
+ * src/serverscript/test/ssc_test_dir.c, which only test programs link; a
+ * product reads a world's lists and never walks a folder for sources.
+ */
 int
 SSC_CompileDir(
     struct SSC_Compiler* compiler,
     const char* dir,
-    struct SSC_Diag* diag);
-
-/** One directory of `.rs2` sources. */
-struct SSC_SourceRoot
-{
-    const char* dir;
-};
-
-/**
- * Compile several source roots as one pack, skipping anything under `excludes`.
- *
- * The exclusions are path prefixes: the official scripts a world replaces
- * with its own copies (a `--sources` list's `<official> -> <copy>` lines).
- *
- * Paths are sorted across all roots together, so a file's script id does not
- * depend on which root it arrived through.
- */
-int
-SSC_CompileRoots(
-    struct SSC_Compiler* compiler,
-    const struct SSC_SourceRoot* roots,
-    int root_count,
-    const char* const* excludes,
-    int exclude_count,
     struct SSC_Diag* diag);
 
 /** Writes `<dir>/script.dat` and `<dir>/script.idx`. */

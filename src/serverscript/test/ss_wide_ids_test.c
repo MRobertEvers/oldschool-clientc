@@ -356,7 +356,7 @@ test_columns(const char* scratch)
     SSC_SymbolsAdd(&symbols, "wide_table", wide_table, SSC_SYM_DBTABLE, NULL);
     SSC_SymbolsAdd(&symbols, "client_table", 12, SSC_SYM_DBTABLE, NULL);
     SSC_SymbolsAdd(&symbols, "past_table", past_table, SSC_SYM_DBTABLE, NULL);
-    SSC_SymbolsLoadDbTableDir(&symbols, dir);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
 
     symbol = SSC_SymbolsFind(&symbols, "wide_table:b", SSC_SYM_DBCOLUMN);
     CHECK(symbol && symbol->value == SS_DbColumnRef(wide_table, 1),
@@ -398,7 +398,7 @@ test_varbit_widths(const char* scratch)
     SSC_SymbolsAdd(&symbols, "low_bits", 70, SSC_SYM_VARBIT, NULL);
     SSC_SymbolsAdd(&symbols, "wide_bits", SSC_ID_SERVER_BASE + 4, SSC_SYM_VARBIT, NULL);
     SSC_SymbolsAdd(&symbols, "wide_word", SSC_ID_SERVER_BASE + 9, SSC_SYM_VARBIT, NULL);
-    SSC_SymbolsLoadVarbitBases(&symbols, dir);
+    SSC_SymbolsLoadVarbitFile(&symbols, path);
 
     CHECK(SSC_SymbolsVarbitWidth(&symbols, 70) == 5, "the client varbit is 5 bits, as before");
     CHECK(SSC_SymbolsVarbitWidth(&symbols, SSC_ID_SERVER_BASE + 4) == 3,

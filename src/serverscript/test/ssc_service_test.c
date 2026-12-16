@@ -69,7 +69,8 @@ static char g_scripts[800];
 static char g_pack[800];
 static char g_state[800];
 static char g_cli[800];   /* sscompile's own folder, step to step */
-static char g_sources[900]; /* a script list (sscompile --sources), or "" for --src */
+static char g_sources[900]; /* the world's script list (sscompile --sources) */
+static char g_list_dir[900]; /* its folder, pack/w/ */
 static int g_step;
 static time_t g_clock;
 
@@ -186,10 +187,7 @@ config_for(
 {
     memset(config, 0, sizeof(*config));
     config->content_root = g_content;
-    if( g_sources[0] )
-        config->sources_list = g_sources;
-    else
-        config->src = g_scripts;
+    config->sources_list = g_sources;
     packs[0] = g_pack;
     config->packs = packs;
     config->pack_count = 1;
@@ -776,8 +774,17 @@ run_sequence(void)
     make_dir(g_content);
     make_dir(g_scripts);
     make_dir(g_pack);
+    make_dir(g_list_dir);
     make_dir(g_state);
     write_text(g_pack, "obj.pack", "995=coins\n385=shark\n");
+    /* What compiles is what the world's list names: a file the list does not
+     * name is no unit, and a new or deleted file is a change of the list. */
+    write_text(g_list_dir, "script.packsources",
+               "scripts/a.rs2\nscripts/b.rs2\nscripts/c.rs2\nscripts/consts.constant\nscripts/d.rs2\n"
+               "scripts/e.rs2\n");
+    write_text(g_list_dir, "dbtable.packsources", "// no tables\n");
+    write_text(g_list_dir, "varp.packsources", "// no varps\n");
+    write_text(g_list_dir, "varbit.packsources", "// no varbits\n");
     write_text(g_scripts, "consts.constant", "^d_value = 7\n");
     write_text(g_scripts, "a.rs2",
                "[proc,a_one]()(int)\n"
@@ -871,13 +878,15 @@ run_sequence(void)
 
     /* A deleted script, and a deleted file. */
     {
-        const char* changed[] = { "scripts/a.rs2", "scripts/e.rs2" };
+        const char* changed[] = { "scripts/a.rs2", "scripts/e.rs2", "pack/w/script.packsources" };
 
         write_text(g_scripts, "a.rs2",
                    "[proc,a_two](int $x)(int)\n"
                    "return(calc($x * 3));\n");
         remove_file(g_scripts, "e.rs2");
-        result = build(service, changed, 2, 0, "a deleted script and a deleted file");
+        write_text(g_list_dir, "script.packsources",
+                   "scripts/a.rs2\nscripts/b.rs2\nscripts/c.rs2\nscripts/consts.constant\nscripts/d.rs2\n");
+        result = build(service, changed, 3, 0, "a deleted script and a deleted file");
         CHECK(result->status == SSC_SERVICE_OK);
         CHECK(result->removed_count == 2);
         CHECK(result_removes(result, "[proc,a_one]"));
@@ -889,12 +898,15 @@ run_sequence(void)
 
     /* A new file between others: theirs move up one place. */
     {
-        const char* changed[] = { "scripts/bb.rs2" };
+        const char* changed[] = { "scripts/bb.rs2", "pack/w/script.packsources" };
 
         write_text(g_scripts, "bb.rs2",
                    "[proc,bb_new]()(int)\n"
                    "return(~a_two(5));\n");
-        result = build(service, changed, 1, 0, "a new file");
+        write_text(g_list_dir, "script.packsources",
+                   "scripts/a.rs2\nscripts/b.rs2\nscripts/bb.rs2\nscripts/c.rs2\nscripts/consts.constant\n"
+                   "scripts/d.rs2\n");
+        result = build(service, changed, 2, 0, "a new file");
         CHECK(result->status == SSC_SERVICE_OK);
         CHECK(result_changes(result, "[proc,bb_new]") == 'a');
         CHECK(result->info_changed == 1);
@@ -1075,6 +1087,7 @@ run_sources_sequence(void)
     snprintf(world, sizeof(world), "%s/world", g_content);
     snprintf(world2, sizeof(world2), "%s/world2", g_content);
     snprintf(list_dir, sizeof(list_dir), "%s/pack/w", g_content);
+    snprintf(g_list_dir, sizeof(g_list_dir), "%s", list_dir);
     snprintf(g_sources, sizeof(g_sources), "%s/script.packsources", list_dir);
     make_dir(g_content);
     make_dir(g_scripts);
@@ -1370,6 +1383,8 @@ main(int argc, char** argv)
     snprintf(g_content, sizeof(g_content), "%s/content", g_root);
     snprintf(g_scripts, sizeof(g_scripts), "%s/scripts", g_content);
     snprintf(g_pack, sizeof(g_pack), "%s/pack", g_content);
+    snprintf(g_list_dir, sizeof(g_list_dir), "%s/pack/w", g_content);
+    snprintf(g_sources, sizeof(g_sources), "%s/script.packsources", g_list_dir);
     snprintf(g_state, sizeof(g_state), "%s/state", g_root);
     snprintf(g_cli, sizeof(g_cli), "%s/cli", g_root);
     run_sequence();

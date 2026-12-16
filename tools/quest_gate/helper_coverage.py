@@ -23,9 +23,10 @@ WHAT IT READS.
     string in code), goto_tile targets, t.blocked()/content_bug text and
     `-- GUIDE-GAP: <step> <reason>` markers.
   * the ledger: build/quest_gate/<id>/ledger.tsv, else the published one
-    under OSRS-Content/.../selftest/quests/<quest_dir>/play/ledger.tsv.
-  * the content: the quest's .rs2 under server/scripts/osrs243/quests/<quest_dir>/,
-    every [op*,<symbol>] trigger in the tree, and each debugproc a test calls.
+    under OSRS-Content/.../selftest/<world>/quests/<quest_dir>/play/ledger.tsv.
+  * the content: the files of the world's lists (pack/osrs243/*.packsources,
+    world_files.py): the quest's own .rs2 (its feature, quests/<quest_dir>),
+    every [op*,<symbol>] trigger, and each debugproc a test calls.
 
 THE LADDER. The guide's getPanels() entries in order (a sibling helper's
 `x.panelDetails()` spliced in), sub-steps folded into their parent -- and,
@@ -207,13 +208,16 @@ HERE =os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 
 import ledger  # noqa: E402
+import world_files  # noqa: E402  (the world's files, by its lists)
 
 _sys.path.append(_os.path.dirname(_HERE))   # tools/, for the shared config_text reader
 import config_text  # noqa: E402
 
 QUEUE_PATH = os.path.join(REPO_ROOT, "test", "quests", "QUEUE.tsv")
 AUDIT_PATH = os.path.join(HERE, "helper_coverage.tsv")
-CONTENT_ROOT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts")
+# The content tree. Every path a trigger or script is known by is relative to it,
+# as the world's lists spell it.
+CONTENT_ROOT = world_files.CONTENT
 QUEST_HELPER_ROOT = os.environ.get(
     "QUEST_HELPER_ROOT",
     os.path.join(os.path.dirname(REPO_ROOT), "quest-helper"))
@@ -1285,15 +1289,12 @@ def content_constant(name):
     global _CONSTANTS
     if _CONSTANTS is None:
         _CONSTANTS = {}
-        for directory, dirnames, filenames in os.walk(CONTENT_ROOT):
-            dirnames[:] = [d for d in dirnames if d not in ("selftest",)]
-            for filename in filenames:
-                if filename.endswith(".constant"):
-                    with open(os.path.join(directory, filename), "r", encoding="utf-8", errors="replace") as handle:
-                        for line in handle:
-                            match = re.match(r"^\^(\w+)\s*=\s*(\S+)", line)
-                            if match:
-                                _CONSTANTS.setdefault(match.group(1), match.group(2))
+        for rel in world_files.scripts(CONTENT_ROOT, (".constant",)):
+            with open(os.path.join(CONTENT_ROOT, rel), "r", encoding="utf-8", errors="replace") as handle:
+                for line in handle:
+                    match = re.match(r"^\^(\w+)\s*=\s*(\S+)", line)
+                    if match:
+                        _CONSTANTS.setdefault(match.group(1), match.group(2))
     return _CONSTANTS.get(name)
 
 
@@ -1601,55 +1602,56 @@ def content_index():
     cleared = set()   # rank-1 blocks whose `category=default` clears the cache's category
     debugprocs = {}
     header = re.compile(r"^\[(\w+),([\w:]+)\]")
-    for directory, dirnames, filenames in os.walk(CONTENT_ROOT):
-        dirnames[:] = [d for d in dirnames if d not in ("selftest",)]
-        for filename in filenames:
-            path = os.path.join(directory, filename)
-            rel = os.path.relpath(path, CONTENT_ROOT)
-            if filename.endswith(".rs2"):
-                with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                    lines = handle.read().split("\n")
-                current = None
-                for number, line in enumerate(lines, 1):
-                    match = header.match(line)
-                    if match:
-                        kind, subject = match.group(1), match.group(2)
-                        SCRIPTS.setdefault((kind, subject), (rel, number))
-                        current = None
-                        if kind == "debugproc":
-                            current = subject
-                            debugprocs[subject] = [rel, number, []]
-                        elif re.match(r"^(op|ap)(loc|npc|obj|held)", kind) or kind.startswith("ai_"):
-                            triggers.setdefault(subject, []).append((rel, number, kind))
+    # The world's scripts and records, as its lists name them (world_files.py).
+    listed = world_files.scripts(CONTENT_ROOT) + [rel for kind in ("loc", "npc", "obj")
+                                                for rel in world_files.listed(kind, CONTENT_ROOT)]
+    for rel in listed:
+        path = os.path.join(CONTENT_ROOT, rel)
+        filename = rel
+        if filename.endswith(".rs2"):
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                lines = handle.read().split("\n")
+            current = None
+            for number, line in enumerate(lines, 1):
+                match = header.match(line)
+                if match:
+                    kind, subject = match.group(1), match.group(2)
+                    SCRIPTS.setdefault((kind, subject), (rel, number))
+                    current = None
+                    if kind == "debugproc":
+                        current = subject
+                        debugprocs[subject] = [rel, number, []]
+                    elif re.match(r"^(op|ap)(loc|npc|obj|held)", kind) or kind.startswith("ai_"):
+                        triggers.setdefault(subject, []).append((rel, number, kind))
+                    continue
+                if current:
+                    debugprocs[current][2].append(line)
+        elif filename.endswith((".loc", ".npc", ".obj")):
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                name = None
+                for raw in handle:
+                    line = config_text.filter_line(raw)
+                    if line is None:
+                        # `key=default` / `key=empty`. An overlay's
+                        # `category=default` CLEARS the cache record's
+                        # category: the all.<kind> pass below must not
+                        # fill it back in.
+                        key, value = config_text.split_line(raw)
+                        if name and key == "category" and config_text.is_default(value):
+                            categories.pop(name, None)
+                            cleared.add(name)
                         continue
-                    if current:
-                        debugprocs[current][2].append(line)
-            elif filename.endswith((".loc", ".npc", ".obj")):
-                with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                    name = None
-                    for raw in handle:
-                        line = config_text.filter_line(raw)
-                        if line is None:
-                            # `key=default` / `key=empty`. An overlay's
-                            # `category=default` CLEARS the cache record's
-                            # category: the all.<kind> pass below must not
-                            # fill it back in.
-                            key, value = config_text.split_line(raw)
-                            if name and key == "category" and config_text.is_default(value):
-                                categories.pop(name, None)
-                                cleared.add(name)
-                            continue
-                        match = re.match(r"^\[(\w+)\]", line)
-                        if match:
-                            name = match.group(1)
-                            continue
-                        cat = re.match(r"^category=(\w+)", line)
-                        if name and cat:
-                            categories[name] = cat.group(1)
-                            cleared.discard(name)
+                    match = re.match(r"^\[(\w+)\]", line)
+                    if match:
+                        name = match.group(1)
+                        continue
+                    cat = re.match(r"^category=(\w+)", line)
+                    if name and cat:
+                        categories[name] = cat.group(1)
+                        cleared.discard(name)
     # Every record of the revision (osrs243's lists: each whole in its home,
     # docs/ORGANIZE.md): symbols, names, ops, collision; a category by number.
-    pack_root = os.path.join(os.path.dirname(os.path.dirname(CONTENT_ROOT)))
+    pack_root = CONTENT_ROOT
     category_names = {}
     sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
     import name_ids  # noqa: E402  (tools/name_ids.py)
@@ -2530,15 +2532,14 @@ def trigger_is_unconditional(rel, line):
 
 
 def quest_rs2(quest_dir):
-    """[(relpath, [lines])] for the quest's own scripts."""
-    base = os.path.join(CONTENT_ROOT, "osrs243", "quests", quest_dir)
+    """[(relpath, [lines])] for the quest's own scripts: the .rs2 and
+    .constant files of its feature (quests/<quest_dir>) the world's script
+    list names."""
     out = []
-    for directory, _, filenames in os.walk(base):
-        for filename in sorted(filenames):
-            if filename.endswith((".rs2", ".constant")):
-                path = os.path.join(directory, filename)
-                with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                    out.append((os.path.relpath(path, CONTENT_ROOT), handle.read().split("\n")))
+    for rel in world_files.scripts(CONTENT_ROOT, (".rs2", ".constant")):
+        if world_files.in_feature(rel, "quests/" + quest_dir):
+            with open(os.path.join(CONTENT_ROOT, rel), "r", encoding="utf-8", errors="replace") as handle:
+                out.append((rel, handle.read().split("\n")))
     return out
 
 
@@ -2867,7 +2868,7 @@ MAPS_ROOT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "maps")
 
 def rs2_citation(reason):
     """The first `<file>.rs2:<line>` in `reason` that names a real line of a
-    real script under server/scripts (by path, or by unique basename), as the
+    real script the world's script list names (by path, or by tail), as the
     text cited it; else the first map fact -- `m<x>_<z>.jm2`/`.jl2` (a map
     square's collision or loc file, optionally `:<line>`) that exists under
     OSRS-Content/osrs-content/maps/ -- which is how a "no route ends on
@@ -2898,10 +2899,9 @@ def _rs2_line_citation(reason):
             candidates.append(direct)
         else:
             base = os.path.basename(cited)
-            for directory, dirnames, filenames in os.walk(CONTENT_ROOT):
-                dirnames[:] = [d for d in dirnames if d != "selftest"]
-                if base in filenames and os.path.join(directory, base).endswith(cited):
-                    candidates.append(os.path.join(directory, base))
+            for rel in world_files.scripts(CONTENT_ROOT):
+                if os.path.basename(rel) == base and rel.endswith(cited):
+                    candidates.append(os.path.join(CONTENT_ROOT, rel))
         for path in candidates:
             with open(path, "r", encoding="utf-8", errors="replace") as handle:
                 if 1 <= line <= handle.read().count("\n") + 1:
@@ -3126,9 +3126,9 @@ def stand_ons(rows):
 def ledger_path(test_id, quest_dir):
     candidates = [
         os.path.join(REPO_ROOT, "build", "quest_gate", test_id, "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quests", quest_dir, "play-%s" % test_id, "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quests", quest_dir, "play", "ledger.tsv"),
-        os.path.join(CONTENT_ROOT, "osrs243", "selftest", "quest_tests", test_id, "ledger.tsv"),
+        world_files.evidence("quests", quest_dir, "play-%s" % test_id, "ledger.tsv", content=CONTENT_ROOT),
+        world_files.evidence("quests", quest_dir, "play", "ledger.tsv", content=CONTENT_ROOT),
+        world_files.evidence("quest_tests", test_id, "ledger.tsv", content=CONTENT_ROOT),
     ]
     for path in candidates:
         if os.path.isfile(path):
@@ -3436,11 +3436,11 @@ class Grader:
             for line in lines:
                 for var in re.findall(r"%(\w+)\s*=[^=]", line):
                     names.add(var)
-        base = os.path.join(CONTENT_ROOT, "osrs243", "quests", self.quest_dir, "configs")
-        if os.path.isdir(base):
-            for filename in os.listdir(base):
-                if filename.endswith((".varp", ".varbit")):
-                    with open(os.path.join(base, filename), "r", encoding="utf-8", errors="replace") as handle:
+        # The quest's own var records, as the world's varp and varbit lists name them.
+        for kind in ("varp", "varbit"):
+            for rel in world_files.listed(kind, CONTENT_ROOT):
+                if world_files.in_feature(rel, "quests/" + self.quest_dir):
+                    with open(os.path.join(CONTENT_ROOT, rel), "r", encoding="utf-8", errors="replace") as handle:
                         names.update(re.findall(r"^\[(\w+)\]", handle.read(), re.M))
         return names
 
@@ -5267,10 +5267,9 @@ class Grader:
         quest's own, or another quest's that reads one of this quest's vars
         (Bob the Cat's only [opnpc1] is Dragon Slayer II's)."""
         out = []
-        own_dir = os.path.join("quests", self.quest_dir) + os.sep
         for trigger in symbol_triggers(symbol):
             rel = trigger[0]
-            if not rel.startswith("quests" + os.sep) or rel.startswith(own_dir):
+            if not world_files.in_feature(rel, "quests") or world_files.in_feature(rel, "quests/" + self.quest_dir):
                 out.append(trigger)
                 continue
             if trigger[2].startswith(("oploc", "aploc")):

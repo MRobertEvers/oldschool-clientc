@@ -939,7 +939,8 @@ varbit_fit_compiles(
     SSC_SymbolsAdd(&symbols, "no_record", 73, SSC_SYM_VARBIT, NULL);
     SSC_SymbolsAdd(&symbols, "too_big", 0, SSC_SYM_CONSTANT, "32");
     SSC_SymbolsSeedBuiltins(&symbols);
-    SSC_SymbolsLoadVarbitBases(&symbols, configs);
+    snprintf(path, sizeof(path), "%s/all.varbit", configs);
+    SSC_SymbolsLoadVarbitFile(&symbols, path);
 
     snprintf(path, sizeof(path), "%s/src", dir);
     compiler = SSC_New(&symbols);
@@ -2399,7 +2400,7 @@ test_source_spelling(void)
     }
     fputs("[proc,second]()(int) return(2);\n", file);
     fclose(file);
-    SSC_SetSourceSpelling(fixture.compiler, "server/scripts/second.rs2");
+    SSC_SetSourceSpelling(fixture.compiler, "scripts/second/osrs243/second.rs2");
     memset(&diag, 0, sizeof(diag));
     {
         /* Two passes, as the build makes them: declare, then compile. */
@@ -2412,7 +2413,7 @@ test_source_spelling(void)
     }
     SSC_SetSourceSpelling(fixture.compiler, "");
     script = find_script(fixture.compiler, "[proc,second]");
-    CHECK(script && script->source_path && strcmp(script->source_path, "server/scripts/second.rs2") == 0,
+    CHECK(script && script->source_path && strcmp(script->source_path, "scripts/second/osrs243/second.rs2") == 0,
           "a spelling is what the script records");
     fixture_close(&fixture);
 }

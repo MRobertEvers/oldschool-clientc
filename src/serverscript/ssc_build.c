@@ -805,19 +805,13 @@ struct Build
     int input_count;
     int input_capacity;
 
-    /* The folders the source walk listed (the --unchanged-stamp's D lines:
-     * a new script in one is a new unit). */
-    char** walked;
-    int walked_count;
-    int walked_capacity;
     struct Map input_by_path;
     struct Map previous_input_by_path;
 
     /* SSC_DirEntryIsDir's answer per entry path, for this build. An editor
      * lane's content is one symlink per file (d_type DT_LNK, so each answer
-     * is a stat through the link), and the source walk and the inputs check
-     * type the same ~56,000 entries under server/scripts: once each, not
-     * twice. */
+     * is a stat through the link), and the inputs check types the entries
+     * of every folder a loader listed: once each, not once per look. */
     struct EntryKind* entry_kinds;
     int entry_kind_count;
     int entry_kind_capacity;
@@ -1213,13 +1207,6 @@ unchanged_stamp_write(
         else
             stamp_file_line(f, input->path);
     }
-    for( int i = 0; i < build->walked_count; i++ )
-    {
-        char hash[32];
-
-        stamp_dir_hash(build->walked[i], hash, sizeof(hash));
-        fprintf(f, "D %s %s\n", hash, build->walked[i]);
-    }
     ok = fclose(f) == 0;
     remove(options->unchanged_stamp);
     if( !ok || rename(fresh, options->unchanged_stamp) != 0 )
@@ -1543,37 +1530,8 @@ state_write(struct Build* build, const char* path, uint32_t generation, int64_t 
 }
 
 /* ------------------------------------------------------------------ */
-/* Walking the tree                                                    */
+/* The listed sources                                                  */
 /* ------------------------------------------------------------------ */
-
-static int
-path_is_within(const char* path, const char* prefix)
-{
-    size_t length = strlen(prefix);
-
-    while( length > 0 && prefix[length - 1] == '/' )
-        length--;
-    if( strncmp(path, prefix, length) != 0 )
-        return 0;
-    return path[length] == '\0' || path[length] == '/';
-}
-
-/* An exclusion that names one script: the official file a world's `--sources`
- * list replaces with its own copy (`<official> -> <copy>`, ssc_main.c). A
- * folder exclusion stops the walk before it gets here. */
-static int
-path_excluded(
-    const char* path,
-    const char* const* excludes,
-    int exclude_count)
-{
-    for( int i = 0; i < exclude_count; i++ )
-    {
-        if( strcmp(path, excludes[i]) == 0 )
-            return 1;
-    }
-    return 0;
-}
 
 struct WalkFile
 {
@@ -1589,130 +1547,6 @@ struct WalkList
     int capacity;
 };
 
-/* SSC_CompileRoots' collect_sources, with the same path spelling, but reading
- * d_type instead of stat()ing every entry: only a `.rs2` is stat'd. */
-static void
-walk_sources(
-    struct Build* build,
-    const char* dir,
-    const char* const* excludes,
-    int exclude_count,
-    struct WalkList* list)
-{
-    DIR* handle;
-    struct dirent* entry;
-
-    for( int i = 0; i < exclude_count; i++ )
-    {
-        if( path_is_within(dir, excludes[i]) )
-            return;
-    }
-    if( build->walked_count == build->walked_capacity )
-    {
-        build->walked_capacity = build->walked_capacity ? build->walked_capacity * 2 : 256;
-        build->walked = (char**)realloc(build->walked, (size_t)build->walked_capacity * sizeof(char*));
-        assert(build->walked);
-    }
-    build->walked[build->walked_count] = strdup(dir);
-    assert(build->walked[build->walked_count]);
-    build->walked_count++;
-#ifdef _WIN32
-    /* Windows: each `.rs2`'s size and write time from the listing itself
-     * (FindFirstFileEx, large fetch): a stat() and the full-resolution mtime
-     * after it were two more calls a file, most of the walk's second on a
-     * Submit that changed one script (2026-12-13). The same paths, kinds and
-     * mtimes (stat_mtime_ns reads the same FILETIME). */
-    {
-        char pattern[1100];
-        WIN32_FIND_DATAA found;
-        HANDLE find;
-
-        (void)handle;
-        (void)entry;
-        snprintf(pattern, sizeof(pattern), "%s/*", dir);
-        find = FindFirstFileExA(pattern, FindExInfoBasic, &found, FindExSearchNameMatch, NULL,
-            FIND_FIRST_EX_LARGE_FETCH);
-        if( find == INVALID_HANDLE_VALUE )
-            return;
-        do
-        {
-            char path[1024];
-            size_t const length = strlen(found.cFileName);
-
-            if( found.cFileName[0] == '.' )
-                continue;
-            snprintf(path, sizeof(path), "%s/%s", dir, found.cFileName);
-            if( found.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY )
-            {
-                if( !ssc_revision_dir(path) )
-                    walk_sources(build, path, excludes, exclude_count, list);
-                continue;
-            }
-            if( length < 4 || strcmp(found.cFileName + length - 4, ".rs2") != 0 )
-                continue;
-            if( path_excluded(path, excludes, exclude_count) )
-                continue;
-            if( list->count == list->capacity )
-            {
-                list->capacity = list->capacity ? list->capacity * 2 : 1024;
-                list->files = (struct WalkFile*)ToriMem_Realloc(
-                    ToriMem_Compiler(), list->files, (size_t)list->capacity * sizeof(*list->files));
-                assert(list->files);
-            }
-            list->files[list->count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
-            list->files[list->count].size =
-                (int64_t)(((uint64_t)found.nFileSizeHigh << 32) | found.nFileSizeLow);
-            list->files[list->count].mtime = filetime_ns(&found.ftLastWriteTime);
-            list->count++;
-        } while( FindNextFileA(find, &found) );
-        FindClose(find);
-        return;
-    }
-#endif
-    handle = opendir(dir);
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[1024];
-        size_t length;
-        int is_dir;
-        struct stat info;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        length = strlen(entry->d_name);
-        is_dir = build_entry_is_dir(build, entry, path);
-        if( is_dir < 0 )
-            continue;
-        if( is_dir )
-        {
-            if( !ssc_revision_dir(path) )
-                walk_sources(build, path, excludes, exclude_count, list);
-            continue;
-        }
-        if( length < 4 || strcmp(entry->d_name + length - 4, ".rs2") != 0 )
-            continue;
-        if( path_excluded(path, excludes, exclude_count) )
-            continue;
-        if( stat(path, &info) != 0 )
-            continue;
-        if( list->count == list->capacity )
-        {
-            list->capacity = list->capacity ? list->capacity * 2 : 1024;
-            list->files = (struct WalkFile*)ToriMem_Realloc(
-                ToriMem_Compiler(), list->files, (size_t)list->capacity * sizeof(*list->files));
-            assert(list->files);
-        }
-        list->files[list->count].path = ToriMem_Strdup(ToriMem_Compiler(), path);
-        list->files[list->count].size = (int64_t)info.st_size;
-        list->files[list->count].mtime = stat_mtime_ns(path, &info);
-        list->count++;
-    }
-    closedir(handle);
-}
-
 static int
 walk_file_compare(const void* a, const void* b)
 {
@@ -1727,9 +1561,9 @@ walk_file_compare(const void* a, const void* b)
  * What a directory the loaders listed (or searched) holds that they could read:
  * its subdirectories and its files with a symbol-source extension, by name.
  *
- * Not its mtime. Packs are written into server/scripts/build, a selftest drops
- * screenshots into server/scripts/osrs243/selftest, and the allocator keeps its stamp
- * in build/ — each moves a directory mtime that the symbol loaders walk, and
+ * Not its mtime. A build writes its pack beside the tables, a selftest drops
+ * screenshots, and the allocator keeps its stamp in build/ — each moves a
+ * directory mtime that the symbol loaders list, and
  * with the mtime as the test every build after one of those reloaded the whole
  * symbol table for nothing. A new `.constant` in an existing directory, or a new
  * subdirectory that may hold one, still changes this.
@@ -3013,20 +2847,6 @@ manifest_head(
                (unsigned long long)build->dat_hash);
     buf_printf(manifest, "output script.idx %lld %016llx\n", (long long)build->idx_size,
                (unsigned long long)build->idx_hash);
-    for( int i = 0; i < options->root_count; i++ )
-    {
-        char* rel = manifest_path(build->content_normal, options->roots[i].dir);
-
-        buf_printf(manifest, "root %s\n", rel);
-        ToriMem_Free(ToriMem_Compiler(), rel);
-    }
-    for( int i = 0; i < options->exclude_count; i++ )
-    {
-        char* rel = manifest_path(build->content_normal, options->excludes[i]);
-
-        buf_printf(manifest, "exclude %s\n", rel);
-        ToriMem_Free(ToriMem_Compiler(), rel);
-    }
     for( int i = 0; i < build->input_count; i++ )
     {
         const struct Input* input = &build->inputs[i];
@@ -3197,9 +3017,6 @@ build_release(struct Build* build)
         ToriMem_Free(ToriMem_Compiler(), build->inputs[i].rel);
     }
     ToriMem_Free(ToriMem_Compiler(), build->inputs);
-    for( int i = 0; i < build->walked_count; i++ )
-        free(build->walked[i]);
-    free(build->walked);
     ToriMem_Free(ToriMem_Compiler(), build->log_text.data);
     map_free(&build->unit_by_path);
     map_free(&build->id_by_name);
@@ -3255,7 +3072,8 @@ build_pack(
     assert(options);
     assert(options->out);
     assert(options->content_root);
-    assert(options->roots);
+    assert(options->source_files);
+    assert(options->source_file_count > 0);
     assert(options->load_symbols);
     assert(!resident || !options->explain);
     assert(!resident || !options->dry_run);
@@ -3378,25 +3196,6 @@ build_pack(
         strong.files[strong.count].size = (int64_t)info.st_size;
         strong.files[strong.count].mtime = stat_mtime_ns(path, &info);
         strong.count++;
-    }
-    for( int i = 0; options->source_file_count == 0 && i < options->root_count; i++ )
-    {
-        const char* kept[128];
-        int kept_count = 0;
-
-        /* SSC_CompileRoots' rule: every other root is an exclusion too. */
-        for( int j = 0; j < options->exclude_count + options->root_count; j++ )
-        {
-            const char* exclusion = j < options->exclude_count
-                                        ? options->excludes[j]
-                                        : options->roots[j - options->exclude_count].dir;
-
-            if( path_is_within(options->roots[i].dir, exclusion) )
-                continue;
-            assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
-            kept[kept_count++] = exclusion;
-        }
-        walk_sources(build, options->roots[i].dir, kept, kept_count, &strong);
     }
     /* An empty list has no array, and qsort's array may not be NULL even for
      * a count of 0. */
@@ -3999,9 +3798,6 @@ struct SSC_Service
     struct ResultStore store;
     /* Per unit place: by `rel` (the manifest's spelling, what requests name). */
     struct Map unit_by_rel;
-    /* Per root: its manifest spelling, to tell a new file's root. */
-    char** root_rels;
-    int root_rel_count;
     /* The head group's text as last answered (head rows + retired rows). */
     struct Buf head;
     /* script.dat and script.idx as sscompile would write them now, and where
@@ -4193,22 +3989,6 @@ service_unit_by_rel(
                     &service->build);
 }
 
-static void
-service_root_rels(struct SSC_Service* service)
-{
-    struct Build* build = &service->build;
-
-    for( int i = 0; i < service->root_rel_count; i++ )
-        ToriMem_Free(ToriMem_Compiler(), service->root_rels[i]);
-    ToriMem_Free(ToriMem_Compiler(), service->root_rels);
-    service->root_rel_count = build->options->root_count;
-    service->root_rels = (char**)ToriMem_Calloc(
-        ToriMem_Compiler(), (size_t)(service->root_rel_count ? service->root_rel_count : 1), sizeof(char*));
-    assert(service->root_rels);
-    for( int i = 0; i < service->root_rel_count; i++ )
-        service->root_rels[i] = manifest_path(build->content_normal, build->options->roots[i].dir);
-}
-
 /* A requested path as the manifest spells it (relative to the content root). */
 static char*
 service_rel(
@@ -4224,10 +4004,9 @@ service_rel(
 }
 
 /*
- * The path a walk would hand the compiler for the `.rs2` at `rel`, when the
- * configuration compiles it: under a root that the walk enters (no exclusion
- * and no other root takes it, no `.revision` folder and no dot-name on the
- * way), or listed. NULL when it is no unit of this configuration. Malloc'd.
+ * The path the list hands the compiler for the `.rs2` at `rel`, when the
+ * world's script list names it. NULL when it is no unit of this
+ * configuration. Malloc'd.
  */
 static char*
 service_unit_spelling(
@@ -4239,61 +4018,14 @@ service_unit_spelling(
 
     if( length < 4 || strcmp(rel + length - 4, ".rs2") != 0 )
         return NULL;
-    if( options->source_file_count > 0 )
+    for( int i = 0; i < options->source_file_count; i++ )
     {
-        for( int i = 0; i < options->source_file_count; i++ )
-        {
-            char* listed = manifest_path(service->build.content_normal, options->source_files[i]);
-            int same = strcmp(listed, rel) == 0;
+        char* listed = manifest_path(service->build.content_normal, options->source_files[i]);
+        int same = strcmp(listed, rel) == 0;
 
-            ToriMem_Free(ToriMem_Compiler(), listed);
-            if( same )
-                return ToriMem_Strdup(ToriMem_Compiler(), options->source_files[i]);
-        }
-        return NULL;
-    }
-    for( int i = 0; i < options->root_count; i++ )
-    {
-        const char* root_rel = service->root_rels[i];
-        size_t root_length = strlen(root_rel);
-        char spelled[2048];
-        const char* tail;
-        int kept = 1;
-
-        if( strncmp(rel, root_rel, root_length) != 0 || rel[root_length] != '/' )
-            continue;
-        tail = rel + root_length + 1;
-        snprintf(spelled, sizeof(spelled), "%s/%s", options->roots[i].dir, tail);
-        /* walk_sources' rules, path by path. */
-        for( int j = 0; j < options->exclude_count + options->root_count && kept; j++ )
-        {
-            const char* exclusion = j < options->exclude_count ? options->excludes[j]
-                                                               : options->roots[j - options->exclude_count].dir;
-
-            if( path_is_within(options->roots[i].dir, exclusion) )
-                continue;
-            if( path_is_within(spelled, exclusion) )
-                kept = 0;
-        }
-        for( const char* part = tail; kept && *part; )
-        {
-            const char* slash = strchr(part, '/');
-
-            if( part[0] == '.' )
-                kept = 0;
-            if( !slash )
-                break;
-            {
-                char dir[2048];
-
-                snprintf(dir, sizeof(dir), "%s/%.*s", options->roots[i].dir, (int)(slash - tail), tail);
-                if( ssc_revision_dir(dir) )
-                    kept = 0;
-            }
-            part = slash + 1;
-        }
-        if( kept )
-            return ToriMem_Strdup(ToriMem_Compiler(), spelled);
+        ToriMem_Free(ToriMem_Compiler(), listed);
+        if( same )
+            return ToriMem_Strdup(ToriMem_Compiler(), options->source_files[i]);
     }
     return NULL;
 }
@@ -4495,9 +4227,6 @@ request_catch_up(
     build->entry_kind_count = 0;
     map_free(&build->entry_kind_by_path);
     map_init(&build->entry_kind_by_path);
-    for( int i = 0; i < build->walked_count; i++ )
-        free(build->walked[i]);
-    build->walked_count = 0;
     for( int i = 0; i < options->source_file_count; i++ )
     {
         struct stat info;
@@ -4512,23 +4241,6 @@ request_catch_up(
         }
         else
             ToriMem_Free(ToriMem_Compiler(), list.files[list.count].path);
-    }
-    for( int i = 0; options->source_file_count == 0 && i < options->root_count; i++ )
-    {
-        const char* kept[128];
-        int kept_count = 0;
-
-        for( int j = 0; j < options->exclude_count + options->root_count; j++ )
-        {
-            const char* exclusion = j < options->exclude_count ? options->excludes[j]
-                                                               : options->roots[j - options->exclude_count].dir;
-
-            if( path_is_within(options->roots[i].dir, exclusion) )
-                continue;
-            assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
-            kept[kept_count++] = exclusion;
-        }
-        walk_sources(build, options->roots[i].dir, kept, kept_count, &list);
     }
     if( list.count > 0 )
         qsort(list.files, (size_t)list.count, sizeof(struct WalkFile), walk_file_compare);
@@ -5011,7 +4723,6 @@ service_build(
         old_config = service->config;
         service->config = parsed;
         build->options = service->calls.options(parsed);
-        service_root_rels(service);
         request.config_changed = build->options->config_key != old_options->config_key;
         request.symbols_moved = 1;
         request.catch_up = 1;
@@ -5725,7 +5436,6 @@ rollback:
         service->calls.free(service->config);
         service->config = old_config;
         build->options = old_options;
-        service_root_rels(service);
     }
     build->start_ns = old_start_ns;
     request_free(&request);
@@ -5839,7 +5549,6 @@ SSC_ResidentOpen(
         build->queries[i].changed = 0;
     }
     service_index_units(service);
-    service_root_rels(service);
     service_images_build(service);
     for( int u = 0; u < build->unit_count; u++ )
     {
@@ -6119,9 +5828,6 @@ SSC_ServiceClose(struct SSC_Service* service)
     build_release(&service->build);
     store_free(&service->store);
     map_free(&service->unit_by_rel);
-    for( int i = 0; i < service->root_rel_count; i++ )
-        ToriMem_Free(ToriMem_Compiler(), service->root_rels[i]);
-    ToriMem_Free(ToriMem_Compiler(), service->root_rels);
     ToriMem_Free(ToriMem_Compiler(), service->head.data);
     ToriMem_Free(ToriMem_Compiler(), service->dat.data);
     ToriMem_Free(ToriMem_Compiler(), service->idx.data);

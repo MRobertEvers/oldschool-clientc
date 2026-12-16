@@ -65,18 +65,15 @@ struct SSC_ServiceConfig
     /** The content tree (`--content-root`): manifest rows and the `changed`
      *  paths of a build are relative to it. Required. */
     const char* content_root;
-    /** `--sources`: the world's script list. Exactly one of this and `src`. */
+    /** `--sources`: the world's script list (pack/<world>/script.packsources),
+     *  the only way to say what compiles: nothing is walked. Required. */
     const char* sources_list;
-    /** `--src`: one directory of sources, walked. */
-    const char* src;
-    /** `--pack`, in order; none: the tree's pack/<rev> and configs/<rev>. */
+    /** `--pack`, in order; none: the tree's pack/<rev>. */
     const char* const* packs;
     int pack_count;
     /** `--component-root`, in order. */
     const char* const* component_roots;
     int component_root_count;
-    /** `--constants`; NULL: `src` (or the list's first directory). */
-    const char* constants;
     /** The folder holding the build's state between service runs (`ssc.state`,
      *  what `--out` is to sscompile; SSC_ServiceSave writes there, and writes
      *  the command line's outputs there when asked to). Required. Open reads

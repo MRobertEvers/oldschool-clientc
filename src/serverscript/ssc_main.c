@@ -1,13 +1,20 @@
 /*
  * sscompile — RuneScript source to script.dat / script.idx.
  *
- *   sscompile --src DIR --out DIR [--pack DIR]... [--component-root DIR]...
- *             [--constants DIR] [--content-root DIR] [--sources FILE]
+ *   sscompile --sources FILE --content-root DIR --out DIR [--pack DIR]...
+ *             [--component-root DIR]...
  *
- * --src        directory of .rs2 sources, searched recursively
+ * --sources    a world's script list (pack/<world>/script.packsources): compile
+ *              exactly the .rs2 files it names, with the .constant files it
+ *              names, the .dbtable files of dbtable.packsources, the .varp
+ *              declarations of varp.packsources and the .varbit records of
+ *              varbit.packsources beside it; nothing is walked
+ *              (docs/PACK_REVCONFIG.md, "A pack's sources")
+ * --content-root
+ *              the content tree the list's paths are relative to
  * --out        where script.dat and script.idx are written
  * --pack       directory of id=name .pack files (defaults to the content
- *              tree's pack/<rev> and configs/<rev>).
+ *              tree's pack/<rev>).
  *              Repeatable, and later directories are loaded after earlier ones —
  *              a content tree splits its names between the ones the cache holds
  *              and the ones only the server has.
@@ -15,16 +22,6 @@
  *              additional content roots holding interface member indexes. This is
  *              how a feature overlay contributes component symbols without
  *              leaking its records into the ordinary client walk.
- * --constants  root to search for .constant files (defaults to <src>)
- * --content-root
- *              the content tree (defaults to the nearest folder above <src>
- *              holding meta.ini: server/scripts/<rev>/ is three levels down)
- * --sources    a world's script list (pack/<world>/script.packsources): compile
- *              exactly the .rs2 files it names, with the .constant files it
- *              names, the .dbtable files of dbtable.packsources, the .varp
- *              declarations of varp.packsources and the .varbit records of
- *              varbit.packsources beside it; nothing is walked
- *              (docs/PACK_REVCONFIG.md, "A pack's sources")
  * --full       recompile every unit (the incremental build keeps the ids)
  * --verify-content  trust no size and mtime: hash every source and input,
  *              read every blob (what an unchanged mtime cannot prove)
@@ -33,6 +30,7 @@
  * --dry-run    print what is stale and why; write nothing
  * --explain F  print why the unit (or input) matching F is stale; write nothing
  * --serve DIR  the content selftest's recompile loop; a non-incremental build
+ *              of the same list
  *
  * A build is incremental: <out>/ssc.state remembers what every source file
  * compiled to and what it asked the symbol table, and only the files whose text
@@ -73,14 +71,12 @@ static void
 usage(void)
 {
     fprintf(stderr,
-            "usage: sscompile --src DIR --out DIR [--pack DIR]... "
-            "[--component-root DIR]... [--constants DIR] [--content-root DIR] "
-            "[--serve DIR]\n"
-            "                 [--sources FILE]  (a world's script.packsources: compile exactly the\n"
-            "                                    .rs2 and .constant files it names, one path from\n"
-            "                                    the content root per line, with the files of\n"
-            "                                    dbtable.packsources, varp.packsources and\n"
-            "                                    varbit.packsources beside it)\n"
+            "usage: sscompile --sources FILE --content-root DIR --out DIR [--pack DIR]...\n"
+            "                 [--component-root DIR]... [--serve DIR]\n"
+            "                 --sources: a world's script.packsources: compile exactly the .rs2 and\n"
+            "                 .constant files it names, one path from the content root per line, with\n"
+            "                 the files of dbtable.packsources, varp.packsources and\n"
+            "                 varbit.packsources beside it\n"
             "                 [--full] [--verify-content] [--renumber] [--verbose] [--dry-run]\n"
             "                 [--explain FILE]\n");
 }
@@ -97,13 +93,11 @@ ssc_main_body(int argc, char** argv)
 {
     const char* unchanged_stamp = NULL;
     int stamp_argc = 0;
-    const char* src = NULL;
     const char* out = NULL;
     const char* packs[SSC_MAIN_MAX_PACKS];
     int pack_count = 0;
     const char* component_roots[SSC_MAIN_MAX_COMPONENT_ROOTS];
     int component_root_count = 0;
-    const char* constants = NULL;
     const char* content_root = NULL;
     int full = 0;
     int verify_content = 0;
@@ -111,7 +105,6 @@ ssc_main_body(int argc, char** argv)
     int verbose = 0;
     int dry_run = 0;
     const char* explain = NULL;
-    char content_root_default[1024];
     const char* serve = NULL;
     /* `--sources <file>`: the scripts to compile, one path per line relative
      * to the content root; nothing else is compiled. */
@@ -127,8 +120,6 @@ ssc_main_body(int argc, char** argv)
     {
         if( strcmp(argv[i], "--serve") == 0 && i + 1 < argc )
             serve = argv[++i];
-        else if( strcmp(argv[i], "--src") == 0 && i + 1 < argc )
-            src = argv[++i];
         else if( strcmp(argv[i], "--sources") == 0 && i + 1 < argc )
             sources_list = argv[++i];
         else if( strcmp(argv[i], "--out") == 0 && i + 1 < argc )
@@ -142,8 +133,6 @@ ssc_main_body(int argc, char** argv)
             }
             packs[pack_count++] = argv[++i];
         }
-        else if( strcmp(argv[i], "--constants") == 0 && i + 1 < argc )
-            constants = argv[++i];
         else if( strcmp(argv[i], "--component-root") == 0 && i + 1 < argc )
         {
             if( component_root_count ==
@@ -181,62 +170,21 @@ ssc_main_body(int argc, char** argv)
         }
     }
 
-    if( (!src && !sources_list) || !out )
+    /* `--sources` compiles exactly the listed set (docs/PACK_REVCONFIG.md,
+     * "Nothing inherits"); its paths are relative to the content root. */
+    if( !sources_list || !content_root || !out )
     {
         usage();
         return 2;
-    }
-    /* `--sources` compiles exactly the listed set (docs/PACK_REVCONFIG.md,
-     * "Nothing inherits"). It needs the content root the list is relative to. */
-    if( sources_list && (!content_root || src) )
-    {
-        fprintf(stderr, "sscompile: --sources takes --content-root and no --src\n");
-        return 2;
-    }
-
-    if( !content_root )
-    {
-        /* `--src` points at a revision's scripts, server/scripts/<rev>/
-         * (docs/PACK_REVCONFIG.md, "Nothing inherits"): the tree root is the
-         * nearest folder above it that holds meta.ini. */
-        char up[1024];
-        int depth;
-
-        snprintf(up, sizeof(up), "%s", src);
-        for( depth = 0; depth < 4; depth++ )
-        {
-            char meta[1100];
-            FILE* f;
-
-            if( strlen(up) + 4 >= sizeof(up) )
-                break;
-            strcat(up, "/..");
-            snprintf(meta, sizeof(meta), "%s/meta.ini", up);
-            f = fopen(meta, "r");
-            if( f )
-            {
-                fclose(f);
-                break;
-            }
-        }
-        if( depth == 4 )
-        {
-            fprintf(stderr, "sscompile: no meta.ini above %s: pass --content-root\n", src);
-            return 2;
-        }
-        snprintf(content_root_default, sizeof(content_root_default), "%s", up);
-        content_root = content_root_default;
     }
 
     memset(&given, 0, sizeof(given));
     given.content_root = content_root;
     given.sources_list = sources_list;
-    given.src = src;
     given.packs = packs;
     given.pack_count = pack_count;
     given.component_roots = component_roots;
     given.component_root_count = component_root_count;
-    given.constants = constants;
     given.state_dir = out;
     given.argv0 = argv[0];
     config = SSC_BuildConfigParse(&given, why, sizeof(why));
@@ -282,8 +230,7 @@ ssc_main_body(int argc, char** argv)
         compiler = SSC_New(&symbols);
         assert(compiler);
         memset(&diag, 0, sizeof(diag));
-        if( !SSC_CompileRoots(compiler, options->roots, options->root_count, options->excludes,
-                              options->exclude_count, &diag) )
+        if( !SSC_CompileFiles(compiler, options->source_files, options->source_file_count, &diag) )
         {
             if( diag.file[0] )
                 fprintf(stderr, "%s:%d: %s\n", diag.file, diag.line, diag.message);

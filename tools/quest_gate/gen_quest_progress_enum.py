@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Generate server/scripts/osrs243/quests/configs/quest_progress.enum.
+"""Generate the quests feature's quest_progress.enum (the file the world's
+enum list names).
 
 Which var holds each quest's stage is the client's own table: clientscript
 `quest_progress_get` (4024) is a switch on the quest's dbrow that returns one
@@ -11,7 +12,8 @@ Two enums, keyed on the var's id: `quest_progress_varp` and
 `quest_progress_varbit`, each -> the quest dbrow.
 
 And the table the client's own way round, `[proc,quest_progress](dbrow)(int)`
-in quests/scripts/quest_progress.rs2: the server asks "has this quest started"
+in the quests feature's quest_progress.rs2 (the world's script list
+names it): the server asks "has this quest started"
 with the client's rule (`~quest_status`, quest_journal.rs2), so the questlist's
 Read journal opens the same view the client's overview chrome expects.
 
@@ -26,17 +28,30 @@ import sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from var_ids import var_ids  # noqa: E402
+import content_layout  # noqa: E402  (tools/content_layout.py)
+import world_files  # noqa: E402  (the world's files, as its lists name them)
 
 # A var's name carries no id; its table has it (tools/var_ids.py).
 VAR_IDS = var_ids(CONTENT)
-CS2 = os.path.join(CONTENT, "scripts", "quest_progress_get.cs2")
+WORLD = world_files.world(CONTENT)
+CS2 = os.path.join(CONTENT, content_layout.clientscript(WORLD, "quest_progress_get.cs2"))
 DBROWS = os.path.join(CONTENT, "pack", "osrs243", "dbrow.pack")
-OUT = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "configs", "quest_progress.enum")
-OUT_PROC = os.path.join(CONTENT, "server", "scripts", "osrs243", "quests", "scripts", "quest_progress.rs2")
+
+
+def listed_file(kind, name):
+    """The one file pack/<world>/<kind>.packsources names `name`: the
+    generator rewrites files the world already lists, wherever they are."""
+    rel = world_files.find(name, kind, CONTENT)
+    if rel is None:
+        sys.exit("%s: pack/%s/%s.packsources names no single %s" % (name, WORLD, kind, name))
+    return os.path.join(CONTENT, rel)
 
 
 def main():
+    OUT = listed_file("enum", "quest_progress.enum")
+    OUT_PROC = listed_file("script", "quest_progress.rs2")
     names = {}
     with open(DBROWS) as f:
         for line in f:
@@ -74,7 +89,7 @@ def main():
         "// Each quest's stage var, keyed on the var: the client's quest_progress_get",
         "// (clientscript 4024) read the other way round. A script's write to one",
         "// of these queues [proc,quest_progress_changed] on the player's engine",
-        "// queue (quests/scripts/recent_quests.rs2).",
+        "// queue (the quests feature's recent_quests.rs2).",
         "",
     ]
     for kind, symbol in (("varp", "quest_progress_varp"), ("varb", "quest_progress_varbit")):

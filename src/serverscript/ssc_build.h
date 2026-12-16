@@ -48,15 +48,10 @@ struct SSC_BuildOptions
     const char* out;
     /** The tree root manifest paths are written relative to (`--content-root`). */
     const char* content_root;
-    /** Source roots and excluded subtrees, as SSC_CompileRoots takes them. */
-    const struct SSC_SourceRoot* roots;
-    int root_count;
-    const char* const* excludes;
-    int exclude_count;
     /** `--sources`: compile exactly these .rs2 files (absolute, or relative to
-     *  the working directory), no directory walk; `roots` is then unused.
-     *  A pack revconfig that names every script it packs (docs/PACK_REVCONFIG.md,
-     *  "Nothing inherits") hands its list here. */
+     *  the working directory); nothing is walked. A pack revconfig that names
+     *  every script it packs (docs/PACK_REVCONFIG.md, "Nothing inherits")
+     *  hands its list here. At least one. */
     const char* const* source_files;
     int source_file_count;
     /** Everything about the configuration that is not a file the build reads:

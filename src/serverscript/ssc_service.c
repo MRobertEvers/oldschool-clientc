@@ -29,7 +29,6 @@ enum
 {
     SSC_CONFIG_MAX_PACKS = 64,
     SSC_CONFIG_MAX_COMPONENT_ROOTS = 64,
-    SSC_CONFIG_MAX_SOURCE_ROOTS = 1,
     SSC_CONFIG_PATH = 1200,
 };
 
@@ -41,16 +40,13 @@ struct SymbolSources
     int pack_count;
     const char* const* component_roots;
     int component_root_count;
-    const char* constants;
     const char* content_root;
-    const char* src;
     /* `--sources`: the world's pack folder lists the files; nothing is
      * walked. `.constant` files from script.packsources, `.dbtable` files
      * from dbtable.packsources (their columns), `.varp` files from
      * varp.packsources (their `wholewrite=` / `wholeread=` declarations),
      * `.varbit` files from varbit.packsources (which varp each varbit lives
      * in, and its bits: the carrier rule). */
-    int listed;
     const char* const* constant_files;
     int constant_file_count;
     const char* const* dbtable_files;
@@ -73,12 +69,8 @@ struct SSC_BuildConfig
     struct SSC_BuildOptions options;
     struct SymbolSources sources;
 
-    const char* src;
     const char* packs[SSC_CONFIG_MAX_PACKS];
     int pack_count;
-    const char* constants;
-    struct SSC_SourceRoot source_roots[SSC_CONFIG_MAX_SOURCE_ROOTS];
-    int source_root_count;
     char pack_default[1024];
     char** source_files;
     int source_file_count;
@@ -204,28 +196,11 @@ load_symbols(
         }
         component_count += loaded;
     }
-    /* Imported cache schemas live beside their all.<type>.compack indexes.
-     * Load them only after every pack directory has contributed table names;
-     * a column token needs the table id in order to be composed. */
-    /* A listed world reads exactly its dbtable.packsources; `--src` walks. */
-    for( i = 0; !sources->listed && i < sources->pack_count; i++ )
-    {
-        int loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->packs[i]);
-
-        if( loaded > 0 )
-            dbcolumn_count += loaded;
-    }
+    /* The columns of exactly the `.dbtable` files dbtable.packsources names,
+     * after every pack directory has contributed table names: a column token
+     * needs the table id in order to be composed. */
     for( i = 0; i < sources->dbtable_file_count; i++ )
         dbcolumn_count += SSC_SymbolsLoadDbTableFile(symbols, sources->dbtable_files[i]);
-    if( sources->constants )
-    {
-        int loaded;
-
-        constant_count = SSC_SymbolsLoadConstantDir(symbols, sources->constants);
-        loaded = SSC_SymbolsLoadDbTableDir(symbols, sources->constants);
-        if( loaded > 0 )
-            dbcolumn_count += loaded;
-    }
     for( i = 0; i < sources->constant_file_count; i++ )
     {
         int loaded = SSC_SymbolsLoadConstants(symbols, sources->constant_files[i]);
@@ -247,11 +222,9 @@ load_symbols(
      * resolves `basevar=<name>` through the varp symbols and the second resolves
      * the `[section]` headers of a `.varp` the same way.
      */
-    /* A listed world: exactly the `.varbit` files its varbit.packsources
-     * names (the revision's homes and `_unpack/all.varbit`, the world's own);
-     * no folder's `all.varbit` is read. `--src`: each pack folder's. */
-    for( i = 0; !sources->listed && i < sources->pack_count; i++ )
-        SSC_SymbolsLoadVarbitBases(symbols, sources->packs[i]);
+    /* Exactly the `.varbit` files varbit.packsources names (the revision's
+     * homes and its unpack's `all.varbit`, the world's own); no folder's
+     * `all.varbit` is read. */
     for( i = 0; i < sources->varbit_file_count; i++ )
     {
         if( SSC_SymbolsLoadVarbitFile(symbols, sources->varbit_files[i]) < 0 )
@@ -262,9 +235,7 @@ load_symbols(
             return 0;
         }
     }
-    if( sources->src )
-        SSC_SymbolsLoadVarpDecls(symbols, sources->src);
-    /* A listed world: every `.varp` its varp.packsources names, its own
+    /* Every `.varp` varp.packsources names, the world's own
      * included (read from one root alone, a world's own `.varp` files went
      * unread on 2026-12-12). */
     for( i = 0; i < sources->varp_file_count; i++ )
@@ -393,6 +364,7 @@ SSC_BuildConfigParse(
     assert(given);
     assert(why);
     assert(given->content_root);
+    assert(given->sources_list);
     assert(given->state_dir);
     assert(given->pack_count <= SSC_CONFIG_MAX_PACKS);
     assert(given->component_root_count <= SSC_CONFIG_MAX_COMPONENT_ROOTS);
@@ -406,8 +378,6 @@ SSC_BuildConfigParse(
     config->given = *given;
     config->given.content_root = keep_string(config, given->content_root);
     config->given.sources_list = keep_string(config, given->sources_list);
-    config->given.src = keep_string(config, given->src);
-    config->given.constants = keep_string(config, given->constants);
     config->given.state_dir = keep_string(config, given->state_dir);
     config->given.identity_file = keep_string(config, given->identity_file);
     config->given.argv0 = keep_string(config, given->argv0);
@@ -420,19 +390,8 @@ SSC_BuildConfigParse(
 
     content_root = config->given.content_root;
     sources_list = config->given.sources_list;
-    config->src = config->given.src;
-    config->constants = config->given.constants;
     for( i = 0; i < given->pack_count; i++ )
         config->packs[config->pack_count++] = config->given_packs[i];
-
-    /* `--sources` compiles exactly the listed set (docs/PACK_REVCONFIG.md,
-     * "Nothing inherits"). It needs the content root the list is relative to. */
-    if( sources_list && config->given.src )
-    {
-        config_fail(why, why_size, "--sources takes --content-root and no --src");
-        SSC_BuildConfigFree(config);
-        return NULL;
-    }
 
     if( config->pack_count == 0 )
     {
@@ -453,9 +412,6 @@ SSC_BuildConfigParse(
         config->packs[config->pack_count++] = config->pack_default;
     }
 
-    if( !config->constants )
-        config->constants = config->src;
-
     /* The lists (docs/PACK_REVCONFIG.md, "A pack's sources"): the script
      * list names the `.rs2` files and the `.constant` files they read; the
      * record lists beside it, dbtable.packsources, varp.packsources and
@@ -463,7 +419,6 @@ SSC_BuildConfigParse(
      * query, the `.varp` files whose `wholewrite=` / `wholeread=` the carrier
      * rule reads and the `.varbit` files that say which varps carry bits.
      * Nothing is walked. */
-    if( sources_list )
     {
         static const char* const script_tails[] = { ".rs2", ".constant" };
         static const char* const dbtable_tails[] = { ".dbtable" };
@@ -481,12 +436,6 @@ SSC_BuildConfigParse(
         int dir_length = slash ? (int)(slash - sources_list) : 1;
         const char* dir = slash ? sources_list : ".";
 
-        if( config->given.constants )
-        {
-            config_fail(why, why_size, "--sources takes no --constants: the list names the constant files");
-            SSC_BuildConfigFree(config);
-            return NULL;
-        }
         snprintf(config->dbtable_list, sizeof(config->dbtable_list), "%.*s/dbtable.packsources", dir_length,
                  dir);
         snprintf(config->varp_list, sizeof(config->varp_list), "%.*s/varp.packsources", dir_length, dir);
@@ -512,17 +461,11 @@ SSC_BuildConfigParse(
         }
     }
 
-    /* `--src`: the one walked root. A list has none. */
-    if( config->src )
-        config->source_roots[config->source_root_count++].dir = config->src;
     config->sources.packs = config->packs;
     config->sources.pack_count = config->pack_count;
     config->sources.component_roots = config->given_component_roots;
     config->sources.component_root_count = config->given.component_root_count;
-    config->sources.constants = config->constants;
     config->sources.content_root = content_root;
-    config->sources.src = config->src;
-    config->sources.listed = sources_list != NULL;
     config->sources.constant_files = (const char* const*)config->constant_files;
     config->sources.constant_file_count = config->constant_file_count;
     config->sources.dbtable_files = (const char* const*)config->dbtable_files;
@@ -561,11 +504,7 @@ SSC_BuildConfigParse(
             key = ssc_hash_str(key, config->packs[i]);
         for( i = 0; i < config->given.component_root_count; i++ )
             key = ssc_hash_str(key, config->given_component_roots[i]);
-        if( config->constants )
-            key = ssc_hash_str(key, config->constants);
         key = ssc_hash_str(key, content_root);
-        for( i = 0; i < config->source_root_count; i++ )
-            key = ssc_hash_str(key, config->source_roots[i].dir);
         /* The listed files by path, and each constant file by its stamp too:
          * the build tracks the scripts' own stamps, not a constant file's. */
         for( i = 0; i < config->source_file_count; i++ )
@@ -591,10 +530,6 @@ SSC_BuildConfigParse(
     config->options.source_files = (const char* const*)config->source_files;
     config->options.source_file_count = config->source_file_count;
     config->options.content_root = content_root;
-    config->options.roots = config->source_roots;
-    config->options.root_count = config->source_root_count;
-    config->options.excludes = NULL;
-    config->options.exclude_count = 0;
     config->options.load_symbols = load_symbols;
     config->options.load_context = &config->sources;
     return config;
@@ -613,7 +548,7 @@ SSC_ServiceOpen(
     assert(out_result);
     assert(config->content_root);
     assert(config->state_dir);
-    assert(!config->sources_list != !config->src);
+    assert(config->sources_list);
 
     parsed = SSC_BuildConfigParse(config, why, sizeof(why));
     if( !parsed )
