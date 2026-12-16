@@ -140,8 +140,10 @@ cp_exact_compare(
     const char* actual_dir,
     int examples);
 
-/** `cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR]`: pack TREE
- *  with no base into DIR/packed and compare it with the cache. 0 = exact. */
+/** `cachepack exact --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]`:
+ *  pack the world FILE names (its tree with no base, or with --output that
+ *  output of its layout, --exact) into DIR/packed and compare it with the
+ *  cache. 0 = exact. */
 int
 cp_exact_command(
     int argc,

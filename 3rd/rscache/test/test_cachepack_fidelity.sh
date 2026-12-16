@@ -49,6 +49,8 @@ if [ -z "$REVISION" ]; then
 fi
 REV=osrs$REVISION
 CACHE="$ROOT/cache.$REV"
+# The world the bars read: the revision's pack revconfig, its lists beside it.
+REVCONFIG="$SRC/pack/$REV/pack_revconfig_$REV.ini"
 
 if [ ! -f "$CACHE/main_file_cache.dat2" ]; then
     echo "cachepack-fidelity: SKIPPED — no cache at $CACHE"
@@ -83,7 +85,7 @@ echo "   not covered here: maps (scratch size), scripts (semantic bar — see te
 # 20.42s with and without, so it is free.
 mkdir -p "$TMP.digests"
 if tools/cachepack/cachepack verify \
-        --cache "$CACHE" --rev "$REV" --src "$SRC" \
+        --cache "$CACHE" --rev "$REV" --revconfig "$REVCONFIG" \
         --assets="$ASSETS" --tmp "$TMP" --digests "$TMP.digests" >"$TMP.log" 2>&1; then
     status=0
 else
@@ -123,7 +125,7 @@ fi
 #                   gameval archive 14 names one this revision does not ship.
 echo "cachepack-fidelity: import — every indexed archive has a file"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --base "$CACHE" --rev "$REV" \
+        --revconfig "$REVCONFIG" --base "$CACHE" --rev "$REV" \
         --assets --check-only >"$TMP.import.log" 2>&1; then
     grep -E "missing, .* codec-declined" "$TMP.import.log" | sed 's/^/   /'
     grep -E "^Imported" "$TMP.import.log" | sed 's/^/   /'
@@ -151,7 +153,7 @@ rm -f "$TMP.import.log"
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
 rm -rf "$TMP.grow" "$TMP.grow.server"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
+        --revconfig "$REVCONFIG" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then
     if [ ! -f "$TMP.grow/main_file_cache.idx17" ]; then
         echo "cachepack-fidelity: FAILED — the tree-only pack wrote no idx17"

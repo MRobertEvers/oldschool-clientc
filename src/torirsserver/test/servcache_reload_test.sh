@@ -62,7 +62,7 @@ trap cleanup EXIT
 
 t0=$(date +%s)
 compile(){ COMPILED=1; "$SSC" --src "$TREE/server/scripts" --out "$SCRIPTS" --content-root "$TREE" > "$SCR/ssc.log" 2>&1; }
-oldpack(){ "$CP" pack --src "$TREE" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
+oldpack(){ "$CP" pack --revconfig "$RC" --server-only --server-out "$OLDPACK" --defaults=warn > "$SCR/cachepack.log" 2>&1; }
 build(){ "$TP" build "${1:-$RC}" --exact --client-out "${2:-$CLI}" --server-out "${3:-$SRV}" > "$SCR/torirspack.log" 2>&1; }
 # The rebuild after a server-only edit (see the top).
 srvbuild(){

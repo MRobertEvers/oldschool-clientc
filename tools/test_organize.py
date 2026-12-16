@@ -261,8 +261,11 @@ def main():
         write(os.path.join(src, "configs", REV, "all.inv"), read(os.path.join(root, "configs", REV, "all.inv")))
         write(os.path.join(src, "pack", REV, "inv.pack"), read(os.path.join(root, "pack", REV, "inv.pack")))
         write_lists(src, REV, ("inv",))
+        src_revconfig = os.path.join(src, "pack", REV, "pack_revconfig_%s.ini" % REV)
+        write(src_revconfig, "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % REV)
         cache = os.path.join(work, "cache")
-        run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
+        run([cp, "pack", "--revconfig", src_revconfig, "--out", cache, "--types", "inv"],
+            "pack the base cache")
         # The revision's statements of how its cache stores its groups (an
         # exact build re-states them): what the old export writes.
         old = os.path.join(work, "old_export")

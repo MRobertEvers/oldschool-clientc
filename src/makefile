@@ -8569,6 +8569,10 @@ test-torirsserver-bank: torirsserver-bank
 # exporting TORIRSSERVER_CONTENT_DIR once, instead of repeating it on every make
 # command line. A command-line assignment still wins over both.
 TORIRSSERVER_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
+# The world the tree packs (`cachepack pack --revconfig`: the server pack, the
+# bake, the editor's live client cache) is named by its pack revconfig, never
+# found by its revision's folder: the tree revision's world by default.
+TORIRSSERVER_TREE_REVCONFIG ?= $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pack_revconfig_$(OSRS_REV).ini
 # A world's own content is its pack revconfig (pack/<world>/,
 # docs/PACK_REVCONFIG.md): its configs/<world> and server/scripts/<world>
 # folders and its script.packsources lines. Nothing here names one.
@@ -8936,7 +8940,7 @@ torirsserver-servpack:
 torirsserver-servpack-direct:
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack \
-		--src $(TORIRSSERVER_CONTENT_DIR) --server-only \
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) --server-only \
 		$(if $(SERVPACK_OUT),--server-out $(SERVPACK_OUT),) \
 		--defaults=$(CACHEPACK_DEFAULTS)
 
@@ -8963,6 +8967,7 @@ torirsserver-packs: sscompile
 		--sscompile src/$(SSC_BIN) --cachepack $(CACHEPACK_BIN) \
 		--content $(TORIRSSERVER_CONTENT_DIR) \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) \
 		$(if $(SERVPACK_OUT),--servpack-out $(SERVPACK_OUT),) \
 		--defaults $(CACHEPACK_DEFAULTS) $(PACKS_ARGS)
 
@@ -9009,7 +9014,7 @@ torirsserver-cache: check-crystal-set-contract check-design-panel
 	rm -rf $(TORIRSSERVER_CACHE_DIR)
 	cd $(REPO_ROOT) && \
 		$(CACHEPACK_BIN) pack \
-		--src $(TORIRSSERVER_CONTENT_DIR) \
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) \
 		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)),--base $(TORIRSSERVER_CACHE_BASE),) \
 		--out $(TORIRSSERVER_CACHE_DIR) \
 		--rev $(OSRS_REV) --assets --binary --gamevals
@@ -9710,7 +9715,7 @@ test-membership:
 	@echo "--- membership: entities against provenance ---"
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) membership \
-		--src $(TORIRSSERVER_CONTENT_DIR) --check-only
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) --check-only
 
 # The port's name-resolution gate (docs/LOSTCITY_PORT_TRIAGE.md Â§9 step 2).
 #

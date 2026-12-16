@@ -23,6 +23,9 @@ CACHE=$ROOT/cache.osrs1
 CP=${CACHEPACK:-tools/cachepack/cachepack}
 TMP=${TMPDIR:-/tmp}/cachepack_file_field.$$
 T=$TMP/tree
+# The export's own pack revconfig: the unpack writes it, naming its statements,
+# and the lists beside it.
+REVCONFIG=$T/pack/osrs1/pack_revconfig_osrs1.ini
 fail=0
 
 if [ ! -d "$CACHE" ]; then
@@ -65,7 +68,7 @@ check "the lines carry file()" \
     'grep -qx "970=sprite_970 file(\"moved/sprite_970\")" "$T/pack/osrs1/8_sprites.pack" &&
      grep -qx "5=script_5 file(\"moved/script_5\")" "$T/pack/osrs1/12_clientscripts.pack"'
 
-"$CP" exact --cache "$CACHE" --rev osrs1 --src "$T" --tmp "$TMP/gate" > "$TMP/exact.log" 2>&1
+"$CP" exact --cache "$CACHE" --revconfig "$REVCONFIG" --tmp "$TMP/gate" > "$TMP/exact.log" 2>&1
 check "pack read both from file(): exact PASS" 'grep -q "cachepack exact: PASS" "$TMP/exact.log"'
 rm -rf "$TMP/gate"
 
@@ -85,7 +88,7 @@ check "and nothing at the name" \
 # the gate says which index lost a group.
 sed -i.bak 's#^970=sprite_970 file("moved/sprite_970")$#970=sprite_970#' "$T/pack/osrs1/8_sprites.pack"
 rm -f "$T/pack/osrs1/8_sprites.pack.bak"
-"$CP" exact --cache "$CACHE" --rev osrs1 --src "$T" --tmp "$TMP/gate" > "$TMP/exact2.log" 2>&1
+"$CP" exact --cache "$CACHE" --revconfig "$REVCONFIG" --tmp "$TMP/gate" > "$TMP/exact2.log" 2>&1
 rc=$?
 check "a line without file() reads at the name: exact fails" '[ $rc -ne 0 ]'
 check "with sprite 970 the one group missing from index 8" \

@@ -402,16 +402,9 @@ cp_rev_open(
     /* `tree`: the tree's pack files and names are its revision's folder,
      * pack/<rev>/ (there is no pack/ root). */
     cp_tree_rev(ctx->srcdir, rev_name);
-    if( ctx->rev_empty_base[0] )
-    {
-        if( !tool_dat2_create(g_rv.base) )
-            return rv_fail(err, g_rv.base, 0, "cannot create the empty stand-in cache");
-    }
-    else if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
-        return rv_fail(err, g_rv.base, 0, "is not the cache %s/meta.ini was unpacked from",
-                       ctx->srcdir);
-    /* The world's id tables are its layout's own folder (pack/<world>/
-     * <type>.pack, restating every name it packs): never another world's. */
+    /* The world's folder is its layout's own (pack/<world>/: its id tables,
+     * lists and pack files, restating every name it packs): never another
+     * world's, never found by a revision's name. */
     {
         const char* slash = strrchr(config->path, '/');
         const char* back = strrchr(config->path, '\\');
@@ -423,6 +416,14 @@ cp_rev_open(
                  slash ? config->path : ".");
         cp_tables_dir(tables);
     }
+    if( ctx->rev_empty_base[0] )
+    {
+        if( !tool_dat2_create(g_rv.base) )
+            return rv_fail(err, g_rv.base, 0, "cannot create the empty stand-in cache");
+    }
+    else if( !cp_check_base_identity(ctx->srcdir, g_rv.base) )
+        return rv_fail(err, g_rv.base, 0, "is not the cache %s/meta.ini was unpacked from",
+                       ctx->srcdir);
     if( !cp_names_load(&ctx->names, ctx->srcdir) )
         return rv_fail(err, ctx->srcdir, 0, "the names did not load (see above)");
     g_rv.open = 1;
@@ -2758,4 +2759,218 @@ cp_rev_build(
                  b.listed_absent, output);
     }
     return ok && b.ok;
+}
+
+/* ------------------------------------------------------------------------ */
+/* cp_tree_open: a tree command's world, from its pack revconfig            */
+/* ------------------------------------------------------------------------ */
+
+static void
+tree_trim(char** s)
+{
+    char* end;
+
+    while( **s == ' ' || **s == '\t' )
+        (*s)++;
+    end = *s + strlen(*s);
+    while( end > *s && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n') )
+        end--;
+    *end = '\0';
+}
+
+static void
+tree_resolve(
+    const char* dir,
+    const char* text,
+    char* out,
+    size_t out_size)
+{
+    if( text[0] == '/' || (text[0] && text[1] == ':') )
+        snprintf(out, out_size, "%s", text);
+    else
+        snprintf(out, out_size, "%s/%s", dir, text);
+}
+
+int
+cp_tree_open(
+    struct CP_Ctx* ctx,
+    const char* path,
+    const char* rev_override,
+    char* err,
+    size_t err_size)
+{
+    char dir[1100];
+    char line[4096];
+    char rev[64] = "";
+    char names_at[32] = "";
+    int have_content = 0;
+    int have_statements = 0;
+    int line_no = 0;
+    const char* slash;
+    const char* back;
+    FILE* in;
+    char section[64] = "";
+
+    assert(ctx);
+    assert(path);
+    assert(err);
+    err[0] = '\0';
+    slash = strrchr(path, '/');
+    back = strrchr(path, '\\');
+    if( back && (!slash || back > slash) )
+        slash = back;
+    snprintf(dir, sizeof(dir), "%.*s", slash ? (int)(slash - path) : 1, slash ? path : ".");
+    in = fopen(path, "rb");
+    if( !in )
+    {
+        snprintf(err, err_size, "%s: cannot read the pack revconfig", path);
+        return 0;
+    }
+    free(ctx->statement_names);
+    free(ctx->statement_paths);
+    ctx->statement_names = NULL;
+    ctx->statement_paths = NULL;
+    ctx->statement_count = 0;
+    while( fgets(line, sizeof(line), in) )
+    {
+        char* s = line;
+        char* eq;
+        char* key;
+        char* value;
+
+        line_no++;
+        tree_trim(&s);
+        if( !s[0] || s[0] == ';' || s[0] == '#' || (s[0] == '/' && s[1] == '/') )
+            continue;
+        if( s[0] == '[' )
+        {
+            char* close = strchr(s, ']');
+
+            snprintf(section, sizeof(section), "%.*s", close ? (int)(close - s - 1) : 0, s + 1);
+            if( strcmp(section, "statements") == 0 )
+                have_statements = 1;
+            continue;
+        }
+        if( strcmp(section, "sources") != 0 && strcmp(section, "statements") != 0 )
+            continue;
+        eq = strchr(s, '=');
+        if( !eq )
+            continue;
+        *eq = '\0';
+        key = s;
+        value = eq + 1;
+        tree_trim(&key);
+        tree_trim(&value);
+        if( strcmp(section, "statements") == 0 )
+        {
+            char* grown;
+
+            if( strlen(key) >= sizeof(ctx->statement_names[0]) )
+            {
+                snprintf(err, err_size, "%s:%d: [statements] %s: too long a name", path, line_no, key);
+                fclose(in);
+                return 0;
+            }
+            for( int j = 0; j < ctx->statement_count; j++ )
+            {
+                if( strcmp(ctx->statement_names[j], key) == 0 )
+                {
+                    snprintf(err, err_size, "%s:%d: [statements] %s is stated twice", path, line_no,
+                             key);
+                    fclose(in);
+                    return 0;
+                }
+            }
+            grown = realloc(ctx->statement_names,
+                            (size_t)(ctx->statement_count + 1) * sizeof(ctx->statement_names[0]));
+            assert(grown);
+            ctx->statement_names = (char(*)[128])grown;
+            grown = realloc(ctx->statement_paths,
+                            (size_t)(ctx->statement_count + 1) * sizeof(ctx->statement_paths[0]));
+            assert(grown);
+            ctx->statement_paths = (char(*)[1024])grown;
+            snprintf(ctx->statement_names[ctx->statement_count], sizeof(ctx->statement_names[0]), "%s",
+                     key);
+            tree_resolve(dir, value, ctx->statement_paths[ctx->statement_count],
+                         sizeof(ctx->statement_paths[0]));
+            ctx->statement_count++;
+            continue;
+        }
+        if( strcmp(key, "content") == 0 )
+        {
+            tree_resolve(dir, value, ctx->srcdir, sizeof(ctx->srcdir));
+            have_content = 1;
+        }
+        else if( strcmp(key, "rev") == 0 )
+            snprintf(rev, sizeof(rev), "%s", value);
+        else if( strcmp(key, "registers") == 0 )
+            tree_resolve(dir, value, ctx->fields_root, sizeof(ctx->fields_root));
+        else if( strcmp(key, "server_keys") == 0 )
+            ctx->server_keys_optional = strcmp(value, "optional") == 0;
+        else if( strcmp(key, "names") == 0 )
+            snprintf(names_at, sizeof(names_at), "%s", value);
+        else if( strcmp(key, "statements") == 0 || strcmp(key, "keys") == 0 )
+        {
+            snprintf(err, err_size,
+                     "%s:%d: [sources] %s is gone: name each statement file the world reads in "
+                     "[statements], `<name> = <path>`; delete the line",
+                     path, line_no, key);
+            fclose(in);
+            return 0;
+        }
+    }
+    fclose(in);
+    if( !have_statements )
+    {
+        snprintf(err, err_size,
+                 "%s:0: no [statements] section: name each statement file the command reads, one "
+                 "line each, `<name> = <path>` (an empty section if it reads none); no folder is "
+                 "read for them",
+                 path);
+        return 0;
+    }
+    if( !have_content )
+    {
+        snprintf(err, err_size, "%s:0: [sources] content is not stated", path);
+        return 0;
+    }
+    if( rev_override && rev_override[0] )
+        snprintf(rev, sizeof(rev), "%s", rev_override);
+    if( !rev[0] )
+    {
+        snprintf(err, err_size, "%s:0: [sources] rev is not stated (or pass --rev)", path);
+        return 0;
+    }
+    if( !tool_resolve_profile(rev, NULL, NULL, NULL, NULL, &ctx->profile) )
+    {
+        snprintf(err, err_size, "%s: %s is not a cachepack profile", path, rev);
+        return 0;
+    }
+    snprintf(ctx->rev_name, sizeof(ctx->rev_name), "%s", rev);
+    /* The content root and the world folder, each spelled absolutely: the
+     * world folder (`<content>/pack/<world>`) is then a path under the root,
+     * as the incremental pack's input list and the fingerprint take it,
+     * rather than `<world>/../..` beside it. */
+    {
+        char resolved[PATH_MAX];
+
+        if( !realpath(ctx->srcdir, resolved) )
+        {
+            snprintf(err, err_size, "%s: [sources] content %s is no folder", path, ctx->srcdir);
+            return 0;
+        }
+        snprintf(ctx->srcdir, sizeof(ctx->srcdir), "%s", resolved);
+        if( !realpath(dir, resolved) )
+        {
+            snprintf(err, err_size, "%s: its folder %s cannot be resolved", path, dir);
+            return 0;
+        }
+        snprintf(dir, sizeof(dir), "%s", resolved);
+    }
+    ctx->statements_stated = 1;
+    cp_tree_names_revision(strcmp(names_at, "revision") == 0 ? rev : NULL);
+    cp_tree_rev(ctx->srcdir, rev);
+    cp_tables_dir(dir);
+    snprintf(ctx->world_dir, sizeof(ctx->world_dir), "%s", dir);
+    return 1;
 }

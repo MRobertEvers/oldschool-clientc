@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build every server pack: `make -C src torirsserver-packs` runs this.
 
-    build_packs.py --sscompile BIN --cachepack BIN --content DIR --out DIR
+    build_packs.py --sscompile BIN --cachepack BIN --content DIR --revconfig FILE --out DIR
                    [--servpack-out DIR]
                    [--full] [--verbose] [--explain FILE]
 
@@ -22,7 +22,6 @@ Exit status: 0 when every step succeeded, else 1.
 """
 
 import argparse
-import configparser
 import os
 import subprocess
 import sys
@@ -46,6 +45,9 @@ def main():
     ap.add_argument("--sscompile", required=True)
     ap.add_argument("--cachepack", required=True)
     ap.add_argument("--content", required=True)
+    ap.add_argument("--revconfig", required=True,
+                    help="the world's pack revconfig (pack/<world>/pack_revconfig_<world>.ini): "
+                         "its script.packsources and the world the server pack packs")
     ap.add_argument("--out", required=True, help="the script pack's directory")
     ap.add_argument("--servpack-out", help="the server pack (default <content>/server/pack)")
     ap.add_argument("--defaults", choices=("warn", "error"), default="warn",
@@ -60,15 +62,14 @@ def main():
     args.sscompile = os.path.abspath(args.sscompile)
     args.cachepack = os.path.abspath(args.cachepack)
 
-    # What the tree's revision compiles is what its list names
-    # (pack/<rev>/script.packsources, meta.ini's rev_name): nothing is walked.
-    meta = configparser.ConfigParser()
-    meta.read(os.path.join(args.content, "meta.ini"))
-    rev = meta.get("cache", "rev_name", fallback="")
-    if not rev:
-        print("build_packs: %s/meta.ini names no [cache] rev_name" % args.content, file=sys.stderr)
+    # What the world compiles is what its list names (script.packsources
+    # beside its pack revconfig): nothing is walked, and no folder is found by
+    # a revision's name.
+    args.revconfig = os.path.abspath(args.revconfig)
+    if not os.path.isfile(args.revconfig):
+        print("build_packs: %s: no pack revconfig" % args.revconfig, file=sys.stderr)
         return 1
-    sources = os.path.join(args.content, "pack", rev, "script.packsources")
+    sources = os.path.join(os.path.dirname(args.revconfig), "script.packsources")
 
     def sscompile(*extra):
         return [args.sscompile, "--sources", sources, "--out", args.out,
@@ -83,7 +84,7 @@ def main():
     extra = (["--full"] if args.full else []) + (["--verbose"] if args.verbose else [])
     os.makedirs(args.out, exist_ok=True)
     jobs = [run("script pack -> %s" % args.out, sscompile(*extra))]
-    servpack = [args.cachepack, "pack", "--src", args.content, "--server-only",
+    servpack = [args.cachepack, "pack", "--revconfig", args.revconfig, "--server-only",
                 "--defaults=" + args.defaults]
     if args.servpack_out:
         servpack += ["--server-out", args.servpack_out]

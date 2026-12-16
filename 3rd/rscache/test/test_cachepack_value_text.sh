@@ -38,6 +38,33 @@ rm -rf "$TMP"
 mkdir -p "$TMP/tree/configs/osrs239" "$TMP/tree/pack/osrs239" "$TMP/tree/interfaces" \
     "$TMP/tree/server/scripts/t" "$TMP/un/configs/osrs239" "$TMP/re/configs/osrs239"
 
+# A tree is packed as a world: pack/<rev>/pack_revconfig_<rev>.ini names its
+# content root and profile (kept when an unpack wrote it), and the lists beside
+# it name every record file it builds from -- configs/<rev>/all.<type> where the
+# tree has one -- and its constant files.  world TREE REV [CONSTANT_FILE...]
+world() {
+    w_tree=$1
+    w_rev=$2
+    shift 2
+    w_dir="$w_tree/pack/$w_rev"
+    mkdir -p "$w_dir"
+    [ -f "$w_dir/pack_revconfig_$w_rev.ini" ] ||
+        printf '[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n' "$w_rev" >"$w_dir/pack_revconfig_$w_rev.ini"
+    "$CP" --list | awk 'NR > 1 { print $1 }' | while read -r w_type; do
+        if [ -f "$w_tree/configs/$w_rev/all.$w_type" ]; then
+            echo "configs/$w_rev/all.$w_type"
+        else
+            echo "// no $w_type records"
+        fi >"$w_dir/$w_type.packsources"
+    done
+    {
+        echo "// the constant files"
+        for w_file in "$@"; do
+            echo "$w_file"
+        done
+    } >"$w_dir/script.packsources"
+}
+
 # ---- synthetic -------------------------------------------------------------
 T="$TMP/tree"
 printf '0=e_coord\n1=e_obj\n2=e_str\n3=e_bool\n4=e_comp\n5=e_empty\n6=e_varbit\n7=e_synth\n' \
@@ -168,7 +195,8 @@ EOF
 printf 'val=4,ends in a blank\\ \n' >>"$T/configs/osrs239/all.enum"
 
 TYPES=enum,param,struct
-if ! "$CP" pack --src "$T" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
+world "$T" osrs239 server/scripts/t/t.constant
+if ! "$CP" pack --revconfig "$T/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c1" --rev osrs239 --types "$TYPES" \
         >"$TMP/pack1.log" 2>&1; then
     echo "cachepack-value-text: FAILED — the synthetic tree did not pack"
     cat "$TMP/pack1.log"
@@ -247,7 +275,8 @@ cp "$TMP/un/configs/osrs239/"* "$TMP/re/configs/osrs239/"
 cp -R "$TMP/un/pack" "$TMP/re/"
 mkdir -p "$TMP/re/interfaces"
 cp "$T/interfaces/"* "$TMP/re/interfaces/"
-if ! "$CP" pack --src "$TMP/re" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
+world "$TMP/re" osrs239
+if ! "$CP" pack --revconfig "$TMP/re/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c2" --rev osrs239 --types "$TYPES" \
         >"$TMP/pack2.log" 2>&1; then
     echo "cachepack-value-text: FAILED — the unpacked text did not pack"
     cat "$TMP/pack2.log"
@@ -279,7 +308,8 @@ default=default
 valstr=1,hello
 defaultstr=none
 EOF
-"$CP" pack --src "$TMP/old" --out "$TMP/c3" --rev osrs239 --types enum >"$TMP/old.log" 2>&1
+world "$TMP/old" osrs239
+"$CP" pack --revconfig "$TMP/old/pack/osrs239/pack_revconfig_osrs239.ini" --out "$TMP/c3" --rev osrs239 --types enum >"$TMP/old.log" 2>&1
 if ! grep -q "unknown key valstr" "$TMP/old.log"; then
     echo "cachepack-value-text: FAILED — a retired \`valstr=\` was not reported"
     cat "$TMP/old.log"
@@ -290,10 +320,10 @@ fi
 # ---- a real cache ------------------------------------------------------------
 CACHE="$ROOT/cache.osrs239"
 SRC="$ROOT/OSRS-Content/osrs-content"
-if [ ! -f "$CACHE/main_file_cache.dat2" ] || [ ! -f "$SRC/meta.ini" ]; then
+if [ ! -f "$CACHE/main_file_cache.dat2" ] || [ ! -f "$SRC/pack/osrs239/pack_revconfig_osrs239.ini" ]; then
     echo "cachepack-value-text: cache.osrs239 SKIPPED — no cache/content at $ROOT"
 else
-    "$CP" verify --cache "$CACHE" --rev osrs239 --src "$SRC" --types enum,param,struct \
+    "$CP" verify --cache "$CACHE" --rev osrs239 --revconfig "$SRC/pack/osrs239/pack_revconfig_osrs239.ini" --types enum,param,struct \
         --tmp "$TMP/v" >"$TMP/v.log" 2>&1
     rows=$(grep -E '^(enum|param|struct) +[0-9]' "$TMP/v.log")
     echo "$rows" | sed "s/^/   cache.osrs239 /"

@@ -61,13 +61,16 @@ EXACT_CACHE ?= $(CACHE_ROOT)/cache.osrs1
 EXACT_REV   ?= osrs1
 EXACT_TMP   ?= $(BUILD)/exact_$(EXACT_REV)
 CACHEPACK   := tools/cachepack/cachepack
+EXACT_WORLD  = $(EXACT_TMP)/tree/pack/$(EXACT_REV)
 
+# The export is packed as its world: the pack revconfig and the lists the
+# unpack writes beside it.
 test-exact: tools
 	rm -rf $(EXACT_TMP)
 	mkdir -p $(EXACT_TMP)
 	$(CACHEPACK) unpack --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
 		--assets > $(EXACT_TMP)/unpack.log 2>&1 || (tail -20 $(EXACT_TMP)/unpack.log; exit 1)
-	$(CACHEPACK) exact --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
+	$(CACHEPACK) exact --cache $(EXACT_CACHE) --revconfig $(EXACT_WORLD)/pack_revconfig_$(EXACT_REV).ini \
 		--tmp $(EXACT_TMP)/gate
 	rm -rf $(EXACT_TMP)
 

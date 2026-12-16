@@ -276,9 +276,13 @@ def build_tree(cp, work):
         write(os.path.join(root, "pack", REV, "%s.pack" % t),
               table_text(REV, t, ["%d=%s" % (i, n) for i, (n, _s) in enumerate(records)]))
     write(os.path.join(src, "pack", REV, "script.packsources"), "// nothing\n")
+    # The text tree's world: its content root and profile; it reads no statement.
+    src_revconfig = os.path.join(src, "pack", REV, "pack_revconfig_%s.ini" % REV)
+    write(src_revconfig, "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % REV)
     cache = os.path.join(work, "cache")
     types = ",".join(t for t, _g, _r in TYPES)
-    run([cp, "pack", "--src", src, "--out", cache, "--types", types], "the revision's cache packs from text")
+    run([cp, "pack", "--revconfig", src_revconfig, "--out", cache, "--types", types],
+        "the revision's cache packs from text")
     # The raw dump, the stored orders, client.crcs; and the statements of how
     # the cache stores its groups (what an exact build restates).
     run([cp, "unpack", REV, cache, "--src", root], "the revision's cache unpacks")

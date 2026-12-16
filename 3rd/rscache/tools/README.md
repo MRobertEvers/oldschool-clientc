@@ -472,8 +472,8 @@ touched.
 make -C 3rd/rscache/tools cachepack
 
 cachepack unpack --cache DIR --rev NAME --src SRCDIR [--types a,b] [--binary[=1,2]]
-cachepack pack   --src SRCDIR --out DIR [--base DIR] [--rev NAME] [--types a,b] [--binary]
-cachepack verify --cache DIR --rev NAME --src SRCDIR [--types a,b]
+cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b] [--binary]
+cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b]
 cachepack --list
 ```
 
@@ -485,11 +485,12 @@ back into a cache.
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src /tmp/src230
 # -> /tmp/src230/pack/osrs243/npc.pack      3028=goblin
 #    /tmp/src230/configs/osrs243/all.npc    [goblin] name=Goblin  model1=24458 ...
-#    /tmp/src230/meta.ini           the identity, so `pack` needs no --rev
+#    /tmp/src230/pack/osrs230/pack_revconfig_osrs230.ini   the world: its rev,
+#                                   statements and (beside it) lists
 
 $EDITOR /tmp/src230/configs/osrs243/all.npc
 
-cachepack pack --src /tmp/src230 --base cache.osrs230 --out /tmp/out230
+cachepack pack --revconfig /tmp/src230/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out /tmp/out230
 ```
 
 ### The architecture is LostCity's
@@ -573,7 +574,7 @@ archive and flags.
 
 ```sh
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src A
-cachepack pack   --src A --base cache.osrs230 --out OUT
+cachepack pack   --revconfig A/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out OUT
 cachepack unpack --cache OUT --rev osrs230 --src B
 diff -r A B        # A == B is the bar
 ```
@@ -592,7 +593,7 @@ named file per asset, in a directory that says what it is:
 
 ```sh
 cachepack unpack --cache cache.osrs239 --rev osrs239 --src A --assets
-cachepack pack   --src A --base cache.osrs239 --out OUT --assets
+cachepack pack   --revconfig A/pack/osrs239/pack_revconfig_osrs239.ini --base cache.osrs239 --out OUT --assets
 ```
 
 ```
@@ -774,7 +775,7 @@ never decompressed.
 
 ```sh
 cachepack unpack --cache cache.osrs230 --rev osrs230 --src A --binary=7,8
-cachepack pack --src A --base cache.osrs230 --out OUT --binary
+cachepack pack --revconfig A/pack/osrs230/pack_revconfig_osrs230.ini --base cache.osrs230 --out OUT --binary
 ```
 
 Byte-exact with no encoder to be wrong, XTEA-encrypted map archives pass through

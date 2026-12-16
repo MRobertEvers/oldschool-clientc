@@ -50,8 +50,11 @@ def main():
         t.write(os.path.join(src, "configs", t.REV, "all.inv"), t.read(os.path.join(root, "configs", t.REV, "all.inv")))
         t.write(os.path.join(src, "pack", t.REV, "inv.pack"), t.read(os.path.join(root, "pack", t.REV, "inv.pack")))
         t.write_lists(src, t.REV, ("inv",))
+        src_revconfig = os.path.join(src, "pack", t.REV, "pack_revconfig_%s.ini" % t.REV)
+        t.write(src_revconfig, "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n" % t.REV)
         cache = os.path.join(work, "cache")
-        t.run([cp, "pack", "--src", src, "--out", cache, "--types", "inv"], "pack the base cache")
+        t.run([cp, "pack", "--revconfig", src_revconfig, "--out", cache, "--types", "inv"],
+              "pack the base cache")
         old = os.path.join(work, "old_export")
         t.run([cp, "unpack", "--cache", cache, "--rev", t.REV, "--src", old, "--types", "inv"],
               "state the base cache's groups")

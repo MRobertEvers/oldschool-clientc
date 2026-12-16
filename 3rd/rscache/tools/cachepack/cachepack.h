@@ -302,18 +302,37 @@ cp_reference_ensure(
     struct CP_Ctx* ctx,
     int table_id);
 
-/** The path of one of this revision's statement files. A pack revconfig's
- *  build (cp_rev_open, which requires `[statements]`): the line named `file`,
- *  an empty `out` when there is none (no file, wherever it would sit). A
- *  command with no revconfig (unpack, verify, `pack --src`): the tree it is
- *  given, `<statedir>/<file>`, or `<srcdir>/pack/<rev>/<file>` when no
- *  statedir is set. */
+/** The path of one of this revision's statement files. A command given a
+ *  pack revconfig (cp_rev_open, cp_tree_open; `[statements]` is required):
+ *  the line named `file`, an empty `out` when there is none (no file,
+ *  wherever it would sit). An unpack: `<statedir>/<file>`, the folder it
+ *  writes (statedir must be set: no folder is derived). */
 void
 cp_state_path(
     const struct CP_Ctx* ctx,
     const char* file,
     char* out,
     size_t cap);
+
+/** An unpack's last step: every statement file it wrote (each name it asked
+ *  cp_state_path for whose file exists in statedir), stated in the world's
+ *  pack revconfig (`<world_dir>/pack_revconfig_<world>.ini`), `<name> =
+ *  <name>`, so a command given that revconfig reads it. A revconfig that
+ *  does not exist yet is written with `[sources] content` and `rev` and the
+ *  `[statements]`; an existing one gains the lines its `[statements]` lacks
+ *  (none is removed). 1, or 0 when the file cannot be written. */
+int
+cp_unpack_statements_state(const struct CP_Ctx* ctx);
+
+/** An export's lists: every `<world_dir>/<type>.packsources` (and
+ *  script.packsources) the tree does not hold yet, naming the one file the
+ *  export wrote for the type, `configs/<rev>/all.<type>`, or nothing (a
+ *  comment) where the cache held no such records; the constants list names
+ *  nothing. A list that exists is never rewritten. So the world the unpack
+ *  wrote is packed as it is, through its revconfig. 1, or 0 when a list
+ *  cannot be written. */
+int
+cp_unpack_lists_state(const struct CP_Ctx* ctx);
 
 /** Release what cp_ctx_fields loaded. Accepts a context that loaded none. */
 void
@@ -760,10 +779,11 @@ struct CP_Ctx
      *  shared asset file can (each table's `.groups`, the map keys, the long
      *  script vars, the sprite encodings). They are facts about one revision,
      *  so they sit beside that revision's pack files, never beside an asset.
-     *  Empty: `<srcdir>/pack/<rev_name>` (an unpacked tree), which is where
-     *  that revision's pack_revconfig_<rev>.ini goes. Only a command with no
-     *  revconfig uses it (a revconfig names each file in `[statements]`).
-     *  Read it through cp_state_path. */
+     *  The folder an unpack WRITES them into (the world folder it writes;
+     *  cp_unpack_statements_state then states each in the world's
+     *  `[statements]`), or a verify's scratch round trip. Every other command
+     *  reads a revconfig's `[statements]` and nothing else. Read it through
+     *  cp_state_path. */
     char statedir[1024];
     /** A pack revconfig's `[statements]` (cp_rev_open): every statement file
      *  the build reads, one line each, `<name> = <path>`, the name what the
@@ -1637,17 +1657,13 @@ CP_DECLARE_TYPE(dbtable)
 
 
 /**
- * Where a tree keeps its names: `<srcdir>/<sub>/<rev>` once
- * cp_tree_names_revision(rev) is set: a revision that shares a tree's asset
- * folders keeps its pack files, member indexes, records and meta.ini beside
- * its statements (a revconfig's `[sources] names = revision`;
- * docs/PACK_REVCONFIG.md, "A second revision"). Otherwise the tree's own:
- * `<srcdir>/pack/<rev>` for "pack", `rev` the tree's revision (cp_tree_rev:
- * the revconfig's `[sources] rev`, else meta.ini's `[cache] rev_name`; there
- * is no pack/ root), `<srcdir>/configs/<rev>` for "configs" and
- * `<srcdir>/gamevals/<rev>` for "gamevals"; any other `sub` is `<srcdir>/<sub>`. A tree whose
- * revision is not known exits: main sets it before any command reads a tree
- * (meta.ini's rev_name, else the command's --rev).
+ * Where a tree keeps its names. "pack": the world's folder (cp_tables_dir:
+ * the command's pack revconfig's folder, or the folder an unpack writes), and
+ * the command exits when none was set: no command reads pack/<rev>/ by a
+ * revision's name. "configs" and "gamevals": `<srcdir>/<sub>/<rev>`, `rev`
+ * cp_tree_names_revision's when set (`[sources] names = revision`), else the
+ * tree's revision (cp_tree_rev: the revconfig's `[sources] rev`, or the
+ * unpacked revision); any other `sub` is `<srcdir>/<sub>`.
  */
 void
 cp_tree_rev(const char* srcdir, const char* rev);
@@ -1672,16 +1688,17 @@ cp_tree_meta(
     size_t out_size,
     const char* srcdir);
 
-/** The folder of the world's id tables (docs/PACK_REVCONFIG.md, "One id table
- *  per world and type"): a layout's own folder (cp_rev_open sets it), else the
- *  tree revision's pack folder (cp_tree_dir "pack"). NULL resets to that. */
+/** The world's folder (docs/PACK_REVCONFIG.md, "One id table per world and
+ *  type"): its id tables, lists and pack files. The folder of the pack
+ *  revconfig a command was given (cp_rev_open, cp_tree_open), or the folder
+ *  an unpack writes. Required: nothing derives it. */
 void
 cp_tables_dir(const char* dir);
 
 /** The folder a build reads the world's names from: its id tables, its
  *  asset index pack files and its server-only name tables (stat, category).
- *  The world's own folder (cp_tables_dir), else the tree revision's pack
- *  folder. A world's pack files are its own, never another world's. */
+ *  The world's own folder (cp_tables_dir). A world's pack files are its own,
+ *  never another world's. */
 void
 cp_world_names_dir(
     char* out,
