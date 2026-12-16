@@ -11,6 +11,7 @@
 #include "editor/editor_cmd.h"
 #include "editor/editor_spawn.h"
 #include "editor/editor_types.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -358,7 +359,7 @@ ToriRSMapEdImport_WorldLoad(
     if( !text )
     {
         snprintf(out->why, sizeof(out->why), "%s cannot be read: the world's lists were never written "
-                 "(tools/revconfig_lists.py convert)", rel);
+                 "(write one list line per file)", rel);
         return;
     }
     {
@@ -527,12 +528,6 @@ ToriRSMapEdImport_WorldSquare(
 struct imp_record_scan
 {
     const char* ext;
-    /** The server pass: "<content>/server/scripts/", the prefix each block's
-     *  file is named relative to (its layer path); NULL in the client pass. */
-    const char* server_prefix;
-    /** The source records whose server layers are collected (records index
-     *  -> the caller's record), NULL when not. */
-    struct ToriRSMapEdImportRecord** layers_of;
     struct ToriRSMapEdImportRecord* records;
     int count;
     int source;
@@ -604,48 +599,19 @@ imp_scan_file(
         if( current < 0 || length == 0 || (length >= 2 && line[0] == '/' && line[1] == '/') )
             continue;
         imp_scan_append(scan, current, line, length);
-        /* The server pass also keeps each file's block apart: a COPY writes
-         * them as the target's own overlay (one layer per file). */
-        if( scan->server_prefix && scan->layers_of && strncmp(path, scan->server_prefix, strlen(scan->server_prefix)) == 0 )
-        {
-            struct ToriRSMapEdImportRecord* r = scan->layers_of[current];
-            const char* rel = path + strlen(scan->server_prefix);
-            int at = -1;
-            for( int i = 0; i < r->server_count && at < 0; i++ )
-                if( strcmp(r->server_paths[i], rel) == 0 )
-                    at = i;
-            if( at < 0 && r->server_count < TORIRSMAPED_IMPORT_SERVER_LAYERS && strlen(rel) < sizeof(r->server_paths[0]) )
-            {
-                at = r->server_count++;
-                snprintf(r->server_paths[at], sizeof(r->server_paths[at]), "%s", rel);
-                r->server_texts[at] = NULL;
-            }
-            if( at >= 0 )
-            {
-                size_t const old = r->server_texts[at] ? strlen(r->server_texts[at]) : 0;
-                r->server_texts[at] = realloc(r->server_texts[at], old + length + 2);
-                assert(r->server_texts[at]);
-                memcpy(r->server_texts[at] + old, line, length);
-                r->server_texts[at][old + length] = '\n';
-                r->server_texts[at][old + length + 1] = '\0';
-            }
-        }
     }
     free(text);
 }
 
 /** Scan the record files of `scan->ext` that world `world`'s list
- *  (pack/<world>/<ext>.packsources) names: the ones outside server/scripts/
- *  when `server` is 0, the ones under it when 1. The list names every file
- *  the world builds; no folder is walked. */
+ *  (pack/<world>/<ext>.packsources) names. The list names every file the
+ *  world builds, and each states its records whole; no folder is walked. */
 static void
 imp_scan_list(
     struct imp_record_scan* scan,
     const char* content_dir,
-    const char* world,
-    int server)
+    const char* world)
 {
-    static const char k_server[] = "server/scripts/";
     char rel[400];
     char* text;
 
@@ -664,8 +630,6 @@ imp_scan_list(
         while( length > 0 && (line[length - 1] == '\r' || line[length - 1] == ' ' || line[length - 1] == '\t') )
             length--;
         if( length == 0 || (length >= 2 && line[0] == '/' && line[1] == '/') )
-            continue;
-        if( (length > sizeof(k_server) - 1 && strncmp(line, k_server, sizeof(k_server) - 1) == 0) != server )
             continue;
         snprintf(path, sizeof(path), "%s/%.*s", content_dir, (int)length, line);
         imp_scan_file(scan, path);
@@ -698,9 +662,6 @@ ToriRSMapEdImport_RecordFree(struct ToriRSMapEdImportRecord* record)
         return;
     free(record->source_text);
     record->source_text = NULL;
-    for( int i = 0; i < record->server_count; i++ )
-        free(record->server_texts[i]);
-    record->server_count = 0;
 }
 
 void
@@ -744,43 +705,25 @@ ToriRSMapEdImport_RecordsRead(
             scan.records[i] = *of_type[i];
         scan.count = n;
         scan.source = source;
-        /* The listed files outside server/scripts/ first: their blocks are
-         * what a COPY writes, as the world's own client record. The server
-         * sections under server/scripts/ count in the comparison only. */
-        {
-            size_t* client_length = calloc((size_t)n, sizeof(size_t));
-            assert(client_length);
-            for( int pass = 0; pass < 2; pass++ )
-            {
-                char server_prefix[1400];
-                snprintf(server_prefix, sizeof(server_prefix), "%s/server/scripts/", content_dir);
-                scan.server_prefix = pass == 1 && source ? server_prefix : NULL;
-                scan.layers_of = pass == 1 && source ? of_type : NULL;
-                imp_scan_list(&scan, content_dir, world->name, pass);
-                if( pass == 0 )
-                    for( int i = 0; i < n; i++ )
-                        client_length[i] = scan.length[i];
-            }
-            for( int i = 0; i < n; i++ )
-                scan.records[i].length = (int)client_length[i];
-            free(client_length);
-        }
+        /* Every listed file's blocks: what a COPY writes, as the world's own
+         * record, and what the comparison hashes. */
+        imp_scan_list(&scan, content_dir, world->name);
         for( int i = 0; i < n; i++ )
         {
             uint32_t const hash = scan.text[i] ? imp_fnv(IMP_FNV_SEED, scan.text[i], scan.length[i]) : 0;
             struct ToriRSMapEdImportRecord* record = of_type[i];
-            size_t const client = (size_t)scan.records[i].length;
+            size_t const whole = scan.length[i];
             if( source )
             {
                 record->source_hash = hash;
                 free(record->source_text);
                 record->source_text = NULL;
-                if( client > 0 )
+                if( whole > 0 )
                 {
-                    record->source_text = malloc(client + 1);
+                    record->source_text = malloc(whole + 1);
                     assert(record->source_text);
-                    memcpy(record->source_text, scan.text[i], client);
-                    record->source_text[client] = '\0';
+                    memcpy(record->source_text, scan.text[i], whole);
+                    record->source_text[whole] = '\0';
                 }
                 record->width = scan.text[i] ? imp_field_int(scan.text[i], "width", 1) : 1;
                 record->length = scan.text[i] ? imp_field_int(scan.text[i], "length", 1) : 1;
@@ -834,7 +777,6 @@ struct imp_spawn_walk
     int x1;
     int z1;
     uint32_t levels;
-    const char* skip;
     struct ToriRSMapEdImportSpawns* rows;
     struct ToriRSMapEdImportSpawns suppress;
 };
@@ -882,6 +824,27 @@ imp_spawn_file(
     free(text);
 }
 
+/** Whether listed spawn file `rel` is `world`'s edited spawns of its square
+ *  (editor_worldfile.h EDITOR_WORLDFILE_SPAWN: the file the editor saves the
+ *  world's spawn edits of the square in). */
+static int
+imp_is_edited_spawn(
+    const char* rel,
+    const char* world)
+{
+    char square[64];
+    char owner[RSCACHE_WORLD_NAME_MAX];
+    const char* slash = strrchr(rel, '/');
+    const char* name = slash ? slash + 1 : rel;
+    size_t const length = strlen(name);
+
+    if( length <= 6 || length - 6 >= sizeof(square) || strcmp(name + length - 6, ".spawn") != 0 )
+        return 0;
+    snprintf(square, sizeof(square), "%.*s", (int)(length - 6), name);
+    return Editor_WorldFileIsOf(rel, EDITOR_WORLDFILE_SPAWN, square, NULL, owner, sizeof(owner))
+           && strcmp(owner, world) == 0;
+}
+
 void
 ToriRSMapEdImport_SpawnsRead(
     const char* content_dir,
@@ -891,11 +854,10 @@ ToriRSMapEdImport_SpawnsRead(
     int x1,
     int z1,
     uint32_t levels,
-    const char* skip_dir,
+    const char* skip_world,
     struct ToriRSMapEdImportSpawns* out)
 {
     struct imp_spawn_walk walk;
-    char skip[1400];
 
     assert(content_dir);
     assert(world);
@@ -907,17 +869,13 @@ ToriRSMapEdImport_SpawnsRead(
     walk.z1 = z1;
     walk.levels = levels;
     walk.rows = out;
-    skip[0] = '\0';
-    if( skip_dir && skip_dir[0] )
-        snprintf(skip, sizeof(skip), "%s/", skip_dir);
-    walk.skip = skip;
     /* The files the world's spawn.packsources names, in its order. */
     for( int f = 0; f < world->spawn_file_count; f++ )
     {
         char path[1400];
         const char* rel = world->spawn_files[f];
 
-        if( skip[0] && strncmp(rel, skip, strlen(skip)) == 0 )
+        if( skip_world && skip_world[0] && imp_is_edited_spawn(rel, skip_world) )
             continue;
         snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
         imp_spawn_file(&walk, path);
@@ -1458,9 +1416,7 @@ ToriRSMapEdImport_Plan(
             snprintf(p->text, sizeof(p->text), "%s has no %s %s (source id %lld), used %d time%s%s",
                 input->target_name ? input->target_name : "the open world", type, r->name, (long long)r->source_id,
                 r->uses, r->uses == 1 ? "" : "s",
-                r->choice != TORIRSMAPED_IMPORT_COPY ? ""
-                : r->server_count > 0                 ? "; its server sections come too; models not checked"
-                                                      : "; its models and animations are not checked");
+                r->choice != TORIRSMAPED_IMPORT_COPY ? "" : "; its models and animations are not checked");
         }
         else
         {

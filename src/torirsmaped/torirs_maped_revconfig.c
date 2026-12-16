@@ -89,9 +89,39 @@ rc_taken_leaf(
         snprintf(taken->where, sizeof(taken->where), "%s", where);
 }
 
+/** A folder below scripts/ and every folder below it: each is taken, since a
+ *  world's folder ends a feature path (RSCache_TreeSplit: the first folder
+ *  named for a world), so a world named like any of them would split an
+ *  existing path wrongly. */
+static void
+rc_taken_feature(
+    void* user,
+    const char* parent,
+    const char* name)
+{
+    char path[TORIRSMAPED_SESSION_PATH + 300];
+
+    rc_taken_leaf(user, parent, name);
+    snprintf(path, sizeof(path), "%s/%s", parent, name);
+    rc_each_child(path, rc_taken_feature, user);
+}
+
+/** Below scripts/: every folder at any depth but the working dumps
+ *  (scripts/_unpack/). */
+static void
+rc_taken_scripts(
+    void* user,
+    const char* parent,
+    const char* name)
+{
+    if( strcmp(name, RSCACHE_TREE_UNPACK) == 0 )
+        return;
+    rc_taken_feature(user, parent, name);
+}
+
 /** Each top folder of the tree: its children are where a revconfig's folders
- *  go (`server` and `worldmap` one level deeper: server/scripts/<name>/,
- *  worldmap/<x>/<name>/), as tools/revconfig_new.py taken_names reads them. */
+ *  go (worldmap one level deeper: worldmap/<x>/<name>/; scripts/ at any
+ *  depth), as tools/revconfig_new.py taken_names reads them. */
 static void
 rc_taken_top(
     void* user,
@@ -101,7 +131,12 @@ rc_taken_top(
     char path[TORIRSMAPED_SESSION_PATH + 300];
 
     snprintf(path, sizeof(path), "%s/%s", parent, top);
-    if( strcmp(top, "server") == 0 || strcmp(top, "worldmap") == 0 )
+    if( strcmp(top, RSCACHE_TREE_SCRIPTS) == 0 )
+    {
+        rc_each_child(path, rc_taken_scripts, user);
+        return;
+    }
+    if( strcmp(top, "worldmap") == 0 )
     {
         DIR* handle = opendir(path);
         struct dirent* entry;
@@ -1015,8 +1050,11 @@ rc_changes_service(struct ToriRSMapEd* maped)
         if( text )
         {
             char prefix[TORIRSMAPED_SESSION_PATH];
+            struct Editor_WorldFileWorlds worlds;
+
+            (void)Editor_WorldFileWorldsRead(maped->content_dir, &worlds);
             rc_git_prefix(r == 0 ? maped->content_dir : maped->repo_root, prefix, sizeof(prefix));
-            ToriRSMapEdRc_ParseStatus(text, length, (uint32_t)r, world, prefix, changes);
+            ToriRSMapEdRc_ParseStatus(text, length, (uint32_t)r, world, &worlds, prefix, changes);
         }
         free(text);
     }
@@ -1069,18 +1107,16 @@ rc_changes_start(struct ToriRSMapEd* maped)
         return;
     }
     {
-        /* Only the revconfig's own folders: <kind>/<world>/ and one level
-         * deeper (server/scripts/<world>/, worldmap/<x>/<world>/). The
-         * parse filters again (ToriRSMapEdRc_PathIsWorlds). */
+        /* Only paths with a folder named for the revconfig, at any depth
+         * (scripts/<feature>/<world>/, maps/<world>/, worldmap/areas/<world>/).
+         * The parse decides whose each is (ToriRSMapEdRc_PathIsWorlds). */
         char top[TORIRSMAPED_RC_NAME_MAX + 32];
-        char deep[TORIRSMAPED_RC_NAME_MAX + 32];
         char client[TORIRSMAPED_RC_NAME_MAX + 32];
         char* argv_content[] = { "git", "-C", maped->content_dir, "status", "--porcelain=v1", "-z",
-            "--untracked-files=all", "--no-renames", "--", top, deep, NULL };
+            "--untracked-files=all", "--no-renames", "--", top, NULL };
         char* argv_repo[] = { "git", "-C", maped->repo_root, "status", "--porcelain=v1", "-z",
             "--untracked-files=all", "--no-renames", "--", client, NULL };
-        snprintf(top, sizeof(top), ":(glob)*/%s/**", world);
-        snprintf(deep, sizeof(deep), ":(glob)*/*/%s/**", world);
+        snprintf(top, sizeof(top), ":(glob)**/%s/**", world);
         snprintf(client, sizeof(client), "revconfig/%s/", world);
         memset(g_rc_changes.ended, 0, sizeof(g_rc_changes.ended));
         memset(g_rc_changes.code, 0, sizeof(g_rc_changes.code));
@@ -1150,6 +1186,7 @@ rc_discard(
     char spec[TORIRSMAPED_RC_PATH_MAX + 8];
     char out_path[TORIRSMAPED_SESSION_PATH + 64];
     char client[TORIRSMAPED_RC_NAME_MAX + 32];
+    struct Editor_WorldFileWorlds worlds;
 
     discard->ok = 0;
     snprintf(client, sizeof(client), "revconfig/%s/", world);
@@ -1163,7 +1200,8 @@ rc_discard(
         snprintf(discard->reason, sizeof(discard->reason), "refused: %s is not a path inside the tree", discard->path);
         return;
     }
-    if( discard->repo == TORIRSMAPED_RC_REPO_CONTENT ? !ToriRSMapEdRc_PathIsWorlds(discard->path, world)
+    (void)Editor_WorldFileWorldsRead(maped->content_dir, &worlds);
+    if( discard->repo == TORIRSMAPED_RC_REPO_CONTENT ? !ToriRSMapEdRc_PathIsWorlds(discard->path, world, &worlds)
                                                      : strncmp(discard->path, client, strlen(client)) != 0 )
     {
         snprintf(discard->reason, sizeof(discard->reason), "refused: %s is not one of %s's own files", discard->path,

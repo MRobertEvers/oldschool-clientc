@@ -121,11 +121,12 @@ links_session_text(
 {
     char key[EDITOR_DOC_KEY_MAX];
     const struct Editor_TextDoc* doc;
+    const char* doc_key = Editor_WorldFileDocKey(rel);
     char* text;
 
-    if( strncmp(rel, "server/scripts/", 15) != 0 )
+    if( !doc_key )
         return NULL;
-    snprintf(key, sizeof(key), "rs2:%s", rel + 15);
+    snprintf(key, sizeof(key), "rs2:%s", doc_key);
     doc = links_session_doc(ctx, key);
     if( !doc )
         return NULL;

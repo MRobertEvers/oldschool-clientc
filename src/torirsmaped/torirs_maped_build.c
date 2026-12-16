@@ -2731,7 +2731,7 @@ jobs_empty_dir(const char* dir)
 
 /**
  * CHECK: every `rs2:` document with unsaved edits into <live>/check/puts/
- * <path under server/scripts> (the job writes each over its stage and
+ * <its key's path> (the job writes each over its stage and
  * deletes it), over an emptied puts/: a put a failed Check left behind
  * would otherwise be staged again over a document since saved or reverted.
  * The other kinds read nothing the server holds unsaved. Returns OK, or

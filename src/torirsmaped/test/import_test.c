@@ -591,22 +591,28 @@ test_world_reader(const char* root)
     struct ToriRSMapEdImportRecord records[2];
     struct ToriRSMapEdImportSpawns rows = { 0 };
 
-    put(root, "configs/osrs243/all.loc", "[door]\nname=Door\n\n[table]\nname=Table\nwidth=2\nlength=3\n");
+    /* Every file in the area, then the world, named by the worlds' lists. wb
+     * has its own version of osrs243's table.loc (the whole record, with a
+     * field the official one lacks), named in its list in that file's place. */
+    put(root, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 wb wc\n");
+    put(root, "scripts/base/osrs243/base.loc", "[door]\nname=Door\n");
+    put(root, "scripts/base/osrs243/table.loc", "[table]\nname=Table\nwidth=2\nlength=3\n");
     put(root, "pack/osrs243/loc.pack", "1=door\n2=table\n");
-    put(root, "configs/wb/wb.loc", "// the world's own\n[wb_fountain]\nname=Fountain\r\n\r\n");
+    put(root, "scripts/fountains/wb/wb.loc", "// the world's own\n[wb_fountain]\nname=Fountain\r\n\r\n");
     put(root, "pack/wb/loc.pack", "// header\n1=door\n2=table\n100=wb_fountain\n");
-    put(root, "server/scripts/wb/areas/x/configs/x.loc", "[table]\nblockwalk=no\n");
+    put(root, "scripts/base/wb/table.loc", "[table]\nname=Table\nwidth=2\nlength=3\nblockwalk=no\n");
     put(root, "pack/wb/pack_revconfig_wb.ini",
         "[pack]\nrevision = 243\n[sources]\ncontent = ../..\n[statements]\n");
     put(root, "pack/wb/loc.packsources",
-        "// wb\nconfigs/osrs243/all.loc\nconfigs/wb/wb.loc\nserver/scripts/wb/areas/x/configs/x.loc\n");
+        "// wb\nscripts/base/osrs243/base.loc\n// version of scripts/base/osrs243/table.loc\nscripts/base/wb/table.loc\n"
+        "scripts/fountains/wb/wb.loc\n");
     put(root, "pack/wb/spawn.packsources",
-        "// wb\nserver/scripts/wb/areas/a/configs/a.spawn\nserver/scripts/wb/areas/edited/configs/m50_50.spawn\n");
+        "// wb\nscripts/areas/area_a/wb/a.spawn\nscripts/areas/edited/wb/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "; generated\n12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wb/2_configs.client.pack", "6 = loc @ loc.pack\n");
-    put(root, "server/scripts/wb/areas/a/configs/a.spawn",
+    put(root, "scripts/areas/area_a/wb/a.spawn",
         "==== NPC ====\ngoblin 3201 3202 0\ncow 3203 3204 0\nrat 3400 3204 0\nimp 3205 3205 1\n");
-    put(root, "server/scripts/wb/areas/edited/configs/m50_50.spawn", "==== NPC ====\n-cow 3203 3204 0\n");
+    put(root, "scripts/areas/edited/wb/m50_50.spawn", "==== NPC ====\n-cow 3203 3204 0\n");
 
     ToriRSMapEdImport_WorldLoad(&world, root, "wb");
     check(world.readable, "reader: world wb is readable");
@@ -627,23 +633,23 @@ test_world_reader(const char* root)
     ToriRSMapEdImport_RecordsRead(root, &world, 1, records, 2);
     check(records[0].source_hash != 0 && records[0].width == 2 && records[0].length == 3,
         "reader: table's blocks are hashed, its size read");
-    check(records[0].source_text && strstr(records[0].source_text, "name=Table") && !strstr(records[0].source_text, "blockwalk"),
-        "reader: the copy text is the client block only (the server section is compared, not copied)");
+    check(records[0].source_text && strstr(records[0].source_text, "name=Table") && strstr(records[0].source_text, "blockwalk=no"),
+        "reader: the copy text is the whole record (every field its block states)");
     check(records[1].source_text && strstr(records[1].source_text, "[wb_fountain]") && !strchr(records[1].source_text, '\r')
               && !strstr(records[1].source_text, "//"),
         "reader: wb_fountain's block without CRs or comments");
     {
-        uint32_t const with_server = records[0].source_hash;
+        uint32_t const wb_table = records[0].source_hash;
         struct ToriRSMapEdImportWorld bare;
         put(root, "pack/wc/pack_revconfig_wc.ini", "[sources]\ncontent = ../..\n");
-        put(root, "pack/wc/loc.packsources", "// wc\nconfigs/osrs243/all.loc\n");
+        put(root, "pack/wc/loc.packsources", "// wc\nscripts/base/osrs243/base.loc\nscripts/base/osrs243/table.loc\n");
         put(root, "pack/wc/spawn.packsources", "// wc\n");
         put(root, "pack/wc/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n");
         ToriRSMapEdImport_WorldLoad(&bare, root, "wc");
         records[0].target_hash = 0;
         ToriRSMapEdImport_RecordsRead(root, &bare, 0, records, 1);
-        check(records[0].target_hash != 0 && records[0].target_hash != with_server,
-            "reader: a world without the server section hashes table differently");
+        check(records[0].target_hash != 0 && records[0].target_hash != wb_table,
+            "reader: a world with the official table.loc hashes table differently");
         ToriRSMapEdImport_WorldFree(&bare);
     }
     free(records[0].source_text);

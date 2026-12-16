@@ -38,7 +38,7 @@ EDITOR_TREE_TESTS += test-editor-minimap
 # icon type's SAVE_AS + mapfunction=, a new mapelement refused, and SAVE_AS
 # refused on a labelled revision. Links what test-torirsmaped-embed links.
 .PHONY: test-minimap-edits
-test-minimap-edits: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) \
+test-minimap-edits: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(INI_SRC) \
 	editor/editor_areas.c editor/editor_cfg.c editor/editor_if.c editor/editor_palette.c editor/editor_scenes.c
 test-minimap-edits:
 	mkdir -p $(OBJ_DIR)

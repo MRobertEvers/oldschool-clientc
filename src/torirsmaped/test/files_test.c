@@ -73,8 +73,8 @@ main(
     }
     /* The names alone. */
     CHECK(ToriRSMapEd_FilesRelOk("") == 1, "the root itself");
-    CHECK(ToriRSMapEd_FilesRelOk("server/scripts/torirs/a.rs2") == 1, "a plain relative path");
-    CHECK(ToriRSMapEd_FilesRelOk("configs/osrs243/all.loc") == 1, "a frozen revision's file is readable");
+    CHECK(ToriRSMapEd_FilesRelOk("scripts/quests/quest_a/torirs/a.rs2") == 1, "a plain relative path");
+    CHECK(ToriRSMapEd_FilesRelOk("scripts/areas/area_a/osrs243/a.loc") == 1, "a frozen revision's file is readable");
     CHECK(ToriRSMapEd_FilesRelOk("/etc/passwd") == 0, "an absolute POSIX path");
     CHECK(ToriRSMapEd_FilesRelOk("C:/Windows/win.ini") == 0, "a drive letter");
     CHECK(ToriRSMapEd_FilesRelOk("C:Windows") == 0, "a drive-relative path");

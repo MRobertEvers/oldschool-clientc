@@ -38,6 +38,8 @@
 
 #include <stdint.h>
 
+#include "editor/editor_worldfile.h"
+
 struct ToriRSMapEdBuf;
 struct ToriRSMapEdReader;
 
@@ -249,11 +251,13 @@ ToriRSMapEdRc_GroupOf(
     const char* path);
 
 /** 1 when content-relative `path` is in revconfig `world`'s place
- *  (editor_worldfile.h Editor_WorldFileInPlace, the one path rule). */
+ *  (editor_worldfile.h Editor_WorldFileInPlace, the one path rule), read
+ *  against the tree's worlds `worlds`. */
 int
 ToriRSMapEdRc_PathIsWorlds(
     const char* path,
-    const char* world);
+    const char* world,
+    const struct Editor_WorldFileWorlds* worlds);
 
 void
 ToriRSMapEdRc_PutName(
@@ -317,7 +321,8 @@ ToriRSMapEdRc_GetDiscard(
 
 /** Parse `git status --porcelain=v1 -z` output (`text`, `length` bytes) of
  *  `repo` into `out`'s rows (appending), keeping only revconfig `world`'s own
- *  paths for the content tree (ToriRSMapEdRc_PathIsWorlds) and every path
+ *  paths for the content tree (ToriRSMapEdRc_PathIsWorlds against `worlds`,
+ *  the tree's worlds) and every path
  *  for the main repository (whose status the server asks for revconfig/<world>/
  *  only). Porcelain paths are the git checkout's, so `prefix` (where the tree
  *  sits in its checkout, "osrs-content/" for OSRS-Content; "" at the root) is
@@ -329,6 +334,7 @@ ToriRSMapEdRc_ParseStatus(
     size_t length,
     uint32_t repo,
     const char* world,
+    const struct Editor_WorldFileWorlds* worlds,
     const char* prefix,
     struct ToriRSMapEdRcChanges* out);
 

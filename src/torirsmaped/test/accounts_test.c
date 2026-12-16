@@ -960,40 +960,42 @@ static void
 write_content(const char* content)
 {
     char path[2048];
+    /* The revision osrs243, the tree's one world: its files in its place of
+     * each feature (scripts/<feature>/osrs243/), named by its lists. */
     mkdirs(content);
-    snprintf(path, sizeof(path), "%s/configs", content);
-    mkdirs(path);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/pack/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/quest_cook/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243", content);
+    mkdirs(path);
+    snprintf(path, sizeof(path), "%s/scripts/player/osrs243", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/meta.ini", content);
-    write_text(path, "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp", content);
+    write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.varp", content);
     write_text(path, "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n\n[varp_millcheck_multi]\nscope=perm\n");
     snprintf(path, sizeof(path), "%s/pack/osrs243/varp.pack", content);
     write_text(path, "29=varp_cookquest\n281=varp_tutorial\n695=varp_millcheck_multi\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.varbit", content);
     write_text(path, "[varbit_arceuus_soulbearer_story]\nbasevar=varp_millcheck_multi\nstartbit=30\nendbit=31\n");
     snprintf(path, sizeof(path), "%s/pack/osrs243/varbit.pack", content);
     write_text(path, "5078=varbit_arceuus_soulbearer_story\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243/items.obj", content);
     write_text(path, "[coins]\nname=Coins\nstackable=yes\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n\n[br_bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[cert_bronze_sword]\nname=Bronze sword\ncertlink=bronze_sword\n");
     snprintf(path, sizeof(path), "%s/pack/osrs243/obj.pack", content);
     write_text(path, "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n20407=br_bronze_sword\n1278=cert_bronze_sword\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.dbrow", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.dbrow", content);
     write_text(path, "[quest_cooksassistant]\ntable=quest\ndata=id,1\ndata=displayname,Cook's Assistant\n\n"
                      "[miniquest_bearyoursoul]\ntable=quest\ndata=displayname,Bear Your Soul\n\n"
                      "[quest_clocktower]\ntable=quest\ndata=displayname,Clock Tower\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quest_cheat.rs2", content);
     write_text(path, "[proc,quest_cheat_mark](dbrow $row, boolean $rewards)(int)\n"
                      "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n"
                      "        return(^questcheat_already);\n    }\n    %varp_cookquest = ^cook_complete;\n}\n"
@@ -1001,21 +1003,23 @@ write_content(const char* content)
                      "        return(^questcheat_already);\n    }\n}\n"
                      "if ($row = quest_clocktower) {\n    if (~get_cog_progress >= ^quest_cog_complete) {\n"
                      "        return(^questcheat_already);\n    }\n}\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs/quest_cook.constant", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/quest_cook/osrs243/quest_cook.constant", content);
     write_text(path, "^cook_started = 1\n^cook_complete = 2\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs/bys.constant", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/bys.constant", content);
     write_text(path, "^bys_complete = 3\n^quest_cog_complete = 8\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243/invs.inv", content);
     write_text(path, "// invs\n\n[inv]\nsize=28\nscope=default\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
     snprintf(path, sizeof(path), "%s/pack/osrs243/inv.pack", content);
     write_text(path, "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
-    /* Its record lists (editor/editor_records.h). */
-    editor_test_lists_write(content, "osrs243");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs", content);
-    mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", content);
+    snprintf(path, sizeof(path), "%s/scripts/player/osrs243/appearance.enum", content);
     write_text(path, "// the default body\n[default_appearance]\ninputtype=int\noutputtype=int\ndefault=-1\n"
                      "val=4,18\nval=6,26\nval=7,36\nval=8,0\nval=9,33\nval=10,42\nval=11,10\n");
+    /* Its lists: the record lists (editor/editor_records.h), and the script
+     * list naming the quest cheat proc and the constants the panel reads. */
+    editor_test_lists_write(content, "osrs243");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/script.packsources", content);
+    write_text(path, "// osrs243\nscripts/quests/osrs243/bys.constant\nscripts/quests/osrs243/quest_cheat.rs2\n"
+                     "scripts/quests/quest_cook/osrs243/quest_cook.constant\n");
 }
 
 static void

@@ -24,7 +24,7 @@ MAPED_CLIENT_SRCS += editor/editor_snippets.c
 test-editor-snippets:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_snippets_test editor/editor_snippets.c \
-		editor/test/editor_snippets_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_snippets_test.c $(RSCACHE_DIR)/src/rscache_treehome.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_snippets_test
 
 test-editor: test-editor-snippets

@@ -26,8 +26,8 @@
 #      one line of a hand-written .spawn in place (its comment kept), a kind
 #      change is a delete + add, undo + save puts the file back byte for
 #      byte, a row the file does not hold is refused; cfg-set edits a record
-#      block of configs/t/all.<type> and of a server overlay
-#      ("<type>:<name>@<overlay>") and save writes exactly that.
+#      block of the world's record file (scripts/npcs/t/npcs.npc) and of an
+#      overlay ("<type>:<name>@<content path>") and save writes exactly that.
 #   9. The named areas (editor/areas.txt): area-set marks an area (rectangles,
 #      level, quoted name with a space), a second area-set of the same name
 #      replaces it keeping its colour and note, `rename` renames it, a taken
@@ -144,9 +144,10 @@ lacks() {
 }
 
 rm -rf "$SCRATCH" "$SCRATCH".?.log "$SCRATCH".?.count "$SCRATCH".?.port
-# The scratch names its revision, t: its name tables are in pack/t/.
-mkdir -p "$SCRATCH/maps" "$SCRATCH/configs/t" "$SCRATCH/pack/t"
-printf '[cache]\nrev_name = t\n' > "$SCRATCH/meta.ini"
+# The scratch names its revision, t, its one world: its name tables are in
+# pack/t/, its files in t's folder of each feature (scripts/<feature>/t/).
+mkdir -p "$SCRATCH/maps" "$SCRATCH/scripts/props/t" "$SCRATCH/scripts/npcs/t" "$SCRATCH/pack/t"
+printf '[cache]\nrev_name = t\n\n[worlds]\nlist = t\n' > "$SCRATCH/meta.ini"
 cp "$SAMPLE_JM2" "$SCRATCH/maps/"
 cp "$SAMPLE_JL2" "$SCRATCH/maps/"
 
@@ -159,24 +160,26 @@ LONG_VALUE=$(printf 'x%.0s' $(seq 1 240))
     printf '[src_loc]\nname=Crate\nmodels=15402\n// a comment the copy drops\nparam=a,1\n'
     printf 'desc=\nparam=b,2\nop1=Search\nlongfield=%s\n\n' "$LONG_VALUE"
     printf '[other_loc]\nname=Other\n'
-} > "$SCRATCH/configs/t/all.loc"
+} > "$SCRATCH/scripts/props/t/props.loc"
 
-# A hand-written edited spawn file, an npc record and a server overlay for 8.
-# The spawn file is in the tree revision's folder (t: the daemon names no
-# pack revconfig), where Editor_HostServerRoot sends a spawn save.
-mkdir -p "$SCRATCH/server/scripts/t/areas/edited/configs" "$SCRATCH/server/scripts/areas/t/configs"
+# A hand-written edited spawn file, an npc record and an overlay for 8 (a
+# second listed file stating [guard], after its home in merge order). The
+# spawn file is in the tree revision's place of the edited spawns (t: the
+# daemon names no pack revconfig), scripts/areas/edited/t/, where
+# Editor_HostServerRoot and EDITOR_WORLDFILE_SPAWN send a spawn save.
+mkdir -p "$SCRATCH/scripts/areas/edited/t" "$SCRATCH/scripts/shops/t"
 printf '// hand-written\n==== NPC ====\ngoblin   3205  3210 0   // keep me\nrat                                           3206  3211 0\n' \
-    > "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn"
-cp "$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
-printf '[guard]\nname=Guard\n' > "$SCRATCH/configs/t/all.npc"
+    > "$SCRATCH/scripts/areas/edited/t/m50_50.spawn"
+cp "$SCRATCH/scripts/areas/edited/t/m50_50.spawn" "$SCRATCH/m50_50.spawn.before"
+printf '[guard]\nname=Guard\n' > "$SCRATCH/scripts/npcs/t/npcs.npc"
 printf '0=guard\n' > "$SCRATCH/pack/t/npc.pack"
-printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/server/scripts/areas/t/configs/t.npc"
+printf '// authored\n[guard]\nwanderrange=2\n\n[other]\nwanderrange=1\n' > "$SCRATCH/scripts/shops/t/guards.npc"
 # The tree revision's id table (pack/<rev>/<type>.pack).
 printf '// Our loc ids.\n0=src_loc\n1=other_loc\n' > "$SCRATCH/pack/t/loc.pack"
 # Its record lists (editor/editor_records.h: records are found through them;
 # editor/test/editor_test_lists.h is the C tests' twin).
 for type in loc npc; do
-    (cd "$SCRATCH" && find configs server/scripts -name "*.$type" | sort) > "$SCRATCH/pack/t/$type.packsources"
+    (cd "$SCRATCH" && find scripts -name "*.$type" | sort) > "$SCRATCH/pack/t/$type.packsources"
 done
 
 part_a() {
@@ -246,7 +249,7 @@ contains "$SCRATCH/open.log" "m50_50 open:" "the document answers a square open"
 contains "$SCRATCH/open.log" "dirty map=0 loc=0" "a freshly opened square is clean"
 
 # 7. cfg-copy through the daemon.
-cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.before"
+cp "$SCRATCH/scripts/props/t/props.loc" "$SCRATCH/props.loc.before"
 cp "$SCRATCH/pack/t/loc.pack" "$SCRATCH/loc.pack.before"
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_loc > "$SCRATCH/copy.log" 2>&1 || true
 contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
@@ -254,24 +257,31 @@ contains "$SCRATCH/copy.log" "copied loc:src_loc to loc:copy_loc, id 2" \
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save.log" 2>&1 || true
 contains "$SCRATCH/copy_save.log" "loc:copy_loc" "save writes the copied record"
 contains "$SCRATCH/copy_save.log" "table:t/loc" "and the id table"
+# The copy is the world's own new record: its own file in t's folder of the
+# new records (editor_worldfile.h EDITOR_WORLDFILE_RECORD,
+# scripts/general/t/), named in t's loc list; the source's file is untouched.
+COPY_FILE="$SCRATCH/scripts/general/t/copy_loc.loc"
 {
-    cat "$SCRATCH/all.loc.before"
-    printf '\n[copy_loc]\nname=Crate\nmodels=15402\nparam=a,1\ndesc=\nparam=b,2\nop1=Search\n'
+    printf '[copy_loc]\nname=Crate\nmodels=15402\nparam=a,1\ndesc=\nparam=b,2\nop1=Search\n'
     printf 'longfield=%s\n' "$LONG_VALUE"
-} > "$SCRATCH/all.loc.expected"
-if cmp -s "$SCRATCH/all.loc.expected" "$SCRATCH/configs/t/all.loc"; then
-    check 1 "configs/t/all.loc gains exactly [copy_loc] with every field, after a separator"
+} > "$SCRATCH/copy_loc.expected"
+if cmp -s "$SCRATCH/copy_loc.expected" "$COPY_FILE"; then
+    check 1 "scripts/general/t/copy_loc.loc is exactly [copy_loc] with every field"
 else
-    check 0 "configs/t/all.loc gains exactly [copy_loc] with every field, after a separator"
-    diff "$SCRATCH/all.loc.expected" "$SCRATCH/configs/t/all.loc" | head -20
+    check 0 "scripts/general/t/copy_loc.loc is exactly [copy_loc] with every field"
+    diff "$SCRATCH/copy_loc.expected" "$COPY_FILE" | head -20
 fi
+check "$(grep -qx 'scripts/general/t/copy_loc.loc' "$SCRATCH/pack/t/loc.packsources" && echo 1)" \
+    "t's loc list names the copy's file"
+check "$(cmp -s "$SCRATCH/props.loc.before" "$SCRATCH/scripts/props/t/props.loc" && echo 1)" \
+    "the source's props.loc is untouched"
 { cat "$SCRATCH/loc.pack.before"; printf '2=copy_loc\n'; } > "$SCRATCH/loc.pack.expected"
 if cmp -s "$SCRATCH/loc.pack.expected" "$SCRATCH/pack/t/loc.pack"; then
     check 1 "pack/t/loc.pack gains exactly one pinned 2=copy_loc line"
 else
     check 0 "pack/t/loc.pack gains exactly one pinned 2=copy_loc line"
 fi
-cp "$SCRATCH/configs/t/all.loc" "$SCRATCH/all.loc.saved"
+cp "$SCRATCH/scripts/props/t/props.loc" "$SCRATCH/props.loc.saved"
 cp "$SCRATCH/pack/t/loc.pack" "$SCRATCH/loc.pack.saved"
 
 "$CTL" --port "$PORT" cfg-copy loc src_loc copy_two > "$SCRATCH/copy2.log" 2>&1 || true
@@ -281,7 +291,7 @@ contains "$SCRATCH/copy2.log" "copied loc:src_loc to loc:copy_two, id 3" \
 contains "$SCRATCH/copy_undo.log" "undo " "undo answers"
 lacks "$SCRATCH/copy_undo.log" "undo 0 command(s)" "and takes the copy back"
 "$CTL" --port "$PORT" save > "$SCRATCH/copy_save2.log" 2>&1 || true
-for f in configs/t/all.loc pack/t/loc.pack; do
+for f in scripts/props/t/props.loc pack/t/loc.pack; do
     b=$(basename "$f")
     if cmp -s "$SCRATCH/$f" "$SCRATCH/$b.saved"; then
         check 1 "after undo + save, $f is byte-identical to before the second copy"
@@ -297,7 +307,7 @@ contains "$SCRATCH/copy_absent.log" "was refused" "copying a record that is not 
 contains "$SCRATCH/copy_enum.log" "was refused" "a non-loc/npc/obj type is refused"
 
 # 8. spawn-edit / spawn-move / cfg-set.
-SPAWN="$SCRATCH/server/scripts/t/areas/edited/configs/m50_50.spawn"
+SPAWN="$SCRATCH/scripts/areas/edited/t/m50_50.spawn"
 "$CTL" --port "$PORT" spawn-move npc goblin 3205 3210 0 to 3207 3212 > "$SCRATCH/smove.log" 2>&1 || true
 contains "$SCRATCH/smove.log" "moved npc goblin 3205 3210 0 -> goblin 3207 3212 0 (1 command, one undo step)" \
     "spawn-move is one SPAWN_EDIT"
@@ -329,16 +339,16 @@ else
     check 1 "moving a row the file does not hold fails"
 fi
 contains "$SCRATCH/snone.log" "was refused" "and says the authority refused it"
-"$CTL" --port "$PORT" cfg-set npc:guard@areas/t/configs/t.npc wanderrange 6 > "$SCRATCH/cfgset.log" 2>&1 || true
+"$CTL" --port "$PORT" cfg-set npc:guard@scripts/shops/t/guards.npc wanderrange 6 > "$SCRATCH/cfgset.log" 2>&1 || true
 contains "$SCRATCH/cfgset.log" "wanderrange: '2' -> '6'" "cfg-set edits the overlay block"
 "$CTL" --port "$PORT" cfg-set npc:guard op1 Talk-to > "$SCRATCH/cfgset2.log" 2>&1 || true
-contains "$SCRATCH/cfgset2.log" "op1: '' -> 'Talk-to'" "cfg-set adds a field to the all.npc block"
+contains "$SCRATCH/cfgset2.log" "op1: '' -> 'Talk-to'" "cfg-set adds a field to the npcs.npc block"
 "$CTL" --port "$PORT" save > "$SCRATCH/cfgset_save.log" 2>&1 || true
-contains "$SCRATCH/cfgset_save.log" "npc:guard@areas/t/configs/t.npc" "save names the overlay key"
-check "$( [ "$(cat "$SCRATCH/server/scripts/areas/t/configs/t.npc")" = "$(printf '// authored\n[guard]\nwanderrange=6\n\n[other]\nwanderrange=1')" ] && echo 1 )" \
+contains "$SCRATCH/cfgset_save.log" "npc:guard@scripts/shops/t/guards.npc" "save names the overlay key"
+check "$( [ "$(cat "$SCRATCH/scripts/shops/t/guards.npc")" = "$(printf '// authored\n[guard]\nwanderrange=6\n\n[other]\nwanderrange=1')" ] && echo 1 )" \
     "the overlay file changes in [guard] only"
-check "$( [ "$(cat "$SCRATCH/configs/t/all.npc")" = "$(printf '[guard]\nname=Guard\nop1=Talk-to')" ] && echo 1 )" \
-    "configs/t/all.npc gains op1"
+check "$( [ "$(cat "$SCRATCH/scripts/npcs/t/npcs.npc")" = "$(printf '[guard]\nname=Guard\nop1=Talk-to')" ] && echo 1 )" \
+    "scripts/npcs/t/npcs.npc gains op1"
 if "$CTL" --port "$PORT" cfg-set 'npc:guard@../t.npc' wanderrange 1 > "$SCRATCH/cfgbad.log" 2>&1; then
     check 0 "an overlay key with .. is refused"
 else
@@ -542,7 +552,7 @@ mkdir -p "$SESS_REPO" "$SESS_LOGS"
 mkdir -p "$SC"
 printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 sess other\n' > "$SC/meta.ini"
 for world in sess other; do
-    mkdir -p "$SC/configs/$world" "$SC/pack/$world"
+    mkdir -p "$SC/pack/$world"
     printf '[pack]\n[sources]\nrev = osrs243\n' > "$SC/pack/$world/pack_revconfig_$world.ini"
 done
 DAEMON_ENV="TORIRSMAPED_LIVE_SERVER_BIN="

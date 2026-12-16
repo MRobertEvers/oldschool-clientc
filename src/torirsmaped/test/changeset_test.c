@@ -69,15 +69,15 @@ main(int argc, char** argv)
     ToriRSMapEdChangeSet_Commit(set, &list);
     CHECK(!ToriRSMapEdChangeSet_CatchUpOwed(set), "after it, no catch-up is owed");
 
-    ToriRSMapEdChangeSet_Note(set, "server/scripts/torirs/b.rs2");
-    ToriRSMapEdChangeSet_Note(set, "configs/torirs/a.loc");
-    ToriRSMapEdChangeSet_Note(set, "server/scripts/torirs/b.rs2");
+    ToriRSMapEdChangeSet_Note(set, "scripts/quests/quest_b/torirs/b.rs2");
+    ToriRSMapEdChangeSet_Note(set, "scripts/areas/area_a/torirs/a.loc");
+    ToriRSMapEdChangeSet_Note(set, "scripts/quests/quest_b/torirs/b.rs2");
     ToriRSMapEdChangeSet_Note(set, ".git/index");
-    ToriRSMapEdChangeSet_Note(set, "server/scripts/torirs/.b.rs2.swp");
+    ToriRSMapEdChangeSet_Note(set, "scripts/quests/quest_b/torirs/.b.rs2.swp");
     ToriRSMapEdChangeSet_Note(set, "/abs/path");
     CHECK(ToriRSMapEdChangeSet_Count(set) == 2, "a path noted twice is one; dot and absolute paths none (%d)",
         ToriRSMapEdChangeSet_Count(set));
-    CHECK(strcmp(ToriRSMapEdChangeSet_Path(set, 0), "configs/torirs/a.loc") == 0, "kept sorted");
+    CHECK(strcmp(ToriRSMapEdChangeSet_Path(set, 0), "scripts/areas/area_a/torirs/a.loc") == 0, "kept sorted");
 
     ToriRSMapEdChangeSet_Take(set, &list);
     CHECK(list.count == 2 && list.catch_up == 0, "taken: two paths, no catch-up");
@@ -100,15 +100,15 @@ main(int argc, char** argv)
     ToriRSMapEdChangeSet_Take(set, &list);
     ToriRSMapEdChangeSet_Commit(set, &list);
 
-    ToriRSMapEdChangeSet_Note(set, "configs/torirs/a.loc");
-    ToriRSMapEdChangeSet_Note(set, "server/scripts/torirs/b.rs2");
+    ToriRSMapEdChangeSet_Note(set, "scripts/areas/area_a/torirs/a.loc");
+    ToriRSMapEdChangeSet_Note(set, "scripts/quests/quest_b/torirs/b.rs2");
     ToriRSMapEdChangeSet_Take(set, &list);
-    ToriRSMapEdChangeSet_Owe(set, "configs/torirs/a.loc");
+    ToriRSMapEdChangeSet_Owe(set, "scripts/areas/area_a/torirs/a.loc");
     ToriRSMapEdChangeSet_Commit(set, &list);
-    CHECK(ToriRSMapEdChangeSet_Count(set) == 1 && strcmp(ToriRSMapEdChangeSet_Path(set, 0), "configs/torirs/a.loc") == 0,
+    CHECK(ToriRSMapEdChangeSet_Count(set) == 1 && strcmp(ToriRSMapEdChangeSet_Path(set, 0), "scripts/areas/area_a/torirs/a.loc") == 0,
         "a file a scripts-only build left unbuilt is owed to the next build");
 
-    ToriRSMapEdChangeSet_Note(set, "server/scripts/torirs/b.rs2.tmp");
+    ToriRSMapEdChangeSet_Note(set, "scripts/quests/quest_b/torirs/b.rs2.tmp");
     CHECK(ToriRSMapEdChangeSet_Count(set) == 1, "a save's temporary file is not content (%d)", ToriRSMapEdChangeSet_Count(set));
     ToriRSMapEdChangeSet_Free(set);
 

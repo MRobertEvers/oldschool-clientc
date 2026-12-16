@@ -17,7 +17,8 @@
 #
 # The editor server is started as a person's torirs editor starts it:
 # --pack-revconfig pack_revconfig_<world>.ini, so it serves the world (saves
-# under configs/<world>/, maps/<world>/, server/scripts/<world>/) and RUN builds
+# under maps/<world>/ and the world's folders scripts/<feature>/<world>/, each
+# file named by the world's lists) and RUN builds
 # and boots the world's pair. Its session's game server is server.sh: first the
 # scriptrun bot (bot_world.lua), logged in at Lumbridge and watching; for
 # Restart world the real torirsserver, which nobody logs into.
@@ -103,7 +104,8 @@ objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 world=${LIVE_E2E_WORLD:-torirs}
 parts=${LIVE_E2E_PARTS:-run client check script queue scripts fail loc spawn copy lists restart again}
 dir="$repo/src/$obj/tmp/live_$world"
-content_src="$repo/OSRS-Content/osrs-content"
+# The tree the mirror is made of (LIVE_E2E_CONTENT: another checkout of it).
+content_src=${LIVE_E2E_CONTENT:-$repo/OSRS-Content/osrs-content}
 # Ports below every ephemeral range, checked free by binding
 # (tools/free_ports.py): fixed defaults collided with other tests' port-0
 # binds when the table ran its slow targets at once.
@@ -125,6 +127,25 @@ check() {
 ok() { [ "$1" = 0 ] && echo 1 || echo 0; }
 has() { grep -q -- "$2" "$1" 2>/dev/null; }
 part() { case " $parts " in *" $1 "*) return 0;; esac; return 1; }
+# Where a file is, as every reader finds it: the worlds' lists
+# (tools/world_lists.py) and the layout's split and home (tools/content_layout.py).
+# listed_file <world> <spec>: the one file of the world's lists spec names.
+listed_file() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import world_lists; print(world_lists.find(*sys.argv[2:5]))' \
+        "$repo/tools" "$content_src" "$1" "$2"
+}
+# home_of <feature> <world> <name>: where a new file of the feature goes in the world.
+home_of() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.home(*sys.argv[2:5]))' \
+        "$repo/tools" "$1" "$2" "$3"
+}
+# worlds_of: each path on stdin as "<world> <path>", the world whose folder
+# holds it ("-" for a path in no world's folder: not scripts/, or no world's).
+worlds_of() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout as c; ws = c.worlds(sys.argv[2])
+for line in sys.stdin:
+    p = line.rstrip("\n"); s = c.split(p, ws); print((s[1] if s else "-") + " " + p)' "$repo/tools" "$content_src"
+}
 wait_for() {
     # wait_for <file> <pattern> <seconds>
     n=0
@@ -213,7 +234,7 @@ cheat() {
 # torirs_extras a debugproc added to its own Ancient Curses cheat file).
 case "$world" in
 torirs)
-    script_rel="torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2"
+    script_rel=$(listed_file torirs quest_thistlewick/quest_thistlewick.rs2)
     script_find='mes("Thistlewick: not started.");'
     script_new='mes("Thistlewick: not started (editor).");'
     script_broken='mes2("Thistlewick: not started.");'
@@ -222,7 +243,7 @@ torirs)
     said_after="Thistlewick: not started (editor)."
     ;;
 torirs_extras)
-    script_rel="torirs_extras/curses/scripts/cheat_curses.rs2"
+    script_rel=$(listed_file torirs_extras curses/cheat_curses.rs2)
     script_find='[debugproc,curses]'
     script_new=$(printf '[debugproc,e2e_extras]\nmes("e2e extras (editor).");\n\n[debugproc,curses]')
     script_broken=$(printf '[debugproc,e2e_extras]\nmes2("e2e extras");\n\n[debugproc,curses]')
@@ -235,7 +256,7 @@ rn_*)
     # it has no script of its own, so only the parts that write its own
     # folders run on it (LIVE_E2E_PARTS="run spawn"); the script edits below
     # would be torirs's file and are never made.
-    script_rel="$world/none.rs2"
+    script_rel=$(home_of none "$world" none.rs2)
     script_find='-'
     script_new='-'
     script_broken='-'
@@ -344,6 +365,8 @@ check "the editor is attached to the launched session" $(ok $([ $n -le 60 ]; ech
 if part client; then
     cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
     [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    # cachepack unpack's dump of the revision's records, under its --src.
+    unpack_dir=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.unpack_dir("osrs243"))' "$repo/tools")
     g0=$(built)
     rm -rf "$dir/client_first"
     cp -a "$dir/live/pair/$g0/client" "$dir/client_first"
@@ -360,8 +383,8 @@ if part client; then
         "$cachepack" unpack --cache "$dir/client_first" --rev osrs243 --src "$dir/dec_first" --types loc > /dev/null 2>&1
         "$cachepack" unpack --cache "$dir/live/pair/$g/client" --rev osrs243 --src "$dir/dec_now" --types loc \
             > /dev/null 2>&1
-        python3 "$here/cache_groups.py" blocks "$dir/dec_first/configs/osrs243/all.loc" \
-            "$dir/dec_now/configs/osrs243/all.loc" > "$dir/client_blocks_$1.txt"
+        python3 "$here/cache_groups.py" blocks "$dir/dec_first/$unpack_dir/all.loc" \
+            "$dir/dec_now/$unpack_dir/all.loc" > "$dir/client_blocks_$1.txt"
         check "$1: decoded, exactly blueflower's name is the edit; every file-mate present and as it was" \
             $(ok $([ "$(wc -l < "$dir/client_blocks_$1.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> $2\$" "$dir/client_blocks_$1.txt"; echo $?)) \
             "$(head -3 "$dir/client_blocks_$1.txt" | tr '\n' ' ' | cut -c1-200)"
@@ -376,11 +399,12 @@ if part client; then
             "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
     }
     # blueflower's name as the revision states it, and the world's file that
-    # states the record once the editor saved it (wherever the editor puts it).
+    # states the record once the editor saved it: a file of the world's loc
+    # list in one of the world's folders (wherever the editor puts it).
     flower=$(cd "$dir/content" && grep -v '^//' pack/osrs243/loc.packsources | while read -r f; do
         [ -n "$f" ] && awk '/^\[blueflower\]$/{p=1;next} /^\[/{p=0} p&&/^name=/{sub(/^name=/,"");print;exit}' "$f" 2>/dev/null; done | head -1)
     world_file() {
-        (cd "$dir/content" && grep -v '^//' "pack/$world/loc.packsources" | grep -v "^server/scripts/osrs243/\|^configs/osrs243/" \
+        (cd "$dir/content" && grep -v '^//' "pack/$world/loc.packsources" | worlds_of | awk -v w="$world" '$1 == w { print $2 }' \
             | while read -r f; do [ -n "$f" ] && grep -q '^\[blueflower\]$' "$f" 2>/dev/null && { echo "$f"; break; }; done)
     }
     # A: through the editor.
@@ -396,7 +420,7 @@ if part client; then
     # B: the world's file moved to another path in the world's tree (its list
     # line follows): the path means nothing to the build.
     wf=$(world_file)
-    moved="server/scripts/$world/e2e_moved/flower.loc"
+    moved=$(home_of e2e_moved "$world" flower.loc)
     if [ -n "$wf" ]; then
         mkdir -p "$dir/content/$(dirname "$moved")"
         cp "$dir/content/$wf" "$dir/content/$moved" && rm "$dir/content/$wf"
@@ -456,8 +480,8 @@ if part script; then
     check "the same cheat, same session, says the new line" \
         $(ok $(has "$dir/cheat_after.log" "$said_after"; echo $?)) "$(grep '\[live\]' "$dir/cheat_after.log" | head -2 | tr '\n' ' ')"
     check "the edit is saved in the world's own folder" \
-        $(ok $(grep -qF "$(echo "$script_new" | head -1)" "$dir/content/server/scripts/$script_rel"; echo $?)) \
-        "server/scripts/$script_rel"
+        $(ok $(grep -qF "$(echo "$script_new" | head -1)" "$dir/content/$script_rel"; echo $?)) \
+        "$script_rel"
 fi
 
 # ---- queue: a Submit during a Submit is queued and coalesced ----
@@ -622,19 +646,21 @@ if part loc; then
     # and underlay_63 at its new colour.
     cachepack="$repo/3rd/rscache/tools/cachepack/cachepack"
     [ -x "$cachepack" ] || make -C "$repo/3rd/rscache/tools" cachepack > /dev/null 2>&1
+    # cachepack unpack's dump of the revision's records, under its --src.
+    unpack_dir=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.unpack_dir("osrs243"))' "$repo/tools")
     rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
     "$cachepack" unpack --cache "$dir/live/pair/$(built)/client" --rev osrs243 --src "$dir/dec_floor" --types underlay \
         > /dev/null 2>&1
     "$cachepack" unpack --cache "$repo/cache.osrs243" --rev osrs243 --src "$dir/dec_floor_rev" --types underlay \
         > /dev/null 2>&1
-    floors_world=$(grep -c '^\[' "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
-    floors_rev=$(grep -c '^\[' "$dir/dec_floor_rev/configs/osrs243/all.underlay" 2>/dev/null)
+    floors_world=$(grep -c '^\[' "$dir/dec_floor/$unpack_dir/all.underlay" 2>/dev/null)
+    floors_rev=$(grep -c '^\[' "$dir/dec_floor_rev/$unpack_dir/all.underlay" 2>/dev/null)
     floor_world_colour=$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
-        "$dir/dec_floor/configs/osrs243/all.underlay" 2>/dev/null)
+        "$dir/dec_floor/$unpack_dir/all.underlay" 2>/dev/null)
     check "decoded, the world's client holds all $floors_rev underlays, underlay_63 at its new colour" \
         $(ok $([ -n "$floors_rev" ] && [ "$floors_world" = "$floors_rev" ] && [ -n "$floor_world_colour" ] \
             && [ "$floor_world_colour" != "$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
-                "$dir/dec_floor_rev/configs/osrs243/all.underlay")" ]; echo $?)) \
+                "$dir/dec_floor_rev/$unpack_dir/all.underlay")" ]; echo $?)) \
         "${floors_world:-none} of ${floors_rev:-none}; $floor_world_colour"
     rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
     check "the server re-read the square and owed its covering player a REBUILD" \
@@ -663,9 +689,10 @@ if part spawn; then
     check "RUN (spawn) changed the spawns" $(ok $(echo "$run_done" | grep -q 'spawns_changed [1-9]'; echo $?)) ""
     wait_state "elder=1" 60
     check "the bot sees the elder appear, live" $(ok $?) "$(bot_state)"
-    spawn_file="$dir/content/server/scripts/$world/areas/edited/configs/m50_50.spawn"
-    check "the row is in the world's edited spawns" $(ok $(grep -q "^thistle_elder *3209 *3233 *0" "$spawn_file"; echo $?)) \
-        "server/scripts/$world/areas/edited/configs/m50_50.spawn"
+    # The world's edited spawns of the square (editor_worldfile.h EDITOR_WORLDFILE_SPAWN).
+    spawn_rel=$(home_of areas/edited "$world" m50_50.spawn)
+    check "the row is in the world's edited spawns" \
+        $(ok $(grep -q "^thistle_elder *3209 *3233 *0" "$dir/content/$spawn_rel"; echo $?)) "$spawn_rel"
     $ctl spawn-remove npc thistle_elder 3209 3233 0 > "$dir/edit_unspawn.log" 2>&1
     check "removing it is accepted" $(ok $?) "$(tail -1 "$dir/edit_unspawn.log")"
     gen_before=$(built); gen_next=$(next_gen)
@@ -690,10 +717,10 @@ if part copy; then
     switched copy "$gen_next" "$gen_before"
     wait_state "copy=1" 60
     check "the bot sees the copy" $(ok $?) "$(bot_state)"
-    copy_cfg=$(cd "$dir/content" && grep -rl '^\[thistle_elder_e2e\]' configs server/scripts 2>/dev/null | tr '\n' ' ')
+    copy_cfg=$(cd "$dir/content" && grep -rl '^\[thistle_elder_e2e\]' scripts 2>/dev/null | tr '\n' ' ')
+    copy_worlds=$(echo "$copy_cfg" | tr ' ' '\n' | grep . | worlds_of | cut -d' ' -f1 | sort -u | tr '\n' ' ')
     check "the copy's record is in the world's folders" \
-        $(ok $(echo "$copy_cfg" | grep -q "configs/$world/\|server/scripts/$world/" && ! echo "$copy_cfg" | grep -q "osrs243"; echo $?)) \
-        "$copy_cfg"
+        $(ok $([ -n "$copy_cfg" ] && [ "$copy_worlds" = "$world " ]; echo $?)) "$copy_cfg"
     check "its name is in the world's name table" \
         $(ok $(grep -q "=thistle_elder_e2e$" "$dir/content/pack/$world/npc.pack"; echo $?)) ""
     for f in $copy_cfg; do
@@ -711,14 +738,14 @@ if part lists; then
     # file in the world's list, the build reads them, the Check finds no list
     # line whose file is gone and no file in no revconfig; emptied, both files
     # and their lines go.
-    lists_constant="server/scripts/$world/e2e_lists/e2e_lists.constant"
-    lists_script="server/scripts/$world/e2e_lists/scripts/e2e_lists.rs2"
+    lists_constant=$(home_of e2e_lists "$world" e2e_lists.constant)
+    lists_script=$(home_of e2e_lists "$world" e2e_lists.rs2)
     # (the texts end in a newline, which $(...) alone would drop)
     constant_text=$(printf '^e2e_lists_word = 7\n_'); constant_text=${constant_text%_}
     script_text=$(printf '[debugproc,e2e_lists]\nmes("e2e lists: <tostring(^e2e_lists_word)>");\n_'); script_text=${script_text%_}
-    $ctl text-new "rs2:${lists_constant#server/scripts/}" "$constant_text" > "$dir/edit_lists.log" 2>&1
+    $ctl text-new "rs2:$lists_constant" "$constant_text" > "$dir/edit_lists.log" 2>&1
     rc_constant=$?
-    $ctl text-new "rs2:${lists_script#server/scripts/}" "$script_text" >> "$dir/edit_lists.log" 2>&1
+    $ctl text-new "rs2:$lists_script" "$script_text" >> "$dir/edit_lists.log" 2>&1
     check "a new constant and a new script are made through the editor" $(ok $(( rc_constant + $? ))) \
         "$(tr '\n' ' ' < "$dir/edit_lists.log")"
     gen_before=$(built); gen_next=$(next_gen)
@@ -744,8 +771,8 @@ if part lists; then
     python3 "$repo/tools/check_world_files.py" --content "$dir/content" "$world" > "$dir/check_world_files.log" 2>&1
     check "tools/check_world_files.py agrees: no stale line, no list problem" $(ok $?) \
         "$(grep -v ': 0 problem' "$dir/check_world_files.log" | head -3 | tr '\n' ' ')"
-    $ctl text-replace "rs2:${lists_script#server/scripts/}" "$script_text" "" > /dev/null 2>&1
-    $ctl text-replace "rs2:${lists_constant#server/scripts/}" "$constant_text" "" > /dev/null 2>&1
+    $ctl text-replace "rs2:$lists_script" "$script_text" "" > /dev/null 2>&1
+    $ctl text-replace "rs2:$lists_constant" "$constant_text" "" > /dev/null 2>&1
     gen_before=$(built); gen_next=$(next_gen)
     run lists_gone
     check "RUN (lists_gone): both emptied, the build finishes" $(ok $run_rc) "$run_done"
@@ -895,16 +922,19 @@ check "the game server stopped with the session" $(ok $([ $? != 0 ]; echo $?)) "
     done
     find . -type l | sort | comm -23 "$dir/links_before.txt" - | sed 's#^\./##; s#$# (removed)#'
 ) | sort > "$dir/changed.txt"
-bad=$(grep -v -e "^configs/$world/" -e "^maps/$world/" -e "^server/scripts/$world/" -e "^pack/$world/" \
-    -e "^worldmap/geography/$world/" \
-    -e "^server/scripts/build_$world/" -e "^\.editor-session\.lock$" "$dir/changed.txt")
+worlds_of < "$dir/changed.txt" > "$dir/changed_worlds.txt"
+bad=$(awk -v w="$world" '
+    $1 == w { next }
+    { p = substr($0, length($1) + 2) }
+    p ~ ("^(configs|maps|pack|worldmap/geography|build/scripts)/" w "/") || p == ".editor-session.lock" { next }
+    { print p }' "$dir/changed_worlds.txt")
 say "changed in the mirror: $(wc -l < "$dir/changed.txt") path(s)"
 check "every changed path is the world's own or its generated output" $(ok $([ -z "$bad" ]; echo $?)) \
     "$(echo "$bad" | head -5 | tr '\n' ' ')"
-check "nothing written under server/scripts/osrs243/ or configs/osrs243/" \
-    $(ok $(! grep -q -e "^server/scripts/osrs243/" -e "^configs/osrs243/" "$dir/changed.txt"; echo $?)) ""
-check "nothing written under the unprefixed server/scripts/edited|quests|shop" \
-    $(ok $(! grep -q -e "^server/scripts/edited/" -e "^server/scripts/quests/" -e "^server/scripts/shop/" "$dir/changed.txt"; echo $?)) ""
+check "nothing written in osrs243's folders or configs/osrs243/" \
+    $(ok $(! grep -q -e "^osrs243 " -e "^- configs/osrs243/" "$dir/changed_worlds.txt"; echo $?)) ""
+check "nothing written under scripts/ outside a world's folder" \
+    $(ok $(! grep -q "^- scripts/" "$dir/changed_worlds.txt"; echo $?)) ""
 check "the content checkout is untouched" \
     $(ok $([ "$(git -C "$content_src" status --porcelain 2>/dev/null | cksum)" = "$content_status_before" ]; echo $?)) ""
 

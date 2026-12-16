@@ -298,55 +298,6 @@ import_plan_copies(
                 ToriRSMapEdImport_CmdsPush(cmds, &splices[k]);
             }
         }
-        /* Its server sections, as the target's own overlay under the
-         * target's server folder: what SAVE_AS writes for a copy
-         * (Editor_AllocCopyOverlayPlan), merged as the pack merges them. */
-        if( r->server_count > 0 )
-        {
-            char root[EDITOR_HOST_SERVER_ROOT_MAX];
-            char path[EDITOR_DOC_KEY_MAX];
-            char key[EDITOR_DOC_KEY_MAX];
-            struct Editor_TextDoc* overlay = NULL;
-            struct Editor_AllocOverlayLayer layers[TORIRSMAPED_IMPORT_SERVER_LAYERS];
-            struct Editor_Cmd* commands;
-            int capacity;
-            int count;
-
-            if( !Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
-            {
-                snprintf(why, why_size, "no server folder is known for %s, so %s %s's server sections have nowhere to go",
-                    world, type, r->name);
-                return 0;
-            }
-            if( Editor_AllocCopyOverlayPath(type, r->name, root, path, sizeof(path))
-                && Editor_CfgOverlayKey(key, type, r->name, path) )
-                overlay = authority_text_doc(maped, EDITOR_DOC_CFG, key);
-            if( !overlay || overlay->length > 0 )
-            {
-                snprintf(why, why_size, "server/scripts/%s %s", path,
-                    overlay ? "already holds a block: the copy would write over it" : "cannot be opened");
-                return 0;
-            }
-            for( int k = 0; k < r->server_count; k++ )
-            {
-                layers[k].overlay = r->server_paths[k];
-                layers[k].text = r->server_texts[k];
-                layers[k].length = r->server_texts[k] ? strlen(r->server_texts[k]) : 0;
-            }
-            capacity = Editor_AllocCopyOverlayBound(layers, r->server_count);
-            commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
-            assert(commands);
-            count = Editor_AllocCopyOverlayPlan(type, r->name, r->name, root, layers, r->server_count, commands, capacity);
-            if( count < 0 )
-            {
-                ToriMem_Free(ToriMem_Editor(), commands);
-                snprintf(why, why_size, "%s %s's server sections cannot be planned (too long a name?)", type, r->name);
-                return 0;
-            }
-            for( int k = 0; k < count; k++ )
-                ToriRSMapEdImport_CmdsPush(cmds, &commands[k]);
-            ToriMem_Free(ToriMem_Editor(), commands);
-        }
         r->copied_id = id;
     }
     return 1;
@@ -367,12 +318,12 @@ import_target_spawns(
     struct ToriRSMapEdImportSpawns* out)
 {
     char root[EDITOR_HOST_SERVER_ROOT_MAX];
-    char skip[EDITOR_HOST_SERVER_ROOT_MAX + 64];
 
-    skip[0] = '\0';
-    if( Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
-        snprintf(skip, sizeof(skip), "server/scripts/%s/areas/edited", root);
-    ToriRSMapEdImport_SpawnsRead(maped->content_dir, target, x0, z0, x1, z1, levels, skip, out);
+    /* The world's own edited spawn files are read from the authority's
+     * documents below, not from the tree. */
+    if( !Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
+        root[0] = '\0';
+    ToriRSMapEdImport_SpawnsRead(maped->content_dir, target, x0, z0, x1, z1, levels, root, out);
     for( int i = 0; i < out->count; i++ )
         out->rows[i].edited = 0;
     for( int s = 0; s < plan_squares->square_count; s++ )
@@ -476,7 +427,7 @@ import_compute(
     if( kind == EDITOR_ALLOC_WORLD_UNMADE )
     {
         imp_refuse(answer, EDITOR_HOST_REFUSED, TORIRSMAPED_IMPORT_P_REQUEST,
-            "the open world is not made (its pack revconfig or .revision is missing)");
+            "the open world is not made (its pack revconfig is missing)");
         goto done;
     }
     ToriRSMapEdImport_WorldLoad(source, maped->content_dir, request->source);

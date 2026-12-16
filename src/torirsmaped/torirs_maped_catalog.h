@@ -14,13 +14,14 @@
  *                                  client holds it), `name` server-only; ids
  *                                  as RSCache_NameIdsLoad numbers them
  *   pack/osrs243/<type>.pack     the cache member index: id=name
- *   configs/osrs243/all.<type>             the cache `[name]` blocks
- *   server/scripts/.../configs/<file>.<type>   server overlay `[name]` blocks
+ *   the record files the lists name     `[name]` blocks (pack/<w>/<type>.packsources,
+ *                                  editor_records.h: base blocks, or a server
+ *                                  section over them)
  *   npc_stats/, npc_combat/        per-npc server stats and combat anims
  *   interfaces/<name>.compack, .if    components and root types
- *   scripts/<name>.cs2                  clientscript / proc headers (+ .cs2b flag)
- *   server/scripts/.../<file>.rs2       trigger headers `[trigger,subject]`
- *   server/scripts/.../<file>.spawn     spawn rows, counted per square
+ *   clientscripts/<w>/<name>.cs2   clientscript / proc headers (+ .cs2b flag)
+ *   the .rs2 files script.packsources names    trigger headers `[trigger,subject]`
+ *   the .spawn files spawn.packsources names   spawn rows, counted per square
  *   maps/, maps/<world>/           squares: `.jm2` level-0 colours, `.jl2` locs
  *   worldmap/areas/<x>.wma, .wmc   which world-map area claims each square
  *
@@ -195,8 +196,8 @@
  *       STAMP      an editor/stamps/<s>.stamp loc row of its id
  *
  *     A file says at most TORIRSMAPED_CATALOG_USES_PER_FILE lines; the row
- *     after them counts the rest (USE_MORE). configs/osrs243/all.<type> (the cache
- *     half, 86 MB of locs) is not read. ABSENT when the index has no such
+ *     after them counts the rest (USE_MORE). A revision's dump all.<type>
+ *     (86 MB of locs) is not read. ABSENT when the index has no such
  *     record (a palette or a stamp may still name it: they are read too).
  */
 
@@ -283,7 +284,7 @@ ToriRSMapEdCatalog_UseName(uint32_t use)
  *  panel's tab labels and the `kind` a query result reports. */
 enum ToriRSMapEdCatalogKind
 {
-    /* config types: configs/osrs243/all.<name> + server overlays *.<name> */
+    /* config types: the listed record files *.<name> */
     TORIRSMAPED_CATALOG_LOC = 0,
     TORIRSMAPED_CATALOG_NPC,
     TORIRSMAPED_CATALOG_OBJ,
@@ -379,11 +380,11 @@ enum ToriRSMapEdCatalogPageFlag
  *  is the union over its sources. */
 enum ToriRSMapEdCatalogProvenance
 {
-    /** A `[name]` block in configs/osrs243/all.<type>. */
+    /** A `[name]` block of a listed record file of base blocks. */
     TORIRSMAPED_PROV_CACHE = 1,
     /** pack/osrs243/<type>.pack or interfaces/<name>.compack. */
     TORIRSMAPED_PROV_COMPACK = 2,
-    /** A server overlay block under server/scripts/.../configs/. */
+    /** A server section's block (a listed file over the base blocks). */
     TORIRSMAPED_PROV_OVERLAY = 4,
     /** A line of pack/<rev>/<ns>.pack. */
     TORIRSMAPED_PROV_NAMES = 8,
@@ -566,7 +567,7 @@ ToriRSMapEdCatalog_RefreshMaps(struct ToriRSMapEdCatalog* catalog);
 /**
  * What a save calls with the files it wrote or removed: `rels`, `count` of
  * them, each relative to the content root ("maps/m50_50.jl2",
- * "server/scripts/osrs243/areas/edited/configs/m50_50.spawn"). Each is classified as
+ * "scripts/areas/edited/osrs243/m50_50.spawn"). Each is classified as
  * the full scan would (a path no scan records -- a .filepack, editor/... --
  * is skipped), stat'ed once, and re-parsed even when its mtime and size say
  * nothing changed (Windows mtimes are whole seconds); one that is gone drops
@@ -621,7 +622,7 @@ ToriRSMapEdCatalog_RefreshPathsIfChanged(
  * it). PendingSync, before a catalog request is answered, makes the index
  * agree with the authority's CFG document "<type>:<name>" for every noted
  * record: listed (its id as pack/<rev>/<type>.pack will pin it, its block as
- * configs/osrs243/all.<type> will hold it, parsed from the document's text) while the
+ * its record file will hold it, parsed from the document's text) while the
  * document is unsaved; parsed again when its text moved; taken out when the
  * block is gone (the copy was undone -- a redo lists it again) and for good
  * once it is saved (the file's own source carries it; the save names the file
@@ -644,9 +645,9 @@ ToriRSMapEdCatalog_PendingSync(
 #define TORIRSMAPED_CATALOG_OVERLAY_MAX 128
 
 /**
- * The server overlay files that state record `name` of `kind`, as paths under
- * server/scripts ("areas/area_lumbridge/configs/lumbridge.npc",
- * "npc/configs/combat_stats.generated.npc"): what SAVE_AS reads the source's
+ * The server section files that state record `name` of `kind`, as paths from
+ * the content root (listed files over the base blocks, editor_records.h rank
+ * 3): what SAVE_AS reads the source's
  * server fields from (editor_alloc.h Editor_AllocCopyOverlayPlan). Each once,
  * in no particular order; a path that does not fit is left out. Returns how
  * many (at most `max`), 0 when the index has no such record, -1 while the
@@ -696,7 +697,7 @@ ToriRSMapEdCatalog_Built(const struct ToriRSMapEdCatalog* catalog);
  *  service pass instead ("The saved index"). */
 #define TORIRSMAPED_CATALOG_VALIDATE_SLICE_MS 16.0
 #define TORIRSMAPED_CATALOG_WARM_SLICE_MS 6.0
-/** Bytes of one large config or overlay file (configs/osrs243/all.loc is 86 MB) a
+/** Bytes of one large config or overlay file (a revision's dump all.loc is 86 MB) a
  *  warm slice reads and parses at most; the parse also stops at the slice's
  *  deadline, at a block boundary. */
 #define TORIRSMAPED_CATALOG_SLICE_BYTES (4u * 1024u * 1024u)

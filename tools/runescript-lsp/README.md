@@ -1,10 +1,10 @@
 # `runescript-lsp` — language server for RuneScript and the content tree
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `server/scripts/<rev>/<area or feature>/configs/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+> **Layout note (2026-12-16).** Every record and script is authored in one place,
+> `scripts/<area or feature>/<world>/` (the area, then the world), named by the world's lists
+> `pack/<world>/script.packsources` and `pack/<world>/<type>.packsources`. Client scripts are
+> `clientscripts/<world>/<name>.cs2`; a revision's working dump `scripts/_unpack/<rev>/all.<type>`
+> is not authored and not indexed. A server-only param is a `server_param=` line.
 
 Syntax highlighting and intellisense for the two languages this repo authors
 content in, and for the declaration files they resolve against:
@@ -65,9 +65,9 @@ separately, because they answer different questions:
 
 ```
 %bankpin_code
-    record       configs/…/bankpin.varp   [bankpin_code]     — what it is
+    record       scripts/…/bankpin.varp   [bankpin_code]     — what it is
     allocation   pack/varp.alloc          5727=bankpin_code  — the id we gave it
-    name index   configs/osrs243/all.varp.compack 5727=bankpin_code  — the id the cache knows
+    name index   pack/osrs243/varp.pack   5727=bankpin_code  — the id the cache knows
     membership   pack/varp.server         bankpin_code       — which half owns it
 ```
 
@@ -226,7 +226,7 @@ A world (the owner also says revconfig) is what one game server builds:
 `pack/<world>/script.packsources` and the world's pack revconfig name its files.
 Indexed whole, the tree holds every world's version of a script at once —
 go-to-definition on `[opnpc1,tanner]` offered the official
-`server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2` and
+`scripts/areas/area_alkharid/osrs243/tanner.rs2` and
 torirs_extras's version of it, and a diagnostic could resolve a name against
 a world the file never meets. With a world in force the index covers exactly
 what that world compiles (`src/world.c`):
@@ -242,7 +242,7 @@ Everything else is outside the workspace for definition, references, symbols
 and completion. A file outside the world that is opened anyway is still parsed
 and highlighted, and gets one information diagnostic at line 1 instead of name
 checks: `not compiled by world torirs`, and, for a file a version note names,
-`; world torirs compiles server/scripts/torirs/skill_cooking/scripts/cooking.rs2, its version of this file`
+`; world torirs compiles scripts/skill_cooking/torirs/cooking.rs2, its version of this file`
 with a `relatedInformation` link to the world's file.
 
 Which world:
@@ -377,8 +377,8 @@ rest of the line. The conversion is a named function for that reason.
 
 **The config family is scanned, not parsed.** The runeconfig grammar parses
 every one of those files and drives every editor feature once one is open. But
-the index reads ~55 MB of them at startup, most of it `configs/osrs243/all.*` and 1,151
-`.compack` name indexes whose entire content is `id=name`. Building a syntax
+the index reads tens of MB of them at startup, most of it the record files the lists name and
+the `.compack` and `pack/<world>/<type>.pack` name indexes whose content is `id=name`. Building a syntax
 tree to read a line's first field costs about ten times what reading it does,
 and nothing downstream looks at the shape. Scripts *are* parsed: a header
 carries a trigger, a subject, an argument list and a return list, and picking

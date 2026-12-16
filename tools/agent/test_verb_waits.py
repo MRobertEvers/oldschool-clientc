@@ -207,7 +207,9 @@ def once(run, label, act, effect, needle=None):
 def make_test_shop(run, key, copy_key):
     """A shop the builder wrote (New, an owner, a row, Save), copied on disk to
     `copy_key`: a pair no document of this window holds, so its Open fetches
-    both through the slow server."""
+    both through the slow server. The builder's files are found as every
+    reader finds them, by the worlds' lists (pack/<world>/*.packsources); each
+    copy's line goes in the same list, after its source's."""
     run.call("ui_set", panel="Shop builder", label="Shop", text=key, enter=False)
     run.call("ui_click", panel="Shop builder", label="New")
     run.idle()
@@ -220,18 +222,37 @@ def make_test_shop(run, key, copy_key):
     run.idle()
     run.call("ui_click", panel="Shop builder", label="Save")
     run.idle()
-    made = []
-    for base, _, files in os.walk(os.path.join(run.tree, "server", "scripts")):
-        for name in files:
-            if name in (key + ".rs2", key + ".inv"):
-                made.append(os.path.join(base, name))
-    for path in made:
-        target = path.replace(key, copy_key)
-        os.makedirs(os.path.dirname(target), exist_ok=True)
-        with open(path, "rb") as f:
-            text = f.read().replace(key.encode(), copy_key.encode())
-        with open(target, "wb") as f:
-            f.write(text)
+    made = set()
+    pack = os.path.join(run.tree, "pack")
+    for world in sorted(os.listdir(pack)):
+        if not os.path.isdir(os.path.join(pack, world)):
+            continue
+        for list_name in sorted(os.listdir(os.path.join(pack, world))):
+            if not list_name.endswith(".packsources"):
+                continue
+            list_path = os.path.join(pack, world, list_name)
+            with open(list_path, encoding="utf-8", newline="") as f:
+                lines = f.read().splitlines(True)
+            out = []
+            for line in lines:
+                out.append(line)
+                rel = line.strip()
+                if rel.rsplit("/", 1)[-1] not in (key + ".rs2", key + ".inv"):
+                    continue
+                copy_rel = rel.replace(key, copy_key)
+                out.append(line.replace(rel, copy_rel))
+                if rel in made:
+                    continue
+                made.add(rel)
+                target = os.path.join(run.tree, copy_rel)
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                with open(os.path.join(run.tree, rel), "rb") as f:
+                    text = f.read().replace(key.encode(), copy_key.encode())
+                with open(target, "wb") as f:
+                    f.write(text)
+            if len(out) != len(lines):
+                with open(list_path, "w", encoding="utf-8", newline="") as f:
+                    f.write("".join(out))
     return len(made)
 
 

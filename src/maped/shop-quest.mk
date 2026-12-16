@@ -22,7 +22,7 @@ test-editor-shop:
 	python3 -I editor/test/editor_shop_oracle.py $(REPO_ROOT)/tools editor/test/shop_samples.tsv \
 		$(OBJ_DIR)/tmp/editor_shop_oracle
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_shop_test $(TORIMEM_SRCS) editor/editor_shop.c \
-		editor/test/editor_shop_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_shop_test.c $(RSCACHE_DIR)/src/rscache_treehome.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_shop_test editor/test/shop_samples.tsv $(OBJ_DIR)/tmp/editor_shop_oracle
 
 test-editor: test-editor-shop
@@ -37,7 +37,7 @@ test-editor: test-editor-shop
 test-editor-quest:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_quest_test $(TORIMEM_SRCS) editor/editor_quest.c \
-		editor/test/editor_quest_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_quest_test.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_quest
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_quest_test $(OBJ_DIR)/tmp/editor_quest

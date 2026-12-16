@@ -16,8 +16,9 @@ symlink for the large pure-asset trees nothing writes:
   - `pack/` is real COPIES: the id tables (`pack/<world>/<type>.pack`) are what a
     new record appends to, and a tool that rewrites one with open('w') would
     write through a symlink;
-  - the pack outputs (`server/scripts/build*`, `server/pack`) are left out:
-    the session's packs live under the live dir;
+  - the build outputs (`build/`: build/scripts/<world>/ and build/serverpack/,
+    tools/content_layout.py) are left out: the session's packs live under the
+    live dir;
   - every `*.lock` is left out: the tree's editor-session lock belongs to
     whoever serves OSRS-Content, not to the mirror's editor server.
 """
@@ -32,11 +33,9 @@ LINKED = {
 }
 # Copied, not linked (rewritten in place by the allocation).
 COPIED = {"pack"}
-# Pack outputs of the content tree: the session has its own.
-SKIPPED = {
-    os.path.join("server", "pack"),
-    os.path.join("server", "scripts", "build"),
-}
+# Build outputs of the content tree (build/scripts/<world>/, build/serverpack/):
+# the session has its own.
+SKIPPED = {"build"}
 
 
 def skipped(rel):
@@ -44,10 +43,7 @@ def skipped(rel):
     # (ToriRSMapEd's writer lock) and every pack's .pack.lock stay behind.
     if rel.endswith(".lock"):
         return True
-    if rel in SKIPPED:
-        return True
-    head, tail = os.path.split(rel)
-    return head == os.path.join("server", "scripts") and tail.startswith("build_")
+    return rel in SKIPPED
 
 
 def mirror_tree(src, dst, rel, copy):

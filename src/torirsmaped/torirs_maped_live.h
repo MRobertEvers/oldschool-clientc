@@ -380,16 +380,17 @@ ToriRSMapEd_BindLiveFromEnv(
     const char* repo_root,
     const char* content_dir);
 
-/** Under <content>/server/scripts: the procs an editor-made instance trigger
- *  calls (~map_instance_from_square_block, ~map_instance_release_here). */
-#define TORIRSMAPED_MAP_INSTANCE_PROCS "general/scripts/misc/map_instance_procs.rs2"
+/** The file name of the procs an editor-made instance trigger calls
+ *  (~map_instance_from_square_block, ~map_instance_release_here): a session's
+ *  world has them when its script list names a file of this name. */
+#define TORIRSMAPED_MAP_INSTANCE_PROCS "map_instance_procs.rs2"
 
 /**
  * 1 when a script in this session can stamp a runtime map instance
  * (TORIRSMAPED_CAP_MAP_INSTANCE): the session starts its own game server (this
- * tree's torirsserver, which has the map_instance_* commands) and its content
- * tree has TORIRSMAPED_MAP_INSTANCE_PROCS. ToriRSMapEd_BindLiveFromEnv sets
- * the capability from it.
+ * tree's torirsserver, which has the map_instance_* commands) and its
+ * world's script list names a TORIRSMAPED_MAP_INSTANCE_PROCS file.
+ * ToriRSMapEd_BindLiveFromEnv sets the capability from it.
  */
 int
 ToriRSMapEd_SetupTakesMapInstances(const struct ToriRSMapEdSessionSetup* setup);

@@ -23,8 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 
-# A real script, and the things in it whose resolution is worth asserting.
-SAMPLE = os.path.join("server", "scripts", "osrs243", "skill_fletching", "scripts", "bows.rs2")
+sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+import world_lists  # noqa: E402
+
+# A real script, and the things in it whose resolution is worth asserting: the
+# file osrs243's script list names for it (tools/world_lists.py find).
+SAMPLE_SPEC = "skill_fletching/bows.rs2"
 
 
 def main():
@@ -38,10 +42,10 @@ def main():
         print(f"SKIP: no binary at {binary}")
         return 0
 
-    sample = os.path.join(content_root, SAMPLE)
-    if not os.path.exists(sample):
-        print(f"SKIP: no {SAMPLE} under {content_root}")
+    if not os.path.isfile(os.path.join(content_root, "pack", "osrs243", "script.packsources")):
+        print(f"SKIP: no osrs243 script list under {content_root}")
         return 0
+    sample = world_lists.path(content_root, "osrs243", SAMPLE_SPEC)
 
     server = Server(binary)
     print(f"indexing {content_root} ...")
@@ -67,7 +71,7 @@ def main():
             column = line.find(needle)
             if column >= 0:
                 return {"line": row, "character": column + 1}
-        raise AssertionError(f"{needle!r} is not in {SAMPLE}")
+        raise AssertionError(f"{needle!r} is not in {sample}")
 
     print("\nreal names resolve")
     hover = server.request("textDocument/hover", {

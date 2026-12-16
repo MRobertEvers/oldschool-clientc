@@ -6,12 +6,16 @@
  *   the tree   revision osrs243 (labelled), target world wa (the server's),
  *              source world wb, whose square m50_50 is its own and which
  *              states records wa lacks (loc wb_fountain, npc wb_guard,
- *              underlay wb_sand) and one it states differently (loc table)
+ *              underlay wb_sand) and one it states differently (loc table,
+ *              wb's version of osrs243's table.loc). Every file in the area,
+ *              then the world (scripts/<feature>/<world>/), named by the
+ *              worlds' lists
  *   plan       counts per feature; the three record cases; the floor; the
  *              destination's spawns (a dump row and wa's own edited row)
  *   apply      one undo step; Save makes m50_50 wa's own, writes the copied
- *              records with their pinned ids, the spawn file's rows and its
- *              suppression; a fresh server re-reads what the plan said
+ *              records whole (every field the source's block states) in wa's
+ *              own record files with their pinned ids, the spawn file's rows
+ *              and its suppression; a fresh server re-reads what the plan said
  *   undo       Undo + Save gives every written file back byte for byte;
  *              Redo + Save brings the import back
  *   refusals   an APPLY whose plan hash is stale; a frozen target (osrs243)
@@ -221,24 +225,25 @@ make_tree(const char* root)
         abort();
     put(root, "meta.ini", "[cache]\nrev_name = osrs243\n[worlds]\nlist = osrs243 wa wb\n");
     /* The revision. */
-    put(root, "configs/osrs243/all.loc", "[door]\nname=Door\n\n[table]\nname=Table\n\n[statue]\nname=Statue\n");
+    put(root, "scripts/base/osrs243/base.loc", "[door]\nname=Door\n\n[statue]\nname=Statue\n");
+    put(root, "scripts/base/osrs243/table.loc", "[table]\nname=Table\n");
     put(root, "pack/osrs243/loc.pack", "1=door\n2=table\n3=statue\n");
-    put(root, "configs/osrs243/all.npc", "[goblin]\nname=Goblin\n\n[cow]\nname=Cow\n\n[imp]\nname=Imp\n");
+    put(root, "scripts/base/osrs243/base.npc", "[goblin]\nname=Goblin\n\n[cow]\nname=Cow\n\n[imp]\nname=Imp\n");
     put(root, "pack/osrs243/npc.pack", "1=goblin\n2=cow\n3=imp\n");
-    put(root, "configs/osrs243/all.obj", "[coins]\nname=Coins\n");
+    put(root, "scripts/base/osrs243/base.obj", "[coins]\nname=Coins\n");
     put(root, "pack/osrs243/obj.pack", "1=coins\n");
-    put(root, "configs/osrs243/all.underlay", "[grass]\ncolour=0x00FF00\n");
+    put(root, "scripts/floors/osrs243/floors.underlay", "[grass]\ncolour=0x00FF00\n");
     put(root, "pack/osrs243/underlay.pack", "2=grass\n");
-    put(root, "configs/osrs243/all.overlay", "[water]\ncolour=0x0000FF\n");
+    put(root, "scripts/floors/osrs243/floors.overlay", "[water]\ncolour=0x0000FF\n");
     put(root, "pack/osrs243/overlay.pack", "0=water\n");
     put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
     /* Each world's record lists name every record file it builds. */
-    put(root, "pack/osrs243/loc.packsources", "// osrs243\nconfigs/osrs243/all.loc\n");
-    put(root, "pack/osrs243/npc.packsources", "// osrs243\nconfigs/osrs243/all.npc\n");
-    put(root, "pack/osrs243/obj.packsources", "// osrs243\nconfigs/osrs243/all.obj\n");
-    put(root, "pack/osrs243/underlay.packsources", "// osrs243\nconfigs/osrs243/all.underlay\n");
-    put(root, "pack/osrs243/overlay.packsources", "// osrs243\nconfigs/osrs243/all.overlay\n");
-    put(root, "pack/osrs243/spawn.packsources", "server/scripts/osrs243/areas/a/configs/a.spawn\n");
+    put(root, "pack/osrs243/loc.packsources", "// osrs243\nscripts/base/osrs243/base.loc\nscripts/base/osrs243/table.loc\n");
+    put(root, "pack/osrs243/npc.packsources", "// osrs243\nscripts/base/osrs243/base.npc\n");
+    put(root, "pack/osrs243/obj.packsources", "// osrs243\nscripts/base/osrs243/base.obj\n");
+    put(root, "pack/osrs243/underlay.packsources", "// osrs243\nscripts/floors/osrs243/floors.underlay\n");
+    put(root, "pack/osrs243/overlay.packsources", "// osrs243\nscripts/floors/osrs243/floors.overlay\n");
+    put(root, "pack/osrs243/spawn.packsources", "scripts/areas/area_a/osrs243/a.spawn\n");
     put(root, "pack/osrs243/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/osrs243/2_configs.client.pack", k_client_pack);
     /* m50_50 of the revision: grass, a statue in the first zone. */
@@ -258,7 +263,7 @@ make_tree(const char* root)
     square->tiles[Editor_TileIndex(0, 0, 0)].underlay_id = 3;
     put_square(root, "maps/osrs243/m50_51", square);
     Editor_SquareFree(square);
-    put(root, "server/scripts/osrs243/areas/a/configs/a.spawn", "==== NPC ====\ncow 3204 3204 0\n");
+    put(root, "scripts/areas/area_a/osrs243/a.spawn", "==== NPC ====\ncow 3204 3204 0\n");
 
     /* The target world wa. */
     /* Its id tables restate every name it packs (pack/<world>/<type>.pack). */
@@ -268,13 +273,13 @@ make_tree(const char* root)
     put(root, "pack/wa/underlay.pack", "// wa's underlay ids\n2=grass\n");
     put(root, "pack/wa/overlay.pack", "0=water\n");
     put(root, "pack/wa/pack_revconfig_wa.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
-    put(root, "pack/wa/loc.packsources", "// wa\nconfigs/osrs243/all.loc\n");
-    put(root, "pack/wa/npc.packsources", "// wa\nconfigs/osrs243/all.npc\n");
-    put(root, "pack/wa/obj.packsources", "// wa\nconfigs/osrs243/all.obj\n");
-    put(root, "pack/wa/underlay.packsources", "// wa\nconfigs/osrs243/all.underlay\n");
-    put(root, "pack/wa/overlay.packsources", "// wa\nconfigs/osrs243/all.overlay\n");
+    put(root, "pack/wa/loc.packsources", "// wa\nscripts/base/osrs243/base.loc\nscripts/base/osrs243/table.loc\n");
+    put(root, "pack/wa/npc.packsources", "// wa\nscripts/base/osrs243/base.npc\n");
+    put(root, "pack/wa/obj.packsources", "// wa\nscripts/base/osrs243/base.obj\n");
+    put(root, "pack/wa/underlay.packsources", "// wa\nscripts/floors/osrs243/floors.underlay\n");
+    put(root, "pack/wa/overlay.packsources", "// wa\nscripts/floors/osrs243/floors.overlay\n");
     put(root, "pack/wa/spawn.packsources",
-        "server/scripts/osrs243/areas/a/configs/a.spawn\nserver/scripts/wa/areas/edited/configs/m50_50.spawn\n");
+        "scripts/areas/area_a/osrs243/a.spawn\nscripts/areas/edited/wa/m50_50.spawn\n");
     put(root, "pack/wa/5_maps.pack", "12850 = m50_50 file(\"osrs243/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wa/2_configs.client.pack", k_client_pack);
     /* wa's own edited row, in the editor's own column format (what every
@@ -297,30 +302,34 @@ make_tree(const char* root)
         if( !text )
             abort();
         Editor_SpawnEmit(&file, text, size + 1);
-        put(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", text);
+        put(root, "scripts/areas/edited/wa/m50_50.spawn", text);
         free(text);
         Editor_SpawnFree(&file);
     }
 
-    /* The source world wb. */
-    put(root, "configs/wb/wb.loc", "// wb's own locs\n[wb_fountain]\nname=Fountain\nwidth=2\nlength=2\n");
-    put(root, "configs/wb/table.loc", "[table]\nname=Old table\n");
+    /* The source world wb: its own records, and its version of osrs243's
+     * table.loc (the version note above its line; the list names it in place
+     * of the official file). */
+    put(root, "scripts/fountains/wb/wb.loc", "// wb's own locs\n[wb_fountain]\nname=Fountain\nwidth=2\nlength=2\n");
+    put(root, "scripts/base/wb/table.loc", "[table]\nname=Old table\n");
     put(root, "pack/wb/loc.pack", "1=door\n2=table\n3=statue\n100=wb_fountain\n");
-    put(root, "configs/wb/wb.npc", "[wb_guard]\nname=Guard\n");
+    /* wb_guard whole in its one home, client and server fields together: a
+     * COPY brings every field. */
+    put(root, "scripts/guards/wb/guards.npc", "[wb_guard]\nname=Guard\nhitpoints=42\nattack=7\n");
     put(root, "pack/wb/npc.pack", "1=goblin\n2=cow\n3=imp\n100=wb_guard\n");
     put(root, "pack/wb/obj.pack", "1=coins\n");
     put(root, "pack/wb/overlay.pack", "0=water\n");
-    /* wb_guard's server section: a COPY brings it as wa's own overlay. */
-    put(root, "server/scripts/wb/guards/configs/guards.npc", "[wb_guard]\nhitpoints=42\nattack=7\n");
-    put(root, "configs/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
+    put(root, "scripts/floors/wb/wb.underlay", "[wb_sand]\ncolour=0xC2B280\n");
     put(root, "pack/wb/underlay.pack", "2=grass\n50=wb_sand\n");
     put(root, "pack/wb/pack_revconfig_wb.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
-    put(root, "pack/wb/loc.packsources", "// wb\nconfigs/osrs243/all.loc\nconfigs/wb/table.loc\nconfigs/wb/wb.loc\n");
-    put(root, "pack/wb/npc.packsources", "// wb\nconfigs/osrs243/all.npc\nconfigs/wb/wb.npc\nserver/scripts/wb/guards/configs/guards.npc\n");
-    put(root, "pack/wb/obj.packsources", "// wb\nconfigs/osrs243/all.obj\n");
-    put(root, "pack/wb/underlay.packsources", "// wb\nconfigs/osrs243/all.underlay\nconfigs/wb/wb.underlay\n");
-    put(root, "pack/wb/overlay.packsources", "// wb\nconfigs/osrs243/all.overlay\n");
-    put(root, "pack/wb/spawn.packsources", "server/scripts/wb/areas/edited/configs/m50_50.spawn\n");
+    put(root, "pack/wb/loc.packsources",
+        "// wb\nscripts/base/osrs243/base.loc\n// version of scripts/base/osrs243/table.loc\nscripts/base/wb/table.loc\n"
+        "scripts/fountains/wb/wb.loc\n");
+    put(root, "pack/wb/npc.packsources", "// wb\nscripts/base/osrs243/base.npc\nscripts/guards/wb/guards.npc\n");
+    put(root, "pack/wb/obj.packsources", "// wb\nscripts/base/osrs243/base.obj\n");
+    put(root, "pack/wb/underlay.packsources", "// wb\nscripts/floors/osrs243/floors.underlay\nscripts/floors/wb/wb.underlay\n");
+    put(root, "pack/wb/overlay.packsources", "// wb\nscripts/floors/osrs243/floors.overlay\n");
+    put(root, "pack/wb/spawn.packsources", "scripts/areas/edited/wb/m50_50.spawn\n");
     put(root, "pack/wb/5_maps.pack", "12850 = m50_50 file(\"wb/m50_50\")\n12851 = m50_51 file(\"osrs243/m50_51\")\n");
     put(root, "pack/wb/2_configs.client.pack", k_client_pack);
     /* wb's m50_50: a raised zone of grass, one tile of wb_sand, a door, the
@@ -340,7 +349,7 @@ make_tree(const char* root)
     put_square(root, "maps/wb/m50_50", square);
     Editor_SquareFree(square);
     free(square);
-    put(root, "server/scripts/wb/areas/edited/configs/m50_50.spawn",
+    put(root, "scripts/areas/edited/wb/m50_50.spawn",
         "==== NPC ====\nwb_guard 3201 3203 0\ngoblin 3202 3203 0\n\n==== OBJ ====\ncoins 3203 3203 0 5\n");
 }
 
@@ -447,7 +456,7 @@ test_import(const char* root)
     check(Editor_HostOpenMapEdEmbed(&host, root, NULL) == 1, "server: the embedded server opens the tree");
     check((Editor_HostMapEdCapabilities(&host) & TORIRSMAPED_CAP_IMPORT) != 0, "server: HELLO offers CAP_IMPORT");
     before_names = slurp(root, "pack/wa/loc.pack");
-    before_spawn = slurp(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn");
+    before_spawn = slurp(root, "scripts/areas/edited/wa/m50_50.spawn");
 
     /* OP_WORLDS: the server's own list, for a window with no tree. */
     memset(&request, 0, sizeof(request));
@@ -530,26 +539,29 @@ test_import(const char* root)
     check(file_has(root, "maps/wa/m50_50.jl2", "0 12 12: 1 0"), "save: the door outside the zone stays");
     check(file_has(root, "maps/wa/m50_50.jm2", "0 2 2: h30"), "save: the zone's heights came");
     check(file_has(root, "maps/wa/m50_50.jm2", "0 1 1: h30 u3"), "save: the wb_sand tile kept wa's grass");
-    check(file_has(root, "configs/wa/wb_fountain.loc", "[wb_fountain]")
-              && file_has(root, "configs/wa/wb_fountain.loc", "name=Fountain"),
-        "save: wb_fountain is wa's own record");
+    /* A world's own new record (editor_worldfile.h EDITOR_WORLDFILE_RECORD):
+     * scripts/general/wa/<name>.<type>, an npc's scripts/npc/wa/. */
+    check(file_has(root, "scripts/general/wa/wb_fountain.loc", "[wb_fountain]")
+              && file_has(root, "scripts/general/wa/wb_fountain.loc", "name=Fountain"),
+        "save: wb_fountain is wa's own record (scripts/general/wa/)");
+    check(file_has(root, "pack/wa/loc.packsources", "scripts/general/wa/wb_fountain.loc"),
+        "save: wa's loc list names its new record file");
     check(file_has(root, "pack/wa/loc.pack", "100=wb_fountain"), "save: pinned at the id wb gives it (100)");
-    check(file_has(root, "configs/wa/wb_guard.npc", "[wb_guard]") && file_has(root, "pack/wa/npc.pack", "100=wb_guard"),
+    check(file_has(root, "scripts/npc/wa/wb_guard.npc", "[wb_guard]") && file_has(root, "pack/wa/npc.pack", "100=wb_guard"),
         "save: wb_guard is wa's own record, pinned at 100");
-    check(file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "[wb_guard]")
-              && file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "hitpoints=42")
-              && file_has(root, "server/scripts/wa/edited/wb_guard/configs/wb_guard.npc", "attack=7")
-              && !file_has(root, "configs/wa/wb_guard.npc", "hitpoints"),
-        "save: wb_guard's server section is wa's own overlay (server/scripts/wa/edited/wb_guard/configs/)");
-    check(file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "wb_guard")
-              && file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "goblin")
-              && file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "coins"),
+    check(file_has(root, "scripts/npc/wa/wb_guard.npc", "name=Guard")
+              && file_has(root, "scripts/npc/wa/wb_guard.npc", "hitpoints=42")
+              && file_has(root, "scripts/npc/wa/wb_guard.npc", "attack=7"),
+        "save: wb_guard came whole, its server fields in the same block");
+    check(file_has(root, "scripts/areas/edited/wa/m50_50.spawn", "wb_guard")
+              && file_has(root, "scripts/areas/edited/wa/m50_50.spawn", "goblin")
+              && file_has(root, "scripts/areas/edited/wa/m50_50.spawn", "coins"),
         "save: the spawn file has the imported rows");
-    check(file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "-cow"),
+    check(file_has(root, "scripts/areas/edited/wa/m50_50.spawn", "-cow"),
         "save: the dump's cow is hidden by a suppression row");
-    check(!file_has(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn", "imp "),
+    check(!file_has(root, "scripts/areas/edited/wa/m50_50.spawn", "imp "),
         "save: wa's own imp row is gone");
-    check(file_has(root, "configs/osrs243/all.loc", "[table]\nname=Table"), "save: the revision's records are untouched");
+    check(file_has(root, "scripts/base/osrs243/table.loc", "[table]\nname=Table"), "save: the revision's records are untouched");
 
     /* Re-read: a second server sees what the plan said. */
     {
@@ -578,13 +590,13 @@ test_import(const char* root)
     check(files_equal(root, "maps/wa/m50_50.jm2", "maps/osrs243/m50_50.jm2"), "undo: the .jm2 is the original byte for byte");
     {
         char* names = slurp(root, "pack/wa/loc.pack");
-        char* spawn = slurp(root, "server/scripts/wa/areas/edited/configs/m50_50.spawn");
+        char* spawn = slurp(root, "scripts/areas/edited/wa/m50_50.spawn");
         check(names && before_names && strcmp(names, before_names) == 0, "undo: loc.pack is the original byte for byte");
         check(spawn && before_spawn && strcmp(spawn, before_spawn) == 0, "undo: the spawn file is the original byte for byte");
         free(names);
         free(spawn);
     }
-    check(!file_has(root, "configs/wa/wb_fountain.loc", "[wb_fountain]"), "undo: the copied record is empty again");
+    check(!file_has(root, "scripts/general/wa/wb_fountain.loc", "[wb_fountain]"), "undo: the copied record is empty again");
 
     /* Redo brings it back. */
     check(Editor_HostMapEdRedo(&host) == (int)answer->commands, "redo: the import comes back as one step");

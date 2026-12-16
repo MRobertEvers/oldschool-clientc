@@ -118,7 +118,7 @@ enum ToriRSMapEdBuildWhat
     /** Workbench 6.6 (design section 9: Check runs on the server pump as a
      *  BUILD job): `make -C src maped-script-check
      *  MAPED_CHECK_DIR=<live>/check` (src/maped/records.mk) stages the
-     *  session's server/scripts under <live>/check as the builders' compile
+     *  files the world's script list names under <live>/check as the builders' compile
      *  check does (editor/builder/builder_ssc.h), writes every script
      *  document the server holds UNSAVED over the stage (the server puts
      *  them in <live>/check/puts first), runs sscompile and prints one
@@ -535,7 +535,7 @@ struct ToriRSMapEdBuildSink
     void* user;
     /** One line the tool printed, without its newline. */
     void (*line)(void* user, const char* line);
-    /** One unit the tool rebuilt ("compiled server/scripts/...", "repacked
+    /** One unit the tool rebuilt ("compiled scripts/...", "repacked
      *  varp"): what FACT_BUILD_DONE lists. */
     void (*unit)(void* user, const char* unit);
     /** One archive the build wrote: what RUN's reload names, (index,

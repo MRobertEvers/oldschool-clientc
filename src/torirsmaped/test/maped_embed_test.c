@@ -807,12 +807,13 @@ main(
     copy_file(argv[2], jm2_path);
     copy_file(argv[3], jl2_path);
     {
-        /* The scratch names its revision, t, from the start: the edited
-         * spawns go in its folder, server/scripts/t/areas/edited
-         * (Editor_HostServerRoot). */
+        /* The scratch names its revision, t, from the start, and t is its
+         * one world: the edited spawns go in t's folder of the edited spawns,
+         * scripts/areas/edited/t/ (Editor_HostServerRoot, editor_worldfile.h
+         * EDITOR_WORLDFILE_SPAWN). */
         char meta[1100];
         snprintf(meta, sizeof(meta), "%s/meta.ini", scratch);
-        write_text(meta, "[cache]\nrev_name = t\n");
+        write_text(meta, "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     }
 
     ma.doc = malloc(sizeof(*ma.doc));
@@ -1089,11 +1090,7 @@ main(
         check(Editor_HostMapEdSave(&b, EDITOR_DOC_SPAWN, "m50_50") == 1, "SAVE(SPAWN) writes it");
         drain(&a, &ma);
         drain(&b, &mb);
-        snprintf(
-            path,
-            sizeof(path),
-            "%s/server/scripts/t/areas/edited/configs/m50_50.spawn",
-            scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/edited/t/m50_50.spawn", scratch);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, expect) == 0, "the edited spawn file on disk is exact");
         free(disk);
@@ -1159,7 +1156,7 @@ main(
         }
     }
 
-    /* ---- an overlay record block: "<type>:<name>@<overlay>" ------------------ */
+    /* ---- an overlay record block: "<type>:<name>@<content path>" ------------- */
 
     {
         struct Editor_Cmd field;
@@ -1167,13 +1164,15 @@ main(
         char const* overlay = "[a]\nx=1\n\n[b]\ny=2 // note\n\n[c]\nz=3\n";
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/server/scripts/areas", scratch);
+        snprintf(path, sizeof(path), "%s/scripts", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_t", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs/t.npc", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_t/t", scratch);
+        mkdir_p_or_die(path);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_t/t/t.npc", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "write the overlay fixture");
         if( f )
@@ -1181,26 +1180,26 @@ main(
             fputs(overlay, f);
             fclose(f);
         }
-        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc") == 1
-                  && Editor_DocFind(ma.doc, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", &handle)
+        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 1
+                  && Editor_DocFind(ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", &handle)
                   && handle.text->length == strlen("[b]\ny=2 // note\n\n")
                   && memcmp(handle.text->text, "[b]\ny=2 // note\n\n", handle.text->length) == 0,
             "an overlay key opens just that block of the overlay file");
-        Editor_CmdInit(&field, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", EDITOR_CMD_CFG_FIELD);
+        Editor_CmdInit(&field, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", EDITOR_CMD_CFG_FIELD);
         field.has_before = 1;
         field.has_after = 1;
         snprintf(field.u.cfg_field.key, sizeof(field.u.cfg_field.key), "y");
         snprintf(field.u.cfg_field.before, sizeof(field.u.cfg_field.before), "2 // note");
         snprintf(field.u.cfg_field.after, sizeof(field.u.cfg_field.after), "5 // note");
         check(Editor_HostMapEdCmd(&a, &field) == EDITOR_HOST_OK, "a CFG_FIELD on the overlay block is accepted");
-        check(Editor_HostMapEdSave(&a, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc") == 1, "SAVE writes it");
+        check(Editor_HostMapEdSave(&a, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 1, "SAVE writes it");
         drain(&a, &ma);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, "[a]\nx=1\n\n[b]\ny=5 // note\n\n[c]\nz=3\n") == 0,
             "the overlay file changed in that block only");
         free(disk);
         check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@../t.npc") == 0, "an overlay path with .. is refused");
-        check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", "npc:b2", NULL)
+        check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc", "npc:b2", NULL)
                   == EDITOR_HOST_UNSUPPORTED,
             "SAVE_AS of an overlay block is unsupported");
         check(Editor_HostMapEdUndo(&a) == 1, "undo the overlay edit");
@@ -1215,9 +1214,9 @@ main(
         char const* body = "[opheld1,test]\nmes(\"hi\");\n";
 
         check(
-            open_doc_into(&a, ma.doc, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2") == 1,
+            open_doc_into(&a, ma.doc, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2") == 1,
             "a script that does not exist yet opens empty");
-        Editor_CmdInit(&splice, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2",
+        Editor_CmdInit(&splice, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2",
             EDITOR_CMD_TEXT_SPLICE);
         splice.u.text_splice.offset = 0;
         splice.u.text_splice.before_len = 0;
@@ -1226,7 +1225,7 @@ main(
         check(Editor_HostMapEdCmd(&a, &splice) == EDITOR_HOST_OK, "an insert splice is accepted");
         drain(&a, &ma);
         check(
-            Editor_DocFind(ma.doc, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2", &handle)
+            Editor_DocFind(ma.doc, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2", &handle)
                 && strcmp(handle.text->text, body) == 0,
             "the mirror's text took the splice");
 
@@ -1238,12 +1237,12 @@ main(
         check(Editor_HostMapEdCmd(&a, &splice) == EDITOR_HOST_REFUSED, "a stale splice is refused");
 
         check(
-            Editor_HostMapEdSave(&a, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2") == 1,
+            Editor_HostMapEdSave(&a, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2") == 1,
             "SAVE(TEXT) writes the script");
         drain(&a, &ma);
-        snprintf(path, sizeof(path), "%s/server/scripts/edited/doors/my_door.rs2", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/edited/doors/t/my_door.rs2", scratch);
         disk = slurp(path, &disk_size);
-        check(disk && strcmp(disk, body) == 0, "the script landed under server/scripts/");
+        check(disk && strcmp(disk, body) == 0, "the script landed at its key's content path");
         free(disk);
     }
 
@@ -1256,14 +1255,15 @@ main(
         char const* after_file = "// header\n\n[door_a]\nname=Gate\nop1=Open\n\n"
                                  "[door_b]\nname=Other\n";
 
-        snprintf(path, sizeof(path), "%s/configs", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/doors", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/configs/t", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/doors/t", scratch);
         mkdir_p_or_die(path);
-        /* The scratch names its revision, t: its records are configs/t/. */
+        /* The scratch names its revision, t, its one world: its records are
+         * in t's folder of a feature (scripts/doors/t/). */
         snprintf(path, sizeof(path), "%s/meta.ini", scratch);
-        write_text(path, "[cache]\nrev_name = t\n");
-        snprintf(path, sizeof(path), "%s/configs/t/all.loc", scratch);
+        write_text(path, "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+        snprintf(path, sizeof(path), "%s/scripts/doors/t/doors.loc", scratch);
         write_text(path, before_file);
         /* Its lists: records are found through them (editor/editor_records.h). */
         editor_test_lists_write(scratch, "t");
@@ -1289,7 +1289,7 @@ main(
         drain(&a, &ma);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, after_file) == 0,
-            "only the record's block changed in all.loc");
+            "only the record's block changed in doors.loc");
         free(disk);
     }
 
@@ -1398,11 +1398,7 @@ main(
             a.vtable->spawn_save(a.user_data, 50, 50, spawns, strlen(spawns))
                 == EDITOR_HOST_OK,
             "spawn_save answers OK");
-        snprintf(
-            path,
-            sizeof(path),
-            "%s/server/scripts/t/areas/edited/configs/m50_50.spawn",
-            scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/edited/t/m50_50.spawn", scratch);
         disk = slurp(path, &disk_size);
         check(disk != NULL, "the spawn file landed on disk");
         free(disk);
@@ -1418,13 +1414,16 @@ main(
         struct EditorHost_DocText text;
         struct Editor_DocHandle handle;
         int id = -1;
-        char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\n";
+        /* The record whole in its one home: the client fields and the server
+         * fields in one block (a COPY brings every one of them). */
+        char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\nhitpoints=7\nparam=attackrate,4\n";
         char const* names_text = "// our npc ids\n0=src_npc\n";
+        char const* copy_text = "[copy_npc]\nname=Src\nop1=Talk-to\nhitpoints=7\nparam=attackrate,4\n";
         FILE* f;
 
-        snprintf(dir, sizeof(dir), "%s/configs", scratch);
+        snprintf(dir, sizeof(dir), "%s/scripts/npcs", scratch);
         mkdir_p_or_die(dir);
-        snprintf(dir, sizeof(dir), "%s/configs/t", scratch);
+        snprintf(dir, sizeof(dir), "%s/scripts/npcs/t", scratch);
         mkdir_p_or_die(dir);
         /* The scratch names its revision, t: its id tables are in pack/t/. */
         snprintf(dir, sizeof(dir), "%s/pack", scratch);
@@ -1436,10 +1435,10 @@ main(
         check(f != NULL, "the scratch's meta.ini is written");
         if( f )
         {
-            fputs("[cache]\nrev_name = t\n", f);
+            fputs("[cache]\nrev_name = t\n\n[worlds]\nlist = t\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.npc", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/npcs/t/npcs.npc", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the npc fixture is written");
         if( f )
@@ -1455,33 +1454,11 @@ main(
             fclose(f);
         }
 
-        /* The source's SERVER half: a generated overlay and an authored one
-         * that restates part of it. The copy must fight as its source does. */
-        snprintf(dir, sizeof(dir), "%s/server/scripts/_explicit", scratch);
-        mkdir_p_or_die(dir);
-        snprintf(dir, sizeof(dir), "%s/server/scripts/_explicit/configs", scratch);
-        mkdir_p_or_die(dir);
-        snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs/server_fields.generated.npc", scratch);
-        f = fopen(path, "wb");
-        if( f )
-        {
-            fputs("[other_npc]\nhitpoints=1\n\n[src_npc]\nhitpoints=3\nhuntmode=none\nparam=attackrate,6\n", f);
-            fclose(f);
-        }
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs/src.npc", scratch);
-        f = fopen(path, "wb");
-        check(f != NULL, "the source's authored overlay is written");
-        if( f )
-        {
-            fputs("[src_npc]\nhitpoints=7\nwanderrange=20\nparam=attackrate,4\n", f);
-            fclose(f);
-        }
         /* Its lists: records are found through them (editor/editor_records.h). */
         editor_test_lists_write(scratch, "t");
         /* The index, current with the fixtures just written (a request
          * answers from the index it has; the sweep that would find them runs
-         * a slice a frame): SAVE_AS reads the source's overlay files from
-         * it. */
+         * a slice a frame). */
         {
             struct EditorHost_CatalogPage page;
             struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
@@ -1504,22 +1481,6 @@ main(
         /* The table's highest is 0: a copy is a client record, pinned at the
          * next id (rscache_nameids.h). */
         check(id == 1, "the copy takes the next pinned npc id (1)");
-        /* Its server half, in the same step: the overlays resolved (the
-         * authored value where both state a field, a param by its name) into
-         * the copy's own authored overlay. */
-        {
-            char const* want = "[copy_npc]\nhitpoints=7\nhuntmode=none\nparam=attackrate,4\nwanderrange=20\n";
-            memset(&text, 0, sizeof(text));
-            check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@t/edited/copy_npc/configs/copy_npc.npc", &text)
-                      == EDITOR_HOST_OK
-                      && text.part_count == 1 && text.parts[0].size == strlen(want)
-                      && memcmp(text.parts[0].data, want, text.parts[0].size) == 0,
-                "the copy's own overlay holds the source's server fields, resolved");
-            if( text.part_count == 1 && text.parts[0].data )
-                printf("  (copy's overlay: %.*s)\n", (int)text.parts[0].size, (char const*)text.parts[0].data);
-            Editor_HostDocTextFree(&text);
-        }
         /* And the copy is a record of the catalog at once, though no file
          * holds it: by name, by id, with the fields of its block. */
         {
@@ -1553,11 +1514,9 @@ main(
         memset(&text, 0, sizeof(text));
         check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG, "npc:copy_npc", &text) == EDITOR_HOST_OK
                   && text.part_count == 1
-                  && text.parts[0].size == strlen("[copy_npc]\nname=Src\nop1=Talk-to\n")
-                  && memcmp(text.parts[0].data, "[copy_npc]\nname=Src\nop1=Talk-to\n",
-                         text.parts[0].size)
-                         == 0,
-            "the copy opens as [copy_npc] with every field of the source");
+                  && text.parts[0].size == strlen(copy_text)
+                  && memcmp(text.parts[0].data, copy_text, text.parts[0].size) == 0,
+            "the copy opens as [copy_npc] with every field of the source, its server fields too");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
         check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "table:t/npc", &text) == EDITOR_HOST_OK
@@ -1578,13 +1537,6 @@ main(
             "and the other mirror's name table is its old bytes");
         {
             struct EditorHost_CatalogRecord record;
-            memset(&text, 0, sizeof(text));
-            check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@t/edited/copy_npc/configs/copy_npc.npc", &text)
-                      == EDITOR_HOST_OK
-                      && (text.part_count == 0 || text.parts[0].size == 0),
-                "the same undo took the copy's overlay back");
-            Editor_HostDocTextFree(&text);
             memset(&record, 0, sizeof(record));
             check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, -1, "copy_npc", &record)
                       == EDITOR_HOST_ABSENT,
@@ -1611,7 +1563,11 @@ main(
         int id = -1;
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/t/all.underlay", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/floors", scratch);
+        mkdir_p_or_die(path);
+        snprintf(path, sizeof(path), "%s/scripts/floors/t", scratch);
+        mkdir_p_or_die(path);
+        snprintf(path, sizeof(path), "%s/scripts/floors/t/floors.underlay", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the underlay fixture is written");
         if( f )

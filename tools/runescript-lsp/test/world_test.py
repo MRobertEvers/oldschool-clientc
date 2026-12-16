@@ -18,9 +18,14 @@ test:
     of it, and that only the note says so (a listed file with no note above
     it is no file's version);
   - that editing script.packsources changes the answers without a restart
-    (on a scratch tree whose `pack/` and `server/scripts/torirs/` are copies
-    and everything else links to the real tree: POSIX only);
+    (on a scratch tree whose `pack/` is a copy, whose folders down to the
+    tanner's feature folder are its own, and whose everything else links to
+    the real tree: POSIX only);
   - and it prints the index's size, time and memory per world.
+
+The files are found as every reader finds them, by the worlds' lists
+(tools/world_lists.py) and their version notes; the one path the test makes,
+torirs's own tanner.rs2, is chosen by tools/content_layout.py home().
 
 SKIPs when the tree is not there.
 """
@@ -39,12 +44,48 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 DEFAULT_CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 
-TANNER = "server/scripts/osrs243/areas/area_alkharid/scripts/tanner.rs2"
-TANNER_EXTRAS = "server/scripts/torirs_extras/areas/area_alkharid/scripts/tanner.rs2"
-TANNER_TORIRS = "server/scripts/torirs/areas/area_alkharid/scripts/tanner.rs2"
-COOKING = "server/scripts/osrs243/skill_cooking/scripts/cooking.rs2"
-COOKING_TORIRS = "server/scripts/torirs/skill_cooking/scripts/cooking.rs2"
-THISTLE = "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2"
+sys.path.insert(0, os.path.join(REPO_ROOT, "tools"))
+import content_layout  # noqa: E402
+import world_lists  # noqa: E402
+
+# The files the checks use, from the content root: found by find_files().
+TANNER = TANNER_EXTRAS = TANNER_TORIRS = COOKING = COOKING_TORIRS = THISTLE = None
+
+
+def version_in(content_root, world, of):
+    """The file `world`'s script list names with a version note of `of`
+    directly above it (`// version of <of> [hash <h>]`), or None."""
+    note = "// version of " + of
+    previous = ""
+    with open(os.path.join(content_root, "pack", world, "script.packsources"), encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if previous == note or previous.startswith(note + " "):
+                return line or None
+            previous = line
+    return None
+
+
+def find_files(content_root):
+    """The test's files by the lists: the official tanner and cooking scripts
+    (osrs243's), torirs_extras's and torirs's versions of them (the lines their
+    notes name), the Thistlewick quest script (torirs's), and the place a new
+    torirs version of the tanner goes (home() in torirs of his feature)."""
+    global TANNER, TANNER_EXTRAS, TANNER_TORIRS, COOKING, COOKING_TORIRS, THISTLE
+    TANNER = world_lists.find(content_root, "osrs243", "area_alkharid/tanner.rs2")
+    TANNER_EXTRAS = version_in(content_root, "torirs_extras", TANNER)
+    COOKING = world_lists.find(content_root, "osrs243", "skill_cooking/cooking.rs2")
+    COOKING_TORIRS = version_in(content_root, "torirs", COOKING)
+    THISTLE = world_lists.find(content_root, "torirs", "quest_thistlewick/quest_thistlewick.rs2")
+    split = content_layout.split(TANNER, world_lists.worlds(content_root))
+    check(split is not None, "the tanner's file is a feature's (scripts/<feature>/<world>/)", TANNER)
+    if split is None:
+        return
+    TANNER_TORIRS = content_layout.home(split[0], "torirs", split[2])
+    check(TANNER_EXTRAS is not None, "torirs_extras's list has its version of the tanner", TANNER)
+    check(COOKING_TORIRS is not None, "torirs's list has its version of cooking.rs2", COOKING)
+    check(not os.path.exists(os.path.join(content_root, TANNER_TORIRS)),
+          "torirs has no version of the tanner yet", TANNER_TORIRS)
 
 
 def uri_path(uri):
@@ -178,13 +219,17 @@ def main():
     content_root = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_CONTENT
     binary = sys.argv[2] if len(sys.argv) > 2 else DEFAULT_BINARY
 
-    if not os.path.isdir(content_root) or not os.path.exists(os.path.join(content_root, TANNER)):
+    if not os.path.isdir(os.path.join(content_root, "pack", "torirs")):
         print(f"SKIP: no content tree at {content_root}")
         return 0
     if not os.path.exists(binary):
         print(f"SKIP: no binary at {binary}")
         return 0
     content_root = os.path.abspath(content_root)
+    find_files(content_root)
+    if FAILURES:
+        print(f"\n{len(FAILURES)} checks failed")
+        return 1
 
     print("tanner, per world")
     tanner_case(binary, content_root, "torirs_extras", TANNER_EXTRAS)
@@ -279,6 +324,30 @@ def main():
     return 0
 
 
+def shadow(content_root, scratch, folder):
+    """`folder` (from the content root) and each folder above it made the
+    scratch tree's own, every other entry beside them a link into the real
+    tree: a file written there lands in the scratch tree, never through a
+    link into the real one. pack/ is a copy."""
+    parts = folder.split("/")
+    for depth in range(len(parts) + 1):
+        here = os.path.join(content_root, *parts[:depth])
+        there = os.path.join(scratch, *parts[:depth])
+        own = parts[depth] if depth < len(parts) else None
+        os.makedirs(there, exist_ok=True)
+        if depth == len(parts):
+            break
+        for entry in os.listdir(here):
+            if entry == own:
+                continue
+            if depth == 0 and entry == "pack":
+                shutil.copytree(os.path.join(here, entry), os.path.join(there, entry))
+                continue
+            os.symlink(os.path.join(here, entry), os.path.join(there, entry))
+    for entry in os.listdir(os.path.join(content_root, *parts)):
+        os.symlink(os.path.join(content_root, *parts, entry), os.path.join(scratch, *parts, entry))
+
+
 def edit_case(binary, content_root):
     """The world's version of the official file, named in script.packsources in
     the official file's place, moves the answer with no restart; the version
@@ -287,26 +356,10 @@ def edit_case(binary, content_root):
     scratch = tempfile.mkdtemp(prefix="rslsp_world_")
     try:
         try:
-            for entry in os.listdir(content_root):
-                if entry in ("pack", "server"):
-                    continue
-                os.symlink(os.path.join(content_root, entry), os.path.join(scratch, entry))
+            shadow(content_root, scratch, os.path.dirname(os.path.dirname(TANNER_TORIRS)))
         except (OSError, NotImplementedError) as error:
             print(f"  SKIP: cannot link the scratch tree here ({error})")
             return
-        shutil.copytree(os.path.join(content_root, "pack"), os.path.join(scratch, "pack"))
-        os.makedirs(os.path.join(scratch, "server", "scripts"))
-        for entry in os.listdir(os.path.join(content_root, "server")):
-            if entry != "scripts":
-                os.symlink(os.path.join(content_root, "server", entry),
-                           os.path.join(scratch, "server", entry))
-        for entry in os.listdir(os.path.join(content_root, "server", "scripts")):
-            source = os.path.join(content_root, "server", "scripts", entry)
-            target = os.path.join(scratch, "server", "scripts", entry)
-            if entry == "torirs":
-                shutil.copytree(source, target, symlinks=True)
-            else:
-                os.symlink(source, target)
 
         session = Session(binary, scratch, "torirs")
         official = session.path(TANNER)

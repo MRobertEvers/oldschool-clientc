@@ -311,11 +311,13 @@ change_of(
 static void
 test_codec(void)
 {
-    static const char status[] = " M maps/torirs/m50_50.jm2\0?? server/scripts/torirs/areas/edited/configs/m50_50.spawn\0"
-                                 " M maps/torirs_extras/m50_50.jm2\0M  configs/torirs/thing.npc\0"
-                                 "?? server/scripts/torirs/thistle/scripts/t.rs2\0 D pack/torirs/5_maps.pack\0"
+    static const char status[] = " M maps/torirs/m50_50.jm2\0?? scripts/areas/edited/torirs/m50_50.spawn\0"
+                                 " M maps/torirs_extras/m50_50.jm2\0M  scripts/areas/area_thistle/torirs/thing.npc\0"
+                                 "?? scripts/quests/quest_thistlewick/torirs/t.rs2\0 D pack/torirs/5_maps.pack\0"
                                  "R  worldmap/areas/torirs/new.txt\0worldmap/areas/torirs/old.txt\0"
-                                 "?? server/scripts/osrs243/areas/x.rs2\0";
+                                 "?? scripts/areas/osrs243/x.rs2\0 M configs/torirs/config_2.bin\0";
+    static const char* const names[] = { "osrs1", "osrs243", "torirs", "torirs_extras" };
+    struct Editor_WorldFileWorlds worlds;
     struct ToriRSMapEdRcChanges* changes = calloc(1, sizeof(*changes));
     struct ToriRSMapEdRcChanges* back = calloc(1, sizeof(*back));
     struct ToriRSMapEdBuf buf;
@@ -323,34 +325,42 @@ test_codec(void)
 
     if( !changes || !back )
         exit(2);
-    check(ToriRSMapEdRc_PathIsWorlds("maps/torirs/m50_50.jm2", "torirs"), "maps/torirs/ is torirs's");
-    check(!ToriRSMapEdRc_PathIsWorlds("maps/torirs_extras/m50_50.jm2", "torirs"), "maps/torirs_extras/ is not torirs's");
-    check(ToriRSMapEdRc_PathIsWorlds("server/scripts/torirs/a/b.rs2", "torirs"), "server/scripts/torirs/ is torirs's");
-    check(!ToriRSMapEdRc_PathIsWorlds("server/scripts/osrs243/a.rs2", "torirs"), "an official script is not torirs's");
-    check(ToriRSMapEdRc_PathIsWorlds("worldmap/areas/torirs/x", "torirs"), "worldmap/areas/torirs/ is torirs's");
-    check(!ToriRSMapEdRc_PathIsWorlds("torirs/x", "torirs"), "a top folder named torirs is not a kind's");
+    Editor_WorldFileWorldsSet(&worlds, names, 4);
+    check(ToriRSMapEdRc_PathIsWorlds("maps/torirs/m50_50.jm2", "torirs", &worlds), "maps/torirs/ is torirs's");
+    check(!ToriRSMapEdRc_PathIsWorlds("maps/torirs_extras/m50_50.jm2", "torirs", &worlds),
+        "maps/torirs_extras/ is not torirs's");
+    check(ToriRSMapEdRc_PathIsWorlds("scripts/quests/quest_a/torirs/b.rs2", "torirs", &worlds),
+        "a feature's torirs folder is torirs's");
+    check(!ToriRSMapEdRc_PathIsWorlds("scripts/areas/area_a/osrs243/a.rs2", "torirs", &worlds),
+        "an official script is not torirs's");
+    check(!ToriRSMapEdRc_PathIsWorlds("scripts/_unpack/torirs/all.npc", "torirs", &worlds),
+        "a working dump is no world's");
+    check(ToriRSMapEdRc_PathIsWorlds("worldmap/areas/torirs/x", "torirs", &worlds), "worldmap/areas/torirs/ is torirs's");
+    check(!ToriRSMapEdRc_PathIsWorlds("torirs/x", "torirs", &worlds), "a top folder named torirs is not a kind's");
 
-    ToriRSMapEdRc_ParseStatus(status, sizeof(status) - 1, TORIRSMAPED_RC_REPO_CONTENT, "torirs", "", changes);
-    check(changes->count == 6, "git status: the six torirs rows kept, extras' and osrs243's left out");
+    ToriRSMapEdRc_ParseStatus(status, sizeof(status) - 1, TORIRSMAPED_RC_REPO_CONTENT, "torirs", &worlds, "", changes);
+    check(changes->count == 7, "git status: the seven torirs rows kept, extras' and osrs243's left out");
     row = change_of(changes, "maps/torirs/m50_50.jm2");
     check(row && row->group == TORIRSMAPED_RC_GROUP_MAPS && strcmp(row->code, " M") == 0, "a modified square: maps");
-    row = change_of(changes, "server/scripts/torirs/areas/edited/configs/m50_50.spawn");
+    row = change_of(changes, "scripts/areas/edited/torirs/m50_50.spawn");
     check(row && row->group == TORIRSMAPED_RC_GROUP_SPAWNS && strcmp(row->code, "??") == 0, "a new spawn file: spawns");
-    row = change_of(changes, "configs/torirs/thing.npc");
+    row = change_of(changes, "scripts/areas/area_thistle/torirs/thing.npc");
     check(row && row->group == TORIRSMAPED_RC_GROUP_CONFIGS, "a record: configs");
-    row = change_of(changes, "server/scripts/torirs/thistle/scripts/t.rs2");
+    row = change_of(changes, "scripts/quests/quest_thistlewick/torirs/t.rs2");
     check(row && row->group == TORIRSMAPED_RC_GROUP_SCRIPTS, "a script: scripts");
+    row = change_of(changes, "configs/torirs/config_2.bin");
+    check(row && row->group == TORIRSMAPED_RC_GROUP_PACK, "a world's table: pack");
     row = change_of(changes, "pack/torirs/5_maps.pack");
     check(row && row->group == TORIRSMAPED_RC_GROUP_PACK && strcmp(row->code, " D") == 0, "a deleted pack file: pack");
     check(change_of(changes, "worldmap/areas/torirs/new.txt") && !change_of(changes, "worldmap/areas/torirs/old.txt"),
         "a rename's source record is skipped, not read as a row");
     ToriRSMapEdRc_ParseStatus("?? revconfig/torirs/client_revconfig_torirs.ini", 48, TORIRSMAPED_RC_REPO_MAIN,
-        "torirs", "", changes);
+        "torirs", &worlds, "", changes);
     {
         /* A tree below its checkout's root: porcelain paths carry its folder. */
         static const char nested[] = " M osrs-content/maps/torirs/m51_50.jm2\0 M README.md\0";
-        ToriRSMapEdRc_ParseStatus(nested, sizeof(nested) - 1, TORIRSMAPED_RC_REPO_CONTENT, "torirs", "osrs-content/",
-            changes);
+        ToriRSMapEdRc_ParseStatus(nested, sizeof(nested) - 1, TORIRSMAPED_RC_REPO_CONTENT, "torirs", &worlds,
+            "osrs-content/", changes);
         check(change_of(changes, "maps/torirs/m51_50.jm2") && !change_of(changes, "README.md"),
             "the checkout's prefix is taken off; a path outside the tree is no row");
     }
@@ -410,18 +420,20 @@ fixture(
     copy_tool(real_repo, repo, "tools/revconfig_new.py");
     copy_tool(real_repo, repo, "tools/name_ids.py");
     copy_tool(real_repo, repo, "tools/pack_revconfig_init.py");
+    copy_tool(real_repo, repo, "tools/content_layout.py");
+    copy_tool(real_repo, repo, "tools/world_lists.py");
     put(content, "meta.ini", "[cache]\nepoch = 2\nrevision = 243\nrev_name = osrs243\n\n[worlds]\n"
                              "list = osrs1 osrs243 torirs torirs_extras\n");
     put(content, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n\n[statements]\n");
-    put(content, "pack/osrs243/script.packsources", "server/scripts/osrs243/areas/a.rs2\n");
+    put(content, "pack/osrs243/script.packsources", "scripts/areas/area_a/osrs243/a.rs2\n");
     put(content, "pack/osrs243/spawn.packsources", "// osrs243\n");
     put(content, "pack/osrs1/pack_revconfig_osrs1.ini", "[sources]\nrev = osrs1\n\n[statements]\n");
     put(content, "pack/osrs243/npc.pack", "0=hans\n");
-    put(content, "server/scripts/osrs243/areas/a.rs2", "[proc,a]\n");
+    put(content, "scripts/areas/area_a/osrs243/a.rs2", "[proc,a]\n");
     put(content, "pack/torirs/pack_revconfig_torirs.ini",
         "[sources]\nrev = osrs243\n\n[statements]\n");
     put(content, "pack/torirs/script.packsources",
-        "server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/t.rs2\n");
+        "scripts/areas/area_a/osrs243/a.rs2\nscripts/quests/quest_thistlewick/torirs/t.rs2\n");
     put(content, "pack/torirs/spawn.packsources", "// torirs\n");
     /* Every config type's list (tools/revconfig_lists.py): none names a file here. */
     {
@@ -441,7 +453,7 @@ fixture(
     }
     put(content, "pack/torirs/5_maps.pack", "12850=maps/torirs/m50_50\n");
     put(content, "pack/torirs/npc.pack", "0=hans\n5=ours\n");
-    put(content, "server/scripts/torirs/thistle/scripts/t.rs2", "[proc,t]\n");
+    put(content, "scripts/quests/quest_thistlewick/torirs/t.rs2", "[proc,t]\n");
     put(content, "maps/torirs/m50_50.jm2", "square\n");
     put(content, "pack/torirs_extras/pack_revconfig_torirs_extras.ini",
         "[sources]\nrev = osrs243\n\n[statements]\n");
@@ -643,7 +655,7 @@ test_changes(
     check(git_fixture(path, "-A") == 0, "git: the content fixture");
     check(git_fixture(repo, "revconfig tools") == 0, "git: the repository fixture");
     put(content, "maps/torirs/m50_50.jm2", "square, edited\n");
-    put(content, "server/scripts/torirs/areas/edited/configs/m50_50.spawn", "npc=ours\n");
+    put(content, "scripts/areas/edited/torirs/m50_50.spawn", "npc=ours\n");
     put(content, "maps/torirs_extras/m50_50.jm2", "extras square, edited\n");
     put(repo, "revconfig/torirs/client_revconfig_torirs_ui.ini", "[ui]\na = 2\n");
 
@@ -653,7 +665,7 @@ test_changes(
     check(row && row->repo == TORIRSMAPED_RC_REPO_CONTENT && row->group == TORIRSMAPED_RC_GROUP_MAPS
               && strcmp(row->code, " M") == 0 && row->unsubmitted,
         "CHANGES: the edited square, modified, not submitted (no pair built)");
-    row = change_of(changes, "server/scripts/torirs/areas/edited/configs/m50_50.spawn");
+    row = change_of(changes, "scripts/areas/edited/torirs/m50_50.spawn");
     check(row && row->group == TORIRSMAPED_RC_GROUP_SPAWNS && strcmp(row->code, "??") == 0, "CHANGES: the new spawn file");
     check(!change_of(changes, "maps/torirs_extras/m50_50.jm2"), "CHANGES: another revconfig's edit is not listed");
     row = change_of(changes, "revconfig/torirs/client_revconfig_torirs_ui.ini");
@@ -665,7 +677,7 @@ test_changes(
 
         for( uint32_t i = 0; i < changes->count; i++ )
             unlisted += strcmp(changes->rows[i].code, "!N") == 0
-                        && strcmp(changes->rows[i].path, "server/scripts/torirs/areas/edited/configs/m50_50.spawn") == 0
+                        && strcmp(changes->rows[i].path, "scripts/areas/edited/torirs/m50_50.spawn") == 0
                         && changes->rows[i].group == TORIRSMAPED_RC_GROUP_SPAWNS;
         check(unlisted == 1, "CHANGES: the spawn file no list names is in no revconfig (!N)");
     }
@@ -677,11 +689,10 @@ test_changes(
     text = slurp(path);
     check(text && strcmp(text, "square\n") == 0, "DISCARD: the square is HEAD's again");
     free(text);
-    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "server/scripts/torirs/areas/edited/configs/m50_50.spawn",
-              &discard)
+    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "scripts/areas/edited/torirs/m50_50.spawn", &discard)
               && discard.ok,
         "DISCARD: a new file");
-    snprintf(path, sizeof(path), "%s/server/scripts/torirs/areas/edited/configs/m50_50.spawn", content);
+    snprintf(path, sizeof(path), "%s/scripts/areas/edited/torirs/m50_50.spawn", content);
     check(!exists(path), "DISCARD: a file HEAD lacks is removed");
     check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "maps/torirs_extras/m50_50.jm2", &discard) && !discard.ok
               && strstr(discard.reason, "not one of torirs's own"),
@@ -697,24 +708,24 @@ test_changes(
     /* A file the editor made and listed: Discard removes it and its line,
      * so the list is HEAD's again and the next build finds no line whose
      * file is gone. */
-    put(content, "server/scripts/torirs/thistle/scripts/new.rs2", "[proc,n]\n");
+    put(content, "scripts/quests/quest_thistlewick/torirs/new.rs2", "[proc,n]\n");
     put(content, "pack/torirs/script.packsources",
-        "server/scripts/osrs243/areas/a.rs2\nserver/scripts/torirs/thistle/scripts/new.rs2\n"
-        "server/scripts/torirs/thistle/scripts/t.rs2\n");
-    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "server/scripts/torirs/thistle/scripts/new.rs2", &discard)
+        "scripts/areas/area_a/osrs243/a.rs2\nscripts/quests/quest_thistlewick/torirs/new.rs2\n"
+        "scripts/quests/quest_thistlewick/torirs/t.rs2\n");
+    check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "scripts/quests/quest_thistlewick/torirs/new.rs2", &discard)
               && discard.ok,
         "DISCARD: a new listed script");
     snprintf(path, sizeof(path), "%s/pack/torirs/script.packsources", content);
     text = slurp(path);
-    check(text && !strstr(text, "new.rs2") && strstr(text, "thistle/scripts/t.rs2"),
+    check(text && !strstr(text, "new.rs2") && strstr(text, "quest_thistlewick/torirs/t.rs2"),
         "DISCARD: its line left the world's script.packsources with it");
     free(text);
     check(ask_changes(host, changes) && changes->count == 1, "CHANGES: the list is HEAD's again");
 
     /* A list line whose file is gone: the row the next build would stop on. */
-    put(content, "pack/torirs/npc.packsources", "// torirs\nconfigs/torirs/gone.npc\n");
+    put(content, "pack/torirs/npc.packsources", "// torirs\nscripts/npc/torirs/gone.npc\n");
     check(ask_changes(host, changes), changes->note);
-    row = change_of(changes, "configs/torirs/gone.npc");
+    row = change_of(changes, "scripts/npc/torirs/gone.npc");
     check(row && strcmp(row->code, "!G") == 0 && row->repo == TORIRSMAPED_RC_REPO_CONTENT,
         "CHANGES: a listed file that is gone (!G)");
     check(ask_discard(host, TORIRSMAPED_RC_REPO_CONTENT, "pack/torirs/npc.packsources", &discard) && discard.ok,

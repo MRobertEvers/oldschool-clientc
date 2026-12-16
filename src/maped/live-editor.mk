@@ -218,9 +218,10 @@ test-live-editor:
 		editor/live/live_client.c editor/live/test/live_editor_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_editor
 	mkdir -p $(OBJ_DIR)/tmp/live_editor/content/maps \
-		$(OBJ_DIR)/tmp/live_editor/content/server/scripts/osrs243/areas/edited/configs
-	# The tree names its revision: the edited spawns go in its folder.
-	printf '[cache]\nrev_name = osrs243\n' > $(OBJ_DIR)/tmp/live_editor/content/meta.ini
+		$(OBJ_DIR)/tmp/live_editor/content/scripts/areas/edited/osrs243
+	# The tree names its revision and its worlds: the edited spawns go in the
+	# revision's folder of the edited spawns (scripts/areas/edited/osrs243/).
+	printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n' > $(OBJ_DIR)/tmp/live_editor/content/meta.ini
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_editor/content/maps/
 	cp editor/live/test/mock_control_peer.py editor/live/test/fake_server.sh editor/live/test/fake_play.sh \

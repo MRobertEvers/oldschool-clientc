@@ -559,8 +559,9 @@ line_starts_of(const char* text, size_t length, uint32_t* out_count)
  *
  * Not for want of a grammar — tools/tree-sitter-runeconfig parses every one of
  * these files, and drives every editor feature once one is open. It is that the
- * index reads ~55 MB of them at startup, most of it `configs/osrs243/all.*` and 1,151
- * `.compack` name indexes whose entire content is `id=name`. Building a syntax
+ * index reads tens of MB of them at startup, most of it the record files the
+ * lists name (scripts/<feature>/<world>/) and the `.compack` and
+ * `pack/<world>/<type>.pack` name indexes whose content is `id=name`. Building a syntax
  * tree to read a line's first field costs about ten times what reading it does,
  * and nothing downstream looks at the shape.
  */
@@ -1264,7 +1265,7 @@ kind_for_pack_stem(const char* basename)
     size_t length;
 
     /* `7_models.pack` and `12_clientscripts.pack` lead with the cache index
-     * number; `all.varp.compack` leads with `all.`. */
+     * number; a whole-type index `all.<type>.<ext>` leads with `all.`. */
     while( isdigit((unsigned char)*start) )
         start++;
     if( start != basename && *start == '_' )
@@ -1288,10 +1289,11 @@ kind_for_pack_stem(const char* basename)
 static int
 should_skip_directory(const char* name)
 {
-    /* Build outputs and vendored caches hold copies of the same content; two
+    /* Build outputs, vendored caches and a revision's working dump
+     * (scripts/_unpack/<rev>/all.<type>) hold copies of the same content; two
      * definitions of every name would make go-to-definition a coin flip. */
     static const char* const k_skip[] = {
-        ".git", "node_modules", "build", "build-web", "out", "bin", "obj", "dist", NULL
+        ".git", "node_modules", "build", "build-web", "out", "bin", "obj", "dist", "_unpack", NULL
     };
     int i;
 
@@ -1361,8 +1363,8 @@ index_file(struct RS_Index* index, const char* path)
 
     kind = RS_KindForExtension(extension);
 
-    /* `pack/<rev>/varp.names`, `configs/osrs243/all.npc.compack`: the namespace is in the
-     * name, not the extension. */
+    /* `pack/<world>/varp.pack`, `interfaces/<world>/<name>.compack`: the
+     * namespace is in the name, not the extension. */
     if( strcmp(extension, "names") == 0 || strcmp(extension, "pack") == 0 ||
         strcmp(extension, "compack") == 0 )
         kind = kind_for_pack_stem(basename);

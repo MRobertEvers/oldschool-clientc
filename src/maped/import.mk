@@ -37,7 +37,7 @@ test-editor: test-maped-import
 # the files back byte for byte, a stale plan hash refused, and a frozen target
 # (osrs243) refused. Links what test-minimap-edits links.
 .PHONY: test-import-edits
-test-import-edits: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) \
+test-import-edits: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(INI_SRC) \
 	editor/editor_areas.c editor/editor_cfg.c editor/editor_if.c editor/editor_palette.c editor/editor_scenes.c
 test-import-edits:
 	mkdir -p $(OBJ_DIR)

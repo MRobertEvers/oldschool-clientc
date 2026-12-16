@@ -20,7 +20,7 @@ test-editor-lists:
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_lists_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
 		editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
-		$(RSCACHE_DIR)/src/rscache_nameids.c editor/test/editor_lists_test.c $(MAPED_TEST_LDFLAGS)
+		$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c editor/test/editor_lists_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_lists_scratch
 	mkdir -p $(OBJ_DIR)/editor_lists_scratch
 	./$(OBJ_DIR)/editor_lists_test $(OBJ_DIR)/editor_lists_scratch
@@ -38,7 +38,7 @@ test-editor-records-lookup:
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_records_lookup_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
 		editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
-		$(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) editor/test/editor_records_lookup_test.c $(MAPED_TEST_LDFLAGS)
+		$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(INI_SRC) editor/test/editor_records_lookup_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_records_lookup_scratch
 	mkdir -p $(OBJ_DIR)/editor_records_lookup_scratch
 	./$(OBJ_DIR)/editor_records_lookup_test $(OBJ_DIR)/editor_records_lookup_scratch
@@ -50,7 +50,7 @@ test-editor: test-editor-records-lookup
 .PHONY: test-editor-worldfile
 test-editor-worldfile:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_worldfile_test editor/test/editor_worldfile_test.c
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/editor_worldfile_test editor/test/editor_worldfile_test.c $(RSCACHE_DIR)/src/rscache_treehome.c
 	./$(OBJ_DIR)/editor_worldfile_test
 
 test-editor: test-editor-worldfile

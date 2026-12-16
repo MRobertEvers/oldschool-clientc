@@ -30,7 +30,7 @@ enum
     TORIRSMAPED_ACCT_LOOK_SLOTS = 12,
     TORIRSMAPED_ACCT_LOOK_COLOURS = 5,
     /** `[container.<inv>]` sections a view carries, and the slots of one
-     *  whose inv states no size (configs/osrs243/all.inv). */
+     *  whose inv record states no size. */
     TORIRSMAPED_ACCT_CONTAINERS_MAX = 32,
     TORIRSMAPED_ACCT_CONTAINER_SLOTS = 2048,
     /** Loadouts a session keeps, and a loadout name's length. */

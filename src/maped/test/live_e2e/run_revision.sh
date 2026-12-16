@@ -8,7 +8,8 @@
 #      --pack-revconfig pack_revconfig_osrs243.ini: FROZEN, server-only saves.
 #   2. A tile height (a client-side square) and a loc record field are
 #      refused; the square and the record stay the tree's.
-#   3. A spawn row and a script line are saved, under server/scripts/osrs243/.
+#   3. A spawn row and a script line are saved, in osrs243's folders
+#      (scripts/<feature>/osrs243/).
 #   4. Check compiles what the revision's pair compiles: its own
 #      pack/osrs243/script.packsources.
 #   5. The session's pair builds (BUILD packs: the revision's own pair,
@@ -17,7 +18,7 @@
 #      name: the editor refuses it at save, step 2) is refused by the build,
 #      naming the record and the key, and the session keeps the generation it
 #      had; put back, the next build is Jagex's cache again.
-#   6. Every path changed in the mirror is under server/scripts/osrs243/, or
+#   6. Every path changed in the mirror is in one of osrs243's folders, or
 #      is one of the revision's own lists: the spawn file the save made is
 #      named by pack/osrs243/spawn.packsources (the revision's session is the
 #      open revconfig; every pack names its sources).
@@ -30,7 +31,8 @@ repo=$(cd "$here/../../../.." && pwd)
 obj=${LIVE_E2E_OBJ:-build_opt}
 objbase=${LIVE_E2E_OBJ_BASE:-${obj%_opt}}
 dir="$repo/src/$obj/tmp/live_revision"
-content_src="$repo/OSRS-Content/osrs-content"
+# The tree the mirror is made of (LIVE_E2E_CONTENT: another checkout of it).
+content_src=${LIVE_E2E_CONTENT:-$repo/OSRS-Content/osrs-content}
 rev=$(sed -n 's/^rev_name *= *//p' "$content_src/meta.ini")
 # A port below every ephemeral range, checked free (tools/free_ports.py).
 maped_port=${LIVE_E2E_MAPED_PORT:-$(python3 "$repo/tools/free_ports.py" 1)}
@@ -45,6 +47,25 @@ check() {
     else printf 'live-e2e[%s]: %-62s FAILED   %s\n' "$rev" "$1" "$3"; fails=$((fails + 1)); fi
 }
 ok() { [ "$1" = 0 ] && echo 1 || echo 0; }
+# Where a file is, as every reader finds it: the worlds' lists
+# (tools/world_lists.py) and the layout's split and home (tools/content_layout.py).
+# listed_file <world> <spec>: the one file of the world's lists spec names.
+listed_file() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import world_lists; print(world_lists.find(*sys.argv[2:5]))' \
+        "$repo/tools" "$content_src" "$1" "$2"
+}
+# home_of <feature> <world> <name>: where a new file of the feature goes in the world.
+home_of() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.home(*sys.argv[2:5]))' \
+        "$repo/tools" "$1" "$2" "$3"
+}
+# worlds_of: each path on stdin as "<world> <path>", the world whose folder
+# holds it ("-" for a path in no world's folder: not scripts/, or no world's).
+worlds_of() {
+    python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout as c; ws = c.worlds(sys.argv[2])
+for line in sys.stdin:
+    p = line.rstrip("\n"); s = c.split(p, ws); print((s[1] if s else "-") + " " + p)' "$repo/tools" "$content_src"
+}
 
 for bin in torirsmaped torirsmapedctl sscompile; do
     [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin"; exit 2; }
@@ -87,18 +108,22 @@ check "a loc record field (client-side) is refused" \
     "edit: $(tail -1 "$dir/edit_cfg.log"); save: $(tail -1 "$dir/save_cfg.log")"
 $ctl undo > /dev/null 2>&1
 
-# Server-only edits: saved in the revision's folder.
+# Server-only edits: saved in the revision's folders. Hans's script is the
+# file the revision's list names; the square's edited spawns go in the
+# revision's folder of them (editor_worldfile.h EDITOR_WORLDFILE_SPAWN).
+hans_rel=$(listed_file "$rev" area_lumbridge/hans.rs2)
+spawn_rel=$(home_of areas/edited "$rev" m50_50.spawn)
 $ctl spawn-add npc man 3209 3233 0 > "$dir/edit_spawn.log" 2>&1
 check "a spawn row is accepted" $(ok $?) "$(tail -1 "$dir/edit_spawn.log")"
-$ctl text-replace "rs2:$rev/areas/area_lumbridge/scripts/hans.rs2" 'Hello. What are you doing here?' \
+$ctl text-replace "rs2:$hans_rel" 'Hello. What are you doing here?' \
     'Hello. What are you doing here, editor?' > "$dir/edit_script.log" 2>&1
 check "a script line is accepted" $(ok $?) "$(tail -1 "$dir/edit_script.log")"
 $ctl save > "$dir/save.log" 2>&1
 check "both are saved" $(ok $?) "$(tail -1 "$dir/save.log")"
-check "the spawn is in server/scripts/$rev/areas/edited/configs/m50_50.spawn" \
-    $(ok $(grep -q "^man *3209 *3233 *0" "$dir/content/server/scripts/$rev/areas/edited/configs/m50_50.spawn"; echo $?)) ""
-check "the script is saved in place under server/scripts/$rev/" \
-    $(ok $(grep -q "here, editor?" "$dir/content/server/scripts/$rev/areas/area_lumbridge/scripts/hans.rs2"; echo $?)) ""
+check "the spawn is in $spawn_rel" \
+    $(ok $(grep -q "^man *3209 *3233 *0" "$dir/content/$spawn_rel"; echo $?)) ""
+check "the script is saved in place, $hans_rel" \
+    $(ok $(grep -q "here, editor?" "$dir/content/$hans_rel"; echo $?)) ""
 
 # Check on a revision: what its pair compiles, its own script list.
 $ctl build check 600 > "$dir/check.log" 2>&1
@@ -154,10 +179,14 @@ fi
     find . -type f ! -path './pack/*' | sed 's#^\./##'
     find ./pack -type f | sed 's#^\./##' | while read -r f; do cmp -s "$f" "$content_src/$f" || echo "$f"; done
 ) | sort > "$dir/changed.txt"
-bad=$(grep -v -e "^server/scripts/$rev/" -e "^pack/$rev/[a-z]*\.packsources$" -e "^\.editor-session\.lock$" "$dir/changed.txt")
+bad=$(worlds_of < "$dir/changed.txt" | awk -v w="$rev" '
+    $1 == w { next }
+    { p = substr($0, length($1) + 2) }
+    p ~ ("^pack/" w "/[a-z]*\\.packsources$") || p == ".editor-session.lock" { next }
+    { print p }')
 check "the new spawn file is named by the revision's own spawn.packsources" \
-    $(ok $(grep -qx "server/scripts/$rev/areas/edited/configs/m50_50.spawn" "$dir/content/pack/$rev/spawn.packsources"; echo $?)) ""
-check "every changed path is under server/scripts/$rev/ or one of its lists" $(ok $([ -z "$bad" ]; echo $?)) \
+    $(ok $(grep -qx "$spawn_rel" "$dir/content/pack/$rev/spawn.packsources"; echo $?)) ""
+check "every changed path is in $rev's folders or one of its lists" $(ok $([ -z "$bad" ]; echo $?)) \
     "$(wc -l < "$dir/changed.txt") changed; outside: $(echo "$bad" | head -5 | tr '\n' ' ')"
 
 kill $maped_pid 2>/dev/null

@@ -35,7 +35,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 # that file needs, linked into the tool as test-editor-lists links them.
 MAPED_CHECK_LINK_SRCS = editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
 	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
-	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_packsources.c
 MAPED_CHECK_DIR ?=
 MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
 	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD),)
@@ -66,7 +66,7 @@ maped-script-check: sscompile
 test-editor-records:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_records_test $(TORIMEM_SRCS) editor/editor_cfg.c \
-		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
+		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_packsources.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_records_test
 
 test-editor: test-editor-records

@@ -13,15 +13,16 @@
  * process and does the opening and the writing itself.
  *
  * THE ONE PLACE THAT KNOWS WHAT A WORLD COMPILES is ToriRSMapEd_CompileSetLoad.
- * Today it reads pack/<world>/script.packsources (folder lines walked as
- * sscompile walks them, file lines, `<official> -> <copy>` arrows) and the
- * `[sources] configs =` / `spawns =` roots of pack/<world>/pack_revconfig_<world>.ini.
- * When packs list every file (design "Every file, always"), only that
- * function changes: every lookup below asks the set, not the folders.
+ * It reads pack/<world>/script.packsources and spawn.packsources, which name
+ * every file the world builds, one per line ("Revconfigs spell out EVERY FILE
+ * ALWAYS"); records are found through the record lists (editor_records.h).
+ * Every lookup below asks the set, never a folder.
  */
 
 #include <stddef.h>
 #include <stdint.h>
+
+#include "editor/editor_worldfile.h"
 
 /** Bytes of one content-relative path the links keep. */
 #define TORIRSMAPED_LINKS_PATH_MAX 256
@@ -61,6 +62,9 @@ struct ToriRSMapEdCompileSet
     int spawn_count;
     struct ToriRSMapEdArrow* arrows;
     int arrow_count;
+    /** The tree's worlds (meta.ini's `[worlds] list`): what a path's world is
+     *  read against (editor_worldfile.h Editor_WorldFileInPlace). */
+    struct Editor_WorldFileWorlds worlds;
     /** The .rs2 paths the other revconfigs' script lists name, sorted: the
      *  revision's (pack/<rev>/; none on a labelled revision) and every other
      *  world's (ToriRSMapEd_CompileSetShared). */
@@ -388,12 +392,10 @@ ToriRSMapEd_LinksForEntity(
 
 /**
  * Open config's candidates for record `name` of `type` ("npc", "loc", ...),
- * best first: the world's own record (a .<type> file in configs/<world>/),
- * its own server section (one anywhere under server/scripts/<world>/), another authored
- * section under the world's record roots, the cache record
- * (configs/<rev>/all.<type>: shared by every world on the revision), then the
- * generated layers (*.generated.*). Each at its `[name]` line. Returns the
- * row count.
+ * best first, by the listed file that states it (editor_records.h): the
+ * world's own record file (one in its place, editor_worldfile.h
+ * Editor_WorldFileInPlace), another world's file, then the revision's (shared
+ * by every world on it). Each at its `[name]` line. Returns the row count.
  */
 int
 ToriRSMapEd_LinksConfig(
@@ -479,17 +481,18 @@ struct ToriRSMapEdAddPlan
  *
  *   1. the entity has triggers in a file of the world's own (one in its
  *      place, editor_worldfile.h Editor_WorldFileInPlace): that file;
- *   2. it is the world's own record: its feature's scripts/ folder, the
- *      feature from the record's file (configs/torirs/thistle.npc ->
- *      server/scripts/torirs/thistle/), an existing script there that holds
- *      triggers of a sibling record first;
+ *   2. it is the world's own record: the script beside its record file
+ *      (editor_worldfile.h Editor_WorldFileBeside: the record's feature in
+ *      the world's place, scripts/area_thistlewick/torirs/thistle.loc ->
+ *      scripts/area_thistlewick/torirs/area_thistlewick.rs2), an existing
+ *      script of that folder that holds triggers of a sibling record first;
  *   3. an official entity with no `[trigger,name]` in the compile set:
- *      server/scripts/<world>/<feature>/scripts/<feature>.rs2, `feature` as
- *      given, else the world's first feature folder;
+ *      feature `feature`'s script in the world's place (Editor_WorldFile
+ *      EDITOR_WORLDFILE_FEATURE), else the script beside the record's file;
  *   4. an official entity that has one in an official file: refused, with
  *      `copy_of` (two declarations do not compile);
- *   5. no entity (`name` NULL or "") and a quest `quest`:
- *      server/scripts/<world>/quests/quest_<q>/scripts/quest_<q>.rs2.
+ *   5. no entity (`name` NULL or "") and a quest `quest`: the quest's script
+ *      in the world's place (EDITOR_WORLDFILE_QUEST).
  *
  * When the file of rule 2, 3 or 5 is not in the world's place, a world gets
  * a file of its own beside it instead (Editor_WorldFileNew's first path that

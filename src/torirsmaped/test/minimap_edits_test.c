@@ -7,11 +7,13 @@
  *   Paint floor     a TILE command: the tile's floor id in the .jm2
  *   Place icon      a LOC add, shape 22 rotation 0: a line in the .jl2
  *   Recolour floor  CFG_FIELD colour= on "underlay:<name>" and blendcolour=
- *                   on "overlay:<name>": the world's copy of the record
- *                   (configs/<world>/<name>.<type>), the revision's
- *                   all.<type> untouched
- *   Scenery symbol  CFG_FIELD mapscene= on "loc:<name>": the world's copy
- *   New icon type   SAVE_AS of a marker loc, then CFG_FIELD mapfunction=
+ *                   on "overlay:<name>": the world's version of the
+ *                   revision's record file, a new file in the world's place
+ *                   (scripts/<feature>/<world>/<file>, its list line swapped
+ *                   under a version note), the revision's file untouched
+ *   Scenery symbol  CFG_FIELD mapscene= on "loc:<name>": the world's version
+ *   New icon type   SAVE_AS of a marker loc, then CFG_FIELD mapfunction=:
+ *                   the world's new record, scripts/general/<world>/<name>.loc
  *
  * and the record edits refused on a labelled revision (osrs243 frozen).
  *
@@ -228,8 +230,8 @@ static const char k_all_overlay[] = "// the revision's\n\n[overlay_2]\ncolour=0x
 static const char k_all_loc[] = "// the revision's\n\n[marker_shop]\nname=Shop marker\nshape=22\nmapfunction=5\n\n"
                                 "[barrel]\nname=Barrel\nmapscene=default\n";
 
-/** The tree: a revision osrs243 and a world wt over it (pack/wt names its
- *  folder), m50_50 in maps/. */
+/** The tree: a revision osrs243 and a world wt over it (meta.ini's [worlds]
+ *  list names both), m50_50 in maps/. */
 static void
 make_tree(
     const char* root,
@@ -237,12 +239,12 @@ make_tree(
     const char* jl2)
 {
     put(root, "meta.ini", "[cache]\nrev_name = osrs243\n[worlds]\nlist = osrs243 wt\n");
-    /* The revision's records, each whole in its home (organized: the lists
-     * name no export). */
-    put(root, "server/scripts/osrs243/floors/configs/underlay.underlay", k_all_underlay);
-    put(root, "server/scripts/osrs243/floors/configs/overlay.overlay", k_all_overlay);
-    put(root, "server/scripts/osrs243/general/configs/markers.loc", k_all_loc);
-    put(root, "server/scripts/osrs243/general/configs/mapelement.mapelement", "[mapelement_5]\nsprite=10\n");
+    /* The revision's records, each whole in its home, in the revision's
+     * place of its feature (scripts/<feature>/osrs243/). */
+    put(root, "scripts/floors/osrs243/underlay.underlay", k_all_underlay);
+    put(root, "scripts/floors/osrs243/overlay.overlay", k_all_overlay);
+    put(root, "scripts/general/osrs243/markers.loc", k_all_loc);
+    put(root, "scripts/general/osrs243/mapelement.mapelement", "[mapelement_5]\nsprite=10\n");
     /* The loc register: respawnrate is a field only the server reads. */
     put(root, "fields/loc.ini", "[loc.respawnrate]\ntype = int\n");
     /* The revision's id tables. */
@@ -255,17 +257,12 @@ make_tree(
     put(root, "pack/wt/overlay.pack", "2=overlay_2\n");
     put(root, "pack/wt/loc.pack", "1=marker_shop\n2=barrel\n");
     put(root, "pack/wt/mapelement.pack", "5=mapelement_5\n");
-    /* The world's tables restate every name it packs (pack/<world>/<type>.pack). */
-    put(root, "pack/wt/underlay.pack", "4=underlay_4\n");
-    put(root, "pack/wt/overlay.pack", "2=overlay_2\n");
-    put(root, "pack/wt/loc.pack", "1=marker_shop\n2=barrel\n");
-    put(root, "pack/wt/mapelement.pack", "5=mapelement_5\n");
-    put(root, "pack/wt/pack_revconfig_wt.ini", "[sources]\nconfigs = configs/osrs243 configs/wt\n");
-    put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nconfigs = configs/osrs243\n");
+    put(root, "pack/wt/pack_revconfig_wt.ini", "[sources]\nrev = osrs243\n");
+    put(root, "pack/osrs243/pack_revconfig_osrs243.ini", "[sources]\nrev = osrs243\n");
     copy_into(jm2, root, "maps/m50_50.jm2");
     copy_into(jl2, root, "maps/m50_50.jl2");
     /* Each revconfig's record lists (editor/editor_records.h): wt names the
-     * revision's files and its own. */
+     * revision's files (it has none of its own yet). */
     editor_test_lists_write(root, "osrs243");
     editor_test_lists_write(root, "wt");
 }
@@ -349,15 +346,15 @@ test_record_edits(const char* root)
         "recolour underlay: CFG_FIELD colour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "underlay:underlay_4") == 1, "recolour underlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/floors/configs/underlay.underlay", "[underlay_4]")
-              && file_has(root, "server/scripts/wt/floors/configs/underlay.underlay", "colour=0x123456"),
+    check(file_has(root, "scripts/floors/wt/underlay.underlay", "[underlay_4]")
+              && file_has(root, "scripts/floors/wt/underlay.underlay", "colour=0x123456"),
         "recolour underlay: the world's version of the revision's underlay file has colour=0x123456");
-    check(file_has(root, "server/scripts/osrs243/floors/configs/underlay.underlay", "colour=0x445566"),
+    check(file_has(root, "scripts/floors/osrs243/underlay.underlay", "colour=0x445566"),
         "recolour underlay: the revision's file is untouched");
-    check(file_has(root, "pack/wt/underlay.packsources", "server/scripts/wt/floors/configs/underlay.underlay")
+    check(file_has(root, "pack/wt/underlay.packsources", "scripts/floors/wt/underlay.underlay")
               && file_has(root, "pack/wt/underlay.packsources",
-                  "// version of server/scripts/osrs243/floors/configs/underlay.underlay hash ")
-              && !file_has(root, "pack/wt/underlay.packsources", "\nserver/scripts/osrs243/floors/configs/underlay.underlay\n"),
+                  "// version of scripts/floors/osrs243/underlay.underlay hash ")
+              && !file_has(root, "pack/wt/underlay.packsources", "\nscripts/floors/osrs243/underlay.underlay\n"),
         "recolour underlay: the world's list names its version, under a version note, in place of the revision's file");
 
     /* Recolour an overlay: its minimap colour is blendcolour=. */
@@ -366,10 +363,10 @@ test_record_edits(const char* root)
         "recolour overlay: CFG_FIELD blendcolour= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "overlay:overlay_2") == 1, "recolour overlay: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/floors/configs/overlay.overlay", "blendcolour=0x00FF00")
-              && file_has(root, "server/scripts/wt/floors/configs/overlay.overlay", "colour=0xAAAAAA"),
+    check(file_has(root, "scripts/floors/wt/overlay.overlay", "blendcolour=0x00FF00")
+              && file_has(root, "scripts/floors/wt/overlay.overlay", "colour=0xAAAAAA"),
         "recolour overlay: the world's version has blendcolour=0x00FF00 and keeps colour=");
-    check(file_has(root, "server/scripts/osrs243/floors/configs/overlay.overlay", "blendcolour=default"),
+    check(file_has(root, "scripts/floors/osrs243/overlay.overlay", "blendcolour=default"),
         "recolour overlay: the revision's file is untouched");
 
     /* Scenery symbol: mapscene= on the loc type. */
@@ -378,7 +375,7 @@ test_record_edits(const char* root)
         "mapscene: CFG_FIELD mapscene= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") == 1, "mapscene: SAVE writes it");
     drain(&host);
-    check(file_has(root, "server/scripts/wt/general/configs/markers.loc", "mapscene=7"),
+    check(file_has(root, "scripts/general/wt/markers.loc", "mapscene=7"),
         "mapscene: the world's version of markers.loc has mapscene=7");
 
     /* The world's own files keep the revision's names and ids: its id
@@ -409,15 +406,17 @@ test_record_edits(const char* root)
         check(status == EDITOR_HOST_OK && id >= 0, what);
     }
     drain(&host);
-    check(open_record(&host, "loc:marker_mine@world:wt/marker_mine.loc"), "new icon type: the copy opens (the world record's key)");
-    check(set_field(&host, "loc:marker_mine@world:wt/marker_mine.loc", "mapfunction", "5", "6") == EDITOR_HOST_OK,
+    check(open_record(&host, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc"), "new icon type: the copy opens (the world record's key)");
+    check(set_field(&host, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc", "mapfunction", "5", "6") == EDITOR_HOST_OK,
         "new icon type: CFG_FIELD mapfunction= is accepted");
-    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:marker_mine@world:wt/marker_mine.loc") == 1, "new icon type: SAVE writes it");
+    check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:marker_mine@world:scripts/general/wt/marker_mine.loc") == 1, "new icon type: SAVE writes it");
     drain(&host);
-    check(file_has(root, "configs/wt/marker_mine.loc", "[marker_mine]")
-              && file_has(root, "configs/wt/marker_mine.loc", "mapfunction=6")
-              && file_has(root, "configs/wt/marker_mine.loc", "name=Shop marker"),
-        "new icon type: configs/wt/marker_mine.loc is the marker's copy with mapfunction=6");
+    check(file_has(root, "scripts/general/wt/marker_mine.loc", "[marker_mine]")
+              && file_has(root, "scripts/general/wt/marker_mine.loc", "mapfunction=6")
+              && file_has(root, "scripts/general/wt/marker_mine.loc", "name=Shop marker"),
+        "new icon type: scripts/general/wt/marker_mine.loc is the marker's copy with mapfunction=6");
+    check(file_has(root, "pack/wt/loc.packsources", "\nscripts/general/wt/marker_mine.loc\n"),
+        "new icon type: the world's loc list names it");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_TEXT, "table:wt/loc") == 1, "new icon type: the world's table saves");
     drain(&host);
     check(file_has(root, "pack/wt/loc.pack", "=marker_mine\n") && !file_has(root, "pack/osrs243/loc.pack", "marker_mine"),
@@ -448,15 +447,15 @@ test_record_edits(const char* root)
         "osrs243: CFG_FIELD respawnrate= (a server field) is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") == 1, "osrs243: a server-field edit of its own block saves");
     drain(&host);
-    check(file_has(root, "server/scripts/osrs243/general/configs/markers.loc", "[barrel]\nname=Barrel\nmapscene=default\nrespawnrate=50\n"),
+    check(file_has(root, "scripts/general/osrs243/markers.loc", "[barrel]\nname=Barrel\nmapscene=default\nrespawnrate=50\n"),
         "osrs243: the server field is in the block, its client lines byte-equal");
     /* A client key: refused, the file as it was. */
     check(set_field(&host, "loc:barrel", "name", "Barrel", "Keg") == EDITOR_HOST_OK, "osrs243: CFG_FIELD name= is accepted");
     check(Editor_HostMapEdSave(&host, EDITOR_DOC_CFG, "loc:barrel") != 1,
         "osrs243: a client-key edit of its own block is refused (the log names the key: 'name')");
     drain(&host);
-    check(file_has(root, "server/scripts/osrs243/general/configs/markers.loc", "name=Barrel")
-              && !file_has(root, "server/scripts/osrs243/general/configs/markers.loc", "Keg"),
+    check(file_has(root, "scripts/general/osrs243/markers.loc", "name=Barrel")
+              && !file_has(root, "scripts/general/osrs243/markers.loc", "Keg"),
         "osrs243: the refused save wrote nothing");
     Editor_HostClose(&host);
     Editor_AllocSetPackRevconfig(NULL);

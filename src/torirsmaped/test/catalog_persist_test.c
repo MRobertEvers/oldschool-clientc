@@ -142,30 +142,32 @@ static const char* k_all_loc = "[door_a]\nname=Door A\nop1=Open\nwidth=1\n\n"
                                "[door_b]\nname=Door B\nop1=Open\nmodel=m_b\n\n"
                                "[lever]\nname=Lever\nop1=Pull\nmultivarbit=varb9000_state\n";
 
-/** The small tree: a revision `t` with records, overlays, a script, a
- *  spawn file, a square and an area. Every file a minute old. */
+/** The small tree: a revision `t` (its one world) with records, a script, a
+ *  spawn file, a square and an area, its files in the feature folder
+ *  scripts/area_a/t/ (the area, then the world) and named by its lists.
+ *  Every file a minute old. */
 static void
 write_tree(const char* root)
 {
     rm_rf(root);
-    put(root, "meta.ini", "[cache]\nrev_name = t\n", 60);
-    put(root, "configs/t/all.loc", k_all_loc, 60);
+    put(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n", 60);
+    put(root, "scripts/area_a/t/doors.loc", k_all_loc, 60);
     put(root, "pack/t/loc.pack", "0=door_a\n1=door_b\n2=lever\n", 60);
-    put(root, "configs/t/all.npc", "[guide]\nname=Guide\nop1=Talk-to\n", 60);
+    put(root, "scripts/area_a/t/guide.npc", "[guide]\nname=Guide\nop1=Talk-to\n", 60);
     put(root, "pack/t/npc.pack", "0=guide\n", 60);
-    put(root, "configs/t/all.varbit", "[varb9000_state]\nbasevar=varp1\nstartbit=0\nendbit=1\n", 60);
+    put(root, "scripts/area_a/t/state.varbit", "[varb9000_state]\nbasevar=varp1\nstartbit=0\nendbit=1\n", 60);
     put(root, "pack/t/varbit.pack", "9000=varb9000_state\n", 60);
-    put(root, "server/scripts/area_a/configs/a.loc", "[door_a]\ncategory=overlay_cat\n", 60);
-    put(root, "server/scripts/area_a/configs/b.npc", "[guide]\nvislevel=3\n", 60);
-    put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n", 60);
-    put(root, "server/scripts/area_a/configs/m50_50.spawn", "==== NPC ====\nguide 3200 3200 0\nguide 3201 3200 0\n", 60);
+    put(root, "scripts/area_a/t/a.loc", "[gate_a]\ncategory=gate_cat\n", 60);
+    put(root, "scripts/area_a/t/b.npc", "[helper]\nname=Helper\nvislevel=3\n", 60);
+    put(root, "scripts/area_a/t/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n", 60);
+    put(root, "scripts/area_a/t/m50_50.spawn", "==== NPC ====\nguide 3200 3200 0\nguide 3201 3200 0\n", 60);
     put(root, "maps/t/m50_50.jl2", "==== LOC ====\n0 1 2 10 0 door_a\n0 3 4 10 0 lever\n", 60);
     put(root, "maps/t/m50_50.jm2", "0 0 0: u1 o0\n0 1 0: u1 o0\n", 60);
-    /* The world t compiles the scripts its list names (the links); it
-     * spawns from none of these files. */
-    put(root, "pack/t/script.packsources", "server/scripts/area_a/scripts/a.rs2\n", 60);
-    put(root, "pack/t/spawn.packsources", "// t\n", 60);
-    put(root, "pack/t/pack_revconfig_t.ini", "[sources]\nrev = t\nconfigs = server/scripts\n", 60);
+    /* The world t compiles the scripts its list names (the links) and
+     * spawns from the spawn file its spawn list names. */
+    put(root, "pack/t/script.packsources", "scripts/area_a/t/a.rs2\n", 60);
+    put(root, "pack/t/spawn.packsources", "// t\nscripts/area_a/t/m50_50.spawn\n", 60);
+    put(root, "pack/t/pack_revconfig_t.ini", "[sources]\nrev = t\n", 60);
     /* Its record lists: the catalog takes a record file only when one names
      * it (editor/editor_records.h). */
     editor_test_lists_write(root, "t");
@@ -335,7 +337,7 @@ test_cases(const char* scratch)
     stop(catalog);
 
     /* An edited file (another size, another mtime). */
-    put(root, "server/scripts/area_a/configs/a.loc", "[door_a]\ncategory=edited_category\n", 30);
+    put(root, "scripts/area_a/t/a.loc", "[gate_a]\ncategory=edited_category\n", 30);
     free(want);
     want = fresh_dump(root);
     check(strstr(want, "category=edited_category") != NULL, "the fresh dump has the edit");
@@ -348,7 +350,7 @@ test_cases(const char* scratch)
     stop(catalog);
 
     /* A new file. */
-    put(root, "server/scripts/area_a/configs/c.loc", "[lever]\ncategory=new_file_cat\n", 30);
+    put(root, "scripts/area_a/t/c.loc", "[lever_b]\ncategory=new_file_cat\n", 30);
     /* Named in its list, as a save in the editor names it. */
     editor_test_lists_write(root, "t");
     free(want);
@@ -361,7 +363,7 @@ test_cases(const char* scratch)
     stop(catalog);
 
     /* A deleted file. */
-    snprintf(path, sizeof(path), "%s/server/scripts/area_a/configs/b.npc", root);
+    snprintf(path, sizeof(path), "%s/scripts/area_a/t/b.npc", root);
     check(remove(path) == 0, "delete a record file");
     editor_test_lists_write(root, "t");
     free(want);
@@ -374,7 +376,7 @@ test_cases(const char* scratch)
     stop(catalog);
 
     /* A renamed record (the same length: door_b -> door_c). */
-    put(root, "configs/t/all.loc",
+    put(root, "scripts/area_a/t/doors.loc",
         "[door_a]\nname=Door A\nop1=Open\nwidth=1\n\n[door_c]\nname=Door B\nop1=Open\nmodel=m_b\n\n"
         "[lever]\nname=Lever\nop1=Pull\nmultivarbit=varb9000_state\n",
         20);
@@ -389,12 +391,12 @@ test_cases(const char* scratch)
 
     /* Racy: a file written now is saved smudged; rewritten to other bytes
      * of the same size under the same mtime, it is still read again. */
-    put(root, "server/scripts/area_a/configs/c.loc", "[lever]\ncategory=racy_one_cat\n", 0);
+    put(root, "scripts/area_a/t/c.loc", "[lever_b]\ncategory=racy_one_cat\n", 0);
     catalog = start(root, dir, &state);
     settle(catalog);
     stop(catalog); /* saved with c.loc's stat taken in the same second it was written */
-    snprintf(path, sizeof(path), "%s/server/scripts/area_a/configs/c.loc", root);
-    rewrite_same_mtime(path, "[lever]\ncategory=racy_two_cat\n");
+    snprintf(path, sizeof(path), "%s/scripts/area_a/t/c.loc", root);
+    rewrite_same_mtime(path, "[lever_b]\ncategory=racy_two_cat\n");
     free(want);
     want = fresh_dump(root);
     check(strstr(want, "racy_two_cat") != NULL, "racy: the fresh dump has the second bytes");
@@ -655,32 +657,32 @@ test_links(const char* scratch)
     reread = links_round(root, path, "round trip");
     check(reread == 0, "links round trip: an unchanged tree reads no file again");
 
-    put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n\n[oploc1,lever]\n", 30);
+    put(root, "scripts/area_a/t/a.rs2", "[opnpc1,guide]\n~chatnpc(\"hi\");\n\n[oploc1,door_a]\n\n[oploc1,lever]\n", 30);
     reread = links_round(root, path, "edited script");
     check(reread == 1, "links edited script: only it is read again");
 
     /* A new file is in no revconfig until its list names it. */
-    put(root, "server/scripts/area_a/scripts/b.rs2", "[opnpc2,guide]\n", 30);
+    put(root, "scripts/area_a/t/b.rs2", "[opnpc2,guide]\n", 30);
     reread = links_round(root, path, "unlisted script");
     check(reread == 0, "links unlisted script: in no revconfig, nothing read");
     put(root, "pack/t/script.packsources",
-        "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/b.rs2\n", 30);
+        "scripts/area_a/t/a.rs2\nscripts/area_a/t/b.rs2\n", 30);
     reread = links_round(root, path, "new script");
     check(reread == 1, "links new script: its line added, only it is read");
 
-    snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/b.rs2", root);
+    snprintf(file, sizeof(file), "%s/scripts/area_a/t/b.rs2", root);
     check(remove(file) == 0, "links: delete a script");
-    put(root, "pack/t/script.packsources", "server/scripts/area_a/scripts/a.rs2\n", 30);
+    put(root, "pack/t/script.packsources", "scripts/area_a/t/a.rs2\n", 30);
     reread = links_round(root, path, "deleted script");
     check(reread == 0, "links deleted script: nothing read");
 
     /* Racy: saved within 2 s of its write, rewritten to other bytes of the
      * same size under the same mtime: still read again. */
-    put(root, "server/scripts/area_a/scripts/c.rs2", "[opnpc3,guide]\n", 0);
+    put(root, "scripts/area_a/t/c.rs2", "[opnpc3,guide]\n", 0);
     put(root, "pack/t/script.packsources",
-        "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/c.rs2\n", 30);
+        "scripts/area_a/t/a.rs2\nscripts/area_a/t/c.rs2\n", 30);
     (void)links_round(root, path, "racy (first)");
-    snprintf(file, sizeof(file), "%s/server/scripts/area_a/scripts/c.rs2", root);
+    snprintf(file, sizeof(file), "%s/scripts/area_a/t/c.rs2", root);
     rewrite_same_mtime(file, "[opnpc4,guide]\n");
     reread = links_round(root, path, "racy same-size same-mtime edit");
     check(reread >= 1, "links racy: the racy file is read again");
@@ -690,12 +692,12 @@ test_links(const char* scratch)
      * one. */
     {
         struct ToriRSMapEdLinksState held;
-        const char* edited[] = { "server/scripts/area_a/scripts/a.rs2" };
-        const char* added[] = { "server/scripts/area_a/scripts/d.rs2" };
+        const char* edited[] = { "scripts/area_a/t/a.rs2" };
+        const char* added[] = { "scripts/area_a/t/d.rs2" };
         char* want;
         char* got;
         check(ToriRSMapEd_LinksStateLoad(path, root, "t", &held, why, sizeof(why)) == 1, "links update: loads");
-        put(root, "server/scripts/area_a/scripts/a.rs2", "[opnpc1,guide]\n\n[oploc2,door_a]\n", 20);
+        put(root, "scripts/area_a/t/a.rs2", "[opnpc1,guide]\n\n[oploc2,door_a]\n", 20);
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, edited, 1) == 1, "links update: an edited script, read alone");
         want = links_fresh_dump(root);
         got = ToriRSMapEd_LinksStateDump(&held);
@@ -703,7 +705,7 @@ test_links(const char* scratch)
         free(want);
         free(got);
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, edited, 1) == 0, "links update: again, nothing changed");
-        put(root, "server/scripts/area_a/scripts/d.rs2", "[opnpc5,guide]\n", 20);
+        put(root, "scripts/area_a/t/d.rs2", "[opnpc5,guide]\n", 20);
         check(ToriRSMapEd_LinksStateUpdateFiles(root, &held, added, 1) == 0,
             "links update: a new script no list names changes nothing");
         {
@@ -795,11 +797,11 @@ test_watch(const char* scratch)
     /* Another program writes a record file and a script, and names the
      * script in the world's list. */
     t0 = now_ms();
-    put(root, "server/scripts/area_a/configs/a.loc",
-        "[door_a]\ncategory=overlay_cat\n\n[door_watched]\nname=Door Watched\nop1=Open\n", 0);
-    put(root, "server/scripts/area_a/scripts/w.rs2", "[oploc1,door_watched]\n", 0);
+    put(root, "scripts/area_a/t/a.loc",
+        "[gate_a]\ncategory=gate_cat\n\n[door_watched]\nname=Door Watched\nop1=Open\n", 0);
+    put(root, "scripts/area_a/t/w.rs2", "[oploc1,door_watched]\n", 0);
     put(root, "pack/t/script.packsources",
-        "server/scripts/area_a/scripts/a.rs2\nserver/scripts/area_a/scripts/w.rs2\n", 0);
+        "scripts/area_a/t/a.rs2\nscripts/area_a/t/w.rs2\n", 0);
     while( now_ms() - t0 < 5000.0 && (seen_catalog < 0.0 || seen_links < 0.0) )
     {
         ToriRSMapEd_Service(&maped);
@@ -820,7 +822,7 @@ test_watch(const char* scratch)
     /* Another program edits a script the links hold: read alone, at once. */
     t0 = now_ms();
     seen_links = -1.0;
-    put(root, "server/scripts/area_a/scripts/w.rs2", "[oploc1,door_watched]\n[oploc2,door_watched]\n", 0);
+    put(root, "scripts/area_a/t/w.rs2", "[oploc1,door_watched]\n[oploc2,door_watched]\n", 0);
     while( now_ms() - t0 < 5000.0 && seen_links < 0.0 )
     {
         ToriRSMapEd_Service(&maped);
@@ -836,10 +838,10 @@ test_watch(const char* scratch)
     while( now_ms() - t0 < 400.0 )
         ToriRSMapEd_Service(&maped);
     ToriRSMapEdCatalog_Counters(maped.catalog, &before);
-    put(root, "server/scripts/area_a/configs/a.loc",
-        "[door_a]\ncategory=overlay_cat\n\n[door_watched]\nname=Door Watched 2\nop1=Open\n", 0);
+    put(root, "scripts/area_a/t/a.loc",
+        "[gate_a]\ncategory=gate_cat\n\n[door_watched]\nname=Door Watched 2\nop1=Open\n", 0);
     {
-        const char* rels[] = { "server/scripts/area_a/configs/a.loc" };
+        const char* rels[] = { "scripts/area_a/t/a.loc" };
         (void)ToriRSMapEdCatalog_RefreshPaths(maped.catalog, rels, 1);
     }
     t0 = now_ms();
@@ -909,9 +911,9 @@ test_server_twice(const char* scratch)
     ToriRSMapEd_Close(&maped);
 
     /* Between the starts, another program (the owner's text editor) edits a
-     * record file: a new loc in the overlay. */
-    put(root, "server/scripts/area_a/configs/a.loc",
-        "[door_a]\ncategory=overlay_cat\n\n[door_extra]\nname=Door Extra\nop1=Open\n", 0);
+     * record file: a new loc in it. */
+    put(root, "scripts/area_a/t/a.loc",
+        "[gate_a]\ncategory=gate_cat\n\n[door_extra]\nname=Door Extra\nop1=Open\n", 0);
 
     /* Second start: the first query answers at once, whole, from the file. */
     t0 = now_ms();

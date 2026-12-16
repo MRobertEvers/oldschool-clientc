@@ -1145,46 +1145,68 @@ acct_obj_find(
 
 /* ---- the quest index -------------------------------------------------------------- */
 
-/** Every .constant file under `dir`, each handed to `visit`. */
+/** Every file of the world's script list (pack/<label>/script.packsources,
+ *  the revconfig the record lists are read for: the open pack revconfig's
+ *  label, else the tree's revision, as editor_records.h reads them) whose
+ *  name ends `suffix`, each handed to `visit` as a path from the filesystem
+ *  root, in list order. The list names every script and constant file the
+ *  world compiles; no folder is walked. */
 static void
-acct_walk_constants(
-    const char* dir,
-    int depth,
+acct_script_list(
+    const char* content_dir,
+    const char* suffix,
     void (*visit)(void* user, const char* path),
     void* user)
 {
-    DIR* d = opendir(dir);
-    struct dirent* entry;
+    size_t const suffix_length = strlen(suffix);
+    char world[128];
+    char path[ACCT_PATH_MAX];
+    size_t length = 0;
+    char* text;
 
-    if( !d || depth > 12 )
-    {
-        if( d )
-            closedir(d);
+    if( Editor_AllocPackRevconfig()[0] )
+        snprintf(world, sizeof(world), "%s", Editor_AllocPackRevconfigLabel());
+    else if( !RSCache_TreeRev(content_dir, world, sizeof(world)) )
         return;
-    }
-    while( (entry = readdir(d)) )
+    snprintf(path, sizeof(path), "%s/pack/%s/script.packsources", content_dir, world);
+    text = acct_read_file(path, &length);
+    if( !text )
+        return;
+    for( char* line = text; line && *line; )
     {
-        char path[ACCT_PATH_MAX];
-        struct stat st;
-        size_t len;
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        if( S_ISDIR(st.st_mode) )
+        char* next = strchr(line, '\n');
+        size_t n;
+
+        if( next )
+            *next++ = '\0';
+        while( *line == ' ' || *line == '\t' )
+            line++;
+        n = strlen(line);
+        while( n > 0 && (line[n - 1] == '\r' || line[n - 1] == ' ' || line[n - 1] == '\t') )
+            line[--n] = '\0';
+        if( n > suffix_length && line[0] != ';' && line[0] != '#' && !(line[0] == '/' && line[1] == '/')
+            && strcmp(line + n - suffix_length, suffix) == 0 )
         {
-            /* The pack outputs hold no sources. */
-            if( strncmp(entry->d_name, "build", 5) == 0 )
-                continue;
-            acct_walk_constants(path, depth + 1, visit, user);
-            continue;
-        }
-        len = strlen(entry->d_name);
-        if( len > 9 && strcmp(entry->d_name + len - 9, ".constant") == 0 )
+            snprintf(path, sizeof(path), "%s/%s", content_dir, line);
             visit(user, path);
+        }
+        line = next;
     }
-    closedir(d);
+    free(text);
+}
+
+/** acct_script_list's visitor for the quest cheat: the first listed
+ *  quest_cheat.rs2 read into the `char**` it is given. */
+static void
+acct_cheat_visit(
+    void* user,
+    const char* path)
+{
+    char** text = user;
+    size_t length;
+
+    if( !*text )
+        *text = acct_read_file(path, &length);
 }
 
 static void
@@ -1243,11 +1265,13 @@ acct_quests_load(struct acct_state* state)
         }
         Editor_RecordsFilesFree(files, n);
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", maped->content_dir);
-    text = acct_read_file(path, &length);
+    /* The ::complete arms: the quest cheat the world compiles, wherever its
+     * list names it. */
+    text = NULL;
+    acct_script_list(maped->content_dir, "/quest_cheat.rs2", acct_cheat_visit, &text);
     if( text )
     {
-        arm_count = ToriRSMapEd_AcctQuestArms(text, length, arms, ACCT_QUESTS_MAX);
+        arm_count = ToriRSMapEd_AcctQuestArms(text, strlen(text), arms, ACCT_QUESTS_MAX);
         free(text);
     }
     for( int a = 0; a < arm_count; a++ )
@@ -1272,8 +1296,7 @@ acct_quests_load(struct acct_state* state)
         row->complete_value = -1;
     }
     ToriMem_Free(ToriMem_Editor(), arms);
-    snprintf(path, sizeof(path), "%s/server/scripts", maped->content_dir);
-    acct_walk_constants(path, 0, acct_constants_visit, state);
+    acct_script_list(maped->content_dir, ".constant", acct_constants_visit, state);
     TORIRS_LOG("torirsmaped: accounts: %d quest row(s), %d with a ::complete arm\n", state->quest_count, arm_count);
 }
 
@@ -1828,23 +1851,29 @@ acct_inv_find(
 }
 
 /**
- * player/configs/appearance.enum's `val=<wearpos>,<idk>` rows: the kit the
+ * The enum `[default_appearance]`'s `val=<wearpos>,<idk>` rows: the kit the
  * game server draws at a wear position the save states none for
- * (torirs_server_encode.c default_kit). -1 everywhere without the file.
+ * (torirs_server_encode.c default_kit), read from the listed file that
+ * states the record (editor_records.h). -1 everywhere without it.
  */
 static void
 acct_kits_load(struct acct_state* state)
 {
+    struct Editor_RecordsPlace place;
     char path[ACCT_PATH_MAX];
     char* text;
     size_t length = 0;
+    int in_record = 0;
+    int line_number = 0;
 
     if( state->kits_loaded )
         return;
     state->kits_loaded = 1;
     for( int i = 0; i < TORIRSMAPED_ACCT_LOOK_SLOTS; i++ )
         state->default_kit[i] = -1;
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", state->maped->content_dir);
+    if( !Editor_RecordsBase(state->maped->content_dir, Editor_RecordsType("enum", 4), "default_appearance", &place) )
+        return;
+    snprintf(path, sizeof(path), "%s/%s", state->maped->content_dir, place.rel);
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -1855,7 +1884,12 @@ acct_kits_load(struct acct_state* state)
         int value;
         if( next )
             *next++ = '\0';
-        if( sscanf(line, "val=%d,%d", &key, &value) == 2 && key >= 0 && key < TORIRSMAPED_ACCT_LOOK_SLOTS )
+        line_number++;
+        /* The record's block: from its header line to the next header. */
+        if( line[0] == '[' )
+            in_record = line_number == place.line;
+        else if( in_record && sscanf(line, "val=%d,%d", &key, &value) == 2 && key >= 0
+                 && key < TORIRSMAPED_ACCT_LOOK_SLOTS )
             state->default_kit[key] = value;
         line = next;
     }

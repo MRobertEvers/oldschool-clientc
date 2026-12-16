@@ -6,6 +6,7 @@
 #include "world.h"
 
 #include "editor/editor_worldfile.h"
+#include "rscache_treehome.h"
 #include "index.h"
 #include "platform.h"
 #include "util.h"
@@ -68,7 +69,7 @@ path_stamp(const char* path)
 
 /**
  * Fold `x/../` and `./` in place. A group line names its tables relative to
- * the pack folder (`../../configs/osrs243/all.npc.compack`); left unfolded,
+ * the pack folder (`../osrs243/npc.pack`); left unfolded,
  * that spelling reaches the editor as a second path for the same file.
  */
 static void
@@ -472,7 +473,7 @@ load_list(struct RS_World* world, const char* list, int spawns)
         if( strstr(p, " -> ") || p[n - 1] == '/' )
         {
             fprintf(stderr, "runescript-lsp: %s:%d: \"%s\" is the old form; a world's lists name every file "
-                            "(run tools/revconfig_lists.py convert)\n", list, line_number, p);
+                            "(write one list line per file)\n", list, line_number, p);
             continue;
         }
         path = path_join(world->content_root, p);
@@ -500,8 +501,8 @@ load_list(struct RS_World* world, const char* list, int spawns)
 }
 
 /**
- * A config group file's tables: `5 = inv @ ../../configs/osrs243/all.inv.compack
- * tables/inv.server.names`, paths relative to the pack folder.
+ * A config group file's tables: `5 = inv @ inv.pack` (or another world's,
+ * `../osrs243/inv.pack`), paths relative to the pack folder.
  */
 static void
 load_group_tables(struct RS_World* world, const char* pack_dir, const char* file)
@@ -558,7 +559,8 @@ load_group_tables(struct RS_World* world, const char* pack_dir, const char* file
 /**
  * The files an asset pack's lines pack: `774 = toa_partydetails
  * file("osrs243/toa_partydetails")` is interfaces/osrs243/toa_partydetails.if
- * and its .compack; a clientscripts line is scripts/<file>.cs2.
+ * and its .compack; a clientscripts line `file("osrs243/<name>")` is
+ * clientscripts/osrs243/<name>.cs2.
  */
 static void
 load_asset_files(
@@ -727,7 +729,7 @@ RS_WorldLoad(struct RS_World* world, const char* content_root, const char* name)
     load_asset_files(world, path, "interfaces", k_interface_files);
     snprintf(path, sizeof(path), "%s/12_clientscripts.pack", pack_dir);
     world_watch(world, path);
-    load_asset_files(world, path, "scripts", k_clientscript_files);
+    load_asset_files(world, path, RSCACHE_TREE_CLIENTSCRIPTS, k_clientscript_files);
 }
 
 static void

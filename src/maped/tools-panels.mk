@@ -65,8 +65,8 @@ test-editor-panels:
 		$(OBJ_DIR)/tmp/editor_panels/worldmap \
 		$(OBJ_DIR)/tmp/editor_panels/maps/testworld \
 		$(OBJ_DIR)/tmp/editor_panels/maps/emptyworld \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/world/configs \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/edited/configs
+		$(OBJ_DIR)/tmp/editor_panels/scripts/areas/world/t \
+		$(OBJ_DIR)/tmp/editor_panels/scripts/areas/edited/t
 	for sq in m50_50 m50_51 m51_50 m27_83 m51_196; do \
 		cp $(EDITOR_TREE_MAPS)/$$sq.jm2 $(EDITOR_TREE_MAPS)/$$sq.jl2 \
 			$(OBJ_DIR)/tmp/editor_panels/maps/ ; done
@@ -85,10 +85,11 @@ test-editor-panels:
 	cp $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/underlay.pack \
 		$(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/overlay.pack $(OBJ_DIR)/tmp/editor_panels/pack/t/
 	cp -R $(EDITOR_CONTENT_DIR)/worldmap/areas $(OBJ_DIR)/tmp/editor_panels/worldmap/
-	# The fixture's revision is t (meta.ini): its generated spawns are t's.
-	# The revision's m50_50.spawn is the one its spawn.packsources names.
+	# The fixture's revision is t (meta.ini): its generated spawns are t's,
+	# in the generated spawns' folder of t (scripts/areas/world/t/). The
+	# revision's m50_50.spawn is the one its spawn.packsources names.
 	cp $(EDITOR_CONTENT_DIR)/$$(grep -m1 '/m50_50\.spawn$$' $(EDITOR_CONTENT_DIR)/pack/$(OSRS_REV)/spawn.packsources) \
-		$(OBJ_DIR)/tmp/editor_panels/server/scripts/t/areas/world/configs/
+		$(OBJ_DIR)/tmp/editor_panels/scripts/areas/world/t/
 	./$(OBJ_DIR)/editor_panels_test $(OBJ_DIR)/tmp/editor_panels
 
 EDITOR_TREE_TESTS += test-editor-panels

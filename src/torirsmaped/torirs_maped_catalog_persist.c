@@ -22,8 +22,8 @@
  *   - every section checksummed (cat_persist_sum), the section table and the
  *     header too, the file's length stated; every offset, count and index in
  *     it range-checked before anything is built from it;
- *   - the content root, its revision folders and the active world must be
- *     the ones the file was written for;
+ *   - the content root, its revision's pack and maps folders and the active
+ *     world must be the ones the file was written for;
  *   - written to a temporary file and renamed over the old one (a crash
  *     leaves the old index or a stray temporary file, never half of one);
  *   - the racy rule the packers use (docs/PACK_REVCONFIG.md, "What unchanged
@@ -44,8 +44,10 @@
 /** Bump when any cat_parse_* changes what it records for the same bytes, or
  *  the merge changes what it builds from the same contributions: a saved
  *  index from before is then rebuilt rather than trusted. */
-/* b: mtimes are the listing's full resolution on Windows (TRDir), were whole seconds. */
-#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-13b"
+/* b: mtimes are the listing's full resolution on Windows (TRDir), were whole seconds.
+ * 2026-12-16: the record, script and spawn sources are the files the world's
+ * lists name (the area, then the world), never a folder walked for them. */
+#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-16"
 #define CAT_PERSIST_FILE "index.bin"
 /** git's racy margin: whole-second file systems, 2 s on FAT/exFAT. */
 #define CAT_RACY_NS 2000000000LL
@@ -101,7 +103,6 @@ struct cat_disk_meta
     char content_dir[CAT_PATH_MAX];
     char pack_rel[CAT_PATH_MAX];
     char tree_maps[CAT_PATH_MAX];
-    char tree_configs[CAT_PATH_MAX];
     char world[64];
     uint64_t context_fp;
     int64_t saved_ns;
@@ -522,7 +523,6 @@ cat_persist_serialize(
     snprintf(meta->content_dir, sizeof(meta->content_dir), "%s", catalog->content_dir);
     snprintf(meta->pack_rel, sizeof(meta->pack_rel), "%s", catalog->pack_rel);
     snprintf(meta->tree_maps, sizeof(meta->tree_maps), "%s", g_cat_tree_maps);
-    snprintf(meta->tree_configs, sizeof(meta->tree_configs), "%s", g_cat_tree_configs);
     snprintf(meta->world, sizeof(meta->world), "%s", g_cat_world);
     meta->context_fp = catalog->context_fp;
     meta->saved_ns = now;
@@ -831,12 +831,11 @@ cat_persist_check(
     meta = (const struct cat_disk_meta*)CAT_SEC(CAT_SEC_META);
     if( !memchr(meta->content_dir, 0, sizeof(meta->content_dir)) || !memchr(meta->pack_rel, 0, sizeof(meta->pack_rel))
         || !memchr(meta->tree_maps, 0, sizeof(meta->tree_maps))
-        || !memchr(meta->tree_configs, 0, sizeof(meta->tree_configs)) || !memchr(meta->world, 0, sizeof(meta->world)) )
+        || !memchr(meta->world, 0, sizeof(meta->world)) )
         CAT_REJECT("its meta section is damaged");
     if( strcmp(meta->content_dir, catalog->content_dir) != 0 )
         CAT_REJECT("written for the content tree %s", meta->content_dir);
-    if( strcmp(meta->pack_rel, catalog->pack_rel) != 0 || strcmp(meta->tree_maps, g_cat_tree_maps) != 0
-        || strcmp(meta->tree_configs, g_cat_tree_configs) != 0 )
+    if( strcmp(meta->pack_rel, catalog->pack_rel) != 0 || strcmp(meta->tree_maps, g_cat_tree_maps) != 0 )
         CAT_REJECT("written for the tree's revision %s (now %s)", meta->pack_rel, catalog->pack_rel);
     if( strcmp(meta->world, g_cat_world) != 0 )
         CAT_REJECT("written for the world '%s' (now '%s')", meta->world, g_cat_world);

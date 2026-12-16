@@ -19,7 +19,7 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_changes.c agent/agent_verbs_revconfig
 # DISCARD; and the codec's reading of git status alone. Writes only under
 # $(OBJ_DIR)/tmp/revconfig_manage. Needs python3 and git.
 .PHONY: test-revconfig-manage
-test-revconfig-manage: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(INI_SRC) \
+test-revconfig-manage: TORIMEM_SRCS += editor/editor_alloc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(INI_SRC) \
 	editor/editor_areas.c editor/editor_cfg.c editor/editor_if.c editor/editor_palette.c editor/editor_scenes.c
 test-revconfig-manage:
 	mkdir -p $(OBJ_DIR)

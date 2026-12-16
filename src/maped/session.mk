@@ -13,7 +13,7 @@ SESSION_TEST_CFLAGS = $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG
 SESSION_TEST_SRCS = $(TORIMEM_SRCS) torirsmaped/torirs_maped_session.c \
 	editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
 	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
-	$(RSCACHE_DIR)/src/rscache_nameids.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c \
 	torirsmaped/test/session_test.c
 
 .PHONY: test-maped-session

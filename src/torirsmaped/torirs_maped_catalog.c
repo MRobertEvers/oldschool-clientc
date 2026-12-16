@@ -317,7 +317,7 @@ enum cat_job_phase
     /** Walking the roots, a slice at a time (cat_found marks what changed). */
     CAT_JOB_SCAN,
     /** The warm build only: the queue's sources (locs first, cat_warm_queue)
-     *  parsed -- a large configs/osrs243/all.<type> or overlay in byte slices -- and
+     *  parsed -- a large record file (a revision's dump all.<type>) in byte slices -- and
      *  each merged into the live index once it is whole, so a query answers
      *  from what is there. A sweep parses and merges in one step, since a
      *  record's refs index its sources' contributions and must not see half
@@ -340,6 +340,9 @@ struct cat_job_dir
 struct cat_job
 {
     enum cat_job_phase phase;
+    /** The next listed file to look at (cat_listed_one: `lists`, then
+     *  `scripts`), before the roots. */
+    int listed;
     /** The next root to open: k_cat_roots, then `storages`. */
     int root;
     int depth;
@@ -468,6 +471,12 @@ struct ToriRSMapEdCatalog
      *  rank (editor_records.h), taken by cat_world_note before every walk:
      *  a config record source is one of these and nothing else. */
     struct Editor_RecordsSnapshot lists;
+    /** The scripts and spawn files the open revconfig's script.packsources
+     *  and spawn.packsources name (.rs2 and .spawn lines), sorted, each once:
+     *  with `lists`, every file of the scripts tree a scan reads. Taken by
+     *  cat_world_note with it. */
+    char** scripts;
+    int script_count;
     int32_t* path_slots;
     int path_slot_count;
 
@@ -1260,9 +1269,8 @@ cat_parse_idname(
     (void)cat_parse_idname_at(src, text, size, &line, kind, prov, table, 0.0);
 }
 
-/** The active world whose own records the scan indexes (configs/<world>,
- *  Editor_AllocWorld's `world`), "" for none: set by cat_world_note before a
- *  scan, read by cat_classify_configs, whose signature is the walker's. */
+/** The active world (Editor_AllocWorld's `world`), "" for none: whose pack
+ *  files and id tables the scan reads. Set by cat_world_note before a scan. */
 static char g_cat_world[64];
 
 /**
@@ -1351,8 +1359,8 @@ cat_block_close(
 }
 
 /**
- * `[name]` blocks of `key=value` lines: the cache's configs/osrs243/all.<type> (only
- * whitelisted summary fields kept) and the server's overlays (`keep_all`).
+ * `[name]` blocks of `key=value` lines: a listed record file of base blocks
+ * (only whitelisted summary fields kept) and a server overlay (`keep_all`).
  * `default` values say nothing and are dropped; repeated multi slots and
  * per-kind repeated families (seq frames, enum vals, ...) are counted.
  *
@@ -1834,9 +1842,6 @@ cat_parse_spawn(
  * maps/ itself. Set once, by ToriRSMapEdCatalog_Create.
  */
 static char g_cat_tree_maps[CAT_PATH_MAX] = "maps";
-/* The tree's own records, configs/<rev> (RSCache_TreeConfigsDir's folder,
- * relative); empty when the tree names no revision. */
-static char g_cat_tree_configs[CAT_PATH_MAX];
 
 /** The folder storage `storage` is: "maps" is the tree's (g_cat_tree_maps). */
 static const char*
@@ -2472,7 +2477,7 @@ struct cat_named
 
 static struct cat_named g_cat_named[] = {
     { "interfaces", "3_interfaces", "", "", 0, 0, NULL, 0 },
-    { "scripts", "12_clientscripts", "", "", 0, 0, NULL, 0 },
+    { RSCACHE_TREE_CLIENTSCRIPTS, "12_clientscripts", "", "", 0, 0, NULL, 0 },
 };
 #define CAT_NAMED_COUNT ((int)(sizeof(g_cat_named) / sizeof(g_cat_named[0])))
 
@@ -2655,6 +2660,92 @@ cat_named_has(
 }
 
 static void
+cat_scripts_free(struct ToriRSMapEdCatalog* catalog)
+{
+    for( int i = 0; i < catalog->script_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), catalog->scripts[i]);
+    ToriMem_Free(ToriMem_Editor(), catalog->scripts);
+    catalog->scripts = NULL;
+    catalog->script_count = 0;
+}
+
+static int
+cat_scripts_cmp(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(char* const*)a, *(char* const*)b);
+}
+
+/** The .rs2 and .spawn files the open revconfig's script.packsources and
+ *  spawn.packsources name (the revconfig the record lists are read for:
+ *  the pack revconfig's name, else the tree's revision), into
+ *  catalog->scripts, sorted, each once. */
+static void
+cat_scripts_load(struct ToriRSMapEdCatalog* catalog)
+{
+    static const char* const lists[] = { "script.packsources", "spawn.packsources" };
+    char label[128] = "";
+    int cap = 0;
+
+    cat_scripts_free(catalog);
+    if( Editor_AllocPackRevconfig()[0] )
+        snprintf(label, sizeof(label), "%s", Editor_AllocPackRevconfigLabel());
+    else if( strncmp(catalog->pack_rel, "pack/", 5) == 0 )
+        snprintf(label, sizeof(label), "%s", catalog->pack_rel + 5);
+    if( !label[0] )
+        return;
+    for( int l = 0; l < 2; l++ )
+    {
+        char path[CAT_PATH_MAX * 2];
+        char line[CAT_PATH_MAX];
+        FILE* in;
+
+        snprintf(path, sizeof(path), "%s/pack/%s/%s", catalog->content_dir, label, lists[l]);
+        in = fopen(path, "rb");
+        if( !in )
+            continue;
+        while( fgets(line, sizeof(line), in) )
+        {
+            char* at = line;
+            size_t n;
+            const char* ext;
+
+            while( *at == ' ' || *at == '\t' )
+                at++;
+            n = strlen(at);
+            while( n > 0 && (at[n - 1] == '\n' || at[n - 1] == '\r' || at[n - 1] == ' ' || at[n - 1] == '\t') )
+                at[--n] = '\0';
+            if( n == 0 || at[0] == ';' || at[0] == '#' || at[0] == '/' )
+                continue;
+            ext = cat_ext(at);
+            if( strcmp(ext, "rs2") != 0 && strcmp(ext, "spawn") != 0 )
+                continue;
+            catalog->scripts = cat_grow(catalog->scripts, &cap, catalog->script_count + 1, sizeof(*catalog->scripts));
+            catalog->scripts[catalog->script_count] = ToriMem_Alloc(ToriMem_Editor(), n + 1);
+            assert(catalog->scripts[catalog->script_count]);
+            memcpy(catalog->scripts[catalog->script_count], at, n + 1);
+            catalog->script_count++;
+        }
+        fclose(in);
+    }
+    if( catalog->script_count > 1 )
+    {
+        int kept = 1;
+
+        qsort(catalog->scripts, (size_t)catalog->script_count, sizeof(*catalog->scripts), cat_scripts_cmp);
+        for( int i = 1; i < catalog->script_count; i++ )
+        {
+            if( strcmp(catalog->scripts[i], catalog->scripts[kept - 1]) == 0 )
+                ToriMem_Free(ToriMem_Editor(), catalog->scripts[i]);
+            else
+                catalog->scripts[kept++] = catalog->scripts[i];
+        }
+        catalog->script_count = kept;
+    }
+}
+
+static void
 cat_world_note(struct ToriRSMapEdCatalog* catalog)
 {
     char label[64];
@@ -2663,10 +2754,79 @@ cat_world_note(struct ToriRSMapEdCatalog* catalog)
      * not: the catalog reads it. */
     (void)Editor_AllocWorld(catalog->content_dir, g_cat_world, sizeof(g_cat_world), label, sizeof(label));
     cat_named_note(catalog);
-    /* The record files the lists name, as they stand now: the walk reads
-     * this copy (it may run on the warm thread). */
+    /* The files the lists name, as they stand now: the walk reads this copy
+     * (it may run on the warm thread). */
     Editor_RecordsSnapshotFree(&catalog->lists);
     Editor_RecordsSnapshotTake(catalog->content_dir, &catalog->lists);
+    cat_scripts_load(catalog);
+}
+
+/** Listed files a scan looks at: the record files, then the scripts and
+ *  spawn files. */
+static int
+cat_listed_count(const struct ToriRSMapEdCatalog* catalog)
+{
+    return catalog->lists.count + catalog->script_count;
+}
+
+/** The kind of source listed file `rel` is: a record file of the record
+ *  lists (`record` >= 0, its snapshot index) is CONFIG when it holds base
+ *  blocks, else OVERLAY, its kind its extension's; a listed script RS2, a
+ *  listed spawn file SPAWN. 0 for none of those. */
+static int
+cat_listed_kind(
+    const struct ToriRSMapEdCatalog* catalog,
+    const char* rel,
+    int record,
+    int* out_type,
+    int* out_kind)
+{
+    const char* ext = cat_ext(rel);
+
+    *out_kind = -1;
+    if( record >= 0 )
+    {
+        int const kind = cat_config_kind(ext, strlen(ext));
+
+        if( kind < 0 )
+            return 0;
+        *out_type = catalog->lists.bases[record] ? CAT_SRC_CONFIG : CAT_SRC_OVERLAY;
+        *out_kind = kind;
+        return 1;
+    }
+    if( strcmp(ext, "rs2") == 0 )
+        *out_type = CAT_SRC_RS2;
+    else if( strcmp(ext, "spawn") == 0 )
+        *out_type = CAT_SRC_SPAWN;
+    else
+        return 0;
+    return 1;
+}
+
+/** Look at the `i`th listed file (cat_listed_count): a source when it is
+ *  there. The lists name every file the world builds; no folder is walked
+ *  for them. */
+static void
+cat_listed_one(
+    struct ToriRSMapEdCatalog* catalog,
+    int i)
+{
+    int const record = i < catalog->lists.count ? i : -1;
+    const char* rel = record >= 0 ? catalog->lists.paths[i] : catalog->scripts[i - catalog->lists.count];
+    char full[CAT_PATH_MAX * 2];
+    int64_t size = 0;
+    int64_t mtime = 0;
+    int is_dir = 0;
+    int type = 0;
+    int kind = -1;
+
+    if( strlen(rel) >= CAT_PATH_MAX || !cat_listed_kind(catalog, rel, record, &type, &kind) )
+        return;
+    catalog->counters.stats++;
+    snprintf(full, sizeof(full), "%s/%s", catalog->content_dir, rel);
+    if( !TRDir_Stat(full, &size, &mtime, &is_dir) || is_dir )
+        return;
+    cat_found(catalog, rel, type, kind, mtime, size);
 }
 
 /*
@@ -2694,82 +2854,6 @@ cat_list_source(
         return 0;
     *type = catalog->lists.bases[at] ? CAT_SRC_CONFIG : CAT_SRC_OVERLAY;
     return 1;
-}
-
-static int
-cat_classify_configs(
-    const char* rel_dir,
-    const char* name,
-    int* out_type,
-    int* out_kind)
-{
-    const char* dot;
-    int kind;
-    if( !g_cat_tree_configs[0] || strcmp(rel_dir, g_cat_tree_configs) != 0 )
-    {
-        /* The active world's folder: a record per file, "<name>.<type>"
-         * (configs/torirs/thistle.loc). Every other revision's folder is
-         * not this tree's content. */
-        if( !g_cat_world[0] || strncmp(rel_dir, "configs/", 8) != 0 || strcmp(rel_dir + 8, g_cat_world) != 0 )
-            return 0;
-        dot = strrchr(name, '.');
-        if( !dot || dot == name )
-            return 0;
-        kind = cat_config_kind(dot + 1, strlen(dot + 1));
-        if( kind < 0 )
-            return 0;
-        *out_type = CAT_SRC_CONFIG;
-        *out_kind = kind;
-        return 1;
-    }
-    /* A record file by its extension, a source when a list names it
-     * (cat_list_source). The ids are the world's table (pack/<world>/). */
-    dot = strrchr(name, '.');
-    if( !dot || dot == name )
-        return 0;
-    kind = cat_config_kind(dot + 1, strlen(dot + 1));
-    if( kind < 0 )
-        return 0;
-    *out_type = CAT_SRC_CONFIG;
-    *out_kind = kind;
-    return 1;
-}
-
-static int
-cat_classify_scripts_tree(
-    const char* rel_dir,
-    const char* name,
-    int* out_type,
-    int* out_kind)
-{
-    const char* ext = cat_ext(name);
-    *out_kind = -1;
-    (void)rel_dir;
-    if( strcmp(ext, "rs2") == 0 )
-    {
-        *out_type = CAT_SRC_RS2;
-        return 1;
-    }
-    if( strcmp(ext, "spawn") == 0 )
-    {
-        *out_type = CAT_SRC_SPAWN;
-        return 1;
-    }
-    /* A record file is one by its extension wherever it sits under
-     * server/scripts: a feature keeps its records beside its scripts as
-     * often as in a configs/ folder (torirs/halloween2026/halloween2026_cast.npc,
-     * the osrs243 enchanted jewellery .varp files), and the packer reads the
-     * whole of every record root. */
-    {
-        int kind = cat_config_kind(ext, strlen(ext));
-        if( kind >= 0 )
-        {
-            *out_type = CAT_SRC_OVERLAY;
-            *out_kind = kind;
-            return 1;
-        }
-    }
-    return 0;
 }
 
 static int
@@ -2967,17 +3051,15 @@ struct cat_root
 
 static const struct cat_root k_cat_roots[] = {
     /* NULL: the tree's revision folder, pack/<rev> (catalog->pack_rel). There
-     * is no pack/ root. */
+     * is no pack/ root. The scripts, spawns and records are no root: the
+     * lists name them (cat_listed_one). */
     { NULL, 0, cat_classify_pack },
-    /* Recursive for the active world's configs/<world> (cat_classify_configs). */
-    { "configs", 1, cat_classify_configs },
-    { "server/scripts", 1, cat_classify_scripts_tree },
     { "npc_stats", 1, cat_classify_npc_stats },
     { "npc_combat", 1, cat_classify_npc_stats },
     /* Recursive, filtered to what the world's pack file names (cat_named):
      * a world's interfaces sit in every revision folder that first had them. */
     { "interfaces", 1, cat_classify_interfaces },
-    { "scripts", 1, cat_classify_cs2 },
+    { RSCACHE_TREE_CLIENTSCRIPTS, 1, cat_classify_cs2 },
     /* Recursive: 243's details.wma is worldmap/areas/<rev>/ (first seen), and
      * an area the editor writes (wma:<name>, editor_wma.h) is authored, not a
      * Jagex asset: a world's is worldmap/areas/<world>/ (torirs/thistle_den). */
@@ -3174,6 +3256,9 @@ cat_scan(
     cat_world_note(catalog);
 
     if( !maps_only )
+        for( int i = 0; i < cat_listed_count(catalog); i++ )
+            cat_listed_one(catalog, i);
+    if( !maps_only )
         for( int r = 0; r < CAT_ROOT_COUNT; r++ )
         {
             if( cat_root_rel(catalog, r)[0] )
@@ -3239,7 +3324,6 @@ cat_context_fingerprint(const struct ToriRSMapEdCatalog* catalog)
     fp = cat_fp_mix(fp, g_cat_world, strlen(g_cat_world) + 1);
     fp = cat_fp_mix(fp, catalog->pack_rel, strlen(catalog->pack_rel) + 1);
     fp = cat_fp_mix(fp, g_cat_tree_maps, strlen(g_cat_tree_maps) + 1);
-    fp = cat_fp_mix(fp, g_cat_tree_configs, strlen(g_cat_tree_configs) + 1);
     for( int k = 0; k < CAT_NAMED_COUNT; k++ )
     {
         const struct cat_named* named = &g_cat_named[k];
@@ -4056,7 +4140,6 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
     snprintf(catalog->content_dir, sizeof(catalog->content_dir), "%s", content_dir);
     {
         char rev[128];
-        char tree_configs[CAT_PATH_MAX] = "";
         char tree_maps[CAT_PATH_MAX] = "maps";
 
         if( RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
@@ -4065,7 +4148,6 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
             struct stat st;
 
             snprintf(catalog->pack_rel, sizeof(catalog->pack_rel), "pack/%s", rev);
-            snprintf(tree_configs, sizeof(tree_configs), "configs/%s", rev);
             snprintf(full, sizeof(full), "%s/maps/%s", content_dir, rev);
             if( stat(full, &st) == 0 && S_ISDIR(st.st_mode) )
                 snprintf(tree_maps, sizeof(tree_maps), "maps/%s", rev);
@@ -4076,8 +4158,6 @@ ToriRSMapEdCatalog_Create(const char* content_dir)
         /* Written only when they move: the verify build's catalog is made on
          * a worker thread over the same tree while the served one reads
          * them (torirs_maped_catalog_persist.c). */
-        if( strcmp(g_cat_tree_configs, tree_configs) != 0 )
-            snprintf(g_cat_tree_configs, sizeof(g_cat_tree_configs), "%s", tree_configs);
         if( strcmp(g_cat_tree_maps, tree_maps) != 0 )
             snprintf(g_cat_tree_maps, sizeof(g_cat_tree_maps), "%s", tree_maps);
     }
@@ -4112,6 +4192,7 @@ ToriRSMapEdCatalog_Free(struct ToriRSMapEdCatalog* catalog)
     ToriMem_Free(ToriMem_Editor(), catalog->held.hits);
     ToriMem_Free(ToriMem_Editor(), catalog->kind_records);
     Editor_RecordsSnapshotFree(&catalog->lists);
+    cat_scripts_free(catalog);
     for( int i = 0; i < catalog->source_count; i++ )
         cat_source_free(&catalog->sources[i]);
     for( int i = 0; i < catalog->storage_count; i++ )
@@ -4667,7 +4748,7 @@ cat_warm_queue(struct ToriRSMapEdCatalog* catalog)
     catalog->revision++;
 }
 
-/** A configs/osrs243/all.<type>, its .compack or an overlay at least this big is
+/** A record file, a .compack or an overlay at least this big is
  *  parsed in parts, so the slice's deadline holds inside it. */
 #define CAT_PART_MIN_BYTES (64 * 1024)
 
@@ -4682,7 +4763,7 @@ cat_warm_parted(
 }
 
 /**
- * One part of a large configs/osrs243/all.<type>, .compack or overlay: at most
+ * One part of a large record file, .compack or overlay: at most
  * `slice_bytes` from where the last part stopped, cut before the last `[`
  * header in it (a compack: after the last whole line) so nothing spans two
  * parts (a block longer than the window widens it), and stopped at the
@@ -4902,6 +4983,7 @@ cat_job_begin(struct ToriRSMapEdCatalog* catalog)
         catalog->persist.validate_started_ms = cat_now_ms();
     }
     memset(&job->stats, 0, sizeof(job->stats));
+    job->listed = 0;
     job->root = 0;
     job->depth = 0;
     job->parse_at = 0;
@@ -4951,6 +5033,11 @@ cat_job_step(
             {
                 job->stats.scan_ms += cat_now_ms() - t0;
                 return 0;
+            }
+            if( job->depth == 0 && job->listed < cat_listed_count(catalog) )
+            {
+                cat_listed_one(catalog, job->listed++);
+                continue;
             }
             if( job->depth == 0 )
             {
@@ -5362,6 +5449,17 @@ cat_classify_path(
     if( name[0] == '\0' || name[0] == '.' )
         return 0;
     snprintf(rel_dir, sizeof(rel_dir), "%.*s", (int)(slash - rel), rel);
+    /* A file the lists name (cat_listed_one), wherever it is. */
+    {
+        int const record = Editor_RecordsSnapshotFind(&catalog->lists, rel);
+        const char* probe = rel;
+
+        if( record >= 0
+            || (catalog->script_count > 0
+                && bsearch(&probe, catalog->scripts, (size_t)catalog->script_count, sizeof(*catalog->scripts),
+                       cat_scripts_cmp)) )
+            return cat_listed_kind(catalog, rel, record, out_type, out_kind);
+    }
     for( int r = 0; r < CAT_ROOT_COUNT; r++ )
     {
         const char* root_rel = cat_root_rel(catalog, r);
@@ -5914,13 +6012,12 @@ ToriRSMapEdCatalog_RecordOverlays(
         const struct cat_source* src = &catalog->sources[catalog->refs[r].source];
         int known = 0;
 
-        if( src->type != CAT_SRC_OVERLAY || strncmp(src->path, "server/scripts/", 15) != 0
-            || strlen(src->path + 15) >= TORIRSMAPED_CATALOG_OVERLAY_MAX )
+        if( src->type != CAT_SRC_OVERLAY || strlen(src->path) >= TORIRSMAPED_CATALOG_OVERLAY_MAX )
             continue;
         for( int i = 0; i < count && !known; i++ )
-            known = strcmp(out[i], src->path + 15) == 0;
+            known = strcmp(out[i], src->path) == 0;
         if( !known )
-            snprintf(out[count++], TORIRSMAPED_CATALOG_OVERLAY_MAX, "%s", src->path + 15);
+            snprintf(out[count++], TORIRSMAPED_CATALOG_OVERLAY_MAX, "%s", src->path);
     }
     return count;
 }

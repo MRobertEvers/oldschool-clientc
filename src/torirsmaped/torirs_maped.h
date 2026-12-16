@@ -369,8 +369,8 @@ enum ToriRSMapEdCapability
      *  instance with. The live link's CTL_FACT_HELLO (torirs_maped_live.h)
      *  carries no capability word, so this is STATED, not asked: set when the
      *  session's game server is the one this server starts (this tree's
-     *  torirsserver, whose script engine has the commands) over a content
-     *  tree that has general/scripts/misc/map_instance_procs.rs2
+     *  torirsserver, whose script engine has the commands) for a world
+     *  whose script list names map_instance_procs.rs2
      *  (ToriRSMapEd_SetupTakesMapInstances). Clear for a server that starts no
      *  server of its own, or whose content lacks the procs: the instance
      *  dialog's "runtime map instance" chip is then disabled and says so. */

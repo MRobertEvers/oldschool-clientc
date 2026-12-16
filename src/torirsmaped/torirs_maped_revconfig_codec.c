@@ -44,21 +44,18 @@ ToriRSMapEdRc_GroupOf(
     /* The repository's half is the client revconfig, which names the pack. */
     if( repo == TORIRSMAPED_RC_REPO_MAIN )
         return TORIRSMAPED_RC_GROUP_PACK;
-    if( strncmp(path, "pack/", 5) == 0 )
+    /* A world's pack files and its tables (configs/<world>/: .bin, .order,
+     * .memberpack) are what its build packs from. */
+    if( strncmp(path, "pack/", 5) == 0 || strncmp(path, "configs/", 8) == 0 )
         return TORIRSMAPED_RC_GROUP_PACK;
-    {
-        /* A folder's marker (.revision) is no record. */
-        const char* base = strrchr(path, '/');
-        if( (base ? base[1] : path[0]) == '.' )
-            return TORIRSMAPED_RC_GROUP_OTHER;
-    }
     if( strncmp(path, "maps/", 5) == 0 )
         return TORIRSMAPED_RC_GROUP_MAPS;
     if( rc_ends_with(path, ".spawn") )
         return TORIRSMAPED_RC_GROUP_SPAWNS;
     if( rc_ends_with(path, ".rs2") )
         return TORIRSMAPED_RC_GROUP_SCRIPTS;
-    if( strncmp(path, "configs/", 8) == 0 || strncmp(path, "server/scripts/", 15) == 0 )
+    /* The records, constants and the rest of a feature's files. */
+    if( strncmp(path, EDITOR_WORLDFILE_SCRIPTS, strlen(EDITOR_WORLDFILE_SCRIPTS)) == 0 )
         return TORIRSMAPED_RC_GROUP_CONFIGS;
     return TORIRSMAPED_RC_GROUP_OTHER;
 }
@@ -66,14 +63,16 @@ ToriRSMapEdRc_GroupOf(
 int
 ToriRSMapEdRc_PathIsWorlds(
     const char* path,
-    const char* world)
+    const char* world,
+    const struct Editor_WorldFileWorlds* worlds)
 {
     assert(path);
     assert(world);
     assert(world[0]);
+    assert(worlds);
     /* Whose place a path is in is the one path rule's (editor_worldfile.h):
      * no other layout is known here. */
-    return Editor_WorldFileInPlace(path, world);
+    return Editor_WorldFileInPlace(path, world, worlds);
 }
 
 /* ---- payloads ------------------------------------------------------------- */
@@ -338,6 +337,7 @@ ToriRSMapEdRc_ParseStatus(
     size_t length,
     uint32_t repo,
     const char* world,
+    const struct Editor_WorldFileWorlds* worlds,
     const char* prefix,
     struct ToriRSMapEdRcChanges* out)
 {
@@ -345,6 +345,7 @@ ToriRSMapEdRc_ParseStatus(
     size_t const prefix_length = prefix ? strlen(prefix) : 0;
 
     assert(world);
+    assert(worlds);
     assert(out);
     if( length == 0 )
         return;
@@ -362,7 +363,7 @@ ToriRSMapEdRc_ParseStatus(
         if( n >= 4 && record[2] == ' ' && strncmp(record + 3, prefix ? prefix : "", prefix_length) == 0 )
         {
             const char* path = record + 3 + prefix_length;
-            int const keep = repo == TORIRSMAPED_RC_REPO_MAIN || ToriRSMapEdRc_PathIsWorlds(path, world);
+            int const keep = repo == TORIRSMAPED_RC_REPO_MAIN || ToriRSMapEdRc_PathIsWorlds(path, world, worlds);
             if( keep && strlen(path) < TORIRSMAPED_RC_PATH_MAX )
             {
                 if( out->count < TORIRSMAPED_RC_CHANGES_MAX )

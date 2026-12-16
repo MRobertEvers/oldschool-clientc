@@ -448,7 +448,7 @@ record_body(
     uint32_t done,
     uint32_t total)
 {
-    static const char* const paths[] = { "configs/osrs243/all.obj", "server/scripts/torirs/shop/configs/shop.obj" };
+    static const char* const paths[] = { "scripts/shop/osrs243/shop.obj", "scripts/shop/torirs/shop.obj" };
     struct ToriRSMapEdBuf buf;
     uint32_t length;
 
@@ -537,7 +537,7 @@ test_record_during_warm_build(
         {
             whole = 1;
             CHECK(status == EDITOR_HOST_OK, "record: the last answer is OK");
-            CHECK(record.source_count == 2 && strcmp(record.sources[1].path, "server/scripts/torirs/shop/configs/shop.obj") == 0,
+            CHECK(record.source_count == 2 && strcmp(record.sources[1].path, "scripts/shop/torirs/shop.obj") == 0,
                 "record: with every layer (the cache block and the overlay)");
             CHECK(record.field_count == 1 && strcmp(record.fields[0].key, "cost") == 0, "record: and its fields");
         }
@@ -879,7 +879,7 @@ test_uses_begin_take(
     ToriRSMapEd_PutU32(&buf, 10);
     ToriRSMapEd_PutU32(&buf, 1);
     ToriRSMapEd_PutU32(&buf, 1);
-    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/shop/shop.rs2");
+    ToriRSMapEd_PutString(&buf, "scripts/shop/torirs/shop.rs2");
     ToriRSMapEd_PutU32(&buf, 12);
     ToriRSMapEd_PutU32(&buf, 1);
     ToriRSMapEd_PutString(&buf, "inv_add(inv, thistle_tea, 1);");
@@ -915,13 +915,13 @@ test_files_ask(
     memset(&host, 0, sizeof(host));
     CHECK(Editor_HostOpenMapEdTcpBegin(&host, port, TORIRSMAPED_ROLE_GENERIC, 0) == 1, "files: connect begins");
     server = srv_accept_hello(&host, listener, TORIRSMAPED_CAP_FILES);
-    CHECK(Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list) == 0, "files: a listing is pending");
-    CHECK(Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data) == 0, "files: a read too");
+    CHECK(Editor_HostMapEdAskFileList(&host, "scripts/shop/torirs", &status, &list) == 0, "files: a listing is pending");
+    CHECK(Editor_HostMapEdAskFileRead(&host, "scripts/shop/torirs/a.rs2", &status, &data) == 0, "files: a read too");
     CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_LIST, "files: FILE_LIST is 110 on the wire");
     CHECK(srv_read_request(server) == TORIRSMAPED_REQ_FILE_READ, "files: FILE_READ is 111");
     memset(&buf, 0, sizeof(buf));
     ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
-    ToriRSMapEd_PutString(&buf, "server/scripts/torirs");
+    ToriRSMapEd_PutString(&buf, "scripts/shop/torirs");
     ToriRSMapEd_PutU32(&buf, 0);
     ToriRSMapEd_PutU32(&buf, 2);
     ToriRSMapEd_PutString(&buf, "a.rs2");
@@ -935,7 +935,7 @@ test_files_ask(
     ToriRSMapEd_BufFree(&buf);
     memset(&buf, 0, sizeof(buf));
     ToriRSMapEd_PutU32(&buf, EDITOR_HOST_OK);
-    ToriRSMapEd_PutString(&buf, "server/scripts/torirs/a.rs2");
+    ToriRSMapEd_PutString(&buf, "scripts/shop/torirs/a.rs2");
     ToriRSMapEd_PutU32(&buf, 9);
     ToriRSMapEd_PutU32(&buf, 0);
     ToriRSMapEd_PutU32(&buf, 9);
@@ -945,7 +945,7 @@ test_files_ask(
     ToriRSMapEd_BufFree(&buf);
     for( int i = 0; i < 200 && !got; i++ )
     {
-        got = Editor_HostMapEdAskFileList(&host, "server/scripts/torirs", &status, &list);
+        got = Editor_HostMapEdAskFileList(&host, "scripts/shop/torirs", &status, &list);
         if( !got )
             sleep_ms(5);
     }
@@ -955,7 +955,7 @@ test_files_ask(
     got = 0;
     for( int i = 0; i < 200 && !got; i++ )
     {
-        got = Editor_HostMapEdAskFileRead(&host, "server/scripts/torirs/a.rs2", &status, &data);
+        got = Editor_HostMapEdAskFileRead(&host, "scripts/shop/torirs/a.rs2", &status, &data);
         if( !got )
             sleep_ms(5);
     }
@@ -1057,7 +1057,7 @@ test_outside_changed(
     ToriRSMapEd_PutU32(&fact, 5);
     ToriRSMapEd_PutU32(&fact, 2);
     ToriRSMapEd_PutU32(&fact, 1);
-    ToriRSMapEd_PutString(&fact, "configs/torirs/thistle_den.obj");
+    ToriRSMapEd_PutString(&fact, "scripts/quests/quest_thistlewick/torirs/thistle_den.obj");
     ToriRSMapEd_PutU32(&fact, 2);
     ToriRSMapEd_PutU32(&fact, EDITOR_DOC_CFG);
     ToriRSMapEd_PutString(&fact, "obj:thistle_tea");
@@ -1094,7 +1094,7 @@ test_outside_changed(
 
     /* What it named, once. */
     CHECK(Editor_HostMapEdOutsideTake(&host, &outside) == 1 && outside.facts == 1 && outside.path_total == 1
-              && outside.path_count == 1 && strcmp(outside.paths[0], "configs/torirs/thistle_den.obj") == 0,
+              && outside.path_count == 1 && strcmp(outside.paths[0], "scripts/quests/quest_thistlewick/torirs/thistle_den.obj") == 0,
         "outside: the path named");
     CHECK(outside.catalog_revision == 5 && outside.links_revision == 2, "outside: the revisions");
     CHECK(outside.doc_count == 2 && outside.docs[0].state == 0 && strcmp(outside.docs[0].key, "obj:thistle_tea") == 0
@@ -1281,10 +1281,10 @@ test_world_and_links(
         Editor_HostMapEdRequestRelease(&host, stale);
         CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: the server read the first question");
         CHECK(srv_read_request(server) == TORIRSMAPED_REQ_LINKS, "links: and the second");
-        length = links_body(body, "server/scripts/torirs/old.rs2", 1);
+        length = links_body(body, "scripts/general/torirs/old.rs2", 1);
         srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
         length = links_body(body,
-            "server/scripts/torirs/thistle/quest_thistlewick/scripts/quest_thistlewick.rs2", 34);
+            "scripts/quests/quest_thistlewick/torirs/quest_thistlewick.rs2", 34);
         srv_write(server, frame, frame_bytes(frame, TORIRSMAPED_FACT_LINKS, body, length));
         CHECK(pump_until(&host, fresh) == EDITOR_HOST_REQUEST_DONE, "links: the second answer arrives");
         CHECK(Editor_HostMapEdRequestsInFlight(&host) == 0, "links: the dropped one's answer was read and thrown away");

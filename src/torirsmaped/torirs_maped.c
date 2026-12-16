@@ -999,11 +999,10 @@ square_move_to_world(
 /**
  * Whether saving a document of `kind` keyed `key` would change the CLIENT
  * cache of a labelled revision (Editor_AllocWorld FROZEN: a pack revconfig
- * named ^osrs[0-9]+$, osrs243 and osrs1 -- osrs1 although configs/osrs1 has a
- * `.revision`), whose client half is its cache: a map square, an interface,
- * or a record's client section -- its base block (a CFG key with no
- * "@overlay": save_frozen_server_only lets one through whose client lines do
- * not move) or the revision folder's own file ("@world:", configs/osrs1/).
+ * named ^osrs[0-9]+$, osrs243 and osrs1), whose client half is its cache: a
+ * map square, an interface, or a record's client section -- its base block (a
+ * CFG key with no "@overlay": save_frozen_server_only lets one through whose
+ * client lines do not move) or the world's own new record ("@world:").
  * Server-only documents -- an overlay, a script, a name table, a spawn file
  * -- are saved on any revision. `label` gets the revision's name when it is
  * refused.
@@ -2370,7 +2369,7 @@ save_as_overlay_plan(
             doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
         if( !doc || doc->length > 0 )
         {
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its overlay server/scripts/%s %s, so the copy has "
+            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its overlay %s %s, so the copy has "
                           "the cache block only\n", type, name, new_name, path,
                 doc ? "already holds a block of that name" : "cannot be opened (too long a name?)");
             ToriMem_Free(ToriMem_Editor(), overlays);
@@ -2572,8 +2571,8 @@ handle_save_as(
      * into the copy's own. Planned before anything applies, so the step is
      * whole or absent. */
     {
-        /* In the server folder of the world the copy is made in, the one it
-         * compiles (Editor_HostServerRoot), never the bare server/scripts. */
+        /* In the place of the world the copy is made in, the one it
+         * compiles (Editor_HostServerRoot). */
         char root[EDITOR_HOST_SERVER_ROOT_MAX];
         if( Editor_HostServerRoot(maped->content_dir, root, sizeof(root)) )
             overlay_count = save_as_overlay_plan(maped, type, name, result.name, root, &overlay_commands);

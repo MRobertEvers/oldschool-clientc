@@ -47,12 +47,14 @@
  *
  *   Records. Locs are placed by id and spawns by name, and ids and records are
  *   per world. For every record the chunk uses, the source's name and content
- *   (a hash of every [name] block of that type under the world's [sources]
- *   configs roots) is compared with the target's:
+ *   (a hash of every [name] block of that type in the files the world's list
+ *   of the type names) is compared with the target's:
  *     same name, same content    nothing to decide (a loc id is remapped when
  *                                the two worlds number it differently);
  *     MISSING in the target      COPY (the record's blocks become the target
- *                                world's own file configs/<world>/<name>.<type>
+ *                                world's own record file (editor_alloc.h
+ *                                Editor_AllocRecordKey: its place,
+ *                                editor_worldfile.h EDITOR_WORLDFILE_RECORD)
  *                                with a pinned id in pack/<world>/<type>.pack,
  *                                placements remapped to it) or SKIP (its
  *                                placements are left out);
@@ -196,8 +198,6 @@ enum
     TORIRSMAPED_IMPORT_TEXT_MAX = 200,
     TORIRSMAPED_IMPORT_SENTENCE_MAX = 400,
     TORIRSMAPED_IMPORT_WORLDS_MAX = 32,
-    /** Server sections of one record a COPY carries at most. */
-    TORIRSMAPED_IMPORT_SERVER_LAYERS = 6,
 };
 
 struct ToriRSMapEdImportRecordChoice
@@ -410,18 +410,14 @@ struct ToriRSMapEdImportRecord
     int64_t source_id;
     /** -1 when the target has no record of this name. */
     int64_t target_id;
-    /** FNV-1a of every [name] block of the type under the world's configs
-     *  roots (CR dropped, blank lines dropped); 0 when none was found. */
+    /** FNV-1a of every [name] block of the type in the files the world's list
+     *  of the type names (CR dropped, blank lines dropped); 0 when none was
+     *  found. */
     uint32_t source_hash;
     uint32_t target_hash;
-    /** The source's blocks, joined (owned; NULL when none): what COPY writes. */
+    /** The source's blocks, joined (owned; NULL when none): what COPY writes,
+     *  the whole record, as the target world's own. */
     char* source_text;
-    /** The source's SERVER sections, one per file under server/scripts that
-     *  states a block for it (`server_paths` relative to server/scripts,
-     *  `server_texts` owned): what a COPY writes as the target's own overlay. */
-    int server_count;
-    char server_paths[TORIRSMAPED_IMPORT_SERVER_LAYERS][200];
-    char* server_texts[TORIRSMAPED_IMPORT_SERVER_LAYERS];
     /** width= / length= of the source record (1 when unstated). */
     int width;
     int length;
@@ -432,12 +428,12 @@ struct ToriRSMapEdImportRecord
     int64_t copied_id;
 };
 
-/** Free a record's owned texts (source_text, server_texts). */
+/** Free a record's owned text (source_text). */
 void
 ToriRSMapEdImport_RecordFree(struct ToriRSMapEdImportRecord* record);
 
 /** Hash and collect the [name] blocks of `type` for every record in
- *  `records` (count of them) under `world`'s configs roots: the source half
+ *  `records` (count of them) in the files `world`'s lists name: the source half
  *  (`source` 1: source_hash, source_text, width, length) or the target half. */
 void
 ToriRSMapEdImport_RecordsRead(
@@ -469,9 +465,10 @@ ToriRSMapEdImport_SpawnsFree(struct ToriRSMapEdImportSpawns* spawns);
 
 /** Every spawn row (not suppression rows) the files the world's
  *  spawn.packsources names place inside [x0, x1) x [z0, z1) on the levels of `levels`, suppressions of the
- *  world's edited files applied. `skip_dir` (may be NULL): a folder under
- *  the content root that is not read (the target's own edited folder, whose
- *  rows come from the open documents instead). */
+ *  world's edited files applied. `skip_world` (may be NULL): the world whose
+ *  edited spawn files (editor_worldfile.h EDITOR_WORLDFILE_SPAWN) are not
+ *  read (the target's own, whose rows come from the open documents
+ *  instead). */
 void
 ToriRSMapEdImport_SpawnsRead(
     const char* content_dir,
@@ -481,7 +478,7 @@ ToriRSMapEdImport_SpawnsRead(
     int x1,
     int z1,
     uint32_t levels,
-    const char* skip_dir,
+    const char* skip_world,
     struct ToriRSMapEdImportSpawns* out);
 
 /** A square of either side, as the planner reads it: NULL when the world has

@@ -3649,20 +3649,36 @@ live_path_absolute(const char* path)
 int
 ToriRSMapEd_SetupTakesMapInstances(const struct ToriRSMapEdSessionSetup* setup)
 {
-    char procs[TORIRSMAPED_SETUP_PATH_MAX + 96];
+    char list[TORIRSMAPED_SETUP_PATH_MAX + 96];
+    char line[1024];
+    const char* name;
+    size_t const want = strlen("/" TORIRSMAPED_MAP_INSTANCE_PROCS);
     FILE* file;
+    int found = 0;
 
     assert(setup);
     /* A session with no game server of its own to start: whatever answers on
      * its port is somebody else's, and the link cannot ask it. */
     if( !setup->server_bin[0] )
         return 0;
-    snprintf(procs, sizeof(procs), "%s/server/scripts/" TORIRSMAPED_MAP_INSTANCE_PROCS, setup->content_dir);
-    file = fopen(procs, "rb");
+    /* The procs are the world's when its script list names them (the pair's
+     * own list, pack/<name>/script.packsources): wherever the file is. */
+    name = ToriRSMapEd_PairName(setup);
+    snprintf(list, sizeof(list), "%s/pack/%s/script.packsources", setup->content_dir, name);
+    file = fopen(list, "rb");
     if( !file )
         return 0;
+    while( !found && fgets(line, sizeof(line), file) )
+    {
+        size_t n = strlen(line);
+
+        while( n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r' || line[n - 1] == ' ' || line[n - 1] == '\t') )
+            line[--n] = '\0';
+        found = n > want && line[0] != '/' && line[0] != ';' && line[0] != '#'
+                && strcmp(line + n - want, "/" TORIRSMAPED_MAP_INSTANCE_PROCS) == 0;
+    }
     fclose(file);
-    return 1;
+    return found;
 }
 
 int
