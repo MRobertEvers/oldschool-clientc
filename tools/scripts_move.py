@@ -91,6 +91,7 @@ TOP = [
 # scripts' seqs, spotanims, objs and locs, and those records' own (39: 3 npcs,
 # 15 seqs, 14 objs, 7 spotanims). One both bosses use, or neither, stays.
 TD = "scripts/bosses/boss_tormented_demons/torirs_extras/rs2012_tormented_demons."
+REMAP_MARKER = "// rs2012-material-ledger-remapped-v1"
 SPLITS = [
     ("configs/torirs_extras/rs2012.npc", r"rs2012_tormented_demon_(magic|melee|ranged)$", TD + "npc"),
     ("configs/torirs_extras/rs2012.spotanim", r"rs2012_td_", TD + "spotanim"),
@@ -135,6 +136,20 @@ class Tree:
             got = layout.split(f, self.worlds)
             if got:
                 self.features[got[1]].add(got[0])
+        self._index()
+        # The features as the moved tree spells them are features too: a
+        # mention a plan of the moved tree would read (`server/scripts/osrs1/
+        # gameframe`, a folder with no scripts/ or configs/ in it; a feature
+        # only another world has) is read the same way now, so a second plan
+        # finds nothing.
+        for f in self.files:
+            got = self.new_path(f) if f.startswith(("server/", "configs/")) else None
+            got = got and layout.split(got, self.worlds)
+            if got:
+                self.features[got[1]].add(got[0])
+        self._index()
+
+    def _index(self):
         self.any_feature = set().union(*self.features.values()) if self.features else set()
         self.leaf = collections.defaultdict(set)
         for f in self.any_feature:
@@ -249,6 +264,9 @@ SEG = r"(?:[A-Za-z0-9_.+~\-]|<[^<>\n/]{1,40}>|\*)"
 TOKEN = re.compile(r"(?:%s+/)+%s*" % (SEG, SEG))
 OTHER_TREE = re.compile(r"osrs2\d\d-content/|LostCity[\w-]*/|lostcity/|content/scripts/|2004scape|rsmod/|2009scape", re.I)
 PLACEHOLDER = re.compile(r"^(<.*>|\*)$")
+# A placeholder that stands for a world or revision: `<rev>`, `<new rev>`,
+# `<world>`, `<w>`, `<new>`. `<feature>`, `<p>`, `*` stand for other things.
+WORLD_PLACEHOLDER = re.compile(r"^<(?:[^<>]*\b(?:rev|revision|world)\b[^<>]*|w|new)>$")
 BUILD_OUT = re.compile(r"^server/scripts/(?:(osrs1)/build|build(?:_(\w+|<[^>]*>|\*))?)(?=/|$)")
 DOTS = re.compile(r"[.]+$")
 COMMENT_LINE = re.compile(r"^\s*(//|/\*|\*|#|;)")
@@ -312,14 +330,18 @@ class Rewriter:
         parts = body.split("/")
         if parts[0] == "configs" and len(parts) > 2 and body in self.moved:
             return self.moved[body]
-        if parts[0] == "scripts" and len(parts) > 1 and (parts[1] in self.worlds or PLACEHOLDER.match(parts[1])):
+        if parts[0] == "scripts" and len(parts) > 1 and (parts[1] in self.worlds or WORLD_PLACEHOLDER.match(parts[1])):
+            # `scripts/<world>/...`: the old clientscript folder. Not when a
+            # world follows: `scripts/<feature>/<world>` is the new layout.
+            if len(parts) > 2 and (parts[2] in self.worlds or WORLD_PLACEHOLDER.match(parts[2])):
+                return None
             after = "/".join(parts[2:])
             if len(parts) > 3 and any(x in KINDS for x in parts[3:-1]):
                 got = self._world_path(parts[1], after)
                 if got:
                     return got
-            if len(parts) <= 3 and not parts[1].startswith("<area"):
-                return "%s/%s/%s" % (layout.CLIENTSCRIPTS, parts[1], after)
+            if len(parts) <= 3:
+                return "/".join([layout.CLIENTSCRIPTS] + parts[1:])
             return None
         if parts[0] in self.worlds and len(parts) > 2:
             after = "/".join(parts[1:])
@@ -446,11 +468,20 @@ def text_files(top, skip):
     """The text files below `top` (git's own list when it is a checkout)."""
     names = None
     try:
-        got = subprocess.run(["git", "-C", top, "ls-files", "-co", "--exclude-standard", "-z"],
-                             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-        if got.returncode == 0:
-            names = sorted(set(got.stdout.decode("utf-8", "surrogateescape").split("\0")))
-    except OSError:
+        # git's list, unless `top` is a folder git ignores (a test's temp
+        # folder in a checkout's build directory): there it lists nothing
+        root = subprocess.run(["git", "-C", top, "rev-parse", "--show-toplevel"],
+                              stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        rel = os.path.relpath(top, root.stdout.decode().strip()) if root.returncode == 0 else None
+        ignored = rel not in (None, ".") and subprocess.run(
+            ["git", "-C", root.stdout.decode().strip(), "check-ignore", "-q", rel.replace(os.sep, "/")],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+        if root.returncode == 0 and not ignored:
+            got = subprocess.run(["git", "-C", top, "ls-files", "-co", "--exclude-standard", "-z"],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+            if got.returncode == 0:
+                names = sorted(set(got.stdout.decode("utf-8", "surrogateescape").split("\0")))
+    except (OSError, ValueError):   # no git; a folder on another drive than its checkout
         pass
     if names is None:
         names = []
@@ -486,7 +517,33 @@ def content_skip(f):
     return f.startswith(("port/", "models/", "sprites/", "maps/", "interfaces/"))
 
 
+def crlf_files(args):
+    """The files the tool takes apart line by line (the lists, the records it
+    splits or joins, the organize tables) that end their lines in CRLF. A
+    Windows checkout with core.autocrlf has them; the tool writes LF, so it
+    refuses such a tree rather than leave it with mixed line ends."""
+    want = []
+    for dp, dn, fn in os.walk(os.path.join(args.content, "pack")):
+        want += [os.path.join(dp, f) for f in fn if f.endswith(".packsources")]
+    want += [os.path.join(args.content, o) for o, pat, n in SPLITS] + \
+        [os.path.join(args.content, x) for k, v in JOINS.items() for x in (k, v)]
+    if args.repo:
+        for dp, dn, fn in os.walk(os.path.join(args.repo, "tools/organize_data")):
+            want += [os.path.join(dp, f) for f in fn if f.endswith(".tsv")]
+    out = []
+    for p in want:
+        if os.path.isfile(p):
+            with open(p, "rb") as f:
+                if b"\r\n" in f.read():
+                    out.append(p)
+    return out
+
+
 def make_plan(args):
+    crlf = crlf_files(args)
+    if crlf:
+        sys.exit("scripts_move: %d file(s) end lines in CRLF (a Windows checkout?), e.g. %s: run it on an LF "
+                 "checkout (WSL) of both repositories" % (len(crlf), crlf[0]))
     tree = Tree(args.content)
     moved, problems, kinds = {}, [], {}
     for f in tree.files:
@@ -512,8 +569,10 @@ def make_plan(args):
             joins[other] = into
         elif len(olds) > 1:
             problems.append("%s: %d files would take this path: %s" % (new, len(olds), ", ".join(olds)))
+    # a split runs when its file is there and moves and one of its records
+    # matches: the same test split_records makes, record name by record name
     splits = [(o, pat, n) for o, pat, n in SPLITS if o in moved and
-              re.search(r"^\[%s" % pat, read(os.path.join(args.content, o)), re.M)]
+              any(re.match(pat, x) for x in record_names(read(os.path.join(args.content, o))))]
     for o, pat, n in splits:
         if n.lower() in taken:
             problems.append("%s: the records split from %s would go to a file that exists" % (n, o))
@@ -738,8 +797,17 @@ def apply(args):
         os.rename(s, d)
     for old, pat, new in splits:
         path = os.path.join(c, moved[old])
-        kept, taken = split_records(read(path), pat)
+        was = read(path)
+        kept, taken = split_records(was, pat)
+        assert record_names(taken), "%s: no record matches %s" % (old, pat)
+        assert not record_names(kept) & record_names(taken), "%s: a record in both halves" % old
+        assert record_names(kept) | record_names(taken) == record_names(was), "%s: a record lost" % old
         write(path, kept)
+        # the material bake's marker says the file's retex rows are already
+        # remapped (src/engine/proctex/test/rs2012_material_bake.c): true of
+        # the records taken out too, and a file without it is remapped again
+        if was.startswith(REMAP_MARKER + "\n"):
+            taken = REMAP_MARKER + "\n" + taken
         write(os.path.join(c, new), taken)
     # 3. the folders that are empty now
     for top in ("server", "scripts", "configs"):
