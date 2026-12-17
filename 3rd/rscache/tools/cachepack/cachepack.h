@@ -126,6 +126,11 @@ enum CP_AssetId
  *  group id an older revision (or another game) spends on something else --
  *  15 is stub records in OSRS rev 1. */
 #define CP_TYPE_ADDRESSED 0x4
+/** Left out of the server pack. Its layout has room for config kinds below
+ *  RSCACHE_SERVERPACK_RECORDS_GROUP_OFFSET (64) only: a type sits at idx =
+ *  config kind and its client records at kind + 64, so worldentity (72) would
+ *  land on enum's (8) records group. The server reads no such type. */
+#define CP_TYPE_NO_SERVER 0x8
 
 struct CP_Ctx;
 

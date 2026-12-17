@@ -114,7 +114,7 @@ static const struct CP_Type g_types[CP_TYPE_COUNT] = {
         CP_TYPE_ADDRESSED, cp_unpack_vartype, cp_pack_vartype, cp_vartype_keys },
     [CP_TYPE_WORLDENTITY] = {
         "worldentity", RSCACHE_TYPE_WORLDENTITY, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY, -1,
-        CP_TYPE_ADDRESSED, cp_unpack_worldentity, cp_pack_worldentity, cp_worldentity_keys },
+        CP_TYPE_ADDRESSED | CP_TYPE_NO_SERVER, cp_unpack_worldentity, cp_pack_worldentity, cp_worldentity_keys },
 };
 /* clang-format on */
 

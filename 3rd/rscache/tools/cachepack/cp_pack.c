@@ -521,6 +521,8 @@ server_pack_clear(const char* dir)
     remove(path);
     for( int i = 0; i < CP_TYPE_COUNT; i++ )
     {
+        if( cp_type(i)->flags & CP_TYPE_NO_SERVER )
+            continue;
         snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", dir, cp_type(i)->config_kind);
         remove(path);
         /* Its client-record group too, or a stale idx is left indexing into the
@@ -3749,6 +3751,8 @@ cp_server_pack_type(
     assert(server_dir);
     assert(server_total);
     assert(membership_errors);
+    if( type->flags & CP_TYPE_NO_SERVER )
+        return 0;
     /*
      * Every type the client codec can encode, band or not: the server reads
      * each record's client body from this pack too (`pack_server_records`),

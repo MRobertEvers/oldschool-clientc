@@ -65,6 +65,11 @@
 --              the quest list (QD.ui.journal_open takes that same display
 --              name). It is NOT compared against the journal's own title --
 --              see journal_title.
+--   scroll_title
+--              optional. The reward scroll's whole title, WHEN it does not
+--              contain the display name: Between a Rock...'s scroll reads
+--              "You have been Between a Rock!" (RSProx 4758). Given,
+--              quest.scroll_title requires the title to equal it exactly.
 --   journal_title
 --              optional. The title the quest's own `~<abbr>_journal` proc
 --              hardcodes, WHEN it differs from the list's display name:
@@ -280,6 +285,7 @@ function QD.quest.bind(spec)
         row = spec.row,
         display = spec.display,
         journal_title = spec.journal_title,
+        scroll_title = spec.scroll_title,
         points = spec.points,
         qp_before = (qp_result == "ok") and qp_before or nil,
         qp_before_result = qp_result,
@@ -526,13 +532,20 @@ function QD.quest.expect_complete()
         scroll_shot_note = scroll_shot_note .. " [read by scroll.title before the scroll closed]"
     end
     local title_name = type(title_detail) == "table" and title_detail.name or nil
-    local title_pass = title_result == "ok"
-        and type(title_name) == "string"
-        and type(bound.display) == "string"
-        and string.find(title_name, bound.display, 1, true) ~= nil
+    local title_pass, title_want
+    if bound.scroll_title ~= nil then
+        title_pass = title_result == "ok" and title_name == bound.scroll_title
+        title_want = "expected the title " .. tostring(bound.scroll_title)
+    else
+        title_pass = title_result == "ok"
+            and type(title_name) == "string"
+            and type(bound.display) == "string"
+            and string.find(title_name, bound.display, 1, true) ~= nil
+        title_want = "expected a title containing " .. tostring(bound.display)
+    end
     all_pass = all_pass and title_pass
     QD.step("quest.scroll_title", title_pass and "PASS" or "FAIL",
-        "expected a title containing " .. tostring(bound.display)
+        title_want
             .. " got=" .. tostring(title_name)
             .. " (" .. tostring(title_result) .. ") " .. QD.quest._describe(title_detail)
             .. scroll_shot_note)
