@@ -83,8 +83,9 @@ tile_distance(int ax, int az, int bx, int bz)
  * `npc->def ? … : <constant>` this replaces was a branch that could not be
  * taken, and each of those constants was a rate stated in C beside a content
  * file already stating it. Going through here means a tick count has exactly one
- * source: the record, whose own last resort is the `[default]` block in
- * `general/configs/npc_default.npc`.
+ * source: the record, whose own last resort is the engine's built-in npc
+ * defaults (`npc_def_builtin` in torirs_server_content.c), with the server
+ * pack's npc `[default]` band over them (empty: no tree states one).
  */
 static const struct ToriRSServerNpcDef*
 npc_def(const struct ToriRSServerNpc* npc)

@@ -854,9 +854,10 @@ scan_config_file(
             continue;
         }
 
-        /* A bare `name` in our name table (`pack/<rev>/<ns>.names`): a server-only
-         * record, whose id the build gives it (rscache_nameids.h), so none
-         * here. */
+        /* A bare `name` in a `.names` file (no tree has one now; a world's
+         * server-only names are bare lines of pack/<world>/<type>.pack, read
+         * below): a server-only record, whose id the build gives it
+         * (rscache_nameids.h), so none here. */
         if( strcmp(extension, "names") == 0 && is_name_char(*p) )
         {
             const char* name_end = p;
@@ -888,7 +889,7 @@ scan_config_file(
         {
             const char* left_end = p;
             int all_digits = 1;
-            /* A world's generated packs write `774 = toa_partydetails ...`,
+            /* A world's pack files write `774 = toa_partydetails ...`,
              * with blanks round the `=`. Read as a field, every such line was
              * a new property key, the key list grew by one per line and was
              * searched in full each time: pack/torirs/7_models.pack alone
@@ -1045,7 +1046,7 @@ scan_config_file(
             }
         }
 
-        /* A bare name line: `pack/varp.server` states membership that way, and
+        /* A bare name line: a server-only name of pack/<world>/<type>.pack, and
          * a `.spawn` row leads with the name of what is being spawned. */
         {
             const char* name_end = p;

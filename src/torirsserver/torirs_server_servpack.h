@@ -26,7 +26,7 @@
 #include <stdint.h>
 
 /** What a boot failure tells the operator to run. */
-#define TORIRSSERVER_SERVPACK_FIX "make -C src torirsserver-servpack (cachepack pack --src <tree> --server-only)"
+#define TORIRSSERVER_SERVPACK_FIX "make -C src torirsserver-servpack (cachepack pack --revconfig <pack revconfig> --server-only)"
 
 /* A type's `[default]` band: RSCACHE_SERVERPACK_DEFAULTS_GROUP, archive = the
  * config kind (rscache_serverpack.h). Every npc def is seeded from it, and an

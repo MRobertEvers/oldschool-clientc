@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Every npc type a piece of content spawns: does it move the way the recordings say?
 
-The generated npc blocks (_explicit/configs/server_fields.generated.npc) give EVERY npc
-defaultmode=wander, wanderrange=5. A type the content never overrides wanders, on top of
-whatever its script does with it. The Colosseum shipped that way (2026-10-24): the solar
+Every npc record is whole, and most of osrs243's state defaultmode=wander, wanderrange=5:
+values every record was given, not ones read from recordings. A type whose record keeps
+them wanders, on top of whatever its script does with it. The Colosseum shipped that way (2026-10-24): the solar
 flares' scripted 5x5 square came out as one-tick diagonal steps off the square, because
 the pathing audit looked at the monsters and never at the modifier npcs or the gibs.
 
@@ -69,8 +69,7 @@ def cmd_defaults(content):
                 spawned[m.group(1)] += 1
         elif f.endswith(".npc"):
             own.update(npc_blocks(text))
-    # The generated layer is folded into the homes (docs/ORGANIZE.md): every npc
-    # record osrs243's list names, whole.
+    # Every npc record osrs243's lists name, whole (tools/home_blocks.py).
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
     import home_blocks  # noqa: E402  (tools/home_blocks.py)
     gen = npc_blocks(home_blocks.revision_text(CONTENT, "osrs243", "npc"))
@@ -92,7 +91,7 @@ def cmd_defaults(content):
         mode = eff.get("defaultmode", "?")
         flag = ""
         if mode == "wander" or (eff.get("wanderrange") not in (None, "0") and mode != "none"):
-            flag = "  <-- WANDERS" + ("" if n in own else " (generated default, no block of its own)")
+            flag = "  <-- WANDERS" + ("" if n in own else " (osrs243's record, no block in this content)")
             wanders += 1
         where = "spawned" if spawned[n] else ("named" if named[n] else "block only")
         print(f"{n:44s} {where:10s} mode={mode:7s} range={eff.get('wanderrange', '?'):3s} "

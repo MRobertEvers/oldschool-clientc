@@ -557,11 +557,11 @@ revconfig_new_creates(
         shown);
     ToriRSChrome_SetText(ui->chrome, self->para_creates[2], line);
     if( self->new_mode == REVCONFIG_NEW_FROM && base[0] )
-        snprintf(line, sizeof(line), "Starts identical to %s: its pack files and name tables are copied, no content "
-                                     "file is. Edits here will not change %s.",
+        snprintf(line, sizeof(line), "Starts identical to %s: its pack folder (lists, id tables, pack files) is "
+                                     "copied, no content file is. Edits here will not change %s.",
             base, base);
     else if( base[0] )
-        snprintf(line, sizeof(line), "Builds %s's cache with nothing over it until its own records, squares and "
+        snprintf(line, sizeof(line), "Builds the same cache as %s until its own records, squares and "
                                      "scripts are added.",
             base);
     else

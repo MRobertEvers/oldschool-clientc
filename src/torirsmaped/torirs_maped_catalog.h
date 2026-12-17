@@ -7,22 +7,24 @@
  * The editor server indexes the content tree where the names already are as
  * text, instead of sweeping cache records through the client's task system:
  *
- *   pack/<table>.pack                    id=name tables (models, sprites, synths,
- *                                  songs, jingles, interfaces, clientscripts,
- *                                  maps, categories, stats, ...)
- *   pack/<rev>/<ns>.pack                our names, by namespace: `id=name` pinned (a
- *                                  client holds it), `name` server-only; ids
- *                                  as RSCache_NameIdsLoad numbers them
- *   pack/osrs243/<type>.pack     the cache member index: id=name
+ *   pack/<w>/<n>_<kind>.pack            the open world's index packs, id=name lines
+ *                                  (models, sprites, synths, songs, jingles,
+ *                                  interfaces, clientscripts, maps, ...), and
+ *                                  category.pack, stat.pack
+ *   pack/<w>/<type>.pack                the world's id table per type: `id=name`
+ *                                  pinned (a client holds it), `name`
+ *                                  server-only; ids as RSCache_NameIdsLoad
+ *                                  numbers them
+ *                                  (<w> the open world; the tree's revision's
+ *                                  folder when none is open)
  *   the record files the lists name     `[name]` blocks (pack/<w>/<type>.packsources,
- *                                  editor_records.h: base blocks, or a server
- *                                  section over them)
+ *                                  editor_records.h: one whole block per record)
  *   npc_stats/, npc_combat/        per-npc server stats and combat anims
- *   interfaces/<name>.compack, .if    components and root types
+ *   interfaces/<w>/<name>.compack, .if  components and root types
  *   clientscripts/<w>/<name>.cs2   clientscript / proc headers (+ .cs2b flag)
  *   the .rs2 files script.packsources names    trigger headers `[trigger,subject]`
  *   the .spawn files spawn.packsources names   spawn rows, counted per square
- *   maps/, maps/<world>/           squares: `.jm2` level-0 colours, `.jl2` locs
+ *   maps/<world>/ (and maps/)      squares: `.jm2` level-0 colours, `.jl2` locs
  *   worldmap/areas/<x>.wma, .wmc   which world-map area claims each square
  *
  * Every source file is parsed on its own and remembered with its mtime and

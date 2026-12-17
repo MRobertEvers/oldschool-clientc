@@ -8469,7 +8469,7 @@ torirsmapedctl: $(OBJ_DIR)
 # A second binary from the same sources, listening on 43597 rather than 43595.
 # It exists so two people (or two agents) can each hold a live session against
 # their own server without fighting over the port or over one output file.
-# manifests/manifest_osrs230_dev.ini points at it; everything else is identical.
+# A manifest reaches it with [net:boot] port=43597; everything else is identical.
 #
 # The name is `dev_torirsserver`, not `ToriRSServer_Dev`, on purpose: the usual way to
 # stop a stray server is `pkill -f build/torirsserver`, and that pattern is a prefix
@@ -8525,7 +8525,7 @@ test-torirsserver-dev: torirsserver-dev
 
 # A third binary on 43599, same deal as torirsserver-dev above â one more parallel
 # session that owns its own port and its own output file.
-# manifests/manifest_osrs230_alt.ini points at it.
+# A manifest reaches it with [net:boot] port=43599.
 torirsserver-alt: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/lua_unity.o \
@@ -8542,7 +8542,7 @@ test-torirsserver-alt: torirsserver-alt
 
 # A fourth binary on 43601, for the bank work. Same sources, same reason as the
 # two above: a live session that owns its own port and its own output file.
-# manifests/manifest_osrs230_bank.ini points at it.
+# A manifest reaches it with [net:boot] port=43601.
 # `rsprot_buf.o` is in this list because $(TORIRSSERVER_SRCS) includes
 # wire_if_inbound.c, which wraps the rev-239 buffer readers. `ToriRSServer`
 # links it and this target did not, so `torirsserver-bank` had been failing to link
@@ -11119,11 +11119,11 @@ SERVCACHE_ABOUT_torirs = the LIVE WORLD: cache.$(OSRS_REV)'s groups byte for byt
 SERVCACHE_ABOUT_torirs_extras = the EXTRAS WORLD: torirs plus Summoning, QBD/Tormented Demons and the Ancient Curses
 
 # A world's scripts: every .rs2 and .constant pack/<name>/script.packsources
-# names (a world's own copy of an official script is named in its place), with
+# names (a world's own version of a script is the file its list names), with
 # the .dbtable and .varp files of dbtable.packsources and varp.packsources,
-# compiled against the revision's names (pack/<rev>/, configs/<rev>/) and each
-# world root's (configs/<x>/: its .names, which the last root restates whole,
-# and its stat.pack and index packs).
+# compiled against the world's own pack folder (--pack pack/<name>: its id
+# tables, which restate every name it packs, its stat.pack and its index
+# packs; tools/revconfig_new.py make-args). Nothing of another world's is read.
 # WORLD_SCRIPTS_OUT: where they are compiled (and sscompile's ssc.state kept).
 # Unset: the place the committed pack/<name>/ layout names (its `[sources]
 # scripts`, WORLD_SCRIPTS_DIR). An editor session compiles into its own folder

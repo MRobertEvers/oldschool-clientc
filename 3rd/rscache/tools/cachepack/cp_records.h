@@ -6,9 +6,9 @@
  * docs/PACK_REVCONFIG.md, "The config records, record by record").
  *
  * A type's unit (cp_incremental.h, CP_TypeRecord) moves when any of its record
- * files moves: an edit to one loc in configs/<world>/thistle.loc used to merge
- * the 89 MB all.loc and the 11 MB server_fields.generated.loc again and encode
- * all 64,000 locs twice (client and server), ~10 s on Linux. Here the type is
+ * files moves: an edit to one loc in one record file used to read and encode
+ * every loc the world packs again, all 64,000 of them twice (client and
+ * server), ~10 s on Linux. Here the type is
  * packed again for the records that moved alone, and every other record's
  * bytes are taken from the previous build.
  *

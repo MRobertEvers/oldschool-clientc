@@ -64,12 +64,12 @@ static const struct ContentNamespace k_defaults[] = {
     /* ---- config types the cache names -------------------------------- */
     { "npc",                   CONTENT_NAMES_CACHE,    0,   1,  -1 },
     { "obj",                   CONTENT_NAMES_CACHE,    0,   0,  -1 },
-    /* loc: 64000, not 70000. Every wire that names a loc carries 16 bits
-     * (OPLOC's id is g2, LOC_ADD_CHANGE_V2's p2Alt3), so a loc made with the
-     * editor's "Copy to new" at 70000 could be placed and drawn but never
-     * clicked: the server read the op as a different id and answered "Nothing
-     * interesting happens." osrs242's highest loc is 63333; validate_id_bases
-     * warns the day a cache reaches the floor. */
+    /* loc: every wire that names a loc carries 16 bits (OPLOC's id is g2,
+     * LOC_ADD_CHANGE_V2's p2Alt3), so a loc at 70000 could be placed and drawn
+     * but never clicked: the server read the op as a different id and answered
+     * "Nothing interesting happens." A loc line of pack/<world>/loc.pack is
+     * always pinned, and the build stops when a pinned id does not fit the
+     * client's field (docs/PACK_REVCONFIG.md "How unpinned names get ids"). */
     { "loc",                   CONTENT_NAMES_CACHE,    0,   6,  -1 },
     { "seq",                   CONTENT_NAMES_CACHE,    0,   7,  -1 },
     { "spotanim",              CONTENT_NAMES_CACHE,    0,   8,  -1 },
@@ -77,19 +77,20 @@ static const struct ContentNamespace k_defaults[] = {
     /*
      * Both from archive 14, which carries an interface and its children in one
      * record. `component` ids are `(interface << 16) | child`, and that is how they
-     * are *addressed* rather than stored: there is no `pack/component.pack`. The
-     * names live in `interfaces/<name>.compack`, the member index over exactly
+     * are *addressed* rather than stored: there is no `pack/<world>/component.pack`.
+     * The names live in `interfaces/<rev or world>/<name>.compack`, the member index over exactly
      * those children, and the id composes from the interface's id and the child's.
      * A file keyed on the composed id was a second index over the same members.
      */
     { "3_interfaces",          CONTENT_NAMES_CACHE,    0,  14,   3 },
     { "component",             CONTENT_NAMES_CACHE,    0,  14,  -1 },
     /*
-     * The client database, and the one place a namespace is `ids = server` while
-     * still being `names = cache`: archives 9 and 10 name the cache's own 16,711
-     * rows and 246 tables, and every one of those keeps its id — but the server's
-     * RuneScript defines tables of its own above the high-water mark, and those
-     * are the allocator's.
+     * The client database: archives 9 and 10 name the cache's own rows and
+     * tables, and every one of those keeps its id (a pinned line of
+     * pack/<world>/dbrow.pack and dbtable.pack). A table or row the server's
+     * RuneScript defines is a bare line, numbered from 0x01000000 in line order
+     * (docs/PACK_REVCONFIG.md "How unpinned names get ids"); a server-only
+     * table's columns compile to a server handle ("32-bit ids on the server").
      *
      * This row once carried an `ids = cache` marking, with the note "neither has an encoder, so
      * authored content cannot create one either way". Both halves are stale. The
@@ -101,17 +102,6 @@ static const struct ContentNamespace k_defaults[] = {
      * (260) came to exist. `ss_allocate.py` had both in DEFAULT_SERVER_NAMESPACES the
      * whole time, so the allocation worked and the two authorities disagreed in
      * silence — docs/CONTENT_ARCHITECTURE.md §8.2(c), the third occurrence.
-     *
-     * The bases are fixed and deliberately far above the cache: future caches
-     * are patched in manually, and Jagex adds tables every revision (246 at
-     * rev 230, 259 by 239), so a base at the current high-water mark is a
-     * collision waiting for the next patch. dbtable 2048 absorbs ~1,790 tables
-     * of growth; dbrow 65536 likewise, and a nonzero base finally brings dbrow
-     * under `validate_id_bases`. Width caps, verified before choosing: the
-     * server VM unpacks a column ref as `(packed >> 12) & 0xffff`
-     * (torirs_server_ops_db.c), so a table id caps at 65,535; the client host allows
-     * 20 bits; the compiler packs `(table << 12) | (column << 4)` into int32 —
-     * 2048 is far inside every one. A dbrow id is only ever a plain int value.
      */
     { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  -1 },
     { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,  -1 },

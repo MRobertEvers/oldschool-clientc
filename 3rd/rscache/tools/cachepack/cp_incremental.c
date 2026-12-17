@@ -1246,8 +1246,8 @@ tree_pack_rel(
 }
 
 /* What no encoder's lookups can be traced through: the registers, the meta,
- * the asset/stat/category indexes and the interface members. The name tables
- * (the all.<type>.compack and <type>.names files) and the constants are not
+ * the asset/stat/category indexes and the interface members. The world's id
+ * tables (pack/<world>/<type>.pack) and the constants are not
  * here — their lookups are recorded per type instead. `pack` is the tree's
  * names folder (tree_pack_rel). */
 static int

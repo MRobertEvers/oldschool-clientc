@@ -59,10 +59,10 @@
  *                                placements remapped to it) or SKIP (its
  *                                placements are left out);
  *     DIFFERS in the target      KEEP (use the target's record of that name) or
- *                                SKIP. COPY is refused there: a world replacing
- *                                a record its revision also states needs the
- *                                pack's except() line, which only the build
- *                                writes today.
+ *                                SKIP. COPY is not offered there: a world
+ *                                states a name once, so taking the source's
+ *                                content is an edit of the target's own
+ *                                record, not an import.
  *   A copied record's models, animations and sprites are named by id and are
  *   not followed: the PLAN says so for every COPY.
  *

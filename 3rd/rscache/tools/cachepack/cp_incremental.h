@@ -89,18 +89,18 @@ cp_lookup_digest(
  *                  (Copy to new adds a name no other type asked for)
  *   @P<pack>       a name table it reads whole, hashed: its own names (every
  *                  record's id is a lookup of them), an asset kind's it named
- *                  (each model a lookup), its client names, the params'
- *                  client names and ledger, the categories, the interface
- *                  components
+ *                  (each model a lookup), its client names (the pinned lines
+ *                  of the world's id table), the params' id table, the
+ *                  categories, the interface components
  *   @records       the records the layout lists for it in this output (the
  *                  caller compares it: cp_type_unit_records_same)
  *   @M             it minted a name: never reused
  *   @N             what it added to the build's counters (unresolved names,
  *                  defaults, membership errors), replayed when reused
  *
- * Its own reads are the files its walk found and its `<type>.names`; every
- * other read it made (a table loaded on first use, a register, a marker) is
- * the index's, which every type of it depends on.
+ * Its own reads are the files its walk found and the world's id table for
+ * it (pack/<world>/<type>.pack); every other read it made (a table loaded on
+ * first use, a register) is the index's, which every type of it depends on.
  */
 struct CP_Read;
 struct CP_ReadSet;

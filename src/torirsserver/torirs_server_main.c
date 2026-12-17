@@ -21,7 +21,7 @@
  *
  *   make -C src ToriRSServer
  *   src/build/torirsserver [port]
- *   src/torirs --manifest manifests/manifest_osrs230.ini --user test --pass test
+ *   src/torirs --manifest manifests/manifest_osrs243_localnet.ini --user test --pass test
  *
  * Env:
  *   TORIRSSERVER_VERBOSE=1   log every packet in and out
@@ -29,7 +29,8 @@
  *   TORIRSSERVER_CACHE_REVISION=N  that cache's revision (default 243; 1 for cache.osrs1):
  *                            every decoder opens it with the (oldschool, dat2, N) profile
  *   TORIRSSERVER_CONTENT=dir content tree (default OSRS-Content/osrs-content)
- *   TORIRSSERVER_SCRIPTS=dir compiled script pack (default <content>/scripts/build)
+ *   TORIRSSERVER_SCRIPTS=dir compiled script pack (default the boot world's `[sources] scripts`,
+ *                            build/scripts/<world> of the content tree)
  *   TORIRSSERVER_HOME=x,z    tile to log in on (default 3222,3218 — Lumbridge castle
  *                       courtyard, beside Hans; the scene's origin zone is
  *                       derived from it)

@@ -278,11 +278,12 @@ def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
     log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB")
 
 
-# What a revision world's server opens from the tree, besides its pair: the
-# revision's names, records and tables (pack/<world>/, its tables folder), the files its
-# world.ini names (the registers' fields/, the server sections of its records,
-# the compiled scripts, the spawns, the name tables), the script.packsources list
-# and every file on it, the member indexes of its interfaces (the
+# What a revision world's server opens from the tree, besides its pair: its
+# pack folder (pack/<world>/) and configs/<world>/ (the raw groups and stored
+# orders its revconfig's [statements] name), the files its world.ini names when
+# it has one (the registers' fields/, the compiled scripts, the name tables),
+# every file the world's lists name (pack/<world>/*.packsources: its records,
+# scripts and spawns), the member indexes of its interfaces (the
 # `file("...")` its 3_interfaces.pack lines name), and content.ini. The asset
 # folders are not among them: their bytes are in the client cache. Staged as
 # content/osrs-content, under the same relative paths, so the server cache's
