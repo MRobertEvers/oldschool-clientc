@@ -370,9 +370,11 @@ class Sessions(ServiceCase):
         self.assertTrue(pipe.isdigit())
         self.assertEqual(self.svc.sessions["torirs"].attached, 1)
         got = b""
-        for _ in range(20):
+        # Sent once: a poll that comes back empty (the echo took longer than
+        # its wait, as on a loaded machine) must not send the bytes again.
+        for i in range(20):
             status, _, out = await self.http.request("POST", "/s/torirs/maped/io?s=%s&wait=200" % pipe.decode(),
-                                                     body=b"" if got else b"hello maped")
+                                                     body=b"" if i else b"hello maped")
             self.assertEqual(status, 200)
             got += out
             if got == b"hello maped":
