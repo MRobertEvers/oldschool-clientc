@@ -14,7 +14,7 @@ package's: `build_package.py` names the current revision's world by default
 (the cache `cache.<world>/`, the manifest `manifests/manifest_<world>.ini`)
 and `--server-cache` builds the live layout, `pack/torirs`, into the stamped
 client/server cache pair the world boots from (docs/PACK_REVCONFIG.md, "The
-live build command"). The one place this directory names the world is
+live world is its own pack revconfig", the live build command). The one place this directory names the world is
 `TORIRS_WORLD` in `.env.example`: build_package.py's default, the current
 revision, so `build-package.sh` passing `--world` builds what the live host
 builds without it.

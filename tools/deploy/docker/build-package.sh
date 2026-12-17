@@ -10,7 +10,7 @@
 # (pack/torirs) built by `torirspack build` into one stamped pair, the five
 # servers, torirsd and torirsd.ini, the browser client, the slice of the
 # content the server opens (docs/WEB_SERVERS.md, docs/PACK_REVCONFIG.md "The
-# live build command").
+# live world is its own pack revconfig", the live build command).
 #
 #   ./build-package.sh [REPO] [STAGE] [-- more build_package.py arguments]
 #
