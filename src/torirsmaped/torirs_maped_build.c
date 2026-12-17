@@ -1524,7 +1524,37 @@ struct build_native
      *  missing, or the service said its tools are stale), once per build. */
     int tools_phase;
     int tools_made;
+    /** The tools were deleted and built again once because they could not
+     *  start (build_native_tools_relink). */
+    int tools_relinked;
 };
+
+/** STATUS_DLL_NOT_FOUND (0xC0000135): a tool linked against a DLL that is
+ *  not on the editor's PATH dies before main. The session's tools are linked
+ *  as one file on Windows (src/makefile TORIRSSERVER_STATIC_LDFLAGS); one
+ *  built before that is deleted so the tools make links it again (make does
+ *  not relink on a changed flag). Returns 1 when it deleted one. */
+static int
+build_native_tools_relink(struct build_native* native)
+{
+#ifdef _WIN32
+    static const char* const names[] = { "torirspack.exe", "sscompile.exe", "js5_server.exe" };
+    int deleted = 0;
+
+    for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
+    {
+        char path[TORIRSMAPED_SETUP_PATH_MAX + 96];
+        snprintf(path, sizeof(path), "%s/src/%s_opt/%s", native->setup.repo_root,
+            native->setup.obj_base[0] ? native->setup.obj_base : "build", names[i]);
+        if( remove(path) == 0 )
+            deleted = 1;
+    }
+    return deleted;
+#else
+    (void)native;
+    return 0;
+#endif
+}
 
 /** 1 when the session's game server is this object folder's own
  *  (src/<obj base>_opt/torirsserver, the binary beside torirsmaped) and is
@@ -1561,7 +1591,8 @@ build_native_tools_start(struct build_native* native)
 {
     char src[TORIRSMAPED_SETUP_PATH_MAX + 8];
     char obj[96];
-    char* argv[9];
+    char* argv[10];
+    char js5[TORIRSMAPED_SETUP_PATH_MAX + 96];
     const char* extra_env[2] = { NULL, NULL };
     int argc = 0;
 
@@ -1574,6 +1605,16 @@ build_native_tools_start(struct build_native* native)
     argv[argc++] = "maped-world-tools";
     if( build_native_server_missing(native) )
         argv[argc++] = "torirsserver";
+#ifdef _WIN32
+    /* The js5 server beside them, when this folder has none (a relink
+     * deleted it, build_native_tools_relink). */
+    snprintf(js5, sizeof(js5), "%s/src/%s_opt/js5_server.exe", native->setup.repo_root,
+        native->setup.obj_base[0] ? native->setup.obj_base : "build");
+    if( access(js5, F_OK) != 0 )
+        argv[argc++] = "js5-server";
+#else
+    (void)js5;
+#endif
     argv[argc++] = obj;
     argv[argc++] = "OBJVERIFY_SKIP=1";
     argv[argc] = NULL;
@@ -1657,6 +1698,7 @@ build_native_service_start(
     native->job = *job;
     native->tools_phase = 0;
     native->tools_made = 0;
+    native->tools_relinked = 0;
     snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", native->setup.repo_root,
         native->setup.obj_base[0] ? native->setup.obj_base : "build",
 #ifdef _WIN32
@@ -1748,6 +1790,21 @@ build_native_service_poll(
              * once: a tool that cannot start or ends at once is most often
              * one this object folder has not built. Then the same request
              * again. */
+            if( native->service->exit_code == (int)0xC0000135 && !native->tools_relinked )
+            {
+                /* Not stale: it never reached main. Built again as one file,
+                 * once, even after a tools make that found nothing to do. */
+                build_service_stop(native->service, 0);
+                native->tools_relinked = 1;
+                native->tools_made = 0;
+                (void)build_native_tools_relink(native);
+                if( sink->line )
+                    sink->line(sink->user, "maped-world-pair: the session's tools could not start (a DLL they "
+                                           "were linked against is not on PATH): building them again as one "
+                                           "file, then trying again");
+                if( build_native_tools_start(native) )
+                    return 1;
+            }
             if( native->service->exit_code != 0 && !native->tools_made )
             {
                 int const code = native->service->exit_code;

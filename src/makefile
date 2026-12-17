@@ -5644,8 +5644,11 @@ SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_service.c serverscript
 
 sscompile: $(SSC_BIN)
 
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS): an editor session runs
+# it, and torirspack and js5_server, as its children, with no MinGW on PATH.
 $(SSC_BIN): $(SSC_SRCS) $(SSC_MAIN_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h) | $(OBJ_DIR)
-	$(CC) $(SSC_CFLAGS) -o $(OBJ_DIR)/sscompile $(TORIMEM_SRCS) $(SSC_SRCS) $(SSC_MAIN_SRCS)
+	$(CC) $(SSC_CFLAGS) -o $(OBJ_DIR)/sscompile $(TORIMEM_SRCS) $(SSC_SRCS) $(SSC_MAIN_SRCS) \
+		$(TORIRSSERVER_STATIC_LDFLAGS)
 	@echo "built $(OBJ_DIR)/sscompile"
 
 # Compiler end to end: each case writes real RuneScript, compiles it, loads it
@@ -8176,7 +8179,7 @@ $(JS5_SERVER_BIN): $(TORIMEM_SRCS) $(JS5_SERVER_SRCS) $(JS5_SERVER_HDRS) \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/js5_server $(TORIMEM_SRCS) $(JS5_SERVER_SRCS) \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
-		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm $(JS5_SOCKET_LIBS)
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm $(JS5_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS)
 	@echo "built $(JS5_SERVER_BIN)"
 
 mock-js5: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
@@ -8334,7 +8337,10 @@ endif
 # repository MinGW is threads=posix, so without -static the server imports
 # libwinpthread-1.dll and, run from anywhere but a shell with the toolchain's
 # bin/ on PATH, dies before main with STATUS_DLL_NOT_FOUND (0xC0000135, exit
-# 3221225781) -- what a run on Windows 11 found.
+# 3221225781) -- what a run on Windows 11 found. The same holds for every
+# program an editor session starts: sscompile, torirspack (`torirspack serve`,
+# the session's build service: dynamically linked, a Submit's build ended
+# 0xC0000135 before it answered) and js5_server.
 TORIRSSERVER_STATIC_LDFLAGS := $(if $(filter win32 win64,$(PLATFORM)),-static -static-libgcc)
 $(TORIRSSERVER_BIN): $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	@mkdir -p $(TORIRSSERVER_OBJ_DIR) $(if $(TORIRSSERVER_LTO_CACHE),$(TORIRSSERVER_LTO_CACHE_DIR))
@@ -10998,7 +11004,7 @@ $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/lib
 	@mkdir -p $(OBJ_DIR)
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_HOOK) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
 		$(TORIRSPACK_SRCS) $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
-		$(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
+		$(TORIRSSERVER_STATIC_LDFLAGS) $(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
 # in one command: the tree's own world (the scripts torirsserver-scripts
