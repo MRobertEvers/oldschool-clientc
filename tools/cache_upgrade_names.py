@@ -26,6 +26,11 @@ The exception is an interface component the new cache deleted: its line is
 dropped, because the name usually lives on at another id of the same interface
 and a component name must mean one id.
 
+It writes only the tree's own world's files: an interface's component table
+another revision's folder holds (`file("<other>/<name>")`, first seen there)
+is copied, with the interface's other files, to `interfaces/<world>/` and the
+world's 3_interfaces.pack line is swapped to it, as the editor's save does.
+
 Run it on a CLONE of the tree, before `cachepack unpack --cache <new>`:
 
     tools/cache_upgrade_names.py --tree X --base raw239 --theirs raw241 \\
@@ -344,6 +349,62 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
     return "".join(out) if changed else None
 
 
+def own_place(tree: Path, rel: Path, write: bool) -> Path:
+    """Where an edit of `rel` goes: the file itself when it is in the tree's
+    own world's place. An interface's component table in another revision's
+    folder (`interfaces/<other>/<name>.compack`, "first seen": the world's
+    3_interfaces.pack line says `file("<other>/<name>")`) is that revision's
+    file too, so, as the editor's save does, the interface's files are copied
+    to `interfaces/<world>/<name>.*` and the world's line is swapped to
+    `file("<world>/<name>")`; the other folder is not touched. With `write`
+    False nothing moves."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    path = tree_file(tree, rel)
+    if rel.parts[0] != "interfaces":
+        return path
+    world = name_ids.tree_rev(str(tree))
+    name = rel.stem
+    stem = name_ids.asset_files(str(tree), "interfaces").get(name, f"{world}/{name}")
+    if stem == f"{world}/{name}":
+        return path
+    new_stem = f"{world}/{name}"
+    if not write:
+        return tree / "interfaces" / (new_stem + ".compack")
+    old_dir = tree / "interfaces" / os.path.dirname(stem)
+    new_dir = tree / "interfaces" / world
+    base = os.path.basename(stem)
+    moved = [f for f in sorted(os.listdir(old_dir)) if f.split(".", 1)[0] == base]
+    for f in moved:
+        target = new_dir / (name + f[len(base):])
+        if target.exists():
+            sys.exit(f"cache_upgrade_names: {target} is there already, and the world's line says "
+                     f"its interface is {stem}: say which one {world} means first")
+    new_dir.mkdir(parents=True, exist_ok=True)
+    for f in moved:
+        (new_dir / (name + f[len(base):])).write_bytes((old_dir / f).read_bytes())
+    table = Path(name_ids.tree_pack(str(tree))) / (name_ids.ASSET_PACKS["interfaces"] + ".pack")
+    lines = table.read_text(encoding="utf-8").splitlines(keepends=True)
+    for i, ln in enumerate(lines):
+        ident, eq, rest = ln.partition("=")
+        if not eq or not ident.strip().isdigit() or not rest.split() or rest.split()[0] != name:
+            continue
+        body = ln.rstrip("\n")
+        if f'file("{stem}")' in body:
+            body = body.replace(f'file("{stem}")', f'file("{new_stem}")')
+        else:
+            body += f' file("{new_stem}")'
+        lines[i] = body + ln[len(ln.rstrip("\n")):]
+        break
+    else:
+        sys.exit(f"cache_upgrade_names: {table} has no line for interface {name}")
+    table.write_text("".join(lines), encoding="utf-8")
+    name_ids._asset_files_cache.clear()
+    print(f"interfaces/{stem}.* is another revision's: copied to interfaces/{new_stem}.* "
+          f"and {table.name}'s line swapped")
+    return new_dir / (name + ".compack")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tree", required=True, type=Path)
@@ -390,10 +451,15 @@ def main() -> int:
         print(f"{f:48s} {sum(1 for d in dropped if d[0] == f):5d} line(s) of deleted components dropped")
     print(f"{len(log)} names in {len(edits)} files"
           + ("" if args.write else " (dry run; --write to apply)"))
+    for rel in sorted(edits):
+        place = own_place(args.tree, rel, False)
+        if place != tree_file(args.tree, rel):
+            print(f"{rel.as_posix():48s} is another revision's file: written as {place}"
+                  + ("" if args.write else " (on --write)"))
     if not args.write:
         return 0
     for rel, text in edits.items():
-        tree_file(args.tree, rel).write_text(text, encoding="utf-8")
+        own_place(args.tree, rel, True).write_text(text, encoding="utf-8")
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("w", encoding="utf-8") as fh:
         fh.write("# tools/cache_upgrade_names.py: names changed by the cache upgrade.\n")

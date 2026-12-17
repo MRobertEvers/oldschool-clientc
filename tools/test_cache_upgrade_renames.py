@@ -138,6 +138,7 @@ class TreeTest(unittest.TestCase):
             (base / "interfaces/osrs1/chatbox.compack").write_text("567=chatmodal\n")
             (theirs / "interfaces/osrs243/chatbox.compack").write_text("567=chatoverlay\n")
             (tree / "interfaces/osrs1/chatbox.compack").write_text("567=chatmodal\n")
+            (tree / "interfaces/osrs1/chatbox.if").write_text("// the interface\n")
             # An asset pack, read from each tree's own revision folder.
             (base / "pack/osrs242/12_clientscripts.pack").write_text("5=old_script\n")
             (theirs / "pack/osrs243/12_clientscripts.pack").write_text("5=new_script\n")
@@ -153,7 +154,13 @@ class TreeTest(unittest.TestCase):
             self.assertIn(("interfaces/chatbox.compack", "567", "chatmodal", "chatoverlay", "upstream"), rows)
             self.assertEqual((tree / "pack/osrs242/obj.pack").read_text(),
                              "// header\n0=new_sword\n1=jagex_thing\n")
-            self.assertEqual((tree / "interfaces/osrs1/chatbox.compack").read_text(), "567=chatoverlay\n")
+            # osrs1's file is osrs1's: the edit goes to the tree's own world's
+            # place, the interface's files copied there and its line swapped.
+            self.assertEqual((tree / "interfaces/osrs1/chatbox.compack").read_text(), "567=chatmodal\n")
+            self.assertEqual((tree / "interfaces/osrs242/chatbox.compack").read_text(), "567=chatoverlay\n")
+            self.assertEqual((tree / "interfaces/osrs242/chatbox.if").read_text(), "// the interface\n")
+            self.assertEqual((tree / "pack/osrs242/3_interfaces.pack").read_text(),
+                             '162=chatbox file("osrs242/chatbox")\n')
             self.assertEqual((tree / "pack/osrs242/12_clientscripts.pack").read_text(), "5=new_script\n")
             subprocess.run([sys.executable, tool, "--renames", "--tree", tree, "--log", log, "--write"],
                            check=True, stdout=subprocess.DEVNULL)
