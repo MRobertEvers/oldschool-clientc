@@ -167,7 +167,7 @@ cp_register_load(const char* srcdir)
              * the file never mentions, which is what `cp_register_may_write_pack`
              * already documents: machine-owned iff there is a gameval archive to
              * generate it from. Defaulting to `true` made merely *appearing* in
-             * the file — to state something else entirely, like `membership` —
+             * the file — to state something else entirely, like `vardomain` —
              * change the answer to a different question, and for the eight
              * namespaces with no archive it would then fail `cp_register_check`.
              *
