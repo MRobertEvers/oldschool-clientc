@@ -1,11 +1,14 @@
 /*
  * The build: .tsx in, content tree out.
  *
- * Output goes straight into the cachepack tree — `interfaces/<name>.if`,
- * `interfaces/<name>.compack`, `scripts/<name>.cs2`, and the two pack files that
- * hold the ids. There is no private format in between, so the next step is the bake
- * the tree already has (`make -C src torirsserver-cache`), and a generated
- * interface is diffable beside a hand-authored one.
+ * Output goes straight into the content tree, as one world's files (the
+ * project's `world`, or `--world`): `interfaces/<world>/<name>.if` and `.compack`,
+ * `clientscripts/<world>/<name>.cs2`, and a line per new name in the world's two
+ * pack files that hold the ids (pack/<world>/3_interfaces.pack and
+ * 12_clientscripts.pack), naming those files. A name the world's pack already
+ * places is written where its line's file() says. There is no private format in
+ * between, so the next step is the world's build, and a generated interface is
+ * diffable beside a hand-authored one.
  *
  * Files this compiler did not write are never overwritten. Generated files carry a
  * marker line, and a build that finds a file without one stops and says so rather
@@ -20,7 +23,7 @@ import { lower, Cs2domError } from './ir.js';
 import { emitInterface, emitCompack } from './emit_if.js';
 import { emitScript } from './emit_cs2.js';
 import { Ledger } from './ledger.js';
-import { interfacePath, packName } from './pack.js';
+import { interfacePath, clientscriptPath, packName } from './pack.js';
 import { markerOf, unmark } from './config_text.js';
 
 const MARKER = 'cs2dom';
@@ -43,6 +46,8 @@ export function loadProject(projectDir) {
         cache: config.cache ? resolve(root, config.cache) : null,
         revision: config.revision || config.rev || null,
         cs2Names: config.cs2Names ? resolve(root, config.cs2Names) : null,
+        /* The world the build writes for (pack/<world>/); `--world` overrides. */
+        world: config.world || null,
         contentSource: content ? 'content' : 'dat2',
         varcPool: config.varcPool || null,
         prefix: config.prefix || '',
@@ -69,7 +74,13 @@ export function build(project, { dryRun = false, log = () => {} } = {}) {
     if( !project.content )
         throw new Cs2domError(
             'build needs an unpacked "content" tree; a Dat2 source is read-only and is available in dev');
-    const ledger = new Ledger(project.content);
+    if( !project.world )
+        throw new Cs2domError(
+            'build needs a world to write for: --world <world>, or "world" in cs2dom.json ' +
+            '(its pack/<world>/ holds the ids, and its files go in interfaces/<world>/ and clientscripts/<world>/)');
+    if( !existsSync(join(project.content, 'pack', project.world)) )
+        throw new Cs2domError(`${join(project.content, 'pack', project.world)}: no such world in the content tree`);
+    const ledger = new Ledger(project.content, project.world);
     const graph = new ModuleGraph({ log });
     const cacheContext = readCacheContext(project);
 
@@ -118,10 +129,12 @@ export function build(project, { dryRun = false, log = () => {} } = {}) {
 
     const written = [];
     for( const result of results ) {
-        written.push(writeGenerated(interfacePath(project.content, result.name, 'if'), result.interfaceText));
-        written.push(writeGenerated(interfacePath(project.content, result.name, 'compack'), result.compackText, false));
+        written.push(writeGenerated(interfacePath(project.content, result.name, 'if', project.world),
+                                    result.interfaceText));
+        written.push(writeGenerated(interfacePath(project.content, result.name, 'compack', project.world),
+                                    result.compackText, false));
         for( const script of result.scripts )
-            written.push(writeGenerated(join(project.content, 'scripts', `${script.name}.cs2`), script.source));
+            written.push(writeGenerated(clientscriptPath(project.content, script.name, project.world), script.source));
     }
 
     const ledgerWrites = ledger.write();

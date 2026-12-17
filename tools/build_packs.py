@@ -7,7 +7,7 @@
 
 In parallel: the script pack and the server pack.
 There is no id-allocation step: our names' ids are computed from
-`pack/<rev>/<ns>.pack` by every reader (rscache_nameids.h). Each pack is
+`pack/<world>/<ns>.pack` by every reader (rscache_nameids.h). Each pack is
 incremental (docs/serverpack.md), so a build with nothing to do costs a
 fraction of a second and there is no separate freshness check to run first.
 
@@ -26,6 +26,9 @@ import os
 import subprocess
 import sys
 import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (tools/content_layout.py)
 
 
 def run(name, command):
@@ -90,8 +93,9 @@ def main():
         servpack += ["--server-out", args.servpack_out]
     if args.full:
         servpack += ["--force"]
+    # Without --servpack-out cachepack writes the tree's own place for it.
     jobs.append(run("server pack -> %s" % (args.servpack_out or
-                                           os.path.join(args.content, "server", "pack")),
+                                           os.path.join(args.content, content_layout.server_pack())),
                     servpack))
 
     failed = []
