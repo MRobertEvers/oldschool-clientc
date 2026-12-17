@@ -1,11 +1,5 @@
 # Near-Reality content port — the remaining-content plan and queue
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 **Brief.** Go through everything `RSPS-NEAR-REALITY` implements, find what this
 tree does not implement (or implements shallowly), and port the difference —
 all of it, no shortcuts, no quitting. This document is both the *plan* (how a
@@ -163,7 +157,7 @@ Measured and confirmed already covered, so the waves below skip them:
 | Hunter | 7506 | 8689 | covered |
 | Crafting | 1812 | 2672 | covered |
 | Runecrafting | 998 | 1327 | covered |
-| Food / consumables core | 3976 | `general/food.*` + `player/consumption/` | covered — audit only (D9) |
+| Food / consumables core | 3976 | `general/osrs243/food.*` + `player/osrs243/consumption/` | covered — audit only (D9) |
 
 ---
 
@@ -228,9 +222,10 @@ Same as PORTING_GUIDE §4.1, with the NR-specific steps made explicit.
    not resolve, and decide: era-translate, substitute, or defer with a reason.
 5. **Opcode gap.** Run the server-VM gap report. A missing opcode is an engine
    slice — file it, do not fake it in content.
-6. **Symbols → configs → scripts.** In that order. New `pack/` names go in the
-   server pack, never hand-edited into the machine-owned cache pack
-   (`exporter-owns-generated-configs`).
+6. **Symbols → configs → scripts.** In that order. A new name goes in
+   `pack/<world>/<type>.pack` as a bare `name` line (server-only); a pinned
+   `id=name` line is a client id from the cache; do not invent one. A new file
+   is added by its line in `pack/<world>/<kind>.packsources` (at the end).
 7. **State the combat triggers** if the slice owns attacks (§0.4).
 8. **Verify** per §0.4. Run the suite with and without, back to back.
 9. **Record.** Update the slice row and append a dated note to §6.
@@ -249,7 +244,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | --- | --- | --- | --- | --- | --- |
 | A1 | **Treasure Trails — core** (tiers, step model, casket chain, Read/Check steps) | 760 | 660 | **done** | The cache IS the clue database — 26 `cluehelper_*` dbtables, ~2,000 rows, reached by `param=trail_clue_row` on 724 objs. NR's 13k lines of transcribed clue tables deliberately NOT ported. See [`treasure_trails/TREASURE_TRAILS.md`](treasure_trails/TREASURE_TRAILS.md). |
 | A2 | Treasure Trails — **Emote clues** | 1699 | 560 | **done** | The 126 emote rows drive it; `param_258` decoded as `trail_item_group` (55 groups, 400 objs) is how the cache says "any rune heraldic shield". Uri + double agents wired. |
-| A3a | Treasure Trails — **the shared target layer + digging** | — | 300 | **done** | Five target kinds (coord 535 / npc 222 / loc 105 / kill 14 / key 12) behind one dispatch; the dig path solves all 535 coord-targeted clues. Hooked into `general_use/spade.rs2`'s chain. |
+| A3a | Treasure Trails — **the shared target layer + digging** | — | 300 | **done** | Five target kinds (coord 535 / npc 222 / loc 105 / kill 14 / key 12) behind one dispatch; the dig path solves all 535 coord-targeted clues. Hooked into `general_use/osrs243/spade.rs2`'s chain. |
 | A3b | Treasure Trails — **talk and search targets** (327 clues) | 1140 | 180 | **done** | Rides a new engine seam: `[proc,interact_npc_claim]` / `[proc,interact_loc_claim]` are asked before any `[opnpc/oploc]` dispatch. Unblocks Slayer and diary task hooks too. |
 | A3c | Treasure Trails — **challenges, kill targets, and the clue DROPS** | — | 200 | **done** | Challenge questions answered via `p_countdialog`; 14 kill targets; and 807 (npc, tier) clue drops generated from this repo's own pinned wiki corpus — the 21 sites `shared_droptables.rs2` §2 deleted, restored from a better source. |
 | A3d | Treasure Trails — **key targets** | — | 110 | **done** | The 12 two-action clues: kill for a key, then unlock a loc with it. |
@@ -291,7 +286,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | B16 | **Skotizo** | 829 | 44 | **partial** | Altar damage reduction was already in. **Minion spawning** now under contract (`skotizo_minions.rs2`, 7-step): the ankou/demon else-if coupling, one ankou at a time, the three-at-once demon top-up. The instance (DynamicMap) and loot remain. |
 | B17 | **Corporeal Beast** | 766 | — | **partial** | Damage reduction was already in `corp_damage.rs2`. The **dark energy core** is now under contract (`corp_core.rs2`, 10-step): spawn gates, the mirrored heal, the single-use poison stun, flight time, mid-air removal. The cavern instance and drop processor remain. |
 | B18 | **Kraken** | 644 | config | **done (combat)** | Magic, speed 4. Single-style, fully described by the contract. |
-| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/area_wilderness/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
+| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/area_wilderness/osrs243/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
 | B20 | **Sarachnis** | 469 | 140 shared | **done** | Melee primary + ranged secondary, both rungs. |
 | B21 | **Obor** + **Bryophyta** | 774 | 140 shared | **done** | Obor melee+ranged, Bryophyta melee+magic, both rungs. |
 | B22 | **Thermonuclear Smoke Devil** | 391 | config | **done (combat)** | Magic, speed 2. Single-style. |
@@ -330,7 +325,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | D1 | **Agility — rooftop courses** (Draynor→Prifddinas, 9 courses) | 5529 | 9 courses, xp verified | **done** | All nine were already implemented; `check-agility-courses` now holds each one's per-obstacle experience to the pinned wiki. The one real gap is the two diary bonuses — see the log. |
 | D2 | Agility — **shortcuts** | 8242 | table generated | **data done, scripts pending** | All 162 shortcuts generated from the wiki with their levels, alternative routes and fractional xp; `check-agility-shortcuts` green. The per-obstacle bindings remain. |
 | D3 | Agility — **Gnome/Barbarian/Wilderness/Pyramid/Pollnivneach courses** | 2995 | 9 courses verified | **done** | Sixteen of seventeen courses now agree exactly with the pinned wiki, including every non-rooftop one this tree implements. Werewolf alone remains unreadable from source. |
-| D4 | **Magic — teleports** (all books + structures) | 3403 | in the 220-spell table | **data done, scripts pending** | Every teleport across all four books carries its level, xp and rune set in `spellbooks.generated.enum`. |
+| D4 | **Magic — teleports** (all books + structures) | 3403 | in the 220-spell table | **data done, scripts pending** | Every teleport across all four books carries its level, xp and rune set in `skill_magic/osrs243/spellbooks.enum`. |
 | D5 | Magic — **Lunar spellbook** | 2598 | 44 spells generated | **data done, scripts pending** | All 44 Lunar spells with levels, xp and rune sets, from pinned per-spell pages. |
 | D6 | Magic — **Arceuus spellbook** | 1542 | 67 spells generated | **data done, scripts pending** | All 67 Arceuus spells, same source and generator as D5. |
 | D7 | Magic — **regular spellbook remainder + lecterns + resources + actions** | 2701 | 84 spells generated | **data partly done** | The standard book's 84 spells are in the generated table. Lecterns, tablets and the non-spell actions remain. |
@@ -387,6 +382,12 @@ to leave it out.
 Append one dated entry per slice, in the CONTENT_PORT_QUEUE style: what landed,
 the final script count, `ToriRSServer_Pack` error count, the suite delta measured
 with and without, and what was explicitly deferred with its reason.
+
+Entries are dated history and keep the paths of their day. To map one:
+`server/scripts/<rev>/<feature>/` is now `scripts/<feature>/<rev>/`; the
+`configs/<rev>/all.<type>` exports, their `.compack` tables and the
+`*.generated.<type>` layers are gone, so read the record in its home and its id in
+`pack/<world>/<type>.pack`.
 
 - 2026-08-19 — queue created. Audit measured 82 NR content packages
   (~250k LOC), 95 slices after removing the 16 already-covered areas in §1.1.

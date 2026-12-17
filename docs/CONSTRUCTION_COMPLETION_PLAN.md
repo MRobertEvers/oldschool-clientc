@@ -12,7 +12,7 @@
 
 Finish the server-side Player-owned House (POH) and Construction implementation behind instances: durable house state, room composition, hotspot construction, all relevant interfaces, functional furniture, lifecycle and estate systems, servants, visitors, and cross-world Construction activities.
 
-Complete means the revision-239 cache’s entire Construction skill guide is represented and every cache-backed entry has either working behavior or a documented external-system dependency. Appendix A is generated from configs/osrs243/all.dbrow and lists all **537 entries across all 15 Construction skill-guide subsections**. Every entry links to an Old School RuneScape Wiki search, and every section links to a canonical Wiki topic.
+Complete means the revision-239 cache’s entire Construction skill guide is represented and every cache-backed entry has either working behavior or a documented external-system dependency. Appendix A is generated from the osrs243 .dbrow records and lists all **537 entries across all 15 Construction skill-guide subsections**. Every entry links to an Old School RuneScape Wiki search, and every section links to a canonical Wiki topic.
 
 The Wiki is live while this repo is a revision-239 snapshot. Treat cache IDs, interfaces, scripts, models, and visible unlock rows as implementation authority; use the Wiki for rules, materials, XP, restrictions, and behavior. Record current-Wiki/cache mismatches in a versioned crosswalk. Core references are [Construction](https://oldschool.runescape.wiki/w/Construction), [Construction level-up table](https://oldschool.runescape.wiki/w/Construction/Level_up_table), [Constructed items](https://oldschool.runescape.wiki/w/Constructed_items), [Player-owned house](https://oldschool.runescape.wiki/w/Player-owned_house), and [Construction training](https://oldschool.runescape.wiki/w/Construction_training).
 
@@ -1041,4 +1041,4 @@ Canonical reference: [Construction level-up table](https://oldschool.runescape.w
 - [Treasure room](https://oldschool.runescape.wiki/w/Treasure_Room)
 - [Achievement Gallery](https://oldschool.runescape.wiki/w/Achievement_Gallery)
 
-Inventory provenance: OSRS-Content/osrs-content/configs/osrs243/all.dbrow. Wiki links point to the live OSRS Wiki and therefore require the snapshot policy above.
+Inventory provenance: the osrs243 .dbrow records. Wiki links point to the live OSRS Wiki and therefore require the snapshot policy above.

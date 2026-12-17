@@ -9,7 +9,7 @@
 Plan to take `skill_runecraft/` from its current vertical slice to the complete
 [Runecraft](https://oldschool.runescape.wiki/w/Runecraft) skill. The wiki is
 the authority for behaviour (levels, XP, rates, gear effects, locations); the
-cache (`OSRS-Content/osrs-content/configs/osrs243/all.loc`, `all.obj`, `all.npc`) is
+cache (the osrs243 `.loc`, `.obj`, `.npc` records) is
 the authority for names and for what is *expressible* at this revision;
 `LostCity_Server/content/scripts/skill_runecraft/` is the reference for script
 shape wherever it has one — and for half the slices below it does not.
@@ -122,7 +122,7 @@ essence have one place to hook.
 
 ### 1.3 Nothing writes `rc_no_tally_required_*` — the tiara `Enter` is dead
 
-The cache allocates the full varbit family (`all.varbit.compack`): 607–617 for
+The cache allocates the full varbit family (`pack/osrs243/varbit.pack`): 607–617 for
 air…death, 6220 wrath, 13782 blood, 4918/4919 soul/blood marked `_unused`. The
 ruins multiloc keys off them (`airtemple_ruined` →
 `multivarbit=rc_no_tally_required_air`).
@@ -363,7 +363,7 @@ once §1.1 lands.
 Entry point is the **Mage of Zamorak** (`rcu_zammy_mage1`, `_edge`,
 `rcu_zammy_mage1a/1b/_edgeb`, `rcu_zammy_mage2`) in low Wilderness. The **Dark
 mage** in the centre repairs pouches — he is *not* findable by `name=Dark mage`
-in `all.npc`; resolve his cache name before writing the dialogue
+in `.npc`; resolve his cache name before writing the dialogue
 (`general/osrs243/misc/tele_destinations.rs2:581` already knows the coord
 `0_47_75_31_34`, which is the fastest way to find him).
 

@@ -29,7 +29,7 @@ elsewhere — quest/minigame/boss scripts bind their own; see plan §7):
 ## 0. Proof of pipeline, and the first real batch (done)
 
 - [x] `tools/wiki_droptable.py` — the extractor plan §4 called for. Parses
-      `{{DropsLine}}` tables, resolves items against `configs/osrs243/all.obj`'s own
+      `{{DropsLine}}` tables, resolves items against the osrs243 `.obj` records' own
       `name=` field (not a slug guess — see plan §7 for the bug that caught),
       converts to the existing threshold-walk RuneScript shape.
 - [x] **477 npcs, 147 new files, `wiki_<slug>.rs2`**, generated from the
@@ -83,7 +83,7 @@ skip reason worth a look before forcing:
       cumulative fractions that overflow their stated denominator) — these
       are real bosses/uniques with real tables; hand-author or extend
       `wiki_droptable.py` rather than silently dropping the line.
-- [ ] Skipped due to an unresolved item name against `configs/osrs243/all.obj`
+- [ ] Skipped due to an unresolved item name against the osrs243 `.obj` records
       (~13 instances in the first batch — mostly parenthetical wiki
       annotations like "Fang (Tombs of Amascut)" or items this cache may not
       have ported yet, e.g. "Goat horn"). Small enough to hand-triage.

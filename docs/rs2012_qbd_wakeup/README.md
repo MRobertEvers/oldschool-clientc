@@ -68,7 +68,7 @@ cp src/torirs_win64.exe dist/win64/torirs.exe
 
 `torirsserver-scripts`/`torirsserver-servpack` do **not** depend on `torirsserver-servcache-torirs_extras`
 (the client-facing asset cache) — they only need `sscompile` and the
-`server/pack` band. Rebuilding just those two is enough for a script/constant
+server pack (`build/serverpack/`). Rebuilding just those two is enough for a script/constant
 change to take effect; you do not need a full cache rebuild for that.
 
 ### A pre-existing, unrelated build break this hit along the way

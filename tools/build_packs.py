@@ -49,7 +49,7 @@ def main():
                     help="the world's pack revconfig (pack/<world>/pack_revconfig_<world>.ini): "
                          "its script.packsources and the world the server pack packs")
     ap.add_argument("--out", required=True, help="the script pack's directory")
-    ap.add_argument("--servpack-out", help="the server pack (default <content>/server/pack)")
+    ap.add_argument("--servpack-out", help="the server pack (default <content>/build/serverpack)")
     ap.add_argument("--defaults", choices=("warn", "error"), default="warn",
                     help="a record leaving a server field to a default: warn, or refuse the pack")
     ap.add_argument("--full", action="store_true", help="recompile and repack every unit")

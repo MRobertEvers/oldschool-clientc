@@ -1,14 +1,14 @@
 # Organize: a revision's records whole, in their homes
 
-## State now (content 3c20ae2bfa, integration 656c360414)
+## State now (on v3: content 31a339873b)
 
 Parts 1-4 below are runbooks of what was done; they are kept as the record. The tree
 today:
 
 - Every record of osrs243 (207,422) and osrs1 (59,025) is authored whole in one
-  home under `scripts/<area or feature>/<rev>/`; a record no area or
-  feature owns is in `general/osrs243/`, an empty one in `general/configs/empty.<type>`,
-  an unused one in `general/configs/unused.<type>`.
+  home under `scripts/<area or feature>/<rev>/`; a record no area or feature owns is in `scripts/general/<rev>/`, an empty one in
+  `scripts/general/<rev>/empty.<type>`, an unused one in
+  `scripts/general/<rev>/unused.<type>`.
 - Every world's `pack/<world>/<type>.packsources` names its files; nothing is found by
   a folder scan. `spawn.packsources` is in load order and never re-sorted.
 - There is no `configs/<rev>/all.<type>` export and no `.generated.<type>` layer.
@@ -20,9 +20,9 @@ today:
 - The osrs1 and osrs243 clients built from the tree equal `cache.osrs1` and
   `cache.osrs243` in every archive and group.
 - Tools read records through the lists (`tools/home_blocks.py`, `config_text.py`);
-  the one-shot generators that wrote the old layers are retired. The reconcile scripts
-  that produced the overrides are not kept; their TSVs are
-  (`tools/organize_data/reconcile/README.md`).
+  the one-shot generators are retired. The reconcile scripts are not kept; their
+  TSVs are (`tools/organize_data/reconcile/README.md`). The design as built is
+  docs/PACK_REVCONFIG.md, "The content layout as it is".
 
 ### How far to trust osrs1's homes
 
@@ -94,8 +94,7 @@ cachepack organize <tree>/pack/<world>/pack_revconfig_<world>.ini \
 ```
 
 - Opens the world as its exact build does and merges each config type exactly as
-  the build merges it, from the files of the world's lists that are its
-  REVISION's (`configs/<rev>/`, `scripts/<feature>/<rev>/`). A world's own files are
+  the build merges it, from the files of the world's lists that are its REVISION's (`scripts/<feature>/<rev>/`). A world's own files are
   never touched.
 - Writes each record WHOLE to its home: the merged lines in merged order, every
   client key (`key=default` where unstated), every server field. A record whose
@@ -164,13 +163,9 @@ rate are then seeded like every other npc's (`gains a def`).
 
 ## What the packer does with an organized type
 
-A type is ORGANIZED in a world when its list names no export
-(`configs/<rev>/all.<type>`). Then every file under `scripts/<feature>/<rev>/` is the
-revision's layer, rank 0 (a `.parked.` file rank 3), each record stated once; the
-labelled revision's pure client takes the revision's records from the ids in
-`pack/<rev>/client.crcs` (the homes hold the server's own records too). The old
-layering still applies to a type that is not organized, so a tree can be
-organized type by type and world by world.
+Every type of every world is organized: a world's lists name only home files,
+each record stated once, whole. The packer reads exactly those files. A record
+reaches the client when the world's `pack/<world>/<type>.pack` pins it.
 
 `pack/<rev>/client.crcs` is written by `cachepack unpack <rev> <cache>`: per group
 of the cache's config index, the crc32 of its stored container and the record ids
@@ -325,10 +320,10 @@ every home block's client keys against the cache):
 
 ```sh
 for rev in osrs243 osrs1; do
-  cp -a $T/server/scripts/$rev/_unpack W/unpack_by_organize_$rev
+  cp -a $T/scripts/_unpack/$rev W/unpack_by_organize_$rev
   3rd/rscache/tools/cachepack/cachepack unpack $rev cache.$rev --src $T \
     $(for f in $T/pack/$rev/*.packsources; do case $f in */script.*|*/spawn.*) ;; *) echo --organized $f;; esac; done)
-  diff -r W/unpack_by_organize_$rev $T/server/scripts/$rev/_unpack
+  diff -r W/unpack_by_organize_$rev $T/scripts/_unpack/$rev
 done
 ```
 
@@ -570,10 +565,10 @@ python3 tools/server_param_convert.py --content $T --check            # what wou
 python3 tools/server_param_convert.py --content $T --report W/counts.tsv
 python3 tools/server_param_convert.py --content $T --check            # 0 change(s): idempotent
 for rev in osrs243 osrs1; do                                           # the dumps: the writer agrees
-  cp -a $T/server/scripts/$rev/_unpack W/u_$rev
+  cp -a $T/scripts/_unpack/$rev W/u_$rev
   3rd/rscache/tools/cachepack/cachepack unpack $rev cache.$rev --src $T \
     $(for f in $T/pack/$rev/*.packsources; do case $f in */script.*|*/spawn.*) ;; *) echo --organized $f;; esac; done)
-  diff -r W/u_$rev $T/server/scripts/$rev/_unpack                     # nothing but .unpacked
+  diff -r W/u_$rev $T/scripts/_unpack/$rev                     # nothing but .unpacked
 done
 make -C src check-content-staleness TORIRSSERVER_CONTENT_DIR=$T
 # the four worlds from nothing (the recipes' steps), then per world:

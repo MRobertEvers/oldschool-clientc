@@ -178,7 +178,7 @@ component into a helper that computes when both sides are plain values and build
 an expression node when either is symbolic. `2 + 2` is 4 at build time and never
 reaches the emitter.
 
-**Ids are a ledger.** `pack/3_interfaces.pack` and `pack/12_clientscripts.pack`
+**Ids are a ledger.** `pack/<world>/3_interfaces.pack` and `pack/<world>/12_clientscripts.pack`
 are already the content tree's id authority, so they are where ids live.
 Allocation only appends past the highest; a name that disappears keeps its line
 and its id stays spent, because recycling it would hand one script's id to a

@@ -41,11 +41,11 @@ A no-op stash push turns `pop` into restoring the user's *old* stash.
 Every reference states integers from *its own* cache. `tools/port_weapon_fx.py`
 translates them through rsmod `.data/symbols/seq.sym` and cross-checks against
 RuneLite `gameval/AnimationID.java`, refusing any id whose two sources disagree
-or whose name is absent from `configs/osrs243/all.seq`. **Never hand-copy an integer
+or whose name is absent from `pack/osrs243/seq.pack`. **Never hand-copy an integer
 past the tool.** PORTING_GUIDE §4.1 rule 4.
 
 Sound ids are the apparent exception and are not one:
-`pack/4_soundeffects.pack` is `N=synth_N` for 12,010 ids, so `synth_2720` *is*
+`pack/osrs243/4_soundeffects.pack` is `N=synth_N` for 12,010 ids, so `synth_2720` *is*
 the name. Still route it through the tool so the range check runs.
 
 ### 0.4 Three sources per weapon
@@ -57,8 +57,8 @@ of it.
 
 ### 0.5 Never overwrite a generated file by hand
 
-`--write` output is regenerated. Hand corrections go in a separate file at the
-same rank, named `*_manual.obj`. See the `exporter-owns-generated-configs` rule.
+`--write` output is regenerated. Hand corrections go in a separate file,
+named `*_manual.obj`, which the world's `obj.packsources` also names. See the `exporter-owns-generated-configs` rule.
 
 ### 0.6 Standing bar — every slice, no exceptions
 
@@ -118,8 +118,8 @@ file it does not own must stop and report instead.
 
 | Lane | Slices | Files it owns (exclusive write) | May run concurrently with |
 |---|---|---|---|
-| **A — resolver** | 1 | `skill_combat/osrs243/combat.param`, `skill_combat/combat_stats.rs2` | C, D, E (not B) |
-| **B — data** | 2, 3, 4, 5 | `skill_combat/configs/bas/attack_anims_modern*.obj`, `.../attack_anims_bycategory.obj`, `.../attack_anims_manual.obj` | C, D, E (needs A done) |
+| **A — resolver** | 1 | `skill_combat/osrs243/combat.param`, `skill_combat/osrs243/combat_stats.rs2` | C, D, E (not B) |
+| **B — data** | 2, 3, 4, 5 | `skill_combat/osrs243/bas/attack_anims_modern*.obj`, `.../attack_anims_bycategory.obj`, `.../attack_anims_manual.obj` | C, D, E (needs A done) |
 | **C — sound wire** | 6, 7 | `src/net/rev/osrs230/packetin.h`, `src/torirsserver/torirs_server_encode.c`, `src/torirsserver/torirs_server_scripts.c`, `src/torirsserver/test/embed_test.c` | A, B, D, E |
 | **D — client audio** | 9 | `src/engine/dat2/task_dat2_sequence_load.c`, `src/game/rs_audio.c`, the anim tick | A, B, C, E |
 | **E — specials data** | 10 | `skill_combat/osrs243/special_attack.obj` | A, B, C, D |
@@ -189,11 +189,11 @@ agents on this port.
 **Why first.** Everything in lane B writes into the params this slice creates.
 
 **Decision already made** (`WEAPON_FX.md` §7, do not re-litigate): **add stance
-keying, keep damage-type keying as the fallback.** Additive — the 170 existing
-overlays must keep working with no edit.
+keying, keep damage-type keying as the fallback.** Additive — the 170 objs that
+already state these params must keep working with no edit.
 
 **Files you may write:** `skill_combat/osrs243/combat.param`,
-`skill_combat/combat_stats.rs2`. Nothing else.
+`skill_combat/osrs243/combat_stats.rs2`. Nothing else.
 
 **Steps.**
 
@@ -222,7 +222,7 @@ overlays must keep working with no edit.
    (unarmed has no obj to hang a param on), not a patch over a wrong key.
 6. **Correct `combat.param:116`** while you are in the file: it says the general
    `attack_anim` is "the cache's own `attack_anim` (param 2635)". Measured,
-   `grep -c "param_2635" OSRS-Content/osrs-content/configs/osrs243/all.obj` is **0**,
+   `git -C OSRS-Content grep -c "param_2635" -- 'osrs-content/scripts/*/osrs243/*.obj'` finds **0**,
    and no obj param of any number in this cache carries an animation. Rewrite
    the sentence to say it is server-allocated like the rest.
 
@@ -232,7 +232,7 @@ overlays must keep working with no edit.
 - The spear-wield BAS and bronze-scimitar selftest legs still green.
 - **A mutation that proves the assertion can fail:** state
   `param=attack_anim_stance1,human_scythe_slash` on `bronze_dagger` in a scratch
-  overlay, confirm in the client that is what plays, remove it, confirm the
+  content tree, confirm in the client that is what plays, remove it, confirm the
   damage-type fallback returns `human_sword_stab`. A test green both before and
   after your change is measuring the fallback, not your change
   (PORTING_GUIDE Phase 3, the `opobj` lesson).
@@ -241,7 +241,7 @@ overlays must keep working with no edit.
 
 ### Slice 2 — cross-check the overlap  *(lane B)*
 
-449 (weapon, param) rows carry both a LostCity overlay and an rsmod value.
+449 (weapon, param) rows carry both a LostCity-derived value and an rsmod value.
 
 ```sh
 python3 tools/port_weapon_fx.py --diff > /tmp/wfx_diff.tsv
@@ -262,7 +262,7 @@ measured; your job is a verdict per shape, not per row:
 | 2 | `crushattack_anim` | `human_staff_pummel` | `human_stafforb_pummel` | same |
 | 1 | `rangeattack_anim` | `human_crossbow` | `xbows_human_fire_and_reload_pvn` | era drift |
 
-**Do not edit any overlay in this slice.** Its only output is the verdict table,
+**Do not edit any obj record in this slice.** Its only output is the verdict table,
 appended to this file's Log with one of `agree` / `era-drift` / `tree-wrong` /
 `rsmod-wrong` per shape and one sentence of evidence. "The 2004 animation" may
 be the intended answer for this project; that is not a call this port makes
@@ -307,7 +307,7 @@ already names the source and the method; do not edit it.
 > - Slice 1 correctly found no `synth` type in `fields/param.ini`, so it declared
 >   `attack_sound_stance1..4` and `equipment_sound` as `type=int`.
 > - `--write` emits sound values as **names** (`synth_2498`), which §0.3 says is
->   safe because `pack/4_soundeffects.pack` really is `N=synth_N` for 12,010 ids
+>   safe because `pack/osrs243/4_soundeffects.pack` really is `N=synth_N` for 12,010 ids
 >   (verified: line 2499 is `2498=synth_2498`).
 > - But the engine's param-type → pack-kind table
 >   (`src/torirsserver/torirs_server_content.c:1655-1669`) **has no `synth` entry and there
@@ -446,7 +446,7 @@ Equip sound is inaudible until lane C lands; verify the param reads back with
 > the data is in the tree and resolvable — `abyssal_whip` carries
 > `walk_{f,b,l,r}_baseanim=slayer_abyssal_whip_walk` and
 > `running_baseanim=slayer_abyssal_whip_run`, and both names exist in
-> `configs/osrs243/all.seq`. The read path is intact
+> `pack/osrs243/seq.pack`. The read path is intact
 > (`player/osrs243/appearance.rs2:20-26` → `oc_param` →
 > `SS_OP_READYANIM/WALKANIM/RUNANIM`, `torirs_server_scripts.c:4755-4825` → APPEARANCE
 > mask). **But nobody has yet watched the stance change while the player moves**
@@ -530,8 +530,8 @@ Needs slices 1 and 7.
 
 > **This bar depends on slices 3/5, which the "Blocked on" column does not
 > name.** Slice 8 wires the *call*; the *value* it passes comes from an
-> `attack_sound_stanceN` overlay, and those live in lane B's
-> `bas/attack_anims_modern*.obj`. With no overlay authored, the swing correctly
+> `attack_sound_stanceN` param, and those live in lane B's
+> `bas/attack_anims_modern*.obj`. With none stated, the swing correctly
 > emits `sound_synth(0, 1, 0)` — `combat.param`'s declared default, the "nothing
 > plays" convention. So slice 8 is completable and provable on its own, but this
 > bar's *specific id* is not reachable until slice 3 or 5 has written data.
@@ -863,7 +863,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   `rotten_venator_bow` (cat 15); `keris_partisan` + `_amascut`, `_breach`,
   `_corruption`, `_sun` (cat 1588); `infernal_tecpatl` (cat 2418) and
   `hallowed_flail` (cat 2447), whose category ids are not even named in
-  `pack/category.pack`; `tangled_lizard_charged` / `_uncharged` (cat 975).
+  `pack/osrs243/category.pack`; `tangled_lizard_charged` / `_uncharged` (cat 975).
 
   One judgement call made and declared rather than buried: four `fishingrod_pearl*`
   objs state **no** cache category, and the only other record in that "unstated"
@@ -916,7 +916,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   `pvm_{dragon_claws,dragon_warhammer,dragon_scimitar,dragon_halberd,abyssal_whip,ags,bgs,zgs,granite_maul,abyssal_dagger}.rs2`.
   Spotanim ids were resolved by extending the tool's own pattern (rsmod
   `spotanim.sym` × RuneLite `SpotanimID.java`, existence-checked against
-  `configs/osrs243/all.spotanim`) rather than hand-copied. Runtime `seq_id` measured at
+  `pack/osrs243/spotanim.pack`) rather than hand-copied. Runtime `seq_id` measured at
   an lldb breakpoint on `ToriRSServer_AnimPlayPlayer`: dragon_claws 7514,
   dragon_warhammer 1378, dragon_scimitar 1872, dragon_halberd 1203 (no synth —
   correctly none expected), abyssal_whip 1669; the four with sound also logged
@@ -1016,7 +1016,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
 
   **A tool bug found and fixed before it shipped wrong content.** The
   resolver's synth lookup checked only rsmod's `synth.sym`, which is sparse;
-  this tree's own `pack/4_soundeffects.pack` names a real minority of ids
+  this tree's own `pack/osrs243/4_soundeffects.pack` names a real minority of ids
   (`2537=puncture`, `2715=quicksmash`, `2541=shatter`, `2529=cleave`,
   `3869=godwars_godsword_special_attack`, `2713=energydrain`), and missing
   that produced six wrong `synth_N` substitutions into the ten slice-11 FX
@@ -1024,7 +1024,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
   `synth_2537` as an unknown symbol (the tree's own name, `puncture`, was
   never invalid) — fixed in the tool (§ local-pack-first) and in all six
   files. **Lesson for the next agent touching sound ids here: check
-  `pack/4_soundeffects.pack` by grep before trusting any external symbol
+  `pack/osrs243/4_soundeffects.pack` by grep before trusting any external symbol
   table's silence as "no name exists."**
 
   **sa_kind 10-23 allocated** (9 was already the rs2012 Tormented Demons
@@ -1216,7 +1216,7 @@ blocks with `human_dhsword_block` and not `human_sword_def`.
 
   **A real bug in my own tooling, caught before it shipped**, already fixed
   and noted in the first entry: the FX resolver's synth-name lookup missed
-  this tree's own `pack/4_soundeffects.pack` and would have silently
+  this tree's own `pack/osrs243/4_soundeffects.pack` and would have silently
   replaced six already-correct sound names with wrong `synth_N` fallbacks.
   Fixed in `tools/resolve_special_fx.py` before any of the affected files
   were left wrong.

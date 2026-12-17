@@ -1,6 +1,6 @@
 
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `scripts/skill_summoning/torirs_extras/`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`scripts/skill_summoning/torirs_extras/` and `<asset>/torirs_extras/`, named by `pack/torirs_extras/*.packsources`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
 
 > **Binding corrections for every report below:** an OSRS239 NPC_INFO v5 add carries a 16-bit
 > per-client NPC index (`0xffff` terminator), then a 14-bit initial NPC definition. Definition ids

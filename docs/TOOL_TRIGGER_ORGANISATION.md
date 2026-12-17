@@ -1,11 +1,5 @@
 # Organising shared use-on triggers (`[opheldu]`)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 `[opheldu,chisel]` is owned by Crafting, `[opheldu,knife]` by Fletching,
 `[opheldu,needle]` by Crafting, `[opheldu,hammer]` by `general_use/`. Each is a
 switch that half a dozen *other* lanes need cases in — and each of the ~800
@@ -83,7 +77,7 @@ Surveyed in `~/Documents/git_repos/LostCity_Server/content/scripts` (rev 254):
 | Reverse binds? | Habitually **yes** — `[opheldu,_unstrung_bow]`, `[opheldu,_category_22]` (logs), `_category_3` (snelm), `_craft_orb`, `_category_530` (bolt tips), `_category_969` (dart tips) all pair a type-bound tool with a category binding on the target. Every one of them is dead by §1c, and every one is written in the *non*-inverted orientation (`switch_obj(last_useitem) { case chisel : … }`), which would be wrong if it were live. They compile, they never run, nobody noticed. |
 | Cross-family recipes (potion × potion)? | `[opheldu,_potion]` with a symmetric body — orientation cannot matter, so it works. |
 | Recipe data? | dbtables keyed by the input obj (`fletch_bow_table`, `gem_cutting_table`, `fletching_table`), so a new tier is a dbrow. |
-| Categories for families the cache never grouped? | Raw `_category_N` numbers reused where the cache had one, `pack/category.pack` + `.obj` overlay (`unstrung_bow`, `craft_orb`) where it did not. |
+| Categories for families the cache never grouped? | Raw `_category_N` numbers reused where the cache had one, `pack/<world>/category.pack` + a `category=` line in the `.obj` record (`unstrung_bow`, `craft_orb`) where it did not. |
 
 So LostCity's real convention, stripped of the dead code: **one type-bound
 hub per tool, other lanes contribute a `case → @label` line, recipe data in
@@ -150,12 +144,12 @@ same state.
 **R2 — the target side gets a category, not a binding.** Categories exist so
 the hub can `switch_category(oc_category(last_useitem))` (the form
 `interface_combat/osrs243/weapon_type.rs2:28` uses) instead of listing twelve
-bows, and so a new product is a dbrow + a three-line `category=` overlay with
-no script edit at all. Content-allocatable: append to `pack/category.pack`
-(content owns `8216=talismans`, `8217=rc_pouch`, `8218=farming_crop`), rank-1
-`.obj` overlay stating only `category=` (`skill_runecraft/osrs243/runecraft_pouch.obj`).
+bows, and so a new product is a dbrow + a `category=` line in the obj's record with
+no script edit at all. Content-allocatable: append to `pack/<world>/category.pack`
+(content owns `8216=talismans`, `8217=rc_pouch`, `8218=farming_crop`), and set
+`category=` in the obj's record, in its home (`scripts/skill_runecraft/osrs243/runecraft_pouch.obj`).
 Check the obj does not already carry a meaningful one first
-(`grep -a -A40 '^\[<name>\]$' configs/osrs243/all.obj | grep -a '^category='`).
+(`git grep -A40 '^\[<name>\]$' -- 'scripts/*/osrs243/*.obj' | grep 'category='`).
 
 **R3 — family × family: bind either side, in the NORMAL orientation.**
 ~~written inverted~~ — *superseded 2026-08-16.* `last_item` is the item the
@@ -240,7 +234,7 @@ dispatch.
 
 Order matters only in that S0 precedes everything and S1 precedes S4 (an
 inverted `_bolttips` is the template for R3). S2–S3 can run in parallel with
-the crafting plan's slices; S4 should not, since it touches the same overlays.
+the crafting plan's slices; S4 should not, since it touches the same obj records.
 
 ---
 

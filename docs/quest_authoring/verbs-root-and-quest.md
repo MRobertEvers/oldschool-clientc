@@ -1,11 +1,5 @@
 # Verbs: the root of `t`, `quest`, `scroll`/`levelup`, and the result words (sections 3-4)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Section 3's verb table, first part, with section 4's fixed result vocabulary.
 
 ## Section 3. The verb table (how it is laid out)
@@ -122,7 +116,7 @@ polled; the deadline is SERVER ticks.
 `t.quest.bind{varp=, constants={...}, row=, display=, journal_title=, points=}` -> `ok` (detail:
 `bound <varp> (<kind>) {constants} display= points= qp_before=`) `refused`. `constants.complete` is
 required. No world read. `varp=` names a symbol from EITHER pack -- a quest tracked by a pure varbit
-with no varp symbol (Prying Times' `%quest_pry`, `configs/osrs243/all.varbit`, absent from `all.varp`) binds
+with no varp symbol (Prying Times' `%quest_pry`, the osrs243 `.varbit` records, absent from `.varp`) binds
 and reads the same as a varp-tracked one.
 
 ### `t.quest.stage()`

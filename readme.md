@@ -39,8 +39,11 @@ cover the [web build](docs/web_build.md), the
 To make content with the map editor (ToriRSEd), start with
 [Making a quest with the map editor](docs/QUEST_TUTORIAL.md): a four-square
 village, buildings, npcs with a patrol route, dialogue written in VS Code, a
-camera-path cutscene, an instanced boss fight, and promoting the scratch lane
-it was built in. The editor's state and open issues are in
+camera-path cutscene, and an instanced boss fight. The editor opens a world as a
+session on your own content tree ([docs/MAPED_SESSIONS.md](docs/MAPED_SESSIONS.md)):
+a save edits a file in that world's folder in place; a file in another world's
+folder gets a new file at the same path in this world's folder, and this world's
+list line is swapped to it. The editor's state and open issues are in
 [docs/MAPED_STATUS.md](docs/MAPED_STATUS.md), its actions and keys in
 [docs/MAPED_HOTKEYS.md](docs/MAPED_HOTKEYS.md).
 
@@ -56,18 +59,19 @@ The client boots from a cache built from `OSRS-Content/osrs-content/`:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src torirsserver-scripts` | `build/scripts/osrs243/script.dat` |
-| Server bands | `make -C src torirsserver-servpack` | `server/pack/` (no cache opened) |
-| Cache bake | `make -C src torirsserver-cache` | `cache.osrs239.baked` |
+| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/build/scripts/osrs243/script.dat` |
+| Server pack | `make -C src torirsserver-servpack` | `OSRS-Content/osrs-content/build/serverpack/` (no cache opened) |
+| Cache bake | `make -C src torirsserver-cache` | `cache.osrs243.baked` |
 | Table check | `make -C src torirsserver-cache-check` | asserts all 23 tables |
 
-The bake takes `--base` when a pristine cache is present, so records the tree
-does not change keep the bytes they had. **Without a base it creates the cache**,
-and what lands is exactly what the tree states. Aim it elsewhere with:
+Each world builds from the files its lists name: `pack/<world>/<kind>.packsources`
+in the content tree, one path per line. The bake is the world's client output,
+`torirspack client --exact` on the world's pack revconfig. It reads no base
+cache: every group is built from what the tree states, and osrs243 comes out
+equal to Jagex's cache. Aim it elsewhere with:
 
 ```
-make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs239_packed
-make -C src torirsserver-cache TORIRSSERVER_CACHE_BASE=/path/to/cache.osrs239
+make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs243_packed
 ```
 
 `torirsserver-cache-check` lists any missing `main_file_cache.idxN` by number. A

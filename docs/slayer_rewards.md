@@ -302,13 +302,13 @@ All of it. `scripts/interface_slayer/osrs243/`:
 
 | file | what |
 |---|---|
-| `configs/slayer_rewards.constant` | the action sub-id space (§1.1), the extend-all discount, the master numbering, the clientscript id |
-| `configs/slayer_unlock.enum` | **generated** — bit → cost / list / refundable, transcribed from dbtable 117 (§6) |
-| `configs/gen_slayer_unlock.py` | the generator, so the transcription can be re-derived rather than audited |
-| `configs/slayer_rewards.varp` | the three ownership varps `wholewrite=allow transmit perm`, plus varp 661 and varp 4844 |
-| `configs/slayer_rewards.npc` | `wanderrange=0` — a shopkeeper-shaped npc that walks off is a test that fails for a reason no screenshot explains |
-| `configs/slayer_rewards.spawn` | Turael, marked as a test-world placement |
-| `scripts/slayer_rewards.rs2` | ownership, the transactions, the two opens, the arming, `::slayerpoints` |
+| `slayer_rewards.constant` | the action sub-id space (§1.1), the extend-all discount, the master numbering, the clientscript id |
+| `slayer_unlock.enum` | **generated** — bit → cost / list / refundable, transcribed from dbtable 117 (§6) |
+| `gen_slayer_unlock.py` | the generator, so the transcription can be re-derived rather than audited |
+| `slayer_rewards.varp` | the three ownership varps `wholewrite=allow transmit perm`, plus varp 661 and varp 4844 |
+| `slayer_rewards.npc` | `wanderrange=0` — a shopkeeper-shaped npc that walks off is a test that fails for a reason no screenshot explains |
+| `slayer_rewards.spawn` | Turael, marked as a test-world placement (since deleted) |
+| `slayer_rewards.rs2` | ownership, the transactions, the two opens, the arming, `::slayerpoints` |
 
 Plus one line in `player/login.rs2` (`~slayer_rewards_login;`).
 

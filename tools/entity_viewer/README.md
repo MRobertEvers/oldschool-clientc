@@ -467,7 +467,7 @@ where the blade is and where the *lit* part of the graphic is at each one.
 
 ```sh
 tools/entity_viewer/ev_swing --rev osrs239 cache.osrs239 \
-    --arc-model OSRS-Content/osrs-content/models/spot/dragon_halberd_special_west_red.model \
+    --arc-model OSRS-Content/osrs-content/models/osrs243/spot/dragon_halberd_special_west_red.model \
     --orient 3 --out /tmp/scythe
 ```
 

@@ -1,11 +1,5 @@
 # Raid orchestrator: Theatre of Blood, Chambers of Xeric, Tombs of Amascut
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Written for the **raid orchestrator**: a separate orchestrator (Claude), on its own
 machine or checkout, that takes the three raids from "implemented and selftested from
 tables" to "played for real, tick-measured, and defensible". The quest orchestrators
@@ -108,7 +102,7 @@ The worker, per mechanic, in this order:
 
 1. **Newsposts.** Search the wiki's `Update:` pages for the raid and the room; quote
    the sentence.
-2. **Cache.** `configs/osrs243/all.npc` (`attackrate`, `stat4`, sizes), `cache_seq.txt`
+2. **Cache.** The osrs243 `.npc` records (`attackrate`, `stat4`, sizes), `cache_seq.txt`
    (animation length = frames x durations, in client ticks of 20 ms; 30 cycles per game
    tick), spotanim and projectile records, the map's loc placements. ToB and ToA ship
    these dumps under `docs/minigames/<raid>/sources/`; CoX gets the same via

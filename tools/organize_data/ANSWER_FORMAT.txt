@@ -6,8 +6,8 @@ type	id	name	home_folder	home_file	confidence	reason
   type, id, name   as the batch line gives them (`t`, `id`, `n`)
   home_folder      a folder of taxonomy.md (`areas/area_lumbridge`, `quests/quest_cook`),
                    or one declared in answers/NNNN.proposals.tsv (folder<TAB>one sentence why)
-  home_file        the file under it, `configs/<name>.<type>` (the folder's existing file of
-                   that type when it has one)
+  home_file        the file in it, `<name>.<type>` (the folder's existing file of that type
+                   when it has one)
   confidence       high | medium | low
   reason           at most eight words
   or, to leave the record in _unpack: home_folder `stay`, home_file `-` (batches before

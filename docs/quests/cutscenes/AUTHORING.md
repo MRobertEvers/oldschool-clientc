@@ -100,7 +100,7 @@ is missing a leg: stop, and put `needs: <file>: <leg>` in your report.
 **Where the player stands.** The tile the player is on during the scene,
 usually beside the npc they talked to. The test's `goto_tile` or a
 `world.tile()` check near that step gives it; so does the npc's spawn in the
-quest's `configs/*.npc` or `areas/world/configs/m<mx>_<mz>.spawn`.
+quest's `*.npc` or `areas/world/osrs243/m<mx>_<mz>.spawn` (under `scripts/`).
 
 **Landmark tiles.** Loc symbols the quest already uses (grep the test for
 `click_loc` and `by_symbol`) resolve to tiles through the solve tool's
@@ -171,7 +171,7 @@ block.
 
 Edit the quest's `.rs2` at the trigger. Use an exact-string edit (the Edit
 tool or a careful `sed` on a unique line), then read the block back and run
-`git -C OSRS-Content diff osrs-content/server/scripts/osrs243/quests/<quest_dir>`
+`git -C OSRS-Content diff osrs-content/scripts/quests/<quest_dir>/osrs243`
 (the shared tree carries other workers' edits; diff only your quest) before
 building. A replacement that swallows a
 neighbouring line produces a script that runs but skips pages, and the trace

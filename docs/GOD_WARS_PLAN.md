@@ -869,7 +869,7 @@ range, attack_seq, defend_seq, death_seq, move_seq, projectile, start_spotanim,
 impact_spotanim, sound, launch_tick, impact_tick, hitsplat_tick, aoe_shape,
 forced_move, secondary_effect, prayer_rule, player_or_npc_target`.
 
-- [x] Inventory symbolic assets from `configs/osrs243/all.npc`, `all.seq`, spotanim,
+- [x] Inventory symbolic assets from the osrs243 `.npc` records, `.seq`, spotanim,
   projectile, sound, and DB rows. Never hard-code numeric cache IDs in scripts.
 - [x] Reconcile the current generated animation file. In particular, explicitly
   resolve missing overlays for the Saradomin priest, Feral Vampyre, some GWD

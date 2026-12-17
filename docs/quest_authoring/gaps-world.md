@@ -41,7 +41,7 @@ Read `docs/quests/<quest>.md` before driving a quest cold. Nothing else here poi
 Current Affairs it already held the exact answer -- "Councillor Catherine has no world spawn and no
 script creates her, so the player stops immediately after accepting the quest" -- that otherwise
 costs a whole-tree grep plus a live probe to rediscover. It is also the line between the two
-non-green statuses: a symbol that resolves in the compack but has zero live placements anywhere in
+non-green statuses: a symbol that resolves in `pack/osrs243/<type>.pack` but has zero live placements anywhere in
 the loaded world is `content_bug` (a dialogue nobody can reach) once that per-quest audit doc or the
 pack's own absence of a `*.spawn` row confirms it, and `blocked` only when the seam is the DRIVER's
 -- a verb that cannot land the click on something that is really there.
@@ -75,7 +75,7 @@ against the tile you left, and let the row's real evidence be the server var the
 
 A `t.var.server`/`t.quest.expect_stage` poll can fail to converge because the basevar is never
 transmitted at all, not because it is slow the way traps 1 and 8 describe: check the basevar in
-`configs/osrs243/all.varp` -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
+the osrs243 `.varp` records -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
 `transmit=yes` (`[makinghistory]` was the standing example until 2026-09-21, when
 `quest_makinghistory/osrs243/quest_makinghistory.varp` fixed it; `murdersus` in `quest_murder.varp`
 is declared but WITHOUT `transmit=yes`, which reads the same from a quest file), so every varbit on
@@ -85,7 +85,7 @@ you poll.
 THE FIX IS A CONTENT FILE, not a workaround: declare the carrier beside its quest in
 `scripts/quests/<quest>/osrs243/<abbr>.varp` as `protect=no` / `transmit=yes` / `scope=perm`,
 the way `quest_pryingtimes/osrs243/pryingtimes.varp`, `quest_kingsransom` and (2026-09-20) both
-Mourning's End quests do, then `make -C src torirsserver-scripts`; an empty `all.varp` body is a
+Mourning's End quests do, then `make -C src torirsserver-scripts`; an empty `.varp` body is a
 bare NAME RESERVATION and nothing more. When a poll never converges, stop polling and cross-check
 through a channel that does reflect the change: `t.ui.journal_open("<display name>")` and its
 `journal.first_line` run the quest's own `*_journal.rs2` proc server-side, and
@@ -370,7 +370,7 @@ Cross it for real, wearing the boots, both ways (s29lava_ikovcopy 38/38, `pickUp
 
 ## A sink or water pump answers "Nothing interesting happens." to a bucket (FIXED seam29)
 
-A loc whose cache category is an unnamed id (not in pack/category.pack) never reaches a
+A loc whose cache category is an unnamed id (not in pack/<world>/category.pack) never reaches a
 `_<category>` head. Sinks are cache category 175 and water pumps 177 in osrs239, so the Varrock
 palace kitchen sink (Demon Slayer's fillBucket) did nothing; 21 of them are now bound by name heads
 stacked on `[oplocu,_watersource]` (general_use/osrs243/water_sources.rs2; source LostCity
@@ -750,7 +750,7 @@ write the script in your scratchpad:
 - Each `maps/mX_Z.jm2` line is `level lx lz: h.. [o..] [f<flags>] [u..]`. A flag value with bit 1
   set (`f1`, `f5`) is a blocked tile (traps-23-33: naming a blocker from jm2/jl2).
 - Each `maps/mX_Z.jl2` line is `level lx lz: <loc id> <shape> [rot]`. Resolve the id through
-  `configs/osrs243/all.loc.compack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
+  `pack/osrs243/loc.pack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
   (traps-23-33: Decoding a wall's `rot`).
 - A column whose jm2 level-1 flag carries `LINK_BELOW` is held one plane lower (`t.world.loc_near`
   reports a loc's raw cache level, above). Read the plane you stand on from `t.world.tile()`.
@@ -790,7 +790,7 @@ Three causes, none in the driver:
   `agilityEnterWater`) down into the level-0 water (zone `inAgilityWater`); no source names the
   mechanism. FIXED vm-b1-seam2 (below).
 - CONTENT: the Crusher npcs (`peng_agility_crushcourse_crushblock01..04_npc`, 856-859) have no op in
-  `all.npc`, so `[opnpc1,crushblock*]` never fires and the shared penguin lap tracker never starts
+  `.npc`, so `[opnpc1,crushblock*]` never fires and the shared penguin lap tracker never starts
   (`lap course=17 step=0` throughout); the wiki passes a crusher by timing a walk. FIXED
   vm-b1-seam2 (below).
 

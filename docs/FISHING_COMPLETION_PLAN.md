@@ -9,7 +9,7 @@
 Plan to take `skill_fishing/` from its current vertical slice to the complete
 [Fishing](https://oldschool.runescape.wiki/w/Fishing) skill. The wiki is the
 authority for content (fish, levels, XP, tools, bait, locations, gates); the
-cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.npc`, `all.loc`) is
+cache (the osrs243 `.obj`, `.npc`, `.loc` records) is
 the authority for names and for what is *expressible* at this revision.
 
 Queue items this closes: **#63–#68** in
@@ -148,7 +148,7 @@ The last four rows are out of the `skill_fishing/` lane — see §5.
 
 ### 0.4 Every item and npc the remaining work needs is already named
 
-Checked against `configs/osrs243/all.obj` / `all.npc` — no new naming pass is required
+Checked against the osrs243 `.obj` records / `.npc` — no new naming pass is required
 for anything in §2:
 
 | thing | cache name | thing | cache name |
@@ -168,7 +168,7 @@ for anything in §2:
 
 ### 0.5 What has no coverage at all
 
-- **No selftest touches fishing.** `grep -rn fishing server/scripts/osrs243/selftest*.rs2`
+- **No selftest touches fishing.** `grep -rn fishing scripts/selftest/osrs243/selftest*.rs2`
   returns nothing. Every other slice below lands untested unless §3 lands too.
 - **Cooking stops at swordfish.** `cooking_generic.dbrow` has no shark,
   monkfish, karambwan, anglerfish, dark crab, cave eel or bass row — so most of

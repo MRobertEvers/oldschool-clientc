@@ -1,6 +1,6 @@
 # `runescript-lsp` — language server for RuneScript and the content tree
 
-> **Layout note (2026-12-16).** Every record and script is authored in one place,
+> **Layout.** Every record and script is authored in one place,
 > `scripts/<area or feature>/<world>/` (the area, then the world), named by the world's lists
 > `pack/<world>/script.packsources` and `pack/<world>/<type>.packsources`. Client scripts are
 > `clientscripts/<world>/<name>.cs2`; a revision's working dump `scripts/_unpack/<rev>/all.<type>`
@@ -14,9 +14,8 @@ content in, and for the declaration files they resolve against:
 | ServerScript | `.rs2` |
 | ClientScript | `.cs2` |
 | records | `.npc` `.obj` `.loc` `.inv` `.enum` `.struct` `.param` `.seq` `.spotanim` `.varp` `.varc` `.varbit` `.dbtable` `.dbrow` `.dbi` `.if` `.idk` `.mesanim` `.flo` `.flu` `.hitsplat` `.healthbar` `.mapelement` `.overlay` `.underlay` |
-| allocations | `pack/<ns>.alloc` |
-| name indexes | `.pack` `.compack` |
-| membership | `pack/<ns>.client` `pack/<ns>.server` |
+| name indexes | `pack/<world>/<type>.pack`, `.compack` |
+| lists | `pack/<world>/<kind>.packsources` |
 | constants | `.constant` |
 | spawns | `.spawn` |
 
@@ -64,11 +63,9 @@ parse sweeps in each grammar's README are how that is kept true.
 separately, because they answer different questions:
 
 ```
-%bankpin_code
-    record       scripts/…/bankpin.varp   [bankpin_code]     — what it is
-    allocation   pack/varp.alloc          5727=bankpin_code  — the id we gave it
-    name index   pack/osrs243/varp.pack   5727=bankpin_code  — the id the cache knows
-    membership   pack/varp.server         bankpin_code       — which half owns it
+%varp_torirs_bankpin_code
+    record       scripts/…/bankpin.varp   [varp_torirs_bankpin_code]       — what it is
+    name index   pack/osrs243/varp.pack   6283=varp_torirs_bankpin_code    — its id
 ```
 
 Go-to-definition offers all of them rather than choosing one.
@@ -81,9 +78,10 @@ specific first:
 
 ```
 fletching_table:product
-    fletching.dbtable:21   column=product,namedobj,int   — the column
-    fletching.dbtable:18   [fletching_table]             — the table
-    pack/dbtable.alloc:43  22=fletching_table            — the table's id
+    fletching.dbtable:24   column=product,namedobj,int   — the column
+    fletching.dbtable:19   [fletching_table]             — the table
+    pack/osrs243/dbtable.pack:304  fletching_table       — the table's entry (a bare
+                                                           name: the build numbers it)
 ```
 
 A declaration always sorts ahead of a site that merely uses the name:
@@ -92,11 +90,11 @@ from, so go-to-definition on an obj with a dozen handlers still reaches the obj
 first.
 
 The decompiled client corpus writes `interface_774:48`, where 774 is an id and
-the cache calls that interface `toa_partydetails`. `pack/3_interfaces.pack`
-supplies an `interface_<id>` alias for every interface, and a qualified lookup
+the cache calls that interface `toa_partydetails`. `pack/<world>/3_interfaces.pack`
+gives every interface's id (`774=toa_partydetails`), so `interface_<id>` names each one, and a qualified lookup
 re-spells the left half through it before searching — so
 `interface_774:48` lands on the component's line in
-`interfaces/toa_partydetails.compack`.
+`interfaces/osrs243/toa_partydetails.compack`.
 
 ### Built-in commands
 
@@ -235,7 +233,7 @@ what that world compiles (`src/world.c`):
 | --- | --- | --- |
 | scripts and constants | `pack/<w>/script.packsources` | one file per line, as `sscompile --sources` reads it; a version note directly above a line (`// version of <path> hash <h>`, `src/editor/editor_worldfile.h`) says the line's file is the world's version of `<path>`, which the list does not name. No folder or path shape means anything; a folder line or `<official> -> <copy>` is the old form, said on stderr and not read |
 | records and spawns | `pack/<w>/spawn.packsources` and `pack/<w>/<type>.packsources` | the record files (`.npc`, `.obj`, `.varp`, ...) and spawn files each list names, same rules |
-| name tables | `pack/<w>/2_configs.{client,server}.pack` group lines, `pack/<w>/tables/`, `pack/<w>/*.pack` | plus the revision's own tables that `sscompile --pack pack/<rev>` reads (category, stat, `*.names`), less the archive indexes the world states itself |
+| name tables | `pack/<w>/*.pack` | every id table of the world, `2_configs.{client,server}.pack` group lines, `category.pack` and `stat.pack` among them |
 | interfaces, client scripts | `file("...")` on `pack/<w>/3_interfaces.pack` and `12_clientscripts.pack` | the `.if`/`.compack` and `.cs2` each line packs |
 
 Everything else is outside the workspace for definition, references, symbols

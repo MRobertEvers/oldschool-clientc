@@ -98,7 +98,7 @@ of the two is live; the Camera table below says which keys each has).
 | Open up to 3x3 squares, swept on the Square map (a drag over the map picks them; Open opens them together as the working set, in place of what is open) | Ctrl+O | G |
 | Close a square: the focused one, else the one the camera is over (drops it from what the window shows, through the save guard; refused for the only square shown; also the Squares pane's Close square and the map's right-click row) | unbound | G |
 | New instance: a template of the open squares and its entry script (the New instance dialog over the open set, or the Square map's selection when it has one; a loc selected in the World becomes the trigger) | unbound | G |
-| New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `server/scripts/osrs243/quests/quest_<name>` with `configs/quest_<name>.varp`, `configs/quest_<name>.constant` and `scripts/quest_<name>.rs2`, written through the documents and saved, so on a session they are the session's own; with no name typed it puts the caret in Quest name) | unbound | G |
+| New quest: its folder, variable, stages and script, opened in your editor (the Triggers panel's Quest name and New quest: `scripts/quests/quest_<name>/<world>/` with `quest_<name>.varp`, `quest_<name>.constant` and `quest_<name>.rs2`, in the place of the world being edited, written through the documents and saved, so the world's lists name them; with no name typed it puts the caret in Quest name) | unbound | G |
 | Save the players, restart on the newest build, log them back in (Restart world, was Restart lane: what a Submit whose outcome is restart needed asks for, such as a new variable or enum; nothing is rebuilt) | unbound | G |
 
 File also lists **Recent squares**: the last ten squares opened in this
@@ -145,8 +145,9 @@ same squares when its box is empty.
 `catalog.copy_new` is the Catalog's Copy to new button: it reads the name from
 the Catalog's New name field, or the Preview's when that one is empty, and
 with neither puts the caret in the field. The copy is the pick, is listed and
-placed at once (no Save, RUN or restart), and carries its source's server
-fields in an overlay of its own. `catalog.edit_record` is Edit record....
+placed at once (no Save, RUN or restart). It is one whole record: every
+field of its source, client and server, in one block, in a file of its own
+in the world's place, and its line in the world's list. `catalog.edit_record` is Edit record....
 Both are unbound by default.
 
 The ghost's turn and shape are Edit's Rotate (Q) and Reshape (Shift+Q); Escape

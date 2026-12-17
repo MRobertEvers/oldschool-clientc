@@ -14,10 +14,10 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, rewards, traps, locations, success modifiers, and quest gates. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/osrs243/all.npc` for NPC names and ops;
-- `configs/osrs243/all.loc` for scenery names, ops, and multilocs;
-- `configs/osrs243/all.obj` for tools and rewards;
-- `configs/osrs243/all.dbrow` for the in-game Hunter skill guide;
+- the osrs243 `.npc` records for NPC names and ops;
+- the osrs243 `.loc` records for scenery names, ops, and multilocs;
+- the osrs243 `.obj` records for tools and rewards;
+- the osrs243 `.dbrow` records for the in-game Hunter skill guide;
 - `scripts/areas/world/osrs243/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
@@ -852,7 +852,7 @@ fixed communal-looking activity with per-player pit contents and its own cap.
 
 For every new creature or activity:
 
-1. Confirm its symbolic name and ops in `all.npc`/`all.loc`/`all.obj`.
+1. Confirm its symbolic name and ops in `.npc`/`.loc`/`.obj`.
 2. Count existing `.spawn` rows and map loc placements.
 3. If missing, source coordinates from Wiki advanced data, cache map data, or
    another authoritative current-data source and record the provenance in a

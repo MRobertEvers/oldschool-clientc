@@ -292,7 +292,7 @@ That single property replaces what the directory split was buying.
   `max`.
 - Audit every writer for truncating opens. the cache's own gameval table is the
   known offender (it opened outputs with `"w"`, truncating `configs/osrs243/all.npc.compack` from
-  16,292 lines to 39); `docs/torirs_server_content.md:518-526` says it now merges —
+  16,292 lines to 39); `docs/torirs_server_content.md` §5 says it now merges —
   verify that, and add a test rather than trusting the doc.
 
 **Exit criteria**

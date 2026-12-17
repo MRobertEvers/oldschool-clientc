@@ -11,8 +11,8 @@ All paths below are under
 C:\Users\mrobe\AppData\Local\Temp\claude\c8d9a7b9919f0bb8\b8178dfc-e47a-5920-be15-66c9b6d8e610\scratchpad\impl\organize\
 
 Read first:
-- `taxonomy.md`: every existing home folder, what belongs there, the file convention inside
-  `configs/`, the rule for proposing a new folder, the duplicate folders (use the
+- `taxonomy.md` (written by `tools/organize_records.py`): every existing home folder, what
+  belongs there, the file convention inside a folder, the rule for proposing a new folder, the duplicate folders (use the
   `areas/area_<name>` spelling), and PROPOSED AND ACCEPTED: folders already declared (also in
   `answers/_folders.tsv`). REUSE those names; propose a new one only if none fits.
 - `ANSWER_FORMAT.txt`: the exact answer file format.
@@ -38,13 +38,13 @@ right in under one case in five): weigh it last.
   it), `ops`/`wearpos`/`cost`/`members` (what it is: a tool, a weapon, a quest item), `lostcity`.
   A quest item goes to the quest; a skill product or tool to the skill; an item one area's shop or
   npc alone uses to that area; an item many features share (bones, coins, a rune, a common
-  weapon) to `general/configs/<family>.obj`.
+  weapon) to folder `general`, file `<family>.obj`.
 - A LOC's evidence: `placed` (where it stands, with the square table's area), `scripts`,
   `ops`/`shape`/`width`/`length` (a door, a ladder, a tree, a bank booth, plain scenery), `desc`
   (examine text), `lostcity`. A loc a quest's scripts operate goes to the quest; a skill resource
   (tree, rock, fishing spot, altar, range, anvil, patch) to the skill; a door/ladder/stair of an
   area to the area; scenery that stands in one area to that area; the same scenery standing in
-  two or more areas to `general/configs/<family>.loc`; unnamed, unplaced scenery `stay`s (batches
+  two or more areas to folder `general`, file `<family>.loc`; unnamed, unplaced scenery `stay`s (batches
   0500 on: its name family and `near` neighbours decide, confidence `low`).
 
 How to decide, in this order of weight:
@@ -69,10 +69,10 @@ How to decide, in this order of weight:
    to name a new area or quest folder correctly. Never assign from the display name alone when
    the same name exists in many places (Guard, Man, Goblin, Rat): look at stem, placement, refs.
 5. Generic creatures and people (one definition standing in many areas: cow, man, goblin, guard,
-   hill giant, hellhound): with `real: 1` they go to `npc/configs/<family>.npc` (the npc folder
-   keeps one file per family); without real data, `stay`. Generic objs (used by two or more
-   features) go to `general/configs/<family>.obj` and generic scenery locs (placed in two or
-   more areas) to `general/configs/<family>.loc` (accepted by the owner); with no name and no
+   hill giant, hellhound): with `real: 1` they go to folder `npc`, file `<family>.npc` (the npc
+   folder keeps one file per family); without real data, `stay`. Generic objs (used by two or
+   more features) go to folder `general`, file `<family>.obj`, and generic scenery locs (placed
+   in two or more areas) to folder `general`, file `<family>.loc` (accepted by the owner); with no name and no
    real data they `stay`.
 6. `stay` (leave it in the raw dump) is a correct answer when the evidence does not point
    anywhere: unnamed or test records, things with no placement, refs or recognizable stem.
@@ -80,10 +80,10 @@ How to decide, in this order of weight:
    BATCHES 0500 ON: `stay` is NOT an answer (the owner, 2026-12-15: "All files should have a
    home in the core folders"). A record you cannot place gets its best folder with confidence
    `low` and the reason; where items 5 and 6 say `stay`, give the family file of the shared
-   folder (`general/configs/<family>.<type>`, `npc/configs/<family>.npc`) or the folder its
+   folder (`general`, `<family>.<type>`; `npc`, `<family>.npc`) or the folder its
    `near` neighbours share.
 
-File within the home: `configs/<folder's short name>.<type>` (e.g. `configs/varlamore.npc`), unless
+File within the home: `<folder's short name>.<type>` (e.g. `varlamore.npc`), unless
 an existing file of the folder is plainly for the same family or topic as the record (taxonomy.md
 lists the files); never a file named for an unrelated family just because it is the biggest.
 New folders: only by the taxonomy's rule (at least five records share it, named for the in-game
@@ -114,7 +114,7 @@ name one folder's records, ...). What reaches you points several ways, or has on
 like `enum_1143`, `varbit_6992`, `struct_714` is no name at all (type and id). The lines carry,
 where present:
 - `used_by`: who names the record (up to six): a record with its home (`npc hans@areas/area_lumbridge`),
-  a server script (`rs2 quests/quest_cook/scripts/cook.rs2`), a clientscript or an interface with
+  a server script (`rs2 quests/quest_cook/cook.rs2`), a clientscript or an interface with
   the folders ITS users reach (`cs2 bank_init>interface_bank`; `>many`: more than eight; no `>`:
   none). `users`: how many; `user_folders`: the folders they all reach, with counts (`*many*` is a
   user reaching more than eight); `users_unplaced`: users that reach no folder.
@@ -158,11 +158,11 @@ tree): what reaches you is what osrs1 knows only by type and id (`loc_6512`, `np
 osrs1 cache has no internal names, and osrs1's ids are NOT osrs243's (osrs1 npc 6 is a Woman,
 osrs243 npc 6 an aberrant spectre), so never read an osrs243 record's home from the id.
 Answer with the folders of taxonomy.md exactly as for osrs243 (the home will be made under
-`server/scripts/osrs1/<folder>/`). Your evidence is what the record SHOWS and where it STANDS:
+`scripts/<folder>/osrs1/`). Your evidence is what the record SHOWS and where it STANDS:
 `text`/`desc`/`ops` (its display name, examine text and options), `placed`/`placed_areas` (the
 squares of osrs1's own maps, same world coordinates as osrs243, the square table's area),
 `used_by` (osrs1 records and scripts naming it), `names_records_of`, and `near` (osrs1 records
 by id that already have a home through their osrs243 namesake). A generic thing (a door, a
-crate, a tree, a man) standing in many areas goes to `general/configs/<family>.<type>` (npcs:
-`npc/configs/<family>.npc`); one placed in one area to that area; a skill resource to the skill.
+crate, a tree, a man) standing in many areas goes to folder `general`, file `<family>.<type>`
+(npcs: folder `npc`, file `<family>.npc`); one placed in one area to that area; a skill resource to the skill.
 `stay` is no answer; unsure is confidence `low` with the reason.

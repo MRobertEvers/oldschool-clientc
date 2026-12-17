@@ -14,13 +14,13 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, obstacle order, failure rules, rewards, and requirements. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/osrs243/all.loc` (+ `all.loc.compack` for the id↔name map) for obstacle and
+- the osrs243 `.loc` records (+ `pack/osrs243/loc.pack` for the id↔name map) for obstacle and
   shortcut scenery, their ops, and multilocs;
-- `configs/osrs243/all.npc` for course NPCs (`gnometrainer`, `gunnjorn`,
+- the osrs243 `.npc` records for course NPCs (`gnometrainer`, `gunnjorn`,
   `rooftops_grace`, `werewolf_skullballboss`, `agilityarena_clerk`,
   `agilityarena_tickettrader`);
-- `configs/osrs243/all.obj` for rewards and equipment;
-- `configs/osrs243/all.seq` / `all.spotanim` for obstacle animations;
+- the osrs243 `.obj` records for rewards and equipment;
+- the osrs243 `.seq` records / `.spotanim` for obstacle animations;
 - `scripts/areas/world/osrs243/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
@@ -29,7 +29,7 @@ already carries Varlamore's Colossal Wyrm course
 `hallowed_*`), Prifddinas (`prif_agility_*`), Shayzien
 (`shayzien_agility_*`) and Pollnivneach (`rooftops_pollnivneach_*`). Use the
 records that are actually present, and resolve every name from
-`all.loc.compack` rather than copying an id out of a reference server.
+`pack/osrs243/loc.pack` rather than copying an id out of a reference server.
 
 Where a Wiki summary table disagrees with the obstacle's own dedicated page,
 record the conflict and use the dedicated page — the same rule the Hunter plan
@@ -395,7 +395,7 @@ modifiers are the remainder, and they are engine work, not content (§8).
 ## 2. Courses — the complete inventory
 
 Every course the [Agility course](https://oldschool.runescape.wiki/w/Agility_course)
-index enumerates. "Cache" is what `all.loc` already carries for it.
+index enumerates. "Cache" is what `.loc` already carries for it.
 
 ### 2.1 Rooftop courses
 
@@ -476,7 +476,7 @@ Den for marks of grace (`grace`):
 | `graceful_cape` | 40 | −4 kg | +3 % |
 | **full set** | **260** | −25 kg | 20 % + 10 % set bonus = **30 %** |
 
-Recolours (all present in `all.obj` as `graceful_*_<variant>` plus `_worn`
+Recolours (all present in `.obj` as `graceful_*_<variant>` plus `_worn`
 pairs): five Kourend house dyes at 90 marks each behind their own quest, Great
 Kourend at 90 behind all five, `graceful_*_hallowed` (Sepulchre dark dye),
 Brimhaven blue for 250 vouchers, Varlamore for 650 termites, plus the
@@ -538,7 +538,7 @@ tunnels).
 `tools/data/shortest_path/transports/agility_shortcuts.tsv` — the RuneLite
 shortest-path dataset already vendored for [MAPLINKS.md](MAPLINKS.md) — holds
 **572 tile rows**, which collapse to **183 distinct (level, obstacle, verb,
-requirement) groups** once resolved through `all.loc.compack`. Cross-referenced
+requirement) groups** once resolved through `pack/osrs243/loc.pack`. Cross-referenced
 against every `[oploc<n>,…]` binding in the tree and the generated
 `maplink_agility.dbrow`:
 
@@ -624,13 +624,13 @@ row, listed with what each actually needs.
 
 ### 5.3 The full harvested inventory
 
-Generated from `agility_shortcuts.tsv` × `all.loc.compack` × an `[oploc*]`
+Generated from `agility_shortcuts.tsv` × `pack/osrs243/loc.pack` × an `[oploc*]`
 scan of the whole content tree. "Kind" separates lap-course obstacles from
 true shortcuts; "Repo status" is *scripted* (a hand-authored trigger exists),
 *maplink row* (level check + teleport only), or **absent** (clicking it does
 nothing).
 
-<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x configs/osrs243/all.loc.compack x [oploc*] scan -->
+<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x pack/osrs243/loc.pack x [oploc*] scan -->
 <!-- summary: {('course', 'scripted'): 40, ('shortcut', 'maplink row'): 47, ('shortcut', 'scripted'): 14, ('shortcut', '**absent**'): 81, ('course', '**absent**'): 1} -->
 | Lvl | Obstacle (wiki menu target) | Verb | Cache loc name(s) | Extra requirement | Kind | Repo status |
 |---|---|---|---|---|---|---|
@@ -902,7 +902,7 @@ that do not. `pack/category.pack` needs one hand-allocated id, the same way
 kind to its sound, including the layer-W rooftop rows, and notes the job size
 as 113 `anim(` call sites. New courses must extend `~agility_sound_for_seq`
 rather than sounding per call site, so a new obstacle of a known kind is
-sounded for free. Seq names to resolve per course from `all.seq` — the known
+sounded for free. Seq names to resolve per course from `.seq` — the known
 families are `human_walk_logbalance{,_ready,_stumble}`,
 `human_walk_sidestep{,l}`, `human_climbing{,_down,_ready}`,
 `human_doublepipesqueeze`, `human_longcrawl`, `human_reachforladder`,

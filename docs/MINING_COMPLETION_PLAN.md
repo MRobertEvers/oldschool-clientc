@@ -9,7 +9,7 @@
 Plan to take `skill_mining/` from its current vertical slice to the complete
 [Mining](https://oldschool.runescape.wiki/w/Mining) skill. Wiki is the authority
 for behaviour (levels, XP, rates, gear effects, locations); the cache
-(`OSRS-Content/osrs-content/configs/osrs243/all.loc`, `all.obj`, `all.npc`) is the
+(the osrs243 `.loc`, `.obj`, `.npc` records) is the
 authority for names and for what is *expressible* at this revision;
 `LostCity_Server/content/scripts/skill_mining/` is the reference for the script
 shape wherever it has one.
@@ -205,7 +205,7 @@ The teleport in is already live (`skill_runecraft/osrs243/essence_mine.rs2`,
 Aubury/Sedridor). Only the rock is missing — you can stand in the mine and not
 mine it.
 
-**Locs** (all present in `all.loc`):
+**Locs** (all present in `.loc`):
 
 | loc | name | note |
 |---|---|---|
@@ -406,7 +406,7 @@ do not port the macro rocks.
 
 Wiki: [Mining § Equipment](https://oldschool.runescape.wiki/w/Mining)
 
-Every obj below is present in `all.obj`. All six hook the same two call sites in
+Every obj below is present in `.obj`. All six hook the same two call sites in
 `mining.rs2` (`get_ore_normal` / `get_ore_fast`), beside the existing
 `~celestial_ring_proc` / `~infernal_pickaxe_proc` calls — which is the argument
 for collapsing those two labels into one before adding six more procs.

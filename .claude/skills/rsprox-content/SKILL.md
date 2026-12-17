@@ -83,7 +83,7 @@ when the quest gate is green.
    a tick log. Teleport tablets, all recorded breaks the same: C `poh_smash_magic_tablet` (4069)
    delay 16 + synth `poh_tablet_break_teleport` (965) delay 15; C+2 `poh_absorb_tablet_magic`
    (678) + `poh_absorb_tablet_teleport` (4071), the tablet gone; C+4 the teleport
-   (`skill_magic/osrs243/spells/teleport_tablet.rs2`). Every teleport ITEM (jewellery, tablets,
+   (`scripts/skill_magic/osrs243/spells/teleport_tablet.rs2`). Every teleport ITEM (jewellery, tablets,
    scrolls, capes, books) and every maplink is captured from the recordings like any other
    content: §2b.
 2b. **Every cutscene. REQUIRED: find them all, port each one (§12b).** A quest port that has not
@@ -119,17 +119,18 @@ when the quest gate is green.
    `map_anim`. `rsprox_npcinfo.py --match '<area prefix>'` per npc type; a type with attack
    seqs and splats but no player target is fighting something (the TGV battlefield: 568 arrows,
    a catapult every 10 ticks, 130 soldiers we had standing still). Spawned types with no script
-   wander on the generated default (step 3 of the loop).
+   wander on their records' default (step 3 of the loop).
 4. **Stages and every var.** A table of every quest varp/varbit write: value, the page or
    click it goes out with, tick. For every base varp a quest varbit sits on, check the
-   generated block's `scope`/`transmit` (`_explicit/configs/server_fields.generated.varp`): TGV's
+   record's `scope`/`transmit` (its block in the `.varp` file `pack/osrs243/varp.packsources`
+   names: `grep -rn '^\[<varp>\]' scripts --include=*.varp`): TGV's
    five varbits sat on `varp_awarded_points`, `temp, transmit=no` -- never sent, lost at
    logout. Read BOTH fields for EVERY word the quest writes, sent or not: only `scope=perm`
    is saved. Monkey Madness I (2026-11-14) kept all four of its state words (varps 371..374)
    `temp`, so every sub-stage was dropped at logout, and the unsent one hid an npc's op: a
    multinpc's form is picked on the CLIENT, so a `transmit=no` word under its `multivarbit`
    means the op the recording presses (Waydar's Travel) is never offered. State the fields
-   in the quest's own `.varp` and delete those lines from the generated block. A varbit set once to an odd value at a stage (`ballista` = 2) is a per-player ROLL:
+   in the varp's own record (every field is stated there, once). A varbit set once to an odd value at a stage (`ballista` = 2) is a per-player ROLL:
    find what reads it (a riddle, an answer) and roll it there with `random(n)`.
 5. **The start and the end.** Recorded rev 241 quests start: the combat-level warning mesbox
    ("Before starting this quest, be aware that your combat level is lower than the recommended
@@ -301,9 +302,9 @@ when the quest gate is green.
    with delays (and which ones never appear, e.g. no defend seq), transformations, level_change,
    enabled_ops, headicons, hit and headbar ids, and death seq to `[del]`. Then compare each line
    with the npc's config and scripts (defaultmode, wanderrange, huntmode/huntrange, attackrange,
-   death_delay, defend_anim, the forms' headicons). The generated npc blocks default to
-   `hitpoints=10`, `attack=1`, null sounds and `huntmode=none`: assume they are wrong until a
-   config states otherwise.
+   death_delay, defend_anim, the forms' headicons). Most npc records still carry the seed
+   values `hitpoints=10`, `attack=1`, null sounds and `huntmode=none`: assume they are wrong
+   until the content has set them from a recording.
 
    **Then take the block-kind inventory, before any per-block diff:**
    `python3 tools/rsprox/npc_block_inventory.py <txt>... --ours <ticklog.tsv> --match '<regex>'
@@ -330,16 +331,15 @@ when the quest gate is green.
    row, read the client's pose (`t.npc.pose(sym)` -> `set ready N` must be the shell's) and
    photograph the npc where the player meets it.
 
-   **Then the movement of EVERY npc type the content spawns -- not only the monsters.** The
-   generated blocks give every npc `defaultmode=wander, wanderrange=5`, so a type the content
-   never overrides wanders on top of whatever its script does with it. Hazards, modifier
+   **Then the movement of EVERY npc type the content spawns -- not only the monsters.** Nearly
+   every npc record states `defaultmode=wander, wanderrange=5`, so a type nobody has set up
+   wanders on top of whatever its script does with it. Hazards, modifier
    objects, gibs, decoration and lobby extras are npcs too, and they are the ones nobody
    thinks to path-check:
    - `python3 tools/rsprox/npc_movement_audit.py defaults <content dir>` lists every type the
-     content spawns or names, with its EFFECTIVE `defaultmode`/`wanderrange`/`moverestrict`
-     after the generated defaults, and flags each `WANDERS`. Every flagged type needs a
-     recording that shows it wandering; otherwise give it `defaultmode=none, wanderrange=0`
-     in the content's `.npc`.
+     content spawns or names, with the `defaultmode`/`wanderrange`/`moverestrict` its record
+     states, and flags each `WANDERS`. Every flagged type needs a recording that shows it
+     wandering; otherwise set `defaultmode=none, wanderrange=0` in its record.
    - `python3 tools/rsprox/npc_movement_audit.py paths --rec <txt|@list>... --ours
      <ticklog.tsv>...` prints per type: lives, steps per life, the gap between steps (1 =
      a tile a tick, 2 = a crawl or a two-tick script), the recorded move kinds (walk / run /
@@ -369,11 +369,9 @@ when the quest gate is green.
    - for a wanderer: the box it keeps to, the tiles per walk and the ticks between walks;
      the `wanderrange` is the farthest recorded tile from the SPAWN ROW, not the box's size
      (compute it against the `.spawn` row; a first-seen tile is not the spawn).
-   Then state it in the content's `.npc` (`defaultmode=patrol` + `patrolN=`, or
-   `wanderrange=`) and DELETE the same fields from `_explicit/configs/server_fields.generated.npc`
-   and `npc/configs/npc_movement.generated.npc` (both carry `defaultmode=wander`,
-   `wanderrange=5`, `patrol=empty` for nearly every npc; a field stated twice fails the
-   servpack). Check the result on OUR tick log (`npc_tile` rows of the type) and say what
+   Then change the npc's own record (`defaultmode=patrol` + `patrolN=`, or `wanderrange=`).
+   Every record states every field once, and nearly every npc carries `defaultmode=wander`,
+   `wanderrange=5` until someone sets it; a field stated twice fails the servpack. Check the result on OUR tick log (`npc_tile` rows of the type) and say what
    the route fit could not express: a recorded TELEJUMP inside a loop (Jagex's patrol gives
    up on a blocked leg and jumps; ours walks round), a guard seen too briefly to fit (fit
    its mirror twin and score the mirrored route against its few views). Interrupts are
@@ -390,10 +388,22 @@ when the quest gate is green.
 5. **Find our side.** Grep `OSRS-Content/osrs-content/scripts` for the trigger (by name,
    or by `_category` from the loc's `.loc` config). If its header says it was ported from
    LostCity, do §16 first: none of it is OSRS until shown. Check the shared procs first:
-   - `~climb*` / `~maplink_try` in `ladders_stairs/osrs243/`
-   - door procs in `doors/osrs243/`
-   - `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice*` in `interface_chat/osrs243/chat.rs2`
+   - `~climb*` / `~maplink_try` in `scripts/ladders_stairs/osrs243/`
+   - door procs in `scripts/doors/osrs243/`
+   - `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice*` in `scripts/interface_chat/osrs243/chat.rs2`
 6. **Implement**, mapping each recorded line to its command with PACKETS.md.
+   Where the files are: a feature's scripts and records sit together in
+   `scripts/<area or feature>/<world>/` (`scripts/quests/quest_cook/osrs243/`). A build reads
+   only the files its world's lists name, `pack/<world>/<kind>.packsources` (an `.rs2` or
+   `.constant` in `script.packsources`, an `.npc` in `npc.packsources`, a `.spawn` in
+   `spawn.packsources`). So a NEW file needs its line in the list of every world that should
+   have it (osrs243, and torirs and torirs_extras, which name osrs243's files): the lists are
+   sorted by path, except `spawn.packsources`, which is in load order. A NEW record needs its
+   name in each such world's `pack/<world>/<type>.pack` too (a bare `name` line at the end;
+   `id=name` only for an id a client cache holds). A record is whole: every field once, client
+   and server in one block, server-only params as `server_param=`. osrs243 must equal Jagex's
+   cache, so change only server fields of its records; a client-visible change goes in the
+   torirs world's own file (`scripts/<feature>/torirs/`, same name, its list line swapped).
 7. **Verify on our wire, not in our heads.** Run a scriptrun test (`test/<area>/<name>.lua`,
    `t.ticklog.start()`), then compare in two ways:
    - **Event timing:** `tools/rsprox/ticklog_tells.py` and `tools/rsprox_tells.py --anchor ... --ours`.
@@ -409,7 +419,7 @@ when the quest gate is green.
 
 A Night at the Theatre (2026-10-20) went green on its quest gate with every dialogue page matching
 the recording -- and every vyrewatch in the tree silent (attack/defend/death sounds `null` in the
-generated npc block), a coffin splat missing, and a defend animation the recording never plays.
+npc records), a coffin splat missing, and a defend animation the recording never plays.
 Nobody had asked our server what it sent. Do this for EVERY section of the content (each room,
 fight, cutscene, interaction), before reporting it finished:
 
@@ -428,9 +438,9 @@ fight, cutscene, interaction), before reporting it finished:
    delete it, or explain it. Check, field by field:
    - **Music:** `midi_song_v2`'s whole envelope (our tick log's music row carries it: c..f), not just the id.
    - **Sounds:** every `synth_sound` (id, loops, delay) and every `sound_area` (id, loops, delay,
-     range, tile). Name each id in our cache, rev 242 (`OSRS-Content/osrs-content/pack/4_soundeffects.pack`).
+     range, tile). Name each id in our cache, rev 242 (`OSRS-Content/osrs-content/pack/osrs243/4_soundeffects.pack`).
      Npc attack/defend/death sounds come from the npc config's `attack_sound`/`defend_sound`/
-     `death_sound` params, and the generated block (`_explicit/configs/server_fields.generated.npc`)
+     `death_sound` params (`server_param=` lines in the npc's record), and nearly every record
      sets them to `null`: a fight is silent until content sets them.
    - **Animations:** every npc and player seq with its `delay`, and which ticks it is ABSENT on
      (an npc that never plays its defend seq in the recording must not play one here).
@@ -455,7 +465,7 @@ fight, cutscene, interaction), before reporting it finished:
      Ezekiel audit matched every attack's range and never asked what hit on the other ticks
      (a second star beat, the melee under him: 2026-10-22).
    - **WHAT REACHED THE CLIENT, not what the server wrote.** The tick log records every
-     varp write whether or not it is sent; the generated varp blocks say `transmit=no`. The
+     varp write whether or not it is sent; most varp records say `transmit=no`. The
      Colosseum wrote its wave clock, glory and modifier ranks on the recorded ticks for three
      audits and sent none of them (2026-10-24). Run `tools/rsprox/varp_transmit_audit.py
      <transcripts>`: every row is a recorded var we never send. Then diff the scriptrun
@@ -568,16 +578,15 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
   (2911), walk=walkback=hween16_knife_walk (7327), run=human_toadcannon_running (2322)`.
   `grep -n "wearpos=\|\[bas\]" idx<N>.txt` in the `--bas` transcript lists every equip and
   stance. Ours: the obj's `ready_baseanim`, `turnonspot_baseanim`, `walk_{f,b,l,r}_baseanim`
-  and `running_baseanim` params. `_explicit/configs/server_fields.generated.obj` states
-  `human_*` for every obj, so put the recorded ones in the content's own `.obj`
-  (`quest_misthalinmystery/osrs243/misthalinmystery.obj`) and delete those lines from the
-  generated block. Check the same equip's `combat_weapon_category` (357) and the combat
+  and `running_baseanim` params (`server_param=` lines). Nearly every obj record states
+  `human_*`, so put the recorded ones in the obj's own record
+  (`scripts/quests/quest_misthalinmystery/osrs243/misthalinmystery.obj`). Check the same equip's `combat_weapon_category` (357) and the combat
   tab's `title`/`category` text too.
 - **A prop that is not an obj: the body kit.** When a stance looks like it is missing a prop
   (sitting with nothing to sit in, holding nothing), no loc, npc, spotanim or obj follows the
   player, and the worn tab empties a slot for no visible reason, the prop is a BODY KIT. The
   appearance block swaps one of the player's identkits for a hidden one (`notselectable=yes`
-  in `configs/osrs243/all.idk`, its `model1` the prop). The mine cart is the case that taught this:
+  in its `.idk` record, `scripts/general/osrs243/general.idk`, its `model1` the prop). The mine cart is the case that taught this:
   Keldagrim's and the Tourist Trap's rides send feet kit 42 -> `idk_82` (model 7117) with
   `human_minecart_anim`, in both kit lists, colours unchanged, and 42 again on landing
   (4494 [2820] / [2838], 4531 [9262] / [9293]). The boots come off first (worn slot 10 into
@@ -596,7 +605,7 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
     (`~design_apply_kit(^design_part_<part>, %varp..._design_kit_<part>)`), never from a value
     you remember, because there is no `getidkit`. The kit is SAVED with the character, so a
     swap a disconnect can cut short needs a temp varp and a `[logout]` entry that undoes it.
-    `general/osrs243/minecart_seat.rs2` is the worked example (`~minecart_seat` /
+    `scripts/general/osrs243/minecart_seat.rs2` is the worked example (`~minecart_seat` /
     `~minecart_unseat` / `~minecart_on_logout`). Body type B has its own kit (bodypart + 7:
     the cart's twin is `idk_83`).
   - **Check it in the client**, not under scriptrun: scriptrun drops appearance packets, so
@@ -620,10 +629,11 @@ index 4336, cites in `docs/rsprox-analysis/quests/misthalin_mystery.md`):
 
 - The shape is fixed (see the timing model). The **destination** is the `newcoord` of the
   `teleport` line. A plane change is always `teleport`; there is no anim for stairs, rocks or vines.
-- Ours: categories bind every climb loc (`ladders_stairs/osrs243/ladders.loc`, `scripts/ladders.rs2`).
-  `~climb(delta)` is ±1 plane on the same tile, unless `~maplink_try` finds a row in
-  `maplink.dbrow`.
-  - That file is **generated** (`tools/maplink_import.py`): never edit it.
+- Ours: categories bind every climb loc (`scripts/ladders_stairs/osrs243/ladders.loc`,
+  `ladders.rs2` beside it). `~climb(delta)` is ±1 plane on the same tile, unless
+  `~maplink_try` finds a row in `maplink.dbrow` (same folder).
+  - Its rows came from an import of the map; treat them as data, and do not hand-fix them
+    one by one.
   - A destination the recording proves goes in `maplink_landings.dbrow`. Cite the session and tick.
 - **Check the anim tick and the teleport tick against ours with a tick log.**
   `~climb_ladder_anim` does `anim(...); p_delay(1)`, but the recording puts the teleport one tick
@@ -852,7 +862,7 @@ if_setevents continue -1..-1 [PAUSEBUTTON], if_settext continue "Click here to c
 - **Close:** `if_closesub chatbox:chatmodal` on the last continue.
 - **The `busy` varbit:** goes 1 while the dialogue runs and back to 0 after.
 - **Mesbox:** `message_game type=mesbox` + messagebox 229.
-- **Ours:** `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice2..5` (`interface_chat/osrs243/chat.rs2`) already send this layout.
+- **Ours:** `~chatnpc` / `~chatplayer` / `~mesbox` / `~objbox` / `~p_choice2..5` (`scripts/interface_chat/osrs243/chat.rs2`) already send this layout.
   - Content supplies the text and the **mood**.
   - Copy every page's text verbatim (strip the `<br>`, which our layout re-inserts) and its mood from the anim name.
   - `tools/rsprox/rsprox_pages.py` lists every page.
@@ -908,8 +918,8 @@ if_setevents continue -1..-1 [PAUSEBUTTON], if_settext continue "Click here to c
 
 ## 12b. Cutscenes and cameras
 
-Recorded twice end to end: the canoe ride (index 4286, `canoes/osrs243/canoe_cutscene.rs2`) and
-the seven scenes of Misthalin Mystery (index 4336, `quest_misthalinmystery/osrs243/
+Recorded twice end to end: the canoe ride (index 4286, `scripts/canoes/osrs243/canoe_cutscene.rs2`) and
+the seven scenes of Misthalin Mystery (index 4336, `scripts/quests/quest_misthalinmystery/osrs243/
 mist_cutscenes.rs2`); A Night at the Theatre's memories (`natt_memory.rs2`) are the same frame.
 
 **Find them.** `varbit cutscene_status (542)` 0->1 and back, `minimap_toggle 2/0`,
@@ -1089,10 +1099,10 @@ Our tick log: `raider.prayers` (varp 83, same bits); a projectile row's `target`
    predicted zeros per model and compare (index 4292 Akkha, prayed magic: 17 recorded, 15.8 for
    max 22 / t 9, 11.9 for 40 / 15; prayed ranged: 20, 20.5, 17.9).
 8. **Check the npc's levels are ours.** The cache's npc record states `stat1..6` (attack,
-   defence, strength, hitpoints, ranged, magic); `_explicit/configs/server_fields.generated.npc`
-   froze many npcs at the engine's seed (attack/defence/strength 1, ranged/magic 0), overriding
-   the cache (fixed for all 3,784 on 2026-10-21; `tools/check_npc_cache_levels.py` must
-   print 0 after any edit there). Print the defence roll
+   defence, strength, hitpoints, ranged, magic) and the server levels (`attack=`, `defence=`,
+   ... `magic=`) in the same block. Many npcs once sat at the engine's seed
+   (attack/defence/strength 1, ranged/magic 0) instead of the cache's levels (fixed for all
+   3,784 on 2026-10-21); check the record you fight. Print the defence roll
    (`::toabossdef` is the pattern): Zebak's 2240 = (1 + 9) x (160 + 64) was a Defence of 1.
 
 Write the table per attack in the analysis doc: recorded n, zero %, max, base-equivalent max,
@@ -1312,7 +1322,7 @@ gate checks the stage machine, not the words, the scenes or the sounds. Romeo & 
 - **A tool's silence is not the wire's.** Before trusting "matched" from any timeline tool, check
   it prints the block kind at all (`npc_block_inventory.py`); `[bas]` and `[body_customisation]`
   were invisible to every audit of Ezekiel.
-- **An npc the content spawns and never overrides WANDERS** (the generated block's
+- **An npc the content spawns and never sets up WANDERS** (nearly every record states
   `defaultmode=wander, wanderrange=5`). "Check all npc pathing" means every spawned type --
   hazards, modifier objects, gibs, lobby extras -- not the monsters:
   `npc_movement_audit.py defaults` then `paths` (step 3). The Colosseum's solar flares.

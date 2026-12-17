@@ -33,14 +33,14 @@ Everything in the tree is addressed by a number the client's cache fixes, and ev
 one of those numbers is written down in a file. Nothing is recovered by listing a
 directory or by parsing a filename.
 
-**1. `pack/<index>_<name>.pack` — archives.** One line per archive, `id=name`, for
+**1. `pack/<world>/<index>_<name>.pack` — archives.** One line per archive, `id=name`, for
 every cache index. This is the id authority: `cp_assets_import` walks the pack, so an
 archive with no pack line is not written. One file per namespace, hand-ownable —
 comments and blank lines survive a rewrite, and a save merges rather than truncating
 (`lc_pack.h`).
 
 **Components have no pack file of their own.** A component is a child of an
-interface, so `interfaces/bankmain.compack` — the member index over exactly those
+interface, so `interfaces/<world>/bankmain.compack` — the member index over exactly those
 children — carries the cache's own names for them, and the id is composed the way the
 client composes it: `(interface << 16) | child`. `pack/component.pack` used to hold
 26,491 lines of `786432=bankmain:infinite` while the compack beside the interface said
@@ -51,7 +51,7 @@ drops 41 entries for `hosidius_strip_rewards`, which gameval archive 14 names bu
 cache has no interface archive for, and adds 28 real components the archive holds and
 the gameval table never named. Of the 26,450 in both, **zero** changed name.
 
-**The index is in the name** because `pack/` holds two kinds of file that otherwise
+**The index is in the name** because `pack/<world>/` holds two kinds of file that otherwise
 look identical, both `id=name`. `7_models.pack` lists the archives of cache index 7;
 `npc.pack` lists records *inside* archive 9 of index 2. A leading number means the
 first kind and nothing else does, and `ContentRegister_Validate` enforces it against
@@ -76,15 +76,15 @@ renamed 48,000 exported files and left a duplicate of each one behind, so the tw
 separate fields (`CP_Asset.pack` and `CP_Asset.filler`).
 
 ```
-pack/3_interfaces.pack     12=bankmain
-pack/9_textures.pack       0=texture_0
-pack/7_models.pack         0=npc/royal_dwarf_citizen1_head
-pack/7_models.pack         232=npc_232_head file("osrs1/npc/npc_232_head")
+pack/osrs243/3_interfaces.pack   12=bankmain file("osrs243/bankmain")
+pack/osrs243/7_models.pack       0=npc/royal_dwarf_citizen1_head file("osrs243/npc/royal_dwarf_citizen1_head")
+pack/osrs1/7_models.pack         232=npc/npc_26 file("osrs1/npc/npc_26")
 ```
 
 The name is the group's name. Its files are under the kind's folder at the
 name, unless the line ends in `file("<path>")`: then they are at that path
-under the kind's folder (`models/osrs1/npc/npc_232_head.model`). The path is
+under the kind's folder (`models/osrs1/npc/npc_26.ob2`). A content tree's
+lines all carry it, starting with the world's folder. The path is
 relative, uses `/`, and has no `..`; one place per id, and a line without the
 field keeps the name as the place. Unpack writes the field back where a line
 already carries it, and its files to that path (`lc_pack_file`,
@@ -98,7 +98,7 @@ table's own folder:
 | index | when | contents |
 |---|---|---|
 | `<archive>.compack` | the members have a text form, so they are blocks in one file | `<file id>=<block name>` |
-| ” | every config type included: `pack/osrs243/seq.pack` over `configs/osrs243/all.seq` | `2=swarm_block` |
+| ” | every config type included: `pack/<world>/seq.pack` over the `.seq` files the world's `seq.packsources` names | `2=swarm_block` |
 | `<archive>.filepack` | they do not, so they are files | `<file id>=<path under the table's folder>` |
 | `pack.meta` | a sprite pack, whose "members" are frames of one member | `count=`, `sprite<N>=…` |
 
@@ -126,42 +126,43 @@ exception: every member is addressable and the index says where it is.
 Codec first, split second, on export, on import and in the fidelity pass; those three
 disagreed once, and the packer silently shipped 52 of 54 worldmap archives.
 
-**3. `configs/osrs243/all.<type>` — config records.** `[name]` blocks of `key=value`, one per
-record, indexed by `pack/osrs243/<type>.pack`.
+**3. Config records.** `[name]` blocks of `key=value`, one per record, in the files
+the world's `pack/<world>/<type>.packsources` names (a fresh unpack writes them all
+to `scripts/_unpack/<rev>/all.<type>`), indexed by `pack/<world>/<type>.pack`.
 
 That index is level 2, not a third kind. A config record is a *file* of a config
 archive — `[swarm_walk]` is file 0 of archive 12 — so what binds `0=swarm_walk` is a
-member index with exactly the contract above, and it belongs beside the archive it
-indexes. It used to be `pack/seq.pack`, which put it in `pack/` under the
-archive-level name and extension, so one directory held both levels under one
-spelling and only the reader's knowledge told them apart.
+member index with exactly the contract above.
 
 ---
 
 ## Every table
 
+Each asset kind has a folder per world, `<asset>/<world>/`; a pack line's
+`file("<world>/<name>")` names the file that is the asset.
+
 | table | on disk | member index |
 |---|---|---|
-| `interface` | `interfaces/bankmain.if` — one block per component, named by the cache | `interfaces/bankmain.compack` |
-| `texture` | `textures/texture_0.texture` — one block per material | `textures/texture_0.compack` |
-| `map` | `maps/m15_32.jm2` terrain, `maps/m15_32.jl2` locs | `maps/m15_32.filepack` — all five members |
-| `dbindex` | `dbindex/dbindex_0.dbi` — one block per column | `dbindex/dbindex_0.compack` |
-| `worldmaparea` | `worldmap/areas/details.wma` — a block per map | `details.compack` |
-| ” | `worldmap/areas/compositetexture/main.png` | `compositetexture.filepack` |
-| `worldmapgeo` | `worldmap/geography/worldmapgeo_10016.wmg` — one line per tile | `worldmapgeo_10137.filepack` (multi-file only) |
-| `sprite` | `sprites/<name>/0.bmp` — one BMP per frame | `sprites/<name>/pack.meta` |
-| `script` | `scripts/<name>.cs2`, or `.bin` where it does not decompile | — one payload |
-| `model` | `models/npc/goblin.model` | — one payload |
-| `animset` | `animsets/animset_0.anim` | — one payload |
-| `base` | `framemaps/base_0.base` | — one payload |
-| `synth` | `synth/synth_0.synth` | — one payload |
-| `song` `jingle` | `songs/song_0.jmid` | — one payload |
-| `sample` `patch` | `samples/sample_0.sample` | — one payload |
-| `font` | `fonts/p11_full.fm` — advance widths as text | — one payload |
-| `binary` | `binary/binary_0.jpg` | — one payload |
-| `worldmapground` | `worldmap/ground/worldmapground_10016.png` | — one payload |
-| `animaya` | `animayas/animaya_0.animaya` | — one payload |
-| `defaults` | `defaults/defaults_3.defaults` — one record as text; `defaults_1/<id>.colours` — one colour stop list per member | `defaults_1.filepack` (multi-file only) |
+| `interface` | `interfaces/<world>/bankmain.if` — one block per component, named by the cache | `interfaces/<world>/bankmain.compack` |
+| `texture` | `textures/<world>/texture_0.texture` — one block per material | `textures/<world>/texture_0.compack` |
+| `map` | `maps/<world>/m15_32.jm2` terrain, `maps/<world>/m15_32.jl2` locs | `maps/<world>/m15_32.filepack` — all five members |
+| `dbindex` | `dbindex/<world>/dbindex_0.dbi` — one block per column | `dbindex/<world>/dbindex_0.compack` |
+| `worldmaparea` | `worldmap/areas/<world>/details.wma` — a block per map | `details.compack` |
+| ” | `worldmap/areas/<world>/compositetexture/main.png` | `compositetexture.filepack` |
+| `worldmapgeo` | `worldmap/geography/<world>/worldmapgeo_10016.wmg` — one line per tile | `worldmapgeo_10137.filepack` (multi-file only) |
+| `sprite` | `sprites/<world>/<name>/0.bmp` — one BMP per frame | `sprites/<world>/<name>/pack.meta` |
+| `script` | `clientscripts/<world>/<name>.cs2`, or `.cs2b` where it does not decompile | — one payload |
+| `model` | `models/<world>/npc/goblin.model` | — one payload |
+| `animset` | `animsets/<world>/animset_0.anim` | — one payload |
+| `base` | `framemaps/<world>/base_0.base` | — one payload |
+| `synth` | `synth/<world>/synth_0.synth` | — one payload |
+| `song` `jingle` | `songs/<world>/song_0.jmid` | — one payload |
+| `sample` `patch` | `samples/<world>/sample_0.sample` | — one payload |
+| `font` | `fonts/<world>/p11_full.fm` — advance widths as text | — one payload |
+| `binary` | `binary/<world>/binary_0.jpg` | — one payload |
+| `worldmapground` | `worldmap/ground/<world>/worldmapground_10016.png` | — one payload |
+| `animaya` | `animayas/<world>/animaya_0.animaya` | — one payload |
+| `defaults` | `defaults/<world>/defaults_3.defaults` — one record as text; `defaults_1/<id>.colours` — one colour stop list per member | `defaults_1.filepack` (multi-file only) |
 
 "one payload" means the archive is stored whole, so there is no member list to
 index and nothing between the bytes on disk and the bytes in the cache. That is the

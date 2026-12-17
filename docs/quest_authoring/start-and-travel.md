@@ -1,11 +1,5 @@
 # Test shape, where you start, and getting there (sections 1-2)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Sections 1 and 2 of the authoring manual, reflowed. The skeleton here is the same one the core
 `docs/QUEST_AUTHORING.md` shows. Section 2's bullets are the travel rules every step needs.
 
@@ -133,7 +127,7 @@ map square file lists every placed loc: `OSRS-Content/osrs-content/maps/m<X>_<Z>
 where X = x / 64 and Z = z / 64. Each line reads `level lx lz: id shape [rot]`, with
 lx = x - 64*X and lz = z - 64*Z. Shape 0 is a straight wall, shape 3 a wall corner. Rot is
 the tile edge the wall sits on: 0 west, 1 north, 2 east, 3 south. The id is named in
-`configs/osrs243/all.loc.compack` (`id=name`). A door is an id whose `configs/osrs243/all.loc` record has
+`pack/osrs243/loc.pack` (`id=name`). A door is an id whose the osrs243 `.loc` records record has
 `op1=Open`, with a row in `scripts/doors/osrs243/doors.loc`. Stand on the tile outside
 it and `click_loc` it with op 1, then walk in.
 
@@ -302,7 +296,7 @@ and its row reads `teleport: A -> B (a jump no walk makes ...)` (seam-facts, Sea
 
 *Origin: sampler matthew-mbp-m4-b48, fourth check of regicide (accepted, d06b64289).*
 
-Regicide's Sticks (`regicide_trap_woodspring`, `configs/osrs243/all.loc`: `blockwalk=0`) do not block the
+Regicide's Sticks (`regicide_trap_woodspring`, the osrs243 `.loc` records: `blockwalk=0`) do not block the
 path. Leg 3 stood on the east side (2238,3181) to cross west. The first press came from 2236,3181,
 which is not the row's `src`. `click_loc` then walked the player over the trap and
 pressed it from the west side ("pressed again from side 1 ... 2236,3181 -> 2234,3181"). The

@@ -8,7 +8,7 @@
 
 > Generated 2026-08-19 by cross-referencing the OSRS wiki's
 > [Quests/Release dates](https://oldschool.runescape.wiki/w/Quests/Release_dates)
-> page (raw wikitext) against `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_*`.
+> page (raw wikitext) against `OSRS-Content/osrs-content/scripts/quests/quest_*/osrs243/`.
 > One row per quest/miniquest, in release-date order (oldest first). This is the
 > durable state for the `/loop` quest-audit task in `docs/QUEST_AUDIT_PROMPT.md` --
 > pick the first `unaudited` row each iteration, update status at start and end.

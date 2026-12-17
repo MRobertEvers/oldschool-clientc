@@ -9,8 +9,7 @@
 Plan to take `skill_smithing/` from its F2P vertical slice to the complete
 [Smithing](https://oldschool.runescape.wiki/w/Smithing) skill. The wiki is the
 authority for content (products, levels, XP, bars-per-item, tools, gates); the
-cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.loc`,
-`pack/category.pack`) is the authority for names and for what is *expressible*
+cache (the osrs243 `.obj`, `.loc` records; `pack/osrs243/category.pack`) is the authority for names and for what is *expressible*
 at this revision.
 
 Queue rows this closes: **#56–#62** in
@@ -98,7 +97,7 @@ Primary wiki sources, all read for this plan:
 ## Why this pass is more than seven queue rows
 
 **1. Clicking an anvil does nothing.** The cache defines `[anvil]` with
-`op1=Smith` (`configs/osrs243/all.loc:17661`), and `dorics_anvil`, `viking_anvil`,
+`op1=Smith` (the osrs243 `.loc` records), and `dorics_anvil`, `viking_anvil`,
 `dwarf_keldagrim_anvil`, `lovakengj_anvil`, `darkm_anvil` and nine more carry
 `category=772`. The whole tree defines exactly **one** anvil trigger —
 `[oplocu,_anvil]` at

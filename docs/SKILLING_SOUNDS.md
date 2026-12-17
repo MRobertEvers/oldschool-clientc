@@ -82,7 +82,7 @@ The only *blocked* row is the last one (§6). The `~sound_area` row is the
 surprise: it was ported, it is correct, and **nothing in the tree calls it** —
 so the area-audible layer is sitting there finished and unused.
 
-**1,506 locs in `configs/osrs243/all.loc` populate `soundid=`** and the client plays
+**1,506 locs in the osrs243 `.loc` records populate `soundid=`** and the client plays
 them today: `furnace`→`furnace_loop_3`, `fai_varrock_range`→`cooking_loop_2`,
 `tzhaar_forge`→`furnace_loop_1`, `waterwheel_centre`→`waterwheel_loop`,
 `archeus_altar_blood`→`rune_altar_ambience`. Do not re-add any of these as
@@ -148,7 +148,7 @@ labels at `:95`/`:120` for success.
 
 | sound | id | when | layer | source |
 |---|---|---|---|---|
-| `woodchop` | 2735 | every swing — **played by the seq, not by the script** | L | `all.seq`, `human_woodcutting_*` |
+| `woodchop` | 2735 | every swing — **played by the seq, not by the script** | L | `.seq`, `human_woodcutting_*` |
 | `woodchop_quick` / `woodchop_4` | 2730/2736 | subsequent chop variants | W | block position |
 | `tree_fall` | 2734 | the tree depletes | W | name |
 | `remove_axe` | 2733 | axe stuck / retrieved | W | name |
@@ -173,8 +173,8 @@ reason. Before adding *any* skilling sound from a script, check whether the
 seq already states it:
 
 ```
-awk '/^\[human_mining_bronze_pickaxe\]/,/^$/' \
-    OSRS-Content/osrs-content/configs/osrs243/all.seq | grep '^sound='
+git -C OSRS-Content grep -h -A40 '^\[human_mining_bronze_pickaxe\]$' \
+    -- 'osrs-content/scripts/*/osrs243/*.seq' | grep '^sound='
 ```
 
 ### 4.3 Fishing — `skill_fishing/`
@@ -206,7 +206,7 @@ the *sound* on `+2`, with "You attempt to catch a fish."
 | `millstones` / `fill_grain` / `hopperlever` | 2579/2576/2575 | windmill flour: grind, fill hopper, pull lever | W | block position |
 | `pour_tea` | 2583 | tea | W | name |
 | `uncooking` | 2322 | burning the food | d | name |
-| `cooking_loop_1..3` | 2198–2200 | **already loc ambience** — do not script | — | `all.loc` |
+| `cooking_loop_1..3` | 2198–2200 | **already loc ambience** — do not script | — | `.loc` |
 
 Anchor: `cooking.rs2` `[label,cook_item]`, immediately after `anim($anim, 0)`.
 
@@ -439,7 +439,7 @@ so this is a short slice.
 | `teleport_all` | 200 | talisman/tiara teleport into a ruin | L | `runecraft.rs2:7,40`, `essence_mine.rs2:33` |
 | `curse_all` | 125 | the essence-mine teleport out | L | `essence_mine.rs2:15` |
 | `abyssal_squeezethrough` | 2709 | Abyss obstacles | W | name |
-| `rune_altar_ambience` / `rune_temple_ambience` | 3140/3141 | **already loc ambience** — do not script | — | `all.loc` |
+| `rune_altar_ambience` / `rune_temple_ambience` | 3140/3141 | **already loc ambience** — do not script | — | `.loc` |
 
 ### 4.17 Slayer — `skill_slayer/` *(all layer W)*
 
@@ -483,7 +483,7 @@ Three rules, in priority order, and the first one is the one that will actually
 be violated:
 
 1. **Do not script anything the loc ambience already plays.** Check
-   `configs/osrs243/all.loc` for the loc's `soundid=` before adding a scripted sound to
+   the osrs243 `.loc` records for the loc's `soundid=` before adding a scripted sound to
    an action on that loc. Furnace, range, altar, waterwheel, windmill are
    already audible.
 2. **Names, never ids.** `sound_synth(mine, 1, 0)`.

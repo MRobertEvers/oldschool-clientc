@@ -1,10 +1,10 @@
 # The LostCity port — operating guide
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+> **Where content lives.** Every record is written whole in one file under
+> `scripts/<area or feature>/<world>/`, and `pack/<world>/<type>.packsources` names the
+> files a world reads (docs/PACK_REVCONFIG.md). An old path such as
+> `server/scripts/osrs243/<feature>/{scripts,configs}/x` or `configs/osrs243/all.<type>`
+> in a dated entry below is now `scripts/<area or feature>/osrs243/x`, or the record in its home.
 
 > Written 2026-08-01. This is the **entry point** for anyone (human or agent)
 > working on the LostCity → this-engine port. It does not replace the deep
@@ -52,28 +52,30 @@ the reference's entire engine surface, in one file.
 The pipeline, end to end:
 
 ```
-cache.osrs239 (pristine, frozen, archived)
-      │ cachepack unpack --assets            (one-time baseline; re-runs are merges)
+cache.osrs243 (pristine, frozen, archived)
+      │ cachepack unpack                    (raw dump to scripts/_unpack/<rev>/, untracked;
+      │                                      cachepack organize writes each record to its home)
       ▼
 OSRS-Content/osrs-content/                ← source of truth for what it states
   content.ini      the three-axis namespace register (§3.1)
   fields/*.ini     per-type field register: client vs server scope (§3.1)
-  pack/*.pack      id ↔ name, one file per namespace
-  configs/osrs243/all.*.compack   the cache's record ids (no record text)
-  scripts/  every record whole in its home, and RuneScript; the
-                   pack/<world>/*.packsources lists name the files
-  maps/ models/ …  assets
-      │ cachepack pack   (ONE baker, merges rank0+rank1, splits per fields/*.ini)
-      ├────────► client cache (--out)   native fields + param:N projections + gamevals
-      └────────► server/pack            opcode 64..255 bands + idx-128+ name tables
-      │ make -C src torirsserver-scripts     (ss_allocate.py → sscompile)
-      └────────► server/scripts/build/{script.dat,script.idx}
+  pack/<world>/<type>.pack         id ↔ name and membership, per world
+  pack/<world>/<type>.packsources  every file the world reads, nothing else
+  scripts/<area or feature>/<world>/  every record whole, and RuneScript
+  clientscripts/<world>/           .cs2
+  maps/ models/ …  assets, in <asset>/<world>/
+      │ torirspack client --exact   (make torirsserver-cache; fields split per fields/*.ini)
+      ├────────► client cache       native fields + param:N projections + gamevals
+      │ cachepack pack --server-only (make torirsserver-servpack)
+      └────────► build/serverpack   opcode 64..255 bands + idx-128+ name tables
+      │ make -C src torirsserver-scripts     (sscompile --sources pack/<world>/script.packsources)
+      └────────► build/scripts/<world>/{script.dat,script.idx}
 
 ToriRSServer boot (torirs_server_boot.c — the order is a function, not a convention):
-  cache.osrs239.baked  → obj/npc/seq/varbit configs, collision (client's own
+  cache.osrs243        → obj/npc/seq/varbit configs, collision (client's own
                          collision_map.c, LINKED not reimplemented — flags and
                          routing), inv sizes — same bake the client boots
-  content tree         → symbols, config overlays, spawns, db tables
+  content tree         → symbols, server pack, spawns, db tables
   script pack          → ServerScript VM (per session)
 ```
 
@@ -259,8 +261,8 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   blocker turned out not to be an opcode at all: the level requirement had no
   script-readable form, so binding `[opheld2,_]` would have dropped the gate in
   silence. `skill_combat/osrs243/levelrequire.dbtable` is that home, and building
-  it found that the requirement is a **merge** — the `.obj` overlay every account
-  of it named is 857 objs of 1,496. Same before/after asymmetry as `opobj`, and
+  it found that the requirement is a **merge** — the `.obj` records every account
+  of it named are 857 objs of 1,496. Same before/after asymmetry as `opobj`, and
   starker: **0** checks red under "unbind the script" with the C present, **18**
   after it is gone. `osrs230_mockserver.md` §3.18.
 - most of the `::` cheat ladder — (`::pray`, `::dropobj`, `::equip` and
@@ -270,7 +272,7 @@ derive base on load; `::setlevel` writes the matching XP threshold.
 - ~~the loc category rung~~ — **landed 2026-08-02**. Not a trivial move (it is
   Phase 2 surface, not Phase 3 eviction) but it belongs on this list because it
   is the precondition the `oploc` row was measured against: `interaction_category`
-  answers for locs now, `pack/category.pack` covers all three record types, and
+  answers for locs now, `pack/<world>/category.pack` covers all three record types, and
   `tools/port_category_crawl.py --domain loc` is the crawl. 91 reference loc
   categories → 11 minted, 2 held back as `broader`, 2 `allocated`, 3 `split`,
   73 `orphan`.
@@ -283,7 +285,7 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   shape, an argument pair every caller happened to pass as equal numbers:
   `LOC_ADD` popped angle/shape transposed, `MOVECOORD` added `$z` to the plane,
   and `P_TELEPORT` did no plane-change bookkeeping at all. A fourth was a content
-  *surface* gap: a `.loc` overlay's `param=` was readable only from C, so
+  *surface* gap: a `.loc` record's server `param=` was readable only from C, so
   `loc_param(next_loc_stage)` answered the declared default.
 - ~~the bank booths, and with them the `oploc` row~~ — **evicted 2026-08-02**.
   78 loc records in this cache put "Bank" on a menu op and content bound one;
@@ -341,7 +343,7 @@ landed in other lanes, one wrong from the start:
   entity kind, five `obj_*` opcodes and `player/osrs243/pickup.rs2` landed, then
   the 39 lines of C went and **the row with them**. What that C did was answer
   `opobj` 1, 2, 4 and 5 by taking the pile — it read no op number — over 75
-  ground-op lines in `configs/osrs243/all.obj` that say Light, Remove, Study and Lay.
+  ground-op lines in the cache's obj records that say Light, Remove, Study and Lay.
   The reference answers those in content (`[opobj4,_category_22]` is
   firemaking's Light) and answers an unbound one with `Player.defaultOp`.
   Deleting it was a behaviour decision, taken and stated
@@ -439,14 +441,12 @@ Server-only **record types** (not fields on a cache record — e.g. prayers,
 and future ones like hunt profiles) get a dat2 group id at **128..255**
 (`dat2_configs.h` uses 1..39; 40..127 is reserved for OldSchool growth).
 
-*(History: the ranked merge below is how records were stated before every record
-was authored whole in one home; docs/PACK_REVCONFIG.md, "The content layout as it
-is".)* The merge that fed the baker: `configs/osrs243/all.<type>` was rank 0 (machine
-export from the cache), `server/scripts/**/configs/*` rank 1 (authored).
-Merge is **per key**; rank 1 overrides rank 0; a duplicate at the same rank
-is an error. New records are **opt-in** per type (`records = client`) —
-a block that exists only at rank 1 is presumed a server table unless the
-type says otherwise.
+There is no merge. Each record is one block in one file, with every field
+stated, client and server fields together; a server-only param is a
+`server_param=` line. The world's list names the file, and that block is the
+record. A duplicate key across the files a world names is an error. New records are
+**opt-in** per type (`records = client`) — a record the cache does not have is
+a server table unless the type says otherwise.
 
 ### 3.2 The decision table for new data
 
@@ -471,7 +471,8 @@ Ask in this order:
 
 1. Declare it in `OSRS-Content/osrs-content/fields/<type>.ini` with the
    dispositions above (`ref = <ns>` if the value is symbolic).
-2. Author it in a rank-1 config overlay under `server/scripts/**/configs/`.
+2. Add the field to each record's block in its home under
+   `scripts/<area or feature>/<world>/` (a record states every field).
 3. `cachepack pack` — watch the per-field counts it reports; `client = error`
    or an undeclared opcode fails the build, silence is a bug.
 4. Server side: add the field to the type's decode table for
@@ -525,10 +526,10 @@ Summoning, the Queen Black Dragon and Tormented Demons, and the Ancient Curses.
 See `PACK_REVCONFIG.md` ("No root: one folder per world", "The extras world:
 `torirs_extras`") for the folders a world owns.
 
-A world's content sits in that world's own folders: `configs/<world>/`,
-`<kind>/<world>/<name>`, `scripts/<feature>/<world>/` and `pack/<world>/`. A world
-that is not selected contributes nothing, because nothing in another world's
-tree reads its folders.
+A world reads exactly the files its `pack/<world>/*.packsources` lists name. Its
+own files sit in `scripts/<area or feature>/<world>/`, `clientscripts/<world>/` and
+`<asset>/<world>/`, and its tables in `pack/<world>/`; a list may also name another
+world's file. A world that is not selected contributes nothing.
 
 **Building a world.** `make -C src torirsserver-scripts` compiles osrs243's
 official scripts into `build/scripts/osrs243`; `torirsserver-scripts-torirs` and
@@ -576,12 +577,11 @@ even though the design is done. Close them before large-scale porting:
    selftest pins `default=-1` and `default=4` absent-row cases through both
    `oc_param` and `nc_param`. Still open, recorded in `osrs230_mockserver.md`
    §"What oc_param and nc_param still get wrong": `defaultstr=` is read by
-   nothing, and the server-overlay `.param` declarations (`death_anim`,
+   nothing, and the server-only `.param` declarations (`death_anim`,
    `next_loc_stage`, …) are not walked at runtime, so their types and
    symbolic defaults are invisible to the VM.
-4. **The `gameval_import.py` truncation hazard** — it opens outputs `"w"`
-   and would truncate `configs/osrs243/all.npc.compack` 16,292 → 39 lines
-   (`CONTENT_ARCHITECTURE.md` §3.1). Make it merge or retire it.
+4. **~~The `gameval_import.py` truncation hazard~~ — retired.** The tool is
+   gone; `cachepack unpack` seeds the names from the cache's gameval table.
 
 ---
 
@@ -610,8 +610,8 @@ binding. The loop:
    gang varps are *swapped* between trees). Unresolved names fail at pack
    time, loudly, by design.
 5. **Port the scripts**, adapting per §4.2. Compile via
-   `make -C src torirsserver-scripts` (runs `tools/ss_allocate.py` then
-   `sscompile`). Remember: a fresh checkout has **no script pack** (build
+   `make -C src torirsserver-scripts` (`sscompile` over the world's
+   `script.packsources`). Remember: a fresh checkout has **no script pack** (build
    output is gitignored) — the server prints a banner and then does almost
    nothing, because the engine's fallbacks are gated on a pack being loaded.
    That is the symptom now; it used to be a game that played fine and was not
@@ -1115,7 +1115,7 @@ origin is one per world.
 
 **Phase 2 — symbols and surface** (triage §9 steps 2–5)
 Name-resolution gate → constants (1,562) → ~~npc categories (§7.6b)~~ **done**
-(19 npc names in `pack/category.pack`, `ToriRSServer_NpcCategory()`, and the
+(19 npc names in `pack/<world>/category.pack`, `ToriRSServer_NpcCategory()`, and the
 `[ai_queue3]` dispatch passes the rung) →
 param/struct/enum/dbtable ids → varp/varbit reclass → name maps → opcodes by
 leverage (param decoder → `loc_*` → `npc_*` → `runclientscript_ss` strings →

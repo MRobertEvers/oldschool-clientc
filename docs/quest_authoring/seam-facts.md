@@ -15,8 +15,8 @@ citation like "seam pass 21 (d)" names the pass heading below and the letter ins
 
 THREE ENGINE FACTS FROM SEAM PASS 8 (2026-09-22).
 
-(a) The server now loads the pack's authored `server/scripts/**/configs/*.struct` blocks (ids from
-`pack/struct.alloc`, 8000 and up; boot prints `N struct param rows`), and an authored row wins over
+(a) The server now loads the pack's authored `scripts/**/*.struct` blocks (ids from
+`pack/<world>/struct.pack`, 8000 and up; boot prints `N struct param rows`), and an authored row wins over
 the cache's; before this `struct_param` on an authored struct answered every param's DEFAULT
 (Mort'ton's sacred oil on logs gave an obj named `item`), so a product named `item` or a `null`
 param on a run older than that was the engine, not the quest.
@@ -52,7 +52,7 @@ the ripple 2835,3418 is zone 0_44_53_16_24), so a sea leg is sailed, never telej
 IF_SETANGLE/IF_SETROTATESPEED; angles 0..2047, zoom <= 0 keeps it) for a type-6 model component --
 Between a Rock's schematic rotation can be built on them and read back with `t.ui.model_pose`. A new
 server command is proved without a content edit through a scratch pack (a symlink mirror of the
-content root plus one `zz_` script dir, `sscompile --src`, `TORIRSSERVER_SCRIPTS=<pack>`):
+content root plus one `zz_` script, named in a copy of the world's `script.packsources` passed to `sscompile --sources`, `TORIRSSERVER_SCRIPTS=<pack>`):
 `build/seam_state/seam16/angle_scratch`.
 
 ### Seam pass 17 (2026-09-26): a pose's first projection is not where it settles
@@ -311,7 +311,7 @@ Crest's gold gate); the same holds for a shared `ladder` -- guard on `loc_coord`
 `~climb_ladder(1)`.
 
 (b) A LostCity 2004 loc can put an op in a different slot than this cache: a ported `[oplocN]`
-follows `all.loc`'s op slot (Gu'Tanoth rock-cake counter is op2 Steal-From; the ogre trader catches
+follows `.loc`'s op slot (Gu'Tanoth rock-cake counter is op2 Steal-From; the ogre trader catches
 you within 3 tiles by line of walk -- steal from the side he is not on, north 2513,3037 or south
 2514,3035, and step away after a 'Grr!').
 
@@ -753,7 +753,7 @@ the client (a content-declared inv, `cell 3 of shopmain:items is not mounted`) i
 
 ## Seam pass 35 (2026-10-01)
 
-(a) A shop whose inv is declared in CONTENT (`pack/inv.alloc` + `size=`: the Ardougne silver stall
+(a) A shop whose inv is declared in CONTENT (a line in `pack/<world>/inv.pack` + `size=`: the Ardougne silver stall
 2023, Zaff, the Pie Shop, 64 shop invs in all) opened with no grid cells: `shop.open` read `holds K
 stocked slot(s) of K` and `shop.buy` answered `cell N of shopmain:items is not mounted`. The server
 sends every slot; the client's `INV_SIZE` read only the cache `InvType`, which has no record for a
@@ -1020,7 +1020,7 @@ debrief made `talkToThing` and `killIcelords` grade CONTENT_GAP although both we
 dialogue; three Icelords killed). Check the flagged file:line against the step before trusting it.
 In an OSRS transcript `{{tact|receives=...}}` / `{{tact|gives=...}}` is a silent item transfer, no
 game message: the invented "Larry gives you a clockwork book." (two branches) and "You hand over the
-three mission reports." are removed (OSRS-Content a0bdfa073c). Open: the Thing's Talk-to is op3 in `all.npc` (op1 is
+three mission reports." are removed (OSRS-Content a0bdfa073c). Open: the Thing's Talk-to is op3 in `.npc` (op1 is
 Shear) but content binds `[opnpc1,sheep_shearer_the_thing]`, so a test talks by pressing Shear (FIXED vm-b1-seam3 (c): Talk-to is op 3).
 
 (c) Darkness of Hallowvale's Burgh inn Broken wall climbs (gaps-world, "Burgh de Rott inn"); the next
@@ -1189,7 +1189,7 @@ is the reference trapdoor's: your own tile plus or minus 6400 along z
 Burgh de Rott's pub trapdoor and hideout ladder: gaps-world, "Burgh de Rott inn" (OSRS-Content
 dca1c3a937; scratch 16/0, a Darkness of Hallowvale copy 27/0 to stage 40).
 
-(c) Cold War's Thing (`sheep_shearer_the_thing`) talks on op 3 (Talk-to, as `all.npc` has it);
+(c) Cold War's Thing (`sheep_shearer_the_thing`) talks on op 3 (Talk-to, as `.npc` has it);
 op 1 Shear answers "You need a pair of shears to shear this sheep." or, with shears, "The sheep
 manages to get away from you!" and gives no wool (OSRS wiki 'Sheep (penguins)'; OSRS-Content
 dca1c3a937). A `talk_to(..., 1)` now reads `chat_message: no dialogue in 5 tick(s), content line
@@ -1416,11 +1416,11 @@ assert 1765,10150; the same click from inside lands on 1765,10149. Proof: pre-fi
 reverted test with its tent `goto_tile`s replaced by doorway clicks ran 78/78. Rows:
 `test/quests/wip/queenofthieves/relay.md`. This resolves Sample matthew-mbp-m4-b53 (a).
 
-(e) To prove a content failure on the PRE-fix pack without mutating the shared tree: rsync
-`scripts` to the scratchpad (leave out png/bmp/build/selftest and the lane `.rs2` files,
-keep the lane `.constant` files), put HEAD's version of the changed file there, run
-`src/build_opt/sscompile --src <copy> --out <dir> --content-root <content> --pack <content>/pack
---pack <content>/configs`, then run the scratch test with `TORIRSSERVER_SCRIPTS=<dir>`.
+(e) To prove a content failure on the PRE-fix pack without mutating the shared tree: make a
+copy of the content root (a symlink mirror with `scripts` and `pack` copied; leave out png/bmp/build),
+put HEAD's version of the changed file there, run
+`src/build_opt/sscompile --sources <copy>/pack/osrs243/script.packsources --content-root <copy> --out <dir>`,
+then run the scratch test with `TORIRSSERVER_SCRIPTS=<dir>`.
 `client.log` names the pack it loaded.
 
 (f) FIXED b53-seam2 (seam pass matthew-mbp-m4-b53-seam2 (a)). Was NOT LANDED: the xp-grant drain snap (seam pass matthew-mbp-m4-b52-seam1 (d)). A fix that
@@ -1450,7 +1450,7 @@ is updated (LostCity updates first).
 
 (b) The Ribbiting Tale's npcs are placed as the cache's multinpc SHELLS
 (`ribbitingtale.spawn`: `frog_quest_marcellus`/`_gary`/`_sue`/`_dave`/`_jane`, 13401-13405,
-configs/osrs243/all.npc:429457-429520), and Talk-to is bound on the shells (Trap 19). The live child
+the osrs243 .npc records), and Talk-to is bound on the shells (Trap 19). The live child
 follows `varbit_frog_quest` (`varbit_frog_quest_patch_unlocked` for Marcellus), read by VALUE
 with the last rung as the default for every larger value (Trap 28): Gary/Sue are "Frog" before
 stage 4, Dave/Jane a Talk-less "Frog" before stage 4, and Marcellus turns into the farmer (npc 12936)
@@ -1587,7 +1587,7 @@ from row 122 FAIL to 152/12 (`quest.stage.queen_fight` 170) with that one row ad
 Sea Troll Queen and sea trolls).** Neither npc had a server `.npc` block, so both fought on
 `npc_default.npc`'s 10 hitpoints and 1/1/1. Fixed in OSRS-Content 1ef7c1e7b9: the new
 `quest_swansong/osrs243/swansong.npc` comes from wiki Sea_Troll_Queen oldid 15215925 and Sea_troll
-oldid 15329222 (version "Level 79", id 4308), and the cache's `stat1..6` in `configs/osrs243/all.npc` agree.
+oldid 15329222 (version "Level 79", id 4308), and the cache's `stat1..6` in the osrs243 `.npc` records agree.
 The Queen has 200 hp, 100/70/100, magic 150, Water Wave max 37, melee max 16 and speed 4. Each troll has
 100 hp, 60/60/60, crush, speed 3, max hit 7 and drops Bones. Her swing is
 `[ai_opplayer2,swan_seatroll_queen]` in `swansong_finale.rs2`; gaps-combat has how the fight goes
@@ -1637,7 +1637,7 @@ other's edits as its work.
 
 (a) **An artefact or a table offers only Examine, and its `[oploc1]` never fires (Another Slice of
 H.A.M.'s dig sites and specimen table).** The cache gives `slice_artifact_hotspot_0N_1`/`_2`
-("Artefact"/"Hole") and `slice_table_01` no op at all (`configs/osrs243/all.loc:256904ff`, `257038`). In the
+("Artefact"/"Hole") and `slice_table_01` no op at all (the osrs243 `.loc` records, `257038`). In the
 real game both are USES: wiki Another_Slice_of_H.A.M./Quick_guide oldid 14458352 #Excavation "Dig up
 artefacts from the ground with the trowel", "Use artefacts on the specimen table to clean them";
 Quest Helper's dig1..dig6 are trowel-highlighted ObjectSteps. Fixed in OSRS-Content f97d2dcd59: the
@@ -1872,7 +1872,7 @@ fallbacks are no longer needed.
 
 (i) **Proving pre-fix content behaviour without mutating the shared tree**: build a symlink farm
 that mirrors `osrs-content` with the one file replaced by its HEAD copy, compile it with
-`src/build_opt/sscompile --src <farm>/scripts --out <farm>/build/scripts/osrs243`, and run with
+`src/build_opt/sscompile --sources <farm>/pack/osrs243/script.packsources --out <farm>/build/scripts/osrs243`, and run with
 `TORIRSSERVER_SCRIPTS=<that build dir>` (the phoenixdoor2 and Keldagrim baselines).
 
 ## Seam pass matthew-mbp-m4-b59-seam1 (2026-10-04, batch matthew-mbp-m4-b59)
@@ -2005,7 +2005,7 @@ was left green for the orchestrator to reopen.
 (c) **The camera "detached after a walk-triggered rebuild" was a slipped pitfall** -- FIXED,
 `quest_regicide/osrs243/regicide_traps.rs2`. `[label,regicide_jump_pitfall]`'s slip played
 `anim(human_death, 0)` and never ended it. The seq's last frame holds 20,000 client cycles
-(`configs/osrs243/all.seq`, and LostCity 225 alike), and while a primary seq with postanim DELAYMOVE plays,
+(the osrs243 `.seq` records, and LostCity 225 alike), and while a primary seq with postanim DELAYMOVE plays,
 the client holds every walk the server sends (`World_MoverHeldByAnim`, the same as Client-TS
 `Client.ts` routeMove). So the player walked on server-side while his model, camera and minimap
 stayed at the pit, and every loc press answered `covered`. The client is faithful; no engine change.
@@ -2065,7 +2065,7 @@ Proved on a copy of the committed test with 4 test-side edits: 138/0, helper_cov
 climb categories and no maplink row, so the generic `~climb` moved one plane below level 0:
 `You can't go any further.` Down now lands on 3077,9771,0 and up on 3115,3356,0. A climb-category
 loc whose real destination is in another region is fixed with a name rung `[oploc1,<sym>]` in the
-quest's own scripts (it beats the category rung); bind only the ops the record has (`all.loc`).
+quest's own scripts (it beats the category rung); bind only the ops the record has (`.loc`).
 
 (c) **Mountain Daughter: the rockslide is two-way and the rock tent has a door** -- FIXED,
 `quest_mountaindaughter/osrs243/mountaindaughter_camp.rs2` + `.constant`. No LostCity source; wiki
@@ -2136,11 +2136,11 @@ counts). A probe stands on 3052,4838 to reach every rift; 3045,4836 is `reach_fa
 (c) **Zogre Flesh Eaters: the Brentle Vahn zombie fights with its real stats** -- FIXED,
 `quest_zogreflesheaters/osrs243/zogreflesheaters.npc` `[zogre_human_brentle_vahn]`: 50 hitpoints,
 30/30/30, crush, aggressive, undead, 50% fire weakness, `death_drop null` (wiki oldid 15272404; cache
-`all.npc` stat1-4 30/30/30/50). Before, it had no block and fought at the engine default 10 hp. Two
-facts came with it. (1) Only the FIRST `[gameval]` block across all `.npc` files survives, and a quest
-overlay block beats `npc/configs/npc_anims.generated.npc`. A quest block, even one that only adds
-params, must restate the generated anims and `attackrate`, or the npc silently loses them. The
-existing `[zogre_slash_bash]` block had lost them and now restates them. (2)
+`.npc` stat1-4 30/30/30/50). Before, it had no block and fought at the engine default 10 hp. Two
+facts came with it. (1) An npc is one whole `[gameval]` block in one file, and a world refuses a
+second block for it (`cachepack: ... is stated twice`). To change a field, edit that record in its
+home; never add a quest-local block beside it. (At the time a quest block silently shadowed the
+generated anims and `attackrate`; `[zogre_slash_bash]` had lost them.) (2)
 `docs/bosses/quest_combat_manifest.json` is GENERATED: fill a row through `AUDITED_OVERRIDES` in
 `tools/generate_quest_combat_manifest.py`, never by hand-editing the JSON, or `--check` goes stale.
 When a seam raises an npc from 10 hp to its real hitpoints, check the test's `await_dead_engaged`
@@ -2234,7 +2234,7 @@ tiles (wiki Brutus Strategy table: "Dash forward 4 Tiles"), and the special reso
 instead of 1. Two general facts came with it: measure a big npc's zones with `nc_size`, never from
 `npc_coord` alone; and a telegraphed special queued with `queue*(x, 1)` can never be dodged,
 because the player phase runs queues before movement (`torirs_server_world.c` `phase_player`),
-so use the telegraph sequence's own length (`configs/osrs243/all.seq` frame cycles / 30; both Brutus
+so use the telegraph sequence's own length (the osrs243 `.seq` records frame cycles / 30; both Brutus
 telegraphs are 90 cycles = 3 ticks). Proof: `brutus_after2_b62` 15/15 stationary specials hit,
 sidesteps dodged 4/4; idesofmilk copy 92/0 with `killBrutus.margin` below full hp.
 
@@ -2690,7 +2690,7 @@ reads "start tile solid" to reach.py: walk off it, never goto from it. A fenkens
 (i) **A scratch A/B against HEAD content** needs both env vars: the server reads `.dbrow`/`.param`
 configs from `TORIRSSERVER_CONTENT/scripts` at run time, not only from script.dat. Point
 `TORIRSSERVER_CONTENT` at a scratch copy of the tree (other top-level dirs symlinked) AND
-`TORIRSSERVER_SCRIPTS` at a script.dat compiled from it (`sscompile --src <copy>/scripts
+`TORIRSSERVER_SCRIPTS` at a script.dat compiled from it (`sscompile --sources <copy>/pack/osrs243/script.packsources
 --content-root <copy>`). That never touches the shared tree (running.md, "To show a content seam's
 behaviour BEFORE the fix").
 
@@ -2720,7 +2720,7 @@ its page's 28** (test_fought_npcs_fight_on_engine_default_stats_and_the_evil_spi
 None of these records had a block with `hitpoints=` in any `.npc` section (`npc_def_seed_from_cache`
 copies only the cache's bonus params and attackrate), so each fought at `npc_default.npc`'s 10 hp
 and 1/1/1. Each now has a quest-local block from its wiki Infobox Monster at a pinned oldid,
-compared with its `configs/osrs243/all.npc` record (both cited in the block header);
+compared with its the osrs243 `.npc` records record (both cited in the block header);
 `tools/check_quest_combat_contract.py` `check_test_fought_npc_blocks` pins every line and the
 combat manifest row pins the oldid. The full list and the spirit's `[ai_opplayer2,deal_evil_spirit]`
 are in gaps-combat "A quest boss with no `hitpoints=`". Real stats move the fights: thefeud,

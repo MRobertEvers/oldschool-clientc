@@ -1,14 +1,13 @@
 # Server packs: incremental builds, staleness, and the reload contract
 
-The server boots from three packs built out of `OSRS-Content/osrs-content`:
+The server boots from two packs per world, built out of `OSRS-Content/osrs-content`:
 
 | pack | built by | where | what |
 |---|---|---|---|
-| osrs243 script pack | `sscompile` | `build/scripts/osrs243/` | `script.dat` + `script.idx`, the official scripts |
-| a world's script pack | `sscompile --sources pack/<world>/script.packsources --content-root <content>` | `build/scripts/torirs_extras/` (torirs_extras) | the world's own scripts, with its copies of official scripts in place of the official ones |
-| server pack | `cachepack pack --server-only` | `server/pack/` | a dat2 store of every config record the server reads |
+| the world's script pack | `sscompile --sources pack/<world>/script.packsources --content-root <content>` | `build/scripts/<world>/` | `script.dat` + `script.idx`: every script the world's list names |
+| the server pack | `cachepack pack --revconfig pack/<world>/pack_revconfig_<world>.ini --server-only` | `build/serverpack/` | a dat2 store of every config record the server reads, from the files the world's lists name |
 
-One command builds all three, full or incremental — they are the same command:
+One command builds both, full or incremental — they are the same command:
 
 ```sh
 make -C src torirsserver-packs        # what tools/tob_build_packs.sh runs
@@ -16,10 +15,13 @@ PACKS_ARGS=--verbose ./tools/tob_build_packs.sh               # every unit's lin
 PACKS_ARGS="--explain tob_maiden.rs2" ./tools/tob_build_packs.sh   # why is it stale?
 ```
 
-`make torirsserver-scripts`, `torirsserver-scripts-torirs_extras` and `torirsserver-servpack`
+`make torirsserver-scripts`, `torirsserver-scripts-<world>` and `torirsserver-servpack`
 still work and are incremental too (they call the same tools).
 
 ## Measured (2026-10-09, the owner's Mac, a frozen snapshot of the tree)
+
+This section is a record: then there were two script packs (a base and a world's)
+and an id allocator (`ss_allocate.py`). Both are gone.
 
 | | before | after |
 |---|---|---|
@@ -63,8 +65,9 @@ A unit is one `.rs2` file. What it compiled to depends on:
    answer: symbol lookups (`SSC_SymbolsFind`, `FindValue`, `ValueKinds`, the
    varbit-carrier table) and script lookups (a callee's id and signature —
    argument counts, return counts, the declared parameter kinds);
-3. the configuration: the compiler binary's bytes, the format version, the world's
-   script.packsources, every root, exclusion and pack directory (`config` in the manifest).
+3. the configuration: the compiler binary's bytes, the format version, the pack
+   tables, the content root, every file the world's `script.packsources` names, and
+   each listed `.constant` file's size and mtime (`config` in the manifest).
 
 A build stats every unit (hashing only those whose size or mtime moved), re-asks
 every recorded question against the new tables (~100,000 distinct questions,
@@ -77,7 +80,7 @@ The symbol table's own inputs — every file the loaders opened, and every
 directory they listed — are recorded too. When neither those nor any unit moved,
 the build stops before loading the symbol table at all (the no-op path). A
 directory counts as changed only when the set of its subdirectories and
-loader-relevant files (`.pack .compack .alloc .constant .dbtable .varp .varbit`,
+loader-relevant files (`.pack .compack .constant .dbtable .varp .varbit`,
 `all.*`) changed — not its mtime, which packs, logs and selftest screenshots move
 all day.
 
@@ -88,15 +91,15 @@ whole pack (the duplicate rules) runs every build.
 ### Server pack (3rd/rscache/tools/cachepack/cp_incremental.c)
 
 A unit is one config type (npc, loc, varp, …, plus the stat/category name
-tables). Records merge per type with type-wide rules (an authored layer over the
-cache's, keys learned type-wide), so a group cannot be repacked without
-re-merging its type; the type is the unit and the group is what changes inside
-it. A type's output depends on:
+tables). A type is packed whole (keys are learned type-wide), so a group cannot
+be repacked without re-reading its type; the type is the unit and the group is
+what changes inside it. A type's output depends on:
 
-1. its own files: every `*.<type>` the walk finds, `pack/<type>.client` and
-   `.server` (routing), and for `dbrow` every `*.dbtable` (its schemas);
+1. its own files: every `*.<type>` file the world's `<type>.packsources` names,
+   the world's id table `pack/<world>/<type>.pack`, and for `dbrow` every listed
+   `*.dbtable` (its schemas);
 2. its recorded lookups: names (`cp_name_find`, `_find_alloc`, `_get`) and constants (`cp_resolve_caret`, `cp_value_constant_text`), each
-   with a digest of the answer — so adding a varp to `pack/varp.alloc`, or editing
+   with a digest of the answer — so adding a varp to `pack/<world>/varp.pack`, or editing
    a `.constant`, repacks only the types that looked it up;
 3. the global key — what no encoder's lookups can be traced through: `fields/`,
    `content.ini`, `meta.ini`, the asset/stat/category packs, the interface member
@@ -111,20 +114,11 @@ type's archives (reused ones verbatim). It is 12 MB and takes milliseconds, and
 it is why an incremental build and a full one produce identical files. When no
 archive changed the store is not touched.
 
-### The id allocator (tools/ss_allocate.py)
+### Ids
 
-Runs first: new `[name]` blocks in server-allocated namespaces get ids appended to
-`pack/<ns>.alloc`. `--stamp` skips the run (0.05 s) when no file or directory it
-read last time has moved.
-
-A block that already spells a `varp<N>_` prefix used to be prefixed again
-(`[varp6883_x]` → `varp7344_varp6883_x`), and a hand fix back to `[varp7344_x]`
-matched nothing, so every build allocated a fresh id and a deeper prefix. Now:
-when id N is free (and at or above the namespace's floor) the block is adopted as
-written; when N belongs to another name, or the base name already has a ledger
-spelling, the build stops and names the spelling to use. A silent respelling
-cannot converge, because `var_prefix_names.py` only respells blocks whose base
-name the ledger holds.
+There is no id-allocation step. Every reader computes a name's id from the
+world's `pack/<world>/<type>.pack` (`rscache_nameids.h`); a pinned line there is
+a client id.
 
 ## Stable ids
 
@@ -136,8 +130,8 @@ comes back gets its old id. A build with no state numbers the tree in sorted
 path order, exactly as the old compiler did. `sscompile --renumber` forgets the
 ids and numbers afresh (the output then equals the old compiler's again).
 
-**Config ids** were already stable: an archive's key is the record id from the
-name tables (`configs/osrs243/all.<type>.compack`, `pack/<type>.alloc`), never a position.
+**Config ids** are stable: an archive's key is the record id from the world's
+id table (`pack/<world>/<type>.pack`), never a position.
 
 ## The manifests
 
@@ -146,23 +140,21 @@ staleness against and what a reload diffs. Paths are relative to the content
 root (absolute when outside it). Hashes are `ssc_hash_bytes` (64-bit, in both
 tools and the server).
 
-`build/scripts/osrs243/pack.manifest`:
+`build/scripts/<world>/pack.manifest`:
 
 ```
 torirs-script-pack 1
-config <hex>                    the configuration key (binary, roots)
+config <hex>                    the configuration key (binary, listed files)
 generation <n>                  +1 whenever script.dat or script.idx changes
 output script.dat <size> <hash>
 output script.idx <size> <hash>
-root <dir>                      the source roots, as the compiler walked them
-exclude <dir>                   subtrees subtracted from them
 input <size> <mtime_ns> <hash> <path>          a file the symbol table was read from
 unit <size> <mtime_ns> <hash> <rev> <path>     a source file and its revision
 script <id> <hash> <rev> <unit> <name>         a compiled script: blob hash, revision
 retired <id> <name>                            an id whose script is gone
 ```
 
-`server/pack/pack.manifest`:
+`build/serverpack/pack.manifest`:
 
 ```
 torirs-server-pack 1
@@ -185,9 +177,9 @@ manifest:
 
 - every `input` and `unit` is `stat`ed; one whose size or mtime moved is hashed,
   and only a different hash makes it stale (a touch is not an edit);
-- the script pack's roots are walked (`d_type`, no `stat`) for `.rs2`,
-  `.constant`, `.dbtable` and `.varp` files the build never saw; the server pack's
-  input set is listed the same way for new config files;
+- the world's lists (`script.packsources`, and the `dbtable`, `varp` and `varbit`
+  lists beside it) are read for `.rs2`, `.constant`, `.dbtable`, `.varp` and
+  `.varbit` files the build never saw; nothing is walked;
 - every stale unit is **named**, in one banner, with the server-pack unit it feeds:
 
 ```
@@ -215,25 +207,39 @@ written to a temporary and renamed into place.
 
 ## The hot-reload contract
 
-What a reload may rely on, and (after each point) how the live lane implements
-it: an editor RUN (torirsmaped `jobs_*`, docs/MAPED_STATUS.md "The live lane end
-to end") builds the packs into the lane and sends one CTL_RELOAD; the game server
-applies it at a tick boundary (`ToriRSServer_Reload`,
-`src/torirsserver/torirs_server_control.c`); the clients are told with
-the CACHE_INVALIDATE control frame (`src/net/torirs_control.h`, through the
-control escape on the game connection) and, where placed state carries a record,
-a REBUILD after it. The RUN
-then checks the lane's play client against the server's player list
+What a reload may rely on, and (after each point) how it is implemented.
+
+There are two kinds of server, and a reload reaches each its own way:
+
+- **An editor session's game server** boots from a pair: a server cache and a
+  client cache the session builds into `build/sessions/<world>[@<hash>]/pair/<n>/server`
+  and `.../client` (`TORIRSSERVER_SERVER_CACHE`; docs/MAPED_SESSIONS.md). A
+  Submit's RUN (torirsmaped `jobs_*`, `src/torirsmaped/torirs_maped_live.c`
+  `jobs_run_reload`) builds generation n+1 and sends one CTL_RELOAD naming the
+  new pair. The server re-reads that pair whole, under its locks, diffs it
+  against the running one and applies what changed all or nothing at a tick
+  boundary, or answers RESTART_NEEDED and applies nothing
+  (`src/torirsserver/torirs_server_servcache_reload.c`; docs/PACK_REVCONFIG.md,
+  "Live reload from the server cache").
+- **A server on a script pack and a server pack** (`build/scripts/<world>/`,
+  `build/serverpack/`) takes a CTL_RELOAD piece by piece: the script pack's
+  manifest, server-pack groups, map squares and spawns
+  (`ToriRSServer_Reload`, `src/torirsserver/torirs_server_control.c`). It
+  refuses a CTL_RELOAD that names a pair.
+
+Either way the clients are told with the CACHE_INVALIDATE control frame
+(`src/net/torirs_control.h`, through the control escape on the game
+connection) and, where placed state carries a record, a REBUILD after it. The
+RUN then checks the session's play client against the server's player list
 (CTL_PLAYERS -> CTL_FACT_PLAYERS: every login the process took, and per player
 the account, display name, pool slot, login generation and tile): a client still
 listed took the reload live (no relog -- the same (slot, generation)); one that
-is gone is started again. A lane that is not up when RUN reaches the reload is
-launched on the packs the RUN just built instead, so nothing is owed a reload.
+is gone is started again. A session whose game server is not up when RUN
+reaches the reload is launched on the pair the RUN just built instead, so
+nothing is owed a reload.
 
-A server booted from a server cache (`TORIRSSERVER_SERVER_CACHE`) keeps the
-same guarantees by another route: a RELOAD re-reads the rebuilt cache pair
-whole, under its locks, and applies what changed all or nothing
-(docs/PACK_REVCONFIG.md, "Live reload from the server cache").
+The points below are the contract for the second kind; the pair reload keeps
+the same guarantees with the pair as its unit.
 
 1. **Diff, don't reload.** Read the new manifest; a script whose `script` line's
    hash differs from the loaded one changed; a missing line is a retired id; a new
@@ -242,15 +248,11 @@ whole, under its locks, and applies what changed all or nothing
    touching the rest.
 
    *Implemented:* scripts are diffed by the server against the script pack's
-   manifest (`ToriRSServer_ScriptsReload`). The server pack is diffed by the
-   EDITOR: the native build runner snapshots `<lane>/servpack/pack.manifest`
-   before a packs build and diffs the `archive` lines after it
-   (`ToriRSMapEd_BuildServPackDiff`, `src/torirsmaped/torirs_maped_build.c`);
-   every changed, new or vanished archive names its group in one reload row
-   `(255, group)` (`TORIRSSERVER_RELOAD_SERVPACK_INDEX`) — a group once however
-   many of its archives moved; the per-kind `[default]` (192) and client-id (193)
-   groups name their kind's band group, since the archive there is the kind. The
-   build log says `servpack: N archive(s) changed in M group(s)`.
+   manifest (`ToriRSServer_ScriptsReload`). Server-pack groups come in reload
+   rows `(255, group)` (`TORIRSSERVER_RELOAD_SERVPACK_INDEX`), a group once
+   however many of its archives moved. The editor collects the rows its builds
+   name (`jobs_build_sink_archive`, `src/torirsmaped/torirs_maped_build.c`) and
+   sends every row still owed with the next RUN's reload.
 2. **Ids are stable**, so every compiled gosub, queue and timer reference in the
    *unchanged* scripts still points at the right script after a reload. A reload
    never renumbers; `--renumber` is a cold-boot-only operation.
@@ -367,8 +369,9 @@ whole, under its locks, and applies what changed all or nothing
    symbol tables of the content loader — those need a boot. Spawns are text read
    at boot and need no build; a spawn hot-reload would be a separate world feature.
 
-   (Since written: map squares and the edited lane's spawns ARE reloaded by
-   CTL_RELOAD — `ToriRSServer_WorldReloadSquares`, `ToriRSServer_WorldReloadSpawns`.)
+   (Since written: map squares and the edited world's spawns ARE reloaded by
+   CTL_RELOAD — `ToriRSServer_WorldReloadSquares`, `ToriRSServer_WorldReloadSpawns`,
+   and in a pair reload `ToriRSServer_WorldReloadSpawnsStaged`.)
 
 `src/game/content_test.c`'s `reload` (a full `ScriptsFree` + `ScriptsLoad` that
 re-binds queues and timers by name) is the existing, coarse form; the manifest
@@ -384,15 +387,15 @@ every one). `build_packs.py` prints each tool's whole output under a header and 
 last summary line:
 
 ```
-== script pack (base) -> …/build
+== script pack -> …/build/scripts/osrs243
 compiled  scripts/minigames/minigame_tob/osrs243/tob_verzik.rs2 — edited
 compiled  scripts/player/osrs243/containers.rs2 — answer changed: constant ^if_event_worn_slot (now "1031")
 sscompile: 2 compiled, 3016 reused, 0 removed; 43572 scripts in 43572 ids (0 new, 0 retired) -> …/script.dat
   phases: walk 0.08s, symbols 0.34s, declare 0.01s, check 0.01s, compile 0.01s, write 0.05s; total 0.50s
-== server pack -> …/server/pack
+== server pack -> …/build/serverpack
 cachepack: repacked npc — its files changed
 Server pack: 1 type(s) repacked, 20 reused; 1 of 15935 archive(s) changed [inputs 0.05s, types 3.86s, write 0.52s; total 4.45s]
-== packs: ok [allocate 0.05s, script pack (base) 0.56s, script pack (…) 0.59s, server pack 4.05s; wall 4.57s]
+== packs: ok [script pack 0.56s, server pack 4.05s; wall 4.57s]
 ```
 
 `sscompile … --explain FILE` (or `PACKS_ARGS="--explain FILE"`) prints why a unit
@@ -408,19 +411,17 @@ stale     scripts/interface_bank/osrs243/bank_worn.rs2 — 1 of 98 recorded answ
 
 ## What is not incremental, and why
 
-- **A server-pack type is the unit, not a record or a group.** The merge is
-  type-wide (keys learned per type, the authored layer over the cache's), so an
-  edit to one npc re-merges all 16,000 npcs (4 s); only the archives whose bytes
-  changed get a new revision.
+- **A server-pack type is the unit, not a record or a group.** A type is packed
+  whole (keys learned per type), so an edit to one npc repacks all 16,000 npcs
+  (4 s); only the archives whose bytes changed get a new revision.
 - **Global inputs repack every type** (12.6 s): `fields/`, `content.ini`,
   `meta.ini`, the asset and interface indexes, the param types. They are rare
   edits and the encoders read them in ways a lookup record cannot trace.
 - **The symbol table is reloaded whenever any of its inputs moved** (~0.35 s);
   the replay then decides which units actually recompile. Loading it is cheaper
   than tracking which loader read what.
-- **The two script packs are compiled separately.** Each has its own ids (a world
-  inserts scripts into the sorted order of a fresh numbering), so their bytecode
-  differs; they run in parallel instead.
+- **Each world's script pack is compiled separately.** Each has its own ids, so
+  their bytecode differs.
 - **A changed compiler or cachepack binary rebuilds everything**, by design: its
   hash is part of the configuration key.
 
@@ -433,7 +434,6 @@ stale     scripts/interface_bank/osrs243/bank_worn.rs2 — 1 of 98 recorded answ
 - `3rd/rscache/tools/cachepack/cp_incremental.{c,h}` — the incremental server pack
 - `src/torirsserver/torirs_server_packcheck.{c,h}` — the server's per-unit check and pack lock
 - `tools/build_packs.py`, `tools/tob_build_packs.sh`, `src/makefile` `torirsserver-packs`
-- `tools/ss_allocate.py` — the prefix fix and `--stamp`
 - `src/torirsserver/torirs_server_control.c` `ToriRSServer_Reload` / `ToriRSServer_ReloadConfigKind`,
   `torirs_server_servpack.c` `ToriRSServer_ServPackReloadGroups`, `torirs_server_content.c`
   `ToriRSServer_ContentReload{Locs,Npcs,Objs}` — the live config reload

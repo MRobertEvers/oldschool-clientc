@@ -1,11 +1,5 @@
 # Definition of done: `gate.py` and `helper_coverage.py` (section 7)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 ## Section 7. Definition of done
 
 From `tools/quest_gate/gate.py`, current as of this writing -- re-read that file if this drifts. A
@@ -682,7 +676,7 @@ The b56 sampler sent Tale of the Righteous back for a goto past Phileas's house 
 `door_entries` graded DRIVEN: that rule needs a guide `ObjectStep` on the door, and the guide has
 none. `MapWalls` (helper_coverage.py) parses `maps/m<x>_<z>.jl2` walls and the `.jm2`
 blocked/bridge flags with the server's stamp rules (`torirs_server_scene.c`), `blockwalk` from
-`configs/osrs243/all.loc`. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
+the osrs243 `.loc` records. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
 Close never closes a room). `Grader.enclosure_entries` floods the landing (at most 400 tiles,
 following the room's own climbs to their floors) and charges the goto's step CHEAT when the room has
 a closed door in its perimeter, the departure is outside it, and no PASS row pressed that door in

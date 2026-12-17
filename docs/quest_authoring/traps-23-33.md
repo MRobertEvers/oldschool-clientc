@@ -112,7 +112,7 @@ The converse holds as well: a MAP edit is not testable in this tree at all witho
 squares from the cache; only the editor reads `.jl2` text), so "restore the 2004 placement" is never
 the cheap option it looks like. The same decode names a BLOCKER without a client run: the square's
 `*.jm2` line (`level lx lz: h.. [o..] f<flags>`, f1 = blocked, f4 = remove-roof, so f5 = blocked, no
-roof) plus every `*.jl2` loc on it (ids through `configs/osrs243/all.loc.compack`) -- that is how seam12
+roof) plus every `*.jl2` loc on it (ids through `pack/osrs243/loc.pack`) -- that is how seam12
 found Mourning's End II's "wall" was an unlit Door of Light (`mourning_door_2_16_west`), not
 collision.
 

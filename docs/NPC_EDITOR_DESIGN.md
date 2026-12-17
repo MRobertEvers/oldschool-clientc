@@ -1,10 +1,16 @@
 # The NPC editor (design, 2026-11-08)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+> **Read this first (2026-12-16).** This is the design as written on 2026-11-08. Its
+> layer model (§1.1's file table, §1.3, §3.8, §5 item 2, and every "overlay",
+> "generated layer" and "Write to" below) is gone. An npc is now one whole record: Hans
+> is the `[hans]` block in `scripts/areas/area_lumbridge/osrs243/lumbridge.npc`, with
+> every field stated, his server-only params as `server_param=` lines and his route as
+> `patrol1..10`; the world's `pack/<world>/npc.packsources` names the file. The editor
+> saves by one rule (`src/editor/editor_worldfile.h`): a file in the editing world's own
+> place is edited in place; a file in another world's place gets a new file at the same
+> relative path in this world's place, and the list line is swapped under a
+> `// version of <path> hash <h>` note. The panels, the Movement tab and the route
+> builder (§2-§4) are as described.
 
 Owner's ask: "The NPC builder needs serious improvement. Look at an npc like
 Hans that has a wander path, not a range; we need to edit that. The panels are
@@ -32,7 +38,7 @@ facts are spread over six files, and no panel shows them together:
 
 | fact | file | statement |
 |---|---|---|
-| appearance, ops ("Talk-to", "Age"), size, walk/ready anims | `configs/osrs243/all.npc` (cache block) | the cache's own record |
+| appearance, ops ("Talk-to", "Age"), size, walk/ready anims | the osrs243 `.npc` records (cache block) | the cache's own record |
 | hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `scripts/general/osrs243/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
 | `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `scripts/areas/area_lumbridge/osrs243/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
 | `movement = wanders`, `restrict = outdoors`, `source = generated` | `npc_movement/h/hans.move` (ledger) | five other servers' votes |
@@ -110,7 +116,7 @@ suppression `-name x z level`)
 
 ### 1.3 The layers and the write rules
 
-A record is merged from `configs/osrs243/all.npc` (rank 0, the cache), then every
+A record is merged from the osrs243 `.npc` records (rank 0, the cache), then every
 server overlay in a fixed order; the GENERATED overlay ranks lowest of the
 server layers and an authored file over it wins (`editor_cfg.h`). Rules the
 editor must enforce, not merely describe:

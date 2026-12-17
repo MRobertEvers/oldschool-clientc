@@ -1,11 +1,5 @@
 # Traps 13-22 (section 5)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Section 5 of the manual, traps 13-22.
 
 ## Trap 13. Finding an npc: use `*.spawn` rows, not just Quest Helper.
@@ -231,7 +225,7 @@ so record the landed tile and do not blame the pick.
 A `t.blocked` for a pick must follow a LIVE failed press in the same run, never a remembered one
 (reverted by sampler sonnet-b17). `yaw N framed nothing in 5 poses` (`not_visible`) is the other
 shape: no pose projects the target on screen at all. A camouflaged loc (a rock-face secret door)
-does this even from the right approach tile -- check its model/size in `all.loc` before blaming the
+does this even from the right approach tile -- check its model/size in `.loc` before blaming the
 tile.
 
 After a long fight the exit loc can simply be out of view: Contact!'s `leaveChasm` failed `yaw 1093
@@ -276,5 +270,5 @@ LOC; `talkToSith` is `click_loc('zogre_sithik_bed_entity', 1)` then `npc:who gav
 `use_on('papyrus', t.player.by_symbol('loc','zogre_sithik_bed_entity'))`), Path of Glouphrie's
 spirit tree, the Fremennik Trials ladder, the ToB orator loc and drift-net Annette.
 
-A loc's CLIENT id past roughly 6887 is its `configs/osrs243/all.loc` header index + 1 -- find a placement
-from the client's `no loc <id>` detail or the compack, never an awk count.
+A loc's CLIENT id is its line in `pack/osrs243/loc.pack` (`<id>=<name>`) -- find a placement
+from the client's `no loc <id>` detail or that table, never an awk count over record headers.

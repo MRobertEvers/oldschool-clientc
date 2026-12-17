@@ -20,15 +20,15 @@ shape (trap 15), so the last row before `t.blocked()` is a RECORDING row --
 ran, so reusing one name across an `if`/`else` where one arm uses `t.exec`/`t.check` (auto-shoots)
 and the other `t.expect` (never shoots) is RED for "no shot recorded" on a row that never shot --
 give each arm its own name. `lint_quest.py` checks a `t.var.varp`/`varbit` symbol against the UNION
-of `all.varp.compack` and `all.varbit.compack`, so the documented "call the broken name right before
+of `pack/osrs243/varp.pack` and `pack/osrs243/varbit.pack`, so the documented "call the broken name right before
 `t.blocked()` to print live proof" is lint-refused for a name missing from BOTH; `t.quest.stage()`
 is not in lint's verb list and drives the identical resolver.
 
 ### Unaddressable varps read through the server; untransmitted base varps; random coords
 
 The never-arriving-varp bullet above has a second root cause, and it needs no workaround any more: a
-varp whose id the client's array cannot address at all (`pack/varp.alloc` 6262 against an
-`all.varp.compack` topping out at 5704) is read through the server's own copy by
+varp whose id the client's array cannot address at all (a content id, 6262, in
+`pack/<world>/varp.pack`, against the cache's ids topping out at 5704) is read through the server's own copy by
 `t.quest.stage()`/`expect_complete()`, which print `[server content]`. The journal cross-check above
 remains the answer for the DIFFERENT shape, a varbit whose BASE varp is never transmitted
 (`[makinghistory]`, `[kr_varp1]`): that reads a confident `0`, not `not_found`, so nothing can tell
@@ -84,7 +84,7 @@ drive the completion through the rows that DO land, each written by hand with `t
 `quest.journal` is absent. Never ship a row you have measured to time out. The same timeout was
 seen again on Tai Bwo Wannai Trio (matthew-mbp-m4-b49), where `tbwt.lua` hand-rolls the four rows.
 
-### `sscompile` contention; outcome rows for real sentences; `pack/varp.alloc` lints clean (2026-09-26)
+### `sscompile` contention; outcome rows for real sentences; content-allocated varps lint clean (2026-09-26)
 
 Last, a wall-clock fact with no signal attached: `run.py` compiles all ~38k scripts, and several
 sessions share this worktree, so a `sscompile` that normally takes a minute can take five or ten
@@ -93,7 +93,7 @@ at `ps` before you kill it and re-run. The retry-loop rule covers an attempt tha
 server sentence too: a maple depleting and regrowing mid-loop answers "Nothing interesting happens."
 on an attempt that is not a failure (`misc.lua`'s chop loop) -- outcome row only.
 
-And `lint_quest.py`'s symbol check now also reads `pack/varp.alloc` (2026-09-26), so a var content
+And `lint_quest.py`'s symbol check now also reads the content's own varps (2026-09-26), so a var content
 allocated above the cache ids (`%twocats_locator_found`, 7166) lints clean: grade a step on the var
 that says it HAPPENED, never swap to a cache-native one that only proves a press -- A Tail of Two
 Cats was sent back for three locate rows reading `direction 1 -> 4` while the amulet never lit and a
@@ -198,7 +198,7 @@ pack and, after `shop.open`/three `shop.buy`s/`shop.close`, moves `temple_resour
 *Origin: section 8 ("Gaps reported by authors").*
 
 A VARBIT YOUR QUEST WRITES IS INVISIBLE UNLESS ITS CARRIER VARP IS DECLARED. A varbit is a bit range
-inside a varp (`configs/osrs243/all.varbit` names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
+inside a varp (the osrs243 `.varbit` records names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
 early on `!def->transmit` -- a varp whose per-quest `configs/*.varp` does not declare it defaults to
 transmit OFF, so every varbit packed into it is written server-side and then seen by nobody and
 saved nowhere. `t.var.server(<varbit>)` is the CLIENT's record of the last server-confirmed varp, so
@@ -210,7 +210,7 @@ Declare the carrier `protect=no / transmit=yes / scope=perm` in the quest's own 
 (`quest_pryingtimes` is the worked example), then re-drive the quest end to end -- see trap 28, the
 declaration is what makes a wrong multinpc table visible too.
 `make -C src check-quest-contract-sweeps` now fails when a quest's progress varp (or its varbit's
-basevar) has no transmit=yes scope=perm declaration under `scripts` -- `configs/osrs243/all.varp` is
+basevar) has no transmit=yes scope=perm declaration under `scripts` -- the osrs243 `.varp` records is
 symbol-only and is never loaded as a def (seam20 declared six).
 
 ## A run has about 2,000 server ticks; `[debugproc]` grind hooks; `max_frames`
@@ -290,7 +290,7 @@ within five tiles) has to find its subject, not assume it.
 *Origin: section 8 ("Gaps reported by authors").*
 
 `::complete` TAKESA DBROW NAME, not the script directory's. Druidic Ritual is
-`::complete quest_druidicritual` (`all.dbrow.compack`); `quest_druid` is the folder and answers
+`::complete quest_druidicritual` (`pack/osrs243/dbrow.pack`); `quest_druid` is the folder and answers
 nothing -- a prerequisite cheat that silently does nothing leaves the whole downstream cascade
 looking like a content bug (Heroes' Quest lost its entire Herblore leg to it).
 
@@ -394,7 +394,7 @@ reading against its hitpoints. Fix the content block before re-authoring the que
 
 FIXED seam31: `quest_dragon.npc [elvarg]` (the multinpc PARENT the spawn places and the server
 fights) carries the cache's own block: hitpoints 80, attack/strength/defence/magic 70, and the
-defence params (configs/osrs243/all.npc [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
+defence params (the osrs243 .npc records [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
 52/60 after a 10 hitsplat and killed her in 68 ticks with five lobsters eaten. A quest boss whose
 spawn is a multinpc parent needs its stats on the parent; the client only draws the child.
 
@@ -785,7 +785,7 @@ and `killSpider.margin` has none left): pray Protect from Melee for it (the test
 the page and `docs/quests/rum_deal.md` section 4 say it negates the swing).
 
 **The other 29 test-fought npcs FIXED in matthew-mbp-m4-b68-seam1**, one quest-local block each
-(wiki oldid and `configs/osrs243/all.npc` line in the block's header; `tools/check_quest_combat_contract.py`
+(wiki oldid and the osrs243 `.npc` records line in the block's header; `tools/check_quest_combat_contract.py`
 `check_test_fought_npc_blocks` pins every line and the manifest row pins the oldid): the Elid golems
 (`spiritsoftheelid.npc`), the Feud's Tough Guy and Bandit champion (`thefeud.npc`), both Mourners on
 their multinpc ROOT records (`area_ardougne_west/osrs243/mourner.npc` `mournerstew2`, `mend1.npc`

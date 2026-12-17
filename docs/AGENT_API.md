@@ -1000,13 +1000,13 @@ Triggers panel's Links list shows them. Coordinates computed at run time
 `add_trigger entity=npc:tanner trigger=opnpc3 dry_run=true` ->
 `{rule, target, header, note, copy_of}`: where the header would go, by the
 first rule that matches: 1 the entity's triggers already in a file of the
-world's own (one in its place); 2 the world's own record -> its feature's scripts/ (the feature from
-the record's file: scripts/areas/area_thistlewick/torirs/thistle.npc -> scripts/areas/area_thistlewick/torirs/);
+world's own (one in its place); 2 the world's own record -> a script beside its record file
+(scripts/areas/area_thistlewick/torirs/thistle.npc -> scripts/areas/area_thistlewick/torirs/);
 3 an official entity with no `[trigger,name]` -> scripts/<feature>/<world>/<feature>.rs2
 (`feature=` picks it; the note says when it overrides a category); 4 an
 official entity that has one -> refused, `copy_of` names the file to Make
 this world's own file of; 5 `quest=<q>` with no entity ->
-server/scripts/<world>/quests/quest_<q>/. On a labelled revision the note
+scripts/quests/quest_<q>/<world>/quest_<q>.rs2. On a labelled revision the note
 says every world on it compiles the file. Without `dry_run` the header and
 its starter body are appended through the document (one undo step) and
 saved, then opened at the header line (Open in editor saves first). `trigger` defaults to

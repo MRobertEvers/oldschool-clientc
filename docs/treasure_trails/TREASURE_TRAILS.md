@@ -6,7 +6,7 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
-Port notes for `OSRS-Content/osrs-content/server/scripts/osrs243/trail/`.
+Port notes for `OSRS-Content/osrs-content/scripts/minigames/game_trail/osrs243/`.
 Queue: [`NEAR_REALITY_CONTENT_QUEUE.md`](../NEAR_REALITY_CONTENT_QUEUE.md) wave A.
 
 ---
@@ -65,14 +65,14 @@ first read.
 
 | File | Holds |
 | --- | --- |
-| `configs/trail.constant` | tiers, trail lengths, clue-type ids, holding cap |
-| `configs/trail.varp` | steps left ×6, current row ×2, completions ×6 |
-| `configs/trail.obj` | the two objs the cache leaves uncategorised |
-| `configs/trail_steps.enum` | **generated** — the step pool of each tier |
-| `scripts/trail_core.rs2` | tier, row, type, text, holding cap |
-| `scripts/trail_read.rs2` | `Read` and `Check steps`, bound by category |
-| `scripts/trail_step.rs2` | advance a step, hand over the casket |
-| `scripts/trail_selftest.rs2` | the five procs the C harness drives |
+| `trail.constant` | tiers, trail lengths, clue-type ids, holding cap |
+| `trail.varp` | steps left ×6, current row ×2, completions ×6 |
+| `trail.obj` | the two objs the cache leaves uncategorised |
+| `trail_steps.enum` | **generated** — the step pool of each tier |
+| `trail_core.rs2` | tier, row, type, text, holding cap |
+| `trail_read.rs2` | `Read` and `Check steps`, bound by category |
+| `trail_step.rs2` | advance a step, hand over the casket |
+| `trail_selftest.rs2` | the five procs the C harness drives |
 
 Regenerate the pool after absorbing a cache:
 

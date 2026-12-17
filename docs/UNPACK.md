@@ -78,7 +78,7 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    ```
 
    The previous revision is the tree's own (`meta.ini`'s `rev_name`) unless you say
-   `--previous-rev <rev>`. It writes, under `$T/server/scripts/osrs244/_unpack/`:
+   `--previous-rev <rev>`. It writes, under `$T/scripts/_unpack/osrs244/`:
 
    - `all.<type>`: the records new in osrs244 (ids osrs243's cache does not hold);
    - `all.<type>.merge`: each record both caches hold whose dump block differs:
@@ -89,8 +89,8 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    revision's id table, `pack/osrs244/<type>.pack` (osrs243's names for every id
    osrs244 still holds, plus a name for every new id: the cache's gameval name,
    else `<type>_<id>`), comparing against osrs243's `pack/osrs243/<type>.pack`, and the
-   stored opcode order of every record (`configs/osrs244/all.<type>.order`, which
-   moves beside the id table with it). The run prints, per type, `N new, N
+   stored opcode order of every record (`configs/osrs244/all.<type>.order`, which the
+   new world's pack revconfig names in its `[statements]`). The run prints, per type, `N new, N
    changed, N removed`.
 
 5. **Names.** The unpack never renames an id that has a name. Where Jagex renamed
@@ -104,7 +104,8 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    feature file that states it, or osrs243's `_unpack/all.<type>`). A config file
    is an asset: osrs244 does not edit osrs243's file, it names its OWN copy
    ("if the config pack changes, the revision must re-author it with the desired
-   changes"). Copy the home file to the same path under `server/scripts/osrs244/`,
+   changes"). Copy the home file to the same relative path in osrs244's place
+   (`scripts/<feature>/osrs244/<file>`),
    name the copy in place of the original in `pack/osrs244/<type>.packsources`
    (`tools/new_revision_scripts.py` does this copy-and-swap for scripts and
    spawns), and change the copy's block to the new keys, keeping its authored
@@ -113,7 +114,7 @@ owner's checkout) and `cachepack=3rd/rscache/tools/cachepack/cachepack`.
    above. Delete the `.merge` file when every pair is done; no build reads it.
 
 7. **New records (`all.<type>`).** While you work, the new revision's
-   `pack/osrs244/<type>.packsources` names `server/scripts/osrs244/_unpack/all.<type>`
+   `pack/osrs244/<type>.packsources` names `scripts/_unpack/osrs244/all.<type>`
    (in your working tree only: git does not keep it). Every one must get a home
    before anything is committed (an area, quest, minigame or skill folder; the
    mapping and `tools/organize_unpack.py` build the evidence and the classifier
@@ -185,10 +186,7 @@ cachepack unpack <rev> <cache> [<previous cache> [--previous-rev <rev>]] --src <
 - Writes NOTHING else: no `configs/<rev>/all.<type>` export, no server pack, no
   assets, no gamevals, no raw groups, no `meta.ini`. The flag form
   `cachepack unpack --cache DIR --rev NAME --src DIR [--compare DIR]` is the old
-  whole-tree export into a scratch folder (used by `tools/content_assets.py` and
-  `tools/pack_client_records_compare.py`), unchanged. `tools/cache_upgrade.py`, which
-  patched a tree through that export, refuses an organized tree: a new cache comes in
-  by the steps above.
+  whole-tree export into a scratch folder (used by `tools/content_assets.py` and `tools/pack_client_records_compare.py`), unchanged. A new cache comes in by the steps above.
 
 ## The form of `_unpack/all.<type>`
 

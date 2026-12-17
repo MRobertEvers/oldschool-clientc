@@ -9,7 +9,7 @@
 Plan to take `skill_farming/` from its current vertical slice to the complete
 [Farming](https://oldschool.runescape.wiki/w/Farming) skill. Wiki is the
 authority for content (seeds, levels, XP, payments, locations); the cache
-(`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.loc`, `all.varbit`) is the
+(the osrs243 `.obj`, `.loc`, `.varbit` records) is the
 authority for names and for what is *expressible* at this revision.
 
 Queue items this closes: **#131–#137** in
@@ -261,7 +261,7 @@ first means re-editing every one of them when the state model changes.
 ## 2. The content catalogue
 
 Everything the skill needs, with the wiki reference for each. Cache names are
-`all.obj` / `all.loc` symbols verified present in `cache.osrs239` unless
+`.obj` / `.loc` symbols verified present in `cache.osrs239` unless
 marked otherwise. ✅ = in tree today.
 
 ### 2.1 Patch types
@@ -295,7 +295,7 @@ Master reference: [Farming patch](https://oldschool.runescape.wiki/w/Farming_pat
 > **Era gate.** Coral nurseries and the Anglers' Retreat hardwood patch are
 > Sailing-era. The *items* are in this cache (`coral_elkhorn_frag`,
 > `coral_pillar_frag`, `coral_umbral_frag`), but confirm the map squares exist
-> in `all.loc` before registering the patch — see [`era-feature-table`
+> in `.loc` before registering the patch — see [`era-feature-table`
 > conventions](SKILLS_CONTENT_PORT_QUEUE.md). Same check for Kastori /
 > Auburnvale / Aldarin / Ortus Farm (Varlamore) and Nemus Retreat.
 
@@ -581,7 +581,7 @@ inferred.
 > `farming_state.rs2` + `farming_state.varp` (per-patch compost / watered /
 > diseased / dead / protected / scarecrow word), `saplings.dbtable` +
 > `saplings.dbrow` (23 seed → seedling → watered → sapling chains, every one of
-> the 92 obj names checked against `all.obj`). Compost now seeds harvest lives
+> the 92 obj names checked against `.obj`). Compost now seeds harvest lives
 > as `3 + tier` and is cleared when the patch returns to weeds.
 >
 > **The five that remain**, and why:
@@ -761,10 +761,10 @@ Data, not code, once Phase 1 lands.
 8. **Remaining 66 plantables** as `.dbrow` rows from §2.2–2.10: 5 allotment,
    5 flower, 12 herb, 9 hops, 5 bush, 4 tree, 7 fruit tree, 5 hardwood, 12
    special, 3 anima, 3 coral. Each needs its `fullygrown` / `check_loc` /
-   `stump_loc` locs resolved in `all.loc` — that is the real per-row work, not
+   `stump_loc` locs resolved in `.loc` — that is the real per-row work, not
    the numbers.
 9. **Remaining ~67 patch instances** as `patches.dbrow` rows. Verify each
-   wrapper loc and its varbit against `all.varbit.compack` — the file's
+   wrapper loc and its varbit against `pack/osrs243/varbit.pack` — the file's
    existing comments show this was done by measurement, and guessing here
    produces patches that grow invisibly.
 10. **New patch-type behaviours**: hardwood (like trees, 640 min stages),
@@ -853,7 +853,7 @@ Two traps this tree has already paid for and that apply directly here:
    class of save/load bug. Recommendation: build it.
 2. **Era gate** — do the Varlamore/Sailing map squares (Kastori, Auburnvale,
    Aldarin, Ortus Farm, Nemus Retreat, Coral Nurseries, Anglers' Retreat) exist
-   in `all.loc` at this revision? The items do. This decides whether §2.1's
+   in `.loc` at this revision? The items do. This decides whether §2.1's
    count is ~110 or ~90.
 3. **Disease rates** — the wiki gives per-cycle chances per crop
    ([Disease](https://oldschool.runescape.wiki/w/Disease_(Farming))); the tree's

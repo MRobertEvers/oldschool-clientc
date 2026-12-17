@@ -1,11 +1,5 @@
 # World-interaction implementation loop — agent prompt
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Paste the block below as a single message. It implements the remaining rows in
 `tools/world_interaction_worklist.tsv`, ONE FAMILY PER ITERATION.
 
@@ -47,11 +41,13 @@ resolves to a live binding and a test you have proven can fail says so.
      `Drink-from` at all (`WORLD_INTERACTIONS.md` §3.6) — a generic drink
      handler would have been fabricated mechanics.
 2. **Read the cache record before writing anything.** For every symbol in the
-   family, dump its block from `configs/osrs243/all.loc` / `all.npc` and confirm the
-   op NUMBER per record. Op numbers differ between records of the same concept
+   family, read its block in its home file and confirm the op NUMBER per
+   record. Find the block with `python tools/cache_find.py loc "<name>"` (or
+   `npc`), or grep `^\[<symbol>\]` in the files `pack/osrs243/loc.packsources`
+   / `npc.packsources` name. Op numbers differ between records of the same concept
    — `fat_cow` puts Milk on op1 while `fairy_fat_cow` puts it on op2. Never
    normalise; bind what each record declares.
-3. **Decide symbol vs category binding.** `pack/category.pack` is the
+3. **Decide symbol vs category binding.** `pack/osrs243/category.pack` is the
    compile-time authority for category ids — NOT `port/categories_loc.map`,
    which is porting triage and disagrees. Prefer a category binding when every
    member carries the id; fall back to explicit symbols for members that carry

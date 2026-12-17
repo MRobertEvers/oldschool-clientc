@@ -21,9 +21,8 @@ classes — this is the part that is per-item research, not one global choice),
 
 ## 1. What counts, and how the list was built
 
-The ops are already in the cache. `OSRS-Content/osrs-content/configs/osrs243/all.obj`
-is exporter-owned (see `docs/PORTING_GUIDE.md` §3 and the
-`exporter-owns-generated-configs` rule) and already carries `ifop3=Check`,
+The ops are already in the cache: the osrs243 `.obj` records
+are the cache's own (see `docs/PORTING_GUIDE.md` §3) and already carry `ifop3=Check`,
 `ifop4=Uncharge`, `Charge`, `Break`, `Revert`, `Dissolve`, `Dismantle`,
 `Detach` on the real items. **Nothing needs adding to the configs.** The ops
 exist and are unbound; this work binds them.
@@ -103,7 +102,7 @@ Examples: the daily-use items — `Explorer's ring` (alchemy + run energy),
 `Kharedst's memoirs`, `Book of the dead`, `Santa's list`; and the genuinely
 account-scoped ones the wiki pass will confirm.
 
-Declared as `[name]` blocks in `server/scripts/**/configs/*.varp` with
+Declared as `[name]` blocks in `scripts/**/*.varp` with
 `scope=perm`, allocated by `tools/ss_allocate.py` into
 `OSRS-Content/osrs-content/pack/varp.alloc` (609 ids allocated today, no
 pressure). `torirs_server_save.c` persists only `scope=perm` varps — a `scope=temp`
@@ -176,7 +175,7 @@ generic dispatcher this needs so 182 families do not each hand-write 14 slots.
 
 ### 4a. `tools/charged_items_scan.py`
 
-Reads `configs/osrs243/all.obj`, groups objs into name-families, classifies each by its
+Reads the osrs243 `.obj` records, groups objs into name-families, classifies each by its
 op set, and emits:
 
 - `docs/ITEM_CHARGES.md` — the human table, grouped by storage class

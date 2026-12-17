@@ -334,7 +334,7 @@ then the very next walk undid it.)
 Hitting zero clears the toggle rather than merely refusing to run, so the orb
 goes dark instead of staying lit over a player who is plainly walking. Varp 173
 carries the toggle to the client; it is declared `transmit=yes` in
-`content/scripts/player/configs/player_controls.varp`, like any other varp the
+`scripts/player/osrs243/player_controls.varp`, like any other varp the
 client's own CS2 reads.
 
 ### 2.3 The orb and the Controls-tab run toggle
@@ -960,7 +960,7 @@ simultaneous drops into one row and a single skill would not exercise that.
 
 `::xpqueue` exists only to reach the timer path — it sends
 `runclientscript(2091, <stat>, <xp>)` three times, granting nothing. The
-clientscript id lives in content (`configs/cheat_xp.constant`,
+clientscript id lives in content (`general/osrs243/cheat_xp.constant`,
 `^clientscript_xpdrop_enqueue = 2091`), not in C. **This is what made §5.2's
 loop testable at all**, and it is how the loop was shown to terminate rather
 than argued to.

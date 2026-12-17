@@ -9,8 +9,7 @@
 Plan to take `skill_crafting/` from its LostCity-era vertical slice to the
 complete [Crafting](https://oldschool.runescape.wiki/w/Crafting) skill. The
 wiki is the authority for content (products, levels, XP, materials, gates); the
-cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.loc`, `all.seq`,
-`pack/category.pack`) is the authority for names and for what is *expressible*
+cache (the osrs243 `.obj`, `.loc`, `.seq` records; `pack/osrs243/category.pack`) is the authority for names and for what is *expressible*
 at this revision.
 
 Queue items this closes: **#43–#48** in
@@ -92,7 +91,7 @@ is live and passes. Crafting's members branches work today; only Fletching's
 own S0 was ever blocked.
 
 **4. Every item this plan needs is already named in the cache.** All 60+
-gamevals were resolved against `configs/osrs243/all.obj.compack` before this document
+gamevals were resolved against `pack/osrs243/obj.pack` before this document
 was written — including the modern fibres this cache carries but nothing
 references (`hemp` 31457, `cotton_boll` 31460, `linen_yarn` 31463,
 `bolt_of_canvas` 31475, `bolt_of_cotton` 31478) and the full zenyte/onyx
@@ -231,8 +230,8 @@ Anims, all present: `human_potterywheel`, `human_furnace`,
 
 ## 1. The complete wiki inventory
 
-Every gameval below was resolved against `configs/osrs243/all.obj.compack` /
-`all.loc.compack` / `all.npc.compack`. XP is shown as the wiki value; the tree
+Every gameval below was resolved against `pack/osrs243/obj.pack` /
+`pack/osrs243/loc.pack` / `pack/osrs243/npc.pack`. XP is shown as the wiki value; the tree
 stores it ×10.
 
 ### 1.1 Spinning — [wheel](https://oldschool.runescape.wiki/w/Spinning_wheel)
@@ -488,7 +487,7 @@ additions (no success-rate columns — sapphire-and-above never fail):
 Also out of era but worth a line in the header: the
 [Jeweller's chisel](https://oldschool.runescape.wiki/w/Jeweller%27s_chisel)
 (id 34024, July 2026) adds +20% semi-precious success and a 10% double-cut. It
-is **not** in this cache (`grep jeweller configs/osrs243/all.obj.compack` → nothing).
+is **not** in this cache (`grep jeweller pack/osrs243/obj.pack` → nothing).
 Do not add it.
 
 ### 1.13 Silver jewellery — [silver](https://oldschool.runescape.wiki/w/Crafting#Silver_jewellery) *(queue #46)*

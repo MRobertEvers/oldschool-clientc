@@ -110,11 +110,11 @@ id-identical between the wiki's rev and this cache's rev, which is the worst
 case there is — 5.3% of a copied id lands on a real, occupied, *wrong*
 record and says nothing:
 
-1. **Id.** The row's trailing object id exists in `configs/osrs243/all.loc.compack`
-   (falling back to `all.npc.compack` for the classes that key an npc — boats,
+1. **Id.** The row's trailing object id exists in `pack/osrs243/loc.pack`
+   (falling back to `pack/osrs243/npc.pack` for the classes that key an npc — boats,
    gnome gliders, quetzals, magic carpets; not needed for climb verbs, which
    are always locs).
-2. **Name.** That record's `name=` in `configs/osrs243/all.loc` equals the row's menu
+2. **Name.** That record's `name=` in the osrs243 `.loc` records equals the row's menu
    target.
 3. **Op.** One of that record's `opN=` fields equals the row's menu option —
    and which slot it is on is kept, since a spiral staircase can answer
@@ -134,7 +134,7 @@ is a later stage, §5.)
 | Check | Rows | Fraction of 5,168 |
 |---|---:|---:|
 | Total climb-verb rows | 5,168 | — |
-| Id resolves in `all.loc.compack` | 5,153 | 99.7% |
+| Id resolves in `pack/osrs243/loc.pack` | 5,153 | 99.7% |
 | Name matches | 4,857 | 94.0% |
 | Op matches | 4,873 | 94.3% |
 | **Placed within 2 tiles of Origin** | **4,479** | **86.7%** |
@@ -164,7 +164,7 @@ this step.
 
 ## 3. The binding: a coord-indexed dbtable, read inside `~climb`
 
-`server/scripts/**/configs/*.dbtable` is a **server-only** structure —
+`scripts/**/*.dbtable` is a **server-only** structure —
 `cachepack` never looks inside `server/`, so a new dbtable here allocates no
 cache id and enters no gameval table. `legends_gem_data.dbtable` and
 `hunter_pitfall.dbtable` already prove the shape: a `coord` column can be

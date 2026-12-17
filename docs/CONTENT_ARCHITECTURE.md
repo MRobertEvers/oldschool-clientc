@@ -1,10 +1,11 @@
 # Content architecture — unifying the cache tools and the server tree
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+> **This is the design's history.** The content layout as built is described in one
+> place: docs/PACK_REVCONFIG.md, "The content layout as it is". Sections 1 to 7 record
+> how the model was argued and landed; where they name a `configs/<rev>/all.<type>`
+> export, a layer, an overlay, `server/pack/`, `server/scripts/` or an `.alloc` ledger,
+> those are gone: a record is one whole block in a file its world's lists name, and its
+> id is a line of `pack/<world>/<type>.pack`. Section 8 (who owns a rule) is current.
 
 Two lines of work landed in `OSRS-Content/osrs-content/` from opposite ends:
 
@@ -957,7 +958,12 @@ its last link.
 
 ### 8.3 Server-allocated ids, and the two traps in them
 
-A server-allocated id is a real id in the client's number space, so:
+> Today a server-only record is a bare line of `pack/<world>/<type>.pack`, and
+> its id is `0x01000000 + n`, past anything a client can hold
+> (docs/PACK_REVCONFIG.md, "How unpinned names get ids"). The two traps below
+> were written when server ids sat just above the cache's; the lessons stand.
+
+When this was written a server-allocated id was a real id in the client's number space, so:
 
 - **A server varp must be `transmit=no`.** A real rev-230 client has no varp of
   id 5705; transmitting one tells it about a variable it cannot have. Server
@@ -979,9 +985,10 @@ Five questions. Any "yes" means stop and write content instead.
 2. Am I about to write a game-facing **string** in C? → `[proc,*_message]`.
 3. Am I about to write a **config-shaped constant** in C — an anim, a rate, a
    multiplier, an id, a table row? → a param on the obj/npc, or a `.constant`.
-4. Did the compiler reject a name and am I about to work around it? → check
-   `content.ini` against `tools/ss_allocate.py`'s `SERVER_NAMESPACES`. If they
-   disagree, the register is the bug.
+4. Did the compiler reject a name and am I about to work around it? → the
+   name is missing from the world's id table: add it to
+   `pack/<world>/<type>.pack` (a bare line for a server-only record) and state
+   its record in a listed file. Never work around it in C.
 5. Am I about to spell a **script's name** in C? → dispatch a trigger instead,
    and if the reference really does call a named proc, resolve the name once at
    boot. See §8.6 — a literal at the call site is not a convention here.
@@ -992,6 +999,10 @@ the wire encoders, the collision map, and dispatch. Everything the reference
 writes in RuneScript is content's.
 
 ### 8.5 The allocator now reads the register
+
+> History: `tools/ss_allocate.py` is gone. A world's id table,
+> `pack/<world>/<type>.pack`, is the only place a name gets its id.
+
 
 Promoting `varp` to `ids = server` bought nothing on its own, and the reason is
 §8.2(c) a third time: `tools/ss_allocate.py` carried its **own** list of

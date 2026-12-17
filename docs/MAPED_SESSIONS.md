@@ -79,8 +79,9 @@ scripts into `<session>/scripts/` (maped-world-pair's MAPED_WORLD_SCRIPTS;
 torirspack `--scripts-dir`, the game server's TORIRSSERVER_SCRIPTS_DIR read the
 pack revconfig's `[sources] scripts` from there). Proved in WSL and on Windows:
 after a Submit, `git status --porcelain --ignored` in the content checkout
-lists only the files edited by hand (WSL also lists `server/pack/`, left by
-the plain-make test targets, not by a session).
+lists only the files edited by hand (it may also list the ignored `build/`
+folder, `build/serverpack/` and `build/scripts/<world>/`, left by the
+plain-make targets, not by a session).
 
 The sessions of one repository share its build tools (sscompile and torirspack
 in the object folder). Two first builds at once relinked a tool while the other
@@ -231,15 +232,21 @@ debugger and Copy launch.json snippet are at the foot.
   available, because the world generator builds a world only over the tree's
   revision. **Copy of** (New from): every revconfig, the open one picked; a
   labelled revision there is New on that revision (the tool's rule).
-- **What is made, and where**: `OSRS-Content/osrs-content/pack/<name>/` (its
-  pack and server revconfig, script.packsources and pack lists),
+- **What is made, and where**: `OSRS-Content/osrs-content/pack/<name>/` and
   `revconfig/<name>/client_revconfig_<name>.ini` (and `_ui.ini`) in this
-  repository, empty `configs/<name>/` and `scripts/<feature>/<name>/` (their
-  `.revision` markers; `configs/<name>/` holds the name tables). New from
-  says "Starts identical to <from>: its pack files and name tables are
-  copied, no content file is. Edits here will not change <from>." (design:
-  New from copies the source's pack files; the new pack names the same
-  content files until the new revconfig saves its own copy.)
+  repository, and nothing else. New writes pack/<name>/ from the revision's:
+  its `.packsources` lists line for line and its id tables (`<type>.pack`),
+  then the generator runs once to write the world's pack files and
+  revconfigs. New from
+  copies every file of pack/<from>/, renamed where a file names its world.
+  No content file is copied, and no folder is made under `scripts/`: the
+  world's place of a feature, `scripts/<feature>/<name>/`, is made when the
+  editor or a person first writes a file there. New from says "Starts
+  identical to <from>: its pack files and name tables are copied, no content
+  file is. Edits here will not change <from>." The new world's lists name the
+  same content files until it saves a file of its own; that save writes a new
+  file at the same relative path in the world's place and swaps the list line
+  (a file already in the world's place is edited in place).
 - **Dry run**: once the name is free and has held still for a moment, the
   server runs the tool with `--dry-run` and the modal says how many files it
   writes first and the size of the pack folder it generates.

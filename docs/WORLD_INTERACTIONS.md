@@ -1,11 +1,5 @@
 # World interactions — audit of cache-declared ops with no working script
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Small, flavourful world interactions ("milk a dairy cow", "shear a sheep",
 "weave at a loom") share a failure mode that is **completely silent**: the cache
 ships the object, its model, its animation and its right-click option, and the
@@ -53,7 +47,7 @@ would have invented mechanics:
 **Rope swings are blocked on map geometry, not on effort.** Every Swing-on
 obstacle moves the player a specific distance in a specific direction to a
 specific landing tile; that geometry lives in the cache's binary map squares,
-and nothing in `configs/`, `pack/` or `tools/` indexes loc *placements* — only
+and nothing in the loc records, `pack/` or `tools/` indexes loc *placements* — only
 loc definitions. `loc_coord` yields the anchor at runtime but not the span or
 direction of the gap. Guessing a landing tile is worse than a dead click: it
 drops the player into a wall. The machinery is already present and proven by
@@ -82,7 +76,7 @@ Shape A is the one that bit Cook's Assistant for years (§2.1).
 ### 2.1 Dairy cow `Milk` was owned by Cold War — **FIXED**
 
 `fat_cow` ("Dairy cow") declares `op1=Milk`, `op2=Steal-cowbell`
-(`configs/osrs243/all.loc:96315`). Cold War's cowbell theft was bound to
+(`scripts/general/osrs243/dairy_cow.loc`). Cold War's cowbell theft was bound to
 **`[oploc1,fat_cow]`** — the *Milk* slot — so milking printed Cold War's
 fallthrough, "Nothing interesting happens.", and the canonical
 Cook's Assistant milk route could not be completed at all.
@@ -101,7 +95,7 @@ Cook's Assistant milk route could not be completed at all.
 ### 2.2 Loom `Weave` binds the wrong op — **FIXED**
 
 `loom` and `regicide_loom` declare exactly one option, **`op2=Weave`**, and both
-carry category 2299 (`pack/category.pack:700` — `2299=loom`).
+carry category 2299 (`pack/osrs243/category.pack:709` — `2299=loom`).
 `skill_crafting/osrs243/weaving/weaving.rs2:17` binds **`[oploc1,_loom]`**.
 
 No loom declares an `op1`. Nothing anywhere calls `p_oploc` on a loom, so there
@@ -131,10 +125,10 @@ backport to an earlier lane.
 ### 2.3 Sheep `Shear` is never bound — **FIXED**
 
 `sheepunsheered` and its ten variants declare **`op1=Shear`**
-(`configs/osrs243/all.npc`, category 507). `general_use/osrs243/shear_sheep.rs2` binds
+(`scripts/npc/osrs243/sheep.npc`, category 507). `general_use/osrs243/shear_sheep.rs2` binds
 only **`[opnpcu,sheepunsheered]`** — *use shears on the sheep*.
 
-Category 507 is not in `pack/category.pack`, so no category binding reaches
+Category 507 is not in `pack/osrs243/category.pack`, so no category binding reaches
 them either. **Right-clicking "Shear" on a sheep does nothing**; only the
 use-item route works. This is shape B, and it is the same functional outcome as
 the dairy cow: the canonical route the wiki documents is dead while an
@@ -198,7 +192,7 @@ script tree: `dairy_churn`, `dairy_churn_metal`, `kr_sin_dairy_churn`,
 
 This is the natural sequel to §2.1 — the churn is what a Bucket of milk is
 *for*. Implemented in `general_use/osrs243/dairy_churn.rs2`; category 1175
-is now named `dairy_churn` in `pack/category.pack`, so one category head
+is now named `dairy_churn` in `pack/osrs243/category.pack`, so one category head
 reaches all four records. Six recipes, because the xp depends on which
 input you churn forward from:
 
@@ -415,7 +409,7 @@ which cost a verification round to identify:
    **A dead binding is only a real outage when the target has no live sibling
    binding of the same trigger kind.**
 2. **Vestigial loc duplicates of NPC content.** Fishing spots in this cache are
-   **NPCs** (`skill_fishing/scripts/fishing_spots/*.rs2` binds `_rarefish`,
+   **NPCs** (`skill_fishing/osrs243/fishing_spots/*.rs2` binds `_rarefish`,
    `_lavafish`, `_wilderness_crabs` via `opnpc*`). The loc records
    `newbiefishing`, `saltfish`, `memberfish`, `rarefish` are legacy leftovers.
    Fishing is **not** broken.
@@ -424,10 +418,10 @@ which cost a verification round to identify:
    Treasure II alone contributes ~16. Not world interactions.
 4. **`port/categories_loc.map` is not the compile-time authority.**
    It is porting triage and marks `spinning_wheel` as `orphan -1`, but
-   `pack/category.pack:691` says `971=spinning_wheel` and that is what
+   `pack/osrs243/category.pack:700` says `971=spinning_wheel` and that is what
    sscompile reads. Resolving categories against the triage map produces
    false "unbound" for every category-bound feature. **Use
-   `pack/category.pack`.**
+   `pack/osrs243/category.pack`.**
 5. **System families.** `Inspect` (2785), `Guide` (1848), `Build`, `Prune`,
    `Remove-trophy`, `Rotate-*` are Construction/POH and Farming multiloc
    state machines, not bespoke interactions.
@@ -444,7 +438,7 @@ which cost a verification round to identify:
    `mort_serum1` likewise, even though both are drinkable/usable in game. So
    `--dead`'s 17 `opheld` and 12 `opobj` OUTAGEs cannot be trusted the way the
    loc/npc ones can. Every finding in §2 and §3 of this file is a **loc or
-   npc** finding, verified by hand against `all.loc` / `all.npc`.
+   npc** finding, verified by hand against the loc and npc records.
 
 ---
 
@@ -455,7 +449,7 @@ Three authorities, and they disagree; use the right one:
 | Question | Authority |
 | --- | --- |
 | What options does this object offer, on which op number? | the record in its home (`pack/osrs243/loc.packsources` / `npc` / `obj` name them; `opN=` / `ifopN=`); `tools/cache_find.py` finds one by name |
-| What id does a category name compile to? | `pack/category.pack` |
+| What id does a category name compile to? | `pack/osrs243/category.pack` |
 | What does the server actually bind? | `[oplocN,…]` / `[opnpcN,…]` / `[opheldN,…]` heads under `scripts/` |
 
 The scan is two passes:
@@ -487,7 +481,7 @@ python3 tools/world_interaction_scan.py --worklist --todo   # only what is still
 ```
 
 **Status is not stored in the file.** Every run re-resolves each row against
-the script tree, by symbol and through `pack/category.pack`, so a row cannot
+the script tree, by symbol and through `pack/osrs243/category.pack`, so a row cannot
 claim done while the binding is absent — and a row silently loses its tick if
 someone renumbers the op it was bound to. That is the whole point: this defect
 class is invisible precisely because a checklist can lie about it. The cheap
@@ -531,7 +525,7 @@ landing needs. `loc-placement-probe` is new here and answers the other half —
 "where is this loc, and which way does it face" — which is what you need before
 you can pick a landing at all. Between them the rope swings in §3.3 got real
 coordinates instead of invented ones; the loc ids come from
-`configs/osrs243/all.loc.compack`.
+`pack/osrs243/loc.pack`.
 
 ### Verifying a fix
 

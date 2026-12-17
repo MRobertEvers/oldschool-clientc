@@ -1,11 +1,5 @@
 # Content gaps reviewers named (section 8)
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Declare a content gap with a `-- GUIDE-GAP:` marker citing the `.rs2` line (trap 32); never drive
 around one.
 
@@ -117,7 +111,7 @@ only if a quest needs one.
 
 Symptom: `t.npc.nearest("zembo", 15)` answers `no_row zembo (id 13655, searched N npc(s) within 15)`
 at the guide's WorldPoint, and grep finds the symbol in no `.spawn` file. The generated squares
-(`areas/world/configs/m*.spawn`, `gen_spawns.py`, do-not-hand-edit) dropped him. The fix is content
+(`scripts/areas/world/osrs243/m*.spawn`, made by a generator, do-not-hand-edit) dropped him. The fix is content
 ported from its source, kept in a quest-local `.spawn` the generator cannot clear (the
 `quest_prince.spawn` precedent): Tai Bwo Wannai Trio's Zembo is `quest_tbwt/osrs243/tbwt_zembo.spawn`
 (2925,3143, LostCity m45_49.jm2), `tbwt_zembo.inv` `[boozeshop]` and `tbwt_zembo.rs2` (LostCity
@@ -270,7 +264,7 @@ in the row and in doc_gaps, and never `::give`/`::setvar` around it.*
 - **Another Slice of H.A.M.** (FIXED b55-seam1, OSRS-Content f97d2dcd59: the digs are the trowel USED
   on the artefact and the cleaning an artefact used on the table; the route clicks end to end with
   `::complete quest_losttribe`, whose trigger is on the hole's multiloc child -> seam-facts: Seam
-  pass matthew-mbp-m4-b55-seam1 (a)-(c).) `slice_artifact_hotspot_0N_1` (`configs/osrs243/all.loc:256904`, "Artefact")
+  pass matthew-mbp-m4-b55-seam1 (a)-(c).) `slice_artifact_hotspot_0N_1` (the osrs243 `.loc` records, "Artefact")
   has no op1, so the menu offers only Examine. `[oploc1,slice_artifact_hotspot_0N]`
   (`slice_tegdak.rs2:103-143`) never fires, and there is no `[oplocu]` for the trowel. Stage 2 to 3
   cannot be driven (content_bug), and the stage 3-11 tail is still to be driven after the fix.

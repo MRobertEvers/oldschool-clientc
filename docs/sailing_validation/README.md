@@ -75,7 +75,7 @@ Build once, then keep the client loaded:
 ```sh
 make -C src -j8 EMBED_SERVER=1 torirs
 make -C src sscompile
-src/build_opt/sscompile --src OSRS-Content/osrs-content/scripts \
+src/build_opt/sscompile --sources OSRS-Content/osrs-content/pack/osrs243/script.packsources \
   --out OSRS-Content/osrs-content/build/scripts/osrs243 \
   --content-root OSRS-Content/osrs-content
 python3 tools/sailing_harness.py --session /tmp/sailing start --headless

@@ -1,11 +1,5 @@
 # The rig pass: which animations can each monster play
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
-
 Owner, 2026-10-03: "The corpus is unlikely to supply animations. You will have to use the
 tooling that finds animations that match the rigging of the walk and idle animations of
 the npc." A cache npc record names only its ready and walk animations. Every other
@@ -27,7 +21,7 @@ client or server is built or run, no generated file is rewritten.
    `seq_names_by_rig`; read `main()` for how it builds the rig index and which catalog
    it needs). NEVER run it with `--write` or `--fix-authored`: it rewrites thousands of
    generated ledgers. If ready and walk sit on different framemaps, list both rigs.
-3. **Every sequence on the rig**, from `configs/osrs243/all.seq`: id, name, frame count, length in
+3. **Every sequence on the rig**, from the osrs243 `.seq` records (`pack/osrs243/seq.packsources`): id, name, frame count, length in
    client ticks and game ticks (30 client ticks per game tick), every frame sound with its
    name, and the fields that hint at use (forced priority, loops, the hand items).
    A rig shared by many creatures (the human rig, framemap 0, carries about 3,900) is NOT

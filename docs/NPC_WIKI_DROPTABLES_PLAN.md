@@ -263,7 +263,7 @@ template walk, reusing `wiki_infobox`'s brace-depth helpers so a nested
 `{{plink|...}}` inside a drop name doesn't corrupt the parse), selects the
 right block by `dropversion` when a page has more than one, converts
 `Always`/`a/b` lines into the existing threshold-walk shape, and resolves
-every item name against `configs/osrs243/all.obj`'s own `name=` field rather than
+every item name against the osrs243 `.obj` records' own `name=` field rather than
 guessing a gameval from the wiki text.
 
 Run against the 1,153-npc `confirmed` bucket (`tools/wiki_droptable.py
@@ -285,18 +285,18 @@ each worth stating so the next batch doesn't re-hit them:
    `drop_tables/osrs243/`, matching this plan's original (wrong) coverage
    scan. Widening it to the whole tree is what surfaced the ~200-npc
    overcount folded into the table above, and is why the generator's
-   pre-flight check now globs `server/scripts/**/*.rs2`.
+   pre-flight check now globs `scripts/**/*.rs2`.
 3. **Naive slugification produced invalid item references.** `"Water rune"`
    slugified to `water_rune`; the actual gameval is `waterrune`. Every
    multi-word or irregularly-named item was silently wrong until this was
-   caught by hand-checking a sample against `configs/osrs243/all.obj` — not by the
+   caught by hand-checking a sample against the osrs243 `.obj` records — not by the
    drop-table checker, which has no reason to know what a valid obj id looks
-   like. Fixed by resolving every drop name against `configs/osrs243/all.obj`'s own
+   like. Fixed by resolving every drop name against the osrs243 `.obj` records' own
    `name=` field (case-insensitive exact match; when more than one gameval
    shares a display name — reskins, joke items, quest variants — prefer the
    one without an obvious prefix like `fake_`/`roguetrader_`/`100guide_`,
    then the shortest gameval) instead of generating a guess. All 430 distinct
-   item references in the batch were verified present in `configs/osrs243/all.obj`
+   item references in the batch were verified present in the osrs243 `.obj` records
    after the fix; none were before it.
 
 A fourth bug, caught by a direct question rather than by the checker: the

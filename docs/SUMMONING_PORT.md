@@ -8,7 +8,7 @@
 
 **Source:** `2009scape` (RS2 rev 530, Jan 2009) · **Target:** this repo + `OSRS-Content/osrs-content` (OldSchool rev 239)
 
-**Where it lives now (2026-12):** the port is part of the `torirs_extras` world (torirs plus Summoning, QBD / Tormented Demons and Ancient Curses): `configs/torirs_extras/summoning/`, `scripts/skill_summoning/torirs_extras/`, `<kind>/torirs_extras/`. The overlay caches, the flag-off bake and `stage_summoning_overlay.py` described below were replaced by that world's own pack revconfig; where a section below describes them it is the design history. Build with `make -C src torirsserver-scripts-torirs_extras torirsserver-servcache-torirs_extras`.
+**Where it lives now (2026-12):** the port is part of the `torirs_extras` world (torirs plus Summoning, QBD / Tormented Demons and Ancient Curses): scripts and records together in `scripts/skill_summoning/torirs_extras/`, assets in `<asset>/torirs_extras/`, each file named by a `pack/torirs_extras/*.packsources` list. The torirs and osrs243 worlds do not name these files. The flag-off bake and `stage_summoning_overlay.py` described below are gone; where a section below describes them it is the design history. Build with `make -C src torirsserver-scripts-torirs_extras torirsserver-servcache-torirs_extras`.
 
 **Status:** Phases 0–4 and all 77 bounded Phase-5 familiar/pouch cohorts are implemented. The
 completion lanes below supersede the former Phase-7 holdbacks for Wolf Whistle, safe audio, and
@@ -71,15 +71,15 @@ rewritten as fresh osrs239 CS2; 727 output is never pasted or compiled as osrs23
 
 | record | evidence |
 |---|---|
-| `configs/osrs243/all.enum` `[enum_681]` (canonical stat roster) | `val=24,23` — display slot 24 → stat 23 |
+| the osrs243 `.enum` records `[enum_681]` (canonical stat roster) | `val=24,23` — display slot 24 → stat 23 |
 | `[enum_108]` slot→string | `valstr=24,Sailing` |
 | `[enum_680]` stat→string | `valstr=23,Sailing` |
 | `[enum_255]` stat→25px icon | `val=23,228` |
 | `[enum_5917]` stat→silhouette | `val=23,7454` |
 | `[enum_1505]` stat→13px guide-title icon | `val=23,3230` |
 | `[enum_1497]` members-only | `val=23,1` |
-| `interfaces/stats.compack` | `24=sailing`, a real 62×30 cell at x=127 y=211 |
-| `interfaces/levelup_display.compack` | `57=sailing` |
+| `interfaces/osrs243/stats.compack` | `24=sailing`, a real 62×30 cell at x=127 y=211 |
+| `interfaces/osrs243/levelup_display.compack` | `57=sailing` |
 | `scripts/script_1003/1004.cs2` | XP-drop listener already passes `stat_xp(stat_23)` |
 | `scripts/script_8950.cs2` | `case 23 : return(~script8951(1))` — the hide gate |
 
@@ -102,7 +102,7 @@ switch_int ($int0) {
 }
 ```
 
-`configs/osrs243/all.varbit.compack:16780` → `18166=content_restrict_sailing_serverside`. Non-zero = hide
+`pack/osrs243/varbit.pack` → `18166=content_restrict_sailing_serverside`. Non-zero = hide
 the skill. Consumed by `script_393` (lock overlay) and `script_1007`/`1008`/`1320` (total level,
 total xp, F2P total).
 
@@ -232,12 +232,11 @@ header:
 
 ```
 OSRS-Content/osrs-content/
-  configs/torirs_extras/summoning/       PROVENANCE.md + configs (.npc .obj .loc .seq .spotanim)
+  scripts/skill_summoning/torirs_extras/   PROVENANCE.md, records (.npc .obj .loc .seq .spotanim) and *.rs2
   models/torirs_extras/                  *.model
   animsets/torirs_extras/
   framemaps/torirs_extras/
   sprites/torirs_extras/
-  scripts/skill_summoning/torirs_extras/   *.rs2
   port/summoning_530.map                 530 id ⟶ 239 id ⟶ disposition ⟶ signoff
 ```
 
@@ -293,7 +292,7 @@ proves byte-identity, and produces a screenshot — all before a single model is
 - [x] Cache overlay: `enum_681` `val=25,24` (**keys must stay contiguous** — a hole silently
       truncates the roster loop and drops every later skill from Total level), plus `enum_680`,
       `enum_108`, `enum_255`, `enum_5917`, `enum_1497`, `enum_1505`
-- [x] `interfaces/stats.compack` `34=summoning_stats_cell` (**[measured]** the file is 0..33 with `33=tooltip`)
+- [x] `interfaces/osrs243/stats.compack` `34=summoning_stats_cell` (**[measured]** the file is 0..33 with `33=tooltip`)
 - [x] `stats.if` — Summoning at `x=127,y=183`, Sailing at `x=1,y=209`, and Total level at
       `x=64,y=209,width=126`; dedicated script 1198 builds the Summoning cell
 - [x] `script_8950.cs2` case 24 + a new `content_restrict_summoning_serverside` varbit

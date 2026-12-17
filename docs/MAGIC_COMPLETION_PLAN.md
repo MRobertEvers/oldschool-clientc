@@ -11,8 +11,7 @@ Plan to take Magic from its **standard-spellbook-only** state to the complete
 four spellbooks, plus the items, locs and NPCs each one needs.
 
 The wiki is the authority for content (levels, runes, XP, effects, unlock
-gates). The cache (`OSRS-Content/osrs-content/interfaces/magic_spellbook.compack`,
-`configs/osrs243/all.obj`, `all.loc`, `all.npc`, `all.spotanim`, `all.seq`) is the
+gates). The cache (the osrs243 `.obj`, `.loc`, `.npc`, `.spotanim`, `.seq` records; `OSRS-Content/osrs-content/interfaces/magic_spellbook.compack`) is the
 authority for **names** and for what is *expressible* at this revision.
 
 Companion docs:
@@ -99,7 +98,7 @@ fix (§1.4), not an engine gap.
 (`quests/quest_deserttreasure/scripts/deserttreasure.rs2:1351`).
 The client selects its book from **`%varbit4070`** — cache name **`spellbook`**,
 `basevar=alternate_spells`, `startbit=0 endbit=1`, so values 0–3 =
-standard/ancient/lunar/arceuus (`configs/osrs243/all.varbit:20353`, read by
+standard/ancient/lunar/arceuus (the osrs243 `.varbit` records, read by
 `scripts/script_2611.cs2` `[proc,magic_spellbook_redraw]`). Content already
 writes cache varbits by name (`%varbit_108 = ^true;` in
 `quests/quest_mm/osrs243/mm_zooknock.rs2:99`), and `ToriRSServer_VarbitSet` on the

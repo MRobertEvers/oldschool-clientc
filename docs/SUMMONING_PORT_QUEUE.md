@@ -21,7 +21,7 @@ Each tick ports **one** pending unblocked slice per [`PORTING_GUIDE.md`](PORTING
 ## This port is different from every other port queue
 
 1. **Summoning is not an OldSchool skill.** It is not claimed to be authentic osrs239 content. It
-   lives in the `torirs_extras` world (`configs/torirs_extras/summoning/`, `scripts/skill_summoning/torirs_extras/`)
+   lives in the `torirs_extras` world (`scripts/skill_summoning/torirs_extras/`, named by `pack/torirs_extras/*.packsources`)
    and is gated behind `^summoning_enabled`. Do not "fix" it toward OSRS authenticity.
 2. **It reverses written policy.** Five skip-list lines were amended to legalise it
    (`PORTING_GUIDE` §35 and §683, `SCAPE2009` skip list ×2, `SKILLS` skip list). **Do not re-add
