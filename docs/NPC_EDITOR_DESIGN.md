@@ -254,8 +254,9 @@ tree (1600x1000, chrome 1x, `TORIRS_EDITOR_SPAWNS=3207,3233,0,record`,
   the world pick path). Rows read `npc giantspider1 3200 3238 0` -- no
   display name, no filter box, no kind filter. Phase 1.
 - **D12 The ledgers are not layers.** `npc_movement/*.move`, `npc_stats/`,
-  `npc_combat/` are listed as sources by the catalog but the Record panel
-  cannot show or edit them (MAPED_STATUS "Open issues"). A wanderrange edit
+  `npc_combat/` are not sources: the catalog's record view is the record's
+  block alone (since 2026-12-16), and the Record panel cannot show or edit
+  the ledgers (MAPED_STATUS "Open issues"). A wanderrange edit
   leaves the ledger reading "generated / wanders". Phase 2 (the Movement
   tab writes the ledger as the Stats tab writes `npc_stats`).
 - **D13 Facing is per type and nothing says so.** The Spawns form has no

@@ -47,8 +47,10 @@
 /* b: mtimes are the listing's full resolution on Windows (TRDir), were whole seconds.
  * 2026-12-16: the record, script and spawn sources are the files the world's
  * lists name (the area, then the world), never a folder walked for them.
- * 2026-12-16b: no server-overlay source; every listed record file is one. */
-#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-16b"
+ * 2026-12-16b: no server-overlay source; every listed record file is one.
+ * 2026-12-16c: npc_stats/ and npc_combat/ are no source; a record view is its
+ * block alone. */
+#define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-16c"
 #define CAT_PERSIST_FILE "index.bin"
 /** git's racy margin: whole-second file systems, 2 s on FAT/exFAT. */
 #define CAT_RACY_NS 2000000000LL

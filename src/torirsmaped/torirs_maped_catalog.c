@@ -112,8 +112,6 @@ enum cat_src_type
     CAT_SRC_COMPACK,
     /** A listed record file: each record's one block. */
     CAT_SRC_CONFIG,
-    CAT_SRC_NPC_STATS,
-    CAT_SRC_NPC_COMBAT,
     CAT_SRC_IF_COMPACK,
     CAT_SRC_IF,
     CAT_SRC_CS2,
@@ -1483,64 +1481,6 @@ cat_parse_blocks(
     (void)cat_parse_blocks_at(src, text, size, 0, &line, kind, prov, 0.0);
 }
 
-/** npc_stats/<x>.stats and npc_combat/<x>.combat: `key = value  // note`
- *  lines for the npc the file is named after. */
-static void
-cat_parse_keyvalue_file(
-    struct cat_source* src,
-    const char* text,
-    size_t size,
-    const char* stem,
-    const char* const* keep)
-{
-    struct cat_contrib* c = cat_contrib_add(src, TORIRSMAPED_CATALOG_NPC, TORIRSMAPED_PROV_STATS);
-    const char* p = text;
-    const char* end = text + size;
-    int index = src->contrib_count - 1;
-
-    c->name = cat_pool_str(src, stem);
-    c->off = 0;
-    c->len = (uint32_t)size;
-    c->line = 1;
-    src->contribs[index].fields = (uint32_t)src->pool_len;
-    while( p < end )
-    {
-        const char* le;
-        const char* next = cat_next_line(p, end, &le);
-        const char* comment;
-        const char* eq;
-
-        comment = NULL;
-        for( const char* s = p; s + 1 < le; s++ )
-        {
-            if( s[0] == '/' && s[1] == '/' )
-            {
-                comment = s;
-                break;
-            }
-        }
-        if( comment )
-            le = comment;
-        eq = memchr(p, '=', (size_t)(le - p));
-        if( eq )
-        {
-            const char* k = p;
-            const char* ke = eq;
-            const char* v = eq + 1;
-            const char* ve = le;
-            cat_trim(&k, &ke);
-            cat_trim(&v, &ve);
-            if( k < ke && v < ve && cat_listed(keep, k, (size_t)(ke - k)) )
-            {
-                cat_pool_add(src, k, (size_t)(ke - k));
-                cat_pool_add(src, v, (size_t)(ve - v));
-            }
-        }
-        p = next;
-    }
-    cat_pool_add(src, "", 0);
-}
-
 /** interfaces/<name>.compack: the interface and one record per component. */
 static void
 cat_parse_if_compack(
@@ -2154,8 +2094,6 @@ cat_parse_source(
     struct ToriRSMapEdCatalog* catalog,
     struct cat_source* src)
 {
-    static const char* const stats_keep[] = { "hitpoints", "attack", "strength", "defence",
-        "magic", "ranged", "source", NULL };
     size_t size = 0;
     char* text;
     char stem[CAT_PATH_MAX];
@@ -2177,20 +2115,6 @@ cat_parse_source(
         c->line = 1;
         c->name = cat_pool_str(src, name + 1);
         cat_parse_blocks(src, src->mem, src->mem_len, src->kind, TORIRSMAPED_PROV_CACHE);
-        return;
-    }
-    if( src->type == CAT_SRC_NPC_COMBAT )
-    {
-        /* 16,000 files of death/attack/defend anims that no summary field
-         * shows: indexed by name alone, read only by a record view (the
-         * whole file is the block). Opening each one was a fifth of the
-         * index build. */
-        struct cat_contrib* c = cat_contrib_add(src, TORIRSMAPED_CATALOG_NPC, TORIRSMAPED_PROV_STATS);
-        cat_stem(src->path, stem, sizeof(stem));
-        c->name = cat_pool_str(src, stem);
-        c->off = 0;
-        c->len = (uint32_t)src->size;
-        c->line = 1;
         return;
     }
     if( src->type == CAT_SRC_NAMES )
@@ -2218,9 +2142,6 @@ cat_parse_source(
         break;
     case CAT_SRC_CONFIG:
         cat_parse_blocks(src, text, size, src->kind, TORIRSMAPED_PROV_CACHE);
-        break;
-    case CAT_SRC_NPC_STATS:
-        cat_parse_keyvalue_file(src, text, size, stem, stats_keep);
         break;
     case CAT_SRC_IF_COMPACK:
     case CAT_SRC_IF:
@@ -2846,28 +2767,6 @@ cat_list_source(
 }
 
 static int
-cat_classify_npc_stats(
-    const char* rel_dir,
-    const char* name,
-    int* out_type,
-    int* out_kind)
-{
-    (void)rel_dir;
-    *out_kind = TORIRSMAPED_CATALOG_NPC;
-    if( strcmp(cat_ext(name), "stats") == 0 )
-    {
-        *out_type = CAT_SRC_NPC_STATS;
-        return 1;
-    }
-    if( strcmp(cat_ext(name), "combat") == 0 )
-    {
-        *out_type = CAT_SRC_NPC_COMBAT;
-        return 1;
-    }
-    return 0;
-}
-
-static int
 cat_classify_interfaces(
     const char* rel_dir,
     const char* name,
@@ -3043,8 +2942,6 @@ static const struct cat_root k_cat_roots[] = {
      * is no pack/ root. The scripts, spawns and records are no root: the
      * lists name them (cat_listed_one). */
     { NULL, 0, cat_classify_pack },
-    { "npc_stats", 1, cat_classify_npc_stats },
-    { "npc_combat", 1, cat_classify_npc_stats },
     /* Recursive, filtered to what the world's pack file names (cat_named):
      * a world's interfaces sit in every revision folder that first had them. */
     { "interfaces", 1, cat_classify_interfaces },
@@ -3525,7 +3422,8 @@ cat_merge_contrib(
 }
 
 /** A summary field of a record: the LAST contribution stating it wins, and
- *  contributions are merged ids first, record blocks, then stats. */
+ *  contributions are merged ids first, then record blocks, then trigger
+ *  headers and unsaved records (k_cat_merge_order). */
 static const char*
 cat_record_field(
     const struct ToriRSMapEdCatalog* catalog,
@@ -3957,7 +3855,6 @@ cat_merge_derived(struct ToriRSMapEdCatalog* catalog)
 static const int k_cat_merge_order[][5] = {
     { CAT_SRC_COMPACK, CAT_SRC_PACK, CAT_SRC_NAMES, CAT_SRC_IF_COMPACK, CAT_SRC_CS2 },
     { CAT_SRC_CONFIG, CAT_SRC_JM2, CAT_SRC_JL2, CAT_SRC_IF, CAT_SRC_CS2B },
-    { CAT_SRC_NPC_STATS, CAT_SRC_NPC_COMBAT, -1, -1, -1 },
     { CAT_SRC_RS2, CAT_SRC_PENDING, -1, -1, -1 },
 };
 #define CAT_MERGE_PASSES ((int)(sizeof(k_cat_merge_order) / sizeof(k_cat_merge_order[0])))
@@ -4371,7 +4268,7 @@ cat_finish(
     {
         /* TORIRS_CATALOG_TRACE=1: where the parse time went, by source type */
         static const char* const type_names[] = { "pack", "names",
-            "compack", "config", "npc_stats", "npc_combat", "if_compack", "if",
+            "compack", "config", "if_compack", "if",
             "cs2", "cs2b", "rs2", "spawn", "jm2", "jl2", "wma", "wmc" };
         double type_ms[sizeof(type_names) / sizeof(type_names[0])];
         int type_n[sizeof(type_names) / sizeof(type_names[0])];
@@ -7437,9 +7334,6 @@ cat_view_order(const struct cat_source* src)
     {
     case CAT_SRC_PENDING:
         return 0;
-    case CAT_SRC_NPC_STATS:
-    case CAT_SRC_NPC_COMBAT:
-        return 2;
     case CAT_SRC_CONFIG:
         /* The record's one block (a record is stated once, whole). */
         return 1;
@@ -7588,10 +7482,11 @@ cat_handle_record(
 
     memset(&build, 0, sizeof(build));
     rec = &catalog->records[record];
-    /* The contributions in a fixed order: index files first (-1), the
+    /* The contributions in a fixed order: index files first (-1), then the
      * record's block (1: a record is stated once, in one listed file;
-     * cachepack refuses a second), the stats sources (2), then path order;
-     * later contributions win in cat_rec_put. */
+     * cachepack refuses a second), then path order; later contributions win
+     * in cat_rec_put. No other file adds to the block: the view is what the
+     * build reads. */
     {
         int32_t order[256];
         int order_count = 0;
@@ -7640,7 +7535,7 @@ cat_handle_record(
             cat_rec_put_text(&build, src->mem + c->off, c->len, source);
         }
         else if( c->len > 0
-            && (src->type == CAT_SRC_CONFIG || src->type == CAT_SRC_NPC_STATS || src->type == CAT_SRC_NPC_COMBAT) )
+            && src->type == CAT_SRC_CONFIG )
         {
             char full[CAT_PATH_MAX * 2];
             FILE* file;

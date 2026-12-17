@@ -6863,8 +6863,10 @@ Every issue the phase reports left open, by area, with where to start.
 - No DOC_DELETE; the picker's Delete clears the square instead:
   src/editor/panels/edpanel_squares.c:845.
 - npc_stats/*.stats, npc_combat/*.combat and npc_movement/*.move are not
-  edited in the Record panel (the catalog lists the first two as sources; the
-  panel edits the record's one block only): src/editor/panels/edpanel_record.c.
+  edited in the Record panel, and the catalog reads none of them: a record's
+  view is its one block, what the build reads (the Encounter panel's Apply
+  stats and the NPC doc's movement action still write their ledger beside
+  the record): src/editor/panels/edpanel_record.c.
 - The wander preview's catalog values are the SAVED files'; an unsaved edit
   shows only while the Record panel holds that npc.
 - SAVE_AS (Copy to new) copies loc, npc, obj, underlay and overlay records

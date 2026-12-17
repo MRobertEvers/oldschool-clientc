@@ -19,7 +19,6 @@
  *                                  folder when none is open)
  *   the record files the lists name     `[name]` blocks (pack/<w>/<type>.packsources,
  *                                  editor_records.h: one whole block per record)
- *   npc_stats/, npc_combat/        per-npc server stats and combat anims
  *   interfaces/<w>/<name>.compack, .if  components and root types
  *   clientscripts/<w>/<name>.cs2   clientscript / proc headers (+ .cs2b flag)
  *   the .rs2 files script.packsources names    trigger headers `[trigger,subject]`
@@ -392,8 +391,6 @@ enum ToriRSMapEdCatalogProvenance
     TORIRSMAPED_PROV_CLIENT = 32,
     /** Listed bare in pack/<rev>/<ns>.pack: server-only. */
     TORIRSMAPED_PROV_SERVER = 64,
-    /** npc_stats/ or npc_combat/. */
-    TORIRSMAPED_PROV_STATS = 128,
     /** A .cs2 header, an .rs2 trigger header, or an .if file. */
     TORIRSMAPED_PROV_SCRIPT = 256,
     /** maps/ or a world's maps/<world>. */

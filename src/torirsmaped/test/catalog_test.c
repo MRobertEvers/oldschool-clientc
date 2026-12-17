@@ -476,6 +476,121 @@ first_record(
     return count > 0 ? record : -1;
 }
 
+/** `key=` as npc `name`'s block in its one listed file states it ("" when it
+ *  does not): read from the file itself, not through the catalog. */
+static void
+block_value(
+    const char* content,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    struct Editor_RecordsPlace home;
+    char path[1024];
+    char header[256];
+    size_t size;
+    size_t key_len = strlen(key);
+    char* text;
+    int inside = 0;
+
+    out[0] = '\0';
+    memset(&home, 0, sizeof(home));
+    if( !Editor_RecordsBase(content, Editor_RecordsType("npc", 3), name, &home) )
+        return;
+    snprintf(path, sizeof(path), "%s/%s", content, home.rel);
+    text = slurp(path, &size);
+    if( !text )
+        return;
+    snprintf(header, sizeof(header), "[%s]", name);
+    for( char* line = strtok(text, "\r\n"); line; line = strtok(NULL, "\r\n") )
+    {
+        if( line[0] == '[' )
+            inside = strcmp(line, header) == 0;
+        else if( inside && strncmp(line, key, key_len) == 0 && line[key_len] == '=' )
+            snprintf(out, out_size, "%s", line + key_len + 1);
+    }
+    free(text);
+}
+
+/** The record view of npc `name` is its block and nothing else: no source
+ *  is an npc_stats/ or npc_combat/ ledger (no build reads them), and `key`
+ *  is the block's value, from the block. */
+static void
+check_view_is_block(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* content,
+    const char* name,
+    const char* key)
+{
+    struct ToriRSMapEdBuf request;
+    struct ToriRSMapEdBuf answer;
+    struct ToriRSMapEdReader reader;
+    struct Editor_RecordsPlace home;
+    char text[512];
+    char want[512];
+    char got[4096] = "";
+    char got_source[512] = "";
+    char line[1024];
+    char paths[64][512];
+    uint32_t status;
+    uint32_t count;
+    int saw_ledger = 0;
+
+    memset(&home, 0, sizeof(home));
+    check(Editor_RecordsBase(content, Editor_RecordsType("npc", 3), name, &home), "the lists name the npc's home");
+    block_value(content, name, key, want, sizeof(want));
+    snprintf(line, sizeof(line), "%s's block states %s", name, key);
+    check(want[0] != '\0', line);
+    memset(&request, 0, sizeof(request));
+    memset(&answer, 0, sizeof(answer));
+    ToriRSMapEd_PutU32(&request, TORIRSMAPED_CATALOG_NPC);
+    ToriRSMapEd_PutU32(&request, (uint32_t)-1);
+    ToriRSMapEd_PutString(&request, name);
+    check(ToriRSMapEdCatalog_HandleRecord(catalog, ToriRSMapEd_BufPeek(&request),
+              (uint32_t)ToriRSMapEd_BufAvailable(&request), &answer),
+        "CATALOG_RECORD decodes its request");
+    ToriRSMapEd_ReaderInit(&reader, ToriRSMapEd_BufPeek(&answer), (uint32_t)ToriRSMapEd_BufAvailable(&answer));
+    status = ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetU32(&reader); /* kind */
+    ToriRSMapEd_GetU32(&reader); /* id */
+    ToriRSMapEd_GetString(&reader, text, sizeof(text));
+    ToriRSMapEd_GetString(&reader, text, sizeof(text));
+    ToriRSMapEd_GetU32(&reader); /* provenance */
+    count = ToriRSMapEd_GetU32(&reader);
+    for( uint32_t i = 0; i < count && i < 64; i++ )
+    {
+        ToriRSMapEd_GetString(&reader, paths[i], sizeof(paths[i]));
+        ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetU32(&reader);
+        saw_ledger |= strncmp(paths[i], "npc_stats/", 10) == 0 || strncmp(paths[i], "npc_combat/", 11) == 0;
+    }
+    count = ToriRSMapEd_GetU32(&reader);
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        char k[128];
+        char value[4096];
+        uint32_t source;
+        ToriRSMapEd_GetString(&reader, k, sizeof(k));
+        ToriRSMapEd_GetString(&reader, value, sizeof(value));
+        source = ToriRSMapEd_GetU32(&reader);
+        if( strcmp(k, key) == 0 && source < 64 )
+        {
+            snprintf(got, sizeof(got), "%s", value);
+            snprintf(got_source, sizeof(got_source), "%s", paths[source]);
+        }
+    }
+    check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
+    snprintf(line, sizeof(line), "%s: no npc_stats/ or npc_combat/ ledger is a source of its view", name);
+    check(!saw_ledger, line);
+    snprintf(line, sizeof(line), "%s: %s=%s, the block's (%s), from %s (its home %s)", name, key, got, want,
+        got_source, home.rel);
+    printf("catalog: %s\n", line);
+    check(strcmp(got, want) == 0 && strcmp(got_source, home.rel) == 0, line);
+    ToriRSMapEd_BufFree(&request);
+    ToriRSMapEd_BufFree(&answer);
+}
+
 static void
 part_a(const char* content)
 {
@@ -637,7 +752,6 @@ part_a(const char* content)
         uint32_t status;
         uint32_t count;
         int saw_home = 0;
-        int saw_stats = 0;
         int op1_ok = 0;
         char paths[64][512];
 
@@ -669,7 +783,6 @@ part_a(const char* content)
             ToriRSMapEd_GetU32(&reader);
             (void)prov;
             saw_home |= strcmp(paths[i], home.rel) == 0;
-            saw_stats |= prov == TORIRSMAPED_PROV_STATS;
         }
         count = ToriRSMapEd_GetU32(&reader);
         for( uint32_t i = 0; i < count && !reader.bad; i++ )
@@ -692,10 +805,13 @@ part_a(const char* content)
         check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
         check(op1_ok, "op1 is read back from the record's home at its offset, provenanced to it");
         check(saw_home, "its home (the listed file stating it) is one of its sources");
-        check(saw_stats, "and so is its npc_stats/npc_combat file");
         ToriRSMapEd_BufFree(&request);
         ToriRSMapEd_BufFree(&answer);
     }
+    /* The view is the block alone: the ToA boss's npc_stats ledger says
+     * hitpoints 400, its record 9702, and the record is what the build reads. */
+    check_view_is_block(catalog, content, "akkha_spawn", "hitpoints");
+    check_view_is_block(catalog, content, "farming_tools_leprechaun", "op1");
 
     ToriRSMapEdCatalog_Free(catalog);
 }
