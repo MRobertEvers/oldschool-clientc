@@ -11,7 +11,7 @@ because the gap left behind is not just "doors not yet imported" but
 It joins four sources that each know part of the truth and none know all of
 it:
 
-  osrs243's loc records (+ all.loc.compack)     every loc, whole in its home: ops, ids
+  osrs243's loc records (+ pack/osrs243/loc.pack) every loc, whole in its home: ops, ids
   osrs243's doors/doors.loc               the existing swing pairings
   every .rs2 the worlds' lists name       named `[oplocN,<loc>]` bindings
   maps/*.jl2                              where a loc is actually placed

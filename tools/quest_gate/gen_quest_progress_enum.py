@@ -77,7 +77,7 @@ def main():
                         continue
                     row = int(k)
                     if row not in names:
-                        sys.exit("quest_progress_get: dbrow %d has no name in all.dbrow.compack" % row)
+                        sys.exit("quest_progress_get: dbrow %d has no name in %s" % (row, DBROWS))
                     kind = "varb" if m.group(2) == "varbit" else "varp"
                     rows[kind].append((VAR_IDS[(m.group(2), m.group(1)[1:])], names[row], row))
                     by_quest.append((names[row], m.group(1)))

@@ -1,10 +1,16 @@
 # Where the npcs stand and what lies on the ground
 
-> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
-> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
-> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
-> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
-> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+> **Layout note (2026-12-15).** This page records how the roster and the movement layer were
+> made; parts predate the current content layout. Every record is now authored whole in one
+> home under `scripts/<area or feature>/<world>/`, named by `pack/<world>/<type>.packsources`
+> (docs/PACK_REVCONFIG.md, "The content layout as it is"), and a second block for a record
+> is refused, so nothing layers on a record any more: the movement fields are in each npc's
+> own block. `tools/gen_spawns.py` and `tools/gen_npc_movement.py` were retired with that
+> (their output is the authored content); the roster is
+> `scripts/areas/world/osrs243/m<mx>_<mz>.spawn`. Ids come from `pack/<world>/<type>.pack`.
+> Where the page names a `configs/<rev>/all.<type>` export or compack, a
+> `*.generated.<type>` layer or a tracked `_unpack`, read the record in its home; a
+> server-only param is a `server_param=` line.
 
 The rev-239 world roster: where the list came from, how it was checked against
 `cache.osrs239` before anything was written down, what the server had to change
@@ -109,7 +115,7 @@ have inherited without a list.
 ## 3. The check that matters: a dump carries ids, and ids move
 
 A spawn in this tree names its npc — `cook 3209 3215 0` — and the name resolves
-through `configs/osrs243/all.npc.compack`. A dump names an id. The conversion is a table
+through the world's `pack/osrs243/npc.pack`. A dump names an id. The conversion is a table
 lookup and takes one line. The problem is that the lookup *always succeeds*: id
 4626 is some npc in every cache ever built, so a rev-215 dump converts cleanly
 against rev 239 and quietly stands the wrong creature in the wrong place.
@@ -697,8 +703,8 @@ cache and the answer is a newer dump, not a looser gate.
 
 Four things change per revision and nothing else does:
 
-1. **`configs/osrs243/all.<type>.compack` and `configs/osrs243/all.npc`** — supplied by
-   `--content`. That is the entire cache-side dependency; the tool reads no
+1. **The world's id tables and npc records** (`pack/<world>/<type>.pack`, the
+   records its lists name) — supplied by `--content`. That is the entire cache-side dependency; the tool reads no
    binary cache.
 2. **`maps/`** — gate 4 uses whatever squares that tree ships, so a cache with
    Varlamore keeps the 776 spawns this one drops.
@@ -720,7 +726,7 @@ rule (a renamed symbol takes its new name; a row the dump no longer has takes th
 rule out); never loosen the check.
 
 **A full regeneration reproduces the committed roster exactly (2026-11-12).** A
-hand edit to a `.spawn` file under `areas/world/configs` is undone by the next run,
+hand edit to a `.spawn` file under `scripts/areas/world/osrs243` was undone by the next run,
 so every one is folded into a rule here instead. That day six had drifted in: the
 Temple spiders' eggs (m28_155), the Dig Site's cave floor and panning tray
 (m52_153, m52_52), and three comment/order-only edits. Each is now a rule citing
@@ -728,8 +734,8 @@ its recording. The seventh, Forgettable Tale's beer glass on 2917,10191,1
 (m45_159), had no source and was wrong: RSProx index 213, 4495 and 4500 load that
 table's zone 24 times and send a `pot_empty` on 2918,10191,1 every time, never a
 beer glass. The quest expects the player to bring one. Check with a regeneration
-into a scratch directory and a `diff -r` against `configs/`: it must come back
-empty.
+into a scratch directory and a `diff -r` against the roster's folder: it had to
+come back empty.
 
 ### A different era, not just a different revision
 

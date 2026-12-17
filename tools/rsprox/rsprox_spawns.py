@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """World npc spawns the dump never had, rebuilt from RSProx recordings.
 
-The world roster (areas/world/configs, tools/gen_spawns.py) is a dump last
-touched 2023-08-28: Varlamore, the Wilderness Slayer Cave, Scurrius, the new
+The world roster (scripts/areas/world/osrs243/*.spawn, written by a
+gen_spawns.py this repository no longer has) is a dump last touched
+2023-08-28: Varlamore, the Wilderness Slayer Cave, Scurrius, the new
 Wilderness Agility pit and everything else Jagex placed later is absent, and
 so are the shops, pickpockets and monsters on those npcs
 (docs/rsprox-analysis/missing_content_audit). Every recording is a newer
@@ -29,8 +30,8 @@ dump of the npcs near the recorder, so:
                (followers, other players' npcs).
            A cluster seen in only one session is dropped (a dynamic spawn
            seen once is not a spawn).
-           Writes areas/world_rsprox/osrs243/rsprox_world.spawn (kept OUT of
-           areas/world/osrs243, which gen_spawns.py rewrites wholesale).
+           Writes scripts/areas/world_rsprox/osrs243/rsprox_world.spawn (kept
+           OUT of scripts/areas/world/osrs243, the dump's own files).
 
     python3 tools/rsprox/rsprox_spawns.py scan --out lives.tsv <transcript>...
     python3 tools/rsprox/rsprox_spawns.py build --lives lives.tsv [--write]

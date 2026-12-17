@@ -200,8 +200,7 @@ static const struct ContentNamespace k_defaults[] = {
      * `%name` resolves across all four, so a `vars` name colliding with a varbit
      * name would silently answer the wrong lookup.
      *
-     * Base 0 because nothing else claims the space; `ss_allocate.py` still takes
-     * `max(floor, high-water + 1)`, so the floor being the bottom costs nothing.
+     * Base 0 because nothing else claims the space.
      */
     { "vars",                  CONTENT_NAMES_AUTHORED, 1,  -1,  -1 },
     /* ---- asset tables ------------------------------------------------ */
@@ -525,15 +524,15 @@ ContentRegister_Load(
             current->gameval_archive =
                 strcmp(element._keyval.value, "none") == 0 ? -1 : atoi(element._keyval.value);
         /* `base` was the floor tools/ss_allocate.py numbered a namespace from.
-         * Ids of ours come from the name tables now (pack/<rev>/<ns>.pack, numbered
-         * by rscache_nameids.c past the namespace's pinned high-water mark), so
-         * a tree that still states one has not been migrated
-         * (tools/pack_names_migrate.py, step `tables`). */
+         * Ids of ours come from each world's id table now (pack/<world>/<ns>.pack:
+         * a pinned line is a client id, a bare name is numbered from 0x01000000
+         * in line order), so a tree that still states a floor is stale: the
+         * line is deleted. */
         else if( strcmp(element._keyval.name, "base") == 0 )
         {
             fprintf(stderr,
                     "content.ini: [namespace:%s] base = %s: floors are gone, ids of ours come "
-                    "from pack/<rev>/<ns>.pack (run tools/pack_names_migrate.py --steps tables)\n",
+                    "from each world's pack/<world>/<ns>.pack (delete the line)\n",
                     current->name, element._keyval.value);
             abort();
         }

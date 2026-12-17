@@ -208,8 +208,8 @@ order_header(
     else
         fprintf(out,
                 "// The stored opcode order of each %s record whose cache bytes are not what\n"
-                "// pack writes from configs/all.%s, by id. Grammar: cp_order.h.\n\n",
-                name, name);
+                "// pack writes from its text, by id. Grammar: cp_order.h.\n\n",
+                name);
 }
 
 /*

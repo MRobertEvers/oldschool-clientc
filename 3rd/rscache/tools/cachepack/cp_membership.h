@@ -2,8 +2,13 @@
 #define RSCACHE_TOOLS_CACHEPACK_CP_MEMBERSHIP_H
 
 /*
- * `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` — which *entities* have a half on
+ * `pack/<world>/<ns>.client` and `pack/<world>/<ns>.server` — which *entities* have a half on
  * each side.
+ *
+ * NO WORLD HAS THESE FILES NOW. A world's pinned names in pack/<world>/<ns>.pack
+ * are its client's (docs/PACK_REVCONFIG.md, "One id table per world and type"),
+ * so this reader finds nothing and `cachepack membership` has nothing to seed.
+ * What follows describes the files as they were designed.
  *
  * `fields/<type>.ini` says which **fields** reach which side. This says which
  * **entities** do. The two are independent questions and the packer answers only
@@ -136,7 +141,7 @@ const char*
 cp_membership_side_name(enum CP_MembershipSide side);
 
 /** `<names_dir>/<ns>.<side>`; `names_dir` is the tree's names folder,
- *  pack/<rev>/ (cp_tree_dir). */
+ *  pack/<world>/ (cp_tree_dir). */
 void
 cp_membership_path(
     char* out,
