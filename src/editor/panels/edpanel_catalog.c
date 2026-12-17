@@ -215,6 +215,12 @@ struct CatalogPanel
      *  for it. */
     int selected;
     int record_built;
+    /** What the record list shows for record_built: whether a record was
+     *  there and its line count. A record asked of a server in its own
+     *  process lands frames after the pick (or is asked again later and
+     *  changes): catalog_record_rows refills the list when either differs. */
+    int record_shown_have;
+    int record_shown_lines;
     /** The list's tooltip: the hovered row and cell it was written for. */
     int tip_row;
     int tip_cell;
@@ -538,7 +544,9 @@ catalog_record_line(
     }
 }
 
-/** The record list for the selected row: built once per selection. */
+/** The record list for the selected row: built when the selection
+ *  changes, and again when its record lands or changes
+ *  (catalog_record_rows). */
 static void
 catalog_record_show(
     struct EditorUi* ui,
@@ -559,7 +567,9 @@ catalog_record_show(
     else
         snprintf(line, sizeof(line), "pick a row for its record");
     ToriRSChrome_SetText(ui->chrome, self->row_record, line);
-    ToriRSChrome_VListSetCount(ui->chrome, self->record_list, catalog_record_lines(record));
+    self->record_shown_have = record != NULL;
+    self->record_shown_lines = catalog_record_lines(record);
+    ToriRSChrome_VListSetCount(ui->chrome, self->record_list, self->record_shown_lines);
     ToriRSChrome_VListSetScroll(ui->chrome, self->record_list, 0);
     /* A "from" row picked for the record before is not this one's. */
     ToriRSChrome_VListSetSelected(ui->chrome, self->record_list, -1);
@@ -577,10 +587,16 @@ catalog_record_rows(
 
     if( !host || self->selected < 0 || self->selected >= Editor_CatalogModelViewCount(&self->model) )
         return;
+    /* Held: the same row answers from the model, no round trip. Asked of a
+     * server in its own process, the first frames after the pick have no
+     * answer yet ("(no record)", an empty list): the list is built again
+     * once it lands, before the window is read (an empty list has none). */
+    record = Editor_CatalogModelRecordAt(&self->model, host, self->selected);
+    if( self->record_built == self->selected
+        && ((record != NULL) != self->record_shown_have || catalog_record_lines(record) != self->record_shown_lines) )
+        catalog_record_show(ui, self);
     if( !ToriRSChrome_VListWindow(ui->chrome, self->record_list, &first, &shown) )
         return;
-    /* Held: the same row answers from the model, no round trip. */
-    record = Editor_CatalogModelRecordAt(&self->model, host, self->selected);
     for( int r = first; r < first + shown && r < catalog_record_lines(record); r++ )
     {
         char text[TORIRS_CHROME_INPUT_MAX];
