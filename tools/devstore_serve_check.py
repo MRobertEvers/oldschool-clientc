@@ -533,7 +533,10 @@ def main():
     a.tree = os.path.abspath(a.tree)
     if a.sync_from:
         sync_tree(os.path.abspath(a.sync_from), a.tree)
-    find_files(a.tree, a.world)
+    # The thistle files are torirs's; refused edits osrs243's own records
+    # (refused() finds them) and names none of these.
+    if a.only != "refused":
+        find_files(a.tree, a.world)
     session = os.path.join(os.path.abspath(a.scratch), "session")
     log = os.path.join(os.path.abspath(a.scratch), "serve.log")
     shutil.rmtree(session, ignore_errors=True)
