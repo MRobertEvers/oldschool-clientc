@@ -213,6 +213,8 @@ test: $(TEST_BINS) $(BUILD)/bzip_interop_helper
 	sh test/test_cachepack_npc_recolall.sh || status=1; \
 	echo "==> cachepack file()"; \
 	sh test/test_cachepack_file_field.sh $(CACHE_ROOT) || status=1; \
+	echo "==> cachepack import"; \
+	sh test/test_cachepack_import.sh $(CACHE_ROOT) || status=1; \
 	echo "==> dump_stats"; \
 	sh test/test_dump_stats.sh $(CACHE_ROOT) $(BUILD) || status=1; \
 	exit $$status
