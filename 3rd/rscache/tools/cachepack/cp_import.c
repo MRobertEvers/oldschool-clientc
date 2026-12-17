@@ -345,7 +345,6 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
 {
     memset(m, 0, sizeof(*m));
     tool_id_map_init(&m->texture_map);
-    snprintf(m->prefix, sizeof(m->prefix), "summoning");
     m->npc_base = 20000;
     m->obj_base = 40000;
     m->loc_base = 20000;
@@ -527,9 +526,8 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
     if( m->legacy_scape2009 && m->texture_map.count == 0 && !load_texture_map_file(path, m) )
         return 0;
     /* The output stem is deliberately separate from prefix: prefix owns all
-     * canonical record and asset names, while this only names the config files.
-     * Resolve the default after parsing so an overridden prefix remains the
-     * backward-compatible filename for manifests without config_stem. */
+     * canonical record and asset names (a manifest must state it), while this
+     * only names the config files, and defaults to the prefix. */
     if( !m->config_stem[0] )
         snprintf(m->config_stem, sizeof(m->config_stem), "%s", m->prefix);
     if( !m->from_rev[0] || !m->from_cache[0] || !m->to_rev[0] || !m->to_tree[0] ||
@@ -542,8 +540,8 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
          m->songs.n == 0 && m->patches.n == 0 && m->samples.n == 0) )
     {
         fprintf(stderr, "cachepack import: manifest needs from_rev/from_cache/to_rev/to_tree, "
-                        "dest (the world), feature (scripts/<feature>/<dest>/ holds the records) "
-                        "and exports\n");
+                        "dest (the world), feature (scripts/<feature>/<dest>/ holds the records), "
+                        "prefix (every record and asset name starts with it) and exports\n");
         return 0;
     }
     return 1;
