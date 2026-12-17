@@ -378,14 +378,14 @@ struct RS_CS2TradingPost
  * `param_1078` is the row KIND -- 9 is the colour row -- and 1077 / 1086 / 1230
  * are that row's setting id, its title and the swatch it shows before anyone
  * has picked one. */
-#define RS_CS2_PARAM_SETTING_ID 1077
-#define RS_CS2_PARAM_SETTING_KIND 1078
-#define RS_CS2_PARAM_SETTING_LABEL 1086
-#define RS_CS2_PARAM_SETTING_COLOUR_DEFAULT 1230
+#define RS_CS2_PARAM_SETTING_ID 1077 /* engine-id param param_1077 */
+#define RS_CS2_PARAM_SETTING_KIND 1078 /* engine-id param param_1078 */
+#define RS_CS2_PARAM_SETTING_LABEL 1086 /* engine-id param param_1086 */
+#define RS_CS2_PARAM_SETTING_COLOUR_DEFAULT 1230 /* engine-id param param_1230 */
 /* The number-input row's own two words: the unit it draws after a value above
  * one ("gp"), and what it draws instead of a zero ("Off"). */
-#define RS_CS2_PARAM_SETTING_NUMBER_SUFFIX 1112
-#define RS_CS2_PARAM_SETTING_NUMBER_ZERO 1113
+#define RS_CS2_PARAM_SETTING_NUMBER_SUFFIX 1112 /* engine-id param param_1112 */
+#define RS_CS2_PARAM_SETTING_NUMBER_ZERO 1113 /* engine-id param param_1113 */
 #define RS_CS2_SETTING_KIND_COLOUR 9
 
 /**
@@ -493,12 +493,12 @@ enum RS_CS2OptionKind
 
 /* Backing varps used by interface 116. Its mute icons write these without
  * calling GAMEOPTION_SET / DEVICEOPTION_SET. */
-#define RS_CS2_VARP_MUSIC_VOLUME 168
-#define RS_CS2_VARP_SOUND_VOLUME 169
-#define RS_CS2_VARP_AREA_VOLUME 872
-#define RS_CS2_VARP_MASTER_VOLUME 3796
-#define RS_CS2_VARP_AREA_OVERRIDE_ENABLED 5588
-#define RS_CS2_VARP_AREA_OVERRIDE_VOLUME 5589
+#define RS_CS2_VARP_MUSIC_VOLUME 168 /* engine-id varp varp_option_music */
+#define RS_CS2_VARP_SOUND_VOLUME 169 /* engine-id varp varp_option_sounds */
+#define RS_CS2_VARP_AREA_VOLUME 872 /* engine-id varp varp_option_areasounds */
+#define RS_CS2_VARP_MASTER_VOLUME 3796 /* engine-id varp varp_option_master_volume */
+#define RS_CS2_VARP_AREA_OVERRIDE_ENABLED 5588 /* engine-id varp varp_areasounds_override */
+#define RS_CS2_VARP_AREA_OVERRIDE_VOLUME 5589 /* engine-id varp varp_option_areasounds_override */
 
 /** Complete audio-settings snapshot, in the interface's 0..100 domain. */
 struct RS_CS2AudioSettings

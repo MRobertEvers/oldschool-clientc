@@ -533,18 +533,19 @@ struct ToriRS_Location
 /**
  * Param keys the CLIENT reads off a config.
  *
- * Params are ordinarily the server's: content names them and the number is an
- * allocation, not a constant. The client has no name index, so a key it reads
- * has to be pinned here — which makes this the one place the two halves can
- * disagree, and the reason the list is short.
+ * Params are ordinarily the server's: content names them and each world's
+ * pack/<world>/param.pack gives the id. The client has no param names (the
+ * cache's gamevals carry none), so a key it reads is pinned here -- which makes
+ * this the one place the engine and a world can disagree, and the reason the
+ * list is short.
  *
- * The value is allocated once by tools/ss_allocate.py and recorded in
- * OSRS-Content/osrs-content/pack/<rev>/param.pack. Ids there are stable: the
- * allocator only appends, and keeps an id even after its declaration goes away.
- * If this constant and that ledger ever disagree, the ledger is right and the
- * client is reading someone else's param.
+ * The id is the one the world's param.pack pins for the name
+ * (`3096=zbuffer_model` in torirs_extras). Ids are per world, so every world
+ * that names the param must pin it at this id, and no world may give this id
+ * another name: tools/check_engine_ids.py (make -C src test-engine-ids) reads
+ * every world's table and fails otherwise. It reads the trailing comment.
  */
-#define TORIRS_PARAM_ZBUFFER_MODEL 2730 /* param.alloc: 2730=zbuffer_model */
+#define TORIRS_PARAM_ZBUFFER_MODEL 3096 /* engine-id param zbuffer_model */
 
 /* Maximum number of nested NpcType.multiNpc selections followed for one
  * effective type. Shared by world entities and interface chatheads so the two

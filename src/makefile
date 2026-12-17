@@ -11429,6 +11429,16 @@ test-old-paths:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_check_old_paths.py
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/check_old_paths.py --repo $(REPO_ROOT) --content $(TORIRSSERVER_CONTENT_DIR)
 
+# tools/check_engine_ids.py: every param, varp or varbit id the engine pins
+# (a `#define ... /* engine-id <type> <name> */`) is the id every world's
+# pack/<world>/<type>.pack gives that name, and no world gives the id to
+# another name. The client has no names for these, so a moved id is read
+# silently as someone else's value.
+.PHONY: test-engine-ids
+test-engine-ids:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_check_engine_ids.py
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/check_engine_ids.py --repo $(REPO_ROOT) --content $(TORIRSSERVER_CONTENT_DIR)
+
 .PHONY: test-server-param
 test-server-param:
 	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)

@@ -259,3 +259,4 @@ test-editor-records-lookup fast
 test-scripts-move fast
 test-treehome fast
 test-old-paths fast
+test-engine-ids fast
