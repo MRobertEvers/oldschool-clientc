@@ -277,49 +277,6 @@ test_route_plan(void)
     Editor_CfgRecordFree(&record);
 }
 
-/* The .move ledger: the generated file pinned to patrols, lines kept. */
-static void
-test_move_ledger(void)
-{
-    static const char k_ledger[] =
-        "// Hans\n"
-        "// npc 3105 - m50_50\n"
-        "\n"
-        "source       = generated\n"
-        "\n"
-        "movement     = wanders      // m1  rsmod rev-231 NpcEditor\n"
-        "restrict     = outdoors     // r2  LostCity 2004 moverestrict\n"
-        "\n"
-        "m1           = wanders      // rsmod rev-231 NpcEditor\n";
-    char out[1024];
-    char key[128];
-    size_t length = 0;
-
-    CHECK(Editor_NpcMoveTextSet(k_ledger, strlen(k_ledger), "hans", "patrols", NULL, out, sizeof(out), &length), "ledger: edits");
-    CHECK(strstr(out, "source       = authored\n") != NULL, "ledger: source is authored (%s)", out);
-    CHECK(strstr(out, "movement     = patrols      // m1  rsmod rev-231 NpcEditor\n") != NULL,
-        "ledger: movement is patrols with its note where it stood");
-    CHECK(strstr(out, "restrict     = outdoors     // r2") != NULL, "ledger: the restrict line is untouched");
-    CHECK(strstr(out, "m1           = wanders") != NULL && strncmp(out, "// Hans\n// npc 3105", 19) == 0,
-        "ledger: every other line is kept");
-    CHECK(length == strlen(out), "ledger: the length is the text's (%zu)", length);
-
-    /* A restriction word, and a ledger that never had one. */
-    CHECK(Editor_NpcMoveTextSet("source = generated\nmovement = wanders\n", strlen("source = generated\nmovement = wanders\n"),
-              "cook", "wanders", "indoors", out, sizeof(out), &length)
-              && strstr(out, "source = authored\nmovement = wanders\nrestrict     = indoors\n"),
-        "ledger: a missing restrict line is added after the last field (%s)", out);
-    /* No ledger yet: a header naming the writer. */
-    CHECK(Editor_NpcMoveTextSet("", 0, "banker", "stationary", NULL, out, sizeof(out), &length)
-              && strstr(out, "NPC editor") && strstr(out, "source       = authored\nmovement     = stationary\n"),
-        "ledger: a new file says who wrote it (%s)", out);
-    CHECK(!Editor_NpcMoveTextSet("", 0, "x", "two words", NULL, out, sizeof(out), &length), "ledger: a bad word is refused");
-    Editor_NpcMoveDocKey(key, "hans");
-    CHECK(strcmp(key, "move:h/hans") == 0, "ledger: the document key is move:h/hans (%s)", key);
-    Editor_NpcMoveDocKey(key, "9th_squad");
-    CHECK(strcmp(key, "move:9/9th_squad") == 0, "ledger: a digit shards itself (%s)", key);
-}
-
 /* A Copy to new: every field of its one block spelled `=default`. The mode
  * is the engine's (wander 5), not a stated none; a route over it goes in that
  * block (its `patrol=default` marker taken out); and a record with no block
@@ -638,7 +595,6 @@ main(void)
     test_route_rects();
     test_route_plan();
     test_route_marker();
-    test_move_ledger();
     test_clone_route();
     test_walk();
     test_leg_detour();

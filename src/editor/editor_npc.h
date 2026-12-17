@@ -347,36 +347,6 @@ Editor_NpcRouteReach(
     int spawn_x,
     int spawn_z);
 
-/** "move:<shard>/<name>", the ledger's TEXT document key (the shard is the
- *  name's first byte lowercased, '_' when not a letter or digit, as
- *  gen_npc_movement.py shards). The name must be 1..63 of [A-Za-z0-9_]. */
-void
-Editor_NpcMoveDocKey(
-    char out[128],
-    const char* name);
-
-/**
- * The movement ledger (`npc_movement/<shard>/<name>.move`) with
- * `movement = <word>` (patrols | wanders | stationary), `restrict = <word>`
- * (NULL: the line is left as it stands) and `source = authored` -- the one
- * thing that makes gen_npc_movement.py leave the file as it stands.
- * LINE-PRESERVING: a stated line keeps its key column and its `// note`,
- * only its value changes; a missing line is added after the last `key =`
- * line; every other byte is kept. `old_text` may be empty: the new file is
- * a header naming its writer. Writes into `out` (snprintf's contract), the
- * length into `*out_length`. Returns 1, or 0 for a word a line cannot hold.
- */
-int
-Editor_NpcMoveTextSet(
-    const char* old_text,
-    size_t old_length,
-    const char* npc,
-    const char* movement,
-    const char* restrict_word,
-    char* out,
-    size_t out_capacity,
-    size_t* out_length);
-
 /** The register's compass words, index 0..7; NULL past the end. */
 const char*
 Editor_NpcFacingWord(int facing);

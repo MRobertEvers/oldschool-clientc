@@ -264,8 +264,6 @@ Editor_NpcDocSetRoute(
     int was_open;
     int applied_before;
     int ok = 1;
-    char ledger_key[EDITOR_DOC_KEY_MAX];
-    const char* word;
 
     assert(waypoints || count == 0);
     assert(what);
@@ -287,22 +285,6 @@ Editor_NpcDocSetRoute(
         Editor_UiStatus(ui, "%s refused: the route does not fit a config (%d waypoints)", what, count);
         return -1;
     }
-    /* The ledger's word for what the server will now do. */
-    if( count > 0 )
-        word = "patrols";
-    else
-    {
-        struct Editor_NpcMovement after;
-        struct Editor_NpcEffective effective;
-        (void)Editor_NpcDocMovement(ui, doc, &after);
-        after.patrol_count = 0;
-        after.defaultmode_stated = 1;
-        after.defaultmode = mode;
-        Editor_NpcEffectiveMode(&after, &effective);
-        word = effective.mode == EDITOR_NPC_MODE_WANDER ? "wanders" : "stationary";
-    }
-    Editor_NpcMoveDocKey(ledger_key, doc->name);
-
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     was_open = ui->tools.stroke_open;
     if( !was_open )
@@ -317,38 +299,6 @@ Editor_NpcDocSetRoute(
         if( n != planned )
             ok = 0;
         applied += n;
-    }
-    /* The ledger: the document (absent on disk: empty) spliced to its new
-     * text, in the same step. */
-    if( ok && edp_ensure_doc(ui, EDITOR_DOC_TEXT, ledger_key) )
-    {
-        struct Editor_DocHandle handle;
-        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, ledger_key, &handle) && handle.text )
-        {
-            const char* old = handle.text->text ? handle.text->text : "";
-            size_t const old_length = handle.text->text ? handle.text->length : 0;
-            size_t new_length = 0;
-            char* next;
-            if( Editor_NpcMoveTextSet(old, old_length, doc->name, word, NULL, NULL, 0, &new_length) )
-            {
-                next = ToriMem_Alloc(ToriMem_Editor(), new_length + 1);
-                assert(next);
-                Editor_NpcMoveTextSet(old, old_length, doc->name, word, NULL, next, new_length + 1, &new_length);
-                {
-                    int const splices = Editor_StampSplices(ledger_key, old, old_length, next, new_length, commands, capacity);
-                    if( splices > 0 )
-                    {
-                        int const n = edp_apply(ui, commands, splices, what);
-                        if( n != splices )
-                            ok = 0;
-                        applied += n;
-                    }
-                    else if( splices < 0 )
-                        ok = 0;
-                }
-                ToriMem_Free(ToriMem_Editor(), next);
-            }
-        }
     }
     ui->tools.stroke_open = was_open;
     if( !was_open )
@@ -365,8 +315,8 @@ Editor_NpcDocSetRoute(
         char target[EDITOR_DOC_KEY_MAX];
 
         npcdoc_target(doc, target, sizeof(target));
-        Editor_UiLog(ui, "editor: %s: route of %d waypoint%s in %s, ledger %s (unsaved; Save writes both)", doc->name,
-            count, count == 1 ? "" : "s", target[0] ? target : "a new record file of the world's", word);
+        Editor_UiLog(ui, "editor: %s: route of %d waypoint%s in %s (unsaved; Save writes it)", doc->name, count,
+            count == 1 ? "" : "s", target[0] ? target : "a new record file of the world's");
     }
     return applied;
 }

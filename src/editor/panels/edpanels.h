@@ -2555,7 +2555,8 @@ struct Editor_EncounterWidgets
     int row_rings;
     /** Whom it hunts: huntmode, huntrange and vislevel in one sentence. */
     int row_hunts;
-    int row_ledger;
+    /** Where the stats are: the record's file. */
+    int row_stats_file;
     int input_levels[6];
     int input_bonuses[13];
     int button_apply_stats;

@@ -6,9 +6,8 @@
  * 3.5): its one block, "npc:<name>", in the one file the world's lists name
  * (the catalog says which; a save on a world whose lists name another
  * world's file gives the world a file of its own), resolved to one
- * Editor_CfgRecord; a field edit and a route edit as ONE
- * undo step, the route edit carrying the movement ledger's line
- * (npc_movement/<shard>/<name>.move) with it.
+ * Editor_CfgRecord; a field edit and a route edit each as ONE
+ * undo step, in that block alone (no movement ledger beside it).
  *
  * The Record panel (edpanel_record.c) does the same opening for its own
  * all-fields view; this is the headless half the NPC editor's services bind
@@ -96,10 +95,9 @@ Editor_NpcDocSetField(
     const char* what);
 
 /**
- * Replace the route (Editor_NpcRoutePlan) and pin the ledger
- * (`movement = patrols | wanders | stationary`, `source = authored`), as
- * ONE undo step named `what`. With no waypoints `mode` is the Mode radio's
- * word and the ledger says wanders or stationary. `maxrange` >= 0 states
+ * Replace the route (Editor_NpcRoutePlan) in the record, as ONE undo step
+ * named `what`. With no waypoints `mode` is the Mode radio's word (the
+ * record's defaultmode). `maxrange` >= 0 states
  * the leash in the same step (-1 leaves it). Returns the commands the
  * authority took, 0 when nothing changed, -1 refused and undone.
  */

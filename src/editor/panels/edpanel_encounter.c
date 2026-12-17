@@ -2,12 +2,11 @@
  * The encounter builder (workbench 6.7, design #encounter; module
  * "encounter", View > Encounters, the Spawns panel's Group... button): one
  * named set of spawns (editor/editor_encounters.h, the ENCOUNTERS document)
- * and the npc records, stats ledgers, combat script and drops behind it.
+ * and the npc records, combat script and drops behind it.
  *
  *   header      Set (the document's sets), Name + New set / Rename / Delete
- *               set, Save set (writes editor/encounters.txt and the ledgers
- *               this panel edited); the title says the set, its spawns and
- *               its records
+ *               set, Save set (writes editor/encounters.txt); the title
+ *               says the set, its spawns and its records
  *   Set         the set's spawns as rows (Find over them); Add spawn: a name
  *               placed at the latched tile and listed, one undo step; From
  *               Spawns selection; Remove from set; Colour. The selected row's
@@ -18,12 +17,11 @@
  *               rings draws each set's hunt and wander rings in its colour
  *               (app_overlay.c asks Editor_Encounter_Rings)
  *   Stats       hitpoints, attack, strength, defence, magic, ranged and the
- *               bonus params, from the record; the ledger
- *               (npc_stats/<shard>/<npc>.stats) named with its source; Apply
- *               stats writes the ledger (`source = authored`) and the record
- *               in ONE undo step. Read-only beside them: the max hit per
- *               style and the combat level, each tooltip naming its formula
- *               (editor_npcstats.h)
+ *               bonus params, from the record's block (its file named);
+ *               Apply stats writes them into the record, vislevel with
+ *               them, in ONE undo step. Read-only beside them: the max hit
+ *               per style and the combat level, each tooltip naming its
+ *               formula (editor_encounters.h)
  *   Combat      an ai_* template (melee, caster, ranger, healer) put into the
  *               npc's step builder as its `[ai_opplayer2]` trigger
  *               (scripts/edited/<npc>/<world>/<npc>.rs2), the NPC
@@ -54,7 +52,6 @@
 #include "editor/editor_encounters.h"
 #include "editor/editor_host.h"
 #include "editor/editor_hotkeys.h"
-#include "editor/editor_npcstats.h"
 #include "editor/editor_stamps.h"
 #include "editor/editor_worldfile.h"
 #include "editor/live/live_panel.h"
@@ -87,7 +84,7 @@ enum
 
 /** The Set tab's server combat fields: (key, param) as the record states
  *  them (torirs_server_content.h; huntrange, attackrate and damagetype are
- *  `param=` lines, as gen_npc_stats.py writes them). */
+ *  `param=` lines in the record). */
 static const struct
 {
     const char* key;
@@ -167,7 +164,8 @@ struct EncounterPanel
     int row_hunts;
 
     /* Stats */
-    int row_ledger;
+    /** Where the stats are: the record's file. */
+    int row_stats_file;
     int input_levels[EDITOR_NPCSTATS_LEVELS];
     int input_bonuses[EDITOR_NPCSTATS_BONUSES];
     int button_apply_stats;
@@ -227,12 +225,6 @@ struct EncounterPanel
     char filled_npc[EDITOR_CMD_NAME_MAX];
 
     struct EncRecord records[ENC_RECORDS_MAX];
-
-    /* The npc's ledger: its key, what this panel last read. */
-    char ledger_key[EDITOR_DOC_KEY_MAX];
-    /** Ledgers this panel edited, saved with the set. */
-    char edited_ledgers[16][EDITOR_DOC_KEY_MAX];
-    int edited_ledger_count;
 
     /* Combat: the npc the row was last worked out for, and when (a trigger
      * index query; the file can be written outside the editor, so it is
@@ -394,7 +386,7 @@ enc_stroke_end(
 
 /** A refusal partway through a step this panel opened (`was_open` 0): the
  *  step goes back whole, as the instance helper's does, since half a
- *  record edit (or a record without its ledger) is not what was applied.
+ *  record edit is not what was applied.
  *  Inside a stroke someone else opened the edits stay in that step. 1 when
  *  nothing of it is left applied. */
 static int
@@ -775,8 +767,8 @@ enc_set_input(
     ToriRSChrome_SetText(ui->chrome, widget, text);
 }
 
-/** Fill the Set and Stats inputs from the selected npc's record and ledger,
- *  when the npc changed or an edit landed. */
+/** Fill the Set and Stats inputs from the selected npc's record, when the
+ *  npc changed or an edit landed. */
 static void
 enc_fill(
     struct EditorUi* ui,
@@ -784,10 +776,7 @@ enc_fill(
 {
     struct EncRecord* r;
     const struct Editor_Encounter* set = enc_current(self);
-    struct Editor_NpcStatsFile ledger;
-    struct Editor_TextDoc* ledger_doc = NULL;
     char line[ENC_ROW_TEXT];
-    char source[32] = "";
     int same = 0;
 
     if( !ui->editor )
@@ -852,35 +841,26 @@ enc_fill(
         ToriRSChrome_SetText(ui->chrome, self->row_hunts, self->npc[0] ? line : "");
     }
 
-    /* Stats: the record's values (what RUN builds), the ledger beside. */
-    Editor_NpcStatsInit(&ledger);
-    self->ledger_key[0] = '\0';
-    if( self->npc[0] && Editor_NpcStatsNameValid(self->npc) )
-    {
-        Editor_NpcStatsDocKey(self->ledger_key, self->npc);
-        ledger_doc = enc_text(ui, self->ledger_key);
-        if( ledger_doc )
-            Editor_NpcStatsParse(&ledger, ledger_doc->text, ledger_doc->length);
-    }
+    /* Stats: the record's values, what RUN builds. */
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         enc_set_input(ui, self->input_levels[i], enc_value(r, Editor_NpcStatsLevelKey(i), ""));
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )
         enc_set_input(ui, self->input_bonuses[i], enc_value(r, "param", Editor_NpcStatsBonusKey(i)));
     if( !self->npc[0] )
         snprintf(line, sizeof(line), "no npc selected (the Set tab's rows)");
-    else if( !ledger_doc )
-        snprintf(line, sizeof(line), "%s: no ledger document in this session", self->npc);
-    else if( ledger_doc->length == 0 )
-        snprintf(line, sizeof(line), "%s: no ledger yet; Apply stats writes npc_stats/%c/%s.stats", self->npc,
-            Editor_NpcStatsShard(self->npc), self->npc);
+    else if( !r || !r->found )
+        snprintf(line, sizeof(line), "%s: no record; Apply stats makes one", self->npc);
+    else if( r->conflict[0] )
+        snprintf(line, sizeof(line), "%s: stated by two listed files", self->npc);
     else
     {
-        (void)Editor_NpcStatsGet(&ledger, "source", source, sizeof(source));
-        snprintf(line, sizeof(line), "ledger npc_stats/%c/%s.stats (source %s)", Editor_NpcStatsShard(self->npc),
-            self->npc, source[0] ? source : "not stated");
+        char file[EDITOR_DOC_KEY_MAX];
+        const char* base;
+        enc_write_file(r, file, sizeof(file));
+        base = file[0] ? strrchr(file, '/') : NULL;
+        snprintf(line, sizeof(line), "stats: the record in %s", base ? base + 1 : file[0] ? file : "a new file");
     }
-    ToriRSChrome_SetText(ui->chrome, self->row_ledger, line);
-    Editor_NpcStatsFree(&ledger);
+    ToriRSChrome_SetText(ui->chrome, self->row_stats_file, line);
 }
 
 /** The combat level the Stats inputs give now (an empty input counts 1). */
@@ -1064,17 +1044,11 @@ enc_save(
     r = Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, EDITOR_ENCOUNTERS_DOC_KEY);
     saved += r > 0;
     failed += r < 0;
-    for( int i = 0; i < self->edited_ledger_count; i++ )
-    {
-        r = Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, self->edited_ledgers[i]);
-        saved += r > 0;
-        failed += r < 0;
-    }
     if( failed )
         Editor_UiStatus(ui, "Save set refused for %d document(s): the server is read-only or the write failed", failed);
     else
-        Editor_UiStatus(ui, "Saved %d document(s): %s and the ledgers this panel edited (records save with File > Save)",
-            saved, EDITOR_ENCOUNTERS_FILE_PATH);
+        Editor_UiStatus(ui, "Saved %d document(s): %s (records save with File > Save)", saved,
+            EDITOR_ENCOUNTERS_FILE_PATH);
 }
 
 /** Spawns join the shown set (made first, named `fallback`, when none is
@@ -1457,42 +1431,51 @@ enc_apply_fields(
     self->filled = 0;
 }
 
-/** Stat `i` of the Stats tab: its ledger key and its record (key, sub). */
+/** Stat `i` of the Stats tab: its record field (key, sub). */
 static void
 enc_stat_key(
     int i,
-    const char** out_ledger_key,
     const char** out_key,
     const char** out_sub)
 {
     if( i < EDITOR_NPCSTATS_LEVELS )
     {
-        *out_ledger_key = Editor_NpcStatsLevelKey(i);
-        *out_key = *out_ledger_key;
+        *out_key = Editor_NpcStatsLevelKey(i);
         *out_sub = "";
     }
     else
     {
-        *out_ledger_key = Editor_NpcStatsBonusKey(i - EDITOR_NPCSTATS_LEVELS);
         *out_key = "param";
-        *out_sub = *out_ledger_key;
+        *out_sub = Editor_NpcStatsBonusKey(i - EDITOR_NPCSTATS_LEVELS);
     }
 }
 
+/** The Stats tab's input `i` as typed ("" when empty). */
+static const char*
+enc_stat_value(
+    struct EditorUi* ui,
+    struct EncounterPanel* self,
+    int i)
+{
+    int const widget =
+        i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
+    const char* value = ToriRSChrome_Text(ui->chrome, widget);
+    return value ? value : "";
+}
+
+/** The Stats tab into the npc's record: every changed level and bonus, and
+ *  vislevel when a level moved, in ONE undo step. The record is the only
+ *  place the stats are (no ledger beside it). */
 static void
 enc_apply_stats(
     struct EditorUi* ui,
     struct EncounterPanel* self)
 {
     struct EncRecord* r;
-    struct Editor_TextDoc* ledger;
     struct Editor_Cmd probe[4];
-    char* text;
-    size_t length;
     int changed = 0;
     int levels_changed = 0;
     int record_edits = 0;
-    int stated_twice = 0;
     int was_open;
     int applied_before;
     int ok = 1;
@@ -1507,155 +1490,97 @@ enc_apply_stats(
         Editor_UiStatus(ui, "Apply stats: waiting for the edits still on their way; it runs when they land");
         return;
     }
-    if( !self->npc[0] || !Editor_NpcStatsNameValid(self->npc) )
+    if( !self->npc[0] )
     {
         Editor_UiStatus(ui, "Apply stats refused: select an npc spawn row first");
         return;
     }
     r = enc_record(ui, self, self->npc);
-    ledger = self->ledger_key[0] ? enc_text(ui, self->ledger_key) : NULL;
-    if( !r || !ledger )
+    if( !r )
     {
-        Editor_UiStatus(ui, "Apply stats refused: the session cannot open %s's record or its ledger", self->npc);
+        Editor_UiStatus(ui, "Apply stats refused: the session cannot open %s's record", self->npc);
         return;
     }
-    /* The ledger's new text with every changed stat; the refusals first. */
-    length = ledger->length;
-    text = ToriMem_Alloc(ToriMem_Editor(), length + 1);
-    assert(text);
-    if( length > 0 )
-        memcpy(text, ledger->text, length);
-    text[length] = '\0';
-    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
+    /* Every refusal before any edit: all of it lands, or none. */
+    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES; i++ )
     {
-        int const widget =
-            i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
-        const char* value = ToriRSChrome_Text(ui->chrome, widget);
-        const char* ledger_key;
         const char* key;
         const char* sub;
-        size_t next_length = 0;
-        char* next;
+        const char* value = enc_stat_value(ui, self, i);
         int planned;
 
-        enc_stat_key(i, &ledger_key, &key, &sub);
-        if( !value )
-            value = "";
-        if( strcmp(enc_value(r, key, sub), value) == 0 )
-            continue;
-        changed++;
-        levels_changed += i < EDITOR_NPCSTATS_LEVELS;
-        if( !Editor_NpcStatsTextSet(text, length, self->npc, ledger_key, value, NULL, 0, &next_length) )
-        {
-            Editor_UiStatus(ui, "Apply stats refused: %s = %s is not a line the ledger can hold", ledger_key, value);
-            ok = 0;
-            break;
-        }
-        next = ToriMem_Alloc(ToriMem_Editor(), next_length + 1);
-        assert(next);
-        Editor_NpcStatsTextSet(text, length, self->npc, ledger_key, value, next, next_length + 1, &next_length);
-        ToriMem_Free(ToriMem_Editor(), text);
-        text = next;
-        length = next_length;
+        enc_stat_key(i, &key, &sub);
         planned = enc_field_commands(r, key, sub, value, probe, 4);
+        if( planned == -1 )
+        {
+            enc_say_conflict(ui, "Apply stats", r);
+            return;
+        }
         if( planned == -2 )
         {
-            Editor_UiStatus(ui, "Apply stats refused: %s=%s is not a line a config can hold", ledger_key, value);
-            ok = 0;
+            Editor_UiStatus(ui, "Apply stats refused: %s=%s is not a line a config can hold", sub[0] ? sub : key, value);
+            return;
         }
-        /* -1: two listed files state the record; the ledger takes it. */
-        stated_twice += planned == -1;
+        changed += planned > 0;
+        levels_changed += planned > 0 && i < EDITOR_NPCSTATS_LEVELS;
     }
-    if( ok && levels_changed )
+    if( changed == 0 )
+    {
+        Editor_UiStatus(ui, "Apply stats: nothing changes for %s", self->npc);
+        return;
+    }
+    if( levels_changed )
     {
         snprintf(vislevel_before, sizeof(vislevel_before), "%s", enc_value(r, "vislevel", ""));
         snprintf(vislevel_after, sizeof(vislevel_after), "%d", enc_typed_combat_level(ui, self));
-        /* Only where the record can take it (one stated twice keeps its
-         * level). */
         if( strcmp(vislevel_before, vislevel_after) == 0
             || enc_field_commands(r, "vislevel", "", vislevel_after, probe, 4) <= 0 )
             vislevel_after[0] = '\0';
     }
-    if( ok && changed == 0 )
+    /* ONE undo step, each field planned against the edit before it. */
+    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    was_open = enc_stroke_begin(ui, "encounter stats");
+    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
     {
-        Editor_UiStatus(ui, "Apply stats: nothing changes for %s", self->npc);
-        ok = 0;
+        const char* key;
+        const char* sub;
+        int n;
+
+        enc_stat_key(i, &key, &sub);
+        n = enc_apply_field(ui, self, key, sub, enc_stat_value(ui, self, i), "encounter stats");
+        if( n < 0 )
+            ok = 0;
+        else
+            record_edits += n > 0;
     }
+    if( ok && vislevel_after[0] )
+    {
+        int const n = enc_apply_field(ui, self, "vislevel", "", vislevel_after, "encounter stats");
+        if( n < 0 )
+            ok = 0;
+        else
+            vislevel_written = n > 0;
+    }
+    enc_stroke_end(ui, was_open);
     if( ok )
     {
-        /* The record and the ledger in ONE undo step. */
-        applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
-        was_open = enc_stroke_begin(ui, "encounter stats");
-        for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
-        {
-            int const widget =
-                i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
-            const char* value = ToriRSChrome_Text(ui->chrome, widget);
-            const char* ledger_key;
-            const char* key;
-            const char* sub;
-            struct EncRecord* now = enc_record(ui, self, self->npc);
-            int n;
-
-            enc_stat_key(i, &ledger_key, &key, &sub);
-            if( !now || now->conflict[0] )
-                continue;
-            n = enc_apply_field(ui, self, key, sub, value ? value : "", "encounter stats");
-            if( n < 0 )
-                ok = 0;
-            else
-                record_edits += n > 0;
-        }
-        if( ok && vislevel_after[0] )
-        {
-            struct EncRecord* now = enc_record(ui, self, self->npc);
-            if( now && !now->conflict[0] )
-            {
-                int const n = enc_apply_field(ui, self, "vislevel", "", vislevel_after, "encounter stats");
-                if( n < 0 )
-                    ok = 0;
-                else
-                {
-                    record_edits += n > 0;
-                    vislevel_written = n > 0;
-                }
-            }
-        }
-        if( ok && enc_write_text(ui, self->ledger_key, text, length, "encounter stats") < 0 )
-            ok = 0;
-        enc_stroke_end(ui, was_open);
-        if( ok )
-        {
-            int listed = 0;
-            for( int i = 0; i < self->edited_ledger_count; i++ )
-                listed |= strcmp(self->edited_ledgers[i], self->ledger_key) == 0;
-            if( !listed && self->edited_ledger_count < 16 )
-                snprintf(self->edited_ledgers[self->edited_ledger_count++], sizeof(self->edited_ledgers[0]), "%s",
-                    self->ledger_key);
-            {
-                /* The record's half, by file. */
-                struct EncRecord* written = enc_record(ui, self, self->npc);
-                char file[EDITOR_DOC_KEY_MAX];
-                char level_note[64] = "";
-                file[0] = '\0';
-                if( written )
-                    enc_write_file(written, file, sizeof(file));
-                if( vislevel_written )
-                    snprintf(level_note, sizeof(level_note), "; combat level (vislevel) %s -> %s",
-                        vislevel_before[0] ? vislevel_before : "unstated", vislevel_after);
-                Editor_UiStatus(ui, "%s: %d stat%s in the ledger (source = authored), %d in the record (%s)%s%s",
-                    self->npc, changed, changed == 1 ? "" : "s", record_edits,
-                    file[0] ? file : "a new record file of the world's",
-                    stated_twice ? "; the record is stated by two listed files, so it took none" : "", level_note);
-            }
-        }
-        else if( enc_stroke_abandon(ui, was_open, applied_before) )
-            Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit; nothing was applied");
-        else
-            Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit (the ones before it stay in "
-                                "the open step)");
+        struct EncRecord* written = enc_record(ui, self, self->npc);
+        char file[EDITOR_DOC_KEY_MAX];
+        char level_note[64] = "";
+        file[0] = '\0';
+        if( written )
+            enc_write_file(written, file, sizeof(file));
+        if( vislevel_written )
+            snprintf(level_note, sizeof(level_note), "; combat level (vislevel) %s -> %s",
+                vislevel_before[0] ? vislevel_before : "unstated", vislevel_after);
+        Editor_UiStatus(ui, "%s: %d stat%s set in %s (unsaved; Save writes it, RUN builds it)%s", self->npc,
+            record_edits, record_edits == 1 ? "" : "s", file[0] ? file : "a new record file of the world's", level_note);
     }
-    ToriMem_Free(ToriMem_Editor(), text);
+    else if( enc_stroke_abandon(ui, was_open, applied_before) )
+        Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit; nothing was applied");
+    else
+        Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit (the ones before it stay in "
+                            "the open step)");
     self->filled = 0;
 }
 
@@ -2363,7 +2288,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
     self->button_delete = ToriRSChrome_Button(chrome, self->panel, "Delete set");
     enc_tip(ui, self->button_delete, "the set goes; its spawns stay");
     self->button_save = ToriRSChrome_Button(chrome, self->panel, "Save set");
-    enc_tip(ui, self->button_save, "write editor/encounters.txt and edited ledgers");
+    enc_tip(ui, self->button_save, "write editor/encounters.txt");
     self->tabs = ToriRSChrome_Tabs(chrome, self->panel, k_tabs, ENC_TAB_COUNT, 0);
 
     /* Set */
@@ -2403,13 +2328,13 @@ Editor_Encounter_Register(struct EditorUi* ui)
 
     /* Stats */
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ENC_TAB_STATS);
-    self->row_ledger = ToriRSChrome_Label(chrome, self->panel, "");
+    self->row_stats_file = ToriRSChrome_Label(chrome, self->panel, "");
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         self->input_levels[i] = ToriRSChrome_TextInput(chrome, self->panel, Editor_NpcStatsLevelKey(i), "");
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )
         self->input_bonuses[i] = ToriRSChrome_TextInput(chrome, self->panel, Editor_NpcStatsBonusKey(i), "");
     self->button_apply_stats = ToriRSChrome_Button(chrome, self->panel, "Apply stats");
-    enc_tip(ui, self->button_apply_stats, "the ledger (source = authored) and the record");
+    enc_tip(ui, self->button_apply_stats, "set them in the npc's record (one undo step)");
     self->row_melee = ToriRSChrome_Label(chrome, self->panel, "");
     enc_tip(ui, self->row_melee, EDITOR_NPC_MELEE_MAXHIT_TIP);
     self->row_ranged = ToriRSChrome_Label(chrome, self->panel, "");
@@ -2609,7 +2534,7 @@ Editor_Encounter_Widgets(
     out->button_apply_fields = self->button_apply_fields;
     out->row_rings = self->row_rings;
     out->row_hunts = self->row_hunts;
-    out->row_ledger = self->row_ledger;
+    out->row_stats_file = self->row_stats_file;
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         out->input_levels[i] = self->input_levels[i];
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )

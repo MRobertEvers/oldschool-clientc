@@ -161,7 +161,7 @@ struct Builder_Services
      *  write target, one undo step named `what`. Commands taken, 0 nothing
      *  changed, -1 refused. */
     int (*movement_set)(void* user_data, const char* npc, const char* key, const char* value, const char* what);
-    /** Replace `npc`'s route and pin its ledger (Editor_NpcDocSetRoute),
+    /** Replace `npc`'s route in its record (Editor_NpcDocSetRoute),
      *  one undo step named `what`. Commands taken, 0 nothing, -1 refused. */
     int (*route_set)(void* user_data, const char* npc, const struct Editor_NpcWaypoint* waypoints, int count,
         enum Editor_NpcMode mode, const char* what);
