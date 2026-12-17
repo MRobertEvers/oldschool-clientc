@@ -25,6 +25,15 @@ WARNINGS := -Wall -Wextra -Wno-unused-parameter -Wno-pointer-sign
 CFLAGS  ?= -std=c11 -g -O0 -fno-omit-frame-pointer
 CFLAGS  += $(INCLUDES) $(WARNINGS) -MMD -MP
 
+# glibc under -std=c11 hides POSIX (fileno, S_ISDIR, strdup, ...), as in
+# tools/makefile: the same flag, on Linux only, appended so `make CFLAGS=...`
+# keeps it.
+ifneq ($(OS),Windows_NT)
+ifeq ($(shell uname -s),Linux)
+CFLAGS     += -D_GNU_SOURCE
+endif
+endif
+
 # The vendored deps are third-party sources; build them at -O3 without our
 # warning set, matching how src/makefile treats them.
 DEP_CFLAGS := -std=c11 -O3 -g -w $(INCLUDES)

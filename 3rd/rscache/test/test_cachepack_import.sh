@@ -21,6 +21,9 @@
 #        CACHEPACK=/path/to/cachepack overrides the in-tree binary.
 set -u
 ROOT=${1:?usage: test_cachepack_import.sh CACHE_ROOT}
+# The import runs from inside the tree it writes: the cache path must not be
+# relative to here (make test passes ../..).
+case "$ROOT" in /*) ;; *) ROOT=$(cd "$ROOT" 2>/dev/null && pwd || echo "$ROOT") ;; esac
 CACHE=$ROOT/cache.osrs1
 CP=${CACHEPACK:-tools/cachepack/cachepack}
 TMP=${TMPDIR:-/tmp}/cachepack_import.$$
