@@ -10841,7 +10841,7 @@ ToriRSServer_RunCheatLadder(
     {
         /*
          * `::clockskip <minutes>` -- move this world's wall clock forward
-         * (docs/QUEST_SERVER_CHEATS.md, "Grind fast-forwards"). A real-time
+         * (docs/QUEST_SERVER_CHEATS.md, "Not in the C ladder"). A real-time
          * wait is a grind by another name: Forgettable Tale's kelda patch is
          * four stages of `^forget_kelda_stage_minutes` against `date_minutes`
          * (forget_farming.rs2 [proc,forget_kelda_catchup]), sixteen real

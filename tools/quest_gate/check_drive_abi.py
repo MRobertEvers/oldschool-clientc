@@ -47,7 +47,7 @@ Two independent checks, both static (no build, no run):
    `APP_SERVER_TICK_LOGIC_CYCLES` appearing in the same statement. That is
    the exact confusion (client logic cycles, 20 ms, vs server ticks, 600 ms)
    that made every verb in this project look dead for two sessions -- see
-   docs/QUEST_DRIVER_REMAINING.md, "THE BUG THAT WAS JUST FIXED". Comments
+   docs/QUEST_DRIVER_REMAINING.md, "Known traps" (the tick unit). Comments
    are stripped first (with their characters blanked, not removed, so line
    numbers stay right) so the bug's own explanatory comments -- which use
    both words on purpose -- cannot self-trigger the lint. The bug is fixed on

@@ -104,7 +104,9 @@ split added, answer FAILED, which is what lets a test tell "no such
 variable" from "it worked" (:7838-7849). Falling off the end is NONE, and
 the caller owns "Unknown command".
 
-**Not in the C ladder at all**: `die`, `killall`, `hit`, `heal`, `xp`,
+### Not in the C ladder: content debugprocs and the grind fast-forwards
+
+Not in the C ladder at all: `die`, `killall`, `hit`, `heal`, `xp`,
 `pray`, `quest`, `stage`, `skip`, `invincible`. Where these exist they are
 **content debugprocs**, resolved by `cheat_dispatch`'s content-first step:
 - `[debugproc,tele]`, `[debugproc,telefind]` --
@@ -675,12 +677,15 @@ collision still miscompiles `interface_questjournal/osrs243/quest_journal.rs2`
 `skill_construction/osrs243/poh_quest_status_generated.rs2`; run
 `SSCOMPILE_AMBIGUOUS=all` sscompile and grep `dbrow` to find any other.
 
-Arms added by parity3g (2026-10-01): `quest_undergroundpass` (`%upass =
+### Arms added by parity3g (2026-10-01)
+
+`quest_undergroundpass` (`%upass =
 ^upass_complete`, 10; king_lathas.rs2 `upass_quest_complete`) and
 `quest_treegnomevillage` (`%treequest = ^tree_complete`, 9; king_bolren.rs2
 `[queue,tree_quest_complete]`).
 
-Arms added by seam35 (`complete_cheat_arms_for_every_quest_row`, 2026-10-01).
+### Arms added by seam35 (`complete_cheat_arms_for_every_quest_row`, 2026-10-01)
+
 Every row that a completion site passes to `~quest_complete_rewards` now has an
 arm. Each arm writes what that site writes, including the site's own side
 resets:

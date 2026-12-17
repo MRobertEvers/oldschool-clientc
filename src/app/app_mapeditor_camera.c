@@ -89,7 +89,7 @@ app_camera_keep_over_scene(struct App* app)
 /* The scheme's latches: struct MapEditorCameraUnity (editor/map_editor_camera.h),
  * App.map_editor->camera.unity. */
 
-/* The grab pan (docs/MAPED_HOTKEYS.md "Pan (Space)"): Space held over the
+/* The grab pan (docs/MAPED_HOTKEYS.md "Camera", Pan (Space)): Space held over the
  * World, then a left-drag, under either scheme -- or Alt+Ctrl+left-drag
  * (Option+Cmd) under the Unity scheme. One latch for both: the press
  * starts it over the world, the drag then keeps the pointer until the left

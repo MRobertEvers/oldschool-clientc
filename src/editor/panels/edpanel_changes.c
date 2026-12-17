@@ -60,6 +60,9 @@ struct ChangesPanel
     struct ToriRSMapEdRcChanges* changes;
     struct ChangesLine lines[TORIRSMAPED_RC_CHANGES_MAX + TORIRSMAPED_RC_GROUP_COUNT];
     int line_count;
+    /** The lines the newest reading makes (changes_lines), held against
+     *  `lines` to see whether the list must be laid out again. */
+    struct ChangesLine next_lines[TORIRSMAPED_RC_CHANGES_MAX + TORIRSMAPED_RC_GROUP_COUNT];
     int picked;
     /** Discard was pressed once for this file (the second press does it). */
     char discard_armed[TORIRSMAPED_RC_PATH_MAX];
@@ -122,16 +125,15 @@ changes_row_compare(
     return strcmp(x->path, y->path);
 }
 
-/** The list: each group that has files, a header then its files. */
-static void
-changes_lay_out(
-    struct EditorUi* ui,
-    struct ChangesPanel* self)
+/** The list `changes` (its rows sorted) makes into `out`: each group that
+ *  has files, a header then its files. Returns the lines. */
+static int
+changes_lines(
+    const struct ToriRSMapEdRcChanges* changes,
+    struct ChangesLine* out)
 {
-    struct ToriRSMapEdRcChanges* changes = self->changes;
     int at = 0;
 
-    qsort(changes->rows, changes->count, sizeof(changes->rows[0]), changes_row_compare);
     for( uint32_t g = 0; g < TORIRSMAPED_RC_GROUP_COUNT; g++ )
     {
         int header = -1;
@@ -142,16 +144,27 @@ changes_lay_out(
             if( header < 0 )
             {
                 header = at;
-                self->lines[at].group = (int)g;
-                self->lines[at].file = CHANGES_LINE_HEADER;
+                out[at].group = (int)g;
+                out[at].file = CHANGES_LINE_HEADER;
                 at++;
             }
-            self->lines[at].group = (int)g;
-            self->lines[at].file = (int)i;
+            out[at].group = (int)g;
+            out[at].file = (int)i;
             at++;
         }
     }
-    self->line_count = at;
+    return at;
+}
+
+/** The list from the lines changes_lines made into next_lines. */
+static void
+changes_lay_out(
+    struct EditorUi* ui,
+    struct ChangesPanel* self,
+    int count)
+{
+    memcpy(self->lines, self->next_lines, sizeof(self->lines[0]) * (size_t)count);
+    self->line_count = count;
     self->picked = -1;
     self->discard_armed[0] = '\0';
     ToriRSChrome_VListSetCount(ui->chrome, self->list, self->line_count);
@@ -320,8 +333,22 @@ changes_tick(
                 uint32_t const was = self->changes->state;
                 if( !ToriRSMapEdRc_GetChanges(body, length, self->changes) )
                     Editor_UiLog(ui, "editor: dropping a malformed FACT_REVCONFIG_CHANGES");
-                else if( self->changes->state == TORIRSMAPED_RC_CHANGES_READY || was != self->changes->state )
-                    changes_lay_out(ui, self);
+                else
+                {
+                    /* Every answer replaces the rows (in the server's order),
+                     * a reading still on its way too: the lines are what
+                     * they make now, or a row would show under the header
+                     * of the group the row at its index had before. The
+                     * pick goes when the list moved or a reading is done. */
+                    struct ToriRSMapEdRcChanges* changes = self->changes;
+                    int count;
+                    qsort(changes->rows, changes->count, sizeof(changes->rows[0]), changes_row_compare);
+                    count = changes_lines(changes, self->next_lines);
+                    if( changes->state == TORIRSMAPED_RC_CHANGES_READY || was != changes->state
+                        || count != self->line_count
+                        || memcmp(self->lines, self->next_lines, sizeof(self->lines[0]) * (size_t)count) != 0 )
+                        changes_lay_out(ui, self, count);
+                }
             }
             Editor_HostMapEdRequestRelease(host, self->ticket);
             self->ticket = 0;

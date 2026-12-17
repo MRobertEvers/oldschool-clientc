@@ -527,7 +527,7 @@ client read: 4)`.
 
 A real-time wait is a grind, and the fast-forward is `t.clock.skip(minutes)`
 (`quest_driver/world.lua`). It sends `::clockskip <minutes>`, which moves the embedded world's
-wall clock forward (docs/QUEST_SERVER_CHEATS.md, "Grind fast-forwards"), and reads the new minute
+wall clock forward (docs/QUEST_SERVER_CHEATS.md, "Not in the C ladder"), and reads the new minute
 back through varp `date_minutes`. It moves only the clock. The quest's own catch-up still does the
 work (its softtimer, or the next op that calls it), so the next row reads the QUEST's effect:
 

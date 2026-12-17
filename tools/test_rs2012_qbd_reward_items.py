@@ -129,8 +129,8 @@ def main() -> None:
         "Royal leather product menu",
     )
 
-    # Ellis tans Royal dragonhide into Royal leather (docs/RS2012_QBD_TD.md:
-    # "Both standard tanners accept Royal hide"), in whatever form the world's
+    # Ellis tans Royal dragonhide into Royal leather (docs/RS2012_QBD_TD.md
+    # "Reward items": both standard tanners accept Royal hide), in whatever form the world's
     # tanner script offers its dragonhides.
     require(tanner, "rs2012_obj_24372", "tanner Royal-hide choice")
     require(

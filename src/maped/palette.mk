@@ -1,4 +1,5 @@
-# Catalog palettes (docs/MAPED_STATUS.md "Catalog palette"): the PALETTES
+# Catalog palettes (docs/MAPED_STATUS.md
+# "Built, by design section", row 3d): the PALETTES
 # document's codec (editor/editor_palette.c), its commands through
 # editor_cmd.c, the Catalog palette panel and its thumbnails.
 #

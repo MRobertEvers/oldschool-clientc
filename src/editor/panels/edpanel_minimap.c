@@ -1893,7 +1893,7 @@ minimap_event(
     }
     if( event->widget != self->graph || !self->view_valid )
         return 0;
-    /* The pointer controls (docs/MAPED_HOTKEYS.md "Minimap pointer"): the
+    /* The pointer controls (docs/MAPED_HOTKEYS.md "View", Minimap pointer): the
      * wheel zooms about the pointer by whole scales; ctrl+wheel and a
      * touchpad's pinch (the chrome's GRAPH_PINCH) zoom the same way; a
      * touchpad's two-finger scroll and a middle-button drag (the App hands

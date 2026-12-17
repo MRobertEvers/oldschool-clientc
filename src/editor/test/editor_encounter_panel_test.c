@@ -28,6 +28,9 @@
  *   ctl       encounters / encounter-set / encounter-remove over a second
  *             connection to the same embedded server: the panel's mirror
  *             follows, a refusal says why, undo, save writes the file
+ *   loading   an npc whose record is still on its way: its rows say so, Apply
+ *             stats and Apply fields send nothing and say to press again;
+ *             once it is in the fields fill from it and Apply stats lands
  */
 
 #include "editor/test/editor_test_lists.h"
@@ -104,7 +107,12 @@ static const char k_base[] = "[goblin]\n"
                              "\n"
                              "[guard]\n"
                              "name=Guard\n"
-                             "respawnrate=30\n";
+                             "respawnrate=30\n"
+                             "\n"
+                             "[imp]\n"
+                             "name=Imp\n"
+                             "hitpoints=8\n"
+                             "attack=4\n";
 
 static const char k_second[] = "// a second statement of the guard\n"
                                "[guard]\n"
@@ -198,7 +206,7 @@ write_fixture(const char* root)
     /* Its tables: pack/t/; its one world, t. */
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     write_text(root, BASE_PATH, k_base);
-    write_text(root, "pack/t/npc.pack", "0=goblin\n1=guard\n");
+    write_text(root, "pack/t/npc.pack", "0=goblin\n1=guard\n2=imp\n");
     write_text(root, "scripts/general/t/all.obj", "[bones]\nname=Bones\n");
     write_text(root, "pack/t/obj.pack", "0=bones\n");
     write_text(root, SECOND_PATH, k_second);
@@ -693,6 +701,114 @@ test_ctl(const char* root)
     Editor_HostClose(&peer);
 }
 
+/* ---- a record still loading ----------------------------------------------------------- */
+
+/** Every open slot of the mirror taken by an answer that never comes: a
+ *  document asked for now is "on its way" until released, as the editor
+ *  server's answer is in a real session for a few frames (the embedded one
+ *  answers inside the ask). Returns the slots that were in use. */
+static int
+hold_opens(void)
+{
+    int const held = g_editor.open_count;
+    for( int i = held; i < EDITOR_OPENS_MAX; i++ )
+    {
+        memset(&g_editor.opens[i], 0, sizeof(g_editor.opens[i]));
+        g_editor.opens[i].ticket = 0x7fff0000u + (uint32_t)i;
+        g_editor.opens[i].kind = EDITOR_DOC_TEXT;
+        snprintf(g_editor.opens[i].key, sizeof(g_editor.opens[i].key), "held:%d", i);
+    }
+    g_editor.open_count = EDITOR_OPENS_MAX;
+    return held;
+}
+
+static void
+test_loading(void)
+{
+    int applied;
+    int imp_row = -1;
+
+    /* The imp joins the shown set; its record has not been looked at. */
+    ToriRSChrome_PanelSetActiveTab(&g_chrome, g_w.panel, 0);
+    frame();
+    g_ui.tools.tile_valid = 1;
+    g_ui.tools.tile_x = 3204;
+    g_ui.tools.tile_z = 3206;
+    g_ui.tools.tile_level = 0;
+    ToriRSChrome_SetText(&g_chrome, g_w.input_spawn, "imp");
+    activate(g_w.button_add_name);
+    frame();
+    g_ui.tools.tile_valid = 0;
+    for( int r = 0; r < g_chrome.widgets[g_w.list_spawns].imax && imp_row < 0; r++ )
+        if( strncmp(vrow(g_w.list_spawns, r), "imp ", 4) == 0 )
+            imp_row = r;
+    CHECK(imp_row >= 0, "the imp's row is in the set");
+    if( imp_row < 0 )
+        return;
+
+    {
+        int const held = hold_opens();
+        ToriRSChrome_VListSetSelected(&g_chrome, g_w.list_spawns, imp_row);
+        activate(g_w.list_spawns);
+        frame();
+        frame();
+        CHECK(strcmp(text(g_w.row_selected), "Selected imp | 1 spawn | its record is loading") == 0,
+            "the npc row says its record is loading: %s", text(g_w.row_selected));
+        CHECK(strlen(text(g_w.row_selected)) <= 63, "and it fits a label");
+        ToriRSChrome_SetText(&g_chrome, g_w.input_fields[0], "40");
+        applied = Editor_HistoryAppliedCommands(Editor_GetHistory(&g_editor));
+        activate(g_w.button_apply_fields);
+        CHECK(strcmp(Editor_UiStatusText(&g_ui),
+                  "Apply fields: imp's record is still loading; press Apply fields again when it has (nothing was "
+                  "changed)")
+                  == 0,
+            "Apply fields while it loads says so: %s", Editor_UiStatusText(&g_ui));
+        tab(1);
+        CHECK(strcmp(text(g_w.row_stats_file), "stats: imp's record is loading") == 0, "the stats row: %s",
+            text(g_w.row_stats_file));
+        CHECK(strcmp(text(g_w.input_levels[0]), "") == 0, "no hitpoints read yet (%s)", text(g_w.input_levels[0]));
+        ToriRSChrome_SetText(&g_chrome, g_w.input_levels[0], "12");
+        activate(g_w.button_apply_stats);
+        CHECK(strcmp(Editor_UiStatusText(&g_ui),
+                  "Apply stats: imp's record is still loading; press Apply stats again when it has (nothing was "
+                  "changed)")
+                  == 0,
+            "Apply stats while it loads says so: %s", Editor_UiStatusText(&g_ui));
+        CHECK(Editor_HistoryAppliedCommands(Editor_GetHistory(&g_editor)) == applied,
+            "and sent nothing: no step to take back");
+        CHECK(!strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "hitpoints=12"), "the record has no new block");
+
+        /* The answer comes on the frame of a press: the record is in, the
+         * inputs are not yet its (they fill after the press), so the press
+         * still sends nothing -- the empty inputs are not written over it. */
+        g_editor.open_count = held;
+        activate(g_w.button_apply_stats);
+        CHECK(strstr(Editor_UiStatusText(&g_ui), "Apply stats: imp's record is still loading;") != NULL,
+            "a press on the frame it lands says so too: %s", Editor_UiStatusText(&g_ui));
+        CHECK(Editor_HistoryAppliedCommands(Editor_GetHistory(&g_editor)) == applied, "and sent nothing");
+        CHECK(strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "\nhitpoints=8\nattack=4\n") != NULL,
+            "the record is in, as it was:\n%s", doc_text(EDITOR_DOC_CFG, "npc:imp"));
+        frame();
+    }
+    CHECK(strcmp(text(g_w.row_stats_file), "stats: the record in all.npc") == 0, "the stats row names the file: %s",
+        text(g_w.row_stats_file));
+    CHECK(strcmp(text(g_w.input_levels[0]), "8") == 0 && strcmp(text(g_w.input_levels[1]), "4") == 0,
+        "hitpoints and attack from the record once it is in (%s, %s)", text(g_w.input_levels[0]),
+        text(g_w.input_levels[1]));
+    ToriRSChrome_SetText(&g_chrome, g_w.input_levels[0], "12");
+    activate(g_w.button_apply_stats);
+    CHECK(strstr(Editor_UiStatusText(&g_ui), "imp: 1 stat set in " BASE_PATH " (unsaved; Save writes it") != NULL,
+        "pressed again, it lands in the record's block: %s", Editor_UiStatusText(&g_ui));
+    CHECK(strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "[imp]\n") == doc_text(EDITOR_DOC_CFG, "npc:imp")
+              && strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "\nhitpoints=12\n") != NULL
+              && !strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "hitpoints=8")
+              && strstr(strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "[imp]\n") + 1, "[imp]") == NULL,
+        "one block, its hitpoints line rewritten:\n%s", doc_text(EDITOR_DOC_CFG, "npc:imp"));
+    Editor_Undo(&g_editor);
+    frame();
+    CHECK(strstr(doc_text(EDITOR_DOC_CFG, "npc:imp"), "\nhitpoints=8\n") != NULL, "undo puts it back");
+}
+
 int
 main(
     int argc,
@@ -736,6 +852,7 @@ main(
     test_stats(root);
     test_drops_combat_test();
     test_ctl(root);
+    test_loading();
 
     Editor_UiFree(&g_ui);
     Editor_Close(&g_editor);
