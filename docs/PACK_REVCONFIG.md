@@ -105,19 +105,9 @@ is now `scripts/<feature>/<world>/<f>`, and a record once read from
   and `S_IFDIR` in `rscache_serverpack.c` are not declared without
   `_GNU_SOURCE`. `make -C 3rd/rscache tools` stops there. The `src` makefile's
   builds use `gnu11` and are not affected.
-- `content_assets.py --rev osrs1 --names pack/osrs1 --force` on a clean tree
-  does not reproduce it: it rewrites 59 osrs1 client scripts and 4 interfaces
-  (`interface_548:88` becomes `toplevel:88`) and seven `pack/osrs1/*.pack`
-  files. `--check` passes; only a rerun of the unpack differs. Without
-  `--names` it renames about 4,300 asset files.
 - About 17,100 osrs1 records were placed by classifiers with about 74% accuracy
   or lower (docs/ORGANIZE.md). They build the same cache wherever they are; only
   their homes may be wrong.
-- The Docker deployment (`tools/deploy/docker/`) still defaults to `osrs239`
-  (`TORIRS_REV`, the manifest and the cache path).
-- `test-world-builder` does not compile: `world_builder_test_cache.c` still
-  handles the `TORIDRAW_EVENT_BATCH_*` events that the zone work deleted. It
-  needs a rewrite for zones, not a rename. It is not in `check-maped`.
 
 ## Why
 
@@ -770,7 +760,9 @@ dbindex/ animayas/`.
   next one in `REVISIONS`, against the old as its earlier revision: what
   it shares stays where it is, and only its new values get a folder.
 - **The rule is checked by reproducing it.** Re-unpacking cache.osrs1
-  alone (`--stems pack/osrs1`) gives `<kind>/osrs1/` back file for file,
+  alone (`--stems pack/osrs1`, the default for a revision of its own; there
+  `--names pack/osrs1` is the same, and `--force` keeps what `assets.curated`
+  records) gives `<kind>/osrs1/` back file for file and `git status` clean,
   its 23 curated scripts kept as `assets.curated` records them
   (2026-12-13: "osrs1 unchanged (43615 files)"); re-unpacking cache.osrs243
   with osrs1 as the earlier revision (`--names pack/osrs243 --own`) gives
