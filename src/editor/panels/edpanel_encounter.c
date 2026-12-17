@@ -129,6 +129,10 @@ struct EncRecord
     struct Editor_CfgRecord record;
     uint32_t built_seq;
     int built;
+    /** Its document ("npc:<name>"): 1 in, 0 on its way from the editor
+     *  server, -1 the server cannot open it. While 0 the record reads empty
+     *  and nothing is planned against it (enc_record_for_apply). */
+    int doc_state;
     /** The catalog knew it. */
     int found;
 };
@@ -223,6 +227,9 @@ struct EncounterPanel
     uint32_t filled_seq;
     int filled;
     char filled_npc[EDITOR_CMD_NAME_MAX];
+    /** The fill read the npc's record while it was still loading: filled
+     *  again each frame until it is in. */
+    int filled_loading;
 
     struct EncRecord records[ENC_RECORDS_MAX];
 
@@ -505,8 +512,16 @@ enc_record(
             r = &self->records[i];
     if( r )
     {
-        if( !r->built || r->built_seq != ui->editor->last_cmd_seq )
+        /* Its document arriving is no edit (last_cmd_seq stays): read it
+         * again when it is in, or the record stays the empty one it read
+         * while loading and every Apply plans a new block over the real one. */
+        int const was = r->doc_state;
+        if( r->doc_state != 1 )
+            r->doc_state = edp_ensure_doc_async(ui, EDITOR_DOC_CFG, r->record.doc_key);
+        if( !r->built || r->built_seq != ui->editor->last_cmd_seq || r->doc_state != was )
             enc_record_resolve(ui, r);
+        if( r->doc_state != was )
+            r->found |= r->record.present;
         return r;
     }
     for( int i = 0; i < ENC_RECORDS_MAX && !r; i++ )
@@ -550,7 +565,7 @@ enc_record(
     {
         char key[EDITOR_DOC_KEY_MAX];
         snprintf(key, sizeof(key), "npc:%s", name);
-        (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
+        r->doc_state = edp_ensure_doc(ui, EDITOR_DOC_CFG, key) ? 1 : edp_doc_on_its_way(ui, key) ? 0 : -1;
     }
     enc_record_resolve(ui, r);
     /* A Copy to new the catalog index does not list until Save is still an
@@ -781,17 +796,24 @@ enc_fill(
 
     if( !ui->editor )
         return;
-    if( self->filled && self->filled_seq == ui->editor->last_cmd_seq && strcmp(self->filled_npc, self->npc) == 0 )
+    if( self->filled && !self->filled_loading && self->filled_seq == ui->editor->last_cmd_seq
+        && strcmp(self->filled_npc, self->npc) == 0 )
         return;
     self->filled = 1;
     self->filled_seq = ui->editor->last_cmd_seq;
     snprintf(self->filled_npc, sizeof(self->filled_npc), "%s", self->npc);
 
     r = self->npc[0] ? enc_record(ui, self, self->npc) : NULL;
+    /* The catalog's answer or the record's document still on its way: the
+     * fields read empty until it is in, and are filled again then. */
+    self->filled_loading = self->npc[0] && (!r || r->doc_state == 0);
     for( int i = 0; set && i < set->spawn_count; i++ )
         same += !set->spawns[i].is_obj && strcmp(set->spawns[i].name, self->npc) == 0;
     if( !self->npc[0] )
         snprintf(line, sizeof(line), "select a spawn row: its npc's fields show here");
+    else if( self->filled_loading )
+        snprintf(line, sizeof(line), "Selected %.24s | %d spawn%s | its record is loading", self->npc, same,
+            same == 1 ? "" : "s");
     else if( r && !r->found )
         snprintf(line, sizeof(line), "Selected %s | %d spawn%s | no npc has that name", self->npc, same,
             same == 1 ? "" : "s");
@@ -848,6 +870,8 @@ enc_fill(
         enc_set_input(ui, self->input_bonuses[i], enc_value(r, "param", Editor_NpcStatsBonusKey(i)));
     if( !self->npc[0] )
         snprintf(line, sizeof(line), "no npc selected (the Set tab's rows)");
+    else if( self->filled_loading )
+        snprintf(line, sizeof(line), "stats: %.32s's record is loading", self->npc);
     else if( !r || !r->found )
         snprintf(line, sizeof(line), "%s: no record; Apply stats makes one", self->npc);
     else if( r->conflict[0] )
@@ -1305,6 +1329,42 @@ enc_say_conflict(
     Editor_UiStatus(ui, "%s refused: %s", verb, r->conflict);
 }
 
+/** The selected npc's record for Apply fields / Apply stats (`verb`) to plan
+ *  against, or NULL with the sentence that says why not. While the record
+ *  is still loading it reads empty and so do the inputs: planned then,
+ *  every stat would be written over the record as it arrives (or a new
+ *  block made beside it), which the editor server refuses partway. Nothing
+ *  is sent; the inputs fill when it is in, and the next press applies. */
+static struct EncRecord*
+enc_record_for_apply(
+    struct EditorUi* ui,
+    struct EncounterPanel* self,
+    const char* verb)
+{
+    struct EncRecord* r = enc_record(ui, self, self->npc);
+
+    /* The inputs are what is applied, and they are the record's only once
+     * the fill has read them from it: on the frame after it arrives (a
+     * click on the frame it lands would apply the empty inputs over it). */
+    if( r && r->doc_state != 0 && self->filled && !self->filled_loading && strcmp(self->filled_npc, self->npc) == 0 )
+        return r;
+    /* First asked for inside this click (the catalog's answer, or the
+     * document): the click runs again when it is in, and the next frame
+     * says so (edp_edits_tick). */
+    if( (ui->edits_wait.deferred_ask || ui->edits_wait.deferred_key[0])
+        && ((ui->edits_wait.deferred_widget_plus1
+                && ui->edits_wait.deferred_widget_plus1 == ui->edits_wait.activating_widget_plus1)
+            || (ui->edits_wait.deferred_action_plus1
+                && ui->edits_wait.deferred_action_plus1 == ui->edits_wait.running_action_plus1)) )
+        return NULL;
+    if( !r && !ui->editor )
+        Editor_UiStatus(ui, "%s refused: the session cannot open %s's record", verb, self->npc);
+    else
+        Editor_UiStatus(ui, "%s: %s's record is still loading; press %s again when it has (nothing was changed)",
+            verb, self->npc, verb);
+    return NULL;
+}
+
 /** One field (key, sub) of the selected npc's record to `value`, inside the
  *  open stroke, planned against the record as the last edit left it.
  *  Returns the commands applied, 0 nothing changes, -1 refused. */
@@ -1373,7 +1433,7 @@ enc_apply_fields(
         Editor_UiStatus(ui, "Apply fields: waiting for the edits still on their way; it runs when they land");
         return;
     }
-    r = enc_record(ui, self, self->npc);
+    r = enc_record_for_apply(ui, self, "Apply fields");
     if( !r )
         return;
     /* Every refusal before any edit: all of it lands, or none. */
@@ -1495,12 +1555,9 @@ enc_apply_stats(
         Editor_UiStatus(ui, "Apply stats refused: select an npc spawn row first");
         return;
     }
-    r = enc_record(ui, self, self->npc);
+    r = enc_record_for_apply(ui, self, "Apply stats");
     if( !r )
-    {
-        Editor_UiStatus(ui, "Apply stats refused: the session cannot open %s's record", self->npc);
         return;
-    }
     /* Every refusal before any edit: all of it lands, or none. */
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES; i++ )
     {
