@@ -1526,16 +1526,42 @@ struct build_native
     int tools_made;
 };
 
+/** 1 when the session's game server is this object folder's own
+ *  (src/<obj base>_opt/torirsserver, the binary beside torirsmaped) and is
+ *  not built: a fresh PLATFORM_OBJ_BASE has none until a make builds it, and
+ *  the launch after the first build would fail on it. */
+static int
+build_native_server_missing(const struct build_native* native)
+{
+    char own[128];
+    size_t const length = strlen(native->setup.server_bin);
+    size_t own_length;
+
+    /* By its tail: the repository root and the binary's own path may spell
+     * the drive or the separators differently on Windows. */
+    snprintf(own, sizeof(own), "/src/%s_opt/torirsserver%s", native->setup.obj_base[0] ? native->setup.obj_base : "build",
+#ifdef _WIN32
+        ".exe"
+#else
+        ""
+#endif
+    );
+    own_length = strlen(own);
+    return length > own_length && strcmp(native->setup.server_bin + length - own_length, own) == 0
+           && access(native->setup.server_bin, F_OK) != 0;
+}
+
 /** The session's tools, built by their make target (under its own lock;
  *  src/maped/live-editor.mk): only when torirspack is missing or the service
  *  found them stale -- a no-op make costs seconds on Windows, so never at
- *  every open or Submit. */
+ *  every open or Submit. The session's game server is built with them when
+ *  it is missing from this object folder (build_native_server_missing). */
 static int
 build_native_tools_start(struct build_native* native)
 {
     char src[TORIRSMAPED_SETUP_PATH_MAX + 8];
     char obj[96];
-    char* argv[8];
+    char* argv[9];
     const char* extra_env[2] = { NULL, NULL };
     int argc = 0;
 
@@ -1546,6 +1572,8 @@ build_native_tools_start(struct build_native* native)
     argv[argc++] = src;
     argv[argc++] = "--no-print-directory";
     argv[argc++] = "maped-world-tools";
+    if( build_native_server_missing(native) )
+        argv[argc++] = "torirsserver";
     argv[argc++] = obj;
     argv[argc++] = "OBJVERIFY_SKIP=1";
     argv[argc] = NULL;
@@ -1637,13 +1665,27 @@ build_native_service_start(
         ""
 #endif
     );
-    if( !build_service_alive(native->service) && access(tool, F_OK) != 0 )
+    if( !build_service_alive(native->service) && (access(tool, F_OK) != 0 || build_native_server_missing(native)) )
     {
         if( !build_native_tools_start(native) )
+        {
+            TORIRS_ERR("torirsmaped: cannot start %s to build the session's tools: run make -C %s/src "
+                       "PLATFORM_OBJ_BASE=%s maped-world-tools torirsserver\n",
+                native->setup.make[0] ? native->setup.make : "make", native->setup.repo_root,
+                native->setup.obj_base[0] ? native->setup.obj_base : "build");
             return EDITOR_HOST_IO_ERROR;
+        }
     }
     else if( (status = build_native_service_send(native)) != EDITOR_HOST_OK )
-        return status;
+    {
+        /* The service would not start, or ended before it read the request
+         * (stale tools exit at once, and on Windows the write can then find
+         * the pipe closed): build the session's tools once, then send the
+         * request again (build_native_service_poll's tools phase), rather
+         * than fail the Submit with "the build did not start". */
+        if( !build_native_tools_start(native) )
+            return status;
+    }
     native->job.squares = NULL;
     native->job.square_count = 0;
     native->job.changes = NULL;
@@ -1700,19 +1742,34 @@ build_native_service_poll(
         {
             if( build_service_alive(native->service) )
                 return 1;
-            /* `tools stale`: the service would not run on tools older than
-             * their sources. Built once, then the same request again. */
-            if( native->service->exit_code == 3 && !native->tools_made )
+            /* `tools stale` (exit 3): the service would not run on tools
+             * older than their sources. Any other end before an answer, on
+             * a build that has not made the tools yet, is tried the same way
+             * once: a tool that cannot start or ends at once is most often
+             * one this object folder has not built. Then the same request
+             * again. */
+            if( native->service->exit_code != 0 && !native->tools_made )
             {
+                int const code = native->service->exit_code;
                 build_service_stop(native->service, 0);
                 if( sink->line )
-                    sink->line(sink->user, "maped-world-pair: building the session's tools (they are older than "
-                                           "their sources)");
+                {
+                    if( code == 3 )
+                        snprintf(line, sizeof(line), "maped-world-pair: building the session's tools (they are "
+                                                     "older than their sources)");
+                    else
+                        snprintf(line, sizeof(line), "maped-world-pair: the build service ended (exit %d) before "
+                                                     "it answered: building the session's tools, then trying again",
+                            code);
+                    sink->line(sink->user, line);
+                }
                 if( build_native_tools_start(native) )
                     return 1;
             }
-            snprintf(line, sizeof(line), "maped-world-pair: the build service ended before it answered (its log: %s)",
-                native->service->log_path);
+            snprintf(line, sizeof(line),
+                "maped-world-pair: the build service ended (exit %d) before it answered (its log: %s; its "
+                "answers: %s)",
+                native->service->exit_code, native->service->log_path, native->service->out_path);
             if( sink->line )
                 sink->line(sink->user, line);
             build_service_stop(native->service, 0);

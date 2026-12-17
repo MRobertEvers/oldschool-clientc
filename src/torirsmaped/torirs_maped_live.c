@@ -2938,6 +2938,14 @@ live_native_open(
                 argv[5] = (char*)"--debug-port";
                 argv[6] = debug_port;
             }
+            if( access(setup->server_bin, F_OK) != 0 )
+            {
+                snprintf(why, why_size, "cannot start %s: it is not built (make -C %s/src PLATFORM_OBJ_BASE=%s "
+                                        "torirsserver; a Submit builds it when it is this editor's own)",
+                    setup->server_bin, setup->repo_root, setup->obj_base[0] ? setup->obj_base : "build");
+                free(path_env);
+                return EDITOR_HOST_IO_ERROR;
+            }
             if( !jobs_process_start(argv, extra_env, logs[0], &native->launched[0]) )
             {
                 snprintf(why, why_size, "cannot start %s: %s", setup->server_bin, strerror(errno));

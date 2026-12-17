@@ -310,7 +310,9 @@ write_port_file(
  *  js5_server in its own folder (a dev build's <obj>_opt/, a package's bin),
  *  and builds in that object folder (PLATFORM_OBJ_BASE), unless the
  *  environment names others (TORIRSMAPED_LIVE_*). Without this a session
- *  looked in build_win64_opt/ whatever the editor was built as. */
+ *  looked in build_win64_opt/ whatever the editor was built as. In a dev
+ *  build's <obj>_opt/ the game server is named there even before it is
+ *  built: the session's first build makes it (build_native_server_missing). */
 static void
 session_tools_beside_self(void)
 {
@@ -352,9 +354,14 @@ session_tools_beside_self(void)
             snprintf(path, sizeof(path), "%s/%s", own, tools[i][1]);
 #endif
             probe = fopen(path, "rb");
-            if( !probe )
-                continue;
-            fclose(probe);
+            if( probe )
+                fclose(probe);
+            else
+            {
+                size_t const n = strlen(own);
+                if( i != 0 || n < 4 || strcmp(own + n - 4, "_opt") != 0 )
+                    continue;
+            }
             setenv(tools[i][0], path, 1);
         }
     }
