@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """tools/check_old_paths.py on a small git repository written here: a line
-naming the old server folder (spelled out, or as two path parts) or a record
-under configs/<world>/ fails; a table under configs/<world>/, the new layout's
+naming the old server folder or server pack folder (spelled out, or as two
+path parts), a record under configs/<world>/, an id ledger file, the lanes'
+folder, a membership file, a lane-shaped pack/ or configs/ folder or
+configs/<rev> found by its name fails; a table under configs/<world>/, the new layout's
 paths and a placeholder world pass; an ALLOW file and a PENDING file do not
 fail the run; an ALLOW entry that matches no file does.
 
@@ -21,6 +23,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import check_old_paths as cop  # noqa: E402
 
 OLD = cop.OLD_SERVER    # never spelled in this file: the check reads it too
+OLD_PACK = cop.OLD_SERVER_PACK
+LEDGER = cop.OLD_LEDGER
+LANES = cop.OLD_LANES
 
 
 def put(root, rel, text):
@@ -67,7 +72,21 @@ class OldPaths(unittest.TestCase):
                      'p = "configs/torirs_extras/curses/curses.obj"\n',
                      'p = "configs/torirs/halloween2026.npc"\n',
                      'p = "configs/osrs239/all.npc"\n',
-                     'p = "configs/torirs_extras/summoning/"\n'):
+                     'p = "configs/torirs_extras/summoning/"\n',
+                     'p = "content/%s"\n' % OLD_PACK,
+                     "parts = ('server', 'pack')\n",
+                     'snprintf(path, n, "%%s/%%s%s", dir, kind);\n' % LEDGER,
+                     '/* varp%s: 2730=x */\n' % LEDGER,
+                     'p = "pack/npc%s"\n' % LEDGER,
+                     '"%s",\n' % LEDGER,
+                     'snprintf(p, n, "%%s/%s", content);\n' % LANES,
+                     "DIRTY=$(git status -- 'pack/$(OSRS_REV)/*.client')\n",
+                     'p = "tree/pack/osrs243/npc.server"\n',
+                     'snprintf(p, n, "%s/%s/pack/%s.pack", tree, dest, kind);\n',
+                     'snprintf(p, n, "%s/%s/configs", tree, dest);\n',
+                     "p = f'{tree}/{lane}/pack'\n",
+                     "const pack = lane + '/pack/7_models.pack';\n",
+                     'return content / "configs" / name_ids.tree_rev(str(content))\n'):
             self.assertEqual(len(self.hits(line)), 1, line)
 
     def test_new_places_and_tables_pass(self):
@@ -81,7 +100,13 @@ class OldPaths(unittest.TestCase):
                      'p = "configs/%s/all.npc" % world\n',
                      'p = "configs/<world>/x.npc"\n',
                      'p = "myconfigs/torirs/x.npc"\n',
-                     'p = "server/pack"\n'):
+                     'p = "build/serverpack"\n',
+                     'this.buffer = Buffer.alloc(0);\n',
+                     'lc_pack_save(&ctx->names.alloc[type], path);\n',
+                     'p = "pack/osrs243/2_configs.client.pack"\n',
+                     '* `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say\n',
+                     'snprintf(p, n, "%s/pack/%s/%s.pack", tree, world, kind);\n',
+                     'p = "imported/x"\n'):
             self.assertEqual(self.hits(line), [], line)
 
     def test_allow_and_pending_do_not_fail(self):

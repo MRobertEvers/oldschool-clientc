@@ -222,8 +222,8 @@ local VARP_SYMBOL = "varp_tutorial"      -- the fixture pins it (perm scope)
 local VARP_VALUE = 1000             -- "tutorial finished" (docs/WORKTREE_SETUP.md)
 local VARBIT_SYMBOL = "varbit_troll_freed_eadgar"
 -- A varp this content pack allocates ABOVE the id the client's varp array can
--- address (the old varp.alloc ledger's 6262 against an all.varp.compack topping out near
--- 5704), so the server never transmits it and both client-side reads answer
+-- address (a server-only varp, 6262 when this was written, against a cache varp table
+-- topping out near 5704), so the server never transmits it and both client-side reads answer
 -- not_found for the whole run.  The seam row below is the only thing in this
 -- harness that can read it at all; if a later cache widens the client's table
 -- past 6262 that row says so in its own detail rather than passing quietly.
@@ -6784,7 +6784,7 @@ return {
 
         -- SEAM var_server_reads_varp_alloc (state.lua QD._var_server_varp over
         -- api_drive.var_content; seam12).  A varp this tree allocates above
-        -- the cache's highest id (the old varp.alloc ledger: twocats_lamp_pick 7152,
+        -- the cache's highest id (server-only varps: twocats_lamp_pick 7152,
         -- dwarfrock_puzzle_* 7153-7162) has no client copy --
         -- ToriRSServer_SendVarpSmall never sends it -- so var.server answered
         -- `not_found/nil` for the whole run although ::setvar resolved and
@@ -10732,7 +10732,7 @@ return {
 
         -- A CONTENT-DECLARED SHOP OPENS WITH ITS STOCK (seam35
         -- shop_with_content_declared_inv_opens_empty).  A shop inv declared in
-        -- content (the old inv.alloc ledger + `size=`; the Ardougne silver stall is 2023,
+        -- content (a server-only inv with `size=`; the Ardougne silver stall is 2023,
         -- size 3) has no cache InvType, so the client's INV_SIZE answered 0 and
         -- shop_main_init (1074) built 0 grid cells: the stock was resident and
         -- `t.shop.buy` answered "cell 3 of shopmain:items is not mounted"

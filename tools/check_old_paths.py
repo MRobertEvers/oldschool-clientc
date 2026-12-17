@@ -10,7 +10,17 @@ with content_layout.py; it never spells a path. This fails on every line of a
 file tracked (or new and not ignored) under src/, 3rd/, tools/ or test/ that
 names
     the old server folder (OLD_SERVER below, spelled out or as two path parts)
+    the old server pack folder (OLD_SERVER_PACK, the same two ways)
     configs/<world>/<a file that is not a table>, or a folder below it
+    an id ledger, <ns>.alloc (OLD_LEDGER): ids and names are pack/<world>/<ns>.pack
+    the old lanes' folder, ported/ (OLD_LANES)
+    pack/<world>/<ns>.client or .server, by a world, a variable or a glob: there
+        are no membership files (a world's pinned names are its client's)
+    a pack/ or configs/ folder below a tree's folder that a variable names, as
+        the lanes had (`%s/%s/pack`, `{tree}/{dest}/configs`, `lane + "/pack/"`):
+        a world's tables are <content>/pack/<world>/
+    configs/<the tree's revision>, found by its name (configs/ is read only
+        through what a world's pack files and revconfig state)
 where <world> is any folder of the content tree's pack/ and every osrs<N>.
 
     python3 tools/check_old_paths.py [--repo .] [--content OSRS-Content/osrs-content] [--pending]
@@ -28,8 +38,11 @@ import re
 import subprocess
 import sys
 
-# Spelled in two halves so this file does not name it.
+# Spelled in two halves so this file does not name them.
 OLD_SERVER = "server" + "/scripts"
+OLD_SERVER_PACK = "server" + "/pack"
+OLD_LEDGER = "." + "alloc"
+OLD_LANES = "port" + "ed/"
 
 ROOTS = ("src/", "3rd/", "tools/", "test/")
 
@@ -49,6 +62,8 @@ ALLOW = {
     "test/quests/orchestrator/matthew-mbp-m4/reports/sample_tools/**":
         "an archived report's helper scripts, written against an osrs239 tree (history)",
     "tools/zuk_glyph/world.ini": "a recorded boot manifest (data: the move rewrites its two lines at apply)",
+    "tools/save_old_ids.py": "writes a migration record from the deleted ledgers, read from content history at a fixed commit",
+    "tools/quest_gate/PARITY.tsv": "the recorded parity ledger: each row's notes are as written then (data)",
     "**/*.md": "documents: history and how-tos, rewritten by the move at apply",
 }
 
@@ -90,8 +105,21 @@ def worlds(content):
 
 def patterns(world_names):
     w = "|".join(re.escape(x) for x in sorted(set(world_names), key=len, reverse=True))
-    old_server = re.compile(re.escape(OLD_SERVER) + r"(?![\w])"
-                            + r"|[\"']server[\"']\s*[,/]\s*[\"']scripts[\"']")
+    two_parts = r"|[\"']server[\"']\s*[,/]\s*[\"']%s[\"']"
+    old_server = re.compile(
+        re.escape(OLD_SERVER) + r"(?![\w])" + two_parts % "scripts"
+        + r"|(?<![\w.-])" + re.escape(OLD_SERVER_PACK) + r"(?![\w])" + two_parts % "pack"
+        # `<ns>.alloc` as a file: not `Buffer.alloc(...)` or a struct's `.alloc[i]`.
+        + r"|[\w%*>})\"'/]" + re.escape(OLD_LEDGER) + r"(?![\w(\[])"
+        + r"|(?<![\w.-])" + re.escape(OLD_LANES)
+        # A membership file named by a world, a make variable or a glob (prose
+        # spelling `pack/<rev>/<ns>.server` describes; it reads nothing).
+        + r"|(?<![\w.-])pack/(?:%s|osrs\d+|\$\(\w+\)|\*)/[^\s'\"`]*\.(?:client|server)(?![\w.])" % w
+        # A lane's shape: pack/ or configs/ below a variable folder of a tree.
+        + r"|(?:%s|\{\w*\}|<lane>)/(?:%s|\{\w*\})/(?:pack|configs)(?![\w])"
+        + r"|\blane\w*\s*\+\s*['\"]/(?:pack|configs)/"
+        # configs/<rev> by the revision's name.
+        + r"|configs['\"]?\s*[,/+)]\s*[\w.]*(?:tree_rev|rev_name)\b")
     configs = re.compile(r"(?<![\w.])configs/(?:%s|osrs\d+)/([\w.*+-]+)(/?)" % w)
     return old_server, configs
 
@@ -126,7 +154,7 @@ def scan(repo, files, world_names):
         if b"\0" in data[:8192]:
             continue
         text = data.decode("utf-8", "replace")
-        if OLD_SERVER not in text and "configs/" not in text and "scripts" not in text:
+        if not any(k in text for k in ("server", "configs", "pack", OLD_LEDGER, OLD_LANES)):
             continue
         for n, line in enumerate(text.splitlines(), 1):
             if line_hits(line, old_server, configs):

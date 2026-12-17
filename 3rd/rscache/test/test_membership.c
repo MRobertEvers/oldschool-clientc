@@ -328,8 +328,8 @@ test_path_and_side_agree(void)
 
     RSCACHE_CHECK_STR_EQ(cp_membership_side_name(CP_MEMBERSHIP_CLIENT), "client");
     RSCACHE_CHECK_STR_EQ(cp_membership_side_name(CP_MEMBERSHIP_SERVER), "server");
-    cp_membership_path(path, sizeof(path), "tree/pack/osrs243", "npc", CP_MEMBERSHIP_SERVER);
-    RSCACHE_CHECK_STR_EQ(path, "tree/pack/osrs243/npc.server");
+    cp_membership_path(path, sizeof(path), "tree/names", "npc", CP_MEMBERSHIP_SERVER);
+    RSCACHE_CHECK_STR_EQ(path, "tree/names/npc.server");
 }
 
 int

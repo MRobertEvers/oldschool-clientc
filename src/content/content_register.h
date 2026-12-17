@@ -12,14 +12,14 @@
  *   ssc_symbols.c       kind_for_pack()       21 filenames
  *   cachepack           cp_names_load         20 registered types
  *
- * `server/pack/category.pack` was loaded by the compiler and not by the runtime.
+ * The category table was loaded by the compiler and not by the runtime.
  * That was harmless — a category id is baked into bytecode at compile time, so
  * the runtime only needs the number off the obj record — but harmless by luck is
  * the problem: adding a namespace meant three edits in two languages, and
  * forgetting one produced a symbol that resolved in one tool and not the other.
  *
- * Three axes, which the old `server/pack/` split collapsed into one directory
- * name (docs/CONTENT_ARCHITECTURE.md §4):
+ * Three axes, which an old split into a server folder collapsed into one
+ * directory name (docs/CONTENT_ARCHITECTURE.md §4):
  *
  *   ids    who may choose the number   cache | server | protocol
  *   names  where layer 0 comes from    cache | authored | derived | imported
