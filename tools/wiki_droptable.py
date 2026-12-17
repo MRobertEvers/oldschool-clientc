@@ -4,9 +4,13 @@ wiki_droptable — parse `{{DropsLine}}` tables out of a cached OSRS Wiki
 monster page and emit the RuneScript threshold-walk shape every hand-ported
 table in scripts/drop_tables/osrs243/ already uses.
 
-    tools/wiki_droptable.py --report <gameval> [<gameval> ...]
+An authoring tool: it writes a first table for an npc that has none (a new
+cache's monsters), never over an existing file. Every wiki_*.rs2 it wrote is
+kept by hand from then on, its header says so, and nothing checks a table
+against this tool's output.
+
+    tools/wiki_droptable.py <gameval> [<gameval> ...]          (report only)
     tools/wiki_droptable.py --batch <file-of-gamevals> --write
-    tools/wiki_droptable.py --regenerate <drop_tables/osrs243/wiki_x.rs2> --write --out-dir <scratch>
 
 See docs/NPC_WIKI_DROPTABLES_PLAN.md §4. The page is joined by id, never by
 name (§1 of the plan): the npc's pin in pack/osrs243/npc.pack against the ids
@@ -16,6 +20,7 @@ ledgers that once recorded that join were deleted on 2026-12-17.
 from __future__ import annotations
 
 import argparse
+import datetime
 import os
 import re
 import sys
@@ -388,8 +393,15 @@ def slugify(name: str) -> str:
 ALL_OBJ = "osrs243's obj records (pack/osrs243/obj.packsources)"
 _OBJ_NAME_INDEX: dict[str, list[str]] | None = None
 _OBJ_CERT_INDEX: dict[str, str] | None = None
+# A record that shares a real item's display name but is not it: test and
+# guide dummies, and the reskins the shortest-gameval pick used to choose --
+# Last Man Standing/Bounty Hunter copies (`br_adamant_helm` for Adamant full
+# helm), house shields (`poh_shield_ham` for Steel kiteshield), Mage Training
+# Arena copies, and the cert_ records that carry a name of their own
+# (`cert_waa_stick` is named Dragon platelegs).
 _SUSPECT_GAMEVAL_RE = re.compile(
-    r"(^fake_|^dummy|^test|^unused|^old_|^deleted|^roguetrader_|^100guide_|_dum$|^guide_|^tutorial_|_placeholder$)",
+    r"(^fake_|^dummy|^test|^unused|^old_|^deleted|^roguetrader_|^100guide_|_dum$|^guide_|^tutorial_|_placeholder$"
+    r"|^br_|^poh_shield_|^magictraining_|^cert_)",
     re.IGNORECASE,
 )
 
@@ -403,7 +415,9 @@ def obj_name_index() -> dict[str, list[str]]:
         return _OBJ_NAME_INDEX
     index: dict[str, list[str]] = {}
     cur = None
-    block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
+    # `+` is a gameval character (adamant_arrow_p++); without it a poisoned
+    # item's name= was read into the record before it.
+    block_re = re.compile(r"^\[([A-Za-z0-9_+]+)\]$")
     name_re = re.compile(r"^name=(.+)$")
     with home_blocks.revision_stream(CONTENT, "osrs243", "obj") as f:
         for line in config_text.filter_lines(f):
@@ -432,8 +446,8 @@ def obj_cert_index() -> dict[str, str]:
         return _OBJ_CERT_INDEX
     index: dict[str, str] = {}
     cur = None
-    block_re = re.compile(r"^\[([A-Za-z0-9_]+)\]$")
-    cert_re = re.compile(r"^certlink=([A-Za-z0-9_]+)$")
+    block_re = re.compile(r"^\[([A-Za-z0-9_+]+)\]$")
+    cert_re = re.compile(r"^certlink=([A-Za-z0-9_+]+)$")
     with home_blocks.revision_stream(CONTENT, "osrs243", "obj") as f:
         for line in config_text.filter_lines(f):
             line = line.rstrip("\n")
@@ -471,9 +485,6 @@ def resolve_obj_name(display_name: str, noted: bool = False) -> str | None:
 # ---------------------------------------------------------------------------
 
 _EXISTING_BINDINGS: dict[str, list[str]] | None = None
-# Generated files being regenerated (--regenerate): their own bindings are the
-# ones the run is rewriting, so they must not count as "already bound".
-_REGENERATING: set[str] = set()
 
 
 # A MINIGAME THAT OWNS AN NPC'S DEATH QUEUE. `[ai_queue3,<npc>]` is the one
@@ -535,8 +546,6 @@ def existing_bindings() -> dict[str, list[str]]:
     seen: dict[str, list[str]] = {}
     binding_re = re.compile(r"^\[ai_queue3,([A-Za-z0-9_]+)\]")
     for path in tree_scripts():
-        if os.path.realpath(path) in _REGENERATING:
-            continue
         with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
                 m = binding_re.match(line.strip())
@@ -551,7 +560,7 @@ def existing_bindings() -> dict[str, list[str]]:
 # generator emits. Everything else there stays omitted (plan section 6: no
 # varp-check machinery in this table family) -- but a quest drop already has
 # its gate, written once in the quest's own proc, so emitting the call is the
-# whole job and leaving it out breaks the quest on every regeneration.
+# whole job and leaving it out breaks the quest.
 #
 # Keyed on the obj gameval the Tertiary DropsLine resolves to (same exact-name
 # join as every other line, resolve_obj_name), so a hook lands on exactly the
@@ -560,8 +569,7 @@ def existing_bindings() -> dict[str, list[str]]:
 # written (validate_quest_tertiary_hooks), the way gen_spawns.py fails on an
 # override rule that cannot apply: a silently skipped rule would undo the fix.
 #
-# This table is the audited source; never hand-add the call to a generated
-# wiki_*.rs2 -- add the rule here and regenerate (--regenerate/--out-dir).
+# A table written before a rule was added gets the call by hand.
 # ---------------------------------------------------------------------------
 
 QUEST_TERTIARY_HOOKS: dict[str, tuple[str, str]] = {
@@ -764,8 +772,8 @@ def write_group(title: str, results: list[dict], out_dir: str = DROP_TABLES_DIR)
     r0 = results[0]
     lines = [
         f"// {r0['title']} death drops. Sourced from the OSRS Wiki (not a LostCity",
-        "// port -- this npc postdates 2004scape's data, or wasn't ported. See",
-        "// docs/NPC_WIKI_DROPTABLES_PLAN.md for the pipeline and citation rule.",
+        "// port -- this npc postdates 2004scape's data, or wasn't ported). First",
+        f"// written by tools/wiki_droptable.py ({datetime.date.today().isoformat()}); kept by hand.",
         f"// Source: OSRS Wiki '{r0['title']}', https://oldschool.runescape.wiki/w/"
         + r0['title'].replace(' ', '_') + f", revision {r0['revid']}, scraped {r0['fetch_date']}.",
     ]
@@ -827,9 +835,12 @@ def write_group(title: str, results: list[dict], out_dir: str = DROP_TABLES_DIR)
         lines.append("if (npc_findhero = ^false) {")
         lines.append("    return;")
         lines.append("}")
-        lines.append("if (~gwd_death_was_npc_kill = true) {")
-        lines.append("    return;")
-        lines.append("}")
+        # God Wars kill credit: only an npc that lives in the God Wars Dungeon
+        # (its godwars_* records) can be killed by another npc there.
+        if any(r["gameval"].startswith("godwars_") for r in g["results"]):
+            lines.append("if (~gwd_death_was_npc_kill = true) {")
+            lines.append("    return;")
+            lines.append("}")
         lines.extend(g["rs2"])
         lines.append("")
     with open(path, "w", encoding="utf-8") as f:
@@ -842,9 +853,6 @@ def main() -> None:
     ap.add_argument("gamevals", nargs="*")
     ap.add_argument("--batch", help="file with one gameval per line")
     ap.add_argument("--write", action="store_true", help="write .rs2 files for clean (0-skip) results")
-    ap.add_argument("--regenerate", action="append", default=[], metavar="FILE",
-                    help="re-run a generated wiki_*.rs2: its [ai_queue3,...] gamevals, in file order, "
-                         "with that file's own bindings not counted as already bound (pair with --out-dir)")
     ap.add_argument("--out-dir", default=DROP_TABLES_DIR,
                     help="where --write puts files (default: the content tree's drop_tables/osrs243); "
                          "an existing file there is never clobbered")
@@ -856,15 +864,6 @@ def main() -> None:
     if args.batch:
         with open(args.batch) as f:
             gamevals += [ln.strip() for ln in f if ln.strip() and not ln.startswith("#")]
-    binding_re = re.compile(r"^\[ai_queue3,([A-Za-z0-9_]+)\]")
-    for path in args.regenerate:
-        _REGENERATING.add(os.path.realpath(path))
-        with open(path, encoding="utf-8") as f:
-            for line in f:
-                m = binding_re.match(line.strip())
-                if m and m.group(1) not in gamevals:
-                    gamevals.append(m.group(1))
-
     ok = 0
     clean_by_title: dict[str, list[dict]] = {}
     for gv in gamevals:

@@ -8937,8 +8937,8 @@ check-loc-var-carriers:
 # see: every osrs243 npc record must *state* `param=death_drop` rather than inherit the
 # tree-wide `[default] param=death_drop,bones`, and a page carrying several
 # `dropversion` tables must bind each npc to its own rather than to the first
-# one written. Reads the generated files, so it catches a bad regeneration as
-# well as a bad generator. Hermetic and sub-second; see
+# one written. Reads the hand-kept wiki_*.rs2 tables (first written by
+# tools/wiki_droptable.py), and tests that tool's grouping. Hermetic and sub-second; see
 # docs/NPC_WIKI_DROPTABLES_PLAN.md Â§9.
 test-droptable-versions:
 	@cd $(REPO_ROOT) && python3 tools/test_droptable_versions.py
