@@ -27,10 +27,8 @@ which drops every marker line and turns `key=\\default` back into
 omitted) said. Nothing else in a line is touched, so old-format text reads
 byte-for-byte as before.
 
-A reader that MERGES rank-1 overlays onto rank-0 records must not drop the
-markers -- an overlay's `key=default` clears the inherited field, and
-`key=empty` replaces an inherited list with nothing. Use `parse_records()`
-(markers kept as `DEFAULT` / `EMPTY`) and `apply_overlay()` for that.
+A reader that must tell "absent" from "present, empty" uses
+`parse_records()`, which keeps the markers as `DEFAULT` / `EMPTY`.
 """
 
 import os
@@ -180,7 +178,7 @@ def read_lines(path, encoding="utf-8", errors=None, keepends=False):
     return read_text(path, encoding=encoding, errors=errors).splitlines(keepends)
 
 
-# ---- marker-aware parsing, for readers that merge overlays -----------------
+# ---- marker-aware parsing ---------------------------------------------------
 
 _INDEX_RE = re.compile(r"[0-9]")
 
@@ -233,30 +231,6 @@ def parse_records(text, unescape_strings=False):
         key, raw = kv
         current.append((key, parse_value(raw, unescape_strings)))
     return records
-
-
-def apply_overlay(base, overlay):
-    """A rank-1 overlay block applied to a rank-0 record's lines.
-
-    Both are `[(key, value), ...]` from parse_records(). A key the overlay
-    does not mention is inherited. A key it does mention replaces every base
-    line of that key (an indexed family by its stem when the overlay line is a
-    marker). `DEFAULT` clears the field; `EMPTY` leaves it present with zero
-    entries -- kept as one `(key, EMPTY)` line so a consumer can tell.
-    """
-    assert base is not None
-    assert overlay is not None
-    overlay_keys = [k for k, _ in overlay]
-    marker_stems = [k for k, v in overlay if isinstance(v, _Marker)]
-
-    def overridden(key):
-        if key in overlay_keys:
-            return True
-        return any(key_matches(stem, key) for stem in marker_stems)
-
-    merged = [(k, v) for k, v in base if not overridden(k)]
-    merged.extend((k, v) for k, v in overlay if v is not DEFAULT)
-    return merged
 
 
 def values(lines, key):
@@ -325,18 +299,12 @@ def complete_block(kind, lines, src, rev="osrs239", cachepack=None):
     return list(lines) + missing
 
 
-def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
-    """`text` (a whole config file of `kind`) with every NEW record completed:
-    `key=default` appended for each key the block does not state. A block whose
-    name the cache already holds (`pack/osrs243/<kind>.pack`) is an overlay and
-    stays partial, as an overlay may. Generators pass their output through this
-    before writing it, so a regenerated file is the file the tree keeps."""
-    cache_names = set()
-    path = os.path.join(src, "pack", "osrs243", "%s.pack" % kind)
-    if os.path.isfile(path):
-        for line in read_text(path).splitlines():
-            if "=" in line and not line.startswith("//"):
-                cache_names.add(line.split("=", 1)[1].strip())
+def complete_blocks(kind, text, src, rev="osrs239", cachepack=None):
+    """`text` (a whole config file of `kind`) with every record completed:
+    `key=default` appended for each key a block does not state. A record is
+    whole in its file, whatever world's cache holds its name. Generators pass
+    their output through this before writing it, so a regenerated file is the
+    file the tree keeps."""
     out = []
     block = None
     body = []
@@ -346,7 +314,7 @@ def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
             return
         name = block.strip()[1:-1]
         lines = body
-        if name not in cache_names and name != "default":
+        if name != "default":
             # Trailing blank/comment lines stay after the completed keys.
             tail = []
             while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("//")):
@@ -373,8 +341,8 @@ CONFIG_KINDS = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj"
 
 
 def completed(path, text, src=None):
-    """What a generator writes to `path`: `text` with every new record completed
-    (complete_new_blocks), the kind taken from the extension; any other file is
+    """What a generator writes to `path`: `text` with every record completed
+    (complete_blocks), the kind taken from the extension; any other file is
     returned unchanged. `src` is the content tree, found from `path` when None.
     Generators call this on the text they write AND on the text their --check
     compares, so a regenerated file is byte-for-byte the file the tree keeps."""
@@ -390,12 +358,12 @@ def completed(path, text, src=None):
                 src = here
                 break
         assert src, "no content tree above %s" % path
-    return complete_new_blocks(kind, text, src)
+    return complete_blocks(kind, text, src)
 
 
 def write_config(path, text, encoding="utf-8", src=None, **_):
     """`pathlib.Path.write_text` for a generator's config output: writes
-    completed(path, text) (every new record states every key)."""
+    completed(path, text) (every record states every key)."""
     with open(str(path), "w", encoding=encoding) as handle:
         handle.write(completed(path, text, src))
 
