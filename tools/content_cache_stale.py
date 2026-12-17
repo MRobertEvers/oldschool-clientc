@@ -48,8 +48,8 @@ DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 #
 # Over-watching costs a needless bake and under-watching costs a session, so a
 # root whose relevance is arguable belongs in this list. What is deliberately
-# NOT here is the derivation corpus — `wiki/`, `npc_stats/`, `npc_combat/`,
-# `port/`. Those feed the generators that write the records, and the records
+# NOT here is the derivation corpus — `wiki/`, `port/`. Those feed the
+# generators that write the records, and the records
 # are watched: a corpus edit that has not been regenerated has not changed what
 # a bake would produce, and treating it as if it had would rebake 440 MB for a
 # file cachepack never opens.

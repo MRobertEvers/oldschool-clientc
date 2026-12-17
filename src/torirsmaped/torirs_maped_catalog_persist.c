@@ -48,7 +48,7 @@
  * 2026-12-16: the record, script and spawn sources are the files the world's
  * lists name (the area, then the world), never a folder walked for them.
  * 2026-12-16b: no server-overlay source; every listed record file is one.
- * 2026-12-16c: npc_stats/ and npc_combat/ are no source; a record view is its
+ * 2026-12-16c: the stats and combat ledgers are no source; a record view is its
  * block alone. */
 #define CAT_PERSIST_SCHEMA "torirs-catalog-schema 2026-12-16c"
 #define CAT_PERSIST_FILE "index.bin"

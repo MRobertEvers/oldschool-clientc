@@ -21,7 +21,6 @@ Run: python3 tools/test_droptable_versions.py
 from __future__ import annotations
 
 import fnmatch
-import glob
 import os
 import re
 import sys
@@ -44,21 +43,18 @@ def drop_tables(pattern="wiki_*.rs2"):
             out.append(os.path.join(CONTENT, rel))
     return sorted(out)
 
-# The roster: the npcs the wiki-stats derivation covers (one ledger each under
-# npc_stats/). Their records are authored whole in their homes since organize
-# (docs/ORGANIZE.md), read here through osrs243's npc list.
-LEDGERS = os.path.join(CONTENT, "npc_stats")
+# The roster: every npc record of osrs243, read whole through its npc list
+# (pack/osrs243/npc.packsources -> the record files, docs/ORGANIZE.md). Each
+# states its own death_drop; the per-npc stats ledgers the wiki derivation
+# once wrote were deleted on 2026-12-17 and are not read.
 
 
 def roster_text() -> str:
-    """The roster npcs' record blocks, every other record left out."""
-    names = {os.path.basename(p)[:-len(".stats")] for p in glob.glob(os.path.join(LEDGERS, "*", "*.stats"))}
-    check(len(names) > 1000, "the npc_stats ledgers name the roster (%d)" % len(names))
+    """Every osrs243 npc record block."""
     text = config_text.revision_text(CONTENT, "osrs243", "npc")
     parts = re.split(r"^(?=\[)", text, flags=re.M)
-    kept = [p for p in parts if re.match(r"^\[([A-Za-z0-9_]+)\]$", p.split("\n", 1)[0])
-            and p.split("\n", 1)[0][1:-1] in names]
-    check(len(kept) > 1000, "the roster's records are in osrs243's npc homes (%d)" % len(kept))
+    kept = [p for p in parts if re.match(r"^\[([A-Za-z0-9_]+)\]$", p.split("\n", 1)[0])]
+    check(len(kept) > 1000, "osrs243's npc list names the roster's records (%d)" % len(kept))
     # A home line may carry a trailing comment (`... // no wiki page names npc 3298`).
     return re.sub(r"[ \t]+//.*$", "", "".join(kept), flags=re.M)
 

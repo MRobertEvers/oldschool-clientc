@@ -2,7 +2,7 @@
 """Generate the per-npc clue-scroll drop table from the pinned wiki corpus.
 
 Reads   OSRS-Content/osrs-content/wiki/monsters/*.wikitext
-        OSRS-Content/osrs-content/npc_stats/*/*.stats     (title -> gameval)
+        OSRS-Content/osrs-content/pack/osrs243/npc.pack   (id -> gameval)
 Writes  the osrs243 world's trail_clue_drops.dbrow (minigames/game_trail), the file
         pack/osrs243/dbrow.packsources names
 
@@ -21,13 +21,14 @@ corpus holds 978 monster pages carrying 346 of them across 260 monsters. Those
 are the real per-npc rates, per tier, from the source the rest of the drop
 tables in this tree already cite.
 
-THE ID JOIN IS NOT RE-DERIVED
------------------------------
-Same rule as tools/wiki_droptable.py: the id match already happened once, when
-`gen_npc_stats.py` wrote `npc_stats/<shard>/<gameval>.stats` with a
-`// Source: OSRS Wiki '<Title>'` line. This reads that back. Matching monsters
-to npcs by name here would be a second, disagreeing answer to a question that
-already has one.
+THE JOIN IS BY ID
+-----------------
+Same rule as tools/wiki_droptable.py (tools/wiki_npc_join.py): a page speaks
+for every npc whose id, its pin in pack/osrs243/npc.pack, one of the page's
+infobox versions lists. Never by name. (The per-npc stats ledgers that once
+recorded this join for a roster of 1,700 npcs were deleted on 2026-12-17; the
+id join gives the same page for every npc they named, and joins the npcs they
+did not cover.)
 
 KNOWN COARSENESS, stated rather than hidden
 -------------------------------------------
@@ -51,33 +52,27 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import config_text  # noqa: E402
+import wiki_npc_join  # noqa: E402
 import world_lists  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 MONSTERS = os.path.join(CONTENT, "wiki", "monsters")
-STATS = os.path.join(CONTENT, "npc_stats")
 # The output, found by the world's list (tools/world_lists.py).
 OUT_SPEC = "minigames/game_trail/trail_clue_drops.dbrow"
 
 TIERS = {"beginner": 0, "easy": 1, "medium": 2, "hard": 3, "elite": 4, "master": 5}
-SOURCE_RE = re.compile(r"//\s*Source: OSRS Wiki '([^']+)'")
 CLUE_RE = re.compile(r"\{\{DropsLineClue\|([^}]*)\}\}")
 
 
 def load_title_to_gamevals():
-    """wiki page title -> [gameval], from the ledger gen_npc_stats.py wrote."""
-    out = collections.defaultdict(list)
-    for path in glob.glob(os.path.join(STATS, "*", "*.stats")):
-        gameval = os.path.splitext(os.path.basename(path))[0]
-        try:
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                head = handle.read(4096)
-        except OSError:
-            continue
-        match = SOURCE_RE.search(head)
-        if match:
-            out[match.group(1).strip()].append(gameval)
+    """page file stem -> [gameval]: the npcs whose osrs243 id the page's
+    infobox lists (wiki_npc_join), keyed as collect() names a page (its
+    wiki/monsters/ file name, wiki_fetch.safe_filename)."""
+    out = {}
+    for title, gamevals in wiki_npc_join.gamevals_by_title(CONTENT).items():
+        stem = re.sub(r"[^A-Za-z0-9._ -]", "_", title).strip()
+        out.setdefault(stem, []).extend(gamevals)
     return out
 
 
@@ -167,12 +162,12 @@ def render(rows, unjoined, odd_rates):
         lines.append("")
     if unjoined:
         lines.append(
-            "// Wiki pages with a clue drop that no npc_stats record cites, so no"
+            "// Wiki pages with a clue drop whose infobox ids no osrs243 npc has, so no"
         )
         lines.append(
             "// gameval could be joined. Not an error — the corpus covers monsters this"
         )
-        lines.append("// tree has no stats ledger for:")
+        lines.append("// tree has no npc for:")
         for title, count in unjoined.most_common(40):
             lines.append("//   %s (%d)" % (title, count))
         if len(unjoined) > 40:

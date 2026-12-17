@@ -8656,7 +8656,7 @@ check-settings-player-vars:
 #
 #     make -C src check-content-contracts
 .PHONY: check-content-contracts
-check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-npc-style-defaults check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
+check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
 
 check-godwars-manifest:
 	@cd $(REPO_ROOT) && python3 tools/generate_godwars_combat_manifest.py --content $(TORIRSSERVER_CONTENT_DIR) --check
@@ -8786,9 +8786,6 @@ check-stalls:
 
 check-pickpocket:
 	@cd $(REPO_ROOT) && python3 tools/check_pickpocket_contract.py
-
-check-npc-style-defaults:
-	@cd $(REPO_ROOT) && python3 tools/check_npc_style_defaults.py
 
 check-corpbane:
 	@cd $(REPO_ROOT) && python3 tools/gen_corpbane_weapons.py --content $(TORIRSSERVER_CONTENT_DIR) --check
@@ -8931,7 +8928,7 @@ check-loc-var-carriers:
 		--check-carriers
 
 # The two drop-table invariants that shipped broken and that nothing else can
-# see: every roster npc must *state* `param=death_drop` rather than inherit the
+# see: every osrs243 npc record must *state* `param=death_drop` rather than inherit the
 # tree-wide `[default] param=death_drop,bones`, and a page carrying several
 # `dropversion` tables must bind each npc to its own rather than to the first
 # one written. Reads the generated files, so it catches a bad regeneration as

@@ -514,7 +514,7 @@ block_value(
 }
 
 /** The record view of npc `name` is its block and nothing else: no source
- *  is an npc_stats/ or npc_combat/ ledger (no build reads them), and `key`
+ *  is a stats or combat ledger (deleted 2026-12-17), and `key`
  *  is the block's value, from the block. */
 static void
 check_view_is_block(
@@ -563,7 +563,8 @@ check_view_is_block(
         ToriRSMapEd_GetString(&reader, paths[i], sizeof(paths[i]));
         ToriRSMapEd_GetU32(&reader);
         ToriRSMapEd_GetU32(&reader);
-        saw_ledger |= strncmp(paths[i], "npc_stats/", 10) == 0 || strncmp(paths[i], "npc_combat/", 11) == 0;
+        /* The deleted ledgers' folders, in halves (tools/check_old_paths.py). */
+        saw_ledger |= strncmp(paths[i], "npc_" "stats/", 10) == 0 || strncmp(paths[i], "npc_" "combat/", 11) == 0;
     }
     count = ToriRSMapEd_GetU32(&reader);
     for( uint32_t i = 0; i < count && !reader.bad; i++ )
@@ -581,7 +582,7 @@ check_view_is_block(
         }
     }
     check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
-    snprintf(line, sizeof(line), "%s: no npc_stats/ or npc_combat/ ledger is a source of its view", name);
+    snprintf(line, sizeof(line), "%s: no stats or combat ledger is a source of its view", name);
     check(!saw_ledger, line);
     snprintf(line, sizeof(line), "%s: %s=%s, the block's (%s), from %s (its home %s)", name, key, got, want,
         got_source, home.rel);

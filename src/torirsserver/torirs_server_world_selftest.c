@@ -24551,7 +24551,7 @@ ToriRSServer_WorldSelftest(void)
              * authored `.npc` block kept them because an authored block wins.
              *
              * The rig walk had the right answers the whole time
-             * (`tools/gen_npc_combat.py --fix-authored`, docs/DEATH_ATK_DEF_ANIMS.md
+             * (the retired `gen_npc_combat.py --fix-authored`, docs/DEATH_ATK_DEF_ANIMS.md
              * §6b): `slice_surface_goblin_*`, which is the family the goblin's own
              * `readyanim` — `slice_surface_goblin_squat_ready` — names. 39 rows
              * across the tree's authored files were wrong the same way.
@@ -24569,9 +24569,9 @@ ToriRSServer_WorldSelftest(void)
             /*
              * The combat sounds, and the whole chain behind them in one line.
              *
-             * A value here means `npc_combat/bat.combat` said `attack_sound =
-             * bat_attack`, `tools/gen_npc_combat.py` resolved that name through
-             * `pack/<rev>/4_soundeffects.pack` to 292, the compiled config carried the
+             * A value here means the bat's record says `attack_sound =
+             * bat_attack` (once a generated ledger, deleted 2026-12-17), the
+             * name resolved through `pack/<rev>/4_soundeffects.pack` to 292, the compiled config carried the
              * id, `npc_combat.param` declared the param, and the parser filed it
              * — five links, and nothing else in the tree would notice any of
              * them breaking, because a silent npc is the *correct* outcome for
@@ -24734,7 +24734,7 @@ ToriRSServer_WorldSelftest(void)
              * human unarmed set.
              *
              * Floors are set roughly 10% under what
-             * `tools/gen_npc_combat.py --write` currently produces (6,099 /
+             * the retired `gen_npc_combat.py --write` produced (6,099 /
              * 5,032 / 6,077 animations and 424 / 427 / 446 sounds), which is far
              * enough below to survive normal churn and nowhere near zero.
              */
@@ -29659,7 +29659,7 @@ ToriRSServer_WorldSelftest(void)
              * seeded from it, and neither `drop_tables/osrs243/
              * wiki_tzhaar_ket.rs2` nor `[ai_queue3,_]` can tell a considered
              * `bones` from a fallthrough one — both just restate the param.
-             * `tools/gen_npc_stats.py` now pins `null` for the 381 roster npcs
+             * The retired `gen_npc_stats.py` pinned `null` for the 381 roster npcs
              * whose own cited page states no Always bones line.
              *
              * Asserted on the *def* rather than by killing one, which is the
@@ -40798,8 +40798,8 @@ ToriRSServer_WorldSelftest(void)
 
                 /*
                  * And a blood spawn plays nothing when hit. `defend_anim=null`
-                 * is what npc_combat/m/maiden_blood_slug.combat states ("nothing
-                 * on its rig names or implies one"); the flinch the player saw
+                 * is what maiden_blood_slug's record states (the deleted combat
+                 * ledger's "nothing on its rig names or implies one"); the flinch the player saw
                  * was the retaliation swing above, not a block seq, and this
                  * pins both halves so a regenerated anims file cannot hand it
                  * one.
@@ -43113,7 +43113,7 @@ ToriRSServer_WorldSelftest(void)
              * `farm_chicken_brown_outdoors`, and the naming holds for 13 of the
              * 14 such gamevals in the roster. His spawn tile carries
              * REMOVE_ROOF, which is the bit `apply_terrain_column` stamps
-             * COLL_FLAG_ROOF from and the bit `gen_npc_movement.py` reads out of
+             * COLL_FLAG_ROOF from and the bit the retired `gen_npc_movement.py` read out of
              * the `*.jm2` maps to decide the field. And nothing had ever written it
              * down: one npc in the whole tree stated `moverestrict` as anything
              * but `nomove` before this.
@@ -56121,9 +56121,9 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(said_ok, "::drunkmonkrun should reach its OK line");
 
             /* C-side: the Head Thief combat-stats fix. headthief_blanket IS
-             * in the general roster (npc_stats/h/headthief_blanket.stats
-             * has a full `source = generated` ledger, wiki id 4248, combat
-             * level 26), but combat_stats.generated.npc's own compiled
+             * in the general roster (its wiki page, id 4248, says combat
+             * level 26; the stats ledger that once recorded it was deleted
+             * 2026-12-17), but combat_stats.generated.npc's own compiled
              * block for it was empty -- fought at the engine default
              * (hitpoints=10) instead of the wiki's level 26 guarding the
              * child's blanket. Spawn it fresh and read its def directly. */

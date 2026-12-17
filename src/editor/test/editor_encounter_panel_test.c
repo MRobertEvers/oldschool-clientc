@@ -17,7 +17,7 @@
  *   stats     the levels and bonuses from the record, its file named; the
  *             derived cells following the inputs (max hit, combat level)
  *             with their formula tooltips; Apply stats writing the record
- *             alone (no npc_stats/ ledger, no stats: document) in one step,
+ *             alone (no stats ledger, no stats: document) in one step,
  *             undone byte for byte
  *   drops     the npc's [ai_queue3] read through the catalog's trigger index
  *             into read-only rows with their chances
@@ -501,8 +501,9 @@ test_stats(const char* root)
     ToriRSChrome_SetText(&g_chrome, g_w.input_levels[0], "7");
     activate(g_w.button_apply_stats);
     activate(g_w.button_save);
-    on_disk = read_text(root, "npc_stats/g/goblin.stats");
-    CHECK(!on_disk, "no npc_stats/ ledger is written");
+    /* The deleted ledger's path, in halves (tools/check_old_paths.py). */
+    on_disk = read_text(root, "npc_" "stats/g/goblin.stats");
+    CHECK(!on_disk, "no stats ledger is written");
     free(on_disk);
     CHECK(strstr(doc_text(EDITOR_DOC_CFG, GOBLIN_KEY), "\nhitpoints=7\n") != NULL, "hitpoints in the block:\n%s",
         doc_text(EDITOR_DOC_CFG, GOBLIN_KEY));

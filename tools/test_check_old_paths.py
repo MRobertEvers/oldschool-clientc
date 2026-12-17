@@ -2,8 +2,8 @@
 """tools/check_old_paths.py on a small git repository written here: a line
 naming the old server folder or server pack folder (spelled out, or as two
 path parts), a record under configs/<world>/, an id ledger file, the lanes'
-folder, a membership file, a lane-shaped pack/ or configs/ folder or
-configs/<rev> found by its name fails; a table under configs/<world>/, the new layout's
+folder, a membership file, a lane-shaped pack/ or configs/ folder,
+configs/<rev> found by its name or an npc ledger folder fails; a table under configs/<world>/, the new layout's
 paths and a placeholder world pass; an ALLOW file and a PENDING file do not
 fail the run; an ALLOW entry that matches no file does.
 
@@ -26,6 +26,7 @@ OLD = cop.OLD_SERVER    # never spelled in this file: the check reads it too
 OLD_PACK = cop.OLD_SERVER_PACK
 LEDGER = cop.OLD_LEDGER
 LANES = cop.OLD_LANES
+STATS, COMBAT, MOVE = cop.OLD_NPC_LEDGERS
 
 
 def put(root, rel, text):
@@ -86,7 +87,10 @@ class OldPaths(unittest.TestCase):
                      'snprintf(p, n, "%s/%s/configs", tree, dest);\n',
                      "p = f'{tree}/{lane}/pack'\n",
                      "const pack = lane + '/pack/7_models.pack';\n",
-                     'return content / "configs" / name_ids.tree_rev(str(content))\n'):
+                     'return content / "configs" / name_ids.tree_rev(str(content))\n',
+                     'p = "%s/g/goblin.stats"\n' % STATS,
+                     "glob.glob(os.path.join(CONTENT, '%s', '*', '*.combat'))\n" % COMBAT,
+                     '#define DIR "%s"\n' % MOVE):
             self.assertEqual(len(self.hits(line)), 1, line)
 
     def test_new_places_and_tables_pass(self):
@@ -107,7 +111,11 @@ class OldPaths(unittest.TestCase):
                      'p = "pack/osrs243/2_configs.client.pack"\n',
                      '* `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say\n',
                      'snprintf(p, n, "%s/pack/%s/%s.pack", tree, world, kind);\n',
-                     'p = "imported/x"\n'):
+                     'p = "imported/x"\n',
+                     'npc_combat_stat(npc_stat(magic), npc_param(magicattack))\n',
+                     '-- skill_combat/%s.rs2:67\n' % COMBAT,
+                     'int %s;\n' % COMBAT,
+                     '"%s_melee"\n' % COMBAT):
             self.assertEqual(self.hits(line), [], line)
 
     def test_allow_and_pending_do_not_fail(self):

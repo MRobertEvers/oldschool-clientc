@@ -16,8 +16,7 @@ sound and the tick it lands on without opening the config.
 and nothing else: osrs243's seq records (the files pack/osrs243/seq.packsources names),
 pack/osrs243/seq.pack (id=name) and pack/<rev>/4_soundeffects.pack (sound
 id=name). A frame sound line is `sound=frame,id,loops,location,retain,weight`
-(rscache dat2_config_sequence.h RSCache_Dat2ConfigFrameSound; tools/
-gen_npc_combat.py s0). `frame` indexes the seq's frame list; the sound plays as
+(rscache dat2_config_sequence.h RSCache_Dat2ConfigFrameSound). `frame` indexes the seq's frame list; the sound plays as
 that frame is entered, which is the sum of the earlier frames' lengths in
 client cycles after the animation starts (30 client cycles = one 600 ms tick).
 A maya (skeletal) seq has no frame list here; its offsets are printed as

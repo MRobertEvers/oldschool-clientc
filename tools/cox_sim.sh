@@ -92,7 +92,7 @@ if ! grep -q "^compiled " build/cox_sim/compile.log; then
     cat $C/pack/$REV/*.packsources | grep 'minigame_cox/' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
         > build/cox_sim/package
     (cd $C && tar cf - -T "$ROOT/build/cox_sim/package") | (cd "$ISO" && tar xf -)
-    for d in ported configs maps npc_combat npc_stats dbindex fields; do
+    for d in ported configs maps dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
     OUT=$(python3 tools/server_scripts_stale.py --tree "$ISO" --world "$REV" --print-out)

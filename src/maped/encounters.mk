@@ -47,7 +47,7 @@ test-editor: test-editor-encounters
 # the generated file untouched), the rings, Add at latched tile and Group...
 # (a SPAWN and the set's line, one step), Colour; the Stats tab's inputs, its
 # derived cells and their tooltips, Apply stats writing the record alone (no
-# npc_stats/ ledger) in one step and its undo byte for byte, Save set; the
+# stats ledger) in one step and its undo byte for byte, Save set; the
 # Drops rows;
 # the caster's refusal; the Test tab's chords and the fight log's filter; and
 # torirsmapedctl's encounters / encounter-set / encounter-remove over a second

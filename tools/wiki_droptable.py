@@ -8,10 +8,10 @@ table in scripts/drop_tables/osrs243/ already uses.
     tools/wiki_droptable.py --batch <file-of-gamevals> --write
     tools/wiki_droptable.py --regenerate <drop_tables/osrs243/wiki_x.rs2> --write --out-dir <scratch>
 
-See docs/NPC_WIKI_DROPTABLES_PLAN.md §4. The id join is not re-derived here —
-it is read straight out of npc_stats/<shard>/<gameval>.stats, the same ledger
-tools/gen_npc_stats.py already wrote for combat stats (§1 of the plan: match
-by id, never by name, and the id match already happened once).
+See docs/NPC_WIKI_DROPTABLES_PLAN.md §4. The page is joined by id, never by
+name (§1 of the plan): the npc's pin in pack/osrs243/npc.pack against the ids
+each cached page's infobox lists (tools/wiki_npc_join.py). The per-npc stats
+ledgers that once recorded that join were deleted on 2026-12-17.
 """
 from __future__ import annotations
 
@@ -28,14 +28,11 @@ import content_layout  # noqa: E402
 import home_blocks  # noqa: E402
 import world_lists  # noqa: E402
 import wiki_infobox as wi  # noqa: E402
+import wiki_npc_join  # noqa: E402
 
-NPC_STATS_DIR = os.path.join(CONTENT, "npc_stats")
 MANIFEST = os.path.join(CONTENT, "wiki", "manifest.tsv")
 
 HEADING_RE = re.compile(r"^(={2,6})\s*(.+?)\s*\1\s*$")
-STATS_SOURCE_RE = re.compile(
-    r'Source: OSRS Wiki [\'"]([^\'"]+)[\'"] \(version ids include ([0-9, ]+)\)'
-)
 
 
 # ---------------------------------------------------------------------------
@@ -87,24 +84,10 @@ def death_drop_index() -> dict[str, str]:
     return index
 
 
-def find_stats_file(gameval: str) -> str | None:
-    shard = gameval[0] if gameval else "_"
-    path = os.path.join(NPC_STATS_DIR, shard, f"{gameval}.stats")
-    return path if os.path.isfile(path) else None
-
-
 def resolved_title(gameval: str) -> tuple[str, list[int]] | None:
-    path = find_stats_file(gameval)
-    if not path:
-        return None
-    with open(path, encoding="utf-8", errors="replace") as f:
-        head = f.read(600)
-    m = STATS_SOURCE_RE.search(head)
-    if not m:
-        return None
-    title = m.group(1)
-    ids = [int(x) for x in re.split(r",\s*", m.group(2)) if x.strip()]
-    return title, ids
+    """(page title, [the npc's id]): the cached page whose infobox lists the
+    npc's osrs243 id (wiki_npc_join), or None."""
+    return wiki_npc_join.title_of(CONTENT, gameval)
 
 
 def manifest_row(title: str) -> tuple[str, str] | None:
@@ -259,9 +242,9 @@ REMAINS_RE = re.compile(r"\b(bones|ashes|remains)\b", re.I)
 def death_drop_choice(lines: list[dict]) -> dict | None:
     """The one `Always` remains line `param=death_drop` speaks for, or None.
 
-    **This is the single decision `tools/gen_npc_stats.py` and this file must
-    agree on**, which is why it lives here and both import it. The generator
-    writes the chosen item as `param=death_drop,<gameval>`; `build_table` below
+    **This is the single decision the npc's record and this file must agree
+    on**: the record states the chosen item as `param=death_drop,<gameval>`
+    (the retired stats generator wrote it from this function); `build_table` below
     drops that same line from the table it emits. Compute it twice, differently,
     and the npc either drops its remains twice or not at all — both of which
     this tree has actually shipped.
@@ -324,7 +307,7 @@ def build_table(lines: list[dict], death_drop: dict | None = None) -> tuple[list
         if not nm or nm.lower() in ("nothing", "bones"):
             continue
         # The npc's remains, skipped exactly once and matched on the same
-        # identity `gen_npc_stats.py` wrote into `param=death_drop`. This is the
+        # identity the record states in `param=death_drop`. This is the
         # variant half: `Big bones`, `Dragon bones`, `Vile ashes` and the rest
         # were never filtered here, so the table emitted them *and* the
         # restatement added the tree-wide default plain bones on top — 128 npcs
@@ -358,7 +341,7 @@ def build_table(lines: list[dict], death_drop: dict | None = None) -> tuple[list
 
     # Guarded, not unconditional, and now meaning what it says: an npc's
     # `param=death_drop` is `death_drop_choice`'s item, written by
-    # `tools/gen_npc_stats.py` from this same page, or `null` when the page
+    # the retired stats generator from this same page, or `null` when the page
     # states no remains at all. So the restatement drops the *right* remains for
     # the npc that died, and `null` genuinely means "leaves nothing" rather than
     # "nobody filled this in".
@@ -650,7 +633,7 @@ def report_one(gameval: str) -> dict:
         return {"gameval": gameval, "ok": False, "reason": "already exact-bound in drop_tables/osrs243/ -- ledger is stale, skipping"}
     res = resolved_title(gameval)
     if res is None:
-        return {"gameval": gameval, "ok": False, "reason": "no confirmed wiki join in npc_stats"}
+        return {"gameval": gameval, "ok": False, "reason": "no cached wiki page lists the npc's id"}
     title, ids = res
     try:
         wikitext = wi.load_page(title)
@@ -709,7 +692,7 @@ def report_one(gameval: str) -> dict:
 
 
 def find_stats_id_candidates(gameval: str, ids: list[int]):
-    # npc_stats ids are already the resolved candidate set; try them in order.
+    # The join's ids (the npc's own) are the candidate set; try them in order.
     for i in ids:
         yield i
 

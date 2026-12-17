@@ -506,8 +506,6 @@ def run(game_name, content, out, index_path):
         want = set(game["content_dir"].split("/"))
         files = [content / p for p in world_lists.files(str(content), "osrs243")
                  if want <= set(p.split("/")[:-1])]
-    for extra in game.get("extra_ref_files", []):
-        files.extend(sorted(content.glob(extra)))
     kind_names = {k: names[k] for k in ["npc", "seq", "spotanim", "loc",
                                         "obj", "varp", "varbit", "enum",
                                         "dbrow", "sound", "interface"]}
@@ -1074,7 +1072,6 @@ def colosseum_structs(params):
 GAMES = {
     "inferno": {
         "content_dir": "minigames/minigame_inferno",   # the feature (its folders)
-        "extra_ref_files": ["npc_combat/i/inferno_*.combat"],
         # word parts of a Jagex symbol (split on `_`)
         "name_tokens": {"inferno", "infernopet", "zuk", "tzkal", "tzkalzuk",
                         "zukrek", "infernalcape"},
@@ -1133,10 +1130,7 @@ GAMES = {
     # The Fortis Colosseum. Rules restated in
     # docs/minigames/colosseum/sources/LEDGER_cache.md.
     "colosseum": {
-        # no Colosseum content exists in our server; only the generated
-        # combat ledgers name its records
-        "content_dir": None,
-        "extra_ref_files": ["npc_combat/c/colosseum_*.combat"],
+        "content_dir": "minigames/minigame_colosseum",   # the feature (its folders)
         "name_tokens": {"colosseum", "colosseeum", "colossi", "colossus", "solheredit",
                         "solhereditecho", "colosseumrewards", "npccolosseum",
                         "colosseummodifiers", "glaiveofralos", "tonalztics", "dizanas",

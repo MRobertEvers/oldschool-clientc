@@ -3847,8 +3847,8 @@ struct ToriRSServerNpc
      *
      * Sound rides animation: an npc's flinch noise and its flinch animation are
      * one event, so they are one field pair set from one record and played on
-     * one line. Identified per npc by `tools/gen_npc_combat.py` and documented
-     * in docs/DEATH_ATK_DEF_ANIMS.md.
+     * one line. Stated in each npc's record (first identified by the retired
+     * gen_npc_combat.py; the method is docs/DEATH_ATK_DEF_ANIMS.md).
      *
      * -1 and not 0. Sound effect 0 is a real clip, so silence cannot be spelled
      * as zero — the mistake that made all 1,083 weapons play the same noise on

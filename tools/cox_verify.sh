@@ -68,7 +68,7 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     cat $C/pack/$REV/*.packsources | grep 'minigame_cox/' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
         > /tmp/cox_verify_package
     (cd $C && tar cf - -T /tmp/cox_verify_package) | (cd "$ISO" && tar xf -)
-    for d in configs maps npc_combat npc_stats dbindex fields; do
+    for d in configs maps dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
     ISO_OUT=$(python3 tools/server_scripts_stale.py --tree "$ISO" --world "$REV" --print-out)

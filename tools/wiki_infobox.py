@@ -14,7 +14,7 @@ creature) and each template can hold more than one version
 this module hands back is flat: one dict per **version block**, carrying
 every field that applies to it (shared keys merged under the versioned ones)
 and the list of cache npc ids (`|id=` or `|id1=`, `|id2=`, ...) that version
-covers. That id list is the whole join — see `gen_npc_stats.py`.
+covers. That id list is the whole join — see `wiki_npc_join.py`.
 
 Template and wikilink parsing is real (brace/bracket depth counting), not a
 regex-over-the-whole-page: field values routinely nest another template
@@ -235,7 +235,8 @@ IGNORED_NAMESPACES = ("File:", "Category:", "Image:", "Template:")
 
 def disambiguation_candidates(wikitext: str) -> list[str]:
     """Every article-namespace wikilink on a page with no `Infobox Monster` —
-    the fan-out for `gen_npc_stats.py`'s disambiguation fallback (§ "Fields
+    the fan-out the retired `gen_npc_stats.py` used as a disambiguation
+    fallback (`wiki_npc_join.py` reads every fetched page, candidates included; § "Fields
     with no destination" in docs/NPC_WIKI_STATS_PLAN.md §2, extended in the
     implementation to resolve names like "Soldier" or "Mummy" that the wiki
     only disambiguates). Order-preserved, deduplicated. Not filtered further

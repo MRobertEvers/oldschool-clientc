@@ -21,6 +21,9 @@ names
         a world's tables are <content>/pack/<world>/
     configs/<the tree's revision>, found by its name (configs/ is read only
         through what a world's pack files and revconfig state)
+    the npc ledgers' folders (OLD_NPC_LEDGERS: per-npc stats, combat and
+        movement files, deleted 2026-12-17), as a path or a quoted folder name:
+        an npc's values are its record's block
 where <world> is any folder of the content tree's pack/ and every osrs<N>.
 
     python3 tools/check_old_paths.py [--repo .] [--content OSRS-Content/osrs-content] [--pending]
@@ -43,6 +46,7 @@ OLD_SERVER = "server" + "/scripts"
 OLD_SERVER_PACK = "server" + "/pack"
 OLD_LEDGER = "." + "alloc"
 OLD_LANES = "port" + "ed/"
+OLD_NPC_LEDGERS = tuple("npc_" + k for k in ("stats", "combat", "movement"))
 
 ROOTS = ("src/", "3rd/", "tools/", "test/")
 
@@ -105,6 +109,7 @@ def worlds(content):
 
 def patterns(world_names):
     w = "|".join(re.escape(x) for x in sorted(set(world_names), key=len, reverse=True))
+    ledgers = "|".join(OLD_NPC_LEDGERS)
     two_parts = r"|[\"']server[\"']\s*[,/]\s*[\"']%s[\"']"
     old_server = re.compile(
         re.escape(OLD_SERVER) + r"(?![\w])" + two_parts % "scripts"
@@ -120,7 +125,10 @@ def patterns(world_names):
         + r"|(?:%s|\{\w*\}|<lane>)/(?:%s|\{\w*\})/(?:pack|configs)(?![\w])"
         + r"|\blane\w*\s*\+\s*['\"]/(?:pack|configs)/"
         # configs/<rev> by the revision's name.
-        + r"|configs['\"]?\s*[,/+)]\s*[\w.]*(?:tree_rev|rev_name)\b")
+        + r"|configs['\"]?\s*[,/+)]\s*[\w.]*(?:tree_rev|rev_name)\b"
+        # An npc ledger folder: `<ledger>/...` or the folder name quoted alone.
+        + r"|(?<![\w.-])(?:%s)/" % ledgers
+        + r"|[\"'](?:%s)[\"']" % ledgers)
     configs = re.compile(r"(?<![\w.])configs/(?:%s|osrs\d+)/([\w.*+-]+)(/?)" % w)
     return old_server, configs
 
@@ -155,7 +163,7 @@ def scan(repo, files, world_names):
         if b"\0" in data[:8192]:
             continue
         text = data.decode("utf-8", "replace")
-        if not any(k in text for k in ("server", "configs", "pack", OLD_LEDGER, OLD_LANES)):
+        if not any(k in text for k in ("server", "configs", "pack", OLD_LEDGER, OLD_LANES, "npc_")):
             continue
         for n, line in enumerate(text.splitlines(), 1):
             if line_hits(line, old_server, configs):

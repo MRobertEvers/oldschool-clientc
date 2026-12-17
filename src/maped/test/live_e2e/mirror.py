@@ -29,7 +29,7 @@ import sys
 # Pure inputs nothing in a build or a save writes: one directory symlink each.
 LINKED = {
     "animayas", "animsets", "binary", "fonts", "framemaps", "jingles", "models",
-    "samples", "songs", "sprites", "synth", "textures", "wiki", "npc_combat",
+    "samples", "songs", "sprites", "synth", "textures", "wiki",
 }
 # Copied, not linked (rewritten in place by the allocation).
 COPIED = {"pack"}
