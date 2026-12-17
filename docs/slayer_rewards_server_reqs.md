@@ -32,8 +32,8 @@ persistence from stage 2 were exactly the surface this wanted, and
 
 Content — `interface_slayer/`, 890 lines, plus one line in `player/login.rs2`
 and three enum ids allocated by `ss_allocate.py`:
-`slayer_rewards.constant` (93), `slayer_unlock.enum` (244, **generated**),
-`gen_slayer_unlock.py` (100), `slayer_rewards.varp` (82),
+`slayer_rewards.constant` (93), `slayer_unlock.enum` (244; generated then by
+a script since deleted, kept by hand now), `slayer_rewards.varp` (82),
 `slayer_rewards.npc` (23), `slayer_rewards.spawn` (19),
 `slayer_rewards.rs2` (329).
 

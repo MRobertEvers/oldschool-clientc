@@ -303,8 +303,7 @@ All of it. `scripts/interface_slayer/osrs243/`:
 | file | what |
 |---|---|
 | `slayer_rewards.constant` | the action sub-id space (§1.1), the extend-all discount, the master numbering, the clientscript id |
-| `slayer_unlock.enum` | **generated** — bit → cost / list / refundable, transcribed from dbtable 117 (§6) |
-| `gen_slayer_unlock.py` | the generator, so the transcription can be re-derived rather than audited |
+| `slayer_unlock.enum` | kept by hand — bit → cost / list / refundable, transcribed from dbtable 117 (§6); if the two disagree, the cache is right |
 | `slayer_rewards.varp` | the three ownership varps `wholewrite=allow transmit perm`, plus varp 661 and varp 4844 |
 | `slayer_rewards.npc` | `wanderrange=0` — a shopkeeper-shaped npc that walks off is a test that fails for a reason no screenshot explains |
 | `slayer_rewards.spawn` | Turael, marked as a test-world placement (since deleted) |
@@ -433,7 +432,7 @@ each is ~8.8 MB before values, 241k lines to parse at every boot, and six type
 words the runtime does not resolve (`graphic`, `model`, `idkit`, `mapelement`,
 `track`, `synth`) — which `torirs_server_db.c`'s own header says must be fixed by
 naming those namespaces, *not* by widening the type list. So the economy lives in
-`slayer_unlock.enum`, generated, marked, and cross-checked by §7's selftest,
+`slayer_unlock.enum`, kept by hand from dbtable 117 and cross-checked by §7's selftest,
 which charges the cache's price for five named unlocks.
 
 **`<u=…>` underline markup** is handled in `toridraw_font.c` (same fix as the

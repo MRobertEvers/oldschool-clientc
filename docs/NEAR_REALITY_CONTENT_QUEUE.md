@@ -2951,8 +2951,8 @@ Entries are dated history and keep the paths of their day. To map one:
   * **Task tables are cache-backed** (dbtable 114, 21,912 rows load at boot) —
     the near-miss recorded earlier.
   * **Unlock costs are transcribed from cache dbtable 117** by
-    `gen_slayer_unlock.py`, whose own header says "if the two disagree, the
-    cache is right". 201 rows.
+    a generator then (the enum is kept by hand now): if the two disagree,
+    the cache is right. 201 rows.
   * Superior rolling, Konar's location lock and brimstone curve, Krystilia's
     37-task table — all landed earlier today.
 
