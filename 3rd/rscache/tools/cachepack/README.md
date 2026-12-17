@@ -13,6 +13,29 @@ rather than this tool's — see the header of `cachepack.h`.
 Every command but unpack names the world it reads by its pack revconfig; the
 unpack writes that revconfig (its `[statements]`) and the lists beside it.
 
+### Import manifests
+
+`cachepack import --manifest <file.ini> [--apply]` copies records and their asset closure
+from another cache into one WORLD of the tree, as every other writer does
+(docs/PACK_REVCONFIG.md, "The content layout as it is"). The `[import:<name>]` section:
+
+- `from_rev`, `from_cache`: the source cache and its profile; `to_rev`: the profile the
+  records are written for; `to_tree`: the content tree. Paths are relative to the manifest.
+- `dest`: the world, a folder `pack/<dest>/` holding `pack_revconfig_<dest>.ini`
+  (anything else is refused). There is no `<tree>/<dest>/` folder.
+- `feature`: the records' feature folder, `scripts/<feature>/<dest>/` (e.g. `skill_summoning`).
+- `config_stem`: the record files' path under it, without extension (default: `prefix`), e.g.
+  `cohorts/summoning_cohort_beaver` -> `scripts/skill_summoning/torirs_extras/cohorts/summoning_cohort_beaver.npc`.
+- `prefix`: the names the records and assets take; `ledger`: the source-id -> name map
+  under the tree (`port/*.map`), so a second run changes nothing; `*_base`: id floors.
+
+It writes the record files and names each in the world's list (`pack/<dest>/<type>.packsources`),
+appends each record's pin to `pack/<dest>/<type>.pack`, and writes each asset under
+`<kind>/<dest>/` with its `id = name file("<dest>/name")` line in the world's index pack file.
+3rd/rscache/test/test_cachepack_import.sh holds it to that. The Summoning manifests
+(docs/summoning_port/) and the Ancient Curses one (docs/rs558_ancient_curses/) import into
+`torirs_extras`.
+
 ### Summoning texture-only reapplication
 
 The rev-530 Summoning manifests share a reviewed 680-row material table named
