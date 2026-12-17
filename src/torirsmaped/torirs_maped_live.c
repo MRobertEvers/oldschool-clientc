@@ -370,7 +370,7 @@ jobs_live_status_payload(
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_spawn_count);
     ToriRSMapEd_PutU32(payload, (uint32_t)jobs->pending_archive_count);
     /* The development store: the generation shown and its verdict. */
-    ToriRSMapEd_PutU32(payload, jobs->store ? jobs->verify_generation : 0);
+    ToriRSMapEd_PutU32(payload, jobs->verify_generation);
     ToriRSMapEd_PutU32(payload, jobs->verify_verdict);
     ToriRSMapEd_PutString(payload, jobs->verify_row);
 }
@@ -420,7 +420,7 @@ jobs_verify_service(struct ToriRSMapEd* maped)
     struct jobs_process process;
     char row[64];
 
-    if( !jobs->store || !jobs->have_setup )
+    if( !jobs->have_setup )
         return;
     if( jobs->verify_pid > 0 )
     {
@@ -529,7 +529,7 @@ jobs_store_verify_service(struct ToriRSMapEd* maped)
     char row[192];
     enum DevStore_Verdict verdict;
 
-    if( !jobs->store || !jobs->have_setup || generation == 0 )
+    if( !jobs->have_setup || generation == 0 )
         return;
     if( generation == jobs->verify_generation
         && (jobs->verify_verdict != DEVSTORE_VERIFY_PENDING || now - jobs->verify_read_ms < 1000) )
@@ -1057,18 +1057,18 @@ jobs_setup_built(
     size_t why_size)
 {
 #if TORIRSMAPED_JOBS_NATIVE
-    /* A session launches on the newest generation that built
-     * (maped-world-pair): a failed build since left it as it was, so the
-     * session still has a pair to run (Restart world after a failed RUN). */
+    /* A session launches on the newest generation the store published: a
+     * failed build since published nothing, so the session still has a
+     * generation to run (Restart world after a failed RUN). */
     if( jobs->pair_built > 0 )
         return 1;
     if( jobs->build_failed_what )
-        snprintf(why, why_size, "the session's pair has never built (the last build failed: its lines are in "
+        snprintf(why, why_size, "the session's world has never built (the last build failed: its lines are in "
                                 "the log): fix it and RUN");
     else
         snprintf(why, why_size, "the session's world has not been built (no %s/%s): press RUN -- "
                                 "it builds the world, then launches the session and the play client",
-            jobs->setup.live_dir, jobs->store ? "devstore/gen/<n>" : "pair/<n>");
+            jobs->setup.live_dir, "devstore/gen/<n>");
     return 0;
 #else
     (void)jobs;
@@ -1534,8 +1534,8 @@ live_fact(
         jobs->players = players;
         jobs->live_state = TORIRSMAPED_LIVE_ATTACHED;
         snprintf(jobs->message, sizeof(jobs->message), "attached to %s", jobs->address);
-        /* A launch answered: the generation it booted is the running one,
-         * and the one it ran before (stopped with the old server) may go. */
+        /* A launch answered: the generation it booted is the running one
+         * (the floor the build service prunes below, when it opens). */
         if( jobs->launched && jobs->pair_launching > 0 )
         {
             char line[128];
@@ -1543,7 +1543,6 @@ live_fact(
             jobs->pair_launching = 0;
             snprintf(jobs->message, sizeof(jobs->message), "attached to %s, running generation %u", jobs->address,
                 (unsigned)jobs->pair_running);
-            jobs_pair_sweep(jobs);
             /* In the Live log in every build (TORIRS_LOG is compiled out of
              * a release one). */
             snprintf(line, sizeof(line), "world pair: the session's server runs generation %u",
@@ -1631,9 +1630,8 @@ live_fact(
         }
         jobs->reload_waiting = 0;
         /* A world's server that applied the reload runs the generation it
-         * named, and has closed every file of the one before: that one goes
-         * now. RESTART_NEEDED or FAILED: it runs what it ran (the new one is
-         * kept as the newest built, what Restart world boots). */
+         * named. RESTART_NEEDED or FAILED: it runs what it ran (the new one
+         * is the newest built, what Restart world boots). */
         {
             uint32_t const named = jobs->pair_reloading;
             jobs->pair_reloading = 0;
@@ -1643,7 +1641,6 @@ live_fact(
             {
                 char line[128];
                 jobs->pair_running = named;
-                jobs_pair_sweep(jobs);
                 snprintf(line, sizeof(line), "world pair: the game server switched to generation %u",
                     (unsigned)named);
                 live_line(maped, line, (uint32_t)strlen(line));
@@ -2304,7 +2301,6 @@ ToriRSMapEd_Service(struct ToriRSMapEd* maped)
     jobs_progress_service(maped);
     ToriRSMapEd_PumpTraceSpan("progress service", -1, t0);
     jobs_submit_service(maped);
-    jobs_pair_service(maped->jobs);
     if( maped->jobs->catalog_owed && maped->jobs->run_step == TORIRSMAPED_RUN_STEP_IDLE && maped->catalog )
     {
         maped->jobs->catalog_owed = 0;
@@ -2873,11 +2869,11 @@ live_native_open(
         }
         snprintf(port[0], sizeof(port[0]), "%d", setup->game_port);
         snprintf(port[2], sizeof(port[2]), "%d", setup->io_port);
-        /* The session's RUN built its pair (maped-world-pair) into a
-         * generation's folders: the server boots its server cache, with the
-         * stamp check against the client cache beside it; scripts and
-         * records are the pair's. The pair's server revconfig states its
-         * wire and the pack revconfig the pair's stamp must match. */
+        /* The session's RUN built its world into a generation of its
+         * development store: the server boots its server half, with the
+         * stamp check against the client half beside it; scripts and
+         * records are the generation's. The world's server revconfig states
+         * its wire and the pack revconfig the generation's stamp must match. */
         if( !target->server_cache[0] || !target->client_cache[0] )
         {
             free(path_env);
@@ -2889,10 +2885,10 @@ live_native_open(
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_CACHE=%s", cache);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_CACHE=%s", target->server_cache);
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SERVER_REVCONFIG=%s", rev.server_revconfig);
-        /* The pair's compiled scripts are in the live dir's scripts/
-         * (maped-world-pair), never in the content tree: the pack revconfig's
-         * scripts line is read from there (a store's generation names none:
-         * the server reads all of it from the generation itself). */
+        /* Compiled scripts are never in the content tree: the pack
+         * revconfig's scripts line is read from the live dir's scripts/ (a
+         * generation names none: the server reads all of it from the
+         * generation itself). */
         snprintf(env[env_count++], sizeof(env[0]), "TORIRSSERVER_SCRIPTS_DIR=%s/scripts", setup->live_dir);
         /* The session's accounts and saves (the play account's among them) stay
          * in the session, never in whatever directory the editor runs from. */
@@ -3755,9 +3751,9 @@ ToriRSMapEd_BindLiveFromEnv(
     }
     ToriRSMapEd_SetBuildRunner(maped, &runner);
     ToriRSMapEd_SetLiveLink(maped, &link);
-    /* A live dir outside a session (the live e2e's) with a development store:
-     * its builds are told what changed, as a session's are. */
-    if( maped->jobs->store && maped->writable && !maped->changes )
+    /* A live dir outside a session (--live-dir, the web profiles, the live
+     * e2e's): its builds are told what changed, as a session's are. */
+    if( maped->writable && !maped->changes )
     {
         maped->changes = ToriRSMapEdChangeSet_New(maped->content_dir);
         if( !maped->watch )

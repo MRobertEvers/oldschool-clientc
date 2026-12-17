@@ -1378,7 +1378,7 @@ The editor makes content for the pack revconfig its client revconfig's
 | Place a spawn | `scripts/areas/edited/torirs/m<x>_<z>.spawn`, its line added at the end of `pack/torirs/spawn.packsources` | `scripts/areas/edited/osrs243/m<x>_<z>.spawn` |
 | Its own script, a trigger, a builder subject, an instance's trigger | `scripts/edited/<name>/torirs/<name>.rs2` (an `.interaction` or `.dbrow` beside it), named in the world's lists | `scripts/edited/<name>/osrs243/` |
 | Shop builder | `scripts/shop/edited/<key>/torirs/<key>.{rs2,inv}` | `scripts/shop/edited/<key>/osrs243/` |
-| Submit (was RUN) | the world's pair, as the packaged server is built (`maped-world-pair`, src/maped/live-editor.mk; `torirspack submit`): the world's scripts compiled from `pack/torirs/script.packsources`, then `torirspack build pack/torirs/pack_revconfig_torirs.ini --exact` into a new pair folder, and the stamp check. The world's server boots `TORIRSSERVER_SERVER_CACHE=<pair>/server` with `TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/torirs/server_revconfig_torirs.ini` (its wire), `--rev` the pack revconfig's `[sources] rev` and js5_server's `--revision` its `[pack] revision` (a launch with either missing is refused, never guessed). Its reload is the whole pair or nothing: a RESTART_NEEDED answer (a `fields`, `category` or `stat` change, a config kind it reads at boot) ends the Submit "applied nothing" with the server's reasons and keeps every change pending, and Restart world boots the server on that build, which applies it (the pending list clears when the restarted server answers); the play client boots `revconfig/torirs/client_revconfig_torirs[_ui].ini` (the stamp check refuses a client on osrs243's). New world squares are built like any other | osrs243's own pair, the same way: its client is `cache.osrs243` byte for byte, held to `pack/osrs243/client.crcs` |
+| Submit (was RUN) | the world's next generation, one request to the session's build service (`torirspack serve`, src/devstore/devstore.h): the world's scripts compiled from `pack/torirs/script.packsources` and what changed packed, published as `<live>/devstore/gen/<n>/{client,server}` (byte for byte what `torirspack build pack/torirs/pack_revconfig_torirs.ini --exact` writes, once materialized). The world's server boots `TORIRSSERVER_SERVER_CACHE=<live>/devstore/gen/<n>/server` with `TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/torirs/server_revconfig_torirs.ini` (its wire), `--rev` the pack revconfig's `[sources] rev` and js5_server's `--revision` its `[pack] revision` (a launch with either missing is refused, never guessed). Its reload is the whole pair or nothing: a RESTART_NEEDED answer (a `fields`, `category` or `stat` change, a config kind it reads at boot) ends the Submit "applied nothing" with the server's reasons and keeps every change pending, and Restart world boots the server on that build, which applies it (the pending list clears when the restarted server answers); the play client boots `revconfig/torirs/client_revconfig_torirs[_ui].ini` (the stamp check refuses a client on osrs243's). New world squares are built like any other | osrs243's own pair, the same way: its client is `cache.osrs243` byte for byte, held to `pack/osrs243/client.crcs` |
 | Restart world (was Restart lane) | stops and relaunches the servers on the last build, and the play client with them -- also when it had crashed and the stopped server still held its login | the same |
 
 Server-only content is never refused on a labelled revision. Everything the
@@ -2668,15 +2668,19 @@ copy of a square (`5_maps.pack`'s line `file("torirs/m50_50")`) builds its
 one group, and a record's new name rebuilds the configs index and what reads
 it, not every index.
 
-**The editor's Submit build** is one program, `torirspack submit`
-(src/torirspack/torirspack_submit.h): the scripts' compile (sscompile, a
-child), the world map's regeneration (`tools/worldmap_regen.py`) and the
-pair build with its stamp check (in its own process).
-`make maped-world-pair` (src/maped/live-editor.mk) is the tools step under its
-lock and then that program; the editor server runs `make` for a session's
-first build only, and the program itself for every Submit after it (on
-Windows make's parse, the tools' sub-make and the shell lines were ~7 s of a
-one-script Submit). A Submit never builds the tools: one missing is refused in
+**The editor's Submit build** is one request to the session's build service
+(`torirspack serve`, src/devstore/devstore.h), which publishes the world's
+next generation into `<live>/devstore/gen/<n>/` -- an editor session's and a
+bare tree's (`--live-dir`) alike; there is no other way an editor build
+publishes (the `<live>/pair/<n>` folders and the make targets
+`maped-world-pair`, `maped-live-packs`, `maped-client-cache` and
+`maped-run-build` were deleted 2026-12-17). The service's build is the
+program below, `torirspack submit` (src/torirspack/torirspack_submit.h): the
+scripts' compile (sscompile, a child), the world map's regeneration
+(`tools/worldmap_regen.py`) and the pair build with its stamp check (in its
+own process). `make maped-world-tools` (src/maped/live-editor.mk) is the tools
+step under its lock, which the editor server runs only when the service finds
+the session's tools missing or stale. A Submit never builds the tools: one missing is refused in
 a sentence, one older than a source it is built from is said and used. A
 Submit writes no world's pack files (they are hand-kept; the editor sets a
 line's `file()` when it saves). The generator it runs (the world map's)
@@ -2689,10 +2693,11 @@ Windows); `make test-torirspack-submit` holds the C check, and the driver's
 reading of a world's layout, to their python twins.
 
 **No change** (2026-12-14, package p7). A Submit whose every step would read
-what it read for the previous good generation publishes nothing: `torirspack
-submit` prints `maped-world-pair: no change: ...` and exits 0 without making
-`--pair-out`, and the editor server ends the Submit with its "no change"
-outcome (no generation, no reload, the world keeps the one it runs). The
+what it read for the previous good generation publishes nothing: the build
+service answers "no change since generation N" (`torirspack submit` prints
+`maped-world-pair: no change: ...` and exits 0 without making `--pair-out`),
+and the editor server ends the Submit with its "no change" outcome (no
+generation, no reload, the world keeps the one it runs). The
 check, in C, before any step: each good build keeps in `<pair>/submit/` the
 stamps it ran under (so they are that generation's, not a later failed
 Submit's): its own (`submit.stamp`: the sscompile and torirspack binaries and
@@ -2820,7 +2825,13 @@ Not reused yet: the server's records and spawns (re-encoded every time).
 With `TORIRSSERVER_SERVER_CACHE` set, the control link's RELOAD re-reads the
 rebuilt pair whole (`torirs_server_servcache_reload.c`). The request's rows
 (script pack, server-pack groups, squares, spawn files) are not read: the
-pair is the unit. At the tick boundary:
+pair is the unit. An editor's RELOAD (control version 2) names the pair to
+switch to, the new generation's two halves `<live>/devstore/gen/<n>/server`
+and `.../client`, published by the build service and never written again;
+empty, the server re-reads the folders it runs. The store prunes a generation
+only when its service opens, never at or above the one the game server runs,
+so the folder a running server reads is never deleted under it. At the tick
+boundary:
 
 1. **Locks.** The server cache's `.pack.lock` shared, then the client
    cache's, each waited for at most `TORIRSSERVER_RELOAD_LOCK_WAIT_MS`

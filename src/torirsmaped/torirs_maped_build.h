@@ -6,15 +6,16 @@
  * (docs/MAPED_DESIGN.html #save, #run; MAPED_IMPLEMENTATION.md section 3,
  * owner live-editor).
  *
- * The editor server never assembles a tool's command line in C beyond naming
- * a make target and its variables, or the Submit driver `torirspack submit`
- * that target runs after its tools step: the makefile is the authority on how
- * a build is done (`make -C src maped-run-build`, the session's pair,
- * src/maped/live-editor.mk). A BuildRunner is the seam
- * between "build this" and a process that does it: the native binding spawns
- * make and streams what it prints; the test binding records the command it
- * would have run and answers from a script, so no test in a checkout whose
- * content tree is read-only ever writes a pack.
+ * A world's build (BUILD packs, BUILD client cache, RUN) is a request to the
+ * session's build service (`torirspack serve`, src/devstore/devstore.h),
+ * which publishes a generation into the session's development store. The
+ * other jobs (Check, the quest board's, Publish) are a command: a make target
+ * and its variables (the makefiles in src/maped), or one torirspack verb. A
+ * BuildRunner is the seam between "build this" and a process that does it:
+ * the native binding sends the request or spawns the command and streams
+ * what it prints; the test binding records the request or the command and
+ * answers from a script, so no test in a checkout whose content tree is
+ * read-only ever writes a pack.
  *
  * Nothing here blocks. A runner is started, then polled once per server
  * service pass (ToriRSMapEd_Service, torirs_maped_live.h) until it is done;
@@ -108,12 +109,12 @@ enum
  *  check). */
 enum ToriRSMapEdBuildWhat
 {
-    /** `make -C src maped-live-packs`: the session's pair (maped-world-pair:
-     *  `torirspack submit`, its scripts, its pack folder, the pair build
-     *  following the last generation). */
+    /** The session's world: a request to its build service, which publishes
+     *  the next generation (its scripts, its client and server halves)
+     *  following the current one. */
     TORIRSMAPED_BUILD_PACKS = 1,
-    /** `make -C src maped-client-cache`: the same pair (a pair is built
-     *  whole: its client and server halves are one build). */
+    /** The same build (a generation is built whole: its client and server
+     *  halves are one build). */
     TORIRSMAPED_BUILD_CLIENT_CACHE = 2,
     /** Workbench 6.6 (design section 9: Check runs on the server pump as a
      *  BUILD job): `make -C src maped-script-check
@@ -128,8 +129,7 @@ enum ToriRSMapEdBuildWhat
      *  number no runner ever offered. */
     TORIRSMAPED_BUILD_CHECK = 3,
     /* 4: RESERVED, never reuse (the interface editor's CS2 compile until 2026-11-09; older windows still send it). */
-    /** `make -C src maped-run-build`: the same pair, RUN's own build
-     *  (src/maped/live-editor.mk). One job, one FACT_BUILD_* stream, its
+    /** The same build, RUN's own. One job, one FACT_BUILD_* stream, its
      *  units and the client archives it wrote. */
     TORIRSMAPED_BUILD_RUN = 5,
     /* 16..: the quest board's jobs (workbench 6.7; src/maped/shop-quest.mk).
@@ -142,7 +142,7 @@ enum ToriRSMapEdBuildWhat
      *  --no-build, then gate.py <id>, whose verdict lands in
      *  build/maped_quest_board/<id>.gate (the board reads it). */
     TORIRSMAPED_BUILD_QUEST_GATE = 17,
-    /** Publish (a session with a development store): `torirspack materialize
+    /** Publish: `torirspack materialize
      *  --session <live> --generation <the world's> --out
      *  <live>/publish/<generation>`, the ordinary packed pair of the
      *  generation the world runs -- byte for byte what a from-nothing build
@@ -191,17 +191,17 @@ enum ToriRSMapEdBuildWhat
  *   - A job for everything that absorbed a scripts-only request still owes
  *     it its scripts: when it ends in restart needed, or fails outside the
  *     scripts, a scripts-only job is queued next for that request's origin.
- *   - A job can be cancelled while it waits or until its pair is built (its
- *     generation folder is removed); after that it completes.
+ *   - A job can be cancelled while it waits or until its generation is
+ *     published (the service stops before it publishes); after that it
+ *     completes.
  *   - Every state goes to every window and to the asker.
  *
  * The scopes:
- *   EVERYTHING  save every dirty document, build the pair, reload, play.
+ *   EVERYTHING  save every dirty document, build the world's next
+ *               generation, reload, play.
  *   SCRIPTS     save the dirty rs2 documents only, then the same build and
- *               reload as everything: a world's pair build that follows the
- *               running generation after script edits alone relinks its
- *               client cache and recompiles the scripts (torirspack
- *               --previous-*: seconds). It never carries
+ *               reload as everything, the service asked for scripts only
+ *               (DEVSTORE_SCOPE_SCRIPTS: seconds). It never carries
  *               a map, spawn, record or interface edit: when such an edit was
  *               saved since the last Submit of everything (or one is built but
  *               not running: a restart is owed), the job does not run -- for
@@ -402,14 +402,11 @@ enum
  * live server runs. Everything a build writes lands under `live_dir`, which
  * must not be inside `content_dir` (ToriRSMapEd_SetupValid):
  *
- *   <live_dir>/devstore        an editor session's builds: gen/<n>/{client,
- *                              server} per Submit, published by the build
- *                              service (src/devstore/devstore.h), its state
- *                              and compiled scripts in state/
- *   <live_dir>/pair/<n>        over a bare tree (--live-dir, no session: the
- *                              web profiles, test-live-editor) each build's
- *                              pair, client/ and server/, its state beside
- *                              them, and <live_dir>/scripts its scripts
+ *   <live_dir>/devstore        the world's builds, an editor session's and
+ *                              a bare tree's (--live-dir) alike: gen/<n>/
+ *                              {client,server} per Submit, published by the
+ *                              build service (src/devstore/devstore.h), its
+ *                              state and compiled scripts in state/
  *   <live_dir>/saves           the launched server's saves and accounts
  *                              (TORIRSSERVER_SAVES), the play account's too
  *   <live_dir>/play            the play client's manifest, cache and prefs
@@ -508,29 +505,16 @@ struct ToriRSMapEdBuildJob
     /** The argument: a quest kind's quest (ToriRSMapEd_BuildArgValid); ""
      *  for the other kinds. */
     char quest[64];
-    /** A world's pair build (packs, client cache or RUN on a world): the
-     *  generation it writes, `<live>/devstore/gen/<n>/` in an editor session,
-     *  `<live>/pair/<n>/` over a bare tree (torirs_maped_live.h); 0 for every
-     *  other build. */
+    /** A world's build (packs, client cache or RUN): the generation the
+     *  session's build service is expected to publish,
+     *  `<live>/devstore/gen/<n>/` (torirs_maped_live.h). Publish: the
+     *  generation to materialize. 0 for every other build. */
     uint32_t pair_generation;
-    /** The last good generation the build follows (torirspack build
-     *  --previous-*: it reads that pair and never changes it); 0 none. */
+    /** The generation the build follows (the store's current); 0 none. */
     uint32_t pair_previous;
-    /** 1 when this server's builds already built the tools for the session
-     *  (`make maped-world-pair` ran its maped-world-tools step): a world's
-     *  pair build is then `torirspack submit` itself (torirspack_submit.h),
-     *  with no make, its parse and its tools' sub-make (~7 s of a one-script
-     *  Submit on Windows, 2026-12-13). The runner sets it; 0 from a caller. */
-    int tools_built;
     /** A world's build: the content files changed since the current
-     *  generation (torirs_maped_watch_set.h), NULL outside a writable
-     *  session. */
+     *  generation (torirs_maped_watch_set.h), NULL on a read-only tree. */
     const struct ToriRSMapEdChangeList* changes;
-    /** A world's build in a session that keeps a development store
-     *  (src/devstore/devstore.h): the build is a request to the session's
-     *  build service, `pair_generation` the generation it is expected to
-     *  publish. */
-    int store;
     /** A Submit of scripts only (DEVSTORE_SCOPE_SCRIPTS). */
     int scripts_only;
 };
@@ -602,19 +586,20 @@ struct ToriRSMapEdBuildCommand
 };
 
 /**
- * The pair a session builds and runs (src/maped/live-editor.mk
- * maped-world-pair): its pack revconfig's own name -- a world (torirs), a
- * labelled revision (osrs243, osrs1) -- or, for a session that named no pack
- * revconfig, the tree's revision (`setup->rev`, osrs243). Every session has
- * one: there is no other way a session's client or server is built.
+ * The world a session builds and runs (`torirspack serve --world`): its pack
+ * revconfig's own name -- a world (torirs), a labelled revision (osrs243,
+ * osrs1) -- or, for a session that named no pack revconfig, the tree's
+ * revision (`setup->rev`, osrs243). Every session has one: there is no other
+ * way a session's client or server is built.
  */
 const char*
 ToriRSMapEd_PairName(const struct ToriRSMapEdSessionSetup* setup);
 
 /**
- * The command a job runs on `setup` -- the ONE place the make line is spelled,
+ * The command a job runs on `setup` -- the ONE place its line is spelled,
  * used by the native runner to spawn and by the test runner to record.
- * Returns 0 for a `what` no command exists for.
+ * Returns 0 for a world's build (a request to the build service, not a
+ * command) and for a `what` no command exists for.
  */
 int
 ToriRSMapEd_BuildCommand(
@@ -630,14 +615,15 @@ ToriRSMapEd_BuildCommandFormat(
     char* out,
     size_t out_size);
 
-/** Feed `<pair>/client/client.changed` text (torirspack) to sink->archive,
- *  one `archive <table> <archive> <type>` row each. Returns the row count, or
- *  -1 for text that is not that file. */
+/** A world's build (job->pair_generation > 0) as one line, what the test
+ *  runner records: "build service: generation <n>[ following <p>],
+ *  everything|scripts[, catch-up], <k> changed[: <path> ...]". Returns its
+ *  length. */
 int
-ToriRSMapEd_BuildParseChanged(
-    const char* text,
-    size_t length,
-    const struct ToriRSMapEdBuildSink* sink);
+ToriRSMapEd_BuildRequestFormat(
+    const struct ToriRSMapEdBuildJob* job,
+    char* out,
+    size_t out_size);
 
 /**
  * The line of a failed build's output that says why, out of its last
@@ -679,12 +665,13 @@ void
 ToriRSMapEd_SetSpawner(const struct LaunchSessions_Spawner* spawner);
 
 /**
- * The native runner: starts ToriRSMapEd_BuildCommand's command through the
- * spawner with stdout and stderr in `<live_dir>/logs/build.log`, and reads
- * that log line by line as it grows. A client build reports the pair's
- * `client/client.changed` archives plus the squares' map archives once it
- * succeeds. Returns 0 with no spawner set (the web,
- * or a host that set none), binding nothing.
+ * The native runner: a world's build is one request to the session's build
+ * service (started at the first, kept between them; its answer said as the
+ * build's last lines); any other job starts ToriRSMapEd_BuildCommand's
+ * command through the spawner with stdout and stderr in
+ * `<live_dir>/logs/build.log`, and reads that log line by line as it grows.
+ * Returns 0 with no spawner set (the web, or a host that set none), binding
+ * nothing.
  */
 int
 ToriRSMapEd_BuildRunnerNative(
@@ -711,10 +698,14 @@ enum
 };
 
 /**
- * The test runner. Never spawns anything: `start` formats the command the
- * native runner WOULD run (ToriRSMapEd_BuildCommand on `setup`) into
- * `commands`, and the job then answers from `scripts[what]`. Host-owned
- * (free_ NULL); it must outlive the server it is bound to.
+ * The test runner. Never spawns anything: `start` records what the native
+ * runner WOULD do into `commands` -- a world's build request
+ * (ToriRSMapEd_BuildRequestFormat), or the command (ToriRSMapEd_BuildCommand
+ * on `setup`) -- and the job then answers from `scripts[what]`. A world's
+ * build that answers OK publishes as the service does: `setup.live_dir`'s
+ * devstore/gen/<n>/{client,server} (empty) and devstore/current -- unless a
+ * script line says "maped-world-pair: no change". Host-owned (free_ NULL);
+ * it must outlive the server it is bound to.
  */
 struct ToriRSMapEdBuildMock
 {
@@ -729,6 +720,8 @@ struct ToriRSMapEdBuildMock
     /* the job in flight */
     int running;
     uint32_t what;
+    /** A world's build: the generation it publishes when it answers OK. */
+    uint32_t generation;
     int polls;
     int cancelled;
 };

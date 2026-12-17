@@ -212,11 +212,14 @@ What a reload may rely on, and (after each point) how it is implemented.
 There are two kinds of server, and a reload reaches each its own way:
 
 - **An editor session's game server** boots from a pair: a server cache and a
-  client cache the session builds into `build/sessions/<world>[@<hash>]/pair/<n>/server`
-  and `.../client` (`TORIRSSERVER_SERVER_CACHE`; docs/MAPED_SESSIONS.md). A
+  client cache, generation n of the session's development store,
+  `build/sessions/<world>[@<hash>]/devstore/gen/<n>/server` and `.../client`
+  (`TORIRSSERVER_SERVER_CACHE`; docs/MAPED_SESSIONS.md; a bare tree's editor
+  server with `--live-dir` the same under `<live>/devstore/gen/<n>/`). A
   Submit's RUN (torirsmaped `jobs_*`, `src/torirsmaped/torirs_maped_live.c`
-  `jobs_run_reload`) builds generation n+1 and sends one CTL_RELOAD naming the
-  new pair. The server re-reads that pair whole, under its locks, diffs it
+  `jobs_run_reload`) has the session's build service publish generation n+1
+  and sends one CTL_RELOAD naming the new pair (a Submit that changed nothing
+  publishes none and sends no reload). The server re-reads that pair whole, under its locks, diffs it
   against the running one and applies what changed all or nothing at a tick
   boundary, or answers RESTART_NEEDED and applies nothing
   (`src/torirsserver/torirs_server_servcache_reload.c`; docs/PACK_REVCONFIG.md,

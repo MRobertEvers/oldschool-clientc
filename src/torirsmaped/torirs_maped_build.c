@@ -237,9 +237,9 @@ struct ToriRSMapEdJobs
      *  session is not launched on what it left until that build passes. */
     uint32_t build_failed_what;
 
-    /* ---- a world's pair generations (torirs_maped_live.h, jobs_pair_*) ---- */
+    /* ---- a world's generations (torirs_maped_live.h, jobs_pair_*) ---- */
     /** The generations read (once per session, on first use): the store's
-     *  devstore/current, or over a bare tree <live>/pair/generations.ini. */
+     *  devstore/current. */
     int pair_loaded;
     /** The last generation number given out: the next build's is one more. */
     uint32_t pair_last;
@@ -250,7 +250,7 @@ struct ToriRSMapEdJobs
     /** The generation the build in flight writes (0 none). */
     uint32_t pair_building;
     /** The build in flight said nothing any step reads moved since the
-     *  generation it follows (`torirspack submit`'s "no change"): it
+     *  generation it follows (the build service's "no change"): it
      *  published nothing, and nothing is reloaded. */
     int build_no_change;
     /** The changed set a world's build took (torirs_maped_watch_set.h):
@@ -258,9 +258,6 @@ struct ToriRSMapEdJobs
      *  fails, so nothing saved is ever dropped from the next build. */
     struct ToriRSMapEdChangeList build_changes;
     int build_changes_taken;
-    /** The session keeps a development store (its world's generations are
-     *  <live>/devstore/gen/<n>/, built by the session's build service). */
-    int store;
     /** The Submit in flight is of scripts only. */
     int run_scripts_only;
     /** The store's verifier on the generation the world runs (or the newest
@@ -290,10 +287,6 @@ struct ToriRSMapEdJobs
     uint32_t pair_launching;
     /** The generation the reload in flight names. */
     uint32_t pair_reloading;
-    /** Folders the last sweep could not delete (Windows: still in use), and
-     *  when it ran (jobs_now_ms): the next one is tried a little later. */
-    int pair_garbage;
-    int64_t pair_swept_ms;
 
     /* ---- RUN ---- */
     uint32_t run_step;
@@ -763,9 +756,6 @@ ToriRSMapEd_BuildCommand(
     assert(job);
     assert(out);
 
-    int const packs = job->what == TORIRSMAPED_BUILD_PACKS || job->what == TORIRSMAPED_BUILD_RUN;
-    int const client = job->what == TORIRSMAPED_BUILD_CLIENT_CACHE || job->what == TORIRSMAPED_BUILD_RUN;
-
     memset(out, 0, sizeof(*out));
     if( ToriRSMapEd_BuildWhatTakesQuest(job->what) )
     {
@@ -811,8 +801,8 @@ ToriRSMapEd_BuildCommand(
     }
     if( job->what == TORIRSMAPED_BUILD_PUBLISH )
     {
-        /* The generation the world runs, materialized beside the store; only
-         * a store session has one (the runner names it in pair_generation). */
+        /* The generation the world runs, materialized beside the store (the
+         * runner names it in pair_generation; none while nothing built). */
         char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
         char number[16];
 #ifdef _WIN32
@@ -820,7 +810,7 @@ ToriRSMapEd_BuildCommand(
 #else
         const char* const exe = "";
 #endif
-        if( !job->store || job->pair_generation == 0 )
+        if( job->pair_generation == 0 )
             return 0;
         snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", setup->repo_root,
             setup->obj_base[0] ? setup->obj_base : "build", exe);
@@ -835,96 +825,12 @@ ToriRSMapEd_BuildCommand(
         build_arg(out, "%s/publish/%s", setup->live_dir, number);
         return 1;
     }
-    /* Any other number has no command: one this server never knew, and the
-     * reserved 4 (torirs_maped_build.h). Both runners answer UNSUPPORTED. */
-    if( !packs && !client )
-        return 0;
-
-    /* Every session builds its revconfig's pair (src/maped/live-editor.mk
-     * maped-world-pair): a world's, a labelled revision's, or the tree's own
-     * revision's for a session that named no pack revconfig
-     * (ToriRSMapEd_PairName), into a folder of its own, the job's
-     * generation, its build state inside it (torirs_maped_live.c boots and
-     * reloads it), following the last good generation when there is one --
-     * and the session's first generation the repository's seed of the same
-     * pair when it is whole (torirspack submit --seed). */
-    assert(job->pair_generation > 0);
-
-    /* After the session's first build: the Submit driver that `make
-     * maped-world-pair` runs after its tools step, run directly from the
-     * session's object folder. Its failures read as the recipe's did
-     * ("maped-world-pair: ...", the tools' own lines). */
-    if( job->tools_built && setup->obj_base[0] )
-    {
-        char tool[TORIRSMAPED_SETUP_PATH_MAX + 64];
-        char generation[16];
-#ifdef _WIN32
-        const char* const exe = ".exe";
-#else
-        const char* const exe = "";
-#endif
-        snprintf(tool, sizeof(tool), "%s/src/%s_opt/torirspack%s", setup->repo_root, setup->obj_base, exe);
-        build_arg(out, "%s%s", tool, "");
-        build_arg(out, "submit%s%s", "", "");
-        build_arg(out, "--content%s%s", "", "");
-        build_arg(out, "%s%s", setup->content_dir, "");
-        build_arg(out, "--world%s%s", "", "");
-        build_arg(out, "%s%s", ToriRSMapEd_PairName(setup), "");
-        snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
-        build_arg(out, "--pair-out%s%s", "", "");
-        build_arg(out, "%s/pair/%s", setup->live_dir, generation);
-        if( job->pair_previous > 0 )
-        {
-            snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
-            build_arg(out, "--pair-previous%s%s", "", "");
-            build_arg(out, "%s/pair/%s", setup->live_dir, generation);
-        }
-        build_arg(out, "--seed%s%s", "", "");
-        build_arg(out, "%s/build/servcache/%s", setup->repo_root, ToriRSMapEd_PairName(setup));
-        build_arg(out, "--repo%s%s", "", "");
-        build_arg(out, "%s%s", setup->repo_root, "");
-        /* make's TORIRSSERVER_CACHE_BASE: the revision's cache in the
-         * repository. */
-        build_arg(out, "--cache-base%s%s", "", "");
-        build_arg(out, "%s/cache.%s", setup->repo_root, setup->rev);
-        snprintf(tool, sizeof(tool), "%s/src/%s_opt/sscompile%s", setup->repo_root, setup->obj_base, exe);
-        build_arg(out, "--sscompile%s%s", "", "");
-        build_arg(out, "%s%s", tool, "");
-        return 1;
-    }
-
-    build_arg(out, "%s%s", setup->make[0] ? setup->make : "make", "");
-    build_arg(out, "-C%s%s", "", "");
-    build_arg(out, "%s/src%s", setup->repo_root, "");
-    build_arg(out, "--no-print-directory%s%s", "", "");
-    /* src/maped/live-editor.mk: BUILD packs, BUILD client cache and RUN are
-     * the one pair (maped-world-pair), the tools built first. */
-    if( job->what == TORIRSMAPED_BUILD_PACKS )
-        build_arg(out, "maped-live-packs%s%s", "", "");
-    else if( job->what == TORIRSMAPED_BUILD_CLIENT_CACHE )
-        build_arg(out, "maped-client-cache%s%s", "", "");
-    else
-        build_arg(out, "maped-run-build%s%s", "", "");
-    build_arg(out, "TORIRSSERVER_CONTENT_DIR=%s%s", setup->content_dir, "");
-    /* The session's own object folder: its tools, not the makefile's default. */
-    if( setup->obj_base[0] )
-        build_arg(out, "PLATFORM_OBJ_BASE=%s%s", setup->obj_base, "");
-    build_arg(out, "MAPED_PACK_REVCONFIG=%s%s", ToriRSMapEd_PairName(setup), "");
-    build_arg(out, "TORIRSSERVER_CACHE_BASE=%s/cache.%s", setup->repo_root, setup->rev);
-    {
-        char generation[16];
-        snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_generation);
-        build_arg(out, "MAPED_PAIR_OUT=%s/pair/%s", setup->live_dir, generation);
-        if( job->pair_previous > 0 )
-        {
-            snprintf(generation, sizeof(generation), "%u", (unsigned)job->pair_previous);
-            build_arg(out, "MAPED_PAIR_PREVIOUS=%s/pair/%s", setup->live_dir, generation);
-        }
-    }
-    /* Nothing of the object directory is compiled by these targets: the
-     * verifier's half second per make is not owed (src/makefile). */
-    build_arg(out, "OBJVERIFY_SKIP=1%s%s", "", "");
-    return 1;
+    /* A world's build (BUILD packs, BUILD client cache, RUN) is no command:
+     * it is a request to the session's build service (the native runner
+     * sends it, the test runner records it: ToriRSMapEd_BuildRequestFormat).
+     * Any other number has none either: one this server never knew, and the
+     * reserved 4 (torirs_maped_build.h); both runners answer UNSUPPORTED. */
+    return 0;
 }
 
 int
@@ -981,41 +887,30 @@ ToriRSMapEd_BuildCommandFormat(
 }
 
 int
-ToriRSMapEd_BuildParseChanged(
-    const char* text,
-    size_t length,
-    const struct ToriRSMapEdBuildSink* sink)
+ToriRSMapEd_BuildRequestFormat(
+    const struct ToriRSMapEdBuildJob* job,
+    char* out,
+    size_t out_size)
 {
-    size_t at = 0;
-    int rows = 0;
+    size_t at;
 
-    assert(text || length == 0);
-    assert(sink);
+    assert(job);
+    assert(out);
+    assert(out_size > 0);
+    assert(job->pair_generation > 0);
 
-    while( at < length )
-    {
-        char line[256];
-        size_t end = at;
-        unsigned table;
-        unsigned archive;
-        char type[64];
-
-        while( end < length && text[end] != '\n' )
-            end++;
-        if( end - at >= sizeof(line) )
-            return -1;
-        memcpy(line, text + at, end - at);
-        line[end - at] = '\0';
-        at = end + 1;
-        if( !line[0] )
-            continue;
-        if( sscanf(line, "archive %u %u %63s", &table, &archive, type) != 3 )
-            return -1;
-        if( sink->archive )
-            sink->archive(sink->user, (uint32_t)table, (uint32_t)archive);
-        rows++;
-    }
-    return rows;
+    at = (size_t)snprintf(out, out_size, "build service: generation %u", (unsigned)job->pair_generation);
+    if( job->pair_previous > 0 && at < out_size )
+        at += (size_t)snprintf(out + at, out_size - at, " following %u", (unsigned)job->pair_previous);
+    if( at < out_size )
+        at += (size_t)snprintf(out + at, out_size - at, ", %s", job->scripts_only ? "scripts" : "everything");
+    if( job->changes && job->changes->catch_up && at < out_size )
+        at += (size_t)snprintf(out + at, out_size - at, ", catch-up");
+    if( at < out_size )
+        at += (size_t)snprintf(out + at, out_size - at, ", %d changed", job->changes ? job->changes->count : 0);
+    for( int i = 0; job->changes && i < job->changes->count && at < out_size; i++ )
+        at += (size_t)snprintf(out + at, out_size - at, "%s%s", i ? " " : ": ", job->changes->paths[i]);
+    return (int)(at < out_size ? at : out_size - 1);
 }
 
 /** `needle` in `text`, ignoring ASCII case. */
@@ -1491,8 +1386,7 @@ struct build_native
 {
     struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildJob job;
-    int32_t squares[2 * TORIRSMAPED_BUILD_SQUARES_MAX];
-    /** The job's make, while it runs. */
+    /** The job's command (Check, the quest board's, Publish), while it runs. */
     struct jobs_process process;
     /** Its output, <live>/logs/build.log: the child writes it, each poll reads
      *  on from where the last stopped (no pipe: one path on every platform). */
@@ -1506,12 +1400,7 @@ struct build_native
     char* path_env;
     char partial[TORIRSMAPED_BUILD_LINE_MAX];
     size_t partial_length;
-    /** The session's tools are built: a `make maped-world-pair` of this
-     *  server got past its maped-world-tools step (the recipe's driver
-     *  spoke, "maped-world-pair: ..."). Later world builds run the driver
-     *  without make (ToriRSMapEdBuildJob.tools_built). */
-    int tools_built;
-    /** The session's build service (a store session's world builds), started
+    /** The session's build service (its world's builds), started
      *  at its first, kept between them; and the request in flight. */
     struct build_service* service;
     int service_mode;
@@ -1657,7 +1546,7 @@ build_native_service_send(struct build_native* native)
     return EDITOR_HOST_OK;
 }
 
-/** A world's build in a store session: one request to the build service
+/** A world's build: one request to the session's build service
  *  (devstore.h): the changed files, the catch-up when owed, the scope. */
 static enum EditorHost_Status
 build_native_service_start(
@@ -1923,20 +1812,14 @@ build_native_start(
     assert(job);
     assert(!native->running);
 
-    if( job->store && job->pair_generation > 0 && job->what != TORIRSMAPED_BUILD_PUBLISH )
+    if( job->pair_generation > 0 && job->what != TORIRSMAPED_BUILD_PUBLISH )
         return build_native_service_start(native, job);
-    {
-        struct ToriRSMapEdBuildJob direct = *job;
-        direct.tools_built = native->tools_built;
-        if( !ToriRSMapEd_BuildCommand(&native->setup, &direct, &command) )
-            return EDITOR_HOST_UNSUPPORTED;
-    }
+    if( !ToriRSMapEd_BuildCommand(&native->setup, job, &command) )
+        return EDITOR_HOST_UNSUPPORTED;
     native->job = *job;
-    native->job.square_count =
-        job->square_count < TORIRSMAPED_BUILD_SQUARES_MAX ? job->square_count : TORIRSMAPED_BUILD_SQUARES_MAX;
-    if( native->job.square_count > 0 )
-        memcpy(native->squares, job->squares, (size_t)native->job.square_count * 2 * sizeof(int32_t));
-    native->job.squares = native->squares;
+    native->job.squares = NULL;
+    native->job.square_count = 0;
+    native->job.changes = NULL;
 
     jobs_mkdir(native->setup.live_dir);
     snprintf(logs, sizeof(logs), "%s/logs", native->setup.live_dir);
@@ -1964,13 +1847,10 @@ build_native_start(
 
 static void
 build_native_line(
-    struct build_native* native,
     const struct ToriRSMapEdBuildSink* sink,
     const char* line)
 {
     char unit[512];
-    if( strncmp(line, "maped-world-pair: ", 18) == 0 && native->job.pair_generation > 0 )
-        native->tools_built = 1;
     if( sink->line )
         sink->line(sink->user, line);
     if( sink->unit && ToriRSMapEd_BuildLineUnit(line, unit, sizeof(unit)) )
@@ -2017,7 +1897,7 @@ build_native_poll(
                     native->partial[native->partial_length] = '\0';
                     if( native->partial_length > 0 && native->partial[native->partial_length - 1] == '\r' )
                         native->partial[native->partial_length - 1] = '\0';
-                    build_native_line(native, sink, native->partial);
+                    build_native_line(sink, native->partial);
                     native->partial_length = 0;
                 }
                 else if( native->partial_length + 1 < sizeof(native->partial) )
@@ -2038,7 +1918,7 @@ build_native_poll(
     if( native->partial_length > 0 )
     {
         native->partial[native->partial_length] = '\0';
-        build_native_line(native, sink, native->partial);
+        build_native_line(sink, native->partial);
         native->partial_length = 0;
     }
     native->running = 0;
@@ -2046,29 +1926,6 @@ build_native_poll(
     {
         *out_status = EDITOR_HOST_BAKE_FAILED;
         return 0;
-    }
-    if( native->job.what == TORIRSMAPED_BUILD_CLIENT_CACHE || native->job.what == TORIRSMAPED_BUILD_RUN )
-    {
-        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-        FILE* file;
-        snprintf(path, sizeof(path), "%s/pair/%u/client/client.changed", native->setup.live_dir,
-            (unsigned)native->job.pair_generation);
-        file = fopen(path, "rb");
-        if( file )
-        {
-            char text[65536];
-            size_t length = fread(text, 1, sizeof(text), file);
-            fclose(file);
-            if( ToriRSMapEd_BuildParseChanged(text, length, sink) < 0 )
-                TORIRS_ERR("torirsmaped: %s is not a client.changed file\n", path);
-        }
-        for( int i = 0; i < native->job.square_count && sink->archive; i++ )
-        {
-            int const x = native->squares[2 * i];
-            int const z = native->squares[2 * i + 1];
-            if( x >= 0 && x <= 255 && z >= 0 && z <= 255 )
-                sink->archive(sink->user, 5u, (uint32_t)((x << 8) | z));
-        }
     }
     *out_status = EDITOR_HOST_OK;
     return 0;
@@ -2168,12 +2025,17 @@ build_mock_start(
     assert(job);
     assert(!mock->running);
 
-    if( !ToriRSMapEd_BuildCommand(&mock->setup, job, &command) )
-        return EDITOR_HOST_UNSUPPORTED;
     slot = mock->command_count < TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX
                ? mock->command_count
                : TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX - 1;
-    ToriRSMapEd_BuildCommandFormat(&command, mock->commands[slot], sizeof(mock->commands[slot]));
+    /* A world's build is the build service's request, as the native runner
+     * would send it; any other is its command. */
+    if( job->pair_generation > 0 && job->what != TORIRSMAPED_BUILD_PUBLISH )
+        ToriRSMapEd_BuildRequestFormat(job, mock->commands[slot], sizeof(mock->commands[slot]));
+    else if( ToriRSMapEd_BuildCommand(&mock->setup, job, &command) )
+        ToriRSMapEd_BuildCommandFormat(&command, mock->commands[slot], sizeof(mock->commands[slot]));
+    else
+        return EDITOR_HOST_UNSUPPORTED;
     mock->command_whats[slot] = (uint32_t)job->what;
     mock->command_squares[slot][0] = '\0';
     for( int i = 0; i < job->square_count; i++ )
@@ -2186,8 +2048,41 @@ build_mock_start(
         mock->command_count++;
     mock->running = 1;
     mock->what = (uint32_t)job->what;
+    mock->generation = job->what != TORIRSMAPED_BUILD_PUBLISH ? job->pair_generation : 0;
     mock->polls = 0;
     return EDITOR_HOST_OK;
+}
+
+static int jobs_make_parents(const char* path);
+
+/** What the build service leaves when it publishes `generation`: its
+ *  folder's two halves and `current` naming it (src/devstore/devstore.h).
+ *  The halves hold no cache: nothing the mock's callers run reads one. */
+static void
+build_mock_publish(
+    const struct ToriRSMapEdBuildMock* mock,
+    uint32_t generation)
+{
+    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 72];
+    FILE* file;
+
+    for( int half = 0; half < 2; half++ )
+    {
+        DevStore_HalfDir(mock->setup.live_dir, generation, half ? DEVSTORE_HALF_SERVER : DEVSTORE_HALF_CLIENT, path,
+            sizeof(path) - 8);
+        strcat(path, "/.made");
+        if( jobs_make_parents(path) && (file = fopen(path, "wb")) != NULL )
+            fclose(file);
+    }
+    snprintf(path, sizeof(path), "%s/%s/%s", mock->setup.live_dir, DEVSTORE_DIR, DEVSTORE_CURRENT_FILE);
+    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
+    file = fopen(temporary, "wb");
+    assert(file);
+    fprintf(file, "%u\n", (unsigned)generation);
+    fclose(file);
+    if( build_replace_file(temporary, path) != 0 )
+        TORIRS_ERR("torirsmaped: mock runner: cannot write %s\n", path);
 }
 
 static int
@@ -2222,6 +2117,16 @@ build_mock_poll(
         sink->archive(sink->user, script->archives[2 * i], script->archives[2 * i + 1]);
     mock->running = 0;
     *out_status = script->status;
+    /* A world's good build publishes, as the service does -- unless it
+     * answered that nothing changed. */
+    if( mock->generation > 0 && script->status == EDITOR_HOST_OK )
+    {
+        int no_change = 0;
+        for( int i = 0; i < script->line_count; i++ )
+            no_change |= strncmp(script->lines[i], "maped-world-pair: no change", 27) == 0;
+        if( !no_change )
+            build_mock_publish(mock, mock->generation);
+    }
     return 0;
 }
 
@@ -2468,14 +2373,6 @@ ToriRSMapEd_BindSetup(
     }
     maped->jobs->setup = *setup;
     maped->jobs->have_setup = 1;
-    /* The development store: every session's world keeps one
-     * (ToriRSMapEd_SessionAttach). A live dir outside a session (the live e2e
-     * harness, test-live-editor's mocks) asks for it with
-     * TORIRSMAPED_DEVSTORE=1 until those move onto it too. */
-    {
-        const char* store = getenv("TORIRSMAPED_DEVSTORE");
-        maped->jobs->store = store && store[0] == '1';
-    }
     /* A restart owed is the last session's build's: a launch of this one does
      * not boot it. */
     maped->jobs->restart_owed = 0;
@@ -2486,7 +2383,6 @@ ToriRSMapEd_BindSetup(
     maped->jobs->pair_last = maped->jobs->pair_built = 0;
     maped->jobs->pair_running = maped->jobs->pair_building = 0;
     maped->jobs->pair_launching = maped->jobs->pair_reloading = 0;
-    maped->jobs->pair_garbage = 0;
     /* The last session's unbuilt squares are in its own file already. */
     maped->jobs->unbuilt_square_count = 0;
     jobs_unbuilt_read(maped->jobs);
@@ -2716,7 +2612,7 @@ jobs_build_sink_line(
      * published, and the files a scripts-only build left for a later one. */
     {
         unsigned generation;
-        if( jobs->store && sscanf(line, "maped-world-pair: generation %u published", &generation) == 1
+        if( sscanf(line, "maped-world-pair: generation %u published", &generation) == 1
             && generation > 0 )
             jobs->pair_building = generation;
         if( strncmp(line, "maped-world-pair: unbuilt ", 26) == 0 && maped->changes )
@@ -2882,39 +2778,19 @@ jobs_build_prepare(
     return EDITOR_HOST_OK;
 }
 
-/* ---- a world's pair generations ---------------------------------------------
+/* ---- a world's generations ----------------------------------------------------
  *
- * An editor session keeps its world in a development store (jobs->store:
- * <live>/devstore/gen/<n>/, numbered and pruned by the store itself; the
- * functions below then only name its folders). The rest of this is a server
- * over a bare tree with a --live-dir (the web profiles, test-live-editor):
- *
- * Every build of a world's pair writes a folder of its own, <live>/pair/<n>/
- * {client,server}, n one more than the last given out (torirs_maped_live.h):
- * a cache cannot be replaced under a running server on Windows, so no build
- * writes where the running world reads. The build state stays beside them
- * (<live>/pair/pack.state), so a generation costs what a rebuild in place
- * cost. Kept: the generation the game server runs and the newest that built
- * (what a launch boots). Every other folder -- older builds, a failed or
- * cancelled build's, and the single-folder layout's <live>/pair/server from
- * before generations -- is deleted once nothing holds it; a folder Windows
- * says is in use is tried again later, and never fails a RUN.
- *
- * A published pair folder is never modified, only deleted: a build that
- * follows another may hard-link the previous generation's unchanged files
- * into its own folder (torirspack --previous-*), so the delete is a plain
- * unlink of the folder's own entries (jobs_empty_dir: never a truncate or a
- * rewrite in place, never a link followed out of the folder), which leaves
- * a file another generation shares intact. The game server holding nothing
- * of a deleted generation (maped-live-e2e, /proc/<pid>/fd) still holds.
- *
- * NOT SAFE: two editor servers on one live dir give out the same numbers. */
+ * Every editor server keeps its world in a development store
+ * (src/devstore/devstore.h): <live>/devstore/gen/<n>/{client,server},
+ * written by the session's build service, numbered and pruned by the store
+ * itself (never at or above the floor this server gives the service: the
+ * generation the game server runs). The functions below only name its
+ * folders and follow its numbers: what a launch boots (the newest
+ * published), what the build in flight is expected to publish, what the
+ * game server runs. */
 
-#define JOBS_PAIR_FILE "pair/generations.ini"
-
-static int64_t jobs_now_ms(void);
-
-/** <live>/pair/<generation>, or its `half` ("client", "server") when given. */
+/** <live>/devstore/gen/<generation>, or its `half` ("client", "server") when
+ *  given. */
 static void
 jobs_pair_path(
     const struct ToriRSMapEdJobs* jobs,
@@ -2924,287 +2800,41 @@ jobs_pair_path(
     size_t out_size)
 {
     assert(generation > 0);
-    if( jobs->store )
-    {
-        /* <live>/devstore/gen/<n>[/client|/server]: the store's names. */
-        if( half )
-            DevStore_HalfDir(jobs->setup.live_dir, generation,
-                strcmp(half, "server") == 0 ? DEVSTORE_HALF_SERVER : DEVSTORE_HALF_CLIENT, out, out_size);
-        else
-            DevStore_GenDir(jobs->setup.live_dir, generation, out, out_size);
-        return;
-    }
     if( half )
-        snprintf(out, out_size, "%s/pair/%u/%s", jobs->setup.live_dir, (unsigned)generation, half);
+        DevStore_HalfDir(jobs->setup.live_dir, generation,
+            strcmp(half, "server") == 0 ? DEVSTORE_HALF_SERVER : DEVSTORE_HALF_CLIENT, out, out_size);
     else
-        snprintf(out, out_size, "%s/pair/%u", jobs->setup.live_dir, (unsigned)generation);
+        DevStore_GenDir(jobs->setup.live_dir, generation, out, out_size);
 }
 
-/** The generation a folder name is (digits only), or 0 when it is none. */
-static uint32_t
-jobs_pair_number(const char* text)
-{
-    unsigned long value = 0;
-    if( !text[0] )
-        return 0;
-    for( const char* c = text; *c; c++ )
-    {
-        if( *c < '0' || *c > '9' || value > 100000000ul )
-            return 0;
-        value = value * 10 + (unsigned long)(*c - '0');
-    }
-    return (uint32_t)value;
-}
-
-static void
-jobs_pair_save(struct ToriRSMapEdJobs* jobs)
-{
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-    char temporary[TORIRSMAPED_SETUP_PATH_MAX + 72];
-    FILE* file;
-    int ok = 1;
-
-    /* The store numbers its generations itself (devstore/current). */
-    if( jobs->store )
-        return;
-
-    snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
-    if( !jobs_make_parents(path) )
-        return;
-    jobs_mkdir(path);
-    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->setup.live_dir);
-    snprintf(temporary, sizeof(temporary), "%s.tmp", path);
-    file = fopen(temporary, "wb");
-    if( !file )
-    {
-        TORIRS_ERR("torirsmaped: cannot write %s\n", temporary);
-        return;
-    }
-    if( fprintf(file, "; The world's pair generations of this session (torirsmaped/torirs_maped_build.c):\n"
-                      "; each build writes pair/<n>/; the next is last + 1; a launch boots built.\n"
-                      "last = %u\nbuilt = %u\n",
-            (unsigned)jobs->pair_last, (unsigned)jobs->pair_built)
-        < 0 )
-        ok = 0;
-    if( fclose(file) != 0 )
-        ok = 0;
-    if( !ok || build_replace_file(temporary, path) != 0 )
-        TORIRS_ERR("torirsmaped: cannot write %s\n", path);
-}
-
-/** The session's generations, once: the file's numbers, the numbering carried
- *  on past any folder a build left (a crash before the file was written),
- *  and `built` only while its folder holds both halves. */
+/** The session's generations, once: the store's newest published one is
+ *  what a launch boots. */
 static void
 jobs_pair_load(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-    char line[256];
-    FILE* file;
-
     if( jobs->pair_loaded || !jobs->have_setup )
         return;
     jobs->pair_loaded = 1;
-    if( jobs->store )
-    {
-        /* The store's newest published generation is what a launch boots. */
-        jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->setup.live_dir);
-        if( jobs->pair_built > 0 )
-            TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->setup.live_dir, DEVSTORE_DIR,
-                (unsigned)jobs->pair_built);
-        return;
-    }
-    snprintf(path, sizeof(path), "%s/" JOBS_PAIR_FILE, jobs->setup.live_dir);
-    file = fopen(path, "rb");
-    if( file )
-    {
-        while( fgets(line, sizeof(line), file) )
-        {
-            unsigned value;
-            if( sscanf(line, " last = %u", &value) == 1 )
-                jobs->pair_last = value;
-            else if( sscanf(line, " built = %u", &value) == 1 )
-                jobs->pair_built = value;
-        }
-        fclose(file);
-    }
-#if TORIRSMAPED_JOBS_NATIVE
-    {
-        DIR* dir;
-        struct dirent* entry;
-        snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
-        dir = opendir(path);
-        while( dir && (entry = readdir(dir)) != NULL )
-        {
-            uint32_t const number = jobs_pair_number(entry->d_name);
-            if( number > jobs->pair_last )
-                jobs->pair_last = number;
-        }
-        if( dir )
-            closedir(dir);
-    }
+    jobs->pair_last = jobs->pair_built = DevStore_Current(jobs->setup.live_dir);
     if( jobs->pair_built > 0 )
-    {
-        char half[TORIRSMAPED_SETUP_PATH_MAX + 64];
-        int whole = 1;
-        jobs_pair_path(jobs, jobs->pair_built, "server", half, sizeof(half));
-        whole &= access(half, F_OK) == 0;
-        jobs_pair_path(jobs, jobs->pair_built, "client", half, sizeof(half));
-        whole &= access(half, F_OK) == 0;
-        if( !whole )
-        {
-            TORIRS_LOG("torirsmaped: the session's last built generation %u is gone; the session is built again by "
-                       "the next RUN\n",
-                (unsigned)jobs->pair_built);
-            jobs->pair_built = 0;
-        }
-    }
-#endif
-    if( jobs->pair_last > 0 )
-        TORIRS_LOG("torirsmaped: world pair generations in %s/pair: last %u, built %u\n", jobs->setup.live_dir,
-            (unsigned)jobs->pair_last, (unsigned)jobs->pair_built);
+        TORIRS_LOG("torirsmaped: development store in %s/%s: generation %u\n", jobs->setup.live_dir, DEVSTORE_DIR,
+            (unsigned)jobs->pair_built);
 }
 
-#if TORIRSMAPED_JOBS_NATIVE
-/** Delete `path`, a folder of the session's own, and everything under it (a
- *  link is removed, never followed). 1 when it is gone. */
-static int
-jobs_remove_tree(const char* path)
-{
-    if( access(path, F_OK) != 0 )
-        return 1;
-    jobs_empty_dir(path);
-    (void)rmdir(path);
-    return access(path, F_OK) != 0;
-}
-#endif
-
-/** Delete every generation folder nothing needs: not the running one, the
- *  newest built, the one being built, nor one a launch or a reload is
- *  switching to; and the single-folder layout's pair/server. A folder that
- *  will not go (Windows: the game server, or a stray process, still holds a
- *  file in it) is counted and tried again by jobs_pair_service. */
-static void
-jobs_pair_sweep(struct ToriRSMapEdJobs* jobs)
-{
-#if TORIRSMAPED_JOBS_NATIVE
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-    DIR* dir;
-    struct dirent* entry;
-    uint32_t doomed[64];
-    int doomed_count = 0;
-    int old_layout = 0;
-
-    if( !jobs->have_setup )
-        return;
-    /* The store keeps its generations and prunes them itself, when its
-     * service opens, never below the floor this server gives it. */
-    if( jobs->store )
-        return;
-    jobs_pair_load(jobs);
-    jobs->pair_swept_ms = jobs_now_ms();
-    jobs->pair_garbage = 0;
-    snprintf(path, sizeof(path), "%s/pair", jobs->setup.live_dir);
-    dir = opendir(path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        uint32_t const number = jobs_pair_number(entry->d_name);
-        if( strcmp(entry->d_name, "server") == 0 )
-            old_layout = 1;
-        if( number == 0 || number == jobs->pair_running || number == jobs->pair_built
-            || number == jobs->pair_building || number == jobs->pair_launching || number == jobs->pair_reloading )
-            continue;
-        if( doomed_count < (int)(sizeof(doomed) / sizeof(doomed[0])) )
-            doomed[doomed_count++] = number;
-        else
-            jobs->pair_garbage++; /* the next sweep */
-    }
-    closedir(dir);
-    for( int i = 0; i < doomed_count; i++ )
-    {
-        jobs_pair_path(jobs, doomed[i], NULL, path, sizeof(path));
-        if( jobs_remove_tree(path) )
-            TORIRS_LOG("torirsmaped: deleted the world pair generation %u (%s)\n", (unsigned)doomed[i], path);
-        else
-        {
-            if( jobs->pair_garbage++ == 0 )
-                TORIRS_LOG("torirsmaped: generation %u (%s) is still in use; deleting it later\n",
-                    (unsigned)doomed[i], path);
-        }
-    }
-    /* Before generations a world's server cache was <live>/pair/server (and
-     * its client cache <live>/cache, which a tree session's live dir uses as
-     * its own and so is left). Nothing boots it any more. */
-    if( old_layout )
-    {
-        snprintf(path, sizeof(path), "%s/pair/server", jobs->setup.live_dir);
-        if( jobs_remove_tree(path) )
-            TORIRS_LOG("torirsmaped: deleted %s, a world pair of the layout before generations\n", path);
-        else
-            jobs->pair_garbage++;
-    }
-    /* The state every generation shared before each kept its own. */
-    snprintf(path, sizeof(path), "%s/pair/pack.state", jobs->setup.live_dir);
-    (void)unlink(path);
-#else
-    (void)jobs;
-#endif
-}
-
-/** Once per service pass: the first sweep of a world's session (leftovers of an
- *  earlier editor server), then again every few seconds while something
- *  would not delete. */
-static void
-jobs_pair_service(struct ToriRSMapEdJobs* jobs)
-{
-    if( !jobs->have_setup )
-        return;
-    if( !jobs->pair_loaded )
-    {
-        jobs_pair_load(jobs);
-        jobs_pair_sweep(jobs);
-        return;
-    }
-    if( jobs->pair_garbage > 0 && jobs_now_ms() - jobs->pair_swept_ms >= 5000 )
-        jobs_pair_sweep(jobs);
-}
-
-/** A pair build starts: its generation, given out and written down before
- *  the build writes a byte (a restarted editor server never reuses it). It
- *  follows jobs->pair_built's folder (MAPED_PAIR_PREVIOUS), which the sweep
- *  keeps while the build runs. */
+/** A world's build starts: the generation the service is expected to
+ *  publish, one after the store's newest (its answer says which it did). */
 static uint32_t
 jobs_pair_begin(struct ToriRSMapEdJobs* jobs)
 {
-    char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-
     jobs_pair_load(jobs);
-    if( jobs->store )
-    {
-        /* The service publishes the next one (its answer says which). */
-        jobs->pair_last = DevStore_Current(jobs->setup.live_dir);
-        jobs->pair_building = jobs->pair_last + 1;
-        return jobs->pair_building;
-    }
-    jobs->pair_last++;
-    jobs->pair_building = jobs->pair_last;
-    jobs_pair_save(jobs);
-    /* A folder of that number from an earlier editor server that crashed
-     * before writing the file: never the new build's. */
-#if TORIRSMAPED_JOBS_NATIVE
-    jobs_pair_path(jobs, jobs->pair_building, NULL, path, sizeof(path));
-    (void)jobs_remove_tree(path);
-#else
-    (void)path;
-#endif
+    jobs->pair_last = DevStore_Current(jobs->setup.live_dir);
+    jobs->pair_building = jobs->pair_last + 1;
     return jobs->pair_building;
 }
 
-/** The pair build in flight ended: a good one is the newest built (what a
- *  launch boots and the reload names); a failed or cancelled one's folder
- *  goes, and no earlier generation is touched. */
+/** The world's build in flight ended: a good one is the newest built (what a
+ *  launch boots and the reload names); a failed or cancelled one published
+ *  nothing, and the session keeps the generation it had. */
 static void
 jobs_pair_end(
     struct ToriRSMapEdJobs* jobs,
@@ -3216,21 +2846,7 @@ jobs_pair_end(
         return;
     jobs->pair_building = 0;
     if( ok )
-    {
         jobs->pair_built = generation;
-        jobs_pair_save(jobs);
-    }
-    else if( !jobs->store )
-    {
-#if TORIRSMAPED_JOBS_NATIVE
-        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-        jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
-        if( jobs_remove_tree(path) )
-            TORIRS_LOG("torirsmaped: the failed build's generation %u is deleted; the session keeps generation %u\n",
-                (unsigned)generation, (unsigned)jobs->pair_built);
-#endif
-    }
-    jobs_pair_sweep(jobs);
 }
 
 /** Start `what`. On a refusal, FACT_BUILD_DONE says so at once. */
@@ -3258,7 +2874,6 @@ jobs_build_start(
     if( what == TORIRSMAPED_BUILD_PUBLISH )
     {
         jobs_pair_load(jobs);
-        job.store = jobs->store;
         job.pair_generation = jobs->pair_running ? jobs->pair_running : jobs->pair_built;
     }
     if( !jobs->have_runner )
@@ -3266,14 +2881,13 @@ jobs_build_start(
     else
     {
         status = jobs_build_prepare(maped, &job);
-        /* Every pair build writes a generation of its own. */
+        /* Every world build asks the service for a generation of its own. */
         if( status == EDITOR_HOST_OK && jobs->have_setup
             && (what == TORIRSMAPED_BUILD_PACKS || what == TORIRSMAPED_BUILD_CLIENT_CACHE
                 || what == TORIRSMAPED_BUILD_RUN) )
         {
             job.pair_generation = jobs_pair_begin(jobs);
             job.pair_previous = jobs->pair_built;
-            job.store = jobs->store;
             job.scripts_only = jobs->run_scripts_only;
             /* Exactly what changed since the current generation: the saves
              * this Submit just made are in it (the journal), and whatever
@@ -3462,13 +3076,7 @@ jobs_build_finished(
     if( status == EDITOR_HOST_OK && jobs->build_no_change && generation > 0 )
     {
         char line[160];
-#if TORIRSMAPED_JOBS_NATIVE
-        char path[TORIRSMAPED_SETUP_PATH_MAX + 64];
-        jobs_pair_path(jobs, generation, NULL, path, sizeof(path));
-        (void)jobs_remove_tree(path);
-#endif
         jobs->pair_building = 0;
-        jobs_pair_sweep(jobs);
         jobs_run_scratch_remove(maped);
         jobs_build_changes_end(maped, 1);
         jobs_build_send_done(maped, what, status, 1);

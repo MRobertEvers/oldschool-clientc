@@ -882,8 +882,8 @@ test_control_link(
             frame_u32(&f, 0);
             frame_u32(&f, 0);
             frame_u32(&f, 0);
-            frame_str(&f, k == 0 ? "/nonexistent/pair/1/server" : "/nonexistent/pair/2/server");
-            frame_str(&f, k == 0 ? "/nonexistent/pair/1/client" : "/nonexistent/pair/2/client");
+            frame_str(&f, k == 0 ? "/nonexistent/devstore/gen/1/server" : "/nonexistent/devstore/gen/2/server");
+            frame_str(&f, k == 0 ? "/nonexistent/devstore/gen/1/client" : "/nonexistent/devstore/gen/2/client");
             check(send_frame(client, TORIRSSERVER_CTL_RELOAD, &f),
                   k == 0 ? "a server-cache world: CTL_RELOAD sent" : "and a second one behind it");
         }
@@ -989,8 +989,8 @@ test_control_link(
             frame_u32(&f, 0);
             if( version >= 2 )
             {
-                frame_str(&f, "/nowhere/pair/7/server");
-                frame_str(&f, "/nowhere/pair/7/client");
+                frame_str(&f, "/nowhere/devstore/gen/7/server");
+                frame_str(&f, "/nowhere/devstore/gen/7/client");
             }
             send_frame(client, TORIRSSERVER_CTL_RELOAD, &f);
             have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_RELOAD_DONE, in, (int)sizeof(in));

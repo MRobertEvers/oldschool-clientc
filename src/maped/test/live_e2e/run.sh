@@ -10,28 +10,27 @@
 #
 #   content/  a writable mirror of OSRS-Content/osrs-content (mirror.py): the
 #             editor server saves into it and the world's build reads it
-#   live/     the live dir: pair/<generation>/{client,server} (each RUN's
-#             build of the world's pair, maped-world-pair, writes a new one;
-#             the editor server deletes the ones nothing runs), logs/, the
-#             bot's scriptrun.log and wire.log
+#   live/     the live dir: its development store devstore/gen/<generation>/
+#             {client,server} and devstore/current (each RUN asks the session's
+#             build service, `torirspack serve`, for the next generation; a
+#             build that changes nothing publishes none), logs/, the bot's
+#             scriptrun.log and wire.log
 #
 # The editor server is started as a person's torirs editor starts it:
 # --pack-revconfig pack_revconfig_<world>.ini, so it serves the world (saves
 # under maps/<world>/ and the world's folders scripts/<feature>/<world>/, each
 # file named by the world's lists) and RUN builds
-# and boots the world's pair. Its session's game server is server.sh: first the
+# and boots the world's generation. Its session's game server is server.sh: first the
 # scriptrun bot (bot_world.lua), logged in at Lumbridge and watching; for
 # Restart world the real torirsserver, which nobody logs into.
 #
 # Parts (LIVE_E2E_PARTS, all by default; the extras target runs
 # "script spawn"):
-#   run      RUN with the session down builds the world's pair and launches the
-#            session on it (<live>/pair/1, the world's server revconfig); the
-#            live dir held the layout before generations (pair/server and
-#            cache/): not booted, its server cache deleted. Every later RUN
-#            builds the next generation; after a reload that applied, the
-#            one before is deleted and the game server holds no file of it
-#            (/proc/<pid>/fd)
+#   run      RUN with the session down builds the world's first generation and
+#            launches the session on it (<live>/devstore/gen/1, the world's
+#            server revconfig). Every later RUN that changes something
+#            publishes the next generation and the server runs it (the store
+#            prunes old ones when its service opens, never the running one)
 #   client   a world's own file that states a revision's record, named by the
 #            world's list: blueflower's name edited through the editor (it
 #            writes the world's file), RUN's client differs from the first in
@@ -44,7 +43,7 @@
 #            (Fails until the packer takes a world's listed file's records
 #            for its client wherever the file lives: PK10.)
 #   fail     a script with a compile error, then a broken config record: each
-#            RUN fails with the tool's own message, removes its generation and
+#            RUN fails with the tool's own message, publishes no generation and
 #            leaves the session running the one before; Restart world relaunches
 #            on that last good generation and says so
 #   check    Check (BUILD check) compiles the world's script.packsources: an
@@ -67,9 +66,11 @@
 #            them (the cheat says the constant's value); the Check and
 #            tools/check_world_files.py find no list line whose file is gone
 #            and no file in no revconfig; emptied, the files and lines go
-#   queue    a Submit during a Submit is queued and coalesced: three Submits
-#            from the command line at once give two jobs (the second
-#            superseded by the third), two generations, both applied
+#   queue    a Submit during a Submit is queued and coalesced: a script edit
+#            Submitted three times at once gives two jobs (the second
+#            superseded by the third): the first applied, the waiting one
+#            finding nothing changed, so one generation; the edit set back, the
+#            next Submit publishes the next (torirs only)
 #   scripts  a script edit Submitted scripts-only (the scope the debugger's
 #            launch asks for): saved, built, swapped, timed
 #   restart  a varp record changed (boot-only: RESTART_NEEDED) beside an enum
@@ -83,10 +84,11 @@
 #            nobody logged in; a RUN (a loc, so the client cache changes) then
 #            reloads it, still nobody on, and the game port's JS5 serves the
 #            new generation's client cache (its master index is a
-#            js5_server's on that folder); no js5_server runs in a world's
-#            session
+#            js5_server's on that generation, materialized); no js5_server
+#            runs in a world's session
 #   again    the editor server restarted on the same live dir goes on from
-#            the last generation (a RUN builds the next one and boots it)
+#            the store's current generation (a RUN builds the next one and
+#            boots it)
 #   always   the session stops with LIVE_DETACH; nothing outside the world's
 #            folders and the generated outputs changed in the mirror; the
 #            content checkout is untouched
@@ -206,24 +208,29 @@ budget_records() {
         $(ok $([ "$run_s" -le $((limit * 3)) ]; echo $?)) "${run_s}s"
 }
 pending() { $ctl live-status 2>/dev/null | sed -n 's/^live: run step [0-9]*, pending //p' | tail -1; }
-# The world's pair generations (torirs_maped_live.h): the folders there now,
-# the newest built (generations.ini), and the session's game server's pid.
-generations() { ls "$dir/live/pair" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tr '\n' ' '; }
-built() { sed -n 's/^built = //p' "$dir/live/pair/generations.ini" 2>/dev/null; }
-next_gen() { echo $(( $(sed -n 's/^last = //p' "$dir/live/pair/generations.ini" 2>/dev/null) + 1 )); }
+# The world's generations (src/devstore/devstore.h): the folders of the
+# session's development store, the newest published (devstore/current) and
+# the next one a build asks for.
+store="$dir/live/devstore"
+generations() { ls "$store/gen" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tr '\n' ' '; }
+built() { head -1 "$store/current" 2>/dev/null; }
+next_gen() { echo $(( $(built) + 1 )); }
+gen_dir() { echo "$store/gen/$1"; }
 server_pid() { pgrep -f -- "--control-port $game_port|torirsserver $game_port --rev" | head -1; }
-# open_in <dir>: the session's game server holds a file under <dir> open.
-open_in() { ls -l "/proc/$(server_pid)/fd" 2>/dev/null | grep -q -- "-> $1/"; }
-# After a RUN that applied: it runs generation $1, holds nothing of $2, and
-# $2's folder is gone.
+# materialize <generation> <out>: the generation's halves (overlays on the
+# store's blobs) written out as dat2 caches, <out>/client and <out>/server,
+# for the tools that read a cache folder (cache_groups.py, cachepack, js5_server).
+materialize() {
+    rm -rf "$2"
+    "$repo/src/$obj/torirspack" materialize --session "$dir/live" --generation "$1" --out "$2" > "$2.log" 2>&1
+}
+# After a RUN that applied: generation $2 is published, after $3, and the
+# server runs it.
 switched() {
     # switched <name> <new generation> <old generation>
-    check "RUN ($1) built generation $2 and the server runs it" \
-        $(ok $([ "$(built)" = "$2" ] && echo "$run_done" | grep -q "runs generation $2"; echo $?)) \
+    check "RUN ($1) published generation $2 after $3 and the server runs it" \
+        $(ok $([ "$(built)" = "$2" ] && [ -d "$(gen_dir "$2")/server" ] && echo "$run_done" | grep -q "runs generation $2"; echo $?)) \
         "built $(built), folders $(generations)"
-    check "RUN ($1): generation $3 is deleted" $(ok $([ ! -e "$dir/live/pair/$3" ]; echo $?)) "folders $(generations)"
-    check "RUN ($1): the server holds no file of generation $3, and generation $2's" \
-        $(ok $(! open_in "$dir/live/pair/$3" && open_in "$dir/live/pair/$2"; echo $?)) "pid $(server_pid)"
 }
 cheat() {
     # cheat <name> <line>: the cheat's lines, as the server sent its player
@@ -268,8 +275,8 @@ rn_*)
     say "no edits are written for world $world (torirs, torirs_extras, rn_*)"; exit 2;;
 esac
 
-for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile; do
-    [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin (make -C src torirsmaped torirsmapedctl torirsserver js5-server sscompile)"; exit 2; }
+for bin in torirsmaped torirsmapedctl torirsserver js5_server sscompile torirspack; do
+    [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin (make -C src torirsmaped torirsmapedctl torirsserver js5-server sscompile torirspack)"; exit 2; }
 done
 # What a world needs before an editor can RUN on it at all: said as the
 # blocker, not run into.
@@ -290,11 +297,6 @@ python3 "$here/mirror.py" "$content_src" "$dir/content" > "$dir/mirror.log" || {
 # so a changed or new file is a real file outside pack/).
 ( cd "$dir/content" && find . -type l | sort ) > "$dir/links_before.txt"
 echo bot > "$dir/live/server_mode"
-# The layout before generations, as an editor of before left a live dir: one
-# pair, <live>/pair/server beside <live>/cache.
-mkdir -p "$dir/live/pair/server" "$dir/live/cache"
-echo old > "$dir/live/pair/server/main_file_cache.dat2"
-echo old > "$dir/live/cache/main_file_cache.dat2"
 
 # The daemon's environment is the session's: TORIRSSERVER_DEV for its servers,
 # MAKEFLAGS (not the make that started this script's: its jobserver is not
@@ -332,23 +334,23 @@ check "the editor serves world $world, own and writable" \
     $(ok $(grep -q "serving world $world (OWN, writable): saves go to its own files" "$dir/maped.log"; echo $?)) \
     "$(grep 'serving world' "$dir/maped.log")"
 
-# ---- run: the session down; RUN builds the world's pair and launches it ----
+# ---- run: the session down; RUN builds the world's first generation and launches it ----
 run first
 [ $run_rc = 0 ] || stop_early "the first RUN" "$dir/run_first.log"
-check "RUN with the session down launches it on the world's new pair" \
+check "RUN with the session down launches it on the world's new build" \
     $(ok $(echo "$run_done" | grep -q "status 0, step 5, 'the session was not up: launched it"; echo $?)) "$run_done"
-check "RUN's build was the world's pair (maped-world-pair), into generation 1" \
-    $(ok $(has "$dir/run_first.log" "torirspack: $dir/live/pair/1/client and $dir/live/pair/1/server are one build"; echo $?)) \
-    "$(grep 'are one build' "$dir/run_first.log" | head -1)"
+check "RUN's build was the session's build service's, into generation 1 of the store" \
+    $(ok $(has "$dir/run_first.log" "torirspack: $store/gen/1/client and $store/gen/1/server are one build" \
+        && has "$dir/run_first.log" "maped-world-pair: generation 1 published"; echo $?)) \
+    "$(grep 'are one build\|generation [0-9]* published' "$dir/run_first.log" | head -2 | tr '\n' ' ')"
 check "and says the generation it launched" $(ok $(echo "$run_done" | grep -q "launched it on the new pair, generation 1"; echo $?)) ""
 wait_for "$dir/live/scriptrun.log" "live_e2e.state" 300
-check "the session's server booted from <live>/pair/1/server" \
-    $(ok $(has "$dir/live/scriptrun.log" "booting from the server cache $dir/live/pair/1/server"; echo $?)) ""
+check "the session's server booted from <live>/devstore/gen/1/server" \
+    $(ok $(has "$dir/live/scriptrun.log" "booting from the server cache $store/gen/1/server"; echo $?)) ""
 check "on the world's server revconfig" \
     $(ok $(has "$dir/live/scriptrun.log" "server revconfig $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
-check "the old layout's pair/server is deleted, its cache/ (a tree session's name) left" \
-    $(ok $([ ! -e "$dir/live/pair/server" ] && [ -e "$dir/live/cache/main_file_cache.dat2" ]; echo $?)) "$(ls "$dir/live/pair")"
-check "generations.ini: built 1" $(ok $([ "$(built)" = 1 ]; echo $?)) "$(cat "$dir/live/pair/generations.ini" 2>/dev/null | tr '\n' ' ')"
+check "devstore/current: 1" $(ok $([ "$(built)" = 1 ]; echo $?)) "$(cat "$store/current" 2>/dev/null)"
+check "no pair/ folder: the store is the one place a build goes" $(ok $([ ! -e "$dir/live/pair" ]; echo $?)) ""
 pgrep -f "js5_server --cache $dir/live" > /dev/null
 check "no js5_server in a world's session (the game server's JS5 serves the generation)" $(ok $([ $? != 0 ]; echo $?)) ""
 bot=$(sed -n 's/^scriptrun: \([^ ]*\) is pid.*/\1/p' "$dir/live/scriptrun.log" | head -1)
@@ -368,32 +370,37 @@ if part client; then
     # cachepack unpack's dump of the revision's records, under its --src.
     unpack_dir=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.unpack_dir("osrs243"))' "$repo/tools")
     g0=$(built)
+    materialize "$g0" "$dir/gen_first"
     rm -rf "$dir/client_first"
-    cp -a "$dir/live/pair/$g0/client" "$dir/client_first"
+    mv "$dir/gen_first/client" "$dir/client_first"
+    rm -rf "$dir/gen_first"
     # client_edit <label> <name>: the newest generation's client against the
     # first: exactly the loc group and the config reference table, decoded
     # exactly blueflower's name -> <name> (every file-mate present, as it was).
     client_edit() {
         g=$(built)
-        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        materialize "$g" "$dir/gen_now"
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/gen_now/client" > "$dir/client_diff_$1.txt"
         check "$1: generation $g's client differs from the first in exactly 2/6 (loc) and 255/2" \
             $(ok $([ "$(tr '\n' ' ' < "$dir/client_diff_$1.txt")" = "2 6 255 2 " ]; echo $?)) \
             "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
         rm -rf "$dir/dec_first" "$dir/dec_now"
         "$cachepack" unpack --cache "$dir/client_first" --rev osrs243 --src "$dir/dec_first" --types loc > /dev/null 2>&1
-        "$cachepack" unpack --cache "$dir/live/pair/$g/client" --rev osrs243 --src "$dir/dec_now" --types loc \
+        "$cachepack" unpack --cache "$dir/gen_now/client" --rev osrs243 --src "$dir/dec_now" --types loc \
             > /dev/null 2>&1
         python3 "$here/cache_groups.py" blocks "$dir/dec_first/$unpack_dir/all.loc" \
             "$dir/dec_now/$unpack_dir/all.loc" > "$dir/client_blocks_$1.txt"
         check "$1: decoded, exactly blueflower's name is the edit; every file-mate present and as it was" \
             $(ok $([ "$(wc -l < "$dir/client_blocks_$1.txt")" = 1 ] && grep -q "^\[blueflower\] name: .* -> $2\$" "$dir/client_blocks_$1.txt"; echo $?)) \
             "$(head -3 "$dir/client_blocks_$1.txt" | tr '\n' ' ' | cut -c1-200)"
-        rm -rf "$dir/dec_first" "$dir/dec_now"
+        rm -rf "$dir/dec_first" "$dir/dec_now" "$dir/gen_now"
     }
     # client_first_again <label>: the newest generation's client is the first's in every group.
     client_first_again() {
         g=$(built)
-        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/live/pair/$g/client" > "$dir/client_diff_$1.txt"
+        materialize "$g" "$dir/gen_now"
+        python3 "$here/cache_groups.py" diff "$dir/client_first" "$dir/gen_now/client" > "$dir/client_diff_$1.txt"
+        rm -rf "$dir/gen_now"
         check "$1: generation $g's client is the first's in every group of every index" \
             $(ok $([ $run_rc = 0 ] && [ ! -s "$dir/client_diff_$1.txt" ]; echo $?)) \
             "$(tr '\n' ' ' < "$dir/client_diff_$1.txt" | cut -c1-120)"
@@ -485,9 +492,9 @@ if part script; then
     check "RUN (script) finishes every step" $(ok $run_rc) "$run_done"
     budget script
     switched script "$gen_next" "$gen_before"
-    check "RUN (script)'s build followed generation $gen_before (torirspack --previous-*), its state in its own folder" \
-        $(ok $(has "$dir/run_script.log" "--previous-client $dir/live/pair/$gen_before/client" \
-            && has "$dir/run_script.log" "--state $dir/live/pair/$gen_next/pack.state"; echo $?)) ""
+    check "RUN (script)'s build followed generation $gen_before (torirspack --previous-*), its state the store's" \
+        $(ok $(has "$dir/run_script.log" "--previous-client $store/gen/$gen_before/client" \
+            && has "$dir/run_script.log" "--state $store/state/next/pack.state"; echo $?)) ""
     check "RUN (script) swapped scripts in the running server" \
         $(ok $(echo "$run_done" | grep -q 'scripts_swapped [1-9]'; echo $?)) ""
     check "the server said the swap" $(ok $(has "$dir/run_script.log" "scripts: .*swapped\|script(s) .*swapped\|scripts:.*changed"; echo $?)) \
@@ -501,18 +508,29 @@ if part script; then
 fi
 
 # ---- queue: a Submit during a Submit is queued and coalesced ----
-if part queue; then
+if part queue && [ "$world" = torirs ]; then
+    # A Submit builds only what changed since the store's current generation
+    # and publishes nothing when nothing did (as a session's Submit). So the
+    # first Submit carries an edit (a line of the world's own script); the two
+    # pressed while it builds coalesce into one job, which finds nothing moved
+    # since the first's generation and publishes none. The build service is
+    # resident and a script edit builds in well under a second: the three are
+    # sent at once, and whichever builds first is "the first".
+    if part script; then queue_find=$script_new; else queue_find=$script_find; fi
+    queue_new='mes("Thistlewick: not started (queue).");'
+    $ctl text-replace "rs2:$script_rel" "$queue_find" "$queue_new" > "$dir/edit_queue.log" 2>&1
+    check "queue: an edit of the world's own script for the first Submit" $(ok $?) "$(tail -1 "$dir/edit_queue.log")"
     gen_before=$(built)
     t0=$(date +%s)
     $ctl submit 3600 > "$dir/queue_1.log" 2>&1 &
     q1=$!
-    sleep 1
     $ctl submit 3600 > "$dir/queue_2.log" 2>&1 &
     q2=$!
     $ctl submit 3600 > "$dir/queue_3.log" 2>&1 &
     q3=$!
     wait $q1; rc1=$?; wait $q2; rc2=$?; wait $q3; rc3=$?
     say "three Submits at once took $(( $(date +%s) - t0 ))s"
+    # Every client sees every Submit's lines: the first to build is the first.
     first=$(sed -n 's/^submit #\([0-9]*\): building.*/\1/p' "$dir/queue_1.log" | head -1)
     check "queue: the first Submit builds at once and applies" \
         $(ok $([ $rc1 = 0 ] && [ -n "$first" ] && grep -q "^submit #$first: done, applied live" "$dir/queue_1.log"; echo $?)) \
@@ -521,12 +539,20 @@ if part queue; then
     check "queue: a Submit while one builds waits, and the next request takes its place (superseded)" \
         $(ok $(grep -q "^submit #$((first + 1)): superseded" "$dir/queue_2.log"; echo $?)) \
         "$(grep "^submit #$((first + 1)): superseded" "$dir/queue_2.log" | head -1)"
-    check "queue: the waiting Submit runs after the first, once, for both of them" \
-        $(ok $([ $rc2 = 0 ] && [ $rc3 = 0 ] && grep -q "^submit #$((first + 2)): done, applied live" "$dir/queue_3.log" \
-            && grep -q "^submit #$((first + 2)): done, applied live" "$dir/queue_2.log"; echo $?)) \
+    check "queue: the waiting Submit runs after the first, once, for both: nothing changed, no generation" \
+        $(ok $([ $rc2 = 0 ] && [ $rc3 = 0 ] && grep -q "^submit #$((first + 2)): done, no change" "$dir/queue_3.log" \
+            && grep -q "^submit #$((first + 2)): done, no change" "$dir/queue_2.log"; echo $?)) \
         "$(grep "^submit #$((first + 2)): done" "$dir/queue_3.log" | head -1)"
-    check "queue: three presses built exactly two generations" $(ok $([ "$(built)" = $((gen_before + 2)) ]; echo $?)) \
-        "generation $gen_before -> $(built)"
+    check "queue: three presses published exactly one generation" \
+        $(ok $([ "$(built)" = $((gen_before + 1)) ] && [ ! -e "$(gen_dir $((gen_before + 2)))" ]; echo $?)) \
+        "generation $gen_before -> $(built), folders $(generations)"
+    # The line set back, Submitted alone: the next generation.
+    $ctl text-replace "rs2:$script_rel" "$queue_new" "$queue_find" > "$dir/edit_queue_back.log" 2>&1
+    $ctl submit 3600 > "$dir/queue_back.log" 2>&1
+    check "queue: the line set back, a Submit publishes the next generation" \
+        $(ok $([ $? = 0 ] && grep -q "^submit #[0-9]*: done, applied live" "$dir/queue_back.log" \
+            && [ "$(built)" = $((gen_before + 2)) ]; echo $?)) \
+        "$(grep '^submit #.*: done' "$dir/queue_back.log" | tail -1)"
 fi
 
 # ---- scripts: a script edit Submitted scripts-only, timed ----
@@ -566,11 +592,12 @@ if part fail; then
     check "its message is the compiler's own line, not make's Error tail" \
         $(ok $(echo "$run_done" | grep -q "$script_rel:[0-9]*:" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
     check "and says the session keeps generation $gen_good" $(ok $(echo "$run_done" | grep -q "the session keeps generation $gen_good"; echo $?)) ""
-    check "the failed generation's folder is gone, generation $gen_good kept" \
-        $(ok $([ ! -e "$dir/live/pair/$g1" ] && [ -d "$dir/live/pair/$gen_good/server" ] && [ "$(built)" = "$gen_good" ]; echo $?)) \
-        "folders $(generations)"
-    check "the session runs on, attached, on generation $gen_good" \
-        $(ok $($ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched)" && open_in "$dir/live/pair/$gen_good"; echo $?)) ""
+    check "the failed build published nothing: generation $gen_good is still the store's current" \
+        $(ok $([ ! -e "$(gen_dir "$g1")" ] && [ ! -e "$(gen_dir "$g1").tmp" ] && [ -d "$(gen_dir "$gen_good")/server" ] \
+            && [ "$(built)" = "$gen_good" ]; echo $?)) \
+        "current $(built), folders $(generations)"
+    check "the session runs on, attached" \
+        $(ok $($ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched)"; echo $?)) ""
     $ctl undo > /dev/null 2>&1
     # 2. A world record broken in the file itself (the mirror's link replaced
     #    by a copy first: the checkout is only read): the pack build fails.
@@ -588,8 +615,9 @@ if part fail; then
             $(ok $([ $run_rc != 0 ] && echo "$run_done" | grep -q "the pair build (generation $g2) failed"; echo $?)) "$run_done"
         check "its message is the packer's own line" \
             $(ok $(echo "$run_done" | grep -q "failed: \(torirspack\|cachepack\|sscompile\|maped-world-pair\)\|failed: .*enum" && ! echo "$run_done" | grep -q "Error [0-9]"; echo $?)) ""
-        check "the failed generation's folder is gone, generation $gen_good kept" \
-            $(ok $([ ! -e "$dir/live/pair/$g2" ] && [ "$(built)" = "$gen_good" ]; echo $?)) "folders $(generations)"
+        check "the failed build published nothing: generation $gen_good is still the store's current" \
+            $(ok $([ ! -e "$(gen_dir "$g2")" ] && [ ! -e "$(gen_dir "$g2").tmp" ] && [ "$(built)" = "$gen_good" ]; echo $?)) \
+            "current $(built), folders $(generations)"
         cp "$dir/enum.orig" "$enum_file"
     fi
     # Restart world after a failed build: relaunched on the last good one.
@@ -605,7 +633,7 @@ if part fail; then
     done
     check "and its status settles: attached, running generation $gen_good" $(ok $([ $n -le 120 ]; echo $?)) \
         "$($ctl live-status 2>/dev/null | grep '^live: state' | tail -1)"
-    wait_for "$dir/live/scriptrun.log" "booting from the server cache $dir/live/pair/$gen_good/server" 5
+    wait_for "$dir/live/scriptrun.log" "booting from the server cache $store/gen/$gen_good/server" 5
     n=0
     until [ "$(grep -c 'live_e2e.state' "$dir/live/scriptrun.log")" -gt "$rows_before" ]; do
         n=$((n + 1)); [ $n -gt 300 ] && break; sleep 1
@@ -665,7 +693,8 @@ if part loc; then
     # cachepack unpack's dump of the revision's records, under its --src.
     unpack_dir=$(python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import content_layout; print(content_layout.unpack_dir("osrs243"))' "$repo/tools")
     rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
-    "$cachepack" unpack --cache "$dir/live/pair/$(built)/client" --rev osrs243 --src "$dir/dec_floor" --types underlay \
+    materialize "$(built)" "$dir/gen_floor"
+    "$cachepack" unpack --cache "$dir/gen_floor/client" --rev osrs243 --src "$dir/dec_floor" --types underlay \
         > /dev/null 2>&1
     "$cachepack" unpack --cache "$repo/cache.osrs243" --rev osrs243 --src "$dir/dec_floor_rev" --types underlay \
         > /dev/null 2>&1
@@ -678,7 +707,7 @@ if part loc; then
             && [ "$floor_world_colour" != "$(awk '/^\[underlay_63\]/ { p = 1; next } /^\[/ { p = 0 } p && /^colour=/' \
                 "$dir/dec_floor_rev/$unpack_dir/all.underlay")" ]; echo $?)) \
         "${floors_world:-none} of ${floors_rev:-none}; $floor_world_colour"
-    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev"
+    rm -rf "$dir/dec_floor" "$dir/dec_floor_rev" "$dir/gen_floor"
     check "the server re-read the square and owed its covering player a REBUILD" \
         $(ok $(grep -q "reload: 1 square(s) current .* 1 player(s) owed a REBUILD" "$dir/live/scriptrun.log"; echo $?)) \
         "$(grep 'owed a REBUILD' "$dir/live/scriptrun.log" | tail -1)"
@@ -832,13 +861,13 @@ if part restart; then
     check "the Submit ends applied by the restart" \
         $(ok $(grep -q "^submit #[0-9]*: done, applied by a restart" "$dir/run_restart.log"; echo $?)) ""
     check "the restarted server booted from generation $gen_restart" \
-        $(ok $(grep -c "booting from the server cache $dir/live/pair/$gen_restart/server" "$dir/live/scriptrun.log" | grep -q '^[1-9]'; echo $?)) ""
+        $(ok $(grep -c "booting from the server cache $store/gen/$gen_restart/server" "$dir/live/scriptrun.log" | grep -q '^[1-9]'; echo $?)) ""
     owed=$(pending)
     check "its boot applied the pending set" $(ok $(echo "$owed" | grep -q "^0 square(s) 0 spawn file(s) 0 archive(s)"; echo $?)) "pending $owed"
     wait_state "elder=1" 60
     check "the restarted world has the spawn beside the bot" $(ok $(bot_state | grep -q "elder=1"; echo $?)) "$(bot_state)"
-    check "generation $gen_running (its server stopped) is deleted" $(ok $([ ! -e "$dir/live/pair/$gen_running" ]; echo $?)) \
-        "folders $(generations)"
+    check "the store's current is generation $gen_restart (after $gen_running)" $(ok $([ "$(built)" = "$gen_restart" ]; echo $?)) \
+        "current $(built), folders $(generations)"
     # Then the REAL torirsserver, as Detach then Launch boots it, and no play
     # client: nobody ever logs in.
     echo real > "$dir/live/server_mode"
@@ -852,7 +881,7 @@ if part restart; then
         $(ok $([ $rc = 0 ] && grep -q "^live: state 2 (launched) .* players 0 " "$dir/restart_launch.log"; echo $?)) \
         "$(grep '^live: state' "$dir/restart_launch.log" | tail -1)"
     check "it booted from the RUN's generation ($gen_restart) on the world's server revconfig" \
-        $(ok $(has "$dir/live/logs/server.log" "booting from the server cache $dir/live/pair/$gen_restart/server" \
+        $(ok $(has "$dir/live/logs/server.log" "booting from the server cache $store/gen/$gen_restart/server" \
             && has "$dir/live/logs/server.log" "wire osrs243 from $dir/content/pack/$world/server_revconfig_$world.ini"; echo $?)) ""
     check "and nobody logged in" $(ok $(! grep -q " logged in (pid" "$dir/live/logs/server.log"; echo $?)) ""
     sleep 2
@@ -864,7 +893,7 @@ if part restart; then
     check "the game port serves JS5 (the restarted real server's own store)" $(ok $([ -n "$master_before" ]; echo $?)) \
         "$(cat "$dir/js5_before.err")"
     # A RUN against the restarted server, still before any login: a reload
-    # of the pair (the spawn back out) must be answered, not wait on a world
+    # of the next generation (the spawn back out) must be answered, not wait on a world
     # nobody has built.
     $ctl spawn-remove npc thistle_elder 3211 3235 0 > /dev/null 2>&1
     # And a loc: the client cache changes too.
@@ -874,7 +903,8 @@ if part restart; then
     check "a RUN reloads the restarted server with nobody logged in" $(ok $run_rc) "$run_done"
     switched nobody "$gen_next" "$gen_before"
     master_after=$(python3 "$here/js5_master.py" 127.0.0.1 "$game_port" 243 2> "$dir/js5_after.err")
-    "$repo/src/$obj/js5_server" --cache "$dir/live/pair/$gen_next/client" --revision 243 --port "$js5_port" \
+    materialize "$gen_next" "$dir/gen_js5"
+    "$repo/src/$obj/js5_server" --cache "$dir/gen_js5/client" --revision 243 --port "$js5_port" \
         > "$dir/js5_probe.log" 2>&1 &
     probe_pid=$!
     n=0; master_js5=""
@@ -883,6 +913,7 @@ if part restart; then
         master_js5=$(python3 "$here/js5_master.py" 127.0.0.1 "$js5_port" 243 2>/dev/null)
     done
     kill $probe_pid 2>/dev/null; wait $probe_pid 2>/dev/null
+    rm -rf "$dir/gen_js5"
     check "after the reload the game port's JS5 serves generation $gen_next's client cache (a js5_server's master on that folder)" \
         $(ok $([ -n "$master_after" ] && [ "$master_after" = "$master_js5" ] && [ "$master_after" != "$master_before" ]; echo $?)) \
         "master $(echo "$master_before" | cut -c1-24)... -> $(echo "$master_after" | cut -c1-24)..., js5_server $(echo "$master_js5" | cut -c1-24)..."
@@ -906,15 +937,15 @@ if part again; then
     run again
     check "its first RUN builds the next generation ($gen_next) and launches the session on it" \
         $(ok $(echo "$run_done" | grep -q "launched it on the new pair, generation $gen_next"; echo $?)) "$run_done"
-    check "generations.ini goes on: last $gen_next, built $gen_next" \
-        $(ok $(grep -q "^last = $gen_next\$" "$dir/live/pair/generations.ini" && [ "$(built)" = "$gen_next" ]; echo $?)) \
-        "$(grep -v '^;' "$dir/live/pair/generations.ini" | tr '\n' ' ')"
+    check "the store goes on: current $gen_next, after $gen_last" \
+        $(ok $([ "$(built)" = "$gen_next" ] && [ -d "$(gen_dir "$gen_next")/server" ]; echo $?)) \
+        "current $(built), folders $(generations)"
     n=0
     until $ctl live-status 2>/dev/null | grep -q "^live: state 2 (launched) .*running generation $gen_next"; do
         n=$((n + 1)); [ $n -gt 120 ] && break; sleep 1
     done
-    check "the session runs generation $gen_next; generation $gen_last is deleted" \
-        $(ok $([ $n -le 120 ] && [ ! -e "$dir/live/pair/$gen_last" ]; echo $?)) "folders $(generations)"
+    check "the session runs generation $gen_next" $(ok $([ $n -le 120 ]; echo $?)) \
+        "$($ctl live-status 2>/dev/null | grep '^live: state' | tail -1)"
     $ctl spawn-remove npc thistle_elder 3212 3236 0 > /dev/null 2>&1
 fi
 

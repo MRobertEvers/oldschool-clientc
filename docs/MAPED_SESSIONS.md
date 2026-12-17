@@ -87,7 +87,20 @@ started by the editor server at the first Submit and kept): it compiles what
 changed into `<session>/devstore/state/scripts/` and publishes generation n as
 `<session>/devstore/gen/<n>/{client,server}/`. The game server boots or reloads
 a generation's two folders and reads its scripts and records from the server
-half. Proved in WSL and on Windows:
+half. A failed or cancelled build publishes nothing, and a Submit that changed
+nothing publishes no generation ("no change since generation N"; nothing is
+reloaded). The store numbers its generations (`devstore/current`, what a launch
+boots) and prunes old ones itself when its service opens, never at or above the
+generation the game server runs; the editor server deletes no generation
+folder. An editor server over a bare tree with `--live-dir` (the web profiles'
+`build/live/default`, the live end-to-end scripts) builds the same way, into
+`<live>/devstore/gen/<n>/`: there is no other way an editor build publishes
+(the `<live>/pair/<n>` folders and the `maped-world-pair` make target were
+deleted 2026-12-17). A generation's half is an overlay on the revision's
+cache, not a dat2 folder: to compare it with a cache, write it out first with
+`torirspack materialize-half --half <gen>/client --out <dir>` (or
+`torirspack materialize --session <live> --generation <n> --out <dir>`).
+Proved in WSL and on Windows:
 after a Submit, `git status --porcelain --ignored` in the content checkout
 lists only the files edited by hand, and the world map's files of an edited
 square (it may also list the ignored `build/`

@@ -44,6 +44,7 @@
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_live.h"
 #include "torirsmaped/torirs_maped_session.h"
+#include "torirsmaped/torirs_maped_watch_set.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
 
@@ -618,24 +619,6 @@ send_cancel(
     send_live(conn, TORIRSMAPED_REQ_SUBMIT_CANCEL, &payload);
 }
 
-static uint32_t g_changed[16];
-static int g_changed_count;
-
-static void
-changed_archive(
-    void* user,
-    uint32_t index,
-    uint32_t archive)
-{
-    (void)user;
-    if( g_changed_count < 8 )
-    {
-        g_changed[2 * g_changed_count] = index;
-        g_changed[2 * g_changed_count + 1] = archive;
-        g_changed_count++;
-    }
-}
-
 static void
 write_text(
     const char* path,
@@ -647,25 +630,58 @@ write_text(
     fclose(f);
 }
 
-/** What a world's pair build writes, <live>/pair/<n>/{client,server} with a
- *  file in each (the mock runner writes nothing): the sweeps keep or delete
- *  it. */
+/** What the build service leaves when it publishes generation `generation`
+ *  into <live>/devstore (the mock runner does the same for a good world
+ *  build): gen/<n>/{client,server} and `current` naming it. */
 static void
-make_generation(
+publish_generation(
     const char* live,
     int generation)
 {
     char path[1300];
-    snprintf(path, sizeof(path), "%s/pair/%d", live, generation);
+    snprintf(path, sizeof(path), "%s/devstore", live);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair/%d/client", live, generation);
+    snprintf(path, sizeof(path), "%s/devstore/gen", live);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair/%d/client/main_file_cache.dat2", live, generation);
-    write_text(path, "client\n");
-    snprintf(path, sizeof(path), "%s/pair/%d/server", live, generation);
+    snprintf(path, sizeof(path), "%s/devstore/gen/%d", live, generation);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair/%d/server/main_file_cache.dat2", live, generation);
-    write_text(path, "server\n");
+    snprintf(path, sizeof(path), "%s/devstore/gen/%d/client", live, generation);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/devstore/gen/%d/server", live, generation);
+    mkdir(path, 0755);
+    snprintf(path, sizeof(path), "%s/devstore/current", live);
+    {
+        char text[32];
+        snprintf(text, sizeof(text), "%d\n", generation);
+        write_text(path, text);
+    }
+}
+
+/** The store's newest published generation, <live>/devstore/current (0 none). */
+static unsigned
+store_current(const char* live)
+{
+    char path[1300];
+    size_t size;
+    char* text;
+    unsigned value = 0;
+    snprintf(path, sizeof(path), "%s/devstore/current", live);
+    text = slurp(path, &size);
+    if( text )
+        (void)sscanf(text, "%u", &value);
+    free(text);
+    return value;
+}
+
+/** <live>/devstore/gen/<n>[/half] exists. */
+static int
+generation_exists(
+    const char* live,
+    unsigned generation)
+{
+    char path[1300];
+    snprintf(path, sizeof(path), "%s/devstore/gen/%u", live, generation);
+    return access(path, F_OK) == 0;
 }
 
 static int
@@ -723,7 +739,8 @@ world_pair_checks(
     struct ToriRSMapEdPlayLauncher launcher;
     struct ToriRSMapEdBuf payload;
     static struct conn w;
-    static const char* const run_lines[] = { "== world pair tw -> live/pair", "== pair: ok" };
+    static const char* const run_lines[] = { "maped-world-pair: build service: built in 900 ms",
+        "maped-world-pair: generation published" };
     static const uint32_t run_archives[] = { 2, 16 };
     uint32_t status;
     uint32_t step;
@@ -800,40 +817,23 @@ world_pair_checks(
             fprintf(stderr, "  got %s\n", line);
     }
     {
-        /* A world's pair build is `make maped-world-pair` until the session's
-         * tools are built, then the Submit driver itself, from the session's
-         * object folder, with the same folders (torirspack_submit.h). */
-        struct ToriRSMapEdSessionSetup own = setup;
+        /* A world's build is a request to the session's build service, never
+         * a command (no make, no Submit driver): the generation it is to
+         * publish, the one it follows, its scope and what changed. */
         struct ToriRSMapEdBuildJob job;
         struct ToriRSMapEdBuildCommand command;
         char line[4096];
-        char want[1024];
-        snprintf(own.obj_base, sizeof(own.obj_base), "build_t");
         memset(&job, 0, sizeof(job));
         job.what = TORIRSMAPED_BUILD_RUN;
         job.pair_generation = 3;
         job.pair_previous = 2;
-        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: RUN has a command");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        check(strstr(line, " maped-world-pair ") == NULL && strstr(line, " maped-run-build ") != NULL,
-            "world: the session's first pair build is make's (its tools step)");
-        job.tools_built = 1;
-        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: a later RUN has a command");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(want, sizeof(want), "%s/src/build_t_opt/torirspack", own.repo_root);
-        check(strncmp(line, want, strlen(want)) == 0 && strstr(line, " submit --content "),
-            "world: a later pair build runs torirspack submit, no make");
-        snprintf(want, sizeof(want), " --world tw --pair-out %s/pair/3 --pair-previous %s/pair/2 ", own.live_dir,
-            own.live_dir);
-        check(strstr(line, want) != NULL, "world: it names the world, the generation and the one it follows");
-        snprintf(want, sizeof(want), " --sscompile %s/src/build_t_opt/sscompile", own.repo_root);
-        check(strstr(line, want) != NULL, "world: and the session's own sscompile");
-        if( !strstr(line, " submit --content ") || !strstr(line, want) )
+        check(!ToriRSMapEd_BuildCommand(&setup, &job, &command) && command.argc == 0,
+            "world: RUN's build is no command (the build service's request)");
+        ToriRSMapEd_BuildRequestFormat(&job, line, sizeof(line));
+        check(strcmp(line, "build service: generation 3 following 2, everything, 0 changed") == 0,
+            "world: the request names the generation, the one it follows and its scope");
+        if( strcmp(line, "build service: generation 3 following 2, everything, 0 changed") != 0 )
             fprintf(stderr, "  got %s\n", line);
-        own.obj_base[0] = '\0';
-        check(ToriRSMapEd_BuildCommand(&own, &job, &command), "world: RUN without an object folder");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        check(strstr(line, " maped-run-build ") != NULL, "world: with no object folder named, make finds the tools");
     }
 
     maped = calloc(1, sizeof(*maped));
@@ -859,27 +859,16 @@ world_pair_checks(
     hello(&w);
     check(wait_fact(&w, TORIRSMAPED_FACT_HELLO, 2000) >= 0, "world: HELLO");
 
-    /* A live dir of the layout before generations: one pair, <live>/pair/
-     * server beside <live>/cache. Nothing boots it any more: a launch needs a
-     * generation a build made, and the old server cache is deleted (the
-     * cache, which a tree session's live dir uses as its own, is left). */
-    snprintf(path, sizeof(path), "%s", live);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair", live);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair/server", live);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/pair/server/main_file_cache.dat2", live);
-    write_text(path, "old\n");
-    snprintf(path, sizeof(path), "%s/cache", live);
-    mkdir(path, 0755);
+    /* A live dir whose store has published nothing: a launch needs a
+     * generation a build made. */
     mark(&w);
     Editor_LiveEncodeAttach(&payload, 1, "", "");
     send_live(&w, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
     pump_for(200);
     check(w.model.state != TORIRSMAPED_LIVE_ATTACHED && strstr(w.model.message, "not launched")
-              && strstr(w.model.message, "has not been built") && peer_count("\"start\"") == 0,
-        "world: an old-layout live dir (pair/server, cache) is not launched on: press RUN");
+              && strstr(w.model.message, "has not been built") && strstr(w.model.message, "devstore/gen/<n>")
+              && peer_count("\"start\"") == 0,
+        "world: a live dir with no generation is not launched on: press RUN");
     if( !strstr(w.model.message, "has not been built") )
         fprintf(stderr, "  status: %s\n", w.model.message);
 
@@ -899,27 +888,11 @@ world_pair_checks(
             "world launch: no revision, nothing started, the RUN says why");
         if( !strstr(w.model.run_message, "no [pack] revision") )
             fprintf(stderr, "  run: %s\n", w.model.run_message);
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/1 ", live);
-        check(mock->command_count == 1 && strstr(mock->commands[0], path) && !strstr(mock->commands[0], "MAPED_LIVE_")
-                  && !strstr(mock->commands[0], "MAPED_PAIR_PREVIOUS"),
-            "world: the first build writes generation 1, from nothing (no generation before it)");
-        if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
+        check(mock->command_count == 1 && strncmp(mock->commands[0], "build service: generation 1, ", 29) == 0,
+            "world: the first build publishes generation 1, from nothing (no generation before it)");
+        if( mock->command_count != 1 || strncmp(mock->commands[0], "build service: generation 1, ", 29) != 0 )
             fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
-        snprintf(path, sizeof(path), "%s/pair/server", live);
-        check(access(path, F_OK) != 0, "world: the old layout's pair/server is deleted");
-        snprintf(path, sizeof(path), "%s/cache", live);
-        check(access(path, F_OK) == 0, "world: and <live>/cache, a tree session's name, is left");
-        snprintf(path, sizeof(path), "%s/pair/generations.ini", live);
-        {
-            size_t size;
-            char* text = slurp(path, &size);
-            check(text && strstr(text, "last = 1\n") && strstr(text, "built = 1\n"),
-                "world: generations.ini: last 1, built 1");
-            free(text);
-        }
-        /* What the build would have written, so the sweeps have something
-         * to keep or delete. */
-        make_generation(live, 1);
+        check(store_current(live) == 1 && generation_exists(live, 1), "world: the store's current is 1");
 
         snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
         write_text(path, "[pack]\nrevision = 243\nepoch = dat2\n\n[sources]\nrev = osrs243 ; the profile\n"
@@ -952,13 +925,11 @@ world_pair_checks(
         "world: RUN with the session down builds and launches it");
     if( at < 0 || status != EDITOR_HOST_OK )
         fprintf(stderr, "  run: %s\n", w.model.run_message);
-    snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/2 MAPED_PAIR_PREVIOUS=%s/pair/1 ", live, live);
-    check(mock->command_count == 1 && strstr(mock->commands[0], path),
-        "world: RUN's build is the world's pair, into a new generation (2) following the last good one (1)");
-    if( mock->command_count != 1 || !strstr(mock->commands[0], path) )
+    check(mock->command_count == 1 && strncmp(mock->commands[0], "build service: generation 2 following 1, ", 41) == 0,
+        "world: RUN's build is the world's next generation (2) following the current one (1)");
+    if( mock->command_count != 1 || strncmp(mock->commands[0], "build service: generation 2 following 1, ", 41) != 0 )
         fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
     check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000) && w.model.launched, "world: the launched session attached");
-    make_generation(live, 2);
     peer_last("\"start\"", line, sizeof(line));
     snprintf(path, sizeof(path), "\"argv\": [\"%d\", \"--rev\", \"osrs243\"]", port);
     check(strstr(line, path) != NULL, "world launch: torirsserver <port> --rev <the world's [sources] rev>");
@@ -966,15 +937,14 @@ world_pair_checks(
     check(strstr(line, path) != NULL, "world launch: TORIRSSERVER_SERVER_REVCONFIG is the world's server revconfig");
     if( !strstr(line, path) )
         fprintf(stderr, "  start: %s\n", line);
-    snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/2/server\"", live);
-    snprintf(why, sizeof(why), "\"TORIRSSERVER_CACHE\": \"%s/pair/2/client\"", live);
+    snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/devstore/gen/2/server\"", live);
+    snprintf(why, sizeof(why), "\"TORIRSSERVER_CACHE\": \"%s/devstore/gen/2/client\"", live);
     check(strstr(line, path) != NULL && strstr(line, why) != NULL && strstr(line, "TORIRSSERVER_PACK_DIR") == NULL,
         "world launch: the server boots generation 2's server and client caches, not a server pack");
     if( !strstr(line, path) || !strstr(line, why) )
         fprintf(stderr, "  start: %s\n", line);
     check(strstr(w.model.message, "running generation 2") != NULL, "world launch: the status names the generation");
-    snprintf(path, sizeof(path), "%s/pair/1", live);
-    check(access(path, F_OK) != 0, "world: generation 1 (built, never run, not the newest) is deleted");
+    check(generation_exists(live, 1), "world: generation 1 is the store's to prune, not the editor server's");
     pump_for(300);
     snprintf(path, sizeof(path), "%s.js5", g_peer_log);
     check(access(path, F_OK) != 0, "world launch: no js5_server (the game server's own JS5 serves the generation)");
@@ -1020,16 +990,14 @@ world_pair_checks(
         fprintf(stderr, "  run: status %u step %u: %s\n", status, step, w.model.run_message);
     check(peer_count("\"reload\"") == 1, "world restart: the reload was sent");
     peer_last("\"reload\"", line, sizeof(line));
-    snprintf(path, sizeof(path), "\"server_dir\": \"%s/pair/3/server\", \"client_dir\": \"%s/pair/3/client\"", live,
-        live);
+    snprintf(path, sizeof(path),
+        "\"server_dir\": \"%s/devstore/gen/3/server\", \"client_dir\": \"%s/devstore/gen/3/client\"", live, live);
     check(strstr(line, path) != NULL && strstr(line, "\"well_formed\": true") != NULL,
         "world restart: the reload names generation 3's folders (control version 2)");
     if( !strstr(line, path) )
         fprintf(stderr, "  reload: %s\n", line);
-    make_generation(live, 3);
     pump_for(100);
-    snprintf(path, sizeof(path), "%s/pair/2", live);
-    check(access(path, F_OK) == 0, "world restart: generation 2, which the server still runs, is kept");
+    check(generation_exists(live, 2), "world restart: generation 2, which the server still runs, is kept");
     check(w.model.pending_archives == 1, "world restart: the pending set is kept (the build's archive)");
     check(w.model.restart_count == 2 && strstr(w.model.restart[0], "the field registers (`fields`) changed: ")
               && strstr(w.model.restart[1], "config kind 9 changed"),
@@ -1105,12 +1073,10 @@ world_pair_checks(
     check(peer_count("\"start\"") == 2, "world restart session: the game server was started again");
     peer_last("\"start\"", line, sizeof(line));
     snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_REVCONFIG\": \"%s\"", server_revconfig);
-    snprintf(why, sizeof(why), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/3/server\"", live);
+    snprintf(why, sizeof(why), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/devstore/gen/3/server\"", live);
     check(strstr(line, path) != NULL && strstr(line, why),
         "world restart session: it boots the RUN's generation (3), with the world's server revconfig");
-    snprintf(path, sizeof(path), "%s/pair/2", live);
-    check(access(path, F_OK) != 0 && strstr(w.model.message, "generation 3 runs"),
-        "world restart session: generation 3 runs; generation 2 (its server stopped) is deleted");
+    check(strstr(w.model.message, "generation 3 runs") != NULL, "world restart session: generation 3 runs");
     check(w.model.pending_squares == 0 && w.model.pending_spawns == 0 && w.model.pending_archives == 0,
         "world restart session: its boot applied the build: nothing pending");
     {
@@ -1145,14 +1111,12 @@ world_pair_checks(
         "world: the RUN switched the server to its generation (4) and says so");
     if( !strstr(w.model.run_message, "generation 4") )
         fprintf(stderr, "  run: %s\n", w.model.run_message);
-    make_generation(live, 4);
-    snprintf(path, sizeof(path), "%s/pair/3", live);
-    check(access(path, F_OK) != 0, "world: after the reload applied, the generation before it (3) is deleted");
+    check(store_current(live) == 4, "world: the store's current is 4");
 
     /* ---- a failed build: the session keeps generation 4 ---- */
     {
-        static const char* const failed_lines[] = { "== world pair tw -> live/pair",
-            "torirspack: /x/pair/5/client: already holds a cache: a build writes a fresh one",
+        static const char* const failed_lines[] = { "maped-world-pair: build service: failed in 900 ms",
+            "torirspack: /x/devstore/gen/5.tmp/client: already holds a cache: a build writes a fresh one",
             "mingw32-make[1]: *** [C:/repo/src/maped/live-editor.mk:160: maped-world-pair] Error 1",
             "mingw32-make: *** [makefile:1: maped-run-build] Error 2" };
         char said[EDITOR_LIVE_OUTCOME_MAX + 64];
@@ -1164,17 +1128,15 @@ world_pair_checks(
         at = wait_run_done(&w, &status, &step);
         check(at >= 0 && status != EDITOR_HOST_OK && step == TORIRSMAPED_RUN_STEP_BUILD,
             "world failed build: the RUN stops at the build");
-        check(strstr(w.model.run_message, "torirspack: /x/pair/5/client: already holds a cache") != NULL
+        check(strstr(w.model.run_message, "torirspack: /x/devstore/gen/5.tmp/client: already holds a cache") != NULL
                   && strstr(w.model.run_message, "generation 5") != NULL
                   && strstr(w.model.run_message, "keeps generation 4") != NULL
                   && strstr(w.model.run_message, "Error 1") == NULL,
             "world failed build: the message is torirspack's reason, not make's Error tail, and names what runs");
         if( !strstr(w.model.run_message, "already holds") || strstr(w.model.run_message, "Error 1") )
             fprintf(stderr, "  run: %s\n", w.model.run_message);
-        snprintf(path, sizeof(path), "%s/pair/5", live);
-        check(access(path, F_OK) != 0, "world failed build: its generation's folder is gone");
-        snprintf(path, sizeof(path), "%s/pair/4", live);
-        check(access(path, F_OK) == 0 && w.model.state == TORIRSMAPED_LIVE_ATTACHED,
+        check(!generation_exists(live, 5) && store_current(live) == 4, "world failed build: it published nothing");
+        check(generation_exists(live, 4) && w.model.state == TORIRSMAPED_LIVE_ATTACHED,
             "world failed build: generation 4 is kept and the session runs on");
         /* Restart world after it: relaunched on the last good generation. */
         mark(&w);
@@ -1189,7 +1151,7 @@ world_pair_checks(
         (void)said;
         check(wait_state(&w, TORIRSMAPED_LIVE_ATTACHED, 15000), "world failed build: the relaunch settles (attached)");
         peer_last("\"start\"", line, sizeof(line));
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/4/server\"", live);
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/devstore/gen/4/server\"", live);
         check(strstr(line, path) != NULL, "world failed build: the restarted server boots generation 4");
         mock->scripts[TORIRSMAPED_BUILD_RUN].lines = run_lines;
         mock->scripts[TORIRSMAPED_BUILD_RUN].line_count = 2;
@@ -1289,7 +1251,7 @@ world_pair_checks(
         }
     }
 
-    /* ---- a game server older than the pair folders: refused, loudly ---- */
+    /* ---- a game server older than the generation folders: refused, loudly ---- */
     {
         char said[EDITOR_LIVE_OUTCOME_MAX + 64];
         setenv("MOCK_PEER_CTL_MAX", "1", 1);
@@ -1317,24 +1279,8 @@ world_pair_checks(
     /* ---- another editor server on the same live dir goes on numbering ---- */
     {
         static struct conn again;
-        unsigned last = 0;
-        unsigned built = 0;
+        unsigned const built = store_current(live);
         char want[1400];
-        /* Where the numbering stands (the Submit tests above built several):
-         * the newest built one's folder as a real build leaves it. */
-        snprintf(path, sizeof(path), "%s/pair/generations.ini", live);
-        {
-            FILE* file = fopen(path, "rb");
-            char row[128];
-            while( file && fgets(row, sizeof(row), file) )
-            {
-                (void)sscanf(row, " last = %u", &last);
-                (void)sscanf(row, " built = %u", &built);
-            }
-            if( file )
-                fclose(file);
-        }
-        make_generation(live, (int)built);
         maped = calloc(1, sizeof(*maped));
         assert(maped);
         ToriRSMapEd_Open(maped, content, repo_root);
@@ -1347,15 +1293,13 @@ world_pair_checks(
         hello(&again);
         check(wait_fact(&again, TORIRSMAPED_FACT_HELLO, 2000) >= 0, "world again: HELLO");
         pump_for(100);
-        snprintf(path, sizeof(path), "%s/pair/%u", live, built);
-        check(built > 0 && access(path, F_OK) == 0, "world again: the newest built generation is kept at start");
+        check(built > 0 && generation_exists(live, built), "world again: the newest built generation is there at start");
         mark(&again);
         Editor_LiveEncodeBuild(&payload, TORIRSMAPED_BUILD_PACKS);
         send_live(&again, TORIRSMAPED_REQ_BUILD, &payload);
         check(wait_fact(&again, TORIRSMAPED_FACT_BUILD_DONE, 3000) >= 0, "world again: BUILD packs done");
-        snprintf(want, sizeof(want), "MAPED_PAIR_OUT=%s/pair/%u MAPED_PAIR_PREVIOUS=%s/pair/%u ", live, last + 1, live,
-            built);
-        check(mock->command_count == 1 && strstr(mock->commands[0], want),
+        snprintf(want, sizeof(want), "build service: generation %u following %u, ", built + 1, built);
+        check(mock->command_count == 1 && strncmp(mock->commands[0], want, strlen(want)) == 0,
             "world again: a restarted editor server's next build is the next number, following the newest built");
         if( mock->command_count != 1 || !strstr(mock->commands[0], want) )
             fprintf(stderr, "  command: %s\n", mock->command_count ? mock->commands[0] : "(none)");
@@ -1653,38 +1597,44 @@ main(
         setup.server_bin[0] = '\0';
         setup.play_bin[0] = '\0';
 
-        /* Every session builds its pair (maped-world-pair): BUILD packs,
-         * BUILD client cache and RUN name the same make target's outputs. */
+        /* Every session's world is built by its build service: BUILD packs,
+         * BUILD client cache and RUN are one request, never a command. */
         memset(&job, 0, sizeof(job));
         job.what = TORIRSMAPED_BUILD_PACKS;
         job.pair_generation = 1;
-        check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: packs");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(path, sizeof(path),
-            "make -C %s/src --no-print-directory maped-live-packs TORIRSSERVER_CONTENT_DIR=%s "
-            "MAPED_PACK_REVCONFIG=%s TORIRSSERVER_CACHE_BASE=%s/cache.%s MAPED_PAIR_OUT=%s/pair/1 OBJVERIFY_SKIP=1",
-            repo_root, content, setup.rev, repo_root, setup.rev, live);
-        check(strcmp(line, path) == 0, "command: the packs make line is the pair's");
-        if( strcmp(line, path) != 0 )
-            fprintf(stderr, "  got  %s\n  want %s\n", line, path);
+        check(!ToriRSMapEd_BuildCommand(&setup, &job, &command) && command.argc == 0, "command: packs has none");
+        ToriRSMapEd_BuildRequestFormat(&job, line, sizeof(line));
+        check(strcmp(line, "build service: generation 1, everything, 0 changed") == 0,
+            "request: the packs build is generation 1, from nothing");
+        if( strcmp(line, "build service: generation 1, everything, 0 changed") != 0 )
+            fprintf(stderr, "  got  %s\n", line);
         job.what = TORIRSMAPED_BUILD_CLIENT_CACHE;
         job.squares = squares;
         job.square_count = 2;
-        check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: client cache");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/1", live);
-        check(strstr(line, " maped-client-cache ") && strstr(line, path) && !strstr(line, "MAPED_LIVE_CACHE")
-                  && !strstr(line, "MAPED_MAP_ARCHIVES"),
-            "command: the client cache is the pair's (no live cache, no map list)");
+        check(!ToriRSMapEd_BuildCommand(&setup, &job, &command) && command.argc == 0, "command: client cache has none");
         job.what = TORIRSMAPED_BUILD_RUN;
         job.pair_generation = 2;
         job.pair_previous = 1;
-        check(ToriRSMapEd_BuildCommand(&setup, &job, &command), "command: RUN's build");
-        ToriRSMapEd_BuildCommandFormat(&command, line, sizeof(line));
-        snprintf(path, sizeof(path), "MAPED_PAIR_OUT=%s/pair/2 MAPED_PAIR_PREVIOUS=%s/pair/1 ", live, live);
-        check(strstr(line, " maped-run-build ") && strstr(line, path) && !strstr(line, "SERVPACK_OUT")
-                  && strstr(line, " OBJVERIFY_SKIP=1"),
-            "command: RUN's build follows the last generation and skips the object verifier");
+        job.scripts_only = 1;
+        {
+            static char* changed_paths[] = { "scripts/a/w/a.rs2", "maps/m50_50.jm2" };
+            struct ToriRSMapEdChangeList changes;
+            memset(&changes, 0, sizeof(changes));
+            changes.paths = changed_paths;
+            changes.count = 2;
+            changes.catch_up = 1;
+            job.changes = &changes;
+            check(!ToriRSMapEd_BuildCommand(&setup, &job, &command) && command.argc == 0, "command: RUN's build has none");
+            ToriRSMapEd_BuildRequestFormat(&job, line, sizeof(line));
+            check(strcmp(line, "build service: generation 2 following 1, scripts, catch-up, 2 changed: "
+                               "scripts/a/w/a.rs2 maps/m50_50.jm2")
+                      == 0,
+                "request: RUN's build follows the current generation, its scope, the catch-up and what changed");
+            if( !strstr(line, "catch-up, 2 changed") )
+                fprintf(stderr, "  got  %s\n", line);
+            job.changes = NULL;
+        }
+        job.scripts_only = 0;
         job.pair_previous = 0;
         /* 4 is reserved (the interface editor's CS2 compile until
          * 2026-11-09): no command exists for it, with or without the script
@@ -1716,7 +1666,7 @@ main(
             /* A Windows world RUN (2026-12-13): make's lines are mingw32-make's,
              * and one names a makefile line, read as a diagnostic before. */
             static const char* const windows[] = { "maped-world-pair: pack/torirs regenerated",
-                "torirspack: C:/l/pair/server: already holds a cache: a build writes a fresh one",
+                "torirspack: C:/l/devstore/gen/2.tmp/server: already holds a cache: a build writes a fresh one",
                 "mingw32-make[1]: *** [C:/r/src/maped/live-editor.mk:145: maped-world-pair] Error 1",
                 "C:\\r\\toolchains\\mingw64\\bin\\mingw32-make.exe: *** [makefile:2: maped-run-build] Error 2" };
             static const char* const compiled[] = { "sscompile: compiling 3438 scripts",
@@ -1729,7 +1679,7 @@ main(
                              == 0,
                 "failure line: the failing tool's own line (sscompile), not a wrapper's summary or make's");
             check(ToriRSMapEd_BuildFailureLine(windows, 4, why, sizeof(why))
-                      && strncmp(why, "torirspack: C:/l/pair/server: already holds a cache", 51) == 0,
+                      && strncmp(why, "torirspack: C:/l/devstore/gen/2.tmp/server: already holds a cache", 65) == 0,
                 "failure line: torirspack's reason, not mingw32-make's Error tail");
             check(ToriRSMapEd_BuildFailureLine(compiled, 5, why, sizeof(why))
                       && strcmp(why, "scripts/quests/quest_q/torirs/q.rs2:12: error: unknown command mes2") == 0,
@@ -1740,16 +1690,6 @@ main(
                 "failure line: no error word, the newest real line");
             check(!ToriRSMapEd_BuildFailureLine(quiet, 1, why, sizeof(why)) && why[0] == '\0',
                 "failure line: only banners, none");
-        }
-        {
-            struct ToriRSMapEdBuildSink sink;
-            memset(&sink, 0, sizeof(sink));
-            sink.archive = changed_archive;
-            g_changed_count = 0;
-            check(ToriRSMapEd_BuildParseChanged("archive 2 16 varp\narchive 2 6 loc\n", 34, &sink) == 2
-                      && g_changed_count == 2 && g_changed[0] == 2 && g_changed[1] == 16 && g_changed[3] == 6,
-                "client.changed: two rows, (2,16) and (2,6)");
-            check(ToriRSMapEd_BuildParseChanged("garbage\n", 8, &sink) == -1, "client.changed: refused");
         }
         ToriRSMapEd_LiveFocusPack("Zezima", -1, -1, -1, focus);
         check(ToriRSMapEd_LiveFocusName(focus, TORIRSMAPED_LIVE_FOCUS_VALUES, name, sizeof(name))
@@ -1914,9 +1854,8 @@ main(
     }
     check(mock->command_count == 1 && mock->command_whats[0] == TORIRSMAPED_BUILD_PACKS,
         "BUILD: the runner was asked once, for packs");
-    check(strstr(mock->commands[0], "maped-live-packs") && strstr(mock->commands[0], "MAPED_PAIR_OUT=")
-              && strstr(mock->commands[0], live),
-        "BUILD: the recorded command builds the session's pair into the live dir");
+    check(strncmp(mock->commands[0], "build service: generation ", 26) == 0,
+        "BUILD: the recorded request asks the build service for the world's next generation");
     check(b.model.last_build_status == 0 && b.model.last_build_units == 2 && b.model.log_count >= 5,
         "model: the build folded into the other window's model");
 
@@ -2187,16 +2126,19 @@ main(
         check(a.model.pending_spawns == 1, "fail packs: the spawn file stays pending");
 
         {
-            static const char* const client_failing[] = { "Packing configs from content",
-                "cachepack: refused: osrs243 is a labelled revision and its client is Jagex's cache: loc blueflower "
-                "(id 1187) states `name` = `Timing flower` where Jagex's cache says `Flower` (1 record(s) of client "
-                "config group 6 (loc) differ); make this change in a world",
-                "maped-world-pair: the pair did not build: live/pair/7 removed",
-                "make: *** [maped-world-pair] Error 1" };
+            /* As the build service answers a failure: its summary, its rows,
+             * then its message, the reason. */
+            static const char* const client_failing[] = {
+                "maped-world-pair: build service: failed in 900 ms (catch-up 0, compile 0, client 900, server 0, "
+                "publish 0)",
+                "Packing configs from content",
+                "maped-world-pair: cachepack: refused: osrs243 is a labelled revision and its client is Jagex's "
+                "cache: loc blueflower (id 1187) states `name` = `Timing flower` where Jagex's cache says `Flower` (1 "
+                "record(s) of client config group 6 (loc) differ); make this change in a world" };
             mark(&a);
             mock->command_count = 0;
             mock->scripts[TORIRSMAPED_BUILD_RUN].lines = client_failing;
-            mock->scripts[TORIRSMAPED_BUILD_RUN].line_count = 4;
+            mock->scripts[TORIRSMAPED_BUILD_RUN].line_count = 3;
             send_live(&a, TORIRSMAPED_REQ_RUN, &payload);
             at = wait_run_done(&a, &status, &step);
             check(at >= 0 && status == EDITOR_HOST_BAKE_FAILED && step == TORIRSMAPED_RUN_STEP_BUILD,
@@ -2422,9 +2364,12 @@ main(
         check(ToriRSMapEd_LiveLinkNative(&launch_link, &launch_setup), "launch: native link");
         ToriRSMapEd_SetLiveLink(maped, &launch_link);
 
-        /* A session whose pair never built (the mock runner writes no
-         * generation folder) is not launched: the server would die at once
-         * on a missing server cache. */
+        /* A session whose world never built (its store has published
+         * nothing) is not launched: the server would die at once on a
+         * missing server cache. */
+        snprintf(path, sizeof(path), "%s/devstore/current", live);
+        unlink(path);
+        check(ToriRSMapEd_BindSetup(maped, &launch_setup), "launch: session rebound on a store with no generation");
         mark(&a);
         Editor_LiveEncodeAttach(&payload, 1, "", "");
         send_live(&a, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
@@ -2434,13 +2379,9 @@ main(
             "launch: a session whose pair never built is refused with what to do");
         if( !strstr(a.model.message, "world has not been built") )
             fprintf(stderr, "  status: %s\n", a.model.message);
-        /* Its first generation, as RUN's build leaves it; read when the
-         * session is bound again. */
-        snprintf(path, sizeof(path), "%s/pair", live);
-        mkdir(path, 0755);
-        make_generation(live, 1);
-        snprintf(path, sizeof(path), "%s/pair/generations.ini", live);
-        write_text(path, "last = 1\nbuilt = 1\n");
+        /* Its first generation, as the build service publishes it; read when
+         * the session is bound again. */
+        publish_generation(live, 1);
         (void)f;
 
         /* A launched server that exits before it answers: its log's last
@@ -2525,9 +2466,9 @@ main(
          * its client beside it, the pair's server revconfig, the session's
          * scripts; no server pack, and no js5_server (the game server's own
          * JS5 serves the generation). */
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/pair/1/server\"", live);
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_CACHE\": \"%s/devstore/gen/1/server\"", live);
         check(strstr(line, path) != NULL, "launch: TORIRSSERVER_SERVER_CACHE is the generation's server cache");
-        snprintf(path, sizeof(path), "\"TORIRSSERVER_CACHE\": \"%s/pair/1/client\"", live);
+        snprintf(path, sizeof(path), "\"TORIRSSERVER_CACHE\": \"%s/devstore/gen/1/client\"", live);
         check(strstr(line, path) != NULL, "launch: TORIRSSERVER_CACHE is the generation's client cache");
         snprintf(path, sizeof(path), "\"TORIRSSERVER_SERVER_REVCONFIG\": \"%s/pack/%s/server_revconfig_%s.ini\"",
             content, launch_setup.rev, launch_setup.rev);
@@ -2535,7 +2476,7 @@ main(
         snprintf(path, sizeof(path), "\"TORIRSSERVER_SCRIPTS_DIR\": \"%s/scripts\"", live);
         check(strstr(line, path) != NULL && strstr(line, "TORIRSSERVER_PACK_DIR") == NULL,
             "launch: the session's scripts, and no server pack");
-        if( !strstr(line, "pair/1/server") )
+        if( !strstr(line, "devstore/gen/1/server") )
             fprintf(stderr, "  start: %s\n", line);
         snprintf(path, sizeof(path), "%s.js5", g_peer_log);
         check(access(path, F_OK) != 0, "launch: no js5_server (the game server's own JS5 serves the generation)");

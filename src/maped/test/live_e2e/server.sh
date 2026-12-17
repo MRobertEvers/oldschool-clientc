@@ -2,8 +2,8 @@
 # The live session's "game server" for the end to end (run.sh): the editor
 # server's LIVE_ATTACH launch (and RUN's, with the session down) starts this as
 # `<server_bin> <port> --rev <rev>` with the environment it gives a real
-# torirsserver: TORIRSSERVER_CONTENT / _CACHE, and on a world the pair it
-# built (TORIRSSERVER_SERVER_CACHE=<live>/pair/server,
+# torirsserver: TORIRSSERVER_CONTENT / _CACHE, and on a world the generation
+# it built (TORIRSSERVER_SERVER_CACHE=<live>/devstore/gen/<n>/server,
 # TORIRSSERVER_SERVER_REVCONFIG); on a tree session _SCRIPTS / _PACK_DIR.
 #
 # What it starts is $LIVE_E2E_DIR/server_mode's word:

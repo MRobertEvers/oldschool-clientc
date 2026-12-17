@@ -15,8 +15,10 @@ words and paths of their day):
   `pack/<world>/`) as a session: its own editor server (`torirsmaped`), the
   world's game server with the script debugger, and its build output, logs,
   saves and ports in `build/sessions/<world>/` (docs/MAPED_SESSIONS.md).
-  Editor lanes, `build/lanes/`, the live dir `build/live/default`, Publish and
-  Restart lane are gone (2026-12-13). Where an older section says "lane",
+  Editor lanes, `build/lanes/`, Publish and Restart lane are gone
+  (2026-12-13); `build/live/default` is left only as the web profiles' live
+  dir, a bare-tree editor server that builds into its own development store
+  like a session (2026-12-17). Where an older section says "lane",
   read "session"; where it says RUN, read **Submit** (the same Ctrl+Return).
 - **Saves go straight into the content tree.** A world's lists
   (`pack/<world>/<kind>.packsources`) name every file it reads, and the editor
@@ -37,6 +39,13 @@ words and paths of their day):
   `server/scripts/...`, `@<overlay>` keys); to find a record now, run
   `python tools/cache_find.py <type> "<display name>"` or see
   docs/PACK_REVCONFIG.md, "The content layout as it is".
+- **One way a build publishes.** Every editor server -- a session's, and one
+  over a bare tree with `--live-dir` (the web profiles' `build/live/default`,
+  the live end-to-end scripts) -- builds its world by requests to its build
+  service (`torirspack serve`), which publishes `<live>/devstore/gen/<n>/
+  {client,server}` (docs/MAPED_SESSIONS.md, "Builds"). Where an older section
+  names `<live>/pair/<n>`, `generations.ini` or the make targets
+  `maped-world-pair` / `maped-run-build`, read a generation of the store.
 
 Commits: phase 0 `86bc224de` (design + brief), 0b `f2998b6af` (picker and New
 square in the brief), 1 `a0eeeb676`, 2 `ffdc6be36`, 3 `aa8798eae`, 4 `ceabbc9c2`,
@@ -46,6 +55,23 @@ brush footprint, spawn ghosts, History panel, slider skin).
 
 The plan for the editor as a game editor, measured against the editors
 people know, is docs/MAPED_ROADMAP.md.
+
+## Removed: the pair folders of a bare tree's editor server (2026-12-17)
+
+An editor server over a bare tree with `--live-dir` built each RUN into
+`<live>/pair/<n>/{client,server}` with `make maped-world-pair` (later
+`torirspack submit` directly), kept its numbers in `pair/generations.ini` and
+deleted every folder nothing ran. That path is deleted: such a server builds
+into the development store like a session (`<live>/devstore/gen/<n>/`, the
+build service; the store numbers and prunes its generations, never at or
+above the one the game server runs), and the make targets `maped-world-pair`,
+`maped-live-packs`, `maped-client-cache` and `maped-run-build`,
+`MAPED_PAIR_OUT` / `MAPED_PAIR_PREVIOUS` and `TORIRSMAPED_DEVSTORE` are gone
+(`maped-world-tools` stays: the tools step the service asks for). A Submit
+that changed nothing publishes no generation on a bare tree too ("no change
+since generation N"; nothing reloaded). A test that compares a generation's
+client with a cache materializes it first (`torirspack materialize-half`):
+a generation's half is an overlay on the revision's cache.
 
 ## Removed: the 242 editor and File > Bake (2026-12-13)
 
@@ -302,8 +328,8 @@ save writes the content tree (`OSRS-Content/osrs-content`) directly, by the
 rule at the top of this page; **File > Changes...** lists what the revconfig
 changed against git HEAD and can Discard a file (the editor runs no git
 write). **Submit** (Ctrl+Return, or the Live panel's Submit) saves every
-dirty document, builds the world's pair into
-`build/sessions/<world>/pair/<n>/`, reloads what changed in the running game
+dirty document, has the session's build service publish the world's next
+generation into `build/sessions/<world>/devstore/gen/<n>/`, reloads what changed in the running game
 server (or says a restart is needed and offers the controlled restart:
 "Submit" at the end of this page), and starts the session's play client or
 reloads the one it started. File > Open revconfig swaps to another world.
@@ -716,8 +742,8 @@ torirs_maped.c) but was not run in a browser: build-web/ was not rebuilt
 A session's editor server sets `TORIRSMAPED_LIVE_DIR` to its folder,
 `build/sessions/<world>/` (`<world>@<hash>/` on any other content tree), and
 everything a build or a launched process writes lands there:
-`pair/<n>/` (each Submit's pair build: client and server caches),
-`scripts/` (sscompile output), `saves/` (the game server's accounts,
+`devstore/` (each Submit's generation, `gen/<n>/` client and server caches,
+and the build service's state, its compiled scripts in `state/scripts/`), `saves/` (the game server's accounts,
 `TORIRSSERVER_SAVES`), `logs/`, `play/` (the play client's manifest and
 cache), `session.json`, `ports.ini` (docs/MAPED_SESSIONS.md). Nothing a build
 writes goes into the content tree. The game server runs `--dev` with the
@@ -831,8 +857,8 @@ tree's two packs copied into the lane) on a daemon with no
    what the editor puts beside it appears; for Restart world the REAL
    torirsserver. The servers run with `TORIRSSERVER_DEV=1` (no account server
    on 8091); RUN's make gets `MAKEFLAGS=PLATFORM_OBJ_BASE=<the test's>`.
-3. `run` with the session down: maped-world-pair builds the world's pair into
-   `live/pair/1/` and the session boots it on the world's server revconfig;
+3. `run` with the session down: the build service publishes the world's
+   first generation, `live/devstore/gen/1/`, and the session boots it on the world's server revconfig;
    every later run builds the next generation. `build check` (Check): an
    unsaved `mes2` in the world's own script is a job line
    `quests/quest_thistlewick/torirs/quest_thistlewick.rs2:<line>`
@@ -7325,8 +7351,8 @@ Still slow, with where to start:
 
 These two lists were written in 2026-11 against editor lanes, a live dir with
 `servpack/` and `cache/`, and `cachepack pack --incremental`. A Submit now
-builds the world's whole pair with `torirspack` into the session's
-`pair/<n>/` (docs/MAPED_SESSIONS.md), so an item that names a lane's
+builds the world's next generation with the session's build service into
+`devstore/gen/<n>/` (docs/MAPED_SESSIONS.md), so an item that names a lane's
 `servpack/pack.manifest`, `cp_incremental.c` or `pack/<ns>.client` may no
 longer apply: check it against the code before working it.
 

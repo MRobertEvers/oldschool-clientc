@@ -10,11 +10,12 @@
 #      refused; the square and the record stay the tree's.
 #   3. A spawn row and a script line are saved, in osrs243's folders
 #      (scripts/<feature>/osrs243/).
-#   4. Check compiles what the revision's pair compiles: its own
+#   4. Check compiles what the revision's build compiles: its own
 #      pack/osrs243/script.packsources.
-#   5. The session's pair builds (BUILD packs: the revision's own pair,
-#      torirspack submit) and its client is Jagex's cache in every group of
-#      every index. A client-visible edit made by hand in the mirror (a loc's
+#   5. The session's build (BUILD packs: the revision's own client and
+#      server, a generation of the live dir's development store asked of its
+#      build service) succeeds and its client is Jagex's cache in every group
+#      of every index. A client-visible edit made by hand in the mirror (a loc's
 #      name: the editor refuses it at save, step 2) is refused by the build,
 #      naming the record and the key, and the session keeps the generation it
 #      had; put back, the next build is Jagex's cache again.
@@ -67,7 +68,7 @@ for line in sys.stdin:
     p = line.rstrip("\n"); s = c.split(p, ws); print((s[1] if s else "-") + " " + p)' "$repo/tools" "$content_src"
 }
 
-for bin in torirsmaped torirsmapedctl sscompile; do
+for bin in torirsmaped torirsmapedctl sscompile torirspack; do
     [ -x "$repo/src/$obj/$bin" ] || { say "missing src/$obj/$bin"; exit 2; }
 done
 [ -n "$rev" ] || { say "$content_src/meta.ini names no [cache] rev_name"; exit 2; }
@@ -125,21 +126,28 @@ check "the spawn is in $spawn_rel" \
 check "the script is saved in place, $hans_rel" \
     $(ok $(grep -q "here, editor?" "$dir/content/$hans_rel"; echo $?)) ""
 
-# Check on a revision: what its pair compiles, its own script list.
+# Check on a revision: what its build compiles, its own script list.
 $ctl build check 600 > "$dir/check.log" 2>&1
-check "Check on $rev compiles its own script list, as its pair does" \
+check "Check on $rev compiles its own script list, as its build does" \
     $(ok $(grep -q '\] check: ok, ' "$dir/check.log" && grep -q "check: world $rev: compiling exactly .*pack/$rev/script.packsources" "$dir/check.log"; echo $?)) \
     "$(grep '\] check: ' "$dir/check.log" | tail -1)"
 
-# The session's pair: the revision's own, its client Jagex's cache.
-newest() { ls "$dir/live/pair" 2>/dev/null | grep -E '^[0-9]+$' | sort -n | tail -1; }
+# The session's build: the revision's own, its client Jagex's cache. The
+# store's current generation (src/devstore/devstore.h), and a generation's
+# client written out as a dat2 cache for cache_groups.py.
+newest() { head -1 "$dir/live/devstore/current" 2>/dev/null; }
+client_of() {
+    rm -rf "$dir/gen"
+    "$repo/src/$obj/torirspack" materialize --session "$dir/live" --generation "$1" --out "$dir/gen" > "$dir/gen.log" 2>&1
+    echo "$dir/gen/client"
+}
 $ctl build packs 3600 > "$dir/build1.log" 2>&1
 build_rc=$?
 g1=$(newest)
-check "the session's pair builds (the revision's own)" $(ok $([ $build_rc = 0 ] && [ -n "$g1" ]; echo $?)) \
-    "generation ${g1:-none}; $(grep 'maped-world-pair: pair built\|seed' "$dir/live/logs/build.log" | tail -2 | tr '\n' ' ')"
+check "the session's build publishes a generation (the revision's own)" $(ok $([ $build_rc = 0 ] && [ -n "$g1" ]; echo $?)) \
+    "generation ${g1:-none}; $(grep 'maped-world-pair: generation [0-9]* published\|maped-world-pair: build service' "$dir/build1.log" | tail -2 | tr '\n' ' ')"
 if [ -n "$g1" ]; then
-    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$dir/live/pair/$g1/client" > "$dir/diff1.txt"
+    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$(client_of "$g1")" > "$dir/diff1.txt"
     check "its client is cache.$rev in every group of every index" $(ok $?) \
         "$(wc -l < "$dir/diff1.txt") group(s) differ: $(head -4 "$dir/diff1.txt" | tr '\n' ' ')"
 fi
@@ -155,12 +163,13 @@ if [ -n "$loc_file" ] && [ -n "$g1" ]; then
     $ctl build packs 3600 > "$dir/build2.log" 2>&1
     build_rc=$?
     grep -q 'refused: '"$rev"' is a labelled revision and its client is Jagex.s cache: loc blueflower (id [0-9]*) states `name` = `E2e flower` where Jagex.s cache says `[^`]*`.*make this change in a world' \
-        "$dir/live/logs/build.log"
+        "$dir/build2.log"
     named=$?
     check "a hand edit of a loc's name is refused by the build, naming the record and key" \
         $(ok $([ $build_rc != 0 ] && [ $named = 0 ]; echo $?)) \
-        "$(grep 'refused: ' "$dir/live/logs/build.log" | tail -1 | cut -c1-220)"
-    check "and the session keeps generation $g1" $(ok $([ "$(newest)" = "$g1" ]; echo $?)) "newest $(newest)"
+        "$(grep 'refused: ' "$dir/build2.log" | tail -1 | cut -c1-220)"
+    check "and the store keeps generation $g1, publishing none" \
+        $(ok $([ "$(newest)" = "$g1" ] && [ ! -e "$dir/live/devstore/gen/$((g1 + 1))" ]; echo $?)) "current $(newest)"
     rm "$dir/content/$loc_file"
     if [ -n "$link" ]; then ln -s "$link" "$dir/content/$loc_file"; else cp -p "$dir/loc.keep" "$dir/content/$loc_file"; fi
     # The link put back reads as it did for generation 1: the build says
@@ -169,8 +178,9 @@ if [ -n "$loc_file" ] && [ -n "$g1" ]; then
     build_rc=$?
     g3=$(newest)
     check "put back, the build succeeds" $(ok $([ $build_rc = 0 ]; echo $?)) \
-        "generation $g3: $(grep 'no change\|pair built' "$dir/live/logs/build.log" | tail -1 | cut -c1-120)"
-    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$dir/live/pair/$g3/client" > "$dir/diff3.txt"
+        "generation $g3: $(grep 'maped-world-pair: no change\|maped-world-pair: generation [0-9]* published' "$dir/build3.log" | tail -1 | cut -c1-120)"
+    python3 "$here/cache_groups.py" diff "$repo/cache.$rev" "$(client_of "$g3")" > "$dir/diff3.txt"
+    rm -rf "$dir/gen"
     check "and its client is cache.$rev again in every group" $(ok $?) "$(wc -l < "$dir/diff3.txt") group(s) differ"
 fi
 
