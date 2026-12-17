@@ -402,9 +402,14 @@ enum
  * live server runs. Everything a build writes lands under `live_dir`, which
  * must not be inside `content_dir` (ToriRSMapEd_SetupValid):
  *
- *   <live_dir>/scripts         the session's compiled scripts (sscompile)
- *   <live_dir>/pair/<n>        each build's pair: client/ (what the live JS5
- *                              serves) and server/, its state beside them
+ *   <live_dir>/devstore        an editor session's builds: gen/<n>/{client,
+ *                              server} per Submit, published by the build
+ *                              service (src/devstore/devstore.h), its state
+ *                              and compiled scripts in state/
+ *   <live_dir>/pair/<n>        over a bare tree (--live-dir, no session: the
+ *                              web profiles, test-live-editor) each build's
+ *                              pair, client/ and server/, its state beside
+ *                              them, and <live_dir>/scripts its scripts
  *   <live_dir>/saves           the launched server's saves and accounts
  *                              (TORIRSSERVER_SAVES), the play account's too
  *   <live_dir>/play            the play client's manifest, cache and prefs
@@ -504,8 +509,9 @@ struct ToriRSMapEdBuildJob
      *  for the other kinds. */
     char quest[64];
     /** A world's pair build (packs, client cache or RUN on a world): the
-     *  generation it writes, `<live>/pair/<generation>/{client,server}`
-     *  (torirs_maped_live.h); 0 for every other build. */
+     *  generation it writes, `<live>/devstore/gen/<n>/` in an editor session,
+     *  `<live>/pair/<n>/` over a bare tree (torirs_maped_live.h); 0 for every
+     *  other build. */
     uint32_t pair_generation;
     /** The last good generation the build follows (torirspack build
      *  --previous-*: it reads that pair and never changes it); 0 none. */

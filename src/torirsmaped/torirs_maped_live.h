@@ -63,21 +63,26 @@
  * at its HELLO what that build had leaves the pending lists.
  *
  * Control version 2 (the version-1 frames plus two strings at the end of
- * CTL_RELOAD): a WORLD's build writes every pair into a folder of its own,
- * `<live>/pair/<generation>/{server,client}` (Windows cannot replace a cache
- * a running server holds open), and the reload names the folders to switch
- * to; empty, the server re-reads the folders it runs (a tree session). A
+ * CTL_RELOAD): a WORLD's build writes every generation into folders of its
+ * own (Windows cannot replace a cache a running server holds open), and the
+ * reload names the folders to switch to; empty, the server re-reads the
+ * folders it runs (a tree session). An editor session's generation is
+ * `<live>/devstore/gen/<n>/{server,client}`, published by its build service
+ * (src/devstore/devstore.h); a server over a bare tree with a --live-dir (the
+ * web profiles' build/live/default, test-live-editor) builds
+ * `<live>/pair/<n>/{server,client}` with make maped-world-pair. A
  * version-1 server refuses the version-2 HELLO -- the editor says "the game
  * server speaks control version 1" -- rather than reload the folder it
  * booted and ignore the one named.
  *
- * The generations of a world's session (jobs_pair_*, torirs_maped_live.c): the
- * editor server keeps the last number it gave out in `<live>/pair/
- * generations.ini` with the newest that built (a restarted editor server
- * goes on from there); a launch boots the newest that built; a reload that
- * applied makes the folder it named the running one; every other folder,
- * a failed build's included, is deleted once nothing holds it (retried
- * while Windows says it is in use). In a world's session no js5_server is
+ * The generations of a world's session (jobs_pair_*, torirs_maped_build.c): in
+ * an editor session the store numbers them (`<live>/devstore/current`, the
+ * newest published) and prunes them itself; over a bare tree the editor
+ * server keeps the last number it gave out in `<live>/pair/generations.ini`
+ * with the newest that built, and deletes every other folder, a failed
+ * build's included, once nothing holds it (retried while Windows says it is
+ * in use). Either way a launch boots the newest that built and a reload that
+ * applied makes the folder it named the running one. In a world's session no js5_server is
  * started: the game server's own JS5 store (on the game port) serves the
  * play client, so the client cache a client is served switches at the very
  * tick the world does, before the CACHE_INVALIDATE that tells it to ask.
@@ -313,10 +318,13 @@ ToriRSMapEd_SetLiveLink(
  * posix_spawn of the session's binaries:
  *
  *   <server_bin> <game_port> --rev <rev>   env TORIRSSERVER_CONTENT=<content>,
- *       TORIRSSERVER_CACHE=<live>/pair/<n>/client,
- *       TORIRSSERVER_SERVER_CACHE=<live>/pair/<n>/server,
+ *       TORIRSSERVER_CACHE=<generation>/client,
+ *       TORIRSSERVER_SERVER_CACHE=<generation>/server,
  *       TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/<pair>/server_revconfig_<pair>.ini,
- *       TORIRSSERVER_SCRIPTS_DIR=<live>/scripts
+ *       TORIRSSERVER_SCRIPTS_DIR=<live>/scripts (a store's generation names
+ *       no scripts dir: its server half holds them)
+ *   (<generation>: <live>/devstore/gen/<n> in an editor session,
+ *   <live>/pair/<n> over a bare tree)
  *   (<rev>: ToriRSMapEd_SetupLaunchRev, the pair's pack revconfig; a launch
  *   it refuses starts nothing). No js5_server: the game server's own JS5
  *   store serves the generation's client cache.

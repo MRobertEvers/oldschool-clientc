@@ -238,7 +238,8 @@ struct ToriRSMapEdJobs
     uint32_t build_failed_what;
 
     /* ---- a world's pair generations (torirs_maped_live.h, jobs_pair_*) ---- */
-    /** <live>/pair/generations.ini read (once per session, on first use). */
+    /** The generations read (once per session, on first use): the store's
+     *  devstore/current, or over a bare tree <live>/pair/generations.ini. */
     int pair_loaded;
     /** The last generation number given out: the next build's is one more. */
     uint32_t pair_last;
@@ -2768,6 +2769,11 @@ jobs_build_prepare(
 }
 
 /* ---- a world's pair generations ---------------------------------------------
+ *
+ * An editor session keeps its world in a development store (jobs->store:
+ * <live>/devstore/gen/<n>/, numbered and pruned by the store itself; the
+ * functions below then only name its folders). The rest of this is a server
+ * over a bare tree with a --live-dir (the web profiles, test-live-editor):
  *
  * Every build of a world's pair writes a folder of its own, <live>/pair/<n>/
  * {client,server}, n one more than the last given out (torirs_maped_live.h):

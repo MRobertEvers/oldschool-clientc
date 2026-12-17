@@ -1066,9 +1066,9 @@ jobs_setup_built(
         snprintf(why, why_size, "the session's pair has never built (the last build failed: its lines are in "
                                 "the log): fix it and RUN");
     else
-        snprintf(why, why_size, "the session's pair has not been built (no %s/pair/<generation>): press RUN -- "
-                                "it builds the pair, then launches the session and the play client",
-            jobs->setup.live_dir);
+        snprintf(why, why_size, "the session's world has not been built (no %s/%s): press RUN -- "
+                                "it builds the world, then launches the session and the play client",
+            jobs->setup.live_dir, jobs->store ? "devstore/gen/<n>" : "pair/<n>");
     return 0;
 #else
     (void)jobs;

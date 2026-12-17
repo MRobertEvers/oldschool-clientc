@@ -14,6 +14,7 @@
  */
 
 #include "torirs_maped_revconfig.h"
+#include "devstore/devstore.h"
 
 #include <time.h>
 
@@ -706,31 +707,22 @@ rc_session_building(const char* session_dir)
     return building;
 }
 
-/** The newest pair generation's time under `session_dir`/pair/, 0 none. */
+/** When the session's newest generation was published (its development
+ *  store: `session_dir`/devstore/gen/<current>/server), 0 when it has none. */
 static int64_t
-rc_newest_pair(const char* session_dir)
+rc_newest_generation(const char* session_dir)
 {
-    char pair[TORIRSMAPED_SESSION_PATH + 16];
-    DIR* handle;
-    struct dirent* entry;
-    int64_t newest = 0;
+    char path[TORIRSMAPED_SESSION_PATH + 64];
+    struct stat st;
+    uint32_t const current = DevStore_Current(session_dir);
 
-    snprintf(pair, sizeof(pair), "%s/pair", session_dir);
-    handle = opendir(pair);
-    if( !handle )
+    if( current == DEVSTORE_GEN_NONE )
         return 0;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char path[TORIRSMAPED_SESSION_PATH + 300];
-        struct stat st;
-        if( entry->d_name[0] < '1' || entry->d_name[0] > '9' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s/server", pair, entry->d_name);
-        if( stat(path, &st) == 0 && (int64_t)st.st_mtime > newest )
-            newest = (int64_t)st.st_mtime;
-    }
-    closedir(handle);
-    return newest;
+    if( !DevStore_HalfDir(session_dir, current, DEVSTORE_HALF_SERVER, path, sizeof(path)) )
+        return 0;
+    if( stat(path, &st) != 0 )
+        return 0;
+    return (int64_t)st.st_mtime;
 }
 
 /** meta.ini's `[cache] rev_name` (tools/revconfig_new.py tree_rev). */
@@ -832,7 +824,7 @@ rc_states(
                     sizeof(why)) )
             {
                 int const pid = rc_session_pid(dir);
-                row->built_unix = rc_newest_pair(dir);
+                row->built_unix = rc_newest_generation(dir);
                 if( row->state != TORIRSMAPED_RC_OPEN_HERE && pid > 0 && ToriRSMapEdSession_PidAlive(pid) )
                 {
                     row->state = rc_session_building(dir) ? TORIRSMAPED_RC_BUILDING : TORIRSMAPED_RC_OPEN_ELSEWHERE;
@@ -954,7 +946,7 @@ rc_changes_mark_unsubmitted(
     int64_t built = 0;
 
     if( maped->session_info )
-        built = rc_newest_pair(maped->session_info->dir);
+        built = rc_newest_generation(maped->session_info->dir);
     for( uint32_t i = 0; i < changes->count; i++ )
     {
         struct ToriRSMapEdRcChange* row = &changes->rows[i];

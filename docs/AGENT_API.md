@@ -1464,15 +1464,15 @@ crashed: the login the stopped server still held for it goes with that
 server.
 
 On a WORLD (the editor's pack revconfig is a world's that meta.ini's
-`[worlds] list` names: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
-world's pair the way the packaged server is built -- `torirspack build
-pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
-the session folder's `pair/<n>/` (client and server caches), then
-`torirspack stamp-check` -- and the session's server boots that server cache.
-Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
-The live log (`log source=live`) carries the build; the server's log
-(`<session folder>/logs/server.log`) says `booting from the server cache
-.../pair/server` and that the client cache is its own. What each manifest
+`[worlds] list` names: `manifests/manifest_torirs_mapeditor.ini`) RUN is a
+Submit to the session's build service (`torirspack serve`), which publishes the
+world as the session folder's `devstore/gen/<n>/` (client and server caches,
+byte for byte a build from nothing of the same content), and the session's
+server boots or reloads that generation. Its play client boots the world's own
+`revconfig/<world>/client_revconfig_<world>.ini`. The live log
+(`log source=live`) carries the build (`maped-world-pair: generation <n>
+published`); the build service's own lines are in
+`<session folder>/logs/devstore.log`, the server's in `logs/server.log`. What each manifest
 makes, and where it saves it, is docs/PACK_REVCONFIG.md, "What the map editor
 makes, per manifest".
 

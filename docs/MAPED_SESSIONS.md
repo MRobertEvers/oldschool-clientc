@@ -31,8 +31,12 @@ swapping a line). Everything else a build makes lives in the session folder:
                        pair_generation, server state. Removed when the session ends.
       ports.ini        the ports, one `name = port` line each
       debug.token      the debugger's token
-      pair/<n>/        pair generations (client and server caches) the game server runs
-      scripts/         sscompile output
+      devstore/        the world's builds (src/devstore/devstore.h):
+        gen/<n>/{client,server}/   generation n's two caches, the game server runs one
+        current                    the newest published generation's number
+        blobs.pack, state/         the generations' bytes; the build service's state
+                                   (state/scripts/: the compiled scripts)
+      publish/<n>/     a generation materialized as a plain pair (Publish only)
       saves/ logs/ play/
 
 ### session.json (stable: the VS Code extension and package dg read it)
@@ -78,10 +82,12 @@ session fields: the File menu's Session rows and the agent API's `editor`).
 
 ## Builds
 
-A session's pair build writes `<session>/pair/<n>/` and compiles the world's
-scripts into `<session>/scripts/` (maped-world-pair's MAPED_WORLD_SCRIPTS;
-torirspack `--scripts-dir`, the game server's TORIRSSERVER_SCRIPTS_DIR read the
-pack revconfig's `[sources] scripts` from there). Proved in WSL and on Windows:
+A session's Submit is one request to its build service (`torirspack serve`,
+started by the editor server at the first Submit and kept): it compiles what
+changed into `<session>/devstore/state/scripts/` and publishes generation n as
+`<session>/devstore/gen/<n>/{client,server}/`. The game server boots or reloads
+a generation's two folders and reads its scripts and records from the server
+half. Proved in WSL and on Windows:
 after a Submit, `git status --porcelain --ignored` in the content checkout
 lists only the files edited by hand, and the world map's files of an edited
 square (it may also list the ignored `build/`

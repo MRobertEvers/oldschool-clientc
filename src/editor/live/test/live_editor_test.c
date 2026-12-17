@@ -2430,9 +2430,9 @@ main(
         send_live(&a, TORIRSMAPED_REQ_LIVE_ATTACH, &payload);
         pump_for(300);
         check(a.model.state != TORIRSMAPED_LIVE_ATTACHED && a.model.state != TORIRSMAPED_LIVE_CONNECTING
-                  && strstr(a.model.message, "pair has not been built") && strstr(a.model.message, "press RUN"),
+                  && strstr(a.model.message, "world has not been built") && strstr(a.model.message, "press RUN"),
             "launch: a session whose pair never built is refused with what to do");
-        if( !strstr(a.model.message, "pair has not been built") )
+        if( !strstr(a.model.message, "world has not been built") )
             fprintf(stderr, "  status: %s\n", a.model.message);
         /* Its first generation, as RUN's build leaves it; read when the
          * session is bound again. */

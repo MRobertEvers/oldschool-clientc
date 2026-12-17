@@ -139,9 +139,9 @@ enum ToriRSMapEdRcOpenState
     TORIRSMAPED_RC_OPEN_HERE = 0,
     /** Another live editor session holds it: `pid` is its torirsmaped. */
     TORIRSMAPED_RC_OPEN_ELSEWHERE = 1,
-    /** No session folder holds a pair for it in this repository. */
+    /** No session folder holds a generation of it in this repository. */
     TORIRSMAPED_RC_NOT_BUILT = 2,
-    /** `built_unix` is the newest pair's time. */
+    /** `built_unix` is the newest generation's time (the store's current). */
     TORIRSMAPED_RC_BUILT = 3,
     /** A session is open on it and building its first pair (no game server
      *  yet): this server's own when `pid` is 0, else the session of `pid`.

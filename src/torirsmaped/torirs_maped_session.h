@@ -25,8 +25,9 @@
  *                      process ids, ports, the debug token, the pair generation
  *     ports.ini        the same ports as `name = port` lines
  *     debug.token      the debugger's token alone
- *     pair/<n>/        the pair generations the game server runs
- *     scripts/         sscompile output and its ssc.state
+ *     devstore/        the world's builds (src/devstore/devstore.h): each
+ *                      Submit publishes gen/<n>/{client,server}/, the game
+ *                      server runs one; state/scripts/ the compiled scripts
  *     saves/, logs/    player saves and process logs; play/ the play client's
  *
  * session.json and debug.token are written owner-only (mode 0600; on Windows

@@ -20,10 +20,12 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_host.h"
+#include "devstore/devstore.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_revconfig.h"
+#include "torirsmaped/torirs_maped_session.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -572,7 +574,10 @@ test_names(
 }
 
 static void
-test_states(struct EditorHost* host)
+test_states(
+    struct EditorHost* host,
+    const char* repo,
+    const char* content)
 {
     uint8_t* body;
     uint32_t length;
@@ -600,6 +605,30 @@ test_states(struct EditorHost* host)
     }
     check(seen == 3, "STATES: kind, revision and client revconfig of each row");
     check(states->count >= 2 && strcmp(states->rows[0].name, "osrs1") == 0, "STATES: sorted by name");
+
+    /* A session's builds are its development store's generations
+     * (devstore/current names the newest, devstore/gen/<n>/ holds it): one
+     * there makes the row BUILT, at that generation's time. */
+    {
+        char dir[1200];
+        char why[256];
+        char rel[64];
+        int built = 0;
+
+        check(ToriRSMapEdSession_DirFor(repo, content, "osrs1", dir, sizeof(dir), why, sizeof(why)), why);
+        snprintf(rel, sizeof(rel), "%s/%s", DEVSTORE_DIR, DEVSTORE_CURRENT_FILE);
+        put(dir, rel, "2\n");
+        snprintf(rel, sizeof(rel), "%s/gen/2/server/pack.stamp", DEVSTORE_DIR);
+        put(dir, rel, "stamp\n");
+        check(ask(host, TORIRSMAPED_REQ_REVCONFIG_STATES, NULL, &body, &length)
+                  && ToriRSMapEdRc_GetStates(body, length, states),
+            "the server answers STATES again");
+        free(body);
+        for( uint32_t i = 0; i < states->count; i++ )
+            if( strcmp(states->rows[i].name, "osrs1") == 0 )
+                built = states->rows[i].state == TORIRSMAPED_RC_BUILT && states->rows[i].built_unix > 0;
+        check(built, "STATES: a session whose store has a generation is BUILT");
+    }
     free(states);
 }
 
@@ -762,7 +791,7 @@ main(
         "HELLO offers revconfig management");
 
     test_names(&host, repo, content, argv[2]);
-    test_states(&host);
+    test_states(&host, repo, content);
     test_jobs(&host, repo, content);
     test_changes(&host, repo, content);
 
