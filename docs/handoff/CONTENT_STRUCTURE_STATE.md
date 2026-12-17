@@ -104,13 +104,13 @@ On `2a05c25f28` + `b2456b361c`:
    - Compact the WSL disk image (needs an administrator PowerShell and shuts WSL
      down): `notes/compact_wsl_disk.ps1`.
    - Optional: check old saves with `torirsserver --migrate-saves <dir> --dry-run`.
-3. **`make torirsserver-cache` refuses osrs243.** The old baked-cache path (a tree
-   pack of the osrs243 world) stops on "osrs243 is a labelled revision ... client
-   config group 6 (loc), 9 (npc), 10 (obj) is not the cache's". The cachepack
-   from before this round refuses with the same CRCs, so it is older than this
-   work; it was hidden because its `check-design-panel` step could not find
-   the panel since the move. World builds (`torirspack build --exact`) are not
-   affected. Only that make target and its docs use the tree pack on a real world.
+3. **`make torirsserver-cache` (fixed in the v3 merge).** It used to run
+   `cachepack pack --base`, which wrote tree fields Jagex's client never carried
+   (npc `desc`, loc `category`) into osrs243's config groups 6, 9 and 10, and the
+   labelled-revision check refused it. It now runs `torirspack client --exact`,
+   as a world's pair is built, and on osrs243 gives the official cache (0 of
+   121,692 groups differ). No deploy path uses it; `run-live.sh` and `run-live.ps1`
+   bake with it only for a manifest that names `cache.<rev>.baked`, and none does.
 
 ## Backlog, not started
 
@@ -118,7 +118,14 @@ On `2a05c25f28` + `b2456b361c`:
 - About 17,100 osrs1 records were placed by classifiers with about 74% accuracy or
   lower (`docs/ORGANIZE.md`).
 - Many old docs still describe the old layout and need a pass.
-- The rscache standalone build fails on `fileno` with `-std=c11` (`dat2disk.c`).
+- The rscache standalone build fails on `fileno` with `-std=c11` (`dat2disk.c`),
+  and on `S_IFDIR` (`rscache_serverpack.c`). `make -C 3rd/rscache tools` stops
+  there; the `src` makefile's builds, which use `gnu11`, are not affected.
+- `content_assets.py --rev osrs1 --names pack/osrs1 --force` on a clean tree
+  does not reproduce it: it rewrites 59 osrs1 client scripts and 4 interfaces
+  (`interface_548:88` becomes `toplevel:88`), seven `pack/osrs1/*.pack` files and
+  deletes `assets.curated`. `--check` passes; only a rerun of the unpack differs.
+  Without `--names` it renames about 4,300 asset files.
 
 ## Working rules that cost time to learn
 

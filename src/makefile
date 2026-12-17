@@ -9017,35 +9017,31 @@ torirsserver-packs: sscompile
 # JS5 serves; TORIRSSERVER_CACHE_DIR_DEFAULT in torirs_server.h). When you do bake, point
 # BOTH the world and JS5 at the result.
 #
-# `--base` copies the pristine cache first, so every record the tree does not
-# change keeps the bytes it had, and the output is a fresh 440M rather than an
-# in-place append that grows without bound.
+# The bake is the world's client output, built the way a world's pair is
+# (torirsserver-servcache-world): `torirspack client --exact` reads no base
+# cache; every group and reference table is stated from the statements beside
+# the world's pack revconfig (TORIRSSERVER_TREE_REVCONFIG). A labelled revision
+# (pack/osrs243) comes out as Jagex's cache byte for byte; a client-visible edit
+# is made in a world (pack/torirs), whose pair torirsserver-servcache-<world>
+# builds. The old `cachepack pack --base` bake wrote tree fields Jagex's client
+# never carried (npc desc, loc category) into config groups 6, 9 and 10, which
+# cachepack's labelled-revision check refuses.
 #
-# Base and output are variables, not literals, so a bake can be aimed somewhere
-# else without editing this file:
+# The output is a variable, so a bake can be aimed somewhere else without
+# editing this file:
 #
-#   make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$(REPO_ROOT)/cache.osrs239_packed
+#   make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$(REPO_ROOT)/cache.osrs243_packed
 #
-# The default output stays `cache.osrs239.baked` because the osrs239-net profile (profiles/osrs239-net.ini)
-# and the rev-230 manifests name that directory. Previously `--base`/`--out`
-# were spelled literally in the recipe while TORIRSSERVER_CACHE_DIR was used only by
-# the `rm -rf` above them, so the two could disagree and the wrong tree would be
-# cleared.
+# TORIRSSERVER_CACHE_BASE is the pristine cache the staleness and contract
+# checks below read; the bake itself does not.
 TORIRSSERVER_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 TORIRSSERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
 torirsserver-cache: check-crystal-set-contract check-design-panel
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@# --base is optional. With one, the pristine cache is copied and every record
-	@# the tree does not change keeps the bytes it had. Without one, cachepack
-	@# creates the cache and what lands is exactly what the content tree states --
-	@# so a missing base is a narrower cache, not an error.
+	@$(MAKE) --no-print-directory torirspack
 	rm -rf $(TORIRSSERVER_CACHE_DIR)
 	cd $(REPO_ROOT) && \
-		$(CACHEPACK_BIN) pack \
-		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) \
-		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)),--base $(TORIRSSERVER_CACHE_BASE),) \
-		--out $(TORIRSSERVER_CACHE_DIR) \
-		--rev $(OSRS_REV) --assets --gamevals
+		$(abspath $(TORIRSPACK_BIN)) client $(TORIRSSERVER_TREE_REVCONFIG) \
+		--out $(TORIRSSERVER_CACHE_DIR) --exact --rev $(OSRS_REV)
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(TORIRSSERVER_CACHE_DIR)
 
 # Every dat2 table an OldSchool cache carries, by idx id â the OSRS column of
