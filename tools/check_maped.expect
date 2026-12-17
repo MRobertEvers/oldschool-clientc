@@ -142,6 +142,7 @@ test-ssc-blobs fast
 test-pack-inputs fast
 check-pt-switch fast
 check-tree-walks fast
+check-doc-citations fast
 
 test-editor-view-state fast
 test-editor-minimap fast
@@ -170,6 +171,11 @@ test-torirspack-submit fast
 # record no table names), on a revconfig it writes: no cache, no tree.
 test-torirspack-server fast
 test-edit-world full
+# The world builder the editing World is built on: the stepped build, abort,
+# and the hot swap's zone stream (render/torirs_render.h). Reads
+# ../cache.osrs243. Not on Windows: its heap checks read glibc's mallinfo.
+test-world-builder full
+  windows absent
 test-editor-derive full
 test-live-reload full
 # One case per edit kind, its builds from nothing side by side (Linux and

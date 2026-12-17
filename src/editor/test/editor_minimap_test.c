@@ -99,7 +99,7 @@ test_mapping(void)
         "a pan past the window's corner is clamped so the picture still fills the well");
 }
 
-/* The pointer controls (docs/MAPED_HOTKEYS.md "Minimap pointer"). */
+/* The pointer controls (docs/MAPED_HOTKEYS.md "View", Minimap pointer). */
 static void
 test_controls(void)
 {

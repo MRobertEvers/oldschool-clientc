@@ -771,7 +771,7 @@ app_camera_unity_gate(
     struct LibToriRS_Input* input);
 
 /**
- * The grab pan's press (docs/MAPED_HOTKEYS.md "Pan (Space)"): with the
+ * The grab pan's press (docs/MAPED_HOTKEYS.md "Camera", Pan (Space)): with the
  * camera.pan action held (Space) a left press over the world latches the pan
  * under either scheme and consumes the frame, so the editor's click never
  * sees it. Runs after Editor_HotkeysResolve, which says whether the action is

@@ -1,4 +1,5 @@
-# The Camera path panel (docs/MAPED_STATUS.md "Camera paths"): a cutscene's
+# The Camera path panel (docs/MAPED_STATUS.md
+# "The quest tutorial and the friction it found", its Camera paths entry): a cutscene's
 # scripted camera authored in the World -- the document's codec, the eye <->
 # keyframe maths, the client's scripted camera as a stepped simulation and
 # the proc Copy script renders (editor/editor_campath.c).

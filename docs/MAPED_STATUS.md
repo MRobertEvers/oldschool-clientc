@@ -200,7 +200,7 @@ all of them (`Editor_Spawns_ClearSelection`, `tile_valid`, and the App drops
 the player's mark before running it), `panel_sync_primary` lets a TERRAIN
 subject go to NONE when the tile went, and the Place-tool ghost drop waits
 until the spawn selection is empty too. editor_panels_test
-`test_spawn_escape`. docs/MAPED_HOTKEYS.md "Deselect / cancel".
+`test_spawn_escape`. docs/MAPED_HOTKEYS.md "Edit" (Deselect / cancel).
 
 ## Lanes: the switch made legible (2026-11-08)
 
@@ -3638,7 +3638,7 @@ Small 98 stems, Body 110, Menu 108), and
 `ToriRSChromeGlyphs_RasteriseVector` warps each glyph's flattened outline in
 x so every stem's left edge is a whole device pixel and its width
 max(1, round(q / 4 x width)), linear between the stems, ending at the
-advance (docs/CHROME_SCALE.md, "Horizontal hinting"). The stem-darkening
+advance (docs/CHROME_SCALE.md, "The vector face", horizontal hinting). The stem-darkening
 gamma (1/1.45) became a light one (1/1.2) for the bowls and diagonals.
 Tests: test-chrome-widgets (1099) reads every stem of every Small, Body and
 Menu glyph at q 5, 6, 7, 9, 10, 11 back from the atlas -- its columns 255
@@ -6593,7 +6593,7 @@ move), as the Move tool previews it. None is drawn on the thing's own tile
 (a translucent double of itself reads as flicker). The press is pending
 until the pointer leaves its tile; let go on it, the frame falls through to
 the click it was (Ctrl+click toggles the selection). docs/MAPED_HOTKEYS.md
-"Select: Ctrl+drag".
+"Place" (Select: Ctrl+drag).
 
 Also today: the Gallery's chips are one line (kinds, S M L, list | grid) and
 its well is sized in chrome pixels from `view_h` as the squares map is (the

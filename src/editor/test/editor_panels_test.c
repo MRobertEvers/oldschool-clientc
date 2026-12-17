@@ -9949,7 +9949,7 @@ test_triggers(void)
     Editor_UiFree(&g_cat_ui);
 }
 
-/* ---- the command palette (docs/MAPED_HOTKEYS.md "The command palette") -------- */
+/* ---- the command palette (docs/MAPED_HOTKEYS.md "View") -------- */
 
 /** The selected row's item of the command palette, NULL when none. */
 static const struct Editor_CmdPalItem*

@@ -7117,6 +7117,15 @@ check-pt-switch:
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
 		|| (python3 $(REPO_ROOT)/tools/pt_switch_audit.py . && echo "check-pt-switch: FAIL" && exit 1)
 
+# check-doc-citations: every `docs/X.md "Heading"` citation in a tracked file
+# names a heading docs/X.md has (tools/check_doc_citations.py). A bold label or
+# a table row is not a heading: cite the heading it sits under.
+.PHONY: check-doc-citations
+check-doc-citations:
+	@python3 $(REPO_ROOT)/tools/check_doc_citations.py --repo $(REPO_ROOT) \
+		&& echo "check-doc-citations: PASS" \
+		|| (echo "check-doc-citations: FAIL" && exit 1)
+
 # No client task suspends with PT_WAITING (PT_WAIT_UNTIL / _WHILE / PT_RESTART):
 # the task queues assert on it (asyncio.h). Task_WorldLoad's reprime wait did,
 # and the first rebuild after a live reload stopped there (fault A8).

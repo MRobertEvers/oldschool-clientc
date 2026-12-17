@@ -1917,7 +1917,7 @@ end
 -- stages of ^forget_kelda_stage_minutes against date_minutes, forget_farming.rs2
 -- [proc,forget_kelda_catchup]; every farming crop; a brew) is a grind by
 -- another name, and this is its fast-forward (docs/QUEST_SERVER_CHEATS.md,
--- "Grind fast-forwards"): `::clockskip <minutes>` moves the embedded world's
+-- "Not in the C ladder"): `::clockskip <minutes>` moves the embedded world's
 -- wall clock forward (srv->clock_skip_minutes, added to every CLOCK_REALTIME
 -- read content can see: date_minutes, date_runeday). The quest's own
 -- catch-up still does the work -- its softtimer, or the next op that calls
