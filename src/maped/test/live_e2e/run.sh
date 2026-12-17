@@ -531,18 +531,20 @@ if part queue && [ "$world" = torirs ]; then
     wait $q1; rc1=$?; wait $q2; rc2=$?; wait $q3; rc3=$?
     say "three Submits at once took $(( $(date +%s) - t0 ))s"
     # Every client sees every Submit's lines: the first to build is the first.
-    first=$(sed -n 's/^submit #\([0-9]*\): building.*/\1/p' "$dir/queue_1.log" | head -1)
+    first=$(cat "$dir"/queue_[123].log | sed -n 's/^submit #\([0-9]*\): building.*/\1/p' | sort -n | head -1)
     check "queue: the first Submit builds at once and applies" \
-        $(ok $([ $rc1 = 0 ] && [ -n "$first" ] && grep -q "^submit #$first: done, applied live" "$dir/queue_1.log"; echo $?)) \
-        "$(grep "^submit #$first: done" "$dir/queue_1.log" | head -1)"
+        $(ok $([ -n "$first" ] && cat "$dir"/queue_[123].log | grep -q "^submit #$first: done, applied live"; echo $?)) \
+        "$(cat "$dir"/queue_[123].log | grep "^submit #$first: done" | head -1)"
     check "queue: none of them was refused" $(ok $(! grep -q "refused\|REFUSED" "$dir"/queue_[123].log; echo $?)) ""
     check "queue: a Submit while one builds waits, and the next request takes its place (superseded)" \
-        $(ok $(grep -q "^submit #$((first + 1)): superseded" "$dir/queue_2.log"; echo $?)) \
-        "$(grep "^submit #$((first + 1)): superseded" "$dir/queue_2.log" | head -1)"
+        $(ok $(cat "$dir"/queue_[123].log | grep -q "^submit #$((first + 1)): superseded"; echo $?)) \
+        "$(cat "$dir"/queue_[123].log | grep "^submit #$((first + 1)): superseded" | head -1)"
+    # (Which command line got which number is the race's: the one that waited
+    # for the first stops at its done, the other two at the third's.)
     check "queue: the waiting Submit runs after the first, once, for both: nothing changed, no generation" \
-        $(ok $([ $rc2 = 0 ] && [ $rc3 = 0 ] && grep -q "^submit #$((first + 2)): done, no change" "$dir/queue_3.log" \
-            && grep -q "^submit #$((first + 2)): done, no change" "$dir/queue_2.log"; echo $?)) \
-        "$(grep "^submit #$((first + 2)): done" "$dir/queue_3.log" | head -1)"
+        $(ok $([ $rc1 = 0 ] && [ $rc2 = 0 ] && [ $rc3 = 0 ] \
+            && [ "$(grep -l "^submit #$((first + 2)): done, no change" "$dir"/queue_[123].log | wc -l)" -ge 2 ]; echo $?)) \
+        "$(cat "$dir"/queue_[123].log | grep "^submit #$((first + 2)): done" | head -1)"
     check "queue: three presses published exactly one generation" \
         $(ok $([ "$(built)" = $((gen_before + 1)) ] && [ ! -e "$(gen_dir $((gen_before + 2)))" ]; echo $?)) \
         "generation $gen_before -> $(built), folders $(generations)"
