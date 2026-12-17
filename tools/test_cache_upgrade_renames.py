@@ -92,12 +92,13 @@ class MergeTest(unittest.TestCase):
 
 class PairsTest(unittest.TestCase):
     ROWS = [
-        ("configs/all.obj.compack", "1", "old_sword", "new_sword", "upstream"),
+        ("pack/obj.pack", "1", "old_sword", "new_sword", "upstream"),
+        # A log written before the id tables were pack/<rev>/<type>.pack.
         ("configs/all.varbit.compack", "2", "varb2_mine", "varb2_jagex", "conflict"),
-        ("configs/all.varp.compack", "9001", "varp9001_ours", "varp9001_theirs", "authored"),
-        ("configs/all.mapelement.compack", "3", "m_old", "m_new", "upstream"),
+        ("pack/varp.pack", "9001", "varp9001_ours", "varp9001_theirs", "authored"),
+        ("pack/mapelement.pack", "3", "m_old", "m_new", "upstream"),
         ("interfaces/chatbox.compack", "567", "chatmodal", "chatoverlay", "upstream"),
-        ("configs/all.varp.compack", "5", "varp5_x", "x", "upstream"),
+        ("pack/varp.pack", "5", "varp5_x", "x", "upstream"),
     ]
 
     def test_only_renames_of_one_record_in_a_type_the_server_reads(self):
@@ -120,14 +121,23 @@ class TreeTest(unittest.TestCase):
             # Each tree's pack files are its own revision's folder, pack/<rev>/
             # (meta.ini rev_name): the new cache's unpack is another revision.
             for d, rev in ((tree, "osrs242"), (base, "osrs242"), (theirs, "osrs243")):
-                (d / "configs" / rev).mkdir(parents=True)
                 (d / "pack" / rev).mkdir(parents=True)
                 (d / "meta.ini").write_text(f"[cache]\nrev_name = {rev}\n")
             # 0: Jagex renamed it. 1: the tree's own record on an id the old
             # cache did not have, which the new cache gives another record.
-            (base / "configs" / "osrs242" / "all.obj.compack").write_text("0=old_sword\n")
-            (theirs / "configs" / "osrs243" / "all.obj.compack").write_text("0=new_sword\n1=jagex_thing\n")
-            (tree / "configs" / "osrs242" / "all.obj.compack").write_text("0=old_sword\n1=our_thing\n")
+            (base / "pack/osrs242/obj.pack").write_text("0=old_sword\n")
+            (theirs / "pack/osrs243/obj.pack").write_text("0=new_sword\n1=jagex_thing\n")
+            (tree / "pack/osrs242/obj.pack").write_text("// header\n0=old_sword\n1=our_thing\n")
+            # An interface's component table, beside the interface's file where
+            # the tree's 3_interfaces.pack line puts it: the tree keeps an older
+            # revision's file, the new cache's unpack has its own.
+            for d, where in ((tree, "osrs1"), (base, "osrs1"), (theirs, "osrs243")):
+                rev = "osrs243" if d is theirs else "osrs242"
+                (d / "pack" / rev / "3_interfaces.pack").write_text(f'162=chatbox file("{where}/chatbox")\n')
+                (d / "interfaces" / where).mkdir(parents=True)
+            (base / "interfaces/osrs1/chatbox.compack").write_text("567=chatmodal\n")
+            (theirs / "interfaces/osrs243/chatbox.compack").write_text("567=chatoverlay\n")
+            (tree / "interfaces/osrs1/chatbox.compack").write_text("567=chatmodal\n")
             # An asset pack, read from each tree's own revision folder.
             (base / "pack/osrs242/12_clientscripts.pack").write_text("5=old_script\n")
             (theirs / "pack/osrs243/12_clientscripts.pack").write_text("5=new_script\n")
@@ -139,7 +149,11 @@ class TreeTest(unittest.TestCase):
             subprocess.run([sys.executable, tool, "--tree", tree, "--base", base, "--theirs", theirs,
                             "--log", log, "--write"], check=True, stdout=subprocess.DEVNULL)
             rows = names.read_log(log)
-            self.assertIn(("configs/all.obj.compack", "1", "our_thing", "jagex_thing", "authored"), rows)
+            self.assertIn(("pack/obj.pack", "1", "our_thing", "jagex_thing", "authored"), rows)
+            self.assertIn(("interfaces/chatbox.compack", "567", "chatmodal", "chatoverlay", "upstream"), rows)
+            self.assertEqual((tree / "pack/osrs242/obj.pack").read_text(),
+                             "// header\n0=new_sword\n1=jagex_thing\n")
+            self.assertEqual((tree / "interfaces/osrs1/chatbox.compack").read_text(), "567=chatoverlay\n")
             self.assertEqual((tree / "pack/osrs242/12_clientscripts.pack").read_text(), "5=new_script\n")
             subprocess.run([sys.executable, tool, "--renames", "--tree", tree, "--log", log, "--write"],
                            check=True, stdout=subprocess.DEVNULL)

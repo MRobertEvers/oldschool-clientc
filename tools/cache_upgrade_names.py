@@ -59,7 +59,10 @@ from pathlib import Path
 LINE_RE = re.compile(r"^(-?\d+)=([^\s]+)(.*)$")
 # A var's kind, as its name spells it now, or with the id it carried before.
 VAR_PREFIX = re.compile(r"^(?:(?:varb|varp|varc)\d+_|(?:varbit|varp|varc)_(?!\d+$))")
-VAR_KIND = {"all.varbit.compack": "varbit", "all.varp.compack": "varp", "all.varc.compack": "varc"}
+VAR_KIND = {"varbit.pack": "varbit", "varp.pack": "varp", "varc.pack": "varc"}
+# A config id table's row in the log: `pack/<type>.pack`. Logs written before
+# the id tables moved into pack/<rev>/ spell it `configs/all.<type>.compack`.
+CONFIG_TABLE = re.compile(r"pack/(\w+)\.pack|configs/all\.(\w+)\.compack")
 
 
 def read_names(path: Path) -> dict[int, str]:
@@ -86,36 +89,35 @@ def var_name(kind: str, raw: str) -> str:
 
 
 def tree_file(tree: Path, rel: Path) -> Path:
-    """`rel` (a name_files path) in `tree`: a `pack/<file>` is in the tree's
-    own revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack),
-    and a `configs/<file>` in its records, `configs/<rev>/<file>`, so one rel
-    names the same table in trees of different revisions."""
+    """`rel` (a name_files path) in `tree`, so one rel names the same table in
+    trees of different revisions: a `pack/<file>` is in the tree's own
+    revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack), and an
+    `interfaces/<name>.compack` beside the interface's file, where the tree's
+    `3_interfaces.pack` line puts it (`file("<rev>/<name>")`)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     if rel.parts[0] == "pack":
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import name_ids  # noqa: E402
         return Path(name_ids.tree_pack(str(tree))) / rel.relative_to("pack")
-    if rel.parts[0] == "configs":
-        # The records likewise: `configs/<rev>/`.
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import name_ids  # noqa: E402
-        return tree / "configs" / name_ids.tree_rev(str(tree)) / rel.relative_to("configs")
+    if rel.parts[0] == "interfaces" and len(rel.parts) == 2:
+        return Path(name_ids.asset_path(str(tree), "interfaces", rel.stem) + ".compack")
     return tree / rel
 
 
 def name_files(tree: Path) -> list[Path]:
-    """Every id=name table the cache names: config member indexes, interface
-    member indexes, and the asset archive packs (`pack/<rev>/<idx>_<name>.pack`,
-    returned as `pack/<idx>_<name>.pack`: tree_file resolves it per tree)."""
+    """Every id=name table the cache names, as rels tree_file resolves per tree:
+    the config id tables (`pack/<rev>/<type>.pack`, returned as
+    `pack/<type>.pack`), the asset archive packs (`pack/<rev>/<idx>_<name>.pack`)
+    and each interface's component table (`interfaces/<name>.compack`)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     rels = []
-    for d, pattern in (("configs", re.compile(r"^all\..+\.compack$")),
-                       ("interfaces", re.compile(r".+\.compack$")),
-                       ("pack", re.compile(r"^\d+_.+\.pack$"))):
-        root = tree_file(tree, Path(d))
-        if not root.is_dir():
-            continue
-        for f in sorted(os.listdir(root)):
-            if pattern.match(f):
-                rels.append(Path(d) / f)
+    pack = Path(name_ids.tree_pack(str(tree)))
+    if pack.is_dir():
+        for f in sorted(os.listdir(pack)):
+            if re.fullmatch(r"\d+_.+\.pack|[a-z]\w*\.pack", f):
+                rels.append(Path("pack") / f)
+    for name, path in sorted(name_ids.tree_asset_paths(str(tree), "interfaces", "compack").items()):
+        rels.append(Path("interfaces") / f"{name}.compack")
     return rels
 
 
@@ -145,14 +147,15 @@ def rename_pairs(rows) -> list[tuple[str, str, str]]:
     cache had no record at that id, so the new one there is another record)."""
     out = []
     for f, _ident, old, new, why in rows:
-        m = re.fullmatch(r"configs/all\.(\w+)\.compack", f)
-        if not m or m.group(1) not in RENAME_TYPES or why == "authored":
+        m = CONFIG_TABLE.fullmatch(f)
+        kind = m and (m.group(1) or m.group(2))
+        if not kind or kind not in RENAME_TYPES or why == "authored":
             continue
         # A var's prefix is part of its name: `varp5_x` -> `x` is a rename
         # (a save matches only the full spelling, "Names, not ids, on disk").
         if old == new:
             continue
-        out.append((m.group(1), old, new))
+        out.append((kind, old, new))
     return out
 
 
@@ -301,7 +304,7 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
             # server refuses a component name that means two ids. A config id
             # keeps its line (the docstring); a component line goes.
             if rel.parts[0] == "interfaces" and ident in B:
-                dropped.append((str(rel), ident, ours))
+                dropped.append((rel.as_posix(), ident, ours))
                 changed = True
                 continue
             out.append(ln)
@@ -329,11 +332,11 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
         if base_name is None:
             # The old cache had no record here: `ours` is the tree's own record
             # on an id the cache left blank, and the new cache's is another one.
-            log.append((str(rel), ident, ours, new, "authored"))
+            log.append((rel.as_posix(), ident, ours, new, "authored"))
         elif norm(ours) == norm(base_name):
-            log.append((str(rel), ident, ours, new, "upstream"))
+            log.append((rel.as_posix(), ident, ours, new, "upstream"))
         else:
-            log.append((str(rel), ident, ours, new, "conflict"))
+            log.append((rel.as_posix(), ident, ours, new, "conflict"))
         # The pack line's trailing fields (a script's hashcode) are re-derived by
         # unpack; only the name is ours to set.
         out.append(f"{ident}={new}{rest}\n")
