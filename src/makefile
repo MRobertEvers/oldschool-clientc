@@ -1694,6 +1694,22 @@ EIP_SAMPLE_OBJ := $(OBJ_DIR)/toridraw_eip_sample.o
 # --wrap working) links the same sidecars without repeating the list.
 TORIDRAW_UNITY_SIDECAR_OBJS = $(TORIDRAW_PROJECTION_ASM_OBJ) $(TEXSPAN_ASM_OBJ) $(GOURAUD_TRI_ASM_OBJ) $(TEXTRI_ASM_OBJ) $(FLAT_TRI_ASM_OBJ) $(FB_CLEAR_ASM_OBJ) $(NEON_TRI_ASM_OBJS) $(FRAME_AB_OBJ) $(EIP_SAMPLE_OBJ)
 TORIDRAW_UNITY_LINK_OBJS = $(OBJ_DIR)/toridraw_unity.o $(TORIDRAW_UNITY_SIDECAR_OBJS)
+# World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
+# translation unit that #includes its .u.c units). Built via the `world-builder` target.
+# Defined before OBJS: the $(MAPED_TEST_CLIENT) rule below expands OBJS in
+# its prerequisite list when it is read, and WB_OBJS undefined there left the
+# world builder's objects out, so a fresh tree's panel-test link failed.
+WB_DIR = engine/world_builder
+WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_asset_source_provider.o \
+	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
+	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
+	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
+	$(OBJ_DIR)/world_decode_tile.o \
+	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
+	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
+	$(OBJ_DIR)/world_load_state.o \
+	$(OBJ_DIR)/toridraw_model_from_torirs.o
+
 # Objects derived from SRCS (one .o per source, flat in OBJ_DIR) plus the
 # out-of-tree/unity extras that have their own rules below. The world_builder
 # pipeline ($(WB_OBJS), incl. map_minimap.o â the Minimap world.h is written
@@ -1767,19 +1783,6 @@ $(file >$(3).rsp,$(1))
 $(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $(3).tmp @$(3).rsp && mv -f $(3).tmp $(3)
 endef
 endif
-
-# World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
-# translation unit that #includes its .u.c units). Built via the `world-builder` target.
-WB_DIR = engine/world_builder
-WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_asset_source_provider.o \
-	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
-	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
-	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
-	$(OBJ_DIR)/world_decode_tile.o \
-	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
-	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
-	$(OBJ_DIR)/world_load_state.o \
-	$(OBJ_DIR)/toridraw_model_from_torirs.o
 
 # Make does not otherwise notice compiler/linker flag changes: an object built
 # with old lane flags could be silently relinked after its ABI contract

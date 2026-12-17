@@ -48,7 +48,8 @@ test-editor: test-editor-quest
 # ToriRSMapEd whose catalog indexes a SYNTHETIC content tree and whose BUILD
 # runner is the test runner (no make, no python, no OSRS-Content): a shop
 # typed in, priced, checked, saved as one undo step byte for byte, undone and
-# redone; Check's catalog refusals; the generator's pair read-only; the wiki
+# redone; Check's catalog refusals; a tool-written pair kept
+# by hand, opened and saved over in place, its first line kept; the wiki
 # rows; Test refused then RUN sent; the keycaps; the quest board's rows, Open
 # part, Run gate's refusal and its make line, its verdict read back; Scaffold's
 # refusal; the ledger and its screenshot (png_publish, or the path); the two
