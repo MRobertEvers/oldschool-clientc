@@ -60,7 +60,7 @@ return {
         "::setlevel agility 80", -- Taverley Dungeon's strange floor (maplink_agility.dbrow level 80)
         -- The guide's combat requirement is "the ability to run past ... level 64 poison spiders"
         -- (ScorpionCatcher.java getCombatRequirements). Run 1 with the fixture's 10 Hitpoints: a
-        -- poison spider (huntmode=aggressive, combat_stats.generated.npc) followed the player
+        -- poison spider (huntmode=aggressive, in its npc record) followed the player
         -- through the opened Old wall and killed it at 2879,9798 during the catch. 40 Hitpoints
         -- is a player who can run past them; no dialogue this run reaches reads the combat level.
         "::setlevel hitpoints 40",

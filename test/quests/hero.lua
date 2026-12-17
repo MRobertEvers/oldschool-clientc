@@ -104,13 +104,13 @@ return {
         "::give phoenixkey2 1", -- Shield-of-Arrav bring-along Straven's own script hands a joined Phoenix member, not Heroes' Quest's own deliverable
         -- Combat levels: prerequisite for BOTH real fights below (Grip,
         -- level 22; Ice Queen, level 111, hp104/atk95/str94/def95,
-        -- combat_stats.generated.npc:14496-14516) -- same idiom
+        -- quest_hero.npc [ice_queen]) -- same idiom
         -- rovingelves.lua uses for its own level-111-class moss guardian.
         "::setlevel attack 99",
         "::setlevel strength 99",
         "::setlevel defence 99",
         "::setlevel hitpoints 99",
-        "::give rune_mace 1", -- crush weapon: Ice Queen's own lowest defence stat is crushdefence=20 (combat_stats.generated.npc:14515), vs slashdefence=40/stabdefence=30 -- dragon_mace is unusable here, levelrequire.rs2:171-176 refuses to Wear it until %varp_heroquest >= ^hero_complete, which is this quest's OWN completion; rune_mace carries no such gate
+        "::give rune_mace 1", -- crush weapon: Ice Queen's own lowest defence stat is crushdefence=20 (quest_hero.npc [ice_queen]), vs slashdefence=40/stabdefence=30 -- dragon_mace is unusable here, levelrequire.rs2:171-176 refuses to Wear it until %varp_heroquest >= ^hero_complete, which is this quest's OWN completion; rune_mace carries no such gate
         "::give rune_platebody 1",
         "::give rune_platelegs 1",
         "::give rune_full_helm 1",
@@ -744,7 +744,7 @@ return {
         -- ---------------------------------------------------------------
         -- Ice Queen: real fight for ice_gloves (fire_feather.rs2:20's own
         -- gate on the firebird feather pickup below), level 111,
-        -- hp104/atk95/str94/def95 (combat_stats.generated.npc:14496-14516).
+        -- hp104/atk95/str94/def95 (quest_hero.npc [ice_queen]).
         -- She is quest-state-blind (ice_queen.rs2's own ai_queen3 drop has
         -- no %heroquest check at all).
         --

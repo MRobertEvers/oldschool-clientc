@@ -252,7 +252,7 @@ return {
         t.check("talkToCaptain-dead", capDeadR, capDeadD)
         -- Margin: the lowest hitpoints the kill wait sampled at least a
         -- quarter of 99 (25) AND food left (desertminingcaptain: hitpoints 80,
-        -- attack 32, combat_stats.generated.npc).
+        -- attack 32, its record in desertrescue.npc).
         local capLowest = tonumber(string.match(tostring(capDeadD), "lowest hp (%d+)/"))
         local capHpR, capHp = t.skill.read("hitpoints")
         if capHpR == "ok" and type(capHp) == "table" and capHp.level and (capLowest == nil or capHp.level < capLowest) then

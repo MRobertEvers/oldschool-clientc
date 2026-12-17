@@ -1061,7 +1061,7 @@ cp_order_path(
         cp_state_path(ctx, name, out, cap);
         return;
     }
-    /* An unpack writes its revision's records into configs/<rev>/ and
+    /* An unpack writes its revision's order table into configs/<rev>/ and
      * states the file in its world's revconfig (cp_unpack_statements_state). */
     assert(ctx->rev_name[0]);
     snprintf(out, cap, "%s/configs/%s/%s", ctx->srcdir, ctx->rev_name, name);

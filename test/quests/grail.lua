@@ -537,7 +537,7 @@ return {
                 .. " (grail_realm_entry_coord 0_43_73_54_43 = 2806,4715,0)")
 
         -- ---------------------------------------------------------------
-        -- Black Knight Titan (combat_stats.generated.npc: 142 hp, attack 91,
+        -- Black Knight Titan (black_knight_titan.npc: 142 hp, attack 91,
         -- strength 100; docs/bosses/quest_combat_manifest.json
         -- quest-holy-grail). The killing blow must land with Excalibur WORN
         -- (black_knight_titan.rs2 defeat_titan; worn since goGetExcalibur).

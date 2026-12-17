@@ -127,8 +127,8 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (pack/osrs243/<ns>.pack) and our name tables (pack/<rev>/<ns>.pack, the
-    tree's and every lane's, with the build's ids: tools/name_ids.py)."""
+    (pack/osrs243/<ns>.pack) and our name table (pack/<rev>/<ns>.pack, the
+    tree revision's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}

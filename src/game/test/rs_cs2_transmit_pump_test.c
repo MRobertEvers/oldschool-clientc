@@ -406,8 +406,9 @@ test_standard_sizes_exist_before_first_packet(void)
  * A server-allocated inv (no InvType in the cache) answers INV_SIZE from the
  * capacity UPDATE_INV_FULL gave its container.
  *
- * `pack/inv.alloc` shops (ardougne_silver_stall_shop = 2023, size=3) have no
- * cache record, so the type answers 0. `shop_main_init` (1074) builds
+ * Server-only shops (ardougne_silver_stall_shop, a bare line of
+ * `pack/torirs/inv.pack`, size=3) have no cache record, so the type answers
+ * 0. The test stands one in at id 2023. `shop_main_init` (1074) builds
  * `inv_size($shop)` grid cells once, so a 0 here was the Ardougne silver
  * stall opening empty with its stock resident. A cache inv still answers
  * from its type, never from the container.

@@ -24727,10 +24727,11 @@ ToriRSServer_WorldSelftest(void)
              * A floor rather than an exact count, because the generator is
              * expected to find *more* over time and a test that pins the number
              * would fail on every improvement. What it catches is the failure
-             * that has already happened once: `npc_anims.generated.npc` being
-             * reverted, half-written or emptied, which no other check notices —
-             * the tree still packs cleanly with zero blocks in it, and every npc
-             * silently falls back to the human unarmed set.
+             * that has already happened once: the animation fields (then a
+             * generated layer, now in each npc's record) reverted, half-written
+             * or emptied, which no other check notices — the tree still packs
+             * cleanly without them, and every npc silently falls back to the
+             * human unarmed set.
              *
              * Floors are set roughly 10% under what
              * `tools/gen_npc_combat.py --write` currently produces (6,099 /
@@ -29682,9 +29683,9 @@ ToriRSServer_WorldSelftest(void)
              *     too-broad generator change reads as a fix here.
              *
              * Falsifiable, and checked that way: deleting the
-             * `param=death_drop,null` line from `[tzhaar_ket1]` in
-             * `combat_stats.generated.npc` and rebuilding the servpack turns
-             * this red.
+             * `server_param=death_drop,null` line from `[tzhaar_ket1]` in
+             * `scripts/drop_tables/osrs243/drop_tables.npc` and rebuilding the
+             * servpack turns this red.
              */
             {
                 static const struct
@@ -36736,7 +36737,7 @@ ToriRSServer_WorldSelftest(void)
              * She is the one boss in this raid whose reference implementation
              * refuses to move at all — Near-Reality's `Kephri.addWalkStep`
              * returns `false` unconditionally — and until 2026-08-20 nothing in
-             * this tree said so. `combat_stats.generated.npc` hands her
+             * this tree said so. The generated combat stats handed her
              * `huntmode=aggressive`, the engine latched a `combat_target` on the
              * first tick a player crossed the barrier, and `advance_npcs` treats
              * a combat target as "combat owns this npc's movement": she left her
@@ -43067,12 +43068,10 @@ ToriRSServer_WorldSelftest(void)
              * in the cache says so, so before `npc_movement.generated.npc` he
              * inherited the default five-tile wander and drifted off his post.
              *
-             * Asserted here rather than trusted from the generator because the
-             * generated block only works if it *reaches* the def: the npc
-             * loader seeds a record once and overlays every later block onto
-             * it, and that overlay is the mechanism this file's 967 blocks
-             * depend on. A second def would leave the radius at 5 with the
-             * config still on disk, correct and inert.
+             * Asserted here rather than trusted from the record because a
+             * field only works if it *reaches* the def. A record that never
+             * reached it would leave the radius at 5 with the config still on
+             * disk, correct and inert.
              */
             int count_check = selftest_find_npc(srv, 7414);
 
@@ -43085,23 +43084,22 @@ ToriRSServer_WorldSelftest(void)
         }
         {
             /*
-             * And the overlay itself, on an npc two generated files both name.
-             * The Al Kharid banker (3091) carries a block in
-             * npc_anims.generated.npc *and* one in npc_movement.generated.npc,
-             * which only works because `load_npc_config` seeds a def once and
-             * applies every later block naming it to the same record. Under the
+             * And a record whose fields once came from two generated files.
+             * The Al Kharid banker (3091, `[kharidbanker2]` in
+             * scripts/interface_bank/osrs243/interface_bank.npc) states its
+             * animations and its `wanderrange=0` in one block now. Under the
              * older "a repeated header appends another def and the first one
-             * wins" behaviour the wander radius would come out 5 with the
-             * config sitting on disk, correct and inert — the exact failure
-             * that has no symptom anywhere else.
+             * wins" behaviour the wander radius came out 5 with the config
+             * sitting on disk, correct and inert — the exact failure that has
+             * no symptom anywhere else.
              */
             int overlaid = selftest_find_npc(srv, 3091);
 
             SELFTEST_CHECK(overlaid >= 0, "the roster should include a Banker (3091)");
             if( overlaid >= 0 )
                 SELFTEST_CHECK(srv->npcs[overlaid].wander_radius == 0,
-                               "a second .npc file overlays a def rather than shadowing "
-                               "it, got wander radius %d",
+                               "the banker's record reaches its def, got wander "
+                               "radius %d",
                                srv->npcs[overlaid].wander_radius);
         }
         {
@@ -53505,9 +53503,8 @@ ToriRSServer_WorldSelftest(void)
                                        j->def ? j->def->attackrate : -1);
                         SELFTEST_CHECK(j->def && j->def->attackrange == 15,
                                        "and its attack range is 15 tiles, got %d — an "
-                                       "authored .npc block that lost the directory-order "
-                                       "race against combat_stats.generated.npc reads the "
-                                       "default here",
+                                       "npc record whose attack range does not reach the "
+                                       "def reads the default here",
                                        j->def ? j->def->attackrange : -1);
                         SELFTEST_CHECK(j->max_hitpoints == 250,
                                        "and it has 250 hitpoints, got %d", j->max_hitpoints);
@@ -61737,7 +61734,7 @@ ToriRSServer_WorldSelftest(void)
          * The other half of `~stile_crossing`, which ::agilityrun checks as
          * arithmetic: that the op reaches a script at all. Nothing binds a
          * stile by name -- `[oploc1,_stile]` binds cache category 211, named
-         * `stile` in server/pack/category.pack -- so this is where a category
+         * `stile` in pack/torirs/category.pack -- so this is where a category
          * that stopped resolving, or a cache whose loc records stopped
          * carrying it, would show up. The arithmetic can be perfect and the
          * fence still impassable, and ::agilityrun would stay green.

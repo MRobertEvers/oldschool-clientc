@@ -13,7 +13,7 @@ test/quests/README.md: `{ id, fixture, setup = {cheats}, run = function(t)
     PLATFORM_OBJ_BASE=build_questtest, PLATFORM_TARGET=torirs_questtest --
     never another build's objdir, several sessions build from this checkout
     at once) and rebuilds the server script pack and the server config pack
-    (<content>/server/pack) -- the embedded server refuses to boot on either
+    (<content>/build/serverpack) -- the embedded server refuses to boot on either
     when stale -- when their inputs changed (stat fingerprints,
     pack_fingerprint.py), under one lock every runner shares; each client
     then boots holding that lock shared until its first heartbeat, so no
@@ -249,7 +249,7 @@ def ensure_scripts(force=False):
 
 
 def ensure_server_pack():
-    """The server config pack (<content>/server/pack) under the same lock as
+    """The server config pack (<content>/build/serverpack) under the same lock as
     the script pack: rebuilt into a staging directory and swapped in whole
     when its inputs changed (pack_fingerprint.ensure_server_pack). It used to
     be nobody's job here, and a run booting while another session's
@@ -1004,7 +1004,7 @@ def launch_client(binary, manifest_path, user, directory, saves, script, log_pat
     # this client's first beat.
     if os.path.exists(heartbeat_path):
         os.unlink(heartbeat_path)
-    # The embedded server reads script.dat and server/pack at boot and never
+    # The embedded server reads script.dat and the server pack at boot and never
     # again: hold the pack lock shared (both packs current) from here to the
     # first heartbeat, so no rebuild rewrites either under this boot.
     hold = pack_fingerprint.boot_hold(run, label=user)

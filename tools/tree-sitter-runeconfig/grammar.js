@@ -7,8 +7,8 @@
  *   record files   .npc .obj .loc .inv .enum .struct .param .seq .spotanim
  *                  .varp .dbtable .dbrow .if .mesanim .idk .flo .flu .frm
  *                  `[name]` opens a record, `key=value` fills a field.
- *   allocations    .alloc `id=name`, the server's own id ledger
- *   name indexes   .pack .compack .memberpack .filepack `id=name`, the cache's
+ *   id tables      .pack `id=name` (a client id) or `name` alone (server-only)
+ *   name indexes   .compack .memberpack .filepack `id=name`, the cache's
  *   constants      .constant `^name = value`
  *   spawns         .spawn `==== NPC ====` sections of whitespace columns
  *
@@ -85,10 +85,10 @@ module.exports = grammar({
     value_item: ($) => choice($.coord, $.number, $.name, $.text),
 
     // ----------------------------------------------------------------
-    // Allocations and name indexes — `id=name`
+    // Id tables and name indexes — `id=name`
     // ----------------------------------------------------------------
 
-    // pack/varp.alloc: `5727=bankpin_code`. The id leads, which is what tells
+    // pack/torirs/varp.pack: `0=varp_mcannon`. The id leads, which is what tells
     // this apart from a property (whose key always carries a letter).
     //
     // The bound name is not always name-shaped: the tree's index pack lines

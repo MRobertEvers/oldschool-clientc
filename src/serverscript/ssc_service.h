@@ -56,8 +56,8 @@ struct SSC_Service;
  * What to compile, said exactly as the command line says it (ssc_main.c's
  * options; docs/PACK_REVCONFIG.md). `torirspack submit` today passes
  *   --sources <content>/pack/<world>/script.packsources --out <state dir>
- *   --pack <content>/pack/<rev> --pack <content>/configs/<rev>
- *   [--pack <content>/<root>]... --content-root <content>
+ *   --pack <content>/pack/<world> --content-root <content>
+ *   --unchanged-stamp <session>/sscompile.stamp
  * and that is what a service opens with.
  */
 struct SSC_ServiceConfig

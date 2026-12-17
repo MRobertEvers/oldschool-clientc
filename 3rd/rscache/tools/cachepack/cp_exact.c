@@ -2611,7 +2611,7 @@ cp_exact_finish(
             ok = 0;
         }
 
-        /* The keys the loc groups were encrypted with, where a lane's server
+        /* The keys the loc groups were encrypted with, where a world's server
          * and client look for them. */
         char keys[1200];
         keys_path(ctx, keys, sizeof(keys));

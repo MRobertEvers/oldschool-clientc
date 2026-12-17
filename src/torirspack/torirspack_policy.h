@@ -114,8 +114,8 @@ struct TorirsPack_Sources
     char ids[1024];
     /** `names = tree | revision` (default tree; cachepack's cp_tree_dir):
      *  `revision` when the revision shares the tree's asset folders and keeps
-     *  its own pack files, member indexes, records and meta.ini in
-     *  `pack/<rev>/` and `configs/<rev>/`. */
+     *  its own pack files in `pack/<rev>/` and its member indexes in
+     *  `configs/<rev>/`. */
     int names_revision;
 };
 

@@ -808,10 +808,11 @@ struct Build
     struct Map input_by_path;
     struct Map previous_input_by_path;
 
-    /* SSC_DirEntryIsDir's answer per entry path, for this build. An editor
-     * lane's content is one symlink per file (d_type DT_LNK, so each answer
-     * is a stat through the link), and the inputs check types the entries
-     * of every folder a loader listed: once each, not once per look. */
+    /* SSC_DirEntryIsDir's answer per entry path, for this build. A tree
+     * mirrored as one symlink per file (as the editor's save lanes once were)
+     * answers DT_LNK for each, so each answer is a stat through the link, and
+     * the inputs check types the entries of every folder a loader listed:
+     * once each, not once per look. */
     struct EntryKind* entry_kinds;
     int entry_kind_count;
     int entry_kind_capacity;

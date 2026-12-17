@@ -486,14 +486,14 @@ def _prepare(plan, skip_checks, force):
 def _stop_what_the_build_rewrites(plan):
     """Stop the processes running a server binary this run is about to relink.
 
-    A running .exe cannot be replaced on Windows, so a lane server the map
-    editor started on the last run made this run's build fail at the link
-    ("cannot open output file ...torirsserver.exe: Permission denied") and
-    the run end there. It is stopped instead, and started again by whatever
-    starts it: the editor's RUN launches a lane that is down, and a service
-    of this profile's starts below. (Not restarted from here: the editor
-    hands a lane server its content, cache and saves through the environment,
-    which no other process can read back.)
+    A running .exe cannot be replaced on Windows, so a session's game server
+    the map editor started on the last run made this run's build fail at the
+    link ("cannot open output file ...torirsserver.exe: Permission denied")
+    and the run end there. It is stopped instead, and started again by
+    whatever starts it: the editor starts its session's server when it is
+    down, and a service of this profile's starts below. (Not restarted from
+    here: the editor hands its session's server its content, cache and saves
+    through the environment, which no other process can read back.)
 
     The client is the exception. One still open from an earlier run may hold
     unsaved edits, so it is named and the run stops: close it and run again.
@@ -530,7 +530,7 @@ def _stop_what_the_build_rewrites(plan):
             % ", ".join("pid %d (%s)" % (pid, os.path.relpath(path, REPO_ROOT)) for pid, path in still))
         return False
     if stopped and plan.profile.is_editor:
-        say("the editor's RUN starts its lane servers again on the new build")
+        say("the editor starts its session's server again on the new build")
     return True
 
 

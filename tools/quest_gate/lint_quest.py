@@ -282,8 +282,8 @@ def load_compack(name):
 
 
 def load_ours(name):
-    """The symbol set of our `<name>` names (`pack/<rev>/<name>.names`, the tree's
-    and every lane's: tools/name_ids.py) -- records this world adds, pinned
+    """The symbol set of our `<name>` names (`pack/<rev>/<name>.pack`, the tree
+    revision's table: tools/name_ids.py) -- records this world adds, pinned
     or server-only. A var content declares there is as real as a compack
     one, so the symbol check must not call it a typo."""
     return set(name_ids.id_map(CONTENT_DIR, name))

@@ -242,8 +242,9 @@ function Set-ContentTree([string]$Dir) {
     # -- the debugproc was in the pack that had just been built (7.2MB, today)
     # and absent from the pack that was loaded (6.7MB, a week older). Nothing
     # reported the mismatch, because from the build's point of view everything
-    # succeeded. content_dir also resolves the world's server/pack reads, so
-    # the same split silently feeds the world pre-bake npc/loc records.
+    # succeeded. content_dir also resolves the world's server pack reads
+    # (build/serverpack), so the same split silently feeds the world pre-bake
+    # npc/loc records.
     $env:TORIRSSERVER_CONTENT_DIR = $resolved
     $env:TORIRSSERVER_CONTENT = $resolved
 }

@@ -413,7 +413,7 @@ app_overlay_player_headicon_stack(
      * wire carries one index, here a one-bit mask; a classic lane's mask can
      * carry several, and each takes the next 25 up. The mask is walked to
      * 31, not to 8: the pack is 24 frames deep at rev 239 and 30 with the
-     * Ancient Curses lane's six overheads appended (24..29).
+     * Ancient Curses overheads (torirs_extras) appended (24..29).
      */
     for( int icon = 0; icon < 31; icon++ )
     {

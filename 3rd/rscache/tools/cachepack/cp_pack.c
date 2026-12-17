@@ -556,8 +556,7 @@ resolve_field_value(
  * Is this block the type's `[default]`, rather than a record?
  *
  * `[default]` states what a record is *before* any block describes it. It has no
- * id by construction, the server reads it from the text overlay (the tree's
- * `general/configs/npc_default.npc`), and no encoder writes it anywhere. Counting
+ * id by construction, and no encoder writes it anywhere. Counting
  * it as an unresolved name meant the one legitimate no-id block sat permanently
  * in the same bucket as a genuine typo, which is why that bucket could never be
  * made fatal.

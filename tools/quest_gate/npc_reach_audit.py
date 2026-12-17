@@ -17,7 +17,7 @@ Spawns collected:
     coords, map_findsquare) is counted as unresolved and not classified.
 Only npc types with an [opnpcN,<type>] or [opnpcN,_<category>] handler are classified (the attack
 default [opnpc2,_] has its [apnpc2,_] twin and is left out). Npc configs: every npc record the world's npc
-list names (npc_movement.generated.npc states wanderrange/moverestrict);
+list names (each record states its own wanderrange/moverestrict);
 categories by name from pack/<rev>/category.pack. The engine default wanderrange is 5.
 
 The reach model is the engine's npc approach (LostCity reachRectangle): the player stands on a tile

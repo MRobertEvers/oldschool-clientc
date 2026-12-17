@@ -2,8 +2,8 @@
 #define RSCACHE_SERVERPACK_H
 
 /*
- * The server pack: `<content>/server/pack`, the one input the game server reads
- * its config records from.
+ * The server pack: `<content>/build/serverpack` (cachepack's default server
+ * output), the one input the game server reads its config records from.
  *
  * ## What it holds
  *
@@ -249,10 +249,11 @@ RSCache_ServerPackInputs(
 
 /*
  * Is a directory entry whose d_type does not say (a symlink, DT_UNKNOWN) a
- * directory? Answered by stat() once per path, then remembered. An editor
- * save lane's content is a mirror of one symlink per file, so every entry is such
- * a one, each stat goes through its link, and a tool that walks the tree twice
- * (cachepack's content walk, then the server pack's input list) paid for the
+ * directory? Answered by stat() once per path, then remembered. In a tree
+ * mirrored as one symlink per file (as the editor's save lanes once were),
+ * every entry is such a one, each stat goes through its link, and a tool
+ * that walks the tree twice (cachepack's content walk, then the server
+ * pack's input list) paid for the
  * ~56,000 entries under scripts/ twice. Only for a walk over a tree that
  * does not change type under it: one tool run, never a long-lived process.
  */
@@ -339,7 +340,8 @@ struct RSCache_ServerPack
     int window_size;
 };
 
-/** Open the pack at `dir` (the `server/pack` directory itself). Returns 1, or 0
+/** Open the pack at `dir` (the server pack directory itself,
+ *  `<content>/build/serverpack` by default). Returns 1, or 0
  *  when it has no main_file_cache.dat2. */
 int
 RSCache_ServerPackOpen(

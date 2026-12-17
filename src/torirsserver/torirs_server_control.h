@@ -256,8 +256,8 @@ struct ToriRSServerReloadResult
  * Apply a reload NOW. Call only at a tick boundary (ToriRSServer_ControlTick
  * does; a test between ticks may). In order, as the contract has it: scripts
  * (shadow, then swap), server-pack config groups, map squares (re-read, then
- * a REBUILD for every player whose window covers one), the edited lane's
- * spawns, and last the client cache's archive list sent to every logged-in
+ * a REBUILD for every player whose window covers one), the edited spawn
+ * files, and last the client cache's archive list sent to every logged-in
  * client as CACHE_INVALIDATE.
  */
 void

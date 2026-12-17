@@ -147,7 +147,7 @@ rm -f "$TMP.import.log"
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
 # --server-out: a pack also writes the server pack, by default into the tree it
-# read (<src>/server/pack). This bar reads the REAL content tree, so without it
+# read (<src>/build/serverpack). This bar reads the REAL content tree, so without it
 # every `make test` replaced that tree's server pack with this run's stub, and a
 # server test running beside it booted on a pack with no npc or loc records.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
@@ -181,8 +181,8 @@ rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 #
 # `test/digests/<type>.digests` is `<id>=<crc32>` over the bytes `pack` would
 # write, snapshotted while the packer's output is still a pure function of
-# the revision's record text. Once a server overlay is merged in before encoding, the
-# only way to show an *unoverlaid* record did not move is a snapshot taken before
+# the revision's record text. Once server fields are merged in before encoding, the
+# only way to show a record without them did not move is a snapshot taken before
 # the merge existed — one captured afterwards proves nothing.
 #
 # Per record rather than a whole-cache hash, because the assertion this feeds is

@@ -30,7 +30,7 @@ return {
         "::clearinv", -- the fixture's fourteen tutorial slots
         "::give rope 1",
         -- Incidental aggressors on the walked route, none of which the quest fights (huntmode=aggressive
-        -- in npc/configs/combat_stats.generated.npc / the type's .npc): Golrie's cellar (m39_149.spawn),
+        -- in each type's .npc record): Golrie's cellar (m39_149.spawn),
         -- Glarial's tomb (m39_153.spawn) and the Baxtorian Falls dungeon (m40_154.spawn). The b69 run 1
         -- walked the cellar on foot instead of a goto and the level-3 fixture died at Golrie's gate.
         "::passive hobgoblin_unarmed",

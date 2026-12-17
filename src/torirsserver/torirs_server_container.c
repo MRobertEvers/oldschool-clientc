@@ -234,9 +234,9 @@ ToriRSServer_ContainerResolve(
 
     /* Create on first use, the way `Player.getInventory` does. The size comes
      * from the cache; an inv it does not size falls back to a shop's own
-     * declared `size=` (docs/SHOPS_PLAN.md §8.5 — a `pack/inv.alloc` id for a
-     * region this cache snapshot never packed a real inv for). Still not a
-     * container if neither names one. */
+     * declared `size=` (docs/SHOPS_PLAN.md §8.5 — a server-only inv, a bare
+     * line of `pack/<world>/inv.pack`). Still not a container if neither
+     * names one. */
     slots = ToriRSServer_BankInvSize((int)inv_id);
     if( slots <= 0 )
         slots = ToriRSServer_ShopContentSize(inv_id);

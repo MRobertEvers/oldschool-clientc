@@ -453,7 +453,7 @@ return {
         t.expect("spirit.told_spider", t.quest.expect_stage("told_kill_spider"))
 
         -- Leg 8: the fever spider basement, by its ladder both ways -- a REAL
-        -- kill (deal_fever_spiders1: combat_stats.generated.npc:4448, 40 hp),
+        -- kill (deal_fever_spiders1: rumdeal.npc, 40 hp),
         -- carcass carried up to the hopper.
         to_braindeath("walk-talkToBraindeathAfterSpirit")
         t.exec("braindeath.spider.talk", t.player.talk_to, "deal_captian_braindeath")

@@ -106,8 +106,9 @@ def typed_tuple(owner: str, column: config_text.DbColumn, fields, names) -> tupl
 
 
 def records(content: Path) -> Path:
-    """The tree's config records, configs/<rev>/ (its meta.ini rev_name;
-    docs/PACK_REVCONFIG.md, "First seen")."""
+    """The tree revision's raw-tables folder, configs/<rev>/ (its meta.ini
+    rev_name; docs/PACK_REVCONFIG.md, "First seen"). Callers take its name,
+    the revision: the records are in their home files."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import name_ids  # noqa: E402
     return content / "configs" / name_ids.tree_rev(str(content))
@@ -147,7 +148,8 @@ def load_rows(
 ) -> dict[int, list[tuple[int, dict[int, list[tuple[int | str, ...]]]]]]:
     # The rows are the files the lists name (docs/ORGANIZE.md: every record in
     # its home): the revision's list for the tree, and for a world the files its
-    # own list adds to the revision's (configs/<world>/, pinned in its table).
+    # own list adds to the revision's (scripts/<area or feature>/<world>/,
+    # pinned in its table).
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import home_blocks  # noqa: E402
     rev = records(content).name

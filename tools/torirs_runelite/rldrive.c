@@ -558,8 +558,8 @@ sym_load_all(void)
         sym_load_kind(g_content, pack_dir, kind);
     /* `<content>/ported/` held the old lanes' packs (summoning, RS2012 ...).
      * There are no lanes now and no such folder, so this finds nothing: a
-     * world's own names are configs/<world>/<ns>.names, which this tool does
-     * not read yet. */
+     * world's own names are in its id tables, pack/<world>/<ns>.pack, which
+     * this tool does not read yet. */
     snprintf(ported, sizeof(ported), "%s/ported", g_content);
     d = opendir(ported);
     while( d && (e = readdir(d)) != NULL )

@@ -420,8 +420,8 @@ cp_names_save(
      * register gate applies to them. Both exclusions were wrong, and together they
      * were a data-loss bug rather than untidiness.
      *
-     * For a config type the pack file is an *overlay* on an index that exists
-     * anyway: `configs/<rev>/all.<type>` carries a `[name]` block per record, so a
+     * For a config type the pack file sits beside an index that exists
+     * anyway: every record is a `[name]` block in its home file, so a
      * `param_2633` line stores nothing the file does not already say, and 2,598 of
      * them buried the 36 names that mean something. Omitting filler there is
      * right.

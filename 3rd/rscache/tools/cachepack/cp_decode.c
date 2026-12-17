@@ -1967,7 +1967,7 @@ map_read(
         {
             /*
              * `<loc> <shape> [<angle>]`, the loc by id (Jagex's: an id of the
-             * cache is a fact of it) or by name (a lane's own loc: nothing on
+             * cache is a fact of it) or by name (a world's own loc: nothing on
              * disk holds an id the tree assigned, docs/PACK_REVCONFIG.md
              * "Names, not ids, on disk"). A name the tables do not bind is a
              * broken square, not a loc 0.

@@ -409,26 +409,26 @@ struct CP_Names
 {
     struct LC_Pack packs[CP_TYPE_COUNT];
     /**
-     * The server's allocation ledger: `pack/<rev>/<ns>.alloc`, ids `ss_allocate.py`
-     * handed out for records the cache does not hold.
+     * The world's server-only records: the bare lines of `pack/<world>/<ns>.pack`,
+     * numbered from 0x01000000 in line order (rscache_nameids.h). `packs` holds
+     * the same file's pinned lines (`cp_names_load`).
      *
      * A second array and not more lines in `packs` — the separation is the
      * point, on both sides of the tool:
      *
-     *   - `cp_names_save` writes `packs` back to `pack/osrs243/<ns>.pack`, so a
-     *     server name merged into it would be spliced into the machine-owned
-     *     member index — the exact mixing this layer exists to end.
+     *   - `cp_names_save` writes `packs` back to `pack/<world>/<ns>.pack` as
+     *     `id=name` lines, so a server-only name merged into it would come back
+     *     as a pinned client id.
      *   - `--gamevals` emits `packs` into the cache's own symbol table, and a
      *     server id in there is a name the client cache carries for a record it
      *     does not hold.
      *
      * Both lookups (`cp_name_find`, `cp_name_get`) search `packs` first and this
-     * second; nothing writes it — `ss_allocate.py` is the one writer.
+     * second.
      *
-     * Being listed here is also a *routing* statement: an id the server
-     * allocated names a record the cache cannot hold, so the packer routes it
-     * server-side without a membership line (`routing_client_member`). The
-     * allocation is the membership.
+     * Being listed here is also a *routing* statement: a bare line names a
+     * record the cache does not hold, so the packer routes it server-side
+     * (`routing_client_member`). The bare line is the membership.
      */
     struct LC_Pack alloc[CP_TYPE_COUNT];
     /** Whether each pack was seeded from the cache's own gameval table. Recorded
@@ -854,7 +854,7 @@ struct CP_Ctx
     int stand_in_configs;
     /** The revision's dump states no server key: it was unpacked with no
      *  register (a pack revconfig's `[sources] server_keys = optional`). A
-     *  record's server fields are then what an overlay states, the register's
+     *  record's server fields are then what the record states, the register's
      *  default otherwise, and a missing server key is not an error. */
     int server_keys_optional;
 

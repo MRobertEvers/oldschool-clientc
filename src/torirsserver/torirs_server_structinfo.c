@@ -28,8 +28,8 @@
  *
  * ── And the records the cache does not have ──────────────────────────
  *
- * Content allocates struct ids of its own (`pack/struct.alloc`, 8000 and up)
- * for the `.struct` blocks under `scripts/` -- Mort'ton's pyres and
+ * Content has struct ids of its own (bare lines of `pack/<world>/struct.pack`,
+ * server-only) for `.struct` records -- Mort'ton's pyres and
  * shades, the gnome cooking trays. Those are not in any dat2 group, so the
  * decode above never sees them and `struct_param(pyre_logs, pyre_log_output)`
  * answered the declared default (`null`): the logs were consumed and the

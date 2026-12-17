@@ -343,11 +343,10 @@ npc_load_record(
  *
  * These are the bytes the client codec decodes — the same decoder a cache read
  * used, so every field means what it meant — but written by cachepack from the
- * merge of the whole tree (the cache's records (rank 0) and scripts/ overlays), not out
- * of whichever client cache happened to be on disk. The pack is the one source:
- * a record the tree changed reaches the server the moment the pack is rebuilt,
- * and a server-only record (`pack/npc.alloc`) has a body here though no client
- * cache holds it.
+ * records the world's lists name, not out of whichever client cache happened to
+ * be on disk. The pack is the one source: a record the tree changed reaches the
+ * server the moment the pack is rebuilt, and a server-only record (a bare line
+ * of `pack/<world>/npc.pack`) has a body here though no client cache holds it.
  */
 int
 ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)

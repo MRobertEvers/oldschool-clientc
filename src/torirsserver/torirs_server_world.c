@@ -16755,8 +16755,8 @@ ToriRSServer_WorldVarpDefault(int varp)
 
     assert(varp >= 0);
     (void)ToriRSServer_VarpSlotChecked(varp);
-    /* A content tree without the table (a lane of its own) starts every varp
-     * at 0, as the client does. */
+    /* A content tree without the table starts every varp at 0, as the
+     * client does. */
     if( !defaults )
         return 0;
     if( defaults != s_from || defaults->count != s_from_count ||
@@ -24031,9 +24031,9 @@ ground_spawn_remove(
 
 /*
  * The spawn half of a live reload. The contract lists spawns as boot-only;
- * the editor needs them most, so: the edited lane's changed files are read
+ * the editor needs them most, so: the changed spawn files are read
  * again (ToriRSServer_ContentReloadSpawnFiles: every file alike, the
- * generated world files too), the new roster is paired with the old by (id, tile, level), an npc
+ * generated ones too), the new roster is paired with the old by (id, tile, level), an npc
  * standing for a spawn that went is taken out the way the roster sync retires
  * one (the ordinary NPC_INFO remove, no death), the survivors are re-indexed,
  * and a spawn that is new stands up through world_static_npcs_sync like any

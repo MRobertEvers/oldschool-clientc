@@ -394,8 +394,8 @@ def advisory_services(profile, manifest, declared, client=None):
     transport = (manifest.transport or "").strip()
     advisory = {}
 
-    # A map-editor boot dials no game server: its lane's servers are the
-    # torirsmaped daemon's to launch (RUN), not the launcher's.
+    # A map-editor boot dials no game server: its session's server is the
+    # torirsmaped daemon's to launch, not the launcher's.
     if "torirsserver" not in declared and not manifest.is_editor:
         if client in ("web", "web-idb"):
             advisory["torirsserver"] = (

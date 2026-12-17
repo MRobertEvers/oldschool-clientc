@@ -358,7 +358,7 @@ return {
         "::give tinderbox 1", -- lights the cloth-wrapped arrow (the guide's fire)
         "::give lobster 6", -- food for the pass's traps
         -- Leg 4: killGuard is Quest Helper's Tyras guard (combat 110: 110 hitpoints, defence 100, attack 85, strength 95;
-        -- regicide_tyras_guard.rs2 / combat_stats.generated.npc:21612). Brought along: a ranger's levels, a magic
+        -- regicide_tyras_guard.rs2 / quest_regicide.npc [regicide_tyras_guard]). Brought along: a ranger's levels, a magic
         -- shortbow with rune arrows, and sharks. The guide lists combat gear for this fight.
         "::setlevel ranged 70",
         "::setlevel hitpoints 70",

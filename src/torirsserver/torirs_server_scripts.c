@@ -8441,7 +8441,7 @@ script_command(
         return 1;
     }
 
-    /* Per-NPC variables. The operand is the id allocated in pack/varn.alloc;
+    /* Per-NPC variables. The operand is the varn's id (pack/<world>/varn.pack);
      * values live on the active runtime NPC and therefore survive changetype
      * while remaining isolated from every other NPC instance. */
     case SS_OP_PUSH_VARN:
@@ -17727,7 +17727,7 @@ script_command(
          * The cache is not the only place a type size can live, and answering
          * only the first source is what made this op lie.
          *
-         * A `pack/inv.alloc` id has no config group 5 record at all, so the
+         * A server-only inv has no config group 5 record at all, so the
          * lookup above answers 0 for it -- while the container the same inv
          * hands out is sized from the `size=` its `.inv` declared. That is the
          * two-source chain `ToriRSServer_ContainerResolve` already walks, and

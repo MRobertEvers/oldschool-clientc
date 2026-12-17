@@ -617,11 +617,11 @@ enum
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
      * world rather than one per player.
      *
-     * The cache names none of these: `vars` is an authored namespace allocated
-     * from 0 by tools/ss_allocate.py into `pack/vars.alloc`, so this is a pure
-     * server-side id space and 256 is a ceiling on how many facts a world can
-     * hold, not an echo of anything in the cache. It is checked at boot the way
-     * TORIRSSERVER_VARP_COUNT is, rather than trusted: a `vars` id past the end would
+     * The cache names none of these: `vars` is an authored namespace, every
+     * line of `pack/<world>/vars.pack` bare (server-only), and each id is given
+     * a slot at boot (torirs_server_idslot.h). So 256 is a ceiling on how many
+     * facts a world can hold, not an echo of anything in the cache. It is
+     * checked at boot rather than trusted: a `vars` with no slot would
      * otherwise abort the first script that touched it.
      *
      * What wants this is state that is the *world's* and not a player's, which
@@ -686,7 +686,7 @@ enum
      * this further without checking segfaults the suite before its first
      * check.
      *
-     * Raised 64 -> 96 (owner, 2026-11-16) when pack/varn.alloc had handed out
+     * Raised 64 -> 96 (owner, 2026-11-16) when the varn ledger had handed out
      * every id under 64 and new content (Forestry) needed more. Every `srv`
      * now lives in static storage (main's) or inside ToriRSServerEmbed, so
      * no stack frame holds the array. */
@@ -2082,8 +2082,8 @@ ToriRSServer_LocFootprint(int loc_id, int* out_width, int* out_length);
  *
  * One field, two sources, one accessor, in this order:
  *
- *   1. the authored overlay — a `.loc` block's `category=` under scripts/,
- *      resolved through `pack/<rev>/category.pack` (see `ToriRSServerLocDef.category`);
+ *   1. the record — a `.loc` block's `category=`, resolved through
+ *      `pack/<world>/category.pack` (see `ToriRSServerLocDef.category`);
  *   2. the cache's own config opcode 61, on 8,407 of cache.osrs239's 62,194
  *      records;
  *   3. -1.
@@ -2141,8 +2141,9 @@ ToriRSServer_StructParam(int struct_id, int param_id);
 /**
  * The param a `scripts/` `.struct` block states for this struct, or NULL.
  * Owned by torirs_server_content.c (filled by ToriRSServer_ContentLoad, freed by
- * ToriRSServer_ContentFree). Content-allocated struct ids (`pack/struct.alloc`,
- * 8000 and up) have no cache record, so this is the ONLY place they exist.
+ * ToriRSServer_ContentFree). Server-only struct ids (bare lines of
+ * `pack/<world>/struct.pack`) have no cache record, so this is the ONLY place
+ * they exist.
  */
 const struct ToriRSServerParamRow*
 ToriRSServer_ContentStructParam(int struct_id, int param_id);

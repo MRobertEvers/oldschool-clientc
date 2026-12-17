@@ -114,8 +114,8 @@ def blocks(path):
 
 
 def pack_ids():
-    """name -> id: the cache's varps and ours (pack/<rev>/varp.pack, every lane's,
-    with the build's ids: tools/name_ids.py)."""
+    """name -> id: the cache's varps and ours (pack/<rev>/varp.pack, the tree
+    revision's table, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     name_to_id = {}

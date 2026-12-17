@@ -92,8 +92,7 @@ path_is_absolute(const char* path)
 
 /* `path` made absolute (against the working directory) and lexically
  * normalised: `/` separators, no `.`, no `..`, no doubled or trailing `/`.
- * Links are not followed: an editor save lane's mirror of symlinks keeps its
- * own paths. */
+ * Links are not followed: a tree mirrored as symlinks keeps its own paths. */
 static void
 path_canon(
     const char* path,

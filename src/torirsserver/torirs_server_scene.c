@@ -1156,7 +1156,7 @@ ToriRSServer_SceneLocOpOverlay(
         memset(entry, 0, sizeof(*entry));
         entry->loc_id = loc_id;
     }
-    /* Last statement wins, so a lane's overlay can restate a base tree's op. */
+    /* Last statement wins, so a later block can restate an earlier one's op. */
     ToriMem_Free(ToriMem_ServerContent(), entry->ops[op_num - 1]);
     entry->ops[op_num - 1] = ToriMem_Strdup(ToriMem_ServerContent(), text);
     assert(entry->ops[op_num - 1]);

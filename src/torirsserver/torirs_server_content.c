@@ -223,11 +223,12 @@ struct PackEntry
     char* name;
     int id;
     /*
-     * 1 when this name came from `pack/<rev>/<ns>.alloc` rather than from the
-     * cache's own `pack/osrs243/<ns>.pack`.
+     * 1 when content named this record, not the cache: a bare (server-only)
+     * line of `pack/<world>/<ns>.pack`, or a pinned one the world's gameval
+     * table does not name (pack_load_table).
      *
-     * The two files are one namespace on purpose -- a lookup is one pass and a
-     * rename across them is caught like a duplicate inside one -- so nothing
+     * Both kinds of line are one namespace on purpose -- a lookup is one pass
+     * and a duplicate name is caught wherever it is -- so nothing
      * downstream could tell a MINTED record from a cache one afterwards. It
      * has to, in exactly one place: a `.obj` block for a record content
      * invented is the whole record and legitimately states the cache-side keys
@@ -697,8 +698,8 @@ ToriRSServer_WireLeakCount(void)
 }
 
 /* The server cache's `names` group's `rev <rev>` (TorirsPack_Names.rev): the
- * world's names are the tree's pack/<rev>/ and configs/<rev>/, and the tree's
- * renames and constants are not the world's. Empty: the tree's own. */
+ * world's names are the tree's pack/<rev>/, and the tree's renames and
+ * constants are not the world's. Empty: the tree's own. */
 static char g_names_rev[64];
 
 /* `<dir>/<sub>/<rev>/<file>` under g_names_rev. A pack file ("pack") is the
@@ -908,9 +909,9 @@ load_component_symbols_from_root(
 /*
  * Whether this id was MINTED by content rather than named by the cache.
  *
- * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `pack/osrs243/<ns>.pack`
- * is the cache's member index; both load into one namespace, so this is the
- * only thing that can still tell them apart afterwards.
+ * The pinned and bare lines of `pack/<world>/<ns>.pack` load into one
+ * namespace, so this is the only thing that can still tell a content record
+ * from a cache one afterwards (pack_load_table).
  */
 int
 ToriRSServer_ContentSymbolIsMinted(
@@ -1535,7 +1536,7 @@ static struct ToriRSServerMapObjSpawn* g_obj_spawns;
 static int g_obj_spawn_count;
 static int g_obj_spawn_capacity;
 
-/* `-name x z level` rows: spawns another file makes that the edited lane
+/* `-name x z level` rows: spawns another file makes that this file
  * suppresses. Collected while the .spawn files merge, applied once after
  * the last one (ToriRSServer_ContentLoadSpawns), then dropped. */
 static struct ToriRSSpawnSuppression* g_spawn_suppressions;
@@ -2401,9 +2402,10 @@ ToriRSServer_ContentIdkForGender(int idk_id, int gender)
  * `[name]` plus `param=<name>,<value>` rows and nothing else either.
  *
  * Most struct ids are the cache's, and `ToriRSServer_StructInfoLoad` decodes
- * them. Content also ALLOCATES its own (`pack/struct.alloc`, 8000 and up --
- * Mort'ton's `pyre_logs` .. `pyre_teak_logs` and `*_shades`, the gnome
- * cooking trays), and those records exist nowhere but in these text files.
+ * them. Content also has its own (bare lines of `pack/torirs/struct.pack`,
+ * server-only, 0x01000000 and up -- Mort'ton's `pyre_logs` ..
+ * `pyre_teak_logs` and `*_shades`, the gnome cooking trays), and those
+ * records exist nowhere but in these text files.
  * Until 2026-09-22 nothing here read them: `struct_param(pyre_logs,
  * pyre_log_output)` answered the declared default `null`, so sacred oil on
  * logs consumed the logs and gave an obj named `item`. A block for a cache id
@@ -2585,7 +2587,7 @@ spawn_apply_suppressions(void)
 
 /*
  * Each .spawn file's own rows, as parsed and before any suppression: what
- * lets the live reload re-read ONE lane file and rebuild the merged tables
+ * lets the live reload re-read ONE spawn file and rebuild the merged tables
  * without parsing the other ~970 (docs/MAPED_DESIGN.html #run, "Spawns").
  * Kept in the list's order, so a rebuilt table merges in the order a boot
  * would.
@@ -4133,8 +4135,8 @@ content_load_symbols(
             continue; /* composed below, from the interfaces and their compacks */
         if( cache && (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
         {
-            /* The server cache's name table, the build's pack/<rev>/<ns>.pack: the
-             * tree's file and its `.alloc` are not read. */
+            /* The server cache's name table, built from pack/<world>/<ns>.pack:
+             * the tree's file is not read. */
             int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
                                                     &g_packs[kind]);
 

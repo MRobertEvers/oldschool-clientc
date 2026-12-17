@@ -316,7 +316,7 @@ return {
         clear_knights("k2", keep_fight)
         margin_row("keep.knights.margin", keep_fight, "renegade knights on the Keep's three floors")
 
-        -- attackMordred: a real fight (combat_stats.generated.npc [sir_mordred]: 38 hp,
+        -- attackMordred: a real fight (quest_arthur.npc [sir_mordred]: 38 hp,
         -- 33 att/str/def); the killing blow opens Morgan's dialogue
         local mordred_fight = { kills = 0 }
         t.exec("mordred-present", t.npc.await_present, "sir_mordred", 15, 20)

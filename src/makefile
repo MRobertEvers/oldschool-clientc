@@ -9716,15 +9716,15 @@ test-content: check-content-audits check-content-contracts test-content-register
 	@echo "test-content: all content bars passed"
 
 # The separation property, pinned as a command: pure server work touches no
-# client-side file. After the full server pipeline (allocator, compiler, band â
-# all run by this target's prerequisites), the machine-owned client mirrors must
-# be exactly as git left them: configs/ (the cache's member indexes and text
-# exports), pack/$(OSRS_REV)/*.pack (layer-0 name tables) and pack/$(OSRS_REV)/*.client
-# (explicit client claims). The allocator writes pack/<rev>/<ns>.alloc, the compiler writes
-# the world's script pack (TORIRSSERVER_SCRIPT_OUT), the band writes build/serverpack â and nothing else moves.
+# client-side file. After the full server pipeline (the compiler and the server
+# pack, run by this target's prerequisites), the client's sources must be
+# exactly as git left them: configs/ (the raw tables a revconfig names) and
+# pack/$(OSRS_REV)/*.pack (the world's id tables). The compiler writes the
+# world's script pack (TORIRSSERVER_SCRIPT_OUT), the server pack goes to
+# build/serverpack -- and nothing else moves.
 # This is the gate that turns "server content stays out of the client cache"
-# from a design intent into a failure you can see, and it fails on the tree
-# this refactor started from (ss_allocate appended to the compacks).
+# from a design intent into a failure you can see; it failed on the tree the
+# server/client split started from (ss_allocate appended to the compacks).
 test-server-clean: torirsserver-scripts torirsserver-servpack
 	@echo "--- server-clean: a server build must not touch client-side files ---"
 	@cd $(TORIRSSERVER_CONTENT_DIR) && \
@@ -11389,8 +11389,8 @@ test-organize-folders:
 test-organize-evidence:
 	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_evidence.py
 
-# tools/organize_worlds.py: a world's own two-file records made whole in its
-# configs/<world>/ file, or left split when its client would change; on a
+# tools/organize_worlds.py: a world's own two-file records made whole in the
+# first file its list names, or left split when its client would change; on a
 # small tree the test writes. No cache, no content tree.
 .PHONY: test-organize-worlds
 test-organize-worlds:

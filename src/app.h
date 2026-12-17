@@ -4126,7 +4126,7 @@ App_PluginPageOpen(
 /**
  * Send a `::` command as if it had been typed into the chatbox.
  *
- * The debug procs a content lane defines — `[debugproc,rs2012qbd]` and friends
+ * The debug procs content defines — `[debugproc,rs2012qbd]` and friends
  * — are the only way into an encounter that no walk or click can reach, and a
  * headless harness has no chatbox. `text` is the command WITHOUT the leading
  * `::`, matching the wire format.

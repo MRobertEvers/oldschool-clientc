@@ -8,8 +8,8 @@ meets a spelling it does not know it falls back to
 
 and records the note in that npc's `.stats` ledger. The note is honest and it is
 written down -- but it lands in one of 40 files under `npc_stats/`, while the
-value it explains lands in `combat_stats.generated.npc` where it looks like any
-other deliberate choice. Nobody reads 40 ledgers.
+value it explains lands in the npc's record, where it looks like any other
+deliberate choice. Nobody reads 40 ledgers.
 
 That is how `chaos_fanatic` and `smoke_devil_boss` ended up swinging crush at a
 magic attack: the wiki writes them as "Ranged magic" and "Magical ranged", both

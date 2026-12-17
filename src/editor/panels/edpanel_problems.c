@@ -613,9 +613,8 @@ problems_row_cells(
 /** The list takes the height its panel has: every row of the panel in
  *  view when they fit (a floating window), else the list down to the fold
  *  under the count, the filter and the buttons one turn of the wheel below
- *  (the bottom strip). As the Lanes panel's list (edpanel_publish.c,
- *  publish_fit): the other rows do not depend on the list's, so it settles
- *  in one Build, and the setter compares. */
+ *  (the bottom strip). The other rows do not depend on the list's, so it
+ *  settles in one Build, and the setter compares. */
 static void
 problems_fit(
     struct EditorUi* ui,

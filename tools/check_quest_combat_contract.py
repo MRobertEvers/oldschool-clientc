@@ -364,8 +364,8 @@ CATEGORY_PACK = Path(name_ids.tree_pack(str(CONTENT_TREE))) / "category.pack"
 
 
 def our_names(ns: str) -> set[str]:
-    """Every name our tables list for `ns` (pack/<rev>/<ns>.pack, the tree's and
-    every lane's). A server-only name stores no id: the build numbers it."""
+    """Every name our table lists for `ns` (pack/<rev>/<ns>.pack, the tree
+    revision's). A server-only name stores no id: the build numbers it."""
     return set(name_ids.id_map(str(CONTENT_TREE), ns))
 
 
@@ -2937,7 +2937,7 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold generated combat rows",
     )
     # x1.0 for every npc that is not boosted is a statement on each npc now
-    # (server_fields.generated.npc), not the param's default, which is absent.
+    # (in each npc's own record), not the param's default, which is absent.
     require_text(_config(COMBAT_PARAM),
                  ("[combat_xp_multiplier]", "default=0"),
                  "Troll Stronghold combat-XP parameter")
@@ -5168,7 +5168,7 @@ def check_theeyesofglouphrie() -> None:
         block = _npc_block(anims, f"eyeglo_fluffie_{number}")
         require("param=attack_anim,eyeglo_fluffie_attack" in block,
                 f"The Eyes of Glouphrie: [eyeglo_fluffie_{number}] lost its cache swing "
-                "eyeglo_fluffie_attack (npc_anims.generated.npc)")
+                "eyeglo_fluffie_attack (its npc record)")
     quest = EYEGLO_QUEST.read_text()
     needles = []
     for number in range(1, 7):
@@ -5409,7 +5409,7 @@ TEST_FOUGHT_NPC_BLOCKS: tuple[tuple[str, str, str, int, int, tuple[str, ...]], .
     ("Prying Times", "quests/quest_pryingtimes/pryingtimes.npc", "sailing_charting_drink_crate_prying_times_effect_troll", 15200619, 25,
      ("attack=9", "strength=9", "defence=9", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
     # No attackrate pin: the page's 5 is wrong. RSProx 4374 swings every six ticks, the cache's
-    # 6, stated by the npc_anims.generated.npc layer (a second statement fails the servpack).
+    # 6, stated in the npc's own record (a second statement fails the servpack).
     ("Below Ice Mountain", "quests/quest_belowicemountain/belowicemountain.npc", "bim_golem_boss", 15200249, 40,
      ("attack=25", "strength=33", "defence=25", "magic=1", "ranged=1", "param=damagetype,^crush_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,50", "param=rangebonus,0", "param=stabdefence,40", "param=slashdefence,40", "param=crushdefence,0", "param=magicdefence,5", "param=rangedefence,30")),
     ("The Ribbiting Tale of a Lily Pad Labour Dispute", "quests/quest_ribbitingtale/ribbitingtale.npc", "frog_quest_cuthbert_combat", 15207602, 1,

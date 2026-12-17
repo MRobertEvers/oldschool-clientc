@@ -619,7 +619,7 @@ ToriRSServer_Reload(
                                 request->square_count);
     }
 
-    /* 4. The edited lane's spawns. */
+    /* 4. The edited spawn files. */
     if( request->spawn_count > 0 )
     {
         const char* files[TORIRSSERVER_RELOAD_SPAWNS_MAX];

@@ -2657,8 +2657,8 @@ exec_inv_size(
      * script can ask before UPDATE_INV_FULL has created it (the equipment and
      * inventory onLoads both do). */
     size = CfgStore_InvSize(rs_cs2_store(host), inv_id);
-    /* 0: the cache has no record for this id. A server that allocates invs
-     * of its own -- `pack/inv.alloc` shops sized with `size=` -- states their
+    /* 0: the cache has no record for this id. A server with invs of its own
+     * -- server-only shops sized with `size=` -- states their
      * size only on the wire, as UPDATE_INV_FULL's capacity, so that container
      * is the one place the client can learn it. Without this,
      * `shop_main_init` built `inv_size($shop)` = 0 cells and the Ardougne

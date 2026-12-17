@@ -34,7 +34,7 @@ return {
         -- open ground on the swamp's west edge (reach.py REACH closed-doors from the cave mouth,
         -- Rantz and the bait clearing; see fillBellows)
         local SWAMP_X, SWAMP_Z = 2600, 2969
-        -- The swamp's east edge is wolf ground: aggressive level-64 wolves (combat_stats.generated.npc
+        -- The swamp's east edge is wolf ground: aggressive level-64 wolves (scripts/npc/osrs243/wolf.npc
         -- [wolf]: hitpoints=69, huntmode=aggressive, huntrange 5; m40_46.spawn 2605,2963 / 2607,2967 /
         -- 2610,2958-2965 / 2602,2955) attack a player catching toads there (a b68 probe read 60 -> 14
         -- hp inside one catch). Hitpoints are sampled after every hunt row and a lobster is eaten

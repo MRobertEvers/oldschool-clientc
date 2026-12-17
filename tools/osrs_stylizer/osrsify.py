@@ -942,7 +942,7 @@ def run_backport(o):
     to run before the baseline, the poly budget and every candidate.
 
     Output goes to <run>/backport via --models-out; --apply is never passed,
-    because a search must not rewrite the content lane it is searching.
+    because a search must not rewrite the content tree it is searching.
     Failure is fatal, unlike defight: a run that was asked to backport must
     not quietly go on to search the un-baked models."""
     if not os.path.exists(o.bake_tool):
@@ -1162,12 +1162,12 @@ def measure_zviol(o, models):
 # model is half-present in a way nothing reports —
 #
 #   models/<...>/<name>.ob3           the geometry itself
-#   <N>_models.pack                   id -> path, how the packer finds it: a
-#                                     world's configs/<world>/7_models.pack
-#                                     (`id = name file("<world>/name")`) or
-#                                     the tree's pack/<rev>/7_models.pack
-#                                     (`id=path`)
-#   configs/<world>/rs2012.npc        model<N>=<id>, already authored by hand
+#   <N>_models.pack                   id -> path, how the packer finds it: the
+#                                     world's pack/<world>/7_models.pack
+#                                     (`id = name file("<folder>/name")`)
+#   the npc's record                  model<N>=<id>, already authored by hand
+#                                     (e.g. scripts/bosses/boss_queen_black_dragon/
+#                                     torirs_extras/rs2012.npc)
 #
 # — so this writes the first two and leaves the npc record alone: repointing a
 # form at a new model id is an editorial decision, not a mechanical one. The
@@ -1544,7 +1544,7 @@ def main():
                         help="inserted before .ob3 in the authored filename "
                              "(e.g. _lowpoly) so the original stays in place")
     author.add_argument("--pack", help="pack file to register in, e.g. "
-                                       "configs/torirs_extras/7_models.pack")
+                                       "pack/torirs_extras/7_models.pack")
     author.add_argument("--pack-id", action="append", type=int, default=[],
                         help="pack id for each authored model (repeatable, "
                              "paired with the models in order)")

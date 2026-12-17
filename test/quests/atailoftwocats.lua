@@ -56,8 +56,9 @@
 -- Either way it calls `~twocats_locator_refresh`, which points the nose at
 -- `%twocats_locator_direction` (the cache-native dial, id 1034 -- lint's
 -- compack check covers it) and only lights the eyes/mouth/meow
--- (`%twocats_locator_found`, an old varp.alloc ledger test-only mirror OUTSIDE that
--- check, id 7166, section 8's closing bullet) once the dial's sector matches
+-- (`%twocats_locator_found`, a server-only test mirror OUTSIDE that check, a
+-- bare line of pack/torirs/varp.pack, section 8's closing bullet) once the
+-- dial's sector matches
 -- `~twocats_bob_sector`'s read of Bob's LIVE position (or his home tile when
 -- the engine has not stood him up this far from a player). Bob himself wanders
 -- the whole world now (`[ai_timer,death_growncat_black]`, LostCity's

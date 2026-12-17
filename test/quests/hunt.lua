@@ -821,7 +821,7 @@ return {
 
         if dig_redirected then
             -- all.npc: falador_gardener's op2 is Attack. hitpoints=7,
-            -- attack=1 (combat_stats.generated.npc) -- trivial with real
+            -- attack=1 (area_falador/osrs243/falador.npc) -- trivial with real
             -- combat levels, but not automatic: it only goes hostile here
             -- (npc_setmode(opplayer2)), the player still has to fight
             -- back, so arm up first.

@@ -2,8 +2,8 @@
  * The editor links over the wire (torirs_maped_links.h, "over the wire"), and
  * REQ_WORLD: what the server serves.
  *
- * Compiled INTO torirs_maped.c (an #include at its end, like the lanes' wire
- * half), so every link line that names torirs_maped.c carries it. The
+ * Compiled INTO torirs_maped.c (an #include at its end, like the session's
+ * wire half), so every link line that names torirs_maped.c carries it. The
  * lookups themselves are torirs_maped_links.c's, included just before this
  * file: one implementation, run where the content tree is. The client's encoder and decoder are
  * torirs_maped_links_codec.c, field for field what this writes.

@@ -9,27 +9,23 @@ struct RSCache_ServerPack;
  * The mock's content tree: LostCity's pack files, config syntax and map format,
  * read straight off disk.
  *
- *   content/pack/<rev>/<namespace>.pack       `id=name`, one file per namespace
- *   content/scripts/<area>/configs/     .npc  `[symbol]` + `key=value` + `param=`
+ *   content/pack/<world>/<namespace>.pack   `id=name` pinned, `name` server-only
+ *   content/pack/<world>/<kind>.packsources  every file the world reads
+ *   content/scripts/<area or feature>/<world>/
+ *                                       .npc  `[symbol]` + `key=value` + `param=`
  *                                       .param  parameter declarations
- *                                       .loc  loc overlays (doors, stairs)
+ *                                       .loc  loc records (doors, stairs)
  *                                       .constant  `^name = value`
  *                                       .dbtable / .dbrow  (see torirs_server_db.h)
  *                                       .spawn  `==== NPC ====` / `==== OBJ ====`
- *   content/scripts/<area>/             .rs2  behaviour (see torirs_server_scripts.c)
+ *                                       .rs2  behaviour (see torirs_server_scripts.c)
  *
- * Why a reader rather than a packer: LostCity's own tooling compiles this tree
- * into the binary configs its cache serves, because its *client* has to see the
- * npcs and locs the content invents. Nothing here invents one — every npc, obj
- * and loc already exists in cache.osrs230 exactly as OldSchool ships it, so a
- * config block is an **overlay** carrying only what a cache cannot state:
- * hitpoints, combat levels, aggression and what a door opens into. Reading the
- * text at boot costs about a millisecond and removes a build step from the edit
- * loop. `ToriRSServer_Pack` is the validator, not a required build stage.
- *
- * The one thing that *is* packed is a derived cache — see torirs_server_pack.c
- * --cache-out — for the case where an overlay should be visible to the client
- * too.
+ * No folder is scanned: a file no list of the world names is not read. A record
+ * is one whole block, the cache's fields and the server's (hitpoints, combat
+ * levels, aggression, what a door opens into) together; a param only the
+ * server has is `server_param=`. `cachepack pack` builds the client cache and
+ * the server pack (`build/serverpack/`) from those records.
+ * `ToriRSServer_Pack` is the validator, not a required build stage.
  */
 
 #include "torirs_spawn_text.h"
@@ -1198,7 +1194,7 @@ ToriRSServer_ContentReloadObjs(
  * Merge every `.spawn` file the list `list` (a world's spawn.packsources)
  * names, in its order, each relative to `content_dir`, into the spawn tables,
  * then apply
- * the edited lane's `-name x z level` suppression rows
+ * the files' `-name x z level` suppression rows
  * (docs/MAPED_DESIGN.html #placement): every spawn of that npc/obj on that
  * tile and level is removed, once, after the last file merged. A tree with no
  * `-` rows loads exactly as before. ToriRSServer_ContentLoad calls this after

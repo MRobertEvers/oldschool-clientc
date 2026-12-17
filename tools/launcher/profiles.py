@@ -302,7 +302,7 @@ class Profile:
     def prebuild(self):
         """`[profile] build=`: make targets this profile's run needs beside
         the client (binaries it does not start itself but something it starts
-        will -- the map editor's lane server, for one). Made before the client
+        will -- the map editor's session server, for one). Made before the client
         on every run, skipped with --no-build."""
         raw = self.ini.get("profile", "build") or ""
         return [part.strip() for part in raw.split(",") if part.strip()]

@@ -630,7 +630,7 @@ read_v5(
          * index the mask cannot hold draws nothing instead of corrupting the
          * whole set. 0..30 covers every icon any cache in this tree ships
          * (`headicons_prayer` is 24 frames at rev 239, 30 with the Ancient
-         * Curses lane's six appended). */
+         * Curses icons of torirs_extras appended). */
         op_value(w, PKT_APPEARANCE_OP_HEAD_ICON,
                  (icon < 0 || icon > 30) ? 0 : (1 << icon));
     }

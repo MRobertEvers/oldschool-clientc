@@ -26,7 +26,7 @@
  * The map loc keys are the revision's too, `<statedir>/5_maps.xteas.json` (or a
  * pack revconfig's `[sources] keys`): unpack decrypts with them, pack encrypts
  * with them and writes the same file beside the cache it packed as
- * `xteas.json`, which is where the server and client look for a lane's keys.
+ * `xteas.json`, which is where the server and client look for a world's keys.
  */
 
 #include "cachepack.h"

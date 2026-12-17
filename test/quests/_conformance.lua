@@ -6823,7 +6823,7 @@ return {
         -- QD._var_server_varbit over api_drive.varbit_content; seam35).  A
         -- varbit is bits of a base varp, and the client holds only what the
         -- server SENT: chickenquest / chickenquest_things_done sit on
-        -- varp_100_ogre, transmit=no (server_fields.generated.varp), so
+        -- varp_100_ogre, transmit=no (quest_recipefordisaster.varp), so
         -- the client's record of them is a confident ok/0.  Found on Monkey
         -- Madness's mm_daero / mm_caranock (varp 372, leg 1, sonnet-b44;
         -- build/quest_gate/s35vb_before: 6 of 14 rows); the MM I port made
@@ -18453,7 +18453,7 @@ return {
 --
 -- NO driver verb was added or changed by this seam (content only: tob.npc's
 -- `param=defend_sound,<name>` on 72 ToB boss blocks, six Verzik hard/story ledgers
--- pinned, their six npc_anims.generated.npc blocks). This one seam row pins the
+-- pinned, their six npc records' animations). This one seam row pins the
 -- behaviour through verbs that already have rows plus the tick log's `sound` kind.
 --
 -- DEPENDS ON the concurrent seam ticklog_sound_and_music_rows (the `sound` row kind,
