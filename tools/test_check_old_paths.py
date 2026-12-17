@@ -101,6 +101,7 @@ class OldPaths(unittest.TestCase):
                      'p = "configs/<world>/x.npc"\n',
                      'p = "myconfigs/torirs/x.npc"\n',
                      'p = "build/serverpack"\n',
+                     'snprintf(p, n, "%s/gen/2/server/pack.stamp", dir);\n',
                      'this.buffer = Buffer.alloc(0);\n',
                      'lc_pack_save(&ctx->names.alloc[type], path);\n',
                      'p = "pack/osrs243/2_configs.client.pack"\n',

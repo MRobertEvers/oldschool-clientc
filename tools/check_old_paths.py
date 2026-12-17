@@ -108,7 +108,8 @@ def patterns(world_names):
     two_parts = r"|[\"']server[\"']\s*[,/]\s*[\"']%s[\"']"
     old_server = re.compile(
         re.escape(OLD_SERVER) + r"(?![\w])" + two_parts % "scripts"
-        + r"|(?<![\w.-])" + re.escape(OLD_SERVER_PACK) + r"(?![\w])" + two_parts % "pack"
+        # (not a half's own pack.stamp / pack.state: `gen/<n>/server/pack.stamp`)
+        + r"|(?<![\w.-])" + re.escape(OLD_SERVER_PACK) + r"(?![\w.])" + two_parts % "pack"
         # `<ns>.alloc` as a file: not `Buffer.alloc(...)` or a struct's `.alloc[i]`.
         + r"|[\w%*>})\"'/]" + re.escape(OLD_LEDGER) + r"(?![\w(\[])"
         + r"|(?<![\w.-])" + re.escape(OLD_LANES)
