@@ -16,8 +16,12 @@ server and swaps revconfigs).
 
 Saves write the content tree's authored files directly (the revconfig's own
 folders and its `pack/<name>/`; see "Where an edit is written" in the design).
-Nothing a build writes goes into the content tree. Everything generated lives
-in the session folder:
+A build writes one thing into the content tree: the world map's geography
+of a square whose map was edited (`worldmap/geography/<world>/`) and that
+square's line of `pack/<world>/18_worldmapgeography.pack`
+(`tools/worldmap_regen.py`, Submit's second step). No build writes any other
+pack file: they are hand-kept, and change only by an edit (a save adding or
+swapping a line). Everything else a build makes lives in the session folder:
 
     <repo>/build/sessions/<world>/            on the repository's own OSRS-Content
     <repo>/build/sessions/<world>@<hash>/     on any other content tree (8 hex digits
@@ -79,7 +83,8 @@ scripts into `<session>/scripts/` (maped-world-pair's MAPED_WORLD_SCRIPTS;
 torirspack `--scripts-dir`, the game server's TORIRSSERVER_SCRIPTS_DIR read the
 pack revconfig's `[sources] scripts` from there). Proved in WSL and on Windows:
 after a Submit, `git status --porcelain --ignored` in the content checkout
-lists only the files edited by hand (it may also list the ignored `build/`
+lists only the files edited by hand, and the world map's files of an edited
+square (it may also list the ignored `build/`
 folder, `build/serverpack/` and `build/scripts/<world>/`, left by the
 plain-make targets, not by a session).
 
@@ -267,9 +272,9 @@ content tree (`<kind>/<name>/`, `scripts/<feature>/<name>/`,
 `worldmap/<x>/<name>/`) and over `revconfig/<name>/` in this repository
 (REQ_REVCONFIG_CHANGES). Rows are grouped (maps, spawns, configs, scripts,
 pack, other), each with git's state (new, added, modified, deleted) and "not
-submitted" when the file is newer than the newest pair the session built. The
-files a pair build regenerates (`pack/<name>/`, all but the pack revconfig a
-person edits) are one row, "pack/<name>/ (generated)", until it is opened. A
+submitted" when the file is newer than the newest pair the session built.
+`pack/<name>/` files are listed one by one like any other (they are hand-kept;
+a save that adds or swaps a line changes them). A
 square opens in the World view, any other content file in the external
 editor. **Discard** (pressed twice: the second press names the file and there
 is no undo) puts the file back as HEAD has it (`git restore --source=HEAD

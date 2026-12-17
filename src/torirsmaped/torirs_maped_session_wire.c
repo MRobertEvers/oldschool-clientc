@@ -231,9 +231,11 @@ session_boot_service(struct ToriRSMapEd* maped)
                 jobs_submit_request(maped, TORIRSMAPED_SUBMIT_EVERYTHING, TORIRSMAPED_SUBMIT_FROM_OPEN, 0, 0);
             return;
         }
-        /* A read-only session writes nothing, and a pair build regenerates
-         * pack/<world>/ in the content tree: it runs on a pair some other
-         * session built, or not at all. */
+        /* A read-only session writes nothing, and a Submit can write into
+         * the content tree (the world map's geography of an edited square
+         * and that line of pack/<world>/18_worldmapgeography.pack,
+         * tools/worldmap_regen.py): it runs on a pair some other session
+         * built, or not at all. */
         if( maped->session_info->read_only )
         {
             session_say(maped, "read-only: this revconfig has no pair built in this session folder, so no game "

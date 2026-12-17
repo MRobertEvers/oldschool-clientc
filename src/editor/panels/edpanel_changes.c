@@ -32,16 +32,16 @@
 #define CHANGES_LIST_ROWS 14
 #define CHANGES_POLL_MS 300
 
-/** A list row: a group's header (file CHANGES_LINE_HEADER), the generated
- *  files of a world's pack/<world>/ folded into one row
- *  (CHANGES_LINE_GENERATED), or a file (an index into rows). */
+/** A list row: a group's header (file CHANGES_LINE_HEADER) or a file (an
+ *  index into rows). A world's pack/<world>/ files are listed like any
+ *  other: they are hand-kept source, changed by the edits that add or swap
+ *  their lines. */
 struct ChangesLine
 {
     int group;
     int file;
 };
 #define CHANGES_LINE_HEADER (-1)
-#define CHANGES_LINE_GENERATED (-2)
 
 struct ChangesPanel
 {
@@ -63,21 +63,7 @@ struct ChangesPanel
     int picked;
     /** Discard was pressed once for this file (the second press does it). */
     char discard_armed[TORIRSMAPED_RC_PATH_MAX];
-    /** The generated pack/<world>/ files are listed one by one (their row
-     *  was opened); folded into one row otherwise. */
-    int generated_open;
 };
-
-/** A file a pair build writes (pack/<world>/ in the content tree, all but
- *  the pack revconfig a person edits): dozens change on every Submit, so
- *  they are one row until it is opened. */
-static int
-changes_generated(const struct ToriRSMapEdRcChange* row)
-{
-    const char* base = strrchr(row->path, '/');
-    return row->repo != TORIRSMAPED_RC_REPO_MAIN && strncmp(row->path, "pack/", 5) == 0 && base
-           && strncmp(base + 1, "pack_revconfig_", 15) != 0;
-}
 
 static struct ChangesPanel*
 changes_self(struct EditorUi* ui)
@@ -149,7 +135,6 @@ changes_lay_out(
     for( uint32_t g = 0; g < TORIRSMAPED_RC_GROUP_COUNT; g++ )
     {
         int header = -1;
-        int folded = 0;
         for( uint32_t i = 0; i < changes->count; i++ )
         {
             if( changes->rows[i].group != g )
@@ -160,18 +145,6 @@ changes_lay_out(
                 self->lines[at].group = (int)g;
                 self->lines[at].file = CHANGES_LINE_HEADER;
                 at++;
-            }
-            if( changes_generated(&changes->rows[i]) && !self->generated_open )
-            {
-                /* One row for all of them, where the first was. */
-                if( !folded )
-                {
-                    self->lines[at].group = (int)g;
-                    self->lines[at].file = CHANGES_LINE_GENERATED;
-                    at++;
-                }
-                folded = 1;
-                continue;
             }
             self->lines[at].group = (int)g;
             self->lines[at].file = (int)i;
@@ -194,24 +167,6 @@ changes_line_text(
 {
     const struct ChangesLine* l = &self->lines[line];
 
-    if( l->file == CHANGES_LINE_GENERATED )
-    {
-        int n = 0;
-        int unsubmitted = 0;
-        for( uint32_t i = 0; i < self->changes->count; i++ )
-            if( changes_generated(&self->changes->rows[i]) )
-            {
-                n++;
-                unsubmitted |= self->changes->rows[i].unsubmitted != 0;
-            }
-        snprintf(out, out_size,
-            TORIRS_CHROME_CELL_NO_SPRITE TORIRS_CHROME_CELL_SEP_STR "   pack/%s/ (generated)" TORIRS_CHROME_CELL_SEP_STR
-                                         "%d file%s a pair build wrote%s; open to list them"
-                                         TORIRS_CHROME_CELL_SEP_STR TORIRS_CHROME_CELL_SEP_STR
-                                         TORIRS_CHROME_CELL_SEP_STR "%c",
-            self->changes->world, n, n == 1 ? "" : "s", unsubmitted ? ", not submitted" : "", ' ');
-        return;
-    }
     if( l->file < 0 )
     {
         int n = 0;
@@ -489,13 +444,6 @@ changes_activate(
     if( widget == self->list )
     {
         int const line = ToriRSChrome_VListSelected(ui->chrome, self->list);
-        /* The folded generated files: activating the row lists them. */
-        if( line >= 0 && line < self->line_count && self->lines[line].file == CHANGES_LINE_GENERATED )
-        {
-            self->generated_open = 1;
-            changes_lay_out(ui, self);
-            return 1;
-        }
         /* A second activation of the picked row opens it. */
         if( line == self->picked && changes_picked(self) )
             changes_open(ui, self);
