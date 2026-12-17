@@ -1,5 +1,11 @@
 # Slayer Rewards (`slayer_rewards` 426, `slayer_rewards_task_list` 924): what the server owed
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **BUILT — 2026-08-02, verified in the client:** `slayer_rewards` (426).
 > `slayer_rewards_task_list` (924) mounts and draws its chrome; its rows are
 > cut, for a reason that is not slayer's — see below. The case file is
@@ -26,8 +32,8 @@ persistence from stage 2 were exactly the surface this wanted, and
 
 Content — `interface_slayer/`, 890 lines, plus one line in `player/login.rs2`
 and three enum ids allocated by `ss_allocate.py`:
-`slayer_rewards.constant` (93), `slayer_unlock.enum` (244, **generated**),
-`gen_slayer_unlock.py` (100), `slayer_rewards.varp` (82),
+`slayer_rewards.constant` (93), `slayer_unlock.enum` (244; generated then by
+a script since deleted, kept by hand now), `slayer_rewards.varp` (82),
 `slayer_rewards.npc` (23), `slayer_rewards.spawn` (19),
 `slayer_rewards.rs2` (329).
 

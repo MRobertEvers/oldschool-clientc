@@ -559,8 +559,9 @@ line_starts_of(const char* text, size_t length, uint32_t* out_count)
  *
  * Not for want of a grammar — tools/tree-sitter-runeconfig parses every one of
  * these files, and drives every editor feature once one is open. It is that the
- * index reads ~55 MB of them at startup, most of it `configs/osrs243/all.*` and 1,151
- * `.compack` name indexes whose entire content is `id=name`. Building a syntax
+ * index reads tens of MB of them at startup, most of it the record files the
+ * lists name (scripts/<feature>/<world>/) and the `.compack` and
+ * `pack/<world>/<type>.pack` name indexes whose content is `id=name`. Building a syntax
  * tree to read a line's first field costs about ten times what reading it does,
  * and nothing downstream looks at the shape.
  */
@@ -853,9 +854,10 @@ scan_config_file(
             continue;
         }
 
-        /* A bare `name` in our name table (`pack/<rev>/<ns>.names`): a server-only
-         * record, whose id the build gives it (rscache_nameids.h), so none
-         * here. */
+        /* A bare `name` in a `.names` file (no tree has one now; a world's
+         * server-only names are bare lines of pack/<world>/<type>.pack, read
+         * below): a server-only record, whose id the build gives it
+         * (rscache_nameids.h), so none here. */
         if( strcmp(extension, "names") == 0 && is_name_char(*p) )
         {
             const char* name_end = p;
@@ -887,18 +889,29 @@ scan_config_file(
         {
             const char* left_end = p;
             int all_digits = 1;
+            /* A world's pack files write `774 = toa_partydetails ...`,
+             * with blanks round the `=`. Read as a field, every such line was
+             * a new property key, the key list grew by one per line and was
+             * searched in full each time: pack/torirs/7_models.pack alone
+             * took 5 s, and none of its names reached the index. */
+            int blanks = 0;
 
             while( left_end < end && *left_end != '=' )
             {
-                if( !isdigit((unsigned char)*left_end) )
+                if( *left_end == ' ' || *left_end == '\t' )
+                    blanks++;
+                else if( !isdigit((unsigned char)*left_end) || blanks )
                     all_digits = 0;
                 left_end++;
             }
 
-            if( left_end < end && left_end > p && all_digits )
+            if( left_end < end && left_end - p > blanks && all_digits )
             {
                 const char* name_start = left_end + 1;
                 const char* name_end = end;
+
+                while( name_start < end && (*name_start == ' ' || *name_start == '\t') )
+                    name_start++;
                 char* name;
                 struct RS_Symbol* symbol;
                 enum RS_Kind kind = record_kind;
@@ -937,12 +950,19 @@ scan_config_file(
                     {
                         /* A component is reachable by name and by id: the
                          * decompiled client corpus writes `interface_774:48`,
-                         * and a hand-written script writes `bankmain:items`. */
+                         * and a hand-written script writes `bankmain:items`.
+                         * Each alias may grow the symbol array, so the
+                         * symbol is found again by index after the first
+                         * (reading it through the old pointer crashed the
+                         * index on interfaces/osrs1/interface_553.compack). */
                         char by_id[SS_RECORD_NAME_MAX * 2];
+                        ptrdiff_t at = symbol - index->symbols;
 
                         add_qualified_alias(index, qualifier, symbol, kind);
+                        symbol = &index->symbols[at];
                         snprintf(by_id, sizeof(by_id), "%s:%d", qualifier, symbol->id);
                         add_alias_at(index, by_id, kind, symbol, NULL);
+                        symbol = &index->symbols[at];
                     }
 
                     /* `pack/<rev>/3_interfaces.pack` says `774=toa_partydetails`,
@@ -1026,7 +1046,7 @@ scan_config_file(
             }
         }
 
-        /* A bare name line: `pack/varp.server` states membership that way, and
+        /* A bare name line: a server-only name of pack/<world>/<type>.pack, and
          * a `.spawn` row leads with the name of what is being spawned. */
         {
             const char* name_end = p;
@@ -1200,6 +1220,9 @@ scan_script_file(struct RS_Index* index, const char* path, int is_client)
         {
             char bracketed[512];
             struct RS_Symbol* alias;
+            /* Copied before the add: it may grow the symbol array and move
+             * `symbol` (a crash when the move landed on a world's index). */
+            char* detail_copy = symbol && symbol->detail ? Str_Dup(symbol->detail) : NULL;
 
             snprintf(bracketed, sizeof(bracketed), "[%s,%s]", trigger, subject);
             alias = symbol_add(index, bracketed, kind);
@@ -1213,8 +1236,10 @@ scan_script_file(struct RS_Index* index, const char* path, int is_client)
                 point = ts_node_end_point(header);
                 alias->end_line = point.row;
                 alias->end_character = point.column;
-                alias->detail = symbol ? (symbol->detail ? Str_Dup(symbol->detail) : NULL) : NULL;
+                alias->detail = detail_copy;
+                detail_copy = NULL;
             }
+            free(detail_copy);
         }
 
         free(trigger);
@@ -1241,7 +1266,7 @@ kind_for_pack_stem(const char* basename)
     size_t length;
 
     /* `7_models.pack` and `12_clientscripts.pack` lead with the cache index
-     * number; `all.varp.compack` leads with `all.`. */
+     * number; a whole-type index `all.<type>.<ext>` leads with `all.`. */
     while( isdigit((unsigned char)*start) )
         start++;
     if( start != basename && *start == '_' )
@@ -1265,10 +1290,11 @@ kind_for_pack_stem(const char* basename)
 static int
 should_skip_directory(const char* name)
 {
-    /* Build outputs and vendored caches hold copies of the same content; two
+    /* Build outputs, vendored caches and a revision's working dump
+     * (scripts/_unpack/<rev>/all.<type>) hold copies of the same content; two
      * definitions of every name would make go-to-definition a coin flip. */
     static const char* const k_skip[] = {
-        ".git", "node_modules", "build", "build-web", "out", "bin", "obj", "dist", NULL
+        ".git", "node_modules", "build", "build-web", "out", "bin", "obj", "dist", "_unpack", NULL
     };
     int i;
 
@@ -1338,8 +1364,8 @@ index_file(struct RS_Index* index, const char* path)
 
     kind = RS_KindForExtension(extension);
 
-    /* `pack/<rev>/varp.names`, `configs/osrs243/all.npc.compack`: the namespace is in the
-     * name, not the extension. */
+    /* `pack/<world>/varp.pack`, `interfaces/<world>/<name>.compack`: the
+     * namespace is in the name, not the extension. */
     if( strcmp(extension, "names") == 0 || strcmp(extension, "pack") == 0 ||
         strcmp(extension, "compack") == 0 )
         kind = kind_for_pack_stem(basename);
@@ -1450,6 +1476,39 @@ RS_IndexAddRoot(struct RS_Index* index, const char* root)
 }
 
 void
+RS_IndexAddFile(struct RS_Index* index, const char* path)
+{
+    assert(index);
+    assert(path);
+    index_file(index, path);
+    index->sorted = 0;
+}
+
+/**
+ * The same file, however its separators are spelled: a walk on Windows writes
+ * `\\` where the path a client sends (Uri_ToPath) has `/`, and spells the
+ * drive letter in whatever case it was given.
+ */
+static int
+path_same(const char* a, const char* b)
+{
+    for( ;; a++, b++ )
+    {
+        char x = *a == '\\' ? '/' : *a;
+        char y = *b == '\\' ? '/' : *b;
+
+#if defined(_WIN32)
+        x = (char)tolower((unsigned char)x);
+        y = (char)tolower((unsigned char)y);
+#endif
+        if( x != y )
+            return 0;
+        if( !x )
+            return 1;
+    }
+}
+
+void
 RS_IndexReloadFile(struct RS_Index* index, const char* path)
 {
     int read = 0;
@@ -1462,7 +1521,7 @@ RS_IndexReloadFile(struct RS_Index* index, const char* path)
      * so the order index is invalidated wholesale rather than patched. */
     for( read = 0; read < index->count; read++ )
     {
-        if( index->symbols[read].file && strcmp(index->symbols[read].file, path) == 0 )
+        if( index->symbols[read].file && path_same(index->symbols[read].file, path) )
         {
             symbol_free(&index->symbols[read]);
             continue;
@@ -1473,6 +1532,19 @@ RS_IndexReloadFile(struct RS_Index* index, const char* path)
     }
     index->count = write;
     index->sorted = 0;
+
+    /* And its entry in the file list, which index_file adds back: left in,
+     * every save would make the reference scan read the file once more. */
+    for( read = 0, write = 0; read < index->file_count; read++ )
+    {
+        if( path_same(index->files[read], path) )
+        {
+            free(index->files[read]);
+            continue;
+        }
+        index->files[write++] = index->files[read];
+    }
+    index->file_count = write;
 
     index_file(index, path);
 }

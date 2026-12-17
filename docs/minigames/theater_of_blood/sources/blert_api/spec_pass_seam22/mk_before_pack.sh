@@ -6,7 +6,7 @@ set -e
 R=/Users/matthewevers/Documents/git_repos/3draster/build/orchestrator/worktrees/raid
 CT=$R/OSRS-Content/osrs-content; SC=$CT/server/scripts
 B=$1; shift
-rm -rf $B; mkdir -p $B/root/server/scripts/osrs243/minigames/minigame_tob/scripts $B/out
+rm -rf $B; mkdir -p $B/root/scripts/minigames/minigame_tob/osrs243 $B/out
 for e in $(ls -A $CT); do [ "$e" = server ] || ln -s $CT/$e $B/root/$e; done
 for e in $(ls -A $CT/server); do [ "$e" = scripts ] || ln -s $CT/server/$e $B/root/server/$e; done
 for e in $(ls -A $SC); do [ "$e" = minigames ] || [ "$e" = build ] || ln -s $SC/$e $B/root/server/scripts/$e; done

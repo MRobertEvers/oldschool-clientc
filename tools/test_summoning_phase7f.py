@@ -5,7 +5,8 @@ docs/summoning_port/phase7_completion_audit.json gives every review-only
 synth source a disposition (admitted or withheld) and withholds every
 review-only pet row but the separately admitted Clockwork cat. The world is
 what enforces it: its index packs, name tables and records
-(configs/torirs_extras) and its synth folder must carry nothing withheld.
+(its own record files its lists name, its configs/ tables) and its synth folder
+must carry nothing withheld.
 """
 from __future__ import annotations
 
@@ -34,7 +35,6 @@ def main() -> int:
             errors.append(message)
 
     tree = world.content()
-    configs = world.configs(tree)
     data = json.loads(AUDIT.read_text(encoding="utf-8"))
     expect(data.get("schema") == 1, "unsupported audit schema")
     sources = data["synth_sources"]
@@ -47,7 +47,7 @@ def main() -> int:
 
     # Every name and file the world states, as one text to search.
     world_text = "\n".join(path.read_text(encoding="latin-1", errors="ignore")
-                           for path in sorted(configs.iterdir()) if path.is_file())
+                           for path in world.own_records_and_tables(tree))
     synth_files = {path.stem for path in world.assets(tree, "synth").glob("*")}
     summoning_synths = {name for name in world.pack_rows(tree, "4_soundeffects.pack").values()
                         if name.startswith("summoning")} | {

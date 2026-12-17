@@ -39,6 +39,7 @@
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <sys/select.h>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -528,6 +529,12 @@ listener_accept(struct ToriRSMapEdListener* listener)
         }
         conn = &listener->conns[slot];
         net_nonblocking(fd);
+        {
+            /* An answer is small and its asker is waiting: out now, not after
+             * Nagle holds it for the previous frame's acknowledgement. */
+            int one = 1;
+            (void)setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, (const char*)&one, sizeof(one));
+        }
         memset(&conn->ctx, 0, sizeof(conn->ctx));
         conn->ctx.fd = fd;
         conn->ctx.who = listener->who;

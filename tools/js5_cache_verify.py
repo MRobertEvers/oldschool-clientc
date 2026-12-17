@@ -4,7 +4,7 @@
 A JS5-built cache is never byte-identical to its source on disk: groups arrive in
 network order, so their sector chains are laid out differently, and the client
 writes a 32-bit version trailer where an older cache may carry a 16-bit one (see
-JS5_INCREMENTAL_CACHE.md, "Container vs. trailer"). What must match is the JS5
+JS5_INCREMENTAL_CACHE.md, "Revision-239 fidelity"). What must match is the JS5
 *container* of every group -- the bytes the client actually decodes.
 
 So this compares containers, not files. The container length is self-describing

@@ -30,6 +30,7 @@
 #include "input/torirs_input.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
+#include "engine/png_decode.h"
 #include "miniz.h"
 #include "platform/platform_window.h"
 #include "torirsmaped/torirs_maped.h"
@@ -40,6 +41,7 @@
 #include "ui/uitree_minimenu.h"
 
 #include <assert.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -233,10 +235,10 @@ enum
 };
 
 /**
- * 1 while the lane's catalog index is still being read, with the clause in
- * op->text ("the lane's catalog index is still being read (37%): ...").
+ * 1 while the catalog index is still being read, with the clause in
+ * op->text ("the catalog index is still being read (37%): ...").
  *
- * The editor's server reads the lane's whole tree once after it starts, a
+ * The editor's server reads the content tree once after it starts, a
  * minute or two. Until then the
  * Catalog's lists are empty or partial, the Square map has no atlas and Save
  * cannot place a new square -- and nothing else is busy, so `wait until=idle`
@@ -250,7 +252,6 @@ agent_index_reading(
     struct EditorUi* eui,
     struct AgentOp* op)
 {
-    struct EditorHost_CatalogPage page;
 
     if( !eui->editor || !eui->editor->host_open || !(eui->editor->capabilities & TORIRSMAPED_CAP_CATALOG_PROGRESS) )
         return 0;
@@ -258,19 +259,26 @@ agent_index_reading(
         return op->ints[WAIT_INT_INDEX_READING];
     op->ints[WAIT_INT_INDEX_FRAME] = (int)ctx->frame;
     op->ints[WAIT_INT_INDEX_READING] = 0;
-    memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&eui->editor->host, TORIRSMAPED_CATALOG_LOC, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
-            1, &page)
-            == EDITOR_HOST_OK
-        && (page.page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
     {
-        op->ints[WAIT_INT_INDEX_READING] = 1;
-        snprintf(op->text, sizeof(op->text),
-            "the lane's catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
-            "place a new square (it takes a minute or two after the editor starts)",
-            page.progress_total > 0 ? (unsigned)((uint64_t)page.progress_done * 100u / page.progress_total) : 0u);
+        /* Asked without waiting: not answered yet reads as still reading. */
+        const struct EditorHost_CatalogPage* asked = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        if( !Editor_HostMapEdAskQuery(&eui->editor->host, TORIRSMAPED_CATALOG_LOC, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
+                1, &status, &asked) )
+        {
+            op->ints[WAIT_INT_INDEX_READING] = 1;
+            snprintf(op->text, sizeof(op->text), "the catalog's state is still being asked of the editor server");
+        }
+        else if( status == EDITOR_HOST_OK && (asked->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+        {
+            op->ints[WAIT_INT_INDEX_READING] = 1;
+            snprintf(op->text, sizeof(op->text),
+                "the catalog index is still being read (%u%%): until it is, lists are partial and Save cannot "
+                "place a new square (it takes a minute or two after the editor starts)",
+                asked->progress_total > 0 ? (unsigned)((uint64_t)asked->progress_done * 100u / asked->progress_total)
+                                          : 0u);
+        }
     }
-    Editor_HostCatalogPageFree(&page);
     return op->ints[WAIT_INT_INDEX_READING];
 }
 
@@ -280,6 +288,35 @@ agent_index_reading(
  * or a build, a Check of the scripts, the catalog index's first read, a
  * chrome panel waiting on its layout. `op` is the wait's (the index poll keeps its answer there).
  */
+/** The editor link: an edit, a create or copy, a document or a save the
+ *  server has not answered, or an action waiting for its document or record
+ *  (it runs when that is in). A ui_click returns when the click is delivered;
+ *  this is how a script waits for what the click started. NULL when none. */
+static const char*
+agent_link_busy(struct AgentCtx* ctx)
+{
+    struct EditorUi* eui = Agent_EditorUi(ctx);
+
+    if( !eui || !eui->editor )
+        return NULL;
+    {
+        const char* waiting = Editor_BusyWith(eui->editor);
+        if( waiting )
+            return waiting;
+    }
+    if( eui->edits_wait.deferred_key[0] || eui->edits_wait.deferred_ask )
+        return "an action waits for its document or record";
+    if( Editor_History_JumpActive(eui) )
+        return "a History jump is taking its steps";
+    /* A Save all's answer lands in the next tick (edp_save_all_tick), and an
+     * action whose answer came in runs on the next frame, as a click does. */
+    if( eui->save.running )
+        return "a Save all's answer is not taken yet";
+    if( eui->chrome && eui->chrome->activated >= 0 )
+        return "a click or an action that was waiting runs on the next frame";
+    return NULL;
+}
+
 static const char*
 agent_busy_with(
     struct AgentCtx* ctx,
@@ -301,6 +338,11 @@ agent_busy_with(
      * waited for idle and read the log found no answer there. */
     if( eui && Editor_Triggers_CheckRunning(eui) == 1 )
         return "a Check of the scripts is in flight";
+    {
+        const char* waiting = agent_link_busy(ctx);
+        if( waiting )
+            return waiting;
+    }
     if( eui && agent_index_reading(ctx, eui, op) )
         return op->text;
     if( chrome && chrome->dirty )
@@ -320,6 +362,7 @@ enum
     WAIT_FRAMES = 0,
     WAIT_IDLE,
     WAIT_READY,
+    WAIT_SETTLED,
 };
 
 static int
@@ -337,7 +380,14 @@ wait_step(
     }
     else
     {
-        if( op->phase == WAIT_READY )
+        if( op->phase == WAIT_SETTLED )
+        {
+            struct ToriRSChrome const* chrome = ctx->app->dev_overlay ? &ctx->app->dev_overlay->ui : NULL;
+            busy = agent_link_busy(ctx);
+            if( !busy && chrome && chrome->dirty )
+                busy = "the chrome is waiting on its layout";
+        }
+        else if( op->phase == WAIT_READY )
         {
             if( !RS_ClientPhase_Ready(&ctx->app->phase) )
                 busy = "the client is still booting";
@@ -350,7 +400,7 @@ wait_step(
             op->ints[0] = 0;
         else
             op->ints[0]++;
-        if( op->ints[0] < (op->phase == WAIT_IDLE ? AGENT_IDLE_FRAMES : 1) )
+        if( op->ints[0] < (op->phase == WAIT_READY ? 1 : AGENT_IDLE_FRAMES) )
         {
             if( ctx->now_ms < op->deadline_ms )
                 return 0;
@@ -384,7 +434,7 @@ verb_wait(struct AgentCtx* ctx)
         return AGENT_VERB_DONE;
     if( has_frames == has_until )
     {
-        Agent_ReplyError(ctx, "wait takes one of \"frames\": N and \"until\": \"idle\" | \"ready\"");
+        Agent_ReplyError(ctx, "wait takes one of \"frames\": N and \"until\": \"idle\" | \"settled\" | \"ready\"");
         return AGENT_VERB_DONE;
     }
     if( has_frames && (frames < 1 || frames > 100000) )
@@ -392,9 +442,9 @@ verb_wait(struct AgentCtx* ctx)
         Agent_ReplyError(ctx, "\"frames\" is 1..100000, not %d", frames);
         return AGENT_VERB_DONE;
     }
-    if( has_until && strcmp(until, "idle") != 0 && strcmp(until, "ready") != 0 )
+    if( has_until && strcmp(until, "idle") != 0 && strcmp(until, "ready") != 0 && strcmp(until, "settled") != 0 )
     {
-        Agent_ReplyError(ctx, "\"until\" is \"idle\" or \"ready\", not \"%s\"", until);
+        Agent_ReplyError(ctx, "\"until\" is \"idle\", \"settled\" or \"ready\", not \"%s\"", until);
         return AGENT_VERB_DONE;
     }
     if( timeout_ms < 0 || timeout_ms > 3600000 )
@@ -410,7 +460,7 @@ verb_wait(struct AgentCtx* ctx)
     }
     else
     {
-        op->phase = strcmp(until, "idle") == 0 ? WAIT_IDLE : WAIT_READY;
+        op->phase = strcmp(until, "idle") == 0 ? WAIT_IDLE : strcmp(until, "settled") == 0 ? WAIT_SETTLED : WAIT_READY;
         op->deadline_ms = ctx->now_ms + (uint64_t)timeout_ms;
         op->ints[1] = timeout_ms;
     }
@@ -619,6 +669,86 @@ verb_wheel(struct AgentCtx* ctx)
         Agent_ScriptWheel(op, notches > 0 ? 1 : -1);
     }
     Agent_ScriptModsUp(ctx, op, mods);
+    return AGENT_VERB_PENDING;
+}
+
+static enum AgentVerbResult
+verb_scroll(struct AgentCtx* ctx)
+{
+    struct AgentOp* op;
+    unsigned mods = 0;
+    int x = 0;
+    int y = 0;
+    int dx = 0;
+    int dy = 0;
+    int steps = 4;
+
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "y", &y) )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "dx", &dx) < 0 || Agent_ArgInt(ctx, "dy", &dy) < 0 || Agent_ArgInt(ctx, "steps", &steps) < 0
+        || Agent_ArgMods(ctx, &mods) < 0 )
+        return AGENT_VERB_DONE;
+    if( (dx == 0 && dy == 0) || dx < -4000 || dx > 4000 || dy < -4000 || dy > 4000 )
+    {
+        Agent_ReplyError(ctx, "\"dx\", \"dy\" are -4000..4000 px and not both 0, not %d, %d", dx, dy);
+        return AGENT_VERB_DONE;
+    }
+    if( steps < 1 || steps > 600 )
+    {
+        Agent_ReplyError(ctx, "\"steps\" is 1..600 (one scroll event a frame), not %d", steps);
+        return AGENT_VERB_DONE;
+    }
+    if( !Agent_NeedOnSurface(ctx, x, y) )
+        return AGENT_VERB_DONE;
+
+    op = Agent_ScriptArm(ctx, NULL, pointer_finish);
+    Agent_ScriptModsDown(ctx, op, mods);
+    Agent_ScriptMove(op, x, y);
+    for( int step = 1; step <= steps; step++ )
+    {
+        Agent_ScriptFrames(op, 1);
+        Agent_ScriptScroll(op, dx * step / steps - dx * (step - 1) / steps, dy * step / steps - dy * (step - 1) / steps);
+    }
+    Agent_ScriptModsUp(ctx, op, mods);
+    return AGENT_VERB_PENDING;
+}
+
+static enum AgentVerbResult
+verb_pinch(struct AgentCtx* ctx)
+{
+    struct AgentOp* op;
+    int x = 0;
+    int y = 0;
+    int percent = 0;
+    int steps = 4;
+    double per_step;
+
+    if( !Agent_NeedInt(ctx, "x", &x) || !Agent_NeedInt(ctx, "y", &y) || !Agent_NeedInt(ctx, "percent", &percent) )
+        return AGENT_VERB_DONE;
+    if( Agent_ArgInt(ctx, "steps", &steps) < 0 )
+        return AGENT_VERB_DONE;
+    if( percent < 10 || percent > 1000 || percent == 100 )
+    {
+        Agent_ReplyError(ctx, "\"percent\" is 10..1000 and not 100 (the whole pinch: 200 spreads the fingers to twice "
+                              "apart, 50 closes them to half), not %d", percent);
+        return AGENT_VERB_DONE;
+    }
+    if( steps < 1 || steps > 600 )
+    {
+        Agent_ReplyError(ctx, "\"steps\" is 1..600 (one pinch event a frame), not %d", steps);
+        return AGENT_VERB_DONE;
+    }
+    if( !Agent_NeedOnSurface(ctx, x, y) )
+        return AGENT_VERB_DONE;
+
+    per_step = pow((double)percent / 100.0, 1.0 / (double)steps);
+    op = Agent_ScriptArm(ctx, NULL, pointer_finish);
+    Agent_ScriptMove(op, x, y);
+    for( int step = 0; step < steps; step++ )
+    {
+        Agent_ScriptFrames(op, 1);
+        Agent_ScriptPinch(op, x, y, (int)(per_step * 65536.0 + 0.5));
+    }
     return AGENT_VERB_PENDING;
 }
 
@@ -941,35 +1071,36 @@ agent_png_whole(
 }
 
 /**
- * Turn the captured BMP into the file that was asked for: the `rect` cut out
- * of it, as PNG when the path says so. Returns 1 with the picture's size, or
- * 0 with `why` saying what stopped it.
+ * Write the file that was asked for from a whole frame: the `rect` cut out of
+ * it, as PNG when the path says so. `pixels` are B, G, R, A bytes (a BMP's,
+ * or 0xAARRGGBB words on this little-endian machine), rows bottom-up when
+ * `bottom_up` (a BMP's order). `source` is the file the frame came from; when
+ * it is `path` itself (a BMP shot with no cut) there is nothing to write.
+ * Returns 1 with the picture's size, or 0 with `why` saying what stopped it.
  */
 static int
-agent_shot_write(
+agent_shot_encode(
     struct AgentOp* op,
+    const char* source,
+    const unsigned char* pixels,
+    int width,
+    int height,
+    int bottom_up,
     int* out_w,
     int* out_h,
     char* why,
     size_t why_size)
 {
-    const char* capture = op->text;
     const char* path = op->path;
     int const png = op->ints[0];
     int const cropped = op->ints[1];
-    unsigned char* pixels = NULL;
-    int width = 0;
-    int height = 0;
     int x = 0;
     int y = 0;
     int w;
     int h;
 
-    if( !agent_bmp_read(capture, &width, &height, &pixels) )
-    {
-        snprintf(why, why_size, "the captured frame at %s could not be read back", capture);
-        return 0;
-    }
+    assert(source);
+    assert(pixels);
     w = width;
     h = height;
     if( cropped )
@@ -980,7 +1111,6 @@ agent_shot_write(
         h = op->ints[5];
         if( x < 0 || y < 0 || w <= 0 || h <= 0 || x + w > width || y + h > height )
         {
-            ToriMem_Free(ToriMem_Net(), pixels);
             snprintf(why, why_size, "\"rect\" [%d, %d, %d, %d] is not inside the %d x %d picture", x, y, w, h, width,
                 height);
             return 0;
@@ -1001,8 +1131,8 @@ agent_shot_write(
         assert(rgb);
         for( int row = 0; row < h; row++ )
         {
-            /* The BMP's rows run bottom-up. */
-            const unsigned char* src = pixels + ((size_t)(height - 1 - (y + row)) * (size_t)width + (size_t)x) * 4;
+            int const line = bottom_up ? height - 1 - (y + row) : y + row;
+            const unsigned char* src = pixels + ((size_t)line * (size_t)width + (size_t)x) * 4;
             unsigned char* dst = rgb + (size_t)row * (size_t)w * 3;
             for( int col = 0; col < w; col++ )
             {
@@ -1023,19 +1153,19 @@ agent_shot_write(
         mz_free(encoded);
         if( !written )
         {
-            ToriMem_Free(ToriMem_Net(), pixels);
             snprintf(why, why_size, "%s could not be written (does its folder exist?)", path);
             return 0;
         }
     }
-    else if( cropped )
+    else if( strcmp(source, path) != 0 )
     {
         int* argb = ToriMem_Alloc(ToriMem_Net(), (size_t)w * (size_t)h * sizeof(int));
 
         assert(argb);
         for( int row = 0; row < h; row++ )
         {
-            const unsigned char* src = pixels + ((size_t)(height - 1 - (y + row)) * (size_t)width + (size_t)x) * 4;
+            int const line = bottom_up ? height - 1 - (y + row) : y + row;
+            const unsigned char* src = pixels + ((size_t)line * (size_t)width + (size_t)x) * 4;
             for( int col = 0; col < w; col++ )
                 argb[(size_t)row * (size_t)w + (size_t)col] = (int)(((unsigned)src[col * 4 + 3] << 24)
                                                                     | ((unsigned)src[col * 4 + 2] << 16)
@@ -1046,12 +1176,102 @@ agent_shot_write(
         ToriMem_Free(ToriMem_Net(), argb);
     }
     /* else: the capture went straight to `path`. */
-    ToriMem_Free(ToriMem_Net(), pixels);
-    if( strcmp(capture, path) != 0 )
-        remove(capture);
     *out_w = w;
     *out_h = h;
     return 1;
+}
+
+/** agent_shot_encode from the window's captured BMP (op->text). */
+static int
+agent_shot_write(
+    struct AgentOp* op,
+    int* out_w,
+    int* out_h,
+    char* why,
+    size_t why_size)
+{
+    unsigned char* pixels = NULL;
+    int width = 0;
+    int height = 0;
+    int ok;
+
+    if( !agent_bmp_read(op->text, &width, &height, &pixels) )
+    {
+        snprintf(why, why_size, "the captured frame at %s could not be read back", op->text);
+        return 0;
+    }
+    ok = agent_shot_encode(op, op->text, pixels, width, height, 1, out_w, out_h, why, why_size);
+    ToriMem_Free(ToriMem_Net(), pixels);
+    if( strcmp(op->text, op->path) != 0 )
+        remove(op->text);
+    return ok;
+}
+
+/**
+ * agent_shot_encode from the renderer's read-back PNG (op->text), for a shot
+ * the read-back cannot write itself: a cut, or a BMP. The PNG is removed.
+ */
+static int
+agent_shot_from_readback(
+    struct AgentOp* op,
+    int* out_w,
+    int* out_h,
+    char* why,
+    size_t why_size)
+{
+    FILE* file = fopen(op->text, "rb");
+    unsigned char* data;
+    uint32_t* pixels = NULL;
+    long size;
+    int width = 0;
+    int height = 0;
+    int ok;
+
+    if( !file )
+    {
+        snprintf(why, why_size, "the renderer's read-back at %s could not be opened", op->text);
+        return 0;
+    }
+    if( fseek(file, 0, SEEK_END) != 0 || (size = ftell(file)) <= 0 || size > 256L * 1024 * 1024
+        || fseek(file, 0, SEEK_SET) != 0 )
+    {
+        fclose(file);
+        snprintf(why, why_size, "the renderer's read-back at %s could not be read", op->text);
+        return 0;
+    }
+    data = ToriMem_Alloc(ToriMem_Net(), (size_t)size);
+    assert(data);
+    ok = fread(data, 1, (size_t)size, file) == (size_t)size;
+    fclose(file);
+    ok = ok && PngDecode_Argb(ToriMem_Net(), data, (int)size, &width, &height, &pixels);
+    ToriMem_Free(ToriMem_Net(), data);
+    if( !ok )
+    {
+        snprintf(why, why_size, "the renderer's read-back at %s could not be decoded", op->text);
+        return 0;
+    }
+    ok = agent_shot_encode(
+        op, op->text, (const unsigned char*)pixels, width, height, 0, out_w, out_h, why, why_size);
+    ToriMem_Free(ToriMem_Net(), pixels);
+    remove(op->text);
+    return ok;
+}
+
+/** 1 when `a` and `b` name one file, '/' and '\\' alike (the read-back
+ *  writes `<dir>/<name>` from a Windows path that said `<dir>\\<name>`). */
+static int
+agent_same_path(
+    const char* a,
+    const char* b)
+{
+    for( ; *a && *b; a++, b++ )
+    {
+        char const x = *a == '\\' ? '/' : *a;
+        char const y = *b == '\\' ? '/' : *b;
+        if( x != y )
+            return 0;
+    }
+    return *a == *b;
 }
 
 static int
@@ -1090,23 +1310,38 @@ shot_step(
             char const* slash = strrchr(op->path, '/');
             char const* backslash = strrchr(op->path, '\\');
 
+            char name[AGENT_OP_TEXT];
+            /* The read-back writes PNG, the whole frame: a PNG with no cut
+             * is written where it was asked; a cut or a BMP is made from a
+             * PNG beside it (agent_shot_from_readback). */
+            int const direct = op->ints[0] && !op->ints[1];
+
             if( backslash && (!slash || backslash > slash) )
                 slash = backslash;
-            if( !op->ints[0] || op->ints[1] || !slash )
+            if( !slash )
             {
                 Agent_ReplyError(ctx,
                     "this window cannot capture what it presents (an SDL window presenting through OpenGL, a hidden "
                     "or minimised D3D9 window, or a window with no game area); the renderer's read-back can: give "
-                    "an absolute .png \"path\" and no \"rect\"");
+                    "an absolute \"path\"");
                 return 1;
             }
             snprintf(dir, sizeof(dir), "%.*s", (int)(slash - op->path), op->path);
-            if( !App_RequestScreenshot(ctx->app, dir, slash + 1, written, (int)sizeof(written)) || !written[0] )
+            if( direct )
+                snprintf(name, sizeof(name), "%s", slash + 1);
+            else
+            {
+                snprintf(op->text, sizeof(op->text), "%s.readback.png", op->path);
+                snprintf(name, sizeof(name), "%s.readback.png", slash + 1);
+                remove(op->text);
+            }
+            op->ints[6] = !direct;
+            if( !App_RequestScreenshot(ctx->app, dir, name, written, (int)sizeof(written)) || !written[0] )
             {
                 Agent_ReplyError(ctx, "the renderer's read-back refused %s (the client log says why)", op->path);
                 return 1;
             }
-            if( strcmp(written, op->path) != 0 )
+            if( !agent_same_path(written, direct ? op->path : op->text) )
             {
                 /* Cut to the screenshot slot's folder or name limit: the
                  * picture goes to `written`, which is not what was asked. */
@@ -1131,20 +1366,33 @@ shot_step(
         int surface_w;
         int surface_h;
 
-        if( !agent_png_whole(op->path, &png_w, &png_h) )
+        const char* target = op->ints[6] ? op->text : op->path;
+
+        if( !agent_png_whole(target, &png_w, &png_h) )
         {
             if( ctx->now_ms < op->deadline_ms )
                 return 0;
-            Agent_ReplyError(ctx, "the renderer's read-back did not reach %s within %d ms", op->path,
+            Agent_ReplyError(ctx, "the renderer's read-back did not reach %s within %d ms", target,
                 AGENT_SHOT_TIMEOUT_MS);
             return 1;
+        }
+        if( op->ints[6] )
+        {
+            char why[AGENT_OP_TEXT + 128];
+
+            if( !agent_shot_from_readback(op, &png_w, &png_h, why, sizeof(why)) )
+            {
+                remove(op->text);
+                Agent_ReplyError(ctx, "%s", why);
+                return 1;
+            }
         }
         Agent_SurfaceSize(&surface_w, &surface_h);
         w = Agent_ReplyBegin(ctx);
         AgentJsonW_KStr(w, "path", op->path);
         AgentJsonW_KInt(w, "w", png_w);
         AgentJsonW_KInt(w, "h", png_h);
-        AgentJsonW_KStr(w, "format", "png");
+        AgentJsonW_KStr(w, "format", op->ints[0] ? "png" : "bmp");
         /* Not what the window shows: the frame before it is placed, scaled
          * or letterboxed. */
         AgentJsonW_KStr(w, "source", "renderer");
@@ -1302,6 +1550,7 @@ verb_shot(struct AgentCtx* ctx)
     op->ints[3] = rect[1];
     op->ints[4] = rect[2];
     op->ints[5] = rect[3];
+    op->ints[6] = 0;
     op->phase = SHOT_SETTLE;
     /* Two frames first, so what the request before this one caused has been
      * drawn and presented. */
@@ -3454,7 +3703,8 @@ const struct AgentVerb g_agent_verbs_core[] = {
     { "help", "", 0, verb_help, "Every verb with the arguments it takes." },
     { "wait", "frames until timeout_ms", 0, verb_wait,
         "Reply after `frames` frames, or when the client is `until` \"idle\" (nothing loading, building or laying "
-        "out) or \"ready\" (booted); ok:false after `timeout_ms` (default 10000)." },
+        "out, nothing asked of the editor server unanswered), \"settled\" (the editor link alone: what an action "
+        "started is done; a build may run on) or \"ready\" (booted); ok:false after `timeout_ms` (default 10000)." },
     { "mouse", "x y action button mods", AGENT_VERB_INPUT, verb_mouse,
         "Pointer at (x, y): action move | down | up | click (default) | double; button left | right | middle; mods "
         "held for it." },
@@ -3462,6 +3712,12 @@ const struct AgentVerb g_agent_verbs_core[] = {
         "Press at from:[x,y], move to to:[x,y] over `steps` frames (default 12), release." },
     { "wheel", "x y notches mods", AGENT_VERB_INPUT, verb_wheel,
         "Turn the wheel over (x, y): positive notches scroll up, one a frame." },
+    { "scroll", "x y dx dy steps mods", AGENT_VERB_INPUT, verb_scroll,
+        "A trackpad's two-finger scroll over (x, y): exact px (+dy scroll up, +dx right) flagged as a trackpad, "
+        "spread over `steps` frames (default 4); mods held (ctrl: a Windows touchpad's pinch)." },
+    { "pinch", "x y percent steps", AGENT_VERB_INPUT, verb_pinch,
+        "A measured pinch at (x, y) (a Mac's magnify): `percent` the whole ratio (200 apart, 50 together) over "
+        "`steps` frames (default 4)." },
     { "key", "chord action hold", AGENT_VERB_INPUT, verb_key,
         "A key chord (\"ctrl+s\", \"f8\", \"escape\"): action tap (default, down for `hold` frames) | down | up." },
     { "type", "text", AGENT_VERB_INPUT, verb_type,

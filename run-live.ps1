@@ -15,7 +15,7 @@
     Parsing one raw argument array by hand, the same way the shell script
     shifts $1, removes that whole class of surprise.
 
-    The manifest (manifests/manifest_osrs243.ini, manifests/manifest_osrs230.ini, ...)
+    The manifest (manifests/manifest_osrs243.ini, manifests/manifest_rs254lc.ini, ...)
     names the cache, rev, transport, host/port and RSA keys, and everything
     this script decides it reads from there:
 
@@ -37,8 +37,7 @@
         a client.
       * scripts= says where the script pack lands.
       * the OSRS-Content tree is discovered, not demanded: the submodule first,
-        then build\ checkouts; a content tree is one with meta.ini, pack\ and
-        server\scripts\.
+        then build\ checkouts; a content tree is one with meta.ini and pack\.
         Override it with $env:TORIRSSERVER_CONTENT_DIR, the same variable
         run-live.sh honours -- there is no -ContentDir flag here either, for
         the same reason there is no -User/-Pass.
@@ -94,10 +93,10 @@
 .EXAMPLE
     .\run-live.ps1 manifests/manifest_osrs243.ini
     .\run-live.ps1 manifests/manifest_osrs243.ini --opengl3
-    .\run-live.ps1 manifests/manifest_osrs230.ini qbdrepro test --soft3d
-    .\run-live.ps1 --skip-checks manifests/manifest_osrs230.ini qbdrepro test
+    .\run-live.ps1 manifests/manifest_osrs243_localnet.ini qbdrepro test --soft3d
+    .\run-live.ps1 --skip-checks manifests/manifest_osrs243_localnet.ini qbdrepro test
     .\run-live.ps1 web manifests/manifest_osrs243.ini
-    .\run-live.ps1 web manifests/manifest_osrs230.ini qbdrepro test --offline
+    .\run-live.ps1 web manifests/manifest_osrs243_localnet.ini qbdrepro test --offline
 #>
 [CmdletBinding()]
 param(
@@ -198,15 +197,13 @@ $gamePort = Get-ManifestValue 'port'
 # wrong content root does not fail anywhere near the tree: it dies several
 # targets deep, which reads as a broken working copy rather than the wrong root.
 #
-# So the tree is found rather than demanded: one with meta.ini, pack\ and
-# server\scripts\. The caller should not have to know which of several
-# checkouts is the one to use.
+# So the tree is found rather than demanded: one with meta.ini and pack\.
+# The caller should not have to know which of several checkouts is the one to
+# use.
 function Test-ContentTree([string]$Dir) {
     if (-not (Test-Path -LiteralPath $Dir -PathType Container)) { return $false }
     if (-not (Test-Path -LiteralPath (Join-Path $Dir 'meta.ini') -PathType Leaf)) { return $false }
-    foreach ($sub in @('pack', 'server\scripts')) {
-        if (-not (Test-Path -LiteralPath (Join-Path $Dir $sub) -PathType Container)) { return $false }
-    }
+    if (-not (Test-Path -LiteralPath (Join-Path $Dir 'pack') -PathType Container)) { return $false }
     return $true
 }
 
@@ -245,8 +242,9 @@ function Set-ContentTree([string]$Dir) {
     # -- the debugproc was in the pack that had just been built (7.2MB, today)
     # and absent from the pack that was loaded (6.7MB, a week older). Nothing
     # reported the mismatch, because from the build's point of view everything
-    # succeeded. content_dir also resolves the world's server/pack reads, so
-    # the same split silently feeds the world pre-bake npc/loc records.
+    # succeeded. content_dir also resolves the world's server pack reads
+    # (build/serverpack), so the same split silently feeds the world pre-bake
+    # npc/loc records.
     $env:TORIRSSERVER_CONTENT_DIR = $resolved
     $env:TORIRSSERVER_CONTENT = $resolved
 }
@@ -271,7 +269,7 @@ if ($env:TORIRSSERVER_CONTENT_DIR) {
 if ($contentChoice -ne 'auto' -and $env:TORIRSSERVER_CONTENT_DIR -and
     -not (Test-ContentTree $env:TORIRSSERVER_CONTENT_DIR)) {
     Write-Host ("run-live.ps1: $contentChoice tree $env:TORIRSSERVER_CONTENT_DIR is not a content " +
-        "tree (meta.ini, pack\, server\scripts\) -- the builds will likely fail") -ForegroundColor Yellow
+        "tree (meta.ini, pack\) -- the builds will likely fail") -ForegroundColor Yellow
 }
 
 # Only the builds need a content tree, so this is checked where a build is
@@ -280,7 +278,7 @@ if ($contentChoice -ne 'auto' -and $env:TORIRSSERVER_CONTENT_DIR -and
 # web-ToriRSServer branches below -- both compile the server script pack.
 function Assert-ContentTree {
     if (-not $env:TORIRSSERVER_CONTENT_DIR) {
-        Write-Host "run-live.ps1: no OSRS-Content tree (meta.ini, pack\, server\scripts\)." -ForegroundColor Red
+        Write-Host "run-live.ps1: no OSRS-Content tree (meta.ini, pack\)." -ForegroundColor Red
         Write-Host '  Looked at:' -ForegroundColor Red
         foreach ($candidate in Get-ContentCandidates) { Write-Host "    $candidate" -ForegroundColor Red }
         Write-Host '  Set $env:TORIRSSERVER_CONTENT_DIR to the content checkout.' -ForegroundColor Red
@@ -600,6 +598,25 @@ function Build-ContentCache {
 # treats a python-less PATH or a thrown exception as "bake": the failure mode of
 # a needless sscompile pass is a few seconds, and the failure mode of a skipped
 # one is a live session quietly running scripts nobody wrote.
+# The tree's own world's script pack folder: its pack revconfig's `[sources]
+# scripts` (tools\server_scripts_stale.py --print-out). $null when it cannot be
+# asked, which the caller reads as "build".
+function Get-WorldScriptsDir {
+    $ErrorActionPreference = 'Continue'
+    $py = Get-Command python3 -CommandType Application -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if (-not $py) {
+        $py = Get-Command python -CommandType Application -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+    }
+    if (-not $py) { return $null }
+    $global:LASTEXITCODE = 0
+    $printed = & $py.Source (Join-Path $repo 'tools\server_scripts_stale.py') `
+        --tree $env:TORIRSSERVER_CONTENT_DIR --print-out
+    if ($LASTEXITCODE -ne 0 -or -not $printed) { return $null }
+    return ($printed | Select-Object -Last 1)
+}
+
 function Test-ServerScriptsFresh {
     param([string]$OutDir)
 
@@ -640,16 +657,17 @@ function Test-ServerScriptsFresh {
 function Build-Scripts {
     # Most manifests carry no scripts= at all -- it only needs stating when a
     # profile wants its own output instead of torirsserver-scripts' default,
-    # which is $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build (src/makefile). Assert-
+    # the world's pack revconfig `[sources] scripts` (src/makefile; asked of
+    # tools\server_scripts_stale.py --print-out, never spelled here). Assert-
     # ContentTree has already run by every call site, so $env:TORIRSSERVER_CONTENT_DIR
     # is set.
     $outDir = if ($serverScripts) {
         Resolve-CachePath $serverScripts
     } else {
-        Join-Path $env:TORIRSSERVER_CONTENT_DIR 'server\scripts\build'
+        Get-WorldScriptsDir
     }
 
-    if (Test-ServerScriptsFresh -OutDir $outDir) {
+    if ($outDir -and (Test-ServerScriptsFresh -OutDir $outDir)) {
         Write-Host "run-live.ps1: server script pack is up to date (TORIRS_FORCE_SCRIPT_BUILD=1 to rebuild)" -ForegroundColor Yellow
         return
     }

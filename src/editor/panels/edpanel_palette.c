@@ -51,13 +51,13 @@
  * of this colour" and "New overlay of this colour". Either copies the
  * type's first record to the name with a fresh id (Editor_CopyRecord, the
  * Record panel's Copy to new: the id is the next pinned one, the `id=name`
- * line goes into pack/<rev>/<type>.names (a client cache holds it), the block into
- * configs/osrs243/all.<type>), sets its `colour` to the picker's, and picks it, so
+ * line goes into pack/<rev>/<type>.pack (a client cache holds it), the block into
+ * the world's own file of the type, editor_worldfile.h RECORD), sets its `colour` to the picker's, and picks it, so
  * the brush that paints it is armed. "Recolour" sets the picked record's
  * colour again, when the tree made it.
  *
- * The records the tree made are what pack/<rev>/underlay.names and
- * pack/<rev>/overlay.names pin, and each well lists them all, used or not: that
+ * The records the tree made are what pack/<rev>/underlay.pack and
+ * pack/<rev>/overlay.pack pin, and each well lists them all, used or not: that
  * is "in the palette". Their ids are past the cache's (the cache's own
  * underlays fill 1..256), which is why a tile's underlay is sixteen bits
  * (editor_types.h EDITOR_UNDERLAY_MAX).
@@ -120,7 +120,9 @@
 #include "edpanel_shapes.h"
 #include "edpanels.h"
 #include "editor/editor.h"
+#include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
+#include "editor/editor_minimap.h"
 #include "editor/editor_floorcolor.h"
 #include "editor/editor_floornames.h"
 #include "editor/editor_path.h"
@@ -208,7 +210,7 @@ struct PaletteList
     int count;
 };
 
-/** One floor record the tree made (a pinned line of pack/<rev>/<type>.names). */
+/** One floor record the tree made (a pinned line of pack/<rev>/<type>.pack). */
 struct PaletteCustom
 {
     /** The file id (config id + 1) and the record's name. */
@@ -223,8 +225,23 @@ struct PaletteCustom
 
 static const char* const k_floor_types[2] = { "underlay", "overlay" };
 
+static int
+palette_parse_hex(
+    const char* text,
+    uint32_t* out);
+
 struct PalettePanel
 {
+    /** A New underlay / overlay the server made, waiting for its record's
+     *  document (the world's own file, where a world's copy lives) before
+     *  its colour is set: palette_new_finish, from the tick. */
+    int pend_active;
+    int pend_kind;
+    int pend_id;
+    uint32_t pend_rgb;
+    uint32_t pend_minimap;
+    char pend_name[PALETTE_NAME_MAX];
+    char pend_key[EDITOR_DOC_KEY_MAX];
     int panel;
     int row_underlay;
     int graph_underlay;
@@ -297,6 +314,10 @@ struct PalettePanel
     int input_new_name;
     int button_new[2];
     int button_recolour[2];
+    /** The picked overlay's minimap colour (blendcolour=; an underlay's
+     *  minimap colour is its colour=), and its Set. */
+    int input_minimap;
+    int button_minimap;
     /** The records the tree made, per kind, in the ledger's order. */
     struct PaletteCustom custom[2][PALETTE_CUSTOM_MAX];
     int custom_count[2];
@@ -304,6 +325,11 @@ struct PalettePanel
     int ledger_opened;
     const char* ledger_text[2];
     uint32_t ledger_revision[2];
+    /** With no world of its own, the tree's table as it first loaded: the
+     *  floors the window's cache was built with (what the tree makes after is
+     *  the tree's own). */
+    char* base_text[2];
+    size_t base_length[2];
     int custom_tick;
     /** The open squares state no floor: the wells list every record. */
     int auto_all;
@@ -726,12 +752,41 @@ palette_custom_add(
  *  `id=name` a line (comments and bare server-only names are not such
  *  lines; a floor the client draws is pinned). A record that
  *  was listed keeps what the window was told of it. */
+/** 1 when the table text `table` has a line `<id>=<name>` naming
+ *  `name` (`length` bytes). */
+static int
+palette_table_names(
+    const char* table,
+    size_t table_length,
+    const char* name,
+    size_t length)
+{
+    size_t at = 0;
+
+    while( at < table_length )
+    {
+        const char* newline = memchr(table + at, '\n', table_length - at);
+        size_t end = newline ? (size_t)(newline - table) : table_length;
+        const char* equals = memchr(table + at, '=', end - at);
+        size_t stop = end;
+
+        while( stop > at && (table[stop - 1] == '\r' || table[stop - 1] == ' ' || table[stop - 1] == '\t') )
+            stop--;
+        if( equals && (size_t)(table + stop - (equals + 1)) == length && memcmp(equals + 1, name, length) == 0 )
+            return 1;
+        at = end + 1;
+    }
+    return 0;
+}
+
 static void
 palette_custom_read(
     struct PalettePanel* self,
     int kind,
     const char* text,
-    size_t length)
+    size_t length,
+    const char* tree,
+    size_t tree_length)
 {
     static struct PaletteCustom next[PALETTE_CUSTOM_MAX];
     int const limit = kind ? 0xffff : EDITOR_UNDERLAY_MAX;
@@ -758,7 +813,8 @@ palette_custom_read(
         while( name_end > scan && (text[name_end - 1] == '\r' || text[name_end - 1] == ' ' || text[name_end - 1] == '\t') )
             name_end--;
         if( digits > 0 && scan < end && text[scan] == '=' && name_end > scan + 1
-            && name_end - scan - 1 < PALETTE_NAME_MAX && id + 1 <= limit )
+            && name_end - scan - 1 < PALETTE_NAME_MAX && id + 1 <= limit
+            && !palette_table_names(tree, tree_length, text + scan + 1, name_end - scan - 1) )
         {
             struct PaletteCustom* custom = &next[count];
             const struct PaletteCustom* was;
@@ -802,7 +858,8 @@ palette_custom_define(
     if( !custom->opened )
     {
         custom->opened = 1;
-        (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
+        /* Not waited for: the tick below returns until it has landed. */
+        (void)edp_ensure_doc_async(ui, EDITOR_DOC_CFG, key);
     }
     doc = palette_doc(ui, EDITOR_DOC_CFG, key);
     if( !doc || !doc->loaded )
@@ -854,29 +911,58 @@ palette_custom_follow(
 {
     char key[EDITOR_DOC_KEY_MAX];
 
+    int own;
+
     if( !ui->editor )
+        return;
+    /* The floors the world made: its own world's table's pins the tree
+     * revision's table does not hold (a labelled revision makes none). With
+     * no world of its own, the tree's table's pins it did not hold when it
+     * first loaded (the floors the window's cache was built with). */
+    own = Editor_AllocActiveWorldKind() == EDITOR_ALLOC_WORLD_OWN;
+    if( !Editor_AllocTreeRev() )
         return;
     if( !self->ledger_opened )
     {
         self->ledger_opened = 1;
         for( int kind = 0; kind < 2; kind++ )
         {
-            snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
-            (void)edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+            if( Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) )
+                (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
+            snprintf(key, sizeof(key), "table:%s/%s", Editor_AllocTreeRev(), k_floor_types[kind]);
+            (void)edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, key);
         }
     }
     for( int kind = 0; kind < 2; kind++ )
     {
         const struct Editor_TextDoc* ledger;
+        const struct Editor_TextDoc* tree;
+        const char* base;
+        size_t base_length;
 
-        snprintf(key, sizeof(key), "pack:%s.names", k_floor_types[kind]);
+        if( !Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) )
+            continue;
         ledger = palette_doc(ui, EDITOR_DOC_TEXT, key);
-        if( ledger && ledger->loaded
-            && (ledger->text != self->ledger_text[kind] || ledger->revision != self->ledger_revision[kind]) )
+        snprintf(key, sizeof(key), "table:%s/%s", Editor_AllocTreeRev(), k_floor_types[kind]);
+        tree = palette_doc(ui, EDITOR_DOC_TEXT, key);
+        if( !ledger || !ledger->loaded || !tree || !tree->loaded )
+            continue;
+        if( !own && !self->base_text[kind] )
+        {
+            self->base_length[kind] = tree->length;
+            self->base_text[kind] = ToriMem_Alloc(ToriMem_Editor(), tree->length + 1);
+            assert(self->base_text[kind]);
+            if( tree->length > 0 )
+                memcpy(self->base_text[kind], tree->text, tree->length);
+            self->base_text[kind][tree->length] = '\0';
+        }
+        base = own ? tree->text : self->base_text[kind];
+        base_length = own ? tree->length : self->base_length[kind];
+        if( ledger->text != self->ledger_text[kind] || ledger->revision != self->ledger_revision[kind] )
         {
             self->ledger_text[kind] = ledger->text;
             self->ledger_revision[kind] = ledger->revision;
-            palette_custom_read(self, kind, ledger->text, ledger->length);
+            palette_custom_read(self, kind, ledger->text, ledger->length, base, base_length);
             self->built_signature = -1;
         }
         for( int i = 0; i < self->custom_count[kind]; i++ )
@@ -1771,12 +1857,19 @@ palette_find_set(
 }
 
 static void
+palette_new_finish(
+    struct EditorUi* ui,
+    struct PalettePanel* self);
+
+static void
 palette_tick(
     struct EditorUi* ui,
     void* opaque)
 {
     struct PalettePanel* self = opaque;
 
+    /* A made floor waiting for its record's document. */
+    palette_new_finish(ui, self);
     /* Before the visibility test: the window that draws the world learns a
      * record the tree made whether or not its own Palette is up. */
     if( self->custom_tick-- <= 0 )
@@ -2199,7 +2292,7 @@ palette_new_name(
 }
 
 /** The record a new one of `kind` is copied from: the first the type's
- *  member index names (configs/osrs243/all.<type>.compack). Its fields are the
+ *  member index names (pack/osrs243/<type>.pack). Its fields are the
  *  shape of a record; the ones that matter are then set. 0 when the tree
  *  has no record of the type. */
 static int
@@ -2213,8 +2306,8 @@ palette_template(
     const struct Editor_TextDoc* index;
     size_t at = 0;
 
-    snprintf(key, sizeof(key), "compack:%s", k_floor_types[kind]);
-    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
+    /* The world's id table: its first pinned line, a record of the cache. */
+    if( !Editor_AllocDocKey(k_floor_types[kind], "names", key, sizeof(key)) || !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
         return 0;
     index = palette_doc(ui, EDITOR_DOC_TEXT, key);
     if( !index )
@@ -2292,6 +2385,122 @@ palette_pick_floor(
         palette_pick_underlay(ui, id, out_armed);
 }
 
+/** A New underlay / New overlay on its way (Editor_CopyRecordBegin's
+ *  bytes): what its answer finishes. */
+struct palette_new_ctx
+{
+    struct EditorUi* ui;
+    int kind;
+    uint32_t rgb;
+    uint32_t minimap;
+    char name[PALETTE_NAME_MAX];
+};
+
+/** The copy is answered and open in the mirror (or refused): its colour, the
+ *  pick and the status line, on that frame. Nothing waited for it. */
+static void
+palette_new_done(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct palette_new_ctx* made = ctx;
+    struct EditorUi* ui = made->ui;
+    struct PalettePanel* self = palette_self(ui);
+    int const kind = made->kind;
+    const char* const type = k_floor_types[kind];
+    const char* name = made->name;
+
+    (void)editor;
+    if( status != EDITOR_HOST_OK || id < 0 )
+    {
+        if( status == EDITOR_HOST_REFUSED )
+            Editor_UiStatus(ui, "New %s refused: the name %s is taken (a record, or an id's name in the tree)", type, name);
+        else if( status == EDITOR_HOST_UNSUPPORTED )
+            Editor_UiStatus(ui, "New %s refused: the editor server this window is on cannot make one (it is older)", type);
+        else
+            Editor_UiStatus(ui, "New %s failed (status %d); the Output console has the server's line", type, (int)status);
+        return;
+    }
+    if( !self )
+        return;
+    self->pend_active = 1;
+    self->pend_kind = kind;
+    self->pend_id = id;
+    self->pend_rgb = made->rgb;
+    self->pend_minimap = made->minimap;
+    snprintf(self->pend_name, sizeof(self->pend_name), "%s", name);
+    /* In a world the copy is the world's own file (editor_worldfile.h RECORD), pinned
+     * in the world's id table: those are the documents it made dirty, and
+     * the ones this window opens, so its colour lands in the record that is
+     * saved and the unsaved list counts both. (Opening "<type>:<name>"
+     * counted neither: Save all wrote two files the window called saved, and
+     * the colour, planned against the wrong document, was refused.) */
+    Editor_AllocRecordKey(type, name, self->pend_key, sizeof(self->pend_key));
+    if( Editor_AllocActiveWorld() && Editor_AllocActiveWorldKind() == EDITOR_ALLOC_WORLD_OWN )
+    {
+        char names_key[EDITOR_DOC_KEY_MAX];
+        if( Editor_AllocDocKey(type, "names", names_key, sizeof(names_key)) )
+            (void)Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, names_key);
+    }
+    palette_new_finish(ui, self);
+}
+
+/** The made record's colour, once its document is in (asked without
+ *  waiting; the tick asks again). */
+static void
+palette_new_finish(
+    struct EditorUi* ui,
+    struct PalettePanel* self)
+{
+    int const kind = self->pend_kind;
+    const char* const type = k_floor_types[kind];
+    const char* name = self->pend_name;
+    int const id = self->pend_id;
+    char value[16];
+    char armed[PALETTE_ARM_TEXT];
+    struct Editor_Cmd commands[3];
+    int count = 0;
+    int opened;
+
+    if( !self->pend_active || !ui->editor )
+        return;
+    opened = Editor_OpenDocAsync(ui->editor, EDITOR_DOC_CFG, self->pend_key);
+    if( opened == 0 )
+        return;
+    self->pend_active = 0;
+    if( opened < 0 )
+        Editor_UiLog(ui, "editor: %s %s was made but %s did not open; Recolour sets its colour", type, name,
+            self->pend_key);
+    else
+    {
+        /* The fields that make it this floor: the colour, and for an overlay
+         * no texture and no blend colour of the record it was copied from. */
+        snprintf(value, sizeof(value), "0x%06X", (unsigned)(self->pend_rgb & 0xffffff));
+        count += palette_field_command(ui, self->pend_key, "colour", value, &commands[count]);
+        if( kind )
+        {
+            char blend[16];
+            count += palette_field_command(ui, self->pend_key, "texture", "default", &commands[count]);
+            /* Its minimap colour (blendcolour=) is the colour too, unless the
+             * "minimap colour" field said another: "default" would let the
+             * copied record's own show on the minimap. */
+            snprintf(blend, sizeof(blend), "0x%06X", (unsigned)(self->pend_minimap & 0xffffff));
+            count += palette_field_command(ui, self->pend_key, "blendcolour", blend, &commands[count]);
+        }
+        if( count > 0 && edp_apply(ui, commands, count, kind ? "new overlay" : "new underlay") <= 0 )
+            Editor_UiLog(ui, "editor: %s %s was made but its colour was not set; Recolour sets it", type, name);
+    }
+    /* The window learns it now rather than at the next look. */
+    palette_custom_add(self, kind, id + 1, name);
+    palette_custom_follow(ui, self);
+    palette_pick_floor(ui, kind, id + 1, armed);
+    Editor_UiStatus(ui, "New %s %d %s #%06x: %s (unsaved; Save writes it)", type, id + 1, name,
+        (unsigned)(self->pend_rgb & 0xffffff), armed);
+    palette_rebuild(ui, self);
+}
+
 /** New underlay / New overlay of this colour. */
 static void
 palette_new_record(
@@ -2302,13 +2511,9 @@ palette_new_record(
     const char* const type = k_floor_types[kind];
     char name[PALETTE_NAME_MAX];
     char template_name[PALETTE_NAME_MAX];
-    char doc_key[EDITOR_DOC_KEY_MAX];
-    char value[16];
     char armed[PALETTE_ARM_TEXT];
-    struct Editor_Cmd commands[3];
+    struct palette_new_ctx made;
     enum EditorHost_Status status;
-    int count = 0;
-    int id = -1;
 
     if( !ui->editor )
     {
@@ -2341,40 +2546,29 @@ palette_new_record(
         }
     if( !palette_template(ui, kind, template_name, sizeof(template_name)) )
     {
-        Editor_UiStatus(ui, "New %s refused: configs/<rev>/all.%s.compack names no record to copy the fields of", type, type);
+        Editor_UiStatus(ui, "New %s refused: the world's %s table names no record to copy the fields of", type, type);
         return;
     }
-    status = Editor_CopyRecord(ui->editor, type, template_name, name, &id);
-    if( status != EDITOR_HOST_OK || id < 0 )
-    {
-        if( status == EDITOR_HOST_REFUSED )
-            Editor_UiStatus(ui, "New %s refused: the name %s is taken (a record, or an id's name in the tree)", type, name);
-        else if( status == EDITOR_HOST_UNSUPPORTED )
-            Editor_UiStatus(ui, "New %s refused: the editor server this window is on cannot make one (it is older)", type);
-        else
-            Editor_UiStatus(ui, "New %s failed (status %d); the Output console has the server's line", type, (int)status);
-        return;
-    }
-    /* The fields that make it this floor: the colour, and for an overlay no
-     * texture and no blend colour of the record it was copied from. */
-    snprintf(doc_key, sizeof(doc_key), "%s:%s", type, name);
-    snprintf(value, sizeof(value), "0x%06X", (unsigned)(self->pick_rgb & 0xffffff));
-    count += palette_field_command(ui, doc_key, "colour", value, &commands[count]);
+    /* Asked without waiting: the copy's answer (and its document) finish it
+     * in palette_new_done, on a later frame. */
+    memset(&made, 0, sizeof(made));
+    made.ui = ui;
+    made.kind = kind;
+    made.rgb = self->pick_rgb;
+    made.minimap = self->pick_rgb & 0xffffff;
     if( kind )
+        (void)palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &made.minimap);
+    snprintf(made.name, sizeof(made.name), "%s", name);
+    status = Editor_CopyRecordBegin(ui->editor, type, template_name, name, palette_new_done, &made, (int)sizeof(made));
+    if( status != EDITOR_HOST_OK )
     {
-        count += palette_field_command(ui, doc_key, "texture", "default", &commands[count]);
-        count += palette_field_command(ui, doc_key, "blendcolour", "default", &commands[count]);
+        Editor_UiStatus(ui, "New %s refused: %s", type,
+            status == EDITOR_HOST_REFUSED ? "not a record name" : "the editor server is behind or gone");
+        return;
     }
-    if( count > 0 && edp_apply(ui, commands, count, kind ? "new overlay" : "new underlay") <= 0 )
-        Editor_UiLog(ui, "editor: %s %s was made but its colour was not set; Recolour sets it", type, name);
-    /* The window learns it now rather than at the next look. */
-    palette_custom_add(self, kind, id + 1, name);
-    palette_custom_follow(ui, self);
-    palette_pick_floor(ui, kind, id + 1, armed);
     ToriRSChrome_SetText(ui->chrome, self->input_new_name, "");
-    Editor_UiStatus(ui, "New %s %d %s #%06x: %s (unsaved; Save writes it)", type, id + 1, name,
-        (unsigned)(self->pick_rgb & 0xffffff), armed);
-    palette_rebuild(ui, self);
+    if( ui->editor->after_count > 0 )
+        Editor_UiStatus(ui, "Making %s %s...", type, name);
 }
 
 /** Recolour: the picked record's colour becomes the picker's, when the
@@ -2430,6 +2624,51 @@ palette_recolour(
     Editor_UiStatus(ui, "%s %d %s is #%06x now (unsaved; Save writes it)", type, id, custom->name,
         (unsigned)(self->pick_rgb & 0xffffff));
     palette_rebuild(ui, self);
+}
+
+/** The minimap colour of the picked overlay (blendcolour=), or of the picked
+ *  underlay (colour=), from the "minimap colour" field: the world's copy of
+ *  the record (any record, the cache's own included), one undo step. */
+static void
+palette_set_minimap(
+    struct EditorUi* ui,
+    struct PalettePanel* self)
+{
+    int const kind = ui->tools.overlay_id > 0 && !ui->tools.overlay_none ? 1 : 0;
+    int const id = kind ? ui->tools.overlay_id : ui->tools.underlay_id;
+    const char* const type = k_floor_types[kind];
+    const char* label = Editor_AllocPackRevconfigLabel();
+    char name[EDITOR_CMD_NAME_MAX];
+    char value[16];
+    char said[192];
+    uint32_t rgb = 0;
+
+    if( label && label[0] && Editor_AllocIsLabelledRevision(label) )
+    {
+        char text[240];
+        EditorMinimap_LabelledText(label, text, sizeof(text));
+        Editor_UiStatus(ui, "%.200s", text);
+        return;
+    }
+    if( id <= 0 )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: pick an underlay or an overlay first");
+        return;
+    }
+    if( !palette_parse_hex(ToriRSChrome_Text(ui->chrome, self->input_minimap), &rgb) )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: type #rrggbb in the minimap colour field");
+        return;
+    }
+    if( !kind && (rgb & 0xffffff) == 0 )
+    {
+        Editor_UiStatus(ui, "Minimap colour refused: the client draws #000000 as no underlay; #010101 is black");
+        return;
+    }
+    edp_floor_record_name(ui, type, id, name, sizeof(name));
+    snprintf(value, sizeof(value), "0x%06X", (unsigned)(rgb & 0xffffff));
+    (void)edp_record_field_set(ui, type, name, kind ? "blendcolour" : "colour", value, said, sizeof(said));
+    Editor_UiStatus(ui, "Minimap colour of %s: %s; every tile using it; reloads live on Submit", name, said);
 }
 
 /** "#rrggbb" or "rrggbb" into `out`. */
@@ -2512,8 +2751,13 @@ palette_activate(
             return 1;
         }
     }
+    if( widget == self->button_minimap )
+    {
+        palette_set_minimap(ui, self);
+        return 1;
+    }
     /* Enter in the name: the name is read when a button is pressed. */
-    if( widget == self->input_new_name )
+    if( widget == self->input_new_name || widget == self->input_minimap )
         return 1;
     if( widget == self->input_underlay || widget == self->input_overlay )
     {
@@ -2583,7 +2827,11 @@ palette_destroy(
     struct EditorUi* ui,
     void* opaque)
 {
+    struct PalettePanel* self = opaque;
+
     (void)ui;
+    for( int kind = 0; kind < 2; kind++ )
+        ToriMem_Free(ToriMem_Editor(), self->base_text[kind]);
     ToriMem_Free(ToriMem_Editor(), opaque);
 }
 
@@ -2976,6 +3224,13 @@ Editor_Palette_Register(struct EditorUi* ui)
         ToriRSChrome_ButtonSetFill(chrome, self->button_new[kind], 1);
         ToriRSChrome_ButtonSetFill(chrome, self->button_recolour[kind], 1);
     }
+    /* The minimap colour: an overlay's blendcolour= (design "Gaps this needs
+     * closed"), an underlay's colour=. */
+    self->input_minimap = ToriRSChrome_TextInput(chrome, self->panel, "minimap colour", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_minimap, "#rrggbb: overlay blendcolour=, underlay colour=");
+    self->button_minimap = ToriRSChrome_Button(chrome, self->panel, "Set minimap colour of the picked floor");
+    ToriRSChrome_SetTooltip(chrome, self->button_minimap, "The world's file for the record; every tile using it");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_minimap, 1);
     palette_pick_set_hsl(ui, self, 64, 96, 96);
 
     ToriRSChrome_PanelSetScrollable(chrome, self->panel, 1);

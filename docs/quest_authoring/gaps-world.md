@@ -1,5 +1,11 @@
 # Section 8 gaps: the world, locs, coordinates and clicks
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## `^*_coord` decoding, loc placement, `loc_add`, multiloc indexing, `docs/quests/`, `-- CHECK choose`, untransmitted carriers
 
 > CONFLICT (kept both, undated): section 2 (`start-and-travel.md`) says a LOC's tile is its area's
@@ -15,7 +21,7 @@ you cross-check a Quest Helper WorldPoint against this pack's ground truth or fi
 
 ### A LOC's tile has no textual row; `loc_add` for an unplaced loc; multiloc = VALUE+1
 
-Trap 20's "a LOC's tile" has no textual row behind it at all: every `*.loc` under `server/scripts`
+Trap 20's "a LOC's tile" has no textual row behind it at all: every `*.loc` under `scripts`
 is per-symbol op/category config (`op1=Check`, a transformed loc's missing action), never placement
 -- no `*.loc` in the pack carries an x/z/level key -- because loc placement lives in the cache map
 itself. There is nothing to grep the way `*.spawn` covers npcs, so trust `click_loc`'s own
@@ -35,7 +41,7 @@ Read `docs/quests/<quest>.md` before driving a quest cold. Nothing else here poi
 Current Affairs it already held the exact answer -- "Councillor Catherine has no world spawn and no
 script creates her, so the player stops immediately after accepting the quest" -- that otherwise
 costs a whole-tree grep plus a live probe to rediscover. It is also the line between the two
-non-green statuses: a symbol that resolves in the compack but has zero live placements anywhere in
+non-green statuses: a symbol that resolves in `pack/osrs243/<type>.pack` but has zero live placements anywhere in
 the loaded world is `content_bug` (a dialogue nobody can reach) once that per-quest audit doc or the
 pack's own absence of a `*.spawn` row confirms it, and `blocked` only when the seam is the DRIVER's
 -- a verb that cannot land the click on something that is really there.
@@ -69,17 +75,17 @@ against the tile you left, and let the row's real evidence be the server var the
 
 A `t.var.server`/`t.quest.expect_stage` poll can fail to converge because the basevar is never
 transmitted at all, not because it is slow the way traps 1 and 8 describe: check the basevar in
-`configs/osrs243/all.varp` -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
+the osrs243 `.varp` records -- `[mourning_quest]` has an EMPTY body where `[current_affairs_main]` declares
 `transmit=yes` (`[makinghistory]` was the standing example until 2026-09-21, when
-`quest_makinghistory/configs/quest_makinghistory.varp` fixed it; `murdersus` in `quest_murder.varp`
+`quest_makinghistory/osrs243/quest_makinghistory.varp` fixed it; `murdersus` in `quest_murder.varp`
 is declared but WITHOUT `transmit=yes`, which reads the same from a quest file), so every varbit on
 it (`%makinghistory_prog`, `%makinghistory_trader_prog`) reads 0 on the client forever, however long
 you poll.
 
 THE FIX IS A CONTENT FILE, not a workaround: declare the carrier beside its quest in
-`server/scripts/osrs243/quests/<quest>/configs/<abbr>.varp` as `protect=no` / `transmit=yes` / `scope=perm`,
-the way `quest_pryingtimes/configs/pryingtimes.varp`, `quest_kingsransom` and (2026-09-20) both
-Mourning's End quests do, then `make -C src torirsserver-scripts`; an empty `all.varp` body is a
+`scripts/quests/<quest>/osrs243/<abbr>.varp` as `protect=no` / `transmit=yes` / `scope=perm`,
+the way `quest_pryingtimes/osrs243/pryingtimes.varp`, `quest_kingsransom` and (2026-09-20) both
+Mourning's End quests do, then `make -C src torirsserver-scripts`; an empty `.varp` body is a
 bare NAME RESERVATION and nothing more. When a poll never converges, stop polling and cross-check
 through a channel that does reflect the change: `t.ui.journal_open("<display name>")` and its
 `journal.first_line` run the quest's own `*_journal.rs2` proc server-side, and
@@ -195,7 +201,7 @@ way first: read the hand-in's own guard, and say in the row's detail that it rea
 
 `click_minimenu`'s pose-and-pixel hunt can fail 100% reproducibly, not intermittently, on one npc in
 a cramped cluster (Biohazard's errand boys stand a tile apart -- `gambler2` 3271,3388 and `artist2`
-3272,3389, `areas/world/configs/m51_52.spawn:12-13`; two identical failures back to back, not a
+3272,3389, `areas/world/osrs243/m51_52.spawn:12-13`; two identical failures back to back, not a
 one-off miss). A hand-typed `WorldPoint` for an NPC-CLICK target can also be a camera/hittest dead
 zone even when the coordinate is copied exactly off that npc's own `*.spawn` row -- in the ledger it
 reads exactly like a wrong coordinate, so a second retry at the same tile proves which it is.
@@ -345,7 +351,7 @@ genuine follow-up press, not a longer varbit poll.
 *Origin: sample sonnet-b34 (2026-09-29), Plague City (`elena`).*
 
 A guide step that says "go down the hole" can point at a loc whose only op is Examine. Plague City's
-`plaguemudpatch1`/`plaguemudpatch2` have no op1: `quest_elena/scripts/mud_patch.rs2` binds
+`plaguemudpatch1`/`plaguemudpatch2` have no op1: `quest_elena/osrs243/mud_patch.rs2` binds
 `[oplocu]` only, so a `click_loc(..., 1)` has nothing to press. The way down again after
 `climbMudPile` is the spade used on the patch a second time (`t.player.use_on("spade", patch)`).
 Past `quest_elena_mud_patch4` the dig label drops you in the sewer again, and the row is the guide's
@@ -364,10 +370,10 @@ Cross it for real, wearing the boots, both ways (s29lava_ikovcopy 38/38, `pickUp
 
 ## A sink or water pump answers "Nothing interesting happens." to a bucket (FIXED seam29)
 
-A loc whose cache category is an unnamed id (not in pack/category.pack) never reaches a
+A loc whose cache category is an unnamed id (not in pack/<world>/category.pack) never reaches a
 `_<category>` head. Sinks are cache category 175 and water pumps 177 in osrs239, so the Varrock
 palace kitchen sink (Demon Slayer's fillBucket) did nothing; 21 of them are now bound by name heads
-stacked on `[oplocu,_watersource]` (general_use/scripts/water_sources.rs2; source LostCity
+stacked on `[oplocu,_watersource]` (general_use/osrs243/water_sources.rs2; source LostCity
 water_sources.loc `category=watersource` on its sinks and the wiki Water source page). Seam30 bound the rest of the placed, uncategorised sinks and fountains
 (`_watersource`: Lumbridge castle kitchen, Rimmington, Keldagrim, Lunar Isle, ...) and wells
 (`_well`: elf village, Keldagrim, Burgh de Rott, the desert well) by name; the list is in
@@ -395,12 +401,12 @@ setup) and the player must ask to cross the holy barrier ("Drezel, might I be pe
 holy barrier").
 
 The way OUT of Drezel's room is that barrier. `[oploc1,pip_underground_wall_side_withportal]`
-(`quest_priestperil/scripts/mausoleum_interactions.rs2:23`) `p_telejump`s to 3423,3485 once
+(`quest_priestperil/osrs243/mausoleum_interactions.rs2:23`) `p_telejump`s to 3423,3485 once
 `%priestperil >= ^priestperil_access_holy_barrier`. Quest Helper names it as `leaveDrezel`, a
 sub-step of `enterSwamp`. Click it rather than using `goto_tile` from the room to the swamp gate.
 
 The way back IN (`goBackDownToDrezel`, `pipeastsidetrapdoor` at 3422,3485) is a CONTENT SEAM as of
-2026-09-29. `quest_sinsofthefather/scripts/sinsofthefather.rs2:507` owns
+2026-09-29. `quest_sinsofthefather/osrs243/sinsofthefather.rs2:507` owns
 `[oploc1,pipeastsidetrapdoor]` and answers "Lab stairs and trapdoors sit locked." to anyone outside
 the Myreque arc. Report it; do not `goto_tile` past it.
 
@@ -445,7 +451,7 @@ top ends are `laddertop`.
 
 *Origin: seam31 substep_grader_with_three_real_clicks (biohazard exitBackyardOfHeadquarters).*
 
-An `~agility_exactmove` squeeze (`general_use/scripts/fence.rs2:5-32`, `mournerstewfence`) ends
+An `~agility_exactmove` squeeze (`general_use/osrs243/fence.rs2:5-32`, `mournerstewfence`) ends
 with `p_delay(2)` + `p_teleport($end)`. The client tile already reads the far side while the
 exactmove is in flight, so a `goto_tile` issued then lands first and is undone when the teleport
 fires: the next click answers "I can't reach that!" from beside the fence. After the click, wait
@@ -478,7 +484,7 @@ Lost City's `teleportAway` is a spell cast from the Entrana dungeon floor. In ba
 XP inside 10 ticks: the cast never ran`. None of the three suspects was the cause: the button
 reached the server, `p_finduid` never ran, and the dbrow is fine. The server REFUSED the press:
 the row came on the same tick as `cutDramenBranch`, and `[oploc1,dramentree]`
-(`quest_zanaris/scripts/leprechaun_tree.rs2`) ends in `p_delay(1)`. An interface click that
+(`quest_zanaris/osrs243/leprechaun_tree.rs2`) ends in `p_delay(1)`. An interface click that
 would start a script while the player is delayed is dropped, with nothing on screen. This is
 LostCity's rule: `IfButtonHandler` runs the `[if_button]` with protected access, and
 `Player.runScript` returns -1 while `delayed`. The engine copy is `if_button_refused_while_delayed`
@@ -501,7 +507,7 @@ same way while the player is delayed, and it still presses only once. If that ca
 `the cast never ran` right after a `p_delay` step, it is the same seam.
 
 The dungeon's other way out is no substitute. `[oploc1,zanarismagicdoor]`
-(`areas/entrana/scripts/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
+(`areas/area_entrana/osrs243/entrana_dungeon.rs2:15`) `p_telejump`s to `0_50_58_50_60` (3250,3772), in
 the deep Wilderness, so the guide does not use it.
 
 
@@ -521,7 +527,7 @@ client read: 4)`.
 
 A real-time wait is a grind, and the fast-forward is `t.clock.skip(minutes)`
 (`quest_driver/world.lua`). It sends `::clockskip <minutes>`, which moves the embedded world's
-wall clock forward (docs/QUEST_SERVER_CHEATS.md, "Grind fast-forwards"), and reads the new minute
+wall clock forward (docs/QUEST_SERVER_CHEATS.md, "Not in the C ladder"), and reads the new minute
 back through varp `date_minutes`. It moves only the clock. The quest's own catch-up still does the
 work (its softtimer, or the next op that calls it), so the next row reads the QUEST's effect:
 
@@ -744,7 +750,7 @@ write the script in your scratchpad:
 - Each `maps/mX_Z.jm2` line is `level lx lz: h.. [o..] [f<flags>] [u..]`. A flag value with bit 1
   set (`f1`, `f5`) is a blocked tile (traps-23-33: naming a blocker from jm2/jl2).
 - Each `maps/mX_Z.jl2` line is `level lx lz: <loc id> <shape> [rot]`. Resolve the id through
-  `configs/osrs243/all.loc.compack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
+  `pack/osrs243/loc.pack`; a loc with `blockwalk` blocks its tile, and a wall blocks one edge
   (traps-23-33: Decoding a wall's `rot`).
 - A column whose jm2 level-1 flag carries `LINK_BELOW` is held one plane lower (`t.world.loc_near`
   reports a loc's raw cache level, above). Read the plane you stand on from `t.world.tile()`.
@@ -784,7 +790,7 @@ Three causes, none in the driver:
   `agilityEnterWater`) down into the level-0 water (zone `inAgilityWater`); no source names the
   mechanism. FIXED vm-b1-seam2 (below).
 - CONTENT: the Crusher npcs (`peng_agility_crushcourse_crushblock01..04_npc`, 856-859) have no op in
-  `all.npc`, so `[opnpc1,crushblock*]` never fires and the shared penguin lap tracker never starts
+  `.npc`, so `[opnpc1,crushblock*]` never fires and the shared penguin lap tracker never starts
   (`lap course=17 step=0` throughout); the wiki passes a crusher by timing a walk. FIXED
   vm-b1-seam2 (below).
 
@@ -842,7 +848,7 @@ guide requires (Rimmington, a Workshop, a Crafting table 3) at the Rimmington po
 
 Symptom: `click_loc` on a cave mouth, crevice or tunnel answers `chat_message` (Troll Romance:
 `A snowy cave.`) and `t.world.tile()` is where you stood. Every maplink loc is bound by category,
-`[oploc1,_maplink_transition]` (`ladders_stairs/scripts/maplink.rs2:77`), and a quest that binds the
+`[oploc1,_maplink_transition]` (`ladders_stairs/osrs243/maplink.rs2:77`), and a quest that binds the
 same loc BY NAME shadows that for every player. Curse of Arrav bound
 `[oploc1,trollromance_caveentrance]` and `[oploc1,trollromance_snow_cavewall_crevis]` for its own
 soft-skip and printed `A snowy cave.` otherwise, so Troll Romance could not enter or leave the
@@ -850,7 +856,7 @@ Trollweiss cave, the sled was never worn (`Ride` answered `You cannot use that h
 tile 2772,10232) and both sled `.cutscene` rows failed. FIXED in `curseofarrav.rs2`: the fallthrough
 is `~maplink_transition;`, so the cave lands at 2803,10187 and the crevice at 2778,3869 (conformance
 row `seam.trollweiss_cave_maplink_not_shadowed`). Before blaming `maplink.dbrow`, grep the loc symbol
-across `server/scripts/` for a name-specific `[oploc<N>,<loc>]`.
+across `scripts/` for a name-specific `[oploc<N>,<loc>]`.
 
 ## Talk-to answers "I can't reach that!" for an npc across a chasm, river or bars: it needs an `[apnpc1]`
 
@@ -919,7 +925,7 @@ Miscellania's castle is a ring of towers, and every stair sits behind a `castled
 - Etceteria: `spiralstairs` at 2613,3867, Queen Sigrid's door `castledoor` at 2615,3870 level 1.
 
 Donal's pub in the dungeon village is not walled off. Its door is `royal_village_door` at
-2525,10256 on the west wall (op1 Open, the generic door in `doors/configs/doors.loc`). The Royal
+2525,10256 on the west wall (op1 Open, the generic door in `doors/osrs243/doors.loc`). The Royal
 Trouble test reached Donal with `goto_tile 2527,10257`. That is legal plain travel, because the
 guide names no door, but a later author should open the door with
 `click_loc("royal_village_door", 1, { at = { 2525, 10256, 0 } })` rather than copy the jump.
@@ -934,7 +940,7 @@ the same `~openbank`).
 (2884,9796) to the Cerberus cave mouth (2874,9846) jumped the dusty-key gate.*
 
 The ladder area does not reach the cave mouth on foot: a walk stops at 2882,9843. The content
-already has the real ways in (`areas/taverly/dungeon/scripts/jail_doors.rs2`,
+already has the real ways in (`areas/area_dungeon/osrs243/jail_doors.rs2`,
 `velrak_the_explorer.rs2`, at LostCity parity), so no content changed:
 
 - **The dusty key** on `deepdungeondoor` (2924,9803) from its EAST side (`check_axis loc_west`:
@@ -980,7 +986,7 @@ goto from Port Phasmatys (3680,3536,0) to Captain Braindeath (2144,5109,1).*
 In the real game Pirate Pete knocks you out and rows you to the island (docs/quests/rum_deal.md
 section 3, "Knocked out and rowed to Braindeath Island"); Quest Helper's `startOff` shows
 `talkToPete` until you are `onIsland` (RumDeal.java:91-92). The port's `[opnpc1,deal_pete]`
-(quests/quest_rumdeal/scripts/deal_pete.rs2) only says "take a boat over" at the accept and "Take the
+(quests/quest_rumdeal/osrs243/deal_pete.rs2) only says "take a boat over" at the accept and "Take the
 boat and go find him" after it, and no script, maplink or boat moves the player to the island
 (`::tele braindeath_island` in tele_destinations.rs2 is the debug table). So the goto from the dock to
 Braindeath is the only way there and is not a hop past a press. Talk to Pete first (the accept is the

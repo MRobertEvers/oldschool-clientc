@@ -15,15 +15,13 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+import world_lists
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CONTENT = ROOT / "OSRS-Content/osrs-content"
 # Replaced by main() from --content.
 MANIFEST = DEFAULT_CONTENT / "wiki/godwars_combat_manifest.csv"
 DEFAULT_SERVER = Path("src/build_opt/torirsserver")
-DEFAULT_SCRIPTS = Path(
-    "OSRS-Content/osrs-content/server/scripts/build"
-)
 DEFAULT_OUTPUT = Path("docs/evidence/godwars_runtime_trace.tsv")
 
 
@@ -179,7 +177,8 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--server", type=Path, default=DEFAULT_SERVER)
     parser.add_argument("--scripts", type=Path, default=None,
-                        help="default: <--content>/server/scripts/build")
+                        help="default: the osrs243 world's script output (its pack revconfig's "
+                        "[sources] scripts)")
     parser.add_argument("--content", type=Path, default=DEFAULT_CONTENT,
                         help="the content tree (default: %(default)s)")
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
@@ -197,12 +196,9 @@ def main() -> None:
     global MANIFEST
     MANIFEST = args.content / "wiki/godwars_combat_manifest.csv"
     if args.scripts is None:
-        args.scripts = (DEFAULT_SCRIPTS if args.content == DEFAULT_CONTENT
-                        else args.content / "server/scripts/build")
+        args.scripts = args.content / world_lists.scripts_out(str(args.content), "osrs243")
 
     if not args.skip_contracts:
-        run_contract(["python3", "tools/generate_godwars_combat_manifest.py",
-                      "--content", str(args.content), "--check"])
         run_contract(["python3", "tools/check_godwars_contract.py"])
 
     output = repo_path(args.output)

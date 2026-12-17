@@ -9,9 +9,9 @@ every cached session with a fairy ring arrival (92 sessions, 227 arrivals,
 `human_fairy_appear` on a teleport).
 
 Content: `quests/quest_fairytale2/` (martin, zanaris, hideout, planes,
-journal), `general/scripts/misc/fairy_rings.rs2` +
+journal), `general/osrs243/misc/fairy_rings.rs2` +
 `fairy_rings_codes.rs2` (generated, `tools/gen_fairy_rings.py`),
-`skill_construction/scripts/poh_fairy_ring.rs2` (the house ring, now on the
+`skill_construction/osrs243/poh_fairy_ring.rs2` (the house ring, now on the
 same procs). Tests: `test/magic/fairy_rings.lua` (the network, every code),
 `test/quests/_fairytale2_recorded.lua` (the quest in the recorded order).
 

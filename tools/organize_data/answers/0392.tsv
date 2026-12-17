@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	168	imp_walk	stay	-	medium	generic imp anim; many unrelated owners
+seq	9943	impact_muspah_attack_magic_01	bosses/boss_muspah	muspah.seq	medium	muspah stem
+seq	923	impale	skill_combat	combat.seq	medium	special attack; combat script
+seq	1229	inair_barrel	quests/quest_regicide	regicide.seq	medium	regicide barrel spotanim owner
+seq	7614	inferno_basic_projectile	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	7615	inferno_basic_projectile_02	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	7559	inferno_collapsing_wall_side_right	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	7560	inferno_collapsing_wall_side_left	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	7570	inferno_exit	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	7616	inferno_splitter_proj	minigames/minigame_inferno	inferno.seq	high	inferno stem; inferno owners
+seq	3357	inflate	stay	-	medium	scripts spread across unrelated folders
+seq	1093	inv_ghast_attack	quests/quest_druidspirit	druidspirit.seq	medium	ghast npcs; druidspirit script
+seq	1094	inv_ghast_block	quests/quest_druidspirit	druidspirit.seq	medium	ghast npcs; druidspirit script
+seq	1095	inv_ghast_death	quests/quest_druidspirit	druidspirit.seq	medium	ghast npcs; druidspirit script
+seq	1092	inv_ghast_ready	quests/quest_druidspirit	druidspirit.seq	medium	ghast npcs; druidspirit script
+seq	1091	inv_ghast_walk	quests/quest_druidspirit	druidspirit.seq	medium	ghast npcs; druidspirit script
+seq	8010	ivandis_flail_attack	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8017	ivandis_flail_defend	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8009	ivandis_flail_ready	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8016	ivandis_flail_run	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8015	ivandis_flail_turnonspot	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8011	ivandis_flail_walk_f	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8012	ivandis_flail_walk_b	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8013	ivandis_flail_walk_l	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	8014	ivandis_flail_walk_r	quests/quest_sinsofthefather	sinsofthefather.seq	medium	ivandis flail; quest scripts, combat owner
+seq	5805	jad_boss_pet_walk	stay	-	medium	pet shared by fight cave and inferno
+seq	7581	jalak_attack_magic	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7582	jalak_attack_melee	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7583	jalak_attack_ranged	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7584	jalak_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7585	jalak_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7586	jalak_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7587	jalak_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7610	jalakxil_attack_magic	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7612	jalakxil_attack_melee	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7613	jalakxil_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7609	jalakxil_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7611	jalakxil_resurrect	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7608	jalakxil_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7597	jalimkot_attack	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7599	jalimkot_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7598	jalimkot_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7600	jalimkot_digdown	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7601	jalimkot_digup	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7595	jalimkot_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7596	jalimkot_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7578	jalmejrah_attack	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7580	jalmejrah_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7579	jalmejrah_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7577	jalmejrah_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7574	jalnib_attack	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7576	jalnib_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7575	jalnib_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7573	jalnib_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7572	jalnib_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7592	jaltokjad_attack_magic	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7590	jaltokjad_attack_melee	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7593	jaltokjad_attack_ranged	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7594	jaltokjad_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7591	jaltokjad_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7589	jaltokjad_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7588	jaltokjad_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	8857	jaltokjad_walk_pet	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7604	jalxil_attack_melee	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7605	jalxil_attack_ranged	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7606	jalxil_death	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7607	jalxil_defend	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7602	jalxil_ready	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	7603	jalxil_walk	minigames/minigame_inferno	inferno.seq	high	jal stem; inferno owners
+seq	8183	javelin_launch	stay	-	medium	launch anim used by unrelated spotanims
+seq	1586	jelly_attack	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	1587	jelly_death	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	1585	jelly_defend	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	1583	jelly_ready	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	15162	jelly_spawn	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	14775	jelly_spawning_idle	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	1584	jelly_walk	areas/area_guthixian_archive	guthixian_archive.seq	medium	jelly family; archive script
+seq	11073	jerboa_approach	skill_hunter	hunter.seq	high	jerboa; hunter owner
+seq	11074	jerboa_backoff	skill_hunter	hunter.seq	high	jerboa; hunter owner
+seq	8518	jormungand_dead	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	8516	jormungand_death_part_1	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	8511	jormungand_magic	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	8509	jormungand_ready	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	8512	jormungand_sleep	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	8519	jormungand_stun_projectile	quests/quest_fremennikexiles	fremennikexiles.seq	high	jormungand stem; quest script
+seq	14206	jovkai_door_open_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 loc owners
+seq	14201	jovkai_door_rumble	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 loc owners
+seq	13170	jubbly_jive_rock_idle_01	sailing	sailing.seq	medium	sailing_bt jubbly locs
+seq	6800	jubbly_update_attack	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	6801	jubbly_update_death	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	6802	jubbly_update_defend	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	6807	jubbly_update_permadeath	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	6803	jubbly_update_ready_and_extra	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	6804	jubbly_update_walk	quests/quest_recipefordisaster	recipefordisaster.seq	medium	100_jubbly_bird owners
+seq	9042	judgeofyama_death	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	yama stem; chasm script
+seq	8210	kahlith_ready	areas/area_kebos	kebos.seq	medium	kahlith stem; kebos owners
+seq	8212	kahlith_ready_stick	areas/area_kebos	kebos.seq	medium	kahlith stem; kebos owners
+seq	8211	kahlith_walk	areas/area_kebos	kebos.seq	medium	kahlith stem; kebos owners
+seq	8213	kahlith_walk_stick	areas/area_kebos	kebos.seq	medium	kahlith stem; kebos owners
+seq	1185	kalphite_attack_claws	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1184	kalphite_attack_mandibles	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1186	kalphite_block	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1190	kalphite_death	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1174	kalphite_egg_open	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1173	kalphite_glow	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1172	kalphite_lightning	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1178	kalphite_queen_attack_claws	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1171	kalphite_queen_glow	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1170	kalphite_queen_lightning	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1250	kalphite_queen_ranged_attack	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1251	kalphite_ranged_attack	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1183	kalphite_ready	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6228	kalphite_update_death	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6227	kalphite_update_defend	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6233	kalphite_update_flying_queen_death	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6237	kalphite_update_flying_queen_defend	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6269	kalphite_update_flying_queen_emerge_spotanim	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6234	kalphite_update_flying_queen_ranged_attack	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6236	kalphite_update_flying_queen_ready_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6223	kalphite_update_jaws_attack	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6221	kalphite_update_larvae_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6271	kalphite_update_lightening_projectile	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6219	kalphite_update_lord_ready	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6222	kalphite_update_lord_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6239	kalphite_update_queen_ready	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6238	kalphite_update_queen_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6218	kalphite_update_ready	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6220	kalphite_update_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	1189	kalphite_walk	areas/area_kalphite	kalphite.seq	high	kalphite stem; lostcity kalphite
+seq	6274	kaphite_egg_pulsing_wall_update	areas/area_kalphite	kalphite.seq	medium	kalphite chamber egg loc
+seq	7144	kastori_harvester_ready	areas/area_varlamore	varlamore.seq	high	kastori harvester; varlamore owner
+seq	7143	kastori_harvester_walk_f	areas/area_varlamore	varlamore.seq	high	kastori harvester; varlamore owner
+seq	2144	keldagrim_crafting_sapphires_blunt	quests/quest_giantdwarf	giantdwarf.seq	medium	keldagrim machine; quest script
+seq	2145	keldagrim_crafting_sapphires_sharp	quests/quest_giantdwarf	giantdwarf.seq	medium	keldagrim machine; quest script
+seq	2142	keldagrim_fill_machine	quests/quest_giantdwarf	giantdwarf.seq	medium	keldagrim machine; quest script
+seq	2143	keldagrim_ignite_machine	quests/quest_giantdwarf	giantdwarf.seq	medium	keldagrim machine; quest script
+seq	3438	kelp_ripple	stay	-	medium	kelp locs; no home
+seq	4519	keykeeper	minigames/minigame_cerberus	cerberus.seq	medium	keeper of keys owner
+seq	10723	killerwatt_ball_ready_update	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	10724	killerwatt_ball_update_death_01	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	3163	killerwatt_biped_attack	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	3165	killerwatt_biped_block	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	3162	killerwatt_biped_death	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	3160	killerwatt_biped_ready	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	3161	killerwatt_biped_walk	skill_slayer	slayer.seq	medium	killerwatt slayer npcs
+seq	2895	kitten_angel_goes_to_heaven	stay	-	medium	kitten anims; ambiguous owners
+seq	2664	kitten_idle_anim	stay	-	medium	kitten anims; ambiguous owners
+seq	2662	kitten_walk	stay	-	medium	kitten anims; ambiguous owners
+seq	8219	konar_ready	interface_slayer	interface_slayer.seq	medium	konar; slayer interface owner
+seq	8218	konar_walk	interface_slayer	interface_slayer.seq	medium	konar; slayer interface owner
+seq	6924	kr_broken_glass_spotanim	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6915	kr_cam_knights_jail_ready_bedivere	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6914	kr_cam_knights_jail_ready_lancelot	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6912	kr_cam_knights_jail_ready_lucan	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6913	kr_cam_knights_jail_ready_palomedes	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6920	kr_cam_knights_pyramid_climb	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6916	kr_cam_knights_tristram_jailed	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6925	kr_cam_knights_tristram_jailed_tweaked	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6894	kr_court_audience_singles_five	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6893	kr_court_audience_singles_four	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6890	kr_court_audience_singles_one	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6895	kr_court_audience_singles_six	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6892	kr_court_audience_singles_three	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6891	kr_court_audience_singles_two	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6923	kr_human_smashing_glass	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6899	kr_judge_hammering_order	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6898	kr_judge_ready	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6904	kr_jury_nodding_group_a	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6905	kr_jury_nodding_group_b	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6906	kr_jury_nodding_group_c	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6907	kr_jury_nodding_group_d	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6900	kr_jury_ready_group_a	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6901	kr_jury_ready_group_b	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6902	kr_jury_ready_group_c	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6903	kr_jury_ready_group_d	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6908	kr_jury_shaking_group_a	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6909	kr_jury_shaking_group_b	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6910	kr_jury_shaking_group_c	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6911	kr_jury_shaking_group_d	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6918	kr_keep_knight_posing	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6929	kr_keep_le_faye_guard_defend	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6927	kr_keep_le_faye_guard_ready	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6928	kr_keep_le_faye_guard_walk	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6921	kr_king_arthur_reveal	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6896	kr_npc_coshing_player	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6897	kr_player_ko	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6922	kr_player_pulling_statue_arm	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6919	kr_sincalir_family_pacing	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6926	kr_sinclair_family_pacing_male_tweaked	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6917	kr_sleeping_wizard	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	6930	kr_smoke_puff_player	quests/quest_kingsransom	kingsransom.seq	high	kr_ stem; kingsransom locs
+seq	9223	kronis_chains_idle	seasonal	seasonal.seq	medium	league_3 barrier locs
+seq	9224	kronis_chains_idle_typeq	seasonal	seasonal.seq	medium	league_3 barrier locs
+seq	7259	kruk_tortured_ape_deadfall	skill_hunter	hunter.seq	medium	deadfall; hunter script
+seq	7261	kruk_tortured_ape_deadfall_check	skill_hunter	hunter.seq	medium	deadfall; hunter script
+seq	7260	kruk_tortured_ape_deadfall_reverse	skill_hunter	hunter.seq	medium	deadfall; hunter script
+seq	7235	kruk_tortured_ape_idle	quests/quest_monkeymadnessii	monkeymadnessii.seq	medium	mm2_player_gorilla npc owner
+seq	7234	kruk_tortured_ape_walk	quests/quest_monkeymadnessii	monkeymadnessii.seq	medium	mm2_player_gorilla npc owner
+seq	1512	kursk_attack	skill_slayer	slayer.seq	medium	slayer_kursk npcs
+seq	1513	kursk_death	skill_slayer	slayer.seq	medium	slayer_kursk npcs
+seq	1514	kursk_parry	skill_slayer	slayer.seq	medium	slayer_kursk npcs
+seq	1511	kursk_ready	skill_slayer	slayer.seq	medium	slayer_kursk npcs
+seq	1510	kursk_walk	skill_slayer	slayer.seq	medium	slayer_kursk npcs
+seq	2136	ladder_wobble	areas/area_keldagrim	keldagrim.seq	low	keldagrim bookcase loc
+seq	1847	land_light	stay	-	medium	scenery anim; no clear home
+seq	1747	land_light_glow	stay	-	medium	scenery anim; no clear home
+seq	1362	lantern_glow	stay	-	medium	scenery anim; no clear home
+seq	3579	large_globe_rotate	stay	-	medium	scenery anim; no clear home
+seq	13629	large_shipwreck_depleted_idle	sailing	sailing.seq	medium	sailing large shipwreck loc
+seq	13628	large_shipwreck_full_idle	sailing	sailing.seq	medium	sailing large shipwreck loc
+seq	2744	largecrystal_glow	quests/quest_mourningsendparti	mourningsendparti.seq	medium	mourning temple crystal loc
+seq	2599	lava_flow	areas/area_mor_ul_rek	mor_ul_rek.seq	medium	tzhaar lava locs
+seq	2641	lava_forge	areas/area_mor_ul_rek	mor_ul_rek.seq	medium	tzhaar lava locs
+seq	525	lava_ripples	skill_fishing	fishing.seq	high	lava fishing owner
+seq	3943	lava_rock	areas/area_wilderness	wilderness.seq	low	wild_lava_rock locs
+seq	2625	lavabeast_attack	minigames/minigame_fightcave	fightcave.seq	medium	fight cave owners; lavabeast
+seq	2627	lavabeast_death	minigames/minigame_fightcave	fightcave.seq	medium	fight cave owners; lavabeast
+seq	2626	lavabeast_defend	minigames/minigame_fightcave	fightcave.seq	medium	fight cave owners; lavabeast
+seq	2624	lavabeast_ready	minigames/minigame_fightcave	fightcave.seq	medium	fight cave owners; lavabeast
+seq	2623	lavabeast_walk	minigames/minigame_fightcave	fightcave.seq	medium	fight cave owners; lavabeast
+seq	493	lavabubbles	stay	-	medium	scenery anim; mixed owners
+seq	494	lavafire	stay	-	medium	scenery anim; mixed owners
+seq	9207	league03_area_unlock_emote_spotanim	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9256	league3_area_teleport_spotanim	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9227	league3_fog_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9228	league3_rocks01_idle	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9247	league_3_home_teleport_scroll	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9440	league_3_horror_preach_armadyl	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9414	league_3_horror_preach_bandos	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9405	league_3_horror_preach_guthix	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9403	league_3_horror_preach_saradomin	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9404	league_3_horror_preach_zamorak	seasonal	seasonal.seq	high	league stem; seasonal
+seq	9441	league_3_horror_preach_zaros	seasonal	seasonal.seq	high	league stem; seasonal
+seq	10625	league_4_trailblazer_reloaded_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11902	league_5_death_player_01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11900	league_5_death_player_longer01	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11941	league_5_death_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11886	league_5_home_teleport_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11935	league_5_khopesh_ready	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11937	league_5_khopesh_run_f	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11936	league_5_khopesh_walk_f	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11924	league_5_melee_mastery_proj	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11925	league_5_melee_mastery_proj_left	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11926	league_5_melee_mastery_proj_right	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11904	league_5_npc_contact	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11887	league_5_npc_contact_scroll_read	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11905	league_5_npc_contact_spot	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11930	league_5_spear_shield_block	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11927	league_5_spear_shield_ready	seasonal	seasonal.seq	high	league stem; seasonal
+seq	11929	league_5_spear_shield_run	seasonal	seasonal.seq	high	league stem; seasonal

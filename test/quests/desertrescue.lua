@@ -22,7 +22,7 @@
 -- open tiles (reach.py REACH closed-doors, len 119-127).
 --
 -- Content source for every symbol/text/stage number below:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_desertrescue/
+-- OSRS-Content/osrs-content/scripts/quests/quest_desertrescue/osrs243/
 --   scripts/{mercenary_captain,mining_slave,mining_camp_gate,camp_guard,
 --   al_shabim,captain_siad,bedabin_nomad_guard,mine_cart_driver,ana,irena,
 --   quest_desertrescue}.rs2, configs/desertrescue.constant.
@@ -252,7 +252,7 @@ return {
         t.check("talkToCaptain-dead", capDeadR, capDeadD)
         -- Margin: the lowest hitpoints the kill wait sampled at least a
         -- quarter of 99 (25) AND food left (desertminingcaptain: hitpoints 80,
-        -- attack 32, combat_stats.generated.npc).
+        -- attack 32, its record in desertrescue.npc).
         local capLowest = tonumber(string.match(tostring(capDeadD), "lowest hp (%d+)/"))
         local capHpR, capHp = t.skill.read("hitpoints")
         if capHpR == "ok" and type(capHp) == "table" and capHp.level and (capLowest == nil or capHp.level < capLowest) then

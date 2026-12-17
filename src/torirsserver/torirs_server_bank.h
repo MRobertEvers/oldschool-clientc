@@ -38,7 +38,7 @@ struct ToriRSServerItem;
  *
  * Every one of them is the cache's number rather than this server's, so they
  * are named in the content tree and resolved at boot — `torirs_server_ids.h` for the
- * interfaces, components and varbits, `interface_bank/configs/bank.constant`
+ * interfaces, components and varbits, `interface_bank/osrs243/bank.constant`
  * for the quantity modes, `bank.enum` for the tab varbits. What is left below
  * is what content cannot state: how much memory a bank takes and what a pending
  * prompt is going to do with the number when it arrives.
@@ -67,7 +67,7 @@ enum
  * Per-player bank state.
  *
  * The bank's *settings* are not here. They are varbits inside `scope=perm`
- * varps (interface_bank/configs/bank.varp), so the saved varps are their only
+ * varps (interface_bank/osrs243/bank.varp), so the saved varps are their only
  * storage and every read goes back to them (ToriRSServer_BankGetVarbit).
  *
  * This struct used to keep a copy of each — tab sizes, insert mode, quantity

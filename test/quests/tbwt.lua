@@ -33,7 +33,7 @@
 --     river south of Tai Bwo Wannai: the only walk crosses zq_logbalance
 --     2907,3049 / 2909,3049 (raw level 1; reach.py NEEDS-OP at margin 600,
 --     no other route even with the logs removed). One Cross carries the
---     player 2906 <-> 2910 via 2908 (skill_agility/scripts/
+--     player 2906 <-> 2910 via 2908 (skill_agility/osrs243/
 --     shortcuts_karamja_river.rs2 [oploc1,zq_logbalance]); a slip
 --     (stat_random(agility,90,250)) washes the player out on the FAR bank
 --     (2909,3059 going east, 2903,3057 going west), so cross_log() walks

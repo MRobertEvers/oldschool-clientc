@@ -11,9 +11,9 @@
 # catalog .c to a link line next to torirs_maped.c.
 
 # The catalog over the real content tree, READ ONLY, through the API: the index
-# build time, every name in every pack/<rev>/<t>.pack, configs/osrs243/all.<type>.compack
+# build time, every name in every pack/<rev>/<t>.pack, pack/osrs243/<type>.pack
 # and interfaces/<name>.compack found by exact search (every name of every
-# pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad gives it), the square atlas against maps/ and the lanes. Then a small tree
+# pack/<rev>/<ns>.pack with the id RSCache_NameIdsLoad gives it), the square atlas against maps/ and the sessions. Then a small tree
 # written under $(OBJ_DIR)/tmp/catalog through the embedded server: query
 # paging and filters, record provenance, the atlas and its broadcast after
 # DOC_CREATE and Save, and the mtime refresh.
@@ -23,7 +23,7 @@ test-catalog:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		torirsmaped/test/catalog_test.c -lm $(MAPED_TEST_LDFLAGS)
@@ -32,6 +32,30 @@ test-catalog:
 	./$(OBJ_DIR)/catalog_test $(EDITOR_CONTENT_DIR) $(OBJ_DIR)/tmp/catalog
 
 EDITOR_TREE_TESTS += test-catalog
+
+# The catalog's saved index (torirsmaped/torirs_maped_catalog.h, "The saved
+# index"): over a small tree written under $(OBJ_DIR)/tmp/catalog_persist, a
+# saved index loads and serves before its validation, and an edited, a new
+# and a deleted file, a renamed record and a racy same-size same-mtime edit
+# made between two starts each end equal to a fresh build (canonical dumps);
+# a truncated or damaged file, another schema and another tree are refused;
+# the editor server started twice answers at once and shows another
+# program's edit once validated. Then the real tree's round trip, timed.
+.PHONY: test-catalog-persist
+test-catalog-persist:
+	mkdir -p $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_persist_test $(TORIMEM_SRCS) \
+		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
+		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
+		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
+		torirsmaped/test/catalog_persist_test.c -lm $(MAPED_TEST_LDFLAGS)
+	rm -rf $(OBJ_DIR)/tmp/catalog_persist
+	mkdir -p $(OBJ_DIR)/tmp/catalog_persist
+	./$(OBJ_DIR)/catalog_persist_test $(OBJ_DIR)/tmp/catalog_persist $(EDITOR_CONTENT_DIR)
+
+EDITOR_TREE_TESTS += test-catalog-persist
 
 # The catalog's work bounds (docs/MAPED_STATUS.md "Catalog performance"):
 # over a synthetic 60,000-loc tree written under $(OBJ_DIR)/tmp/catalog_perf,
@@ -46,7 +70,7 @@ test-catalog-perf:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_perf_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		editor/test/editor_catalog_perf_test.c $(MAPED_TEST_LDFLAGS)
@@ -66,7 +90,7 @@ test-catalog-finder:
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/catalog_finder_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
-		editor/editor_host_local.c editor/editor_host_remote.c editor/editor_doc.c \
+		editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c editor/editor_doc.c \
 		editor/editor_cmd.c editor/editor_spawn.c editor/editor_jm2.c \
 		$(filter-out torirsmaped/%,$(MAPED_SERVER_SRCS)) \
 		torirsmaped/test/catalog_finder_test.c $(MAPED_TEST_LDFLAGS)

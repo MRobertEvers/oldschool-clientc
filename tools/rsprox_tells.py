@@ -40,15 +40,15 @@ PLAYER_LINE = re.compile(r"^\s{8}\[(\w+)\] player=\(index=(\d+), name=([^,]*), c
 TOP = re.compile(r"^\s{4}\[(\w+)\] ?(.*)$")
 SUB = re.compile(r"^\s{12}\[(\w+)\] ?(.*)$")
 COORD = re.compile(r"coord=\((\d+), (\d+), (\d+)\)")
-NAMESPACES = {"seq": "all.seq.compack", "spotanim": "all.spotanim.compack", "npc": "all.npc.compack",
-              "loc": "all.loc.compack", "varbit": "all.varbit.compack"}
+NAMESPACES = {"seq": "seq.pack", "spotanim": "spotanim.pack", "npc": "npc.pack",
+              "loc": "loc.pack", "varbit": "varbit.pack"}
 
 
 def load_names():
     names = {}
     for space, file in NAMESPACES.items():
         table = {}
-        path = os.path.join(CONTENT, "configs", file)
+        path = os.path.join(CONTENT, "pack", "osrs243", file)
         if os.path.isfile(path):
             with open(path, "r", encoding="latin-1") as handle:
                 for line in handle:

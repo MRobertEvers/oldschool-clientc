@@ -133,14 +133,14 @@ systems.
 
 | Path / subsystem | Present responsibility | Audit result |
 | --- | --- | --- |
-| `quest_ghostsahoy/configs/ghostsahoy.constant` | Aliases, actors, items, locs, coordinates, text constants | Rich coverage, but middle-state and several substate aliases encode noncanonical meanings |
-| `quest_ghostsahoy/scripts/ahoy_hub.rs2` | Start/Necrovarus/Crone route, barrier, nettles/tea, petition, temple | Contains the state-2 deadlock, broken barrier, collapsed tea, off-by-one petition, and unsafe Crone ownership |
-| `quest_ghostsahoy/scripts/ahoy_book.rs2` | Model ship, chest key, scraps, lobster, captain, island/book | Ship puzzle and traversal are absent; NPC ownership and return travel are unsafe |
-| `quest_ghostsahoy/scripts/ahoy_manual.rs2` | Ak-Haranu, Robin, signed bow, manual | Rune-Draw is a deterministic narration; no coin transaction or recovery |
-| `quest_ghostsahoy/scripts/ahoy_robes.rs2` | Bedsheet, Gravingas, signatures, door, coffin/robes | Capacity loss, nine-signature completion, no randomness, and weak duplicate/recovery rules |
-| `quest_ghostsahoy/scripts/ahoy_shared.rs2` | Requirements, journal, completion, debug/admin adapters | Wrong start gate, non-atomic reward, unusable ectophial, coarse journal, and route-skipping debug |
+| `quest_ghostsahoy/osrs243/ghostsahoy.constant` | Aliases, actors, items, locs, coordinates, text constants | Rich coverage, but middle-state and several substate aliases encode noncanonical meanings |
+| `quest_ghostsahoy/osrs243/ahoy_hub.rs2` | Start/Necrovarus/Crone route, barrier, nettles/tea, petition, temple | Contains the state-2 deadlock, broken barrier, collapsed tea, off-by-one petition, and unsafe Crone ownership |
+| `quest_ghostsahoy/osrs243/ahoy_book.rs2` | Model ship, chest key, scraps, lobster, captain, island/book | Ship puzzle and traversal are absent; NPC ownership and return travel are unsafe |
+| `quest_ghostsahoy/osrs243/ahoy_manual.rs2` | Ak-Haranu, Robin, signed bow, manual | Rune-Draw is a deterministic narration; no coin transaction or recovery |
+| `quest_ghostsahoy/osrs243/ahoy_robes.rs2` | Bedsheet, Gravingas, signatures, door, coffin/robes | Capacity loss, nine-signature completion, no randomness, and weak duplicate/recovery rules |
+| `quest_ghostsahoy/osrs243/ahoy_shared.rs2` | Requirements, journal, completion, debug/admin adapters | Wrong start gate, non-atomic reward, unusable ectophial, coarse journal, and route-skipping debug |
 | Ectofuntus scripts | Bone grinding, slime worship, disciple payout | Worship credit is redeemed one token per worship instead of five; stack-space logic truncates payouts and no 1,000-token cap is enforced |
-| `quest_animalmagnetism/scripts/anma_farm.rs2` | Shared Old Crone topic hub | Ghosts Ahoy's broad state-3–6 interception blocks Animal Magnetism dialogue during overlapping progress |
+| `quest_animalmagnetism/osrs243/anma_farm.rs2` | Shared Old Crone topic hub | Ghosts Ahoy's broad state-3–6 interception blocks Animal Magnetism dialogue during overlapping progress |
 | generic spade/cooking hooks | Dragontooth dig and bucket-milk combination | Additive extension points exist; coverage is incomplete and quest state/ordering needs exact tests |
 | charter travel | Port Phasmatys routes and bedsheet refusal | Port route exists; refusal checks inventory sheet forms and may be bypassed by wearing one |
 | quest journal dispatcher | Calls `~ahoy_journal` | Correct registration; guidance follows the wrong middle-state model |
@@ -605,7 +605,7 @@ accept assertion. Selftest printed
 `PASS ghostsahoy boss=giant_lobster CHEAT-SKIP`. Production Attack does not
 silently complete.
 
-Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_ghostsahoy/scenes/`, 14 unique MD5s):
+Gate D BMPs (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_ghostsahoy/scenes/`, 14 unique MD5s):
 
 - `01_talk_velorina.png`
 - `02_choice_accept.png`
@@ -664,4 +664,4 @@ Leftovers (disclosed, not faked; refreshed 2026-09-27 against the tree):
   when no stack is held yet. At 200 unclaimed worships (1,000 tokens) the
   Ectofuntus refuses with "There isn't room to put any more in." and consumes
   nothing. Source: OSRS wiki Ectofuntus and Ecto-token (pinned oldid 15185729).
-  The change is in `skill_prayer/scripts/ectofuntus.rs2`.
+  The change is in `skill_prayer/osrs243/ectofuntus.rs2`.

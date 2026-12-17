@@ -2,7 +2,7 @@
 #define TORIRS_SAILING_SETTINGS_H
 
 /* Revision-239 native All Settings row470 / struct6372 / enum244. */
-#define SAILING_CARGO_PRIVACY_VARBIT 19614
+#define SAILING_CARGO_PRIVACY_VARBIT 19614 /* engine-id varbit varbit_settings_cargo_hold_privacy */
 #define SAILING_CARGO_PRIVACY_SCRIPT 8830
 #define SAILING_CARGO_PRIVACY_SETTING 470
 #define SAILING_CARGO_PRIVACY_NAVIGATORS 0

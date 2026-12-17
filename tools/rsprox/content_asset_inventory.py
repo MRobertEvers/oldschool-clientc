@@ -16,7 +16,7 @@ For every config type it lists the cache symbols whose NAME matches one of the
 regexes, and for each whether any file under the scripts tree mentions it:
 
     USED    the symbol appears in a .rs2 / .npc / .loc / .obj / .spawn / .varp /
-            .varbit / .constant / .enum / .dbrow file under --scripts
+            .varbit / .constant / .enum / .dbrow file the worlds' lists name
     PLACED  a loc no script names but the map places (static scenery: fine,
             unless it is a multiloc carrier, below)
     CACHE   another cache config names it (an npc's readyanim, a spotanim's
@@ -48,20 +48,21 @@ REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.join(REPO, "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 # type -> the names file (id=name per line)
 SOURCES = {
-    "npc": "configs/osrs243/all.npc.compack",
-    "loc": "configs/osrs243/all.loc.compack",
-    "obj": "configs/osrs243/all.obj.compack",
-    "seq": "configs/osrs243/all.seq.compack",
-    "spotanim": "configs/osrs243/all.spotanim.compack",
-    "varbit": "configs/osrs243/all.varbit.compack",
-    "varp": "configs/osrs243/all.varp.compack",
-    "enum": "configs/osrs243/all.enum.compack",
-    "struct": "configs/osrs243/all.struct.compack",
-    "dbrow": "configs/osrs243/all.dbrow.compack",
-    "inv": "configs/osrs243/all.inv.compack",
+    "npc": "pack/osrs243/npc.pack",
+    "loc": "pack/osrs243/loc.pack",
+    "obj": "pack/osrs243/obj.pack",
+    "seq": "pack/osrs243/seq.pack",
+    "spotanim": "pack/osrs243/spotanim.pack",
+    "varbit": "pack/osrs243/varbit.pack",
+    "varp": "pack/osrs243/varp.pack",
+    "enum": "pack/osrs243/enum.pack",
+    "struct": "pack/osrs243/struct.pack",
+    "dbrow": "pack/osrs243/dbrow.pack",
+    "inv": "pack/osrs243/inv.pack",
 }
 # type -> the tree's pack file (pack/<rev>/: tools/name_ids.py tree_pack)
 PACK_SOURCES = {
@@ -83,38 +84,47 @@ def read_names(path):
     return out
 
 
-def scan_scripts(root):
-    """Every identifier token in the content's own files, and every var written."""
-    tokens = collections.Counter()
-    written = set()
+def content_files(content):
+    """The files the tree's worlds' lists name (tools/world_lists.py) that can
+    mention a symbol."""
+    return [os.path.join(content, p) for p in world_lists.files(content, None, REFERENCE_EXT)]
+
+
+def walked_files(root):
+    """Every such file under a folder (--scripts: another checkout)."""
+    out = []
     for dirpath, _dirs, files in os.walk(root):
         if os.sep + "build" in dirpath:
             continue
-        for name in files:
-            if not name.endswith(REFERENCE_EXT):
-                continue
-            path = os.path.join(dirpath, name)
-            if ".generated." in name or "_explicit" in path:
-                # generated blocks name every symbol; they are not content using it
-                continue
-            with open(path, encoding="utf-8", errors="replace") as handle:
-                text = handle.read()
-            for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
-                tokens[tok] += 1
-            for var in re.findall(r"%([A-Za-z0-9_]+)\s*=(?!=)", text):
-                written.add(var)
+        out += [os.path.join(dirpath, n) for n in files if n.endswith(REFERENCE_EXT)]
+    return out
+
+
+def scan_scripts(paths):
+    """Every identifier token in the content's own files, and every var written."""
+    tokens = collections.Counter()
+    written = set()
+    for path in paths:
+        if ".generated." in os.path.basename(path):
+            # generated blocks name every symbol; they are not content using it
+            continue
+        with open(path, encoding="utf-8", errors="replace") as handle:
+            text = handle.read()
+        for tok in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", text):
+            tokens[tok] += 1
+        for var in re.findall(r"%([A-Za-z0-9_]+)\s*=(?!=)", text):
+            written.add(var)
     return tokens, written
 
 
 def cache_tokens(content):
-    """Identifiers the cache's own config dumps use as VALUES (key=value)."""
+    """Identifiers the records use as VALUES (key=value): every record of these
+    kinds osrs243's lists name (each whole in its home, docs/ORGANIZE.md)."""
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
     tokens = collections.Counter()
-    for rel in ("configs/osrs243/all.npc", "configs/osrs243/all.loc", "configs/osrs243/all.obj", "configs/osrs243/all.spotanim",
-                "configs/osrs243/all.seq", "configs/osrs243/all.idk"):
-        path = os.path.join(content, rel)
-        if not os.path.exists(path):
-            continue
-        with open(path, encoding="utf-8", errors="replace") as handle:
+    for kind in ("npc", "loc", "obj", "spotanim", "seq", "idk"):
+        with home_blocks.revision_stream(content, "osrs243", kind) as handle:
             for line in handle:
                 _key, sep, value = line.partition("=")
                 if sep:
@@ -141,11 +151,16 @@ def placed_loc_ids(maps_dir, wanted):
     return placed
 
 
-def carriers(config_path, names):
+def carriers(config_paths, names):
     """symbol -> (switch var, forms) for multiloc / multinpc carriers among `names`."""
     out = {}
-    if not os.path.exists(config_path):
-        return out
+    for config_path in config_paths:
+        out.update(carriers_of(config_path, names))
+    return out
+
+
+def carriers_of(config_path, names):
+    out = {}
     current = None
     var = None
     forms = []
@@ -173,12 +188,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--names", action="append", required=True, help="regex on the cache symbol (repeatable)")
     ap.add_argument("--content", default=CONTENT)
-    ap.add_argument("--scripts", default=None, help="default <content>/server/scripts")
+    ap.add_argument("--scripts", default=None,
+                    help="a folder to read instead of the files the worlds' lists name")
     ap.add_argument("--unused", action="store_true", help="print only UNUSED rows and unwritten switches")
     args = ap.parse_args()
     pattern = re.compile("|".join("(?:%s)" % n for n in args.names), re.I)
-    scripts = args.scripts or os.path.join(args.content, "server", "scripts")
-    tokens, written = scan_scripts(scripts)
+    files = walked_files(args.scripts) if args.scripts else content_files(args.content)
+    tokens, written = scan_scripts(files)
     in_cache = cache_tokens(args.content)
 
     matched = {}
@@ -215,9 +231,10 @@ def main():
             print("\n".join(lines))
 
     unwritten = 0
-    for kind, conf in (("loc", "configs/osrs243/all.loc"), ("npc", "configs/osrs243/all.npc")):
+    for kind in ("loc", "npc"):
         names = {n for _, n in matched.get(kind, [])}
-        for symbol, (var, forms) in sorted(carriers(os.path.join(args.content, conf), names).items()):
+        confs = [os.path.join(args.content, p) for p in world_lists.listed(args.content, "osrs243", kind)]
+        for symbol, (var, forms) in sorted(carriers(confs, names).items()):
             ok = var in written
             if not ok:
                 unwritten += 1

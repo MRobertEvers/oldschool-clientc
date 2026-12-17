@@ -79,7 +79,7 @@ enum Editor_Tool
     EDITOR_TOOL_LOC_ROTATE,
     /** Delete the loc (or spawn) under the click. */
     EDITOR_TOOL_LOC_DELETE,
-    /** Put the lane's play account on the clicked tile (the Accounts panel:
+    /** Put the session's play account on the clicked tile (the Accounts panel:
      *  ::tele online, the save offline; editor/accounts/accounts_panel.h). */
     EDITOR_TOOL_PLACE_PLAYER,
     /** Drag a path: the palette's overlay along the drag, its edges shaped to
@@ -406,8 +406,10 @@ struct EditorUiHooks
         void* user, int is_overlay, int id, uint32_t rgb, int texture, int blend_rgb, int hide_underlay, int rebake);
     /** Close the editor's chrome (File > Close, after the save guard). */
     void (*close_editor)(void* user);
-    /** Bake the cache (File > Bake). */
-    void (*bake)(void* user);
+    /** End this session and start the editor on revconfig `name` (File >
+     *  Open revconfig, after the save guard). NULL in a window that cannot
+     *  start another session (a headless harness, a viewer). */
+    void (*open_revconfig)(void* user, const char* name);
     /** The window's view of the world, for the picker's own frame: SW square
      *  and size in squares. 0 when the window has no world. */
     int (*view_window)(void* user, int* out_map_x, int* out_map_z, int* out_w, int* out_h);
@@ -426,6 +428,7 @@ struct EditorUiHooks
  */
 struct ToriRS_Location;
 struct EditorViewCamera;
+struct EditorCollInspect;
 struct Editor_CamEye;
 
 /** The area id worldmap_area answers for "*": every area at once, on the
@@ -449,6 +452,17 @@ struct EditorUiMapIcon
     int h;
     int text_size;
     char label[EDITOR_UI_MAP_LABEL_MAX];
+};
+
+/** One picture of the Minimap view (EditorUiAppServices minimap_blocks):
+ *  the 64 x 64 tiles from ABSOLUTE (tile_x0, tile_z0) north-east, row r of
+ *  the picture tile z0 + 63 - r / 4. `version` bumps when its pixels do. */
+struct EditorUiMinimapBlock
+{
+    int tile_x0;
+    int tile_z0;
+    int scene_id;
+    uint32_t version;
 };
 
 struct EditorUiAppServices
@@ -517,6 +531,9 @@ struct EditorUiAppServices
     /** Zoom it by a pinch's ratio, 65536 = 1 (> 1 closer). NULL member:
      *  nothing happens. */
     void (*preview_zoom)(void* user_data, int ratio_q16);
+    /** Slide the model across the well by (dx, dy) well px (Shift+middle-
+     *  drag). NULL member: nothing happens. */
+    void (*preview_pan)(void* user_data, int dx, int dy);
     /** 1 while the world is busy: a load in flight, or a square open still
      *  pending. NULL member: never busy. */
     int (*world_busy)(void* user_data);
@@ -652,6 +669,44 @@ struct EditorUiAppServices
      *  open, 0 blocked, -1 when either tile is outside the loaded scene.
      *  NULL member: -1. The NPC editor walks a patrol's legs with it. */
     int (*can_step)(void* user_data, int x, int z, int dx, int dz, int level, int size);
+
+    /* The Minimap view (editor/panels/edpanel_minimap.c over
+     * app/app_editor_minimap.c): the client's own minimap bake of the loaded
+     * window, without a player. */
+    /** The window's minimap at `level`, one EDITOR_MINIMAP_BLOCK_PX square
+     *  picture per 64-tile block, with the collision layers of `layers`
+     *  (EDITOR_VIEW_STATE_LAYER_*; COLLISION the master) drawn into it:
+     *  rebaked when the window or level changed, the dirty tiles redrawn
+     *  after an edit. Up to `capacity` blocks into `out`; 0 when the window
+     *  has no world. `*out_base_x/z` the window's SW tile, `*out_size` its
+     *  side. NULL member: the panel says there is no map. */
+    int (*minimap_blocks)(
+        void* user_data,
+        int level,
+        uint32_t layers,
+        struct EditorUiMinimapBlock* out,
+        int capacity,
+        int* out_base_x,
+        int* out_base_z,
+        int* out_size);
+    /** Map element `element`'s icon (a loc type's mapfunction=) as a scene
+     *  sprite: its id and size; 0 while it loads (asked for), -1 when it has
+     *  none. NULL member: icons draw as a dot. */
+    int (*mapelement_icon)(void* user_data, int element, int* out_w, int* out_h);
+
+    /* The Tile panel (editor/panels/edpanel_tile.c over the collision
+     * inspector in app/app_mapeditor_overlay.c). */
+    /** "Why is this tile blocked" for the selected tile, else the one under
+     *  the World view's pointer, on the active level: 1 with `*out` and the
+     *  tile in *out_x/z/level; 0 when there is no such tile. NULL member:
+     *  the panel says there is no world. */
+    int (*tile_inspect)(void* user_data, int* out_x, int* out_z, int* out_level, struct EditorCollInspect* out);
+    /** The same for a given tile. */
+    int (*tile_inspect_at)(void* user_data, int x, int z, int level, struct EditorCollInspect* out);
+    /** An inspector action (0 toggle Block, 1 select contributor `index`, 2
+     *  open its record) on (x, z, level); 1 done, with a sentence. */
+    int (*tile_action)(void* user_data, int action, int x, int z, int level, int index, char* message,
+        size_t message_size);
 };
 
 /* ---- panels ---------------------------------------------------------------- */
@@ -829,6 +884,9 @@ enum EditorUi_Guarded
     /** Open a working set (the Square map's Open squares) in place of the
      *  current set. */
     EDITOR_UI_GUARD_OPEN_SET,
+    /** Swap the session to another revconfig (File > Open revconfig,
+     *  edpanel_revconfig.c): this session ends with the window. */
+    EDITOR_UI_GUARD_OPEN_REVCONFIG,
 };
 
 struct EditorUiGuard
@@ -845,48 +903,46 @@ struct EditorUiGuard
     /** OPEN_SET: the squares. */
     int set_count;
     struct EditorUiSquareRef set[EDITOR_UI_OPEN_SET_MAX];
+    /** OPEN_REVCONFIG: the revconfig to open. */
+    char revconfig[64];
 };
 
 /**
- * The editor lane this window's server serves (torirsmaped/
- * torirs_maped_lanes.h), as the Lanes module last heard it (workbench 6.5):
- * FACT_LANE_INFO, then a FACT_LANE_COUNT every EDITOR_UI_LANE_COUNT_MS and
- * after every save, publish and discard (the server answers it from its
- * count cache: no walk of the mirror unless a write came since). The status
- * bar's lane chip reads it
- * ("working | 3 changed", Editor_Lanes_ChipText); the Scenes panel saves its
- * name into a scene and compares a scene's lane with it.
+ * The revconfig this window's editor server serves, as the server said it
+ * (FACT_WORLD, editor_host.h Editor_HostMapEdWorld): filed once the
+ * connection has it by Editor_UiTick. The status bar's revconfig chip reads
+ * it ("torirs on osrs243"); the panels that open, reveal or copy a file's
+ * path take `content` as the tree's root. Saves go straight to that tree:
+ * there is no copy of it to hand a file out of.
  */
-#define EDITOR_UI_LANE_NAME_MAX 48
-#define EDITOR_UI_LANE_COUNT_MS 15000
+#define EDITOR_UI_REVCONFIG_NAME_MAX 64
 
-/** A lane's content root (TORIRSMAPED_LANE_PATH). */
-#define EDITOR_UI_LANE_CONTENT_MAX 1024
+/** A content root as the server spells it. */
+#define EDITOR_UI_REVCONFIG_CONTENT_MAX 1024
 
-struct EditorUiLane
+struct EditorUiRevconfig
 {
-    /** FACT_LANE_INFO (or a FACT_LANE_COUNT) heard. */
+    /** FACT_WORLD heard. */
     int known;
-    char name[EDITOR_UI_LANE_NAME_MAX];
-    int is_main;
+    /** The pack revconfig's name ("torirs", "osrs243"); "" for a server
+     *  that serves the tree with no revconfig. */
+    char name[EDITOR_UI_REVCONFIG_NAME_MAX];
+    /** The tree's revision ("osrs243"). */
+    char rev[EDITOR_UI_REVCONFIG_NAME_MAX];
+    /** The server can save (FACT_HELLO). */
     int writable;
-    /** The change count against the base: modified + added + deleted. */
-    int changes_known;
-    int changes;
-    /** The lane build/lanes/lane.ini names for the next boot ("" none):
-     *  a Switch this server could not make while it runs. */
-    char next_boot[EDITOR_UI_LANE_NAME_MAX];
-    /** lane.ini names THIS lane: every launch opens it, whatever the
-     *  manifest asks (a Switch or Scratch lane made earlier). */
-    int pinned;
-    /** The lane the boot asked for before lane.ini had its say (the
-     *  manifest's lane= / --lane; "" from a server that does not say). */
-    char asked[EDITOR_UI_LANE_NAME_MAX];
-    /** The content tree the lane's server serves, as it spells it
-     *  (FACT_LANE_INFO): build/lanes/<name>/content, or the tree itself on
-     *  main. Where a file the panels show, open or reveal is on disk -- the
-     *  manifest's content_dir is the BASE of a lane, never the lane. */
-    char content[EDITOR_UI_LANE_CONTENT_MAX];
+    /** The session was opened read-only (FACT_WORLD's session fields; 0
+     *  from a server with no session). */
+    int read_only;
+    /** The session's folder and its game server's ports and debugger (0 and
+     *  "" from a server with no session). */
+    char session_dir[EDITOR_UI_REVCONFIG_CONTENT_MAX];
+    int game_port;
+    int debug_port;
+    char debug_token[72];
+    /** The content tree the server serves: where a file the panels show,
+     *  open or reveal is on disk. */
+    char content[EDITOR_UI_REVCONFIG_CONTENT_MAX];
     /** Moves whenever any field above does. */
     uint32_t serial;
 };
@@ -960,8 +1016,75 @@ struct EditorUi
 
     /** The pending action the save guard is asking about. */
     struct EditorUiGuard guard;
-    /** The lane, for every module (the Lanes module fills it). */
-    struct EditorUiLane lane;
+    /** A Save all in flight (edp_save_all): what runs when its answer
+     *  lands (edp_save_all_tick). */
+    struct
+    {
+        int running;
+        void (*done)(struct EditorUi* ui, int saved);
+    } save;
+    /** Edits the editor server has not answered (edp_edits_tick): 1 once the
+     *  status line said the window is waiting, so it says it once per wait,
+     *  and how many were pending then. */
+    struct
+    {
+        int said;
+        int count;
+        /** The documents-loading line last said (Editor_OpensProgress). */
+        int loading_done;
+        int loading_total;
+        /** A document an action needed and found still on its way. */
+        char opening[96];
+        /** The action running now (a widget's activation, a hotkey action's
+         *  run), each + 1 (0 none): what edp_ensure_doc remembers when the
+         *  document it needs is still on its way. */
+        int activating_widget_plus1;
+        int running_action_plus1;
+        /** The one action waiting for its document (a newer one replaces
+         *  it): it RUNS again when the document arrives (edp_edits_tick). */
+        int deferred_widget_plus1;
+        int deferred_action_plus1;
+        int deferred_kind;
+        char deferred_key[96];
+        /** Or the catalog answer it waits for (edp_ask_record /
+         *  edp_ask_query): deferred_ask 1 a record, 2 a query page, 3 this window's edits
+         *  answered (edp_ensure_settled), 0 none. */
+        int deferred_ask;
+        uint32_t deferred_ask_kind;
+        int32_t deferred_ask_id;
+        uint32_t deferred_ask_flags;
+        uint32_t deferred_ask_page;
+        uint32_t deferred_ask_page_size;
+        char deferred_ask_text[160];
+        /** Runs a hotkey action again (set by Editor_HotkeyRun: this file's
+         *  readers link without the hotkeys module). */
+        int (*action_runner)(struct EditorUi* ui, int action);
+        /** The runner of the action that is waiting (action_runner when it
+         *  was remembered): an App-bound hotkey action (app_editor_hotkeys.c)
+         *  runs again through its own runner, not the editor's. */
+        int (*deferred_runner)(struct EditorUi* ui, int action);
+    } edits_wait;
+    /** The revconfig the server serves, for every module (Editor_UiTick
+     *  files it from FACT_WORLD). */
+    struct EditorUiRevconfig revconfig;
+    /** Files changed outside the editor (FACT_CATALOG_CHANGED, Editor_UiTick):
+     *  `serial` moves once per batch taken, and a panel that keeps answers it
+     *  asked (the Catalog list, the Record panel, the Triggers panel's Links
+     *  rows) asks again when it moved. `conflicts`: the documents that
+     *  changed on disk while they hold unsaved edits here, kept until each is
+     *  reloaded or kept (Editor_UiOutsideResolve). */
+    struct
+    {
+        uint32_t serial;
+        int watch_asked;
+        int focused;
+        double focus_checked_ms;
+        struct EditorHost_OutsideDoc* conflicts;
+        int conflict_count;
+        /** Per batch: when it was taken (ms), for the agent's `editor`. */
+        double taken_ms;
+        char said[256];
+    } outside;
     /** Serial of the last TORIRSMAPED_STATE_OPEN_SQUARE this window asked. */
     uint32_t open_square_serial;
 
@@ -1373,7 +1496,7 @@ int
 Editor_UiDockBack(struct EditorUi* ui);
 
 /** Whether a window popped out to show module `module` alone holds a world:
- *  "world" and "preview" draw one; every other panel loads none
+ *  "world", "preview" and "minimap" draw one; every other panel loads none
  *  (app_editor_view.c skips the world load around its camera). */
 int
 Editor_UiModuleNeedsWorld(const char* module);
@@ -1514,6 +1637,25 @@ Editor_UiSetVisible(
  */
 void
 Editor_UiTick(struct EditorUi* ui);
+
+/** The document (kind, key) changed on disk while it holds unsaved edits
+ *  here: the file's side (NULL when it did not). */
+const struct EditorHost_OutsideDoc*
+Editor_UiOutsideConflict(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** Settle a conflict: `reload` 1 makes the document what the file holds now
+ *  -- one edit of this window's, one History row, so Undo brings the
+ *  unsaved edits back -- and 0 keeps the edits (Save writes them over the
+ *  file). 0 when there is no such conflict or the edit was refused. */
+int
+Editor_UiOutsideResolve(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key,
+    int reload);
 
 struct LibToriRS_Gesture;
 

@@ -102,6 +102,12 @@ struct Builder_Services
     /** Save one document on the authority: 1 written, 0 nothing to save,
      *  -1 refused. May be NULL (Save then says it is unavailable). */
     int (*save)(void* user_data, enum Editor_DocKind kind, const char* key);
+    /** Ask for document (kind, key) without waiting: 1 in the mirror, 0 on
+     *  its way (the action that asked runs again when it is in), -1 it
+     *  cannot be opened (a file not there yet reads as empty). Open asks
+     *  this for what it reads before `submit.current`, which would wait.
+     *  May be NULL (`current` then opens what it reads). */
+    int (*ensure)(void* user_data, enum Editor_DocKind kind, const char* key);
     /** The record `name` (or, with name "", `id`) of a loc / npc. Returns
      *  1 and fills `out` when found. May be NULL. */
     int (*record)(
@@ -140,7 +146,7 @@ struct Builder_Services
      *  pick (an npc), the selected loc (a loc) -- into `out`. 0 when
      *  nothing is selected. May be NULL (the button then says so). */
     int (*selection)(void* user_data, enum Builder_Subject subject, char* out, size_t out_size);
-    /** "Open in editor": `rel_path` under server/scripts at `line` in the
+    /** "Open in editor": `rel_path` (from the content root) at `line` in the
      *  external editor (the Triggers panel's TORIRS_EDITOR_OPEN_CMD). 1 when
      *  it opened. May be NULL. */
     int (*open_file)(void* user_data, const char* rel_path, int line);
@@ -155,7 +161,7 @@ struct Builder_Services
      *  write target, one undo step named `what`. Commands taken, 0 nothing
      *  changed, -1 refused. */
     int (*movement_set)(void* user_data, const char* npc, const char* key, const char* value, const char* what);
-    /** Replace `npc`'s route and pin its ledger (Editor_NpcDocSetRoute),
+    /** Replace `npc`'s route in its record (Editor_NpcDocSetRoute),
      *  one undo step named `what`. Commands taken, 0 nothing, -1 refused. */
     int (*route_set)(void* user_data, const char* npc, const struct Editor_NpcWaypoint* waypoints, int count,
         enum Editor_NpcMode mode, const char* what);

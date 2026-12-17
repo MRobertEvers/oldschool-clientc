@@ -3,7 +3,7 @@
 
 The byte codecs have their own C round-trip suite. This test holds the port's
 cross-file contract: the rev-727 source inventory -> the world's loc records and
-pins (configs/torirs_extras) -> its jl2 (maps/torirs_extras), plus its floor
+pins (its lists' rs2012.loc) -> its jl2 (maps/torirs_extras), plus its floor
 records, its maps index pack (pack/torirs_extras/5_maps.pack) and preservation
 of OSRS auxiliary members on the three identity squares that already exist in
 the base tree.
@@ -47,7 +47,7 @@ SQUARES = (
     "40_90",
 )
 BASE_EXTRA_SQUARES = {"39_90", "39_91", "40_90"}
-# The world's floor pins (configs/torirs_extras/{underlay,overlay}.names); a
+# The world's floor pins (pack/torirs_extras/{underlay,overlay}.pack); a
 # .jm2 writes a floor as its id + 1.
 UNDERLAY_BASE = 1100
 OVERLAY_BASE = 1000
@@ -147,7 +147,6 @@ SCRIPT_PLACED_FLOOR_STATES = {
 # Every one of the six is 12x18 at rev 727; §16 of LARGE_LOCS_PAINTER.md has the
 # per-model overhang that decides which of them also needs the length.
 FLOOR_STATE_SOURCE_SIZE = (12, 18)
-QBD_SCRIPTS = Path("server/scripts/torirs_extras/rs2012_qbd")
 
 
 def read_inventory(
@@ -214,7 +213,7 @@ def loc_token(token: str, pins: dict[str, int], by_id: dict[int, str]) -> str:
     if token.isdigit():
         assert int(token) in by_id, f"loc {token} is no pinned loc of the world"
         return by_id[int(token)]
-    assert token in pins, f"loc {token} is not pinned in the world's loc.names"
+    assert token in pins, f"loc {token} is not pinned in the world's loc.pack"
     return token
 
 
@@ -268,7 +267,6 @@ def main() -> int:
 
     repo = args.repo.resolve()
     tree = world.content()
-    configs = world.configs(tree)
     maps = world.assets(tree, "maps")
     inventory_path = args.inventory or repo / "build/rs2012_map_inventory.tsv"
     square_counts, square_metadata, source_locs, underlays, overlays, placements = read_inventory(inventory_path)
@@ -278,7 +276,7 @@ def main() -> int:
         assert links <= set(placements[square]), f"Grotworm route link drifted in {square}"
 
     # Every source loc is a world record, pinned: rs2012_loc_<source id>.
-    loc_cfg = config_fields(configs / "rs2012.loc")
+    loc_cfg = config_fields(world.file(tree, "rs2012.loc"))
     pins = world.pinned(tree, "loc")
     by_id = {ident: name for name, ident in pins.items()}
     missing = sorted(l for l in source_locs if f"rs2012_loc_{l}" not in loc_cfg)
@@ -391,11 +389,11 @@ def main() -> int:
         match.group(1): int(match.group(2))
         for match in re.finditer(
             r"^\^(\w+)\s*=\s*(-?\d+)$",
-            (tree / QBD_SCRIPTS / "configs/rs2012_qbd.constant").read_text(),
+            world.file(tree, "rs2012_qbd.constant").read_text(),
             re.MULTILINE,
         )
     }
-    session = (tree / QBD_SCRIPTS / "scripts/rs2012_qbd_session.rs2").read_text()
+    session = world.file(tree, "rs2012_qbd_session.rs2").read_text()
     src_width, src_length = FLOOR_STATE_SOURCE_SIZE
     for (square, source_id, src_x, src_z, _shape, _angle), (
         map_x,
@@ -431,8 +429,8 @@ def main() -> int:
         "the floor slabs are map-placed on plane 0; the arena level is the actors' plane"
     )
 
-    assert len(config_blocks(configs / "rs2012.underlay")) == len(underlays) == 12
-    assert len(config_blocks(configs / "rs2012.overlay")) == len(overlays) == 12
+    assert len(config_blocks(world.file(tree, "rs2012.underlay"))) == len(underlays) == 12
+    assert len(config_blocks(world.file(tree, "rs2012.overlay"))) == len(overlays) == 12
     underlay_names = names_rows(world.table(tree, "underlay"), "rs2012_")
     overlay_names = names_rows(world.table(tree, "overlay"), "rs2012_")
     assert len(underlay_names) == len(underlays)

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	18608	varbit_sailing_charting_generic_rock_strait_of_khazard_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18579	varbit_sailing_charting_generic_rowboat_bay_of_sarim_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18582	varbit_sailing_charting_generic_rowboat_mudskipper_sound_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18607	varbit_sailing_charting_generic_rowboat_port_khazard_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18912	varbit_sailing_charting_generic_sabotaged_mooring_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18767	varbit_sailing_charting_generic_sand_pit_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18874	varbit_sailing_charting_generic_scary_shadow_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18665	varbit_sailing_charting_generic_sea_monkeys_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18875	varbit_sailing_charting_generic_sea_sapphires_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18871	varbit_sailing_charting_generic_seagull_nest_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18731	varbit_sailing_charting_generic_sharhais_purse_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18780	varbit_sailing_charting_generic_shark_corpse_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18851	varbit_sailing_charting_generic_ship_bottle_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18609	varbit_sailing_charting_generic_sign_strait_of_khazard_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18716	varbit_sailing_charting_generic_snake_eggs_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18713	varbit_sailing_charting_generic_soul_shipwreck_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18599	varbit_sailing_charting_generic_thorns_catherby_bay_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18764	varbit_sailing_charting_generic_toad_spawn_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18668	varbit_sailing_charting_generic_treasure_chest_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18771	varbit_sailing_charting_generic_tree_roots_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18603	varbit_sailing_charting_generic_wreck_brimhaven_passage_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18872	varbit_sailing_charting_generic_wreck_weight_complete	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19571	varbit_sailing_charting_tutor_met	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19491	varbit_sailing_crew_captain_siad_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19501	varbit_sailing_crew_captain_siad_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19489	varbit_sailing_crew_fremennik_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19499	varbit_sailing_crew_fremennik_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19483	varbit_sailing_crew_generic_1_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19493	varbit_sailing_crew_generic_1_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19484	varbit_sailing_crew_generic_2_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19494	varbit_sailing_crew_generic_2_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19485	varbit_sailing_crew_generic_3_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19495	varbit_sailing_crew_generic_3_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19486	varbit_sailing_crew_generic_4_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19496	varbit_sailing_crew_generic_4_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19487	varbit_sailing_crew_generic_5_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19497	varbit_sailing_crew_generic_5_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19492	varbit_sailing_crew_ghost_jenkins_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19613	varbit_sailing_crew_ghost_jenkins_visibility_control	quests/quest_dragon	quest_dragon.varbit	medium	only quest_dragon script uses it
+varbit	19610	varbit_sailing_crew_ghost_jenkins_visibility_crandor	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19503	varbit_sailing_crew_on_dock	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18310	varbit_sailing_crew_selected_crew_id	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18311	varbit_sailing_crew_selected_slot_id	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19468	varbit_sailing_crew_slot_1	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19469	varbit_sailing_crew_slot_2	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19470	varbit_sailing_crew_slot_3	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19471	varbit_sailing_crew_slot_4	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19472	varbit_sailing_crew_slot_5	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19478	varbit_sailing_crew_slot_1_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19479	varbit_sailing_crew_slot_2_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19480	varbit_sailing_crew_slot_3_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19481	varbit_sailing_crew_slot_4_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19482	varbit_sailing_crew_slot_5_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19490	varbit_sailing_crew_spirit_angler_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19500	varbit_sailing_crew_spirit_angler_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19488	varbit_sailing_crew_werewolf_unlocked	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19498	varbit_sailing_crew_werewolf_visibility	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19144	varbit_sailing_fathom_stone_last_shoal	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18314	varbit_sailing_intro	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18315	varbit_sailing_intro_reached_wreck	quests/quest_pandemonium	pandemonium.varbit	medium	only pandemonium script uses it
+varbit	18316	varbit_sailing_intro_received_repairkits	quests/quest_pandemonium	pandemonium.varbit	medium	only pandemonium script uses it
+varbit	18554	varbit_sailing_last_personal_boat_boarded	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18573	varbit_sailing_log_first_opened	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	18572	varbit_sailing_log_tab_opened	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19104	varbit_sailing_player_is_on_player_boat	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18953	varbit_sailing_sea_anglerfishs_light_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18945	varbit_sailing_sea_arrow_passage_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18960	varbit_sailing_sea_aureum_coast_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18964	varbit_sailing_sea_backwater_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18969	varbit_sailing_sea_barracuda_belt_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18954	varbit_sailing_sea_bay_of_elidinis_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18934	varbit_sailing_sea_bay_of_sarim_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18963	varbit_sailing_sea_breakbone_strait_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18939	varbit_sailing_sea_brimhaven_passage_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18938	varbit_sailing_sea_catherby_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18981	varbit_sailing_sea_crabclaw_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18988	varbit_sailing_sea_crystal_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18978	varbit_sailing_sea_dusks_maw_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19002	varbit_sailing_sea_everwinter_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18942	varbit_sailing_sea_feldip_gulf_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18959	varbit_sailing_sea_fortis_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18997	varbit_sailing_sea_fremennik_strait_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18994	varbit_sailing_sea_fremensund_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18995	varbit_sailing_sea_grandroot_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18980	varbit_sailing_sea_great_sound_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18982	varbit_sailing_sea_gulf_of_kourend_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18941	varbit_sailing_sea_gutanoth_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18983	varbit_sailing_sea_hosidian_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18998	varbit_sailing_sea_idestia_strait_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19003	varbit_sailing_sea_kannski_tides_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18943	varbit_sailing_sea_kharazi_strait_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18933	varbit_sailing_sea_kharidian_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18985	varbit_sailing_sea_litus_lucis_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18935	varbit_sailing_sea_lumbridge_basin_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18999	varbit_sailing_sea_lunar_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19001	varbit_sailing_sea_lunar_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18946	varbit_sailing_sea_menaphite_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18977	varbit_sailing_sea_misty_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18992	varbit_sailing_sea_moonshadow_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18936	varbit_sailing_sea_mudskipper_sound_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18962	varbit_sailing_sea_mythic_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18944	varbit_sailing_sea_ooglog_channel_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18956	varbit_sailing_sea_pearl_bank_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18984	varbit_sailing_sea_pilgrims_passage_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18990	varbit_sailing_sea_piscatoris_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18989	varbit_sailing_sea_porth_gwenith_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18986	varbit_sailing_sea_porth_neigwl_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18973	varbit_sailing_sea_rainbow_reef_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18952	varbit_sailing_sea_red_reef_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18937	varbit_sailing_sea_rimmington_strait_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18971	varbit_sailing_sea_sapphire_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18951	varbit_sailing_sea_sea_of_shells_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18967	varbit_sailing_sea_sea_of_souls_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19006	varbit_sailing_sea_shiverwake_expanse_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18968	varbit_sailing_sea_soul_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18974	varbit_sailing_sea_southern_expanse_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19005	varbit_sailing_sea_stoneheart_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18940	varbit_sailing_sea_strait_of_khazard_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18976	varbit_sailing_sea_sunset_bay_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18970	varbit_sailing_sea_the_everdeep_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18957	varbit_sailing_sea_the_lonely_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18947	varbit_sailing_sea_the_simian_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18966	varbit_sailing_sea_the_skullhorde_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18948	varbit_sailing_sea_the_storm_tempor_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18987	varbit_sailing_sea_tirannwn_bight_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18955	varbit_sailing_sea_tortugan_sea_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18950	varbit_sailing_sea_turtle_belt_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18991	varbit_sailing_sea_vagabonds_rest_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18996	varbit_sailing_sea_vs_belt_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19007	varbit_sailing_sea_weiss_melt_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19004	varbit_sailing_sea_weissmere_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18972	varbit_sailing_sea_western_gate_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	19000	varbit_sailing_sea_winters_edge_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18961	varbit_sailing_sea_wyrms_waters_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	18965	varbit_sailing_sea_zul_egil_charting_complete	sailing	sailing.varbit	high	stem sailing; used by sailing npcs/locs
+varbit	13299	varbit_sailing_sidepanel_ammo_flags_0	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13300	varbit_sailing_sidepanel_ammo_flags_1	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13301	varbit_sailing_sidepanel_ammo_flags_2	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13302	varbit_sailing_sidepanel_ammo_flags_3	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13303	varbit_sailing_sidepanel_ammo_flags_4	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13304	varbit_sailing_sidepanel_ammo_flags_5	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13305	varbit_sailing_sidepanel_ammo_flags_6	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13306	varbit_sailing_sidepanel_ammo_flags_7	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13307	varbit_sailing_sidepanel_ammo_flags_8	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13308	varbit_sailing_sidepanel_ammo_flags_9	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13309	varbit_sailing_sidepanel_ammo_flags_10	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13310	varbit_sailing_sidepanel_ammo_flags_11	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13311	varbit_sailing_sidepanel_ammo_flags_12	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13220	varbit_sailing_sidepanel_ammunition_type_0	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13221	varbit_sailing_sidepanel_ammunition_type_1	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13222	varbit_sailing_sidepanel_ammunition_type_2	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13223	varbit_sailing_sidepanel_ammunition_type_3	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13224	varbit_sailing_sidepanel_ammunition_type_4	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13225	varbit_sailing_sidepanel_ammunition_type_5	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13226	varbit_sailing_sidepanel_ammunition_type_6	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13227	varbit_sailing_sidepanel_ammunition_type_7	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13228	varbit_sailing_sidepanel_ammunition_type_8	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13229	varbit_sailing_sidepanel_ammunition_type_9	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13230	varbit_sailing_sidepanel_ammunition_type_10	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13297	varbit_sailing_sidepanel_ammunition_type_11	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13298	varbit_sailing_sidepanel_ammunition_type_12	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19257	varbit_sailing_sidepanel_boat_acceleration	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20206	varbit_sailing_sidepanel_boat_ammo_save_percentage	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	13312	varbit_sailing_sidepanel_boat_auto_repair_rate	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19253	varbit_sailing_sidepanel_boat_crystalflecked_resistant	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19252	varbit_sailing_sidepanel_boat_fetidwater_resistant	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19255	varbit_sailing_sidepanel_boat_icyseas_resistant	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	11629	varbit_sailing_sidepanel_boat_max_wind_charges	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19249	varbit_sailing_sidepanel_boat_rapidresistance	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19256	varbit_sailing_sidepanel_boat_speedboost_duration	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19248	varbit_sailing_sidepanel_boat_stormresistance	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19254	varbit_sailing_sidepanel_boat_tangledkelp_resistant	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19206	varbit_sailing_sidepanel_boat_trawling_net_0_depth	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19207	varbit_sailing_sidepanel_boat_trawling_net_0_hotspot_id	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19208	varbit_sailing_sidepanel_boat_trawling_net_1_depth	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19209	varbit_sailing_sidepanel_boat_trawling_net_1_hotspot_id	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19179	varbit_sailing_sidepanel_boat_wind_catcher_enabled	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19178	varbit_sailing_sidepanel_boat_wind_charges	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19106	varbit_sailing_sidepanel_crew_assignation	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19171	varbit_sailing_sidepanel_crew_assignation_facility_viewed	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19234	varbit_sailing_sidepanel_crew_player_view	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19243	varbit_sailing_sidepanel_crew_slot_1	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19244	varbit_sailing_sidepanel_crew_slot_2	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19245	varbit_sailing_sidepanel_crew_slot_3	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19246	varbit_sailing_sidepanel_crew_slot_4	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19247	varbit_sailing_sidepanel_crew_slot_5	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19238	varbit_sailing_sidepanel_crew_slot_1_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19239	varbit_sailing_sidepanel_crew_slot_2_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19240	varbit_sailing_sidepanel_crew_slot_3_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19241	varbit_sailing_sidepanel_crew_slot_4_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19242	varbit_sailing_sidepanel_crew_slot_5_position	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19205	varbit_sailing_sidepanel_player_at_helm	sailing	sailing.varbit	medium	sidepanel stem; read by pandemonium script
+varbit	19233	varbit_sailing_sidepanel_player_role	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19210	varbit_sailing_sidepanel_repairkits	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19174	varbit_sailing_sidepanel_sail_button_toggled	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19152	varbit_sailing_sidepanel_tabs	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19151	varbit_sailing_sidepanel_visible	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20189	varbit_sailing_sidepanel_weapon_0_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19211	varbit_sailing_sidepanel_weapon_0_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20199	varbit_sailing_sidepanel_weapon_10_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19231	varbit_sailing_sidepanel_weapon_10_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20203	varbit_sailing_sidepanel_weapon_11_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20202	varbit_sailing_sidepanel_weapon_11_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20205	varbit_sailing_sidepanel_weapon_12_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20204	varbit_sailing_sidepanel_weapon_12_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20190	varbit_sailing_sidepanel_weapon_1_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19213	varbit_sailing_sidepanel_weapon_1_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20191	varbit_sailing_sidepanel_weapon_2_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19215	varbit_sailing_sidepanel_weapon_2_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20192	varbit_sailing_sidepanel_weapon_3_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19217	varbit_sailing_sidepanel_weapon_3_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20193	varbit_sailing_sidepanel_weapon_4_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19219	varbit_sailing_sidepanel_weapon_4_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20194	varbit_sailing_sidepanel_weapon_5_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19221	varbit_sailing_sidepanel_weapon_5_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20195	varbit_sailing_sidepanel_weapon_6_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19223	varbit_sailing_sidepanel_weapon_6_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20196	varbit_sailing_sidepanel_weapon_7_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19225	varbit_sailing_sidepanel_weapon_7_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20197	varbit_sailing_sidepanel_weapon_8_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19227	varbit_sailing_sidepanel_weapon_8_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	20198	varbit_sailing_sidepanel_weapon_9_following_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19229	varbit_sailing_sidepanel_weapon_9_has_target	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19117	varbit_sailing_transmit_is_at_sea	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	19115	varbit_sailing_transmit_nearby_sea_plus1	sailing	sailing.varbit	high	stem sailing; sailing scripts
+varbit	15586	varbit_sangvesti_clothes_shop_door	doors	doors.varbit	medium	follows owner loc in doors
+varbit	15597	varbit_sangvesti_pub_barrel_1_filled	stay	-	high	no evidence
+varbit	15598	varbit_sangvesti_pub_barrel_2_filled	stay	-	high	no evidence
+varbit	15599	varbit_sangvesti_pub_barrel_3_filled	stay	-	high	no evidence
+varbit	15585	varbit_sangvesti_trapdoor	stay	-	high	no evidence
+varbit	15064	varbit_sanity	stay	-	high	no evidence
+varbit	16758	varbit_scrambled	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16994	varbit_scrambled_egg_vis	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16759	varbit_scrambled_kings_man_1	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16764	varbit_scrambled_kings_man_2	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16765	varbit_scrambled_kings_man_3	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16995	varbit_scrambled_nails_given	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16766	varbit_scrambled_replacement_egg_1	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16769	varbit_scrambled_replacement_egg_2	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16770	varbit_scrambled_replacement_egg_3	quests/quest_scrambled	scrambled.varbit	high	stem scrambled; quest_scrambled scripts
+varbit	16566	varbit_scroll_case_beginner_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16565	varbit_scroll_case_beginner_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16586	varbit_scroll_case_easy_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16567	varbit_scroll_case_easy_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16592	varbit_scroll_case_elite_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16591	varbit_scroll_case_elite_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16590	varbit_scroll_case_hard_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16589	varbit_scroll_case_hard_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16594	varbit_scroll_case_master_major	minigames/game_trail	game_trail.varbit	high	trail script; scroll case
+varbit	16593	varbit_scroll_case_master_minor	minigames/game_trail	game_trail.varbit	high	trail script; scroll case

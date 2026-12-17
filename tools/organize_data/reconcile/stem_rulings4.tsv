@@ -1,0 +1,17 @@
+pattern	home_folder	home_file	records_moved	evidence	certainty	policy
+^(fairyrings_|fairy_ring|fairyring)	transport_fairyrings	<family file>	67	fairy ring rows/icons; agents filed general for want of the folder (0500, 0552); a record whose own users all live in its agent's folder keeps it	folder	R4P
+(^|_)beekeeper|^macro_bee	macro_beekeeper	<family file>	8	Beekeeper random event (0556, 0600, 0608, 0616 notes)	folder	R4P
+^(varp_)?macro_digger|^macro_gravedigger	macro_gravedigger	<family file>	5	Gravedigger random event; folder exists (0556, 0616 notes)	folder	R4P
+amoxliatl|frost_nagua	bosses/boss_amoxliatl	<family file>	30	Amoxliatl boss; folder exists with the family (0580, 0584, 0588, 0592 notes)	folder	R4P
+tapoyauik	areas/area_tapoyauik	<family file>	3	Tapoyauik dungeon; folder exists	folder	R4P
+^enum_481[0-3]$	minigames/minigame_adventurepaths	<family file>	4	adventurer outfit enums named for adventure paths (0532 notes)	folder	R4P
+^grimstone_	areas/area_grimstone	<family file>	7	Grimstone; folder exists (0544 notes)	folder	R4P
+^snailquest_	quests/quest_shellofafriend	<family file>	6	round 3 merged snailquest into Shell of a Friend (0524 notes)	folder	R4P
+^tourtrap_	quests/quest_desertrescue	<family file>	3	Tourist Trap: LostCity's quest_desertrescue (0560 notes)	folder	R4P
+^skill_guide_	interface_skill_guide	<family file>	204	agents split 204/204; the table and 9 of 11 homed siblings live in interface_skill_guide	data	R4S
+^rocko_	general	<family file>	81	round 3 ruled rocko_ general; 90 of 95 homed siblings there; a record whose own users all live in its agent's folder keeps it	data	R4S
+^sangvesti_	areas/area_vampyrium	<family file>	57	agents split vampyrium 62 / castle_drakan 56; homed siblings vampyrium 28 (doors 29 is an aspect); a record whose own users all live in its agent's folder keeps it	data	R4S
+^(varbit_|varp_)?brut_	quests/quest_barbariantraining	<family file>	6	Barbarian Training; round 3: items/anims/vars to the quest, brut_ locs stay with Ancient Cavern; a record whose own users all live in its agent's folder keeps it	data	R4S
+^(varbit_|varp_)?(game_)?brew_|^human_drink_(red|blue)_rum|^steam_pump	minigames/minigame_trouble_brewing	<family file>	15	Trouble Brewing; 226 of 265 homed brew_ siblings there (0572, 0580, 0600, 0616 notes); a record whose own users all live in its agent's folder keeps it	data	R4S
+^gryphon_	bosses/boss_gryphon	<family file>	16	20 of 27 homed gryphon_ siblings in boss_gryphon; dom/hunter answers came from names_records_of only; a record whose own users all live in its agent's folder keeps it	data	R4S
+^(vfx_|varbit_|npc_)?rat_boss	areas/area_misthalin_underground	<family file>	33	Scurrius (rat_boss): all 19 homed siblings in area_misthalin_underground (0576, 0592, 0604 notes); a record whose own users all live in its agent's folder keeps it	data	R4S

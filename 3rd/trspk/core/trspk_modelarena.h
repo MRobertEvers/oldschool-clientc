@@ -56,6 +56,10 @@ struct TRSPK_ModelArena
     /* Vertices of the live slots: what the arena holds, holes and padding
      * left out. A cap on it is a cap on what gc leaves (trspk_pose_cache_trim). */
     uint64_t live_vertices;
+    /* A compaction is under way, a step at a time
+     * (trspk_modelarena_gc_budget): the next gc goes on with it whatever the
+     * holes' share, until every live slot is packed. */
+    bool compacting;
 
     struct TRSPK_VBO* vbo;
     struct TRSPK_VBOChain16* vbo_chain;
@@ -136,10 +140,33 @@ trspk_modelarena_release(struct TRSPK_ModelArena* arena);
  * preserving the rule that one slot never crosses a page boundary.  A compact
  * result may change live slots' vertex_base values; callers that cache those
  * bases (for example TRSPK_PoseTable) must rebuild the cache when did_compact
- * is true.  Allocated capacities are intentionally retained for reuse.
+ * is true.  Allocated capacities are intentionally retained for reuse.  A dead
+ * tail is reclaimed at once; interior holes only once they are a quarter of
+ * what the arena spans (or it spans a page or less): a compaction re-sends
+ * everything it moves, and only that (the moved spans are marked dirty).
  */
 struct TRSPK_ModelArenaGCResult
 trspk_modelarena_gc(struct TRSPK_ModelArena* arena);
+
+/*
+ * trspk_modelarena_gc, its compaction a step at a time: a call moves live
+ * slots (lowest base first) until it has moved `max_move_vertices` (the slot
+ * that crosses it still moves whole), and the next call goes on where it
+ * stopped, whatever the holes' share by then -- so a compaction's re-send is
+ * spread over frames instead of one (WebGL2: a pose-cache trim compacted
+ * ~400,000 vertices, 12-17 MB uploaded in one 13-17 ms frame on a desktop).
+ * Every step leaves the arena whole: a moved slot is at its new base, the
+ * rest at theirs, the ranges they left are holes no slot names. did_compact
+ * when a slot moved (rebuild cached bases). UINT32_MAX: trspk_modelarena_gc.
+ */
+/* A drawn retained arena's step a frame: one page of vertices (2-3.4 MB of
+ * upload at the ES lanes' vertices, a few ms on a desktop). */
+#define TRSPK_MODELARENA_GC_STEP_VERTICES TRSPK_PAGE_VERTICES
+
+struct TRSPK_ModelArenaGCResult
+trspk_modelarena_gc_budget(
+    struct TRSPK_ModelArena* arena,
+    uint32_t max_move_vertices);
 
 void
 trspk_modelarena_rebuild(

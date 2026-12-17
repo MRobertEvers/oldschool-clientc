@@ -78,8 +78,8 @@ ToriRSServer_ShopIsShared(int32_t inv_id);
 
 /**
  * Set from a shop `.inv`'s `size=N` — only meaningful when the inv has no
- * cache size of its own (a `pack/inv.alloc` id with nothing in config group
- * 5 behind it, e.g. a shop for a region this cache snapshot never packed).
+ * cache size of its own (a server-only inv, a bare line of
+ * `pack/<world>/inv.pack`, with nothing in config group 5 behind it).
  * `inv_config_key` in torirs_server_content.c is the sole writer; it checks
  * `ToriRSServer_BankInvSize` first and refuses to shadow a real cache fact.
  */

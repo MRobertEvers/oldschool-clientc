@@ -35,7 +35,7 @@ on. Hashes: `/tmp/sailing-fin3/hashes.txt`; build logs
 |---|---|---|
 | `src/torirs` (embedded client + server) | `5e34b81f9d2a45eae7306e8ddf93de5c590a0b3cd475d726a7745eb0deffd03b` | `5e34b81f` |
 | `src/build_opt/torirsserver` (standalone server) | `6a0e7f0441c25f1249bc8342a5103744a4dbd991d721b67eaea1846db7d910d4` | `6a0e7f04` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` | `902a6b8d` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` | `902a6b8d` |
 
 The pack is **unchanged** — no content was recompiled for this rebuild.
 

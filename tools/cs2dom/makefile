@@ -8,6 +8,8 @@ NODE ?= node
 NPM ?= npm
 PYTHON ?= python3
 PROJECT ?= example
+# The world the bake builds: the project's "world" (example: torirs).
+WORLD ?= torirs
 REPO_ROOT := $(abspath $(CURDIR)/../..)
 CS2 := $(REPO_ROOT)/3rd/rscache/tools/cs2/cs2
 RSCACHE := $(REPO_ROOT)/3rd/rscache
@@ -193,7 +195,7 @@ ops: node_modules
 
 # A .cs2 packed into no cache is an edit that ships nowhere.
 bake:
-	$(MAKE) -C $(REPO_ROOT)/src torirsserver-cache
+	$(MAKE) -C $(REPO_ROOT)/src torirsserver-servcache-$(WORLD)
 
 ship: build bake
 

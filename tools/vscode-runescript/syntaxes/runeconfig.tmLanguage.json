@@ -38,7 +38,7 @@
       }
     },
     "binding": {
-      "comment": "id=name, in an .alloc ledger or a .pack name index",
+      "comment": "id=name, a pinned line of a .pack id table or a name index",
       "match": "^\\s*([0-9]+)(=)(.*)$",
       "captures": {
         "1": { "name": "constant.numeric.runeconfig" },

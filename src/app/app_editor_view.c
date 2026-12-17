@@ -10,11 +10,13 @@
  */
 
 #include "telemetry/telemetry.h"
+#include <limits.h>
 #include "app/app_internal.h"
 #include "app/app_mapeditor_state.h"
 #include "editor/editor_host.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_view.h"
+#include "editor/panels/edpanels.h"
 #include "torirsmaped/torirs_maped_net.h"
 #include "asyncio.h"
 #include "bootmanifest/bootmanifest.h"
@@ -138,6 +140,36 @@ view_read_from_app(
 }
 
 /** Load the square `pose` looks at, then apply it (next frames). */
+/** The boot's STATE_SYNC and a SPAWN_VIEW, taken when they are answered
+ *  (asked without waiting: EditorView_AppBoot, EditorView_AppSpawnModule). */
+static void
+view_requests_take(struct App* app)
+{
+    struct MapEditorViewState* state = &app_mapeditor_state(app)->view;
+    struct EditorHost* host;
+    enum EditorHost_Status status;
+    uint32_t extra = 0;
+
+    if( !app->map_editor || !Editor_HostIsMapEd(&app->map_editor->session->host) )
+        return;
+    host = &app->map_editor->session->host;
+    if( state->sync_ticket && Editor_HostMapEdStatusTake(host, state->sync_ticket, &status, &extra) )
+    {
+        state->sync_ticket = 0;
+        state->sync_settle_frames = 2;
+    }
+    if( state->sync_settle_frames > 0 && --state->sync_settle_frames == 0 && !EditorView_BootPanel() )
+        EditorView_ExpectSync(&state->view, 0);
+    if( state->spawn_ticket && Editor_HostMapEdStatusTake(host, state->spawn_ticket, &status, &extra) )
+    {
+        state->spawn_ticket = 0;
+        if( status == EDITOR_HOST_OK )
+            TORIRS_REPORT("editor view: the server started a view (pid %u)\n", (unsigned)extra);
+        else
+            TORIRS_ERR("editor view: the server refused SPAWN_VIEW (status %d)\n", (int)status);
+    }
+}
+
 static void
 view_apply_or_load(
     struct App* app,
@@ -250,12 +282,16 @@ EditorView_AppBoot(struct App* app)
      * are. */
     if( Editor_HostIsMapEd(&app->map_editor->session->host) )
     {
-        int const replayed = Editor_HostMapEdStateSync(&app->map_editor->session->host);
-        /* A plain viewer has no panels to follow the pinned level: it takes
-         * it once as its cap. A popped-out panel's session follows the
-         * level (and every shared tool) live, so its view adds no cap. */
-        if( replayed > 0 && !EditorView_BootPanel() )
-            EditorView_ExpectSync(&app_mapeditor_state(app)->view.view, replayed);
+        /* Asked, not waited for (EditorView_AppFrame takes the answer): the
+         * replayed facts arrive before it, and until it is in every state
+         * fact counts as the replay. A plain viewer has no panels to follow
+         * the pinned level: it takes it once as its cap. A popped-out
+         * panel's session follows the level (and every shared tool) live,
+         * so its view adds no cap. */
+        app_mapeditor_state(app)->view.sync_ticket = Editor_HostMapEdRequestBegin(
+            &app->map_editor->session->host, TORIRSMAPED_REQ_STATE_SYNC, NULL, 0, 0);
+        if( app_mapeditor_state(app)->view.sync_ticket && !EditorView_BootPanel() )
+            EditorView_ExpectSync(&app_mapeditor_state(app)->view.view, INT_MAX);
     }
 
     boot_set = EditorView_BootCamera(&boot);
@@ -397,6 +433,7 @@ EditorView_AppFrame(struct App* app)
         for( int round = 0; round < 4; round++ )
             if( ToriRSMapEd_ListenerPoll(app_mapeditor_state(app)->view.embed_listener, 0) <= 0 )
                 break;
+    view_requests_take(app);
     if( !app_mapeditor_state(app)->view.live )
     {
         view_drive(app);
@@ -435,6 +472,12 @@ EditorView_AppFrame(struct App* app)
             ToriRSChrome_PanelMove(
                 &app->dev_overlay->ui, app_mapeditor_state(app)->view.view.toolbar.panel, body.x + pad, body.y + pad);
     }
+
+    /* The shared view state changed elsewhere (another window, a hotkey):
+     * the toolbar's level and layer checks follow it. */
+    if( EditorView_SyncFromViewState(&app_mapeditor_state(app)->view.view)
+        && app_mapeditor_state(app)->view.view.toolbar.built )
+        EditorView_ToolbarRefresh(&app_mapeditor_state(app)->view.view, &app->dev_overlay->ui);
 
     /* The frame's one activation is ours while the panels are hidden; once
      * they show, their dispatcher drains it and offers it back. */
@@ -654,17 +697,25 @@ EditorView_AppSpawnModule(
         if( is_viewer && (app->map_editor->session->capabilities & TORIRSMAPED_CAP_SPAWN_VIEW) )
         {
             int32_t values[TORIRSMAPED_CAMERA_VALUES];
-            int pid = 0;
-            enum EditorHost_Status status;
+            uint8_t payload[4 * TORIRSMAPED_CAMERA_VALUES];
             EditorView_CameraToValues(&pose, values);
-            status = Editor_HostMapEdSpawnView(&app->map_editor->session->host, values, &pid);
-            if( status == EDITOR_HOST_OK )
+            if( app_mapeditor_state(app)->view.spawn_ticket )
             {
-                TORIRS_REPORT("editor view: the server started a view (pid %d)\n", pid);
-                return 1;
+                snprintf(why, (size_t)why_size, "a view the server was asked for is still starting");
+                return 0;
             }
-            snprintf(why, (size_t)why_size, "the server refused SPAWN_VIEW (status %d)", (int)status);
-            return 0;
+            for( int i = 0; i < TORIRSMAPED_CAMERA_VALUES; i++ )
+                ToriRSMapEd_WriteU32(payload + 4 * i, (uint32_t)values[i]);
+            /* Asked, not waited for: the server's answer (the view's pid, or
+             * its refusal) is said when it comes (view_requests_take). */
+            app_mapeditor_state(app)->view.spawn_ticket = Editor_HostMapEdRequestBegin(
+                &app->map_editor->session->host, TORIRSMAPED_REQ_SPAWN_VIEW, payload, sizeof(payload), 0);
+            if( !app_mapeditor_state(app)->view.spawn_ticket )
+            {
+                snprintf(why, (size_t)why_size, "the editor server is gone");
+                return 0;
+            }
+            return 1;
         }
         port = view_session_port(app, why, why_size);
         if( port <= 0 )
@@ -782,5 +833,144 @@ torirs_editor_view_spawn(void)
             return 0;
     }
     return EditorView_AppSpawn(g_app, &camera);
+}
+
+/** `text` as it is (JSON punctuation). */
+static void
+web_json_raw(
+    struct ToriRSMapEdBuf* out,
+    const char* text)
+{
+    ToriRSMapEd_BufWrite(out, (const uint8_t*)text, (int)strlen(text));
+}
+
+/** A JSON string's body: `in` escaped into `out`. */
+static void
+web_json_text(
+    struct ToriRSMapEdBuf* out,
+    const char* in)
+{
+    for( const char* c = in; *c; c++ )
+    {
+        char esc[8];
+        if( *c == '"' || *c == '\\' )
+        {
+            esc[0] = '\\';
+            esc[1] = *c;
+            ToriRSMapEd_BufWrite(out, (const uint8_t*)esc, 2);
+        }
+        else if( (unsigned char)*c < 0x20 )
+        {
+            snprintf(esc, sizeof(esc), "\\u%04x", (unsigned)(unsigned char)*c);
+            ToriRSMapEd_BufWrite(out, (const uint8_t*)esc, (int)strlen(esc));
+        }
+        else
+            ToriRSMapEd_BufWrite(out, (const uint8_t*)c, 1);
+    }
+}
+
+/** The buffer as a malloc'd C string the page frees (Module._free). */
+static char*
+web_json_take(struct ToriRSMapEdBuf* out)
+{
+    int const n = ToriRSMapEd_BufAvailable(out);
+    char* text = malloc((size_t)n + 1);
+    assert(text);
+    if( n > 0 )
+        memcpy(text, ToriRSMapEd_BufPeek(out), (size_t)n);
+    text[n] = '\0';
+    ToriRSMapEd_BufFree(out);
+    return text;
+}
+
+/**
+ * The browser test's hands (tools/web/websession_e2e.mjs), as a person's are
+ * the command palette's: with `query`, open the palette and type it; then
+ * the rows it shows (asked again each call: records and squares come from the
+ * editor server on later frames); with `run_kind` >= 0 (enum
+ * Editor_CmdPalItemKind), run the first row of that kind. JSON, malloc'd.
+ */
+EMSCRIPTEN_KEEPALIVE char*
+torirs_editor_palette(
+    const char* query,
+    int run_kind)
+{
+    struct ToriRSMapEdBuf out;
+    struct EditorUi* ui = g_app && g_app->map_editor ? g_app->map_editor->editor_panel.ui : NULL;
+    const struct Editor_CmdPalList* list;
+    int ran = 0;
+
+    memset(&out, 0, sizeof(out));
+    if( !ui )
+    {
+        web_json_raw(&out, "{\"editor\":false}");
+        return web_json_take(&out);
+    }
+    if( query && query[0] )
+    {
+        if( !Editor_CmdPalette_IsOpen(ui) )
+            (void)Editor_CmdPalette_Open(ui);
+        Editor_CmdPalette_SetQuery(ui, query);
+    }
+    list = Editor_CmdPalette_List(ui);
+    web_json_raw(&out, "{\"editor\":true,\"rows\":[");
+    for( int r = 0; list && r < list->row_count; r++ )
+    {
+        const struct Editor_CmdPalItem* item;
+        char head[48];
+        if( list->row_kind[r] != EDITOR_CMDPAL_ROW_ITEM )
+            continue;
+        item = &list->items[list->row_item[r]];
+        if( run_kind >= 0 && !ran && item->kind == run_kind )
+        {
+            ran = 1;
+            (void)Editor_CmdPalette_RunRow(ui, r);
+            break;
+        }
+        snprintf(head, sizeof(head), "%s{\"kind\":%d,\"label\":\"", ToriRSMapEd_BufAvailable(&out) > 24 ? "," : "", item->kind);
+        ToriRSMapEd_BufWrite(&out, (const uint8_t*)head, (int)strlen(head));
+        web_json_text(&out, item->label);
+        ToriRSMapEd_BufWrite(&out, (const uint8_t*)"\"}", 2);
+    }
+    {
+        char tail[32];
+        snprintf(tail, sizeof(tail), "],\"ran\":%s}", ran ? "true" : "false");
+        ToriRSMapEd_BufWrite(&out, (const uint8_t*)tail, (int)strlen(tail));
+    }
+    RedrawRequest_Raise(&g_app->redraw_request);
+    return web_json_take(&out);
+}
+
+/** What the window still waits for from its editor server (the browser
+ *  test's `wait until=settled`): {"busy": sentence or "", "unsaved": n,
+ *  "squares": n}. malloc'd. */
+EMSCRIPTEN_KEEPALIVE char*
+torirs_editor_state(void)
+{
+    struct ToriRSMapEdBuf out;
+    char line[96];
+    const char* busy = NULL;
+    int unsaved = 0;
+    int squares = 0;
+
+    memset(&out, 0, sizeof(out));
+    if( g_app && g_app->map_editor && g_app->map_editor->session )
+    {
+        struct Editor* editor = g_app->map_editor->session;
+        struct EditorUi* ui = g_app->map_editor->editor_panel.ui;
+        busy = Editor_BusyWith(editor);
+        if( !busy && ui && (ui->edits_wait.deferred_key[0] || ui->edits_wait.deferred_ask) )
+            busy = "an action waits for its document or record";
+        for( int i = 0; i < editor->doc.square_count; i++ )
+            squares += editor->doc.squares[i].loaded;
+        unsaved = App_MapEditorUnsavedCount(g_app);
+    }
+    web_json_raw(&out, "{\"editor\":");
+    web_json_raw(&out, g_app && g_app->map_editor ? "true" : "false");
+    web_json_raw(&out, ",\"busy\":\"");
+    web_json_text(&out, busy ? busy : "");
+    snprintf(line, sizeof(line), "\",\"unsaved\":%d,\"squares\":%d}", unsaved, squares);
+    ToriRSMapEd_BufWrite(&out, (const uint8_t*)line, (int)strlen(line));
+    return web_json_take(&out);
 }
 #endif

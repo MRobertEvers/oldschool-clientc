@@ -6,7 +6,7 @@
  * torirs_maped_build.h and torirs_maped_live.h define the frames).
  *
  * A window keeps one Editor_LiveModel: what the editor server last said about
- * the live lane (FACT_LIVE_STATUS), the followed player's vars
+ * the live session (FACT_LIVE_STATUS), the followed player's vars
  * (FACT_LIVE_VARS), the last RUN's outcome (FACT_RUN_DONE), and a log of
  * every build and live line. Every connection hears every one of those facts,
  * so every window's Live panel shows the same run whoever pressed RUN.
@@ -66,6 +66,13 @@ struct Editor_LiveModel
     uint32_t pending_squares;
     uint32_t pending_spawns;
     uint32_t pending_archives;
+    /** The development store (0: the session keeps none): the generation
+     *  the world runs, the verifier's verdict on it (enum DevStore_Verdict:
+     *  0 checking, 1 verified, 2 MISMATCH, 3 could not check) and its first
+     *  row. */
+    uint32_t store_generation;
+    uint32_t verify_verdict;
+    char verify_row[192];
     /** Bumps on every status. */
     int status_serial;
 
@@ -103,7 +110,7 @@ struct Editor_LiveModel
     /** Bumps on every FACT_RUN_PROGRESS. */
     int progress_serial;
 
-    /* ---- FACT_LIVE_PLAY: the lane's play client and the server's players ---- */
+    /* ---- FACT_LIVE_PLAY: the session's play client and the server's players ---- */
     /** enum ToriRSMapEdPlayState. */
     uint32_t play_state;
     int play_browser;
@@ -116,7 +123,7 @@ struct Editor_LiveModel
     int32_t play_z;
     int32_t play_level;
     uint32_t play_starts;
-    /** Where a browser plays the lane ("" when it serves no web page). */
+    /** Where a browser plays the session ("" when it serves no web page). */
     char play_web_url[1024];
     /** The server reports its players (CTL_PLAYERS). */
     int players_known;
@@ -126,6 +133,41 @@ struct Editor_LiveModel
     int player_row_count;
     /** Bumps on every FACT_LIVE_PLAY. */
     int play_serial;
+
+    /* ---- FACT_SUBMIT: the Submit queue (torirs_maped_build.h "Submit") ---- */
+    /** The newest job heard of, whatever its state (0: none yet). */
+    uint32_t submit_id;
+    uint32_t submit_state;
+    uint32_t submit_outcome;
+    uint32_t submit_scope;
+    uint32_t submit_generation;
+    uint32_t submit_elapsed_ms;
+    uint32_t submit_build_ms;
+    /** Jobs waiting behind the running one (0 or 1). */
+    uint32_t submit_waiting;
+    /** The job running now, 0 when none (cancel's target). */
+    uint32_t submit_running_id;
+    char submit_message[512];
+    /** The last job that ENDED: its one sentence for the console. */
+    uint32_t submit_done_id;
+    uint32_t submit_done_outcome;
+    char submit_done_message[512];
+    char submit_rows[EDITOR_LIVE_RESTART_MAX][192];
+    int submit_row_count;
+    /** Bumps on every FACT_SUBMIT; submit_done_serial when a job ends. */
+    int submit_serial;
+    int submit_done_serial;
+
+    /* ---- FACT_LIVE_DEBUG: the game server's debugger (docs/SCRIPT_DEBUGGER.md §10) ---- */
+    /** 0 until the server says (no debugger listens, or an older server). */
+    int dbg_known;
+    uint32_t dbg_clients;
+    uint32_t dbg_generation;
+    uint32_t dbg_threads;
+    uint32_t dbg_zones;
+    uint32_t dbg_waiting;
+    /** Bumps on every FACT_LIVE_DEBUG. */
+    int dbg_serial;
 
     /* ---- FACT_LIVE_VARS ---- */
     char vars_player[64];
@@ -216,7 +258,64 @@ Editor_LiveEncodeBuildArg(
 uint32_t
 Editor_LiveEncodeRun(struct ToriRSMapEdBuf* out);
 
-/** `launch` 1 starts the lane's servers (address ignored); 0 dials
+/** SUBMIT: `scope` enum ToriRSMapEdSubmitScope, `origin` enum
+ *  ToriRSMapEdSubmitOrigin, `flags` TORIRSMAPED_SUBMIT_FLAG_*, `nonce` the
+ *  asker's own number (FACT_SUBMIT echoes it). */
+uint32_t
+Editor_LiveEncodeSubmit(
+    struct ToriRSMapEdBuf* out,
+    uint32_t scope,
+    uint32_t origin,
+    uint32_t flags,
+    uint32_t nonce);
+
+/** SUBMIT_CANCEL of job `id` (0: the newest). */
+uint32_t
+Editor_LiveEncodeSubmitCancel(
+    struct ToriRSMapEdBuf* out,
+    uint32_t id);
+
+/** Restart world: the controlled restart (torirs_maped_live.h). */
+uint32_t
+Editor_LiveEncodeRestartWorld(struct ToriRSMapEdBuf* out);
+
+/** REQ_LIVE_DEBUG: `what` 0 a Debug- action (TORIRS_CONTROL_DEBUG_*, with an
+ *  npc by world slot), 1 Apply now (`action` the scope,
+ *  TORIRSSERVER_APPLY_*). */
+uint32_t
+Editor_LiveEncodeDebug(
+    struct ToriRSMapEdBuf* out,
+    uint32_t what,
+    uint32_t action,
+    int32_t a,
+    int32_t b,
+    int32_t c);
+
+/** REQ_LIVE_DEBUG for Debug this: a Debug break on `scope` (`npc:hans`,
+ *  `loc:3222,3218,0`, `zone:3222,3218,0`); the next script that starts for
+ *  it stops at its first line. */
+uint32_t
+Editor_LiveEncodeDebugBreak(
+    struct ToriRSMapEdBuf* out,
+    const char* scope);
+
+/** The Live panel's debugger line, <= 63 bytes: "debugger: 1 attached, 2
+ *  held, gen 7, 1 waiting", "debugger: none attached" before any is. */
+void
+Editor_LiveDebugLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size);
+
+/** The queue for the Live panel: "Submit #4 building (everything), 1
+ *  waiting", "" when nothing is queued or running. */
+void
+Editor_LiveSubmitLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size);
+
+/** `launch` 1 starts the session's servers (address ignored); 0 dials
  *  "host:port". `ticket` is the game server's gate ticket, "" for none. */
 uint32_t
 Editor_LiveEncodeAttach(
@@ -260,10 +359,15 @@ enum Editor_LiveRunOutcome
     EDITOR_LIVE_RUN_DONE,
     /** Every step succeeded, but the reload listed what it cannot swap into
      *  a running server (FACT_RUN_DONE's restart rows): the new content does
-     *  not run until the lane's server starts again. */
+     *  not run until the session's server starts again. */
     EDITOR_LIVE_RUN_RESTART,
     /** A step failed; the steps after it did not run. */
     EDITOR_LIVE_RUN_STOPPED,
+    /** The build is good, but the game server applied NOTHING of it: it must
+     *  restart on the new build (a world's pair: FACT_RUN_DONE step
+     *  RUN_STEP_RESTART). The restart rows say why; the changes stay
+     *  pending until the server boots on that build. */
+    EDITOR_LIVE_RUN_NOT_APPLIED,
 };
 
 /** Bytes Editor_LiveRunOutcomeLine fills at most: one console line. */
@@ -276,10 +380,15 @@ enum Editor_LiveRunOutcome
  *
  *   "RUN done in 31 s: 3 scripts, 2 config groups, 1 square reloaded; started
  *    the play client (it logs in as maped1)"
- *   "RUN done, but the lane's server must restart for: config varp records.
- *    Press Restart lane (Live panel, or File menu)." (a lane this editor
+ *   "RUN done, but the session's server must restart for: config varp records.
+ *    Press Restart world (Live panel, or File menu)." (a session this editor
  *    launched; for a server it only dialled: "... the game server must
  *    restart for: ... Restart it where it runs, then Attach again.")
+ *   "RUN applied nothing: the session's server must restart on the new build for:
+ *    the `stat` name table changed (+1 more). Press Restart world." (a world's
+ *    RUN_STEP_RESTART; every reason is a "restart needed:" log row; for a
+ *    server it only dialled: "... the game server must restart on the new
+ *    build for: ... Restart it, then Attach again.")
  *   "RUN stopped: the packs build failed: fenwick.rs2:7: unknown variable '%'"
  *   "RUN refused: a build or a RUN is already in flight" (STOPPED with
  *    run_last_step IDLE: no step of it ran)
@@ -296,6 +405,23 @@ Editor_LiveRunOutcomeLine(
     const struct Editor_LiveModel* model,
     int seconds,
     const char* reason,
+    char* out,
+    size_t out_size);
+
+/**
+ * Restart world's outcome, once the editor server has answered it: 1 with the
+ * sentence for the status bar in `out` ("Restart world: the session is up again:
+ * attached to 127.0.0.1:43620, running generation 4", "Restart world: not
+ * launched: ..."), 0 while it is still under way. `seen_down`: a status since
+ * the press said the session was down (its Detach), so an ATTACHED still left
+ * from before the press is not read as the restart's. The status bar said
+ * "Restarting the session's servers ..." for good when the launch was refused
+ * (2026-12-13).
+ */
+int
+Editor_LiveRestartOutcomeLine(
+    const struct Editor_LiveModel* model,
+    int seen_down,
     char* out,
     size_t out_size);
 

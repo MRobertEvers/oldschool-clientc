@@ -4,7 +4,7 @@ Build res/hitsplats_osrs239.png — every hitsplat sprite cache.osrs239 ships, n
 Three things go on the sheet and they have three different authorities:
 
   * the sprite name and id      the cache's own gameval table (pack/<rev>/8_sprites.pack)
-  * the record and its role     derived from configs/osrs243/all.hitsplat: which record draws
+  * the record and its role     derived from osrs243's hitsplat records: which record draws
                                 the sprite, and whether a selector wraps it as the
                                 "me" leaf, the tinted "other" leaf or the max-hit leaf
   * the identity               RuneLite's HitsplatID for this id space, corroborated
@@ -22,8 +22,8 @@ import name_ids
 
 # ---- reading what the tree already holds ---------------------------------
 SPRITES = 'OSRS-Content/osrs-content/sprites'
-CONFIG  = 'OSRS-Content/osrs-content/configs/osrs243/all.hitsplat'
-COMPACK = 'OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack'
+CONTENT = 'OSRS-Content/osrs-content'   # osrs243's hitsplat records: the files its list names
+COMPACK = 'OSRS-Content/osrs-content/pack/osrs243/hitsplat.pack'
 SPRPACK = os.path.join(name_ids.tree_pack('OSRS-Content/osrs-content'), '8_sprites.pack')
 
 def read_bmp32(path):
@@ -62,7 +62,7 @@ def sprite_ids():
 
 def records():
     recs, order, cur = {}, [], None
-    for line in config_text.filter_lines(io.open(CONFIG, encoding='utf-8')):
+    for line in config_text.revision_text(CONTENT, 'osrs243', 'hitsplat').splitlines(True):
         line = line.strip()
         if line.startswith('['):
             cur = line[1:-1]; recs[cur] = {}; order.append(cur)
@@ -220,7 +220,7 @@ y = 24
 d.text((28, y), "OSRS-239 hitsplat sprites", font=b22, fill=INK); y += 34
 d.text((28, y), "every sprite config group 32 draws in cache.osrs239 — 49 in use, 6 empty packs. "
                 "Sprite names and ids are the cache's own (pack/<rev>/8_sprites.pack); records and roles "
-                "are read out of configs/osrs243/all.hitsplat;", font=f12, fill=DIM); y += 17
+                "are read out of osrs243's hitsplat records;", font=f12, fill=DIM); y += 17
 d.text((28, y), "identities are RuneLite's HitsplatID for this id space, each one checked against "
                 "the glyph. What no source names is labelled for what it draws and marked unnamed.",
        font=f12, fill=DIM); y += 30
@@ -270,7 +270,7 @@ for i, n in enumerate(EMPTY):
     tile(cx, y, n, [n, f"({SID[n]})", "empty"])
 y += CELL + 40
 
-d.text((28, y), "Sources: sprite names — the cache's gameval table. Roles — the opcode 17/18 selectors in configs/osrs243/all.hitsplat, "
+d.text((28, y), "Sources: sprite names — the cache's gameval table. Roles — the opcode 17/18 selectors in osrs243's hitsplat records, "
                 "keyed on varbit 10236 (hitsplat tinting) and 14196 (max hit).", font=f10, fill=DIM); y += 14
 d.text((28, y), "Identities — net.runelite.api.HitsplatID, agreeing with Near-Reality/Zenyte's HitType where the two overlap "
                 "(SHIELD 18/19, ARMOUR 20/21, CHARGE 22/23, DISCHARGE 24/25).", font=f10, fill=DIM); y += 14

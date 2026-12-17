@@ -10,6 +10,14 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+import sys
+sys.path.insert(0, str(ROOT / 'tools'))
+import server_scripts_stale  # noqa: E402  (a world's lists and its script pack's place)
+
+
+def world_scripts(content):
+    """The tree's own world's script pack: its pack revconfig `[sources] scripts`."""
+    return server_scripts_stale.world_scripts_dir(content, server_scripts_stale.tree_world(content))
 
 class Session:
     def __init__(self, directory):
@@ -79,7 +87,7 @@ def start(directory, binary, scripts=None, content_root=None):
                TORIRSSERVER_CONTENT=str(Path(content_root).resolve() if content_root else ROOT / 'OSRS-Content/osrs-content'),
                TORIRS_PLUGIN_PREFS=str(directory / 'plugin_prefs.ini'),
                TORIRSSERVER_HOME='3243,3237', TORIRSSERVER_TUTORIAL_HOME='3243,3237',
-               TORIRSSERVER_SCRIPTS=str(Path(scripts).resolve() if scripts else ROOT / 'OSRS-Content/osrs-content/server/scripts/build'),
+               TORIRSSERVER_SCRIPTS=str(Path(scripts).resolve() if scripts else world_scripts(ROOT / 'OSRS-Content/osrs-content')),
                TORIRSSERVER_CACHE=str(ROOT / 'cache.osrs239'), TORIRSSERVER_STAFF_LEVEL='2')
     with (directory / 'client.log').open('w') as log:
         process = subprocess.Popen([str(Path(binary).resolve()), '--manifest', manifest,
@@ -202,19 +210,21 @@ def visual_checks(session, record=False):
 
 
 def dependency_fingerprint(content=None):
-    """Inputs loaded once by the compiler; body edits are handled separately."""
+    """Inputs loaded once by the compiler; body edits are handled separately:
+    the world's lists, every file they name but a script, the world folder's
+    tables and inis, and the interfaces' member indexes. Nothing else is read,
+    so nothing else is hashed."""
     import hashlib
     digest = hashlib.sha256()
     content = Path(content) if content else ROOT / 'OSRS-Content/osrs-content'
-    skip = {'models', 'maps', 'sprites', 'synth', 'songs', 'textures', '.git', 'build', 'build_rs2012'}
-    suffixes = {'.pack', '.constant', '.dbtable', '.varp', '.varbit', '.com', '.compack', '.ini'}
-    for base, dirs, files in os.walk(content):
-        dirs[:] = sorted(d for d in dirs if d not in skip and not d.startswith('build'))
-        for name in sorted(files):
-            path = Path(base) / name
-            if path.suffix in suffixes:
-                digest.update(str(path.relative_to(content)).encode())
-                digest.update(path.read_bytes())
+    world = server_scripts_stale.tree_world(content)
+    paths = [p for p in server_scripts_stale.listed_files(content, world) if p.suffix != '.rs2']
+    pack = content / 'pack' / world
+    paths += sorted(p for p in pack.iterdir() if p.is_file() and p.suffix in ('.pack', '.ini'))
+    paths += sorted((content / 'interfaces').rglob('*.compack'))
+    for path in paths:
+        digest.update(str(path.relative_to(content)).encode())
+        digest.update(path.read_bytes() if path.is_file() else b'<missing>')
     return digest.hexdigest()
 
 
@@ -238,7 +248,7 @@ def compiler_start(session, restart=False, content_root=None):
     started = time.monotonic()
     with (folder / 'compiler.log').open('w') as log:
         process = subprocess.Popen([str(ROOT / 'src/build_opt/sscompile'),
-                                    '--src', str((content / 'server/scripts').relative_to(ROOT)),
+                                    '--sources', str((content / 'pack' / server_scripts_stale.tree_world(content) / 'script.packsources').relative_to(ROOT)),
                                     '--content-root', str(content.relative_to(ROOT)),
                                     '--out', str(output), '--serve', str(folder)],
                                    cwd=ROOT, stdout=log, stderr=log, start_new_session=True)

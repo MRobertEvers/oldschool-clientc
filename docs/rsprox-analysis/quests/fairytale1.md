@@ -372,8 +372,8 @@ Npc block inventory (`npc_block_inventory.py`, 4605 vs the test's tick log):
   (Dreven, Taria, Rhazien, Torrell) gardeners, and Talk-to's "Would you look
   after my crops for me?" deal (wiki Transcript:Kragen). Payments: Kragen's
   transcript for allotments, Hops patch/Seeds and Bush patch/Seeds for the rest
-  (`skill_farming/scripts/farming_gardener.rs2`). Protection now means
-  something: crop disease is built (`skill_farming/scripts/farming_disease.rs2`),
+  (`skill_farming/osrs243/farming_gardener.rs2`). Protection now means
+  something: crop disease is built (`skill_farming/osrs243/farming_disease.rs2`),
   and every gardener refuses a dead or diseased patch.
 - **Malignius's mushroom** (`ft1_falador.rs2`, `[label,ft1_malignius_clothes]`):
   `p_transmogrify` to an invisible npc under a `mushroom_inactive` loc for 12

@@ -39,8 +39,11 @@ cover the [web build](docs/web_build.md), the
 To make content with the map editor (ToriRSEd), start with
 [Making a quest with the map editor](docs/QUEST_TUTORIAL.md): a four-square
 village, buildings, npcs with a patrol route, dialogue written in VS Code, a
-camera-path cutscene, an instanced boss fight, and promoting the scratch lane
-it was built in. The editor's state and open issues are in
+camera-path cutscene, and an instanced boss fight. The editor opens a world as a
+session on your own content tree ([docs/MAPED_SESSIONS.md](docs/MAPED_SESSIONS.md)):
+a save edits a file in that world's folder in place; a file in another world's
+folder gets a new file at the same path in this world's folder, and this world's
+list line is swapped to it. The editor's state and open issues are in
 [docs/MAPED_STATUS.md](docs/MAPED_STATUS.md), its actions and keys in
 [docs/MAPED_HOTKEYS.md](docs/MAPED_HOTKEYS.md).
 
@@ -56,18 +59,19 @@ The client boots from a cache built from `OSRS-Content/osrs-content/`:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src torirsserver-scripts` | `server/scripts/build/script.dat` |
-| Server bands | `make -C src torirsserver-servpack` | `server/pack/` (no cache opened) |
-| Cache bake | `make -C src torirsserver-cache` | `cache.osrs239.baked` |
+| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/build/scripts/osrs243/script.dat` |
+| Server pack | `make -C src torirsserver-servpack` | `OSRS-Content/osrs-content/build/serverpack/` (no cache opened) |
+| Cache bake | `make -C src torirsserver-cache` | `cache.osrs243.baked` |
 | Table check | `make -C src torirsserver-cache-check` | asserts all 23 tables |
 
-The bake takes `--base` when a pristine cache is present, so records the tree
-does not change keep the bytes they had. **Without a base it creates the cache**,
-and what lands is exactly what the tree states. Aim it elsewhere with:
+Each world builds from the files its lists name: `pack/<world>/<kind>.packsources`
+in the content tree, one path per line. The bake is the world's client output,
+`torirspack client --exact` on the world's pack revconfig. It reads no base
+cache: every group is built from what the tree states, and osrs243 comes out
+equal to Jagex's cache. Aim it elsewhere with:
 
 ```
-make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs239_packed
-make -C src torirsserver-cache TORIRSSERVER_CACHE_BASE=/path/to/cache.osrs239
+make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$PWD/cache.osrs243_packed
 ```
 
 `torirsserver-cache-check` lists any missing `main_file_cache.idxN` by number. A
@@ -269,8 +273,9 @@ draws nothing — the right failure for a truncated command list.
 Command kinds ([`src/render/torirs_render.h`](src/render/torirs_render.h)):
 state (`BEGIN/END_2D/3D`, `CLEAR_RECT`, `FILL_RECT`), resources
 (`MODEL/ANIM/TEX/SPRITE/FONT_LOAD` + `_UNLOAD`), drawing (`DRAW_MODEL`,
-`DRAW_MODEL_WIDGET`, `SPRITE`, `FONT`, `LINE`, `POLYGON_*`), and reserved
-GPU batching (`BATCH3D_*`, `TEX/SPRITE/FONT_BEGIN/END`).
+`DRAW_MODEL_WIDGET`, `SPRITE`, `FONT`, `LINE`, `POLYGON_*`), the static world
+as zones for the GPU renderers (`ZONE_BEGIN/END/DROP`, `BATCH3D_MODEL_ADD`,
+`WORLD_PRESENT`, `WORLD_CLEAR`), and 2D batching (`TEX/SPRITE/FONT_BEGIN/END`).
 
 **Backends** — each drains the identical stream:
 
@@ -1664,7 +1669,7 @@ if the port is idle, boot the client headless, sample it, render the SVG, and
 print the main-thread breakdown:
 
 ```
-./profile-mac.sh                              # manifests/manifest_osrs230.ini, 25s sample
+./profile-mac.sh                              # manifests/manifest_osrs243.ini, 25s sample
 ./profile-mac.sh manifests/manifest_rs254lc.ini 40        # another manifest, 40s
 TORIRS_PROFILE_WINDOWED=1 ./profile-mac.sh    # real window instead of SDL dummy
 TORIRS_PROFILE_ATTACH=$(pgrep -f src/torirs) ./profile-mac.sh   # client already running
@@ -1675,7 +1680,7 @@ It finds FlameGraph under `~/Documents/git_repos/FlameGraph`,
 `~/git_repos/FlameGraph`, `../FlameGraph` or `$FLAMEGRAPH_DIR`. By hand it is:
 
 ```
-./run-live.sh manifests/manifest_osrs230.ini &          # or a headless run, see below
+./run-live.sh manifests/manifest_osrs243.ini &          # or a headless run, see below
 sample $(pgrep -f 'src/torirs') 20 1 -f out.sample
 awk -f ~/git_repos/FlameGraph/stackcollapse-sample.awk out.sample > out.folded
 ~/git_repos/FlameGraph/flamegraph.pl out.folded > flamegraph.svg
@@ -1687,7 +1692,7 @@ regressions until frames blow past 20 ms):
 
 ```
 time SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=1000 \
-    src/torirs --manifest manifests/manifest_osrs230.ini --user asdf --pass a
+    src/torirs --manifest manifests/manifest_osrs243.ini --user asdf --pass a
 ```
 
 Note the main thread is only half the samples — the other ~50% is AppKit's event
@@ -1779,7 +1784,7 @@ sync and the var-transmit scripts are 0.0%, `app_logic_tick` as a whole is 0.3%,
 and **84% is inside `ToriDraw`** — the software renderer, which is where it
 belongs. `flamegraph_osrs230_before.svg` and `flamegraph_osrs230_after.svg` in
 the repo root are those two profiles. Re-measure with
-`./profile-mac.sh manifests/manifest_osrs230_embed.ini` before citing these percentages —
+`./profile-mac.sh manifests/manifest_osrs243.ini` before citing these percentages —
 they are from an older tree; live numbers live in `docs/PERF_HARNESS.md`.
 
 ### The rebuild burst — node size and the by-sub-id scan
@@ -1998,15 +2003,15 @@ new Int8Array([19, 0, 79, 0, -6, 1, -12, 20, 0, 5, 8, -120, 8, -119, 8, 25, 8, 2
 On linux
 
 ```
-valgrind --leak-check=full src/torirs --manifest manifests/manifest_osrs230.ini --offline
+valgrind --leak-check=full src/torirs --manifest manifests/manifest_osrs243.ini --offline
 
 # Callgrind must be built without ASan
-valgrind --tool=callgrind src/torirs --manifest manifests/manifest_osrs230.ini --offline > log.txt 2>&1
+valgrind --tool=callgrind src/torirs --manifest manifests/manifest_osrs243.ini --offline > log.txt 2>&1
 callgrind_annotate $(ls callgrind.out.* | sort -V | tail -n 1) | less
 kcachegrind $(ls callgrind.out.* | sort -V | tail -n 1) | less
 
 valgrind --tool=massif --threshold=0.1 --massif-out-file=massif.out \
-  src/torirs --manifest manifests/manifest_osrs230.ini --offline
+  src/torirs --manifest manifests/manifest_osrs243.ini --offline
 ms_print massif.out > log_mem.txt
 massif-visualizer massif.out
 ```

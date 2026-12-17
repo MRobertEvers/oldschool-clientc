@@ -19,7 +19,7 @@ cw_test_code(void)
 
     cw_reset();
     panel = ToriRSChrome_PanelAdd(&g_cw_ui, TORIRS_CHROME_PANEL_WINDOW, 10, 10, 400, "hans.rs2");
-    code = ToriRSChrome_Code(&g_cw_ui, panel, NULL, 4, 5);
+    code = ToriRSChrome_Code(&g_cw_ui, panel, "", 4, 5);
     CW_CHECK(code >= 0, "a code view of four visible lines over five");
     for( int i = 0; i < 4; i++ )
         ToriRSChrome_CodeSetLine(&g_cw_ui, code, i, k_lines[i]);

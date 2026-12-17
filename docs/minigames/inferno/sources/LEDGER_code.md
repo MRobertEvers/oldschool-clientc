@@ -82,7 +82,7 @@ only for policy the cache does not state"); the Inferno path quoted by `docs/INF
 (`inferno.constant` "Where Kronos and the wiki differ, the wiki is what this tree follows").
 
 What the tree took, quoted from the content it ports into
-(`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_inferno/`, every line that names Kronos):
+(`OSRS-Content/osrs-content/scripts/minigames/minigame_inferno/osrs243/`, every line that names Kronos):
 
 ```
 configs/inferno.constant:3:// (Kronos TzKalZuk), remapped to osrs239 pack names. Waves/pillars: Kronos
@@ -111,7 +111,7 @@ configs/inferno.npc:172:// **The ids are Kronos's, not this cache's seq names.**
 configs/inferno.npc:173:// npc in `kronos-server/data/npcs/combat/<Name>.json`
 configs/inferno.npc:182://   Jal-Xil / Jal-Zek `attack_animation` is the MELEE seq — Kronos names the
 configs/inferno.npc:187:// docs/BOSS_ASSETS.md agrees with Kronos on all six; the seq names do not.
-configs/inferno.npc:193:// — not from the cache record, not from Kronos — so `general/configs/
+configs/inferno.npc:193:// — not from the cache record, not from Kronos — so `general/osrs243/
 configs/inferno.npc:198://     further down said the rest "agree to the number" with Kronos, and they
 configs/inferno.npc:219:// against Kronos: **Jal-Xil is 125, not 130, and Jal-MejJak is 75, not 80.**
 configs/inferno.npc:220:// Where Kronos and the wiki differ, the wiki is what this tree follows.

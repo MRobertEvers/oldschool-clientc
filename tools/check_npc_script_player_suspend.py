@@ -31,7 +31,10 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT_CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts")
+DEFAULT_CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
 
 SUSPEND_COMMANDS = {
     "p_pausebutton",
@@ -76,24 +79,22 @@ def strip_strings(line):
 
 
 def load(content_dir):
-    """Return {(kind, name): [(file, line, text), ...]} of script bodies."""
+    """Return {(kind, name): [(file, line, text), ...]} of script bodies: every
+    .rs2 file a world's script list names."""
     bodies = {}
-    for dirpath, _, files in os.walk(content_dir):
-        for fname in files:
-            if not fname.endswith(".rs2"):
+    for rel in world_lists.files(content_dir, None, (".rs2",)):   # every world's scripts
+        path = os.path.join(content_dir, rel)
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            text = strip_comments(fh.read())
+        current = None
+        for lineno, line in enumerate(text.split("\n"), 1):
+            m = HEADER.match(line)
+            if m:
+                current = (m.group(1), m.group(2).strip())
+                bodies.setdefault(current, [])
                 continue
-            path = os.path.join(dirpath, fname)
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                text = strip_comments(fh.read())
-            current = None
-            for lineno, line in enumerate(text.split("\n"), 1):
-                m = HEADER.match(line)
-                if m:
-                    current = (m.group(1), m.group(2).strip())
-                    bodies.setdefault(current, [])
-                    continue
-                if current is not None:
-                    bodies[current].append((path, lineno, strip_strings(line)))
+            if current is not None:
+                bodies[current].append((path, lineno, strip_strings(line)))
     return bodies
 
 

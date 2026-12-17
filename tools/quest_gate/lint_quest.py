@@ -49,9 +49,9 @@ confusing failure three steps downstream of where the actual mistake is:
   * a content symbol that names nothing in any `all.*.compack` -- a typo'd
     npc/obj/loc/varp/varbit name that would otherwise only surface as
     `not_found` deep into a real client run.
-  * a var named without its kind and id. Every varp/varbit/varc symbol is
-    `varp<id>_<name>` / `varb<id>_<name>` / `varc<id>_<name>` since PR #99
-    (OSRS-Content/docs/VAR_NAMES.md); a `varp = "..."` / `varbit = "..."`
+  * a var named without its kind. Every varp/varbit/varc symbol is
+    `varp_<name>` / `varbit_<name>` / `varc_<name>` (OSRS-Content/docs/VAR_NAMES.md);
+    a `varp = "..."` / `varbit = "..."`
     key, a `::setvar <name>` in a string literal, or a `t.var.*` symbol
     that spells the old bare name is a finding naming the prefixed one
     (check_var_names).
@@ -101,10 +101,11 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
-CONFIGS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "configs")
 CONTENT_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
 sys.path.insert(0, os.path.dirname(HERE))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+sys.path.append(HERE)
+import world_files  # noqa: E402  (the world's files, by its lists)
 
 PACK_NPC = "npc"
 PACK_OBJ = "obj"
@@ -262,11 +263,10 @@ def _literal_kind(arg_text):
 
 
 def load_compack(name):
-    """The symbol set of OSRS-Content/.../configs/osrs243/all.<name>.compack --
+    """The symbol set of OSRS-Content/.../pack/osrs243/<name>.pack --
     `id=symbol`, one per line (verified against the file on disk, not
-    assumed: `29=cookquest` in all.varp.compack, `4626=cook` in
-    all.npc.compack)."""
-    path = os.path.join(CONFIGS_DIR, "osrs243", "all.%s.compack" % name)
+    assumed: `29=cookquest` in varp.pack, `4626=cook` in npc.pack)."""
+    path = os.path.join(CONTENT_DIR, "pack", "osrs243", "%s.pack" % name)
     symbols = set()
     if not os.path.isfile(path):
         return symbols
@@ -282,8 +282,8 @@ def load_compack(name):
 
 
 def load_ours(name):
-    """The symbol set of our `<name>` names (`pack/<rev>/<name>.names`, the tree's
-    and every lane's: tools/name_ids.py) -- records this world adds, pinned
+    """The symbol set of our `<name>` names (`pack/<rev>/<name>.pack`, the tree
+    revision's table: tools/name_ids.py) -- records this world adds, pinned
     or server-only. A var content declares there is as real as a compack
     one, so the symbol check must not call it a typo."""
     return set(name_ids.id_map(CONTENT_DIR, name))
@@ -299,11 +299,11 @@ def load_packs():
     }
 
 
-# ------------------------------------------------ var names carry kind and id
+# ------------------------------------------------ var names carry their kind
 #
 # Since OSRS-Content PR #25 / parent PR #99 (merged 2026-10-01) every varp,
-# varbit and varc symbol is spelled `varp<id>_<name>`, `varb<id>_<name>` or
-# `varc<id>_<name>` (OSRS-Content/docs/VAR_NAMES.md is the before/after
+# varbit and varc symbol is spelled with its kind (today `varp_<name>`,
+# `varbit_<name>`, `varc_<name>`; OSRS-Content/docs/VAR_NAMES.md is the before/after
 # table). A test that still writes the old bare name is wrong in one of two
 # quiet ways: `t.quest.bind{varp = "cookquest"}` and `t.var.*("cookquest")`
 # read nothing by that name, and `::setvar <bare>` falls through the cheat's
@@ -314,63 +314,60 @@ def load_packs():
 # names the prefixed one.
 
 PACK_VAR_BARE = "var_bare"  # load_packs() key: {bare name: prefixed name}
-VAR_PREFIX_RE = re.compile(r'^var([pbc])(\d+)_(\w+)$')
-VAR_NAME_SOURCES = (
-    # (directory, file, the prefix letter every name in it carries)
-    (CONFIGS_DIR, "osrs243", "all.varp.compack", "p"),
-    (CONFIGS_DIR, "osrs243", "all.varbit.compack", "b"),
-    (CONFIGS_DIR, "osrs243", "all.varc.compack", "c"),
-)
-# Our varps (`pack/<rev>/varp.names`): their ids come from tools/name_ids.py.
-VAR_NAME_OURS = (("varp", "p"),)
+# A var's name is its kind and its name, no id (OSRS-Content/docs/VAR_NAMES.md):
+# `varp_cookquest`, `varbit_cutscene_status`, `varc_...`.
+VAR_PREFIX_RE = re.compile(r'^var(p|bit|c)_(\w+)$')
+VAR_KIND_LETTER = {'p': 'p', 'bit': 'b', 'c': 'c'}
+# The revision's var id tables (pack/<rev>/<ns>.pack), each with the prefix
+# letter every name in it carries; the ids are tools/name_ids.py's.
+VAR_NAME_TABLES = (("varp", "p"), ("varbit", "b"), ("varc", "c"))
 VAR_NAMES_DOC = "OSRS-Content/docs/VAR_NAMES.md"
 
 
 def load_var_names():
     """{bare name: prefixed name} for every var the content declares, read
-    from the compacks and our varp names (`29=varp_cookquest` ->
-    `cookquest: varp_cookquest`). Asserts each line's prefix carries its own
-    kind and id -- a table that disagrees with itself is not one to lint
-    against -- and that no bare name maps to two vars (measured 2026-10-01:
-    27,704 bare names, none shared)."""
+    from the revision's var id tables (`29=varp_cookquest` ->
+    `cookquest: varp_cookquest`), and {prefixed name: itself}. Asserts each
+    line's prefix carries its own kind -- a table that disagrees with itself is
+    not one to lint against. A var's name carries no id any more
+    (OSRS-Content/docs/VAR_NAMES.md), so one bare name can be two kinds' (`9`
+    is varp_9 and varbit_9): such a bare name maps to None, and only its
+    prefixed spellings resolve."""
     table = {}
+    shared = set()
 
     def lines():
-        for directory, filename, letter in VAR_NAME_SOURCES:
-            path = os.path.join(directory, filename)
+        for ns, letter in VAR_NAME_TABLES:
+            path = name_ids.table_path(CONTENT_DIR, ns)
             if not os.path.isfile(path):
-                continue
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                for line in handle:
-                    line = line.strip()
-                    if not line or line.startswith("//"):
-                        continue
-                    var_id, _, symbol = line.partition("=")
-                    yield filename, letter, line, var_id, symbol
-        for ns, letter in VAR_NAME_OURS:
+                raise SystemExit("lint_quest: %s is missing: no var names to check against" % path)
             for symbol, var_id in name_ids.id_map(CONTENT_DIR, ns).items():
-                yield "pack/<rev>/%s.names" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
+                yield "pack/<rev>/%s.pack" % ns, letter, "%d=%s" % (var_id, symbol), str(var_id), symbol
 
     for filename, letter, line, var_id, symbol in lines():
         symbol = symbol.split("//")[0].strip()
         match = VAR_PREFIX_RE.match(symbol)
-        assert match, "%s: %r does not carry var<kind><id>_" % (filename, line)
-        assert match.group(1) == letter, "%s: %r has the wrong kind" % (filename, line)
-        assert match.group(2) == var_id.strip(), "%s: %r has the wrong id" % (filename, line)
-        bare = match.group(3)
-        assert table.get(bare, symbol) == symbol, \
-            "bare var name %r is both %s and %s" % (bare, table[bare], symbol)
+        assert match, "%s: %r does not carry var<kind>_" % (filename, line)
+        assert VAR_KIND_LETTER[match.group(1)] == letter, "%s: %r has the wrong kind" % (filename, line)
+        bare = match.group(2)
+        table[symbol] = symbol
+        if bare in shared:
+            continue
+        if table.get(bare, symbol) != symbol:
+            shared.add(bare)
+            table[bare] = None
+            continue
         table[bare] = symbol
     return table
 
 
 def prefixed_var_name(name, var_names):
-    """`name` if it already carries its kind and id and names a declared var;
-    the prefixed spelling of a bare `name`; or None when neither holds."""
+    """`name` if it already carries its kind and names a declared var; the
+    prefixed spelling of a bare `name` one kind declares; or None."""
     assert var_names is not None
     match = VAR_PREFIX_RE.match(name)
     if match:
-        return name if var_names.get(match.group(3)) == name else None
+        return name if var_names.get(name) == name else None
     return var_names.get(name)
 
 
@@ -384,7 +381,7 @@ def _var_name_finding(where, name, var_names):
     if VAR_PREFIX_RE.match(name):
         if prefixed_var_name(name, var_names):
             return None
-        bare = VAR_PREFIX_RE.match(name).group(3)
+        bare = VAR_PREFIX_RE.match(name).group(2)
         right = var_names.get(bare)
         return ("%s: %s is not a declared var%s (%s)"
                 % (where, name, "; its id is %s" % right if right else "", VAR_NAMES_DOC))
@@ -696,8 +693,6 @@ def check_complete_own_row(text):
     return findings
 
 
-QUEST_CHEAT_RS2 = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests",
-                               "scripts", "quest_cheat.rs2")
 _CHEAT_ARM_RE = re.compile(r'\$row\s*=\s*(?:~quest_cheat_row\(\s*)?([A-Za-z_]\w*)')
 _cheat_arms_cache = None
 
@@ -709,9 +704,13 @@ def load_cheat_arms():
     global _cheat_arms_cache
     if _cheat_arms_cache is None:
         try:
-            with open(QUEST_CHEAT_RS2, "r", encoding="utf-8", errors="replace") as handle:
+            # quest_cheat.rs2, as the world's script list names it.
+            rel = world_files.find("quest_cheat.rs2", content=CONTENT_DIR)
+            if rel is None:
+                raise OSError("no quest_cheat.rs2 in the world's script list")
+            with open(os.path.join(CONTENT_DIR, rel), "r", encoding="utf-8", errors="replace") as handle:
                 _cheat_arms_cache = set(_CHEAT_ARM_RE.findall(handle.read()))
-        except OSError:
+        except (OSError, ValueError):
             _cheat_arms_cache = False
     return _cheat_arms_cache or None
 
@@ -1317,9 +1316,6 @@ def lint_text(text, allow_check=False, packs=None, test_id=None):
     return findings
 
 
-QUESTS_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "quests")
-
-
 def check_content_player_names(test_id):
     """A line of the quest's own scripts holding a non-breaking space is a recorded
     player's display name copied from an RSProx transcript (OSRS writes the space in
@@ -1327,21 +1323,21 @@ def check_content_player_names(test_id):
     "Welcome back, <displayname>." -- every other player would be greeted by the
     recorder's name. A one-word name carries no NBSP and is not caught here."""
     findings = []
-    content = os.path.join(QUESTS_DIR, "quest_" + test_id)
-    if not os.path.isdir(content):
-        return findings
-    for folder, _, names in os.walk(content):
-        for name in sorted(names):
-            if not name.endswith(".rs2"):
-                continue
-            path = os.path.join(folder, name)
-            with open(path, "r", encoding="utf-8", errors="replace") as handle:
-                for number, line in enumerate(handle, 1):
-                    if "\u00a0" in line:
-                        findings.append((1, "%s:%d holds a non-breaking space -- a recorded player's "
-                                            "display name (\"%s\"); write <displayname> instead" % (
-                                                os.path.relpath(path, REPO_ROOT), number,
-                                                line.strip().replace("\u00a0", " ")[:80])))
+    if not os.path.isfile(os.path.join(CONTENT_DIR, "meta.ini")):
+        return findings   # no content tree checked out: nothing of the quest's to read
+    # The quest's own scripts: the .rs2 files of its feature (quests/quest_<id>)
+    # the world's script list names.
+    for rel in world_files.scripts(CONTENT_DIR):
+        if not world_files.in_feature(rel, "quests/quest_" + test_id):
+            continue
+        path = os.path.join(CONTENT_DIR, rel)
+        with open(path, "r", encoding="utf-8", errors="replace") as handle:
+            for number, line in enumerate(handle, 1):
+                if "\u00a0" in line:
+                    findings.append((1, "%s:%d holds a non-breaking space -- a recorded player's "
+                                        "display name (\"%s\"); write <displayname> instead" % (
+                                            os.path.relpath(path, REPO_ROOT), number,
+                                            line.strip().replace("\u00a0", " ")[:80])))
     return findings
 
 

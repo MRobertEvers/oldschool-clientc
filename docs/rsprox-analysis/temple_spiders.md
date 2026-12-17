@@ -1,14 +1,14 @@
 # Temple spiders and chinchompas (Forthos Dungeon) from RSProx
 
-Content: `OSRS-Content/osrs-content/server/scripts/` —
-`areas/area_forthos/configs/temple_spider.npc` (sounds, respawn),
-`areas/area_forthos/scripts/forthos_doors.rs2` (the eastern Temple Door),
-`drop_tables/scripts/temple_spider.rs2` (the table),
-`quests/quest_insearchofknowledge/scripts/insearchofknowledge_locs.rs2`
+Content: `OSRS-Content/osrs-content/scripts/` —
+`areas/area_forthos/osrs243/temple_spider.npc` (sounds, respawn),
+`areas/area_forthos/osrs243/forthos_doors.rs2` (the eastern Temple Door),
+`drop_tables/osrs243/temple_spider.rs2` (the table),
+`quests/quest_insearchofknowledge/osrs243/insearchofknowledge_locs.rs2`
 (`~isok_page_drop`: the page tertiary),
-`skill_combat/configs/bas/chinchompas_manual.obj` (throw and equip sounds),
-`skill_combat/scripts/player/player_ranged.rs2` (the throw's explode synth and
-slot-1 clear), `maps/multiway.csv` (the den), `areas/world/configs/m28_155.spawn`
+`skill_combat/osrs243/bas/chinchompas_manual.obj` (throw and equip sounds),
+`skill_combat/osrs243/player/player_ranged.rs2` (the throw's explode synth and
+slot-1 clear), `maps/multiway.csv` (the den), `areas/world/osrs243/m28_155.spawn`
 (the egg spawns). Test: `test/combat/temple_spiders_chinning.lua`.
 
 ## Sources
@@ -83,7 +83,7 @@ From the east: no recording (the wiki: one-way east until a temple key unlocks i
 | multiway | indicator 1 from x 1825 inward; every blast splashes | 16 zones added | fixed |
 | equip sound | `equip_fun` (2238), red and grey | stated | fixed |
 
-## The drop table (2,374 kills; per-item counts in `drop_tables/scripts/temple_spider.rs2`)
+## The drop table (2,374 kills; per-item counts in `drop_tables/osrs243/temple_spider.rs2`)
 
 | row | wiki | recorded | ours |
 |---|---|---|---|
@@ -115,7 +115,7 @@ The den's 11 red spiders' eggs moved to their recorded tiles (10 of 11 were off)
 ## How it was verified
 
 - Private build `make -C src OPT=1 PLATFORM_OBJ_BASE=build_s08 sscompile torirsserver`;
-  scripts with `sscompile --src <content>/server/scripts --out <scratch>/pack`;
+  scripts with `sscompile --src <content>/scripts --out <scratch>/pack`;
   server pack `cachepack pack --server-only`; `pack/*.alloc` unchanged.
 - `TORIRSSERVER_DEV=1 ... torirsserver --scriptrun test/combat/temple_spiders_chinning.lua
   --fixture fresh_lumbridge.ini`: SCRIPTRUN PASS; its tick log read against the

@@ -5,7 +5,7 @@ Recordings: **index 4658, 4661, 4664..4669, 4671, 4674** (rev 242.1, w337,
 mining. Wiki pages pinned in `docs/skills/mining/sources/`, plus the OSRS wiki
 Pay-dirt and Ore vein pages (2026-11-25).
 
-Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_motherlode/`
+Ours: `OSRS-Content/osrs-content/scripts/minigames/minigame_motherlode/osrs243/`
 (`motherlode_mine.rs2` player side, `motherlode_hopper.rs2` hopper, channel and
 sack, `motherlode_world.rs2` Percy's world tick, struts, vein clocks,
 rockfalls and the dwarves; `motherlode_slots.rs2` generated accessors;

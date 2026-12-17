@@ -10,11 +10,11 @@
  * the editor draws each varp's 32 bits with every varbit over it, flags the
  * bits two of them share, and refuses a new range that would share one.
  *
- * The facts come from the text, never the cache: `configs/osrs243/all.varbit` (the
- * cache half: basevar, startbit, endbit), each server overlay
- * `server/scripts/.../<file>.varbit` laid over it field by field in path
- * order (a later statement of a field wins), and the varp names that
- * `basevar=` values spell (`configs/osrs243/all.varp.compack`, `pack/<rev>/varp.names`).
+ * The facts come from the text, never the cache: the varbit records of every
+ * file the open revconfig's varbit.packsources names (editor_records.h: the
+ * revision's home files and the world's own), laid over each other field by field in list order (a later
+ * statement of a field wins), and the varp names that `basevar=` values spell
+ * (the varp member index, `pack/<rev>/varp.pack`).
  *
  * A var's name is its kind and its name, with no id (docs/PACK_REVCONFIG.md,
  * "Names, not ids, on disk"): `varp_<name>`, `varbit_<name>`, `varc_<name>`,
@@ -97,7 +97,7 @@ struct Editor_VarpName
 
 struct Editor_VarsIndex
 {
-    /** Owned. Records in first-seen order; an overlay edits in place. */
+    /** Owned. Records in first-seen order. */
     struct Editor_Varbit* varbits;
     int varbit_count;
     int varbit_capacity;
@@ -150,8 +150,8 @@ void
 Editor_VarsIndexFree(struct Editor_VarsIndex* index);
 
 /**
- * Feed varp names: `[varp<id>_<name>]` headers (all.varp, an overlay) and
- * `<id>=<name>` member lines (all.varp.compack; pack/<rev>/varp.names, numbered). The first
+ * Feed varp names: `[varp<id>_<name>]` headers (a listed .varp file) and
+ * `<id>=<name>` member lines (all.varp.compack; pack/<rev>/varp.pack, numbered). The first
  * binding of a name wins.
  */
 void
@@ -162,9 +162,9 @@ Editor_VarsAddVarps(
 
 /**
  * Feed varbit text: `<id>=<name>` member lines (all.varbit.compack) and
- * `[name]` blocks with basevar / startbit / endbit (all.varbit, then each
- * overlay). A block naming a varbit already read edits that record: each
- * field it states replaces the one before.
+ * `[name]` blocks with basevar / startbit / endbit (the listed .varbit files).
+ * A varbit is stated once, whole, by one listed file (the packer refuses a
+ * second block of a name).
  */
 void
 Editor_VarsAddVarbits(
@@ -173,11 +173,10 @@ Editor_VarsAddVarbits(
     size_t length);
 
 /**
- * Feed the tree: all.varp.compack and pack/<rev>/varp.names (varp names, with the
- * ids RSCache_NameIdsLoad gives them),
- * all.varbit.compack, all.varbit, then every `*.varbit` under server/scripts
- * in sorted path order. Read-only; finishes the index. Returns 0 when
- * `configs/osrs243/all.varbit` cannot be read.
+ * Feed the tree: the world's id tables of varp and varbit
+ * (pack/<world>/<ns>.pack, Editor_AllocTableWorld; the ids every reader
+ * gives them), then every file varbit.packsources names, in its order. Read-only; finishes the index.
+ * Returns 0 when no listed varbit file can be read.
  */
 int
 Editor_VarsIndexLoad(

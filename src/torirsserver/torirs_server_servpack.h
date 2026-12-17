@@ -2,7 +2,8 @@
 #define TORIRSSERVER_SERVPACK_H
 
 /*
- * The game server's door into `<content>/server/pack`.
+ * The game server's door into the server pack (`<content>/build/serverpack`,
+ * RSCache_TreeServerPack).
  *
  * The container is the rscache library's (`rscache_serverpack.h`): framing,
  * version, CRC, the client-record archives and their cursor all live there, and
@@ -11,7 +12,7 @@
  * agreed only through tests. What is left here is the server's side of the
  * contract:
  *
- *  - where the pack is (`<content>/server/pack`),
+ *  - where the pack is (`<content>/build/serverpack`),
  *  - that it is REQUIRED: the server reads its npc and loc records from nothing
  *    else, so a missing pack or an archive that does not validate is a boot
  *    failure naming the fix, never a fallback to config text,
@@ -25,7 +26,7 @@
 #include <stdint.h>
 
 /** What a boot failure tells the operator to run. */
-#define TORIRSSERVER_SERVPACK_FIX "make -C src torirsserver-servpack (cachepack pack --src <tree> --server-only)"
+#define TORIRSSERVER_SERVPACK_FIX "make -C src torirsserver-servpack (cachepack pack --revconfig <pack revconfig> --server-only)"
 
 /* A type's `[default]` band: RSCACHE_SERVERPACK_DEFAULTS_GROUP, archive = the
  * config kind (rscache_serverpack.h). Every npc def is seeded from it, and an
@@ -40,7 +41,8 @@ enum
  * `<cache_dir>.serverpack` when it exists -- a cache's own pack, written beside
  * the cache it pairs with (`make torirsserver-servpack
  * SERVPACK_OUT=<cache>.serverpack`, which run-live.sh does); else
- * `<content_dir>/server/pack`. `cache_dir` may be NULL.
+ * `<content_dir>/build/serverpack` (RSCache_TreeServerPack, cachepack's default
+ * output). `cache_dir` may be NULL.
  */
 void
 ToriRSServer_ServPackDir(

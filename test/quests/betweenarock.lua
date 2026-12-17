@@ -1,5 +1,5 @@
 -- Between a Rock... -- the recorded quest, RSProx index 4755..4758 (rev 243.1),
--- against server/scripts/osrs243/quests/quest_betweenarock/ and
+-- against scripts/quests/quest_betweenarock/osrs243/ and
 -- docs/rsprox-analysis/quests/between_a_rock.md. Tier 1.
 --
 -- The route is the recording's: the Keldagrim boatmen both ways (Travel, op3),

@@ -12,7 +12,7 @@ comparison sheet can say whether it is the right cutscene.
 
 ```
 test_id	index	ledger_step	rs2_site	clip	status	note
-tearsofguthix	1	tog.bowl.cutscene	quests/quest_tearsofguthix/scripts/tearsofguthix.rs2:cam_moveto(2_50_148_37_31	tearsofguthix-01-after-agreeing-to-start-the-quest-and.mp4	ported	camera-only: cut to a low view then a glide (rate 1,1) ... solved in 5 rounds
+tearsofguthix	1	tog.bowl.cutscene	quests/quest_tearsofguthix/osrs243/tearsofguthix.rs2:cam_moveto(2_50_148_37_31	tearsofguthix-01-after-agreeing-to-start-the-quest-and.mp4	ported	camera-only: cut to a low view then a glide (rate 1,1) ... solved in 5 rounds
 ```
 
 - `ledger_step` is the exact name of the `t.cutscene.await` row.

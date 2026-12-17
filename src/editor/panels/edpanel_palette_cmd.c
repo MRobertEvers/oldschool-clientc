@@ -35,7 +35,7 @@
 /* ---- the model ------------------------------------------------------------------ */
 
 static const char* const k_group_names[EDITOR_CMDPAL_GROUPS] = { "Recent", "Actions", "Panels", "Squares", "Records",
-    "Scenes", "Lanes", "Accounts" };
+    "Scenes", "Accounts" };
 
 const char*
 Editor_CmdPalGroupName(int group)
@@ -287,6 +287,9 @@ struct CmdPalettePanel
     int built;
     uint32_t built_serial;
     uint32_t built_recent_serial;
+    /** A catalog group's answer was still on its way when the list was
+     *  built: the tick builds it again until every group has answered. */
+    int asking;
     int shown_first;
     int open;
     /** An action a row ran that the App performs (Editor_HotkeyRun said 0):
@@ -503,6 +506,9 @@ cmdpal_gather_areas(
 
 /** One CATALOG_QUERY page of `kind` into `group`: its rows as items, the
  *  rest of its total counted. */
+/** Set by cmdpal_gather_catalog when a group's answer is still to come. */
+static int g_cmdpal_asking;
+
 static void
 cmdpal_gather_catalog(
     struct EditorUi* ui,
@@ -512,16 +518,20 @@ cmdpal_gather_catalog(
     int group,
     const char* filter)
 {
-    struct EditorHost_CatalogPage page;
+    const struct EditorHost_CatalogPage* asked = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
 
-    memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, kind, filter, TORIRSMAPED_CATALOG_PROGRESS, 0,
-            EDITOR_CMDPAL_GROUP_MAX, &page)
-        != EDITOR_HOST_OK )
+    /* Asked without waiting, per keystroke: a group still on its way shows
+     * nothing yet and the list is built again when it lands. */
+    if( !Editor_HostMapEdAskQuery(&ui->editor->host, kind, filter, TORIRSMAPED_CATALOG_PROGRESS, 0,
+            EDITOR_CMDPAL_GROUP_MAX, &status, &asked) )
     {
-        Editor_HostCatalogPageFree(&page);
+        g_cmdpal_asking = 1;
         return;
     }
+    if( status != EDITOR_HOST_OK )
+        return;
+    const struct EditorHost_CatalogPage page = *asked;
     for( int r = 0; r < page.row_count; r++ )
     {
         const struct EditorHost_CatalogRow* row = &page.rows[r];
@@ -539,7 +549,6 @@ cmdpal_gather_catalog(
     }
     if( page.total > (uint32_t)page.row_count )
         Editor_CmdPalListAddUnseen(model, group, (int)page.total - page.row_count);
-    Editor_HostCatalogPageFree(&page);
 }
 
 static void
@@ -597,35 +606,6 @@ cmdpal_gather_scenes(
     ToriMem_Free(ToriMem_Editor(), list);
 }
 
-static void
-cmdpal_gather_lanes(
-    struct EditorUi* ui,
-    struct Editor_CmdPalList* model,
-    const char* query)
-{
-    struct Editor_LaneList* list = ToriMem_Alloc(ToriMem_Editor(), sizeof(*list));
-
-    assert(list);
-    (void)Editor_LanesList(ui, list);
-    for( int i = 0; i < list->count; i++ )
-    {
-        struct Editor_CmdPalItem item;
-        char haystack[EDITOR_CMDPAL_LABEL_MAX + 200];
-        snprintf(haystack, sizeof(haystack), "%s lane", list->rows[i].summary);
-        if( !Editor_CmdPalMatches(haystack, query) )
-            continue;
-        memset(&item, 0, sizeof(item));
-        item.group = EDITOR_CMDPAL_LANES;
-        item.kind = EDITOR_CMDPAL_KIND_LANE;
-        cmdpal_copy(item.label, (int)sizeof(item.label), list->rows[i].name);
-        cmdpal_copy(item.name, (int)sizeof(item.name), list->rows[i].name);
-        cmdpal_copy(item.dim, (int)sizeof(item.dim), list->rows[i].summary + strlen(list->rows[i].name));
-        cmdpal_copy(item.right, (int)sizeof(item.right), list->rows[i].is_this ? "this lane" : "switch (next boot)");
-        (void)Editor_CmdPalListAdd(model, &item);
-    }
-    ToriMem_Free(ToriMem_Editor(), list);
-}
-
 /** The model for `query`. A kind prefix ("loc:", "npc:", "obj:") asks the
  *  catalog for that kind alone; otherwise every group, the catalog's only
  *  once two letters are typed (an empty query is the table and the panels,
@@ -649,6 +629,7 @@ cmdpal_build(
     int prefixed = -1;
 
     Editor_CmdPalListClear(&self->model);
+    g_cmdpal_asking = 0;
     for( int k = 0; k < (int)(sizeof(k_kinds) / sizeof(k_kinds[0])); k++ )
         if( strncmp(query, k_kinds[k].prefix, strlen(k_kinds[k].prefix)) == 0 )
             prefixed = k;
@@ -675,13 +656,13 @@ cmdpal_build(
                     ui, &self->model, k_kinds[k].kind, k_kinds[k].prefix, EDITOR_CMDPAL_RECORDS, query);
         }
         cmdpal_gather_scenes(ui, &self->model, query);
-        cmdpal_gather_lanes(ui, &self->model, query);
         cmdpal_gather_accounts(ui, &self->model, query);
     }
     (void)Editor_CmdPalListFinish(&self->model);
     ToriRSChrome_VListSetCount(ui->chrome, self->list, self->model.row_count);
     ToriRSChrome_VListSetScroll(ui->chrome, self->list, 0);
     ToriRSChrome_VListSetSelected(ui->chrome, self->list, Editor_CmdPalStep(&self->model, -1, 1));
+    self->asking = g_cmdpal_asking;
     snprintf(self->built_query, sizeof(self->built_query), "%s", query);
     self->built = 1;
     self->built_serial = ui->hotkeys.serial;
@@ -721,7 +702,7 @@ cmdpal_refresh(
     /* Only a changed search (or a rebind, for the chords) rebuilds: the
      * catalog is asked once per keystroke, never once per frame. */
     if( !self->built || strcmp(query, self->built_query) != 0 || self->built_serial != ui->hotkeys.serial
-        || self->built_recent_serial != ui->recent.serial )
+        || self->built_recent_serial != ui->recent.serial || self->asking )
         cmdpal_build(ui, self, query);
     cmdpal_fill(ui, self);
 }
@@ -856,8 +837,6 @@ cmdpal_run_item(
         return Editor_Catalog_PickRecord(ui, (uint32_t)item->target, item->name);
     if( item->kind == EDITOR_CMDPAL_KIND_SCENE )
         return Editor_Scenes_Enter(ui, item->name);
-    if( item->kind == EDITOR_CMDPAL_KIND_LANE )
-        return Editor_Lanes_Switch(ui, item->name);
     assert(item->kind == EDITOR_CMDPAL_KIND_ACCOUNT);
     if( !Editor_Accounts_Show(ui, item->name) )
     {
@@ -1110,7 +1089,7 @@ Editor_CmdPalette_Register(struct EditorUi* ui)
     assert(self->panel >= 0);
     self->input_search = ToriRSChrome_TextInput(chrome, self->panel, ">", "");
     /* Under TORIRS_CHROME_LABEL_MAX (63 bytes): a longer tooltip is cut. */
-    ToriRSChrome_SetTooltip(chrome, self->input_search, "Actions, panels, squares, loc: npc: obj:, scenes, lanes, accts");
+    ToriRSChrome_SetTooltip(chrome, self->input_search, "Actions, panels, squares, loc: npc: obj:, scenes, accounts");
     self->list = ToriRSChrome_VListCells(chrome, self->panel, "", CMDPAL_ROWS, 0);
     assert(self->list >= 0);
     /* The keys in words: the Small face has no arrow glyphs. */

@@ -3,7 +3,7 @@
  * byte for byte, the quest arms parser, the stat table; then the requests
  * against a real ToriRSMapEd (raw in-process connections, the live test's
  * shape) over a small content tree written under the scratch dir, with a
- * lane beside it: list, create (refusals, the save, the registry), every
+ * session beside it: list, create (refusals, the save, the registry), every
  * offline SET key, the quest queue, use, duplicate, delete; and the ONLINE
  * path against the python mock control-link peer (editor/live/test/
  * mock_control_peer.py): a `join` makes the account online, a SET becomes a
@@ -13,6 +13,7 @@
  *   ./accounts_test <scratch> <peer-script> <repo-root>
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_accounts.h"
 #include "torirsmaped/torirs_maped_build.h"
@@ -262,6 +263,28 @@ test_codec(void)
                           "[kept.inv_var]\n1 coins = 5 zz_old_sword\n\n[inv]\n1 = coins 3\n") == 0,
             "codec: an [inv] edit leaves the held lines byte for byte (the server places held lines "
             "after every regular section, wherever it is in the file)");
+        ToriRSMapEd_AcctSaveFree(&save);
+    }
+    /* accounts.ini named the play account's section [lane] before sessions:
+     * renamed in place, or dropped when [session] is already there. */
+    {
+        static const char old[] = "; registry\n[passwords]\nbob = Secret123x\n\n[lane]\nplay_user = bob\nplay_pass = Secret123x\n";
+        static const char both[] = "[session]\nplay_user = amy\n\n[lane]\nplay_user = bob\n\n[passwords]\namy = x\n";
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, old, sizeof(old) - 1);
+        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1
+                  && !ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session"),
+            "codec: an old [lane] section is renamed once");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "; registry\n[passwords]\nbob = Secret123x\n\n[session]\nplay_user = bob\nplay_pass = Secret123x\n") == 0,
+            "codec: [lane] reads as [session], its keys kept");
+        ToriRSMapEd_AcctSaveFree(&save);
+        ToriRSMapEd_AcctSaveInit(&save);
+        ToriRSMapEd_AcctSaveParse(&save, both, sizeof(both) - 1);
+        check(ToriRSMapEd_AcctSaveRenameSection(&save, "lane", "session") == 1, "codec: [lane] beside [session] goes");
+        ToriRSMapEd_AcctSaveEmit(&save, out, sizeof(out));
+        check(strcmp(out, "[session]\nplay_user = amy\n\n[passwords]\namy = x\n") == 0,
+            "codec: [session] wins and [lane] is dropped whole");
         ToriRSMapEd_AcctSaveFree(&save);
     }
     /* An empty text. */
@@ -937,40 +960,42 @@ static void
 write_content(const char* content)
 {
     char path[2048];
+    /* The revision osrs243, the tree's one world: its files in its place of
+     * each feature (scripts/<feature>/osrs243/), named by its lists. */
     mkdirs(content);
-    snprintf(path, sizeof(path), "%s/configs", content);
-    mkdirs(path);
     snprintf(path, sizeof(path), "%s/maps", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/pack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/quest_cook/osrs243", content);
     mkdirs(path);
-    snprintf(path, sizeof(path), "%s/configs/osrs243", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243", content);
+    mkdirs(path);
+    snprintf(path, sizeof(path), "%s/scripts/player/osrs243", content);
     mkdirs(path);
     snprintf(path, sizeof(path), "%s/meta.ini", content);
-    write_text(path, "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp", content);
+    write_text(path, "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.varp", content);
     write_text(path, "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n\n[varp_millcheck_multi]\nscope=perm\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varp.pack", content);
     write_text(path, "29=varp_cookquest\n281=varp_tutorial\n695=varp_millcheck_multi\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.varbit", content);
     write_text(path, "[varbit_arceuus_soulbearer_story]\nbasevar=varp_millcheck_multi\nstartbit=30\nendbit=31\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varbit.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varbit.pack", content);
     write_text(path, "5078=varbit_arceuus_soulbearer_story\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243/items.obj", content);
     write_text(path, "[coins]\nname=Coins\nstackable=yes\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n\n[br_bronze_sword]\nname=Bronze sword\nwearpos=3\n\n"
                      "[cert_bronze_sword]\nname=Bronze sword\ncertlink=bronze_sword\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.obj.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/obj.pack", content);
     write_text(path, "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n20407=br_bronze_sword\n1278=cert_bronze_sword\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.dbrow", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quests.dbrow", content);
     write_text(path, "[quest_cooksassistant]\ntable=quest\ndata=id,1\ndata=displayname,Cook's Assistant\n\n"
                      "[miniquest_bearyoursoul]\ntable=quest\ndata=displayname,Bear Your Soul\n\n"
                      "[quest_clocktower]\ntable=quest\ndata=displayname,Clock Tower\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/quest_cheat.rs2", content);
     write_text(path, "[proc,quest_cheat_mark](dbrow $row, boolean $rewards)(int)\n"
                      "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n"
                      "        return(^questcheat_already);\n    }\n    %varp_cookquest = ^cook_complete;\n}\n"
@@ -978,26 +1003,30 @@ write_content(const char* content)
                      "        return(^questcheat_already);\n    }\n}\n"
                      "if ($row = quest_clocktower) {\n    if (~get_cog_progress >= ^quest_cog_complete) {\n"
                      "        return(^questcheat_already);\n    }\n}\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs/quest_cook.constant", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/quest_cook/osrs243/quest_cook.constant", content);
     write_text(path, "^cook_started = 1\n^cook_complete = 2\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/configs/bys.constant", content);
+    snprintf(path, sizeof(path), "%s/scripts/quests/osrs243/bys.constant", content);
     write_text(path, "^bys_complete = 3\n^quest_cog_complete = 8\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv", content);
+    snprintf(path, sizeof(path), "%s/scripts/general/osrs243/invs.inv", content);
     write_text(path, "// invs\n\n[inv]\nsize=28\nscope=default\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.inv.compack", content);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/inv.pack", content);
     write_text(path, "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs", content);
-    mkdirs(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", content);
+    snprintf(path, sizeof(path), "%s/scripts/player/osrs243/appearance.enum", content);
     write_text(path, "// the default body\n[default_appearance]\ninputtype=int\noutputtype=int\ndefault=-1\n"
                      "val=4,18\nval=6,26\nval=7,36\nval=8,0\nval=9,33\nval=10,42\nval=11,10\n");
+    /* Its lists: the record lists (editor/editor_records.h), and the script
+     * list naming the quest cheat proc and the constants the panel reads. */
+    editor_test_lists_write(content, "osrs243");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/script.packsources", content);
+    write_text(path, "// osrs243\nscripts/quests/osrs243/bys.constant\nscripts/quests/osrs243/quest_cheat.rs2\n"
+                     "scripts/quests/quest_cook/osrs243/quest_cook.constant\n");
 }
 
 static void
 test_server(const char* scratch, const char* peer_script, const char* repo_root)
 {
     static struct ToriRSMapEd* maped;
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdLiveLink link;
     struct conn a;
     struct conn b;
@@ -1021,6 +1050,10 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     write_text(fixture, "; a fixture\n[player]\nversion = 1\nname = fixture\nx = 3206\nz = 3233\nlevel = 0\n\n[varps]\n; the tutorial\n281 = 1000\n\n[inv]\n0 = 1277 1\n");
     setenv("TORIRSMAPED_LIVE_DIR", "", 1);
     memset(&payload, 0, sizeof(payload));
+    /* A registry written before sessions: its play account under [lane] (the
+     * default account, so the flow below is unchanged) is read as [session]. */
+    snprintf(path, sizeof(path), "%s/accounts.ini", live);
+    write_text(path, "[lane]\nplay_user = maped43620\nplay_pass = lane43620run\n");
 
     maped = calloc(1, sizeof(*maped));
     assert(maped);
@@ -1035,15 +1068,15 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     check(wait_fact(&a, TORIRSMAPED_FACT_HELLO, 2000) >= 0 && wait_fact(&b, TORIRSMAPED_FACT_HELLO, 2000) >= 0,
         "server: two connections said hello");
 
-    /* No lane: every request answers UNSUPPORTED. */
+    /* No session: every request answers UNSUPPORTED. */
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNTS_LIST, NULL);
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
-    check(at >= 0, "no lane: ACCOUNTS_LIST is answered");
+    check(at >= 0, "no session: ACCOUNTS_LIST is answered");
     if( at >= 0 )
     {
         decode_list(&a.facts[at], &list);
-        check(list.status == EDITOR_HOST_UNSUPPORTED && list.count == 0, "no lane: the list says UNSUPPORTED");
+        check(list.status == EDITOR_HOST_UNSUPPORTED && list.count == 0, "no session: the list says UNSUPPORTED");
     }
     ToriRSMapEd_PutString(&payload, "x");
     ToriRSMapEd_PutString(&payload, "Secret123x");
@@ -1051,17 +1084,17 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_CREATE, &payload);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_CREATE, &status, 2000) >= 0 && status.status == EDITOR_HOST_UNSUPPORTED
-              && strstr(status.message, "no lane"),
-        "no lane: CREATE is refused and says why");
+              && strstr(status.message, "no session"),
+        "no session: CREATE is refused and says why");
 
-    /* The lane: a live dir beside the content, no binaries. */
-    ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
-    lane.server_bin[0] = '\0';
-    lane.play_bin[0] = '\0';
-    lane.js5_bin[0] = '\0';
-    snprintf(lane.play_fixture, sizeof(lane.play_fixture), "%s", fixture);
-    check(ToriRSMapEd_SetLane(maped, &lane), "lane: bound");
-    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "lane: native link");
+    /* The session: a live dir beside the content, no binaries. */
+    ToriRSMapEd_SetupDefaults(&setup, repo_root, content, live);
+    setup.server_bin[0] = '\0';
+    setup.play_bin[0] = '\0';
+    setup.js5_bin[0] = '\0';
+    snprintf(setup.play_fixture, sizeof(setup.play_fixture), "%s", fixture);
+    check(ToriRSMapEd_BindSetup(maped, &setup), "session: bound");
+    check(ToriRSMapEd_LiveLinkNative(&link, &setup), "session: native link");
     ToriRSMapEd_SetLiveLink(maped, &link);
     /* The catalog over the scratch tree, built now: names and varbit
      * definitions answer at once. */
@@ -1071,17 +1104,17 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     mark(&a);
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNTS_LIST, NULL);
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
-    check(at >= 0, "list: answered with a lane");
+    check(at >= 0, "list: answered with a session");
     if( at >= 0 )
     {
         decode_list(&a.facts[at], &list);
         check(list.status == EDITOR_HOST_OK && list.count == 0 && strcmp(list.play, "maped43620") == 0
                   && strstr(list.live, "/live") && !list.attached,
-            "list: empty, the lane's default play account, not attached");
+            "list: empty, the session's default play account, not attached");
     }
 
     /* The play account before its first login: Place player seeds its save
-     * from the lane's fixture and writes the position, instead of "no
+     * from the session's fixture and writes the position, instead of "no
      * save". Another account without a save is still ABSENT (below). */
     ToriRSMapEd_PutString(&payload, "maped43620");
     ToriRSMapEd_PutU32(&payload, 3100);
@@ -1091,7 +1124,7 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_PLACE, &payload);
     snprintf(path, sizeof(path), "%s/saves/maped43620.ini", live);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_PLACE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK
-              && strstr(status.message, "offline: wrote") && strstr(status.message, "first save, from the lane's fixture"),
+              && strstr(status.message, "offline: wrote") && strstr(status.message, "first save, from the session's fixture"),
         "place: the play account's first save is made from the fixture");
     check(file_has(path, "name = maped43620\n") && file_has(path, "x = 3100\nz = 3300\nlevel = 1\n")
               && file_has(path, "281 = 1000\n"),
@@ -1191,6 +1224,22 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
         "set: worn.3 by id, count 1");
     check(status.obj == 1277 && status.count == 1, "set: the status fact carries the resolved item");
     check(set_ok(&a, "tester_one", "worn.3", "#1277 1", &status) && status.obj == 1277, "set: #<id> is an id");
+    {
+        /* A save names its objs: an id with no name is refused, never
+         * written as the number (pk11's gap 2). */
+        size_t before_size = 0;
+        size_t after_size = 0;
+        char* before = slurp(path, &before_size);
+        check(!set_ok(&a, "tester_one", "worn.3", "#59999 1", &status) && strstr(status.message, "obj 59999 has no name"),
+            "set: an obj id with no name is refused, not written as the number");
+        {
+            char* after = slurp(path, &after_size);
+            check(before && after && strcmp(before, after) == 0 && !file_has(path, "59999"),
+                "set: the refused write left the save as it was (no number written)");
+            free(after);
+        }
+        free(before);
+    }
     check(!set_ok(&a, "tester_one", "worn.3", "#bronze_sword", &status) && strstr(status.message, "#<id> takes a number"),
         "set: #<name> is refused, not resolved");
     check(set_ok(&a, "tester_one", "worn.3", "bronze_sword", &status) && status.obj == 1277, "set: the exact pack name");
@@ -1326,7 +1375,8 @@ test_server(const char* scratch, const char* peer_script, const char* repo_root)
     conn_send(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &payload);
     check(wait_status(&a, TORIRSMAPED_REQ_ACCOUNT_USE, &status, 2000) >= 0 && status.status == EDITOR_HOST_OK,
         "use: tester_one becomes the play account");
-    check(file_has(path, "[lane]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
+    check(file_has(path, "[session]\nplay_user = tester_one\nplay_pass = Secret123x\n"), "use: remembered in the registry");
+    check(!file_has(path, "[lane]"), "use: an old registry's [lane] section is gone once it is written");
     check(wait_fact(&a, TORIRSMAPED_FACT_LIVE_PLAY, 2000) >= 0, "use: FACT_LIVE_PLAY says so");
     at = wait_fact(&a, TORIRSMAPED_FACT_ACCOUNTS, 2000);
     if( at >= 0 )

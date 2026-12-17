@@ -19,6 +19,7 @@
 #include "torirs_server_packcheck.h"
 #include "features/features.h"
 
+#include "rscache_nameids.h"
 #include "rscache_profile.h"
 #include "rscache_rev.h"
 
@@ -61,7 +62,7 @@
  * built on the island in the first place rather than rebuilt a tick later.
  *
  * Everything else about Tutorial Island is content
- * (`OSRS-Content/.../server/scripts/osrs243/tutorial/`): the steps, the guides, the
+ * (`OSRS-Content/.../scripts/tutorial/<world>/`): the steps, the guides, the
  * gates, what the player is given, and where a graduate is put. This is one
  * coordinate, and `TORIRSSERVER_TUTORIAL_HOME=x,z` overrides it the same way
  * `TORIRSSERVER_HOME` overrides the other. Setting it to the home tile is how
@@ -126,6 +127,97 @@ ToriRSServer_BootContentDir(void)
     return resolve_content_dir();
 }
 
+int
+ToriRSServer_BootWorldRevconfig(
+    const char* content_dir,
+    char* out,
+    size_t cap)
+{
+    char rev[256];
+
+    assert(content_dir);
+    assert(out);
+    assert(cap > 0);
+    out[0] = '\0';
+    if( ToriRSServer_Revconfig() )
+    {
+        snprintf(out, cap, "%s", ToriRSServer_Revconfig()->pack_revconfig);
+        return 1;
+    }
+    if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+        return 0;
+    snprintf(out, cap, "%s/pack/%s/pack_revconfig_%s.ini", content_dir, rev, rev);
+    return 1;
+}
+
+int
+ToriRSServer_PackRevconfigSource(
+    const char* revconfig,
+    const char* key,
+    char* out,
+    size_t cap)
+{
+    char line[2048];
+    int in_sources = 0;
+    int found = 0;
+    FILE* ini;
+
+    assert(revconfig);
+    assert(key);
+    assert(out);
+    assert(cap > 0);
+    out[0] = '\0';
+    ini = fopen(revconfig, "rb");
+    if( !ini )
+        return 0;
+    while( !found && fgets(line, sizeof(line), ini) )
+    {
+        char* s = line;
+        char* end;
+        char* eq;
+        char* value;
+
+        while( *s == ' ' || *s == '\t' )
+            s++;
+        end = s + strcspn(s, ";#\r\n");
+        while( end > s && (end[-1] == ' ' || end[-1] == '\t') )
+            end--;
+        *end = '\0';
+        if( s[0] == '[' )
+        {
+            in_sources = strcmp(s, "[sources]") == 0;
+            continue;
+        }
+        eq = strchr(s, '=');
+        if( !in_sources || !eq )
+            continue;
+        value = eq + 1;
+        while( eq > s && (eq[-1] == ' ' || eq[-1] == '\t') )
+            eq--;
+        *eq = '\0';
+        while( *value == ' ' || *value == '\t' )
+            value++;
+        if( strcmp(s, key) != 0 || !value[0] )
+            continue;
+        /* Relative to the revconfig's own folder, as every [sources] value is
+         * (docs/PACK_REVCONFIG.md); an absolute value as written. */
+        if( value[0] == '/' || (value[0] && value[1] == ':') )
+            snprintf(out, cap, "%s", value);
+        else
+        {
+            const char* slash = strrchr(revconfig, '/');
+
+            if( slash )
+                snprintf(out, cap, "%.*s/%s", (int)(slash - revconfig), revconfig, value);
+            else
+                snprintf(out, cap, "%s", value);
+        }
+        found = 1;
+    }
+    fclose(ini);
+    return found;
+}
+
 void
 ToriRSServer_BootDefaults(struct ToriRSServerBootConfig* config)
 {
@@ -152,14 +244,26 @@ ToriRSServer_BootDefaults(struct ToriRSServerBootConfig* config)
     }
     config->content_dir = resolve_content_dir();
 
-    if( script_env )
+    /* The compiled scripts: TORIRSSERVER_SCRIPTS, else where the build was
+     * told to read them (TORIRSSERVER_SCRIPTS_DIR, an editor session's), else
+     * the boot world's own `[sources] scripts` (its pack revconfig: the
+     * server revconfig's, or the tree revision's). No folder is assumed. */
+    if( !script_env || !script_env[0] )
+        script_env = getenv(TORIRSSERVER_SCRIPTS_DIR_ENV);
+    if( script_env && script_env[0] )
     {
         config->script_dir = script_env;
     }
     else
     {
-        snprintf(script_dir, sizeof(script_dir), "%s/server/scripts/build",
-                 config->content_dir);
+        char revconfig[1200];
+
+        if( !ToriRSServer_BootWorldRevconfig(config->content_dir, revconfig, sizeof(revconfig)) ||
+            !ToriRSServer_PackRevconfigSource(revconfig, "scripts", script_dir, sizeof(script_dir)) )
+            fprintf(stderr,
+                    "torirsserver: the boot world's pack revconfig %s names no [sources] scripts, "
+                    "so there is no script pack to read (set TORIRSSERVER_SCRIPTS)\n",
+                    revconfig[0] ? revconfig : "(the tree's meta.ini names no [cache] rev_name)");
         config->script_dir = script_dir;
     }
 

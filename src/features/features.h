@@ -527,6 +527,27 @@ struct ToriRS_FeatureTable
      */
     int loc_occluders_off;
 
+    /* --- collision -------------------------------------------------------- */
+
+    /**
+     * Whether a ground decoration (shape 22) that blocks walking (interact
+     * type 1, config opcode 27) blocks its tile even when the loc is not
+     * active.
+     *
+     * 0, the 2004 rule: it blocks only when it is also active (`blockwalk &&
+     * active`, ClientBuild.java 307/508; the osrs1 launch build likewise).
+     * 1, as the Old School client does: interact type 1 alone stamps the
+     * floor-decoration bit (deob class85.method6698: `if (field2179 == 1)
+     * collision.method5102(x, z)`, 0x40000; no `active` test, the same in
+     * src_20260701). The CoX wall tops, the wilderness ditch's ground pieces
+     * and the fairy rings' mushrooms are inactive and block there.
+     *
+     * Client and server read this one field (world_collision.u.c, the
+     * server's apply_loc_collision), so the two collision maps cannot
+     * disagree about it.
+     */
+    int ground_decor_blocks_inactive;
+
     /* --- model lighting -------------------------------------------------- */
 
     /**

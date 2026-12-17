@@ -1,4 +1,4 @@
-# Accounts (docs/MAPED_STATUS.md "Accounts"): the lane's player saves managed
+# Accounts (docs/MAPED_STATUS.md "Accounts"): the session's player saves managed
 # from the editor -- the daemon module torirsmaped/torirs_maped_accounts.c
 # (compiled INTO torirsmaped/torirs_maped.c after the live half, so no link
 # line names it), the client model editor/accounts/accounts_client.c, the
@@ -14,7 +14,7 @@ MAPED_CLIENT_SRCS += editor/accounts/accounts_client.c editor/accounts/accounts_
 
 # The daemon module's pure pieces (the save codec, the quest arms parser, the
 # stat table) and its requests against a real ToriRSMapEd over a scratch
-# content tree with a lane beside it -- list, create, every offline SET key,
+# content tree with a session beside it -- list, create, every offline SET key,
 # the quest queue, use, duplicate, delete -- then the ONLINE path against the
 # python mock control-link peer (editor/live/test/mock_control_peer.py): a
 # SET becomes a cheat the peer logs plus a checkpoint request, the queue
@@ -23,7 +23,7 @@ MAPED_CLIENT_SRCS += editor/accounts/accounts_client.c editor/accounts/accounts_
 .PHONY: test-accounts
 ifeq ($(OS),Windows_NT)
 test-accounts:
-	@echo "test-accounts: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
+	@echo "test-accounts: SKIPPED on Windows: its online half starts the python control-link peer with posix_spawnp and stops it with kill/waitpid, and talks to it over BSD sockets (sys/socket.h): no Windows build of that harness yet; run it on Linux or macOS"
 else
 test-accounts:
 	mkdir -p $(OBJ_DIR)
@@ -40,19 +40,21 @@ endif
 test-torirsmaped-daemon: test-accounts
 test-editor: test-accounts
 
-# Accounts against a REAL lane (the real torirsserver, js5_server and play
+# Accounts against a REAL session (the real torirsserver, js5_server and play
 # client, as maped-live-e2e-play): an account made and edited offline, logged
 # in as the play account, edited online (cheats + the server's checkpoint),
 # a queued quest cheat flushed at its next login. Writes only under
 # $(OBJ_DIR)/tmp/live_accounts; OSRS-Content is read through a mirror.
-# LIVE_E2E_SERVER_OBJ names the objdir holding torirsserver/js5_server
-# (default build_opt); LIVE_E2E_PLAY_BIN the client (default src/torirs).
+# Its servers and play client are this make's, as maped-live-e2e-play's are
+# (it read src/build_opt/torirsserver, which a private objdir does not have).
 .PHONY: maped-live-e2e-accounts
-maped-live-e2e-accounts: torirsmaped torirsmapedctl
-	LIVE_E2E_OBJ=$(OBJ_DIR) sh maped/test/live_e2e/run_accounts.sh
+maped-live-e2e-accounts: torirsmaped torirsmapedctl torirsserver js5-server sscompile
+	$(MAKE) $(PLATFORM_TARGET)
+	LIVE_E2E_OBJ=$(OBJ_DIR) LIVE_E2E_SERVER_OBJ=$(OBJ_DIR) LIVE_E2E_PLAY_BIN=$(abspath $(PLATFORM_TARGET)) \
+		sh maped/test/live_e2e/run_accounts.sh
 
 # The panel, headless, against the real chrome model and an embedded
-# ToriRSMapEd with a lane over a fixture tree + live dir the test writes under
+# ToriRSMapEd with a session over a fixture tree + live dir the test writes under
 # $(OBJ_DIR)/tmp/editor_panels_accounts: the list, a stat edit writing the
 # save, Move and the Place player tool, Find + Set through the catalog, the
 # Quests rows and a queued mark, the Items slots (by name, from the Catalog
@@ -61,9 +63,9 @@ maped-live-e2e-accounts: torirsmaped torirsmapedctl
 .PHONY: test-editor-panels-accounts
 test-editor-panels-accounts:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_panels_accounts_test editor/test/editor_panels_accounts_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_panels_accounts_test editor/test/editor_panels_accounts_test.c \
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_panels_accounts
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_panels_accounts_test $(abspath $(OBJ_DIR)/tmp/editor_panels_accounts) $(REPO_ROOT)

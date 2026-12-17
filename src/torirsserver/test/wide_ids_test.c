@@ -11,7 +11,10 @@
  *   - `db_getfield` through a server column handle on a server-only dbtable;
  *   - obj, npc, loc, healthbar, idk and seq tables and the shop index holding a
  *     server-only record in one row, found by id;
- *   - the wire: a server-only id handed to a packet encoder aborts.
+ *   - the wire: a server-only id handed to a packet encoder aborts;
+ *   - minted: a pinned id the world's stated gameval table does not name (not
+ *     for varp, whose table names fewer than the cache holds), and every
+ *     server-only id (ToriRSServer_ContentSymbolIsMinted).
  *
  * No cache and no content tree: the symbols come from a scratch tree this
  * writes under the build directory. Built with asserts on whatever the build
@@ -234,15 +237,15 @@ test_save_by_name(
     printf("a server-only varp saved by name and read back\n");
 
     snprintf(tree, sizeof(tree), "%s/tree", scratch);
-    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/configs/osrs243 %s/pack", tree, tree,
+    snprintf(command, sizeof(command), "rm -rf %s && mkdir -p %s/configs/osrs243 %s/pack/osrs243", tree, tree,
              tree);
     CHECK(system(command) == 0, "scratch content tree made");
-    /* Its records are configs/<rev>/, the revision meta.ini names. */
+    /* Its id tables are pack/<rev>/, the revision meta.ini names. */
     snprintf(path, sizeof(path), "%s/meta.ini", tree);
     CHECK(write_text(path, "[cache]\nrev_name = osrs243\n"), "its meta.ini written");
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.varp.compack", tree);
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varp.pack", tree);
     snprintf(line, sizeof(line), "%d=low_test_varp\n%d=wide_test_varp\n", LOW_VARP, WIDE_VARP);
-    CHECK(write_text(path, line), "its varp compack written");
+    CHECK(write_text(path, line), "its varp table written");
     CHECK(ToriRSServer_ContentLoadSymbols(tree) >= 2, "the tree's symbols load");
     CHECK(ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "wide_test_varp") == WIDE_VARP,
           "the server-only varp's name resolves to its 32-bit id");
@@ -281,6 +284,81 @@ test_save_by_name(
     CHECK(ToriRSServer_LoadPlayer(player, save), "the save loads");
     CHECK(ToriRSServer_Varp(player, WIDE_VARP) == 77, "the server-only varp is back at 77");
     CHECK(ToriRSServer_Varp(player, LOW_VARP) == 11, "and the client varp at 11");
+}
+
+/* ------------------------------------------------------------------ */
+/* Minted: what the cache's gameval table does not name                 */
+/* ------------------------------------------------------------------ */
+
+/* A tree whose world states the cache's gameval tables of loc and varp
+ * (`gameval_<ns>.memberpack` in its [statements]), or none (`stated` 0). */
+static void
+minted_tree(
+    const char* tree,
+    int stated)
+{
+    char path[700];
+    char command[1600];
+    char server_line[128];
+
+    snprintf(command, sizeof(command),
+             "rm -rf %s && mkdir -p %s/pack/osrs243 %s/gamevals/osrs243 %s/configs/osrs243", tree,
+             tree, tree, tree);
+    CHECK(system(command) == 0, "scratch content tree made");
+    snprintf(path, sizeof(path), "%s/meta.ini", tree);
+    CHECK(write_text(path, "[cache]\nrev_name = osrs243\n"), "its meta.ini written");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/loc.pack", tree);
+    CHECK(write_text(path, "// a cache loc and one content added\n0=cache_loc\n7=added_loc\n"),
+          "its loc table written");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/varp.pack", tree);
+    snprintf(server_line, sizeof(server_line), "%d=cache_varp\n%d=added_varp\nserver_varp\n", LOW_VARP,
+             LOW_VARP + 1);
+    CHECK(write_text(path, server_line), "its varp table written");
+    snprintf(path, sizeof(path), "%s/gamevals/osrs243/gameval_loc.memberpack", tree);
+    CHECK(write_text(path, "// Jagex's loc names\n0=record_0\n"), "the cache's gameval loc table");
+    snprintf(path, sizeof(path), "%s/gamevals/osrs243/gameval_varp.memberpack", tree);
+    snprintf(server_line, sizeof(server_line), "%d=record_%d\n", LOW_VARP, LOW_VARP);
+    CHECK(write_text(path, server_line), "the cache's gameval varp table");
+    snprintf(path, sizeof(path), "%s/pack/osrs243/pack_revconfig_osrs243.ini", tree);
+    CHECK(write_text(path,
+                     stated ? "[sources]\ncontent = ../..\nrev = osrs243\n\n[statements]\n"
+                              "gameval_loc.memberpack = ../../gamevals/osrs243/gameval_loc.memberpack\n"
+                              "gameval_varp.memberpack = ../../gamevals/osrs243/gameval_varp.memberpack\n"
+                            : "[sources]\ncontent = ../..\nrev = osrs243\n\n[statements]\n"),
+          "its pack revconfig written");
+}
+
+static void
+test_minted(const char* scratch)
+{
+    char tree[512];
+    int server_varp;
+
+    printf("minted: an id the cache's gameval table does not name\n");
+    snprintf(tree, sizeof(tree), "%s/minted", scratch);
+    minted_tree(tree, 1);
+    CHECK(ToriRSServer_ContentLoadSymbols(tree) >= 5, "the tree's symbols load");
+    CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_LOC, 0),
+          "a loc the gameval names is the cache's");
+    CHECK(ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_LOC, 7),
+          "a pinned loc it does not name is minted");
+    CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, LOW_VARP),
+          "a varp the gameval names is the cache's");
+    CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, LOW_VARP + 1),
+          "a pinned varp it does not name is the cache's too: Jagex's varp table "
+          "names fewer than its cache holds, so it is not read");
+    server_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "server_varp");
+    CHECK(server_varp >= (int)TORIRSSERVER_ID_SERVER_BASE, "the bare varp is server-only");
+    CHECK(ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, server_varp),
+          "and minted");
+
+    minted_tree(tree, 0);
+    CHECK(ToriRSServer_ContentLoadSymbols(tree) >= 5, "the tree with no gameval statement loads");
+    CHECK(!ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_LOC, 7),
+          "with no gameval stated, a pinned loc reads as the cache's");
+    server_varp = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "server_varp");
+    CHECK(ToriRSServer_ContentSymbolIsMinted(TORIRSSERVER_PACK_VARP, server_varp),
+          "and a bare varp is still minted");
 }
 
 /* ------------------------------------------------------------------ */
@@ -1037,6 +1115,7 @@ main(
     test_wire_namespaces(primary);
     test_appearance();
     test_appearance_per_wire();
+    test_minted(scratch);
 
     ToriRSServer_VarpsFree(&primary->varps);
     ToriRSServer_VarpsFree(&secondary->varps);

@@ -7,8 +7,8 @@
  *      kept while the player is parked on it and freed when they are not.
  *   2. A square reload sends exactly one REBUILD to the player whose window
  *      covers it, and none for a square nobody's window covers.
- *   3. The edited lane's spawns: a file added, then emptied, stands an npc up
- *      and takes it away; the generated lane is refused as restart-needed.
+ *   3. Spawn files: a file added, then emptied, stands an npc up and takes it
+ *      away; a file of the generated world folder reloads the same way.
  *   4. The control link: 0xED on a real loopback socket through the
  *      connection layer's first-byte select, HELLO, STATUS, RELOAD (lines and
  *      RELOAD_DONE), CHEAT, SUBSCRIBE, BYE; and behind the gate a HELLO
@@ -42,23 +42,27 @@
 #include "net/rev/rev_list.h"
 #include "net/rev/revpacket.h"
 #include "net/torirs_control.h"
+#include "torirsserver/torirs_pack_lock.h"
 
 #include <datatypes/dat2_configs.h>
+#include "rscache_treehome.h"
 
-#include <arpa/inet.h>
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
-#include <netinet/in.h>
-#include <poll.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
 #include <time.h>
 #include <unistd.h>
+
+/* The test's end of the control link: Winsock on Windows (started here; the
+ * server's own code expects its host to have), POSIX elsewhere. Descriptors
+ * are ints on both, as the server's are (platform/test/test_posix.h, shared
+ * with the editor's harness tests). */
+#include "platform/test/test_posix.h"
 
 static int g_checks;
 static int g_failures;
@@ -78,7 +82,17 @@ check(
 /* Packs                                                               */
 /* ------------------------------------------------------------------ */
 
-static const char k_probe_rel[] = "livereload_test/livereload_probe.rs2";
+/* The probe's path from the content root, as a new file of the tree's revision
+ * is placed (rscache_treehome.h): the stage takes a script under scripts/ only. */
+static const char*
+probe_rel(void)
+{
+    static char rel[256];
+
+    if( !rel[0] )
+        RSCache_TreeHome("livereload_test", "osrs243", "livereload_probe.rs2", rel, sizeof(rel));
+    return rel;
+}
 
 static void
 probe_text(
@@ -184,7 +198,7 @@ build_packs(
     if( !Builder_SscStage(&ssc) )
         return 0;
     probe_text(text, sizeof(text), "old");
-    if( !Builder_SscPut(&ssc, k_probe_rel, text, strlen(text)) )
+    if( !Builder_SscPut(&ssc, probe_rel(), text, strlen(text)) )
         return 0;
     if( Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, &result) != BUILDER_SSC_OK )
     {
@@ -196,7 +210,7 @@ build_packs(
     if( !copy_tree(ssc.out, pack_a) )
         return 0;
     probe_text(text, sizeof(text), "new");
-    if( !Builder_SscPut(&ssc, k_probe_rel, text, strlen(text)) )
+    if( !Builder_SscPut(&ssc, probe_rel(), text, strlen(text)) )
         return 0;
     if( Builder_SscRun(&ssc, BUILDER_SSC_COMPILE, &result) != BUILDER_SSC_OK )
     {
@@ -467,6 +481,73 @@ write_text(
     return 1;
 }
 
+/* mkdir -p of `path`'s folders under `root` (the path itself is a file). */
+static void
+mkdir_parents(
+    const char* root,
+    const char* rel)
+{
+    char path[1400];
+    size_t root_length = strlen(root);
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    mkdir(root, 0755);
+    for( char* p = path + root_length + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        mkdir(path, 0755);
+        *p = '/';
+    }
+}
+
+/* A spawn file at `rel` (content-root relative, as a world's
+ * spawn.packsources spells it) with `man` at x, z stands up on a reload, and
+ * goes when the file is emptied. */
+static void
+spawn_reload_round(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player,
+    const char* lane,
+    const char* rel,
+    int man,
+    int x,
+    int z,
+    const char* what)
+{
+    char path[1400];
+    char row[256];
+    char line[300];
+    int changed;
+
+    mkdir_parents(lane, rel);
+    snprintf(path, sizeof(path), "%s/%s", lane, rel);
+    snprintf(row, sizeof(row), "==== NPC ====\nman %d %d %d\n", x, z, player->level);
+    snprintf(line, sizeof(line), "%s: the file is written under the work dir", what);
+    check(write_text(path, row), line);
+
+    snprintf(line, sizeof(line), "%s: no man stands there before the reload", what);
+    check(!npc_at(srv, man, x, z), line);
+    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1);
+    for( int i = 0; i < 2; i++ )
+        tick(srv, player);
+    snprintf(line, sizeof(line), "%s: one spawn added", what);
+    check(changed == 1, line);
+    snprintf(line, sizeof(line), "%s: the added spawn stands up beside the player", what);
+    check(npc_at(srv, man, x, z), line);
+
+    snprintf(line, sizeof(line), "%s: the file is emptied", what);
+    check(write_text(path, "==== NPC ====\n"), line);
+    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1);
+    for( int i = 0; i < 2; i++ )
+        tick(srv, player);
+    snprintf(line, sizeof(line), "%s: one spawn removed", what);
+    check(changed == 1, line);
+    snprintf(line, sizeof(line), "%s: the removed spawn is taken out of the world", what);
+    check(!npc_at(srv, man, x, z), line);
+}
+
 static void
 test_spawn_reload(
     struct ToriRSServer* srv,
@@ -474,49 +555,20 @@ test_spawn_reload(
     const char* work_dir)
 {
     char lane[1200];
-    char path[1400];
-    char row[256];
-    const char* rel = "areas/edited/configs/livereload_test.spawn";
-    const char* generated = "areas/world/configs/m50_50.spawn";
+    char edited[512];
+    char generated[512];
     int man = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC, "man");
-    int x = player->x + 2;
-    int z = player->z + 2;
-    struct ToriRSServerReloadResult* result = calloc(1, sizeof(*result));
-    int changed;
 
-    check(man >= 0 && result, "the npc symbol `man` resolves");
+    check(man >= 0, "the npc symbol `man` resolves");
+    /* Both named the way a world's spawn.packsources names them, from the
+     * content root; the generated world file reloads like any other. */
+    RSCache_TreeHome("areas/edited", "osrs243", "livereload_test.spawn", edited, sizeof(edited));
+    RSCache_TreeHome("areas/world", "osrs243", "livereload_world_test.spawn", generated,
+                     sizeof(generated));
     snprintf(lane, sizeof(lane), "%s/spawn_tree", work_dir);
-    snprintf(path, sizeof(path), "%s/areas", lane);
-    mkdir(lane, 0755);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/areas/edited", lane);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/areas/edited/configs", lane);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/%s", lane, rel);
-    snprintf(row, sizeof(row), "==== NPC ====\nman %d %d %d\n", x, z, player->level);
-    check(write_text(path, row), "the edited lane file is written under the work dir");
-
-    check(!npc_at(srv, man, x, z), "no man stands there before the reload");
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1, result);
-    for( int i = 0; i < 2; i++ )
-        tick(srv, player);
-    check(changed == 1, "one spawn added");
-    check(npc_at(srv, man, x, z), "the added spawn stands up beside the player");
-
-    check(write_text(path, "==== NPC ====\n"), "the lane file is emptied");
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &rel, 1, result);
-    for( int i = 0; i < 2; i++ )
-        tick(srv, player);
-    check(changed == 1, "one spawn removed");
-    check(!npc_at(srv, man, x, z), "the removed spawn is taken out of the world");
-
-    memset(result, 0, sizeof(*result));
-    changed = ToriRSServer_WorldReloadSpawns(srv, lane, &generated, 1, result);
-    check(changed == 0, "the generated lane is not reloaded");
-    check(result->restart_count == 1 && strstr(result->restart[0], "boot-only"),
-          "and is named restart-needed");
-    free(result);
+    spawn_reload_round(srv, player, lane, edited, man, player->x + 2, player->z + 2, "an edited file");
+    spawn_reload_round(srv, player, lane, generated, man, player->x + 3, player->z + 2,
+                       "a generated world file");
 }
 
 /* ------------------------------------------------------------------ */
@@ -578,9 +630,9 @@ send_frame(
 
     put_u32(header, type);
     put_u32(header + 4, (uint32_t)(f ? f->len : 0));
-    if( send(fd, header, 8, 0) != 8 )
+    if( send(fd, (const char*)header, 8, 0) != 8 )
         return 0;
-    return !f || f->len == 0 || send(fd, f->data, (size_t)f->len, 0) == f->len;
+    return !f || f->len == 0 || send(fd, (const char*)f->data, (size_t)f->len, 0) == f->len;
 }
 
 /* Read whatever the server wrote within the time allowed. */
@@ -591,11 +643,9 @@ drain(
     int cap,
     int have)
 {
-    struct pollfd p = { fd, POLLIN, 0 };
-
-    while( have < cap && poll(&p, 1, 200) > 0 )
+    while( have < cap && sock_readable(fd, 200) )
     {
-        ssize_t n = recv(fd, buffer + have, (size_t)(cap - have), 0);
+        int n = (int)recv(fd, (char*)buffer + have, (size_t)(cap - have), 0);
 
         if( n <= 0 )
             break;
@@ -718,7 +768,7 @@ loopback_pair(
     if( *client < 0 || connect(*client, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
         return 0;
     *server = accept(listener, NULL, NULL);
-    close(listener);
+    sock_close(listener);
     return *server >= 0;
 }
 
@@ -741,7 +791,7 @@ open_through_select(
             break;
         usleep(10000);
     }
-    close(server);
+    sock_close(server);
     return open == TORIRSSERVER_CONN_OPEN_FAILED;
 }
 
@@ -760,7 +810,7 @@ test_control_link(
     int n;
 
     check(loopback_pair(&client, &server), "a loopback connection to the game port's layer");
-    check(send(client, &selector, 1, 0) == 1, "the editor says 0xED");
+    check(send(client, (const char*)&selector, 1, 0) == 1, "the editor says 0xED");
     memset(&f, 0, sizeof(f));
     frame_u32(&f, TORIRSSERVER_CTL_VERSION);
     frame_str(&f, "");
@@ -771,7 +821,7 @@ test_control_link(
     have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_HELLO, in, (int)sizeof(in));
     n = find_frame(in, have, TORIRSSERVER_CTL_FACT_HELLO, 0, &payload);
     check(n >= 8 && get_u32(payload) == TORIRSSERVER_CTL_VERSION && get_u32(payload + 4) == 1,
-          "CTL_FACT_HELLO: version 1, accepted (loopback, no gate)");
+          "CTL_FACT_HELLO: the editor's version (2), accepted (loopback, no gate)");
 
     have = 0;
     check(send_frame(client, TORIRSSERVER_CTL_STATUS, NULL), "CTL_STATUS sent");
@@ -795,6 +845,9 @@ test_control_link(
     frame_u32(&f, (uint32_t)(player->x >> 6));
     frame_u32(&f, (uint32_t)(player->z >> 6));
     frame_u32(&f, 0);
+    /* Version 2's pair folders: none named, the world's own. */
+    frame_str(&f, "");
+    frame_str(&f, "");
     check(send_frame(client, TORIRSSERVER_CTL_RELOAD, &f), "CTL_RELOAD of the player's square sent");
     ToriRSServer_CaptureReset(&g_capture);
     ToriRSServer_CaptureBegin(srv, &g_capture);
@@ -810,6 +863,51 @@ test_control_link(
     check(count_named(PKT_NAME_REBUILD_NORMAL) + count_named(PKT_NAME_REBUILD_REGION) == 1,
           "and the player got exactly one REBUILD");
     ToriRSServer_WorldTakeRebuildReload(player);
+
+    /* A server-cache world's RELOAD goes through the reload queue and the
+     * worker (torirs_server_servcache_reload.c), answered when applied. This
+     * world did not boot from a server cache, so each one is refused when it
+     * starts: two in one write are both answered, in order, with the same
+     * CTL_FACT_RELOAD_DONE, and the world is as it was. */
+    {
+        long waits_before = ToriRSServer_ReloadTickLockWaits();
+        const void* scripts_before = srv->scripts;
+        int answered = 0;
+
+        setenv("TORIRSSERVER_SERVER_CACHE", "/nonexistent/live_reload_servcache", 1);
+        for( int k = 0; k < 2; k++ )
+        {
+            memset(&f, 0, sizeof(f));
+            frame_str(&f, "");
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_str(&f, k == 0 ? "/nonexistent/devstore/gen/1/server" : "/nonexistent/devstore/gen/2/server");
+            frame_str(&f, k == 0 ? "/nonexistent/devstore/gen/1/client" : "/nonexistent/devstore/gen/2/client");
+            check(send_frame(client, TORIRSSERVER_CTL_RELOAD, &f),
+                  k == 0 ? "a server-cache world: CTL_RELOAD sent" : "and a second one behind it");
+        }
+        have = 0;
+        for( int i = 0; i < 20 && answered < 2; i++ )
+        {
+            tick(srv, player);
+            have = drain(client, in, (int)sizeof(in), have);
+            answered = 0;
+            while( find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, answered, &payload) >= 0 )
+                answered++;
+        }
+        unsetenv("TORIRSSERVER_SERVER_CACHE");
+        check(answered == 2, "a server-cache world: both RELOADs answered with CTL_FACT_RELOAD_DONE");
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 0, &payload);
+        check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED, "the first: FAILED");
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 1, &payload);
+        check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED, "the second: FAILED");
+        check(lines_contain(in, have, "did not boot from a server cache"), "each says why");
+        check(lines_contain(in, have, "nothing applied"), "and that nothing was applied");
+        check(srv->scripts == scripts_before, "the running script table is the one before");
+        check(ToriRSServer_ReloadTickLockWaits() == waits_before,
+              "no tick waited on a reload's lock or preparation");
+    }
 
     /* CHEAT: an engine cheat through content-then-ladder, its message back. */
     memset(&f, 0, sizeof(f));
@@ -855,7 +953,62 @@ test_control_link(
     for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
         tick(srv, player);
     check(ToriRSServer_ControlCount() == 0, "the link closes on BYE");
-    close(client);
+    sock_close(client);
+
+    /* The control versions: an editor of version 1 is answered as one (its
+     * RELOAD has no pair folders), a version-2 RELOAD that names a pair is
+     * refused by a world on script packs (it would reload some other build),
+     * and a version this server does not speak is refused at HELLO. */
+    for( uint32_t version = 1; version <= TORIRSSERVER_CTL_VERSION + 1; version++ )
+    {
+        client = server = -1;
+        check(loopback_pair(&client, &server), "versions: a connection");
+        send(client, (const char*)&selector, 1, 0);
+        memset(&f, 0, sizeof(f));
+        frame_u32(&f, version);
+        frame_str(&f, "");
+        send_frame(client, TORIRSSERVER_CTL_HELLO, &f);
+        check(open_through_select(server, 0), "versions: adopted by the select");
+        have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_HELLO, in, (int)sizeof(in));
+        n = find_frame(in, have, TORIRSSERVER_CTL_FACT_HELLO, 0, &payload);
+        if( version == TORIRSSERVER_CTL_VERSION + 1 )
+        {
+            check(n >= 8 && get_u32(payload + 4) == 0 && get_u32(payload) == TORIRSSERVER_CTL_VERSION,
+                  "versions: a HELLO newer than the server is refused, the answer naming its own (3)");
+        }
+        else
+        {
+            check(n >= 8 && get_u32(payload + 4) == 1 && get_u32(payload) == version,
+                  version == 1   ? "versions: a version-1 HELLO is accepted and answered as version 1"
+                : version == 2 ? "versions: a version-2 HELLO is accepted and answered as version 2"
+                               : "versions: a version-3 HELLO is accepted and answered as version 3");
+            memset(&f, 0, sizeof(f));
+            frame_str(&f, "");
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            frame_u32(&f, 0);
+            if( version >= 2 )
+            {
+                frame_str(&f, "/nowhere/devstore/gen/7/server");
+                frame_str(&f, "/nowhere/devstore/gen/7/client");
+            }
+            send_frame(client, TORIRSSERVER_CTL_RELOAD, &f);
+            have = await_frame(srv, player, client, TORIRSSERVER_CTL_FACT_RELOAD_DONE, in, (int)sizeof(in));
+            n = find_frame(in, have, TORIRSSERVER_CTL_FACT_RELOAD_DONE, 0, &payload);
+            if( version == 1 )
+                check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_OK,
+                      "versions: a version-1 RELOAD (no pair folders) is read whole and applied");
+            else
+                check(n >= 24 && get_u32(payload) == TORIRSSERVER_RELOAD_FAILED &&
+                          lines_contain(in, have, "did not boot from a server cache"),
+                      "versions: a named pair on a script-pack world is FAILED, saying why");
+            send_frame(client, TORIRSSERVER_CTL_BYE, NULL);
+        }
+        for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
+            tick(srv, player);
+        check(ToriRSServer_ControlCount() == 0, "versions: the link closed");
+        sock_close(client);
+    }
 
     /* Behind the gate: a bad ticket is refused, so is a good one for a login
      * that is not staff, and a staff login's is accepted. Staff is the
@@ -888,7 +1041,7 @@ test_control_link(
             ToriRSServer_GateTicketMint("visitor", (long long)time(NULL) + 3600, ticket);
         else
             snprintf(ticket, sizeof(ticket), "%s", "not-a-ticket");
-        send(client, &selector, 1, 0);
+        send(client, (const char*)&selector, 1, 0);
         memset(&f, 0, sizeof(f));
         frame_u32(&f, TORIRSSERVER_CTL_VERSION);
         frame_str(&f, ticket);
@@ -905,8 +1058,49 @@ test_control_link(
         for( int i = 0; i < 10 && ToriRSServer_ControlCount() > 0; i++ )
             tick(srv, player);
         check(ToriRSServer_ControlCount() == 0, good == 2 ? "gated: closed on BYE" : "gated: refused link closed");
-        close(client);
+        sock_close(client);
     }
+}
+
+/* `to`, emptied, holds the cache files of `from` (main_file_cache.*) except the
+ * one ending in `skip`: links to them where the system has them, copies on
+ * Windows, where a link needs a privilege a developer seldom has. */
+static int
+stage_pack_without(
+    const char* from,
+    const char* to,
+    const char* skip)
+{
+    DIR* dir;
+    struct dirent* entry;
+    int ok = 1;
+
+    ToriRSServer_PackRemoveTree(to);
+    if( mkdir(to, 0755) != 0 )
+        return 0;
+    dir = opendir(from);
+    if( !dir )
+        return 0;
+    while( ok && (entry = readdir(dir)) )
+    {
+        size_t length = strlen(entry->d_name);
+        char src[2048];
+        char dst[2048];
+
+        if( strncmp(entry->d_name, "main_file_cache.", 16) != 0 )
+            continue;
+        if( length >= strlen(skip) && strcmp(entry->d_name + length - strlen(skip), skip) == 0 )
+            continue;
+        snprintf(src, sizeof(src), "%s/%s", from, entry->d_name);
+        snprintf(dst, sizeof(dst), "%s/%s", to, entry->d_name);
+#if defined(_WIN32)
+        ok = CopyFileA(src, dst, TRUE) != 0;
+#else
+        ok = symlink(src, dst) == 0;
+#endif
+    }
+    closedir(dir);
+    return ok;
 }
 
 /* Does any line of the reload's answer contain `text`? */
@@ -1016,14 +1210,8 @@ test_config_reload(
      * swapped. Symlinks to the booted pack's files, all but idx70. */
     ToriRSServer_ServPackDir(content_dir, ToriRSServer_WorldCacheDir(), pack_dir, sizeof(pack_dir));
     snprintf(broken, sizeof(broken), "%s/broken_servpack", work_dir);
-    {
-        char cmd[3000];
-        snprintf(cmd, sizeof(cmd),
-                 "rm -rf '%s' && mkdir -p '%s' && for f in '%s'/main_file_cache.*; do "
-                 "case \"$f\" in *.idx70) ;; *) ln -s \"$f\" '%s'/ ;; esac; done",
-                 broken, broken, pack_dir, broken);
-        check(system(cmd) == 0, "config reload: a pack without loc records is staged");
-    }
+    check(stage_pack_without(pack_dir, broken, ".idx70"),
+          "config reload: a pack without loc records is staged");
     memset(result, 0, sizeof(*result));
     {
         int groups[2] = { 64 + RSCACHE_DAT2_CONFIG_KIND_LOCS, 0 };
@@ -1038,6 +1226,61 @@ test_config_reload(
     check(op && strcmp(op, op_before) == 0, "config reload: the stairs still offer op1");
     free(request);
     free(result);
+}
+
+/*
+ * The kinds that reload live and those that need a restart, by kind: the
+ * floors (underlay 1, overlay 4) and the map elements (35) are taken with no
+ * server table (the server reads none); a floor change owes every player a
+ * REBUILD, because the client bakes floors into its terrain and minimap; a map
+ * element owes none. The boot-only kinds still answer 0 with their reason.
+ */
+static void
+test_kind_classification(struct ToriRSServer* srv)
+{
+    struct RSCache_ServerPack unread;
+    char why[TORIRSSERVER_RELOAD_LINE_MAX];
+    static const int live[] = { RSCACHE_DAT2_CONFIG_KIND_SEQUENCE, RSCACHE_DAT2_CONFIG_KIND_HEALTHBAR,
+                                RSCACHE_DAT2_CONFIG_KIND_STRUCT,   RSCACHE_DAT2_CONFIG_KIND_LOCS,
+                                RSCACHE_DAT2_CONFIG_KIND_OBJECT,   RSCACHE_DAT2_CONFIG_KIND_NPC,
+                                RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, RSCACHE_DAT2_CONFIG_KIND_OVERLAY,
+                                RSCACHE_DAT2_CONFIG_KIND_AREA,     RSCACHE_DAT2_CONFIG_KIND_ENUM,
+                                RSCACHE_DAT2_CONFIG_KIND_PARAMS };
+    int all_live = 1;
+
+    for( size_t i = 0; i < sizeof(live) / sizeof(live[0]); i++ )
+        all_live &= ToriRSServer_ReloadConfigKindLive(live[i], why, sizeof(why)) == 1 && why[0] == '\0';
+    check(all_live, "kinds: seq, healthbar, struct, loc, obj, npc, underlay, overlay, mapelement, enum, "
+                    "param are live");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_INV, why, sizeof(why)) == 0 &&
+              strstr(why, "size and scope"),
+          "kinds: inv is a restart, with its reason");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_VARBIT, why, sizeof(why)) == 0 &&
+              strstr(why, "varp layout"),
+          "kinds: varbit is a restart, with its reason");
+    check(ToriRSServer_ReloadConfigKindLive(RSCACHE_DAT2_CONFIG_KIND_VARPLAYER, why, sizeof(why)) == 0 &&
+              why[0] != '\0',
+          "kinds: varp is a restart, with its reason");
+
+    /* The floor and element kinds read nothing of the pack they are handed. */
+    memset(&unread, 0, sizeof(unread));
+    for( int p = 0; p < srv->player_count; p++ )
+        srv->players[p].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_UNDERLAY, why,
+                                        sizeof(why)) == 1 &&
+              strstr(why, "no floor table") && strstr(why, "owed a REBUILD"),
+          "kinds: an underlay change is taken, and says the players owed a REBUILD");
+    check(srv->players[0].rebuild_pending == 1, "kinds: the player is owed a REBUILD (its terrain bakes floors)");
+    srv->players[0].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_OVERLAY, why,
+                                        sizeof(why)) == 1 &&
+              srv->players[0].rebuild_pending == 1,
+          "kinds: an overlay change is taken and owes the REBUILD too");
+    srv->players[0].rebuild_pending = 0;
+    check(ToriRSServer_ReloadConfigKind(srv, &unread, RSCACHE_DAT2_CONFIG_KIND_AREA, why,
+                                        sizeof(why)) == 1 &&
+              strstr(why, "no map element table") && srv->players[0].rebuild_pending == 0,
+          "kinds: a map element change is taken with no REBUILD (icons resolve when drawn)");
 }
 
 int
@@ -1057,8 +1300,12 @@ main(
         fprintf(stderr, "usage: %s <content_dir> <cache_dir> <sscompile> <work_dir>\n", argv[0]);
         return 2;
     }
+    sock_startup();
     mkdir(argv[4], 0755);
     snprintf(saves, sizeof(saves), "%s/saves", argv[4]);
+    /* Fresh: the accounts live here, and a second run would find the staff
+     * account the first one made ("gated: an admin player account"). */
+    ToriRSServer_PackRemoveTree(saves);
     mkdir(saves, 0755);
     setenv("TORIRSSERVER_SAVES", saves, 1);
 
@@ -1096,6 +1343,7 @@ main(
     test_square_reload(srv, player);
     test_spawn_reload(srv, player, argv[4]);
     test_config_reload(srv, argv[1], argv[4]);
+    test_kind_classification(srv);
     test_control_link(srv, player);
 
     ToriRSServer_ControlCloseAll();

@@ -1,5 +1,11 @@
 # Tombs of Amascut — every encounter, npc, mechanic, sound and track
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 The research log. One section per room, in the order the raid presents them.
 Everything here is sourced; nothing here is a design decision. The plan
 ([`TOMBS_OF_AMASCUT_PLAN.md`](TOMBS_OF_AMASCUT_PLAN.md)) decides what to build

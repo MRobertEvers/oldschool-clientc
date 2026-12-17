@@ -21,12 +21,14 @@ MOCK_WORLD = REPO / "src/torirsserver/torirs_server_world.c"
 MOCK_HEADER = REPO / "src/torirsserver/torirs_server.h"
 MOCK_COMBAT = REPO / "src/torirsserver/torirs_server_combat.c"
 CONTENT = world.content()
-# The world's own copy of the ranged swing (pack/torirs_extras/scripts.sources).
-PLAYER_RANGED = world.compiled_script(CONTENT, "skill_combat/scripts/player/player_ranged.rs2")
+# The ranged swing the world compiles (its own version where its list names one).
+PLAYER_RANGED = world.file(CONTENT, "skill_combat/player/player_ranged.rs2")
 INTERFACE = world.assets(CONTENT, "interfaces") / "summoning_familiar.if"
 ORBS_INTERFACE = world.assets(CONTENT, "interfaces") / "orbs.if"
 SPECIAL_MANIFEST = REPO / "docs/summoning_port/special_move_assets_530.ini"
-COMBAT_PROFILES = world.scripts(CONTENT) / "summoning/configs/summoning_special_combat.npc"
+# The familiars' npc records (their combat profiles), every summoning_* npc file
+# of the world's list, one after another.
+COMBAT_PROFILES = world.listed(CONTENT, "npc", "summoning_")
 
 
 def expect(condition: bool, message: str) -> None:
@@ -47,7 +49,7 @@ def main() -> int:
         interface = INTERFACE.read_text(encoding="utf-8")
         orbs_interface = ORBS_INTERFACE.read_text(encoding="utf-8")
         special_manifest = SPECIAL_MANIFEST.read_text(encoding="utf-8")
-        combat_profiles = config_text.read_text(COMBAT_PROFILES, encoding="utf-8")
+        combat_profiles = "".join(config_text.read_text(path, encoding="utf-8") for path in COMBAT_PROFILES)
         execute_dispatch = definition(scripts, "proc,summoning_familiar_special_execute")
         target_execute_dispatch = definition(scripts, "proc,summoning_familiar_special_target_execute")
         # Familiar effects now live in one module per familiar. Keep the broad
@@ -647,8 +649,7 @@ def main() -> int:
         # declared as a constant and present in the world's clientscript pack —
         # a `runclientscript*` to an id the client cannot resolve takes down the
         # rest of the update batch, not just its own call.
-        constants = (world.scripts(CONTENT) / "summoning/configs/summoning.constant"
-                     ).read_text(encoding="utf-8")
+        constants = world.file(CONTENT, "summoning.constant").read_text(encoding="utf-8")
         packed_ids = set(world.pack_rows(CONTENT, "12_clientscripts.pack"))
         # Only the world's own scripts are checked here: a constant declared in
         # another file names a script the base cache already carries.

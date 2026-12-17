@@ -275,6 +275,38 @@ struct World_SceneryJournalEntry
  * put every reader there, which is the one full walk a rebuild costs anyway. */
 #define WORLD_SCENERY_JOURNAL_MAX 1024
 
+/*
+ * THE SCENERY BY TILE: World_SceneryFindAt's index, so a loc change does not
+ * walk the pool. A loc-change burst (Daddy's Home's carpet, 30 tiles in a
+ * tick) asked World_SceneryFindAt a few times a tile, and each asking walked
+ * the ~15,000 scenery entities: 8 ms of a 10 ms frame at 1x on a desktop
+ * (2026-12-14). Now a tile's entities are a chain of a hash bucket.
+ *
+ * The chains hold the pool's live entities in POOL ORDER (the order
+ * World_EntityPoolHead/Next walks), so a lookup answers exactly what the walk
+ * answered: the first match in pool order. It is exact for the pool epoch it
+ * was made at (`epoch`): World_SceneryRegister and World_SceneryRemove keep it
+ * so as they change the pool; any other change of the live set (a reset, a
+ * wire read, a remap, a swap) moves the epoch past it, and the next lookup
+ * builds it again from the pool -- one walk, as the lookup was before.
+ * World_SwapScene swaps it with the pool it describes.
+ */
+#define WORLD_SCENERY_TILE_BUCKETS 16384
+
+struct World_SceneryTileIndex
+{
+    /* By bucket: its first entity (pool index), -1 none. */
+    int* head;
+    /* By pool index: the next entity of its bucket (-1), and its bucket (-1:
+     * not in the index). `cap` entries each. */
+    int* next;
+    int* bucket;
+    int cap;
+    /* Exact for the scenery pool at this epoch, once `valid`. */
+    unsigned epoch;
+    bool valid;
+};
+
 struct ToriMem_Group;
 
 struct World
@@ -407,6 +439,8 @@ struct World
      * the quest driver's loc index, exact between frames too. */
     struct World_SceneryJournalEntry scenery_journal[WORLD_SCENERY_JOURNAL_MAX];
     uint64_t scenery_journal_head;
+    /* World_SceneryFindAt's index (struct World_SceneryTileIndex). */
+    struct World_SceneryTileIndex scenery_tiles;
     /* Bumped whenever a scenery or terrain record is set, removed or reset:
      * the geometry this world draws changed. Any number of readers may hold a
      * copy and compare -- unlike scenery_changed it is never drained. A
@@ -2160,6 +2194,24 @@ World_SceneryFindByLocId(
     int scene_z,
     int level,
     int loc_id);
+
+/** World_SceneryFindAt's next answer after pool index `after` (-1: the
+ *  first), in pool order: every entity of the tile and layer, one call each
+ *  (an L-shaped wall registers two). The pool must not change between the
+ *  calls of one walk. Returns the scenery pool index or -1. */
+int
+World_SceneryFindAtAfter(
+    struct World* world,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_shape,
+    int after);
+
+/** Make World_SceneryFindAt's index exact now (THE SCENERY BY TILE), so the
+ *  first lookup after does not build it: a staged World before its swap. */
+void
+World_SceneryTilesPrepare(struct World* world);
 
 /** The record with sequence number `seq` (0 = the first ever written), or
  *  NULL once it has been overwritten. Records [head - MAX, head) are held;

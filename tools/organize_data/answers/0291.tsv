@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	18453	slug2_flame	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18459	slug2_floaters	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18180	slug2_harpoon_decor	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18245	slug2_lectern	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18454	slug2_lego	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18181	slug2_life_buoy	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18211	slug2_life_buoy_outside	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	60047	slug2_lighthouse_crate_stack	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18179	slug2_lobster_trap	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18238	slug2_mayor_bench	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18244	slug2_mayor_double_bed	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18218	slug2_mayor_level_two_wall_end	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18219	slug2_mayor_level_two_wall_end_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18223	slug2_mayor_pillar	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18212	slug2_mayor_wall	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18216	slug2_mayor_wall_level_two	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18217	slug2_mayor_wall_level_two_window	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18214	slug2_mayor_wallend_right	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18215	slug2_mayor_wallend_left	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18213	slug2_mayor_window	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18226	slug2_painting_sepia1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18227	slug2_painting_sepia2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18225	slug2_painting_tree	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18193	slug2_pier	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18194	slug2_pier2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18197	slug2_pier3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18195	slug2_pier2_edge	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18196	slug2_pier2_edge_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18198	slug2_pier3_edge	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18199	slug2_pier3_edge_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18200	slug2_pier_rail	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18173	slug2_planks1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18174	slug2_planks2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18175	slug2_planks3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18455	slug2_poor_wall_support	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18456	slug2_poor_wall_support2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18344	slug2_queen_lair_floor_bone	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18345	slug2_queen_lair_floor_bone_2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18346	slug2_queen_lair_floor_bone_end	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18347	slug2_queen_lair_floor_bone_end_2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18348	slug2_queen_lair_floor_corner_1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18349	slug2_queen_lair_floor_corner_2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18350	slug2_queen_lair_floor_corner_3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18323	slug2_queen_lair_wall	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18343	slug2_queen_lair_wall_corner	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18340	slug2_queen_lair_wall_end	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	9047	goutweed_3	skill_farming	farming.loc	high	farming patch product; used_by farming patches
+loc	18341	slug2_queen_lair_wall_end_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18342	slug2_queen_lair_wall_two	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18275	slug2_rocks_dark1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+npc	5273	mm_ravine_archer	quests/quest_mm	quest_mm.npc	high	lostcity quest_mm; mm scripts
+loc	18276	slug2_rocks_dark2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18277	slug2_rocks_dark3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18278	slug2_rocks_dark4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18279	slug2_rocks_dark5	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18280	slug2_rocks_grey1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18281	slug2_rocks_grey2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18282	slug2_rocks_grey3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18283	slug2_rocks_grey4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18284	slug2_rocks_grey5	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18285	slug2_rocks_light_brown1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18286	slug2_rocks_light_brown2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18287	slug2_rocks_light_brown3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18288	slug2_rocks_light_brown4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18289	slug2_rocks_light_brown5	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18290	slug2_rocks_med_brown1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18291	slug2_rocks_med_brown2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18292	slug2_rocks_med_brown3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18293	slug2_rocks_med_brown4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18294	slug2_rocks_med_brown5	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18300	slug2_rocks_offset	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18302	slug2_rocks_offset_brown	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18301	slug2_rocks_offset_grey	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18303	slug2_rocks_offset_yellow	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18295	slug2_rocks_yellow1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18296	slug2_rocks_yellow2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18297	slug2_rocks_yellow3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18298	slug2_rocks_yellow4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18299	slug2_rocks_yellow5	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18435	slug2_roofkit_slate	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18436	slug2_roofkit_slate_cut	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18438	slug2_roofkit_slate_cut_corner	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18439	slug2_roofkit_slate_cut_corner_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18437	slug2_roofkit_slate_cut_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18440	slug2_roofkit_slate_wall	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18441	slug2_roofkit_slate_wall_cut	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18442	slug2_rotten_barrel	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18446	slug2_rotten_barrel_broken	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18443	slug2_rotten_barrel_half_burried	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18445	slug2_rotten_barrel_half_burried_tilt	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18444	slug2_rotten_barrel_half_burried_upright	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18186	slug2_rowboat	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18189	slug2_rowboat_broken_onland	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18190	slug2_rowboat_broken_onland2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18191	slug2_rowboat_broken_onland3	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	3788	troll_stronghold_stairs	quests/quest_troll	quest_troll.loc	high	lostcity quest_troll; troll scripts
+loc	18192	slug2_rowboat_broken_onland4	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	47504	slug2_rowboat_broken_onland2_inactive	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18187	slug2_rowboat_dmg	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18188	slug2_rowboat_ripples	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18460	slug2_rowboat_skeleton	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18261	slug2_ruin_pillar	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18262	slug2_ruin_pillar_two	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18264	slug2_ruin_wall	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18265	slug2_ruin_wall2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18268	slug2_ruin_wall_entrance	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18269	slug2_ruin_wall_entrance_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18267	slug2_ruin_wall_mirror	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18266	slug2_ruin_wall_pieces	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18228	slug2_sailfish	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18229	slug2_sharkhead	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18230	slug2_sharkhead2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18209	slug2_shelf1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18210	slug2_shelf2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18171	slug2_sink2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18434	slug2_slug_prince_death	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18257	slug2_stain_window_inside	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18256	slug2_stain_window_outside	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18432	slug2_stepping_stone	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18433	slug2_stepping_stone2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18271	slug2_stone_floor1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18272	slug2_stone_floor2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18273	slug2_stone_floor_edge1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18274	slug2_stone_floor_edge2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18185	slug2_suitofarmour_whiteknight_black	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18184	slug2_suitofarmour_whiteknight_orange	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18242	slug2_sworddummy	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18263	slug2_temple_knight_statue	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18351	slug2_torture_rack	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18231	slug2_vase_large	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18233	slug2_vase_set	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18232	slug2_vase_small	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18220	slug2_village_balcony	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18221	slug2_village_balcony_end	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18222	slug2_village_balcony_end_left	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18167	slug2_village_level_two_wall_end	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18169	slug2_village_torch	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18160	slug2_village_wall	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18165	slug2_village_wall_level_two	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18166	slug2_village_wall_level_two_window	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18161	slug2_village_wall_type2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18163	slug2_village_wallend_right	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18164	slug2_village_wallend_left	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18162	slug2_village_window	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18206	slug2_wallnet	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	56232	grandtree_laddermiddle_top	quests/quest_grandtree	quest_grandtree.loc	high	stem grandtree; grandtree scripts
+loc	18207	slug2_wallnet_outside	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18241	slug2_wardrobe	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18201	slug2_water_barrel	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18451	slug2_wreck1_back	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18447	slug2_wreck1_front_back	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18448	slug2_wreck1_mid1	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18449	slug2_wreck1_mid2	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18450	slug2_wreck1_mid_side	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	18452	slug2_wreck_sail	quests/quest_theslugmenace	theslugmenace.loc	high	stem slug2_; Witchaven placement
+loc	1244	small_grass_stones	stay	-	high	unnamed terrain; spread across many areas
+loc	9604	small_plant1	general	plant.loc	medium	Plant scenery in many areas
+loc	9605	small_plant2	general	plant.loc	medium	Plant scenery in many areas
+loc	9606	small_plant3	general	plant.loc	medium	Plant scenery in many areas
+loc	56013	smoke_pillar01_default01	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed asgarnia ice cave
+loc	51321	smoke_pmoon01_eclipse01	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon; Perilous Moons content code
+loc	51322	smoke_pmoon01_eclipse01_large	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon; Perilous Moons content code
+loc	51323	smoke_pmoon01_eclipse01_small	quests/quest_perilousmoons	perilousmoons.loc	medium	stem pmoon; Perilous Moons content code
+loc	62407	snail_bush	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	33158	snailquest_stepping_stone	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	33161	snailquest_tree_buildable	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	33160	snailquest_tree_default	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	33159	snailquest_tree_multi	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	63334	snailquest_tree_shelter_built	areas/area_mortmyre	mortmyre.loc	medium	snailquest stem; Mortmyre placement
+loc	11703	snakeboss_fairy_mushroom_ring	minigames/minigame_zulrah	zulrah.loc	medium	snakeboss stem; Zulrah shrine squares
+loc	11698	snakeboss_pillar	minigames/minigame_zulrah	zulrah.loc	medium	snakeboss stem; Zulrah shrine squares
+loc	11699	snakeboss_pillar_broken	minigames/minigame_zulrah	zulrah.loc	medium	snakeboss stem; Zulrah shrine squares
+loc	10658	snakeboss_standing_torch	minigames/minigame_zulrah	zulrah.loc	medium	snakeboss stem; Zulrah shrine squares
+loc	10660	snakeboss_village_fire	minigames/minigame_zulrah	zulrah.loc	medium	snakeboss stem; Zulrah shrine squares
+loc	2637	snipable_wall	areas/area_brimhaven	brimhaven.loc	high	placed area_brimhaven (high)
+loc	559	snow1	stay	-	high	unnamed terrain; spread across many areas
+loc	560	snow2	stay	-	high	unnamed terrain; spread across many areas
+loc	561	snow3	stay	-	high	unnamed terrain; spread across many areas
+loc	63896	snow_cold_soil01	stay	-	high	unnamed terrain; spread across many areas
+loc	63897	snow_cold_soil02	stay	-	high	unnamed terrain; spread across many areas
+loc	63898	snow_cold_soil03	stay	-	high	unnamed terrain; spread across many areas
+loc	63899	snow_cold_soil01_dark01	stay	-	high	unnamed terrain; spread across many areas
+loc	63901	snow_cold_soil03_dark01	stay	-	high	unnamed terrain; spread across many areas
+loc	13411	snow_dugupsoil_1	stay	-	high	unnamed terrain; spread across many areas
+loc	13412	snow_dugupsoil_2	stay	-	high	unnamed terrain; spread across many areas
+loc	13413	snow_dugupsoil_3	stay	-	high	unnamed terrain; spread across many areas
+loc	63904	snowy_grass_1	stay	-	high	unnamed terrain; spread across many areas
+loc	63905	snowy_grass_2	stay	-	high	unnamed terrain; spread across many areas
+loc	63906	snowy_grass_3	stay	-	high	unnamed terrain; spread across many areas
+loc	63907	snowy_grass_1_dark01	stay	-	high	unnamed terrain; spread across many areas
+loc	63908	snowy_grass_2_dark01	stay	-	high	unnamed terrain; spread across many areas
+loc	63909	snowy_grass_3_dark01	stay	-	high	unnamed terrain; spread across many areas
+loc	63910	snowy_sparkles_01	stay	-	high	unnamed terrain; spread across many areas
+loc	63911	snowy_sparkles_02	stay	-	high	unnamed terrain; spread across many areas
+loc	63912	snowy_sparkles_03	stay	-	high	unnamed terrain; spread across many areas
+loc	40590	snp_barrel	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40548	snp_barrel_blue	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+varp	5170	varp_sailing_crew_perm_2	sailing	sailing_crew.varp	high	family varp_sailing_crew_perm; sailing varbit
+loc	40549	snp_barrel_red	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40713	snp_basic_tree_01	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40714	snp_basic_tree_02	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40715	snp_basic_tree_01_lobby	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40716	snp_basic_tree_02_lobby	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40580	snp_bones_grave_yard_rail_01	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40581	snp_bones_grave_yard_rail_02	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40582	snp_bones_grave_yard_rail_03	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40583	snp_bones_grave_yard_rail_04	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40584	snp_bones_grave_yard_rail_basic	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40585	snp_bones_grave_yard_rail_cap	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40586	snp_bones_grave_yard_rail_cap_m	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40587	snp_bones_grave_yeard_rail_lava_falloff	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40639	snp_bridge_floor	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40640	snp_bridge_floor_lip	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40641	snp_bridge_floor_lip2	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40642	snp_bridge_floor_lip2_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40615	snp_bridge_lvl_0_slope	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40616	snp_bridge_lvl_0_slope2	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40617	snp_bridge_lvl_0_slope3	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40618	snp_bridge_lvl_0_slope4	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40619	snp_bridge_lvl_0_slope5	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40620	snp_bridge_lvl_0_slope6	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40621	snp_bridge_lvl_0_slope7	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40622	snp_bridge_lvl_0_slope8	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40623	snp_bridge_lvl_0_slope9	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40624	snp_bridge_lvl_0_slope10	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40625	snp_bridge_lvl_0_slope11	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40626	snp_bridge_lvl_0_slope12	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40636	snp_bridge_lvl_0_slope10_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40637	snp_bridge_lvl_0_slope11_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40638	snp_bridge_lvl_0_slope12_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40628	snp_bridge_lvl_0_slope2_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40629	snp_bridge_lvl_0_slope3_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40630	snp_bridge_lvl_0_slope4_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40631	snp_bridge_lvl_0_slope5_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40632	snp_bridge_lvl_0_slope6_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40633	snp_bridge_lvl_0_slope7_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40634	snp_bridge_lvl_0_slope8_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40635	snp_bridge_lvl_0_slope9_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40627	snp_bridge_lvl_0_slope_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40608	snp_bridge_wall	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40609	snp_bridge_wall_custom1	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40610	snp_bridge_wall_custom2	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40611	snp_bridge_wall_custom1_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40612	snp_bridge_wall_custom2_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40613	snp_bridge_wall_end	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40614	snp_bridge_wall_end_mirror	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40717	snp_burning_tree_01	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40718	snp_burning_tree_02	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40719	snp_burning_tree_03	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40934	snp_burnt_rocks_small_01	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40935	snp_burnt_rocks_small_02	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	8785	mourner_hideout_ladder1	quests/quest_mourningsendparti	mend1.loc	high	scripts quest_mourningsendparti
+loc	40936	snp_burnt_rocks_small_03	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40720	snp_burnt_tree_01	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40721	snp_burnt_tree_02	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls
+loc	40722	snp_burnt_tree_03	minigames/minigame_soul_wars	soul_wars.loc	medium	stem snp_; blue/red twin squares, Isle of Souls

@@ -6,7 +6,7 @@ by file under its own directory lock, and never rewritten under a booting run.
 
 b70: concurrent quest runs in one checkout died "net: embedded server failed
 to start" because another session's `make torirsserver-servpack` cleared
-<content>/server/pack/stamp.txt and rewrote the pack in place for ~150 s
+the server pack's stamp.txt and rewrote the pack in place for ~150 s
 (the server: "has no stamp"), or a content edit nobody packed left it STALE.
 run.py's pack lock covered only the script pack.
 
@@ -14,16 +14,17 @@ Every case runs in a temporary tree: the module's paths (CONTENT,
 SERVPACK_DIR, the lock files) are pointed there, and `run` is a fake
 cachepack that writes a pack into SERVPACK_OUT the way the incremental one
 does (cp_incremental.c): holding `<pack>/.pack.lock` exclusive, stamp removed
-first, each store file replaced whole, stamp written last -- no make, no
-cachepack, no client.
+first, each store file replaced whole, its pack.manifest naming its inputs,
+stamp written last -- no make, no cachepack, no client.
 
   case                    want
   fingerprint_scope       the stat fingerprint moves for exactly the files
-                          RSCache_ServerPackFingerprint reads (configs/ with
-                          the worlds' configs/<world>/, fields/, pack/ with
-                          the worlds' pack/<world>/, interfaces/**.compack,
-                          server/scripts/** config files) and not for others
-                          (.rs2, a .txt in interfaces/)
+                          the live pack's pack.manifest names as inputs (the
+                          C side's RSCache_ServerPackInputs) and not for
+                          others (a listed .rs2, a record file no list names,
+                          a .txt or an unnamed .compack in interfaces/, a
+                          configs/ table); with no manifest it is never
+                          current
   current_after_build     a build records the fingerprint; the next ensure
                           says current without calling cachepack; an input
                           edit makes it call cachepack again
@@ -58,6 +59,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pack_fingerprint as pf  # noqa: E402
 
 FAILURES = []
+# A world's files where tools/content_layout.py puts them (scripts/<feature>/<world>/).
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import content_layout  # noqa: E402
+A_RS2 = content_layout.home("area", "osrs243", "a.rs2")
+B_OBJ = content_layout.home("area", "osrs243", "b.obj")
+UNLISTED_OBJ = content_layout.home("area", "osrs243", "unlisted.obj")
+# What the fake cachepack's manifest names as the pack's inputs.
+INPUTS = ["fields/obj.ini", "pack/osrs243/obj.pack", "pack/osrs243/obj.packsources",
+          "interfaces/osrs243/bank.compack", B_OBJ, "meta.ini"]
 
 
 def check(case, condition, detail=""):
@@ -80,16 +90,21 @@ class Tree:
     def __init__(self):
         self.root = tempfile.mkdtemp(prefix="servpack_test.")
         self.content = os.path.join(self.root, "content")
-        for rel in ("configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names",
-                    "interfaces/bank.compack", "interfaces/notes.txt",
-                    "server/scripts/a.rs2", "server/scripts/area/b.obj",
-                    "pack/torirs_extras/scripts.sources", "configs/torirs_extras/y.obj"):
+        for rel in ("configs/osrs243/all.obj.order", "fields/obj.ini", "pack/osrs243/obj.pack",
+                    "interfaces/osrs243/bank.compack", "interfaces/osrs243/unnamed.compack",
+                    "interfaces/notes.txt",
+                    A_RS2, B_OBJ, UNLISTED_OBJ,
+                    "pack/torirs_extras/script.packsources", "scripts/x/torirs_extras/y.obj"):
             write(os.path.join(self.content, rel), "v1\n")
+        # The world (meta.ini) and its lists: what the pack is built from.
+        write(os.path.join(self.content, "meta.ini"), "[cache]\nrev_name = osrs243\n")
+        write(os.path.join(self.content, "pack/osrs243/script.packsources"), A_RS2 + "\n")
+        write(os.path.join(self.content, "pack/osrs243/obj.packsources"), B_OBJ + "\n")
         self.saved = {name: getattr(pf, name) for name in (
             "CONTENT", "SERVPACK_DIR", "SERVPACK_FINGERPRINT_PATH", "LOCK_PATH",
             "TURNSTILE_PATH", "_packs_not_current")}
         pf.CONTENT = self.content
-        pf.SERVPACK_DIR = os.path.join(self.content, "server", "pack")
+        pf.SERVPACK_DIR = os.path.join(self.content, content_layout.server_pack())
         pf.SERVPACK_FINGERPRINT_PATH = os.path.join(self.root, "lock", ".servpack.fingerprint")
         pf.LOCK_PATH = os.path.join(self.root, "lock", ".pack_build.lock")
         pf.TURNSTILE_PATH = os.path.join(self.root, "lock", ".pack_build.turnstile")
@@ -141,6 +156,10 @@ class FakeCachepack:
                 os.unlink(stamp)
             os.replace(os.path.join(staged, pf.SERVPACK_DAT2), os.path.join(live, pf.SERVPACK_DAT2))
             os.rmdir(staged)
+            # `input <size> <mtime_ns> <hash> <path>`, as cachepack writes them.
+            write(os.path.join(live, pf.SERVPACK_MANIFEST),
+                  "torirs-server-pack 1\n" + "".join(
+                      "input 0 0 0000000000000000 %s\n" % rel for rel in INPUTS))
             write(stamp, "gen %s\n" % self.generation)
             self.finished_at = time.monotonic()
         return 0
@@ -188,11 +207,18 @@ def quiet(fn, *args, **kwargs):
 def case_fingerprint_scope():
     tree = Tree()
     try:
+        none, count = pf.servpack_input_fingerprint()
+        check("fingerprint_scope", count == 0 and pf.servpack_inputs() is None,
+              "no manifest: no inputs")
+        quiet(pf.ensure_server_pack, FakeCachepack("1"))
+        check("fingerprint_scope", sorted(pf.servpack_inputs()) == sorted(INPUTS),
+              "the inputs are the manifest's")
         base, _ = pf.servpack_input_fingerprint()
-        moves = ["configs/osrs243/all.obj", "fields/obj.ini", "pack/osrs243/obj.names", "interfaces/bank.compack",
-                 "server/scripts/area/b.obj", "pack/torirs_extras/scripts.sources",
-                 "configs/torirs_extras/y.obj"]
-        stays = ["server/scripts/a.rs2", "interfaces/notes.txt"]
+        check("fingerprint_scope", base != none, "and the digest is theirs")
+        moves = INPUTS
+        stays = [A_RS2, UNLISTED_OBJ, "interfaces/notes.txt", "interfaces/osrs243/unnamed.compack",
+                 "configs/osrs243/all.obj.order", "pack/torirs_extras/script.packsources",
+                 "scripts/x/torirs_extras/y.obj"]
         for rel in moves + stays:
             before, _ = pf.servpack_input_fingerprint()
             write(os.path.join(tree.content, rel), "v2 %s\n" % rel)
@@ -212,7 +238,7 @@ def case_current_after_build():
         check("current_after_build", live_generation() == ("gen 1", "gen 1"), "live is gen 1")
         quiet(pf.ensure_server_pack, fake)
         check("current_after_build", fake.calls == 1, "second ensure did not call cachepack")
-        write(os.path.join(tree.content, "configs/osrs243/all.obj"), "edited\n")
+        write(os.path.join(tree.content, B_OBJ), "edited\n")
         fake.generation = "2"
         quiet(pf.ensure_server_pack, fake)
         check("current_after_build", fake.calls == 2 and live_generation() == ("gen 2", "gen 2"),
@@ -230,8 +256,8 @@ def case_up_to_date_keeps_live():
         quiet(pf.ensure_server_pack, fake)
         inode = os.stat(os.path.join(pf.SERVPACK_DIR, pf.SERVPACK_DAT2)).st_ino
         # Stat inputs moved (a touch), bytes did not: cachepack says up to date.
-        os.utime(os.path.join(tree.content, "configs/osrs243/all.obj"), None)
-        os.utime(os.path.join(tree.content, "configs/osrs243/all.obj"),
+        os.utime(os.path.join(tree.content, "fields/obj.ini"), None)
+        os.utime(os.path.join(tree.content, "fields/obj.ini"),
                  ns=(time.time_ns() + 10**9, time.time_ns() + 10**9))
         quiet(pf.ensure_server_pack, fake)
         after = os.stat(os.path.join(pf.SERVPACK_DIR, pf.SERVPACK_DAT2)).st_ino

@@ -49,6 +49,7 @@
 
 #include "engine/torirs_lowmem.h"
 #include "taskworker/taskworker.h"
+#include "taskworker/taskworker_profile.h"
 #include "toridraw_scene.h"
 
 #include <rscache.h>
@@ -108,7 +109,7 @@ struct TaskWorker_WorldRebuildVarbit
  */
 struct TaskWorker_WorldRebuildStart
 {
-    struct RSCache profile;
+    struct TaskWorker_WireProfile profile;
     /* enum WorldBuildKind: CENTERZONE, CHUNKLIST or INSTANCE. */
     int32_t kind;
     int32_t zone_x;
@@ -133,6 +134,9 @@ struct TaskWorker_WorldRebuildStart
     int32_t lowmem_level;
     /* App::features.loc_occluders_off: WorldBuilder::loc_occluders_off. */
     int32_t loc_occluders_off;
+    /* App::features.ground_decor_blocks_inactive: the same field of the
+     * half's WorldBuilder. */
+    int32_t ground_decor_blocks_inactive;
 };
 
 /* A GATHERED reply's head; `missing_count` (kind, id) int32 pairs follow,

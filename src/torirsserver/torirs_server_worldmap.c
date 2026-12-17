@@ -336,7 +336,7 @@ ToriRSServer_WorldMapHandleButton(
     {
         /* Op 4: Minimise / Restore Minimap. Not a map verb: it swaps the orbs
          * interface, which is content's (`[if_button4,orbs:worldmap]`,
-         * interface_orbs/scripts/orbs.rs2). */
+         * interface_orbs/osrs243/orbs.rs2). */
         if( op == 4 )
             return 0;
         /* Every open verb toggles: clicking the orb with the map already up

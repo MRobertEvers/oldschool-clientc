@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the revision-239 cache data that drives Construction.
+"""Validate the osrs243 cache data that drives Construction.
 
 The server imports DBTABLE/DBROW records from the binary cache at boot. This
 check guards the source-side contract before RuneScript relies on it: counts,
@@ -62,6 +62,9 @@ EXPECTED_TABLE_SCHEMAS = {
         7: ("otherdata_magic", ("obj",)),
         8: ("otherdata_sailing", ("obj",)),
         9: ("otherdata_construction", ("obj",)),
+        # The 243 cache states this column; the 239 schema this check was
+        # first written against had none.
+        10: ("custom_ordering", ("int",)),
     },
 }
 
@@ -69,7 +72,10 @@ EXPECTED_COUNTS = {
     "furniture": 525,
     "poh_room": 30,
     "poh_hotspot": 123,
-    "construction_skill_features": 537,
+    # 243 adds one row to 239's 537: the Mahogany treasure chest (dbrow
+    # 16950, skill_feature_construction_cos_room_treasure_chest_mahogany,
+    # under Storage).
+    "construction_skill_features": 538,
 }
 
 EXPECTED_GUIDE_SECTIONS = {
@@ -77,7 +83,7 @@ EXPECTED_GUIDE_SECTIONS = {
     "Rooms": 25,
     "Skills": 35,
     "Surfaces": 38,
-    "Storage": 73,
+    "Storage": 74,
     "Decorative": 39,
     "Trophies": 60,
     "Games": 29,
@@ -172,10 +178,14 @@ def read_blocks(path: Path) -> list[Block]:
 
 
 def read_db(content: Path) -> tuple[dict[str, config_text.DbTable], list[Row]]:
-    """`all.dbtable` by name, and every `all.dbrow` record in file order."""
-    tables, rows = config_text.read_db(content / "configs", encoding="cp1252")
+    """Every dbtable by name, and every dbrow record the cache holds (its
+    all.dbrow.compack names) in list order: the catalog is the cache's, and since
+    `cachepack organize` (docs/ORGANIZE.md) its rows share homes with our
+    server-only rows, which have no client id."""
+    tables, rows = config_text.read_db(content)
     names = config_text.Names(content)
-    return tables, [Row(row, names) for row in rows.values()]
+    _, cache_rows = read_compack(content / "pack/osrs243/dbrow.pack")
+    return tables, [Row(row, names) for name, row in rows.items() if name in cache_rows]
 
 
 def read_compack(path: Path) -> tuple[dict[int, str], dict[str, int]]:
@@ -186,7 +196,7 @@ def read_compack(path: Path) -> tuple[dict[int, str], dict[str, int]]:
         if not line or line.startswith("//"):
             continue
         if "=" not in line:
-            raise CatalogError(f"{path}:{line_number}: expected id=name")
+            continue  # a bare line is a server-only record: no cache id (docs/PACK_REVCONFIG.md)
         raw_id, name = line.split("=", 1)
         record_id = int(raw_id)
         if record_id in by_id or name in by_name:
@@ -220,8 +230,8 @@ def table_rows(blocks: Iterable[Row], table: str) -> list[Row]:
 def validate(content: Path) -> dict[str, object]:
     configs = content / "configs"
     tables, rows = read_db(content)
-    row_id_to_name, row_name_to_id = read_compack(configs / "osrs243/all.dbrow.compack")
-    table_id_to_name, table_name_to_id = read_compack(configs / "osrs243/all.dbtable.compack")
+    row_id_to_name, row_name_to_id = read_compack(configs.parent / "pack/osrs243/dbrow.pack")
+    table_id_to_name, table_name_to_id = read_compack(configs.parent / "pack/osrs243/dbtable.pack")
 
     errors: list[str] = []
     for table, expected in EXPECTED_TABLE_SCHEMAS.items():

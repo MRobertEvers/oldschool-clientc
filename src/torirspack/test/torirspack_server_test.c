@@ -33,6 +33,13 @@
 #include <sys/stat.h>
 #include <unistd.h>
 
+#ifdef _WIN32
+#include <direct.h>
+#define server_test_mkdir(path) _mkdir(path)
+#else
+#define server_test_mkdir(path) mkdir(path, 0755)
+#endif
+
 static int g_checks;
 static int g_failures;
 
@@ -63,7 +70,7 @@ put(
         if( *c == '/' )
         {
             *c = '\0';
-            mkdir(path, 0755);
+            server_test_mkdir(path);
             *c = '/';
         }
     }
@@ -358,7 +365,7 @@ write_world(void)
     put("w/2_server.pack", "9 = npc @ npc.compack npc.server.compack\n");
     put("w/32_server.pack", "0 = stamp\n1 = client_ids\n2 = fields\n3 = stat @ stat.pack\n");
     put("w/npc.compack", "0=hans\n1=man\n3=guard\n");
-    put("w/npc.server.compack", "; ours, server only\nbank_ghost\n");
+    put("w/npc.server.compack", "; ours, server only (an npc is always pinned)\n5=bank_ghost\n");
     put("w/stat.pack", "// skills\n0=attack\n3=hitpoints\n");
     /* the client output's bytes, for RSCache_PackFileSourceNew */
     put("src/2/npc/hans", "\x02\x10");
@@ -418,8 +425,8 @@ test_build(void)
     snprintf(client_dir, sizeof(client_dir), "%s/client", g_dir);
     snprintf(server_dir, sizeof(server_dir), "%s/server", g_dir);
     snprintf(src, sizeof(src), "%s/src", g_dir);
-    mkdir(client_dir, 0755);
-    mkdir(server_dir, 0755);
+    server_test_mkdir(client_dir);
+    server_test_mkdir(server_dir);
     {
         struct RSCache_PackSource* files_source = RSCache_PackFileSourceNew(src);
         struct RSCache_PackBuildOptions options;
@@ -461,7 +468,7 @@ test_build(void)
     }
     CHECK(TorirsPack_ServerAddBand(server, "npc", 0, "hans", &g_reg, &r));
     /* A server-only record: a band, no body. */
-    CHECK(TorirsPack_ServerAddBand(server, "npc", 0x01000000, "bank_ghost", &g_reg, &r));
+    CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
     RSCache_BandRecordReset(&d);
     RSCache_BandRecordSet(&d, band("hitpoints"), 10);
     CHECK(TorirsPack_ServerAddBand(server, "npc", -1, "default", &g_reg, &d));
@@ -476,7 +483,7 @@ test_build(void)
     if( files.count == 5 )
     {
         CHECK(files.ids[0] == 0 && files.ids[1] == 1 && files.ids[2] == 3);
-        CHECK(files.ids[3] == TORIRSPACK_DEFAULT_RECORD && files.ids[4] == 0x01000000u);
+        CHECK(files.ids[3] == 5 && files.ids[4] == TORIRSPACK_DEFAULT_RECORD);
         /* hans: body, then the section, then the trailer */
         CHECK(files.sizes[0] == sizeof(hans) + sizeof(k_sample_section) + 4);
         CHECK(memcmp(files.data[0], hans, sizeof(hans)) == 0);
@@ -487,11 +494,11 @@ test_build(void)
         CHECK(files.sizes[1] == 1 + 4 && files.data[1][0] == 0 && files.data[1][4] == 1);
         CHECK(files.sizes[2] == 2 + 4 && memcmp(files.data[2], guard, 2) == 0);
         /* [default]: no client section, then hitpoints 10 */
-        CHECK(files.sizes[3] == 12 + 4 && files.data[3][7] == 10);
-        CHECK(files.data[3][15] == 0);
+        CHECK(files.sizes[4] == 12 + 4 && files.data[4][7] == 10);
+        CHECK(files.data[4][15] == 0);
         /* the server-only record: no client section, then the section */
-        CHECK(files.sizes[4] == sizeof(k_sample_section) + 4);
-        CHECK(memcmp(files.data[4], k_sample_section, sizeof(k_sample_section)) == 0);
+        CHECK(files.sizes[3] == sizeof(k_sample_section) + 4);
+        CHECK(memcmp(files.data[3], k_sample_section, sizeof(k_sample_section)) == 0);
         for( int f = 0; f < files.count; f++ )
         {
             uint32_t client_size = 0;
@@ -569,7 +576,7 @@ test_build(void)
         char other[700];
 
         snprintf(other, sizeof(other), "%s/server2", g_dir);
-        mkdir(other, 0755);
+        server_test_mkdir(other);
         server = TorirsPack_ServerNew(&l.config, output);
         CHECK(TorirsPack_ServerDeclare(server, "npc"));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 7, "stranger", man, sizeof(man)));
@@ -580,6 +587,37 @@ test_build(void)
         CHECK(TorirsPack_ServerDeclare(server, "npc"));
         CHECK(TorirsPack_ServerAddBody(server, "npc", 2, "guard", man, sizeof(man)));
         CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        TorirsPack_ServerFree(server);
+        /* A name the tables list with no record refuses the build: the
+         * server-only bank_ghost (listed by the server pack alone) stated by nothing... */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 3, "guard", guard, sizeof(guard)));
+        CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        CHECK(strstr(err.message, "agree") != NULL);
+        TorirsPack_ServerFree(server);
+        /* ...and a pinned name (guard) stated by nothing */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
+        CHECK(!TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
+        CHECK(strstr(err.message, "agree") != NULL);
+        TorirsPack_ServerFree(server);
+        /* ...while every name stated builds */
+        server = TorirsPack_ServerNew(&l.config, output);
+        CHECK(TorirsPack_ServerDeclare(server, "npc"));
+        CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 0, "hans", hans, sizeof(hans)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 1, "man", man, sizeof(man)));
+        CHECK(TorirsPack_ServerAddBody(server, "npc", 3, "guard", guard, sizeof(guard)));
+        CHECK(TorirsPack_ServerAddBand(server, "npc", 5, "bank_ghost", &g_reg, &r));
+        CHECK(TorirsPack_ServerBuild(server, &stamp, other, &server_crc, &err));
         TorirsPack_ServerFree(server);
     }
     /* A register with no `fields` group to hold it refuses the build. */
@@ -597,7 +635,7 @@ test_build(void)
         if( nf.result == RSCACHE_PACKREV_OK )
         {
             snprintf(other, sizeof(other), "%s/server3", g_dir);
-            mkdir(other, 0755);
+            server_test_mkdir(other);
             server = TorirsPack_ServerNew(&nf.config, 0);
             CHECK(TorirsPack_ServerDeclare(server, "npc"));
             CHECK(TorirsPack_ServerAddRegister(server, "npc", k_register, sizeof(k_register) - 1));
@@ -687,7 +725,7 @@ test_scripts(void)
     }
     snprintf(dir, sizeof(dir), "%s/sw_out", g_dir);
     snprintf(scripts, sizeof(scripts), "%s/ssc", g_dir);
-    mkdir(dir, 0755);
+    server_test_mkdir(dir);
     RSCache_PackStampInit(&stamp, "pack_revconfig_test", l.config.hash, 0, "wide=", 5);
     server = TorirsPack_ServerNew(&l.config, 0);
     CHECK(TorirsPack_ServerScripts(server, scripts));
@@ -731,7 +769,7 @@ test_scripts(void)
     /* a blob that is another script's body refuses the build */
     put_bytes("ssc/blobs/4", a, a_size);
     snprintf(dir, sizeof(dir), "%s/sw_out2", g_dir);
-    mkdir(dir, 0755);
+    server_test_mkdir(dir);
     server = TorirsPack_ServerNew(&l.config, 0);
     CHECK(TorirsPack_ServerScripts(server, scripts));
     CHECK(!TorirsPack_ServerBuild(server, &stamp, dir, &crc, &err));
@@ -747,7 +785,7 @@ test_scripts(void)
     if( l.result == RSCACHE_PACKREV_OK )
     {
         snprintf(dir, sizeof(dir), "%s/sw_out3", g_dir);
-        mkdir(dir, 0755);
+        server_test_mkdir(dir);
         server = TorirsPack_ServerNew(&l.config, 0);
         CHECK(TorirsPack_ServerScripts(server, scripts));
         CHECK(!TorirsPack_ServerBuild(server, &stamp, dir, &crc, &err));
@@ -763,14 +801,26 @@ main(void)
     const char* tmp = getenv("TMPDIR");
     char command[700];
 
+#ifdef _WIN32
+    if( !tmp || !*tmp )
+        tmp = getenv("TEMP");
+#endif
     snprintf(g_dir, sizeof(g_dir), "%s/torirspack_server_test_%d", tmp && *tmp ? tmp : "/tmp",
              (int)getpid());
-    mkdir(g_dir, 0755);
+    server_test_mkdir(g_dir);
     test_section();
     test_record_ids_tag();
     test_build();
     test_scripts();
+#ifdef _WIN32
+    /* cmd.exe's rmdir: backslashes, double quotes. */
+    snprintf(command, sizeof(command), "rmdir /s /q \"%s\"", g_dir);
+    for( char* c = command; *c; c++ )
+        if( *c == '/' )
+            *c = '\\';
+#else
     snprintf(command, sizeof(command), "rm -rf '%s'", g_dir);
+#endif
     if( system(command) != 0 )
         fprintf(stderr, "could not remove %s\n", g_dir);
     printf("torirspack server: %d checks, %d failed\n", g_checks, g_failures);

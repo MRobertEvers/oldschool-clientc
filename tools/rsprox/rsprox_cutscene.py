@@ -14,7 +14,7 @@ statements that send the same packets on the same ticks, in the order the record
 
 Tiles are printed as `~<name>_at(dx, dz, level)`: offsets from `--origin` (the SW tile of the copied
 template square), so the draft drops into an instance copy unchanged. Every 239 symbol is looked up in
-OSRS-Content/osrs-content (configs/osrs243/all.*.compack, pack/<rev>/4_soundeffects.pack, pack/<rev>/6_musictracks.pack);
+OSRS-Content/osrs-content (pack/osrs243/<type>.pack, pack/<rev>/4_soundeffects.pack, pack/<rev>/6_musictracks.pack);
 an id the 239 cache names differently is still printed by its 239 name, with the recorded name in a
 comment -- check those (recorded ids are the session's revision).
 
@@ -44,11 +44,11 @@ def table(path):
     return out
 
 
-NPC = table(os.path.join(ROOT, "configs", "osrs243", "all.npc.compack"))
-SEQ = table(os.path.join(ROOT, "configs", "osrs243", "all.seq.compack"))
-SPOT = table(os.path.join(ROOT, "configs", "osrs243", "all.spotanim.compack"))
-LOC = table(os.path.join(ROOT, "configs", "osrs243", "all.loc.compack"))
-OBJ = table(os.path.join(ROOT, "configs", "osrs243", "all.obj.compack"))
+NPC = table(os.path.join(ROOT, "pack", "osrs243", "npc.pack"))
+SEQ = table(os.path.join(ROOT, "pack", "osrs243", "seq.pack"))
+SPOT = table(os.path.join(ROOT, "pack", "osrs243", "spotanim.pack"))
+LOC = table(os.path.join(ROOT, "pack", "osrs243", "loc.pack"))
+OBJ = table(os.path.join(ROOT, "pack", "osrs243", "obj.pack"))
 SYNTH = table(os.path.join(name_ids.tree_pack(ROOT), "4_soundeffects.pack"))
 MIDI = table(os.path.join(name_ids.tree_pack(ROOT), "6_musictracks.pack"))
 JINGLE = table(os.path.join(name_ids.tree_pack(ROOT), "11_musicjingles.pack"))

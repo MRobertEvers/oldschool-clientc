@@ -9,7 +9,7 @@ agrees with every recorded page) for the branches the recorder never took, and
 `Transcript:Lumber order`.
 
 Content: `quests/quest_grandtree/` (scripts, `.constant`, `.npc`, `.varp`, the
-new `grandtree.spawn`), `areas/area_gnome/scripts/hazelmere.rs2`,
+new `grandtree.spawn`), `areas/area_gnome/osrs243/hazelmere.rs2`,
 `gnome_glider.rs2` (the crash flight), `player/login.rs2` (one line gone). Test:
 `test/quests/grandtree.lua`; the journal rows in `test/quests/_journals.lua`.
 
@@ -38,7 +38,7 @@ Narnode".
 | [14] | welcome_screen play | engine (login) |
 | [51] | `ge_clerk_1` op3, GE offers, setup, collect (11) | generic GE: recorder's own shopping (agility potions) |
 | [68] | `banker1_east` op3 (2), bank tabs/items (7) | generic bank |
-| [166] | wornitems call_follower (5), `kittenpet1` op5 (3), raw sardine on the kitten [1065] | generic pets (`quest_fluffs/scripts/kitten_pet.rs2`); the kitten's pages ([154], [176], [1060], [2077..2095]) are the pet's |
+| [166] | wornitems call_follower (5), `kittenpet1` op5 (3), raw sardine on the kitten [1065] | generic pets (`quest_fluffs/osrs243/kitten_pet.rs2`); the kitten's pages ([154], [176], [1060], [2077..2095]) are the pet's |
 | [180] | `gnome_areagate` op1 (5) | generic gate (`gnome_gate.rs2`, matched to index 4400 [711..718]); [549..553] here the same shape |
 | [208] | stamina/agility/lobster drinks and eats | recorder's kit; `clock_tick_1` x3 / `tol_homonculus_crying` ([388/408], [870/890], [1163/1183], [1387/1407]) are the stamina's expiry warning and expiry (same lines in 4427, 4424) |
 | [215] | `stronghold_ent` op2 (2) | generic spirit tree: "The tree doesn't feel like talking." ([217], [1223]) = ours (`spirit_tree.rs2`, 4400 [752]) |

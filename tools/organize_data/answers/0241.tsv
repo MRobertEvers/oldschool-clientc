@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	40410	league_trailblazer_waystone_kandarin	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	40415	league_trailblazer_waystone_karamja	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	49994	league_trailblazer_waystone_kourend	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	40409	league_trailblazer_waystone_misthalin	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	40413	league_trailblazer_waystone_morytania	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	40414	league_trailblazer_waystone_tirannwn	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	55866	league_trailblazer_waystone_varlamore	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	40416	league_trailblazer_waystone_wilderness	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	37440	league_tutor_icon	seasonal	seasonal.loc	medium	league stem; seasonal stem table
+loc	1360	leaning_bamboo_tree_base	general	bamboo_tree.loc	medium	same tree in many areas
+loc	1361	leaning_bamboo_tree_mid	general	bamboo_tree.loc	medium	same tree in many areas
+loc	1362	leaning_bamboo_tree_top	general	bamboo_tree.loc	medium	same tree in many areas
+loc	1264	leaves_1	general	leaves.loc	medium	ground decor in many areas
+obj	32974	cargo_crate_fish_port_roberts_2	sailing	cargo_crates_bas.obj	high	cargo crate; existing sailing file
+loc	1265	leaves_2	general	leaves.loc	medium	ground decor in many areas
+loc	41538	leaves_rotten_full	general	leaves.loc	medium	ground decor in many areas
+loc	41433	leaves_rotten_corner	general	leaves.loc	medium	ground decor in many areas
+loc	41432	leaves_rotten_edge	general	leaves.loc	medium	ground decor in many areas
+loc	55124	leaves_spikey01_dense01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	55125	leaves_spikey01_sparse01	areas/area_varlamore	varlamore.loc	medium	placed Varlamore squares
+loc	58139	ledger_table_icon	sailing	ledger_table.loc	medium	port ledger tables; pier squares
+loc	58609	ledger_table_icon_pest_serim_pier	sailing	ledger_table.loc	medium	port ledger tables; pier squares
+loc	58583	ledger_table_icon_pier	sailing	ledger_table.loc	medium	port ledger tables; pier squares
+loc	58017	ledger_table_icon_piscarilius	sailing	ledger_table.loc	medium	port ledger tables; pier squares
+loc	58603	ledger_table_icon_serim_pier	sailing	ledger_table.loc	medium	port ledger tables; pier squares
+loc	6480	legends_pipe_corner	general	pipe.loc	low	pipe scenery in several areas
+loc	61005	lever_sangvesti_floor01_down01	stay	-	medium	no clear evidence
+loc	61004	lever_sangvesti_floor01_up01	stay	-	medium	no clear evidence
+loc	47591	leviathan_boat_end	bosses/boss_dt2	boss_dt2.loc	medium	Leviathan DT2 boss; stem table
+loc	47590	leviathan_rubble	bosses/boss_dt2	boss_dt2.loc	medium	Leviathan DT2 boss; stem table
+loc	49475	leviathan_scoreboard	bosses/boss_dt2	boss_dt2.loc	medium	Leviathan DT2 boss; stem table
+loc	47587	leviathan_scoreboard_noop	bosses/boss_dt2	boss_dt2.loc	medium	Leviathan DT2 boss; stem table
+loc	47595	leviathan_wall_climb_noop	bosses/boss_dt2	boss_dt2.loc	medium	Leviathan DT2 boss; stem table
+loc	31879	lg_totem_pole_legends_osm	quests/quest_legends	quest_legends.loc	medium	Legends guild totem pole
+loc	4940	lift_back	stay	-	medium	no clear evidence
+loc	4939	lift_back_l	stay	-	medium	no clear evidence
+loc	4941	lift_back_r	stay	-	medium	no clear evidence
+loc	42569	light_godray01_large01	general	light_godray.loc	medium	light beams in many areas
+loc	46949	light_godray02_large01	general	light_godray.loc	medium	light beams in many areas
+loc	52411	light_godray02_large01_bright01	general	light_godray.loc	medium	light beams in many areas
+loc	51441	light_godray02_small01_moonlight01	general	light_godray.loc	medium	light beams in many areas
+loc	37565	light_godray02_small01_wyvern_cave	general	light_godray.loc	medium	light beams in many areas
+loc	51537	light_imcando01_lamp01	stay	-	medium	no clear evidence
+loc	48189	light_lamp01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar lamp; Lassar squares
+loc	47945	light_lamp01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	high	lassar lamp; Lassar squares
+loc	20867	light_mind_all	stay	-	medium	no clear evidence
+loc	20868	light_mind_beam	stay	-	medium	no clear evidence
+loc	51300	light_pmoon01_sun01	quests/quest_perilousmoons	perilousmoons.loc	medium	pmoon stem; Perilous Moons
+loc	9502	lightgreen_grass1	general	grass.loc	medium	grass decor in many areas
+loc	9503	lightgreen_grass2	general	grass.loc	medium	grass decor in many areas
+loc	9504	lightgreen_grass3	general	grass.loc	medium	grass decor in many areas
+loc	60065	lighthouse_ivy01_large01	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	60066	lighthouse_ivy01_medium01	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	60069	lighthouse_wall_poster_generic01_sloped	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	60070	lighthouse_wall_poster_generic02_sloped	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	60071	lighthouse_wall_poster_generic03_sloped	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	60072	lighthouse_wall_poster_generic04_sloped	sailing	sailing.loc	low	same square as Last Light lighthouse
+loc	29871	lithkren_dungeon_skeleton	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32090	lithkren_dungeon_skeleton_no_op	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32079	lithkren_rowboat	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32162	lithkren_vault_crate_notes	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32158	lithkren_vault_machine_notes_3	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32159	lithkren_vault_machine_notes_4	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	32160	lithkren_vault_machine_notes_5	minigames/minigame_lithkren	lithkren.loc	high	lithkren stem; Lithkren square
+loc	29990	lizardman_lair	areas/area_kebos	kebos.loc	medium	placed Kebos squares
+loc	29991	lizardman_lamp	areas/area_kebos	kebos.loc	medium	placed Kebos squares
+loc	59232	locked_chest_anglers_light	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59233	locked_chest_anglers_light_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59234	locked_chest_laguna_aurorae	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59235	locked_chest_laguna_aurorae_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59230	locked_chest_pandemonium	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59231	locked_chest_pandemonium_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	23141	log_balance1	skill_agility	agility.loc	medium	agility course log balance
+loc	23142	log_balance2	skill_agility	agility.loc	medium	agility course log balance
+npc	10645	bim_checkal_barb	quests/quest_belowicemountain	belowicemountain.npc	high	quest script; bim stem
+loc	23143	log_balance3	skill_agility	agility.loc	medium	agility course log balance
+loc	63902	log_hollow01_snow01	stay	-	medium	no clear evidence
+loc	63903	log_hollow02_snow01	stay	-	medium	no clear evidence
+loc	9485	long_grass_1	general	grass.loc	medium	grass decor in many areas
+loc	9486	long_grass_2	general	grass.loc	medium	grass decor in many areas
+loc	9487	long_grass_3	general	grass.loc	medium	grass decor in many areas
+loc	9488	long_grass_4	general	grass.loc	medium	grass decor in many areas
+loc	9497	long_grass_2_wall_corner	general	grass.loc	medium	grass decor in many areas
+loc	9489	long_grass_3_castle_edge	general	grass.loc	medium	grass decor in many areas
+loc	9492	long_grass_4_castle_corner	general	grass.loc	medium	grass decor in many areas
+loc	9490	long_grass_4_castle_edge	general	grass.loc	medium	grass decor in many areas
+loc	9491	long_grass_4_castle_edge2	general	grass.loc	medium	grass decor in many areas
+loc	9494	long_grass_4_wall_edge	general	grass.loc	medium	grass decor in many areas
+loc	9496	long_grass_wall_edge_2	general	grass.loc	medium	grass decor in many areas
+loc	8717	loom	skill_crafting	crafting.loc	medium	loom; crafting script
+loc	8722	loom_icon	skill_crafting	crafting.loc	medium	loom; crafting script
+loc	29715	lost_property_merchant_bush_forcombatty	shop/lost_property	lost_property.loc	medium	merchant stall props
+loc	29716	lost_property_merchant_chair_forcombatty	shop/lost_property	lost_property.loc	medium	merchant stall props
+loc	29714	lost_property_merchant_chair_forstandard	shop/lost_property	lost_property.loc	medium	merchant stall props
+loc	29717	lost_property_merchant_stool_forcombatty	shop/lost_property	lost_property.loc	medium	merchant stall props
+loc	29713	lost_property_merchant_stool_forstandard	shop/lost_property	lost_property.loc	medium	merchant stall props
+loc	59991	lost_schematic_box_anglers_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59992	lost_schematic_box_anglers_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60003	lost_schematic_box_brittle_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60004	lost_schematic_box_brittle_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59993	lost_schematic_box_buccaneers_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59994	lost_schematic_box_buccaneers_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59989	lost_schematic_box_chinchompa_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59990	lost_schematic_box_chinchompa_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59997	lost_schematic_box_crownjewel_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59998	lost_schematic_box_crownjewel_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59999	lost_schematic_box_deepfin_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60000	lost_schematic_box_deepfin_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60007	lost_schematic_box_grimstone_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60008	lost_schematic_box_grimstone_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	59995	lost_schematic_box_lledrith_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+obj	23882	gauntlet_potion_1	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet script; Egniol potion
+loc	59996	lost_schematic_box_lledrith_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60001	lost_schematic_box_shimmering_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60002	lost_schematic_box_shimmering_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60005	lost_schematic_box_sunbleak_closed	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	60006	lost_schematic_box_sunbleak_open	sailing	sailing.loc	medium	sailing island chests and lockboxes
+loc	6906	lost_tribe_cavewall_hole	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6909	lost_tribe_cavewall_hole_normal	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6905	lost_tribe_cavewall_hole_walldecor	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6901	lost_tribe_cellar_hole	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6902	lost_tribe_cellar_hole_floorrubble	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6904	lost_tribe_cellar_hole_normal	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6900	lost_tribe_cellar_rubble	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6913	lost_tribe_hole_2_walldecor	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	6953	lost_tribe_trap_pass	quests/quest_losttribe	losttribe.loc	high	lost_tribe stem; quest scripts
+loc	43248	lotg_bandos_sarcophagus_open	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43247	lotg_bandos_sarcophagus_noop	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43161	lotg_cliff_1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43163	lotg_cliff_2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43164	lotg_cliff_3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43165	lotg_cliff_4	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43166	lotg_cliff_5	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43167	lotg_cliff_6	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43168	lotg_cliff_7	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43169	lotg_cliff_8	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43170	lotg_cliff_9	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43171	lotg_cliff_10	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43172	lotg_cliff_11	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43162	lotg_cliff_2_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	53236	crandor_shortcut_top	stay	-	medium	no clear evidence
+loc	43181	lotg_cliff_floor	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43159	lotg_cliff_ramp_join	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43160	lotg_cliff_ramp_join_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43182	lotg_cliff_surround1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43184	lotg_cliff_surround2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43186	lotg_cliff_surround3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43188	lotg_cliff_surround4	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43190	lotg_cliff_surround5	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43192	lotg_cliff_surround6	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43194	lotg_cliff_surround7	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43196	lotg_cliff_surround8	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43183	lotg_cliff_surround1_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43185	lotg_cliff_surround2_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43187	lotg_cliff_surround3_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43189	lotg_cliff_surround4_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43191	lotg_cliff_surround5_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43193	lotg_cliff_surround6_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43195	lotg_cliff_surround7_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43197	lotg_cliff_surround8_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43198	lotg_cliff_surround_ramp_end1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43200	lotg_cliff_surround_ramp_end2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43199	lotg_cliff_surround_ramp_end1_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43201	lotg_cliff_surround_ramp_end2_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43202	lotg_crater_3x3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43203	lotg_crater_4x4	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43204	lotg_crater_5x5	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43205	lotg_crater_ground_decor1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43206	lotg_crater_ground_decor2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43265	lotg_crypt_corner_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+obj	5720	iron_spear_p++	stay	-	medium	no clear evidence
+loc	43269	lotg_crypt_door_conn_left_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43268	lotg_crypt_door_conn_right_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43267	lotg_crypt_door_left_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43266	lotg_crypt_door_right_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43256	lotg_crypt_dugupsoil_01	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43257	lotg_crypt_dugupsoil_02	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43258	lotg_crypt_dugupsoil_03	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43259	lotg_crypt_dugupsoil_04	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43260	lotg_crypt_dugupsoil_05	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43252	lotg_crypt_dusty_floor	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43127	lotg_crypt_modest_grave	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43262	lotg_crypt_right1_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43263	lotg_crypt_right2_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43264	lotg_crypt_right3_lvl1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43277	lotg_crypt_wall_top	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43274	lotg_crypt_wallpass1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43275	lotg_crypt_wallpass2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43276	lotg_crypt_wallpass3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43279	lotg_dugupsoil_01	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43280	lotg_dugupsoil_02	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43281	lotg_dugupsoil_03	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43282	lotg_dugupsoil_04	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43283	lotg_dugupsoil_05	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43463	lotg_fairy_ring_machine_setup	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43103	lotg_fairy_ring_machine_setup_hidden	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43102	lotg_fairy_ring_machine_setup_there_noop	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43117	lotg_fairy_ring_portal_open	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43467	lotg_fairy_ring_portal_animating	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43116	lotg_fairy_ring_portal_setup	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43465	lotg_fairy_ring_portal_wires_corner	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43106	lotg_fairy_ring_portal_wires_corner_there	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43464	lotg_fairy_ring_portal_wires_straight	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43105	lotg_fairy_ring_portal_wires_straight_there	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43208	lotg_falloff1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43209	lotg_falloff2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43210	lotg_falloff3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43211	lotg_falloff4	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43212	lotg_falloff5	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43213	lotg_falloff6	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43214	lotg_falloff7	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43215	lotg_falloff8	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43216	lotg_falloff9	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43217	lotg_falloff_10	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43218	lotg_falloff_11	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43219	lotg_falloff_12	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43220	lotg_falloff_island_edge1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43221	lotg_falloff_island_edge2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43222	lotg_falloff_island_edge3	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43223	lotg_falloff_island_edge4	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43224	lotg_falloff_island_edge5	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43225	lotg_falloff_island_edge6	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43226	lotg_falloff_island_edge7	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43227	lotg_falloff_island_edge8	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43228	lotg_falloff_island_edge9	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43229	lotg_falloff_island_edge10	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43230	lotg_falloff_island_edge11	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43231	lotg_falloff_island_edge12	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43099	lotg_goblin_cave_terminator	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43100	lotg_goblin_cave_terminator_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43104	lotg_goblin_cave_wall_fix	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43272	lotg_grave1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43273	lotg_grave2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+varp	443	varp_ics_little_multi	quests/quest_icthlarin	icthlarin.varp	medium	varbits linen salt sap mummification
+loc	43287	lotg_hacking_machine_flashing_lights	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43207	lotg_oozing_rock	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43250	lotg_portal_corner	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43251	lotg_portal_edge	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43118	lotg_portal_flux	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43119	lotg_portal_flux_there	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43120	lotg_portal_flux_there_noop	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43121	lotg_portal_flux_there_noop_nosound	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43288	lotg_portal_in_flux	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43249	lotg_portal_middle	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43232	lotg_postdev_temple_wall	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43233	lotg_postdev_temple_wall_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43238	lotg_postdev_temple_wall_corner	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43236	lotg_postdev_temple_wall_joiner1	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43237	lotg_postdev_temple_wall_joiner2	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43234	lotg_postdev_temple_wall_terminator	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43235	lotg_postdev_temple_wall_terminator_m	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43270	lotg_priest_grave_connector_left	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table
+loc	43271	lotg_priest_grave_connector_right	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg stem; stem table

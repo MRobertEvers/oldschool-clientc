@@ -6,8 +6,8 @@
  *   Show       Record / selection -- the Record panel's record, else the
  *              selected loc, else the Spawns panel's selected npc / obj, else
  *              the catalog's pick; Name -- a record name typed in Subject;
- *              File -- every trigger declared in one file (File, under
- *              server/scripts).
+ *              File -- every trigger declared in one file (File, a path
+ *              from the content root: scripts/<feature>/<world>/...).
  *   rows       the catalog's TRIGGER contributions (trigger, subject, file,
  *              line), the subject's edited script read from this window's
  *              document when it is open (a trigger added and not saved shows,
@@ -17,7 +17,7 @@
  *              Explorer / Finder on the picked row's file (else the folder
  *              the subject's scripts are in), Copy path, Copy name (the
  *              record's name as a script writes it), and New script file --
- *              edited/<s>/scripts/<s>.rs2 with a two-line header, through
+ *              scripts/edited/<s>/<world>/<s>.rs2 with a two-line header, through
  *              the document as Add trigger writes, then opened in the editor.
  *   Snippets   RuneScript to paste (editor_snippets.h): the titles for the
  *              subject's kind, then the ones any record can use; the text
@@ -27,7 +27,7 @@
  *   Add        a kind from the record type's list (editor_script.h, the
  *              builders' names), Op text, "Add trigger...": the op's menu
  *              field through the Record panel when the record lacks it, and
- *              the template appended to edited/<s>/scripts/<s>.rs2 -- one
+ *              the template appended to scripts/edited/<s>/<world>/<s>.rs2 -- one
  *              stroke, one History row. Open in editor saves that file first.
  *   Refresh    the user edits in their editor: the catalog is asked again (it
  *              re-stats changed files at most every 2 s) and every shown file
@@ -60,6 +60,8 @@
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_host.h"
+#include "editor/editor_worldfile.h"
+#include "editor/editor_open_cmd.h"
 #include "editor/editor_script.h"
 #include "editor/editor_snippets.h"
 #include "editor/live/live_panel.h"
@@ -70,6 +72,7 @@
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
 #include "torirsmaped/torirs_maped_catalog.h"
+#include "torirsmaped/torirs_maped_links.h"
 
 #include <dirent.h>
 #include <limits.h>
@@ -84,22 +87,19 @@
 #define TRIGGERS_MAX 128
 #define TRIGGERS_STALE_MAX 8
 #define TRIGGERS_PATH_MAX 1024
-/** A path under server/scripts as the file buttons build it: a row's file,
- *  or a subject's folder ("edited/<subject>/scripts"). */
+/** A path from the content root as the file buttons build it: a row's file,
+ *  or a subject's folder ("scripts/edited/<subject>/<world>"). */
 #define TRIGGERS_REL_MAX 256
-/** A folder shown outside the editor (Show in Explorer, a new quest's
- *  workspace) has its files handed out with it up to this many. A quest's
- *  folder holds a dozen; a top folder of the tree is not copied whole. */
-#define TRIGGERS_HANDOUT_FOLDER_MAX 200
 /** The snippet preview's rows (the chrome's row pool is shared by every
  *  list of every panel: ten, as the Quest board's code view takes); the
  *  titles one subject is offered (its kind's and the "any" ones); the lines
  *  of the longest snippet. */
 #define TRIGGERS_SNIPPET_ROWS 10
+#define TRIGGERS_WARM_POLL_MS 250
 #define TRIGGERS_SNIPPETS_MAX 24
 #define TRIGGERS_SNIPPET_LINES_MAX 96
-/** How deep File mode lists a folder: a quest's folder holds configs/ and
- *  scripts/, and a file or two under each. */
+/** How deep File mode lists a folder: a quest's feature folder holds a
+ *  folder per world, and its files (in a subfolder or two) under each. */
 #define TRIGGERS_FOLDER_DEPTH 3
 
 static const char* const k_modes[] = { "Record / selection", "Name", "File" };
@@ -107,6 +107,14 @@ static const char* const k_modes[] = { "Record / selection", "Name", "File" };
 struct TriggersPanel
 {
     int panel;
+    /** The server's catalog was still being read when the rows were asked
+     *  for (triggers_catalog_warming): the rebuild waits, and the tick asks
+     *  again, no more often than every TRIGGERS_WARM_POLL_MS. */
+    int warming;
+    int64_t warming_polled_ms;
+    /** The subject's record type is the catalog's to say, asked once the
+     *  catalog answers (triggers_set_subject was given none). */
+    int type_unresolved;
     int dropdown_mode;
     int input_subject;
     int input_file;
@@ -207,12 +215,24 @@ struct TriggersPanel
     int stale_count;
 
     char content_root[TRIGGERS_PATH_MAX];
+    /** The session, for reading scripts through the server when this window
+     *  has no local tree (content_root ""), and whether such a read is still
+     *  on its way (the tick refreshes once none is). */
+    struct Editor* editor;
+    int remote_pending;
+    unsigned remote_ticks;
     /** The active world (Editor_AllocWorld) when it has its own folders,
-     *  "torirs": a new quest goes to server/scripts/<world>/quests and its
-     *  variable to configs/<world>/varp.names. "" for the tree's own. */
+     *  "torirs": a new quest goes to scripts/quests/quest_<name>/<world>/ and
+     *  its variable to pack/<world>/varp.pack. "" for the tree's own. */
     char world[64];
-    /** The world the quest being worked on lives in ("" the tree's). */
+    /** The world whose folder of the quest being worked on is shown
+     *  ("torirs", "osrs243": scripts/quests/quest_<name>/<world>/); "" when
+     *  the path shown named none: the panel's own (triggers_root). */
     char quest_world[64];
+    /** The content root's revision (meta.ini), read once when the root is
+     *  given: the server root of a window that knows no other
+     *  (triggers_root). */
+    char content_rev[EDITOR_HOST_SERVER_ROOT_MAX];
     struct Builder_Ssc ssc;
     int ssc_ready;
     struct Builder_SscResult* check;
@@ -232,6 +252,55 @@ struct TriggersPanel
     int env_record;
     char env_subject[EDITOR_SCRIPT_PATH_MAX];
     char env_add[64];
+
+    /* Links (torirs_maped_links.h): the editor server finds them in what its
+     * world compiles (REQ_LINKS). The question in flight (`links_ticket`, 0
+     * none) and what it was asked for; the finished result until the agent
+     * takes it; the rows the last link action found (the picker, What is
+     * here). */
+    uint32_t links_ticket;
+    uint32_t links_serial;
+    struct Editor_LinksRequest links_req;
+    char links_trigger[32];
+    char links_feature[TORIRSMAPED_LINKS_NAME_MAX];
+    char links_quest[TORIRSMAPED_LINKS_NAME_MAX];
+    char links_file[TORIRSMAPED_LINKS_PATH_MAX];
+    int links_from_selection;
+    struct ToriRSMapEdLinksAnswer* links_answer;
+    /** The answer is decoded and waits for the documents its write edits
+     *  (links_write_docs_ready). */
+    int links_answer_held;
+    struct Editor_LinksResult* links_done;
+    uint32_t links_done_serial;
+    /** 1 finished, -1 dropped (`links_done->status` says why). */
+    int links_done_state;
+    char links_world[64];
+    struct ToriRSMapEdLink* links_rows;
+    int links_count;
+    /** The shown rows asked again after files changed outside the editor
+     *  (links_outside_follow): its ticket (0 none), the links_serial it was
+     *  asked under, and ui->outside.serial last seen. */
+    uint32_t links_refresh_ticket;
+    uint32_t links_refresh_serial;
+    uint32_t links_outside_serial;
+    /** ui->outside.serial the trigger rows were last read under. */
+    uint32_t rows_outside_serial;
+    int label_links;
+    int list_links;
+    int button_link_trigger;
+    int button_link_add;
+    int button_link_config;
+    int button_link_spawn;
+    int button_link_here;
+    int button_link_copy;
+    /* External editor: the preset, the template, Test, and what is in force. */
+    int dropdown_editor;
+    int input_editor_cmd;
+    int button_editor_apply;
+    int button_editor_test;
+    int label_editor;
+    const char* editor_labels[EDITOR_OPEN_PRESET_COUNT];
+    char editor_shown[EDITOR_PREFS_COMMAND_MAX + 4];
 };
 
 static struct TriggersPanel*
@@ -240,12 +309,49 @@ triggers_self(struct EditorUi* ui)
     return Editor_UiPanelSelf(ui, "triggers");
 }
 
-/** The world the quest being worked on lives in, NULL for the tree's own
- *  server/scripts (Editor_QuestFolder's sentinel). */
-static const char*
-triggers_quest_world(const struct TriggersPanel* self)
+
+/** The server root what this panel makes goes under: the folder of the world
+ *  being edited (Editor_HostServerRoot), else the content root's revision.
+ *  0 (out "") when neither is known. Asked per frame: no file is read. */
+static int
+triggers_root(
+    const struct TriggersPanel* self,
+    char out[EDITOR_HOST_SERVER_ROOT_MAX])
 {
-    return self->quest_world[0] ? self->quest_world : NULL;
+    if( Editor_HostServerRoot(NULL, out, EDITOR_HOST_SERVER_ROOT_MAX) )
+        return 1;
+    if( !self || !self->content_rev[0] )
+        return 0;
+    snprintf(out, EDITOR_HOST_SERVER_ROOT_MAX, "%s", self->content_rev);
+    return 1;
+}
+
+/** The world whose folder of the quest being worked on its files are in: the
+ *  one the path shown named, else the panel's (triggers_root), in `buf`.
+ *  NULL when neither is known. */
+static const char*
+triggers_quest_world(
+    const struct TriggersPanel* self,
+    char buf[EDITOR_HOST_SERVER_ROOT_MAX])
+{
+    if( self->quest_world[0] )
+        return self->quest_world;
+    return triggers_root(self, buf) ? buf : NULL;
+}
+
+/** The subject's own script under that root (Editor_ScriptEditedPath). 0
+ *  when there is no root or the path does not fit. */
+static int
+triggers_edited_path(
+    const struct TriggersPanel* self,
+    const char* subject,
+    char* out,
+    size_t out_size)
+{
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+    out[0] = '\0';
+    return triggers_root(self, root) && Editor_ScriptEditedPath(root, subject, out, out_size);
 }
 
 static void
@@ -275,6 +381,39 @@ triggers_has_catalog(struct EditorUi* ui)
     return ui->editor && ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG);
 }
 
+/**
+ * 1 while the server's catalog is still being read (its warm build), with
+ * how far it is in `out_done` of `out_of` KiB. A PROGRESS query never waits
+ * for the build; every other catalog request this panel makes (the trigger
+ * rows, a name's record type) would wait for it, and an editor that runs its
+ * server in process waits on its own UI thread: "Show rows" froze the window
+ * for minutes (2026-12-12). So the panel asks this first and waits by
+ * ticking instead.
+ */
+static int
+triggers_catalog_warming(
+    struct EditorUi* ui,
+    uint32_t* out_done,
+    uint32_t* out_of)
+{
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    *out_done = 0;
+    *out_of = 0;
+    if( !triggers_has_catalog(ui) )
+        return 0;
+    /* Asked without waiting: not answered yet reads as still reading. */
+    if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, "", TORIRSMAPED_CATALOG_PROGRESS, 0,
+            1, &status, &page) )
+        return 1;
+    if( status != EDITOR_HOST_OK || !(page->page_flags & TORIRSMAPED_CATALOG_PAGE_PARTIAL) )
+        return 0;
+    *out_done = page->progress_done;
+    *out_of = page->progress_total;
+    return 1;
+}
+
 /** A TEXT document of `rel` open in this mirror, or NULL. */
 static struct Editor_TextDoc*
 triggers_doc(
@@ -292,7 +431,7 @@ triggers_doc(
     return NULL;
 }
 
-/** server/scripts/`rel` read from disk (owned; NULL when there is no file
+/** `rel` (from the content root) read from disk (owned; NULL when there is no file
  *  or no content root). */
 static char*
 triggers_read_disk(
@@ -307,8 +446,30 @@ triggers_read_disk(
 
     *out_length = 0;
     if( !self->content_root[0] )
-        return NULL;
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    {
+        /* No local tree (the web; a server on another machine): the script
+         * comes through the editor server as a document ("rs2:<rel>"),
+         * asked without waiting; NULL while it is on its way, and the tick
+         * refreshes the panel once it is in (remote_pending). */
+        char key[EDITOR_DOC_KEY_MAX];
+        struct Editor_DocHandle handle;
+        int opened;
+        if( !self->editor || (size_t)snprintf(key, sizeof(key), "rs2:%s", rel) >= sizeof(key) )
+            return NULL;
+        opened = Editor_OpenDocAsync(self->editor, EDITOR_DOC_TEXT, key);
+        if( opened == 0 )
+            self->remote_pending = 1;
+        if( opened != 1 || !Editor_DocFind(&self->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text
+            || !handle.text->text )
+            return NULL;
+        text = ToriMem_Alloc(ToriMem_Editor(), handle.text->length + 1);
+        assert(text);
+        memcpy(text, handle.text->text, handle.text->length);
+        text[handle.text->length] = '\0';
+        *out_length = handle.text->length;
+        return text;
+    }
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     file = fopen(path, "rb");
     if( !file )
         return NULL;
@@ -347,142 +508,98 @@ triggers_native_path(
 }
 
 /**
- * The path of `content_rel` (relative to the content root:
- * "server/scripts/osrs243/quests/x/scripts/x.rs2", a folder) on this machine, for a
+ * The absolute path of `content_rel` (a path under the content root:
+ * "scripts/quests/quest_x/osrs243/quest_x.rs2", a folder) on this machine, for a
  * program OUTSIDE the editor -- the user's text editor, the file manager,
- * the clipboard -- with the lane hand-out done first.
+ * the clipboard. Saves go straight to the content tree, so the tree's own
+ * path is the answer; nothing is asked of the server. `*out_on_disk` says
+ * whether `content_rel` itself is there.
  *
- * On a lane a file is a link to the main tree's until the editor saves it,
- * and most folders are links too: a text editor saves in place, so its save
- * of a linked file lands in the main tree, and so does a file made by hand
- * in a linked folder. The server makes the path the lane's own before it
- * leaves (LANE_HANDOUT, torirs_maped_lanes.h). The part handed out is the
- * nearest one that is on disk: a file that is there, else the folder the
- * path will be made in. `*out_on_disk` says whether `content_rel` itself is
- * there.
- *
- * `shows_folder`: the program shows the folder too -- a file manager shows
- * the file among its neighbours, a workspace shows the folder's tree -- so
- * the folder (the path when it is one, else the one it is in) is handed out
- * with every file in it (TRIGGERS_HANDOUT_FOLDER_MAX of them at most). A
- * neighbour left a link was one double-click and a save from the main tree.
- *
- * 1 with the path (absolute, this machine's spelling); 0 with `why` when it
- * must not be handed out -- the caller says so and starts nothing.
+ * 1 with the path (absolute, this machine's spelling); 0 with `why` when
+ * there is no path to give -- the caller says so and starts nothing.
  */
 static int
 triggers_outside_path(
-    struct EditorUi* ui,
     const struct TriggersPanel* self,
     const char* content_rel,
-    int shows_folder,
     char* out,
     size_t out_size,
     int* out_on_disk,
     char* why,
     size_t why_size)
 {
-    char existing[TRIGGERS_REL_MAX + 32];
     char joined[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
-    char handed[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     struct stat info;
-    enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
-    size_t kept;
 
     out[0] = '\0';
     why[0] = '\0';
     *out_on_disk = 0;
-    memset(&info, 0, sizeof(info));
     if( !self->content_root[0] )
     {
         snprintf(why, why_size, "this window has no content folder on this machine");
         return 0;
     }
-    if( strlen(content_rel) >= sizeof(existing) )
+    if( strlen(content_rel) >= TRIGGERS_REL_MAX + 32 )
     {
         snprintf(why, why_size, "the path is too long");
         return 0;
     }
-    /* The nearest part of the path that is on disk. The content root always
-     * is; a path with nothing of it there hands out its first folder. */
-    snprintf(existing, sizeof(existing), "%s", content_rel);
-    for( ;; )
-    {
-        char* slash;
-        snprintf(joined, sizeof(joined), "%s/%s", self->content_root, existing);
-        if( stat(joined, &info) == 0 )
-            break;
-        slash = strrchr(existing, '/');
-        if( !slash )
-            break;
-        *slash = '\0';
-    }
-    kept = strlen(existing);
-    *out_on_disk = content_rel[kept] == '\0' && stat(joined, &info) == 0;
-
-    if( ui->editor && ui->editor->host_open && Editor_HostIsMapEd(&ui->editor->host) )
-        status = Editor_HostMapEdLaneHandOut(&ui->editor->host, existing, 0, handed, sizeof(handed), why, why_size);
-    if( status == EDITOR_HOST_OK && shows_folder )
-    {
-        char folder[TRIGGERS_REL_MAX + 32];
-        char folder_path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
-        char note[256];
-        char* slash;
-        enum EditorHost_Status folder_status;
-
-        snprintf(folder, sizeof(folder), "%s", existing);
-        slash = strrchr(folder, '/');
-        if( !S_ISDIR(info.st_mode) && slash )
-            *slash = 0;
-        folder_status = Editor_HostMapEdLaneHandOut(&ui->editor->host, folder, TRIGGERS_HANDOUT_FOLDER_MAX,
-            folder_path, sizeof(folder_path), note, sizeof(note));
-        if( folder_status != EDITOR_HOST_OK )
-        {
-            snprintf(why, why_size, "%s", note[0] ? note : "the editor server did not answer");
-            return 0;
-        }
-        if( note[0] )
-            Editor_UiLog(ui, "editor: %s: %s; open its other files through the editor", folder, note);
-    }
-    if( status == EDITOR_HOST_UNSUPPORTED )
-    {
-        /* No lanes server to ask (a plain local session, an older server).
-         * On main the tree's own path is the answer; on a lane it would be
-         * a link's, and that is exactly what must not leave. */
-        if( ui->lane.known && !ui->lane.is_main )
-        {
-            snprintf(why, why_size, "this editor server cannot make lane %s's copy of the file its own",
-                ui->lane.name);
-            return 0;
-        }
-        snprintf(handed, sizeof(handed), "%s", joined);
-    }
-    else if( status != EDITOR_HOST_OK )
-    {
-        if( !why[0] )
-            snprintf(why, why_size, "the editor server did not answer");
-        return 0;
-    }
-    snprintf(joined, sizeof(joined), "%s%s", handed, content_rel + kept);
+    snprintf(joined, sizeof(joined), "%s/%s", self->content_root, content_rel);
+    *out_on_disk = stat(joined, &info) == 0;
     triggers_native_path(joined, out, out_size);
     return 1;
 }
 
-/** " (lane <name>)" on a lane, "" on main: which tree a path that left the
- *  editor is in, for the sentence that says it left. */
-static const char*
-triggers_lane_note(
-    const struct EditorUi* ui,
-    char* out,
-    size_t out_size)
+/**
+ * No local tree: `rel`'s folder listing (from the content root) through the editor
+ * server (FILE_LIST, torirs_maped_files.h), asked without waiting. NULL while
+ * it is on its way (the tick refreshes once it is in: remote_pending) or when
+ * there is none.
+ */
+static const struct EditorHost_FileList*
+triggers_remote_list(
+    const struct TriggersPanel* self,
+    const char* rel)
 {
-    out[0] = '\0';
-    if( ui->lane.known && !ui->lane.is_main )
-        snprintf(out, out_size, " (lane %s)", ui->lane.name);
-    return out;
+    char folder[TRIGGERS_REL_MAX + 32];
+    const struct EditorHost_FileList* list = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    if( !self->editor )
+        return NULL;
+    if( (size_t)snprintf(folder, sizeof(folder), "%s", rel[0] ? rel : EDITOR_WORLDFILE_SCRIPTS) >= sizeof(folder) )
+        return NULL;
+    if( !Editor_HostMapEdAskFileList(&self->editor->host, folder, &status, &list) )
+    {
+        ((struct TriggersPanel*)self)->remote_pending = 1;
+        return NULL;
+    }
+    return status == EDITOR_HOST_OK ? list : NULL;
 }
 
-/** 1 when server/scripts/`rel` is on disk (a file or a folder). */
+/** No local tree: whether `rel` exists (1 file, 2 folder, 0
+ *  not, -1 not known yet), from its parent's listing. */
+static int
+triggers_remote_kind(
+    const struct TriggersPanel* self,
+    const char* rel)
+{
+    char parent[TRIGGERS_REL_MAX];
+    const char* slash = strrchr(rel, '/');
+    const char* name = slash ? slash + 1 : rel;
+    const struct EditorHost_FileList* list;
+
+    snprintf(parent, sizeof(parent), "%.*s", slash ? (int)(slash - rel) : 0, rel);
+    list = triggers_remote_list(self, parent);
+    if( !list )
+        return self->remote_pending ? -1 : 0;
+    for( int i = 0; i < list->count; i++ )
+        if( strcmp(list->entries[i].name, name) == 0 )
+            return list->entries[i].is_dir ? 2 : 1;
+    return 0;
+}
+
+/** 1 when `rel` (from the content root) is on disk (a file or a folder). */
 static int
 triggers_rel_on_disk(
     const struct TriggersPanel* self,
@@ -492,8 +609,8 @@ triggers_rel_on_disk(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+        return triggers_remote_kind(self, rel) > 0;
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     return stat(path, &info) == 0;
 }
 
@@ -606,36 +723,42 @@ Editor_Triggers_ForSubject(
      * on, which Add trigger also writes (Write to) -- its new row was not
      * listed until the file was saved and the catalog had read it. */
     char rels[2][EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const struct Editor_TextDoc* docs[2] = { NULL, NULL };
     int count = 0;
 
     assert(ui);
     assert(subject);
     assert(out || max == 0);
-    if( !ui->editor || !Editor_ScriptEditedPath(subject, rels[0], sizeof(rels[0])) )
+    self = triggers_self(ui);
+    if( !ui->editor || !triggers_edited_path(self, subject, rels[0], sizeof(rels[0])) )
         return 0;
     docs[0] = triggers_doc(ui, rels[0]);
-    self = triggers_self(ui);
     rels[1][0] = '\0';
-    if( self && self->quest[0] )
+    if( self && self->quest[0] && triggers_quest_world(self, quest_world) )
     {
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, rels[1],
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, rels[1],
             sizeof(rels[1]));
         docs[1] = triggers_doc(ui, rels[1]);
     }
 
     if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_SUBJECT_MAX + 16];
-        memset(&page, 0, sizeof(page));
         snprintf(filter, sizeof(filter), "subject=%s", subject);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+        }
+        else if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 /* `subject=x` also matches x_<more>: the record's own only;
                  * a script held here is read from its copy below. */
                 if( !ok || strcmp(out[count].subject, subject) != 0
@@ -644,7 +767,6 @@ Editor_Triggers_ForSubject(
                     continue;
                 count++;
             }
-        Editor_HostCatalogPageFree(&page);
     }
     for( int d = 0; d < 2; d++ )
     {
@@ -690,20 +812,25 @@ triggers_for_file(
     }
     else if( triggers_has_catalog(ui) )
     {
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         char filter[EDITOR_SCRIPT_PATH_MAX + 32];
-        memset(&page, 0, sizeof(page));
-        snprintf(filter, sizeof(filter), "file=server/scripts/%s", rel);
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &page)
-            == EDITOR_HOST_OK )
-            for( int r = 0; r < page.row_count && count < max; r++ )
+        snprintf(filter, sizeof(filter), "file=%s", rel);
+        /* Asked without waiting: the panel refreshes once it is in. */
+        if( !Editor_HostMapEdAskQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, 0, 200, &status, &page) )
+        {
+            if( self )
+                self->remote_pending = 1;
+            return count;
+        }
+        if( status == EDITOR_HOST_OK )
+            for( int r = 0; r < page->row_count && count < max; r++ )
             {
                 int ok;
-                ref_from_catalog_row(&page.rows[r], &out[count], &ok);
+                ref_from_catalog_row(&page->rows[r], &out[count], &ok);
                 if( ok && strcmp(out[count].rel, rel) == 0 )
                     count++;
             }
-        Editor_HostCatalogPageFree(&page);
         return count;
     }
     if( !text )
@@ -731,7 +858,7 @@ triggers_ref_compare(
     return strcmp(((const struct Editor_ScriptRef*)a)->rel, ((const struct Editor_ScriptRef*)b)->rel);
 }
 
-/** The files of server/scripts/`rel` (a folder), TRIGGERS_FOLDER_DEPTH
+/** The files of `rel` (a folder, from the content root), TRIGGERS_FOLDER_DEPTH
  *  levels down, one row each. Run on a Show or a Refresh, never per frame. */
 static void
 triggers_folder_walk(
@@ -746,7 +873,38 @@ triggers_folder_walk(
     DIR* dir;
     struct dirent* entry;
 
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+    if( !self->content_root[0] )
+    {
+        /* No local tree: the same walk over the server's listings. */
+        const struct EditorHost_FileList* list = triggers_remote_list(self, rel);
+        for( int i = 0; list && i < list->count && *count < max; i++ )
+        {
+            char sub[TRIGGERS_REL_MAX];
+            const char* name = list->entries[i].name;
+            size_t const name_length = strlen(name);
+            int written;
+            if( name[0] == '.' || (name_length > 4 && strcmp(name + name_length - 4, ".tmp") == 0) )
+                continue;
+            written = snprintf(sub, sizeof(sub), "%s/%s", rel, name);
+            if( written < 0 || (size_t)written >= sizeof(out->rel) )
+                continue;
+            if( list->entries[i].is_dir )
+            {
+                /* The listing may be evicted by the asks below: the name is
+                 * copied first, and the loop goes on from a fresh ask. */
+                if( depth < TRIGGERS_FOLDER_DEPTH )
+                    triggers_folder_walk(self, sub, depth + 1, out, max, count);
+                list = triggers_remote_list(self, rel);
+                continue;
+            }
+            memset(&out[*count], 0, sizeof(out[*count]));
+            snprintf(out[*count].rel, sizeof(out[*count].rel), "%s", sub);
+            out[*count].line = 1;
+            (*count)++;
+        }
+        return;
+    }
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     dir = opendir(path);
     if( !dir )
         return;
@@ -763,7 +921,7 @@ triggers_folder_walk(
         written = snprintf(sub, sizeof(sub), "%s/%s", rel, entry->d_name);
         if( written < 0 || (size_t)written >= sizeof(out->rel) )
             continue;
-        snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, sub);
+        snprintf(path, sizeof(path), "%s/%s", self->content_root, sub);
         if( stat(path, &info) != 0 )
             continue;
         if( S_ISDIR(info.st_mode) )
@@ -792,8 +950,7 @@ triggers_for_folder(
 {
     int count = 0;
 
-    if( !self->content_root[0] )
-        return 0;
+    /* Without a local tree the walk goes through the server (FILE_LIST). */
     triggers_folder_walk(self, rel, 1, out, max, &count);
     if( count > 1 )
         qsort(out, (size_t)count, sizeof(*out), triggers_ref_compare);
@@ -822,7 +979,7 @@ triggers_for_folder(
     return count;
 }
 
-/** 1 when server/scripts/`rel` is a folder on disk. */
+/** 1 when `rel` (from the content root) is a folder on disk. */
 static int
 triggers_rel_is_folder(
     const struct TriggersPanel* self,
@@ -832,13 +989,14 @@ triggers_rel_is_folder(
     struct stat info;
 
     if( !self->content_root[0] )
-        return 0;
-    snprintf(path, sizeof(path), "%s/server/scripts/%s", self->content_root, rel);
+        return triggers_remote_kind(self, rel) == 2;
+    snprintf(path, sizeof(path), "%s/%s", self->content_root, rel);
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
-/** The record type of `name` the catalog knows ("" when none). */
-static void
+/** The record type of `name` the catalog knows ("" when none). 0 while an
+ *  answer it needs is still on its way (asked again), else 1. */
+static int
 triggers_type_of(
     struct EditorUi* ui,
     const char* name,
@@ -849,19 +1007,24 @@ triggers_type_of(
 
     out[0] = '\0';
     if( !triggers_has_catalog(ui) )
-        return;
+        return 1;
     for( int i = 0; i < 3; i++ )
     {
         struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, k_kinds[i], -1, name, &record) == EDITOR_HOST_OK )
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, k_kinds[i], -1, name, &record);
+        Editor_HostCatalogRecordFree(&record);
+        /* An earlier kind still on its way may be the one: not "none". */
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK )
         {
             snprintf(out, out_size, "%s", ToriRSMapEdCatalog_KindName(k_kinds[i]));
-            Editor_HostCatalogRecordFree(&record);
-            return;
+            return 1;
         }
-        Editor_HostCatalogRecordFree(&record);
     }
+    return 1;
 }
 
 /** Which documents of the shown files differ from the disk. */
@@ -880,7 +1043,7 @@ triggers_check_stale(
         int seen = 0;
         if( r < 0 )
         {
-            if( !self->subject[0] || !Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+            if( !self->subject[0] || !triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
                 continue;
             rel = edited;
         }
@@ -914,7 +1077,49 @@ triggers_rebuild(
     char edited[EDITOR_SCRIPT_PATH_MAX];
     const struct Editor_TextDoc* doc = NULL;
 
-    self->dirty = 0;
+    {
+        int64_t const now = ui->chrome->now_ms;
+        uint32_t done;
+        uint32_t of;
+
+        /* Still warming: asked again by the tick (dirty stays set), at most
+         * every TRIGGERS_WARM_POLL_MS. */
+        if( self->warming && now - self->warming_polled_ms < TRIGGERS_WARM_POLL_MS )
+            return;
+        int const was_warming = self->warming;
+
+        self->warming_polled_ms = now;
+        self->warming = triggers_catalog_warming(ui, &done, &of);
+        if( self->warming )
+        {
+            char text[TORIRS_CHROME_LABEL_MAX];
+            self->dirty = 1;
+            self->row_count = 0;
+            ToriRSChrome_VListSetCount(ui->chrome, self->list_rows, 0);
+            if( of > 0 )
+                snprintf(text, sizeof(text), "reading the catalog (%u%%): the rows follow when it is done",
+                    (unsigned)((uint64_t)done * 100u / of));
+            else
+                snprintf(text, sizeof(text), "reading the catalog: the rows follow when it is done");
+            triggers_status(ui, self, text);
+            return;
+        }
+        /* The rows are here: the waiting line goes with the wait. */
+        if( was_warming )
+            triggers_status(ui, self, "");
+    }
+    if( self->type_unresolved )
+    {
+        char found[8];
+        if( triggers_type_of(ui, self->subject, found, sizeof(found)) )
+        {
+            snprintf(self->type, sizeof(self->type), "%s", found);
+            self->type_unresolved = 0;
+        }
+    }
+    /* A type still on its way keeps the panel dirty: built again next
+     * frame, until the catalog has answered. */
+    self->dirty = self->type_unresolved;
     self->picked_row = -1;
     if( self->mode == EDITOR_TRIGGERS_FILE && self->file[0] )
     {
@@ -929,7 +1134,7 @@ triggers_rebuild(
     else
         self->row_count = self->subject[0] ? Editor_Triggers_ForSubject(ui, self->subject, self->rows, TRIGGERS_MAX) : 0;
     self->edited_exists = 0;
-    if( self->subject[0] && Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+    if( self->subject[0] && triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
     {
         doc = triggers_doc(ui, edited);
         /* One stat per rebuild (a subject, a revision, a Refresh), never
@@ -984,14 +1189,11 @@ triggers_set_subject(
     const char* type,
     const char* name)
 {
-    char found[8];
-
-    if( !type || !type[0] )
-    {
-        triggers_type_of(ui, name, found, sizeof(found));
-        type = found;
-    }
-    snprintf(self->type, sizeof(self->type), "%s", type);
+    (void)ui;
+    /* With no type given the catalog says it, asked by the rebuild once the
+     * catalog answers without waiting (triggers_catalog_warming). */
+    snprintf(self->type, sizeof(self->type), "%s", type ? type : "");
+    self->type_unresolved = !self->type[0];
     snprintf(self->subject, sizeof(self->subject), "%s", name);
     self->file[0] = '\0';
     self->dirty = 1;
@@ -1045,11 +1247,17 @@ triggers_follow_target(
     if( self->follow_key != (int32_t)((kind << 24) | (uint32_t)id) )
     {
         struct EditorHost_CatalogRecord rec;
+        enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
         self->follow_key = (int32_t)((kind << 24) | (uint32_t)id);
         self->follow_name[0] = '\0';
         memset(&rec, 0, sizeof(rec));
-        if( triggers_has_catalog(ui)
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &rec) == EDITOR_HOST_OK && rec.name )
+        if( triggers_has_catalog(ui) )
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, kind, id, "", &rec);
+        /* Still on its way: not this id's answer, so the next frame asks
+         * again. */
+        if( status == EDITOR_HOST_BUSY )
+            self->follow_key = -1;
+        if( status == EDITOR_HOST_OK && rec.name )
             snprintf(self->follow_name, sizeof(self->follow_name), "%s", rec.name);
         Editor_HostCatalogRecordFree(&rec);
     }
@@ -1062,12 +1270,11 @@ triggers_follow_target(
 /* ---- open in editor --------------------------------------------------------------- */
 
 /**
- * server/scripts/`rel_path` at `line` to the user's editor; with
- * `folder_rel` (under server/scripts) that folder as the editor's workspace
- * and the file in view. The file -- and the folder -- are the lane's own
- * before they leave (triggers_outside_path). Says in the panel and the
- * status bar what was started, with which program, and in which lane; the
- * command line goes to the Console.
+ * `rel_path` (from the content root) at `line` to the user's editor; with
+ * `folder_rel` (from the content root) that folder as the editor's workspace
+ * and the file in view (triggers_outside_path). Says in the panel and the
+ * status bar what was started and with which program; the command line goes
+ * to the Console.
  */
 static int
 triggers_open(
@@ -1078,33 +1285,38 @@ triggers_open(
     int line)
 {
     struct Editor_TextDoc* doc;
-    char content_rel[TRIGGERS_REL_MAX + 32];
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char folder[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char command[2048];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     enum EditorHost_Status status;
     int on_disk;
 
     if( !Editor_ScriptFileValid(rel_path) || (folder_rel && !Editor_ScriptFileValid(folder_rel)) )
     {
-        snprintf(text, sizeof(text), "Open in editor refused: %s is not a path under server/scripts", rel_path);
+        snprintf(text, sizeof(text), "Open in editor refused: %s is not a path under " EDITOR_WORLDFILE_SCRIPTS,
+            rel_path);
         triggers_say(ui, self, text);
         return 0;
     }
-    /* The editor reads the disk: what this session holds goes there first. */
+    /* The editor reads the disk: what this session holds goes there first.
+     * Asked whenever the window holds the document, not only when it reads
+     * dirty here: an edit just sent marks the mirror only when its echo
+     * comes back, so `dirty` said "nothing to save" on most frames and the
+     * editor opened a file without the edit (Make copy: a file not there at
+     * all). The save is queued behind every edit sent before it, and the
+     * server writes only what is dirty when it gets there. */
     doc = triggers_doc(ui, rel_path);
-    if( doc && doc->dirty )
+    if( doc )
     {
         char key[EDITOR_DOC_KEY_MAX];
+        int const was_dirty = doc->dirty;
         snprintf(key, sizeof(key), "rs2:%s", rel_path);
-        if( Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key) > 0 )
+        if( Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key) > 0 && was_dirty )
             Editor_UiLog(ui, "editor: saved %s first, so the editor opens what the session holds", rel_path);
     }
-    snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel_path);
-    if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    if( !triggers_outside_path(self, rel_path, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "Open in editor refused: %s (%s:%d)", why, rel_path, line);
         triggers_say(ui, self, text);
@@ -1112,8 +1324,7 @@ triggers_open(
     }
     if( folder_rel )
     {
-        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder_rel);
-        if( !triggers_outside_path(ui, self, content_rel, 1, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
+        if( !triggers_outside_path(self, folder_rel, folder, sizeof(folder), &on_disk, why, sizeof(why)) )
         {
             snprintf(text, sizeof(text), "Open in editor refused: %s (%s)", why, folder_rel);
             triggers_say(ui, self, text);
@@ -1130,17 +1341,20 @@ triggers_open(
         return 0;
     }
     Editor_UiLog(ui, "editor: open in editor: %s", command);
-    triggers_lane_note(ui, lane, sizeof(lane));
-    if( Editor_HostLocalEditorFound() )
-        snprintf(text, sizeof(text), "Opened %s:%d in %s%s", rel_path, line,
-            Editor_HostLocalEditorWho(folder_rel != NULL), lane);
+    if( Editor_HostLocalLaunchHeld('e') )
+        snprintf(text, sizeof(text),
+            "Not started: an agent session opens nothing until its external_editor verb sets a command (the command "
+            "is in the Console)");
+    else if( Editor_HostLocalEditorFound() )
+        snprintf(text, sizeof(text), "Opened %s:%d in %s", rel_path, line,
+            Editor_HostLocalEditorWho(folder_rel != NULL));
     else
         /* The desktop's opener, not an editor: what it starts for a .rs2 is
          * whatever the file type was given to, often nothing. */
         snprintf(text, sizeof(text),
-            "Handed %s to %s%s: no editor was found (VS Code's `code` is not on PATH). Set TORIRS_EDITOR_OPEN_CMD, "
+            "Handed %s to %s: no editor was found (VS Code's `code` is not on PATH). Set TORIRS_EDITOR_OPEN_CMD, "
             "e.g. notepad {path}",
-            rel_path, Editor_HostLocalEditorWho(folder_rel != NULL), lane);
+            rel_path, Editor_HostLocalEditorWho(folder_rel != NULL));
     triggers_say(ui, self, text);
     return 1;
 }
@@ -1171,7 +1385,6 @@ Editor_Triggers_Reveal(
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char command[2048];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     enum EditorHost_Status status;
     int on_disk;
@@ -1180,10 +1393,7 @@ Editor_Triggers_Reveal(
     assert(content_path);
     self = triggers_self(ui);
     assert(self);
-    /* A file shown in the file manager is one double-click from a program
-     * that saves in place, and a folder is where files get made by hand:
-     * the lane's own first. */
-    if( !triggers_outside_path(ui, self, content_path, 1, path, sizeof(path), &on_disk, why, sizeof(why)) )
+    if( !triggers_outside_path(self, content_path, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
         snprintf(text, sizeof(text), "%s refused: %s (%s)", EDITOR_REVEAL_CAPTION, why, content_path);
         triggers_say(ui, self, text);
@@ -1202,21 +1412,23 @@ Editor_Triggers_Reveal(
         return 0;
     }
     Editor_UiLog(ui, "editor: show in %s: %s", EDITOR_REVEAL_APP, command);
-    triggers_lane_note(ui, lane, sizeof(lane));
-    if( on_disk )
-        snprintf(text, sizeof(text), "Showing %s in %s%s", content_path, EDITOR_REVEAL_APP, lane);
+    if( Editor_HostLocalLaunchHeld('r') )
+        snprintf(text, sizeof(text), "Not started: an agent session starts no file manager (the command is in the "
+                                     "Console)");
+    else if( on_disk )
+        snprintf(text, sizeof(text), "Showing %s in %s", content_path, EDITOR_REVEAL_APP);
     else
-        snprintf(text, sizeof(text), "%s is not on disk yet: showing the nearest folder that is, in %s%s",
-            content_path, EDITOR_REVEAL_APP, lane);
+        snprintf(text, sizeof(text), "%s is not on disk yet: showing the nearest folder that is, in %s",
+            content_path, EDITOR_REVEAL_APP);
     triggers_say(ui, self, text);
     return 1;
 }
 
 /**
- * What Show in Explorer and Copy path act on, as a path under server/scripts:
+ * What Show in Explorer and Copy path act on, as a path from the content root:
  * the picked row's file; else, in File mode, the file shown; else the folder
  * the subject's scripts are in -- its first trigger's, or with no trigger
- * yet edited/<s>/scripts, where Add trigger and New script file write.
+ * yet scripts/edited/<s>/<world>, where Add trigger and New script file write.
  * 0 when the panel shows nothing (or the path does not fit).
  */
 static int
@@ -1252,7 +1464,16 @@ triggers_target(
             written = snprintf(out, out_size, "%.*s", slash ? (int)(slash - self->rows[0].rel) : 0, self->rows[0].rel);
         }
         else
-            written = snprintf(out, out_size, "edited/%s/scripts", self->subject);
+        {
+            /* The folder of the subject's own script (editor_worldfile.h). */
+            char script[EDITOR_SCRIPT_PATH_MAX];
+            const char* slash;
+            if( !triggers_edited_path(self, self->subject, script, sizeof(script)) )
+                return 0;
+            slash = strrchr(script, '/');
+            assert(slash);
+            written = snprintf(out, out_size, "%.*s", (int)(slash - script), script);
+        }
     }
     return written >= 0 && (size_t)written < out_size;
 }
@@ -1263,7 +1484,6 @@ triggers_reveal(
     struct TriggersPanel* self)
 {
     char rel[TRIGGERS_REL_MAX];
-    char content_path[TRIGGERS_REL_MAX + 32];
     int is_folder;
 
     if( !triggers_target(ui, self, rel, sizeof(rel), &is_folder) )
@@ -1272,8 +1492,7 @@ triggers_reveal(
             EDITOR_REVEAL_CAPTION ": show a record or a file first (Record panel, a selection, Name or File)");
         return;
     }
-    snprintf(content_path, sizeof(content_path), "server/scripts/%s", rel);
-    (void)Editor_Triggers_Reveal(ui, content_path);
+    (void)Editor_Triggers_Reveal(ui, rel);
 }
 
 /** Copy path: the absolute path of what Show in Explorer would show. */
@@ -1283,10 +1502,8 @@ triggers_copy_path(
     struct TriggersPanel* self)
 {
     char rel[TRIGGERS_REL_MAX];
-    char content_rel[TRIGGERS_REL_MAX + 32];
     char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
     char why[512];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     int is_folder;
     int on_disk;
@@ -1296,14 +1513,11 @@ triggers_copy_path(
         triggers_say(ui, self, "Copy path: show a record or a file first (Record panel, a selection, Name or File)");
         return;
     }
-    snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", rel);
     if( !self->content_root[0] )
         /* No content folder on this machine: the path inside the tree. */
-        snprintf(path, sizeof(path), "%s", content_rel);
-    else if( !triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+        snprintf(path, sizeof(path), "%s", rel);
+    else if( !triggers_outside_path(self, rel, path, sizeof(path), &on_disk, why, sizeof(why)) )
     {
-        /* A copied path is pasted into a program that writes there: the
-         * lane's own first, as for Open in editor. */
         snprintf(text, sizeof(text), "Copy path refused: %s (%s)", why, rel);
         triggers_say(ui, self, text);
         return;
@@ -1316,8 +1530,8 @@ triggers_copy_path(
     }
     /* The bar names the file inside the tree (a whole machine path does not
      * fit it); the Console has what was copied. */
-    snprintf(text, sizeof(text), "Copied the path of %s%s%s", rel[0] ? rel : "server/scripts",
-        is_folder ? " (the folder its scripts are in)" : "", triggers_lane_note(ui, lane, sizeof(lane)));
+    snprintf(text, sizeof(text), "Copied the path of %s%s", rel,
+        is_folder ? " (the folder its scripts are in)" : "");
     triggers_say(ui, self, text);
     Editor_UiLog(ui, "editor: copied %s", path);
 }
@@ -1352,7 +1566,7 @@ triggers_copy_name(
 /* ---- snippets ---------------------------------------------------------------------- */
 
 /** The record name the snippets are written for: the subject; in File mode
- *  the file's own name ("quest_cook" of quests/quest_cook/scripts/
+ *  the file's own name ("quest_cook" of scripts/quests/quest_cook/osrs243/
  *  quest_cook.rs2), which is what a file's triggers are usually named after.
  *  "" when nothing is shown or the name is longer than a record's. */
 static void
@@ -1508,7 +1722,7 @@ triggers_snippets_follow(
         triggers_snippet_fill(ui, self);
 }
 
-/** 1 when server/scripts/`rel` is a builder's output (its header line): the
+/** 1 when `rel` (from the content root) is a builder's output (its header line): the
  *  builder writes the file again from its model, so text pasted into it is
  *  lost unless the file is detached there first. Asked on a click, never
  *  per frame: with no document of the file open here it reads the disk. */
@@ -1548,6 +1762,7 @@ triggers_snippet_where(
 {
     int const row = ToriRSChrome_VListSelected(ui->chrome, self->list_rows);
     char edited[EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const char* rel = NULL;
 
     if( file != EDITOR_SNIPPET_FILE_SCRIPT )
@@ -1556,20 +1771,26 @@ triggers_snippet_where(
          * .varp and the .constant; another kind is a new file beside them. */
         const char* extension = Editor_SnippetFileExtension(file);
         const char* quest = self->quest[0] ? self->quest : self->snippet_name;
-        const char* world = self->quest[0] ? triggers_quest_world(self) : (self->world[0] ? self->world : NULL);
-        snprintf(out, out_size, "%s %s%squests/quest_%s/configs/quest_%s%s",
-            self->quest[0] ? "the quest's" : "a file like", world ? world : "", world ? "/" : "", quest, quest,
-            extension);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        const char* world = self->quest[0] ? triggers_quest_world(self, root) : (triggers_root(self, root) ? root : NULL);
+        char path[EDITOR_SCRIPT_PATH_MAX + 32];
+        int placed = 0;
+        /* The quest's file is editor_worldfile.h's (QUEST, the extension
+         * without its dot), in the world's folder of the quest. */
+        if( quest[0] && world && world[0] )
+            placed = Editor_WorldFile(world, EDITOR_WORLDFILE_QUEST, quest, extension + 1, path, sizeof(path));
+        snprintf(out, out_size, "%s %s", self->quest[0] ? "the quest's" : "a file like",
+            !placed ? (quest[0] ? "(no world is known)" : "(no quest named)") : path);
         return;
     }
     if( row >= 0 && row < self->row_count && Editor_ScriptPathValid(self->rows[row].rel) )
         rel = self->rows[row].rel;
     else if( self->mode == EDITOR_TRIGGERS_FILE && !self->file_is_folder && Editor_ScriptPathValid(self->file) )
         rel = self->file;
-    else if( self->quest[0] )
+    else if( self->quest[0] && triggers_quest_world(self, quest_world) )
     {
         /* The quest being worked on: its script, whatever is shown. */
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, edited,
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, edited,
             sizeof(edited));
         snprintf(out, out_size, "%s (the quest's script)", edited);
         return;
@@ -1578,7 +1799,7 @@ triggers_snippet_where(
         rel = NULL;
     else if( self->row_count > 0 )
         rel = self->rows[0].rel;
-    else if( Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) )
+    else if( triggers_edited_path(self, self->subject, edited, sizeof(edited)) )
     {
         snprintf(out, out_size, "%s%s", edited, self->edited_exists ? "" : " (New script file makes it)");
         return;
@@ -1626,7 +1847,8 @@ triggers_copy_snippet(
 /* ---- a new script file ------------------------------------------------------------- */
 
 /**
- * New script file: the subject's own script, edited/<s>/scripts/<s>.rs2 --
+ * New script file: the subject's own script, scripts/edited/<s>/<world>/<s>.rs2
+ * in the folder of the world being edited (the one it compiles) --
  * the file Add trigger writes into, so a trigger added later lands beside
  * what was pasted -- started as a two-line header and handed to the user's
  * editor. Through the document, as Add trigger goes: one splice the
@@ -1659,9 +1881,15 @@ triggers_new_file(
         triggers_say(ui, self, "New script file: finish the stroke in progress first");
         return 0;
     }
-    if( !Editor_ScriptEditedPath(self->subject, rel, sizeof(rel)) )
+    if( !triggers_edited_path(self, self->subject, rel, sizeof(rel)) )
     {
-        snprintf(text, sizeof(text), "New script file refused: %s is too long a name for a script path", self->subject);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !triggers_root(self, root) )
+            snprintf(text, sizeof(text), "New script file refused: no world is named and the tree's meta.ini names no "
+                                         "revision, so no folder would compile it");
+        else
+            snprintf(text, sizeof(text), "New script file refused: %s is too long a name for a script path",
+                self->subject);
         triggers_say(ui, self, text);
         return 0;
     }
@@ -1702,7 +1930,7 @@ triggers_new_file(
 
     snprintf(label, sizeof(label), "New script file %s", rel);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     applied = Editor_Apply(ui->editor, &command) ? 1 : 0;
     Editor_StrokeEnd(ui->editor);
     if( !applied )
@@ -1741,13 +1969,13 @@ static const enum Editor_SnippetFile k_quest_files[] = {
 
 /**
  * A new quest's variable listed now (editor_alloc.h): `<name>_quest` coined
- * varp_torirs_<name>_quest against the tree's name tables, and its line in
- * pack/<rev>/varp.names -- a bare name: a server-only var, numbered by the build,
- * no id written -- as commands for the caller's stroke. So the quest's
+ * varp_torirs_<name>_quest against the world's id table, and its line in
+ * pack/<world>/varp.pack -- a bare name: a server-only var, numbered by the
+ * build, no id written -- as commands for the caller's stroke. So the quest's
  * script names a variable the server lists: Check passes before the first
  * RUN.
  *
- * The table is the document "pack:varp.names", opened here. Anything may
+ * The table is the document "table:<world>/varp", opened here. Anything may
  * write that file behind the document (the owner's text editor), so a clean
  * document that differs from the disk is brought up to it first, in the same
  * stroke: appending to a stale copy and saving it would drop the file's
@@ -1782,12 +2010,8 @@ triggers_alloc_quest_var(
     struct Editor_AllocText table;
     char base_name[EDITOR_QUEST_NAME_MAX + 8];
     char path[TRIGGERS_PATH_MAX + 128];
-    char tree_pack[TRIGGERS_PATH_MAX + 64];
     char* disk = NULL;
     size_t disk_length = 0;
-    char* root_disk = NULL;
-    struct Editor_AllocText root_table;
-    char const* const world = self->world[0] ? self->world : NULL;
     enum Editor_AllocStatus status;
     FILE* file;
 
@@ -1801,23 +2025,15 @@ triggers_alloc_quest_var(
         snprintf(why, why_size, "this window has no content folder to read the varp names from");
         return 0;
     }
-    if( !RSCache_TreePackDir(self->content_root, tree_pack, sizeof(tree_pack)) )
+    /* The world's id table (editor_alloc.h): pack/<world>/varp.pack. */
     {
-        snprintf(why, why_size, "%s/meta.ini names no [cache] rev_name, so its varp.names is not known",
-                 self->content_root);
-        return 0;
+        const char* slash = strchr(out_key + 6, '/');
+
+        assert(strncmp(out_key, "table:", 6) == 0);
+        assert(slash);
+        snprintf(path, sizeof(path), "%s/pack/%.*s/varp.pack", self->content_root, (int)(slash - (out_key + 6)),
+                 out_key + 6);
     }
-    /* The table the line goes to: the active world's own
-     * (configs/<world>/varp.names), else the tree's (pack/<rev>/varp.names). */
-    if( world )
-    {
-        int const written = snprintf(out_key, key_size, "configs:%s/varp.names", world);
-        assert(written > 0 && (size_t)written < key_size);
-        (void)written;
-        snprintf(path, sizeof(path), "%s/configs/%s/varp.names", self->content_root, world);
-    }
-    else
-        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
     if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, out_key)
         || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, out_key, &handle) || !handle.text
         || !handle.text->loaded )
@@ -1869,35 +2085,8 @@ triggers_alloc_quest_var(
     request.ns = "varp";
     request.name = base_name;
     request.target = EDITOR_ALLOC_SERVER_ONLY;
-    root_table = table;
-    if( world )
-    {
-        /* The tree's own table numbers the state; the world's takes the line. */
-        snprintf(path, sizeof(path), "%s/varp.names", tree_pack);
-        root_table.text = "";
-        root_table.length = 0;
-        file = fopen(path, "rb");
-        if( file )
-        {
-            long size;
-            fseek(file, 0, SEEK_END);
-            size = ftell(file);
-            fseek(file, 0, SEEK_SET);
-            if( size >= 0 )
-            {
-                root_disk = ToriMem_Alloc(ToriMem_Editor(), (size_t)size + 1);
-                assert(root_disk);
-                root_table.length = fread(root_disk, 1, (size_t)size, file);
-                root_disk[root_table.length] = '\0';
-                root_table.text = root_disk;
-            }
-            fclose(file);
-        }
-        request.world = world;
-        request.world_names_file = table;
-    }
-    request.names_file = root_table;
-    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &root_table) )
+    request.names_file = table;
+    if( !Editor_AllocNsLoadWith(state, self->content_root, "varp", NULL, &table) )
     {
         snprintf(why, why_size, "the varp name tables do not load: %s", state->error);
         status = EDITOR_ALLOC_REFUSED;
@@ -1916,7 +2105,6 @@ triggers_alloc_quest_var(
     Editor_AllocNsFree(state);
     ToriMem_Free(ToriMem_Editor(), state);
     ToriMem_Free(ToriMem_Editor(), disk);
-    ToriMem_Free(ToriMem_Editor(), root_disk);
     /* A name a table holds already (a quest made and deleted before) keeps
      * the id it has: nothing to append. */
     if( (status == EDITOR_ALLOC_OK || status == EDITOR_ALLOC_EXISTS) && result.name[0]
@@ -1941,11 +2129,11 @@ Editor_Triggers_NewQuest(
 {
     struct TriggersPanel* self;
     char name[EDITOR_QUEST_NAME_MAX];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
     char folder[EDITOR_SCRIPT_PATH_MAX];
     char rels[QUEST_FILE_COUNT][EDITOR_SCRIPT_PATH_MAX];
     char keys[QUEST_FILE_COUNT][EDITOR_DOC_KEY_MAX];
     char label[160];
-    char lane[EDITOR_UI_LANE_NAME_MAX + 16];
     char text[EDITOR_UI_CONSOLE_LINE_MAX];
     char var[EDITOR_SNIPPET_SUBJECT_MAX];
     char ledger_key[EDITOR_DOC_KEY_MAX];
@@ -1994,14 +2182,19 @@ Editor_Triggers_NewQuest(
         triggers_say(ui, self, "New quest: finish the stroke in progress first");
         return 0;
     }
+    /* In the folder of the world being edited (its script.packsources names
+     * the files when they are saved). */
+    if( !triggers_root(self, root) )
     {
-        char const* world = self->world[0] ? self->world : NULL;
-        Editor_QuestFolder(name, world, folder, sizeof(folder));
+        triggers_say(ui, self, "New quest refused: no world is named and the tree's meta.ini names no revision, so no "
+                               "folder would compile it");
+        return 0;
     }
+    Editor_QuestFolder(name, root, folder, sizeof(folder));
     for( int i = 0; i < QUEST_FILE_COUNT; i++ )
     {
         const struct Editor_TextDoc* doc;
-        Editor_QuestFilePath(name, self->world[0] ? self->world : NULL, k_quest_files[i], rels[i], sizeof(rels[i]));
+        Editor_QuestFilePath(name, root, k_quest_files[i], rels[i], sizeof(rels[i]));
         snprintf(keys[i], sizeof(keys[i]), "rs2:%s", rels[i]);
         if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, keys[i]) || !(doc = triggers_doc(ui, rels[i])) )
         {
@@ -2021,8 +2214,8 @@ Editor_Triggers_NewQuest(
     }
 
     /* Through the documents, as New script file and Add trigger write: the
-     * server's save makes the folder and the files the lane's own, and the
-     * whole quest is one History row. */
+     * server's save makes the folder and the files in the content tree, and
+     * the whole quest is one History row. */
     body = ToriMem_Alloc(ToriMem_Editor(), EDITOR_SNIPPET_MAX);
     assert(body);
     ledger_cmds = ToriMem_Calloc(ToriMem_Editor(), QUEST_LEDGER_CMDS_MAX, sizeof(*ledger_cmds));
@@ -2034,10 +2227,10 @@ Editor_Triggers_NewQuest(
         Editor_UiLog(ui,
             "editor: New quest: %s; the variable is written [varp_torirs_%s_quest] but is not in "
             "%s yet, so a RUN cannot number it until it is listed there",
-            why, name, self->world[0] ? "the world's varp.names" : "the tree's varp.names");
+            why, name, "the world's varp table");
     snprintf(label, sizeof(label), "New quest %s", name);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     for( int i = 0; i < sync_count && applied; i++ )
         applied = Editor_Apply(ui->editor, &sync_cmds[i]) ? 1 : 0;
     for( int i = 0; i < ledger_count && applied; i++ )
@@ -2103,32 +2296,29 @@ Editor_Triggers_NewQuest(
     {
         /* Where it is, in full: the Console keeps it, on a line of its own
          * (a status sentence has no room for a machine path). */
-        char content_rel[TRIGGERS_REL_MAX + 32];
         char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
         char why[256];
         int on_disk;
-        snprintf(content_rel, sizeof(content_rel), "server/scripts/%s", folder);
-        if( triggers_outside_path(ui, self, content_rel, 0, path, sizeof(path), &on_disk, why, sizeof(why)) )
+        if( triggers_outside_path(self, folder, path, sizeof(path), &on_disk, why, sizeof(why)) )
         {
             Editor_UiLog(ui, "editor: quest %s is in the folder:", name);
             Editor_UiLog(ui, "%s", path);
         }
     }
-    triggers_lane_note(ui, lane, sizeof(lane));
     /* The variable first: the status bar holds EDITOR_UI_CONSOLE_LINE_MAX
-     * bytes, and with the lane and the editor's name the sentence ran past
-     * it and lost the one thing a script needs (2026-11-11). */
+     * bytes, and with the editor's name the sentence ran past it and lost
+     * the one thing a script needs (2026-11-11). */
     if( opened && numbered )
-        snprintf(text, sizeof(text), "Quest %s made, its variable %%%s: %s%s, opened in %s", name, var, folder, lane,
+        snprintf(text, sizeof(text), "Quest %s made, its variable %%%s: %s, opened in %s", name, var, folder,
             Editor_HostLocalEditorWho(1));
     else if( opened )
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s%s and opened it in %s. RUN gives %%%s_quest "
+        snprintf(text, sizeof(text), "Made quest %s in %s and opened it in %s. RUN gives %%%s_quest "
                                      "its id",
-            name, folder, lane, Editor_HostLocalEditorWho(1), name);
+            name, folder, Editor_HostLocalEditorWho(1), name);
     else
-        snprintf(text, sizeof(text), "Made quest %s in server/scripts/%s%s; your editor did not start (Copy path "
+        snprintf(text, sizeof(text), "Made quest %s in %s; your editor did not start (Copy path "
                                      "copies the folder)",
-            name, folder, lane);
+            name, folder);
     triggers_say(ui, self, text);
     return 1;
 }
@@ -2189,7 +2379,7 @@ triggers_reload_doc(
             commands, n);
         snprintf(label, sizeof(label), "Reload %s from disk", rel);
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
         for( int c = 0; c < n; c++ )
             applied += Editor_Apply(ui->editor, &commands[c]) ? 1 : 0;
         Editor_StrokeEnd(ui->editor);
@@ -2229,6 +2419,7 @@ Editor_Triggers_SetPaths(
     self = triggers_self(ui);
     if( !self )
         return 0;
+    self->editor = ui->editor;
     /* Absolute: the editor the path is handed to has its own cwd. realpath
      * writes up to PATH_MAX bytes whatever the buffer is, so it resolves into
      * one of that size (a smaller one is an overflow, which _FORTIFY_SOURCE
@@ -2245,12 +2436,11 @@ Editor_Triggers_SetPaths(
         assert(strlen(absolute) < sizeof(self->content_root));
         snprintf(self->content_root, sizeof(self->content_root), "%s", absolute);
     }
-    {
-        char label[64];
-        if( Editor_AllocWorld(self->content_root, self->world, sizeof(self->world), label, sizeof(label))
-            != EDITOR_ALLOC_WORLD_OWN )
-            self->world[0] = '\0';
-    }
+    /* The active world's folder ("" for none): a frozen revision's scripts
+     * are server-only, saved there. The server's word (FACT_WORLD), not a
+     * probe of a tree this window may not have. */
+    snprintf(self->world, sizeof(self->world), "%s", Editor_AllocActiveWorld() ? Editor_AllocActiveWorld() : "");
+    (void)Editor_HostTreeRevision(self->content_root, self->content_rev, sizeof(self->content_rev));
     /* No compiler named: keep what TORIRS_BUILDER_* set up, if anything. */
     if( sscompile && work_dir )
         self->ssc_ready = Builder_SscInit(&self->ssc, sscompile, content_root, work_dir);
@@ -2430,14 +2620,16 @@ triggers_read_quest_var(
     struct TriggersPanel* self)
 {
     char rel[EDITOR_SCRIPT_PATH_MAX];
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
     const struct Editor_TextDoc* doc;
     size_t length = 0;
     char* disk;
 
     self->quest_var[0] = '\0';
-    if( !self->quest[0] )
+    if( !self->quest[0] || !triggers_quest_world(self, quest_world) )
         return;
-    Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_VARP, rel, sizeof(rel));
+    Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_VARP, rel,
+        sizeof(rel));
     doc = triggers_doc(ui, rel);
     if( doc )
     {
@@ -2451,34 +2643,36 @@ triggers_read_quest_var(
     ToriMem_Free(ToriMem_Editor(), disk);
 }
 
-/** The quest `rel_path` (under server/scripts) belongs to, remembered with
- *  its variable: a file or folder under quests/quest_<name>. Any other path
- *  leaves the quest being worked on as it was. */
+/** The quest `rel_path` (from the content root) belongs to, remembered with
+ *  its variable and the world whose folder of it the path is in: a file or
+ *  folder of the feature quests/quest_<name>
+ *  (scripts/quests/quest_<name>[/<world>[/...]], editor_worldfile.h's QUEST).
+ *  Any other path leaves the quest being worked on as it was. */
 static void
 triggers_note_quest(
     struct EditorUi* ui,
     struct TriggersPanel* self,
     const char* rel_path)
 {
-    static const char k_prefix[] = "quests/quest_";
+    static const char k_prefix[] = EDITOR_WORLDFILE_SCRIPTS "quests/quest_";
     char segment[EDITOR_SCRIPT_PATH_MAX];
     char name[EDITOR_QUEST_NAME_MAX];
+    char world[sizeof(self->quest_world)];
     char* slash;
-    const char* world = "";
-    size_t const world_length = strlen(self->world);
 
-    /* A quest of the active world: "<world>/quests/quest_<name>". */
-    if( world_length > 0 && strncmp(rel_path, self->world, world_length) == 0 && rel_path[world_length] == '/' )
-    {
-        world = self->world;
-        rel_path += world_length + 1;
-    }
+    world[0] = '\0';
     if( strncmp(rel_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
         return;
     snprintf(segment, sizeof(segment), "%s", rel_path + sizeof(k_prefix) - 1);
     slash = strchr(segment, '/');
     if( slash )
+    {
+        /* The folder below the quest's: its world's. */
+        char* end = strchr(slash + 1, '/');
+        if( slash[1] && (end ? (size_t)(end - slash - 1) : strlen(slash + 1)) < sizeof(world) )
+            snprintf(world, sizeof(world), "%.*s", end ? (int)(end - slash - 1) : (int)strlen(slash + 1), slash + 1);
         *slash = '\0';
+    }
     if( !Editor_QuestNameFrom(segment, name, sizeof(name)) )
         return;
     snprintf(self->quest, sizeof(self->quest), "%s", name);
@@ -2498,7 +2692,7 @@ triggers_write_to_follow(
 
     if( self->write_to_listed && strcmp(self->write_to_quest, self->quest) == 0 )
         return;
-    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (edited/)");
+    snprintf(self->write_to_labels[0], sizeof(self->write_to_labels[0]), "The record's own script (a new file)");
     if( self->quest[0] )
     {
         snprintf(self->write_to_labels[1], sizeof(self->write_to_labels[1]), "Quest script quest_%s.rs2", self->quest);
@@ -2511,7 +2705,7 @@ triggers_write_to_follow(
     self->write_to_listed = 1;
 }
 
-/** The script Add trigger appends to, under server/scripts: the quest's when
+/** The script Add trigger appends to (from the content root): the quest's when
  *  Write to says so, else the subject's own edited script. 0 when the path
  *  does not fit. */
 static int
@@ -2521,13 +2715,17 @@ triggers_write_target(
     char* out,
     size_t out_size)
 {
-    if( self->quest[0] && ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_write_to) == 1 )
+    char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
+
+    if( self->quest[0] && ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_write_to) == 1
+        && triggers_quest_world(self, quest_world) )
     {
         assert(out_size >= EDITOR_SCRIPT_PATH_MAX);
-        Editor_QuestFilePath(self->quest, triggers_quest_world(self), EDITOR_SNIPPET_FILE_SCRIPT, out, out_size);
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT, out,
+            out_size);
         return 1;
     }
-    return Editor_ScriptEditedPath(self->subject, out, out_size);
+    return triggers_edited_path(self, self->subject, out, out_size);
 }
 
 int
@@ -2606,7 +2804,7 @@ Editor_Triggers_AddTrigger(
         if( !record )
             return 0;
         row = Editor_CfgRecordFindRow(record, field, "", 0);
-        if( row >= 0 && record->rows[row].layer >= 0 )
+        if( row >= 0 && record->rows[row].stated )
             op_value = record->rows[row].value;
     }
 
@@ -2632,8 +2830,16 @@ Editor_Triggers_AddTrigger(
         triggers_say(ui, self, text);
         return 0;
     }
-    status = Editor_ScriptPlanAddTrigger(self->type, self->subject, kind, op_value, op_label,
-        doc->text ? doc->text : "", doc->length, &plan);
+    {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !triggers_root(self, root) )
+        {
+            triggers_say(ui, self, "Add trigger: no world is named and the tree's meta.ini names no revision");
+            return 0;
+        }
+        status = Editor_ScriptPlanAddTrigger(root, self->type, self->subject, kind, op_value, op_label,
+            doc->text ? doc->text : "", doc->length, &plan);
+    }
     /* The plan names the subject's own script: this one is the target's. */
     snprintf(plan.rel_path, sizeof(plan.rel_path), "%s", target);
     snprintf(plan.doc_key, sizeof(plan.doc_key), "rs2:%s", target);
@@ -2647,7 +2853,7 @@ Editor_Triggers_AddTrigger(
     }
     if( plan.field[0] )
     {
-        int const n = Editor_CfgRecordFieldCommands(record, plan.field, "", 0, plan.field_value, -1, commands, 3);
+        int const n = Editor_CfgRecordFieldCommands(record, plan.field, "", 0, plan.field_value, commands, 3);
         if( n < 0 )
         {
             Editor_UiLog(ui, "editor: Add trigger: %s=%s cannot be written", plan.field, plan.field_value);
@@ -2669,7 +2875,7 @@ Editor_Triggers_AddTrigger(
     else
         snprintf(label, sizeof(label), "Add [%s,%s]", kind, self->subject);
     Editor_StrokeBegin(ui->editor);
-    Editor_HistoryBreak(&ui->editor->history, label);
+    Editor_HistoryLabel(ui->editor, label);
     for( int i = 0; i < count; i++ )
         applied += Editor_Apply(ui->editor, &commands[i]) ? 1 : 0;
     Editor_StrokeEnd(ui->editor);
@@ -2743,7 +2949,8 @@ Editor_Triggers_ShowFile(
     if( !Editor_ScriptFileValid(rel_path) )
     {
         char text[EDITOR_UI_CONSOLE_LINE_MAX];
-        snprintf(text, sizeof(text), "Show: %s is not a path under server/scripts (quests/quest_cook, or a file in it)",
+        snprintf(text, sizeof(text),
+            "Show: %s is not a path under " EDITOR_WORLDFILE_SCRIPTS " (scripts/quests/quest_cook, or a file in it)",
             rel_path);
         triggers_say(ui, self, text);
         return 0;
@@ -2810,6 +3017,1189 @@ Editor_Triggers_Subject(
 
 /* ---- the panel ---------------------------------------------------------------------- */
 
+/* ---- links: jump to definition ---------------------------------------------------- */
+
+/** The rows one link action keeps (the picker, What is here). */
+#define LINKS_ROWS_MAX TORIRSMAPED_LINKS_ROWS_MAX
+/** How long a links question may take (Editor_Links_Ask). */
+#define LINKS_ANSWER_TIMEOUT_MS (10 * 60 * 1000)
+
+/** What the editor server is asked for each action (REQ_LINKS). */
+static uint32_t
+links_op_for(const struct Editor_LinksRequest* req)
+{
+    if( req->action == EDITOR_LINKS_WHAT_IS_HERE || (req->action == EDITOR_LINKS_LIST && !req->name[0]) )
+        return TORIRSMAPED_LINKS_OP_TILE;
+    if( req->action == EDITOR_LINKS_OPEN_CONFIG )
+        return TORIRSMAPED_LINKS_OP_CONFIG;
+    if( req->action == EDITOR_LINKS_OPEN_SPAWN )
+        return TORIRSMAPED_LINKS_OP_SPAWNS;
+    if( req->action == EDITOR_LINKS_ADD_TRIGGER )
+        return TORIRSMAPED_LINKS_OP_PLAN_ADD;
+    if( req->action == EDITOR_LINKS_MAKE_COPY )
+        return req->dry_run ? TORIRSMAPED_LINKS_OP_PLAN_COPY : TORIRSMAPED_LINKS_OP_MAKE_COPY;
+    return TORIRSMAPED_LINKS_OP_ENTITY;
+}
+
+/** The merged record's `category` (the catalog's), "" when it states none. */
+static void
+links_category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    const struct EditorHost_CatalogRecord* rec = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t const kind = strcmp(type, "npc") == 0   ? TORIRSMAPED_CATALOG_NPC
+                          : strcmp(type, "obj") == 0 ? TORIRSMAPED_CATALOG_OBJ
+                                                     : TORIRSMAPED_CATALOG_LOC;
+
+    out[0] = '\0';
+    if( strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0 && strcmp(type, "loc") != 0 )
+        return;
+    if( !triggers_has_catalog(ui) )
+        return;
+    /* Asked without waiting (the selection's record is usually asked
+     * already, by the panels that show it). One still on its way is said:
+     * the links then lack the category's triggers, and the line says so. */
+    if( !Editor_HostMapEdAskRecord(&ui->editor->host, kind, -1, name, &status, &rec) )
+    {
+        Editor_UiLog(ui, "editor: links: %s %s's category is still being asked of the editor server; category "
+                         "triggers are not listed this time",
+            type, name);
+        return;
+    }
+    if( status == EDITOR_HOST_OK )
+        for( int f = 0; f < rec->field_count; f++ )
+            if( strcmp(rec->fields[f].key, "category") == 0 && rec->fields[f].value )
+                snprintf(out, out_size, "%s", rec->fields[f].value);
+    /* A cache block states its category by id; a script names it
+     * (`[oploc1,_tree]`): the category table's name for that id. */
+    if( out[0] >= '0' && out[0] <= '9' )
+    {
+        int32_t const id = (int32_t)atoi(out);
+        if( Editor_HostMapEdAskRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, id, "", &status, &rec)
+            && status == EDITOR_HOST_OK && rec->name && rec->name[0] )
+            snprintf(out, out_size, "%s", rec->name);
+    }
+}
+
+int
+Editor_Links_FromSelection(
+    struct EditorUi* ui,
+    struct Editor_LinksRequest* req,
+    char* why,
+    size_t why_size)
+{
+    struct TriggersPanel* self;
+    const char* type = NULL;
+    const char* name = NULL;
+    int tile[3];
+
+    assert(ui);
+    assert(req);
+    assert(why);
+    self = triggers_self(ui);
+    assert(self);
+    why[0] = '\0';
+    if( triggers_follow_target(ui, self, &type, &name) )
+    {
+        snprintf(req->type, sizeof(req->type), "%s", type);
+        snprintf(req->name, sizeof(req->name), "%s", name);
+    }
+    if( ui->tools.loc_count > 0 )
+    {
+        const struct Editor_LocRef* loc = &ui->tools.locs[0];
+        req->x = loc->map_x * 64 + loc->x;
+        req->z = loc->map_z * 64 + loc->z;
+        req->level = loc->level;
+        req->has_tile = 1;
+    }
+    else if( ui->tools.tile_valid )
+    {
+        req->x = ui->tools.tile_x;
+        req->z = ui->tools.tile_z;
+        req->level = ui->tools.tile_level;
+        req->has_tile = 1;
+    }
+    else if( ui->app_services.hover_tile
+             && ui->app_services.hover_tile(ui->app_services.user_data, &tile[0], &tile[1], &tile[2]) )
+    {
+        req->x = tile[0];
+        req->z = tile[1];
+        req->level = tile[2];
+        req->has_tile = 1;
+    }
+    if( !req->name[0] && !req->has_tile )
+    {
+        snprintf(why, why_size, "select a loc, an npc or obj spawn, or a tile first");
+        return 0;
+    }
+    return 1;
+}
+
+/** `content_rel` at `line` in the user's editor (or with `dry_run`, its
+ *  command line only). An unsaved script is saved first, as Open in editor
+ *  does. */
+static int
+links_open(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* content_rel,
+    int line,
+    int dry_run,
+    char* command,
+    size_t command_size,
+    char* why,
+    size_t why_size)
+{
+    char path[TRIGGERS_PATH_MAX + TRIGGERS_REL_MAX + 64];
+    int on_disk;
+    enum EditorHost_Status status;
+
+    command[0] = '\0';
+#if defined(__EMSCRIPTEN__)
+    /* On the web the file opens in the page's Script panel on the editor
+     * server's document itself: nothing to save first
+     * (editor_host_local.c, Editor_HostLocalOpenAt). */
+    (void)self;
+    (void)path;
+    (void)on_disk;
+    status = Editor_HostLocalOpenAt(NULL, content_rel, line, 1, dry_run, command, command_size);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(why, why_size, "this page has no Script panel (it is not a map editor on the daemon)");
+        return 0;
+    }
+    if( !dry_run )
+        Editor_UiLog(ui, "editor: open in the Script panel: %s:%d", content_rel, line);
+    return 1;
+#endif
+    if( !dry_run && Editor_WorldFileDocKey(content_rel) )
+    {
+        /* Whenever the window holds it, not only when it reads dirty here
+         * (triggers_open says why: an edit's echo may still be on its way). */
+        struct Editor_TextDoc* doc = triggers_doc(ui, content_rel);
+        if( doc )
+        {
+            char key[EDITOR_DOC_KEY_MAX];
+            snprintf(key, sizeof(key), "rs2:%s", content_rel);
+            (void)Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, key);
+        }
+    }
+    if( !triggers_outside_path(self, content_rel, path, sizeof(path), &on_disk, why, why_size) )
+        return 0;
+    status = Editor_HostLocalOpenAt(NULL, path, line, 1, dry_run, command, command_size);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(why, why_size, "%s (the path is %s)",
+            status == EDITOR_HOST_UNSUPPORTED ? "this window cannot start a program" : "the editor did not start",
+            path);
+        return 0;
+    }
+    if( !dry_run )
+        Editor_UiLog(ui, "editor: open in editor: %s", command);
+    return 1;
+}
+
+/** The rows to the panel's Links list, its caption, and the panel up. */
+static void
+links_show(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* what)
+{
+    char caption[TORIRS_CHROME_LABEL_MAX];
+
+    snprintf(caption, sizeof(caption), "%s", what);
+    ToriRSChrome_SetText(ui->chrome, self->label_links, caption);
+    ToriRSChrome_VListSetCount(ui->chrome, self->list_links, self->links_count);
+    ToriRSChrome_VListSetSelected(ui->chrome, self->list_links, self->links_count > 0 ? 0 : -1);
+    triggers_show_panel(ui, self);
+}
+
+/** A row as the Links list shows it: effective ones marked, then where. */
+static void
+links_row_text(
+    const struct ToriRSMapEdLink* row,
+    char* out,
+    size_t out_size)
+{
+    const char* slash = strrchr(row->rel, '/');
+    const char* mark = row->tier == TORIRSMAPED_LINK_MENTION ? "  "
+                       : row->effective                     ? "> "
+                                                            : "  shadowed: ";
+    snprintf(out, out_size, "%s%s  %s:%d  (%s%s%s)", mark, row->header, slash ? slash + 1 : row->rel, row->line,
+        row->tier == TORIRSMAPED_LINK_MENTION ? "" : ToriRSMapEd_LinkTierName(row->tier),
+        row->tier == TORIRSMAPED_LINK_MENTION ? "" : ", ", row->note);
+}
+
+/** The default trigger Add trigger writes for a type: the first op. */
+static const char*
+links_default_trigger(const char* type)
+{
+    if( strcmp(type, "npc") == 0 )
+        return "opnpc1";
+    if( strcmp(type, "obj") == 0 )
+        return "opheld1";
+    if( strcmp(type, "com") == 0 )
+        return "if_button";
+    return "oploc1";
+}
+
+/** Splices links_append_doc sent since its writer began: a writer that
+ *  fails part way takes back only what was sent. */
+static int g_links_sent;
+
+/** Append `text` to TEXT document `key` (opened first), in the current
+ *  stroke, a splice of at most EDITOR_CMD_SPLICE_MAX bytes at a time. */
+static int
+links_append_doc(
+    struct EditorUi* ui,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    struct Editor_DocHandle handle;
+    size_t done = 0;
+    size_t start;
+
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key)
+        || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !handle.text )
+        return 0;
+    /* Every chunk at the end it will have once the ones before it landed:
+     * the mirror's length grows only when an echo comes back, which with a
+     * server in its own process is a later frame (2026-12-13: the second
+     * chunk landed before the first). */
+    start = handle.text->length;
+    while( done < length )
+    {
+        struct Editor_Cmd command;
+        size_t chunk = length - done;
+        if( chunk > sizeof(command.u.text_splice.text) - 1 )
+            chunk = sizeof(command.u.text_splice.text) - 1;
+        Editor_CmdInit(&command, EDITOR_DOC_TEXT, key, EDITOR_CMD_TEXT_SPLICE);
+        memcpy(command.u.text_splice.text, text + done, chunk);
+        command.u.text_splice.text[chunk] = '\0';
+        command.has_before = 1;
+        command.has_after = 1;
+        command.u.text_splice.offset = (uint32_t)(start + done);
+        command.u.text_splice.before_len = 0;
+        command.u.text_splice.after_len = (uint32_t)chunk;
+        if( !Editor_Apply(ui->editor, &command) )
+            return 0;
+        g_links_sent++;
+        done += chunk;
+    }
+    return 1;
+}
+
+/** Add trigger's write: the header and its starter body appended to the
+ *  plan's file, one undo step. Returns the header's 1-based line, 0 when the
+ *  editor server did not take it. */
+static int
+links_write_trigger(
+    struct EditorUi* ui,
+    const struct ToriRSMapEdAddPlan* plan,
+    const char* trigger,
+    const char* name)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    char body[EDITOR_CMD_SPLICE_MAX];
+    char text[EDITOR_CMD_SPLICE_MAX + 4];
+    char label[200];
+    struct Editor_DocHandle handle;
+    size_t length;
+    int line = 1;
+    int ok;
+
+    snprintf(key, sizeof(key), "rs2:%s", plan->rel);
+    if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) || !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle)
+        || !handle.text )
+        return 0;
+    length = Editor_ScriptTemplate(trigger, name, body, sizeof(body));
+    if( length == 0 )
+        return 0;
+    /* A blank line between it and what is there. */
+    snprintf(text, sizeof(text), "%s%s",
+        handle.text->length == 0                                     ? ""
+        : handle.text->text[handle.text->length - 1] == '\n' ? "\n"
+                                                                     : "\n\n",
+        body);
+    for( size_t i = 0; i < handle.text->length; i++ )
+        line += handle.text->text[i] == '\n';
+    line += text[0] == '\n';
+    snprintf(label, sizeof(label), "Add trigger [%s,%s] to %s", trigger, name, plan->rel);
+    g_links_sent = 0;
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryLabel(ui->editor, label);
+    ok = links_append_doc(ui, key, text, strlen(text));
+    Editor_StrokeEnd(ui->editor);
+    if( !ok && g_links_sent > 0 )
+        (void)Editor_Undo(ui->editor); /* all or nothing, as Make copy */
+    return ok ? line : 0;
+}
+
+/** 1 when TEXT document `key` is in the mirror; 0 while it is on its way
+ *  (the action that asked runs again when it arrives) or cannot be opened.
+ *  Every document an edit touches is asked for FIRST, all of them, so the
+ *  edit is all or nothing: a first Make copy after start found the copy's
+ *  document in and script.packsources still on its way, appended the copy, left
+ *  the arrow out, and its re-run appended the copy a second time (a file
+ *  twice the size; 2026-12-13). */
+static int
+links_doc_ready(
+    struct EditorUi* ui,
+    const char* key)
+{
+    return edp_ensure_doc(ui, EDITOR_DOC_TEXT, key);
+}
+
+/** Make this world's own file: the other file's bytes to the new file's
+ *  document, one stroke, one undo step. Saving it makes the file, and that
+ *  save puts its line in the world's pack/<world>/script.packsources in place
+ *  of the other file's, with the version note above it (the server noted the
+ *  plan: MAKE_COPY, editor_host.h Editor_HostLocalVersionOf). -1 (nothing
+ *  edited) while the document is on its way. */
+static int
+links_write_copy(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const struct ToriRSMapEdCopyPlan* plan,
+    const char* bytes,
+    size_t length)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    char label[300];
+    int ok;
+
+    /* The official file's bytes came with the server's answer: this window
+     * reads no content tree. */
+    if( !bytes )
+        return 0;
+    if( !Editor_WorldFileDocKey(plan->copy) )
+        return 0;
+    snprintf(key, sizeof(key), "rs2:%s", plan->copy);
+    if( !links_doc_ready(ui, key) )
+        return -1;
+    snprintf(label, sizeof(label), "Make %s's own file of %s", self->links_world, plan->official);
+    g_links_sent = 0;
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryLabel(ui->editor, label);
+    ok = links_append_doc(ui, key, bytes, length);
+    Editor_StrokeEnd(ui->editor);
+    if( !ok && g_links_sent > 0 )
+    {
+        /* The server refused a part (the link went, or it is minutes
+         * behind): what it took of this stroke is taken back whole. */
+        (void)Editor_Undo(ui->editor);
+    }
+    return ok;
+}
+
+/** The rest of a link action once the server answered `answer`: the rows to
+ *  the panel, then the opening or the writing `req` asked for. 1 when it did
+ *  (or with dry_run would) do it. */
+static int
+links_finish(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const struct Editor_LinksRequest* req,
+    const struct ToriRSMapEdLinksAnswer* answer,
+    struct Editor_LinksResult* out)
+{
+    char why[512];
+    const char* trigger;
+    int n = 0;
+
+    memset(out, 0, sizeof(*out));
+    out->rows = self->links_rows;
+    if( answer->status != EDITOR_HOST_OK )
+    {
+        snprintf(out->status, sizeof(out->status), "Links refused: %s",
+            answer->status == EDITOR_HOST_REFUSED ? answer->why : "the editor server did not answer");
+        return 0;
+    }
+    snprintf(self->links_world, sizeof(self->links_world), "%s", answer->world);
+    snprintf(out->world, sizeof(out->world), "%s", self->links_world);
+    trigger = req->trigger && req->trigger[0] ? req->trigger : links_default_trigger(req->type);
+    n = answer->count < LINKS_ROWS_MAX ? answer->count : LINKS_ROWS_MAX;
+    memcpy(self->links_rows, answer->rows, (size_t)n * sizeof(*self->links_rows));
+    (void)trigger;
+
+    if( req->action == EDITOR_LINKS_WHAT_IS_HERE || (req->action == EDITOR_LINKS_LIST && !req->name[0]) )
+    {
+        self->links_count = n;
+        out->count = n;
+        snprintf(out->status, sizeof(out->status),
+            "What is here at %d,%d,%d in %s: %d row%s. Coordinates computed at run time (movecoord, inzone boxes) "
+            "cannot be found",
+            req->x, req->z, req->level, out->world, n, n == 1 ? "" : "s");
+        if( !req->dry_run && req->action != EDITOR_LINKS_LIST )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "Here %d,%d,%d: run-time coords not found", req->x, req->z, req->level);
+            links_show(ui, self, caption);
+            triggers_say(ui, self, out->status);
+        }
+        out->ok = 1;
+        return 1;
+    }
+    self->links_count = n;
+    out->count = n;
+
+    if( req->action == EDITOR_LINKS_LIST )
+    {
+        snprintf(out->status, sizeof(out->status), "%s %s in %s: %d handler row%s", req->type, req->name, out->world, n,
+            n == 1 ? "" : "s");
+        out->ok = 1;
+        return 1;
+    }
+
+    if( req->action == EDITOR_LINKS_ADD_TRIGGER )
+    {
+        out->rule = answer->rule;
+        out->plan = answer->plan;
+        snprintf(out->target, sizeof(out->target), "%s", out->plan.rel);
+        if( out->rule == 0 || out->rule == 4 )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger %s: %s", out->plan.header, out->plan.note);
+            if( !req->dry_run && out->plan.copy_of[0] )
+                (void)links_open(ui, self, out->plan.copy_of, out->plan.copy_line, 0, out->command,
+                    sizeof(out->command), why, sizeof(why));
+            return 0;
+        }
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger %s would go into %s (rule %d: %s)",
+                out->plan.header, out->plan.rel, out->rule, out->plan.note);
+            out->ok = 1;
+            return 1;
+        }
+        if( ui->tools.stroke_open )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger: finish the stroke in progress first");
+            return 0;
+        }
+        out->target_line = links_write_trigger(ui, &out->plan, trigger, req->name[0] ? req->name : req->quest);
+        if( out->target_line == 0 )
+        {
+            snprintf(out->status, sizeof(out->status), "Add trigger refused: the editor server did not take %s",
+                out->plan.rel);
+            return 0;
+        }
+        self->dirty = 1;
+        (void)links_open(ui, self, out->plan.rel, out->target_line, 0, out->command, sizeof(out->command), why,
+            sizeof(why));
+        snprintf(out->status, sizeof(out->status), "Added %s to %s:%d (rule %d: %s)", out->plan.header, out->plan.rel,
+            out->target_line, out->rule, out->plan.note);
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+
+    if( req->action == EDITOR_LINKS_MAKE_COPY )
+    {
+        /* The server chose the official file (`file`, else the effective
+         * official handler's) and planned the copy. */
+        const char* official = answer->copy.official;
+        int const line = answer->copy_line > 0 ? answer->copy_line : 1;
+        out->copy = answer->copy;
+        snprintf(out->target, sizeof(out->target), "%s", out->copy.copy);
+        out->target_line = line;
+        if( out->copy.status == TORIRSMAPED_COPY_REFUSED )
+        {
+            snprintf(out->status, sizeof(out->status), "Make this world's own file refused: %s", out->copy.why);
+            return 0;
+        }
+        if( out->copy.status == TORIRSMAPED_COPY_ALREADY )
+        {
+            (void)links_open(ui, self, out->copy.copy, line, req->dry_run, out->command, sizeof(out->command), why,
+                sizeof(why));
+            snprintf(out->status, sizeof(out->status), "%s; %s it", out->copy.why, req->dry_run ? "would open" : "opened");
+            out->ok = 1;
+            return 1;
+        }
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status),
+                "Would make %s, %s's own file made from %s, named in pack/%s/script.packsources in place of it", out->copy.copy,
+                out->world, official, out->world);
+            out->ok = 1;
+            return 1;
+        }
+        if( ui->tools.stroke_open )
+        {
+            snprintf(out->status, sizeof(out->status), "Make this world's own file: finish the stroke in progress first");
+            return 0;
+        }
+        {
+            int const wrote = links_write_copy(ui, self, &out->copy, answer->official_text, answer->official_length);
+            if( wrote < 0 )
+            {
+                /* Nothing edited: it runs again when its documents are in
+                 * (edp_ensure_doc remembered it; an agent verb is asked
+                 * again). */
+                snprintf(out->status, sizeof(out->status), "Make this world's own file: opening its documents; it runs "
+                                                           "when they are in");
+                return 0;
+            }
+            if( wrote == 0 )
+            {
+                snprintf(out->status, sizeof(out->status), "Make this world's own file refused: the editor server did "
+                                                           "not take the edit (nothing was kept)");
+                return 0;
+            }
+        }
+        /* Opening the copy saves it (the user's editor reads the disk); the
+         * save puts its line in the world's list in place of the official
+         * file's. (The web opens the server's own document in its Script
+         * panel and saves nothing.) */
+        (void)links_open(ui, self, out->copy.copy, line, 0, out->command, sizeof(out->command), why, sizeof(why));
+        snprintf(out->status, sizeof(out->status), "Made %s (%s)", out->copy.copy,
+#if defined(__EMSCRIPTEN__)
+            "unsaved: Save writes it, and its line in place of the other file's in the world's script.packsources"
+#else
+            "saved, and named in the world's script.packsources in place of the other file: your editor opens it"
+#endif
+        );
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+
+    /* Open trigger / Open config / Open spawn row: one row opens, several
+     * are a picker (the panel's Links list, effective first). */
+    {
+        int pick = req->row >= 0 && req->row < n ? req->row : -1;
+        int effective = 0;
+        const char* what = req->action == EDITOR_LINKS_OPEN_CONFIG  ? "config entr"
+                           : req->action == EDITOR_LINKS_OPEN_SPAWN ? "spawn row"
+                                                                    : "handler";
+        int narrow = 0;
+        int narrow_at = -1;
+        for( int i = 0; i < n; i++ )
+        {
+            effective += self->links_rows[i].effective;
+            /* The handlers this entity has of its own (by name or by its
+             * category); the global ones every npc shares (combat) only
+             * decide when there are none. */
+            if( self->links_rows[i].effective && self->links_rows[i].tier < TORIRSMAPED_LINK_GLOBAL )
+            {
+                narrow++;
+                if( narrow_at < 0 )
+                    narrow_at = i;
+            }
+        }
+        if( pick < 0 && req->action == EDITOR_LINKS_OPEN_TRIGGER && narrow == 1 )
+            pick = narrow_at;
+        if( n == 0 )
+        {
+            snprintf(out->status, sizeof(out->status), "%s %s: no %s%s in what %s builds", req->type, req->name, what,
+                req->action == EDITOR_LINKS_OPEN_CONFIG ? "y" : "", out->world);
+            return 0;
+        }
+        if( pick < 0 && (n == 1 || req->action != EDITOR_LINKS_OPEN_TRIGGER || effective == 1) )
+            pick = 0;
+        if( pick < 0 || req->dry_run )
+        {
+            /* The command for the first row, without starting it. */
+            (void)links_open(ui, self, self->links_rows[pick < 0 ? 0 : pick].rel,
+                self->links_rows[pick < 0 ? 0 : pick].line, 1, out->command, sizeof(out->command), why, sizeof(why));
+        }
+        if( pick < 0 )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "%s %s: pick a %s", req->type, req->name, what);
+            links_show(ui, self, caption);
+            snprintf(out->status, sizeof(out->status), "%s %s: %d %ss (%d effective): pick one in Triggers > Links",
+                req->type, req->name, n, what, effective);
+            if( !req->dry_run )
+                triggers_say(ui, self, out->status);
+            out->ok = 1;
+            return 1;
+        }
+        snprintf(out->target, sizeof(out->target), "%s", self->links_rows[pick].rel);
+        out->target_line = self->links_rows[pick].line;
+        if( req->dry_run )
+        {
+            snprintf(out->status, sizeof(out->status), "Would open %s at %s:%d (%s)", self->links_rows[pick].header,
+                out->target, out->target_line, self->links_rows[pick].note);
+            out->ok = 1;
+            return 1;
+        }
+        if( !links_open(ui, self, out->target, out->target_line, 0, out->command, sizeof(out->command), why,
+                sizeof(why)) )
+        {
+            snprintf(out->status, sizeof(out->status), "Open refused: %s", why);
+            triggers_say(ui, self, out->status);
+            return 0;
+        }
+        if( n > 1 )
+        {
+            char caption[TORIRS_CHROME_LABEL_MAX];
+            snprintf(caption, sizeof(caption), "%s %s: %d %ss", req->type, req->name, n, what);
+            links_show(ui, self, caption);
+        }
+        snprintf(out->status, sizeof(out->status), "Opened %s at %s:%d in %s", self->links_rows[pick].header,
+            out->target, out->target_line, Editor_HostLocalEditorWho(0));
+        triggers_say(ui, self, out->status);
+        out->ok = 1;
+        return 1;
+    }
+}
+
+int
+Editor_Links_Hotkey(
+    struct EditorUi* ui,
+    enum Editor_LinksAction action)
+{
+    struct Editor_LinksRequest req;
+    struct Editor_LinksResult* result;
+    char why[256];
+    int ok;
+
+    assert(ui);
+    if( !triggers_self(ui) )
+    {
+        Editor_UiStatus(ui, "Links: this window has no Triggers panel");
+        return 0;
+    }
+    memset(&req, 0, sizeof(req));
+    req.action = action;
+    req.row = -1;
+    if( action != EDITOR_LINKS_OPEN_QUEST && !Editor_Links_FromSelection(ui, &req, why, sizeof(why)) )
+    {
+        Editor_UiStatus(ui, "Links: %s", why);
+        return 0;
+    }
+    if( req.name[0] )
+        links_category(ui, req.type, req.name, req.category, sizeof(req.category));
+    result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
+    assert(result);
+    /* The answer, when it comes, finishes in the panel's tick and says what
+     * it did there. */
+    ok = Editor_Links_Start(ui, &req, action != EDITOR_LINKS_OPEN_QUEST, result);
+    Editor_UiStatus(ui, "%s", result->status);
+    ok = ok ? result->ok : 1;
+    ToriMem_Free(ToriMem_Editor(), result);
+    return ok;
+}
+
+/** The Links list's caption and rows, without bringing the panel up. */
+static void
+links_caption(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* what)
+{
+    ToriRSChrome_SetText(ui->chrome, self->label_links, what);
+    ToriRSChrome_VListSetCount(ui->chrome, self->list_links, self->links_count);
+}
+
+/** The selection still names what `req` was made from: its entity, and its
+ *  tile when it had one. */
+static int
+links_selection_same(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req)
+{
+    struct Editor_LinksRequest now;
+    char why[256];
+
+    memset(&now, 0, sizeof(now));
+    if( !Editor_Links_FromSelection(ui, &now, why, sizeof(why)) )
+        return 0;
+    if( strcmp(now.type, req->type) != 0 || strcmp(now.name, req->name) != 0 )
+        return 0;
+    if( req->has_tile && (!now.has_tile || now.x != req->x || now.z != req->z || now.level != req->level) )
+        return 0;
+    return 1;
+}
+
+/** Keep `out` as the finished (1) or dropped (-1) result of request `serial`
+ *  until Editor_Links_Take asks for it. */
+static void
+links_keep_done(
+    struct TriggersPanel* self,
+    uint32_t serial,
+    int state,
+    const struct Editor_LinksResult* out)
+{
+    *self->links_done = *out;
+    self->links_done->pending = 0;
+    self->links_done->serial = serial;
+    self->links_done_serial = serial;
+    self->links_done_state = state;
+}
+
+/** Forget the question in flight (a newer one takes its place). */
+static void
+links_drop_pending(
+    struct EditorUi* ui,
+    struct TriggersPanel* self,
+    const char* why)
+{
+    struct Editor_LinksResult* dropped;
+
+    if( self->links_answer_held )
+    {
+        /* An answer waiting for its write's documents: let it go. */
+        self->links_answer_held = 0;
+        ToriRSMapEd_LinksAnswerFree(self->links_answer);
+    }
+    else if( self->links_ticket == 0 )
+        return;
+    if( self->links_ticket != 0 )
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+    self->links_ticket = 0;
+    dropped = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*dropped));
+    assert(dropped);
+    snprintf(dropped->status, sizeof(dropped->status), "Links: %s", why);
+    links_keep_done(self, self->links_serial, -1, dropped);
+    ToriMem_Free(ToriMem_Editor(), dropped);
+}
+
+uint32_t
+Editor_Links_Ask(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req)
+{
+    struct ToriRSMapEdLinksQuery query;
+    struct ToriRSMapEdBuf payload;
+    uint32_t ticket;
+
+    assert(ui);
+    assert(req);
+    memset(&query, 0, sizeof(query));
+    query.op = links_op_for(req);
+    snprintf(query.type, sizeof(query.type), "%s", req->type);
+    snprintf(query.name, sizeof(query.name), "%s", req->name);
+    snprintf(query.category, sizeof(query.category), "%s", req->category);
+    snprintf(query.trigger, sizeof(query.trigger), "%s",
+        req->trigger && req->trigger[0] ? req->trigger : links_default_trigger(req->type));
+    snprintf(query.feature, sizeof(query.feature), "%s", req->feature ? req->feature : "");
+    snprintf(query.quest, sizeof(query.quest), "%s", req->quest ? req->quest : "");
+    snprintf(query.file, sizeof(query.file), "%s", req->file ? req->file : "");
+    query.x = req->x;
+    query.z = req->z;
+    query.level = req->level;
+    query.has_tile = req->has_tile;
+    memset(&payload, 0, sizeof(payload));
+    ToriRSMapEd_LinksQueryEncode(&payload, &query);
+    /* A question asked while the server builds its links (the first after
+     * start, or after an edit made them stale) is answered when the build
+     * is done: minutes on a big tree under load, and nothing else of this
+     * window's is answered meanwhile, so the link's minute from its last
+     * answer would call it lost while it is on its way. */
+    ticket = Editor_HostMapEdRequestBegin(&ui->editor->host, TORIRSMAPED_REQ_LINKS, ToriRSMapEd_BufPeek(&payload),
+        (uint32_t)ToriRSMapEd_BufAvailable(&payload), LINKS_ANSWER_TIMEOUT_MS);
+    ToriRSMapEd_BufFree(&payload);
+    return ticket;
+}
+
+int
+Editor_Links_AskTake(
+    struct EditorUi* ui,
+    uint32_t ticket,
+    const struct Editor_LinksRequest* req,
+    struct ToriRSMapEdLinksAnswer* out)
+{
+    const uint8_t* body = NULL;
+    uint32_t length = 0;
+    enum EditorHost_RequestState state;
+
+    assert(ui);
+    assert(req);
+    assert(out);
+    state = Editor_HostMapEdRequestPoll(&ui->editor->host, ticket, &body, &length);
+    if( state == EDITOR_HOST_REQUEST_PENDING )
+        return 0;
+    if( !ToriRSMapEd_LinksAnswerDecode(links_op_for(req), state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length, out) )
+    {
+        out->status = EDITOR_HOST_IO_ERROR;
+        out->count = 0;
+    }
+    Editor_HostMapEdRequestRelease(&ui->editor->host, ticket);
+    return 1;
+}
+
+/** Files changed outside the editor: the rows the Links list shows are asked
+ *  again (the same question, nothing opened or written) on a ticket of their
+ *  own, so a link action or an agent verb waiting on the panel's question is
+ *  never displaced; a link action made meanwhile wins and the answer is let
+ *  go. */
+static void
+links_outside_follow(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    if( self->links_outside_serial != ui->outside.serial )
+    {
+        self->links_outside_serial = ui->outside.serial;
+        if( self->links_count > 0 && self->links_req.action != EDITOR_LINKS_ADD_TRIGGER
+            && self->links_req.action != EDITOR_LINKS_MAKE_COPY && self->links_req.action != EDITOR_LINKS_OPEN_QUEST )
+        {
+            if( self->links_refresh_ticket != 0 )
+                Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_refresh_ticket);
+            self->links_refresh_ticket = Editor_Links_Ask(ui, &self->links_req);
+            self->links_refresh_serial = self->links_serial;
+        }
+    }
+    if( self->links_refresh_ticket == 0 )
+        return;
+    {
+        struct ToriRSMapEdLinksAnswer* answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*answer));
+        assert(answer);
+        if( Editor_Links_AskTake(ui, self->links_refresh_ticket, &self->links_req, answer) )
+        {
+            self->links_refresh_ticket = 0;
+            if( answer->status == EDITOR_HOST_OK && self->links_refresh_serial == self->links_serial
+                && self->links_ticket == 0 && !self->links_answer_held )
+            {
+                int const n = answer->count < LINKS_ROWS_MAX ? answer->count : LINKS_ROWS_MAX;
+                memcpy(self->links_rows, answer->rows, (size_t)n * sizeof(*self->links_rows));
+                self->links_count = n;
+                ToriRSChrome_VListSetCount(ui->chrome, self->list_links, n);
+                Editor_UiLog(ui, "editor: links: %s%s%s asked again after an edit outside the editor: %d row%s",
+                    self->links_req.type, self->links_req.name[0] ? ":" : "", self->links_req.name, n,
+                    n == 1 ? "" : "s");
+            }
+        }
+        ToriRSMapEd_LinksAnswerFree(answer);
+        ToriMem_Free(ToriMem_Editor(), answer);
+    }
+}
+
+int
+Editor_Links_Start(
+    struct EditorUi* ui,
+    const struct Editor_LinksRequest* req,
+    int from_selection,
+    struct Editor_LinksResult* out)
+{
+    struct TriggersPanel* self;
+    char why[512];
+
+    assert(ui);
+    assert(req);
+    assert(out);
+    self = triggers_self(ui);
+    assert(self);
+    memset(out, 0, sizeof(*out));
+    out->rows = self->links_rows;
+    links_drop_pending(ui, self, "a newer link action took this one's place");
+    self->links_serial++;
+    out->serial = self->links_serial;
+
+    if( req->action == EDITOR_LINKS_OPEN_QUEST )
+    {
+        /* The active quest's script: its path is the panel's to say, nothing
+         * to look up. */
+        char content_rel[EDITOR_SCRIPT_PATH_MAX];
+        char quest_world[EDITOR_HOST_SERVER_ROOT_MAX];
+        if( !self->quest[0] || !triggers_quest_world(self, quest_world) )
+        {
+            snprintf(out->status, sizeof(out->status),
+                "Open quest: no quest is active (New quest, or Show: File on a quest's folder)");
+            return 1;
+        }
+        Editor_QuestFilePath(self->quest, triggers_quest_world(self, quest_world), EDITOR_SNIPPET_FILE_SCRIPT,
+            content_rel, sizeof(content_rel));
+        snprintf(out->target, sizeof(out->target), "%s", content_rel);
+        out->target_line = 1;
+        if( !links_open(ui, self, content_rel, 1, req->dry_run, out->command, sizeof(out->command), why, sizeof(why)) )
+        {
+            snprintf(out->status, sizeof(out->status), "Open quest refused: %s", why);
+            return 1;
+        }
+        snprintf(out->status, sizeof(out->status), "%s quest %s: %s", req->dry_run ? "Would open" : "Opened",
+            self->quest, content_rel);
+        out->ok = 1;
+        return 1;
+    }
+    if( links_op_for(req) == TORIRSMAPED_LINKS_OP_TILE && !req->has_tile )
+    {
+        snprintf(out->status, sizeof(out->status), "What is here: select or hover a tile first");
+        return 1;
+    }
+    if( !req->name[0] && req->action != EDITOR_LINKS_ADD_TRIGGER && req->action != EDITOR_LINKS_MAKE_COPY
+        && links_op_for(req) != TORIRSMAPED_LINKS_OP_TILE )
+    {
+        snprintf(out->status, sizeof(out->status), "Links: select a loc, npc or obj first (or name one)");
+        return 1;
+    }
+    if( !(Editor_HostMapEdCapabilities(&ui->editor->host) & TORIRSMAPED_CAP_LINKS) )
+    {
+        /* The lookups read the content tree, which is the server's: an older
+         * server that cannot answer them leaves nothing to look in here. */
+        snprintf(out->status, sizeof(out->status),
+            "Links refused: the editor server is older than this window and cannot answer links (restart it "
+            "from this build)");
+        return 1;
+    }
+
+    self->links_ticket = Editor_Links_Ask(ui, req);
+
+    /* The request, with its strings the panel's own: the caller's go away. */
+    self->links_req = *req;
+    snprintf(self->links_trigger, sizeof(self->links_trigger), "%s", req->trigger ? req->trigger : "");
+    snprintf(self->links_feature, sizeof(self->links_feature), "%s", req->feature ? req->feature : "");
+    snprintf(self->links_quest, sizeof(self->links_quest), "%s", req->quest ? req->quest : "");
+    snprintf(self->links_file, sizeof(self->links_file), "%s", req->file ? req->file : "");
+    self->links_req.trigger = req->trigger ? self->links_trigger : NULL;
+    self->links_req.feature = req->feature ? self->links_feature : NULL;
+    self->links_req.quest = req->quest ? self->links_quest : NULL;
+    self->links_req.file = req->file ? self->links_file : NULL;
+    self->links_from_selection = from_selection;
+    self->links_done_state = 0;
+
+    if( !req->dry_run && req->action != EDITOR_LINKS_LIST )
+    {
+        self->links_count = 0;
+        links_caption(ui, self, "asking the server...");
+    }
+    out->pending = 1;
+    snprintf(out->status, sizeof(out->status), "Links: asking the editor server...");
+    return 0;
+}
+
+/** 1 when every document the held answer's write will edit is in the
+ *  mirror (each asked for without waiting); 1 too for an answer that writes
+ *  nothing. */
+static int
+links_write_docs_ready(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+    int ready = 1;
+
+    if( self->links_req.dry_run )
+        return 1;
+    if( self->links_req.action == EDITOR_LINKS_ADD_TRIGGER && self->links_answer->plan.rel[0] )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->plan.rel);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+    }
+    if( self->links_req.action == EDITOR_LINKS_MAKE_COPY && self->links_answer->copy.status != TORIRSMAPED_COPY_REFUSED
+        && self->links_answer->copy.status != TORIRSMAPED_COPY_ALREADY && self->links_answer->copy.copy[0] )
+    {
+        snprintf(key, sizeof(key), "rs2:%s", self->links_answer->copy.copy);
+        ready &= Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) != 0;
+    }
+    return ready;
+}
+
+/** Once a frame: the answer to the question in flight, finished here --
+ *  unless the selection it was made from has changed since, when it is
+ *  dropped rather than opening what is no longer selected. */
+static void
+links_poll(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    const uint8_t* body = NULL;
+    uint32_t length = 0;
+    enum EditorHost_RequestState state;
+    struct Editor_LinksResult* result;
+    uint32_t op;
+
+    if( self->links_ticket == 0 && !self->links_answer_held )
+        return;
+    if( self->links_ticket != 0 )
+    {
+        state = Editor_HostMapEdRequestPoll(&ui->editor->host, self->links_ticket, &body, &length);
+        if( state == EDITOR_HOST_REQUEST_PENDING )
+            return;
+        op = links_op_for(&self->links_req);
+        (void)ToriRSMapEd_LinksAnswerDecode(op, state == EDITOR_HOST_REQUEST_DONE ? body : NULL, length,
+            self->links_answer);
+        Editor_HostMapEdRequestRelease(&ui->editor->host, self->links_ticket);
+        self->links_ticket = 0;
+        self->links_answer_held = 1;
+    }
+    /* A write (Add trigger, Make this world's copy) needs its documents in
+     * the mirror before its first edit: asked without waiting, and the write
+     * waits here, frame by frame, until they are in -- never a refusal for
+     * timing, never half a write. */
+    if( !links_write_docs_ready(ui, self) )
+        return;
+    self->links_answer_held = 0;
+    result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
+    assert(result);
+    if( self->links_from_selection && !links_selection_same(ui, &self->links_req) )
+    {
+        snprintf(result->status, sizeof(result->status),
+            "Links: the answer for %s%s%s came after the selection changed; dropped", self->links_req.type,
+            self->links_req.name[0] ? ":" : "", self->links_req.name[0] ? self->links_req.name : "the tile");
+        Editor_UiStatus(ui, "%s", result->status);
+        links_caption(ui, self, "dropped: the selection changed");
+        links_keep_done(self, self->links_serial, -1, result);
+    }
+    else
+    {
+        /* A caption for the rows first; a picker or What is here replaces it
+         * with its own and brings the panel up. */
+        if( !self->links_req.dry_run && self->links_req.action != EDITOR_LINKS_LIST )
+            links_caption(ui, self, self->links_req.name[0] ? self->links_req.name : "Links");
+        (void)links_finish(ui, self, &self->links_req, self->links_answer, result);
+        if( !self->links_req.dry_run && self->links_req.action != EDITOR_LINKS_LIST )
+        {
+            /* What the hotkey or button did, now that it is done. */
+            ToriRSChrome_VListSetCount(ui->chrome, self->list_links, self->links_count);
+            Editor_UiStatus(ui, "%s", result->status);
+        }
+        links_keep_done(self, self->links_serial, 1, result);
+    }
+    ToriRSMapEd_LinksAnswerFree(self->links_answer);
+    ToriMem_Free(ToriMem_Editor(), result);
+}
+
+int
+Editor_Links_Take(
+    struct EditorUi* ui,
+    uint32_t serial,
+    struct Editor_LinksResult* out)
+{
+    struct TriggersPanel* self;
+
+    assert(ui);
+    assert(out);
+    self = triggers_self(ui);
+    assert(self);
+    links_poll(ui, self);
+    if( self->links_done_serial != serial || self->links_done_state == 0 )
+    {
+        if( serial == self->links_serial && (self->links_ticket != 0 || self->links_answer_held) )
+            return 0;
+        if( self->links_done_serial != serial )
+        {
+            memset(out, 0, sizeof(*out));
+            snprintf(out->status, sizeof(out->status), "Links: a newer link action took this one's place");
+            return -1;
+        }
+        return 0;
+    }
+    *out = *self->links_done;
+    out->rows = self->links_rows;
+    return self->links_done_state;
+}
+
+void
+Editor_Links_Category(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    assert(ui);
+    assert(type);
+    assert(name);
+    assert(out);
+    links_category(ui, type, name, out, out_size);
+}
+
+/* ---- the external editor ----------------------------------------------------------- */
+
+/** "External editor: <where the template comes from>" under the template. */
+static void
+links_editor_note(
+    struct EditorUi* ui,
+    struct TriggersPanel* self)
+{
+    char tmpl[EDITOR_PREFS_COMMAND_MAX];
+    char const source = Editor_HostLocalOpenTemplateSource(tmpl, sizeof(tmpl));
+
+    ToriRSChrome_SetText(ui->chrome, self->label_editor,
+        source == 'e'   ? "TORIRS_EDITOR_OPEN_CMD is set: it is used"
+        : source == 'p' ? "Your template is used (editor_prefs.ini)"
+                        : "Built-in default: VS Code if found");
+}
+
+int
+Editor_Links_SetEditor(
+    struct EditorUi* ui,
+    const char* preset,
+    const char* command)
+{
+    struct TriggersPanel* self;
+    int index = -1;
+
+    assert(ui);
+    self = triggers_self(ui);
+    assert(self);
+    if( preset && preset[0] )
+    {
+        index = Editor_OpenPresetIndex(preset);
+        if( index < 0 )
+            return 0;
+        if( Editor_OpenPresets()[index].tmpl && (!command || !command[0]) )
+            command = Editor_OpenPresets()[index].tmpl;
+    }
+    if( command && strlen(command) >= sizeof(ui->prefs.editor_command) )
+        return 0;
+    snprintf(ui->prefs.editor_preset, sizeof(ui->prefs.editor_preset), "%s",
+        index >= 0 ? Editor_OpenPresets()[index].id : "custom");
+    snprintf(ui->prefs.editor_command, sizeof(ui->prefs.editor_command), "%s", command ? command : "");
+    ui->prefs_serial++;
+    Editor_HostLocalSetOpenTemplate(ui->prefs.editor_command);
+    ToriRSChrome_SetText(ui->chrome, self->input_editor_cmd, ui->prefs.editor_command);
+    ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_editor,
+        index >= 0 ? index : EDITOR_OPEN_PRESET_COUNT - 1);
+    links_editor_note(ui, self);
+    Editor_UiLog(ui, "editor: external editor: %s", ui->prefs.editor_command[0] ? ui->prefs.editor_command
+                                                                                 : "(the built-in default)");
+    return 1;
+}
+
+int
+Editor_Links_TestEditor(
+    struct EditorUi* ui,
+    int dry_run,
+    char* out_command,
+    size_t out_size)
+{
+    struct TriggersPanel* self;
+    char why[300];
+    int ok;
+
+    assert(ui);
+    assert(out_command);
+    self = triggers_self(ui);
+    assert(self);
+    /* The content repository's README at line 1: a file every checkout
+     * has, beside the content root, read only. */
+    {
+        char joined[TRIGGERS_PATH_MAX + 32];
+        char path[TRIGGERS_PATH_MAX + 64];
+        enum EditorHost_Status status;
+        struct stat info;
+        /* Beside the content root in a checkout; a tree that is not a
+         * checkout has its meta.ini (every tree has one) stand in. */
+        snprintf(joined, sizeof(joined), "%s/../README.md", self->content_root);
+        if( stat(joined, &info) != 0 )
+            snprintf(joined, sizeof(joined), "%s/meta.ini", self->content_root);
+        triggers_native_path(joined, path, sizeof(path));
+        status = self->content_root[0] ? Editor_HostLocalOpenAt(NULL, path, 1, 1, dry_run, out_command, out_size)
+                                        : EDITOR_HOST_REFUSED;
+        ok = status == EDITOR_HOST_OK;
+        snprintf(why, sizeof(why), "%s", self->content_root[0] ? "the editor did not start" : "no content folder");
+    }
+    if( ok )
+        Editor_UiStatus(ui, "Test %s: %s",
+            dry_run                            ? "(dry run)"
+            : Editor_HostLocalLaunchHeld('e') ? "held (an agent session starts nothing until external_editor arms it)"
+                                               : "ran",
+            out_command);
+    else
+        Editor_UiStatus(ui, "Test refused: %s", why);
+    return ok;
+}
+
 static void
 triggers_hints(
     struct EditorUi* ui,
@@ -2863,10 +4253,16 @@ triggers_fill(
             }
             ToriRSChrome_VListSetRow(ui->chrome, self->list_rows, r, row);
         }
+    if( self->links_count > 0 && ToriRSChrome_VListWindow(ui->chrome, self->list_links, &first, &shown) )
+        for( int r = first; r < first + shown && r < self->links_count; r++ )
+        {
+            links_row_text(&self->links_rows[r], row, sizeof(row));
+            ToriRSChrome_VListSetRow(ui->chrome, self->list_links, r, row);
+        }
     if( self->check_valid && ToriRSChrome_VListWindow(ui->chrome, self->list_diags, &first, &shown) )
         for( int r = first; r < first + shown && r < self->check->diag_count; r++ )
         {
-            /* "hans.rs2:19: message   areas/lumbridge/scripts": the file name,
+            /* "hans.rs2:19: message   scripts/areas/area_lumbridge/osrs243": the file name,
              * line and message first, as the trigger rows. */
             const struct Builder_SscDiag* diag = &self->check->diags[r];
             const char* slash = strrchr(diag->file, '/');
@@ -2992,9 +4388,31 @@ triggers_tick(
 
     triggers_env(ui, self);
     triggers_watch_check(ui, self);
+    if( self->remote_pending && ui->editor && Editor_OpensPending(ui->editor) == 0
+        && ++self->remote_ticks % 8 == 0 )
+    {
+        /* What was asked through the server (scripts, folder listings) may
+         * be in: show it; a refresh that still finds some on its way sets
+         * this again. Every 8th frame: a listing answers in a round trip. */
+        self->remote_pending = 0;
+        (void)Editor_Triggers_Refresh(ui);
+    }
+    /* The prefs file is read after the panel is made: show what it holds. */
+    if( strcmp(self->editor_shown, ui->prefs.editor_command) != 0 )
+    {
+        int const index = ui->prefs.editor_preset[0] ? Editor_OpenPresetIndex(ui->prefs.editor_preset) : -1;
+        snprintf(self->editor_shown, sizeof(self->editor_shown), "%s", ui->prefs.editor_command);
+        ToriRSChrome_SetText(ui->chrome, self->input_editor_cmd, ui->prefs.editor_command);
+        if( index >= 0 )
+            ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_editor, index);
+        links_editor_note(ui, self);
+    }
     /* Hidden or not, so the keycaps and tips are right the frame it opens. */
     if( self->hint_serial != ui->hotkeys.serial )
         triggers_hints(ui, self);
+    /* A link hotkey's answer comes whether the panel is up or not. */
+    links_poll(ui, self);
+    links_outside_follow(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
     self->wanted = 1;
@@ -3017,9 +4435,15 @@ triggers_tick(
     {
         char edited[EDITOR_SCRIPT_PATH_MAX];
         const struct Editor_TextDoc* doc =
-            Editor_ScriptEditedPath(self->subject, edited, sizeof(edited)) ? triggers_doc(ui, edited) : NULL;
+            triggers_edited_path(self, self->subject, edited, sizeof(edited)) ? triggers_doc(ui, edited) : NULL;
         if( (doc != NULL) != self->edited_open || (doc && doc->revision != self->edited_revision) )
             self->dirty = 1;
+    }
+    /* A script changed outside the editor: the rows read again. */
+    if( self->rows_outside_serial != ui->outside.serial )
+    {
+        self->rows_outside_serial = ui->outside.serial;
+        self->dirty = 1;
     }
     if( self->dirty )
         triggers_rebuild(ui, self);
@@ -3112,6 +4536,62 @@ triggers_activate(
         }
         return 1;
     }
+    if( widget == self->list_links )
+    {
+        int const row = ToriRSChrome_VListSelected(ui->chrome, self->list_links);
+        char command[2048];
+        char why[300];
+        if( row >= 0 && row < self->links_count )
+        {
+            if( links_open(ui, self, self->links_rows[row].rel, self->links_rows[row].line, 0, command,
+                    sizeof(command), why, sizeof(why)) )
+            {
+                char text[EDITOR_UI_CONSOLE_LINE_MAX];
+                snprintf(text, sizeof(text), "Opened %s:%d in %s", self->links_rows[row].rel,
+                    self->links_rows[row].line, Editor_HostLocalEditorWho(0));
+                triggers_say(ui, self, text);
+            }
+            else
+            {
+                char text[EDITOR_UI_CONSOLE_LINE_MAX];
+                snprintf(text, sizeof(text), "Open refused: %s", why);
+                triggers_say(ui, self, text);
+            }
+        }
+        return 1;
+    }
+    if( widget == self->button_link_trigger || widget == self->button_link_add || widget == self->button_link_config
+        || widget == self->button_link_spawn || widget == self->button_link_here || widget == self->button_link_copy )
+    {
+        enum Editor_LinksAction const action =
+            widget == self->button_link_trigger  ? EDITOR_LINKS_OPEN_TRIGGER
+            : widget == self->button_link_add    ? EDITOR_LINKS_ADD_TRIGGER
+            : widget == self->button_link_config ? EDITOR_LINKS_OPEN_CONFIG
+            : widget == self->button_link_spawn  ? EDITOR_LINKS_OPEN_SPAWN
+            : widget == self->button_link_here   ? EDITOR_LINKS_WHAT_IS_HERE
+                                                 : EDITOR_LINKS_MAKE_COPY;
+        (void)Editor_Links_Hotkey(ui, action);
+        return 1;
+    }
+    if( widget == self->dropdown_editor )
+    {
+        int const choice = ToriRSChrome_DropdownSelected(ui->chrome, widget);
+        if( choice >= 0 && choice < EDITOR_OPEN_PRESET_COUNT )
+            (void)Editor_Links_SetEditor(ui, Editor_OpenPresets()[choice].id,
+                Editor_OpenPresets()[choice].tmpl ? NULL : ToriRSChrome_Text(ui->chrome, self->input_editor_cmd));
+        return 1;
+    }
+    if( widget == self->button_editor_apply || widget == self->input_editor_cmd )
+    {
+        (void)Editor_Links_SetEditor(ui, "custom", ToriRSChrome_Text(ui->chrome, self->input_editor_cmd));
+        return 1;
+    }
+    if( widget == self->button_editor_test )
+    {
+        char command[2048];
+        (void)Editor_Links_TestEditor(ui, 0, command, sizeof(command));
+        return 1;
+    }
     if( widget == self->button_new_quest || widget == self->input_quest )
     {
         (void)Editor_Triggers_NewQuest(ui, NULL);
@@ -3199,6 +4679,12 @@ triggers_destroy(
     (void)ui;
     ToriMem_Free(ToriMem_Editor(), self->check);
     ToriMem_Free(ToriMem_Editor(), self->check_stream);
+    /* A question still in flight is the host's to forget: the host closes
+     * with the session after the panels. */
+    ToriMem_Free(ToriMem_Editor(), self->links_rows);
+    ToriRSMapEd_LinksAnswerFree(self->links_answer);
+    ToriMem_Free(ToriMem_Editor(), self->links_answer);
+    ToriMem_Free(ToriMem_Editor(), self->links_done);
     ToriMem_Free(ToriMem_Editor(), self);
 }
 
@@ -3217,6 +4703,12 @@ Editor_Triggers_Register(struct EditorUi* ui)
     assert(self->check);
     self->check_stream = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*self->check_stream));
     assert(self->check_stream);
+    self->links_rows = ToriMem_Calloc(ToriMem_Editor(), LINKS_ROWS_MAX, sizeof(*self->links_rows));
+    assert(self->links_rows);
+    self->links_answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*self->links_answer));
+    assert(self->links_answer);
+    self->links_done = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*self->links_done));
+    assert(self->links_done);
     self->run_shown = -2;
     self->hint_serial = UINT32_MAX;
     self->follow_key = -1;
@@ -3231,7 +4723,7 @@ Editor_Triggers_Register(struct EditorUi* ui)
     self->input_subject = ToriRSChrome_TextInput(chrome, self->panel, "Subject", "");
     ToriRSChrome_SetTooltip(chrome, self->input_subject, "a loc, npc or obj name (Show: Name)");
     self->input_file = ToriRSChrome_TextInput(chrome, self->panel, "File", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_file, "under server/scripts (Show: File)");
+    ToriRSChrome_SetTooltip(chrome, self->input_file, "a path from the content root, scripts/... (Show: File)");
     /* Not "Show": the dropdown above is labelled that, and a control found by
      * its label (the agent API, a screen reader) must be the only one. */
     self->button_show = ToriRSChrome_Button(chrome, self->panel, "Show rows");
@@ -3251,7 +4743,7 @@ Editor_Triggers_Register(struct EditorUi* ui)
     self->button_copy_name = ToriRSChrome_Button(chrome, self->panel, "Copy name");
     ToriRSChrome_SetTooltip(chrome, self->button_copy_name, "the record's name as a script writes it");
     self->button_new_file = ToriRSChrome_Button(chrome, self->panel, "New script file");
-    ToriRSChrome_SetTooltip(chrome, self->button_new_file, "edited/<name>/scripts/<name>.rs2, opened in your editor");
+    ToriRSChrome_SetTooltip(chrome, self->button_new_file, "the record's own new script, opened in your editor");
     /* The file's buttons fill the row: at a caption's width "Show in
      * Explorer" was "Show in Expl..." in a panel 350 px wide. */
     ToriRSChrome_ButtonSetFill(chrome, self->button_open, 1);
@@ -3259,8 +4751,8 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_ButtonSetFill(chrome, self->button_copy_path, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_copy_name, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_new_file, 1);
-    /* A new quest's folder: named here, made through the documents (so it is
-     * the lane's), then handed to the user's editor. */
+    /* A new quest's folder: named here, made through the documents (the
+     * editor server writes it), then handed to the user's editor. */
     self->input_quest = ToriRSChrome_TextInput(chrome, self->panel, "Quest name", "");
     ToriRSChrome_SetTooltip(chrome, self->input_quest, "letters, digits, _ : thistle makes quests/quest_thistle");
     self->button_new_quest = ToriRSChrome_Button(chrome, self->panel, "New quest");
@@ -3301,6 +4793,47 @@ Editor_Triggers_Register(struct EditorUi* ui)
     ToriRSChrome_ButtonSetFill(chrome, self->button_check, 1);
     ToriRSChrome_ButtonSetFill(chrome, self->button_run, 1);
     triggers_hints(ui, self);
+    /* Links (design "Editor links and jump to definition"): the selection's
+     * handlers ranked as the engine resolves them, its config entry, spawn
+     * row, what is at its tile; a click on a row opens it at its line. */
+    ToriRSChrome_Separator(chrome, self->panel);
+    self->label_links = ToriRSChrome_Label(chrome, self->panel, "Links: pick a link action");
+    self->list_links = ToriRSChrome_VList(chrome, self->panel, "", TRIGGERS_ROWS, 0);
+    ToriRSChrome_SetTooltip(chrome, self->list_links, "> effective, shadowed after; Enter opens");
+    self->button_link_trigger = ToriRSChrome_Button(chrome, self->panel, "Open trigger");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_trigger, "the selection's handler, at its line");
+    self->button_link_add = ToriRSChrome_Button(chrome, self->panel, "Add trigger here");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_add, "a header where the world's rules put it");
+    self->button_link_config = ToriRSChrome_Button(chrome, self->panel, "Open config");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_config, "the selection's [name] block, best first");
+    self->button_link_spawn = ToriRSChrome_Button(chrome, self->panel, "Open spawn row");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_spawn, "the .spawn line that places the selection");
+    self->button_link_here = ToriRSChrome_Button(chrome, self->panel, "What is here");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_here, "zone triggers, literals, spawns at the tile");
+    self->button_link_copy = ToriRSChrome_Button(chrome, self->panel, "Make world's own file");
+    ToriRSChrome_SetTooltip(chrome, self->button_link_copy, "A file of this world's own, made from the handler's file");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_trigger, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_add, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_config, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_spawn, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_here, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_link_copy, 1);
+    /* External editor (Preferences): a preset or the user's own template. */
+    ToriRSChrome_Separator(chrome, self->panel);
+    for( int i = 0; i < EDITOR_OPEN_PRESET_COUNT; i++ )
+        self->editor_labels[i] = Editor_OpenPresets()[i].label;
+    self->dropdown_editor = ToriRSChrome_Dropdown(chrome, self->panel, "External editor", self->editor_labels,
+        EDITOR_OPEN_PRESET_COUNT, 0);
+    ToriRSChrome_SetTooltip(chrome, self->dropdown_editor, "what Open in editor starts");
+    self->input_editor_cmd = ToriRSChrome_TextInput(chrome, self->panel, "Command", "");
+    ToriRSChrome_SetTooltip(chrome, self->input_editor_cmd, "{path} {line} {col} {folder}; Enter keeps it");
+    self->button_editor_apply = ToriRSChrome_Button(chrome, self->panel, "Use command");
+    ToriRSChrome_SetTooltip(chrome, self->button_editor_apply, "save the command above in editor_prefs.ini");
+    self->button_editor_test = ToriRSChrome_Button(chrome, self->panel, "Test editor");
+    ToriRSChrome_SetTooltip(chrome, self->button_editor_test, "open the content README at line 1");
+    ToriRSChrome_ButtonSetFill(chrome, self->button_editor_apply, 1);
+    ToriRSChrome_ButtonSetFill(chrome, self->button_editor_test, 1);
+    self->label_editor = ToriRSChrome_Label(chrome, self->panel, "");
     self->list_diags = ToriRSChrome_VList(chrome, self->panel, "Problems", TRIGGERS_DIAG_ROWS, 0);
     self->button_open_diag = ToriRSChrome_Button(chrome, self->panel, "Open problem");
     ToriRSChrome_SetTooltip(chrome, self->button_open_diag, "the picked problem's file at its line, in your editor");

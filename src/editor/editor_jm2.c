@@ -200,6 +200,123 @@ banner_is_ours(
     return 0;
 }
 
+/* ---- comment lines ----------------------------------------------------------
+ *
+ * cachepack skips a line that is `//` after leading spaces, anywhere in a .jm2
+ * or .jl2 (cp_decode.c map_read). The editor reads the same files, so it skips
+ * them too -- and keeps them (Editor_SquareNote), because a save that dropped
+ * a file's header comment would be an edit nobody made. A note remembers where
+ * it stood: above the banner, above `trailing=`, above a tile's line (by the
+ * tile's emit order) or above a loc (by value), else at the end.
+ */
+
+/** Pending: a body note whose anchor is the next line still to come. */
+#define NOTE_PENDING (-3)
+
+static int
+line_is_comment(
+    const char* start,
+    const char* end)
+{
+    while( start < end && (*start == ' ' || *start == '\t') )
+        start++;
+    return end - start >= 2 && start[0] == '/' && start[1] == '/';
+}
+
+static void
+notes_drop(
+    struct Editor_Square* square,
+    int file)
+{
+    int kept = 0;
+    for( int i = 0; i < square->note_count; i++ )
+    {
+        if( square->notes[i].file == file )
+            ToriMem_Free(ToriMem_Editor(), square->notes[i].text);
+        else
+            square->notes[kept++] = square->notes[i];
+    }
+    square->note_count = kept;
+}
+
+static void
+note_add(
+    struct Editor_Square* square,
+    int file,
+    int order,
+    const char* start,
+    const char* end)
+{
+    struct Editor_SquareNote* note;
+    size_t const length = (size_t)(end - start);
+
+    if( square->note_count == square->note_capacity )
+    {
+        int const next = square->note_capacity ? square->note_capacity * 2 : 8;
+        square->notes = ToriMem_Realloc(ToriMem_Editor(), square->notes, (size_t)next * sizeof(*square->notes));
+        assert(square->notes);
+        square->note_capacity = next;
+    }
+    note = &square->notes[square->note_count++];
+    memset(note, 0, sizeof(*note));
+    note->file = file;
+    note->order = order;
+    note->text = ToriMem_Alloc(ToriMem_Editor(), length + 1);
+    assert(note->text);
+    memcpy(note->text, start, length);
+    note->text[length] = '\0';
+}
+
+/** Give the pending notes of `file` their place: `order`, or `anchor`. */
+static void
+notes_settle(
+    struct Editor_Square* square,
+    int file,
+    int order,
+    const struct Editor_Loc* anchor)
+{
+    for( int i = 0; i < square->note_count; i++ )
+    {
+        struct Editor_SquareNote* note = &square->notes[i];
+        if( note->file != file || note->order != NOTE_PENDING )
+            continue;
+        note->order = anchor ? 0 : order;
+        if( anchor )
+        {
+            note->has_anchor = 1;
+            note->anchor = *anchor;
+        }
+    }
+}
+
+static int
+locs_same(
+    const struct Editor_Loc* a,
+    const struct Editor_Loc* b)
+{
+    return a->loc_id == b->loc_id && a->shape == b->shape && a->rotation == b->rotation && a->level == b->level
+           && a->x == b->x && a->z == b->z;
+}
+
+/** Write the notes of `file` whose order is in [from, to], in file order. */
+static void
+emit_notes(
+    struct emit_cursor* cursor,
+    const struct Editor_Square* square,
+    int file,
+    int from,
+    int to)
+{
+    for( int i = 0; i < square->note_count; i++ )
+    {
+        const struct Editor_SquareNote* note = &square->notes[i];
+        if( note->file != file || note->has_anchor || note->order < from || note->order > to )
+            continue;
+        emit_str(cursor, note->text);
+        emit_char(cursor, '\n');
+    }
+}
+
 static int
 hex_nibble(char ch)
 {
@@ -382,6 +499,7 @@ Editor_Jm2Parse(
     square->trailing_size = 0;
     ToriMem_Free(ToriMem_Editor(), square->foreign);
     square->foreign = NULL;
+    notes_drop(square, 0);
 
     cursor.p = text;
     cursor.end = text + length;
@@ -404,6 +522,8 @@ Editor_Jm2Parse(
             keeping_foreign = !banner_is_ours(start, end);
             if( !keeping_foreign )
                 seen_header = 1;
+            else
+                notes_settle(square, 0, EDITOR_NOTE_END, NULL);
         }
 
         if( keeping_foreign )
@@ -426,6 +546,11 @@ Editor_Jm2Parse(
             continue;
         }
 
+        if( line_is_comment(start, end) )
+        {
+            note_add(square, 0, seen_header ? NOTE_PENDING : EDITOR_NOTE_BEFORE_BANNER, start, end);
+            continue;
+        }
         if( start == end )
             continue;
         if( line_is_banner(start, end) )
@@ -461,6 +586,7 @@ Editor_Jm2Parse(
                     square->trailing[i] = (uint8_t)((high << 4) | low);
                 }
             }
+            notes_settle(square, 0, EDITOR_NOTE_BEFORE_TRAILING, NULL);
             continue;
         }
 
@@ -470,6 +596,7 @@ Editor_Jm2Parse(
             return parse_fail(key_status, line_number);
         }
 
+        notes_settle(square, 0, (level * EDITOR_SQUARE_X + x) * EDITOR_SQUARE_Z + z, NULL);
         {
             struct Editor_Tile* tile = &square->tiles[Editor_TileIndex(x, z, level)];
             for( ;; )
@@ -492,6 +619,7 @@ Editor_Jm2Parse(
         return parse_fail(EDITOR_PARSE_BAD_HEADER, 0);
     }
 
+    notes_settle(square, 0, EDITOR_NOTE_END, NULL);
     square->foreign = foreign;
     square->loaded = 1;
     return parse_ok();
@@ -504,6 +632,7 @@ Editor_Jm2Emit(
     size_t out_capacity)
 {
     struct emit_cursor cursor;
+    int last_order = -1;
 
     assert(square);
     assert(out || out_capacity == 0);
@@ -512,7 +641,9 @@ Editor_Jm2Emit(
     cursor.capacity = out_capacity;
     cursor.written = 0;
 
+    emit_notes(&cursor, square, 0, EDITOR_NOTE_BEFORE_BANNER, EDITOR_NOTE_BEFORE_BANNER);
     emit_str(&cursor, "==== MAP ====\n");
+    emit_notes(&cursor, square, 0, EDITOR_NOTE_BEFORE_TRAILING, EDITOR_NOTE_BEFORE_TRAILING);
 
     if( square->trailing_size > 0 )
     {
@@ -536,10 +667,16 @@ Editor_Jm2Emit(
                 const struct Editor_Tile* tile = &square->tiles[Editor_TileIndex(x, z, level)];
                 int wrote_token = 0;
 
+                int const order = (level * EDITOR_SQUARE_X + x) * EDITOR_SQUARE_Z + z;
+
                 if( !tile->has_height && !tile->has_overlay && !tile->settings &&
                     !tile->underlay_id )
                     continue;
 
+                /* The notes that stood above this tile, or above one between
+                 * the last line written and this one (a tile since cleared). */
+                emit_notes(&cursor, square, 0, last_order + 1, order);
+                last_order = order;
                 emit_int(&cursor, level);
                 emit_char(&cursor, ' ');
                 emit_int(&cursor, x);
@@ -588,6 +725,8 @@ Editor_Jm2Emit(
         }
     }
 
+    emit_notes(&cursor, square, 0, last_order + 1, EDITOR_NOTE_END);
+
     if( square->foreign && square->foreign[0] )
     {
         emit_char(&cursor, '\n');
@@ -613,6 +752,7 @@ Editor_Jl2Parse(
     assert(text || length == 0);
 
     square->loc_count = 0;
+    notes_drop(square, 1);
 
     cursor.p = text;
     cursor.end = text + length;
@@ -634,6 +774,11 @@ Editor_Jl2Parse(
         if( line_is_banner(start, end) )
         {
             seen_header = 1;
+            continue;
+        }
+        if( line_is_comment(start, end) )
+        {
+            note_add(square, 1, seen_header ? NOTE_PENDING : EDITOR_NOTE_BEFORE_BANNER, start, end);
             continue;
         }
         if( start == end )
@@ -666,8 +811,10 @@ Editor_Jl2Parse(
         if( loc.shape > 22 || loc.rotation > 3 )
             return parse_fail(EDITOR_PARSE_BAD_TOKEN, line_number);
 
+        notes_settle(square, 1, 0, &loc);
         Editor_SquareLocAdd(square, &loc);
     }
+    notes_settle(square, 1, EDITOR_NOTE_END, NULL);
 
     if( !seen_header )
         return parse_fail(EDITOR_PARSE_BAD_HEADER, 0);
@@ -690,11 +837,23 @@ Editor_Jl2Emit(
     cursor.capacity = out_capacity;
     cursor.written = 0;
 
+    emit_notes(&cursor, square, 1, EDITOR_NOTE_BEFORE_BANNER, EDITOR_NOTE_BEFORE_BANNER);
     emit_str(&cursor, "==== LOC ====\n");
 
     for( int i = 0; i < square->loc_count; i++ )
     {
         const struct Editor_Loc* loc = &square->locs[i];
+
+        /* The notes that stood above this loc. */
+        for( int n = 0; n < square->note_count; n++ )
+        {
+            const struct Editor_SquareNote* note = &square->notes[n];
+            if( note->file == 1 && note->has_anchor && locs_same(&note->anchor, loc) )
+            {
+                emit_str(&cursor, note->text);
+                emit_char(&cursor, '\n');
+            }
+        }
 
         emit_int(&cursor, loc->level);
         emit_char(&cursor, ' ');
@@ -710,6 +869,20 @@ Editor_Jl2Emit(
             emit_char(&cursor, ' ');
             emit_int(&cursor, loc->rotation);
         }
+        emit_char(&cursor, '\n');
+    }
+    /* The end's notes, and those whose loc is gone: kept, not dropped. */
+    for( int n = 0; n < square->note_count; n++ )
+    {
+        const struct Editor_SquareNote* note = &square->notes[n];
+        int placed = 0;
+        if( note->file != 1 || note->order == EDITOR_NOTE_BEFORE_BANNER )
+            continue;
+        for( int i = 0; i < square->loc_count && note->has_anchor && !placed; i++ )
+            placed = locs_same(&note->anchor, &square->locs[i]);
+        if( placed )
+            continue;
+        emit_str(&cursor, note->text);
         emit_char(&cursor, '\n');
     }
 

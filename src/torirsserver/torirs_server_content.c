@@ -46,6 +46,7 @@
 
 #include <rscache.h>
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "rscache_valuetype.h"
 
 #include <ctype.h>
@@ -57,15 +58,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
 
-/* dirent's d_type is a BSD/Linux extension MinGW's dirent lacks, so classify by
- * path with stat() instead -- portable across the unix and win32 builds. */
-static int
-ToriRSServer_PathIsDir(const char* path)
-{
-    struct stat st;
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
-}
 
 
 /* ------------------------------------------------------------------ */
@@ -195,8 +189,8 @@ ToriRSServer_ContentSectionHeader(char* line)
  * There used to be two — `pack/` for what the cache's gameval table said and
  * `names/` for what a human wrote — and the reason was never that a namespace has
  * two name domains. It was that a pack *save* emitted nothing but `id=name` lines,
- * so any tool regenerating `configs/osrs243/all.varp.compack` deleted every comment in it and every
- * line it had not generated. `configs/osrs243/all.param.compack` lost all 58 of its header lines to
+ * so any tool regenerating `pack/osrs243/varp.pack` deleted every comment in it and every
+ * line it had not generated. `pack/osrs243/param.pack` lost all 58 of its header lines to
  * one `cachepack unpack`, and that header was the record of which param-id claims
  * had been checked against a cache and how.
  *
@@ -216,7 +210,7 @@ ToriRSServer_ContentSectionHeader(char* line)
  * Which makes an override a *rename*, not an addition, and worth spending only
  * where the cache's name is wrong for what the id now holds. No file in this
  * tree spends it: there is not one `// cache:` note left. There were eleven, all
- * in `configs/osrs243/all.varp.compack`, and none of them earned it — eight varps
+ * in `pack/osrs243/varp.pack`, and none of them earned it — eight varps
  * relabelled after a varbit they merely carry (`843=varp_weapon_category`,
  * `867=bank_tab_a`, …) plus three holding this server's scratch counters. Each
  * cost the cache's own spelling: `randomhitsound` and `prayer23` resolved to
@@ -229,11 +223,12 @@ struct PackEntry
     char* name;
     int id;
     /*
-     * 1 when this name came from `pack/<rev>/<ns>.alloc` rather than from the
-     * cache's own `configs/osrs243/all.<ns>.compack`.
+     * 1 when content named this record, not the cache: a bare (server-only)
+     * line of `pack/<world>/<ns>.pack`, or a pinned one the world's gameval
+     * table does not name (pack_load_table).
      *
-     * The two files are one namespace on purpose -- a lookup is one pass and a
-     * rename across them is caught like a duplicate inside one -- so nothing
+     * Both kinds of line are one namespace on purpose -- a lookup is one pass
+     * and a duplicate name is caught wherever it is -- so nothing
      * downstream could tell a MINTED record from a cache one afterwards. It
      * has to, in exactly one place: a `.obj` block for a record content
      * invented is the whole record and legitimately states the cache-side keys
@@ -485,12 +480,18 @@ static int g_wire_leaks;
  * gives them (rscache_nameids.h: every reader numbers them the same way).
  * A table that does not load is a content error.
  */
-/* The world a server cache was built for, when it has a folder of its own:
- * its stamp's pack revconfig ("pack_revconfig_torirs", or the stem) names
- * configs/<world>, a folder a `.revision` marks. "" for the tree itself and
- * for a labelled revision (pack/osrs243 has no such folder). */
+/* The world a server cache was built for: its stamp's pack revconfig
+ * ("pack_revconfig_torirs", or the stem), a world because this content has its
+ * pack/<world>/pack_revconfig_<world>.ini (the world's identity is its inis,
+ * never a marker file). "" for a boot from the content tree alone, whose world
+ * is the tree revision's (meta.ini [cache] rev_name, g_tables_dir). */
 static char g_boot_world[64];
-/* The boot's server cache names world tables this content lacks. */
+/* Where this boot's id tables are (docs/PACK_REVCONFIG.md, "One id table per
+ * world and type"): the server cache's world's own folder, pack/<world>/,
+ * whatever world it is (osrs243, osrs1, torirs); with no server cache, the
+ * tree revision's. One table per namespace, restating every name. */
+static char g_tables_dir[1100];
+/* The boot's server cache names a world this content has no folder of. */
 static int g_world_tables_refused;
 
 int
@@ -499,164 +500,142 @@ ToriRSServer_ContentWorldTablesRefused(void)
     return g_world_tables_refused;
 }
 
-/* 1 once a world table has been read this boot (the boot line says so then,
- * and only then: osrs1 is a revision folder with no tables of its own). */
-static int g_world_tables_read;
+int
+ToriRSServer_ServCacheWorld(
+    const struct ToriRSServerCache* cache,
+    char* out,
+    size_t cap)
+{
+    const char* stem;
+    const char* end;
+
+    assert(cache);
+    assert(out);
+    assert(cap > 0);
+    out[0] = '\0';
+    stem = cache->stamp.name;
+    if( strncmp(stem, "pack_revconfig_", 15) == 0 )
+        stem += 15;
+    end = strstr(stem, ".ini");
+    snprintf(out, cap, "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
+    return out[0] != '\0';
+}
 
 static void
 content_boot_world(
     const char* dir,
     const struct ToriRSServerCache* cache)
 {
-    const char* stem;
-    const char* end;
     char world[64];
     char marker[1200];
-    char pack_path[1200];
-    char pin_ref[160];
-    char own_ref[160];
-    char line[4096];
     struct stat st;
-    FILE* f;
-    int have_folder;
-    int named = 0;
 
     g_boot_world[0] = '\0';
     g_world_tables_refused = 0;
-    g_world_tables_read = 0;
-    /* null-sentinel: a boot from the content tree alone has no world */
+    g_tables_dir[0] = '\0';
+    /* null-sentinel: a boot from the content tree alone reads the tree
+     * revision's tables */
     if( !cache || !cache->stamp.name[0] )
-        return;
-    stem = cache->stamp.name;
-    if( strncmp(stem, "pack_revconfig_", 15) == 0 )
-        stem += 15;
-    end = strstr(stem, ".ini");
-    snprintf(world, sizeof(world), "%.*s", (int)(end ? (size_t)(end - stem) : strlen(stem)), stem);
-    if( !world[0] )
-        return;
-    snprintf(marker, sizeof(marker), "%s/configs/%s/.revision", dir, world);
-    have_folder = stat(marker, &st) == 0;
-
-    /* Which world the cache is, and which tables it needs, are the pack's to
-     * say, not the folder marker's: pack/<world>/2_configs.server.pack names
-     * them, as `../../configs/<world>/<ns>.names` (its pins) and as
-     * `tables/<world>.<ns>.server.names` (its own server-only names, from
-     * the same file). A pack that names none (osrs243, osrs1) boots without
-     * a world table. One that names some needs configs/<world> and every one
-     * of them, or the boot is refused, not run world-less: the server would
-     * name none of that world's records (thistle_pelt was held from every
-     * save that way). Real branches: the package is -DNDEBUG. */
-    snprintf(pack_path, sizeof(pack_path), "%s/pack/%s/2_configs.server.pack", dir, world);
-    f = fopen(pack_path, "rb");
-    if( !f )
     {
-        if( have_folder )
-        {
-            CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's tables "
-                          "cannot be checked\n",
-                cache->stamp.name, pack_path);
-            g_world_tables_refused = 1;
-        }
+        if( !RSCache_TreePackDir(dir, g_tables_dir, sizeof(g_tables_dir)) )
+            CONTENT_ERROR("%s/meta.ini names no [cache] rev_name, so the tree has no "
+                          "pack/<rev>/ to read its id tables from\n",
+                          dir);
         return;
     }
-    snprintf(pin_ref, sizeof(pin_ref), "configs/%s/", world);
-    snprintf(own_ref, sizeof(own_ref), "tables/%s.", world);
-    while( fgets(line, sizeof(line), f) )
+    if( !ToriRSServer_ServCacheWorld(cache, world, sizeof(world)) )
+        return;
+    /* The world's tables are its folder's: a cache built from a world this
+     * content has no folder of would name none of its records (thistle_pelt
+     * was held from every save that way), so the boot is refused, not run on
+     * another world's names. Real branches: the package is -DNDEBUG. */
+    snprintf(marker, sizeof(marker), "%s/pack/%s/pack_revconfig_%s.ini", dir, world, world);
+    if( stat(marker, &st) != 0 )
     {
-        for( char* at = line; at && *at; )
-        {
-            char ns[64];
-            char* pin = strstr(at, pin_ref);
-            char* own = strstr(at, own_ref);
-            char* hit = pin && (!own || pin < own) ? pin : own;
-            size_t n = 0;
-            char* from;
-
-            if( !hit )
-                break;
-            from = hit + (hit == pin ? strlen(pin_ref) : strlen(own_ref));
-            while( from[n] && from[n] != '.' && from[n] != ' ' && from[n] != '\n' && n + 1 < sizeof(ns) )
-            {
-                ns[n] = from[n];
-                n++;
-            }
-            ns[n] = '\0';
-            at = from + n;
-            /* Only a name table is one: `configs/<world>/<ns>.names` or
-             * `tables/<world>.<ns>.server.names`. A revision's folder
-             * also holds its records (`configs/osrs1/all.npc.compack`),
-             * which are not tables and name no `all.names`. */
-            if( n == 0 )
-                continue;
-            if( strncmp(from + n, hit == pin ? ".names" : ".server.names", hit == pin ? 6 : 13) != 0 )
-                continue;
-            if( named++ == 0 && !have_folder )
-            {
-                CONTENT_ERROR("the server cache was built from %s, whose %s names the world's own tables, and "
-                              "this content has no configs/%s (its .revision): the world would name none of its "
-                              "records\n",
-                    cache->stamp.name, pack_path, world);
-                g_world_tables_refused = 1;
-            }
-            if( !have_folder )
-                continue;
-            snprintf(marker, sizeof(marker), "%s/configs/%s/%s.names", dir, world, ns);
-            if( stat(marker, &st) != 0 && ++g_world_tables_refused )
-                CONTENT_ERROR("the server cache was built from %s with the world's own %s names, and this "
-                              "content has no configs/%s/%s.names: the world would name none of its %s "
-                              "records\n",
-                    cache->stamp.name, ns, world, ns, ns);
-        }
+        CONTENT_ERROR("the server cache was built from %s, and this content has no %s: the world's "
+                      "id tables are not here\n",
+            cache->stamp.name, marker);
+        g_world_tables_refused = 1;
+        return;
     }
-    fclose(f);
-    if( have_folder )
-        snprintf(g_boot_world, sizeof(g_boot_world), "%s", world);
+    snprintf(g_tables_dir, sizeof(g_tables_dir), "%s/pack/%s", dir, world);
+    snprintf(g_boot_world, sizeof(g_boot_world), "%s", world);
 }
 
+/* The world's id table of `name` (g_tables_dir/<name>.pack, rscache_nameids.h):
+ * every name with the id every reader gives it. A world with no table of a
+ * namespace has no names in it. */
 static int
-pack_load_names(
+pack_load_table(
     struct Pack* pack,
-    const char* content_root,
     const char* name)
 {
     struct RSCache_NameIds ids;
     char err[1600];
-    char world_table[1400];
+    char path[1400];
+    struct stat st;
     int loaded = 0;
-    int world = 0;
-    int ok;
 
-    /* The tree's names on a world's server cache are the world's too: its
-     * own table, configs/<world>/<ns>.names, read last by the one rule
-     * (RSCache_NameIdsLoadWorld), so thistle_pelt is a name on the torirs
-     * world as varbit_hw26_main is. Its rows' `world` is 1. */
-    if( g_boot_world[0] )
+    snprintf(path, sizeof(path), "%s/%s.pack", g_tables_dir, name);
+    if( !g_tables_dir[0] || stat(path, &st) != 0 )
     {
-        struct stat st;
-
-        snprintf(world_table, sizeof(world_table), "%s/configs/%s/%s.names", content_root, g_boot_world, name);
-        world = stat(world_table, &st) == 0;
+        g_server_only_base[pack - g_packs] = (int64_t)RSCache_ServerOnlyIdBase(-1);
+        g_server_only_set[pack - g_packs] = 1;
+        return 0;
     }
-    if( world && !g_world_tables_read++ )
-        fprintf(stderr, "torirsserver: the server cache is world %s's: its own names (configs/%s/*.names) "
-                        "are read with the tree's\n",
-            g_boot_world, g_boot_world);
-    if( world )
-        ok = RSCache_NameIdsLoadWorld(content_root, name, world_table, &ids, err, (int)sizeof(err));
-    else
-        ok = RSCache_NameIdsLoad(content_root, name, &ids, err, (int)sizeof(err));
-    if( !ok )
+    if( !RSCache_NameIdsLoadTable(path, name, &ids, err, (int)sizeof(err)) )
     {
         CONTENT_ERROR("%s\n", err);
         return 0;
     }
-    for( int r = 0; r < ids.count; r++ )
+    /* Minted: a record content named, not the cache. A bare (server-only)
+     * line always is; a pinned one is when the world states the cache's
+     * gameval table of the namespace (`gameval_<ns>.memberpack` in its
+     * [statements]) and that table names no record of the id. A world that
+     * states none (osrs1) has no record of what its cache names: its pinned
+     * lines read as the cache's. So do varp's, varbit's and dbrow's: Jagex's
+     * table names fewer of them than its cache holds (osrs243: 3,271 of 6,273
+     * varps, 13,930 of 19,925 varbits, 15,762 of 17,249 dbrows), and nothing
+     * else the world states lists the cache's ids of those types, so an
+     * unnamed pinned one cannot be told from a cache record. */
     {
-        pack_add(pack, ids.rows[r].name, (int)ids.rows[r].id, 1);
-        loaded++;
+        char root[1100];
+        char statement[256];
+        char members_path[2200];
+        const char* world = strrchr(g_tables_dir, '/');
+        uint8_t* members = NULL;
+        uint32_t member_count = 0;
+        int have_members = 0;
+
+        world = world ? world + 1 : g_tables_dir;
+        /* g_tables_dir is <content>/pack/<world> (content_boot_world) */
+        snprintf(root, sizeof(root), "%.*s",
+                 (int)((size_t)(world - g_tables_dir) > 6 ? (size_t)(world - g_tables_dir) - 6 : 0),
+                 g_tables_dir);
+        snprintf(statement, sizeof(statement), "gameval_%s.memberpack", name);
+        if( strcmp(name, "varp") != 0 && strcmp(name, "varbit") != 0 &&
+            strcmp(name, "dbrow") != 0 &&
+            RSCache_WorldStatement(root, world, statement, members_path, sizeof(members_path)) )
+        {
+            if( !RSCache_MemberIdsLoad(members_path, &members, &member_count) )
+                CONTENT_ERROR("%s/pack_revconfig_%s.ini states %s = %s, which does not open\n",
+                              g_tables_dir, world, statement, members_path);
+            else
+                have_members = 1;
+        }
+        for( int r = 0; r < ids.count; r++ )
+        {
+            uint32_t id = ids.rows[r].id;
+            int named = have_members && id < member_count &&
+                        (members[id / 8] & (uint8_t)(1u << (id % 8)));
+            int minted = !ids.rows[r].pinned || (have_members && !named);
+
+            pack_add(pack, ids.rows[r].name, (int)id, minted);
+            loaded++;
+        }
+        free(members);
     }
-    /* The whole tree's numbering, whichever table asked: every id at or past
-     * it is server-only (ToriRSServer_WireClientId). */
+    /* Every id at or past it is server-only (ToriRSServer_WireClientId). */
     g_server_only_base[pack - g_packs] = (int64_t)ids.server_base;
     g_server_only_set[pack - g_packs] = 1;
     RSCache_NameIdsFree(&ids);
@@ -664,7 +643,7 @@ pack_load_names(
 }
 
 /*
- * The wire's guard (docs/PACK_REVCONFIG.md, "The wire"). A server-only record
+ * The wire's guard (docs/PACK_REVCONFIG.md, "32-bit ids on the server"). A server-only record
  * has no client counterpart, so its id written into a client-bound packet field
  * names nothing on the client, or a different record. Where server-only ids
  * start is the name tables' rule (RSCache_ServerOnlyIdBase, one function, one
@@ -719,14 +698,15 @@ ToriRSServer_WireLeakCount(void)
 }
 
 /* The server cache's `names` group's `rev <rev>` (TorirsPack_Names.rev): the
- * world's names are the tree's pack/<rev>/ and configs/<rev>/, and the tree's
- * renames and constants are not the world's. Empty: the tree's own. */
+ * world's names are the tree's pack/<rev>/, and the tree's renames and
+ * constants are not the world's. Empty: the tree's own. */
 static char g_names_rev[64];
 
-/* `<dir>/<sub>/<rev>/<file>` under g_names_rev. Otherwise the tree's own,
- * its revision's folder: `<dir>/pack/<rev>/<file>` for "pack"
- * (RSCache_TreePackDir: there is no pack/ root) and `<dir>/configs/<rev>/<file>`
- * for "configs" (RSCache_TreeConfigsDir: no configs/ root either). */
+/* `<dir>/<sub>/<rev>/<file>` under g_names_rev. A pack file ("pack") is the
+ * boot world's own (g_tables_dir, pack/<world>/: a world's pack files name
+ * every group it packs, never another world's). Otherwise the tree's own, its
+ * revision's folder: `<dir>/pack/<rev>/<file>` for "pack"
+ * (RSCache_TreePackDir: there is no pack/ root). */
 static void
 names_path(
     char* out,
@@ -737,12 +717,12 @@ names_path(
 {
     char tree_pack[1024];
 
-    if( g_names_rev[0] )
+    if( strcmp(sub, "pack") == 0 && g_tables_dir[0] )
+        snprintf(out, cap, "%s/%s", g_tables_dir, file);
+    else if( g_names_rev[0] )
         snprintf(out, cap, "%s/%s/%s/%s", dir, sub, g_names_rev, file);
-    else if( strcmp(sub, "pack") != 0 && strcmp(sub, "configs") != 0 )
+    else if( strcmp(sub, "pack") != 0 )
         snprintf(out, cap, "%s/%s/%s", dir, sub, file);
-    else if( strcmp(sub, "configs") == 0 && RSCache_TreeConfigsDir(dir, tree_pack, sizeof(tree_pack)) )
-        snprintf(out, cap, "%s/%s", tree_pack, file);
     else if( strcmp(sub, "pack") == 0 && RSCache_TreePackDir(dir, tree_pack, sizeof(tree_pack)) )
         snprintf(out, cap, "%s/%s", tree_pack, file);
     else
@@ -753,6 +733,30 @@ names_path(
         CONTENT_ERROR("%s/meta.ini names no [cache] rev_name, so the tree has no "
                       "%s/<rev>/ to read %s from\n",
                       dir, sub, file);
+        snprintf(out, cap, "%s", "");
+    }
+}
+
+/* The boot world's list `name` (`script.packsources`, `spawn.packsources`):
+ * pack/<world>/<name> of the revision whose names the server cache keeps, of
+ * the server cache's world, or, booting from the tree alone, of the tree
+ * revision (g_tables_dir, content_boot_world). The world's files are the ones
+ * its lists name; nothing of the tree is walked for them. "" (counted as an
+ * error) when there is no world: content_boot_world said why. */
+static void
+world_list_path(
+    char* out,
+    size_t cap,
+    const char* dir,
+    const char* name)
+{
+    if( g_names_rev[0] )
+        snprintf(out, cap, "%s/pack/%s/%s", dir, g_names_rev, name);
+    else if( g_tables_dir[0] )
+        snprintf(out, cap, "%s/%s", g_tables_dir, name);
+    else
+    {
+        CONTENT_ERROR("there is no boot world to read %s from\n", name);
         snprintf(out, cap, "%s", "");
     }
 }
@@ -905,11 +909,9 @@ load_component_symbols_from_root(
 /*
  * Whether this id was MINTED by content rather than named by the cache.
  *
- * `pack/<rev>/<ns>.alloc` is the server's allocation ledger and `configs/osrs243/all.<ns>.compack`
- * is the cache's member index; both load into one namespace, so this is the
- * only thing that can still tell them apart afterwards. A world's own
- * `configs/<world>/<index>_<name>.pack` counts as minted too -- a world exists
- * to bring records the base cache does not have.
+ * The pinned and bare lines of `pack/<world>/<ns>.pack` load into one
+ * namespace, so this is the only thing that can still tell a content record
+ * from a cache one afterwards (pack_load_table).
  */
 int
 ToriRSServer_ContentSymbolIsMinted(
@@ -1290,105 +1292,11 @@ pack_kind_name(enum ToriRSServerPackKind kind)
     return k_names[kind];
 }
 
-/*
- * A world's own groups (configs/<world>/<index>_<name>.pack: the extras world's
- * interfaces and sound effects, docs/PACK_REVCONFIG.md "The extras world"),
- * layered over the tree's packs. The world is the boot's
- * (g_boot_world); a world with no such file adds nothing. Its interfaces'
- * children come from the `file("...")` each line names
- * (interfaces/<file>.compack): a child the tree's interface already has must
- * keep its name, so a world adds children and renames none.
- */
 static int pack_kind_is_config(enum ToriRSServerPackKind kind);
-
-static int
-load_world_pack_symbols(const char* dir)
-{
-    char path[1400];
-    char raw[512];
-    FILE* in;
-    int loaded = 0;
-
-    if( !g_boot_world[0] || g_names_rev[0] )
-        return 0;
-    for( int kind = 0; kind < TORIRSSERVER_PACK_COUNT; kind++ )
-    {
-        if( kind == TORIRSSERVER_PACK_COMPONENT || pack_kind_is_config((enum ToriRSServerPackKind)kind) )
-            continue;
-        if( g_names_from_cache &&
-            (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
-            continue; /* the server cache's table (content_load_symbols) */
-        snprintf(path, sizeof(path), "%s/configs/%s/%s.pack", dir, g_boot_world,
-                 pack_kind_name((enum ToriRSServerPackKind)kind));
-        loaded += pack_load(&g_packs[kind], path, 1);
-    }
-    snprintf(path, sizeof(path), "%s/configs/%s/3_interfaces.pack", dir, g_boot_world);
-    in = fopen(path, "rb");
-    while( in && fgets(raw, sizeof(raw), in) )
-    {
-        char* at = strstr(raw, "file(\"");
-        char* end;
-        char* name;
-        int iface_id;
-        struct Pack children;
-        char compack[1400];
-
-        if( raw[0] < '0' || raw[0] > '9' || !at )
-            continue;
-        iface_id = atoi(raw);
-        at += 6;
-        end = strchr(at, '"');
-        if( !end )
-            continue;
-        *end = '\0';
-        name = strchr(raw, '=');
-        if( !name )
-            continue;
-        name++;
-        while( *name == ' ' || *name == '\t' )
-            name++;
-        name[strcspn(name, " \t")] = '\0';
-        memset(&children, 0, sizeof(children));
-        snprintf(compack, sizeof(compack), "%s/interfaces/%s.compack", dir, at);
-        if( pack_load(&children, compack, 0) == 0 )
-        {
-            CONTENT_ERROR("%s: interface %s names %s, which has no children\n", path, name, compack);
-            pack_names_free(&children);
-            ToriMem_Free(ToriMem_ServerContent(), children.entries);
-            continue;
-        }
-        for( int c = 0; c < children.count; c++ )
-        {
-            char full[512];
-            int uid;
-            const char* existing;
-
-            if( children.entries[c].id < 0 || children.entries[c].id > 0xffff )
-                continue;
-            snprintf(full, sizeof(full), "%s:%s", name, children.entries[c].name);
-            uid = (iface_id << 16) | children.entries[c].id;
-            existing = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_COMPONENT, uid);
-            if( existing )
-            {
-                if( strcmp(existing, full) != 0 )
-                    CONTENT_ERROR("%s: component %d:%d is both `%s` and `%s`\n", compack, iface_id,
-                                  children.entries[c].id, existing, full);
-                continue;
-            }
-            pack_add(&g_packs[TORIRSSERVER_PACK_COMPONENT], full, uid, 1);
-            loaded++;
-        }
-        pack_names_free(&children);
-        ToriMem_Free(ToriMem_ServerContent(), children.entries);
-    }
-    if( in )
-        fclose(in);
-    return loaded;
-}
 
 /**
  * 1 when this kind's records are files of a config archive, so its index is a
- * `.compack` beside `configs/osrs243/all.<type>` rather than a pack in `pack/`.
+ * `.compack` beside the cache's records of a type rather than a pack in `pack/`.
  *
  * The five that are not: interfaces and sound effects are whole cache archives
  * (index 3 and 4) and get an archive-level pack; components are named across
@@ -1407,7 +1315,7 @@ pack_kind_is_config(enum ToriRSServerPackKind kind)
     case TORIRSSERVER_PACK_VARN:
     case TORIRSSERVER_PACK_VARS:
     /* Sound effects are cache index 4 and get an archive-level pack, the same
-     * shape as interfaces above: there is no `configs/osrs243/all.synth`, because a
+     * shape as interfaces above: there are no cache synth records, because a
      * sound effect is a whole archive rather than a file inside one. */
     case TORIRSSERVER_PACK_SYNTH:
         return 0;
@@ -1547,7 +1455,7 @@ ToriRSServer_ContentConstant(const char* name)
     {
         /* A constant the engine asks for, stated by the world's engine_ids
          * (`^name = value`) rather than a .constant file: a revision's world
-         * whose content root is a cache's unpack has no server/scripts. */
+         * whose content root is a cache's unpack has no scripts/. */
         char key[160];
         const char* line;
 
@@ -1607,6 +1515,10 @@ static int g_enum_def_capacity;
  * append between frees, so the index catches up on the next lookup. */
 static struct ContentNameIndex g_enum_index;
 static int g_enum_indexed;
+/* Moves when a live reload replaces the enums (ToriRSServer_ContentReloadEnums):
+ * a table derived from an enum def and keyed on its pointer is stale then,
+ * whatever address the new def landed at. */
+static unsigned g_enum_generation;
 
 static struct ToriRSServerVarpDef* g_varp_defs;
 static int g_varp_def_count;
@@ -1624,7 +1536,7 @@ static struct ToriRSServerMapObjSpawn* g_obj_spawns;
 static int g_obj_spawn_count;
 static int g_obj_spawn_capacity;
 
-/* `-name x z level` rows: spawns another file makes that the edited lane
+/* `-name x z level` rows: spawns another file makes that this file
  * suppresses. Collected while the .spawn files merge, applied once after
  * the last one (ToriRSServer_ContentLoadSpawns), then dropped. */
 static struct ToriRSSpawnSuppression* g_spawn_suppressions;
@@ -1727,7 +1639,7 @@ ToriRSServer_ContentEnumById(int enum_id)
      * Id -> name -> def, rather than storing the id on the def.
      *
      * The name is the only thing a `.enum` block states; the id comes from
-     * `configs/osrs243/all.enum.compack`, which is loaded by the time any config is read. Going
+     * `pack/osrs243/enum.pack`, which is loaded by the time any config is read. Going
      * through the pack keeps one answer to "what number is this enum" — the
      * alternative, resolving it while parsing and caching it on the def, is a
      * second answer that silently disagrees when a pack is regenerated.
@@ -1942,6 +1854,9 @@ record_authored_param(
  * the grammar accepts — a number here, but a coord or a string in a `.rs2` — and
  * the serverscript compiler reads the same files through ssc_symbols.
  */
+/** `.constant` files read by this boot (its timing line). */
+static int g_constant_files;
+
 static void
 load_constant_config(const char* path)
 {
@@ -1951,6 +1866,7 @@ load_constant_config(const char* path)
 
     if( !file )
         return;
+    g_constant_files++;
     while( fgets(raw, sizeof(raw), file) )
     {
         char* line = ToriRSServer_ContentCleanLine(raw);
@@ -2321,10 +2237,10 @@ ToriRSServer_ContentRenamed(
 }
 
 /*
- * Rank-0 enums — the cache export at `configs/osrs243/all.enum`.
+ * Rank-0 enums — the cache export at the cache's enum records.
  *
  * ServerScript's `enum` / `enum_getoutputcount` used to answer only for the
- * handful of authored `.enum` files under `server/scripts`. Everything the
+ * handful of authored `.enum` files under `scripts/`. Everything the
  * client's own CS2 reads — Combat Achievement tier lists, the collection-log
  * catalog, the popout strip's panel list (`enum_4067`) — lives here, and
  * content that needed a count hardcoded it. Loading this file is what retires
@@ -2335,7 +2251,7 @@ ToriRSServer_ContentRenamed(
  * references), so the same reader reads both -- `load_enum_file`.
  */
 /* ------------------------------------------------------------------ */
-/* Identity kits (configs/osrs243/all.idk)                                     */
+/* Identity kits (the cache's idk records)                                     */
 /* ------------------------------------------------------------------ */
 
 /*
@@ -2348,8 +2264,8 @@ ToriRSServer_ContentRenamed(
  * why the opcode was declared and unimplemented.
  *
  * The numbering is the classic one and this cache still uses it (checked by
- * reading `configs/osrs243/all.idk`: idk 0/10/18/26/33/36/42 are bodyparts 0..6, which
- * are the seven ids `player/configs/appearance.enum` deals a new character):
+ * reading the cache's idk records: idk 0/10/18/26/33/36/42 are bodyparts 0..6, which
+ * are the seven ids `player/osrs243/appearance.enum` deals a new character):
  *
  *     0 hair   1 jaw   2 torso   3 arms   4 hands   5 legs   6 feet
  *
@@ -2357,7 +2273,7 @@ ToriRSServer_ContentRenamed(
  * collapses both halves onto the wear position, because the appearance array
  * has one slot for "hair" whichever body is wearing it.
  *
- * A machine dump, like `configs/osrs243/all.enum` below: no symbol resolution, no
+ * A machine dump, like the cache's enum records below: no symbol resolution, no
  * `^constants`, and a record this does not understand is skipped rather than
  * refused.
  */
@@ -2371,7 +2287,7 @@ static struct ToriRSServerIdSlots g_idk_slots;
  * bodypart -> wear position, for both bodies.
  *
  * The seven are the reference's own (`Player.body = [0, 10, 18, 26, 33, 36,
- * 42]` paired with `player/configs/appearance.enum`'s keys) and the 239
+ * 42]` paired with `player/osrs243/appearance.enum`'s keys) and the 239
  * client's own (`Statics.method8884`'s design-part table, transcribed in
  * app.c as `app_ifplayer_design_slots`). Both agree, which is the check worth
  * recording: the two were derived from different sources.
@@ -2486,9 +2402,10 @@ ToriRSServer_ContentIdkForGender(int idk_id, int gender)
  * `[name]` plus `param=<name>,<value>` rows and nothing else either.
  *
  * Most struct ids are the cache's, and `ToriRSServer_StructInfoLoad` decodes
- * them. Content also ALLOCATES its own (`pack/struct.alloc`, 8000 and up --
- * Mort'ton's `pyre_logs` .. `pyre_teak_logs` and `*_shades`, the gnome
- * cooking trays), and those records exist nowhere but in these text files.
+ * them. Content also has its own (bare lines of `pack/torirs/struct.pack`,
+ * server-only, 0x01000000 and up -- Mort'ton's `pyre_logs` ..
+ * `pyre_teak_logs` and `*_shades`, the gnome cooking trays), and those
+ * records exist nowhere but in these text files.
  * Until 2026-09-22 nothing here read them: `struct_param(pyre_logs,
  * pyre_log_output)` answered the declared default `null`, so sacred oil on
  * logs consumed the logs and gave an obj named `item`. A block for a cache id
@@ -2625,8 +2542,8 @@ load_spawn_config(const char* path)
 
     memset(&reader, 0, sizeof(reader));
     reader.resolve = spawn_text_resolve;
-    reader.unknown[TORIRS_SPAWN_NPC] = "in configs/osrs243/all.npc.compack";
-    reader.unknown[TORIRS_SPAWN_OBJ] = "in configs/osrs243/all.obj.compack";
+    reader.unknown[TORIRS_SPAWN_NPC] = "in pack/osrs243/npc.pack";
+    reader.unknown[TORIRS_SPAWN_OBJ] = "in pack/osrs243/obj.pack";
     reader.error = spawn_text_error;
     reader.npc = spawn_text_npc;
     reader.obj = spawn_text_obj;
@@ -2670,13 +2587,15 @@ spawn_apply_suppressions(void)
 
 /*
  * Each .spawn file's own rows, as parsed and before any suppression: what
- * lets the live reload re-read ONE lane file and rebuild the merged tables
+ * lets the live reload re-read ONE spawn file and rebuild the merged tables
  * without parsing the other ~970 (docs/MAPED_DESIGN.html #run, "Spawns").
- * Kept in walk order, so a rebuilt table merges in the order a boot would.
+ * Kept in the list's order, so a rebuilt table merges in the order a boot
+ * would.
  */
 struct SpawnFileRows
 {
-    /* Relative to the scripts directory, as the walk built the path. */
+    /* Relative to the content root, as the world's spawn.packsources (or the
+     * server cache's index, which the build wrote from it) spells it. */
     char rel[512];
     struct ToriRSServerMapNpcSpawn* npcs;
     int npc_count;
@@ -2688,7 +2607,6 @@ struct SpawnFileRows
 static struct SpawnFileRows* g_spawn_files;
 static int g_spawn_file_count;
 static int g_spawn_file_capacity;
-static char g_spawn_scripts_dir[1024];
 /* Where the tables above came from: 1 when the server cache's mapspawns index
  * (ToriRSServer_ContentLoadSpawnsFromCache), whose rows are the build's and
  * hold no suppression rows, so no `.spawn` text may be merged into them. */
@@ -2770,30 +2688,40 @@ spawn_file_add(const char* rel)
     return rows;
 }
 
-/* The walk's per-file callback at boot. */
-static void
-load_spawn_config_tracked(
-    void* user,
-    const char* path)
-{
-    size_t dir_length = strlen(g_spawn_scripts_dir);
-    const char* rel = path;
-
-    (void)user;
-
-    if( dir_length && strncmp(path, g_spawn_scripts_dir, dir_length) == 0 && path[dir_length] == '/' )
-        rel = path + dir_length + 1;
-    spawn_file_parse(spawn_file_add(rel), path);
-}
-
 int
-ToriRSServer_ContentLoadSpawns(const char* scripts_dir)
+ToriRSServer_ContentLoadSpawns(
+    const char* content_dir,
+    const char* list)
 {
-    assert(scripts_dir);
+    static const char* const tails[] = { ".spawn" };
+    struct RSCache_PackSources sources;
+    char why[1600];
 
+    assert(content_dir);
+    assert(list);
     g_spawns_from_cache = 0;
-    snprintf(g_spawn_scripts_dir, sizeof(g_spawn_scripts_dir), "%s", scripts_dir);
-    ToriRSSpawnText_Walk(scripts_dir, load_spawn_config_tracked, NULL);
+    if( !RSCache_PackSourcesRead(list, tails, 1, &sources, why, sizeof(why)) )
+    {
+        CONTENT_ERROR("the world's spawns: %s\n", why);
+        return spawn_apply_suppressions();
+    }
+    /* In the list's order, never sorted: it is the roster's. */
+    for( int i = 0; i < sources.count; i++ )
+    {
+        char path[1600];
+        FILE* probe;
+
+        snprintf(path, sizeof(path), "%s/%s", content_dir, sources.paths[i]);
+        probe = fopen(path, "rb");
+        if( !probe )
+        {
+            CONTENT_ERROR("%s:%d: %s does not open\n", list, sources.lines[i], sources.paths[i]);
+            continue;
+        }
+        fclose(probe);
+        spawn_file_parse(spawn_file_add(sources.paths[i]), path);
+    }
+    RSCache_PackSourcesFree(&sources);
     return spawn_apply_suppressions();
 }
 
@@ -3051,19 +2979,18 @@ spawn_tables_rebuild(void)
     return spawn_apply_suppressions();
 }
 
-/* A reload names a file relative to the scripts directory, as
- * `server/scripts/...` (relative to the content root), or absolutely. */
+/* A reload names a file as the world's spawn.packsources does, relative to
+ * the content root, or absolutely (under it). */
 static int
 spawn_file_rel(
-    const char* scripts_dir,
+    const char* content_dir,
     const char* file,
     char* out,
     size_t cap)
 {
-    static const char content_prefix[] = "server/scripts/";
-    size_t dir_length = strlen(scripts_dir);
+    size_t dir_length = strlen(content_dir);
 
-    if( strncmp(file, scripts_dir, dir_length) == 0 && file[dir_length] == '/' )
+    if( strncmp(file, content_dir, dir_length) == 0 && file[dir_length] == '/' )
     {
         snprintf(out, cap, "%s", file + dir_length + 1);
         return 1;
@@ -3074,10 +3001,10 @@ spawn_file_rel(
         size_t real_length;
 
 #if defined(_WIN32)
-        if( !_fullpath(real_dir, scripts_dir, sizeof(real_dir)) )
+        if( !_fullpath(real_dir, content_dir, sizeof(real_dir)) )
             return 0;
 #else
-        if( !realpath(scripts_dir, real_dir) )
+        if( !realpath(content_dir, real_dir) )
             return 0;
 #endif
         real_length = strlen(real_dir);
@@ -3086,37 +3013,19 @@ spawn_file_rel(
         snprintf(out, cap, "%s", file + real_length + 1);
         return 1;
     }
-    if( strncmp(file, content_prefix, sizeof(content_prefix) - 1) == 0 )
-        file += sizeof(content_prefix) - 1;
     snprintf(out, cap, "%s", file);
     return 1;
 }
 
-static void
-spawn_reload_restart(
-    struct ToriRSServerReloadResult* result,
-    const char* rel)
-{
-    char line[TORIRSSERVER_RELOAD_LINE_MAX];
-
-    snprintf(line, sizeof(line), "%s: the generated spawn lane is boot-only", rel);
-    fprintf(stderr, "torirsserver: reload: restart needed: %s\n", line);
-    if( result && result->restart_count < TORIRSSERVER_RELOAD_RESTART_MAX )
-        snprintf(result->restart[result->restart_count++], TORIRSSERVER_RELOAD_LINE_MAX, "%s",
-                 line);
-}
-
 int
 ToriRSServer_ContentReloadSpawnFiles(
-    const char* scripts_dir,
+    const char* content_dir,
     const char* const* files,
-    int file_count,
-    struct ToriRSServerReloadResult* result)
+    int file_count)
 {
-    static const char generated[] = "areas/world/configs/";
     int reread = 0;
 
-    assert(scripts_dir);
+    assert(content_dir);
     if( file_count <= 0 )
         return 0;
     assert(files);
@@ -3133,6 +3042,8 @@ ToriRSServer_ContentReloadSpawnFiles(
                 file_count);
         return 0;
     }
+    /* Every file alike: a file's place in the world's list says nothing about
+     * whether it may reload (the generated world files reload as any other). */
     for( int i = 0; i < file_count; i++ )
     {
         char rel[512];
@@ -3141,17 +3052,11 @@ ToriRSServer_ContentReloadSpawnFiles(
         FILE* probe;
 
         assert(files[i]);
-        if( !spawn_file_rel(scripts_dir, files[i], rel, sizeof(rel)) )
+        if( !spawn_file_rel(content_dir, files[i], rel, sizeof(rel)) )
         {
             fprintf(stderr, "torirsserver: reload: %s is not under %s; not a spawn file of "
                             "this world\n",
-                    files[i], scripts_dir);
-            continue;
-        }
-        /* Under a revision's folder (server/scripts/<rev>/areas/world/...). */
-        if( strncmp(rel, generated, sizeof(generated) - 1) == 0 || strstr(rel, "/areas/world/configs/") )
-        {
-            spawn_reload_restart(result, rel);
+                    files[i], content_dir);
             continue;
         }
         for( int f = 0; f < g_spawn_file_count && !rows; f++ )
@@ -3160,7 +3065,7 @@ ToriRSServer_ContentReloadSpawnFiles(
         if( !rows )
             rows = spawn_file_add(rel);
         spawn_file_rows_clear(rows);
-        snprintf(path, sizeof(path), "%s/%s", scripts_dir, rel);
+        snprintf(path, sizeof(path), "%s/%s", content_dir, rel);
         /* A deleted file is a file with no rows. */
         probe = fopen(path, "rb");
         if( probe )
@@ -3181,7 +3086,7 @@ ToriRSServer_ContentReloadSpawnFiles(
 /* ------------------------------------------------------------------ */
 
 /*
- * What each param id's value *is*, from `configs/osrs243/all.param`.
+ * What each param id's value *is*, from the cache's param records.
  *
  * The reason this exists is `oc_param` and its three siblings, which the
  * opcode meta marks `runtime_typed`: the declared type of the param decides
@@ -3191,7 +3096,7 @@ ToriRSServer_ContentReloadSpawnFiles(
  * data rather than on effort.
  *
  * It also makes `configs/` stop being write-only. `CONTENT_ARCHITECTURE.md`
- * §3.5's complaint was that `configs/osrs243/all.<type>` is 8.6 MB of text whose only
+ * §3.5's complaint was that the cache's records of a type were 8.6 MB of text whose only
  * consumer is `cachepack pack`; this is the first runtime reader of any of it.
  *
  * The type is one character, the cache's own code. Only `s` is a string; every
@@ -3234,128 +3139,6 @@ ToriRSServer_ContentParamType(int param_id)
     if( slot < 0 || slot >= g_param_type_count )
         return 0;
     return g_param_types[slot];
-}
-
-/* ------------------------------------------------------------------ */
-/* Walking the tree                                                    */
-/* ------------------------------------------------------------------ */
-
-static int
-has_suffix(
-    const char* name,
-    const char* suffix)
-{
-    size_t name_length = strlen(name);
-    size_t suffix_length = strlen(suffix);
-
-    return name_length >= suffix_length &&
-           strcmp(name + name_length - suffix_length, suffix) == 0;
-}
-
-static int
-dirent_name_compare(
-    const void* a,
-    const void* b)
-{
-    const struct dirent* const* da = a;
-    const struct dirent* const* db = b;
-    return strcmp((*da)->d_name, (*db)->d_name);
-}
-
-/* mingw-w64's dirent.h implements opendir/readdir but not the BSD/glibc
- * scandir/alphasort extensions, so walk the directory by hand and sort the
- * results ourselves -- portable across the unix and win32 builds. */
-static int
-ToriRSServer_Scandir(
-    const char* dir,
-    struct dirent*** out_entries)
-{
-    DIR* d = opendir(dir);
-    struct dirent** entries = NULL;
-    int count = 0;
-    int capacity = 0;
-    struct dirent* ent;
-
-    if( !d )
-        return -1;
-
-    while( (ent = readdir(d)) != NULL )
-    {
-        /* `struct dirent` is a variable-length record: `d_name` is declared at
-         * the struct's maximum but the entry readdir hands back is only
-         * `d_reclen` bytes long, and on macOS that buffer is a heap allocation
-         * sized to exactly that. A whole-struct assignment (`*dst = *ent`)
-         * therefore reads up to sizeof(struct dirent) - d_reclen bytes past it
-         * -- ASan reports it as a 1048-byte heap-buffer-overflow READ at boot.
-         * Copy the record's own length into a zeroed full-size slot instead. */
-        size_t reclen = (size_t)ent->d_reclen;
-        struct dirent* slot;
-
-        if( reclen == 0 || reclen > sizeof(*slot) )
-            reclen = sizeof(*slot);
-        if( count == capacity )
-        {
-            int const grown = capacity ? capacity * 2 : 16;
-            struct dirent** resized =
-                ToriMem_Realloc(ToriMem_ServerContent(), entries, (size_t)grown * sizeof(*entries));
-            entries = resized;
-            capacity = grown;
-        }
-        slot = ToriMem_Calloc(ToriMem_ServerContent(), 1, sizeof(*slot));
-        assert(slot);
-        memcpy(slot, ent, reclen);
-        /* A truncated copy must still be a valid C string for the sort. */
-        ((char*)slot)[sizeof(*slot) - 1] = '\0';
-        entries[count] = slot;
-        count++;
-    }
-    closedir(d);
-
-    if( count > 0 )
-        qsort(entries, (size_t)count, sizeof(*entries), dirent_name_compare);
-    *out_entries = entries;
-    return count;
-}
-
-/**
- * Recursively load every matching config in deterministic path order.
- *
- * Sorted via `ToriRSServer_Scandir`, not `readdir` walked as it comes: `readdir` makes no
- * ordering promise at all, it hands back entries in whatever order the
- * filesystem's directory storage happens to hold them. Sorting makes overlay
- * order reproducible; NPCs additionally split generated baselines from authored
- * overlays at the call site below.
- */
-static void
-walk_configs(
-    const char* dir,
-    const char* suffix,
-    void (*load)(const char*))
-{
-    struct dirent** entries;
-    char path[1024];
-    int count = ToriRSServer_Scandir(dir, &entries);
-
-    if( count < 0 )
-        return;
-    for( int i = 0; i < count; i++ )
-    {
-        if( entries[i]->d_name[0] != '.' )
-        {
-            snprintf(path, sizeof(path), "%s/%s", dir, entries[i]->d_name);
-            if( ToriRSServer_PathIsDir(path) )
-            {
-                /* Not a revision's own folder (`server/scripts/osrs1/`): its
-                 * constants are that revision's. */
-                if( !ContentRegister_IsRevisionDir(path) )
-                    walk_configs(path, suffix, load);
-            }
-            else if( has_suffix(entries[i]->d_name, suffix) )
-                load(path);
-        }
-        ToriMem_Free(ToriMem_ServerContent(), entries[i]);
-    }
-    ToriMem_Free(ToriMem_ServerContent(), entries);
 }
 
 /*
@@ -3548,7 +3331,7 @@ ToriRSServer_ContentMultiway(
  * Numbers only. The four *ids* that used to be here — `human_unarmedpunch`,
  * `human_unarmedblock`, `human_death`, `bones` — were the engine naming content
  * it does not own, and they are now the `[default]` block of a `.npc` config
- * (`server/scripts/osrs243/general/configs/npc_default.npc`). An engine holding no ids
+ * (`scripts/general/osrs243/npc_default.npc`). An engine holding no ids
  * is the whole architecture; four of them hiding in an initialiser is exactly
  * how that erodes.
  *
@@ -3660,7 +3443,7 @@ static int band_decode_whole(const char* type_name, const struct RSCache_Registe
 
 /*
  * Everything below reads the pack's client records (the merge of configs/ and
- * server/scripts, encoded by cachepack with the client codec) and the bands beside
+ * scripts/, encoded by cachepack with the client codec) and the bands beside
  * them. No config text is read at run time: what a `.enum`, `.param`, `.idk`,
  * `.varp` or `.inv` block says reaches the server because cachepack merged it into
  * the record the pack holds.
@@ -3794,6 +3577,106 @@ load_enums_pack(struct RSCache_ServerPack* pack)
     }
     ToriRSServer_ServPackKindFree(&records);
     return loaded;
+}
+
+/* Every enum def of `defs` and the array. */
+static void
+enum_defs_free(
+    struct ToriRSServerEnumDef* defs,
+    int count)
+{
+    for( int i = 0; i < count; i++ )
+    {
+        ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].symbol);
+        if( defs[i].default_text && strcmp(defs[i].default_text, "null") != 0 )
+            ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].default_text);
+        for( int j = 0; j < defs[i].count; j++ )
+            ToriMem_Free(ToriMem_ServerContent(), (void*)defs[i].values[j].text);
+        ToriMem_Free(ToriMem_ServerContent(), defs[i].values);
+    }
+    ToriMem_Free(ToriMem_ServerContent(), defs);
+}
+
+unsigned
+ToriRSServer_ContentEnumGeneration(void)
+{
+    return g_enum_generation;
+}
+
+int
+ToriRSServer_ContentReloadEnums(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size)
+{
+    struct ToriRSServerEnumDef* old_defs = g_enum_defs;
+    int old_count = g_enum_def_count;
+    int old_capacity = g_enum_def_capacity;
+    struct ContentNameIndex old_index = g_enum_index;
+    int old_indexed = g_enum_indexed;
+    int loaded;
+
+    assert(pack);
+    assert(why);
+    /* Loaded into an empty table, then swapped: the running one is kept
+     * whole when the pack does not load. Nothing holds a def across a tick
+     * (the VM and the engine look an enum up at each use); the two tables
+     * derived from enums are keyed on the generation too. */
+    g_enum_defs = NULL;
+    g_enum_def_count = g_enum_def_capacity = 0;
+    memset(&g_enum_index, 0, sizeof(g_enum_index));
+    g_enum_indexed = 0;
+    loaded = load_enums_pack(pack);
+    if( loaded < 0 )
+    {
+        enum_defs_free(g_enum_defs, g_enum_def_count);
+        g_enum_defs = old_defs;
+        g_enum_def_count = old_count;
+        g_enum_def_capacity = old_capacity;
+        g_enum_index = old_index;
+        g_enum_indexed = old_indexed;
+        snprintf(why, why_size, "the enum records do not load; the running table is kept");
+        return 0;
+    }
+    enum_defs_free(old_defs, old_count);
+    ContentNameIndex_Free(&old_index);
+    g_enum_generation++;
+    snprintf(why, why_size, "%d enum(s) replaced", loaded);
+    return 1;
+}
+
+int
+ToriRSServer_ContentReloadParams(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size)
+{
+    char* old_types = g_param_types;
+    int* old_defaults = g_param_defaults;
+    int old_count = g_param_type_count;
+    struct ToriRSServerIdSlots old_slots = g_param_slots;
+    int loaded;
+
+    assert(pack);
+    assert(why);
+    /* The loader states the slots and both arrays afresh; a param a script
+     * pushes is looked up by slot at each use, and the scripts compiled
+     * against the new types swap in the same commit. */
+    memset(&g_param_slots, 0, sizeof(g_param_slots));
+    loaded = load_param_types_pack(pack);
+    if( loaded < 0 )
+    {
+        g_param_types = old_types;
+        g_param_defaults = old_defaults;
+        g_param_type_count = old_count;
+        g_param_slots = old_slots;
+        snprintf(why, why_size, "the param records do not load; the running table is kept");
+        return 0;
+    }
+    ToriMem_Free(ToriMem_ServerContent(), old_types);
+    ToriMem_Free(ToriMem_ServerContent(), old_defaults);
+    snprintf(why, why_size, "%d param type(s) replaced", loaded);
+    return 1;
 }
 
 int
@@ -4171,6 +4054,13 @@ content_cache_server_only_bases(const struct ToriRSServerCache* cache)
     }
 }
 
+void
+ToriRSServer_ContentServerOnlyBasesFromCache(const struct ToriRSServerCache* cache)
+{
+    assert(cache);
+    content_cache_server_only_bases(cache);
+}
+
 static int
 content_load_symbols(
     const char* dir,
@@ -4188,7 +4078,7 @@ content_load_symbols(
      * refuse to boot is a tree whose declaration contradicts itself — a namespace
      * claiming `names = cache` with no gameval archive behind it tells cachepack it
      * may rewrite a hand-written file, and that has already cost this tree
-     * `configs/osrs243/all.param.compack`'s 58-line header once.
+     * `pack/osrs243/param.pack`'s 58-line header once.
      */
     ContentRegister_Load(&reg, dir);
     content_boot_world(dir, cache);
@@ -4233,7 +4123,7 @@ content_load_symbols(
          *
          * A config record is a *file* of a config archive — `[swarm_walk]` is file 0
          * of archive 12 — so what binds `0=swarm_walk` is a member index and lives
-         * beside the archive it indexes, as `configs/osrs243/all.seq.compack`. `pack/` holds
+         * beside the archive it indexes, as `pack/osrs243/seq.pack`. `pack/` holds
          * the other level: one file per cache index, naming that index's archives.
          *
          * Both are `id=name` and used to share a name and a directory, which is why
@@ -4245,8 +4135,8 @@ content_load_symbols(
             continue; /* composed below, from the interfaces and their compacks */
         if( cache && (kind == TORIRSSERVER_PACK_CATEGORY || kind == TORIRSSERVER_PACK_STAT) )
         {
-            /* The server cache's name table, the build's pack/<rev>/<ns>.pack: the
-             * tree's file and its `.alloc` are not read. */
+            /* The server cache's name table, built from pack/<world>/<ns>.pack:
+             * the tree's file is not read. */
             int names = ToriRSServer_ServCacheNames(cache, name, content_cache_name,
                                                     &g_packs[kind]);
 
@@ -4261,43 +4151,21 @@ content_load_symbols(
                 symbols += names;
             continue;
         }
+        /* A namespace of records, or of the scripts' vars: the world's one id
+         * table, every name it packs with the id every reader gives it. */
+        if( pack_kind_is_config((enum ToriRSServerPackKind)kind) || kind == TORIRSSERVER_PACK_VARN ||
+            kind == TORIRSSERVER_PACK_VARS )
+        {
+            symbols += pack_load_table(&g_packs[kind], name);
+            continue;
+        }
         {
             char file[256];
 
-            snprintf(file, sizeof(file), pack_kind_is_config((enum ToriRSServerPackKind)kind)
-                                             ? "all.%s.compack"
-                                             : "%s.pack",
-                     name);
-            names_path(path, sizeof(path), dir,
-                       pack_kind_is_config((enum ToriRSServerPackKind)kind) ? "configs" : "pack",
-                       file);
+            snprintf(file, sizeof(file), "%s.pack", name);
+            names_path(path, sizeof(path), dir, "pack", file);
         }
         symbols += pack_load(&g_packs[kind], path, 0);
-        /* Our names, layered into the same namespace: `pack/<rev>/<ns>.names`, with
-         * the ids the build gives them (rscache_nameids.h). One namespace, two
-         * files, so a rename in either is caught by `validate_symbols` exactly
-         * as a duplicate inside one file is. Absent for most kinds. A world on
-         * a revision's own names (`names <rev>`) has none of the tree's: its
-         * names are the cache's, and a table of ours beside them is not read,
-         * so it is refused rather than ignored. */
-        if( !g_names_rev[0] )
-            symbols += pack_load_names(&g_packs[kind], dir, name);
-        else
-        {
-            char file[256];
-            FILE* table;
-
-            snprintf(file, sizeof(file), "%s.names", name);
-            names_path(path, sizeof(path), dir, "pack", file);
-            table = fopen(path, "rb");
-            if( table )
-            {
-                fclose(table);
-                CONTENT_ERROR("%s: a revision's own table of our names is not read "
-                              "(names <rev> worlds hold the cache's names only)\n",
-                              path);
-            }
-        }
     }
     /* The rename table (docs/PACK_REVCONFIG.md "Names, not ids, on disk").
      * Not under pack/ or configs/: sscompile reads every .compack in pack/ as
@@ -4317,10 +4185,10 @@ content_load_symbols(
     if( cache )
         content_cache_server_only_bases(cache);
     g_names_from_cache = 0;
-    /* After the loop: it needs the interface pack to already be loaded. */
+    /* After the loop: it needs the interface pack to already be loaded. The
+     * world's interfaces are its own 3_interfaces.pack's, every line (its pack
+     * files are its own, never layered over another world's). */
     symbols += load_component_symbols_from_root(dir, 0);
-    /* After the tree's components: the world's interfaces add to them. */
-    symbols += load_world_pack_symbols(dir);
 
     /* Packs are immutable from here through boot and runtime. Keep their
      * insertion-order arrays for walking and diagnostics, and build sorted
@@ -4403,7 +4271,7 @@ ToriRSServer_ContentLoad(
 
         /*
          * A server-only varp the tables declare but the pack has no record of
-         * -- another world's own (`configs/<world>/varp.names`) in a build of
+         * -- another world's own (`pack/<world>/varp.pack`) in a build of
          * this one -- still has its id: the numbering is the whole
          * tree's (rscache_nameids.h). The mapping takes it as long as the
          * server-only slots hold it; only past them is it an error.
@@ -4494,69 +4362,47 @@ ToriRSServer_ContentLoad(
 
     /*
      * The config records: param types, enums, identity kits, varps and shops, all
-     * from the server pack (merged by cachepack from configs/ and server/scripts),
+     * from the server pack (merged by cachepack from the files the world's lists name),
      * never from config text. An obj's overlays and a struct's are in the pack's
      * client records too (ToriRSServer_ObjInfoLoad, ToriRSServer_StructInfoLoad);
      * an obj's skill requirements are its band (ToriRSServer_ContentLoadPack).
      * Constants are not config records: the scripts' own `^name` table.
      */
-    if( g_names_rev[0] )
+    struct timespec constants_from;
+    clock_gettime(CLOCK_MONOTONIC, &constants_from);
+    g_constant_files = 0;
     {
-        /* A revision's constants are the `.constant` lines of the list its
-         * scripts were compiled from (pack/<rev>/scripts.sources), nothing
-         * else of the tree's. */
-        char list[1024];
-        char raw[1024];
-        FILE* in;
+        /* The world's constants are the `.constant` lines of the list its
+         * scripts were compiled from (pack/<world>/script.packsources: it
+         * names every file the world builds), nothing else of the tree's. */
+        static const char* const tails[] = { ".rs2", ".constant" };
+        struct RSCache_PackSources sources;
+        char list[1200];
+        char why[1600];
 
-        names_path(list, sizeof(list), dir, "pack", "scripts.sources");
-        in = fopen(list, "rb");
-        while( in && fgets(raw, sizeof(raw), in) )
+        world_list_path(list, sizeof(list), dir, "script.packsources");
+        if( list[0] && !RSCache_PackSourcesRead(list, tails, 2, &sources, why, sizeof(why)) )
+            CONTENT_ERROR("the world's constants: %s\n", why);
+        else if( list[0] )
         {
-            char* line = ToriRSServer_ContentCleanLine(raw);
-            size_t length = strlen(line);
-
-            if( line[0] == ';' || length < 9 || strcmp(line + length - 9, ".constant") != 0 )
-                continue;
-            snprintf(path, sizeof(path), "%s/%s", dir, line);
-            load_constant_config(path);
-        }
-        if( in )
-            fclose(in);
-    }
-    else
-    {
-        snprintf(path, sizeof(path), "%s/server/scripts", dir);
-        walk_configs(path, ".constant", load_constant_config);
-        /* A world's own script folders (server/scripts/torirs/, marked
-         * `.revision`, so the walk above does not enter them) are the
-         * directory lines of its list after the first, as sscompile reads
-         * them (pack/<world>/scripts.sources). */
-        if( g_boot_world[0] )
-        {
-            char list[1024];
-            char raw[1024];
-            int dirs = 0;
-            FILE* in;
-
-            snprintf(list, sizeof(list), "%s/pack/%s/scripts.sources", dir, g_boot_world);
-            in = fopen(list, "rb");
-            while( in && fgets(raw, sizeof(raw), in) )
+            for( int i = 0; i < sources.count; i++ )
             {
-                char* line = ToriRSServer_ContentCleanLine(raw);
-                size_t length = strlen(line);
-
-                if( line[0] == ';' || length == 0 || line[length - 1] != '/' ||
-                    strstr(line, " -> ") )
+                if( sources.kinds[i] != 1 )
                     continue;
-                if( dirs++ == 0 )
-                    continue;
-                snprintf(path, sizeof(path), "%s/%.*s", dir, (int)(length - 1), line);
-                walk_configs(path, ".constant", load_constant_config);
+                snprintf(path, sizeof(path), "%s/%s", dir, sources.paths[i]);
+                load_constant_config(path);
             }
-            if( in )
-                fclose(in);
+            RSCache_PackSourcesFree(&sources);
         }
+    }
+    {
+        /* Said with its time: a walk for them was most of a Windows boot
+         * once; they are the list's lines now. */
+        struct timespec constants_to;
+        clock_gettime(CLOCK_MONOTONIC, &constants_to);
+        fprintf(stderr, "torirsserver: constants from %d .constant file(s) in %ld ms\n", g_constant_files,
+            (long)((constants_to.tv_sec - constants_from.tv_sec) * 1000
+                   + (constants_to.tv_nsec - constants_from.tv_nsec) / 1000000));
     }
     {
         int param_types = load_param_types_pack(pack);
@@ -4597,7 +4443,15 @@ ToriRSServer_ContentLoad(
         }
     }
     else
-        ToriRSServer_ContentLoadSpawns(path);
+    {
+        /* From the text: the files the world's spawn.packsources names, in
+         * its order (the roster's). */
+        char list[1200];
+
+        world_list_path(list, sizeof(list), dir, "spawn.packsources");
+        if( list[0] )
+            ToriRSServer_ContentLoadSpawns(dir, list);
+    }
 
     snprintf(path, sizeof(path), "%s/maps/multiway.csv", dir);
     load_multiway(path);
@@ -4621,11 +4475,11 @@ ToriRSServer_ContentLoad(
 }
 
 /* ------------------------------------------------------------------ */
-/* npc and loc definitions, from server/pack                           */
+/* npc and loc definitions, from server pack                           */
 /* ------------------------------------------------------------------ */
 
 /*
- * The server half of an npc or loc record is its band in `server/pack`, and
+ * The server half of an npc or loc record is its band in `server pack`, and
  * nothing else: no `.npc` or `.loc` text is read at run time.
  *
  * A record's two halves come from one source. The client half — name, ops,
@@ -4756,7 +4610,7 @@ npc_load_band(
     def = &g_npc_defs[g_npc_def_count++];
     npc_def_seed_from_cache(def, id);
     def->symbol = ToriRSServer_ContentSymbolName(TORIRSSERVER_PACK_NPC, id);
-    snprintf(where, sizeof(where), "server/pack npc %d (%s)", id, def->symbol ? def->symbol : "?");
+    snprintf(where, sizeof(where), "server pack npc %d (%s)", id, def->symbol ? def->symbol : "?");
     if( !npc_apply_band(def, band, size, id, where) )
         (*failed)++;
 }
@@ -4978,7 +4832,7 @@ ToriRSServer_ContentLoadPack(struct RSCache_ServerPack* pack)
 
         if( !ToriRSServer_ServPackDefaults(pack, RSCACHE_DAT2_CONFIG_KIND_NPC, &owned, &band, &size) )
             return -1;
-        if( !npc_apply_band(&g_npc_default, band, size, -1, "server/pack npc [default]") )
+        if( !npc_apply_band(&g_npc_default, band, size, -1, "server pack npc [default]") )
         {
             RSCACHE_FREE(owned);
             return -1;
@@ -5330,7 +5184,7 @@ ToriRSServer_ContentReloadNpcs(
                                              &size);
         assert(have);
         (void)have;
-        if( !npc_apply_band(&g_npc_default, band, size, -1, "server/pack npc [default]") )
+        if( !npc_apply_band(&g_npc_default, band, size, -1, "server pack npc [default]") )
             failed++;
         RSCACHE_FREE(owned);
     }

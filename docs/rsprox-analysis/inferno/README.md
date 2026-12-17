@@ -22,7 +22,7 @@ The public archive ([rsprox.net/database](https://rsprox.net/database)) holds fo
 - **Boosted damage.** Leagues relics and Grid Master perks kill Zuk 3–15× faster than normal. So these recordings say nothing about how long a fight lasts or when the set spawns. They do record Zuk's own cadence, shots, graphics, sounds and messages, and those agree across all three.
 - **Projectile packets.** Rev 227 sends `map_projanim_v1`, whose heights are already in our wire units (128). Rev 234's `map_projanim_v2` sends raw heights (512), so divide by 4.
 - **Coordinates.** The arena's recorded coordinates are the template's (x 2240–2303, z 5312–5375), so local = world − (2240, 5312).
-- **Names.** Rev 227 transcripts show ids only. `tools/rsprox/rsprox_tells.py` names them per type from our own `configs/osrs243/all.<type>.compack`.
+- **Names.** Rev 227 transcripts show ids only. `tools/rsprox/rsprox_tells.py` names them per type from our own `pack/osrs243/<type>.pack`.
 
 ## Tools
 

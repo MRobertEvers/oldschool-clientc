@@ -1,11 +1,13 @@
-#include "content/content_register.h"
 #include "mem/torirs_mem.h"
 #include "mem/torimem_rscache.h"
 #include "torirs_server_packcheck.h"
 
+#include "rscache_packsources.h"
 #include "rscache_serverpack.h"
 #include "ssc_hash.h"
 #include "torirs_pack_inputs.h"
+#include "torirs_server_boot.h"
+#include "torirs_server_content.h"
 #include "torirs_server_servcache.h"
 
 #include <assert.h>
@@ -31,18 +33,6 @@ enum
     PACKCHECK_SHOWN = 20,
 };
 
-/* The builders' mtime, to the nanosecond where the platform has it. */
-static int64_t
-mtime_ns(const struct stat* info)
-{
-#if defined(__APPLE__)
-    return (int64_t)info->st_mtimespec.tv_sec * 1000000000 + info->st_mtimespec.tv_nsec;
-#elif defined(_WIN32)
-    return (int64_t)info->st_mtime * 1000000000;
-#else
-    return (int64_t)info->st_mtim.tv_sec * 1000000000 + info->st_mtim.tv_nsec;
-#endif
-}
 
 static char*
 read_whole(const char* path, size_t* out_length)
@@ -85,6 +75,9 @@ struct Check
 {
     const char* label;
     const char* content_dir;
+    /* The world's pack folder (pack/<world>/), whose lists name every source
+     * of a script pack; empty for a server pack's own manifest. */
+    char lists_dir[1200];
     struct Entry* entries;
     int count;
     int capacity;
@@ -141,19 +134,12 @@ server_unit_of(const char* rel, char* out, size_t capacity)
     const char* dot;
 
     base = base ? base + 1 : rel;
-    if( strncmp(base, "all.", 4) == 0 )
-    {
-        const char* end = strchr(base + 4, '.');
-
-        snprintf(out, capacity, "%.*s%s", (int)(end ? end - (base + 4) : (long)strlen(base + 4)),
-                 base + 4, end ? " (names)" : "");
-        return;
-    }
     dot = strrchr(base, '.');
     if( dot && strcmp(dot, ".constant") == 0 )
         snprintf(out, capacity, "the types that read it");
-    else if( dot && (strcmp(dot, ".names") == 0 || strcmp(dot, ".pack") == 0) )
-        snprintf(out, capacity, "names");
+    else if( dot && strcmp(dot, ".pack") == 0 )
+        /* A world's id table, `pack/<world>/<type>.pack`, or an index's. */
+        snprintf(out, capacity, "%.*s (names)", (int)(dot - base), base);
     else if( dot && strcmp(dot, ".compack") != 0 && strncmp(rel, "fields/", 7) != 0 &&
              strcmp(base, "meta.ini") != 0 && strcmp(base, "content.ini") != 0 )
         snprintf(out, capacity, "%s", dot + 1);
@@ -265,7 +251,9 @@ check_entry(struct Check* check, const struct Entry* entry)
     }
     if( check->stat )
         check->stat->checked++;
-    if( (long long)info.st_size == entry->size && mtime_ns(&info) == entry->mtime )
+    /* The builders' mtime, at full resolution (TorirsPackInputs_FileMtime). */
+    if( (long long)info.st_size == entry->size &&
+        TorirsPackInputs_FileMtime(path, &info) == entry->mtime )
         return;
     if( check->stat && (long long)info.st_size == entry->size )
     {
@@ -285,90 +273,59 @@ check_entry(struct Check* check, const struct Entry* entry)
     report(check, "edited", entry->rel);
 }
 
-static int
-is_script_source(const char* name)
-{
-    const char* dot = strrchr(name, '.');
-
-    return dot && (strcmp(dot, ".rs2") == 0 || strcmp(dot, ".constant") == 0 ||
-                   strcmp(dot, ".dbtable") == 0 || strcmp(dot, ".varp") == 0);
-}
-
-static int
-excluded(const char* rel, char* const* excludes, int exclude_count)
-{
-    for( int i = 0; i < exclude_count; i++ )
-    {
-        size_t length = strlen(excludes[i]);
-
-        if( strncmp(rel, excludes[i], length) == 0 && (rel[length] == '/' || rel[length] == '\0') )
-            return 1;
-    }
-    return 0;
-}
-
-/* Sources under a script root the build never saw. d_type, so the selftest
- * screenshots under server/scripts cost a readdir and nothing else. */
+/*
+ * The files the world's lists name that the build never saw: new since it.
+ * The script list (script.packsources: the .rs2 and .constant files) and the
+ * record lists sscompile reads beside it, in the world's pack folder. The
+ * lists decide; nothing is walked. A list that does not read is said, and
+ * the check goes on without it.
+ */
 static void
-walk_new_sources(
-    struct Check* check,
-    const char* rel_dir,
-    char* const* excludes,
-    int exclude_count)
+report_listed_new(struct Check* check)
 {
-    char dir[2048];
-    DIR* handle;
-    struct dirent* entry;
-
-    if( excluded(rel_dir, excludes, exclude_count) )
-        return;
-    snprintf(dir, sizeof(dir), "%s/%s", check->content_dir, rel_dir);
-    handle = opendir(dir);
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
+    static const char* const script_tails[] = { ".rs2", ".constant" };
+    static const char* const dbtable_tails[] = { ".dbtable" };
+    static const char* const varp_tails[] = { ".varp" };
+    static const char* const varbit_tails[] = { ".varbit" };
+    static const struct
     {
-        char rel[2048];
-        int is_dir = -1;
+        const char* name;
+        const char* const* tails;
+        int tail_count;
+    } k_lists[] = {
+        { "script.packsources", script_tails, 2 },
+        { "dbtable.packsources", dbtable_tails, 1 },
+        { "varp.packsources", varp_tails, 1 },
+        { "varbit.packsources", varbit_tails, 1 },
+    };
 
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(rel, sizeof(rel), "%s/%s", rel_dir, entry->d_name);
-#ifdef DT_DIR
-        if( entry->d_type == DT_DIR )
-            is_dir = 1;
-        else if( entry->d_type == DT_REG )
-            is_dir = 0;
-#endif
-        if( is_dir < 0 )
-        {
-            char path[2400];
-            struct stat info;
-
-            snprintf(path, sizeof(path), "%s/%s", check->content_dir, rel);
-            if( stat(path, &info) != 0 )
-                continue;
-            is_dir = (info.st_mode & S_IFDIR) != 0;
-        }
-        if( is_dir )
-        {
-            /* A revision's own folder (`server/scripts/osrs1/`: it holds
-             * `.revision`) is that revision's sources, compiled by its pack's
-             * `--sources` list, never a source of this pack: counting it
-             * printed thirteen "new" files on every boot of a 243 world. */
-            char path[2600];
-
-            snprintf(path, sizeof(path), "%s/%s", check->content_dir, rel);
-            if( !ContentRegister_IsRevisionDir(path) )
-                walk_new_sources(check, rel, excludes, exclude_count);
-        }
-        /* An `exclude` may name one file: the official script a world's
-         * `--sources` list replaces with its own copy (`<official> -> <copy>`). */
-        else if( is_script_source(entry->d_name) && !known(check, rel) &&
-                 !excluded(rel, excludes, exclude_count) )
-            report(check, "new", rel);
+    if( !check->lists_dir[0] )
+    {
+        fprintf(stderr, "torirsserver: the %s's world is not known: a source its lists add "
+                        "cannot be told\n",
+                check->label);
+        return;
     }
-    closedir(handle);
+    for( size_t l = 0; l < sizeof(k_lists) / sizeof(k_lists[0]); l++ )
+    {
+        struct RSCache_PackSources sources;
+        char list[1400];
+        char why[1600];
+
+        snprintf(list, sizeof(list), "%s/%s", check->lists_dir, k_lists[l].name);
+        if( !RSCache_PackSourcesRead(list, k_lists[l].tails, k_lists[l].tail_count, &sources, why,
+                                     sizeof(why)) )
+        {
+            fprintf(stderr, "torirsserver: the %s's sources: %s\n", check->label, why);
+            continue;
+        }
+        for( int i = 0; i < sources.count; i++ )
+        {
+            if( !known(check, sources.paths[i]) )
+                report(check, "new", sources.paths[i]);
+        }
+        RSCache_PackSourcesFree(&sources);
+    }
 }
 
 /*
@@ -383,10 +340,6 @@ check_manifest_text(
     char* text)
 {
     char* line;
-    char* roots[64];
-    int root_count = 0;
-    char* excludes[128];
-    int exclude_count = 0;
     const char* content_dir = check->content_dir;
 
     check->entries = NULL;
@@ -401,16 +354,6 @@ check_manifest_text(
         char* rel = NULL;
         int fields = 0;
 
-        if( strncmp(line, "root ", 5) == 0 && root_count < 64 )
-        {
-            roots[root_count++] = line + 5;
-            continue;
-        }
-        if( strncmp(line, "exclude ", 8) == 0 && exclude_count < 128 )
-        {
-            excludes[exclude_count++] = line + 8;
-            continue;
-        }
         /* `input <size> <mtime> <hash> <rel>` in both manifests, and the script
          * pack's `unit` line, which adds a revision before the path. */
         memset(&entry, 0, sizeof(entry));
@@ -494,26 +437,7 @@ check_manifest_text(
         RSCACHE_FREE(inputs);
     }
     else
-    {
-        /* The compiler's rule (SSC_CompileRoots): every other root is an
-         * exclusion too, and an exclusion never cancels the root it is. */
-        for( int i = 0; i < root_count; i++ )
-        {
-            char* kept[192];
-            int kept_count = 0;
-
-            for( int j = 0; j < exclude_count + root_count; j++ )
-            {
-                char* exclusion = j < exclude_count ? excludes[j] : roots[j - exclude_count];
-
-                if( excluded(roots[i], &exclusion, 1) )
-                    continue;
-                assert(kept_count < (int)(sizeof(kept) / sizeof(kept[0])));
-                kept[kept_count++] = exclusion;
-            }
-            walk_new_sources(check, roots[i], kept, kept_count);
-        }
-    }
+        report_listed_new(check);
     ToriMem_Free(ToriMem_ServerContent(), check->slots);
     ToriMem_Free(ToriMem_ServerContent(), check->entries);
     check->slots = NULL;
@@ -544,6 +468,17 @@ ToriRSServer_PackCheck(
     memset(&check, 0, sizeof(check));
     check.label = label;
     check.content_dir = content_dir;
+    {
+        /* A script pack is the boot world's: its lists are in the folder of
+         * that world's pack revconfig. */
+        char revconfig[1200];
+        char* slash;
+
+        if( ToriRSServer_BootWorldRevconfig(content_dir, revconfig, sizeof(revconfig)) &&
+            (slash = strrchr(revconfig, '/')) != NULL )
+            snprintf(check.lists_dir, sizeof(check.lists_dir), "%.*s", (int)(slash - revconfig),
+                     revconfig);
+    }
     check_manifest_text(&check, text);
 
     if( check.stale )
@@ -589,6 +524,16 @@ ToriRSServer_ServCacheInputsCheck(
 
     assert(cache);
     assert(content_dir);
+    /* A generation never changes once published: its number is a complete
+     * stamp, and the store's verifier, not a walk of the inputs, checks it
+     * against its content (src/devstore/devstore.h). */
+    if( cache->generation )
+    {
+        fprintf(stderr, "torirsserver: server cache %s is generation %u of a development store: fresh as "
+                        "published (its verifier checks it)\n",
+                cache->dir, (unsigned)cache->generation);
+        return 0;
+    }
     manifest = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_MANIFEST);
     scripts = TorirsPack_GroupFilesFind(&cache->inputs, TORIRSPACK_INPUTS_FILE_SCRIPTS);
     if( manifest < 0 || (cache->has_scripts && scripts < 0) )
@@ -606,9 +551,16 @@ ToriRSServer_ServCacheInputsCheck(
     check.label = "server cache";
     check.content_dir = content_dir;
     check.dedupe = 1;
+    {
+        /* The scripts are the cache's world's: its lists are pack/<world>/. */
+        char world[64];
+
+        if( ToriRSServer_ServCacheWorld(cache, world, sizeof(world)) )
+            snprintf(check.lists_dir, sizeof(check.lists_dir), "%s/pack/%s", content_dir, world);
+    }
     TorirsPackInputsStat_Load(&stat, cache->dir);
     check.stat = &stat;
-    timespec_get(&started, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &started);
     /* The records, name tables, layout, spawns and the scripts' blobs. */
     differences = TorirsPackInputs_Check((const char*)cache->inputs.data[manifest],
                                          cache->inputs.sizes[manifest], content_dir, &stat,
@@ -634,7 +586,7 @@ ToriRSServer_ServCacheInputsCheck(
         ToriMem_Free(ToriMem_ServerContent(), text);
     }
     reported_free(&check);
-    timespec_get(&ended, TIME_UTC);
+    clock_gettime(CLOCK_MONOTONIC, &ended);
     elapsed_ms = (long long)(ended.tv_sec - started.tv_sec) * 1000 +
                  (ended.tv_nsec - started.tv_nsec) / 1000000;
     /* The mtimes are a hint the cache's bytes do not carry (inputs.stat):

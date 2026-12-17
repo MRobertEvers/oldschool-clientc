@@ -22,8 +22,8 @@ At merge time, after `git -C OSRS-Content merge origin/v3` (taking v3's `pack/*.
 2. For each whose id v3 now uses for another name, pick the next free id on v3 (7223 on
    2026-10-03; re-check), and rename it everywhere in BOTH repos by explicit path: the
    `.varp`/`.varbit` config header, the alloc line, every `.rs2` and `.constant` that
-   names it (`player/scripts/consumption/consume_shared.rs2`,
-   `player/configs/consumption/consume_delay.varp` and the food and potion scripts for
+   names it (`player/osrs243/consumption/consume_shared.rs2`,
+   `player/osrs243/consumption/consume_delay.varp` and the food and potion scripts for
    the three above), `test/quests/_conformance.lua` and any `test/raids/*.lua`, C if it
    names one. Search scoped, never the whole content tree.
 3. `make -C src torirsserver-scripts`, then `python3 OSRS-Content/tools/var_prefix_names.py`
@@ -80,7 +80,7 @@ run the four and send that session the first failing row of any that moves.
 ## 2a. The content worktree is not clean (2026-10-03, seam8)
 
 Two fixer runs without `--no-publish` rewrote published evidence in
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/play` and
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_cook/play` and
 `quest_druid/play` (113 PNGs deleted, 113 untracked, 2 ledgers modified, all uncommitted).
 The seam8 closer's restore was refused by the permission check and the raid loop did not
 route around it: the owner restores those two directories from HEAD (or says to). Closers
@@ -287,13 +287,13 @@ take the first one's varp numbers, not allocate three more, and must expect the 
 conflict only in those ids and comments. On the waves branch the port also reddened the
 quest test `contact` (row 214, the Giant Scarab), which stayed green here: tell the quest
 session if it is red after either merge. Eat paths the port does not cover, found by the
-waves loop: `minigame_toa/scripts/toa_supplies.rs2` (CONTENT_BUGS.md row, the ToA seams'),
-`minigame_gauntlet/scripts/gauntlet_craft.rs2` (paddlefish) and `kebab.rs2:20`.
+waves loop: `minigame_toa/osrs243/toa_supplies.rs2` (CONTENT_BUGS.md row, the ToA seams'),
+`minigame_gauntlet/osrs243/gauntlet_craft.rs2` (paddlefish) and `kebab.rs2:20`.
 
 ## A prayer fix is landing on the waves branch (noted 2026-10-03)
 
 By the owner's decision ("Prayer does not regenerate") the waves loop changes shared files
-`player/scripts/stat_restore.rs2`, `skill_prayer/scripts/prayer.rs2` and `player/death.rs2`:
+`player/osrs243/stat_restore.rs2`, `skill_prayer/osrs243/prayer.rs2` and `player/death.rs2`:
 the restore timer no longer restores prayer, there is no drain on the activation tick, the
 drain counter is kept when prayers go off and zeroed on death, and each prayer's drain is
 checked against the wiki's table (Chivalry drained at twice the rate). Every raid room

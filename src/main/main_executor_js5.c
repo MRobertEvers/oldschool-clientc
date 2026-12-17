@@ -96,11 +96,13 @@ executor_prime_js5_reference_tables(struct MainHost* host, struct RSCache_Dat2Di
         if( status < 0 )
             TORIRS_ERR(
                 "torirs: JS5 reference-table prime failed (error=%d state=%d "
-                "status=%u port=%u)\n",
+                "status=%u port=%u, about archive %d group %d)\n",
                 (int)progress.last_error,
                 (int)progress.state,
                 (unsigned)progress.handshake_status,
-                (unsigned)progress.current_port);
+                (unsigned)progress.current_port,
+                progress.error_archive,
+                progress.error_group);
         else
             /* Report here as well as after App_Init: this pass is the one that
              * actually downloads on a cold cache, so without it a first boot

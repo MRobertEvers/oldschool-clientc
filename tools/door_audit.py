@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Audit door/gate coverage in OSRS-Content and emit the work queue.
 
-`server/scripts/osrs243/doors/configs/doors.loc` names `tools/door_import.py` as its
+The osrs243 world's `doors/doors.loc` names `tools/door_import.py` as its
 generator, and that file is gone from this tree — there is no way left to
 regenerate the 784 pairings it produced, or to see what it missed. This is
 its replacement: read-only, and scoped one step wider than a re-import,
@@ -11,10 +11,12 @@ because the gap left behind is not just "doors not yet imported" but
 It joins four sources that each know part of the truth and none know all of
 it:
 
-  configs/osrs243/all.loc(.compack)              the cache's own records: ops, ids
-  server/scripts/osrs243/doors/configs/doors.loc the existing swing pairings
-  server/scripts/**/*.rs2                named `[oplocN,<loc>]` bindings
+  osrs243's loc records (+ pack/osrs243/loc.pack) every loc, whole in its home: ops, ids
+  osrs243's doors/doors.loc               the existing swing pairings
+  every .rs2 the worlds' lists name       named `[oplocN,<loc>]` bindings
   maps/*.jl2                              where a loc is actually placed
+
+Every content file is found by the worlds' lists (tools/world_lists.py).
 
 A loc can only need fixing if it is *placed*: 62k cache records name
 "door" or "gate", most of them never appear on a map square. Placement
@@ -41,6 +43,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 import config_text
 
@@ -90,22 +93,32 @@ def parse_blocks(path):
     return blocks
 
 
+def revision_blocks(tree):
+    """parse_blocks() over every loc record osrs243's list names (each whole in
+    its home, docs/ORGANIZE.md), a later file's block winning."""
+    import home_blocks  # noqa: E402  (tools/home_blocks.py, beside this file)
+    blocks = {}
+    for rel in home_blocks.listed(tree, "osrs243", "loc"):
+        blocks.update(parse_blocks(os.path.join(tree, rel)))
+    return blocks
+
+
 def load_name_ids(tree):
     name2id = {}
-    with open(os.path.join(tree, "configs", "osrs243", "all.loc.compack"), encoding="utf8", errors="replace") as f:
+    with open(os.path.join(tree, "pack", "osrs243", "loc.pack"), encoding="utf8", errors="replace") as f:
         for line in f:
             line = line.strip()
-            if "=" in line:
-                i, n = line.split("=", 1)
-                name2id[n] = int(i)
+            if line.startswith(("//", ";")) or "=" not in line:
+                continue
+            i, n = line.split("=", 1)
+            name2id[n] = int(i)
     return name2id
 
 
 def load_script_bindings(tree):
     bound = collections.defaultdict(set)
-    for p in glob.glob(os.path.join(tree, "server", "scripts", "**", "*.rs2"), recursive=True):
-        rel = os.path.relpath(p, tree).replace("\\", "/")
-        with open(p, encoding="utf8", errors="replace") as f:
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        with open(os.path.join(tree, rel), encoding="utf8", errors="replace") as f:
             for line in f:
                 m = OPLOC_BINDING_RE.match(line.strip())
                 if m:
@@ -154,23 +167,20 @@ def is_door_record(name, disp):
 
 def build_rows(tree):
     name2id = load_name_ids(tree)
-    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
-    doors = parse_blocks(os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors.loc"))
+    cache = revision_blocks(tree)
+    doors = parse_blocks(world_lists.path(tree, "osrs243", "doors/doors.loc"))
     # doubledoors.loc uses door_left_*/door_right_* categories instead of
     # door_closed/door_opened, but it is the same pairing shape (category +
     # next_loc_stage) and a leaf named here is exactly as covered.
-    doubledoors_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doubledoors.loc")
-    if os.path.exists(doubledoors_path):
-        doors.update(parse_blocks(doubledoors_path))
+    for rel in world_lists.find_all(tree, "osrs243", "doors/doubledoors.loc"):
+        doors.update(parse_blocks(os.path.join(tree, rel)))
     # doors_selfstage.loc states `category=door_selfstage` and NO next_loc_stage,
     # because a self-staging door has no partner to name — it swings by re-adding
     # itself with its op renamed. Read here so those rows count as covered; this
     # file is generated FROM this tool (--write-selfstage), so a row appearing in
     # both the queue's gap list and here would be a loop, not coverage.
-    selfstage_path = os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs",
-                                  "doors_selfstage.loc")
-    if os.path.exists(selfstage_path):
-        doors.update(parse_blocks(selfstage_path))
+    for rel in world_lists.find_all(tree, "osrs243", "doors/doors_selfstage.loc"):
+        doors.update(parse_blocks(os.path.join(tree, rel)))
     bound = load_script_bindings(tree)
     placed, shapes = load_placements(tree)
 
@@ -322,7 +332,7 @@ def cmd_suggest_pairs(rows, buckets, tree):
 # What separates the two is geometry, and the map squares state it. Two leaves
 # of one door sit on ADJACENT tiles, on the same shape, at the same angle, and
 # the offset between them is `~door_close(angle, shape)` — the same vector
-# `doors/scripts/door_procs.rs2` computes. That is a fact about the placement,
+# `doors/osrs243/door_procs.rs2` computes. That is a fact about the placement,
 # not about the name, which is why it can be measured: the leaf the offset
 # points AWAY from is the `door_left_*`/`gate_main_*` half and the one it points
 # AT is the `door_right_*`/`gate_outer_*` half. Checked against all eleven
@@ -338,10 +348,10 @@ def cmd_suggest_pairs(rows, buckets, tree):
 # Which of the two systems a confirmed pair belongs to is the one remaining
 # judgement, and it is a model-id test, not a name test:
 #
-#   * `gate_main_*`/`gate_outer_*` (general_use/scripts/gates.rs2) — the long
+#   * `gate_main_*`/`gate_outer_*` (general_use/osrs243/gates.rs2) — the long
 #     fence gate, whose two leaves swing to the SAME side and end up in a line
 #     perpendicular to the fence.
-#   * `door_left_*`/`door_right_*` (doors/scripts/doubledoors.rs2) — everything
+#   * `door_left_*`/`door_right_*` (doors/osrs243/doubledoors.rs2) — everything
 #     else, whose leaves swing apart.
 #
 # Kronos' `Door.java` states the same split as a model test and it is the only
@@ -361,7 +371,7 @@ def cmd_suggest_pairs(rows, buckets, tree):
 LONG_GATE_MODEL_HEADS = ((7371,), (966, 967, 968))
 
 # `~door_close(angle, shape)` for the two shapes it answers, as (dx, dz).
-# Verbatim from doors/scripts/door_procs.rs2 — angles are ^loc_west=0,
+# Verbatim from doors/osrs243/door_procs.rs2 — angles are ^loc_west=0,
 # ^loc_north=1, ^loc_east=2, ^loc_south=3.
 DOOR_CLOSE_STRAIGHT = {0: (0, 1), 1: (1, 0), 2: (0, -1), 3: (-1, 0)}
 DOOR_CLOSE_DIAGONAL = {0: (1, 0), 1: (0, -1), 2: (-1, 0), 3: (0, 1)}
@@ -404,9 +414,8 @@ def load_placement_tiles(tree):
 def load_overlay_locs(tree):
     """loc name -> (source path, category, next_loc_stage) over every server .loc."""
     out = {}
-    for p in sorted(glob.glob(os.path.join(tree, "server", "scripts", "**", "*.loc"), recursive=True)):
-        rel = os.path.relpath(p, tree).replace("\\", "/")
-        for name, fields in parse_blocks(p).items():
+    for rel in sorted(world_lists.files(tree, None, (".loc",))):
+        for name, fields in parse_blocks(os.path.join(tree, rel)).items():
             if name in out:
                 continue
             cat = nxt = None
@@ -467,7 +476,7 @@ def find_leaf_pairs(tree, cache, name2id, id2name):
 def cmd_suggest_double_leaf(tree):
     name2id = load_name_ids(tree)
     id2name = {v: k for k, v in name2id.items()}
-    cache = parse_blocks(os.path.join(tree, "configs", "osrs243", "all.loc"))
+    cache = revision_blocks(tree)
     overlay = load_overlay_locs(tree)
     pairs, paired_placements, by_id = find_leaf_pairs(tree, cache, name2id, id2name)
 
@@ -526,8 +535,8 @@ QUEUE_HEADER = """# Doors & gates coverage queue
 Generated by `tools/door_audit.py`, which replaces `tools/door_import.py`
 (named in `doors.loc`'s header, missing from this tree since before this
 queue existed — there was no way to regenerate its output or see what it
-missed). Re-run the tool after any `doors.loc` or `server/scripts/**/*.rs2`
-change; this file is derived, not authored.
+missed). Re-run the tool after any `doors.loc` or listed `.rs2` change; this
+file is derived, not authored.
 
 A loc only appears here if it is **placed on a map** — the cache names
 thousands of things "door" or "gate" that are furniture (excluded) or never
@@ -537,9 +546,9 @@ Coverage means one of five things now, in descending order of how OSRS-like
 the result is:
 
 1. **Paired in `doors.loc`/`doubledoors.loc`** — swings via the generic
-   `_door_closed`/`_door_opened` handlers (`doors/scripts/doors.rs2`) or,
+   `_door_closed`/`_door_opened` handlers (`doors/osrs243/doors.rs2`) or,
    for a confirmed two-leaf door, the `_door_left_*`/`_door_right_*`
-   handlers (`doors/scripts/doubledoors.rs2`, ported from LostCity, which
+   handlers (`doors/osrs243/doubledoors.rs2`, ported from LostCity, which
    also swings the opposite leaf). This is what a real door does.
 1b. **Self-staging (`doors_selfstage.loc`)** — the same swing, for a door
    the cache gives no opened counterpart. It re-adds *itself* at the swung
@@ -549,12 +558,12 @@ the result is:
    itself does — the 239 gamepack keeps both on its scene loc and its menu
    builder applies them over the loctype's (deob class69/class108) — and it
    is why the walk-through bucket below is now fifteen rows rather than
-   182. `doors/scripts/doors_selfstage.rs2` has the full reasoning.
-2. **Bound to a named script** (`[oplocN,<name>]` somewhere in
-   `server/scripts`) — a quest, minigame, or skill-specific mechanism
-   (`skill_thieving/scripts/doors/locked_door.rs2`, `general_use/scripts/
+   182. `doors/osrs243/doors_selfstage.rs2` has the full reasoning.
+2. **Bound to a named script** (`[oplocN,<name>]` in any script a
+   world's list names) — a quest, minigame, or skill-specific mechanism
+   (`skill_thieving/osrs243/doors/locked_door.rs2`, `general_use/osrs243/
    gates.rs2`, and so on).
-3. **Walk-through fallback** (`general_use/scripts/
+3. **Walk-through fallback** (`general_use/osrs243/
    door_walkthrough_fallback.rs2`) — what is left once (1b) has taken every
    door a swing is right for: a shape with no direction to swing in, an op
    that is not Open, or a puzzle/maze mechanism that moves its own door.
@@ -562,11 +571,11 @@ the result is:
    dead click. Same fallback this tree already used for
    memberfencegate_l/r, thieving locked doors, and several quests before
    this pass existed.
-4. **Eternal-lock fallback** (`general_use/scripts/
+4. **Eternal-lock fallback** (`general_use/osrs243/
    door_locked_fallback.rs2`) — same situation as (3), but the loc's own
    name says "locked" and letting the player through for free would be
    wrong. Responds "It's locked." and nothing else; several of these carry
-   a Pick-lock op that really wants `skill_thieving/configs/doors/
+   a Pick-lock op that really wants `skill_thieving/osrs243/doors/
    locked_door.dbrow` data (level, tool, success chance) this pass does not
    have the source for.
 5. **Correctly inert** (no Open/Close/Enter-style op) — decorative archway
@@ -624,7 +633,7 @@ def write_queue(rows, buckets, tree, path):
     lines.append("")
 
     claimed = load_content_claims(
-        tree, os.path.join(tree, "server", "scripts", "osrs243", "doors", "configs", "doors_selfstage.loc"))
+        tree, world_lists.path(tree, "osrs243", "doors/doors_selfstage.loc"))
     lines.append("## Swing-door gap — in scope\n")
     lines.append("| id | loc | display | placements | ops | status |")
     lines.append("|---|---|---|---|---|---|")
@@ -660,7 +669,7 @@ def write_queue(rows, buckets, tree, path):
 # ----------------------------------------------------------------------------
 #
 # A door with an Open op, placed only on a wall, and with no second cache record
-# to become. `doors/scripts/doors_selfstage.rs2` swings it in place by renaming
+# to become. `doors/osrs243/doors_selfstage.rs2` swings it in place by renaming
 # its own op on the swung placement (LOC_ADD_CHANGE_V2's opFlags/ops), so it
 # needs no partner — but it must still be told apart from a door that is
 # *deliberately* inert, one that is quest- or skill-gated, and one that is part
@@ -720,14 +729,14 @@ def selfstage_reason(row):
 SELFSTAGE_HEADER = """\
 // Doors that swing without becoming a different loc.
 //
-// DERIVED — regenerate with:
-//     tools/door_audit.py --tree OSRS-Content/osrs-content \\
-//         --write-selfstage OSRS-Content/osrs-content/server/scripts/osrs243/doors/configs/doors_selfstage.loc
+// First written by tools/door_audit.py --write-selfstage (2026-08-12); kept by
+// hand. The audit (tools/door_audit.py --tree OSRS-Content/osrs-content) stays
+// to find a door a new cache adds.
 //
 // Every record here has an `Open` op, is placed only as `wall_straight` or
 // `wall_diagonal`, and has NO opened counterpart anywhere in the cache — so
-// `doors.loc` cannot pair it and `doors/scripts/doors.rs2` can never reach it.
-// `doors/scripts/doors_selfstage.rs2` swings it in place instead, using the
+// `doors.loc` cannot pair it and `doors/osrs243/doors.rs2` can never reach it.
+// `doors/osrs243/doors_selfstage.rs2` swings it in place instead, using the
 // per-placement op override LOC_ADD_CHANGE_V2 carries; read that file first,
 // it is where the mechanism is explained.
 //
@@ -737,7 +746,7 @@ SELFSTAGE_HEADER = """\
 //     whose own name says "locked" or "unopenable" — these are gated on a key,
 //     a quest stage, a thieving check or a payment, and swinging them free is
 //     removing the gate, not implementing the door. They keep
-//     `general_use/scripts/door_locked_fallback.rs2`.
+//     `general_use/osrs243/door_locked_fallback.rs2`.
 //   * "puzzle" / "maze" / "obstacle" records — the Rogues' Den course and the
 //     macro maze move their doors by something other than a click.
 //   * anything another content `.loc` declares at all. A file that names a loc
@@ -750,8 +759,8 @@ SELFSTAGE_HEADER = """\
 //     swing a centrepiece, a ground decoration or a wall decoration in, which
 //     is exactly the arm `~door_open` refuses.
 //
-// A name here must NOT also carry an `[oploc1,<name>]` binding anywhere in
-// `server/scripts` — a name binding wins over a category one, so the two
+// A name here must NOT also carry an `[oploc1,<name>]` binding in any script a
+// world's list names — a name binding wins over a category one, so the two
 // together are a door that silently keeps the old behaviour.
 """
 
@@ -784,10 +793,10 @@ def load_content_claims(tree, skip):
     """
     claimed = {}
     for pat in ("*.loc", "*.rs2"):
-        for p in glob.glob(os.path.join(tree, "server", "scripts", "**", pat), recursive=True):
+        for rel in world_lists.files(tree, None, (pat[1:],)):
+            p = os.path.join(tree, rel)
             if os.path.abspath(p) == os.path.abspath(skip):
                 continue
-            rel = os.path.relpath(p, tree).replace("\\", "/")
             with open(p, encoding="utf8", errors="replace") as f:
                 text = f.read()
             if pat == "*.loc":
@@ -825,7 +834,7 @@ def claimed_by(claimed, name):
 
 SELFSTAGE_CATEGORY = "door_selfstage"
 # A long fence gate self-stages too, but folds its leaves out into a line
-# (general_use/scripts/gates.rs2) instead of swinging them apart like a door.
+# (general_use/osrs243/gates.rs2) instead of swinging them apart like a door.
 SELFSTAGE_GATE_CATEGORY = "gate_selfstage"
 
 

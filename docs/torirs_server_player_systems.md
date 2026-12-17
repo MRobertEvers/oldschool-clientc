@@ -1,5 +1,11 @@
 # Player systems on the rev-230 mock
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Four things a player does that the mock could not do before: move items around,
 run, read their equipment bonuses, and turn a prayer on. They are grouped
 because they turned out to share one problem — **at rev 230 the client asks the
@@ -237,7 +243,7 @@ null-object field when the authoritative destination slot is empty.
 ### 1.6 Server side
 
 - `ToriRSServer_EquipmentWornSlot()` maps `387:15..25` to a wear slot, reading the
-  `worn_slots` **.enum** (`player/configs/worn.enum`) rather than a C table —
+  `worn_slots` **.enum** (`player/osrs243/worn.enum`) rather than a C table —
   the component's gameval name *is* the answer, `wornitems:slot7` being wear
   slot 7, which is also why the eleven are not a straight run. It is
   OpenRune's `enums.equipment_tab_to_slots_map` transcribed, cross-checked
@@ -328,7 +334,7 @@ then the very next walk undid it.)
 Hitting zero clears the toggle rather than merely refusing to run, so the orb
 goes dark instead of staying lit over a player who is plainly walking. Varp 173
 carries the toggle to the client; it is declared `transmit=yes` in
-`content/scripts/player/configs/player_controls.varp`, like any other varp the
+`scripts/player/osrs243/player_controls.varp`, like any other varp the
 client's own CS2 reads.
 
 ### 2.3 The orb and the Controls-tab run toggle
@@ -362,7 +368,7 @@ The rest of the Controls tab is the same shape — OpenRune's
 
 Attack-option CS2 (`settings_side_dropdown_op`) does **not** write the
 varps — only the server does (clientcode 18 / 22). Carriers live in
-`interface_settings_side/configs/settings_side.varp`.
+`interface_settings_side/osrs243/settings_side.varp`.
 
 Two client-side gaps had to be closed for any of it to be visible:
 
@@ -482,7 +488,7 @@ five attack rows read Stab/Slash/Crush down the left and Magic/Ranged down the
 right — not five in a column.
 
 **The screen is content, not C.**
-`server/scripts/osrs243/interface_equipment/scripts/equipment.rs2` owns the mount, the
+`scripts/interface_equipment/osrs243/equipment.rs2` owns the mount, the
 eighteen component names, the labels, the "+0" convention, the column order and
 the tick-to-seconds conversion — every one of those being a wording or a layout
 decision. The engine's remaining share is three functions in
@@ -537,7 +543,7 @@ others. The book has thirty buttons and this revision fills twenty-nine, so each
 prayer **names** the component it sits on rather than deriving it from an index.
 
 The table is content, and it is an ordinary dbtable:
-`skill_prayer/configs/prayers.dbtable` and `prayers.dbrow`, which is the
+`skill_prayer/osrs243/prayers.dbtable` and `prayers.dbrow`, which is the
 reference's own schema (LostCity's `prayers.dbtable` + `prayers.dbrow`). **No C
 reads it.** A prayer's index is its `^prayer_*` constant, its position in the
 book counting from zero, and it is only a row key — nothing packs these into a
@@ -651,7 +657,7 @@ bits for the ranged/magic cluster — e.g. `prayer20` is Hawk Eye bit **20**, no
 independently produces a silently wrong prayer on every activate. Quick prayers
 (§4.7) does **not** go through these bindings and was already correct via `bit`.
 
-LostCity puts the same handlers in content (`skill_prayer/scripts/prayer.rs2`)
+LostCity puts the same handlers in content (`skill_prayer/osrs243/prayer.rs2`)
 but names each interface component after the prayer (`prayer_thickskin`, …), so
 this mismatch cannot arise there — rev 254 has 15 prayers and no interleaved
 modern book.
@@ -671,7 +677,7 @@ is `541:12`, and clicking it lights Rock Skin (bit 3), not Sharp Eye.
 ### 4.7 Quick prayers
 
 The orb (`orbs:prayerbutton`, 160:20) and its setup panel, interface **77**
-`quickprayer`. `skill_prayer/scripts/quickprayer.rs2`, one new engine opcode,
+`quickprayer`. `skill_prayer/osrs243/quickprayer.rs2`, one new engine opcode,
 two varp declarations and one column.
 
 **No LostCity reference exists.** `grep -rli quickpray` over the whole of the
@@ -942,7 +948,7 @@ Proven to fail by mutation, three ways — a test that cannot fail is not a gate
 
 ### 5.6 The cheats, and why two of them queue
 
-`server/scripts/osrs243/general/scripts/misc/cheat_xp.rs2` — three `[debugproc]`s, the
+`scripts/general/osrs243/misc/cheat_xp.rs2` — three `[debugproc]`s, the
 same shape as `::pray` (§4.1), content and not engine.
 
 `::xp <stat> <amount>` grants inline. `::xpdrop` and `::xpqueue` both **queue**
@@ -954,7 +960,7 @@ simultaneous drops into one row and a single skill would not exercise that.
 
 `::xpqueue` exists only to reach the timer path — it sends
 `runclientscript(2091, <stat>, <xp>)` three times, granting nothing. The
-clientscript id lives in content (`configs/cheat_xp.constant`,
+clientscript id lives in content (`general/osrs243/cheat_xp.constant`,
 `^clientscript_xpdrop_enqueue = 2091`), not in C. **This is what made §5.2's
 loop testable at all**, and it is how the loop was shown to terminate rather
 than argued to.
@@ -984,7 +990,7 @@ floating drops live on interface **122**, and the server is what opens and
 closes that widget (RuneLite #632: "the server sends that the client should
 show/hide the XP drop widget on login and on clicking the orb").
 
-`interface_orbs/scripts/orbs.rs2` now:
+`interface_orbs/osrs243/orbs.rs2` now:
 
 1. Arms **op1|op2** (`^xpdrops_orb_events`).
 2. On op1, toggles `%xpdrops_enabled` and calls `~xpdrops_sync_mount`
@@ -1022,4 +1028,4 @@ Fixed emits `IF_OPENSUB` into that live slot; `orbs:xp_drops` is left alone.
 | `src/game/test/rs_cs2_transmit_pump_test.c` | `test-cs2-transmit-pump`, one flag at a time |
 | `src/game/rs_cs2_host.c` | stat-transmit hook registry, `RS_CS2Host_NotifyStatChanged` |
 | `src/game/task_cs2_run.c` | the transmit dispatch tasks, and the snapshotted hook bound |
-| `general/scripts/misc/cheat_xp.rs2` (content) | `::xp`, `::xpdrop`, `::xpqueue` — §5.6 |
+| `general/osrs243/misc/cheat_xp.rs2` (content) | `::xp`, `::xpdrop`, `::xpqueue` — §5.6 |

@@ -1,5 +1,11 @@
 # Enlightened Journey, from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-11-22 from four sessions, all rev 242.1, one recorder:
 
 | index | what it holds | ticks |
@@ -14,7 +20,7 @@ The content before this was written from the wiki and Quest Helper. Every page w
 corridor tables, a crash was a mesbox, and the three scenes were missing. Everything
 below is now from the recordings unless it says UNVERIFIED.
 
-Files: `quest_enlightenedjourney/scripts/ej_shared.rs2` (Auguste, the journal, the
+Files: `quest_enlightenedjourney/osrs243/ej_shared.rs2` (Auguste, the journal, the
 completion), `ej_cutscenes.rs2` (the frame and the three scenes), `ej_flight.rs2`
 (the flight), `ej_crashsite.rs2` (both crash sites), `ej_crafting.rs2` (origami,
 sandbags, the basket); `configs/zep_flight.enum` (the three screens). Tests:

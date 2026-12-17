@@ -15,7 +15,7 @@
 --       `logout:logout` (182:8, "Click here to logout") as op 1 through
 --       api_drive.if_click -- the dispatcher a real click reaches.  The
 --       server answers with `[if_button,logout:logout] p_logout;`
---       (interface_logout/scripts/logout.rs2): LOGOUT_WITHREASON reason 0,
+--       (interface_logout/osrs243/logout.rs2): LOGOUT_WITHREASON reason 0,
 --       then the session ends, and App_Logout puts the title screen up.
 --       The verb settles on the SCREEN (api.core.screen(): 30 game -> 10
 --       title) and says how many frames that took. A refused logout

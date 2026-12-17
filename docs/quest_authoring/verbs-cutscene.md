@@ -231,7 +231,7 @@ names, is a cheat past the guide's work (trap 16), not coverage.
 
 ## Test affordance: `::cutscene <level_mx_mz_lx_lz> [times] [hold]`
 
-This is a content debugproc, `general/scripts/misc/cheat_cutscene.rs2`. It plays LostCity's Fire
+This is a content debugproc, `general/osrs243/misc/cheat_cutscene.rs2`. It plays LostCity's Fire
 Warrior door cut (`ikov_dungeon.rs2:183-185,217`, the ops and speeds verbatim) at the tile you name:
 
 1. moveto the tile

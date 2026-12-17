@@ -127,8 +127,8 @@ map square file lists every placed loc: `OSRS-Content/osrs-content/maps/m<X>_<Z>
 where X = x / 64 and Z = z / 64. Each line reads `level lx lz: id shape [rot]`, with
 lx = x - 64*X and lz = z - 64*Z. Shape 0 is a straight wall, shape 3 a wall corner. Rot is
 the tile edge the wall sits on: 0 west, 1 north, 2 east, 3 south. The id is named in
-`configs/osrs243/all.loc.compack` (`id=name`). A door is an id whose `configs/osrs243/all.loc` record has
-`op1=Open`, with a row in `server/scripts/osrs243/doors/configs/doors.loc`. Stand on the tile outside
+`pack/osrs243/loc.pack` (`id=name`). A door is an id whose the osrs243 `.loc` records record has
+`op1=Open`, with a row in `scripts/doors/osrs243/doors.loc`. Stand on the tile outside
 it and `click_loc` it with op 1, then walk in.
 
 Example: Swan Song's stove (2316,3668) is in a building whose walls in `m36_57.jl2` are
@@ -166,7 +166,7 @@ sawmill door first.
 
 ### No charter verb: reach a charter port with `goto_tile` when the guide allows any route (matthew-mbp-m4-b54)
 
-No driver verb works Trader Stan's charter map (`transport_charter/scripts/charter_npc.rs2`
+No driver verb works Trader Stan's charter map (`transport_charter/osrs243/charter_npc.rs2`
 `[label,charter_op]` opens `~charter_map_open`). Ethically Acquired Antiquities' guide step
 `talkToTraderStan` says "Charter at a cost of 3000 coins", but the wiki says the 3,000 coins are
 only one recommended way to get there and the player may reach Port Sarim by any route
@@ -264,7 +264,7 @@ is a known seam -- `t.blocked` it, naming the tile.
 #### Why not `click_loc` the ladder: `~maplink_try`
 
 Clicking the ladder/stairs loc directly instead can answer `refused -- You can't go any further.`
-from the ladder's OWN tile: `~maplink_try` (`ladders_stairs/scripts/maplink.rs2`) is keyed on the
+from the ladder's OWN tile: `~maplink_try` (`ladders_stairs/osrs243/maplink.rs2`) is keyed on the
 PLAYER's coord, not the loc's, so a click from wherever `goto_tile` actually landed you matches no
 maplink row and falls through to `[proc,climb]`'s +/-1-plane default. `goto_tile` is the way, not a
 `click_loc` on the ladder -- delete any scaffold-emitted `click_loc` row for a ladder or gate; the
@@ -281,11 +281,11 @@ it, `t.npc.await_present` the npc you want before the `talk_to` (same entry, (b)
 *Origin: author batch sonnet-b44 (regicide, content_bug).*
 
 Logs, leaves, rocks and tunnels that end in `~maplink_agility`
-(`skill_agility/scripts/maplink_agility.rs2`) look up `maplink_agility:src` by the PLAYER's coord
+(`skill_agility/osrs243/maplink_agility.rs2`) look up `maplink_agility:src` by the PLAYER's coord
 when the click lands, then match the loc. They teleport only from a row's exact `src` tile. Any
 other tile answers `~displaymessage(^dm_default)` ("Nothing interesting happens."), and so does a
 loc with no row at all. Before the crossing, `grep -n -B2 -A3 '<loc symbol>'
-OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/configs/maplink_agility.dbrow`, stand on
+OSRS-Content/osrs-content/scripts/skill_agility/osrs243/maplink_agility.dbrow`, stand on
 the row's `src` (`click_loc(..., { at = {x, z} })` or a walk), and click. If no row names the loc
 (Regicide's `regicide_logbalance*_start`), that is a content seam, not a tile to hunt for.
 Regicide's dense forests (`regicide_cross_over*`) no longer read the table at all (FIXED seam37):
@@ -296,7 +296,7 @@ and its row reads `teleport: A -> B (a jump no walk makes ...)` (seam-facts, Sea
 
 *Origin: sampler matthew-mbp-m4-b48, fourth check of regicide (accepted, d06b64289).*
 
-Regicide's Sticks (`regicide_trap_woodspring`, `configs/osrs243/all.loc`: `blockwalk=0`) do not block the
+Regicide's Sticks (`regicide_trap_woodspring`, the osrs243 `.loc` records: `blockwalk=0`) do not block the
 path. Leg 3 stood on the east side (2238,3181) to cross west. The first press came from 2236,3181,
 which is not the row's `src`. `click_loc` then walked the player over the trap and
 pressed it from the west side ("pressed again from side 1 ... 2236,3181 -> 2234,3181"). The

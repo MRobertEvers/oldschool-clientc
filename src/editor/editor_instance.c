@@ -1,4 +1,5 @@
 #include "editor_instance.h"
+#include "editor_worldfile.h"
 
 #include "mem/torirs_mem.h"
 
@@ -537,15 +538,27 @@ Editor_InstanceCopyCommands(
     return count;
 }
 
-void
+int
 Editor_InstanceTriggerKey(
+    const char* root,
     const char* name,
     char out[EDITOR_DOC_KEY_MAX])
 {
+    char path[EDITOR_DOC_KEY_MAX + 32];
+    int written;
+
+    assert(root);
+    assert(root[0]);
     assert(name);
     assert(out);
     assert(Editor_InstanceNameValid(name));
-    snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:edited/%s/scripts/%s.rs2", name, name);
+    out[0] = '\0';
+    /* The path is editor_worldfile.h's (the one place that knows the layout). */
+    if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, name, "rs2", path, sizeof(path)) )
+        return 0;
+    assert(Editor_WorldFileDocKey(path));
+    written = snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", path);
+    return written > 0 && written < EDITOR_DOC_KEY_MAX;
 }
 
 /** snprintf's contract over several appends: `length` is what the whole
@@ -732,7 +745,7 @@ Editor_InstanceTriggerText(
     instance_template_text(plan, squares, sizeof(squares));
 
     instance_emit(&text,
-        "// server/scripts/edited/%s/scripts/%s.rs2: written by the ToriRSEd instance helper\n"
+        "// scripts/edited/%s/<world>/%s.rs2, in the world's own place: written by the ToriRSEd instance helper\n"
         "// (File > New instance...) for the instance %s. It is yours to edit from here.\n"
         "//\n"
         "// WHERE THINGS ARE\n"
@@ -748,7 +761,7 @@ Editor_InstanceTriggerText(
             "//              it is map_instance_coord($handle, dx, dz, level): dx, dz count tiles\n"
             "//              from the template's south-west corner %s.\n"
             "//   Edits      to the template show on the next entry, after Save and RUN.\n"
-            "//   Reference  general/scripts/misc/map_instance_procs.rs2, docs/map_instances.md.\n",
+            "//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/map_instances.md.\n",
             script->spawns ? ",\n//              and its npcs (map_instance_spawnnpcs, below)" : "", base);
     else
         instance_emit(&text,

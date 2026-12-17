@@ -1,5 +1,11 @@
 # Doric's Quest modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` — 2026-09-09 gp-doric-t1. Talk-to accept grants the
 bronze pickaxe (blocked if the backpack is full and no pickaxe is already
 held), the current 5-option transcript and ready-now coincidence route work,
@@ -111,10 +117,10 @@ Paths in this section are relative to
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_doric/configs/quest_doric.constant` | Completion and QP constants | End state is correct; start/in-progress names are absent; QP constant is unused because the dbrow owns QP |
-| `server/scripts/osrs243/quests/quest_doric/configs/quest_doric.varp` | Native varp 31 server declaration | Correct permanent and transmitted carrier |
-| `server/scripts/osrs243/quests/quest_doric/scripts/quest_doric.rs2` | Doric dialogue, hand-in, coins, XP, state, and completion scroll | Core route exists but carries obsolete dialogue, missing branches/items, and a split reward transaction |
-| `server/scripts/osrs243/quests/quest_doric/scripts/doric_journal.rs2` | Three-state dynamic journal | Correct renderer and broad states; omits unnoted/item-progress/pickaxe guidance |
+| `scripts/quests/quest_doric/osrs243/quest_doric.constant` | Completion and QP constants | End state is correct; start/in-progress names are absent; QP constant is unused because the dbrow owns QP |
+| `scripts/quests/quest_doric/osrs243/quest_doric.varp` | Native varp 31 server declaration | Correct permanent and transmitted carrier |
+| `scripts/quests/quest_doric/osrs243/quest_doric.rs2` | Doric dialogue, hand-in, coins, XP, state, and completion scroll | Core route exists but carries obsolete dialogue, missing branches/items, and a split reward transaction |
+| `scripts/quests/quest_doric/osrs243/doric_journal.rs2` | Three-state dynamic journal | Correct renderer and broad states; omits unnoted/item-progress/pickaxe guidance |
 
 The root is only 134 lines across two configs and two scripts. Its small size is
 appropriate for a very short quest, but the old queue's “full dialogue” claim
@@ -125,17 +131,17 @@ is demonstrably false against the pinned transcript.
 | Path | Relationship | Modernization requirement |
 | --- | --- | --- |
 | `configs/osrs243/all.dbrow` | Native quest metadata and end state | Preserve row `quest_dorics`; derive QP/XP/UI metadata from it |
-| `areas/world/configs/m46_53.spawn` | Real Doric at 2952,3451 | Keep the base spawn; no login or temporary duplicate is needed |
-| `skill_smithing/scripts/smithing/smithing.rs2` | Both click-Anvil and item-on-anvil entry points | Shared `%doricquest >= 100` gate is correct; replace generic denial with canonical Doric interaction and add diary hook |
-| `skill_smithing/configs/smithing_sources.loc` | Recognises `dorics_anvil` as a real anvil | Retain symbolic category ownership |
-| `quest_deviousminds/scripts/deviousminds_monk.rs2` | Direct prerequisite consumer | Keep the native completion predicate; its own start audit must correct other requirement behavior |
-| `quest_deviousminds/scripts/deviousminds_items.rs2` | Owns `devious_whetstone` operations | Coordinate Doric's conversational start option and canonical pre-use message without duplicate loc triggers |
-| `skill_mining/configs/mine.dbrow` and `rocks.loc` | Clay/copper/iron levels, XP, products, and rock categories | Shared mining supports the optional collection route; exercise real mine placements and ladder in integration |
-| `skill_mining/scripts/mining.rs2` | Pickaxe, active-level, inventory, mining, depletion, XP, and resume lifecycle | Active Mining makes level 15 boostable as required; no quest-specific bypass is needed |
+| `areas/world/osrs243/m46_53.spawn` | Real Doric at 2952,3451 | Keep the base spawn; no login or temporary duplicate is needed |
+| `skill_smithing/osrs243/smithing/smithing.rs2` | Both click-Anvil and item-on-anvil entry points | Shared `%doricquest >= 100` gate is correct; replace generic denial with canonical Doric interaction and add diary hook |
+| `skill_smithing/osrs243/smithing_sources.loc` | Recognises `dorics_anvil` as a real anvil | Retain symbolic category ownership |
+| `quest_deviousminds/osrs243/deviousminds_monk.rs2` | Direct prerequisite consumer | Keep the native completion predicate; its own start audit must correct other requirement behavior |
+| `quest_deviousminds/osrs243/deviousminds_items.rs2` | Owns `devious_whetstone` operations | Coordinate Doric's conversational start option and canonical pre-use message without duplicate loc triggers |
+| `skill_mining/osrs243/mine.dbrow` and `rocks.loc` | Clay/copper/iron levels, XP, products, and rock categories | Shared mining supports the optional collection route; exercise real mine placements and ladder in integration |
+| `skill_mining/osrs243/mining.rs2` | Pickaxe, active-level, inventory, mining, depletion, XP, and resume lifecycle | Active Mining makes level 15 boostable as required; no quest-specific bypass is needed |
 | `ladders_stairs/` | Dwarven Mine entrance/exit | `fai_dwarf_trapdoor_down` is category-routed through generic ladder/maplink machinery; verify both directions |
-| `interface_questjournal/scripts/quest_journal.rs2` | Routes `quest_dorics` to `~doric_journal` | Keep this modern dbrow dispatch |
-| `quests/scripts/questpoints.rs2` | Table-derived QP, completion count, scroll, and novice jingle | Keep the shared lifecycle; call it once inside the final transaction |
-| `quests/scripts/quest_cheat.rs2` | `::complete quest_dorics` sets 100 and awards QP once | Correct state-only debug policy; verify first and repeated calls and do not treat it as reward evidence |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Routes `quest_dorics` to `~doric_journal` | Keep this modern dbrow dispatch |
+| `quests/osrs243/questpoints.rs2` | Table-derived QP, completion count, scroll, and novice jingle | Keep the shared lifecycle; call it once inside the final transaction |
+| `quests/osrs243/quest_cheat.rs2` | `::complete quest_dorics` sets 100 and awards QP once | Correct state-only debug policy; verify first and repeated calls and do not treat it as reward evidence |
 | `interface_diaries/` and smithing recipe data | Falador Easy requires blurite limbs on Doric's anvil | Recipe exists; no Doric/Falador task-completion hook was found |
 
 No duplicate `[opnpc1,doric]`, raw entity IDs, quest-owned temporary entities,
@@ -447,7 +453,7 @@ DORIC PASS: full inventory blocked accept without losing the pickaxe
 DORIC PASS: start-to-complete via OPNPC1
 ```
 
-BMP list (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_doric/scenes/`):
+BMP list (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_doric/scenes/`):
 
 | File | What it shows |
 | --- | --- |

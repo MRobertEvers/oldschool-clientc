@@ -19,7 +19,7 @@
  * the route, not the square.
  *
  * Pure: the fields come in as (key, value) text, one statement at a time
- * (from a catalog record's fields or an Editor_CfgRecord's winning rows),
+ * (from a catalog record's fields or an Editor_CfgRecord's rows),
  * through Editor_NpcMovementRead; nothing here touches a document, a host
  * or the chrome. NULL arguments assert.
  */
@@ -225,18 +225,18 @@ struct Editor_Cmd;
 
 /**
  * The commands that make record `record`'s route `waypoints` (0..count-1)
- * in layer `layer` (docs/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
+ * in its block (docs/NPC_EDITOR_DESIGN.md 3.5 "Writes"): patrol1..N set
  * to the waypoints' spellings, patrolN+1.. (every row the record states
  * past the new count) removed, and `defaultmode` set to `patrol` -- or, with
  * no waypoints, every patrol row removed and `defaultmode` set to `mode`'s
  * word (the Mode radio's choice). `maxrange` >= 0 also states the leash
  * (the caller's Editor_NpcRouteReach, so the route is inside it); -1 leaves
- * it. A layer the record has no block in yet gets ONE command that opens
- * it, however many fields follow. With waypoints, a bare `patrol=` marker
- * (`patrol=empty`, which Copy to new writes) in `layer` is removed: rows
- * beside it in one layer fail the pack. One stroke for the caller. Returns the
- * commands written, 0 when nothing changes, -1 when one cannot be
- * expressed or `max` is too small (nothing to apply then).
+ * it. A record with no block yet gets ONE command that opens it, however
+ * many fields follow. With waypoints, a bare `patrol=` marker
+ * (`patrol=empty`, `patrol=default`) is removed: rows beside it in one
+ * block fail the pack. One stroke for the caller. Returns the commands
+ * written, 0 when nothing changes, -1 when one cannot be expressed or `max`
+ * is too small (nothing to apply then).
  */
 int
 Editor_NpcRoutePlan(
@@ -245,7 +245,6 @@ Editor_NpcRoutePlan(
     int count,
     enum Editor_NpcMode mode,
     int maxrange,
-    int layer,
     struct Editor_Cmd* out,
     int max);
 
@@ -347,36 +346,6 @@ Editor_NpcRouteReach(
     int count,
     int spawn_x,
     int spawn_z);
-
-/** "move:<shard>/<name>", the ledger's TEXT document key (the shard is the
- *  name's first byte lowercased, '_' when not a letter or digit, as
- *  gen_npc_movement.py shards). The name must be 1..63 of [A-Za-z0-9_]. */
-void
-Editor_NpcMoveDocKey(
-    char out[128],
-    const char* name);
-
-/**
- * The movement ledger (`npc_movement/<shard>/<name>.move`) with
- * `movement = <word>` (patrols | wanders | stationary), `restrict = <word>`
- * (NULL: the line is left as it stands) and `source = authored` -- the one
- * thing that makes gen_npc_movement.py leave the file as it stands.
- * LINE-PRESERVING: a stated line keeps its key column and its `// note`,
- * only its value changes; a missing line is added after the last `key =`
- * line; every other byte is kept. `old_text` may be empty: the new file is
- * a header naming its writer. Writes into `out` (snprintf's contract), the
- * length into `*out_length`. Returns 1, or 0 for a word a line cannot hold.
- */
-int
-Editor_NpcMoveTextSet(
-    const char* old_text,
-    size_t old_length,
-    const char* npc,
-    const char* movement,
-    const char* restrict_word,
-    char* out,
-    size_t out_capacity,
-    size_t* out_length);
 
 /** The register's compass words, index 0..7; NULL past the end. */
 const char*

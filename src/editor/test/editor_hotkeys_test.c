@@ -170,7 +170,7 @@ test_chords(void)
 #else
     CHECK(strcmp(text, "Ctrl+Shift+Z, Ctrl+Y") == 0, "Redo shows both chords (%s)", text);
 #endif
-    Editor_HotkeyDisplay(&g_hk, EDITOR_HK_FILE_BAKE, text, (int)sizeof(text));
+    Editor_HotkeyDisplay(&g_hk, EDITOR_HK_FILE_CLOSE, text, (int)sizeof(text));
     CHECK(text[0] == '\0', "an unbound action shows nothing");
 }
 
@@ -185,7 +185,7 @@ test_ini(void)
     const char* hand = "; hand edited\n"
                        "[hotkeys]\r\n"
                        "version = 1\n"
-                       "file.bake = ctrl+b\n"
+                       "file.close = ctrl+b\n"
                        "edit.redo = ctrl+y, ctrl+shift+z   ; swapped\n"
                        "tool.height =\n"
                        "no.such.action = ctrl+q\n"
@@ -210,9 +210,9 @@ test_ini(void)
               && strstr(report.lines[2], "bad chord"),
         "the report names each line's fault");
     (void)Editor_ChordParse("ctrl+b", &chord);
-    CHECK(g_hk.bind[EDITOR_HK_FILE_BAKE].chord[0].key == chord.key
-              && g_hk.bind[EDITOR_HK_FILE_BAKE].chord[0].mods == chord.mods,
-        "file.bake bound to ctrl+b");
+    CHECK(g_hk.bind[EDITOR_HK_FILE_CLOSE].chord[0].key == chord.key
+              && g_hk.bind[EDITOR_HK_FILE_CLOSE].chord[0].mods == chord.mods,
+        "file.close bound to ctrl+b");
     CHECK(g_hk.bind[EDITOR_HK_TOOL_HEIGHT].chord[0].key == TORIRSK_UNKNOWN, "tool.height = is unbound");
     CHECK(g_hk.bind[EDITOR_HK_EDIT_REDO].chord[0].key == TORIRSK_Y, "redo's chords keep the file's order");
     CHECK(Editor_HotkeysIsDefault(&g_hk, EDITOR_HK_EDIT_UNDO) && Editor_HotkeysIsDefault(&g_hk, EDITOR_HK_FILE_NEW)
@@ -220,7 +220,7 @@ test_ini(void)
         "ignored lines leave their actions at the default");
 
     Editor_HotkeysEncode(&g_hk, &data, &size);
-    CHECK(strstr(data, "file.bake = ctrl+b\n") && strstr(data, "tool.height =\n")
+    CHECK(strstr(data, "file.close = ctrl+b\n") && strstr(data, "tool.height =\n")
               && strstr(data, "edit.redo = ctrl+y, ctrl+shift+z\n") && !strstr(data, "edit.undo"),
         "encode writes exactly the non-default bindings:\n%s", data);
     Editor_HotkeysInit(&back);
@@ -332,8 +332,6 @@ test_resolve(void)
         "Q rotates, Shift+Q reshapes");
     CHECK(fire("r", G) == -1 && fire("e", G) == -1, "bare R and E fire no edge action with nothing selected");
     CHECK(fire("ctrl+g", G) == EDITOR_HK_VIEW_SNAP, "Ctrl+G toggles Snap to grid");
-    CHECK(fire("ctrl+shift+u", G) == EDITOR_HK_FILE_PUBLISH && Editor_HotkeyForPanel("publish") == EDITOR_HK_FILE_PUBLISH,
-        "Ctrl+Shift+U is File > Publish..., the Publish panel's row");
     CHECK(fire("shift+3", G) == EDITOR_HK_PALETTE_SLOT_3 && fire("shift+0", G) == EDITOR_HK_PALETTE_SLOT_10,
         "Shift+3 and Shift+0 are palette slots 3 and 10");
     CHECK(fire("ctrl+shift+a", G) == EDITOR_HK_PALETTE_ADD_PICK && fire("alt+rbracket", G) == EDITOR_HK_PALETTE_NEXT
@@ -417,11 +415,11 @@ test_resolve(void)
     {
         struct Editor_Chord chord;
         (void)Editor_ChordParse("ctrl+z", &chord);
-        Editor_HotkeysSet(&g_hk, EDITOR_HK_FILE_BAKE, &chord, 1);
-        CHECK(Editor_HotkeysClash(&g_hk, EDITOR_HK_FILE_BAKE) == EDITOR_HK_EDIT_UNDO
-                  && Editor_HotkeysClash(&g_hk, EDITOR_HK_EDIT_UNDO) == EDITOR_HK_FILE_BAKE,
+        Editor_HotkeysSet(&g_hk, EDITOR_HK_FILE_CLOSE, &chord, 1);
+        CHECK(Editor_HotkeysClash(&g_hk, EDITOR_HK_FILE_CLOSE) == EDITOR_HK_EDIT_UNDO
+                  && Editor_HotkeysClash(&g_hk, EDITOR_HK_EDIT_UNDO) == EDITOR_HK_FILE_CLOSE,
             "a clash shows on both sides");
-        CHECK(fire("ctrl+z", G) == EDITOR_HK_FILE_BAKE, "the later binding wins the chord");
+        CHECK(fire("ctrl+z", G) == EDITOR_HK_FILE_CLOSE, "the later binding wins the chord");
         Editor_HotkeysSet(&g_hk, EDITOR_HK_EDIT_UNDO, &chord, 1);
         CHECK(fire("ctrl+z", G) == EDITOR_HK_EDIT_UNDO, "...until the other side is rebound");
         (void)Editor_ChordParse("ctrl+left", &chord);
@@ -998,7 +996,6 @@ test_workbench68(void)
         { EDITOR_HK_VIEW_WORKSPACE_PLAYTEST, "view.workspace_playtest", "ctrl+4", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_VIEW_COMMAND_PALETTE, "view.command_palette", "ctrl+k", "alt+space", EDITOR_HK_CTX_G },
         { EDITOR_HK_FILE_SAVE_SCENE, "file.save_scene", "ctrl+shift+k", NULL, EDITOR_HK_CTX_G },
-        { EDITOR_HK_FILE_SCRATCH_LANE, "file.scratch_lane", "ctrl+shift+n", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_GRAPH_AUTO_LAYOUT, "graph.auto_layout", "ctrl+l", NULL, EDITOR_HK_CTX_Q },
         { EDITOR_HK_VIEW_LAYER_LOCS, "view.layer_locs", "alt+l", NULL, EDITOR_HK_CTX_G },
         { EDITOR_HK_VIEW_LAYER_NPCS, "view.layer_npcs", "alt+n", NULL, EDITOR_HK_CTX_G },
@@ -1041,8 +1038,7 @@ test_workbench68(void)
     CHECK(fire("ctrl+0", G) == EDITOR_HK_LEVEL_PIN0, "6.8: the old Ctrl+0 still pins level 0");
     CHECK(fire("ctrl+5", G) == EDITOR_HK_LEVEL_ABOVE, "6.8: the old Ctrl+5 still shows above");
     CHECK(fire("ctrl+k", G) == EDITOR_HK_VIEW_COMMAND_PALETTE, "6.8: Ctrl+K opens the palette");
-    CHECK(fire("ctrl+shift+k", G) == EDITOR_HK_FILE_SAVE_SCENE && fire("ctrl+shift+n", G) == EDITOR_HK_FILE_SCRATCH_LANE,
-        "6.8: Ctrl+Shift+K saves the scene, Ctrl+Shift+N a scratch lane");
+    CHECK(fire("ctrl+shift+k", G) == EDITOR_HK_FILE_SAVE_SCENE, "6.8: Ctrl+Shift+K saves the scene");
     CHECK(fire("ctrl+n", G) == EDITOR_HK_FILE_NEW, "6.8: Ctrl+N is still New square");
     CHECK(fire("ctrl+l", G | W | N) == -1, "6.8: Ctrl+L does nothing outside the graph");
     CHECK(fire("ctrl+l", G | EDITOR_HK_CTX_Q) == EDITOR_HK_GRAPH_AUTO_LAYOUT, "6.8: Ctrl+L lays the graph out in Q");
@@ -1176,7 +1172,8 @@ static void
 test_groups(void)
 {
     static const char* const k_want[] = { "File", "Edit", "Place", "Tools", "Building", "Stamps", "Brush", "Level",
-        "Camera", "Picker", "Palette", "View", "Graph", "Camera path", "NPC editor" };
+        "Camera", "Picker", "Palette", "View", "Graph", "Camera path", "NPC editor", "Links",
+        "View layers", "Minimap", "Tile" };
     int const want = (int)(sizeof(k_want) / sizeof(k_want[0]));
     struct Editor_HotkeyGroups groups;
     int split = 0;
@@ -1204,11 +1201,19 @@ test_groups(void)
     for( int a = 0; a < EDITOR_HK_COUNT; a++ )
         CHECK(strcmp(groups.name[groups.of[a]], Editor_HotkeyInfo(a)->group) == 0, "%s files under its group",
             Editor_HotkeyInfo(a)->id);
+    /* NPC editor's place in k_want, not "the last": groups are appended. */
+    int npc = -1;
+    for( int g = 0; g < want; g++ )
+        if( strcmp(k_want[g], "NPC editor") == 0 )
+            npc = g;
     CHECK(Editor_HotkeyGroupsFind(&groups, "Building") == 4 && Editor_HotkeyGroupsFind(&groups, "Stamps") == 5
-              && Editor_HotkeyGroupsFind(&groups, "NPC editor") == want - 1,
-        "Building, Stamps and NPC editor are groups of their own");
+              && Editor_HotkeyGroupsFind(&groups, "NPC editor") == npc
+              && Editor_HotkeyGroupsFind(&groups, "Links") == npc + 1
+              && Editor_HotkeyGroupsFind(&groups, "View layers") == npc + 2,
+        "Building, Stamps, NPC editor, Links and View layers are groups of their own");
     CHECK(groups.of[EDITOR_HK_BUILDING_SHELL] == 4 && groups.of[EDITOR_HK_STAMP_DELETE] == 5
-              && groups.of[EDITOR_HK_NPC_FIX_LEGS] == want - 1,
+              && groups.of[EDITOR_HK_NPC_FIX_LEGS] == npc && groups.of[EDITOR_HK_LINK_OPEN_QUEST] == npc + 1
+              && groups.of[EDITOR_HK_COLLISION_OPEN_RECORD] == npc + 2,
         "their actions file under them");
     CHECK(Editor_HotkeyGroupsFind(&groups, "Tool") == -1, "a name the table does not use is -1");
 }
@@ -1304,6 +1309,25 @@ test_ergonomics(void)
     CHECK(!Editor_RecentParseKey("m50", &mx, &mz, storage, (int)sizeof(storage))
               && !Editor_RecentParseKey("x50_50", &mx, &mz, storage, (int)sizeof(storage)),
         "a key is m<x>_<z>");
+    /* [revconfig]: the revconfig last open and whether a start reopens it
+     * (app.c app_editor_reopen_last). */
+    Editor_RecentInit(&recent);
+    CHECK(recent.reopen_off == 0 && !recent.revconfig[0], "a start reopens the last revconfig by default");
+    {
+        uint32_t const serial = recent.serial;
+        Editor_RecentSetRevconfig(&recent, "torirs_extras");
+        Editor_RecentSetRevconfig(&recent, "torirs_extras");
+        CHECK(recent.serial == serial + 1, "the revconfig bumps the serial once, when it changes");
+    }
+    Editor_RecentEncode(&recent, &data, &size);
+    CHECK(data && strstr(data, "[revconfig]\nlast = torirs_extras\nreopen = 1\n"), "the file says it");
+    CHECK(Editor_RecentDecode(&again, data, size) == 0 && strcmp(again.revconfig, "torirs_extras") == 0
+              && again.reopen_off == 0,
+        "and decodes to it");
+    ToriMem_Free(ToriMem_Process(), data);
+    CHECK(Editor_RecentDecode(&again, "[revconfig]\nreopen = 0\n", 23) == 0 && !again.revconfig[0]
+              && again.reopen_off == 1,
+        "reopen = 0 keeps the manifest's");
     CHECK(Editor_RecentPath() && strcmp(Editor_RecentPath(), EDITOR_RECENT_DEFAULT_PATH) == 0,
         "the file is editor_recent.ini beside the layout");
 }

@@ -128,7 +128,7 @@ QD.T2.V = {
     RESCUE_RUN = 2,              -- consecutive ticks of rescue while the plan's hp risk persists
     SPEC_VALUE = 2,              -- a spec_ok target's swing value while a dump is planned (the hammer's special)
     TAB_SETTLES = true,          -- E9: a tab switch settles in its call (tob2_exec panel)
-    -- THE HELD OPS' EFFECTS (content: player/scripts/consumption/consume_shared.rs2).
+    -- THE HELD OPS' EFFECTS (content: player/osrs243/consumption/consume_shared.rs2).
     -- Food and potions keep separate 3-tick timers, so a food and a brew go
     -- in the same tick (combo). Food adds FOOD_ATTACK_DELAY to the weapon
     -- delay ONLY while it is still running (`~consume_attack_delay`: "if your

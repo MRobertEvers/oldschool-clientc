@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 /*
  * The defaults.
@@ -35,7 +34,6 @@
  *
  *   0 obj   1 npc   2 inv   3 varp   4 varbit   6 loc   7 seq   8 spotanim
  *   9 dbrow   10 dbtable   12 sprite   14 interface + component   15 varc
- *   19 ambientsound
  *
  * Archive 11 names songs *and* jingles in one id space, so neither table alone
  * can verify it and nothing claims it. 5 and 13 are absent.
@@ -66,12 +64,12 @@ static const struct ContentNamespace k_defaults[] = {
     /* ---- config types the cache names -------------------------------- */
     { "npc",                   CONTENT_NAMES_CACHE,    0,   1,  -1 },
     { "obj",                   CONTENT_NAMES_CACHE,    0,   0,  -1 },
-    /* loc: 64000, not 70000. Every wire that names a loc carries 16 bits
-     * (OPLOC's id is g2, LOC_ADD_CHANGE_V2's p2Alt3), so a loc made with the
-     * editor's "Copy to new" at 70000 could be placed and drawn but never
-     * clicked: the server read the op as a different id and answered "Nothing
-     * interesting happens." osrs242's highest loc is 63333; validate_id_bases
-     * warns the day a cache reaches the floor. */
+    /* loc: every wire that names a loc carries 16 bits (OPLOC's id is g2,
+     * LOC_ADD_CHANGE_V2's p2Alt3), so a loc at 70000 could be placed and drawn
+     * but never clicked: the server read the op as a different id and answered
+     * "Nothing interesting happens." A loc line of pack/<world>/loc.pack is
+     * always pinned, and the build stops when a pinned id does not fit the
+     * client's field (docs/PACK_REVCONFIG.md "How unpinned names get ids"). */
     { "loc",                   CONTENT_NAMES_CACHE,    0,   6,  -1 },
     { "seq",                   CONTENT_NAMES_CACHE,    0,   7,  -1 },
     { "spotanim",              CONTENT_NAMES_CACHE,    0,   8,  -1 },
@@ -79,19 +77,20 @@ static const struct ContentNamespace k_defaults[] = {
     /*
      * Both from archive 14, which carries an interface and its children in one
      * record. `component` ids are `(interface << 16) | child`, and that is how they
-     * are *addressed* rather than stored: there is no `pack/component.pack`. The
-     * names live in `interfaces/<name>.compack`, the member index over exactly
+     * are *addressed* rather than stored: there is no `pack/<world>/component.pack`.
+     * The names live in `interfaces/<rev or world>/<name>.compack`, the member index over exactly
      * those children, and the id composes from the interface's id and the child's.
      * A file keyed on the composed id was a second index over the same members.
      */
     { "3_interfaces",          CONTENT_NAMES_CACHE,    0,  14,   3 },
     { "component",             CONTENT_NAMES_CACHE,    0,  14,  -1 },
     /*
-     * The client database, and the one place a namespace is `ids = server` while
-     * still being `names = cache`: archives 9 and 10 name the cache's own 16,711
-     * rows and 246 tables, and every one of those keeps its id — but the server's
-     * RuneScript defines tables of its own above the high-water mark, and those
-     * are the allocator's.
+     * The client database: archives 9 and 10 name the cache's own rows and
+     * tables, and every one of those keeps its id (a pinned line of
+     * pack/<world>/dbrow.pack and dbtable.pack). A table or row the server's
+     * RuneScript defines is a bare line, numbered from 0x01000000 in line order
+     * (docs/PACK_REVCONFIG.md "How unpinned names get ids"); a server-only
+     * table's columns compile to a server handle ("32-bit ids on the server").
      *
      * This row once carried an `ids = cache` marking, with the note "neither has an encoder, so
      * authored content cannot create one either way". Both halves are stale. The
@@ -103,23 +102,9 @@ static const struct ContentNamespace k_defaults[] = {
      * (260) came to exist. `ss_allocate.py` had both in DEFAULT_SERVER_NAMESPACES the
      * whole time, so the allocation worked and the two authorities disagreed in
      * silence — docs/CONTENT_ARCHITECTURE.md §8.2(c), the third occurrence.
-     *
-     * The bases are fixed and deliberately far above the cache: future caches
-     * are patched in manually, and Jagex adds tables every revision (246 at
-     * rev 230, 259 by 239), so a base at the current high-water mark is a
-     * collision waiting for the next patch. dbtable 2048 absorbs ~1,790 tables
-     * of growth; dbrow 65536 likewise, and a nonzero base finally brings dbrow
-     * under `validate_id_bases`. Width caps, verified before choosing: the
-     * server VM unpacks a column ref as `(packed >> 12) & 0xffff`
-     * (torirs_server_ops_db.c), so a table id caps at 65,535; the client host allows
-     * 20 bits; the compiler packs `(table << 12) | (column << 4)` into int32 —
-     * 2048 is far inside every one. A dbrow id is only ever a plain int value.
      */
     { "dbrow",                 CONTENT_NAMES_CACHE,    0,   9,  -1 },
     { "dbtable",               CONTENT_NAMES_CACHE,    0,  10,  -1 },
-    /* Config group 15 (ambient sound beds, `ambientsound(int)`), named by
-     * gamevals archive 19: castle_drakan, tfa_vault, the_graveyard, ... */
-    { "ambientsound",          CONTENT_NAMES_CACHE,    0,  19,  -1 },
     /* ---- config types the cache does not name ------------------------ */
     /* Every name here is filler or authored. Declaring any of them `cache` is
      * what licensed cachepack to rewrite the file and drop its comments. */
@@ -186,8 +171,8 @@ static const struct ContentNamespace k_defaults[] = {
      * stops at 5704. Records the group has no file for are still spoken for.
      *
      * So `%com_attackanim`..`%mock_mapzone_log` were handed 5705..5724 — every one
-     * of them on top of somebody's packed bits, in a region `configs/osrs243/all.varp`
-     * cannot show because it is an export of the varp group alone. Both directions
+     * of them on top of somebody's packed bits, in a region cachepack's varp dump
+     * (`scripts/_unpack/<rev>/all.varp`) cannot show because it is the varp group alone. Both directions
      * corrupt: `~player_combat_stat` writing a whole 32-bit stat destroys fifteen
      * varbits under `%com_slashattack`, and their owner writes the stat back. It
      * surfaced as the whole-varp complaints out of `torirs_server_world.c`, which read
@@ -201,22 +186,21 @@ static const struct ContentNamespace k_defaults[] = {
     /*
      * Per-NPC variables. Like vars below, this is a wholly authored namespace:
      * the cache has no config group or gameval archive for it. The id is an
-     * index into ToriRSServerNpc.script_vars, and pack/varn.alloc is its complete
-     * name table.
+     * index into ToriRSServerNpc.script_vars, and the world's id table,
+     * pack/<world>/varn.pack, is its complete name table.
      */
     { "varn",                  CONTENT_NAMES_AUTHORED, 1,  -1,  -1 },
     /*
      * World-shared variables. The one namespace in the `%name` domain the cache
      * names nothing in: there is no `vars` config group and no gameval archive,
      * so every id here was allocated by this tree from 0 and the ledger
-     * `pack/vars.alloc` is the whole namespace rather than a layer over one.
+     * `pack/<world>/vars.pack` is the whole namespace rather than a layer over one.
      *
      * `shared_var_domain` is 1 for the same reason it is on varp and varbit —
      * `%name` resolves across all four, so a `vars` name colliding with a varbit
      * name would silently answer the wrong lookup.
      *
-     * Base 0 because nothing else claims the space; `ss_allocate.py` still takes
-     * `max(floor, high-water + 1)`, so the floor being the bottom costs nothing.
+     * Base 0 because nothing else claims the space.
      */
     { "vars",                  CONTENT_NAMES_AUTHORED, 1,  -1,  -1 },
     /* ---- asset tables ------------------------------------------------ */
@@ -358,29 +342,10 @@ ContentRegister_ForPackFile(
 
     assert(filename);
     dot = strrchr(filename, '.');
-    if( !dot )
-        return NULL;
-    /*
-     * Two extensions, because there are two levels of index. `pack/<rev>/7_models.pack`
-     * lists the archives of a cache index; `configs/osrs243/all.seq.compack` lists the
-     * records inside one archive, and is a member index like every other `.compack`.
-     */
-    if( strcmp(dot, ".compack") == 0 )
-    {
-        /* `all.seq.compack` -> `seq`: the type is between the two dots. */
-        const char* prefix = strstr(filename, "all.");
-
-        if( prefix != filename )
-            return NULL;
-        filename += 4;
-        dot = strrchr(filename, '.');
-        if( !dot )
-            return NULL;
-    }
-    /* `dbrow.names` -> `dbrow`: our names in that namespace (rscache_nameids.h),
-     * layered beside the member index: the tree's pack/<rev>/<ns>.names, or a
-     * world's own configs/<world>/<ns>.names. */
-    else if( strcmp(dot, ".pack") != 0 && strcmp(dot, ".names") != 0 )
+    /* `pack/<world>/7_models.pack` lists the archives of a cache index;
+     * `pack/<world>/seq.pack` is the world's id table of a namespace
+     * (rscache_nameids.h). */
+    if( !dot || strcmp(dot, ".pack") != 0 )
         return NULL;
     length = (size_t)(dot - filename);
     if( length == 0 || length >= sizeof(stem) )
@@ -559,15 +524,15 @@ ContentRegister_Load(
             current->gameval_archive =
                 strcmp(element._keyval.value, "none") == 0 ? -1 : atoi(element._keyval.value);
         /* `base` was the floor tools/ss_allocate.py numbered a namespace from.
-         * Ids of ours come from the name tables now (pack/<rev>/<ns>.names, numbered
-         * by rscache_nameids.c past the namespace's pinned high-water mark), so
-         * a tree that still states one has not been migrated
-         * (tools/pack_names_migrate.py, step `tables`). */
+         * Ids of ours come from each world's id table now (pack/<world>/<ns>.pack:
+         * a pinned line is a client id, a bare name is numbered from 0x01000000
+         * in line order), so a tree that still states a floor is stale: the
+         * line is deleted. */
         else if( strcmp(element._keyval.name, "base") == 0 )
         {
             fprintf(stderr,
                     "content.ini: [namespace:%s] base = %s: floors are gone, ids of ours come "
-                    "from pack/<rev>/<ns>.names (run tools/pack_names_migrate.py --steps tables)\n",
+                    "from each world's pack/<world>/<ns>.pack (delete the line)\n",
                     current->name, element._keyval.value);
             abort();
         }
@@ -580,15 +545,4 @@ ContentRegister_Load(
     ToriMem_Free(ToriMem_ServerContent(), data);
     reg->from_file = 1;
     return reg->count;
-}
-
-int
-ContentRegister_IsRevisionDir(const char* dir)
-{
-    char marker[2048];
-    struct stat info;
-
-    assert(dir);
-    snprintf(marker, sizeof(marker), "%s/.revision", dir);
-    return stat(marker, &info) == 0;
 }

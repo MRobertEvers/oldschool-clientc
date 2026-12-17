@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	7037	godwars_lion_magic_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7040	godwars_lion_magic_impact	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7039	godwars_lion_magic_proj	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7038	godwars_lion_magic_spot	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7032	godwars_lion_ready	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7033	godwars_lion_walk	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6967	godwars_saradomin_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6968	godwars_saradomin_death	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6969	godwars_saradomin_defend	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7075	godwars_saradomin_light_attk_spot	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6970	godwars_saradomin_magic_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6971	godwars_saradomin_magic_attack_spotanim	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	9958	godwars_saradomin_magic_attack_spotanim_short	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6966	godwars_saradomin_ready	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6965	godwars_saradomin_walk	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7071	godwars_sergeant_goblin2_sonic	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7073	godwars_sergeant_goblin3_ranged	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7000	godwars_snowing_anim	stay	-	high	shared with clanwars and raids locs
+seq	6975	godwars_spiritual_armadyl_warrior_magic	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6974	godwars_spiritual_armadyl_warrior_magic_spotanim	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6982	godwars_spiritual_ork_mage_magic_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6972	godwars_spiritual_ork_ranger_ranged_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6973	godwars_spiritual_ork_ranger_ranged_attack_spotanim	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7068	godwars_uwater_deadguy	areas/area_godwars	godwars.seq	medium	stem godwars_uwater locs
+seq	7067	godwars_uwater_severed_arm	areas/area_godwars	godwars.seq	medium	stem godwars_uwater locs
+seq	7024	godwars_waterfall	stay	-	medium	used by giants foundry locs
+seq	7076	godwars_zamarok_bdygrd_ranged_spot	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6948	godwars_zamorak_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7077	godwars_zamorak_bdygrd_ranged	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7078	godwars_zamorak_bdygrd_ranged_proj	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6949	godwars_zamorak_death	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6947	godwars_zamorak_defend	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6950	godwars_zamorak_magic_attack	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	7080	godwars_zamorak_magic_attack_proj	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6951	godwars_zamorak_magic_attack_spotanim	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	6935	godwars_zamorak_ready	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	4070	godwars_zamorak_walk	areas/area_godwars	area_godwars.seq	high	stem godwars; script area_godwars
+seq	153	golem_attack	quests/quest_fairytale2	quest_fairytale2.seq	medium	used by fairy2 golem guardians
+seq	154	golem_block	quests/quest_fairytale2	quest_fairytale2.seq	medium	used by fairy2 golem guardians
+seq	156	golem_death	quests/quest_fairytale2	quest_fairytale2.seq	medium	used by fairy2 golem guardians
+seq	1909	golem_door_open	quests/quest_golem	quest_golem.seq	high	stem golem; script quest_golem
+seq	1908	golem_portal_spin	stay	-	medium	used by akd judge portal locs
+seq	155	golem_ready	quests/quest_fairytale2	quest_fairytale2.seq	medium	used by fairy2 golem guardians
+seq	5348	golem_rock_projectile_spotanim	stay	-	medium	one thrown_rock spotanim
+seq	2884	golem_summon_start	quests/quest_shadowstorm	quest_shadowstorm.seq	medium	script quest_shadowstorm
+seq	2885	golem_summon_summon	quests/quest_shadowstorm	quest_shadowstorm.seq	medium	script quest_shadowstorm
+seq	152	golem_walk	quests/quest_fairytale2	quest_fairytale2.seq	medium	used by fairy2 golem guardians
+seq	1646	goop_launch	stay	-	high	no evidence
+seq	1647	goop_travel	stay	-	high	no evidence
+seq	1645	goopy_snake_walk	stay	-	high	no evidence
+seq	4300	gorak_attack	quests/quest_fairytale2	quest_fairytale2.seq	medium	gorak fairytale2 npc and loc
+seq	4308	gorak_cloud_lightning	stay	-	high	no evidence
+seq	4309	gorak_cloud_lightning_alt	stay	-	high	no evidence
+seq	4302	gorak_death	stay	-	high	no evidence
+seq	4301	gorak_defend	stay	-	high	no evidence
+seq	4299	gorak_ready	stay	-	high	no evidence
+seq	4298	gorak_walk	stay	-	high	no evidence
+seq	9387	gotr_abyssal_leech_attack	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9389	gotr_abyssal_leech_death	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9388	gotr_abyssal_leech_defend	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9394	gotr_abyssal_pyramid_attack	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9396	gotr_abyssal_pyramid_death	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9395	gotr_abyssal_pyramid_defend	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9393	gotr_abyssal_pyramid_ranged_attack	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9390	gotr_abyssal_walker_attack	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9392	gotr_abyssal_walker_death	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9391	gotr_abyssal_walker_defend	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9365	gotr_chisel_essence	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9462	gotr_chisel_guardian	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	9364	gotr_light_lantern	minigames/minigame_gotr	minigame_gotr.seq	high	stem gotr; declared folder
+seq	4000	grab_evil_claw_grabbing	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	3998	grab_evil_twin_claw	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	4002	grab_evil_twin_claw_drop	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	4003	grab_evil_twin_falling	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	4001	grab_evil_twin_getting_grab	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	3999	grab_evil_twin_in_claw_ready	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	4004	grab_evil_twin_reaching_control	macro_evil_twin	macro_evil_twin.seq	high	stem grab_evil_twin; owner
+seq	478	grandfireplace	stay	-	high	no evidence
+seq	11647	grape_stomp_jug	stay	-	high	no evidence
+seq	15256	graveyard_jump_charge	quests/quest_graveyard	quest_graveyard.seq	high	ruling quest_graveyard
+seq	15257	graveyard_long_jump	quests/quest_graveyard	quest_graveyard.seq	high	ruling quest_graveyard
+seq	505	greatrunestone	areas/area_daeyalt_mine	area_daeyalt_mine.seq	medium	used by daeyalt stone locs
+seq	1875	green_beer_ready	quests/quest_thefeud	quest_thefeud.seq	medium	used by feud beer table loc
+seq	6500	grim_1x1_beanstalk_collapsing	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6498	grim_beanstalk_1x1_growing_spot	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6509	grim_dwarf_tower_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6513	grim_experiment_no2_attack	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6512	grim_experiment_no2_death	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6515	grim_experiment_no2_defend	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6516	grim_experiment_no2_head_proj	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6511	grim_experiment_no2_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6510	grim_experiment_no2_walk	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6501	grim_giant_attack	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6502	grim_giant_death	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6519	grim_giant_mouse_attack	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6521	grim_giant_mouse_death	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6520	grim_giant_mouse_defend	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6518	grim_giant_mouse_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6517	grim_giant_mouse_walk	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6504	grim_giant_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6524	grim_giant_taunt	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6505	grim_giant_walk	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6533	grim_gnome_ready1	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6534	grim_gnome_ready2	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6535	grim_gnome_ready3	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6522	grim_gramaphone_multi_anim	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6506	grim_grimnash_asleep_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6507	grim_grimnash_ready	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6508	grim_grimnash_warning_attack	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	6523	grim_magic_circle_glow	quests/quest_grimtales	quest_grimtales.seq	high	stem grim; grim tales npcs
+seq	9169	grim_reaper_idle	seasonal	seasonal.seq	medium	used by hw21 npc
+seq	8748	grim_reaper_ready	stay	-	medium	death office and rag3 npcs
+seq	9167	grim_reaper_walk	seasonal	seasonal.seq	medium	used by hw21 npc
+seq	6531	grim_woman_long_skirt_walk	areas/area_canifis	area_canifis.seq	medium	used by canafis women
+seq	6532	grim_woman_long_skirt_walk_backwards	areas/area_canifis	area_canifis.seq	medium	used by canafis women
+seq	11044	grimy_lizard_ready	stay	-	high	no evidence
+seq	11043	grimy_lizard_walk	stay	-	high	no evidence
+seq	12548	gryphon_boss_idle01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12550	gryphon_boss_walk01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12556	gryphon_death01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12547	gryphon_idle01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12551	gryphon_melee_attack01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12549	gryphon_walk01	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12576	gryphon_whirlwind_active_idle_lvl1	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12577	gryphon_whirlwind_active_idle_lvl2	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12578	gryphon_whirlwind_active_idle_lvl3	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12579	gryphon_whirlwind_active_idle_lvl4	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12580	gryphon_whirlwind_active_idle_lvl5	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12566	gryphon_whirlwind_inactive_idle_lvl1	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12567	gryphon_whirlwind_inactive_idle_lvl2	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12568	gryphon_whirlwind_inactive_idle_lvl3	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12569	gryphon_whirlwind_inactive_idle_lvl4	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	12570	gryphon_whirlwind_inactive_idle_lvl5	bosses/boss_gryphon	boss_gryphon.seq	medium	gryphon boss and slayer npcs
+seq	5060	gub_nose_glow_anim	seasonal	seasonal.seq	low	gub winter event stem
+seq	5058	gub_tree_sparkle	seasonal	seasonal.seq	medium	gub winter event stem
+seq	5066	gub_xmas_human_snowball_impact	seasonal	seasonal.seq	medium	gub winter event stem
+seq	5065	gub_xmas_human_snowball_throw_projectile_anim	seasonal	seasonal.seq	medium	gub winter event stem
+seq	5064	gub_xmas_human_snowball_throw_spot	seasonal	seasonal.seq	medium	gub winter event stem
+seq	648	gunthix_claw	skill_magic	skill_magic.seq	medium	claws of guthix spell rows
+seq	15025	guthixian_battery_despawn	areas/area_guthixian_archive	area_guthixian_archive.seq	high	script and tfa npc
+seq	15024	guthixian_battery_idle	areas/area_guthixian_archive	area_guthixian_archive.seq	high	script and tfa npc
+seq	8820	hahaha	quests/quest_forgettabletale	quest_forgettabletale.seq	medium	script quest_forgettabletale
+seq	5586	half_wood_luke_ready	quests/quest_rumdeal	quest_rumdeal.seq	high	owner deal_50luke
+seq	5585	half_wood_luke_walk	quests/quest_rumdeal	quest_rumdeal.seq	high	owner deal_50luke
+seq	2821	half_zombie_death	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	2822	half_zombie_death2	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	2825	half_zombie_ready	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	2826	half_zombie_ready2	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	2823	half_zombie_walk	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	2824	half_zombie_walk2	quests/quest_thegreatbrainrobbery	quest_thegreatbrainrobbery.seq	high	owner break_zombie
+seq	8691	hallowed_coffin_open	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8653	hallowed_hammer_swing	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8692	hallowed_human_running	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8696	hallowed_human_smithing	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8687	hallowed_statue_bolt	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8663	hallowed_statue_end_fire_blast	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8658	hallowed_statue_fire_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8662	hallowed_statue_fire_blast	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8659	hallowed_statue_fire_finish_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8655	hallowed_statue_fire_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8656	hallowed_statue_fire_ready	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8657	hallowed_statue_fire_start_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8686	hallowed_statue_idle_bolt	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8664	hallowed_statue_idle_fire_blast	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8674	hallowed_statue_lightning_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8680	hallowed_statue_lightning_end_strike	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8675	hallowed_statue_lightning_finish_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8672	hallowed_statue_lightning_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8673	hallowed_statue_lightning_start_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8677	hallowed_statue_lightning_start_strike	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8678	hallowed_statue_lightning_start_strike_long	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8679	hallowed_statue_lightning_strike	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8676	hallowed_statue_lightning_strike_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8684	hallowed_statue_projectile_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8685	hallowed_statue_projectile_finish_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8681	hallowed_statue_projectile_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8682	hallowed_statue_projectile_ready	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8683	hallowed_statue_projectile_start_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8660	hallowed_statue_ready_fire_blast	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8661	hallowed_statue_start_fire_blast	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8668	hallowed_statue_sword_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8670	hallowed_statue_sword_catch	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8669	hallowed_statue_sword_finish_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8665	hallowed_statue_sword_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8666	hallowed_statue_sword_ready	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8671	hallowed_statue_sword_spin	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8667	hallowed_statue_sword_start_attack	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8689	hallowed_telepad_activate	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8690	hallowed_telepad_activate_rev	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8688	hallowed_telepad_idle	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	5606	hallowed_telepad_ready	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	8654	hallowed_teleport_activate	minigames/minigame_sepulchre	minigame_sepulchre.seq	high	stem hallowed; sepulchre
+seq	3699	hammer_fall	skill_construction	skill_construction.seq	medium	poh stonemason loc
+seq	2699	hammock_swing	stay	-	high	no evidence
+seq	3038	handsand_sand_magic_static	quests/quest_handinthesand	quest_handinthesand.seq	medium	handsand npcs and locs
+seq	3036	handsand_sandy_lookready	quests/quest_handinthesand	quest_handinthesand.seq	medium	handsand npcs and locs
+seq	4399	hanging_body	stay	-	high	no evidence
+seq	3189	hanging_rope_lift	quests/quest_elena	quest_elena.seq	high	script quest_elena
+seq	1073	hanginglantern	stay	-	high	no evidence
+seq	3186	hangover_drink	quests/quest_elena	quest_elena.seq	medium	bravek plague city npc
+seq	4234	harmless_island_jungle_horror_attack	areas/area_mos_leharmless	area_mos_leharmless.seq	high	declared harmless_island stem
+seq	4232	harmless_island_jungle_horror_block	areas/area_mos_leharmless	area_mos_leharmless.seq	high	declared harmless_island stem
+seq	4233	harmless_island_jungle_horror_death	areas/area_mos_leharmless	area_mos_leharmless.seq	high	declared harmless_island stem
+seq	4231	harmless_island_jungle_horror_ready	areas/area_mos_leharmless	area_mos_leharmless.seq	high	declared harmless_island stem
+seq	4236	harmless_island_jungle_horror_walk	areas/area_mos_leharmless	area_mos_leharmless.seq	high	declared harmless_island stem
+seq	4645	harpoonfish_projectile	minigames/minigame_tempoross	minigame_tempoross.seq	high	tempoross spotanims
+seq	13543	hazardous_water_boiling_01_1x1_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13544	hazardous_water_boiling_01_1x1_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13545	hazardous_water_boiling_01_1x1_idle_03	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13546	hazardous_water_boiling_01_1x1_idle_04	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13542	hazardous_water_boiling_01_2x2_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13541	hazardous_water_boiling_01_3x3_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13520	hazardous_water_cursed_1x1_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13521	hazardous_water_cursed_1x1_01_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13518	hazardous_water_cursed_2x2_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13516	hazardous_water_cursed_3x3_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13517	hazardous_water_cursed_3x3_01_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13515	hazardous_water_cursed_6x3_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13540	hazardous_water_icy_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13526	hazardous_water_profane_1x1_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13527	hazardous_water_profane_1x1_01_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13528	hazardous_water_profane_1x1_01_idle_03	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13529	hazardous_water_profane_1x1_01_idle_04	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13530	hazardous_water_profane_1x1_01_idle_05	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13531	hazardous_water_profane_1x1_01_idle_06	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13523	hazardous_water_profane_2x2_01_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13524	hazardous_water_profane_2x2_01_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13525	hazardous_water_profane_2x2_01_idle_03	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13512	hazardous_water_sunbaked_01_1x1_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13513	hazardous_water_sunbaked_01_1x1_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13510	hazardous_water_sunbaked_01_2x2_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13511	hazardous_water_sunbaked_01_2x2_idle_02	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	13509	hazardous_water_sunbaked_01_3x3_idle_01	sailing	sailing.seq	medium	sailing hazardous water locs
+seq	801	hazeel_coffin	quests/quest_hazeelcult	quest_hazeelcult.seq	high	script quest_hazeelcult
+seq	652	heal_casting	stay	-	medium	scripts span many folders
+seq	7390	heal_casting_loop	stay	-	high	no evidence
+seq	3523	hear_no_evil_monkey_ready	quests/quest_recipefordisaster	quest_recipefordisaster.seq	medium	owner recipefordisaster npc
+seq	4515	hellhound_torch	stay	-	high	no evidence
+seq	12532	hermit_crab_attack	areas/area_great_conch	area_great_conch.seq	medium	great conch hermit crab
+seq	12533	hermit_crab_death	areas/area_great_conch	area_great_conch.seq	medium	great conch hermit crab
+seq	12536	hermit_crab_hidden	areas/area_great_conch	area_great_conch.seq	high	owner great_conch crab
+seq	12530	hermit_crab_ready	areas/area_great_conch	area_great_conch.seq	high	owner great_conch crab
+seq	12531	hermit_crab_walk	areas/area_great_conch	area_great_conch.seq	high	owner great_conch crab
+seq	11919	herspori_seed_start_spot	stay	-	medium	leagues spotanims only
+seq	8224	hespori_attack_ranged	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8223	hespori_attack_special	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8225	hespori_death	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8228	hespori_healer_alive_to_dead	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8230	hespori_healer_dead	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both
+seq	8229	hespori_healer_dead_to_alive	minigames/minigame_hespori	minigame_hespori.seq	medium	hespori boss family; scripts in both

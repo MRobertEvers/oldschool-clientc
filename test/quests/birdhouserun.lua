@@ -1,6 +1,6 @@
 -- A Fossil Island bird house run, from Varrock centre, every tier.
--- Content: skill_hunter/scripts/birdhouse.rs2 (craft, place, seed, empty) and
--- quest_bonevoyage/scripts/bonevoyage.rs2 (the barge guard's Quick-Travel and
+-- Content: skill_hunter/osrs243/birdhouse.rs2 (craft, place, seed, empty) and
+-- quest_bonevoyage/osrs243/bonevoyage.rs2 (the barge guard's Quick-Travel and
 -- the camp rowboat home).
 --
 -- Start: Varrock centre (3213,3424) with Bone Voyage done, 99 Crafting and

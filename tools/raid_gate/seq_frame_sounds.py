@@ -13,11 +13,10 @@ sound and the tick it lands on without opening the config.
     python3 tools/raid_gate/seq_frame_sounds.py <seq> [<seq> ...] [--tsv]
 
 <seq> is a seq id (14399) or its cache name (maiden_spawn). Reads three files
-and nothing else: OSRS-Content/osrs-content/configs/osrs243/all.seq (the records),
-configs/osrs243/all.seq.compack (id=name) and pack/<rev>/4_soundeffects.pack (sound
+and nothing else: osrs243's seq records (the files pack/osrs243/seq.packsources names),
+pack/osrs243/seq.pack (id=name) and pack/<rev>/4_soundeffects.pack (sound
 id=name). A frame sound line is `sound=frame,id,loops,location,retain,weight`
-(rscache dat2_config_sequence.h RSCache_Dat2ConfigFrameSound; tools/
-gen_npc_combat.py s0). `frame` indexes the seq's frame list; the sound plays as
+(rscache dat2_config_sequence.h RSCache_Dat2ConfigFrameSound). `frame` indexes the seq's frame list; the sound plays as
 that frame is entered, which is the sum of the earlier frames' lengths in
 client cycles after the animation starts (30 client cycles = one 600 ms tick).
 A maya (skeletal) seq has no frame list here; its offsets are printed as
@@ -29,10 +28,11 @@ import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
-SEQ = os.path.join(CONTENT, "configs", "osrs243", "all.seq")
-SEQ_NAMES = os.path.join(CONTENT, "configs", "osrs243", "all.seq.compack")
+SEQ_NAMES = os.path.join(CONTENT, "pack", "osrs243", "seq.pack")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import home_blocks  # noqa: E402  (tools/home_blocks.py)
+SEQ = "osrs243's seq records (pack/osrs243/seq.packsources)"
 SOUND_NAMES = os.path.join(name_ids.tree_pack(CONTENT), "4_soundeffects.pack")
 CYCLES_PER_TICK = 30
 
@@ -59,7 +59,7 @@ def load_records(names):
     wanted = set(names)
     out = {}
     current = None
-    with open(SEQ, encoding="utf-8", errors="replace") as f:
+    with home_blocks.revision_stream(CONTENT, "osrs243", "seq") as f:
         for line in f:
             line = line.strip()
             if line.startswith("[") and line.endswith("]"):

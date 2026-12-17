@@ -1,4 +1,4 @@
--- At First Light. Guide: Quest Helper atfirstlight; content: quest_atfirstlight/scripts/atfirstlight.rs2.
+-- At First Light. Guide: Quest Helper atfirstlight; content: quest_atfirstlight/osrs243/atfirstlight.rs2.
 -- Prerequisites staged by setup: Children of the Sun + Eagles' Peak (::complete), Hunter 46,
 -- Herblore 30, Construction 27. Coins are brought for the box trap (Imia, 41gp each).
 -- Everything else is obtained in-quest: toy mouse (Wolf), leaves (bushes), tails (box traps),

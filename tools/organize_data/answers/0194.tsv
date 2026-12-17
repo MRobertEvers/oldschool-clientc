@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	32087	ds2_lithkren_surface_wall_destroyed_a	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32088	ds2_lithkren_surface_wall_destroyed_b	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32134	ds2_lithkren_vault_control_panel	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32149	ds2_lithkren_vault_crate_broken_base	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32150	ds2_lithkren_vault_crate_broken_top	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32133	ds2_lithkren_vault_door_fixed	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	47330	ds2_lithkren_vault_door_fixed_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32141	ds2_lithkren_vault_generator_main	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32151	ds2_lithkren_vault_generator_main_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32142	ds2_lithkren_vault_generator_main_wheel	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32152	ds2_lithkren_vault_generator_main_wheel_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32147	ds2_lithkren_vault_lazor	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	34628	ds2_lithkren_vault_machine01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32140	ds2_lithkren_vault_machine02_stairs	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32143	ds2_lithkren_vault_mural	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32135	ds2_lithkren_vault_pool_corner	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32137	ds2_lithkren_vault_pool_filler	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32136	ds2_lithkren_vault_pool_straight	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	54112	ds2_lithkren_vault_tube	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32146	ds2_lithkren_vault_tube_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	54052	ds2_lithkren_vault_tube_fixed	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29914	ds2_map_bush	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32451	ds2_map_bush_no_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29911	ds2_map_chest_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29912	ds2_map_chest_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32445	ds2_map_chest_1_no_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32447	ds2_map_chest_2_no_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29913	ds2_map_fungi	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32449	ds2_map_fungi_no_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29915	ds2_map_tree	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32453	ds2_map_tree_no_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32485	ds2_maze_plinth_empty	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29919	ds2_maze_plinth_entry	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	30730	ds2_maze_plinth_middle	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32488	ds2_maze_skeleton	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31777	ds2_ogre_brown_grass_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31778	ds2_ogre_brown_grass_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31779	ds2_ogre_brown_grass_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31780	ds2_ogre_brown_grass_4	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31768	ds2_ogre_cave_wall	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31771	ds2_ogre_cave_wall_roots_begin	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31775	ds2_ogre_cave_wall_roots_lvl2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31772	ds2_ogre_cave_wall_roots_part_a	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31773	ds2_ogre_cave_wall_roots_part_b	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31774	ds2_ogre_cave_wall_roots_part_c	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31769	ds2_ogre_cave_wall_roots_start_01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31770	ds2_ogre_cave_wall_roots_start_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31767	ds2_ogre_cave_wall_sconces	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31776	ds2_ogre_cave_wall_top	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31802	ds2_ogre_corsair_bridge_end_right	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31803	ds2_ogre_corsair_bridge_end_left	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31801	ds2_ogre_corsair_bridge_middle	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31799	ds2_ogre_corsair_chest_locked	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31808	ds2_ogre_corsair_dungeon_guild_entrance	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31797	ds2_ogre_corsair_dungeon_ogre_bed	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31793	ds2_ogre_corsair_dungeon_wall_vine	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31794	ds2_ogre_corsair_dungeon_wall_vine_end_right	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31795	ds2_ogre_corsair_dungeon_wall_vine_end_left	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31804	ds2_ogre_corsair_falloff_corner	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31798	ds2_ogre_corsair_fire	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31792	ds2_ogre_corsair_root_large	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31800	ds2_ogre_corsair_standard	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31805	ds2_ogre_corsair_wall_noback	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31781	ds2_ogre_rocks_1x1_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31782	ds2_ogre_rocks_1x1_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31783	ds2_ogre_rocks_1x1_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31784	ds2_ogre_rocks_1x3_01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31785	ds2_ogre_rocks_1x3_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31786	ds2_ogre_rocks_2x1_01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31787	ds2_ogre_rocks_2x1_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	4248	viking_abode_door_open	quests/quest_viking	quest_viking.loc	medium	lostcity quest_viking; Rellekka door
+loc	31788	ds2_ogre_rocks_2x2_01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31789	ds2_ogre_rocks_2x2_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31814	ds2_paladin_dead_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31815	ds2_paladin_dead_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	46320	ds2_paladin_dead_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	62541	ds2_paladin_dead_2_blockrangeno	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	33479	ds2_sharp_fence	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32240	ds2_ship_sunken_left	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32241	ds2_ship_sunken_right	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32029	ds2_snowy_rail_railing	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32025	ds2_snowy_smallwall	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	33478	ds2_snowy_smallwall2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32028	ds2_snowy_smallwall_bridgepost	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32026	ds2_snowy_smallwall_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32027	ds2_snowy_smallwall_broken_m	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32387	ds2_tomb_blockpile1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32390	ds2_tomb_broken_floor_comb1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32391	ds2_tomb_broken_floor_comb2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32389	ds2_tomb_broken_floor_diag	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32388	ds2_tomb_broken_floor_edge	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32421	ds2_tomb_bust_empty	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29905	ds2_tomb_bust_aivas	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32419	ds2_tomb_bust_aivas_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32420	ds2_tomb_bust_aivas_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29903	ds2_tomb_bust_camorra	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32415	ds2_tomb_bust_camorra_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32416	ds2_tomb_bust_camorra_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29902	ds2_tomb_bust_robert	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32413	ds2_tomb_bust_robert_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32414	ds2_tomb_bust_robert_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29904	ds2_tomb_bust_tristan	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32417	ds2_tomb_bust_tristan_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32418	ds2_tomb_bust_tristan_op	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32408	ds2_tomb_door_l	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	11888	fai_darkwiztower_spiralstairs	areas/area_falador	falador.loc	medium	stem fai_; Dark Wizards' Tower, Falador
+loc	32409	ds2_tomb_door_r	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32380	ds2_tomb_falloff	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32402	ds2_tomb_ladder_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32422	ds2_tomb_plinth_empty	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32426	ds2_tomb_plinth_aivas	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32424	ds2_tomb_plinth_camorra	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29908	ds2_tomb_plinth_east	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29906	ds2_tomb_plinth_north	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32423	ds2_tomb_plinth_robert	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29907	ds2_tomb_plinth_south	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32425	ds2_tomb_plinth_tristan	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29909	ds2_tomb_plinth_west	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32381	ds2_tomb_wall	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32385	ds2_tomb_wall_damage	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32383	ds2_tomb_wall_lev2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32382	ds2_tomb_wall_tablet	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32384	ds2_tomb_wall_tablet_lev2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32386	ds2_tomb_wall_top	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	29901	ds2_tombstone_camorra	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32001	ds2_ungael_bridge	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32002	ds2_ungael_bridge_m	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32003	ds2_ungael_bridge_middle	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32023	ds2_ungael_flooring_falloff_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32024	ds2_ungael_flooring_falloff_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32033	ds2_ungael_ice_falloff_0	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32035	ds2_ungael_ice_falloff_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32036	ds2_ungael_ice_falloff_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32037	ds2_ungael_ice_falloff_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32038	ds2_ungael_ice_falloff_4	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32039	ds2_ungael_ice_falloff_5	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32040	ds2_ungael_ice_falloff_6	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32041	ds2_ungael_ice_falloff_7	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32042	ds2_ungael_ice_falloff_8	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32043	ds2_ungael_ice_falloff_9	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32044	ds2_ungael_ice_falloff_10	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32045	ds2_ungael_ice_falloff_11	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32046	ds2_ungael_ice_falloff_corner	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32034	ds2_ungael_ice_falloff_spike_0	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+inv	243	wildernesscapeshop8	shop/south_of_lava_maze	edmonds_wilderness_cape_shop.inv	high	single script folder shop/south_of_lava_maze
+loc	32015	ds2_ungael_ice_spikes	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32009	ds2_ungael_iceslide1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32010	ds2_ungael_iceslide2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32011	ds2_ungael_iceslide3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32012	ds2_ungael_iceslide4	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32013	ds2_ungael_iceslide5	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32014	ds2_ungael_iceslide6	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32030	ds2_ungael_rubble_01	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32031	ds2_ungael_rubble_02	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32032	ds2_ungael_rubble_03	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32006	ds2_ungael_staircase	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32007	ds2_ungael_stairs_side	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32008	ds2_ungael_stairs_side_m	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32004	ds2_ungael_steps	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32005	ds2_ungael_structure	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32016	ds2_ungael_wall_lower	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32018	ds2_ungael_wall_lower_broke_l	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32017	ds2_ungael_wall_lower_broke_r	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32021	ds2_ungael_wall_top	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32022	ds2_ungael_wall_top_window	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32019	ds2_ungael_wall_upper	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32020	ds2_ungael_wall_upper_window	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32465	ds2_varrock_door_exit	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31818	ds2_varrock_guard_dead_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31819	ds2_varrock_guard_dead_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	46321	ds2_varrock_guard_dead_3	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	46322	ds2_varrock_guard_dead_4	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32297	ds2_viking_ship_fire	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32306	ds2_viking_ship_fire_cutscene	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32290	ds2_viking_ship_front_lv0	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32291	ds2_viking_ship_front_lv1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31812	ds2_viking_ship_front_small_lv0	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31813	ds2_viking_ship_front_small_lv1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32293	ds2_viking_ship_hammers	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	47331	ds2_viking_ship_hammers_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32305	ds2_viking_ship_mast_broken	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32309	ds2_viking_ship_mast_broken_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	16946	quest_lunar_galleon_stairs_base_level1	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	stem quest_lunar; stairs
+loc	32310	ds2_viking_ship_mast_single_lvl1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32311	ds2_viking_ship_mast_single_lvl2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32295	ds2_viking_ship_paste	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	47333	ds2_viking_ship_paste_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32296	ds2_viking_ship_potions	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	47334	ds2_viking_ship_potions_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32292	ds2_viking_ship_sail	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32299	ds2_viking_ship_soldier	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32301	ds2_viking_ship_soldier_m	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32303	ds2_viking_ship_soldier_drummer	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32300	ds2_viking_ship_soldier_hurt	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32302	ds2_viking_ship_soldier_hurt_m	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32308	ds2_viking_ship_soldier_hurt_m_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32307	ds2_viking_ship_soldier_hurt_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32294	ds2_viking_ship_water	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	47332	ds2_viking_ship_water_noop	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32235	ds2_vikingship_front_lv0	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	32236	ds2_vikingship_front_lv1_floating	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31816	ds2_white_knight_dead_1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	31817	ds2_white_knight_dead_2	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2_; Dragon Slayer II family
+loc	48793	dt2_book_table01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46753	dt2_desert_rock01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46754	dt2_desert_rock02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46755	dt2_desert_rock03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46756	dt2_desert_rock04	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46757	dt2_desert_rock05	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46758	dt2_desert_rock06	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46759	dt2_desert_rock07	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46760	dt2_desert_rock08	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46752	dt2_desert_vault_brazier01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	48858	dt2_desert_vault_brazier02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	48901	dt2_desert_vault_brazier03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+inv	489	anma_shop	quests/quest_animalmagnetism	anma.inv	medium	stem anma_; Ava's shop; script shop/draynor_manor
+loc	48933	dt2_desert_vault_door_noop	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46764	dt2_desert_vault_floor_symbol_01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46765	dt2_desert_vault_floor_symbol_02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46766	dt2_desert_vault_floor_symbol_03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46767	dt2_desert_vault_floor_symbol_04	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46768	dt2_desert_vault_floor_symbol_05	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46769	dt2_desert_vault_floor_symbol_06	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46770	dt2_desert_vault_floor_symbol_07	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46771	dt2_desert_vault_floor_symbol_08	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46772	dt2_desert_vault_floor_symbol_09	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46744	dt2_desert_vault_pillar01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46745	dt2_desert_vault_pillar02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46746	dt2_desert_vault_pillar03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46747	dt2_desert_vault_pillar04	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46748	dt2_desert_vault_pillar05	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46749	dt2_desert_vault_pillar06	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46750	dt2_desert_vault_pillar07	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46751	dt2_desert_vault_pillar08	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46739	dt2_desert_vault_roof01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46740	dt2_desert_vault_roof02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46741	dt2_desert_vault_roof03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46742	dt2_desert_vault_roof04	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46726	dt2_desert_vault_steps1_01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46727	dt2_desert_vault_steps1_02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46728	dt2_desert_vault_steps1_03	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46729	dt2_desert_vault_steps2_01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46731	dt2_desert_vault_steps3_01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46733	dt2_desert_vault_steps4_01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46730	dt2_desert_vault_steps2_01b	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46732	dt2_desert_vault_steps3_01b	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46734	dt2_desert_vault_steps4_01b	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46723	dt2_desert_vault_wall01_end_cap01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46724	dt2_desert_vault_wall01_end_cap02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46722	dt2_desert_vault_wall01_outside_corner	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46720	dt2_desert_vault_wall01_straight01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46721	dt2_desert_vault_wall01_straight02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	61209	myq6_castle_drakan_dungeon_stairs_south_top	quests/quest_bloodmoonrises	bloodmoonrises.loc	medium	stem myq6_; Bloodmoon Rises
+loc	46738	dt2_desert_vault_wall02_inside_curve	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II
+loc	46737	dt2_desert_vault_wall02_outside_corner	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2_; Desert Treasure II

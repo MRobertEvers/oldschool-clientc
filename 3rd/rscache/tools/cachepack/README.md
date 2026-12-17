@@ -7,8 +7,34 @@ LostCity tool each driver corresponds to, and why the opcode readers are rscache
 rather than this tool's — see the header of `cachepack.h`.
 
     cachepack unpack --cache cache.osrs239 --rev osrs239 --src <tree> --assets
-    cachepack pack   --src <tree> --out cache.mine --base cache.osrs239 --assets
-    cachepack verify --cache cache.osrs239 --rev osrs239 --src <tree> --assets
+    cachepack pack   --revconfig <tree>/pack/osrs239/pack_revconfig_osrs239.ini --out cache.mine --base cache.osrs239 --assets
+    cachepack verify --cache cache.osrs239 --rev osrs239 --revconfig <tree>/pack/osrs239/pack_revconfig_osrs239.ini --assets
+
+Every command but unpack names the world it reads by its pack revconfig; the
+unpack writes that revconfig (its `[statements]`) and the lists beside it.
+
+### Import manifests
+
+`cachepack import --manifest <file.ini> [--apply]` copies records and their asset closure
+from another cache into one WORLD of the tree, as every other writer does
+(docs/PACK_REVCONFIG.md, "The content layout as it is"). The `[import:<name>]` section:
+
+- `from_rev`, `from_cache`: the source cache and its profile; `to_rev`: the profile the
+  records are written for; `to_tree`: the content tree. Paths are relative to the manifest.
+- `dest`: the world, a folder `pack/<dest>/` holding `pack_revconfig_<dest>.ini`
+  (anything else is refused). There is no `<tree>/<dest>/` folder.
+- `feature`: the records' feature folder, `scripts/<feature>/<dest>/` (e.g. `skill_summoning`).
+- `config_stem`: the record files' path under it, without extension (default: `prefix`), e.g.
+  `cohorts/summoning_cohort_beaver` -> `scripts/skill_summoning/torirs_extras/cohorts/summoning_cohort_beaver.npc`.
+- `prefix`: the names the records and assets take; `ledger`: the source-id -> name map
+  under the tree (`port/*.map`), so a second run changes nothing; `*_base`: id floors.
+
+It writes the record files and names each in the world's list (`pack/<dest>/<type>.packsources`),
+appends each record's pin to `pack/<dest>/<type>.pack`, and writes each asset under
+`<kind>/<dest>/` with its `id = name file("<dest>/name")` line in the world's index pack file.
+3rd/rscache/test/test_cachepack_import.sh holds it to that. The Summoning manifests
+(docs/summoning_port/) and the Ancient Curses one (docs/rs558_ancient_curses/) import into
+`torirs_extras`.
 
 ### Summoning texture-only reapplication
 
@@ -30,14 +56,14 @@ Everything in the tree is addressed by a number the client's cache fixes, and ev
 one of those numbers is written down in a file. Nothing is recovered by listing a
 directory or by parsing a filename.
 
-**1. `pack/<index>_<name>.pack` — archives.** One line per archive, `id=name`, for
+**1. `pack/<world>/<index>_<name>.pack` — archives.** One line per archive, `id=name`, for
 every cache index. This is the id authority: `cp_assets_import` walks the pack, so an
 archive with no pack line is not written. One file per namespace, hand-ownable —
 comments and blank lines survive a rewrite, and a save merges rather than truncating
 (`lc_pack.h`).
 
 **Components have no pack file of their own.** A component is a child of an
-interface, so `interfaces/bankmain.compack` — the member index over exactly those
+interface, so `interfaces/<world>/bankmain.compack` — the member index over exactly those
 children — carries the cache's own names for them, and the id is composed the way the
 client composes it: `(interface << 16) | child`. `pack/component.pack` used to hold
 26,491 lines of `786432=bankmain:infinite` while the compack beside the interface said
@@ -48,14 +74,14 @@ drops 41 entries for `hosidius_strip_rewards`, which gameval archive 14 names bu
 cache has no interface archive for, and adds 28 real components the archive holds and
 the gameval table never named. Of the 26,450 in both, **zero** changed name.
 
-**The index is in the name** because `pack/` holds two kinds of file that otherwise
+**The index is in the name** because `pack/<world>/` holds two kinds of file that otherwise
 look identical, both `id=name`. `7_models.pack` lists the archives of cache index 7;
 `npc.pack` lists records *inside* archive 9 of index 2. A leading number means the
 first kind and nothing else does, and `ContentRegister_Validate` enforces it against
 the register's `cache_index` so the name cannot drift from the fact.
 
 It also cost nothing to notice, once written down, that **index 2 had no archive
-index at all**. Its archives are the config groups, and `configs/osrs243/all.npc.compack` names the
+index at all**. Its archives are the config groups, and `pack/osrs243/npc.pack` names the
 records in archive 9 rather than the archive — so the twenty config groups were the
 only archives in the cache that nothing named. `2_configs.pack` is that file:
 
@@ -73,15 +99,15 @@ renamed 48,000 exported files and left a duplicate of each one behind, so the tw
 separate fields (`CP_Asset.pack` and `CP_Asset.filler`).
 
 ```
-pack/3_interfaces.pack     12=bankmain
-pack/9_textures.pack       0=texture_0
-pack/7_models.pack         0=npc/royal_dwarf_citizen1_head
-pack/7_models.pack         232=npc_232_head file("osrs1/npc/npc_232_head")
+pack/osrs243/3_interfaces.pack   12=bankmain file("osrs243/bankmain")
+pack/osrs243/7_models.pack       0=npc/royal_dwarf_citizen1_head file("osrs243/npc/royal_dwarf_citizen1_head")
+pack/osrs1/7_models.pack         232=npc/npc_26 file("osrs1/npc/npc_26")
 ```
 
 The name is the group's name. Its files are under the kind's folder at the
 name, unless the line ends in `file("<path>")`: then they are at that path
-under the kind's folder (`models/osrs1/npc/npc_232_head.model`). The path is
+under the kind's folder (`models/osrs1/npc/npc_26.ob2`). A content tree's
+lines all carry it, starting with the world's folder. The path is
 relative, uses `/`, and has no `..`; one place per id, and a line without the
 field keeps the name as the place. Unpack writes the field back where a line
 already carries it, and its files to that path (`lc_pack_file`,
@@ -95,7 +121,7 @@ table's own folder:
 | index | when | contents |
 |---|---|---|
 | `<archive>.compack` | the members have a text form, so they are blocks in one file | `<file id>=<block name>` |
-| ” | every config type included: `configs/osrs243/all.seq.compack` over `configs/osrs243/all.seq` | `2=swarm_block` |
+| ” | every config type included: `pack/<world>/seq.pack` over the `.seq` files the world's `seq.packsources` names | `2=swarm_block` |
 | `<archive>.filepack` | they do not, so they are files | `<file id>=<path under the table's folder>` |
 | `pack.meta` | a sprite pack, whose "members" are frames of one member | `count=`, `sprite<N>=…` |
 
@@ -123,42 +149,43 @@ exception: every member is addressable and the index says where it is.
 Codec first, split second, on export, on import and in the fidelity pass; those three
 disagreed once, and the packer silently shipped 52 of 54 worldmap archives.
 
-**3. `configs/osrs243/all.<type>` — config records.** `[name]` blocks of `key=value`, one per
-record, indexed by `configs/osrs243/all.<type>.compack`.
+**3. Config records.** `[name]` blocks of `key=value`, one per record, in the files
+the world's `pack/<world>/<type>.packsources` names (a fresh unpack writes them all
+to `scripts/_unpack/<rev>/all.<type>`), indexed by `pack/<world>/<type>.pack`.
 
 That index is level 2, not a third kind. A config record is a *file* of a config
 archive — `[swarm_walk]` is file 0 of archive 12 — so what binds `0=swarm_walk` is a
-member index with exactly the contract above, and it belongs beside the archive it
-indexes. It used to be `pack/seq.pack`, which put it in `pack/` under the
-archive-level name and extension, so one directory held both levels under one
-spelling and only the reader's knowledge told them apart.
+member index with exactly the contract above.
 
 ---
 
 ## Every table
 
+Each asset kind has a folder per world, `<asset>/<world>/`; a pack line's
+`file("<world>/<name>")` names the file that is the asset.
+
 | table | on disk | member index |
 |---|---|---|
-| `interface` | `interfaces/bankmain.if` — one block per component, named by the cache | `interfaces/bankmain.compack` |
-| `texture` | `textures/texture_0.texture` — one block per material | `textures/texture_0.compack` |
-| `map` | `maps/m15_32.jm2` terrain, `maps/m15_32.jl2` locs | `maps/m15_32.filepack` — all five members |
-| `dbindex` | `dbindex/dbindex_0.dbi` — one block per column | `dbindex/dbindex_0.compack` |
-| `worldmaparea` | `worldmap/areas/details.wma` — a block per map | `details.compack` |
-| ” | `worldmap/areas/compositetexture/main.png` | `compositetexture.filepack` |
-| `worldmapgeo` | `worldmap/geography/worldmapgeo_10016.wmg` — one line per tile | `worldmapgeo_10137.filepack` (multi-file only) |
-| `sprite` | `sprites/<name>/0.bmp` — one BMP per frame | `sprites/<name>/pack.meta` |
-| `script` | `scripts/<name>.cs2`, or `.bin` where it does not decompile | — one payload |
-| `model` | `models/npc/goblin.model` | — one payload |
-| `animset` | `animsets/animset_0.anim` | — one payload |
-| `base` | `framemaps/base_0.base` | — one payload |
-| `synth` | `synth/synth_0.synth` | — one payload |
-| `song` `jingle` | `songs/song_0.jmid` | — one payload |
-| `sample` `patch` | `samples/sample_0.sample` | — one payload |
-| `font` | `fonts/p11_full.fm` — advance widths as text | — one payload |
-| `binary` | `binary/binary_0.jpg` | — one payload |
-| `worldmapground` | `worldmap/ground/worldmapground_10016.png` | — one payload |
-| `animaya` | `animayas/animaya_0.animaya` | — one payload |
-| `defaults` | `defaults/defaults_3.defaults` — one record as text; `defaults_1/<id>.colours` — one colour stop list per member | `defaults_1.filepack` (multi-file only) |
+| `interface` | `interfaces/<world>/bankmain.if` — one block per component, named by the cache | `interfaces/<world>/bankmain.compack` |
+| `texture` | `textures/<world>/texture_0.texture` — one block per material | `textures/<world>/texture_0.compack` |
+| `map` | `maps/<world>/m15_32.jm2` terrain, `maps/<world>/m15_32.jl2` locs | `maps/<world>/m15_32.filepack` — all five members |
+| `dbindex` | `dbindex/<world>/dbindex_0.dbi` — one block per column | `dbindex/<world>/dbindex_0.compack` |
+| `worldmaparea` | `worldmap/areas/<world>/details.wma` — a block per map | `details.compack` |
+| ” | `worldmap/areas/<world>/compositetexture/main.png` | `compositetexture.filepack` |
+| `worldmapgeo` | `worldmap/geography/<world>/worldmapgeo_10016.wmg` — one line per tile | `worldmapgeo_10137.filepack` (multi-file only) |
+| `sprite` | `sprites/<world>/<name>/0.bmp` — one BMP per frame | `sprites/<world>/<name>/pack.meta` |
+| `script` | `clientscripts/<world>/<name>.cs2`, or `.cs2b` where it does not decompile | — one payload |
+| `model` | `models/<world>/npc/goblin.model` | — one payload |
+| `animset` | `animsets/<world>/animset_0.anim` | — one payload |
+| `base` | `framemaps/<world>/base_0.base` | — one payload |
+| `synth` | `synth/<world>/synth_0.synth` | — one payload |
+| `song` `jingle` | `songs/<world>/song_0.jmid` | — one payload |
+| `sample` `patch` | `samples/<world>/sample_0.sample` | — one payload |
+| `font` | `fonts/<world>/p11_full.fm` — advance widths as text | — one payload |
+| `binary` | `binary/<world>/binary_0.jpg` | — one payload |
+| `worldmapground` | `worldmap/ground/<world>/worldmapground_10016.png` | — one payload |
+| `animaya` | `animayas/<world>/animaya_0.animaya` | — one payload |
+| `defaults` | `defaults/<world>/defaults_3.defaults` — one record as text; `defaults_1/<id>.colours` — one colour stop list per member | `defaults_1.filepack` (multi-file only) |
 
 "one payload" means the archive is stored whole, so there is no member list to
 index and nothing between the bytes on disk and the bytes in the cache. That is the
@@ -366,7 +393,7 @@ is built rather than only when files are written.
 
 Writing config filler cannot lose an authored name or the prose around it: a save is a
 merge, the in-memory pack was loaded from the same file, and a filler line is only ever
-added for an id that has none. `configs/osrs243/all.param.compack` keeps its 75-line header
+added for an id that has none. `pack/osrs243/param.pack` keeps its 75-line header
 through a full rewrite, which is the case that once justified not writing at all.
 
 ## Raw passthrough — the archives nothing decodes
@@ -378,22 +405,28 @@ to fall through and simply vanish from a tree-only cache:
 - **Undecoded config groups.** osrs239's idx2 holds 41 groups; the type table
   decodes 20. The other 21 (`2`, `7`, `15`, `18`, `20`, `22`, `24`–`31`, `37`,
   `47`, `54`, `70`–`73`) are a few hundred bytes of near-empty records each,
-  exported as `configs/<name>.bin` and indexed by `pack/2_configs.pack` — the
-  same file that names the decoded groups, because they are archives of index 2
-  like any other. A group that gains a decoder later just stops being unclaimed;
+  exported as `configs/<world>/<name>.bin` and indexed by the world's
+  `2_configs.pack`, each line naming its file (`18=config_18
+  file("osrs243/config_18")`) — the same file that names the decoded groups,
+  because they are archives of index 2 like any other. A group that gains a decoder later just stops being unclaimed;
   its `.bin` becomes an orphan to delete, with no migration step.
 - **The nested gameval archives.** `--gamevals` regenerates the flat archives
   from the pack files, but 14 (interface + component names) and 10 (dbtable +
   column names) are shapes a flat write would destroy, and 11 names songs and
   jingles in one id space no pack file mirrors. They ride as
-  `gamevals/<rev>/<name>.bin`, indexed by `gamevals/<rev>/gamevals.filepack`
-  (the tree's revision; nothing sits at the top of `gamevals/`), and the emit
-  imports them after the flat archives.
+  `gamevals/<world>/<name>.bin`, indexed by the world's `24_gamevals.pack`
+  (`10 = gameval_10 file("osrs243/gameval_10")`), and the emit imports them
+  after the flat archives.
 
-Both are **raw container bytes** — byte-exact by construction, like the
-`--binary` escape hatch — and both travel with a `<name>.memberpack` stating the
-archive's member ids, because a multi-file payload cannot be parsed without its
-child list and a from-scratch reference table has no entry to inherit one from.
+Both are **raw container bytes** — byte-exact by construction — and both travel
+with a `<name>.memberpack` stating the archive's member ids, because a
+multi-file payload cannot be parsed without its child list and a from-scratch
+reference table has no entry to inherit one from. The world's revconfig states
+each one (`config_18.memberpack = ../../configs/osrs243/config_18.memberpack`
+in `[statements]`), and so are the stored opcode orders
+(`all.loc.order = ../../configs/osrs243/all.loc.order`): a pack reads what the
+world's files name and finds no folder by a revision's name. `unpack` writes
+the lines and the statements with the files.
 
 **The member ids are the tree's to state, not just for raw archives.** A whole
 payload carries its chunk table but never its file ids — those live only in the
@@ -412,8 +445,8 @@ script compiles its callee's signature on demand from the tree
 (`cs2_compile_from_tree`), because during a tree-only pack the output cache does
 not hold the callee yet. With all three in place, `unpack --assets` followed by
 `pack --assets --gamevals` with no `--base` reproduces **every archive** of
-cache.osrs239 — 116,726 of 116,726, measured by exporting both caches with
-`--binary` and diffing the file lists.
+cache.osrs239 — 116,726 of 116,726. `cachepack exact` now holds the whole
+cache to this, byte for byte (`make -C 3rd/rscache test-exact`).
 
 ## Adding an asset
 
@@ -480,7 +513,7 @@ group's stored container is byte-identical (compression type, compressed bytes,
 the 2-byte version trailer) and so is every reference table, so the master index
 CRCs are the official ones. Sector order in `main_file_cache.dat2` is not part of it.
 
-    cachepack exact --cache DIR --rev NAME --src TREE [--tmp DIR] [--examples N]
+    cachepack exact --cache DIR --revconfig FILE [--rev NAME] [--tmp DIR] [--examples N]
     cachepack exact --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]
     make -C 3rd/rscache test-exact [EXACT_CACHE=... EXACT_REV=...]
 
@@ -494,7 +527,7 @@ from a fresh unpack, and both pass through a pack revconfig written by
 
 What the cache held that no asset says is a fact about **one revision**, so it
 sits beside that revision's pack files, never beside a shared asset
-(docs/PACK_REVCONFIG.md, "One folder per kind of asset"). In an unpacked tree
+(docs/PACK_REVCONFIG.md, "First seen"). In an unpacked tree
 that is `pack/<rev>/`, `<rev>` being meta.ini's `rev_name`; for a pack
 revconfig, the revconfig's own folder, which in a content tree is the same
 `pack/<rev>/` (beside `pack_revconfig_<rev>.ini`, the revision's `.pack`

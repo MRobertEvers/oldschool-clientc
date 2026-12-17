@@ -94,8 +94,8 @@ struct D3D9OpaqueSegment
 /**
  * One frame's opaque/cutout indices for a single (binding, page_base) pair.
  *
- * Models arrive in scene-traversal order, which ping-pongs across the static
- * batch pages -- pushed straight onto the IBO chain that order becomes one
+ * Models arrive in scene-traversal order, which ping-pongs across the zones'
+ * pages and the groups' -- pushed straight onto the IBO chain that order becomes one
  * chain node (and so one draw call) per model.  Depth testing makes opaque
  * submission order irrelevant, so the faces are gathered per page here and
  * flushed as a handful of vertex-local clusters per page instead.  Slots keep
@@ -125,11 +125,9 @@ struct D3D9ZBufferWorld
     /* Face classification, mirroring the two retained pose tables the core
      * keeps, plus a scratch entry for geometry that is not retained at all. */
     struct D3D9MaterialTable materials;
-    /* The drawn world build's poses, and the stage's: each pose is
-     * classified as it is baked into its build, and the two tables change
-     * places with the builds at the swap. */
-    struct D3D9MaterialTable batch_materials;
-    struct D3D9MaterialTable stage_materials;
+    /* The static world's zones' records (core/trspk_zone.h): each is
+     * classified as its zone is baked. */
+    struct D3D9MaterialTable zone_materials;
     struct D3D9MaterialPose dynamic_material;
 
     /* Blended model submissions are the only world objects that still get
@@ -147,6 +145,10 @@ struct D3D9ZBufferWorld
     struct D3D9OpaqueBucket* opaque_buckets;
     uint32_t opaque_bucket_count;
     uint32_t opaque_bucket_capacity;
+    /* The bucket the last model went to: the next is usually in the same
+     * one (a zone's models arrive together), and the static world has a
+     * bucket a zone page -- a couple of hundred to search otherwise. */
+    uint32_t opaque_bucket_last;
     /* Flush-time staging for one segment's cluster-rebased indices. */
     uint16_t* cluster_scratch;
     uint32_t cluster_scratch_capacity;
@@ -486,13 +488,14 @@ d3d9_queue_opaque_indices(
     assert(indices);
     if( index_count == 0u )
         return;
-    for( i = 0u; i < world->opaque_bucket_count; i++ )
+    if( world->opaque_bucket_last < world->opaque_bucket_count &&
+        world->opaque_buckets[world->opaque_bucket_last].binding == binding &&
+        world->opaque_buckets[world->opaque_bucket_last].page_base == page_base )
+        bucket = &world->opaque_buckets[world->opaque_bucket_last];
+    for( i = 0u; !bucket && i < world->opaque_bucket_count; i++ )
         if( world->opaque_buckets[i].binding == binding &&
             world->opaque_buckets[i].page_base == page_base )
-        {
             bucket = &world->opaque_buckets[i];
-            break;
-        }
     if( !bucket )
     {
         if( world->opaque_bucket_count >= world->opaque_bucket_capacity )
@@ -516,6 +519,7 @@ d3d9_queue_opaque_indices(
         bucket->page_base = page_base;
         bucket->index_count = 0u;
     }
+    world->opaque_bucket_last = (uint32_t)(bucket - world->opaque_buckets);
     if( bucket->index_count + index_count > bucket->index_capacity )
     {
         uint32_t capacity = bucket->index_capacity ? bucket->index_capacity
@@ -647,8 +651,7 @@ d3d9_zbuffer_destroy(struct ToriPlatformWin32_Renderer_D3D9* renderer)
     if( world->alpha_ibo_chain )
         trspk_ibochain_free(world->alpha_ibo_chain);
     d3d9_material_table_free(&world->materials);
-    d3d9_material_table_free(&world->batch_materials);
-    d3d9_material_table_free(&world->stage_materials);
+    d3d9_material_table_free(&world->zone_materials);
     d3d9_material_pose_clear(&world->dynamic_material);
     ToriMem_Free(ToriMem_Renderer(), world->alpha_indices);
     ToriMem_Free(ToriMem_Renderer(), world->alpha_submissions);
@@ -731,13 +734,12 @@ d3d9_zbuffer_report_memory(struct ToriPlatformWin32_Renderer_D3D9* renderer)
         alpha_chain_bytes =
             d3d9_ibochain_bytes(world->alpha_ibo_chain, &alpha_chain_nodes);
     TORIRS_LOG("d3d9_mem: zb_materials          %10.2f MB\n"
-        "d3d9_mem: zb_batch_materials    %10.2f MB\n"
+        "d3d9_mem: zb_zone_materials     %10.2f MB\n"
         "d3d9_mem: zb_alpha_arena        %10.2f MB\n"
         "d3d9_mem: zb_alpha_chain        %10.2f MB (%u nodes)\n"
         "d3d9_mem: zb_opaque_buckets     %10.2f MB\n",
         (double)d3d9_material_table_bytes(&world->materials) / 1048576.0,
-        ((double)d3d9_material_table_bytes(&world->batch_materials) +
-            (double)d3d9_material_table_bytes(&world->stage_materials)) / 1048576.0,
+        (double)d3d9_material_table_bytes(&world->zone_materials) / 1048576.0,
         ((double)world->alpha_index_capacity * sizeof(uint16_t) +
             (double)world->alpha_submission_capacity *
                 sizeof(struct D3D9AlphaSubmission)) /
@@ -981,14 +983,13 @@ d3d9_zbuffer_model_material(
                 &world->dynamic_material, renderer, command->model) )
             material = &world->dynamic_material;
     }
+    else if( d3d9_binding_is_zone(placement->binding) )
+        /* A zone's record: classified by record, whoever its element is now
+         * (a kept zone's records are re-bound to the next scene's). */
+        material = d3d9_material_table_get(&world->zone_materials, placement->zone_record, 0, 0);
     else
         material = d3d9_material_table_get(
-            placement->binding >= D3D9_STATIC_PAGE_BINDING_BASE
-                ? &world->batch_materials
-                : &world->materials,
-            command->element_id,
-            placement->anim_index,
-            placement->pose_id);
+            &world->materials, command->element_id, placement->anim_index, placement->pose_id);
     if( !material && d3d9_material_pose_set(
             &world->dynamic_material, renderer, command->model) )
         material = &world->dynamic_material;
@@ -1166,66 +1167,38 @@ d3d9_zbuffer_track_dropped(
     d3d9_material_table_remove_track(&world->materials, element_id, anim_index);
 }
 
-/* The material table of `slot`: the drawn build's or the stage's. */
-static struct D3D9MaterialTable*
-d3d9_zbuffer_slot_materials(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    struct D3D9ZBufferWorld* world,
-    const struct TRSPK_WorldSlot* slot)
-{
-    assert(slot == &renderer->build.world || slot == &renderer->build.stage);
-    return slot == &renderer->build.stage ? &world->stage_materials : &world->batch_materials;
-}
+/* ---- the static world's zones (core/trspk_zone.h) ------------------------------
+ *
+ * A zone's records are classified as they are baked, into the zones' table
+ * (d3d9_zbuffer_model_material reads it for a zone binding), keyed by RECORD
+ * (its index in the zone table, anim 0 pose 0), never by element: a kept
+ * zone's records are re-bound to the next scene's elements (trspk_zone_keep)
+ * and keep their classes. A zone that goes, or is baked again, takes its
+ * records' classes with it. */
 
 void
-d3d9_zbuffer_batch_pose_baked(
+d3d9_zbuffer_zone_pose_baked(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle)
 {
     struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
     if( !world )
         return;
-    (void)d3d9_material_table_set(
-        d3d9_zbuffer_slot_materials(renderer, world, slot),
-        renderer,
-        element_id,
-        anim_index,
-        pose_id,
-        handle);
+    assert(record >= 0);
+    (void)d3d9_material_table_set(&world->zone_materials, renderer, record, 0, 0, handle);
 }
 
 void
-d3d9_zbuffer_batch_dropped(
+d3d9_zbuffer_zone_dropped(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct TRSPK_WorldSlot* slot)
+    uint32_t zone)
 {
     struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
-    struct D3D9MaterialTable* table;
-    uint32_t entry_count;
-    uint32_t entry_index;
-    assert(slot);
+    struct TRSPK_Zone const* z;
     if( !world )
         return;
-    assert(slot->pages);
-    table = d3d9_zbuffer_slot_materials(renderer, world, slot);
-    entry_count = trspk_batch16_entry_count(slot->pages);
-    for( entry_index = 0u; entry_index < entry_count; entry_index++ )
-        d3d9_material_table_remove_element(
-            table, trspk_batch16_get_entry(slot->pages, entry_index)->element_id);
-}
-
-void
-d3d9_zbuffer_batch_swapped(struct ToriPlatformWin32_Renderer_D3D9* renderer)
-{
-    struct D3D9ZBufferWorld* world = d3d9_zbuffer_state(renderer);
-    struct D3D9MaterialTable table;
-    if( !world )
-        return;
-    table = world->batch_materials;
-    world->batch_materials = world->stage_materials;
-    world->stage_materials = table;
+    z = trspk_zone_get(renderer->bake.zones, zone);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+        d3d9_material_table_remove_element(&world->zone_materials, z->records[i]);
 }

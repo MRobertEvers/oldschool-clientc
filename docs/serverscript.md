@@ -458,7 +458,7 @@ family with an obj subject, so the other eighteen call sites would pass 0.
 | `obj_param` | 3509 | `(param $param)(any)` — active obj | 1 |
 
 All seven are `runtime_typed = 1`. `ToriRSServer_PushTypedParam` is the single seam:
-it reads the param's *declared* type from `configs/osrs243/all.param`, routes the value to
+it reads the param's *declared* type from the param's record, routes the value to
 the int or the string stack accordingly, **aborts in both directions** when the
 declaration and the stored value disagree, and answers an absent row with the
 declared `default=` rather than 0. It is shared rather than copied because two
@@ -597,7 +597,7 @@ Three details of the reference are load-bearing and all three are easy to drop:
 - **it returns silently when the loc's own `op[type]` is empty** — not an error,
   not a message. A resume loop re-issuing op 1 on a loc that has since changed
   into something without an op 1 simply stops, which is what
-  `skill_woodcutting/scripts/woodcut.rs2`'s `p_oploc(1); // gets delayed by a tick
+  `skill_woodcutting/osrs243/woodcut.rs2`'s `p_oploc(1); // gets delayed by a tick
   >:(` depends on. The census is **41 uses / 13 files** (the method in *Measured*
   below), and they cluster in resume loops — woodcutting, mining, quest and
   fishing-spot scripts — rather than in one-shot discharges.
@@ -963,13 +963,13 @@ Things worth knowing:
   `if ($stat = attack | ...)` has no command to take a hint from, so `attack`
   resolves to varp 259 and the test is false for every Attack requirement in the
   game. That is not hypothetical: it was the first version of
-  `~levelrequire_gates_wearing` (`skill_combat/scripts/levelrequire.rs2`,
+  `~levelrequire_gates_wearing` (`skill_combat/osrs243/levelrequire.rs2`,
   2026-08-02) and it made **357 of 1,496** gated items wearable at level 1 —
   found by an exhaustive selftest leg, invisible to reading. The answer is that
   a stat literal belongs in a **config key**, never in an identifier position:
   a `.enum` declaring `inputtype=stat` has its keys resolved by the content
   loader against that type and cannot see the symbol table at all. See
-  `skill_combat/configs/levelrequire.enum`, and `general/configs/stat.enum`,
+  `skill_combat/osrs243/levelrequire.enum`, and `general/osrs243/stat.enum`,
   which had been relying on the same property without saying so.
 
   The general form, worth carrying to the next bare-name enumeration
@@ -1093,8 +1093,8 @@ building it taught:
   sink per file, so a reused file still reports what it compiled to and the
   "first 20 ambiguous names" cut is made after the files are merged, exactly as
   the one-shot compiler printed it.
-- **A directory's mtime is not a change.** Packs land in `server/scripts/build` and
-  selftest screenshots in `server/scripts/osrs243/selftest`, both inside trees the loaders
+- **A directory's mtime is not a change.** Packs land in `build/scripts/osrs243` and
+  selftest screenshots in `selftest/osrs243`, both inside trees the loaders
   walk; a directory counts as changed only when its set of subdirectories and
   loader-relevant files did.
 - **Prove the incremental output equals a full one.** Every dependency scenario in

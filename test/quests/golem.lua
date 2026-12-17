@@ -1,6 +1,6 @@
 -- The Golem, along RSProx index 4473 (rev 242, 2026-11-06): the recorder's own
 -- route and order, every page and every stage write graded against it
--- (docs/rsprox-analysis/quests/the_golem.md; quest_golem/scripts/golem.rs2,
+-- (docs/rsprox-analysis/quests/the_golem.md; quest_golem/osrs243/golem.rs2,
 -- golem_portal.rs2, areas/varrock/scripts/curator.rs2 and vm_timeline.rs2).
 --
 -- Travel is the recorder's: the necklace of passage's Eagles' Eyrie (Rub,

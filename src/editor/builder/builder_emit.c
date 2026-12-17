@@ -1,5 +1,7 @@
 #include "builder_emit.h"
 
+#include "editor/editor_cfg.h"
+#include "editor/editor_cmd.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -557,11 +559,10 @@ put_header(
     const struct Builder_Model* model,
     struct Builder_Buf* out)
 {
-    char path[EDITOR_DOC_KEY_MAX];
-
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_MODEL, path, sizeof(path));
-    Builder_BufPrintf(out, BUILDER_HEADER_PREFIX "%s builder from %s.\n", subject_word(model->subject),
-                      path);
+    /* The model is the .interaction file beside this one (Builder_FilePath:
+     * one folder holds the builder's files of a subject). */
+    Builder_BufPrintf(out, BUILDER_HEADER_PREFIX "%s builder from %s.interaction.\n",
+                      subject_word(model->subject), model->name);
     Builder_BufPuts(out, "// The builder regenerates this file from that model: edit the model, not\n"
                          "// this file. Detach in the builder to keep this file as hand-authored.\n");
 }
@@ -1214,10 +1215,26 @@ Builder_EmitScript(
     }
 }
 
-void
-Builder_EmitConfig(
+/** One field into out[*count]. */
+static void
+field_add(
+    struct Builder_Field* out,
+    int* count,
+    const char* key,
+    const char* sub,
+    const char* value)
+{
+    assert(*count < BUILDER_FIELDS_MAX);
+    snprintf(out[*count].key, sizeof(out[*count].key), "%s", key);
+    snprintf(out[*count].sub, sizeof(out[*count].sub), "%s", sub);
+    snprintf(out[*count].value, sizeof(out[*count].value), "%s", value);
+    (*count)++;
+}
+
+int
+Builder_EmitFields(
     const struct Builder_Model* model,
-    struct Builder_Buf* out,
+    struct Builder_Field out[BUILDER_FIELDS_MAX],
     struct Builder_Issues* issues)
 {
     static const char* const k_ladder_categories[] = { "", "climb_up", "climb_down",
@@ -1225,6 +1242,7 @@ Builder_EmitConfig(
     const struct Builder_Server* server;
     const char* category;
     char ladder_category[64];
+    int count = 0;
 
     assert(model);
     assert(out);
@@ -1242,15 +1260,10 @@ Builder_EmitConfig(
                  server->ladder_animated ? "_ladder" : "");
         category = ladder_category;
     }
-    if( !category[0] && server->param_count == 0 && server->door == BUILDER_DOOR_NONE )
-        return;
-
-    put_header(model, out);
-    Builder_BufPrintf(out, "\n[%s]\n", model->name);
     if( category[0] )
-        Builder_BufPrintf(out, "category=%s\n", category);
+        field_add(out, &count, "category", "", category);
     if( server->door != BUILDER_DOOR_NONE )
-        Builder_BufPrintf(out, "param=next_loc_stage,%s\n", server->door_other);
+        field_add(out, &count, "param", "next_loc_stage", server->door_other);
     for( int p = 0; p < server->param_count; p++ )
     {
         if( server->door != BUILDER_DOOR_NONE && strcmp(server->params[p].name, "next_loc_stage") == 0 )
@@ -1259,8 +1272,26 @@ Builder_EmitConfig(
                              "param next_loc_stage is the door preset's; the explicit one is dropped");
             continue;
         }
-        Builder_BufPrintf(out, "param=%s,%s\n", server->params[p].name, server->params[p].value);
+        field_add(out, &count, "param", server->params[p].name, server->params[p].value);
     }
+    return count;
+}
+
+void
+Builder_RecordKey(
+    enum Builder_Subject subject,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    int written;
+
+    assert(name);
+    assert(out);
+    written = snprintf(out, out_size, "%s:%s", subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
+    assert(written > 0);
+    assert((size_t)written < out_size);
+    (void)written;
 }
 
 void
@@ -1391,24 +1422,19 @@ Builder_FindConflicts(
     struct Builder_Issues* issues)
 {
     char names[BUILDER_TRIGGERS_MAX + BUILDER_NODES_MAX + 4][BUILDER_TRIGGER_NAME_MAX];
-    char own[EDITOR_DOC_KEY_MAX];
     int count;
     int conflicts = 0;
-    size_t own_length;
 
     assert(model);
     assert(existing || existing_count == 0);
     assert(issues);
 
     count = Builder_ScriptTriggerNames(model, names, (int)(sizeof(names) / sizeof(names[0])));
-    Builder_FilePath(model->subject, model->name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-    own_length = strlen(own);
     for( int i = 0; i < existing_count; i++ )
     {
         const char* file = existing[i].file ? existing[i].file : "";
-        size_t file_length = strlen(file);
 
-        if( file_length >= own_length && strcmp(file + file_length - own_length, own) == 0 )
+        if( Builder_FileIsOwn(file, model->subject, model->name, BUILDER_FILE_SCRIPT) )
             continue;
         for( int n = 0; n < count; n++ )
         {
@@ -1427,9 +1453,72 @@ Builder_FindConflicts(
 
 /* ---- regenerating -------------------------------------------------------- */
 
+/** The model's record fields set in the record's block (Builder_Regenerate),
+ *  inside the caller's stroke. */
+static enum Builder_SyncResult
+record_sync(
+    const struct Builder_Model* model,
+    const struct Builder_Submit* submit,
+    struct Builder_Issues* issues)
+{
+    struct Builder_Field fields[BUILDER_FIELDS_MAX];
+    struct Editor_CfgRecord record;
+    struct Editor_Cmd commands[2];
+    enum Builder_SyncResult result = BUILDER_SYNC_UNCHANGED;
+    char key[EDITOR_DOC_KEY_MAX];
+    const char* current;
+    size_t length = 0;
+    int count;
+
+    count = Builder_EmitFields(model, fields, issues);
+    if( count == 0 )
+        return BUILDER_SYNC_UNCHANGED;
+    Builder_RecordKey(model->subject, model->name, key, sizeof(key));
+    current = submit->current(submit->user_data, EDITOR_DOC_CFG, key, &length);
+    if( !current && length == BUILDER_CURRENT_PENDING )
+        return BUILDER_SYNC_REFUSED; /* on its way: the action runs again */
+    Editor_CfgRecordInit(&record, model->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", model->name);
+    Editor_CfgRecordSet(&record, "", current ? current : "", current ? length : 0);
+    if( !record.present )
+    {
+        Builder_IssueAdd(issues, BUILDER_ISSUE_ERROR, "server",
+                         "%s has no record in the world's files to state its fields in", key);
+        Editor_CfgRecordFree(&record);
+        return BUILDER_SYNC_UNCHANGED;
+    }
+    for( int f = 0; f < count && result != BUILDER_SYNC_REFUSED; f++ )
+    {
+        int made;
+
+        Editor_CfgRecordResolve(&record, NULL, 0);
+        made = Editor_CfgRecordFieldCommands(&record, fields[f].key, fields[f].sub, 0, fields[f].value, commands, 2);
+        if( made < 0 )
+        {
+            Builder_IssueAdd(issues, BUILDER_ISSUE_ERROR, "server", "%s=%s%s%s is not a line a config can hold",
+                             fields[f].key, fields[f].sub, fields[f].sub[0] ? "," : "", fields[f].value);
+            continue;
+        }
+        for( int i = 0; i < made; i++ )
+        {
+            if( !submit->apply(submit->user_data, &commands[i]) )
+            {
+                result = BUILDER_SYNC_REFUSED;
+                break;
+            }
+            result = BUILDER_SYNC_APPLIED;
+        }
+        /* The next field is planned against the block as it is now. */
+        current = submit->current(submit->user_data, EDITOR_DOC_CFG, key, &length);
+        Editor_CfgRecordSet(&record, "", current ? current : "", current ? length : 0);
+    }
+    Editor_CfgRecordFree(&record);
+    return result;
+}
+
 enum Builder_SyncResult
 Builder_Regenerate(
     const struct Builder_Model* model,
+    const char* root,
     const struct Builder_Submit* submit,
     struct Builder_Issues* issues)
 {
@@ -1438,6 +1527,7 @@ Builder_Regenerate(
     size_t ini_length;
 
     assert(model);
+    assert(root);
     assert(submit);
     assert(issues);
 
@@ -1452,7 +1542,6 @@ Builder_Regenerate(
         ToriMem_Free(ToriMem_Editor(), ini);
     }
     Builder_EmitScript(model, &texts[BUILDER_FILE_SCRIPT], issues);
-    Builder_EmitConfig(model, &texts[BUILDER_FILE_CONFIG], issues);
     Builder_EmitDbrow(model, &texts[BUILDER_FILE_DBROW], issues);
 
     submit->stroke(submit->user_data, 1);
@@ -1461,7 +1550,9 @@ Builder_Regenerate(
         char key[EDITOR_DOC_KEY_MAX];
         enum Builder_SyncResult result;
 
-        Builder_FileKey(model->subject, model->name, (enum Builder_File)f, key, sizeof(key));
+        int const fits = Builder_FileKey(root, model->subject, model->name, (enum Builder_File)f, key, sizeof(key));
+        assert(fits);
+        (void)fits;
         result = Builder_TextSync(submit, key, Builder_BufText(&texts[f]), texts[f].length, 1);
         if( result == BUILDER_SYNC_REFUSED )
         {
@@ -1469,6 +1560,12 @@ Builder_Regenerate(
             break;
         }
         if( result == BUILDER_SYNC_APPLIED )
+            worst = result;
+    }
+    if( worst != BUILDER_SYNC_REFUSED )
+    {
+        enum Builder_SyncResult const result = record_sync(model, submit, issues);
+        if( result == BUILDER_SYNC_REFUSED || (result == BUILDER_SYNC_APPLIED && worst == BUILDER_SYNC_UNCHANGED) )
             worst = result;
     }
     submit->stroke(submit->user_data, 0);
@@ -1479,12 +1576,14 @@ Builder_Regenerate(
 
 enum Builder_SyncResult
 Builder_Detach(
+    const char* root,
     enum Builder_Subject subject,
     const char* name,
     const struct Builder_Submit* submit)
 {
     enum Builder_SyncResult worst = BUILDER_SYNC_UNCHANGED;
 
+    assert(root);
     assert(name);
     assert(submit);
     assert(Builder_NameValid(name));
@@ -1498,11 +1597,21 @@ Builder_Detach(
         struct Builder_Buf stripped;
         enum Builder_SyncResult result;
 
-        Builder_FileKey(subject, name, (enum Builder_File)f, key, sizeof(key));
+        int const fits = Builder_FileKey(root, subject, name, (enum Builder_File)f, key, sizeof(key));
+        assert(fits);
+        (void)fits;
         Builder_BufInit(&stripped);
         if( f != BUILDER_FILE_MODEL )
         {
             current = submit->current(submit->user_data, EDITOR_DOC_TEXT, key, &length);
+            if( !current && length == BUILDER_CURRENT_PENDING )
+            {
+                /* On its way: nothing of this regeneration is written now;
+                 * it runs again when the document is in. */
+                Builder_BufFree(&stripped);
+                worst = BUILDER_SYNC_REFUSED;
+                break;
+            }
             if( !current || !Builder_StripHeader(current, length, &stripped) )
             {
                 Builder_BufFree(&stripped);

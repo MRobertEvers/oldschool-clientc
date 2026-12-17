@@ -23,18 +23,18 @@
  * HOW IT DRAWS THE STATIC WORLD WITH 16-BIT INDICES
  *
  * An OpenGL ES 2.0 element index is 16 bits, so it reaches 65,536 vertices
- * from wherever the attributes are bound. The world build is baked in pages
- * of that size (Batch16), one page a chunk of its side's buffer, and a pose
- * never crosses one: so a pose is indexed WHERE IT WAS BAKED, from its page's
- * start, and consecutive poses of one page are one draw. Painter order hops
- * between pages, and each hop re-points the attributes and starts a draw.
+ * from wherever the attributes are bound. A zone's buffer (core/trspk_zone.h)
+ * is addressed in pages of that size, and a record never crosses one: so a
+ * record is indexed WHERE IT WAS BAKED, from its page's start, and
+ * consecutive records of one page are one draw. Painter order hops between
+ * pages and zones, and each hop re-points the attributes and starts a draw.
  *
  * It used to copy instead: a resident ring each drawn model was copied into
  * (dead since 2026-11-12: its serials were never allocated again) and a
- * gather of every sorted face's 84 bytes (28-byte vertices then) from the build's CPU copy into a
- * per-frame stream -- which made the CPU copy of the whole world something
- * read every frame. Drawing from the pages lets the build keep no CPU copy
- * (trspk_bake.h, NO CPU COPY; logs/taskq/world_cpu_copy/NOTES.md).
+ * gather of every sorted face's 84 bytes (28-byte vertices then) from the
+ * world's CPU copy into a per-frame stream -- which made the CPU copy of the
+ * whole world something read every frame. Drawing from the GPU's pages lets
+ * the static world keep no CPU copy (logs/taskq/world_cpu_copy/NOTES.md).
  *
  * What still goes through the per-frame stream: an actor (its pose is this
  * frame's, baked straight into the stream in sorted face order, an array
@@ -50,7 +50,6 @@
 #include "mem/torirs_mem.h"
 #include "painters/painters.h"
 #include "platform/platform_window.h"
-#include "platform/platform_androidarmv7_renderer_opengles2_placement.h"
 #include "es2/es2_indices.h"
 #include "impl/projection/projection.scalar_reference.h"
 #include "toridraw.h"
@@ -68,13 +67,6 @@ static void
 es2p_animation_load(
     struct TRSPK_Renderer_ES2* renderer,
     const struct ToriRS_RenderCommand_AnimLoad* command);
-
-/* ...and bakes a pose the drawn build has not baked yet through this. */
-static void
-es2p_world_record_bake(
-    struct TRSPK_Renderer_ES2* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record);
 
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #include <arm_neon.h>
@@ -225,26 +217,25 @@ es2p_emit_model(
     assert(face_order);
 
     /*
-     * A world build's pose is drawn WHERE IT WAS BAKED: its chunk is a page
-     * of the drawn side's buffer, a U16 index reaches every vertex of it from
-     * the page's start, and consecutive poses of one page merge into one
-     * draw (es2_sequence_commit_indexed). The entry's own vertex count bounds
-     * the faces the order may name. Nothing of the pose is read on the CPU:
-     * its chunk's copy went once it was uploaded (trspk_bake.h, NO CPU COPY).
+     * A zone's record is drawn WHERE IT WAS BAKED: a page of its zone's
+     * buffer, a U16 index reaching every vertex of it from the page's start,
+     * and consecutive records of one page merge into one draw
+     * (es2_sequence_commit_indexed). The record's own vertex count bounds the
+     * faces the order may name. Nothing of it is read on the CPU: a zone
+     * keeps no CPU copy (core/trspk_zone.h).
      */
-    if( placement->binding == ES2_STATIC_PAGE_BINDING )
+    if( es2_binding_is_zone(placement->binding) )
     {
         uint16_t* indices;
-        assert(placement->entry_index != UINT32_MAX);
-        assert(placement->entry_vertex_count > 0u);
-        assert(placement->local_base + placement->entry_vertex_count <= ES2_VBO_PAGE);
+        assert(placement->record_vertex_count > 0u);
+        assert(placement->local_base + placement->record_vertex_count <= ES2_VBO_PAGE);
         renderer->painter_stat_faces_indexed += face_count;
         indices = es2_sequence_reserve_indexed(renderer, face_count * 3u);
         assert(indices);
-        es2_painter_write_indices(indices, placement->local_base, placement->entry_vertex_count / 3u,
+        es2_painter_write_indices(indices, placement->local_base, placement->record_vertex_count / 3u,
             face_order, face_count, /*use_neon=*/true);
         es2_sequence_commit_indexed(
-            renderer, ES2_STATIC_PAGE_BINDING, placement->page_base, true, false, face_count * 3u);
+            renderer, placement->binding, placement->page_base, true, false, face_count * 3u);
         return;
     }
 
@@ -307,7 +298,7 @@ void es2p_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
                 (const void*)(uintptr_t)(index_base_bytes + (size_t)item->first * sizeof(uint16_t)));
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        if( item->binding == ES2_STATIC_PAGE_BINDING )
+        if( es2_binding_is_zone(item->binding) )
             renderer->census.world++;
         else if( item->binding == ES2_FRAME_STREAM_BINDING )
             renderer->census.actor++;
@@ -440,8 +431,6 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     struct ToriDraw_Position projected_position;
     struct ES2ModelPlacement placement;
     struct ES2ModelStage stage;
-    struct ES2StaticPrimary static_placement;
-    int static_state;
     bool staged = false;
     const int* face_order;
     bool projected_in_scene;
@@ -470,10 +459,8 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
 #if defined(TORIRS_MODEL_CHAIN_CAPTURE)
     es2_chain_capture(renderer, command);
 #endif
-    placement.page_id = UINT32_MAX;
-    placement.batch_slot = UINT32_MAX;
-    placement.entry_index = UINT32_MAX;
-    placement.entry_vertex_count = 0u;
+    placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -607,23 +594,16 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
         es2p_emit_model(renderer, &placement);
         return;
     }
-    /* A pose the drawn build holds but has not baked yet is not drawn this
+    /* A record of a presented zone that is not up yet is not drawn this
      * frame (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
-    if( (static_state=es2_static_resolve_recorded(renderer,command->element_id,anim_index,pose_id,&static_placement))!=0 )
-    {
-        if( static_state<0 ) return;
-        binding=ES2_STATIC_PAGE_BINDING;
-        page_base=static_placement.page_base;
-        placement.page_id=static_placement.page_id;
-        placement.batch_slot=static_placement.batch_slot;
-        placement.entry_index=static_placement.entry_index;
-        placement.entry_vertex_count=static_placement.vertex_count;
-        vertex_base=static_placement.vertex_base;
-    }
-    else if( !trspk_pose_table_get(
-                 &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
+    /* A zone's record (core/trspk_zone.h): drawn from a page of its zone's
+     * buffer, the zone's origin added by the binding (es2_bind_stream). */
+    if( !es2_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &page_base,
+            &vertex_base, &placement.record_vertex_count, &placement.zone_record) &&
+        !trspk_pose_table_get(
+            &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
         struct ToriDraw_Model* posed = NULL;
         /* A pose of an announced track is baked now, on the first draw that
@@ -660,7 +640,7 @@ es2p_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     if( vertex_base == UINT32_MAX )
         return;
 
-    if( binding < ES2_STATIC_PAGE_BINDING )
+    if( binding < TRSPK_VBO_GROUP_COUNT )
     {
         page_base = vertex_base & ~(ES2_VBO_PAGE - 1u);
         local_base = vertex_base - page_base;
@@ -697,15 +677,9 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
         renderer->census.atlas_fail++;
         goto done;
     }
-    /* The static world is drawn from its side's page buffer: what the bake
-     * scheduler says is due goes up first (es2_bake_upload). Arena poses and
-     * actors are drawn from the frame stream. */
-    (void)trspk_bake_upload_world(&renderer->bake);
-    if( trspk_bake_world_upload_failed(&renderer->bake) )
-    {
-        renderer->census.upload_fail++;
-        goto done;
-    }
+    /* The static world is drawn from its zones' buffers, which the bake
+     * scheduler sent after an earlier frame (trspk_bake_frame). Arena poses
+     * and actors are drawn from the frame stream. */
     es2_frame_stream_upload(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2p_sequence_draw(renderer));
     renderer->painter_stat_frames++;
@@ -714,13 +688,12 @@ es2p_end_3d(struct TRSPK_Renderer_ES2* renderer)
     {
         es2_report_line(
             "gles2 painter/frame: faces indexed %.0f gathered %.0f actor %.0f; draws %.1f; "
-            "static pages %u %u vertices",
+            "zone buffers %.1f MB",
             renderer->painter_stat_faces_indexed / 300.0,
             renderer->painter_stat_faces_gathered / 300.0,
             renderer->painter_stat_faces_actor / 300.0,
             renderer->painter_stat_draws / 300.0,
-            renderer->static_page_count,
-            trspk_bake_arena_count(&renderer->bake, TRSPK_BAKE_SIDE_WORLD) * ES2_ARENA_PAGES * ES2_VBO_PAGE);
+            (double)trspk_bake_pool_bytes(&renderer->bake) / 1048576.0);
         es2_report_line(
             "gles2 sort/frame: models by bake size tile2 %.0f <=16 %.0f <=64 %.0f <=256 %.0f "
             "larger %.0f; faces in %.0f out %.0f; radix shallow %.1f two-pass %.1f; "
@@ -863,17 +836,20 @@ es2p_animation_load(
     es2_animation_announce(renderer, command, anim_index);
 }
 
-/* ---- batch commands ----------------------------------------------------------------- */
+/* ---- the static world ----------------------------------------------------------------- */
 
-/* The painter's record bake: into the build's pages, which it copies from
- * (es2p_emit_model); nothing to classify, nothing to upload. */
+/* Its zones' records in the 16-byte vertex (core/trspk_zone.h); nothing
+ * keyed by them. */
 static void
-es2p_world_record_bake(
+es2p_zone_record_bake(
     struct TRSPK_Renderer_ES2* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record)
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
 {
-    (void)es2_world_record_bake(renderer, slot, record);
+    (void)es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base);
 }
 
 
@@ -922,35 +898,18 @@ es2p_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
         (void)es2_animation_track_unload(
             renderer, command->u.anim_load.element_id, command->u.anim_load.anim_index);
         break;
-    case TORIRSRC_BATCH3D_BEGIN:
-        es2_world_begin(renderer, command->u.batch.batch_id);
-        break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        es2_world_add(renderer, &command->u.batch, false);
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        es2_world_add(renderer, &command->u.batch, true);
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+        trspk_zone_command(&renderer->bake, command);
         break;
-    case TORIRSRC_BATCH3D_END:
-        es2_batch_end(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_STAGE_BEGIN:
-        es2_world_stage_begin(renderer, command->u.batch.batch_id);
-        break;
-    case TORIRSRC_BATCH3D_SWAP:
-        es2_world_swap(renderer, command->u.batch.batch_id);
-        break;
-    case TORIRSRC_BATCH3D_CLEAR:
-        es2_world_clear(
-            renderer, command->u.batch.batch_id, command->u.batch.clear_all,
-            command->u.batch.scene_reset);
-        if( command->u.batch.clear_all )
-        {
-            /* A scene reset: the retained models went with it. */
-            trspk_pose_table_clear(&renderer->poses);
-            trspk_anim_track_forget_all(&renderer->anim_tracks);
-            es2_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
-        }
+    case TORIRSRC_WORLD_CLEAR:
+        es2_world_clear(renderer, command->u.world_clear.scene_reset);
         break;
     case TORIRSRC_DRAW_MODEL:
         es2p_draw_model(renderer, &command->u.model);
@@ -1095,10 +1054,7 @@ es2p_render_frame_commands(struct TRSPK_Renderer_ES2* renderer, struct ToriRS_Fr
     assert(renderer);
     assert(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
-    {
-        es2_prefetch_ahead(renderer, frame);
         es2p_dispatch(renderer, &command);
-    }
 }
 
 void
@@ -1107,9 +1063,6 @@ es2p_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
     assert(renderer);
 #if defined(TORIRS_ANIM_CHAIN_CAPTURE)
     ToriDraw_AnimCaptureEndPass();
-#endif
-#if defined(TORIRS_PLACEMENT_CAPTURE)
-    es2_placement_capture_end();
 #endif
     if( renderer->in3d )
         es2p_end_3d(renderer);
@@ -1126,10 +1079,10 @@ void
 es2p_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now. The painter draws a build from its CPU pages, so a stage
-     * baked whole is a stage prepared. */
-    es2_world_prefill(renderer, render_start_us, es2p_world_record_bake);
+    /* The frame is drawn: the bake scheduler's after-frame step takes its
+     * slice now -- the zones' bakes and uploads, a stage's prepared, the
+     * replace path's end (core/trspk_bake.h). */
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 void
@@ -1169,5 +1122,6 @@ TRSPK_Renderer_ES2_PainterInit(
     assert(renderer);
     assert(window);
     assert(scene);
+    es2_zone_set_bake(renderer, es2p_zone_record_bake, NULL);
     return es2_init_gl(renderer, window, scene, 0, "painter");
 }

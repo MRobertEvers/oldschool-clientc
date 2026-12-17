@@ -1,5 +1,5 @@
 -- Stall thieving against RSProx and the pinned wiki (OSRS-Content
--- skill_thieving/configs/stalls/stealing.dbrow cites each value):
+-- skill_thieving/osrs243/stalls/stealing.dbrow cites each value):
 --   * Fortis silk (fortis_market_stall_silk) steals silk and empties to
 --     fortis_market_stall (index 1099), refilling 7 ticks later.
 --   * Prifddinas silver (prif_marketstall_silver): "You steal a piece of

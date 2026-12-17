@@ -323,6 +323,12 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     {
         Editor_Catalog_Register(ui);
         Editor_Inspector_Register(ui);
+        /* The Minimap view: the client's minimap of the loaded window,
+         * following the World view; hidden until View > Minimap. */
+        Editor_Minimap_Register(ui);
+        /* The Tile panel: the collision inspector of the tile under the
+         * pointer or selected; hidden until View > Tile. */
+        Editor_Tile_Register(ui);
         /* Named strips of catalog records (the PALETTES document); it picks
          * through the Catalog, so it comes with it. */
         Editor_CatalogPalette_Register(ui);
@@ -331,6 +337,9 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     /* The instance helper, the picker's Instance... (design section 13). */
     Editor_Instance_Register(ui);
     Editor_SaveGuard_Register(ui);
+    /* File > Open revconfig and the session's debugger (edpanel_revconfig.c),
+     * a modal hidden until asked. */
+    Editor_Revconfig_Register(ui);
     /* The interaction builders and the shell editor (editor/builder/). They
      * start hidden; the View menu opens them. The views' thin toolbar is not
      * a registry panel (editor_view.h). The interface editor and the CS2
@@ -342,18 +351,18 @@ Editor_UiRegisterToolsPanels(struct EditorUi* ui)
     /* Phase 4: the Live panel (editor/live/), hidden until the View menu
      * opens it; it talks to the editor server's live link. */
     Editor_Live_Register(ui);
-    /* The editor lane and its publish (editor/panels/edpanel_publish.c,
-     * File > Publish...): hidden until opened. */
-    Editor_Publish_Register(ui);
     /* Scenes (workbench 6.5): the SCENES document's list, Save scene
      * (Ctrl+Shift+K), Enter; hidden until the View menu opens it. */
     Editor_Scenes_Register(ui);
-    /* The lane's accounts (editor/accounts/), hidden until the View menu
+    /* The session's accounts (editor/accounts/), hidden until the View menu
      * opens it; after the Live panel, whose log it echoes. */
     Editor_Accounts_Register(ui);
     /* The script triggers of a record or a file (View > Triggers, Ctrl+E):
      * Add trigger, Open in editor, Refresh, Check, Run. */
     Editor_Triggers_Register(ui);
+    /* Import chunk (Edit > Import chunk...): another world's map into this
+     * one, planned and applied by the editor server; hidden until opened. */
+    Editor_Import_Register(ui);
     /* Workbench 6.7: the Shop builder and the Quest board, hidden until the
      * View menu opens them. */
     Editor_Shop_Register(ui);
@@ -1606,6 +1615,11 @@ Editor_UiApplyPrefs(
     ui->prefs.text_large = prefs->text_large ? 1 : 0;
     ui->prefs.text_smooth = prefs->text_smooth ? 1 : 0;
     ui->prefs.spawn_view = prefs->spawn_view;
+    snprintf(ui->prefs.editor_preset, sizeof(ui->prefs.editor_preset), "%s", prefs->editor_preset);
+    snprintf(ui->prefs.editor_command, sizeof(ui->prefs.editor_command), "%s", prefs->editor_command);
+    /* Open in editor runs the chosen template from now on (Triggers >
+     * External editor); TORIRS_EDITOR_OPEN_CMD still wins. */
+    Editor_HostLocalSetOpenTemplate(prefs->editor_command);
     ui_text_size_follow(ui);
 }
 
@@ -1615,7 +1629,9 @@ int
 Editor_UiModuleNeedsWorld(const char* module)
 {
     assert(module);
-    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0;
+    /* The Minimap view bakes the window's own world (a popped-out minimap
+     * reads the session's view state through the relay). */
+    return strcmp(module, "world") == 0 || strcmp(module, "preview") == 0 || strcmp(module, "minimap") == 0;
 }
 
 /** The first VLIST on chrome panel `panel` (the Catalog's rows), or -1. */
@@ -4678,6 +4694,290 @@ ui_layers_follow(struct EditorUi* ui)
     }
 }
 
+/** The revconfig the server serves (FACT_WORLD), filed into ui->revconfig
+ *  once the connection has heard it, and the server's writable state with
+ *  it. A window on a plain local host (the tests' tree) hears no world and
+ *  keeps `known` 0. */
+static void
+ui_revconfig_follow(struct EditorUi* ui)
+{
+    struct EditorHost_World said;
+    struct EditorUiRevconfig* const revconfig = &ui->revconfig;
+    int writable;
+
+    if( !ui->editor || !ui->editor->host_open || !Editor_HostIsMapEd(&ui->editor->host) )
+        return;
+    writable = ui->editor->writable != 0;
+    if( revconfig->known )
+    {
+        if( revconfig->writable != writable )
+        {
+            revconfig->writable = writable;
+            revconfig->serial++;
+        }
+        return;
+    }
+    if( !Editor_HostMapEdWorld(&ui->editor->host, &said) )
+        return;
+    revconfig->known = 1;
+    snprintf(revconfig->name, sizeof(revconfig->name), "%s", said.label);
+    snprintf(revconfig->rev, sizeof(revconfig->rev), "%s", said.tree_rev);
+    snprintf(revconfig->content, sizeof(revconfig->content), "%s", said.content_root);
+    snprintf(revconfig->session_dir, sizeof(revconfig->session_dir), "%s", said.session_dir);
+    snprintf(revconfig->debug_token, sizeof(revconfig->debug_token), "%s", said.debug_token);
+    revconfig->read_only = said.read_only;
+    revconfig->game_port = said.game_port;
+    revconfig->debug_port = said.debug_port;
+    revconfig->writable = writable;
+    revconfig->serial++;
+}
+
+/* ---- files changed outside the editor -------------------------------------- */
+
+static double
+ui_now_ms(void)
+{
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double)ts.tv_sec * 1000.0 + (double)ts.tv_nsec / 1e6;
+}
+
+static void
+ui_outside_conflict_drop(
+    struct EditorUi* ui,
+    int index)
+{
+    ToriMem_Free(ToriMem_Editor(), ui->outside.conflicts[index].disk);
+    ui->outside.conflicts[index] = ui->outside.conflicts[--ui->outside.conflict_count];
+}
+
+/** One batch the link gathered: documents read again on the server are
+ *  filled again here, the ones with unsaved edits kept as conflicts for the
+ *  panels that show them, and one status line names the files. */
+static void
+ui_outside_apply(
+    struct EditorUi* ui,
+    struct EditorHost_Outside* outside)
+{
+    char line[sizeof(ui->outside.said)];
+    size_t at = 0;
+    int reloaded = 0;
+
+    for( int i = 0; i < outside->doc_count; i++ )
+    {
+        struct EditorHost_OutsideDoc* doc = &outside->docs[i];
+        int slot = -1;
+        for( int c = 0; c < ui->outside.conflict_count && slot < 0; c++ )
+            if( ui->outside.conflicts[c].kind == doc->kind && strcmp(ui->outside.conflicts[c].key, doc->key) == 0 )
+                slot = c;
+        if( doc->state == 0 )
+        {
+            /* Read again on the server: the mirror takes the new text. */
+            if( slot >= 0 )
+                ui_outside_conflict_drop(ui, slot);
+            reloaded += Editor_ReloadDocAsync(ui->editor, doc->kind, doc->key);
+            continue;
+        }
+        if( slot < 0 )
+        {
+            ui->outside.conflicts = ToriMem_Realloc(ToriMem_Editor(), ui->outside.conflicts,
+                (size_t)(ui->outside.conflict_count + 1) * sizeof(*ui->outside.conflicts));
+            assert(ui->outside.conflicts);
+            slot = ui->outside.conflict_count++;
+        }
+        else
+            ToriMem_Free(ToriMem_Editor(), ui->outside.conflicts[slot].disk);
+        /* Owned by the list now. */
+        ui->outside.conflicts[slot] = *doc;
+        doc->disk = NULL;
+        Editor_UiLog(ui, "editor: %s changed outside the editor while it holds unsaved edits here: Reload or Keep "
+                         "mine (the Record panel), or Save to write yours over it",
+            doc->key);
+    }
+    if( outside->path_total > 0 )
+    {
+        at += (size_t)snprintf(line, sizeof(line), "%d file%s changed outside the editor: ", outside->path_total,
+            outside->path_total == 1 ? "" : "s");
+        for( int i = 0; i < outside->path_count && at < sizeof(line) - 1; i++ )
+        {
+            const char* base = strrchr(outside->paths[i], '/');
+            at += (size_t)snprintf(line + at, sizeof(line) - at, "%s%s", i ? ", " : "", base ? base + 1 : outside->paths[i]);
+        }
+        if( outside->path_total > outside->path_count && at < sizeof(line) - 1 )
+            (void)snprintf(line + at, sizeof(line) - at, ", ...");
+        Editor_UiStatus(ui, "%s", line);
+        Editor_UiLog(ui, "editor: %s", line);
+        snprintf(ui->outside.said, sizeof(ui->outside.said), "%s", line);
+    }
+    else if( outside->doc_count > 0 )
+    {
+        snprintf(line, sizeof(line), "%d document%s changed outside the editor", outside->doc_count,
+            outside->doc_count == 1 ? "" : "s");
+        Editor_UiStatus(ui, "%s", line);
+        snprintf(ui->outside.said, sizeof(ui->outside.said), "%s", line);
+    }
+    (void)reloaded;
+}
+
+/** Once a frame, shown or not: ask the server for FACT_CATALOG_CHANGED
+ *  (once), ask it to look over the tree when the window gets the focus
+ *  back, and take what came. */
+static void
+ui_outside_follow(struct EditorUi* ui)
+{
+    struct EditorHost_Outside outside;
+    struct EditorHost* host;
+
+    if( !ui->editor || !ui->editor->host_open || !Editor_HostIsMapEd(&ui->editor->host) )
+        return;
+    host = &ui->editor->host;
+    if( !ui->outside.watch_asked && Editor_HostMapEdCapabilities(host) != 0 )
+    {
+        ui->outside.watch_asked = 1;
+        (void)Editor_HostMapEdCatalogWatch(host);
+        ui->outside.focused = 1;
+    }
+    {
+        /* Four times a second is soon enough: the owner switches back from
+         * their text editor, the server sweeps, the change is shown. */
+        double const now = ui_now_ms();
+        if( now - ui->outside.focus_checked_ms >= 250.0 )
+        {
+            int const focused = Editor_HostLocalWindowFocused();
+            ui->outside.focus_checked_ms = now;
+            if( focused == 1 && !ui->outside.focused )
+                (void)Editor_HostMapEdCatalogRevalidate(host);
+            if( focused >= 0 )
+                ui->outside.focused = focused;
+        }
+    }
+    if( !Editor_HostMapEdOutsideTake(host, &outside) )
+        return;
+    ui->outside.serial++;
+    ui->outside.taken_ms = ui_now_ms();
+    ui_outside_apply(ui, &outside);
+    Editor_HostOutsideFree(&outside);
+}
+
+const struct EditorHost_OutsideDoc*
+Editor_UiOutsideConflict(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    assert(ui);
+    assert(key);
+    for( int c = 0; c < ui->outside.conflict_count; c++ )
+        if( ui->outside.conflicts[c].kind == kind && strcmp(ui->outside.conflicts[c].key, key) == 0 )
+            return &ui->outside.conflicts[c];
+    return NULL;
+}
+
+int
+Editor_UiOutsideResolve(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key,
+    int reload)
+{
+    struct Editor_DocHandle handle;
+    struct EditorHost_OutsideDoc* doc = NULL;
+    struct Editor_Cmd* command;
+    const char* now;
+    size_t now_length;
+    size_t prefix = 0;
+    size_t suffix = 0;
+    size_t chunk;
+    int index = -1;
+    int ok = 1;
+
+    assert(ui);
+    assert(key);
+    for( int c = 0; c < ui->outside.conflict_count && index < 0; c++ )
+        if( ui->outside.conflicts[c].kind == kind && strcmp(ui->outside.conflicts[c].key, key) == 0 )
+            index = c;
+    if( index < 0 )
+        return 0;
+    doc = &ui->outside.conflicts[index];
+    if( !reload )
+    {
+        Editor_UiStatus(ui, "Kept your edits to %s: Save writes them over the file", key);
+        ui_outside_conflict_drop(ui, index);
+        return 1;
+    }
+    if( !doc->disk && doc->disk_length == 0 && doc->state != 0 )
+    {
+        /* Too long to have been sent: nothing to reload from here. */
+        Editor_UiStatus(ui, "Reload refused: %s's file is too long to reload here; Keep mine, or close it unsaved", key);
+        return 0;
+    }
+    if( !ui->editor || !Editor_DocFind(&ui->editor->doc, kind, key, &handle) || !handle.text || !handle.text->loaded )
+    {
+        ui_outside_conflict_drop(ui, index);
+        return 0;
+    }
+    if( ui->tools.stroke_open )
+    {
+        Editor_UiStatus(ui, "Reload: finish the stroke in progress first");
+        return 0;
+    }
+    /* The difference as splices: what both share at the ends stays, the
+     * middle is taken out and the file's put in, in pieces a command holds.
+     * One stroke: one History row, and Undo brings the edits back. */
+    /* A copy: an echo applied inside Editor_Apply's pump moves the text. */
+    now_length = handle.text->length;
+    {
+        char* copy = ToriMem_Alloc(ToriMem_Editor(), now_length + 1);
+        assert(copy);
+        if( now_length > 0 )
+            memcpy(copy, handle.text->text, now_length);
+        copy[now_length] = '\0';
+        now = copy;
+    }
+    while( prefix < now_length && prefix < doc->disk_length && now[prefix] == doc->disk[prefix] )
+        prefix++;
+    while( suffix < now_length - prefix && suffix < doc->disk_length - prefix
+           && now[now_length - 1 - suffix] == doc->disk[doc->disk_length - 1 - suffix] )
+        suffix++;
+    command = ToriMem_Alloc(ToriMem_Editor(), sizeof(*command));
+    assert(command);
+    chunk = EDITOR_CMD_SPLICE_MAX - 8;
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryName(ui->editor, "Reload from disk");
+    for( size_t gone = 0; gone < now_length - prefix - suffix && ok; )
+    {
+        size_t const n = now_length - prefix - suffix - gone < chunk ? now_length - prefix - suffix - gone : chunk;
+        Editor_CmdInit(command, kind, key, EDITOR_CMD_TEXT_SPLICE);
+        command->has_before = 1;
+        command->has_after = 0;
+        command->u.text_splice.offset = (uint32_t)prefix;
+        command->u.text_splice.before_len = (uint32_t)n;
+        command->u.text_splice.after_len = 0;
+        memcpy(command->u.text_splice.text, now + prefix + gone, n);
+        ok = Editor_Apply(ui->editor, command);
+        gone += n;
+    }
+    for( size_t put = 0; put < doc->disk_length - prefix - suffix && ok; )
+    {
+        size_t const n = doc->disk_length - prefix - suffix - put < chunk ? doc->disk_length - prefix - suffix - put : chunk;
+        Editor_CmdInit(command, kind, key, EDITOR_CMD_TEXT_SPLICE);
+        command->has_before = 0;
+        command->has_after = 1;
+        command->u.text_splice.offset = (uint32_t)(prefix + put);
+        command->u.text_splice.before_len = 0;
+        command->u.text_splice.after_len = (uint32_t)n;
+        memcpy(command->u.text_splice.text, doc->disk + prefix + put, n);
+        ok = Editor_Apply(ui->editor, command);
+        put += n;
+    }
+    Editor_StrokeEnd(ui->editor);
+    ToriMem_Free(ToriMem_Editor(), command);
+    ToriMem_Free(ToriMem_Editor(), (char*)now);
+    Editor_UiStatus(ui, ok ? "Reloaded %s from the file (Undo brings your edits back)" : "Reload of %s refused by the editor server", key);
+    ui_outside_conflict_drop(ui, index);
+    return ok;
+}
+
 void
 Editor_UiTick(struct EditorUi* ui)
 {
@@ -4686,6 +4986,12 @@ Editor_UiTick(struct EditorUi* ui)
 
     assert(ui);
 
+    /* A Save all's answer lands even while the window is hidden, and so do
+     *  the edits' (their pending state is said in the status line). */
+    edp_save_all_tick(ui);
+    edp_edits_tick(ui);
+    ui_revconfig_follow(ui);
+    ui_outside_follow(ui);
     if( !ui->visible )
         return;
     /* The grid follows the chrome's scale (8 px at 1x, 16 at 2x). */
@@ -4716,9 +5022,13 @@ Editor_UiTick(struct EditorUi* ui)
     if( activated >= 0 )
     {
         int claimed = ui_groups_activate(ui, activated);
+        /* Remembered while it runs: an action whose document is still on its
+         * way runs again when it arrives (edp_ensure_doc, edp_edits_tick). */
+        ui->edits_wait.activating_widget_plus1 = activated + 1;
         for( int i = 0; i < ui->panel_count && !claimed; i++ )
             if( ui->panels[i].activate )
                 claimed = ui->panels[i].activate(ui, ui->panels[i].self, activated);
+        ui->edits_wait.activating_widget_plus1 = 0;
         if( !claimed )
             ui->chrome->activated = activated;
     }
@@ -5192,6 +5502,16 @@ Editor_UiRunGuarded(
         if( ui->hooks.close_editor )
             ui->hooks.close_editor(ui->hooks_user);
         break;
+    case EDITOR_UI_GUARD_OPEN_REVCONFIG:
+        if( ui->hooks.open_revconfig )
+        {
+            Editor_UiStatus(ui, "Opening revconfig %.40s: this session ends, the editor starts on it",
+                guard->revconfig);
+            ui->hooks.open_revconfig(ui->hooks_user, guard->revconfig);
+        }
+        else
+            Editor_UiStatus(ui, "Open revconfig refused: this window cannot start another session");
+        break;
     case EDITOR_UI_GUARD_CLOSE_SQUARE:
         if( ui->hooks.close_square && Editor_UiWorldShown(ui) )
             ui->hooks.close_square(ui->hooks_user, guard->map_x, guard->map_z, guard->storage);
@@ -5213,7 +5533,9 @@ Editor_UiGuarded(
     assert(guard);
     assert(guard->action != EDITOR_UI_GUARD_NONE);
 
-    if( !ui->editor || !Editor_DocHasUnsaved(&ui->editor->doc) )
+    /* An edit still on its way counts: the mirror marks it unsaved only when
+     * its echo is back (Editor_EditsInFlight). */
+    if( !ui->editor || (!Editor_DocHasUnsaved(&ui->editor->doc) && !Editor_EditsInFlight(ui->editor)) )
     {
         Editor_UiRunGuarded(ui, guard);
         return 1;

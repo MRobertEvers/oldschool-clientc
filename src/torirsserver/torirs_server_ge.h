@@ -12,7 +12,7 @@
  * never by player slot, because a fill has to reach a seller who is not logged
  * in; and it is process-scoped, a file-static, for the same reason. It writes no
  * packet and no message: content asks it what an offer is and paints the
- * interface itself (interface_grandexchange/scripts/ge_offers.rs2), and
+ * interface itself (interface_grandexchange/osrs243/ge_offers.rs2), and
  * `ToriRSServer_GeTakeChanged` hands the world the online players whose offers
  * another player's offer has just filled.
  *

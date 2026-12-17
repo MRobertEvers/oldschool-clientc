@@ -1,5 +1,11 @@
 # Maiden rig join (ToB room "maiden"), 2026-10-03
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Scratch script: build/rig_state/matthew-mbp-m4-raid-b1-rig-tob/maiden_rig.py (imports tools/gen_npc_combat.py loaders; catalog out/osrs239_anims). Table: maiden.tsv (23 rows).
 
 ## NPCs (cache_npc_maiden.txt, 25 records, 3 modes)

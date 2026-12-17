@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	10643	loc_10643	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10644	loc_10644	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10645	loc_10645	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10646	loc_10646	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10647	loc_10647	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10648	loc_10648	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10649	loc_10649	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10650	loc_10650	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10651	loc_10651	seasonal	seasonal.loc	low	same square 31_69 as Christmas workshop
+loc	10652	loc_10652	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10653	loc_10653	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10654	loc_10654	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10658	loc_10658	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10659	loc_10659	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10660	loc_10660	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10664	loc_10664	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10666	loc_10666	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10667	loc_10667	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10668	loc_10668	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10669	loc_10669	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10670	loc_10670	areas/draynor	draynor.loc	low	placed draynor; near seasonal tree
+loc	10673	loc_10673	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10674	loc_10674	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10675	loc_10675	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10676	loc_10676	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10677	loc_10677	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10678	loc_10678	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10679	loc_10679	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10680	loc_10680	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10681	loc_10681	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10682	loc_10682	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10683	loc_10683	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10684	loc_10684	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10685	loc_10685	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10686	loc_10686	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10687	loc_10687	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10688	loc_10688	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10689	loc_10689	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10690	loc_10690	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10691	loc_10691	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10692	loc_10692	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10693	loc_10693	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10694	loc_10694	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10695	loc_10695	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10696	loc_10696	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10697	loc_10697	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10699	loc_10699	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10700	loc_10700	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10701	loc_10701	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10702	loc_10702	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10703	loc_10703	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10704	loc_10704	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10705	loc_10705	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10706	loc_10706	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10707	loc_10707	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10708	loc_10708	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10709	loc_10709	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10710	loc_10710	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10711	loc_10711	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10712	loc_10712	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10713	loc_10713	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10714	loc_10714	seasonal	seasonal.loc	medium	Christmas toys, tree, gifts; 31_69
+loc	10715	loc_10715	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10716	loc_10716	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10717	loc_10717	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10718	loc_10718	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10719	loc_10719	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10720	loc_10720	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10729	loc_10729	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10730	loc_10730	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10731	loc_10731	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10732	loc_10732	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10740	loc_10740	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10741	loc_10741	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10742	loc_10742	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10743	loc_10743	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10744	loc_10744	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10745	loc_10745	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10746	loc_10746	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10747	loc_10747	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10748	loc_10748	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10749	loc_10749	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10750	loc_10750	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10755	loc_10755	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10756	loc_10756	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10757	loc_10757	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10758	loc_10758	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10759	loc_10759	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10760	loc_10760	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10761	loc_10761	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10762	loc_10762	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10763	loc_10763	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10764	loc_10764	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10765	loc_10765	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10766	loc_10766	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10767	loc_10767	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10769	loc_10769	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10770	loc_10770	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10777	loc_10777	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10783	loc_10783	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10785	loc_10785	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10787	loc_10787	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10789	loc_10789	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10791	loc_10791	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10793	loc_10793	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10795	loc_10795	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10797	loc_10797	minigames/minigame_mta	mta.loc	medium	placed mta; near mta
+loc	10804	loc_10804	areas/draynor	draynor.loc	low	Trapdoor; placed draynor; near mixed
+loc	10806	loc_10806	quests/quest_handinthesand	handsand.loc	medium	names handinthesand records
+loc	10810	loc_10810	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	10811	loc_10811	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	10812	loc_10812	quests/quest_handinthesand	handsand.loc	medium	names handinthesand records
+loc	10815	loc_10815	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	10816	loc_10816	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	10821	loc_10821	macro_prison_pete	macro_prison_pete.loc	medium	names prison pete; square 32_69
+loc	10822	loc_10822	macro_prison_pete	macro_prison_pete.loc	medium	names prison pete; square 32_69
+loc	10823	loc_10823	macro_prison_pete	macro_prison_pete.loc	medium	names prison pete; square 32_69
+loc	10825	loc_10825	macro_prison_pete	macro_prison_pete.loc	low	square 32_69; placed draynor too
+loc	10826	loc_10826	macro_prison_pete	macro_prison_pete.loc	low	square 32_69; placed draynor too
+loc	10837	loc_10837	areas/area_port_khazard	port_khazard.loc	low	placed port khazard; near trawler
+loc	10838	loc_10838	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10839	loc_10839	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10840	loc_10840	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10841	loc_10841	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10842	loc_10842	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10843	loc_10843	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10844	loc_10844	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10845	loc_10845	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10846	loc_10846	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10847	loc_10847	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10850	loc_10850	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10853	loc_10853	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10854	loc_10854	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10866	loc_10866	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10869	loc_10869	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10870	loc_10870	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10871	loc_10871	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10872	loc_10872	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10873	loc_10873	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10874	loc_10874	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10877	loc_10877	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10878	loc_10878	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10879	loc_10879	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10880	loc_10880	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10881	loc_10881	skill_agility	agility.loc	high	pyramid blocks; names agility records
+loc	10890	loc_10890	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10893	loc_10893	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10894	loc_10894	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10895	loc_10895	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10896	loc_10896	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10897	loc_10897	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10898	loc_10898	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10899	loc_10899	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10900	loc_10900	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10901	loc_10901	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10902	loc_10902	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10903	loc_10903	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10904	loc_10904	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10905	loc_10905	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10906	loc_10906	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10907	loc_10907	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10908	loc_10908	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10910	loc_10910	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10911	loc_10911	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10912	loc_10912	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10913	loc_10913	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10914	loc_10914	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10915	loc_10915	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10916	loc_10916	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10917	loc_10917	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10918	loc_10918	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10919	loc_10919	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10920	loc_10920	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10921	loc_10921	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10922	loc_10922	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10923	loc_10923	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10924	loc_10924	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10925	loc_10925	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10926	loc_10926	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10927	loc_10927	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10928	loc_10928	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10929	loc_10929	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10930	loc_10930	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10931	loc_10931	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10932	loc_10932	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10933	loc_10933	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10934	loc_10934	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10935	loc_10935	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10936	loc_10936	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10937	loc_10937	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10938	loc_10938	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10939	loc_10939	skill_agility	agility.loc	medium	2x2 pyramid blocks; near agility; desert
+loc	10940	loc_10940	skill_agility	agility.loc	low	2x2 block 47_73 beside pyramid
+loc	10941	loc_10941	skill_agility	agility.loc	low	2x2 block 47_73 beside pyramid
+loc	10942	loc_10942	skill_agility	agility.loc	low	2x2 block 47_73 beside pyramid
+loc	10943	loc_10943	quests/quest_enakhraslament	enakhraslament.loc	low	near enakhras; 46_53
+loc	10946	loc_10946	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10947	loc_10947	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10948	loc_10948	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10949	loc_10949	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10952	loc_10952	quests/quest_enakhraslament	enakhraslament.loc	high	names enakhraslament records
+loc	10970	loc_10970	quests/quest_enakhraslament	enakhraslament.loc	high	names enakhraslament records
+loc	10987	loc_10987	quests/quest_enakhraslament	enakhraslament.loc	high	names enakhraslament records
+loc	11006	loc_11006	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11008	loc_11008	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11011	loc_11011	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11012	loc_11012	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11013	loc_11013	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11014	loc_11014	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11015	loc_11015	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11016	loc_11016	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11026	loc_11026	quests/quest_enakhraslament	enakhraslament.loc	high	names enakhraslament records
+loc	11027	loc_11027	quests/quest_enakhraslament	enakhraslament.loc	high	names enakhraslament records
+loc	11045	loc_11045	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11046	loc_11046	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11047	loc_11047	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11048	loc_11048	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11076	loc_11076	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11077	loc_11077	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11078	loc_11078	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11084	loc_11084	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11085	loc_11085	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11086	loc_11086	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11087	loc_11087	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11088	loc_11088	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11089	loc_11089	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11090	loc_11090	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11091	loc_11091	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11092	loc_11092	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11093	loc_11093	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11094	loc_11094	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11095	loc_11095	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11096	loc_11096	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11099	loc_11099	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11100	loc_11100	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11101	loc_11101	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11102	loc_11102	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11103	loc_11103	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11104	loc_11104	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11105	loc_11105	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11106	loc_11106	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11107	loc_11107	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11108	loc_11108	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11109	loc_11109	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11110	loc_11110	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11111	loc_11111	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11114	loc_11114	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11115	loc_11115	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11116	loc_11116	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45
+loc	11117	loc_11117	quests/quest_enakhraslament	enakhraslament.loc	medium	near enakhras; placed 48_145 or 49_45

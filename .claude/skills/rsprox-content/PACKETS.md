@@ -12,16 +12,16 @@ workflow.
   12-indent lines under it are that entity's extended info.
 - **Names.** Rev 230+ prints `name (id)`. Rev 227 prints bare ids. **Every id is from the
   recording's revision, not necessarily ours (241)**: look it up in
-  `OSRS-Content/osrs-content/configs/osrs243/all.<type>.compack` before using it. Synth and area-sound
-  ids are named in `pack/4_soundeffects.pack`. Hitsplats are in `all.hitsplat.compack` (12
-  block_me, 13 block_other, 16 damage_me, 17 damage_other, 18 shield_me). Healthbars are in
-  `all.healthbar.compack` (0 standard_30, 17 standard_60, 20 standard_120).
+  `OSRS-Content/osrs-content/pack/osrs243/<type>.pack` (`id=name` lines) before using it. Synth
+  and area-sound ids are named in `pack/osrs243/4_soundeffects.pack`. Hitsplats are in
+  `hitsplat.pack` (12 block_me, 13 block_other, 16 damage_me, 17 damage_other, 18 shield_me).
+  Healthbars are in `healthbar.pack` (0 standard_30, 17 standard_60, 20 standard_120).
 - **Units.** A *cycle* is a client cycle, 20 ms, 30 per tick. Every `delay`, `starttime`,
   `endtime`, `start`/`end` and `cycles` field is in cycles, counted from the packet's arrival.
   **Angles** run 0..2047: 0 south, 512 west, 1024 north, 1536 east. **Coordinates** are
   `(x, z, level)` absolute, but instance tiles are translated to the template unless the
   transcript is `--raw`.
-- **Our command** is the RuneScript command (`OSRS-Content/osrs-content/server/scripts`) that
+- **Our command** is the RuneScript command (`OSRS-Content/osrs-content/scripts`) that
   puts this packet on our wire. The signatures are in `src/serverscript/ssc_command_kinds.gen.h`.
   Our extra opcodes (11xxx) are documented in `src/serverscript/gen_opcode_meta.py` EXTRA_OPCODES.
   To see our own wire, set `TORIRSSERVER_TRACE_OUT=1` (or `=2` to include packet bodies).

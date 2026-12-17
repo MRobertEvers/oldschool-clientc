@@ -29,7 +29,7 @@ and `client-build.log`, both `exit=0` (`/tmp/sailing-fin3/status.txt`).
 |---|---|
 | `src/torirs` (embedded client + server) | `5e34b81f9d2a45eae7306e8ddf93de5c590a0b3cd475d726a7745eb0deffd03b` |
 | `src/build_opt/torirsserver` | `6a0e7f0441c25f1249bc8342a5103744a4dbd991d721b67eaea1846db7d910d4` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` (**unchanged**) |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` (**unchanged**) |
 
 The server hash is byte-identical to the intermediate 09:34 build because the
 last batch of edits added only `assert()` calls, which the `OPT=1` server

@@ -17,7 +17,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { readCompack, readNamedConfig } from './build.js';
+import { readCompack, readRevisionConfig } from './build.js';
 import { treePackDir } from './pack.js';
 
 /** Which pack file feeds which exported table. */
@@ -30,14 +30,16 @@ const PACKS = [
     { export: 'scripts', pack: '12_clientscripts.pack', what: 'clientscript ids' },
 ];
 
+/* `pack`: the world's id table, pack/<rev>/<type>.pack (`id=name`; a server-only
+ * `name` line has no id and is left out). */
 const CONFIGS = [
-    { export: 'varps', compack: 'configs/osrs243/all.varp.compack', what: 'server variables' },
-    { export: 'varbits', compack: 'configs/osrs243/all.varbit.compack', what: 'packed variable fields' },
-    { export: 'varcs', compack: 'configs/osrs243/all.varc.compack', what: 'client variables' },
-    { export: 'invs', compack: 'configs/osrs243/all.inv.compack', what: 'inventories' },
-    { export: 'objs', compack: 'configs/osrs243/all.obj.compack', what: 'items' },
-    { export: 'seqs', compack: 'configs/osrs243/all.seq.compack', what: 'animations' },
-    { export: 'enums', compack: 'configs/osrs243/all.enum.compack', what: 'enums' },
+    { export: 'varps', pack: 'varp.pack', what: 'server variables' },
+    { export: 'varbits', pack: 'varbit.pack', what: 'packed variable fields' },
+    { export: 'varcs', pack: 'varc.pack', what: 'client variables' },
+    { export: 'invs', pack: 'inv.pack', what: 'inventories' },
+    { export: 'objs', pack: 'obj.pack', what: 'items' },
+    { export: 'seqs', pack: 'seq.pack', what: 'animations' },
+    { export: 'enums', pack: 'enum.pack', what: 'enums' },
 ];
 
 /** The stats, which the cache does not name — this order is the client's. */
@@ -74,7 +76,7 @@ export function generate(contentDir, tables = DEFAULT_TABLES) {
     }
     for( const source of CONFIGS ) {
         if( !wanted.has(source.export) ) continue;
-        const path = join(contentDir, source.compack);
+        const path = join(treePackDir(contentDir), source.pack);
         sections.push(table(source.export, source.what, existsSync(path) ? readCompack(path) : new Map()));
     }
 
@@ -114,9 +116,9 @@ function key(name) {
 }
 
 function varbitVarps(contentDir) {
-    const varbits = readNamedConfig(join(contentDir, 'configs', 'osrs243', 'all.varbit'));
-    const varbitIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varbit.compack'));
-    const varpIds = readCompack(join(contentDir, 'configs', 'osrs243', 'all.varp.compack'));
+    const varbits = readRevisionConfig(contentDir, 'osrs243', 'varbit');
+    const varbitIds = readCompack(join(contentDir, 'pack', 'osrs243', 'varbit.pack'));
+    const varpIds = readCompack(join(contentDir, 'pack', 'osrs243', 'varp.pack'));
     const out = {};
     for( const [name, fields] of varbits ) {
         const id = varbitIds.get(name);

@@ -1,5 +1,11 @@
 # Enter the Abyss modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` — playable 0→4 route, Wilderness-only Teleport,
 randomized outer-ring landing, passage movement, and Cosmic rift gate are
 proven by real-trigger selftest. Leftovers below are disclosed, not faked.
@@ -97,14 +103,14 @@ Mandatory shared/cache surfaces:
 | --- | --- | --- |
 | `configs/osrs243/all.dbrow`, `all.varp`, `all.varbit` | Metadata and permanent state | Correct row, end state, XP, five source bits, layout and warning fields |
 | `configs/osrs243/all.npc` and world spawns | Mage transforms and both locations | State 4 changes Wilderness leaf `a` to `b`, whose op4 is Teleport; Varrock wrapper is hidden at state 0 and visible at 1–4. Current triggers ignore this intended ownership |
-| `skill_runecraft/scripts/essence_mine.rs2` | Shared teleport transaction and orb hook | Calls `~eta_charge_orb` before every mine teleport; stale header claims three services are deferred |
+| `skill_runecraft/osrs243/essence_mine.rs2` | Shared teleport transaction and orb hook | Calls `~eta_charge_orb` before every mine teleport; stale header claims three services are deferred |
 | Aubury, Sedridor, Cromperty, Brimstail, Distentor area scripts | Five distinct source owners | All five are live and call the shared teleport with the correct return coordinate; a normal three-distinct-source route is possible |
-| `skill_runecraft/scripts/runecraft_abyss.rs2` | Entry, passages, rifts, Dark Mage bridge | Correct chance formula and eleven basic destinations exist, but entry and traversal are noncanonical and access gates are absent |
+| `skill_runecraft/osrs243/runecraft_abyss.rs2` | Entry, passages, rifts, Dark Mage bridge | Correct chance formula and eleven basic destinations exist, but entry and traversal are noncanonical and access gates are absent |
 | `configs/osrs243/all.loc` | 12 outer layouts, passage states, older/blood/soul rifts | Cache already supplies `rcu_outer_multi1..12`, all five passage families, Soul rift, and parent/true/Kourend Blood variants; server uses only a subset |
-| `skill_combat/scripts/pk_skull.rs2`, death/deathkeep | Skull state | Deathkeep consumes `%pk_skull`, but acquisition, expiry, and visible headicon remain deferred; the Abyss file's “no skull system” claim is stale |
+| `skill_combat/osrs243/pk_skull.rs2`, death/deathkeep | Skull state | Deathkeep consumes `%pk_skull`, but acquisition, expiry, and visible headicon remain deferred; the Abyss file's “no skull system” claim is stale |
 | `configs/osrs243/all.obj` | Bracelet/orbs/book/pouches | Five bracelet charge objects, both orb forms, book, and all pouch tiers exist; no Abyss bracelet runtime is present |
-| `skill_runecraft/scripts/runecraft_pouch.rs2` | Fill/Check/Empty/degrade/repair | Core carried-item behavior exists, but contents are simplified to one essence type, degradation differs from current variable threshold behavior, bank repair/death/drop are absent |
-| NPC stats and `areas/world/configs/m47_75.spawn` / `m47_76.spawn` | Abyss creatures and Dark Mage | Creatures are placed, aggressive, and combat-capable; only ashes are configured and no pouch/talisman/runecraft drop tables are bound |
+| `skill_runecraft/osrs243/runecraft_pouch.rs2` | Fill/Check/Empty/degrade/repair | Core carried-item behavior exists, but contents are simplified to one essence type, degradation differs from current variable threshold behavior, bank repair/death/drop are absent |
+| NPC stats and `areas/world/osrs243/m47_75.spawn` / `m47_76.spawn` | Abyss creatures and Dark Mage | Creatures are placed, aggressive, and combat-capable; only ashes are configured and no pouch/talisman/runecraft drop tables are bound |
 | `quest_templeoftheeye` | Shared Varrock Mage and Dark Mage trigger owner | Correctly multiplexes actor IDs in principle, but provides a narrated quest teleport and only repairs carried degraded pouches |
 | shops pipeline / Battle Runes Wiki catalog | Mage op3 Trade | Cache exposes Trade and current stock data is imported, but no `opnpc3` handler or generated shop exists for either Wilderness Mage leaf |
 | `interface_diaries` | Wilderness task | Only aggregate tier counters exist; no per-task “Mage teleported player” fact or entry event is published |
@@ -480,7 +486,7 @@ Selftest command (private scratch):
 
 ```sh
 make -C src sscompile PLATFORM_OBJ_BASE=/tmp/gp-abyss-t1-obj
-/tmp/gp-abyss-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/server/scripts \
+/tmp/gp-abyss-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/scripts \
   --out /tmp/gp-abyss-t1-obj/scripts \
   --content-root OSRS-Content/osrs-content
 make -C src torirsserver PLATFORM_OBJ_BASE=/tmp/gp-abyss-t1-obj
@@ -522,18 +528,18 @@ evidence. No required kill; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`, `TORIRS_PLUGINS=0`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=etabmp_*`). 9 BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/01_talk_mage.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/02_wildy_start.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/03_varrock_offer.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/04_accept_orb.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/05_charged_orb.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/06_handover.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/07_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/08_varrock_postquest.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/09_wildy_teleport.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/01_talk_mage.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/02_wildy_start.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/03_varrock_offer.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/04_accept_orb.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/05_charged_orb.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/06_handover.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/07_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/08_varrock_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/09_wildy_teleport.png`
 
 `ls` of that folder shows those 9 named files only (no `frame_NNNNN.bmp`).
 Unique MD5s; luma ~69–97 (not black/login). Talk shows the Wilderness Mage

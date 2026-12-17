@@ -17,15 +17,15 @@ port that never sent the cache's grinder and token varbits, and the journal was 
 **Ours:** `quests/quest_ghostsahoy/` — `ahoy_shared.rs2` (helpers, the recorded journal, the
 completion, the ectophial), `ahoy_hub.rs2` (the barrier and guards, Velorina, Necrovarus, the
 town's history, nettle tea), `ahoy_crone.rs2` (new: the Old crone, called from
-`quest_animalmagnetism/scripts/anma_farm.rs2`), `ahoy_manual.rs2` (Ak-Haranu, Robin, Runedraw
+`quest_animalmagnetism/osrs243/anma_farm.rs2`), `ahoy_manual.rs2` (Ak-Haranu, Robin, Runedraw
 on interface 9), `ahoy_robes.rs2` (the innkeeper, the bedsheet, Gravingas, the villagers, the
 temple door and coffin, Sarah, the ghost sailor), `ahoy_book.rs2` (the toy boat and flag, the
 mast and wind, the old man, the chests, the lobster, the plank and rocks, the map, the captain,
 the dig), `configs/ghostsahoy.constant`, `configs/ghostsahoy.varp`. Shared:
-`skill_prayer/scripts/ectofuntus.rs2` (rebuilt), `doors/scripts/door_procs.rs2` (the harbour
-door's sound), `skill_cooking/scripts/cooking.rs2` (nettle-water on a range and on the
-Edgeville stove), `quests/quest_onesmallfavour/scripts/onesmallfavour_puzzles.rs2` (a branch
-into the tea pour), `interface_questjournal/scripts/quest_overview_start.rs2`. Tests:
+`skill_prayer/osrs243/ectofuntus.rs2` (rebuilt), `doors/osrs243/door_procs.rs2` (the harbour
+door's sound), `skill_cooking/osrs243/cooking.rs2` (nettle-water on a range and on the
+Edgeville stove), `quests/quest_onesmallfavour/osrs243/onesmallfavour_puzzles.rs2` (a branch
+into the tea pour), `interface_questjournal/osrs243/quest_overview_start.rs2`. Tests:
 `test/quests/ghostsahoy.lua` (re-driven along 4462), `test/prayer/ectofuntus.lua` (new).
 
 ## Actions (rsprox_actions.py) — a verdict per row
@@ -101,9 +101,9 @@ tea stall steal and the tea seller's shop — generic (thieving.rs2, tea_seller.
 — **fixed** (above); Kharyll tablet — **fixed**: "You must complete the Desert Treasure I quest
 before you can use the tablet." (the break itself unrecorded); lumberyard scroll, the members'
 gate, Paterdomus — as above; Hiylik Myna (ramble_priest) — **new** binding
-(`areas/area_paterdomus/scripts/hiylik_myna.rs2`); Malak (fourdiamonds_vampire_lord) — **fixed**
+(`areas/area_paterdomus/osrs243/hiylik_myna.rs2`); Malak (fourdiamonds_vampire_lord) — **fixed**
 his line ("barkeep", not "barkeeper"); the Canifis general store and its pack of buckets —
-**fixed**: the pack's Open (`general_use/scripts/packs.rs2`, 100 noted buckets, synth 3616).
+**fixed**: the pack's Open (`general_use/osrs243/packs.rs2`, 100 noted buckets, synth 3616).
 
 **4460** (Making History's start): see making_history.md; its necklace of passage refused
 Wyrmscraig — **fixed** (the recorded objbox); the Eagles' Eyrie desert cave — **fixed**: Enter

@@ -42,20 +42,20 @@ dialogue since; none of the recording's 203 pages matched the port. Beyond the t
 
 | area | file |
 |---|---|
-| shared helpers: the held (no-continue) box, the two-item box, the wall crossing | quest_biohazard/scripts/quest_biohazard.rs2 |
-| Jerico, every stage | quest_biohazard/scripts/jerico.rs2 |
-| cupboards, bird feed and the watchtower, pigeons, Omart and Kilron, the cauldron, Nurse Sarah, the HQ gate, the crate, keeping the gown and mask on | quest_biohazard/scripts/quest_biohazard_locs.rs2, player/scripts/equip.rs2 (`~biohazard_keep_worn`) |
-| the yard fence | general_use/scripts/fence.rs2 |
-| the HQ front door and the upstairs door | area_ardougne_west/scripts/doors.rs2 |
-| the HQ mourners, the sick mourner's talk and key, the door mourner's line | area_ardougne_west/scripts/mourner.rs2; configs/mourner.npc (sounds, defend seq, the door mourner standing still) |
-| Elena, every stage | area_ardougne_east/scripts/elena.rs2 |
-| the Chemist (lamps, quest, impling jars) | quest_biohazard/scripts/chemist.rs2 |
-| the six errand boys | quest_biohazard/scripts/errand_boys.rs2 |
-| the Varrock gate's search | areas/varrock/scripts/east_gate.rs2 |
-| Asyff's menu and the gown | quest_eaglepeak/scripts/asyff.rs2 |
-| Julie at the door, Julie, Guidor | quest_biohazard/scripts/guidors_wife.rs2, guidor.rs2 |
-| King Lathas, the scroll, the Underground Pass offer | area_ardougne_east/scripts/king_lathas.rs2; quests/scripts/questpoints.rs2 (quest_complete_1) |
-| **every messagebox wraps at 470, not 479** | interface_chat/scripts/chat.rs2 `~mesbox`, `^mesbox_wrap_width`, and the six quests' own held boxes |
+| shared helpers: the held (no-continue) box, the two-item box, the wall crossing | quest_biohazard/osrs243/quest_biohazard.rs2 |
+| Jerico, every stage | quest_biohazard/osrs243/jerico.rs2 |
+| cupboards, bird feed and the watchtower, pigeons, Omart and Kilron, the cauldron, Nurse Sarah, the HQ gate, the crate, keeping the gown and mask on | quest_biohazard/osrs243/quest_biohazard_locs.rs2, player/osrs243/equip.rs2 (`~biohazard_keep_worn`) |
+| the yard fence | general_use/osrs243/fence.rs2 |
+| the HQ front door and the upstairs door | area_ardougne_west/osrs243/doors.rs2 |
+| the HQ mourners, the sick mourner's talk and key, the door mourner's line | area_ardougne_west/osrs243/mourner.rs2; configs/mourner.npc (sounds, defend seq, the door mourner standing still) |
+| Elena, every stage | area_ardougne_east/osrs243/elena.rs2 |
+| the Chemist (lamps, quest, impling jars) | quest_biohazard/osrs243/chemist.rs2 |
+| the six errand boys | quest_biohazard/osrs243/errand_boys.rs2 |
+| the Varrock gate's search | areas/area_varrock/osrs243/east_gate.rs2 |
+| Asyff's menu and the gown | quest_eaglepeak/osrs243/asyff.rs2 |
+| Julie at the door, Julie, Guidor | quest_biohazard/osrs243/guidors_wife.rs2, guidor.rs2 |
+| King Lathas, the scroll, the Underground Pass offer | area_ardougne_east/osrs243/king_lathas.rs2; quests/osrs243/questpoints.rs2 (quest_complete_1) |
+| **every messagebox wraps at 470, not 479** | interface_chat/osrs243/chat.rs2 `~mesbox`, `^mesbox_wrap_width`, and the six quests' own held boxes |
 
 The messagebox width: across 2,156 messagebox pages in 393 transcripts, no row is wider than
 470 px (q8_full) and the soft wraps fall at 471..473. At 479, "...The mourners frantically

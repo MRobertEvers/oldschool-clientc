@@ -1,5 +1,10 @@
 # Colosseum: which animations each monster can play (rig pass)
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Pass `matthew-mbp-m4-waves-b1-rig-colosseum`, method `docs/minigames/waves_loop/RIG_PASS.md`. Documents only.
 The cache npc records bind only ready and walk animations; every other candidate below is on the same
 framemap (rig) as those two, or is matched by name words only. Per-unit tables and notes:

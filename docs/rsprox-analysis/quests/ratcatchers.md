@@ -15,10 +15,10 @@ sisters, Jimmy, Jack and Pox, the Apothecary, Joe, The Face, Felkrash, Badir), `
 `ratcatchers_cat.rs2` (what a cat's catch counts for, the praise, the tally, the rat pole),
 `ratcatchers_scenes.rs2` (the warehouse copy, the King Rat duel, the Keldagrim smoke, the Pied
 Piper), `ratcatchers_flute.rs2`, `ratcatchers_journal.rs2`, `configs/ratcatchers.npc` (every
-npc's movement), `.constant`, `.varp`, `.spawn`. Shared hooks: `quests/quest_fluffs/scripts/kitten_pet.rs2`
+npc's movement), `.constant`, `.varp`, `.spawn`. Shared hooks: `quests/quest_fluffs/osrs243/kitten_pet.rs2`
 (Chase Vermin rewritten from the recording; op 4 bound for grown and overgrown cats),
-`areas/varrock/scripts/gertrude.rs2`, `apothecary.rs2`, `skill_woodcutting/scripts/woodcut.rs2`,
-`skill_cooking/scripts/gnome_cooking/gnome_cooking.rs2`; the generated npc blocks lose the 63
+`areas/area_varrock/osrs243/gertrude.rs2`, `apothecary.rs2`, `skill_woodcutting/osrs243/woodcut.rs2`,
+`skill_cooking/osrs243/gnome_cooking/gnome_cooking.rs2`; the generated npc blocks lose the 63
 lines `ratcatchers.npc` now states. Tool: `tools/rsprox/npc_routes.py` (new).
 
 Test: `test/quests/ratcatchers.lua`, one leg per recorded section, each entered at its stage and

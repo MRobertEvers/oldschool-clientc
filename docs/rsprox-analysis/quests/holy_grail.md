@@ -36,12 +36,12 @@ Before this port the quest was a LostCity port (2004):
   - `grail_realm_npcs.rs2`, `fisher_king.rs2`, `sir_percival.rs2`, `grail_crone.rs2`, `black_knight_titan.rs2`;
   - `grail_journal.rs2`;
   - configs `quest_grail.constant`, `quest_grail.npc`, `quest_grail.spawn`, `black_knight_titan.npc`.
-- `areas/area_camelot/scripts/king_arthur.rs2` and `sir_*.rs2` (the Grail arms only; Merlin's Crystal owns the rest), and `merlin.rs2`.
-- `areas/area_seers/scripts/brother_galahad.rs2`.
-- `areas/entrana/scripts/{high_priest_of_entrana,entrana_monk,entrana_glassblower}.rs2`.
-- `areas/port_sarim/scripts/monk_of_entrana.rs2`.
-- `ladders_stairs/configs/maplink_landings.{dbrow,loc}`.
-- `skill_prayer/scripts/altar.rs2`.
+- `areas/area_camelot/osrs243/king_arthur.rs2` and `sir_*.rs2` (the Grail arms only; Merlin's Crystal owns the rest), and `merlin.rs2`.
+- `areas/area_seers/osrs243/brother_galahad.rs2`.
+- `areas/area_entrana/osrs243/{high_priest_of_entrana,entrana_monk,entrana_glassblower}.rs2`.
+- `areas/area_port_sarim/osrs243/monk_of_entrana.rs2`.
+- `ladders_stairs/osrs243/maplink_landings.{dbrow,loc}`.
+- `skill_prayer/osrs243/altar.rs2`.
 - `sailing/{scripts/port_masters.rs2,configs/port_masters.spawn}`.
 
 **Tests** (scriptrun on private packs, `src/build_hg_opt/torirsserver`):

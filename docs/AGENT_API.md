@@ -52,19 +52,30 @@ client, so do not forward it.
 
 The easy way, from the repository root:
 
-    python tools/agent/torirs_agent.py start manifests/manifest_osrs242_mapeditor.ini --window 1600x900
+    python tools/agent/torirs_agent.py start manifests/manifest_torirs_mapeditor.ini --window 1600x900
 
 That starts `src/torirs_win64.exe` (Windows) or `src/torirs` (elsewhere) with
 `--agent-port 0 --agent-port-file <temp>/torirs_agent.port`, waits until it
 listens and has booted, and prints its `hello`. The client's own output goes
 to `<port file>.log`. Every later `torirs_agent.py <verb>` finds the port
-through that file with no flags. Add client arguments after `--`:
+through that file with no flags.
 
-    python tools/agent/torirs_agent.py start manifests/manifest_osrs242_mapeditor.ini -- --soft3d
+`manifest_torirs_mapeditor.ini` is the editor on the torirs world, where
+content is made. `manifests/manifest_osrs243_mapeditor.ini` opens the labelled
+revision osrs243 instead: it reads the same way, and refuses every edit that
+would change its client (its client half is Jagex's cache). To drive either,
+give it a content tree of your own first (`torirs_agent.py content <dir>`, then
+`start <manifest> --content <dir>`, or `--read-only` to only look; CLAUDE.md):
+saves go into that tree, and the session's build output, logs and ports into
+`build/sessions/<world>@<hash>/` (docs/MAPED_SESSIONS.md).
+
+Add client arguments after `--`:
+
+    python tools/agent/torirs_agent.py start manifests/manifest_torirs_mapeditor.ini -- --soft3d
 
 By hand:
 
-    src/torirs_win64.exe --manifest manifests/manifest_osrs242_mapeditor.ini --agent-port 0 --agent-port-file agent.port
+    src/torirs_win64.exe --manifest manifests/manifest_torirs_mapeditor.ini --agent-port 0 --agent-port-file agent.port
     python tools/agent/torirs_agent.py --port-file agent.port hello
 
 It needs no window focus and works with the window behind others, because
@@ -77,7 +88,7 @@ it starts do not inherit them).
 
 The one exception is the PLAY CLIENT an editor's RUN starts: an editor that
 has an agent port gives that client one of its own, so the agent that built a
-lane can go on to play it. See [Driving the play client](#driving-the-play-client).
+session can go on to play it. See [Driving the play client](#driving-the-play-client).
 
 ---
 
@@ -195,15 +206,35 @@ verb, the argument names it takes (space separated), and one line about it.
 | Argument | Meaning |
 | --- | --- |
 | `frames` | Reply after this many frames (1..100000). |
-| `until` | `"idle"` or `"ready"`. Give this or `frames`, not both. |
+| `until` | `"idle"`, `"settled"` or `"ready"`. Give this or `frames`, not both. |
 | `timeout_ms` | With `until`: give up after this long (default 10000). |
 
 `ready`: the client has booted and, in an editor boot, its panels are up.
 
 `idle`: for three frames in a row the client is booted, has no loads in
 flight, the world is not loading, no RUN, build or Check of the scripts is in
-flight, the lane's catalog index has been read, and no chrome panel is
-waiting on its layout.
+flight, the catalog index has been read, and no chrome panel is
+waiting on its layout; and in an editor, nothing the window asked its editor
+server for is unanswered: no edit, Undo or Redo, no new square or Copy to new
+(still on its way or its document still opening), no document loading, no
+Save all, and no action waiting for a document or a catalog record (an action
+that finds one on its way runs again when it is in). Background lookups (a
+panel's rows) do not count.
+
+`settled`: the editor link alone, for three frames in a row: what an action
+started is done (as `idle` says above for the editor), while a build, a RUN or
+the catalog index may go on. The session's first pair build runs for minutes
+after an editor starts; a script that only needs its last action finished
+waits for `settled`.
+
+`ui_click` and `ui_set` answer when the click or the typed text has been
+delivered, not when the action it started has finished: a Copy to new, a
+field set, a Save answer later, on another frame. Follow them with
+`wait until=idle` (or `settled`) before reading what they did:
+
+    -> {"id": 7, "verb": "ui_click", "panel": "Catalog", "label": "Copy to new"}
+    -> {"id": 8, "verb": "wait", "until": "idle", "timeout_ms": 30000}
+    <- {"id": 8, "ok": true, "frames": 92, "ms": 1544, "frame": 4410}
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 120000}
     <- {"id": 2, "ok": true, "frames": 318, "ms": 6371, "frame": 1204}
@@ -211,14 +242,14 @@ waiting on its layout.
     <- {"id": 2, "ok": false, "error": "still waiting after 120000 ms: a RUN or a build is in flight"}
 
 The catalog index is what an editor spends its first minute or two on: its
-server reads the lane's whole content tree once after it starts. Until it has,
+server reads the content tree once after it starts. Until it has,
 the Catalog's lists are partial, the Square map has no atlas, the instance
 dialog cannot check a destination and Save cannot place a new square. So after
 `start`, wait for it before the first step that needs any of those:
 
     -> {"id": 2, "verb": "wait", "until": "idle", "timeout_ms": 300000}
 
-    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the lane's catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
+    <- {"id": 2, "ok": false, "error": "still waiting after 10000 ms: the catalog index is still being read (37%): until it is, lists are partial and Save cannot place a new square (it takes a minute or two after the editor starts)"}
 
 ### mouse
 
@@ -254,6 +285,37 @@ Replies when the button is released: `{x, y, frame}` (where the pointer ended).
 | `x`, `y` | Where the pointer is while the wheel turns. Required. |
 | `notches` | -200..200, not 0. Positive is away from the user (scroll up). One notch a frame. |
 | `mods` | As `mouse` (`ctrl`+wheel zooms a map well, moves the Height brush's grid). |
+
+Each notch is what Windows sends for one: the integer wheel, and 48 px of
+exact scroll beside it NOT flagged as a trackpad, so it is read as a mouse
+wheel. A positive notch zooms IN on every view that zooms (the World, the
+Preview's model, the Minimap, the square picker, the NPC Movement map), as a
+real wheel pushed away does.
+
+### scroll
+
+A trackpad's two-finger scroll: exact pixels flagged as a trackpad, with no
+integer notch beside them (what SDL hands a Windows precision touchpad's
+fractions as).
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `y` | Where the pointer is. Required. |
+| `dx`, `dy` | The whole scroll in px, -4000..4000, not both 0: +dy scroll up (content down), +dx scroll right (content left). |
+| `steps` | Spread over this many frames, 1..600 (default 4). |
+| `mods` | As `mouse`: `ctrl` makes it a Windows touchpad's pinch. |
+
+Over the Preview's well it orbits the model; over a map well it pans.
+
+### pinch
+
+A measured pinch about (`x`, `y`), as a Mac's magnify reports it.
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `y` | The pinch's centre. Required. |
+| `percent` | The whole pinch, 10..1000, not 100: 200 spreads the fingers to twice apart (closer), 50 closes them to half. |
+| `steps` | Spread over this many frames, 1..600 (default 4). |
 
 ### key
 
@@ -322,9 +384,14 @@ When `w`, `h` equal `surface` (and no `rect` was given), a pixel of the
 picture is a point of the surface. They differ when the window scales or
 letterboxes the frame (interface scaling, a HighDPI display).
 
-Which windows can: Windows with the software renderer (always) and with D3D9
-(Windows 8.1 or later, window not minimised); SDL with the software renderer.
-An SDL window presenting through OpenGL is refused with a sentence.
+Which windows can: Windows with the software renderer (always); SDL with the
+software renderer. A window that cannot capture what it presents (D3D9, an
+SDL window presenting through OpenGL, a hidden or minimised window, a locked
+desktop) is photographed by the renderer's own read-back instead: the frame
+before it is placed or scaled, so the reply adds `"source": "renderer"`. A
+`rect` or a `.bmp` path works there too: the read-back writes a PNG beside the
+file (`<path>.readback.png`), the picture is cut and written from it, and that
+PNG is removed. `path` must name a folder (an absolute path is safest).
 
 ### ui
 
@@ -537,7 +604,9 @@ No arguments. What a person reads off the status bar and the panels.
 
     -> {"id": 20, "verb": "editor"}
     <- {"id": 20, "ok": true, "panels_open": true, "tool": 8, "tool_name": "Place", "level": -1,
-        "workspace": "build", "lane": "working", "lane_changes": 3, "writable": true, "unsaved": 1,
+        "workspace": "build", "revconfig": "torirs", "revision": "osrs243",
+        "content_root": "C:/repo/OSRS-Content/osrs-content", "writable": true,
+        "world": "torirs", "world_kind": "own", "unsaved": 1,
         "squares_open": [{"x": 50, "z": 50, "unsaved": true}],
         "selection": {"locs": 1,
                       "first_loc": {"id": 355, "x": 3222, "z": 3218, "level": 0, "shape": 10, "rotation": 1},
@@ -554,8 +623,9 @@ No arguments. What a person reads off the status bar and the panels.
 | `tool`, `tool_name` | The armed tool: what the next world click does. |
 | `level` | The edit level: -1 is Auto (the plane under the pointer), 0..3 a pinned plane. |
 | `workspace` | `build`, `terrain`, `script`, `playtest`. |
-| `lane`, `lane_changes` | The editor lane, and how many documents differ from its base. |
+| `revconfig`, `revision`, `content_root` | The revconfig the editor server serves (FACT_WORLD) and its revision, and the content tree its saves write. Absent until the server has said. |
 | `writable` | The server can save. When false, `read_only_reason` says why. |
+| `world`, `world_kind` | The world saves go to: the pack revconfig's own name (`""` for none) and `own` (a world, writable), `frozen` (a labelled revision, `osrs243`/`osrs1`: client saves refused), `tree` (no pack revconfig: the tree's own files) or `unmade`. |
 | `unsaved` | Open documents with edits no save has taken. |
 | `squares_open` | The open map squares: `x`, `z` (square numbers: tile / 64), `storage` when not the content tree's `maps/`, `unsaved`. |
 | `selection` | `locs` (count), `first_loc`, `tile` `[x, z, level]`, `rect` `[x0, z0, x1, z1, level]`, `spawns` (count). |
@@ -565,9 +635,86 @@ No arguments. What a person reads off the status bar and the panels.
 | `scene` | The loaded scene: its south-west tile and its size in tiles. |
 | `camera` | As the `camera` verb. |
 | `status` | The status bar's sentence (for 6 s after it was said), else `""`. |
-| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where). |
+| `run` | `idle`, `running`, `done`, `stopped` (the last RUN failed; `run_message` says where), `not_applied` (a world's RUN built, but its game server applied nothing and must restart on the build: Restart world; the changes stay pending). |
 | `live` | The live link: `detached`, `connecting`, `attached`, `failed` (`live_message` says why). |
 | `console_cursor` | A `log` cursor for now. |
+
+### revconfigs
+
+No arguments. The revconfigs the editor server's tree holds (every
+`pack/<name>/` with its `pack_revconfig_<name>.ini`), from REQ_REVCONFIG_LIST;
+the reply waits for the server's answer (never the window).
+
+    -> {"id": 21, "verb": "revconfigs"}
+    <- {"id": 21, "ok": true, "open": "torirs",
+        "revconfigs": [{"name": "osrs1", "kind": "frozen", "revision": "osrs1"},
+                       {"name": "osrs243", "kind": "frozen", "revision": "osrs243"},
+                       {"name": "torirs", "kind": "own", "revision": "osrs243"},
+                       {"name": "torirs_extras", "kind": "own", "revision": "osrs243"}]}
+
+`kind` is `own` (the revconfig's own folders, writable) or `frozen` (a
+labelled revision: its client side opens read-only).
+
+### open_revconfig
+
+`name` (required), `discard` (default false). File > Open revconfig: this
+session ends (its game server and the play clients it started stop, unless
+another window is in the session) and the editor starts again on `name`. With
+unsaved documents it is refused, naming how many, unless `discard=true` (the
+save guard's Don't save). The window is a new process on the same port file:
+start the agent again on it. It opens with the camera, squares and documents
+the old window had open (where `name` has them).
+
+    -> {"id": 22, "verb": "open_revconfig", "name": "torirs_extras"}
+    <- {"id": 22, "ok": true, "opening": "torirs_extras", "note": "this session ends: ..."}
+
+### new_revconfig, new_revconfig_from
+
+| Argument | Meaning |
+| --- | --- |
+| `name` | Typed into the modal's Name; the editor server checks it. |
+| `revision` | `new_revconfig` only: the revision (default the tree's; another is refused). |
+| `from` | `new_revconfig_from` only: the revconfig copied (default the open one). |
+| `create` | `true`: press Create once the name is checked and free. |
+
+File > New revconfig... / New revconfig from... (docs/MAPED_SESSIONS.md,
+"New, New from, Open"). The reply waits for the server's verdict on the name
+and answers the modal's state; with `create=true` the server starts
+`tools/revconfig_new.py` and the window opens the result when it is made (a
+new process: start the agent again on the new window's port file).
+
+    -> {"id": 23, "verb": "new_revconfig_from", "name": "rn_probe", "create": true}
+    <- {"id": 23, "ok": true, "shown": true, "mode": "new_from", "name": "rn_probe", "base": "torirs",
+        "name_checked": true, "name_ok": true, "name_reason": "", "can_create": false, "creating": true,
+        "job_state": "running", "job_kind": "create", "job_summary": "making rn_probe from torirs", "note": "..."}
+    -> {"id": 24, "verb": "new_revconfig", "name": "osrs244"}
+    <- {"id": 24, "ok": true, ..., "name_ok": false,
+        "name_reason": "'osrs244' is osrs<number>, the form of a labelled revision (Jagex's cache)", ...}
+
+A refused name is still `ok: true` (the modal shows the reason); `create=true`
+with a refused name is `ok: false` with the reason.
+
+### revconfig_new_state
+
+No arguments. The New modal as `new_revconfig` answers it: follow a
+creation with it (`job_state` `running`, then `done` or `failed` with
+`job_summary` the tool's sentence or refusal).
+
+### changes
+
+No arguments. File > Changes...: reads git status again and answers when it
+is in.
+
+    -> {"id": 25, "verb": "changes"}
+    <- {"id": 25, "ok": true, "world": "rn_probe", "state": "ready", "note": "", "more": 0,
+        "files": [{"path": "maps/rn_probe/m50_50.jm2", "repo": "content", "group": "maps", "git": " M",
+                   "unsubmitted": true},
+                  {"path": "revconfig/rn_probe/client_revconfig_rn_probe.ini", "repo": "main",
+                   "group": "pack", "git": "??", "unsubmitted": true}]}
+
+`state` is `unavailable` (with `note`) when the server has no git or the tree
+is no git checkout. Hotkey actions: `file.new_revconfig`,
+`file.new_revconfig_from`, `file.changes`.
 
 Tiles are absolute world tiles everywhere in this API.
 
@@ -584,7 +731,7 @@ move and View-menu panel the keyboard can reach.
     <- {"id": 21, "ok": true, "actions": [
          {"id": "file.new", "group": "File", "name": "New square...", "chords": ["ctrl+n"], "enabled": true},
          {"id": "file.save_all", "group": "File", "name": "Save all", "chords": ["ctrl+s"], "enabled": true},
-         {"id": "file.bake", "group": "File", "name": "Bake cache (slow)", "chords": [], "enabled": true},
+         {"id": "file.close", "group": "File", "name": "Close editor", "chords": [], "enabled": true},
          {"id": "file.run", "group": "File", "name": "Run (save, build, reload)", "chords": ["ctrl+return"],
           "enabled": true}]}
 
@@ -703,7 +850,380 @@ answers the pose as it landed.
 
 A tile outside the loaded scene is refused, naming the square to open first.
 
+### preview_view
+
+The Preview panel's model camera, as data. No arguments: the pose is moved by
+the pointer, as a person moves it (`drag ... button=middle` orbits,
+`mods=shift` with it slides the model, `wheel` zooms, `scroll` orbits,
+`pinch` zooms, `mouse ... button=middle action=double` frames it again).
+
+    -> {"id": 30, "verb": "preview_view"}
+    <- {"id": 30, "ok": true, "open": true, "well": [1255, 535, 338, 242], "middle": [1424, 656],
+        "pictured": true, "yaw": 300, "pitch": 160, "zoom": 909, "pan": [0, 0], "fit_pending": false}
+
+`well` and `middle` are surface px (absent while the panel is closed); `yaw`
+0..2047; `pitch` signed, + looking down, held inside +-480; `zoom` the eye's
+distance; `pan` the model's offset from the well's middle in well px.
+
+### view
+
+The shared view state (src/editor/editor_view_state.h): what every view of
+the session draws. One state-store key, `TORIRSMAPED_STATE_VIEW_STATE` (30),
+carries it between windows; this verb writes it through the same single
+writer a menu row or a hotkey uses (`EditorViewStateLink_Set`), and the
+window publishes it on its next frame.
+
+| Argument | Meaning |
+| --- | --- |
+| `level_mode` | `all`, `active_only`, `active_and_below`, `as_in_game` (the client's roof rule from the focus tile). |
+| `roof_mode` | `shown`, `hidden_above` (nothing above the active level), `as_in_game`. |
+| `active_level` | 0..3. |
+| `layer`, `on` | A layer by name and `true` / `false` (no `on`: toggle). Names: `terrain`, `locs`, `npcs`, `objs`, `collision` (the master switch), `tile_grid`, `chunk_grid`, `coll_walk_walls`, `coll_walk_locs`, `coll_walk_floor`, `coll_proj_walls`, `coll_proj_locs`, `coll_sight`, `coll_tile_flags`, and the reserved `halted_zones`, `waiting_changes` (carried, drawn by nothing yet). |
+| `grouped` | `false` leaves the session's group (this window's state is its own), `true` rejoins and takes the group's. |
+| `open_squares` | `x0,z0,x1,z1` (square numbers, at most 4x4): add those squares to the open window. Open one per call and `wait` between: two adds in one frame race the world load. |
+
+With no arguments it reads the state.
+
+    -> {"id": 28, "verb": "view", "layer": "collision", "on": true}
+    <- {"id": 28, "ok": true, "focus": [3214, 3220], "footprint_chunks": [397, 397, 405, 405],
+        "active_level": 0, "level_mode": "all", "roof_mode": "shown", "layer_bits": 927,
+        "layers": ["terrain", "locs", "npcs", "objs", "collision", "coll_walk_walls", "coll_walk_locs",
+        "coll_walk_floor"], "follow": true, "grouped": true, "serial": 3, "publishes": 2, "adopted": 0,
+        "roof_top": 3, "level_mask": 15}
+
+`focus` is the tile under the World camera's centre; `footprint_chunks` the
+8x8-tile chunks (`tile >> 3`) the painter's draw box covers, inclusive.
+`roof_top` is the client's roof rule evaluated now (3 = nothing removed) and
+`level_mask` the planes the World view draws (bit n = plane n).
+
+### collision
+
+"Why is this tile blocked", as data: the inspector the World view's readout
+shows (Alt+C), for any loaded tile.
+
+| Argument | Meaning |
+| --- | --- |
+| `x`, `z` | The tile (absolute). |
+| `level` | The drawn and collision level asked about; default the view's active level. |
+| `action` | `toggle_block` (the Block setting of the cache level drawn there: one undoable tile edit), `select_loc`, `open_record` (contributor `index`, default 0). |
+| `index` | Which contributor `select_loc` / `open_record` acts on. |
+
+The reply: `flags` (the collision word), `explained` (the bits the contributors
+and the terrain account for), `unexplained` (the set bits of the map's own,
+`COLL_FLAG_BOUNDS`, nothing listed accounts for: shown, never dropped),
+`window_edge` (the tile is on the loaded window's outer ring, which holds
+collision_map_reset's sentinel, not the map: `unexplained` is 0 there and the
+view does not draw it), `records_loading` (locs within reach whose record, or
+var-driven child's, the client had not got resident: asked for, so ask again;
+while it is not 0 an unexplained bit may be theirs), `link_below`, `settings_by_cache_level`,
+`drawn_level_by_cache_level`, `collision_level_by_cache_level` (-1: none; on a
+bridge column cache 1 is drawn and collides on 0), `cache_level`,
+`terrain_block_cache_levels` (bit c: cache level c's Block setting lands
+here), `contributors` (each loc whose stamp reaches the tile: `loc_id`,
+`resolved_id` (the child a var-driven loc collides as; its own id for a plain
+loc; `blockwalk`, `blockrange`, `active` are that record's), `name`, `at`, `shape`, `rotation`, `size_x`, `size_z`, `blockwalk`,
+`blockrange`, `active`, `breakroutefinding` -1 because the client's record
+does not carry it, `bridge_shifted`, `collision_level`, `bits`), the tile's
+square's counts per layer twice (`square_counts_raster`, from the raster the
+view draws, and `square_counts_direct`, the collision map read through
+collision_map.h's masks: they must be equal; order walk walls, walk locs,
+walk floor, projectile walls, projectile locs, sight, tile flags), and
+`overlay`: what the last frame drew (`items`, `fills`, `strokes`, `rasters`,
+`truncated` past the layers' 1,500-item share of the overlay stage,
+`frame_us`, `raster_builds`, `readout_tile`). With `action`, `done` and
+`message` say what happened.
+
+    -> {"id": 29, "verb": "collision", "x": 3212, "z": 3232}
+    <- {"id": 29, "ok": true, "tile": [3212, 3232, 0], "flags": 131328, "explained": 131328,
+        "link_below": false, "contributors": [{"loc_id": 1278, "name": "Tree", "at": [3212, 3232, 0],
+        "shape": 10, "rotation": 2, "size_x": 2, "size_z": 2, "blockwalk": 2, "blockrange": 1, "active": 1,
+        "breakroutefinding": -1, "bridge_shifted": false, "collision_level": 0, "bits": 131328}], ...}
+
+Not built: the server's collision (ROOF, occupancy) and the editor-vs-server
+difference need a control-link snapshot; `EDITOR_COLL_SOURCE_SERVER` in
+editor_collision_view.h is the hook.
+
 ---
+
+## Link verbs
+
+Editor links and jump to definition (the Triggers panel's Links section and
+the hotkeys Ctrl+Alt+E, Ctrl+Shift+E, Alt+D, Alt+S, Ctrl+Alt+T,
+Ctrl+Shift+Q; docs/MAPED_HOTKEYS.md "Links"). Every lookup searches only
+what the open world compiles (`pack/<world>/script.packsources`, its record and
+spawn roots: `ToriRSMapEd_CompileSetLoad` in
+src/torirsmaped/torirs_maped_links.h). The subject is `entity=<type>:<name>`
+(`npc:hans`, `loc:poordoor`, `obj:coins`, `com:<interface>:<component>`),
+`tile=x,z,level`, or with neither the editor's selection. `category=` names
+the entity's category when the catalog does not know it (it is read off the
+merged record otherwise). `dry_run=true` answers what would be opened or
+written, with the command line, and starts and writes nothing.
+
+A row is `{header, path, line, tier, origin, effective, note}`: `tier` is
+`specific` (`[t,name]`), `category` (`[t,_category]`), `global` (`[t,_]`)
+or `mention` (a config block, a spawn row, a coordinate literal); `origin` is
+whose the row's file is, by the save's one path rule (src/editor/
+editor_worldfile.h Editor_WorldFileInPlace): `own` (in the world's place:
+written in place, even when other worlds' lists name it, and they get the
+change; on a labelled revision every file it lists) or `other` (in another
+world's place, the revision's or another world's, and the row's note names
+whose: "osrs243's file"; a save or Make this world's own file gives the
+world a file of its own); `effective` is
+the handler the engine runs for that trigger (SSVM_ProviderGetByTrigger's
+order; `opheldu` never asks `[opheldu,_]`), the rest are shadowed. Config
+rows carry `config_rank`, by the same rule: 1 the world's own file (edited in
+place), 2 another world's file (a save gives the world a file of its own). A
+record is stated once, in one listed file, so a world shows one place for
+it.
+
+### links
+`links entity=npc:hans` -> `{world, entity, category, triggers: [rows],
+configs: [rows], spawns: [rows]}`. `links tile=3222,3218,0` -> the tile's
+rows (as `what_is_here`). Nothing is opened.
+
+### open_trigger, open_config, open_spawn
+`open_trigger entity=loc:poordoor dry_run=true` ->
+`{done, status, world, target, target_line, command, rows}`. One effective
+handler opens at its header line; several fill the Triggers panel's Links
+list (effective first) and `row=<n>` opens the n-th. `open_config` opens the
+best `[name]` line; `open_spawn` the `.spawn` row (the one on `tile` first).
+
+### what_is_here
+`what_is_here tile=3113,3337,0` -> the `[zone,...]`/`[zoneexit,...]` triggers
+of the tile's 8x8 chunk, `[mapzone,...]`/`[mapzoneexit,...]` of its square,
+coordinate literals in the world's scripts and record files naming the tile
+(`tile literal`), its chunk or its square, and the spawn rows on it. The
+Triggers panel's Links list shows them. Coordinates computed at run time
+(`movecoord`, `inzone` boxes) cannot be found.
+
+### add_trigger
+`add_trigger entity=npc:tanner trigger=opnpc3 dry_run=true` ->
+`{rule, target, header, note, copy_of}`: where the header would go, by the
+first rule that matches: 1 the entity's triggers already in a file of the
+world's own (one in its place); 2 the world's own record -> a script beside its record file
+(scripts/areas/area_thistlewick/torirs/thistle.npc -> scripts/areas/area_thistlewick/torirs/);
+3 an official entity with no `[trigger,name]` -> scripts/<feature>/<world>/<feature>.rs2
+(`feature=` picks it; the note says when it overrides a category); 4 an
+official entity that has one -> refused, `copy_of` names the file to Make
+this world's own file of; 5 `quest=<q>` with no entity ->
+scripts/quests/quest_<q>/<world>/quest_<q>.rs2. On a labelled revision the note
+says every world on it compiles the file. Without `dry_run` the header and
+its starter body are appended through the document (one undo step) and
+saved, then opened at the header line (Open in editor saves first). `trigger` defaults to
+the type's first op.
+
+### make_copy
+`make_copy entity=npc:tanner dry_run=true` (or `file=<.rs2>`) ->
+`{official, copy, rows}`. The button is Make this world's own file: it makes
+the world a file of its own from an `.rs2` it compiles that is in another
+world's place (the revision's, or another world's: Editor_WorldFileInPlace;
+one in the world's place is its own and is edited, whoever else's lists
+name it). The path comes from src/editor/editor_worldfile.h
+(Editor_WorldFileNew, the one place that knows the layout): the file's place
+in the world's tree (scripts/areas/area_alkharid/osrs243/
+tanner.rs2 -> scripts/areas/area_alkharid/torirs/tanner.rs2);
+when that is the file itself or is taken by a file no list names,
+`<stem>_<world>.<ext>` beside it. The server is told "this new file is made
+from that one" (links op MAKE_COPY, never worked out from a folder); the
+save that creates the file puts its line in pack/<world>/script.packsources
+in place of the other file's, under a provenance note (read only to draw the
+arrow and say "changed upstream"):
+
+    // version of scripts/areas/area_alkharid/osrs243/tanner.rs2 hash da5eff15e53177f9
+    scripts/areas/area_alkharid/torirs/tanner.rs2
+
+`hash` is the other file's FNV-1a 64 when the world's file was made: the
+Triggers panel says when that file has changed since. The bytes go in
+through the document (one undo step), then the world's file is saved and
+opened at the same line (the user's editor reads the disk). On the web it
+stays unsaved: the Script panel opens the server's document. When the list
+already names the world's own file, it opens. Refused: a labelled revision
+(its scripts are its own), a `.spawn`, a file that is not `.rs2`, a file in
+the world's place, and a file the world does not compile. A path taken by a
+file the saved list does not name is passed over for the next.
+
+### open_quest
+`open_quest dry_run=true`: the active quest's script (New quest, or Show:
+File on a quest folder, sets it).
+
+### external_editor
+`external_editor` -> `{source: environment|preference|default, template,
+preset, who}`. `preset=zed` (vscode, zed, jetbrains, sublime, neovim,
+notepadpp) or `command="<template>"` chooses it and saves it in
+editor_prefs.ini; TORIRS_EDITOR_OPEN_CMD, when set, still wins and `source`
+says so. `test=true` opens OSRS-Content's README.md (on a session, which mirrors only the
+content root, the root's meta.ini) at line 1 and answers the
+`command` it ran (`dry_run=true`: only the command). Placeholders: `{path}`,
+`{line}`, `{col}`, `{folder}`. Under WSL a template that starts a `.exe` is
+handed the path resolved through symlinks and converted by `wslpath -w`.
+
+**An agent session starts nothing until this verb arms it.** A client started
+with `--agent-port` (or `TORIRS_AGENT_PORT`), or with
+`TORIRS_MAPED_NO_EXTERNAL_EDITOR=1`, holds every launch: Open in editor (the
+link verbs, the Triggers panel, the hotkeys), the file manager and the diff
+tool build their command line, answer it as `command` with `held: true`, log
+`editor: not started (an agent session: ...): <command>`, and start nothing --
+a fresh settings folder defaults to VS Code, and a saved preference does not
+count. `external_editor preset=...` or `command=...` in THIS session is the only
+thing that arms Open in editor (the reply's `held` turns false); the file
+manager and the diff tool stay held unless `TORIRS_EDITOR_REVEAL_CMD` /
+`TORIRS_EDITOR_DIFF_CMD` is set. A person's interactive start is unchanged.
+Still set a logger as your first call: `external_editor command="<logger> {path}:{line}"`.
+
+### minimap
+
+The Minimap view (View > Minimap; src/editor/editor_minimap.h) as data: the
+client's own minimap of the loaded window at the view state's active level,
+baked without a player through the function the game's minimap bakes with
+(app_minimap_bake_level), the World view's footprint and focus over it, and
+its edits.
+
+| Argument | Meaning |
+| --- | --- |
+| `open` | Show (true) or hide (false) the panel. |
+| `follow` | The view state's Follow: on, the well scrolls to keep the footprint in view; off, it stays where it is put. |
+| `tool` | `look`, `paint`, `icon` or `recolour`: what a press in the well does. |
+| `zoom` | Well pixels a tile, 1..16. |
+| `center` | `[x, z]`: the tile the well is centred on (with Follow on, it moves again once the footprint leaves the well). |
+| `hashes` | true: also bake the level afresh as the game would and compare. |
+
+The reply: `open`, `tool`, `follow`, `level`, `focus`, `footprint_chunks`,
+`footprint_in_view`, `zoom`, `center_x`, `center_z`, `visible_tiles`
+(x0, z0, x1, z1), `window` (base x, base z, size), `blocks` (the 64-tile
+pictures), `icon_count` and `icons` (`[x, z, level, loc, mapelement]` of the
+open squares' marker locs: shape 22 whose type has `mapfunction=`, drawn on
+the tile they stand on; the game nudges each up to 3 tiles off it),
+`icons_loading`, `icon_loc` (the chosen marker), `not_on_world_map` (squares
+edited this session: the world map is not regenerated from edits),
+`labelled_revision`, `reach` (the sentence the panel shows for the armed
+tool or the last edit), `panel_us` (the panel's tick), `last_frame_us`, and
+`bake`: `full_bakes`, `tiles_redrawn` (dirty tiles redrawn alone after an
+edit), `pictures_composed`, `bake_us`, `blocks_us`, and with `hashes`
+`view_hash` (FNV-1a of the kept, partly redrawn bake), `client_bake_hash` (a
+fresh bake of the level) and `equal`.
+
+Levels and roofs: the client's minimap is one plane, so the view bakes the
+active level (VisBelow holes and bridge decks as the client composes them);
+the level mode and roof mode do not change it, and roofs never draw on it.
+
+### minimap_click
+
+A press on absolute tile `x`, `z` with the armed tool, as a click in the well
+does. `look` writes the view state's focus there, and the World view moves
+its camera to a focus it did not write (any window's, through the relay).
+`dry_run` says what it would do. The reply: `message`, `result` (the count,
+0 nothing, -1 refused), `refused`, `unsaved`, and `minimap` as above.
+
+### minimap_paint
+
+Paint the Palette's floor picks (Pick underlay / Pick overlay) on the `w` x
+`h` tiles (default 1 x 1, at most 64 tiles in total) from `x`, `z` at the active level: TILE
+commands on the squares' `.jm2`, one undo step. Reach: those tiles; live on
+RUN. `dry_run` states the kind and reach only. A drag of the Paint tool in
+the well is one undo step too.
+
+### minimap_icon
+
+Place marker loc `loc` (a loc type with `mapfunction=`; default the chosen
+one, else the Catalog's pick) as a map icon at `x`, `z` on the active level:
+a shape-22 ground decoration placed in the square's `.jl2` (the normal place
+command: it is selected, and Delete selection removes it). Reach: that tile;
+live on RUN. A loc without `mapfunction=` is refused with the reason.
+
+### minimap_recolour
+
+The floor at `x`, `z` on the active level and what recolouring it reaches:
+an underlay's `colour=` or an overlay's `blendcolour=` in the record's file
+(or the world's own file made from it), the count of tiles in the loaded window that use it, "and every
+other tile of this world that uses it", and that floor records need a server
+restart. `dry_run` defaults to true. `dry_run=false` WRITES it: `colour`
+(`#rrggbb`; default the panel's "minimap colour" field) as one CFG_FIELD on
+`underlay:<name>` / `overlay:<name>` (the name from pack/<world>/<type>.pack, else
+the revision's index, else `<type>_<id>`), the Palette's record-edit path:
+on Save, the record's file in place when it is in the world's place (other
+worlds whose lists name it get the change), else a new file of the world's
+own in its place with that file's blocks (editor_worldfile.h
+Editor_WorldFileNew), named in its list under a `// version of` note in
+place of that file (the other world's file and lists never change), one
+undo step.
+#000000 is refused for an underlay (the client reads it as none).
+
+### minimap_mapscene
+
+Scenery symbol: `mapscene=` of loc type `loc` (default: the selected loc's
+type) to `mapscene` (-1: `default`, none), in the loc record's file or the
+world's own file made from it (as minimap_recolour); the reply's message states the reach (the placements of that type in
+the loaded window and every other one in the world; loc records reload live
+on RUN). `dry_run` defaults to true.
+
+### minimap_new_icon
+
+New icon type: Copy to new of marker loc `from` (default: the one chosen in
+the icon chooser) as `name` (a-z 0-9 _), then `mapfunction=` `element`
+(default: the marker's own), which must be an existing mapelement: a new
+mapelement is refused (the server will not SAVE_AS one), with the reason.
+One undo step for the copy and the field.
+
+### minimap_icons
+
+The icon chooser: the loc types with `mapfunction=` (the catalog's: ten
+queries, `mapfunction=0*` .. `9*`), as `rows` of `{loc, mapelement, name}`
+(the first 32 matching `find`, a case-insensitive substring of the name,
+`#<loc>` or `e<mapelement>`), `total`, `matched`, `pending` (queries still
+out: ask again). `pick=<n>` chooses the n-th matching row as the marker Place
+icon places, arms Place icon, and answers it in `picked`.
+
+On a labelled revision every minimap edit is refused with the reason and the
+New from... hint.
+
+## Import a chunk
+
+Another world's map, feature by feature, into the open world (Edit > Import
+chunk..., design "Importing a chunk from another revconfig"; the rules are in
+the editor docs' "Importing a chunk"). The server plans and applies it (REQ_IMPORT);
+these verbs wait for its answer frame by frame, and the Import chunk panel
+shows the same request and answer. An older server answers "the editor server
+is older than this window and cannot import".
+
+Arguments, shared by the three verbs:
+
+- `source` (required): the world to copy from, any `pack/<name>/` (a labelled
+  revision such as `osrs243` is a fine source; it is only read).
+- `square=m50_50` (the whole square), or `x0 z0 x1 z1`: absolute tiles, the
+  end excluded. Not snapped: the panel snaps to whole zones, the verbs send
+  what they are given.
+- `levels`: `0`, `0,1` ... (default all four).
+- `dx dz`: the offset in tiles, whole zones (multiples of 8; default 0,0).
+- `features`: `heights,floors,settings,locs,npcs,objs` or `all` (default all).
+- `add`: the features whose merge rule is ADD (`locs,npcs`); the rest of
+  locs, npcs and objs REPLACE. Terrain features always replace the tiles.
+- `records`: `copy|keep|skip`, the choice for every record problem not named
+  in `choice` (default: copy what is missing, keep what differs).
+- `choice=<type>:<name>=<copy|keep|skip>`, comma separated
+  (`loc:rs2012_table=skip,npc:guard=keep`).
+- `hash` (import_apply): the `plan_hash` the plan answered; default the last
+  plan's. The server refuses when the plan it computes now differs.
+
+### import_plan
+
+Nothing changes. The reply: `done` (the status is OK), `status`, `op`,
+`sentence`, `plan_hash`, `commands` (edits the apply would make), `counts`
+(per feature `{feature, added, replaced, removed, dropped}`), `problems`
+(`{kind, type, name, text, count, choice, choices}`: record missing / record
+differs with their choices, floor missing, overlap, straddles the edge,
+source unreadable, target frozen, refused, note), `squares` (the destination
+squares) and `text` (the plan as lines, for a log).
+
+### import_apply
+
+The same request, applied as ONE undo step (`undo` reverts it whole, `redo`
+puts it back); nothing is written until `save`. The reply is import_plan's,
+with `op` "apply" and a sentence naming what was imported.
+
+### import_open
+
+Opens Edit > Import chunk...; with a `source`, its fields are filled from the
+arguments first. Asks nothing.
 
 ## Game verbs
 
@@ -757,7 +1277,7 @@ other as public chat. Refused when the client is not in the game.
 The line leaves with that frame's packets; what the server does with it shows
 a tick or two later (`game.player`, and `log source=chat since=<chat_cursor>`
 for what it said). A cheat the server does not know says so in chat, or says
-nothing: read the lane's `[debugproc,...]` scripts for the ones it has.
+nothing: read the session's `[debugproc,...]` scripts for the ones it has.
 
 `type` is still how a FIELD of the game is filled (a "Enter amount" prompt, a
 search box): it types where the game's keyboard focus is. Typed into the chat
@@ -883,20 +1403,20 @@ published by the next panel pass): read again after a `wait`.
 
 ## Driving the play client
 
-RUN (`action file.run`, the Live panel's button) saves, builds the lane,
+RUN (`action file.run`, the Live panel's button) saves, builds the session,
 starts or reloads its servers and starts a PLAY CLIENT: a game client logged
-into the lane as the lane's own account. That client is a second process. When
+into the session as the session's own account. That client is a second process. When
 the editor was started with an agent port, the play client is started with one
 too:
 
     <play client> ... --agent-port 0 --agent-port-file <the editor's port file>.play
 
-(an editor listening without a port file: `<lane>/live/play/agent.port`), and
+(an editor listening without a port file: `<session folder>/play/agent.port`), and
 the editor's `editor` reply carries it while that client runs:
 
     "play": {"state": "logged in", "pid": 23120, "account": "maped43620", "port": 53190,
              "port_file": "C:/tmp/agent.port.play"},
-    "lane_ports": {"game": 43620, "js5": 43621, "io": 43622}
+    "ports": {"game": 47410, "js5": 47411, "io": 47412}
 
 | Member | Meaning |
 | --- | --- |
@@ -905,7 +1425,7 @@ the editor's `editor` reply carries it while that client runs:
 | `play.account` | The account it plays (the Live panel's "Teleport to selection" and Place player move this one). |
 | `play.port` | Its agent port, once it listens. Absent for the first moments after RUN, and when it was started without one. |
 | `play.port_file` | Where it writes that port. |
-| `lane_ports` | The ports the lane's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
+| `ports` | The ports the session's game server, JS5 server and io server listen on, for a script that wants to connect something of its own. |
 
 Connect to `play.port` and every core and game verb works there: `hello` says
 `"mode": "game"`, `game` says where the player is and what the chat box shows,
@@ -943,16 +1463,16 @@ lane (`action file.restart_lane`) starts one too when the last play client
 crashed: the login the stopped server still held for it goes with that
 server.
 
-On a WORLD (the editor's pack revconfig names a `configs/<world>` folder a
-`.revision` marks: `manifests/manifest_torirs_mapeditor.ini`) RUN builds the
-world's pair the way the packaged server is built -- `torirspack build
-pack/<world>/pack_revconfig_<world>.ini --exact`, client cache into
-`<lane>/live/cache`, server cache into `<lane>/live/pair/server`, then
-`torirspack stamp-check` -- and the lane's server boots that server cache.
-Its play client boots the world's own `revconfig/<world>/client_revconfig_<world>.ini`.
-The live log (`log source=live`) carries the build; the server's log
-(`<lane>/live/logs/server.log`) says `booting from the server cache
-.../pair/server` and that the client cache is its own. What each manifest
+On a WORLD (the editor's pack revconfig is a world's that meta.ini's
+`[worlds] list` names: `manifests/manifest_torirs_mapeditor.ini`) RUN is a
+Submit to the session's build service (`torirspack serve`), which publishes the
+world as the session folder's `devstore/gen/<n>/` (client and server caches,
+byte for byte a build from nothing of the same content), and the session's
+server boots or reloads that generation. Its play client boots the world's own
+`revconfig/<world>/client_revconfig_<world>.ini`. The live log
+(`log source=live`) carries the build (`maped-world-pair: generation <n>
+published`); the build service's own lines are in
+`<session folder>/logs/devstore.log`, the server's in `logs/server.log`. What each manifest
 makes, and where it saves it, is docs/PACK_REVCONFIG.md, "What the map editor
 makes, per manifest".
 
@@ -992,7 +1512,7 @@ rows, press RUN, wait until idle, read the console. Each line is one request;
 
 **1. Start it and wait for the boot.**
 
-    A start manifests/manifest_osrs242_mapeditor.ini --window 1600x900
+    A start manifests/manifest_torirs_mapeditor.ini --window 1600x900
 
 It prints the port, the pid, the log file and `hello`. `"editor": true` there
 means the panels are up.
@@ -1068,7 +1588,7 @@ import sys
 sys.path.insert(0, "tools/agent")
 from torirs_agent import start, AgentError
 
-agent, info = start("manifests/manifest_osrs242_mapeditor.ini", window="1600x900")
+agent, info = start("manifests/manifest_torirs_mapeditor.ini", window="1600x900")
 cursor = agent.editor()["console_cursor"]
 
 catalog = agent.ui(panel="catalog")["panels"][0]
@@ -1162,8 +1682,8 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
 - **Layouts other than US** for the character a key types. `type` and `ui_set`
   send the characters themselves and are not affected.
 - **A password.** Loopback only, and anything local can connect.
-- **`shot` of an SDL window that presents through OpenGL**, and of a D3D9
-  window before Windows 8.1.
+- **`shot` of what the window adds to the frame**, where the renderer's
+  read-back is used (above): letterboxing and scaling are not in the picture.
 - **`action` exactly as its chord, for four actions.** It runs an action as
   the command palette does. The app's key dispatcher does a little more when
   the CHORD of one of these fires: Deselect (it first drops a drag in
@@ -1171,3 +1691,57 @@ dict and raises `AgentError` (its `.reply` is the reply) on `ok: false`;
   selected one), Level up / down (it steps from the plane under the pointer,
   not from 0), Go to tile (it prefills the tile under the pointer). For those,
   press the chord with `key`.
+
+---
+
+## Submit (was RUN), its queue, scopes and outcomes (2026-12-13)
+
+RUN is called **Submit** now (design "Submit and hot reload"). For one
+release the old names still work: `action file.run`, `torirsmapedctl run`
+and the wire's REQ_RUN (54) are a Submit of everything.
+
+| Agent / command line | What |
+| --- | --- |
+| `action file.submit` (alias of `file.run`) | Submit everything: save all, build the pair, reload; queued behind a Submit in flight |
+| the Live panel's Submit scripts button (`ui` / `click`) | Submit scripts only: save the rs2 documents, build, swap the server's scripts (no hotkey action: the File group's actions are one run of the table) |
+| `action file.restart_world` (alias of `file.restart_lane`) | The controlled restart (below) |
+| `torirsmapedctl submit [scripts] [restart] [seconds]` | One Submit, waited for; prints every `submit #<id>: <state>` row and exits 0 when it applied (live, no change, or by a restart). `restart`: a restart-needed outcome restarts the world at once |
+| `torirsmapedctl submit-cancel [id]` | Cancel a waiting Submit, or the running one until its pair is built |
+| `torirsmapedctl restart-world [seconds]` | The controlled restart; exits 0 when the server is back |
+
+**The queue.** A Submit while another runs is queued, never refused, and two
+never run at once. Waiting requests collapse into one: N presses while a
+build runs give exactly one more build, which saves everything saved up to
+its own start (each request that was folded in reads `superseded`, with the
+id that took its place). Each job has an id and a state every window and the
+command line hear (FACT_SUBMIT 181): `queued`, `building` (cancellable; a
+cancelled build's generation folder is removed), `applying`, `done`,
+`superseded`, `cancelled`.
+
+**The outcomes**, each ONE sentence in the Live log and the console:
+
+| Outcome | Means |
+| --- | --- |
+| `applied live` | The server took the whole build ("Submit #4 (everything) applied live in 31.2 s: 3 script(s) swapped, ...; the server runs generation 7") |
+| `restart needed` | Built, NOTHING applied: the server reads what changed only at boot; the sentence and its rows name it (a config kind, the field registers, a name table). The pending set is kept; Restart world applies it |
+| `applied by a restart` | Restart needed, and `restart` was asked: the world restarted on the build and the players are back |
+| `failed` | Save, compile, pack or reload failed; the sentence carries the tool's own first diagnostic; the world runs what it ran |
+| `no change` | A scripts-only Submit found no script different from the running generation |
+| `handed back` | Not run: a scripts-only Submit from a window or the debugger while other edits are saved and unsubmitted (the rows list them). From the command line or an agent the same is `failed` |
+
+**Scripts only** saves only the rs2 documents and never carries a map, spawn,
+record or interface edit: while one is saved and not submitted, or the newest
+build is not the running one (a restart owed), it does not run and says why.
+On a world it is the same pair build as everything (a build that follows the
+running generation after script edits alone relinks the client cache and
+recompiles the scripts: seconds). Only a world with a running generation
+takes it.
+
+**The controlled restart** (Restart world, or a Submit with `restart`): the
+editor server sends CTL_RESTART (control frame 10); the game server says it to
+every player, logs everyone out (which saves them) and exits; the session boots
+on the newest built generation; the play client the editor started is started
+again and logs back in at its saved tile. It ends with one line, e.g.
+`restart: done in 23.4 s; generation 7 runs; 1 of 1 player(s) back, 1 at the
+tile they left (maped43630 at 3222,3218,0)`. Clients the editor did not start
+reconnect by their own logic, or not at all: they are counted, not driven.

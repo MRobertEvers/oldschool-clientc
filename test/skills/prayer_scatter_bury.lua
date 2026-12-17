@@ -1,4 +1,4 @@
--- Scatter and bury against RSProx (skill_prayer/scripts/scatter_ashes.rs2,
+-- Scatter and bury against RSProx (skill_prayer/osrs243/scatter_ashes.rs2,
 -- bury_bone.rs2):
 --   * the demonic ashes' Scatter answers (nothing did before 2026-11-17):
 --     "You scatter the ashes." and the wiki's xp (fiendish 10, malicious 65);

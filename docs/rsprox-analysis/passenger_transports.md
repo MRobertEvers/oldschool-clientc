@@ -25,7 +25,7 @@ ship and sail to <place>.", song 147, jingle 171 `quick_sail` (4500 ms at
 241/242), fade out. F+1 minimap off, `busy` 1. F+5 teleport onto the QUAY at
 level 0 (Musa Point 2956,3146 facing north; Port Sarim 3029,3217 facing west).
 F+6 fade in, minimap on, `busy` 0. F+8 overlay closed. No 299, no mesbox, no
-deck. Content: `transport_ship/scripts/quick_sail.rs2` (`~fade_move`, hold 3).
+deck. Content: `transport_ship/osrs243/quick_sail.rs2` (`~fade_move`, hold 3).
 
 ### Captain Barnaby
 
@@ -41,7 +41,7 @@ op3 on his travel/collect form. F: mes_spam "You board the boat and travel to
 Ungael.", fade out. F+1 minimap off. F+3 teleport 2277,4034,0 facing north.
 F+5 fade in (two ticks after the move, not one), minimap on. F+7 closed. No
 jingle. Before 2026-11-17 nothing bound his ops. Content:
-`minigame_vorkath/scripts/torfinn_ferry.rs2`; the way back is unrecorded.
+`minigame_vorkath/osrs243/torfinn_ferry.rs2`; the way back is unrecorded.
 
 ## Shared rules found on the way
 

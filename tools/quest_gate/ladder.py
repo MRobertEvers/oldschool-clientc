@@ -97,21 +97,22 @@ def target_cell(kind, symbol):
 
 def quest_triggers(quest_dir, targets, cap=1):
     """`path.rs2:line trigger` for the [op*]/[ap*] triggers on a step's
-    targets: the ones in the quest's own directory; when it has none, the
-    shared ones elsewhere (an npc's area script). Paths are relative to
-    OSRS-Content/osrs-content/server/scripts/."""
-    prefix = os.path.join("quests", quest_dir) + os.sep
+    targets: the ones in the quest's own feature (quests/<quest_dir>); when
+    it has none, the shared ones elsewhere (an npc's area script). Paths are
+    relative to the content root (OSRS-Content/osrs-content/), as the world's
+    script list names them."""
     own, other = [], []
     for _, symbol in targets:
         for rel, line, kind in hc.symbol_triggers(symbol):
             cell = "%s:%d %s" % (rel, line, kind)
-            bucket = own if rel.startswith(prefix) else other
+            bucket = own if hc.world_files.in_feature(rel, "quests/" + quest_dir) else other
             if cell not in bucket:
                 bucket.append(cell)
     found = own or other
     # op1 (Talk-to / the loc's first op) first: the press a step usually is.
     # Another quest's trigger on a shared loc (a plain `ladder`) is the last resort.
-    found.sort(key=lambda cell: (cell.startswith("quests/"), 0 if cell.split(" ")[-1][-1:] == "1" else 1))
+    found.sort(key=lambda cell: (hc.world_files.in_feature(cell.split(":")[0], "quests"),
+                                 0 if cell.split(" ")[-1][-1:] == "1" else 1))
     shown = found[:cap]
     if len(found) > cap:
         shown.append("+%d" % (len(found) - cap))
@@ -314,7 +315,7 @@ COLUMNS = ["leg", "n", "stage", "step", "kind", "target", "point", "text",
 
 
 LEGEND = ("  (leg.n s<stage> step kind target (x,y,z); npc:x = NpcID.X, loc:x = ObjectID.X, obj:x = ItemID.X, "
-          "x? = no content symbol; trig = OSRS-Content/osrs-content/server/scripts/<file>:<line>, op1 first, +N more; "
+          "x? = no content symbol; trig = OSRS-Content/osrs-content/<file>:<line>, op1 first, +N more; "
           "items = means the row above's)")
 
 

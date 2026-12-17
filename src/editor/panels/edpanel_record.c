@@ -1,6 +1,6 @@
 /*
- * The Record panel (module "record"): one loc / npc / obj config record
- * across every file that states it, every field editable. Opened from the
+ * The Record panel (module "record"): one loc / npc / obj config record, the
+ * one block that states it, every field editable. Opened from the
  * Catalog's "Edit record...", the Preview's Record chip, the Spawns panel and
  * a Problems row (Editor_Record_Open). Moved out of edpanel_catalog.c whole;
  * the Catalog registers it beside itself (Editor_Catalog_Register).
@@ -8,15 +8,14 @@
  * Workbench 6.6 (design section 9, "Records and triggers") made it the
  * record editor of the figure:
  *
- *   tabs        Cache block, one Server overlay tab per overlay file that
- *               states the record (named by its file), Triggers, Shell, Where
- *               used. A layer's tab lists the fields that layer states (the
- *               top layer's tab adds the register's fields nobody states,
- *               where Set puts them).
+ *   tabs        Fields (the record's block; the strip's tooltip names its
+ *               file), Triggers, Shell, Where used. Fields lists the fields
+ *               the block states, then the register's it does not, where Set
+ *               puts them.
  *   rows        typed from fields/<type>.ini (Editor_CfgRecordType): the
- *               field, the value this layer states, its source badge (cache,
- *               overlay, generated; "shadowed" where another layer wins);
- *               "!" marks an issue (an unknown key, an unknown param, a value
+ *               field, the value the block states, its badge ("stated", or
+ *               "register" for a field the block does not state);
+ *               "!" marks an issue (an unknown param, a value
  *               out of range), which is also a Problems row whose click comes
  *               back here; "*" a field changed since the record was opened
  *               or last clean.
@@ -32,17 +31,18 @@
  *               dropdown of its words; a name (and a param's name) a picker
  *               whose typing filters the catalog's records of the kind the
  *               field names; a param two columns, name and value; text a
- *               field. Set writes it (one undo step) where Write to says.
+ *               field. Set writes it (one undo step) into the record's
+ *               block; the line under it says which file a save writes.
  *               Field and Value are the highlighted row's or they are empty:
  *               a row the Find hides is no longer picked, and a key typed
  *               into Field by hand drops the highlight (R7).
  *   Triggers    the subject's triggers (the Triggers panel's rows), Open in
  *               editor, and Check (the editor server's job).
  *   Shell       a multiloc / multinpc's table and summary, read from the
- *               cache block; Shell editor... opens the builder on it.
+ *               block; Shell editor... opens the builder on it.
  *   Where used  the catalog's CATALOG_USES, a slice a frame: spawns,
  *               placements per square, triggers, scripts, interfaces, cs2,
- *               overlays, palettes and stamps that name it.
+ *               palettes and stamps that name it.
  *
  * Every edit is an Editor_Cmd through the authority (edp_apply); a refusal
  * says why in the status bar.
@@ -57,7 +57,9 @@
 #include "editor/editor_cfg.h"
 #include "editor/editor_npc.h"
 #include "editor/editor_host.h"
+#include "editor/editor_records.h"
 #include "editor/editor_script.h"
+#include "editor/editor_worldfile.h"
 #include "editor/map_editor_ghost.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_clipboard.h"
@@ -80,40 +82,36 @@ record_host(struct EditorUi* ui)
 
 /* ---- the Record panel: one config record, every field -----------------------------
  *
- * A loc / npc / obj record is not one block. Its fields are spread over the
- * cache half (configs/osrs243/all.<type>) and every server overlay that states the
- * record -- the generated layer (_explicit/configs/server_fields.generated.<type>)
- * and authored files (areas/<area>/configs/<file>.<type>) -- and the pack the
- * server reads merges them in a fixed order (editor_cfg.h, "a record across
- * its layers"). This panel opens one CFG document per layer (the overlay ones
- * as "<type>:<name>@<overlay>", block-scoped: the 10 MB generated file is
- * never loaded whole), resolves each field to the layer that wins it, and
- * lists every field of every layer plus every key of the field register
- * (fields/<type>.ini, as the TEXT document "fields:<type>.ini") the record
- * states nowhere.
+ * A loc / npc / obj record is one block, stated once, whole, by one file the
+ * world's lists name (editor_cfg.h, "a record"; edpanel_common.h
+ * EdpRecordFile). This panel opens its CFG document "<type>:<name>" (the
+ * host finds the file), and lists every field the block states plus every
+ * key of the field register (fields/<type>.ini, as the TEXT document
+ * "fields:<type>.ini") it does not. Two listed files stating the record is
+ * a content error the packer refuses: the record is not opened, and the
+ * status bar names both files.
  *
- *   select a row   its field and value fill the typed editor; the row says
- *                  which file holds it and how many beneath it are shadowed.
- *   Set field      writes the value into the file that holds the field (Write
- *                  to: "where it is stated"), or into the chosen layer -- an
- *                  "override in <overlay>" for a field a lower layer states,
- *                  or the place a field nobody states is added (the record's
- *                  top layer by default). One undo step ("edit record").
- *   Remove field   takes the statement out of an overlay file; a lower
- *                  layer's value (or the engine default) shows through. In
- *                  the cache block, which states every key, the value
- *                  becomes `default` instead (record_remove).
+ *   select a row   its field and value fill the typed editor; the hint says
+ *                  where it is stated.
+ *   Set field      writes the value into the record's block. One undo step
+ *                  ("edit record"). A save writes the record's file in place
+ *                  when it is in this world's place; a file in another
+ *                  world's place gives this world a new file of its own (the
+ *                  host's one save rule, editor_worldfile.h), and the line
+ *                  under Set field says which.
+ *   Remove field   a key's only line becomes `default` (the packer wants
+ *                  every key of the type stated, the server's too); one of
+ *                  several lines for a key goes (record_remove).
  *
- * Field names: `key`, `key#N` for the N-th statement of a key a layer
- * repeats, and `param:<name>` for a param (`param=<name>,<value>`), which the
- * merge treats per param name. The layers come from the server's catalog
- * (the record's sources); without one only configs/osrs243/all.<type> is edited.
+ * Field names: `key`, `key#N` for the N-th statement of a key the block
+ * repeats, and `param:<name>` for a param (`param=<name>,<value>`). The
+ * record's file comes from the server's catalog (the record's sources).
  */
 
 #define RECORD_LIST_ROWS 14
 #define RECORD_PICK_ROWS 5
 #define RECORD_PICKS_MAX 20
-#define RECORD_TABS_MAX (EDITOR_CFG_RECORD_LAYERS_MAX + 3)
+#define RECORD_TABS_MAX 4
 #define RECORD_KNOWN_MAX 32
 #define RECORD_USES_MAX 512
 #define RECORD_TRIGGERS_MAX 64
@@ -137,6 +135,18 @@ struct RecordPanel
     int input_find;
     int check_changed;
     int label_dirty;
+    /** The record's file changed outside the editor while it holds unsaved
+     *  edits here: what happened, Reload (the file's text, one undo step)
+     *  and Keep mine. Hidden otherwise. */
+    int label_outside;
+    int button_outside_reload;
+    int button_outside_keep;
+    /** ui->outside.serial and editor->reload_serial the rows were built
+     *  under: either moved, the record is read again from its documents. */
+    uint32_t outside_serial;
+    uint32_t reload_serial;
+    /** The document the banner is about ("" none). */
+    char outside_key[EDITOR_DOC_KEY_MAX];
     int list;
     int label_field;
     int input_field;
@@ -147,7 +157,8 @@ struct RecordPanel
     int check_value;
     int dropdown_value;
     int list_pick;
-    int dropdown_layer;
+    /** Where a save of the record writes (record_target_show). */
+    int label_target;
     int button_set;
     int button_remove;
     int row_hint;
@@ -178,15 +189,37 @@ struct RecordPanel
     uint32_t kind;
     char type[16];
     char name[EDITOR_CMD_NAME_MAX];
-    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
-    /** Each overlay's block header line in its file (the catalog's), 0 when
-     *  not known. */
-    int overlay_lines[EDITOR_CFG_RECORD_LAYERS_MAX];
-    int overlay_count;
-    /** On a world: the world's own file that states the record
-     *  ("thistle.obj" of configs/<world>/), where its client half is saved;
-     *  empty when the world has no copy yet (the save makes <name>.<type>). */
-    char world_file[64];
+    /** The one listed file that states the record, from the content root,
+     *  as the catalog answers (edp_record_file); "" when none states it yet
+     *  (a save puts a new record in the world's place). */
+    char file[EDITOR_DOC_KEY_MAX];
+    /** The block's header line in `file` (the catalog's), 0 when not known. */
+    int file_line;
+    /** On a world, `file` is in another world's place: a save gives this
+     *  world a new file of its own (edp_record_write_file). */
+    int elsewhere;
+    /** The catalog was still being read when the record opened (its server
+     *  is its own process and answered BUSY): the record's file is not
+     *  known yet. The Fields tab says so, Set and Remove are refused, and
+     *  the tick asks again every RECORD_CATALOG_RETRY_MS and reopens the
+     *  record once it can. */
+    int catalog_pending;
+    /** The record's or the register's document is still on its way (the
+     *  opens are not waited for): the tick reopens the record once they are in. */
+    int docs_pending;
+    uint32_t catalog_done;
+    uint32_t catalog_of;
+    int64_t retry_next_ms;
+    /** The record's block was in its document at some build since it was
+     *  opened: when the block then goes (Undo took back the copy that made
+     *  it) the record is gone and the panel leaves it (record_gone). */
+    int was_present;
+    /** Its document held unsaved edits at the last look, and the editor's
+     *  saved_serial then: a save of it lands as dirty -> clean with the
+     *  serial moved, and the file it went to is the record's file now
+     *  (record_saved). */
+    int was_dirty;
+    uint32_t saved_seen;
     struct Editor_CfgRecord record;
     /** The record when it was opened or last clean: "changed only". */
     struct Editor_CfgRecord base;
@@ -205,8 +238,6 @@ struct RecordPanel
     char tab_titles[RECORD_TABS_MAX][TORIRS_CHROME_LABEL_MAX];
     const char* tab_ptrs[RECORD_TABS_MAX];
     int tab_roles[RECORD_TABS_MAX];
-    /** A layer tab's layer, by its document key (layer indices move). */
-    char tab_layers[RECORD_TABS_MAX][EDITOR_DOC_KEY_MAX];
     int tab_count;
     int shown_tab;
 
@@ -222,11 +253,11 @@ struct RecordPanel
     int picked;
     char picked_name[EDITOR_CMD_NAME_MAX * 2];
     /** What the typed editor was loaded from (the picked row's value and
-     *  winning layer then): a row that changed under it -- an undo, another
-     *  window's edit -- is loaded again, so the boxes are never an older
-     *  state of the highlighted row. */
+     *  whether the block stated it then): a row that changed under it -- an
+     *  undo, another window's edit -- is loaded again, so the boxes are never
+     *  an older state of the highlighted row. */
     char loaded_value[EDITOR_CMD_VALUE_MAX];
-    int loaded_layer;
+    int loaded_stated;
     int changed_count;
     int needs_client;
 
@@ -239,18 +270,15 @@ struct RecordPanel
     char pick_dims[RECORD_PICKS_MAX][64];
     int pick_count;
     char pick_query[EDITOR_CMD_NAME_MAX];
+    /** 1 while the answer to pick_query is on its way: asked again. */
+    int pick_busy;
     uint32_t pick_kind;
     /** 1: the picker fills the param's name, 0: the value. */
     int pick_for_param;
 
-    char layer_labels[EDITOR_CFG_RECORD_LAYERS_MAX + 1][TORIRS_CHROME_LABEL_MAX];
-    const char* layer_options[EDITOR_CFG_RECORD_LAYERS_MAX + 1];
-    /** Write to's option i is layer layer_option_layer[i]: the generated
-     *  layers are never offered (docs/NPC_EDITOR_DESIGN.md 3.8, D8). */
-    int layer_option_layer[EDITOR_CFG_RECORD_LAYERS_MAX + 1];
-    int layer_option_count;
-    /** The tab strip's tooltip: every layer's full path. */
-    char tab_tip[TORIRS_CHROME_INPUT_MAX];
+    /** The tab strip's tooltip: the record's file (its name alone when the
+     *  path is past what a tooltip holds). */
+    char tab_tip[TORIRS_CHROME_LABEL_MAX];
 
     /* Triggers */
     struct Editor_ScriptRef triggers[RECORD_TRIGGERS_MAX];
@@ -272,6 +300,10 @@ struct RecordPanel
     int use_count;
     int uses_dropped;
     uint32_t uses_cursor;
+    /** The slice asked and not yet taken (0 none), and one a reset let go
+     *  of, released on the next step (the reset has no host). */
+    uint32_t uses_ticket;
+    uint32_t uses_ticket_dropped;
     int uses_searching;
     int uses_started;
     uint32_t uses_files_done;
@@ -288,12 +320,6 @@ static struct RecordPanel*
 record_self(struct EditorUi* ui)
 {
     return Editor_UiPanelSelf(ui, "record");
-}
-
-static const char*
-record_rank_name(int rank)
-{
-    return rank == 0 ? "cache" : rank == 1 ? "generated" : "overlay";
 }
 
 static const char*
@@ -316,66 +342,42 @@ record_kind_of(const char* name)
 
 /* ---- resolving ---------------------------------------------------------------------- */
 
-/** Every layer's document into `into`, resolved and typed. */
+/** The record's document into `into`, resolved and typed. */
 static void
 record_build(
     struct EditorUi* ui,
     struct RecordPanel* self,
     struct Editor_CfgRecord* into)
 {
+    struct Editor_DocHandle handle;
+    const char* text = "";
+    size_t length = 0;
+
     Editor_CfgRecordFree(into);
     Editor_CfgRecordInit(into, self->type, self->name);
-    for( int i = -1; i < self->overlay_count; i++ )
+    if( ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, into->doc_key, &handle) && handle.text
+        && handle.text->text )
     {
-        struct Editor_DocHandle handle;
-        char key[EDITOR_DOC_KEY_MAX];
-        const char* overlay = i < 0 ? NULL : self->overlays[i];
-        const char* text = "";
-        size_t length = 0;
-
-        if( !Editor_CfgOverlayKey(key, self->type, self->name, overlay) )
-            continue;
-        if( ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, key, &handle) && handle.text
-            && handle.text->text )
-        {
-            text = handle.text->text;
-            length = handle.text->length;
-        }
-        (void)Editor_CfgRecordAddLayer(into, overlay, text, length);
+        text = handle.text->text;
+        length = handle.text->length;
     }
+    Editor_CfgRecordSet(into, self->file, text, length);
     Editor_CfgRecordResolve(into, self->fields, self->field_count);
     (void)Editor_CfgRecordType(into, self->fields, self->field_count, self->known_ptrs, self->known_count);
 }
 
-/** 1 when a layer's document holds unsaved edits. */
+/** 1 when the record's document holds unsaved edits. */
 static int
 record_dirty(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
+    struct Editor_DocHandle handle;
+
     if( !ui->editor )
         return 0;
-    for( int l = 0; l < self->record.layer_count; l++ )
-    {
-        struct Editor_DocHandle handle;
-        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, self->record.layers[l].doc_key, &handle) && handle.text
-            && handle.text->dirty )
-            return 1;
-    }
-    return 0;
-}
-
-/** The overlay header line of layer `layer` (0 for the cache half). */
-static int
-record_layer_header_line(
-    const struct RecordPanel* self,
-    int layer)
-{
-    const char* label = self->record.layers[layer].label;
-    for( int i = 0; i < self->overlay_count; i++ )
-        if( strcmp(self->overlays[i], label) == 0 )
-            return self->overlay_lines[i];
-    return 0;
+    return Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, self->record.doc_key, &handle) && handle.text
+           && handle.text->dirty;
 }
 
 /** Each row with an issue as a Problems row (source "record"). */
@@ -396,28 +398,24 @@ record_report(
         if( row->issue == EDITOR_CFG_ISSUE_NONE )
             continue;
         Editor_CfgRecordRowName(row, field, sizeof(field));
-        if( row->layer >= 0 && self->record.layers[row->layer].rank > 0 )
+        if( row->stated && self->file[0] )
         {
-            int const at = Editor_CfgRecordLayerStates(&self->record, row->layer, r, NULL, 0);
-            int const header = record_layer_header_line(self, row->layer);
-            file = self->record.layers[row->layer].label;
-            line = header > 0 && at >= 0 ? header + at : 0;
+            int const at = Editor_CfgRecordStates(&self->record, r, NULL, 0);
+            file = self->file;
+            line = self->file_line > 0 && at >= 0 ? self->file_line + at : 0;
         }
-        if( row->issue == EDITOR_CFG_ISSUE_UNKNOWN_KEY || row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM )
+        if( row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM )
             snprintf(text, sizeof(text), "%s %s: %s (not in fields/%s.ini)", self->name, field,
                 Editor_CfgRowIssueText(row->issue), self->type);
         else
             snprintf(text, sizeof(text), "%s %s = %s: %s", self->name, field, row->value,
                 Editor_CfgRowIssueText(row->issue));
         Editor_Problems_ReportRecord(ui, "record", self->type, self->name, field, file, line,
-            row->issue == EDITOR_CFG_ISSUE_UNKNOWN_KEY || row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM
-                ? EDITOR_PROBLEM_WARNING
-                : EDITOR_PROBLEM_ERROR,
-            text);
+            row->issue == EDITOR_CFG_ISSUE_UNKNOWN_PARAM ? EDITOR_PROBLEM_WARNING : EDITOR_PROBLEM_ERROR, text);
     }
 }
 
-/** The tab strip for this record's layers. */
+/** The tab strip: Fields, Triggers, Shell, Where used. */
 static void
 record_tabs(
     struct EditorUi* ui,
@@ -425,59 +423,154 @@ record_tabs(
 {
     int n = 0;
 
-    size_t tip_at = 0;
-
-    /* Short titles, so a record over four layers still shows every tab
-     * (D7: "Server overlay server_fields.generate|Server overlay lumbridge."
-     * ran the strip's titles together); the full paths are the strip's
-     * tooltip. */
-    self->tab_tip[0] = '\0';
-    for( int l = 0; l < self->record.layer_count && n < RECORD_TABS_MAX - 3; l++ )
-    {
-        const struct Editor_CfgRecordLayer* layer = &self->record.layers[l];
-        int generated_layers = 0;
-        for( int k = 0; k < self->record.layer_count; k++ )
-            generated_layers += self->record.layers[k].rank == 1;
-        if( layer->rank == 0 )
-            snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "cache");
-        else if( layer->rank == 1 && generated_layers == 1 )
-            snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "generated");
-        else
-            snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "%s", record_basename(layer->label));
-        self->tab_roles[n] = layer->rank == 0 ? EDITOR_RECORD_TAB_CACHE : EDITOR_RECORD_TAB_OVERLAY;
-        snprintf(self->tab_layers[n], sizeof(self->tab_layers[n]), "%s", layer->doc_key);
-        /* The authored files' paths (a tooltip holds 63 bytes: the cache and
-         * generated tabs' are fixed and the row's source badge names them). */
-        if( layer->rank == 2 && tip_at < sizeof(self->tab_tip) )
-            tip_at += (size_t)snprintf(self->tab_tip + tip_at, sizeof(self->tab_tip) - tip_at, "%s%s",
-                tip_at ? "; " : "", layer->label);
-        n++;
-    }
-    if( tip_at >= TORIRS_CHROME_LABEL_MAX )
-        snprintf(self->tab_tip, sizeof(self->tab_tip), "one tab per file; Write to names each authored one");
+    if( self->catalog_pending )
+        snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "Fields (reading catalog %u%%)",
+            self->catalog_of ? (unsigned)((uint64_t)self->catalog_done * 100u / self->catalog_of) : 0u);
+    else
+        snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "Fields");
+    self->tab_roles[n++] = EDITOR_RECORD_TAB_FIELDS;
+    /* The record's file is the strip's tooltip: its path, or its name when
+     * the path is past the 63 bytes a tooltip holds. */
+    if( !self->file[0] )
+        snprintf(self->tab_tip, sizeof(self->tab_tip), "%s", "no listed file states this record yet");
+    else if( strlen(self->file) < sizeof(self->tab_tip) )
+        snprintf(self->tab_tip, sizeof(self->tab_tip), "%s", self->file);
+    else
+        snprintf(self->tab_tip, sizeof(self->tab_tip), "%.63s", record_basename(self->file));
     ToriRSChrome_SetTooltip(ui->chrome, self->tabs, self->tab_tip);
     snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "Triggers");
-    self->tab_roles[n] = EDITOR_RECORD_TAB_TRIGGERS;
-    self->tab_layers[n++][0] = '\0';
+    self->tab_roles[n++] = EDITOR_RECORD_TAB_TRIGGERS;
     snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "Shell");
-    self->tab_roles[n] = EDITOR_RECORD_TAB_SHELL;
-    self->tab_layers[n++][0] = '\0';
+    self->tab_roles[n++] = EDITOR_RECORD_TAB_SHELL;
     snprintf(self->tab_titles[n], sizeof(self->tab_titles[n]), "Where used");
-    self->tab_roles[n] = EDITOR_RECORD_TAB_USES;
-    self->tab_layers[n++][0] = '\0';
+    self->tab_roles[n++] = EDITOR_RECORD_TAB_USES;
+    assert(n <= RECORD_TABS_MAX);
     for( int i = 0; i < n; i++ )
         self->tab_ptrs[i] = self->tab_titles[i];
     self->tab_count = n;
     ToriRSChrome_TabsSetTitles(ui->chrome, self->tabs, self->tab_ptrs, n);
 }
 
-/** Re-read every layer's document and resolve the rows. */
+/**
+ * Under Set field: the file a save of the record writes. Its file, in place,
+ * when it is in this world's place; on a world whose lists name another
+ * world's file, this world's new file for it (made from it, and the world's
+ * list line names it after the save: the host's one save rule); a record no
+ * listed file states goes to the world's place.
+ */
+static void
+record_target_show(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    char target[EDITOR_DOC_KEY_MAX];
+    char line[TORIRS_CHROME_INPUT_MAX];
+    const char* world = Editor_AllocActiveWorld();
+
+    edp_record_write_file(self->file, self->elsewhere, target, sizeof(target));
+    if( self->catalog_pending )
+        snprintf(line, sizeof(line), "Saves to: not known until the editor server has read its catalog.");
+    else if( !self->file[0] )
+        snprintf(line, sizeof(line), "Saves to: a new file in %s's place (no listed file states %s yet).",
+            world ? world : "the world", self->name);
+    else if( strcmp(target, self->file) != 0 )
+        snprintf(line, sizeof(line), "Saves to: %s, %s's own new file made from %s.", target,
+            world ? world : "the world", record_basename(self->file));
+    else
+        snprintf(line, sizeof(line), "Saves to: %s.", target);
+    ToriRSChrome_SetText(ui->chrome, self->label_target, line);
+}
+
+/** 1 when the record's document is in the mirror, read whole. */
+static int
+record_doc_loaded(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    struct Editor_DocHandle handle;
+
+    return ui->editor && Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, self->record.doc_key, &handle)
+           && handle.text && handle.text->loaded;
+}
+
+/**
+ * The record's block left its document (Undo took back the Copy to new that
+ * made it, whether or not it was saved): the record is gone, so the panel
+ * leaves it -- no row, no Set field that would make a file for a record that
+ * no longer exists. Returns 1 when it left.
+ */
+static int
+record_gone(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    if( self->record.present )
+    {
+        self->was_present = 1;
+        return 0;
+    }
+    if( !self->was_present || !record_doc_loaded(ui, self) )
+        return 0;
+    self->open = 0;
+    self->was_present = 0;
+    (void)Editor_Problems_Clear(ui, "record");
+    ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
+    Editor_UiStatus(ui, "%s %s is gone (its block left %s): the Record panel closed it", self->type, self->name,
+        self->file[0] ? record_basename(self->file) : "its document");
+    Editor_UiLog(ui, "editor: record %s:%s gone: its block is in no document now (an undo took back what made it)",
+        self->type, self->name);
+    return 1;
+}
+
+/**
+ * A save of the record landed (its document went from unsaved to clean as the
+ * server said it saved documents): the file it went to is the record's file
+ * now. On a world whose lists named another world's file, that is the world's
+ * own new file (edp_record_write_file, the host's one save rule), at the same
+ * line (the whole file came with it); a record no listed file stated went to
+ * the world's place (EDITOR_WORLDFILE_RECORD; on the revision itself, the
+ * revision's). "Saves to" says so at once, not after the record is picked
+ * again.
+ */
+static void
+record_saved(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    char target[EDITOR_DOC_KEY_MAX];
+
+    if( !self->record.present )
+        return;
+    if( self->file[0] && self->elsewhere )
+    {
+        edp_record_write_file(self->file, self->elsewhere, target, sizeof(target));
+        snprintf(self->file, sizeof(self->file), "%s", target);
+        self->elsewhere = 0;
+    }
+    else if( !self->file[0] )
+    {
+        const char* world = Editor_AllocActiveWorld() ? Editor_AllocActiveWorld() : Editor_AllocTreeRev();
+
+        if( !world || !Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, self->name, self->type, target, sizeof(target)) )
+            return;
+        snprintf(self->file, sizeof(self->file), "%s", target);
+        self->file_line = 1;
+    }
+    else
+        return;
+    record_tabs(ui, self);
+    Editor_UiLog(ui, "editor: record %s:%s saved: its file is %s now", self->type, self->name, self->file);
+}
+
+/** Re-read the record's document and resolve the rows. */
 static void
 record_resolve(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
     record_build(ui, self, &self->record);
+    if( record_gone(ui, self) )
+        return;
     /* Clean again (a save, an undo back): what is now is the new "before". */
     if( !self->have_base || !record_dirty(ui, self) )
     {
@@ -500,48 +593,48 @@ record_resolve(
         }
     }
 
-    /* Write to: every layer but the generated ones -- their generator
-     *  rewrites them, so an edit there is lost on the next run (D8). */
-    self->layer_option_count = 0;
-    for( int l = 0; l < self->record.layer_count; l++ )
-    {
-        const struct Editor_CfgRecordLayer* layer = &self->record.layers[l];
-        int const o = self->layer_option_count;
-        if( layer->rank == 1 )
-            continue;
-        if( layer->rank == 0 && Editor_AllocActiveWorld() )
-        {
-            /* On a world the cache's block is saved as the world's own copy
-             * (Editor_HostDocPath): configs/<world>/<name>.<type>, or the
-             * world file that already states it (editor_host_local.c,
-             * world_cfg_resolve). */
-            if( self->world_file[0] )
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s (world's own)",
-                    Editor_AllocActiveWorld(), self->world_file);
-            else
-                snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "in %s/%.40s.%s (world copy)",
-                    Editor_AllocActiveWorld(), self->record.name, self->record.type);
-        }
-        else
-            snprintf(self->layer_labels[o], sizeof(self->layer_labels[o]), "%s %s (%s)",
-                layer->present ? "in" : "new block in", record_basename(layer->label),
-                layer->rank == 0 ? "cache" : layer->present ? "authored" : "authored, this file has no block yet");
-        self->layer_options[o] = self->layer_labels[o];
-        self->layer_option_layer[o] = l;
-        self->layer_option_count++;
-    }
-    ToriRSChrome_DropdownSetOptions(ui->chrome, self->dropdown_layer, self->layer_options, self->layer_option_count,
-        self->layer_option_count > 0 ? 0 : -1);
+    record_target_show(ui, self);
     {
         /* A label's text holds a whole sentence (and wraps at the panel's
          * width); 64 bytes cut this one at "...; 2 la" (R8's defect). */
         char line[TORIRS_CHROME_INPUT_MAX];
         int stated = 0;
         for( int r = 0; r < self->record.row_count; r++ )
-            stated += self->record.rows[r].layer >= 0;
-        snprintf(line, sizeof(line), "Record %s:%s: %d fields stated, %d more in fields/%s.ini; %d layer%s", self->type,
-            self->name, stated, self->record.row_count - stated, self->type, self->record.layer_count,
-            self->record.layer_count == 1 ? "" : "s");
+        {
+            char name[EDITOR_CMD_NAME_MAX * 2];
+            size_t stem;
+
+            if( self->record.rows[r].stated )
+            {
+                stated++;
+                continue;
+            }
+            /* A slot (`multinpc3`, `model2`) is stated when the block states
+             * its list key whole (`multinpc=...`, `patrol=empty`). */
+            Editor_CfgRecordRowName(&self->record.rows[r], name, sizeof(name));
+            stem = strlen(name);
+            while( stem > 0 && name[stem - 1] >= '0' && name[stem - 1] <= '9' )
+                stem--;
+            if( stem == 0 || stem == strlen(name) )
+                continue;
+            name[stem] = '\0';
+            for( int k = 0; k < self->record.row_count; k++ )
+            {
+                char other[EDITOR_CMD_NAME_MAX * 2];
+
+                if( !self->record.rows[k].stated )
+                    continue;
+                Editor_CfgRecordRowName(&self->record.rows[k], other, sizeof(other));
+                if( strcmp(other, name) == 0 )
+                {
+                    stated++;
+                    break;
+                }
+            }
+        }
+        snprintf(line, sizeof(line), "Record %s:%s in %s: %d fields stated, %d more in fields/%s.ini", self->type,
+            self->name, self->file[0] ? record_basename(self->file) : "no listed file yet", stated,
+            self->record.row_count - stated, self->type);
         ToriRSChrome_SetText(ui->chrome, self->row_title, line);
     }
     self->changed_count = Editor_CfgRecordRemovedSince(&self->record, &self->base);
@@ -569,28 +662,36 @@ record_fresh(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
+    if( ui->editor )
+    {
+        int const dirty = record_dirty(ui, self);
+
+        if( self->was_dirty && !dirty && self->saved_seen != ui->editor->saved_serial )
+        {
+            record_saved(ui, self);
+            self->built = 0;
+        }
+        self->was_dirty = dirty;
+        self->saved_seen = ui->editor->saved_serial;
+    }
     if( !self->built || (ui->editor && self->built_seq != ui->editor->last_cmd_seq) )
         record_resolve(ui, self);
 }
 
 /* ---- the tab's rows ------------------------------------------------------------------ */
 
-/** The tab showing, and (for a layer tab) its layer in the record now. */
+/** The role of the tab showing (enum Editor_RecordTab). */
 static int
 record_tab_role(
     struct EditorUi* ui,
-    struct RecordPanel* self,
-    int* out_layer)
+    struct RecordPanel* self)
 {
     int tab = ToriRSChrome_PanelActiveTab(ui->chrome, self->panel);
 
     if( tab < 0 || tab >= self->tab_count )
         tab = 0;
-    *out_layer = -1;
     if( self->tab_count == 0 )
-        return EDITOR_RECORD_TAB_CACHE;
-    if( self->tab_roles[tab] == EDITOR_RECORD_TAB_CACHE || self->tab_roles[tab] == EDITOR_RECORD_TAB_OVERLAY )
-        *out_layer = Editor_CfgRecordFindLayer(&self->record, self->tab_layers[tab]);
+        return EDITOR_RECORD_TAB_FIELDS;
     return self->tab_roles[tab];
 }
 
@@ -623,10 +724,11 @@ record_editor_clear(
     self->picked = -1;
     self->picked_name[0] = '\0';
     self->loaded_value[0] = '\0';
-    self->loaded_layer = -1;
+    self->loaded_stated = 0;
     self->editor_kind = EDITOR_CFG_FIELD_TEXT;
     self->pick_count = 0;
     self->pick_query[0] = '\0';
+    self->pick_busy = 0;
     ToriRSChrome_VListSetSelected(ui->chrome, self->list, -1);
     ToriRSChrome_VListSetCount(ui->chrome, self->list_pick, 0);
     ToriRSChrome_SetText(ui->chrome, self->input_field, "");
@@ -642,11 +744,9 @@ record_visible_build(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
-    int layer;
-    int const role = record_tab_role(ui, self, &layer);
+    int const role = record_tab_role(ui, self);
     const char* find = ToriRSChrome_Text(ui->chrome, self->input_find);
     int const changed_only = ToriRSChrome_Checked(ui->chrome, self->check_changed);
-    int const add_layer = Editor_CfgRecordWriteLayerFor(&self->record, -1);
     int const tab = ToriRSChrome_PanelActiveTab(ui->chrome, self->panel);
 
     /* Another tab: its own rows from the top, nothing picked -- the pick
@@ -665,17 +765,15 @@ record_visible_build(
     int const find_typed = self->visible_valid && self->visible_tab == tab && find[0]
                            && strcmp(self->visible_find, find) != 0;
     self->visible_count = 0;
-    if( (role == EDITOR_RECORD_TAB_CACHE || role == EDITOR_RECORD_TAB_OVERLAY) && layer >= 0 )
+    if( role == EDITOR_RECORD_TAB_FIELDS )
     {
-        /* The rows this layer states first, in the record's order; then,
-         * on the tab of the layer an edit would be written to, the
-         * register's fields nobody states (the add rows), below a rule. */
+        /* The rows the block states first, in the record's order; then the
+         * register's fields it does not state (the add rows). */
         for( int pass = 0; pass < 2; pass++ )
             for( int r = 0; r < self->record.row_count && self->visible_count < RECORD_ROWS_SHOWN; r++ )
             {
-                const struct Editor_CfgRecordRow* row = &self->record.rows[r];
-                int const stated = Editor_CfgRecordLayerStates(&self->record, layer, r, NULL, 0) >= 0;
-                if( pass == 0 ? !stated : (stated || !(row->layer < 0 && layer == add_layer)) )
+                int const stated = self->record.rows[r].stated;
+                if( pass == 0 ? !stated : stated )
                     continue;
                 if( !Editor_CfgRecordRowMatches(&self->record, r, find) )
                     continue;
@@ -731,7 +829,7 @@ record_visible_build(
     /* Still picked, but the row is not what the editor was loaded from (an
      * undo, a Set, another window's edit): load it again. */
     if( strcmp(self->record.rows[self->picked].value, self->loaded_value) != 0
-        || self->record.rows[self->picked].layer != self->loaded_layer )
+        || self->record.rows[self->picked].stated != self->loaded_stated )
         record_select_row(ui, self, self->picked);
 }
 
@@ -757,27 +855,16 @@ record_row_cells(
 {
     const struct Editor_CfgRecordRow* row = &self->record.rows[index];
     char name[EDITOR_CMD_NAME_MAX * 2];
-    char value[EDITOR_CMD_VALUE_MAX];
     char dim[EDITOR_CMD_VALUE_MAX + 96];
     const char* badge;
-    int layer;
     int const changed = Editor_CfgRecordRowChanged(&self->record, index, &self->base);
 
-    (void)record_tab_role(ui, self, &layer);
+    (void)ui;
     Editor_CfgRecordRowName(row, name, sizeof(name));
-    if( layer >= 0 && Editor_CfgRecordLayerStates(&self->record, layer, index, value, sizeof(value)) >= 0 )
+    if( row->stated )
     {
-        if( row->layer == layer )
-        {
-            badge = record_rank_name(self->record.layers[layer].rank);
-            snprintf(dim, sizeof(dim), "%s", value);
-        }
-        else
-        {
-            badge = "shadowed";
-            snprintf(dim, sizeof(dim), "%s  (%s wins: %s)", value, record_basename(self->record.layers[row->layer].label),
-                row->value);
-        }
+        badge = "stated";
+        snprintf(dim, sizeof(dim), "%s", row->value);
     }
     else
     {
@@ -803,9 +890,8 @@ record_layout(
     struct EditorUi* ui,
     struct RecordPanel* self)
 {
-    int layer;
-    int const role = record_tab_role(ui, self, &layer);
-    int const fields = role == EDITOR_RECORD_TAB_CACHE || role == EDITOR_RECORD_TAB_OVERLAY;
+    int const role = record_tab_role(ui, self);
+    int const fields = role == EDITOR_RECORD_TAB_FIELDS;
     int const kind = self->editor_kind;
     int const value_kind = self->picked >= 0 ? self->record.rows[self->picked].value_kind : EDITOR_CFG_FIELD_TEXT;
     int const vk = kind == EDITOR_CFG_FIELD_PARAM ? value_kind : kind;
@@ -826,7 +912,7 @@ record_layout(
     ToriRSChrome_SetHidden(chrome, self->dropdown_value, !fields || vk != EDITOR_CFG_FIELD_ENUM);
     ToriRSChrome_SetHidden(chrome, self->list_pick,
         !fields || (vk != EDITOR_CFG_FIELD_NAME && kind != EDITOR_CFG_FIELD_PARAM));
-    ToriRSChrome_SetHidden(chrome, self->dropdown_layer, !fields);
+    ToriRSChrome_SetHidden(chrome, self->label_target, !fields);
     ToriRSChrome_SetHidden(chrome, self->button_set, !fields);
     ToriRSChrome_SetHidden(chrome, self->button_remove, !fields);
     ToriRSChrome_SetHidden(chrome, self->row_hint, !fields);
@@ -862,10 +948,14 @@ record_pick_query(
     snprintf(self->pick_query, sizeof(self->pick_query), "%s", text);
     self->pick_kind = kind;
     self->pick_count = 0;
+    self->pick_busy = 0;
     if( host && kind < TORIRSMAPED_CATALOG_KIND_COUNT )
     {
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(host, kind, text, 0, 0, RECORD_PICKS_MAX, &page) == EDITOR_HOST_OK )
+        status = Editor_HostMapEdCatalogQueryCached(host, kind, text, 0, 0, RECORD_PICKS_MAX, &page);
+        self->pick_busy = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK )
             for( int i = 0; i < page.row_count && self->pick_count < RECORD_PICKS_MAX; i++ )
             {
                 if( strlen(page.rows[i].name) >= sizeof(self->picks[0]) )
@@ -914,8 +1004,8 @@ record_number_tips(
  * R8 (2026-11-09): it was built in a label's 64 bytes and read "...the
  * client reads it: a chang". It is a paragraph now -- it wraps at the
  * panel's width -- and it is composed to fit a label's text whole: a long
- * overlay path gives way to its file name, and that to a sentence with no
- * name in it, before anything is cut.
+ * path gives way to its file name, and that to a sentence with no name in
+ * it, before anything is cut.
  */
 static void
 record_hint_row(
@@ -925,34 +1015,28 @@ record_hint_row(
     const char* name)
 {
     const struct Editor_CfgRecordRow* row = &self->record.rows[r];
-    int const target = Editor_CfgRecordWriteLayerFor(&self->record, -1);
     const char* client = row->client_side ? " The client reads it: RUN builds a client pack." : "";
-    /* The cache block states every key, so it has no line to take out. */
-    const char* cache =
-        row->layer >= 0 && self->record.layers[row->layer].rank == 0 ? " Remove field writes default there." : "";
+    /* The packer wants every key of the type stated: Remove spells "not
+     * set" as `default` when it is the key's only line (record_remove). */
+    const char* spelled = row->stated ? " Remove field writes default there." : "";
     char hint[TORIRS_CHROME_INPUT_MAX];
     int written = -1;
 
     for( int pass = 0; pass < 2 && (written < 0 || (size_t)written >= sizeof(hint)); pass++ )
     {
-        const char* stated = row->layer >= 0 ? self->record.layers[row->layer].label : "";
-        const char* adds = target >= 0 ? self->record.layers[target].label : "an authored overlay (none is open)";
+        const char* file = self->file[0] ? self->file : "the record's block";
         if( pass == 1 )
-        {
-            stated = record_basename(stated);
-            adds = record_basename(adds);
-        }
-        if( row->layer >= 0 )
-            written = snprintf(hint, sizeof(hint), "%s is stated in %s%s%s%s.%s%s", name, stated,
-                row->shadowed ? ", over a lower layer" : "", row->issue ? "; " : "", Editor_CfgRowIssueText(row->issue),
-                client, cache);
+            file = record_basename(file);
+        if( row->stated )
+            written = snprintf(hint, sizeof(hint), "%s is stated in %s%s%s.%s%s", name, file, row->issue ? "; " : "",
+                Editor_CfgRowIssueText(row->issue), client, spelled);
         else
-            written = snprintf(hint, sizeof(hint), "%s is stated nowhere; Set field adds it to %s.%s", name, adds, client);
+            written = snprintf(hint, sizeof(hint), "%s is not stated; Set field adds it to the record's block.%s", name,
+                client);
     }
     if( written < 0 || (size_t)written >= sizeof(hint) )
         snprintf(hint, sizeof(hint), "%s%s%s",
-            row->layer >= 0 ? "Stated in the file its source column names." : "Stated nowhere; Set field adds it.", client,
-            cache);
+            row->stated ? "Stated in the record's block." : "Not stated; Set field adds it.", client, spelled);
     ToriRSChrome_SetText(ui->chrome, self->row_hint, hint);
 }
 
@@ -968,7 +1052,6 @@ record_select_row(
     const struct Editor_CfgRegisterField* field;
     char name[EDITOR_CMD_NAME_MAX * 2];
     char head[TORIRS_CHROME_INPUT_MAX];
-    int layer;
 
     if( r < 0 || r >= self->record.row_count )
         return;
@@ -978,7 +1061,7 @@ record_select_row(
     Editor_CfgRecordRowName(row, name, sizeof(name));
     snprintf(self->picked_name, sizeof(self->picked_name), "%s", name);
     snprintf(self->loaded_value, sizeof(self->loaded_value), "%s", row->value);
-    self->loaded_layer = row->layer;
+    self->loaded_stated = row->stated;
     self->editor_kind = row->kind;
     ToriRSChrome_SetText(ui->chrome, self->input_field, name);
     ToriRSChrome_SetText(ui->chrome, self->input_value, row->value);
@@ -1015,25 +1098,12 @@ record_select_row(
                 record_pick_query(ui, self, record_kind_of(field ? Editor_CfgRegisterRefType(field) : ""), row->value);
         }
     }
-    (void)record_tab_role(ui, self, &layer);
-    /* Write to: a client-side field stated by the cache block is edited
-     * there; anything else goes to the highest AUTHORED layer that states
-     * it, else the authored layer holding the record (3.8) -- never the
-     * generated file the tab may be showing (D8). */
-    {
-        int target = Editor_CfgRecordWriteLayerFor(&self->record, r);
-        if( row->client_side && row->layer >= 0 && self->record.layers[row->layer].rank == 0 )
-            target = row->layer;
-        else if( layer >= 0 && self->record.layers[layer].rank != 1
-                 && Editor_CfgRecordLayerStates(&self->record, layer, r, NULL, 0) >= 0 )
-            target = layer;
-        for( int o = 0; o < self->layer_option_count; o++ )
-            if( self->layer_option_layer[o] == target )
-                ToriRSChrome_DropdownSetSelected(ui->chrome, self->dropdown_layer, o);
-    }
     snprintf(head, sizeof(head), "%s   %s%s%s", name,
         Editor_CfgFieldKindName(row->kind == EDITOR_CFG_FIELD_PARAM ? row->value_kind : row->kind),
-        row->kind == EDITOR_CFG_FIELD_PARAM ? " param" : "", field ? "" : "   (not in the register)");
+        row->kind != EDITOR_CFG_FIELD_PARAM ? ""
+        : strcmp(row->key, "server_param") == 0 ? " param, server only (not in the client)"
+                                                : " param (client and server)",
+        field || strcmp(row->key, "server_param") == 0 ? "" : "   (not in the register)");
     ToriRSChrome_SetText(ui->chrome, self->label_field, head);
     record_hint_row(ui, self, r, name);
     record_layout(ui, self);
@@ -1064,6 +1134,15 @@ record_parse_field(
         snprintf(sub, EDITOR_CMD_NAME_MAX, "%s", text + 6);
         return 1;
     }
+    /* The server's own param (docs/ORGANIZE.md, "The server's own params"). */
+    if( strncmp(text, "server_param:", 13) == 0 )
+    {
+        if( !text[13] )
+            return 0;
+        snprintf(key, EDITOR_CMD_NAME_MAX, "server_param");
+        snprintf(sub, EDITOR_CMD_NAME_MAX, "%s", text + 13);
+        return 1;
+    }
     hash = strchr(text, '#');
     if( hash )
     {
@@ -1079,6 +1158,48 @@ record_parse_field(
     return 1;
 }
 
+/* The kind a param NEW to this record is written as (the owner's rule: every
+ * `param=` line is in the world's client cache; docs/ORGANIZE.md, "The
+ * server's own params"). Returns 1 with `why` set when it can only be
+ * `server_param`, 0 when it is `param`, -1 (said) while the catalog's answer
+ * is still on its way. On a labelled revision (Jagex's cache) a record's
+ * `param` lines are exactly the params its cache states, so a param it does
+ * not state yet is the server's; elsewhere a param no client cache holds (one
+ * of ours: no id, or one in the server's band) is. */
+static int
+record_param_server_only(
+    struct EditorUi* ui,
+    struct RecordPanel* self,
+    const char* name,
+    const char** why)
+{
+    struct EditorHost* host = record_host(ui);
+    const struct EditorHost_CatalogPage* page = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+
+    *why = NULL;
+    if( !Editor_AllocActiveWorld() && Editor_AllocIsLabelledRevision(Editor_AllocPackRevconfigLabel()) )
+    {
+        *why = "Jagex's cache does not state it on this record";
+        return 1;
+    }
+    if( !host )
+        return 0;
+    if( !Editor_HostMapEdAskQuery(host, TORIRSMAPED_CATALOG_PARAM, name, TORIRSMAPED_CATALOG_EXACT, 0, 1, &status,
+            &page) )
+    {
+        Editor_UiStatus(ui, "Set: asking the catalog whether param %s is the server's; press Set again", name);
+        return -1;
+    }
+    if( status == EDITOR_HOST_OK && page && page->row_count > 0
+        && (page->rows[0].id < 0 || page->rows[0].id >= 0x01000000) )
+    {
+        *why = "server only (no client cache holds it)";
+        return 1;
+    }
+    return 0;
+}
+
 static int
 record_set(
     struct EditorUi* ui,
@@ -1086,16 +1207,24 @@ record_set(
     const char* key,
     const char* sub,
     int occurrence,
-    const char* value,
-    int layer)
+    const char* value)
 {
     struct Editor_Cmd commands[2];
     int count;
 
     if( !self->open )
+    {
+        Editor_UiStatus(ui, "%s refused: no record is open in the Record panel", value[0] ? "Set" : "Remove");
         return -1;
+    }
     record_fresh(ui, self);
-    count = Editor_CfgRecordFieldCommands(&self->record, key, sub, occurrence, value, layer, commands, 2);
+    if( !self->open )
+    {
+        Editor_UiStatus(ui, "%s refused: %s %s is gone, so there is no record to write it to", value[0] ? "Set" : "Remove",
+            self->type, self->name);
+        return -1;
+    }
+    count = Editor_CfgRecordFieldCommands(&self->record, key, sub, occurrence, value, commands, 2);
     if( count < 0 )
     {
         Editor_UiStatus(ui, "%s refused: %s%s%s cannot be written that way (a key or value the config grammar refuses)",
@@ -1222,14 +1351,16 @@ record_family_others(
 }
 
 /**
- * Remove field, in layer `layer`.
+ * Remove field: out of the record's block.
  *
- * On a server overlay the statement goes, and a lower layer's value (or the
- * engine default) shows through. The CACHE block is another matter (R10,
- * 2026-11-09): cachepack refuses a client record that does not state every
- * key of its type -- "no `op2` line -- every key is stated, `op2=default`
- * when the record does not set it" -- so taking the line out failed RUN.
- * There Remove writes what "not set" is spelled as:
+ * The record's file states it whole, and "whole" is cachepack's rule: every
+ * block states every key of its type, the client's and the server's alike
+ * (`server_keys = stated`, the default) -- "no `respawnrate` line -- every
+ * key is stated, `respawnrate=default` when the record does not set it". A
+ * block with the line taken out fails the pack, for a server key as for a
+ * client key (2026-12-16: giantspider1 without `respawnrate`, and without
+ * `op1`, each refused by `cachepack pack --server-only`), so Remove writes
+ * what "not set" is spelled as:
  *
  *   the key's only line      its value becomes `default`; for a param the
  *                            whole line does (`param=default`: the marker
@@ -1250,10 +1381,8 @@ record_remove(
     struct RecordPanel* self,
     const char* key,
     const char* sub,
-    int occurrence,
-    int layer)
+    int occurrence)
 {
-    const struct Editor_CfgRecordLayer* target;
     struct Editor_Cmd commands[2];
     char field[EDITOR_CMD_NAME_MAX * 2 + 8];
     char file[EDITOR_DOC_KEY_MAX];
@@ -1262,29 +1391,16 @@ record_remove(
     int count;
 
     record_fresh(ui, self);
-    if( layer < 0 || layer >= self->record.layer_count )
+    if( !self->open )
     {
-        Editor_UiStatus(ui, "Remove refused: choose the file to take it out of (Write to)");
+        Editor_UiStatus(ui, "Remove refused: %s %s is gone, so there is nothing to take out", self->type, self->name);
         return 0;
     }
-    target = &self->record.layers[layer];
     snprintf(field, sizeof(field), "%s%s%s", key, sub[0] ? ":" : "", sub);
     /* The file's name is copied: an edit below resolves the record again,
      * and the sentence that follows is said after it. */
-    snprintf(file, sizeof(file), "%s", record_basename(target->label));
+    snprintf(file, sizeof(file), "%s", self->file[0] ? record_basename(self->file) : "the record's block");
 
-    if( target->rank != 0 )
-    {
-        count = record_set(ui, self, key, sub, occurrence, "", layer);
-        if( count > 0 )
-            Editor_UiStatus(ui, "Removed %s from %s: a lower layer's value, or the default, shows through. Unsaved.", field,
-                file);
-        else if( count == 0 )
-            Editor_UiStatus(ui, "Remove: %s does not state %s, so there is nothing to take out", file, field);
-        return count > 0;
-    }
-
-    /* The cache block. */
     if( strcmp(key, "param") == 0 && !sub[0] )
     {
         Editor_UiStatus(ui, "Remove refused: param=default already says this record sets no params");
@@ -1292,27 +1408,27 @@ record_remove(
     }
     /* Only a statement the block makes: Remove never adds a line. */
     row = Editor_CfgRecordFindRow(&self->record, key, sub, occurrence);
-    if( !target->present || row < 0 || Editor_CfgRecordLayerStates(&self->record, layer, row, NULL, 0) < 0 )
+    if( !self->record.present || row < 0 || Editor_CfgRecordStates(&self->record, row, NULL, 0) < 0 )
     {
         Editor_UiStatus(ui, "Remove: %s does not state %s, so there is nothing to take out", file, field);
         return 0;
     }
     stem = record_indexed_stem(self->type, key);
-    if( Editor_CfgBlockFieldCount(&target->block, key) > 1
-        || (stem && record_family_others(&target->block, stem, key) > 0) )
+    if( Editor_CfgBlockFieldCount(&self->record.block, key) > 1
+        || (stem && record_family_others(&self->record.block, stem, key) > 0) )
     {
-        /* Other lines keep the key stated: the line itself goes, as on an
-         * overlay. `stem` is a static string and `key` the caller's, so
-         * both outlive the resolve inside record_set. */
-        count = record_set(ui, self, key, sub, occurrence, "", layer);
+        /* Other lines keep the key stated: the line itself goes. `stem` is
+         * a static string and `key` the caller's, so both outlive the
+         * resolve inside record_set. */
+        count = record_set(ui, self, key, sub, occurrence, "");
         if( count > 0 )
             Editor_UiStatus(ui, "Removed that %s line from %s: its other %s lines keep the key stated. Unsaved.", field, file,
                 stem ? stem : key);
         return count > 0;
     }
 
-    /* The key's only line: `default`, the cache's spelling of "not set". */
-    count = Editor_CfgRecordFieldCommands(&self->record, key, sub, occurrence, "default", layer, commands, 2);
+    /* The key's only line: `default`, the packer's spelling of "not set". */
+    count = Editor_CfgRecordFieldCommands(&self->record, key, sub, occurrence, "default", commands, 2);
     if( count < 0 )
     {
         Editor_UiStatus(ui, "Remove refused: %s cannot be written as default in %s", field, file);
@@ -1320,7 +1436,8 @@ record_remove(
     }
     if( count == 0 )
     {
-        Editor_UiStatus(ui, "Remove: %s is already default in %s (a cache block states every key)", field, file);
+        Editor_UiStatus(ui, "Remove: %s is already default in %s (a record's block states every key of its type)",
+            field, file);
         return 0;
     }
     /* A param's marker is the whole value: `param=default`, never
@@ -1337,7 +1454,8 @@ record_remove(
     record_resolve(ui, self);
     Editor_UiLog(ui, "editor: %s %s: %s set to default in %s (unsaved; Save writes it, RUN builds it)", self->type,
         self->name, field, commands[count - 1].doc_key);
-    Editor_UiStatus(ui, "%s is now default in %s: a cache block states every key, so Remove writes %s=default. Unsaved.",
+    Editor_UiStatus(ui, "%s is now default in %s: a record's block states every key of its type, so Remove "
+                        "writes %s=default. Unsaved.",
         field, file, key);
     return 1;
 }
@@ -1353,7 +1471,6 @@ record_set_from_editor(
     char sub[EDITOR_CMD_NAME_MAX];
     char value[EDITOR_CMD_VALUE_MAX];
     int occurrence;
-    int const choice = ToriRSChrome_DropdownSelected(ui->chrome, self->dropdown_layer);
     const struct Editor_CfgRegisterField* field = NULL;
     int vk = EDITOR_CFG_FIELD_TEXT;
     const char* typed = ToriRSChrome_Text(ui->chrome, self->input_field);
@@ -1368,10 +1485,10 @@ record_set_from_editor(
     }
     if( !record_parse_field(typed, key, sub, &occurrence) )
     {
-        Editor_UiStatus(ui, "%s refused: Field is `key`, `key#N` or `param:<name>`", verb);
+        Editor_UiStatus(ui, "%s refused: Field is `key`, `key#N`, `param:<name>` or `server_param:<name>`", verb);
         return 0;
     }
-    if( self->editor_kind == EDITOR_CFG_FIELD_PARAM && strcmp(key, "param") == 0 )
+    if( self->editor_kind == EDITOR_CFG_FIELD_PARAM && (strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0) )
     {
         /* The two-column row: the name column names the param. */
         const char* param = ToriRSChrome_Text(ui->chrome, self->input_param);
@@ -1414,15 +1531,28 @@ record_set_from_editor(
             }
         }
     }
-    if( choice < 0 || choice >= self->layer_option_count )
-    {
-        Editor_UiStatus(ui, "%s refused: this record has no authored overlay to write to", verb);
-        return 0;
-    }
     if( remove )
-        return record_remove(ui, self, key, sub, occurrence, self->layer_option_layer[choice]);
+        return record_remove(ui, self, key, sub, occurrence);
+    /* A param new to the record (no `param` line states it: the register's
+     * unstated rows do not count): its kind follows from the param. */
+    const char* server_why = NULL;
+    int const param_row = Editor_CfgRecordFindRow(&self->record, "param", sub, 0);
+    int const server_row = Editor_CfgRecordFindRow(&self->record, "server_param", sub, 0);
+    if( strcmp(key, "param") == 0 && sub[0] && (param_row < 0 || !self->record.rows[param_row].stated) )
     {
-        int const applied = record_set(ui, self, key, sub, occurrence, value, self->layer_option_layer[choice]);
+        int const server = server_row >= 0 && self->record.rows[server_row].stated
+                               ? 1
+                               : record_param_server_only(ui, self, sub, &server_why);
+        if( server < 0 )
+            return 0;
+        if( server )
+            snprintf(key, sizeof(key), "server_param");
+    }
+    {
+        int const applied = record_set(ui, self, key, sub, occurrence, value);
+        if( applied > 0 && server_why )
+            Editor_UiStatus(ui, "Set %s %s: param %s is %s: written as server_param (the server's alone)",
+                self->type, self->name, sub, server_why);
         /* A key typed by hand is a row now: it becomes the pick, so the
          * list highlights what was just written (when this tab lists it). */
         if( applied > 0 && self->picked < 0 )
@@ -1499,12 +1629,11 @@ record_find_in_world(
 }
 
 /**
- * Show in Explorer / Finder: the file the tab in front is about. A layer's
- * tab shows that layer's file (configs/osrs243/all.<type>, or the overlay under
- * server/scripts); Triggers the picked trigger's script, else the folder the
- * record's own script goes in (edited/<name>/scripts); Where used the picked
- * use's file. Anything else: the file an edit of this record is written to.
- * The Triggers panel does the showing: it holds the content root.
+ * Show in Explorer / Finder: the file the tab in front is about. Fields
+ * shows the record's file; Triggers the picked trigger's script, else the
+ * folder the record's own script goes in (EDITOR_WORLDFILE_EDITED); Where
+ * used the picked use's file. Anything else: the record's file. The Triggers
+ * panel does the showing: it holds the content root.
  */
 static void
 record_reveal(
@@ -1512,8 +1641,7 @@ record_reveal(
     struct RecordPanel* self)
 {
     char path[EDITOR_DOC_KEY_MAX + 320];
-    int layer;
-    int const role = record_tab_role(ui, self, &layer);
+    int const role = record_tab_role(ui, self);
 
     if( !Editor_UiPanelSelf(ui, "triggers") )
     {
@@ -1525,10 +1653,17 @@ record_reveal(
     if( role == EDITOR_RECORD_TAB_TRIGGERS )
     {
         int const v = ToriRSChrome_VListSelected(ui->chrome, self->list_triggers);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         if( v >= 0 && v < self->trigger_shown_count )
-            snprintf(path, sizeof(path), "server/scripts/%s", self->triggers[self->trigger_shown[v]].rel);
-        else
-            snprintf(path, sizeof(path), "server/scripts/edited/%s/scripts", self->name);
+            snprintf(path, sizeof(path), "%s", self->triggers[self->trigger_shown[v]].rel);
+        else if( Editor_HostServerRoot(NULL, root, sizeof(root)) && self->name[0]
+                 && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->name, "rs2", path, sizeof(path)) )
+        {
+            /* The folder the record's own script goes in. */
+            char* const slash = strrchr(path, '/');
+            assert(slash);
+            *slash = '\0';
+        }
     }
     else if( role == EDITOR_RECORD_TAB_USES )
     {
@@ -1538,19 +1673,19 @@ record_reveal(
     }
     if( !path[0] )
     {
-        if( layer < 0 )
-            layer = Editor_CfgRecordWriteLayerFor(&self->record, -1);
-        if( layer < 0 && self->record.layer_count > 0 )
-            layer = 0;
-        if( layer < 0 )
+        if( !self->open )
         {
             Editor_UiStatus(ui, "%s refused: open a record first", EDITOR_REVEAL_CAPTION);
             return;
         }
-        /* The cache half's label is its path from the content root; an
-         * overlay's is its path under server/scripts. */
-        snprintf(path, sizeof(path), "%s%s", self->record.layers[layer].rank == 0 ? "" : "server/scripts/",
-            self->record.layers[layer].label);
+        if( !self->file[0] )
+        {
+            Editor_UiStatus(ui, "%s refused: no listed file states %s:%s yet (a save makes one)", EDITOR_REVEAL_CAPTION,
+                self->type, self->name);
+            return;
+        }
+        /* The record's file, from the content root. */
+        snprintf(path, sizeof(path), "%s", self->file);
     }
     (void)Editor_Triggers_Reveal(ui, path);
 }
@@ -1676,14 +1811,11 @@ record_shell_fill(
 {
     /* The whole sentence: 64 bytes cut "...Shell editor... makes it one". */
     char line[TORIRS_CHROME_INPUT_MAX];
-    /* Layers run in merge order: the cache half, when there is one, first. */
-    int const cache = self->record.layer_count > 0 && self->record.layers[0].rank == 0 ? 0 : -1;
-
     self->is_shell = 0;
-    if( (self->kind == TORIRSMAPED_CATALOG_LOC || self->kind == TORIRSMAPED_CATALOG_NPC) && cache >= 0 )
+    if( (self->kind == TORIRSMAPED_CATALOG_LOC || self->kind == TORIRSMAPED_CATALOG_NPC) && self->record.present )
         self->is_shell = Builder_ShellParse(self->shell,
             self->kind == TORIRSMAPED_CATALOG_LOC ? BUILDER_SUBJECT_LOC : BUILDER_SUBJECT_NPC,
-            self->record.layers[cache].block.text, self->record.layers[cache].block.length);
+            self->record.block.text, self->record.block.length);
     if( !self->is_shell )
     {
         snprintf(line, sizeof(line), "%s:%s is not a shell (no multivar / multiloc); Shell editor... makes it one",
@@ -1709,6 +1841,9 @@ record_uses_reset(struct RecordPanel* self)
     self->use_count = 0;
     self->uses_dropped = 0;
     self->uses_cursor = 0;
+    if( self->uses_ticket )
+        self->uses_ticket_dropped = self->uses_ticket;
+    self->uses_ticket = 0;
     self->uses_searching = 0;
     self->uses_started = 0;
     self->uses_files_done = 0;
@@ -1798,8 +1933,23 @@ record_uses_step(
         self->uses_started = 1;
         return;
     }
+    if( self->uses_ticket_dropped )
+    {
+        Editor_HostMapEdRequestRelease(host, self->uses_ticket_dropped);
+        self->uses_ticket_dropped = 0;
+    }
+    /* One slice at a time, never waited for: begun, then taken on a later
+     * frame (the tick calls this each frame while searching). */
+    if( !self->uses_ticket )
+    {
+        self->uses_ticket = Editor_HostMapEdCatalogUsesBegin(host, self->kind, self->name, self->uses_cursor);
+        if( Editor_HostMapEdEmbedServer(host) != NULL )
+            (void)Editor_HostMapEdPump(host); /* in this process: answered now */
+    }
     memset(&answer, 0, sizeof(answer));
-    status = Editor_HostMapEdCatalogUses(host, self->kind, self->name, self->uses_cursor, &answer);
+    if( !Editor_HostMapEdCatalogUsesTake(host, self->uses_ticket, &status, &answer) )
+        return;
+    self->uses_ticket = 0;
     if( status != EDITOR_HOST_OK && status != EDITOR_HOST_ABSENT )
     {
         Editor_UiStatus(ui, "Where used stopped: the catalog answered %d", (int)status);
@@ -1850,7 +2000,8 @@ record_use_cells(
         use->view.use == TORIRSMAPED_USE_MORE ? "more lines" : use->text, where, right);
 }
 
-/** A use row's file in the user's editor (a script under server/scripts). */
+/** A use row's file in the user's editor (a script under scripts/, its path
+ *  from the content root). */
 static void
 record_use_open(
     struct EditorUi* ui,
@@ -1858,12 +2009,10 @@ record_use_open(
     int index)
 {
     const struct RecordUse* use = &self->uses[index];
-    static const char k_scripts[] = "server/scripts/";
 
-    if( strncmp(use->path, k_scripts, sizeof(k_scripts) - 1) == 0 && Editor_UiPanelSelf(ui, "triggers")
-        && Editor_ScriptPathValid(use->path + sizeof(k_scripts) - 1) )
+    if( Editor_UiPanelSelf(ui, "triggers") && Editor_ScriptPathValid(use->path) )
     {
-        (void)Editor_Triggers_OpenInEditor(ui, use->path + sizeof(k_scripts) - 1, (int)use->view.line);
+        (void)Editor_Triggers_OpenInEditor(ui, use->path, (int)use->view.line);
         return;
     }
     Editor_UiStatus(ui, "Open refused: %s is not a script this window opens (%s:%u)", use->path, use->path,
@@ -1894,12 +2043,12 @@ record_typed_follow(
         self->picked = -1;
         self->picked_name[0] = '\0';
         self->loaded_value[0] = '\0';
-        self->loaded_layer = -1;
+        self->loaded_stated = 0;
         self->editor_kind = EDITOR_CFG_FIELD_TEXT;
         ToriRSChrome_VListSetSelected(ui->chrome, self->list, -1);
         ToriRSChrome_SetText(ui->chrome, self->label_field, "a field typed by hand");
         ToriRSChrome_SetText(ui->chrome, self->row_hint,
-            "Set field writes the key typed in Field to the file Write to names: a new key adds a field.");
+            "Set field writes the key typed in Field to the record's block: a new key adds a field.");
         record_layout(ui, self);
     }
     idle = self->picked < 0 && !typed[0];
@@ -1918,6 +2067,82 @@ record_hints(
     self->hint_serial = ui->hotkeys.serial;
 }
 
+/** How often a record opened while the catalog was being read asks again. */
+#define RECORD_CATALOG_RETRY_MS 400
+/** How often one whose documents are still on their way looks again. */
+#define RECORD_DOCS_RETRY_MS 50
+
+/** The record opened without its file (the catalog was still being read), or
+ *  its documents are on their way: ask again, and reopen it once they are in. */
+static void
+record_retry(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    const struct EditorHost_CatalogRecord* record = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_OK;
+    struct EditorHost* host = record_host(ui);
+    char name[EDITOR_CMD_NAME_MAX];
+
+    if( ui->chrome->now_ms < self->retry_next_ms )
+        return;
+    self->retry_next_ms = ui->chrome->now_ms + (self->catalog_pending ? RECORD_CATALOG_RETRY_MS : RECORD_DOCS_RETRY_MS);
+    if( !host )
+        return;
+    if( self->catalog_pending )
+    {
+        /* Asked without waiting: 0 while the answer is on its way. */
+        if( !Editor_HostMapEdAskRecord(host, self->kind, -1, self->name, &status, &record) )
+            return;
+        if( status == EDITOR_HOST_BUSY )
+        {
+            if( record->progress_done != self->catalog_done || record->progress_total != self->catalog_of )
+            {
+                self->catalog_done = record->progress_done;
+                self->catalog_of = record->progress_total;
+                record_tabs(ui, self);
+            }
+            return;
+        }
+    }
+    /* Ready (or the record is gone): open it again. */
+    snprintf(name, sizeof(name), "%s", self->name);
+    (void)Editor_Record_Open(ui, self->kind, name);
+}
+
+/** Files changed outside the editor: the rows again from the document
+ *  (the server read a clean file again, and the mirror took it), and the
+ *  banner when the record's file changed on disk under unsaved edits here. */
+static void
+record_outside_follow(
+    struct EditorUi* ui,
+    struct RecordPanel* self)
+{
+    const struct EditorHost_OutsideDoc* conflict = NULL;
+    int hidden;
+
+    if( !ui->editor )
+        return;
+    if( self->outside_serial != ui->outside.serial || self->reload_serial != ui->editor->reload_serial )
+    {
+        self->outside_serial = ui->outside.serial;
+        self->reload_serial = ui->editor->reload_serial;
+        self->built = 0;
+    }
+    conflict = Editor_UiOutsideConflict(ui, EDITOR_DOC_CFG, self->record.doc_key);
+    hidden = conflict == NULL;
+    if( conflict && strcmp(conflict->key, self->outside_key) != 0 )
+    {
+        char line[TORIRS_CHROME_INPUT_MAX];
+        snprintf(line, sizeof(line), "%s changed outside the editor, and you have unsaved edits to it here.", conflict->key);
+        ToriRSChrome_SetText(ui->chrome, self->label_outside, line);
+    }
+    snprintf(self->outside_key, sizeof(self->outside_key), "%s", conflict ? conflict->key : "");
+    ToriRSChrome_SetHidden(ui->chrome, self->label_outside, hidden);
+    ToriRSChrome_SetHidden(ui->chrome, self->button_outside_reload, hidden);
+    ToriRSChrome_SetHidden(ui->chrome, self->button_outside_keep, hidden);
+}
+
 static void
 record_tick(
     struct EditorUi* ui,
@@ -1926,11 +2151,12 @@ record_tick(
     struct RecordPanel* self = opaque;
     int first;
     int shown;
-    int layer;
     int role;
 
     if( self->hint_serial != ui->hotkeys.serial )
         record_hints(ui, self);
+    if( self->open && (self->catalog_pending || self->docs_pending) )
+        record_retry(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
     if( !self->open )
@@ -1940,8 +2166,12 @@ record_tick(
         ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
         return;
     }
+    record_outside_follow(ui, self);
     record_fresh(ui, self);
-    role = record_tab_role(ui, self, &layer);
+    /* The record went (record_gone): nothing is left to show. */
+    if( !self->open )
+        return;
+    role = record_tab_role(ui, self);
     if( ToriRSChrome_PanelActiveTab(ui->chrome, self->panel) != self->shown_tab )
     {
         self->shown_tab = ToriRSChrome_PanelActiveTab(ui->chrome, self->panel);
@@ -1984,7 +2214,7 @@ record_tick(
             }
         return;
     }
-    if( role != EDITOR_RECORD_TAB_CACHE && role != EDITOR_RECORD_TAB_OVERLAY )
+    if( role != EDITOR_RECORD_TAB_FIELDS )
         return;
     record_visible_fresh(ui, self);
     record_typed_follow(ui, self);
@@ -1994,7 +2224,7 @@ record_tick(
             || self->record.rows[self->picked].value_kind == EDITOR_CFG_FIELD_NAME) )
     {
         const char* typed = ToriRSChrome_Text(ui->chrome, self->pick_for_param ? self->input_param : self->input_value);
-        if( typed && strcmp(typed, self->pick_query) != 0 )
+        if( typed && (self->pick_busy || strcmp(typed, self->pick_query) != 0) )
             record_pick_query(ui, self, self->pick_kind, typed);
     }
     if( ToriRSChrome_VListWindow(ui->chrome, self->list, &first, &shown) )
@@ -2053,7 +2283,13 @@ record_activate(
     }
     if( widget == self->button_set || widget == self->button_remove )
     {
-        (void)record_set_from_editor(ui, self, widget == self->button_remove);
+        /* The record's file is not known yet (or its document is on its
+         * way): no write may land before it is. */
+        if( self->catalog_pending || self->docs_pending )
+            Editor_UiStatus(ui, "%s refused: %s's file is still being found (the catalog is being read)",
+                widget == self->button_remove ? "Remove" : "Set", self->name);
+        else
+            (void)record_set_from_editor(ui, self, widget == self->button_remove);
         return 1;
     }
     if( widget == self->button_minus || widget == self->button_plus )
@@ -2067,6 +2303,12 @@ record_activate(
             Editor_Triggers_Follow(ui);
         else
             Editor_UiStatus(ui, "Triggers refused: this window has no Triggers panel");
+        return 1;
+    }
+    if( widget == self->button_outside_reload || widget == self->button_outside_keep )
+    {
+        if( self->outside_key[0] )
+            (void)Editor_UiOutsideResolve(ui, EDITOR_DOC_CFG, self->outside_key, widget == self->button_outside_reload);
         return 1;
     }
     if( widget == self->button_check )
@@ -2152,7 +2394,7 @@ record_activate(
             record_use_open(ui, self, self->uses_visible[v]);
         return 1;
     }
-    return widget == self->input_field || widget == self->input_value || widget == self->dropdown_layer
+    return widget == self->input_field || widget == self->input_value
            || widget == self->input_param || widget == self->input_find || widget == self->check_changed
            || widget == self->check_value || widget == self->dropdown_value || widget == self->tabs
            || widget == self->input_uses_find || widget == self->list_shell;
@@ -2189,7 +2431,7 @@ record_destroy(
 void
 Editor_Record_Register(struct EditorUi* ui)
 {
-    static const char* const k_first_tabs[] = { "Cache block", "Triggers", "Shell", "Where used" };
+    static const char* const k_first_tabs[] = { "Fields", "Triggers", "Shell", "Where used" };
     struct RecordPanel* self;
     struct EditorUiPanel desc;
     struct ToriRSChrome* chrome;
@@ -2207,7 +2449,6 @@ Editor_Record_Register(struct EditorUi* ui)
     self->uses_visible = ToriMem_Calloc(ToriMem_Editor(), RECORD_USES_MAX, sizeof(*self->uses_visible));
     assert(self->uses_visible);
     self->picked = -1;
-    self->loaded_layer = -1;
     self->shown_tab = -1;
     self->hint_serial = UINT32_MAX;
     self->panel = ToriRSChrome_PanelAdd(
@@ -2235,6 +2476,14 @@ Editor_Record_Register(struct EditorUi* ui)
     self->check_changed = ToriRSChrome_Checkbox(chrome, self->panel, "changed only", 0);
     ToriRSChrome_SetTooltip(chrome, self->check_changed, "Only the fields changed since the record opened or was saved");
     self->label_dirty = ToriRSChrome_Label(chrome, self->panel, "");
+    self->label_outside = ToriRSChrome_Paragraph(chrome, self->panel, "");
+    self->button_outside_reload = ToriRSChrome_Button(chrome, self->panel, "Reload");
+    ToriRSChrome_SetTooltip(chrome, self->button_outside_reload, "The file's text, as one edit: Undo brings yours back");
+    self->button_outside_keep = ToriRSChrome_Button(chrome, self->panel, "Keep mine");
+    ToriRSChrome_SetTooltip(chrome, self->button_outside_keep, "Your unsaved edits stay; Save writes them over the file");
+    ToriRSChrome_SetHidden(chrome, self->label_outside, 1);
+    ToriRSChrome_SetHidden(chrome, self->button_outside_reload, 1);
+    ToriRSChrome_SetHidden(chrome, self->button_outside_keep, 1);
     self->list = ToriRSChrome_VListCells(chrome, self->panel,
         "-" TORIRS_CHROME_CELL_SEP_STR "field" TORIRS_CHROME_CELL_SEP_STR "value" TORIRS_CHROME_CELL_SEP_STR
         TORIRS_CHROME_CELL_SEP_STR "source",
@@ -2243,7 +2492,7 @@ Editor_Record_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->list, "Pick a field to edit it; ! an issue (in Problems), * changed");
     self->label_field = ToriRSChrome_Label(chrome, self->panel, "");
     self->input_field = ToriRSChrome_TextInput(chrome, self->panel, "Field", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_field, "key, key#N, or param:<name>; a new key adds a field");
+    ToriRSChrome_SetTooltip(chrome, self->input_field, "key, key#N, param:<name>, or server_param:<name> (server)");
     self->input_param = ToriRSChrome_TextInput(chrome, self->panel, "Param", "");
     ToriRSChrome_SetTooltip(chrome, self->input_param, "The param's name: typing filters the catalog's params");
     self->input_value = ToriRSChrome_TextInput(chrome, self->panel, "Value", "");
@@ -2256,11 +2505,12 @@ Editor_Record_Register(struct EditorUi* ui)
     self->list_pick = ToriRSChrome_VListCells(chrome, self->panel, "", RECORD_PICK_ROWS, 0);
     assert(self->list_pick >= 0);
     ToriRSChrome_SetTooltip(chrome, self->list_pick, "The catalog's records of the kind the field names: pick one");
-    self->dropdown_layer = ToriRSChrome_Dropdown(chrome, self->panel, "Write to", NULL, 0, -1);
+    /* A paragraph: a path and a sentence wrap at the panel's width. */
+    self->label_target = ToriRSChrome_Paragraph(chrome, self->panel, "");
     self->button_set = ToriRSChrome_Button(chrome, self->panel, "Set field");
-    ToriRSChrome_SetTooltip(chrome, self->button_set, "Write the value into Write to's file: one undo step");
+    ToriRSChrome_SetTooltip(chrome, self->button_set, "Write the value into the record's block: one undo step");
     self->button_remove = ToriRSChrome_Button(chrome, self->panel, "Remove field");
-    ToriRSChrome_SetTooltip(chrome, self->button_remove, "Out of that file; in the cache block it becomes =default");
+    ToriRSChrome_SetTooltip(chrome, self->button_remove, "Out of the block; a key the client reads becomes =default");
     /* A paragraph: the sentence wraps at the panel's width (R8). */
     self->row_hint = ToriRSChrome_Paragraph(chrome, self->panel, "");
     /* Triggers and Shell. */
@@ -2307,7 +2557,7 @@ Editor_Record_Register(struct EditorUi* ui)
     Editor_UiAddPanel(ui, &desc);
 }
 
-/** The params an overlay names that the register lacks: the catalog's, if
+/** The params the block names that the register lacks: the catalog's, if
  *  it knows them (one exact lookup each, at open). */
 static void
 record_learn_params(
@@ -2322,19 +2572,24 @@ record_learn_params(
     for( int r = 0; r < self->record.row_count && self->known_count < RECORD_KNOWN_MAX; r++ )
     {
         const struct Editor_CfgRecordRow* row = &self->record.rows[r];
-        struct EditorHost_CatalogPage page;
+        const struct EditorHost_CatalogPage* page = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
         if( row->issue != EDITOR_CFG_ISSUE_UNKNOWN_PARAM )
             continue;
-        memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(host, TORIRSMAPED_CATALOG_PARAM, row->sub, TORIRSMAPED_CATALOG_EXACT, 0, 1, &page)
-                == EDITOR_HOST_OK
-            && page.row_count > 0 )
+        /* Asked without waiting: one still on its way reopens the record
+         * once it is in (the tick), like a document still loading. */
+        if( !Editor_HostMapEdAskQuery(host, TORIRSMAPED_CATALOG_PARAM, row->sub, TORIRSMAPED_CATALOG_EXACT, 0, 1,
+                &status, &page) )
+        {
+            self->docs_pending = 1;
+            continue;
+        }
+        if( status == EDITOR_HOST_OK && page->row_count > 0 )
         {
             snprintf(self->known[self->known_count], sizeof(self->known[0]), "%s", row->sub);
             self->known_ptrs[self->known_count] = self->known[self->known_count];
             self->known_count++;
         }
-        Editor_HostCatalogPageFree(&page);
     }
 }
 
@@ -2349,6 +2604,8 @@ Editor_Record_Open(
     char key[EDITOR_DOC_KEY_MAX];
     char register_key[EDITOR_DOC_KEY_MAX];
     struct EditorHost* host;
+    struct EditorHost_CatalogRecord id_record;
+    enum EditorHost_Status id_status = EDITOR_HOST_UNSUPPORTED;
 
     assert(ui);
     assert(name);
@@ -2365,10 +2622,28 @@ Editor_Record_Open(
         return 0;
     }
     type = ToriRSMapEdCatalog_KindName(kind);
+    /* A `#<id>` spawn name: the record's own name, from the catalog. Asked
+     * before anything is reset: while it is on its way the panel stays as it
+     * is and the open runs again when it is in, so nothing is said. */
+    host = record_host(ui);
+    memset(&id_record, 0, sizeof(id_record));
+    if( name[0] == '#' && host )
+    {
+        id_status = edp_ensure_record(ui, kind, (int32_t)atoi(name + 1), "", &id_record);
+        if( id_status == EDITOR_HOST_BUSY )
+            return 0;
+    }
     snprintf(self->type, sizeof(self->type), "%s", type);
     self->kind = kind;
-    self->overlay_count = 0;
+    self->file[0] = '\0';
+    self->file_line = 0;
+    self->elsewhere = 0;
+    self->catalog_pending = 0;
+    self->docs_pending = 0;
     self->open = 0;
+    self->was_present = 0;
+    self->was_dirty = 0;
+    self->saved_seen = ui->editor->saved_serial;
     self->built = 0;
     self->have_base = 0;
     self->known_count = 0;
@@ -2378,89 +2653,85 @@ Editor_Record_Open(
     self->shown_tab = -1;
     record_uses_reset(self);
 
-    /* A `#<id>` spawn name: the record's own name, from the catalog. */
-    host = record_host(ui);
     if( name[0] == '#' )
     {
-        struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( !host || Editor_HostMapEdCatalogRecord(host, kind, (int32_t)atoi(name + 1), "", &record) != EDITOR_HOST_OK
-            || !record.name || strlen(record.name) >= sizeof(self->name) )
+        if( id_status != EDITOR_HOST_OK || !id_record.name || strlen(id_record.name) >= sizeof(self->name) )
         {
             Editor_UiStatus(ui, "Open record refused: %s %s has no record name the catalog knows", type, name);
-            Editor_HostCatalogRecordFree(&record);
+            Editor_HostCatalogRecordFree(&id_record);
             return 0;
         }
-        snprintf(self->name, sizeof(self->name), "%s", record.name);
-        Editor_HostCatalogRecordFree(&record);
+        snprintf(self->name, sizeof(self->name), "%s", id_record.name);
+        Editor_HostCatalogRecordFree(&id_record);
     }
     else
         snprintf(self->name, sizeof(self->name), "%s", name);
 
-    /* The layers: every server overlay the catalog says states the record. */
+    /* The record's file: the one listed file the catalog says states it. */
     if( host )
     {
-        struct EditorHost_CatalogRecord record;
-        size_t const type_length = strlen(type);
-        memset(&record, 0, sizeof(record));
-        self->world_file[0] = '\0';
-        if( Editor_HostMapEdCatalogRecord(host, kind, -1, self->name, &record) == EDITOR_HOST_OK )
-            for( int i = 0; i < record.source_count && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
-            {
-                const char* path = record.sources[i].path;
-                size_t const length = strlen(path);
-                const char* world = Editor_AllocActiveWorld();
-                size_t const world_length = world ? strlen(world) : 0;
-                if( world && strncmp(path, "configs/", 8) == 0 && strncmp(path + 8, world, world_length) == 0
-                    && path[8 + world_length] == '/' && length > type_length + 1
-                    && path[length - type_length - 1] == '.' && strcmp(path + length - type_length, type) == 0
-                    && strlen(path + 9 + world_length) < sizeof(self->world_file) )
-                    snprintf(self->world_file, sizeof(self->world_file), "%s", path + 9 + world_length);
-                if( strncmp(path, "server/scripts/", 15) != 0 || length < 15 + type_length + 2
-                    || path[length - type_length - 1] != '.' || strcmp(path + length - type_length, type) != 0 )
-                    continue;
-                if( strlen(path + 15) >= sizeof(self->overlays[0]) )
-                    continue;
-                self->overlay_lines[self->overlay_count] = (int)record.sources[i].line;
-                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path + 15);
-            }
-        Editor_HostCatalogRecordFree(&record);
-    }
-    else
-        Editor_UiLog(ui, "editor: no catalog: only configs/osrs243/all.%s is edited (server overlays are not found)", type);
-    /* A record no authored file states gets the editor's own overlay to
-     * write to -- `server/scripts/edited/<name>/configs/<name>.<type>`, the
-     * builder's directory (docs/NPC_EDITOR_DESIGN.md 3.8 rule 3) -- so an
-     * edit never lands in the generated file. The document opens empty;
-     * the first Set adds the block, Save creates the file. */
-    {
-        int authored = 0;
-        for( int i = 0; i < self->overlay_count; i++ )
-            authored += Editor_CfgLayerRank(self->overlays[i]) == 2;
-        if( !authored && self->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 && host )
+        static const struct EditorHost_CatalogRecord none;
+        const struct EditorHost_CatalogRecord* asked = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_BUSY;
+        /* Asked without waiting (Editor_HostMapEdAskRecord): while the answer
+         * is on its way, or the server is still reading its catalog (BUSY),
+         * the record opens on what can be read now and says its file is
+         * coming; the tick asks again and reopens it. An embedded server
+         * answers inside the call, as it always did. */
+        if( !Editor_HostMapEdAskRecord(host, kind, -1, self->name, &status, &asked) )
+            status = EDITOR_HOST_BUSY;
+        const struct EditorHost_CatalogRecord* rec = asked ? asked : &none;
+        if( status == EDITOR_HOST_BUSY )
         {
-            char path[EDITOR_DOC_KEY_MAX];
-            int const n = snprintf(path, sizeof(path), "edited/%s/configs/%s.%s", self->name, self->name, type);
-            if( n > 0 && (size_t)n < sizeof(self->overlays[0]) )
+            self->catalog_pending = 1;
+            self->catalog_done = rec->progress_done;
+            self->catalog_of = rec->progress_total;
+            self->retry_next_ms = ui->chrome->now_ms + RECORD_CATALOG_RETRY_MS;
+            Editor_UiStatus(ui, "Record %s:%s: the editor server is still reading the catalog (%u%%); its file shows "
+                                "when it is done",
+                type, self->name,
+                rec->progress_total ? (unsigned)((uint64_t)rec->progress_done * 100u / rec->progress_total)
+                                    : 0u);
+        }
+        if( status == EDITOR_HOST_OK )
+        {
+            struct EdpRecordFile file;
+            char why[EDITOR_DOC_KEY_MAX * 3];
+
+            edp_record_file(rec, type, &file);
+            /* Two listed files stating it: the packer refuses the second
+             * statement, so the record is not edited until one goes. */
+            if( edp_record_file_conflict(&file, type, self->name, why, sizeof(why)) )
             {
-                self->overlay_lines[self->overlay_count] = 0;
-                snprintf(self->overlays[self->overlay_count++], sizeof(self->overlays[0]), "%s", path);
+                Editor_UiStatus(ui, "Open record refused: %s", why);
+                ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 0);
+                return 0;
             }
+            snprintf(self->file, sizeof(self->file), "%s", file.path);
+            self->file_line = file.line;
+            self->elsewhere = file.elsewhere;
         }
     }
+    else
+        Editor_UiLog(ui, "editor: no catalog: %s %s's file is not known here (the editor server finds it on a save)",
+            type, self->name);
 
-    /* Open each layer's document (an absent block opens empty). */
-    for( int i = -1; i < self->overlay_count; i++ )
+    /* The record's document (a record not made yet opens empty). Begun, not
+     * waited for: the tick reopens the record once it is in. */
+    Editor_AllocRecordKey(type, self->name, key, sizeof(key));
     {
-        if( !Editor_CfgOverlayKey(key, type, self->name, i < 0 ? NULL : self->overlays[i]) )
-            continue;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_CFG, key) )
+        int const opened = edp_ensure_doc_async(ui, EDITOR_DOC_CFG, key);
+        if( opened == 0 )
+            self->docs_pending = 1;
+        else if( opened < 0 )
             Editor_UiLog(ui, "editor: could not open %s", key);
     }
     /* The field register: what a record of this type may state. */
     snprintf(register_key, sizeof(register_key), "fields:%s.ini", type);
     self->field_count = 0;
-    if( edp_ensure_doc(ui, EDITOR_DOC_TEXT, register_key) )
+    if( edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, register_key) == 0 )
+        self->docs_pending = 1;
+    if( !self->docs_pending && edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, register_key) == 1 )
     {
         struct Editor_DocHandle handle;
         if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, register_key, &handle) && handle.text && handle.text->text )
@@ -2479,8 +2750,10 @@ Editor_Record_Open(
     /* Another record: nothing of the last one's row is left in the boxes. */
     record_editor_clear(ui, self);
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
-    Editor_UiLog(ui, "editor: record %s:%s over %d layer(s), %d register field(s)", type, self->name,
-        self->record.layer_count, self->field_count);
+    /* Said once, when it is whole (a record still loading reopens itself). */
+    if( !self->docs_pending && !self->catalog_pending )
+        Editor_UiLog(ui, "editor: record %s:%s in %s, %d register field(s)", type, self->name,
+            self->file[0] ? self->file : "no listed file yet", self->field_count);
     return 1;
 }
 
@@ -2520,12 +2793,13 @@ Editor_Record_NpcMovement(
         return 0;
     record_fresh(ui, self);
     Editor_NpcMovementInit(out);
-    /* The winning rows only: a shadowed statement is not what the server
-     * reads. A param row's value is "<name>,<value>" to the reader. */
+    /* The stated rows only: a register row the block does not state is not
+     * what the server reads. A param row's value is "<name>,<value>" to the
+     * reader. */
     for( int r = 0; r < self->record.row_count; r++ )
     {
         const struct Editor_CfgRecordRow* row = &self->record.rows[r];
-        if( row->layer < 0 )
+        if( !row->stated )
             continue;
         if( row->sub[0] )
         {
@@ -2544,8 +2818,7 @@ Editor_Record_SetField(
     struct EditorUi* ui,
     const char* key,
     const char* sub,
-    const char* value,
-    int layer)
+    const char* value)
 {
     struct RecordPanel* self;
 
@@ -2555,7 +2828,7 @@ Editor_Record_SetField(
     assert(value);
     self = record_self(ui);
     assert(self);
-    return record_set(ui, self, key, sub, 0, value, layer);
+    return record_set(ui, self, key, sub, 0, value);
 }
 
 void
@@ -2598,18 +2871,10 @@ Editor_Record_SelectField(
     row = Editor_CfgRecordFindRow(&self->record, key, sub, 0);
     if( row < 0 )
         return -1;
-    /* The tab of the layer that wins it (the top one for a field nobody
-     * states), with no search or chip hiding it. */
-    {
-        int layer = self->record.rows[row].layer;
-        if( layer < 0 )
-            layer = Editor_CfgRecordWriteLayerFor(&self->record, -1);
-        if( layer < 0 )
-            layer = Editor_CfgRecordAddLayerFor(&self->record);
-        for( int t = 0; t < self->tab_count; t++ )
-            if( strcmp(self->tab_layers[t], self->record.layers[layer].doc_key) == 0 )
-                ToriRSChrome_PanelSetActiveTab(ui->chrome, self->panel, t);
-    }
+    /* The Fields tab, with no search or chip hiding it. */
+    for( int t = 0; t < self->tab_count; t++ )
+        if( self->tab_roles[t] == EDITOR_RECORD_TAB_FIELDS )
+            ToriRSChrome_PanelSetActiveTab(ui->chrome, self->panel, t);
     ToriRSChrome_SetText(ui->chrome, self->input_find, "");
     ToriRSChrome_SetChecked(ui->chrome, self->check_changed, 0);
     record_visible_build(ui, self);
@@ -2635,7 +2900,8 @@ Editor_Record_Current(struct EditorUi* ui)
     if( !self || !self->open )
         return NULL;
     record_fresh(ui, self);
-    return &self->record;
+    /* The record may have gone as it was read again (record_gone). */
+    return self->open ? &self->record : NULL;
 }
 
 /* ---- workbench 6.6: what the tests and the other panels read ---------------------------- */

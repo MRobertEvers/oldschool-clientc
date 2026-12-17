@@ -49,7 +49,7 @@
  *
  * This module decides and sends packets; it says nothing itself. Every
  * sentence is content's (CONTENT_ARCHITECTURE.md §8.2(a)): each notice is a
- * `[proc,friendchat_*]` in interface_friends/scripts/friendchat.rs2, run with
+ * `[proc,friendchat_*]` in interface_friends/osrs243/friendchat.rs2, run with
  * the player it is for active.
  *
  * Ranks are the wire's: -1 anyone (not a friend of the owner), 0 a friend,

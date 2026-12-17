@@ -49,10 +49,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 G = helper_coverage.Grader
 LEDGER_COMMIT = "5ab18e9fc9"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_queenofthieves/play/ledger.tsv"
+LEDGER = ("quests", "quest_queenofthieves", "play", "ledger.tsv")
 GOTO_LINE = 't.exec("goto-barman", t.player.goto_tile, 1550, 3560, 0)'
 GOTO_DETAIL = "at 1550,3560,0 from 3206,3233,0"
 LUMBRIDGE = (3206, 3233)
@@ -73,8 +74,7 @@ MAP_CASES = {
 def committed():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show", "HEAD:test/quests/queenofthieves.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER], capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     assert GOTO_LINE in lua, "queenofthieves.lua no longer carries %r" % GOTO_LINE
     assert "\tgoto-barman\tPASS\t" in ledger and GOTO_DETAIL in ledger
     return lua, ledger

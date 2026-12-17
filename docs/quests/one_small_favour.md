@@ -1,10 +1,16 @@
 # One Small Favour (onesmallfavour) -- content brief (wiki-sourced)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: pinned 2026-09-28 (seam pass seam27, `onesmallfavour_five_legs`).
 The quest dbrow gives the release date as **28 February 2005**, so it is not
 in LostCity. The port is built from the OSRS wiki and Quest Helper's
 `onesmallfavour/OneSmallFavour.java`, plus the cache's own dbrow, loc and
-varbit schema (see the header of `quest_onesmallfavour/configs/onesmallfavour.constant`).
+varbit schema (see the header of `quest_onesmallfavour/osrs243/onesmallfavour.constant`).
 
 ## 1. Pinned references
 

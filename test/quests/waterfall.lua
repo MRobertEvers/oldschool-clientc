@@ -1,5 +1,5 @@
 -- Waterfall Quest. Driven from the Quest Helper ladder (tools/quest_gate/ladder.py waterfall).
--- Sources: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_waterfall/scripts/*.rs2
+-- Sources: OSRS-Content/osrs-content/scripts/quests/quest_waterfall/osrs243/*.rs2
 -- Brought along: a rope (used on rock and tree every trip) and, for the puzzle, 6 air / earth /
 -- water runes. The tomb refuses any rune in the backpack, so the runes are given at the
 -- getFinalItems step (the guide banks them before the pebble), not in setup.
@@ -30,7 +30,7 @@ return {
         "::clearinv", -- the fixture's fourteen tutorial slots
         "::give rope 1",
         -- Incidental aggressors on the walked route, none of which the quest fights (huntmode=aggressive
-        -- in npc/configs/combat_stats.generated.npc / the type's .npc): Golrie's cellar (m39_149.spawn),
+        -- in each type's .npc record): Golrie's cellar (m39_149.spawn),
         -- Glarial's tomb (m39_153.spawn) and the Baxtorian Falls dungeon (m40_154.spawn). The b69 run 1
         -- walked the cellar on foot instead of a goto and the level-3 fixture died at Golrie's gate.
         "::passive hobgoblin_unarmed",

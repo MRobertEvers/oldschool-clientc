@@ -9,7 +9,7 @@
 -- never beaten the Theatre, so the Stranger's first talk is his long one
 -- (index 3 [22597]..), the raid is not skippable and is played.
 --
--- Tiles: the Stranger 3673,3223 (areas/world/configs/m57_50.spawn); the crypt
+-- Tiles: the Stranger 3673,3223 (areas/world/osrs243/m57_50.spawn); the crypt
 -- staircase 3682,3231; the spider cave mouth 3656,3408 (4x2); the Sanctuary
 -- stairs 3728,3300 and Daer Krand 3822,9777,2 (m59_152.spawn); the Nature
 -- Grotto door 3440,3337; the hespori's stepping stone 3499,3355.

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	2715	npc_2715	npc	skeleton.npc	low	generic skeleton
+npc	2716	npc_2716	npc	ghost.npc	low	generic ghost
+npc	2720	npc_2720	areas/area_port_sarim	port_sarim.npc	medium	Gerrant fishing shop Port Sarim
+npc	2722	npc_2722	skill_fishing	fishing.npc	high	fishing spot
+npc	2723	npc_2723	skill_fishing	fishing.npc	high	fishing spot
+npc	2724	npc_2724	skill_fishing	fishing.npc	high	fishing spot
+npc	2726	npc_2726	quests/quest_birdsandthewasps	birdsandthewasps.npc	low	gull; names birdsandthewasps
+npc	2727	npc_2727	quests/quest_birdsandthewasps	birdsandthewasps.npc	low	gull; names birdsandthewasps
+npc	2729	npc_2729	areas/entrana	entrana.npc	medium	Monk of Entrana boat
+npc	2731	npc_2731	areas/entrana	entrana.npc	medium	Monk of Entrana boat
+npc	2734	npc_2734	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2735	npc_2735	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2736	npc_2736	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2737	npc_2737	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2739	npc_2739	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2740	npc_2740	minigames/minigame_fightcave	fightcave.npc	medium	TzHaar fight cave monsters
+npc	2747	npc_2747	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2749	npc_2749	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2750	npc_2750	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2751	npc_2751	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2752	npc_2752	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2753	npc_2753	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2754	npc_2754	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2755	npc_2755	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2756	npc_2756	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2757	npc_2757	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2758	npc_2758	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2759	npc_2759	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2760	npc_2760	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2761	npc_2761	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2762	npc_2762	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2763	npc_2763	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2764	npc_2764	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2765	npc_2765	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2766	npc_2766	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2767	npc_2767	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2768	npc_2768	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2769	npc_2769	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2770	npc_2770	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2771	npc_2771	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2772	npc_2772	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2773	npc_2773	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2774	npc_2774	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2775	npc_2775	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2776	npc_2776	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2777	npc_2777	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2778	npc_2778	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2780	npc_2780	quests/quest_wanted	wanted.npc	medium	Wanted cast; near wanted
+npc	2784	npc_2784	quests/quest_mourningsendparti	mourningsendparti.npc	low	mourner; near mourningsendparti
+npc	2788	npc_2788	quests/quest_mourningsendparti	mourningsendparti.npc	low	unnamed; names mourningsendparti
+npc	2791	npc_2791	macro_pillory	macro_pillory.npc	medium	pillory guard random event
+npc	2792	npc_2792	areas/rimmington	rimmington.npc	low	tramps; near rimmington
+npc	2793	npc_2793	areas/rimmington	rimmington.npc	low	tramps; near rimmington
+npc	2794	npc_2794	areas/rimmington	rimmington.npc	low	tramps; near rimmington
+npc	2795	npc_2795	areas/rimmington	rimmington.npc	medium	Skippy; names rimmington
+npc	2796	npc_2796	areas/rimmington	rimmington.npc	medium	Skippy; names rimmington
+npc	2797	npc_2797	areas/rimmington	rimmington.npc	medium	Skippy; names rimmington
+npc	2798	npc_2798	areas/rimmington	rimmington.npc	medium	Skippy; names rimmington
+npc	2799	npc_2799	areas/rimmington	rimmington.npc	medium	Skippy; names rimmington
+npc	2813	npc_2813	areas/area_alkharid	alkharid.npc	low	unnamed; names alkharid
+npc	2816	npc_2816	areas/area_alkharid	alkharid.npc	low	unnamed; names alkharid or feud
+npc	2817	npc_2817	areas/area_alkharid	alkharid.npc	low	unnamed; names alkharid or feud
+npc	2818	npc_2818	areas/area_alkharid	alkharid.npc	low	unnamed; names alkharid or feud
+npc	2819	npc_2819	areas/area_alkharid	alkharid.npc	low	unnamed; names alkharid or feud
+npc	2825	npc_2825	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2826	npc_2826	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2831	npc_2831	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2832	npc_2832	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2835	npc_2835	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2836	npc_2836	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2844	npc_2844	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	zombies; names thegreatbrainrobbery
+npc	2845	npc_2845	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	zombies; names thegreatbrainrobbery
+npc	2859	npc_2859	skill_fishing	fishing.npc	high	fishing spot
+npc	2860	npc_2860	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2861	npc_2861	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2863	npc_2863	quests/quest_rumdeal	rumdeal.npc	medium	Rum Deal cast
+npc	2864	npc_2864	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	zombies; names thegreatbrainrobbery
+npc	2865	npc_2865	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.npc	medium	zombies; names thegreatbrainrobbery
+npc	2884	npc_2884	quests/quest_horror	horror.npc	low	Wallasalki; near horror
+npc	2885	npc_2885	quests/quest_crabquest	crabquest.npc	low	giant rock crab; names crabquest
+npc	2887	npc_2887	quests/quest_horror	horror.npc	medium	dagannoth; names horror
+npc	2888	npc_2888	quests/quest_horror	horror.npc	medium	dagannoth; names horror
+npc	2892	npc_2892	minigames/minigame_inferno	inferno.npc	low	spinolyp; names inferno
+npc	2894	npc_2894	minigames/minigame_inferno	inferno.npc	low	spinolyp; names inferno
+npc	2896	npc_2896	minigames/minigame_inferno	inferno.npc	low	spinolyp; names inferno
+npc	2897	npc_2897	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2898	npc_2898	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2899	npc_2899	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2900	npc_2900	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2901	npc_2901	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2902	npc_2902	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2903	npc_2903	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2904	npc_2904	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2905	npc_2905	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2906	npc_2906	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2907	npc_2907	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2908	npc_2908	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2909	npc_2909	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2910	npc_2910	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2911	npc_2911	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2912	npc_2912	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2913	npc_2913	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2914	npc_2914	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2915	npc_2915	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2916	npc_2916	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2917	npc_2917	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2918	npc_2918	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2920	npc_2920	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2922	npc_2922	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2923	npc_2923	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2924	npc_2924	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2925	npc_2925	quests/quest_shadowstorm	shadowstorm.npc	medium	Shadow of the Storm cast
+npc	2926	npc_2926	quests/quest_golem	golem.npc	medium	clay golem; names golem
+npc	2927	npc_2927	quests/quest_golem	golem.npc	medium	clay golem; names golem
+npc	2928	npc_2928	quests/quest_golem	golem.npc	medium	clay golem; names golem
+npc	2929	npc_2929	quests/quest_makinghistory	makinghistory.npc	low	near makinghistory
+npc	2930	npc_2930	quests/quest_makinghistory	makinghistory.npc	low	near makinghistory
+npc	2931	npc_2931	quests/quest_makinghistory	makinghistory.npc	low	near makinghistory
+npc	2933	npc_2933	quests/quest_makinghistory	makinghistory.npc	low	near makinghistory
+npc	2936	npc_2936	quests/quest_makinghistory	makinghistory.npc	low	near makinghistory
+npc	2943	npc_2943	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2944	npc_2944	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2953	npc_2953	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2954	npc_2954	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2955	npc_2955	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2956	npc_2956	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2957	npc_2957	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2958	npc_2958	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2959	npc_2959	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2960	npc_2960	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2961	npc_2961	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2962	npc_2962	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2963	npc_2963	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2964	npc_2964	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2965	npc_2965	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2966	npc_2966	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2967	npc_2967	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2968	npc_2968	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2969	npc_2969	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2970	npc_2970	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2971	npc_2971	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2972	npc_2972	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2973	npc_2973	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2974	npc_2974	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2975	npc_2975	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2976	npc_2976	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2977	npc_2977	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2978	npc_2978	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2979	npc_2979	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2980	npc_2980	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	2981	npc_2981	npc	rat.npc	low	generic rat
+npc	2997	npc_2997	quests/quest_ratcatchers	ratcatchers.npc	low	near ratcatchers ids
+npc	3007	npc_3007	npc	rat.npc	low	generic rat
+npc	3008	npc_3008	npc	rat.npc	low	generic rat
+npc	3009	npc_3009	npc	rat.npc	low	generic rat
+npc	3010	npc_3010	npc	rat.npc	low	generic rat
+npc	3011	npc_3011	npc	rat.npc	low	generic rat
+npc	3012	npc_3012	npc	rat.npc	low	generic rat
+npc	3013	npc_3013	npc	rat.npc	low	generic rat
+npc	3014	npc_3014	npc	rat.npc	low	generic rat
+npc	3015	npc_3015	npc	rat.npc	low	generic rat
+npc	3016	npc_3016	npc	rat.npc	low	generic rat
+npc	3017	npc_3017	npc	rat.npc	low	generic rat
+npc	3018	npc_3018	npc	rat.npc	low	generic rat
+npc	3019	npc_3019	skill_fishing	fishing.npc	high	fishing spot
+npc	3020	npc_3020	areas/area_desert	desert.npc	medium	rug merchant
+npc	3021	npc_3021	skill_farming	farming.npc	medium	tool leprechaun
+npc	3041	npc_3041	quests/quest_spiritsoftheelid	spiritsoftheelid.npc	low	Tarik; near spiritsoftheelid
+npc	3049	npc_3049	quests/quest_spiritsoftheelid	spiritsoftheelid.npc	medium	unnamed; names spiritsoftheelid
+npc	3053	npc_3053	quests/quest_championschallenge	championschallenge.npc	high	mystery figure; names/near
+npc	3056	npc_3056	quests/quest_championschallenge	championschallenge.npc	high	mystery figure; names/near
+npc	3068	npc_3068	npc	skeletal_wyvern.npc	medium	generic skeletal wyvern
+npc	3070	npc_3070	npc	skeletal_wyvern.npc	medium	generic skeletal wyvern
+npc	3071	npc_3071	npc	skeletal_wyvern.npc	medium	generic skeletal wyvern
+npc	3072	npc_3072	npc	ice_giant.npc	medium	generic ice giant
+npc	3074	npc_3074	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3076	npc_3076	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3079	npc_3079	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3081	npc_3081	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3092	npc_3092	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3093	npc_3093	quests/quest_deviousminds	deviousminds.npc	low	near deviousminds
+npc	3104	npc_3104	areas/area_alkharid	alkharid.npc	low	charmed warrior; names alkharid
+npc	3105	npc_3105	areas/area_alkharid	alkharid.npc	low	charmed warrior; names alkharid
+npc	3106	npc_3106	areas/area_alkharid	alkharid.npc	low	charmed warrior; names alkharid
+npc	3107	npc_3107	areas/area_alkharid	alkharid.npc	low	charmed warrior; names alkharid
+npc	3110	npc_3110	quests/quest_handinthesand	handinthesand.npc	high	Sandy; names/near
+npc	3111	npc_3111	quests/quest_handinthesand	handinthesand.npc	high	Sandy; names/near
+npc	3112	npc_3112	quests/quest_handinthesand	handinthesand.npc	high	Sandy; names/near
+npc	3113	npc_3113	quests/quest_handinthesand	handinthesand.npc	high	Sandy; names/near
+npc	3119	npc_3119	macro_prison_pete	macro_prison_pete.npc	high	balloon animal; names prison pete
+npc	3120	npc_3120	macro_prison_pete	macro_prison_pete.npc	high	balloon animal; names prison pete
+npc	3121	npc_3121	macro_prison_pete	macro_prison_pete.npc	high	balloon animal; names prison pete
+npc	3122	npc_3122	macro_prison_pete	macro_prison_pete.npc	high	balloon animal; names prison pete
+npc	3128	npc_3128	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3132	npc_3132	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3134	npc_3134	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3136	npc_3136	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3138	npc_3138	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3139	npc_3139	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3140	npc_3140	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3142	npc_3142	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3143	npc_3143	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3144	npc_3144	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3145	npc_3145	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3146	npc_3146	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3152	npc_3152	quests/quest_enakhraslament	enakhraslament.npc	high	Enakhra cast; names/near
+npc	3155	npc_3155	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3156	npc_3156	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3157	npc_3157	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3158	npc_3158	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3159	npc_3159	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3160	npc_3160	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3164	npc_3164	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3165	npc_3165	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3170	npc_3170	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3174	npc_3174	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3180	npc_3180	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3184	npc_3184	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3187	npc_3187	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3188	npc_3188	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3189	npc_3189	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3193	npc_3193	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3194	npc_3194	quests/quest_cabinfever	cabinfever.npc	medium	Cabin Fever pirates; near cabinfever
+npc	3197	npc_3197	quests/quest_birdsandthewasps	birdsandthewasps.npc	low	gull; names birdsandthewasps
+npc	3198	npc_3198	npc	banker.npc	low	generic banker
+npc	3199	npc_3199	npc	banker.npc	low	generic banker
+npc	3202	npc_3202	skill_slayer	slayer.npc	medium	Killerwatt; names skill_slayer
+npc	3203	npc_3203	quests/quest_fairytale1	fairytale1.npc	low	storm cloud; names fairytale1
+npc	3206	npc_3206	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3207	npc_3207	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3209	npc_3209	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3210	npc_3210	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3211	npc_3211	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3212	npc_3212	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3213	npc_3213	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3214	npc_3214	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3215	npc_3215	quests/quest_elena	elena.npc	medium	Plague City cast; names elena
+npc	3216	npc_3216	areas/area_ardougne_west	mourner.npc	low	mourner; near ids
+npc	3228	npc_3228	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3229	npc_3229	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3230	npc_3230	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3231	npc_3231	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3232	npc_3232	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3233	npc_3233	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3241	npc_3241	areas/area_falador	falador.npc	low	falador guard; near falador
+npc	3242	npc_3242	npc	dark_wizard.npc	medium	generic dark wizard
+npc	3243	npc_3243	npc	dark_wizard.npc	medium	generic dark wizard
+npc	3244	npc_3244	npc	dark_wizard.npc	medium	generic dark wizard
+npc	3245	npc_3245	npc	dark_wizard.npc	medium	generic dark wizard
+npc	3246	npc_3246	npc	barbarian.npc	medium	generic barbarian

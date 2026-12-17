@@ -116,7 +116,7 @@ polled; the deadline is SERVER ticks.
 `t.quest.bind{varp=, constants={...}, row=, display=, journal_title=, points=}` -> `ok` (detail:
 `bound <varp> (<kind>) {constants} display= points= qp_before=`) `refused`. `constants.complete` is
 required. No world read. `varp=` names a symbol from EITHER pack -- a quest tracked by a pure varbit
-with no varp symbol (Prying Times' `%quest_pry`, `configs/osrs243/all.varbit`, absent from `all.varp`) binds
+with no varp symbol (Prying Times' `%quest_pry`, the osrs243 `.varbit` records, absent from `.varp`) binds
 and reads the same as a varp-tracked one.
 
 ### `t.quest.stage()`

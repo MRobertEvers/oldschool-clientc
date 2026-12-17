@@ -837,6 +837,9 @@ public final class ClientActivity extends Activity implements SurfaceHolder.Call
              * frame loop ever sees is a real size, so nothing boots at a
              * placeholder resolution and relayouts a moment later.
              */
+            /* Low memory mode, the player's setting (LowMemorySetting): the
+             * environment the native client reads, set before it can. */
+            LowMemorySetting.applyToEnvironment(this);
             nativeStart(buildArgs(), BootProfile.dataRoot(this).getAbsolutePath());
             started = true;
         }

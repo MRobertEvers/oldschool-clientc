@@ -1,5 +1,11 @@
 # Porting the LostCity content tree onto ToriRSServer — triage
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **Deliverable 1. No code has been written. Nothing in either tree has been
 > modified.** Every number below is measured, and §12 says how to re-measure it.
 >
@@ -536,8 +542,8 @@ it is worth being exact about.
 
 **Past roughly two hundred files the method eats itself.** Quarantining a file
 removes the procs it defines, so every caller then fails on *that* rather than on
-its own problem. Once `interface_chat/scripts/chat.rs2` went aside, all 355 files
-calling `~chatnpc` were doomed; once `player/scripts/equip.rs2` did, so was every
+its own problem. Once `interface_chat/osrs243/chat.rs2` went aside, all 355 files
+calling `~chatnpc` were doomed; once `player/osrs243/equip.rs2` did, so was every
 one of `levelrequire/`'s ten — a directory the static census (correctly) scores
 as clean on every axis. By the end, **52 % of the failures were
 `no proc named` / `no label named`**, which is the loop reporting its own damage.
@@ -640,7 +646,7 @@ The 55 `.png` sprites belong to this decision, not to the asset decision (§3).
 
 ### 7.4 `p_choice` — 28 % of the tree, and it is not hopeless
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/scripts/chat.rs2`
+`OSRS-Content/osrs-content/scripts/interface_chat/osrs243/chat.rs2`
 already records the finding: rev 230's option dialogue is interface **219
 `chatmenu`**, and its component list is exactly
 
@@ -668,7 +674,7 @@ ints and strings with the arity decided at the call site — has since landed an
 is exercised by content. See [`runclientscript.md`](runclientscript.md).
 
 And `~p_choice*` was never what it blocked. `~p_choice_open` ships today
-(`interface_chat/scripts/chat.rs2`) on `runclientscript_ss`, because its target
+(`interface_chat/osrs243/chat.rs2`) on `runclientscript_ss`, because its target
 `chatbox_multi_init` takes exactly the one-int-two-string shape. What bounds the
 879 call sites is three *caps*, none of them this opcode: `script_58` parses at
 most five options, the `|`-joined option list rides one 512-byte string
@@ -1004,7 +1010,7 @@ scripts that drive them** — as required. The reordering worth arguing for is t
 `CONTENT_PACK_PLAN.md` §5.4 "What has landed" — the field register exists,
 `cachepack pack` writes both halves, and `torirs_server_servercodec.c` can decode
 the server band. What has **not** landed is the load path: `ToriRSServer_ContentLoad`
-still re-parses the `server/scripts` text overlays at boot and nothing reads
+still re-parses the `scripts` text overlays at boot and nothing reads
 `server/pack`. Closing that (and deleting `torirs_server_pack.c`'s superseded
 bakers) is Phase 0 of [`PORTING_GUIDE.md`](PORTING_GUIDE.md) §3.6.
 
@@ -1126,11 +1132,11 @@ needing eight opcodes it does not have — §7.7's hazard, in its purest form.
 > else could read the data.
 >
 > `~equip`, `~try_equip`, `~unequip_conflicts`, `~wearpos_conflicts` and
-> `~dropslot` are ported now — `player/scripts/{equip,drop}.rs2` — `[opheld2,_]`
+> `~dropslot` are ported now — `player/osrs243/{equip,drop}.rs2` — `[opheld2,_]`
 > and `[opheld5,_]` are bound, and `TORIRSSERVER_FALLBACK_OPHELD`,
 > `equip_from_slot` and `ToriRSServer_EquipmentMayWear` are deleted. Still no
 > per-item `levelrequire/` script: the gate is **one** `~levelrequire_check`
-> over `skill_combat/configs/levelrequire.dbtable`, which is this section's own
+> over `skill_combat/osrs243/levelrequire.dbtable`, which is this section's own
 > "as data" conclusion given a script-readable home rather than reversed.
 >
 > **And the measurement below is half of the table.** The 301/200/0 comparison
@@ -1159,7 +1165,7 @@ value they both state. What the import missed is a *shape*, not a value — the
 poisoned variants and the med helms. `adamant_dagger` was here and
 `adamant_dagger_p` was not.
 
-Landed as `server/scripts/osrs243/skill_combat/configs/equipment_lostcity.obj`, a third
+Landed as `scripts/skill_combat/osrs243/equipment_lostcity.obj`, a third
 file rather than lines in `equipment.obj` (which is generated and says so). 77
 records: 28 LostCity states and the base item here corroborates, 2 LostCity alone
 (`excalibur`, `ibanstaff`), 47 derived to the further poison charges — and that
@@ -1189,7 +1195,7 @@ The paragraph above welded two decisions together and only one of them holds.
    count is **zero**: `oc_wearpos`/`2`/`3`, `inv_movefromslot`, `inv_dropslot`
    and `inv_moveitem`'s generic arm all landed, `BUILDAPPEARANCE` and
    `P_CLEARPENDINGACTION` came off the list as miscited, and
-   `player/scripts/equip.rs2` — `~try_equip`, `~unequip_conflicts_space`,
+   `player/osrs243/equip.rs2` — `~try_equip`, `~unequip_conflicts_space`,
    `~unequip_conflicts`, `~wearpos_conflicts` — is written and exercised. §2.4
    item 7 exists precisely because a blocker's reason expires without the
    sentence changing; this is that.
@@ -1243,7 +1249,7 @@ game.
 
 ### Cook's Assistant — ported, and playable
 
-`server/scripts/osrs243/quests/quest_cook/`, plus the Cook's spawn and his roster block.
+`scripts/quests/quest_cook/osrs243/`, plus the Cook's spawn and his roster block.
 Every id re-resolved by name; one of the four moved (`cook`, npc 278 → 4626) and
 three did not, which is §1's shape in miniature.
 
@@ -1422,7 +1428,7 @@ reads as a scene bug rather than a content one:
 ```
 maps/m50_50.jm2:6227: `0 8 13: 4626` is a spawn, and spawns are server
 content — move this square's ==== NPC ==== / ==== OBJ ==== sections into a
-.spawn file under server/scripts/
+.spawn file under scripts/
 ```
 
 `cp_decode.c`'s preservation rule is now vacuous rather than load-bearing.
@@ -1495,7 +1501,7 @@ failure `runtime_typed` names, so a test that could not tell them apart would
 have been worse than none.
 
 Both are driven by `[proc,selftest_oc_param]` and
-`[proc,selftest_oc_param_string]` in `server/scripts/osrs243/selftest.rs2`, against
+`[proc,selftest_oc_param_string]` in `scripts/selftest/osrs243/selftest.rs2`, against
 `cache.osrs239`'s own values (`magic_longbow` rangeattack 69, attackrate 6;
 `amulet_of_glory` param_451 `"Rub"`).
 
@@ -1889,7 +1895,7 @@ Three things worth stating:
 ~~`npc_setmode` is deliberately absent and is now the single biggest blocker left
 (122 files). It needs an npc mode machine — `playerfaceclose`, `wander`,
 `playerescape` are standing states an npc holds across ticks — which this server
-does not have; `interface_chat/scripts/chat.rs2` already notes the gap where it
+does not have; `interface_chat/osrs243/chat.rs2` already notes the gap where it
 works around it. That is a feature, not a copy of anything landed here.~~
 
 ### The cheap wide ones, and npc deferred work — §9 steps 4e and 5a
@@ -2213,7 +2219,7 @@ was posed as — scripts or data — went to scripts, and the reference decided 
 not taste.** LostCity has a `drop_table.dbtable` and a `~roll_on_drop_table`
 proc that walks it, and this tree already had both. They are a red herring for
 this directory: `~roll_on_drop_table`'s only caller anywhere in the reference is
-`skill_mining/scripts/mining.rs2:226` for `gem_rock_table`, and there is **not
+`skill_mining/osrs243/mining.rs2:226` for `gem_rock_table`, and there is **not
 one `.dbrow` in `drop tables/`**. All 71 files are threshold walks over
 `random(128)`, and what they walk cannot be a row: `map_members` gates 28 rungs,
 six read a quest varp, one reads `inv_total(worn, ring_of_wealth)`, one branches
@@ -2248,7 +2254,7 @@ the behaviour on this side, and the failure mode is symmetric — porting
 schema nothing was asking for. Neither call is about which representation is
 tidier.
 
-**Landed:** `server/scripts/osrs243/drop_tables/scripts/`, one file per reference file
+**Landed:** `scripts/drop_tables/osrs243/`, one file per reference file
 so the two trees diff, 69 of 71, **4,030 lines**. **137 npc-family bindings** —
 136 `[ai_queue3]` and one `[opnpc1,jonny_the_beard]` — plus 22 `[label]`s and 6
 `[proc]`s. (`port_droptables_check --report` prints **175**; that is the whole
@@ -2462,7 +2468,7 @@ place: the binding count, which was the tree-wide 175 rather than the slice's
 137, and the obj-name count, which was 293 rather than 282):
 
 ```sh
-D=OSRS-Content/osrs-content/server/scripts/osrs243/drop_tables/scripts
+D=OSRS-Content/osrs-content/scripts/drop_tables/osrs243
 ls $D | wc -l; cat $D/*.rs2 | wc -l              # 69 files, 4,030 lines
 grep -ho '^\[[a-z_0-9]*' $D/*.rs2 | sort | uniq -c  # 136 ai_queue3, 22 label, 6 proc, 1 opnpc1
 grep -c '^\[ai_queue3,_' $D/*.rs2 | grep -v ':0'    # the six category subjects
@@ -2673,7 +2679,7 @@ From the brief, with what each one costs given the measurements:
 3. **`ToriRSServer` boots with no "did not resolve".** Requires 1.
 4. **The existing 38 npc / 776 loc Lumbridge content keeps working.** This is an
    addition — but the first slice lands **on top of an existing port of the same
-   npcs**. `server/scripts/osrs243/areas/lumbridge/scripts/` already holds `bob.rs2`,
+   npcs**. `scripts/areas/area_lumbridge/osrs243/` already holds `bob.rs2`,
    `hans.rs2`, `father_aereck.rs2`, `citizens.rs2` and `tutors.rs2`, binding
    `[opnpc1,bob]`, `[opnpc3,bob]`, `[opnpc1,hans]`, `[opnpc3,hans]`,
    `[opnpc1,father_aereck]` among others. LostCity's `areas/area_lumbridge/`
@@ -2943,7 +2949,7 @@ int 1,388   coord 132   hex 17   int-with-a-trailing-semicolon 13
 string 10   empty 1     another constant 1   (^inferno_loc_duration = ^max_32bit_int)
 ```
 
-The 13 semicolons are `skill_runecraft/configs/runecraft.constant`'s
+The 13 semicolons are `skill_runecraft/osrs243/runecraft.constant`'s
 `^air = 1;`. Both loaders keep the value as verbatim text, so `1;` is stored and
 would reach a use site as `1;` — harmless in the lexer, not a number. It is the
 kind of thing that only shows up when somebody copies the file.
@@ -2994,18 +3000,18 @@ all 1,562 rows, is `OSRS-Content/osrs-content/port/constants.map`:
 
 **This is a deliberate departure from "land the class-(a) 1,138 mechanically",
 and the reason is written in this tree already.**
-`quests/quest_cook/configs/quest_cook.constant` carries Cook's Assistant's two
+`quests/quest_cook/osrs243/quest_cook.constant` carries Cook's Assistant's two
 lines and says why the other 114 of the reference's `general/configs/quest.constant`
 are not beside them: *"a constant for a quest nothing can start is a name waiting
 to be resolved against the wrong thing."* That decision is followed here rather
-than reversed. Landing `quests/quest_legends/configs/quest_legends.constant`
+than reversed. Landing `quests/quest_legends/osrs243/quest_legends.constant`
 means creating a slice directory for a quest §11 says not to port, and 79 numbers
 nothing in this tree can check — and 22 of those 79 are bit positions step 3d has
 not decided yet.
 
 The directory half of the test is what keeps the number at 22 rather than at
-1,112: `general/configs/`, `player/configs/`, `doors/configs/`,
-`skill_combat/configs/`, `interface_chat/configs/` and `skill_prayer/configs/`
+1,112: `general/osrs243/`, `player/osrs243/`, `doors/osrs243/`,
+`skill_combat/osrs243/`, `interface_chat/osrs243/` and `skill_prayer/osrs243/`
 exist here; `quests/quest_*`, `areas/area_*`, `minigames/`, `tutorial/`,
 `macro events/`, `interface_boat/`, `interface_trade/`, `general_use/`,
 `skill_runecraft/` and `skill_cooking/` do not.
@@ -3013,13 +3019,13 @@ exist here; `quests/quest_*`, `areas/area_*`, `minigames/`, `tutorial/`,
 What landed:
 
 ```
-general/configs/free_to_play.constant      10  members-only refusals — strings
-player/configs/gender.constant              2  the appearance block's gender byte
-interface_chat/configs/book.constant        2  page turn, +1 / -1
-doors/configs/doubledoors.constant          2  which half of a pair
-skill_combat/configs/combat.constant       +3  spec regen 100 per 50 ticks, dropammo 1-in-5
-skill_combat/configs/pvp.constant           1  skull duration, 2000 ticks
-player/configs/player_controls.constant    +2  the run toggle's two values
+general/osrs243/free_to_play.constant      10  members-only refusals — strings
+player/osrs243/gender.constant              2  the appearance block's gender byte
+interface_chat/osrs243/book.constant        2  page turn, +1 / -1
+doors/osrs243/doubledoors.constant          2  which half of a pair
+skill_combat/osrs243/combat.constant       +3  spec regen 100 per 50 ticks, dropammo 1-in-5
+skill_combat/osrs243/pvp.constant           1  skull duration, 2000 ticks
+player/osrs243/player_controls.constant    +2  the run toggle's two values
 ```
 
 ### 15.4 The 168 bit positions, and the 22 varps under them — for step 3d
@@ -3048,9 +3054,9 @@ queue for the bit-packed bucket**: each carrier varp becomes N osrs239 varbits,
 and the constant naming bit *k* of it becomes a varbit name, not a number.
 
 Two of them are not quests and are easy to miss:
-`skill_thieving/configs/stalls/stealing.constant`'s seven `^*_stall_index` are
+`skill_thieving/osrs243/stalls/stealing.constant`'s seven `^*_stall_index` are
 bits of `%thieving_stall_timer`, not stall ids; and all four of
-`minigames/game_agilityarena/configs/agilityarena.constant` are bits.
+`minigames/game_agilityarena/osrs243/agilityarena.constant` are bits.
 
 ### 15.5 The four `defer-table` destinations
 
@@ -3067,10 +3073,10 @@ the map names where the number has to be read from instead:
 ### 15.6 Three findings
 
 1. **A class-(c) file is already in the tree, and it is fine — because the tree
-   re-homed the table.** `general/configs/displaymessage.constant` is a verbatim
+   re-homed the table.** `general/osrs243/displaymessage.constant` is a verbatim
    copy of the reference's, RS3 enum-33 indices and the reference's own "all
    below are guessed" comment included. It is not a hazard here, and the reason
-   is worth stating: `general/configs/displaymessage.enum` is keyed **by those
+   is worth stating: `general/osrs243/displaymessage.enum` is keyed **by those
    constants**, so the numbers index a table this tree authors. A 2004 index
    stops being a 2004 index the moment the table it indexes moves into content.
    That is the shape every other `defer-table` row wants and none of them has.
@@ -3506,7 +3512,7 @@ members resolve, uniquely, to an id that is not the concept.
 
 **`battle_mage` is worse than a collision and is now `orphan`.** Its three
 reference members are `zamorak_mage`, `saradomin_mage`, `guthix_mage`
-(`area_mage_arena/configs/mage_arena.npc`); all three exist here, all three
+(`area_mage_arena/osrs243/mage_arena.npc`); all three exist here, all three
 display "Battle mage", and exactly one carries a category. That one is
 `guthix_mage`, and it carries 354 because **it is a gnome** —
 `readyanim=gnome_ready`, `walkanim=gnome_walk`, against its two siblings'
@@ -3587,7 +3593,7 @@ had propagated into content:
   `dragonslayer_giantrat_2` **all carry 262**, which is why the per-npc binding
   is right and why `giantrat` is `broader`. Same conclusion, opposite reason,
   and the wrong reason is the one that gets "fixed" later.
-- `areas/lumbridge/scripts/citizens.rs2` — "An OldSchool cache has no such
+- `areas/area_lumbridge/osrs243/citizens.rs2` — "An OldSchool cache has no such
   category". It has it twice: the five men bound there carry 266, the two women
   carry 492.
 
@@ -3839,7 +3845,7 @@ the display-name diff is a different namespace, and `ss_allocate` would decline
 to allocate because the name already has an id. It is `obj rock_sample1` (§14.3)
 one namespace over. `port/configs.map` carries it as `collision`, and the
 enforcement is the opposite of the usual one: **no config file under
-`server/scripts` may declare a block by that name.** Proved by mutation —
+`scripts` may declare a block by that name.** Proved by mutation —
 authoring `[music]` fails the check, exit 1. `musicregion` (302 rows) does not
 collide, so the fix when the music slice is wanted is a rename of one table, not
 of the slice.
@@ -3960,7 +3966,7 @@ re-signing needed this session.
 
 This is the finding the step exists for, and it is provable from both sides.
 
-The reference's `%prayerN` is the Nth prayer toggle: `skill_prayer/scripts/
+The reference's `%prayerN` is the Nth prayer toggle: `skill_prayer/osrs243/
 prayers/<name>.rs2` owns exactly one N each, **15 of 15**. osrs239 packs exactly
 those fifteen as **bits 0..14 of varp 83**, in the same order — `thickskin`,
 `burstofstrength`, `clarityofthought`, `rockskin`, `superhumanstrength`,
@@ -4061,7 +4067,7 @@ exists.
   varbits from `cache.osrs239` directly** (`torirs_server_boot.c:93`, the pristine frozen
   cache), not from cachepack's output, so an authored varbit would be invisible to
   it. `cachepack` itself is ready (`CP_TYPE_VARBIT`, kind 4, not lossy, and the
-  walk already picks up any extension under `server/scripts`). This is an rscache
+  walk already picks up any extension under `scripts`). This is an rscache
   and boot-path change; read `3rd/rscache/EXCEPTIONS.md` first.
 - **The 98 `unresolved` were not reclassified as `server-varp` in bulk.** The
   class argument is sound — 18 already exist here at 5705..5722 with

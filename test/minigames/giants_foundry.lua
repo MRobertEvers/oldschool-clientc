@@ -11,7 +11,7 @@
 
 local function sv(t, name) local _, v = t.var.server(name); return tonumber(v) or -1 end
 
--- The hud's bands (scripts/torirs_foundry_preform_band*.cs2): width = 333 - difficulty*167/130; band 0 (trip
+-- The hud's bands (clientscripts/osrs243/torirs_foundry_preform_band*.cs2): width = 333 - difficulty*167/130; band 0 (trip
 -- hammer) is centred on 832, band 1 (grindstone) 499, band 2 (polishing wheel) 166.
 local function band(t, b)
     local w = 333 - math.floor(sv(t, "varbit_giants_foundry_preform_dificulty") * 167 / 130)

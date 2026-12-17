@@ -1,8 +1,8 @@
 """Reading cachepack config text: `[name]` blocks of `key=value` lines.
 
-The content tree's config text (rank 0 `configs/osrs243/all.<type>`, a world's own
-records `configs/<world>/*.<type>`, and the rank-1
-`server/scripts/**/configs/*.<type>` overlays) states every key of a record. A key the record does not set is written with a
+The content tree's config text (the record files each world's lists name,
+pack/<world>/<type>.packsources: a feature's `scripts/<feature>/<world>/*.<type>`)
+states every key of a record. A key the record does not set is written with a
 MARKER instead of being left out:
 
     name=default      the field is ABSENT -- exactly as if the line were missing
@@ -27,10 +27,8 @@ which drops every marker line and turns `key=\\default` back into
 omitted) said. Nothing else in a line is touched, so old-format text reads
 byte-for-byte as before.
 
-A reader that MERGES rank-1 overlays onto rank-0 records must not drop the
-markers -- an overlay's `key=default` clears the inherited field, and
-`key=empty` replaces an inherited list with nothing. Use `parse_records()`
-(markers kept as `DEFAULT` / `EMPTY`) and `apply_overlay()` for that.
+A reader that must tell "absent" from "present, empty" uses
+`parse_records()`, which keeps the markers as `DEFAULT` / `EMPTY`.
 """
 
 import os
@@ -180,7 +178,7 @@ def read_lines(path, encoding="utf-8", errors=None, keepends=False):
     return read_text(path, encoding=encoding, errors=errors).splitlines(keepends)
 
 
-# ---- marker-aware parsing, for readers that merge overlays -----------------
+# ---- marker-aware parsing ---------------------------------------------------
 
 _INDEX_RE = re.compile(r"[0-9]")
 
@@ -233,30 +231,6 @@ def parse_records(text, unescape_strings=False):
         key, raw = kv
         current.append((key, parse_value(raw, unescape_strings)))
     return records
-
-
-def apply_overlay(base, overlay):
-    """A rank-1 overlay block applied to a rank-0 record's lines.
-
-    Both are `[(key, value), ...]` from parse_records(). A key the overlay
-    does not mention is inherited. A key it does mention replaces every base
-    line of that key (an indexed family by its stem when the overlay line is a
-    marker). `DEFAULT` clears the field; `EMPTY` leaves it present with zero
-    entries -- kept as one `(key, EMPTY)` line so a consumer can tell.
-    """
-    assert base is not None
-    assert overlay is not None
-    overlay_keys = [k for k, _ in overlay]
-    marker_stems = [k for k, v in overlay if isinstance(v, _Marker)]
-
-    def overridden(key):
-        if key in overlay_keys:
-            return True
-        return any(key_matches(stem, key) for stem in marker_stems)
-
-    merged = [(k, v) for k, v in base if not overridden(k)]
-    merged.extend((k, v) for k, v in overlay if v is not DEFAULT)
-    return merged
 
 
 def values(lines, key):
@@ -325,18 +299,12 @@ def complete_block(kind, lines, src, rev="osrs239", cachepack=None):
     return list(lines) + missing
 
 
-def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
-    """`text` (a whole config file of `kind`) with every NEW record completed:
-    `key=default` appended for each key the block does not state. A block whose
-    name the cache already holds (`configs/osrs243/all.<kind>.compack`) is an overlay and
-    stays partial, as an overlay may. Generators pass their output through this
-    before writing it, so a regenerated file is the file the tree keeps."""
-    cache_names = set()
-    path = os.path.join(src, "configs", "osrs243", "all.%s.compack" % kind)
-    if os.path.isfile(path):
-        for line in read_text(path).splitlines():
-            if "=" in line and not line.startswith("//"):
-                cache_names.add(line.split("=", 1)[1].strip())
+def complete_blocks(kind, text, src, rev="osrs239", cachepack=None):
+    """`text` (a whole config file of `kind`) with every record completed:
+    `key=default` appended for each key a block does not state. A record is
+    whole in its file, whatever world's cache holds its name. Generators pass
+    their output through this before writing it, so a regenerated file is the
+    file the tree keeps."""
     out = []
     block = None
     body = []
@@ -346,7 +314,7 @@ def complete_new_blocks(kind, text, src, rev="osrs239", cachepack=None):
             return
         name = block.strip()[1:-1]
         lines = body
-        if name not in cache_names and name != "default":
+        if name != "default":
             # Trailing blank/comment lines stay after the completed keys.
             tail = []
             while lines and (not lines[-1].strip() or lines[-1].lstrip().startswith("//")):
@@ -373,8 +341,8 @@ CONFIG_KINDS = ("underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj"
 
 
 def completed(path, text, src=None):
-    """What a generator writes to `path`: `text` with every new record completed
-    (complete_new_blocks), the kind taken from the extension; any other file is
+    """What a generator writes to `path`: `text` with every record completed
+    (complete_blocks), the kind taken from the extension; any other file is
     returned unchanged. `src` is the content tree, found from `path` when None.
     Generators call this on the text they write AND on the text their --check
     compares, so a regenerated file is byte-for-byte the file the tree keeps."""
@@ -385,17 +353,17 @@ def completed(path, text, src=None):
         here = os.path.abspath(str(path))
         while here != os.path.dirname(here):
             here = os.path.dirname(here)
-            if os.path.isdir(os.path.join(here, "configs")) and \
-                    os.path.isdir(os.path.join(here, "server")):
+            if os.path.isfile(os.path.join(here, "meta.ini")) and \
+                    os.path.isdir(os.path.join(here, "pack")):
                 src = here
                 break
         assert src, "no content tree above %s" % path
-    return complete_new_blocks(kind, text, src)
+    return complete_blocks(kind, text, src)
 
 
 def write_config(path, text, encoding="utf-8", src=None, **_):
     """`pathlib.Path.write_text` for a generator's config output: writes
-    completed(path, text) (every new record states every key)."""
+    completed(path, text) (every record states every key)."""
     with open(str(path), "w", encoding=encoding) as handle:
         handle.write(completed(path, text, src))
 
@@ -504,7 +472,7 @@ def value_int(type_word_, text, names=None):
 # ---- params: `param=<name>,<value>` ------------------------------------
 #
 # Every param line, rank 0 and rank 1 alike, is LostCity's two-field form. The
-# value's kind is the PARAM's declared type (`type=` in `configs/osrs243/all.param`, a
+# value's kind is the PARAM's declared type (`type=` in osrs243's param records, a
 # word), not a column of the line: a string param's value is the text after the
 # first comma, commas and all; every other value is spelled by its type
 # (value_int).
@@ -522,10 +490,17 @@ def split_param(raw):
 
 
 def param_types(path, encoding="utf-8", errors="replace"):
-    """`{param name: type word}` from a `configs/osrs243/all.param`. A param whose
+    """`{param name: type word}` from one param records file. A param whose
     `type=` is absent maps to None (the cache's default, an int)."""
     with open(path, encoding=encoding, errors=errors) as f:
         records = parse_records(f.read())
+    return {name: type_word(value(lines, "type")) for name, lines in records.items()}
+
+
+def revision_param_types(content, rev="osrs243"):
+    """param_types() of every param record the revision's list names (its homes,
+    docs/ORGANIZE.md)."""
+    records = parse_records(__import__("home_blocks").revision_text(str(content), rev, "param"))
     return {name: type_word(value(lines, "type")) for name, lines in records.items()}
 
 
@@ -580,7 +555,7 @@ def read_id_map(path, encoding="utf-8"):
 class Names:
     """Record names -> ids for one content tree (`.../osrs-content`).
 
-    A config type resolves through `configs/osrs243/all.<kind>.compack`; `stat` through
+    A config type resolves through `pack/osrs243/<kind>.pack`; `stat` through
     `pack/<rev>/stat.pack`; `category` through `pack/<rev>/category.pack`; a
     component `interface:child` through `pack/<rev>/3_interfaces.pack` and
     `interfaces/<interface>.compack` -- the same sources cachepack spells them
@@ -609,7 +584,7 @@ class Names:
         if kind == "synth":
             return self._map(kind, os.path.join(name_ids.tree_pack(self.content), "4_soundeffects.pack"))
         return self._map(kind, os.path.join(
-            self.content, "configs", "osrs243", "all.%s.compack" % kind))
+            self.content, "pack", "osrs243", "%s.pack" % kind))
 
     def id(self, kind, name):
         """The id `name` has in namespace `kind`; KeyError when it has none."""
@@ -919,13 +894,19 @@ def parse_dbrows(text, tables, unique=False):
     return rows
 
 
-def read_db(configs, encoding="utf-8", errors="replace"):
-    """`(tables, rows)` from a `configs/` directory's `all.dbtable` + `all.dbrow`."""
-    configs = str(configs)
-    with open(os.path.join(configs, "all.dbtable"), encoding=encoding, errors=errors) as f:
-        tables = parse_dbtables(f.read())
-    with open(os.path.join(configs, "all.dbrow"), encoding=encoding, errors=errors) as f:
-        rows = parse_dbrows(f.read(), tables)
+def revision_text(content, rev, kind):
+    """Every `kind` record of the revision `rev` (the files its
+    pack/<rev>/<kind>.packsources names: the homes, docs/ORGANIZE.md), as one
+    text with the markers filtered out (read_text's form). `server_param=` reads
+    as `param=`. A missing list stops the caller."""
+    import home_blocks
+    return filter_text(home_blocks.revision_text(str(content), rev, kind))
+
+
+def read_db(content, rev="osrs243"):
+    """`(tables, rows)`: every dbtable and dbrow record the revision's lists name."""
+    tables = parse_dbtables(revision_text(content, rev, "dbtable"))
+    rows = parse_dbrows(revision_text(content, rev, "dbrow"), tables)
     return tables, rows
 
 

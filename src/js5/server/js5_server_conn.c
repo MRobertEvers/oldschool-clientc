@@ -122,25 +122,12 @@ js5_conn_deframe(
     return 0;
 }
 
-int
-Js5ServerConn_Feed(
+/* Act on what is buffered: pick the framing, finish the handshake, deframe. */
+static int
+js5_conn_process(
     struct Js5ServerConn* conn,
-    const uint8_t* data,
-    int size,
     uint64_t now_ms)
 {
-    assert(conn);
-    if( !conn->session || (!data && size > 0) || size < 0 )
-        return -1;
-    if( size > (int)sizeof(conn->in) - conn->in_len )
-    {
-        /* Nothing a client legitimately sends is this large. Refusing is the
-         * honest answer; a bigger buffer would only postpone it. */
-        return -1;
-    }
-    memcpy(conn->in + conn->in_len, data, (size_t)size);
-    conn->in_len += size;
-
     if( conn->framing == JS5_FRAMING_UNKNOWN )
     {
         if( conn->in_len == 0 )
@@ -179,6 +166,43 @@ Js5ServerConn_Feed(
     }
 
     return js5_conn_deframe(conn, now_ms);
+}
+
+int
+Js5ServerConn_Feed(
+    struct Js5ServerConn* conn,
+    const uint8_t* data,
+    int size,
+    uint64_t now_ms)
+{
+    assert(conn);
+    if( !conn->session || (!data && size > 0) || size < 0 )
+        return -1;
+
+    /*
+     * A read can be bigger than the buffer: the reactor reads up to
+     * JS5_SERVER_IO_BYTES at once, and a browser asks for a cold cache's
+     * every group in one burst (thousands of 10-byte masked frames). Take it
+     * a buffer at a time; each pass consumes every whole frame, so only a
+     * partial frame stays behind. What is refused is one frame (or a
+     * handshake) bigger than the buffer: nothing a client legitimately sends
+     * is that large.
+     */
+    while( size > 0 )
+    {
+        int room = (int)sizeof(conn->in) - conn->in_len;
+        int take = size < room ? size : room;
+
+        if( take <= 0 )
+            return -1;
+        memcpy(conn->in + conn->in_len, data, (size_t)take);
+        conn->in_len += take;
+        data += take;
+        size -= take;
+        if( js5_conn_process(conn, now_ms) != 0 )
+            return -1;
+    }
+    return 0;
 }
 
 bool

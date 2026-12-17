@@ -1,0 +1,11 @@
+# Notes, batches 0119-0122 (about 1000 of 1024 records are bank placeholders)
+- Placeholders have no evidence except the real obj they mirror (not visible). I filed only by an explicit stem naming a taxonomy or declared folder; the rest `stay`. A reconciliation pass should move each placeholder to its real obj's home.
+- rocko_* (23 placeholders): stayed; quest folder unknown, alternative was a new quests/quest_rocko.
+- shades_*, shadekey_*: chose minigames/game_mortton (mortton.obj, 56 objs) over quests/quest_mortton (quest_mortton.obj, 15).
+- sailing_*: new file configs/sailing.obj rather than cargo_crates_bas.obj (that file is for cargo crates).
+- skillpet*: filed to the skill folder; alternative `stay` or the boss/pets folder.
+- Dog pets (spaniel_, samoyed_, shepard_, shiba_): quest_ruffsituation per its declared description.
+- black_armoured_boots: general/configs/black_armour.obj (drops + quest + combat tables); alternative skill_combat.
+- slayer_master_5_duradel: skill_slayer over areas/area_shilo (placed there).
+- Hans: areas/lumbridge (taxonomy spelling; hints said area_lumbridge).
+- league_3_dragon_trophy: stay (one construction script, weak).

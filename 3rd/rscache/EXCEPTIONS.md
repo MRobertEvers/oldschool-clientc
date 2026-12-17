@@ -2095,6 +2095,11 @@ the body length from the container header rather than assuming a trailer width.
 
 ### H5. Two ways out for the non-config tables, and neither transcodes *(Deviation, deliberate)*
 
+*(2026-12: `--binary` is gone. Its folder, `binary/idx<N>/`, was found by its
+name, and `binary/` is the binary asset kind's now; a whole `--assets` pack
+re-states every container from the world's `.groups` statements, so it is
+byte-exact too. The text below is the history.)*
+
 `--binary` carries models, sprites, maps, scripts and sounds as the bytes the
 container holds. Raw is byte-exact by construction, lets XTEA-encrypted map archives
 through untouched, and keeps A1's bzip2 non-identity out of the picture entirely —

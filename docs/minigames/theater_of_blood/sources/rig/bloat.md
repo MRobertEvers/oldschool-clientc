@@ -1,5 +1,11 @@
 # Bloat rig join (ToB, rig pass 2026-10-03)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rows: sources/rig/bloat.tsv (41 rows, written by build/rig_state/.../bloat_rig.py, which imports tools/gen_npc_combat.py as a module).
 
 ## NPCs (cache_npc_bloat.txt)

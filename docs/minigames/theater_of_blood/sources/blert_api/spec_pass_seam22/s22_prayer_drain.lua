@@ -1,6 +1,6 @@
 -- seam22 (1b): the prayer drain the Normal Sotetseg author saw (99 points in ~165 ticks with
 -- Protect from Magic + an offensive prayer), measured on an ordinary tile with no gear (prayer
--- bonus 0): skill_prayer/scripts/prayer.rs2 [timer,prayer_drain] drains one point per
+-- bonus 0): skill_prayer/osrs243/prayer.rs2 [timer,prayer_drain] drains one point per
 -- resistance (max(60, 60 + 2 x bonus)) of accumulated drain effect; Protect from Magic 12 +
 -- Rigour 24 = 36 a tick (prayers.dbrow), so 60 ticks cost 36 points and 99 points last 165 ticks.
 return {

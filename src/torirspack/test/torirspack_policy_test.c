@@ -139,26 +139,23 @@ has_error(
 static void
 write_world(void)
 {
-    put("world/content/configs/osrs243/all.npc", "");
-    put("world/content/server/scripts/x.rs2", "");
+    put("world/content/scripts/f/osrs243/f.npc", "");
+    put("world/content/scripts/f/osrs243/x.rs2", "");
     put("world/content/port/renames.compack", "npc old_guard=guard\n");
     put("world/pack/w/pack_revconfig_w.ini",
         "[pack]\nrevision = 243\nepoch = dat2\n"
         "[ids]\nwide = all\n"
         "[sources]\ncontent = ../../content\nbase = /nowhere/cache\nrev = osrs243\n"
-        "configs = configs server/scripts\n"
         "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n7 = m.pack\n"
         "[dat2_pack:server]\nmaster_index = 255\n2 = s.pack\n7 = m.pack\n");
-    put("world/pack/w/c.pack", "9 = npc @ npc.compack npc.client.names\n"
-                               "6 = loc @ loc.compack\n");
-    put("world/pack/w/s.pack", "9 = npc @ npc.compack npc.client.names npc.server.names\n"
-                               "6 = loc @ loc.compack\n");
+    /* One id table per type, named on both lines: the client takes its
+     * pinned lines, the server every line. */
+    put("world/pack/w/c.pack", "9 = npc @ npc.pack\n6 = loc @ loc.pack\n16 = varp @ varp.pack\n");
+    put("world/pack/w/s.pack", "9 = npc @ npc.pack\n6 = loc @ loc.pack\n16 = varp @ varp.pack\n");
     put("world/pack/w/m.pack", "0 = model_zero\n5 = model_five\nmodel_new\n");
-    put("world/pack/w/npc.compack", "0=hans\n1=man\n5=guard\nnew_client_npc\n");
-    put("world/pack/w/npc.client.names", "40000=added_client_npc\n");
-    put("world/pack/w/npc.server.names", "20000=pinned_server_npc\nnew_server_npc\n"
-                                         "another_server_npc\n");
-    put("world/pack/w/loc.compack", "70000=big_loc\nnew_loc\n");
+    put("world/pack/w/npc.pack", "0=hans\n1=man\n5=guard\n40000=added_client_npc\n");
+    put("world/pack/w/varp.pack", "0=quest_points\nnew_server_varp\nanother_server_varp\n");
+    put("world/pack/w/loc.pack", "70000=big_loc\n70001=next_loc\n");
 }
 
 static void
@@ -178,21 +175,20 @@ test_policy(void)
     CHECK(l.policy.wide_errors.count == 0);
     CHECK(TorirsPack_ClientOutputs(&l.config) == 1u);
 
-    /* Client: after the highest client-visible-or-not pin inside [0, 65535]. */
+    /* Pinned lines keep their ids. */
     CHECK(id_of(&l.config, "npc", "hans") == 0);
     CHECK(id_of(&l.config, "npc", "guard") == 5);
     CHECK(id_of(&l.config, "npc", "added_client_npc") == 40000);
-    CHECK(id_of(&l.config, "npc", "new_client_npc") == 40001);
-    /* Server: from 0x01000000, in table then line order. */
-    CHECK(id_of(&l.config, "npc", "pinned_server_npc") == 20000);
-    CHECK(id_of(&l.config, "npc", "new_server_npc") == TORIRSPACK_SERVER_BASE);
-    CHECK(id_of(&l.config, "npc", "another_server_npc") == TORIRSPACK_SERVER_BASE + 1);
+    /* A bare line is server-only: from 0x01000000, by its place among the
+     * table's bare lines. */
+    CHECK(id_of(&l.config, "varp", "quest_points") == 0);
+    CHECK(id_of(&l.config, "varp", "new_server_varp") == TORIRSPACK_SERVER_BASE);
+    CHECK(id_of(&l.config, "varp", "another_server_varp") == TORIRSPACK_SERVER_BASE + 1);
     npc = RSCache_PackRevTypeNamed(&l.config, "npc");
-    CHECK(npc && npc->class_count == 2 && strcmp(npc->class_labels[0], "client") == 0 &&
-          strcmp(npc->class_labels[1], "server") == 0);
-    /* Wide loc: a pin past 16 bits is fine and the next id follows it. */
+    CHECK(npc != NULL);
+    /* Wide loc: a pin past 16 bits is fine. */
     CHECK(id_of(&l.config, "loc", "big_loc") == 70000);
-    CHECK(id_of(&l.config, "loc", "new_loc") == 70001);
+    CHECK(id_of(&l.config, "loc", "next_loc") == 70001);
     /* Groups: after the highest pinned group. */
     {
         const struct RSCache_PackRevIndex* models = RSCache_PackRevIndexFind(&l.config, 7);
@@ -212,8 +208,6 @@ test_policy(void)
     CHECK(ends_with(carried.sources.content, "/pack/w/../../content"));
     CHECK(strcmp(carried.sources.base, "/nowhere/cache") == 0);
     CHECK(strcmp(carried.sources.rev, "osrs243") == 0);
-    CHECK(carried.sources.root_count == 2 &&
-          strcmp(carried.sources.roots[1], "server/scripts") == 0);
     CHECK(ends_with(carried.renames.path, "/content/port/renames.compack"));
     CHECK(carried.renames.count == 1 &&
           strcmp(carried.renames.list[0].old_name, "old_guard") == 0 &&
@@ -239,14 +233,21 @@ test_policy(void)
     TorirsPack_CountTypes(&l.config, &carried.wide, counts);
     for( int t = 0; t < l.config.type_count; t++ )
     {
-        if( strcmp(counts[t].type, "npc") != 0 )
-            continue;
-        CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 4);
-        CHECK(counts[t].assigned[TORIRSPACK_CLASS_CLIENT] == 1);
-        CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 1);
-        CHECK(counts[t].assigned[TORIRSPACK_CLASS_SERVER] == 2);
-        CHECK(counts[t].highest[TORIRSPACK_CLASS_CLIENT] == 40001);
-        CHECK(counts[t].highest[TORIRSPACK_CLASS_SERVER] == TORIRSPACK_SERVER_BASE + 1);
+        if( strcmp(counts[t].type, "npc") == 0 )
+        {
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 4);
+            CHECK(counts[t].assigned[TORIRSPACK_CLASS_CLIENT] == 0);
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 0);
+            CHECK(counts[t].highest[TORIRSPACK_CLASS_CLIENT] == 40000);
+        }
+        if( strcmp(counts[t].type, "varp") == 0 )
+        {
+            /* The bare lines: the server's alone, numbered by the table. */
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_CLIENT] == 1);
+            CHECK(counts[t].pinned[TORIRSPACK_CLASS_SERVER] == 2);
+            CHECK(counts[t].assigned[TORIRSPACK_CLASS_SERVER] == 0);
+            CHECK(counts[t].highest[TORIRSPACK_CLASS_SERVER] == TORIRSPACK_SERVER_BASE + 1);
+        }
     }
     TorirsPack_CarriedFree(&carried);
     TorirsPack_ErrorsFree(&errors);
@@ -261,22 +262,22 @@ test_wide_stated(void)
     struct Loaded l;
 
     put("unstated/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n"
-                          "[sources]\ncontent = content\nconfigs = configs\n"
+                          "[sources]\ncontent = content\n"
                           "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("unstated/c.pack", "9 = npc @ npc.compack\n");
     put("unstated/npc.compack", "0=hans\n");
-    put("unstated/content/configs/osrs243/all.npc", "");
+    put("unstated/content/scripts/f/osrs243/f.npc", "");
     load(&l, "unstated/r.ini");
     CHECK(l.result == RSCACHE_PACKREV_OK);
     CHECK(has_error(&l.policy.wide_errors, "r.ini", 0, "is not stated"));
     unload(&l);
 
     put("none/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
-                      "[sources]\ncontent = content\nconfigs = configs\n"
+                      "[sources]\ncontent = content\n"
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     put("none/c.pack", "9 = npc @ npc.compack\n");
     put("none/npc.compack", "0=hans\n");
-    put("none/content/configs/osrs243/all.npc", "");
+    put("none/content/scripts/f/osrs243/f.npc", "");
     load(&l, "none/r.ini");
     CHECK(l.result == RSCACHE_PACKREV_OK);
     CHECK(l.policy.wide_errors.count == 0);
@@ -311,7 +312,7 @@ test_wide_sets(void)
         { "loc loc npc obj", "out of order or named twice" },
     };
 
-    put("sets/content/configs/osrs243/all.npc", "");
+    put("sets/content/scripts/f/osrs243/f.npc", "");
     put("sets/c.pack", "9 = npc @ npc.compack\n6 = loc @ loc.compack\n10 = obj @ obj.compack\n"
                        "12 = seq @ seq.compack\n16 = varp @ varp.compack\n"
                        "14 = varbit @ varbit.compack\n");
@@ -328,7 +329,7 @@ test_wide_sets(void)
 
         snprintf(text, sizeof(text),
                  "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = %s\n"
-                 "[sources]\ncontent = content\nconfigs = configs\n"
+                 "[sources]\ncontent = content\n"
                  "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n",
                  k_cases[i].wide);
         put("sets/r.ini", text);
@@ -361,7 +362,7 @@ test_errors(void)
     struct TorirsPack_Carried carried;
     struct TorirsPack_Errors errors;
 
-    put("bad/content/configs/osrs243/all.npc", "");
+    put("bad/content/scripts/f/osrs243/f.npc", "");
     put("bad/content/renames.txt", "npc a=b\nnot a rename\nnpc c=c\nnpc d = e\n");
     put("bad/pack_revconfig_bad.ini",
         "[pack]\nrevision = 243\nepoch = dat2\nrenames = content/renames.txt\n"
@@ -384,7 +385,8 @@ test_errors(void)
     CHECK(!TorirsPack_CarriedRead(&l.config, &carried, &errors));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 7, "nosuchtype"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 8, "only `wide`"));
-    CHECK(has_error(&errors, "pack_revconfig_bad.ini", 11, "missing_dir"));
+    /* The retired record roots: refused at their line (the lists name the files). */
+    CHECK(has_error(&errors, "pack_revconfig_bad.ini", 11, "[sources] configs is gone"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 12, "colour"));
     CHECK(has_error(&errors, "pack_revconfig_bad.ini", 5, "frobnicate"));
     CHECK(has_error(&errors, "renames.txt", 2, "not `<type> <old>=<new>`"));
@@ -411,21 +413,22 @@ test_errors(void)
     TorirsPack_CarriedRead(&l.config, &carried, &errors);
     CHECK(carried.wide.all);
     CHECK(TorirsPack_CheckPinned(&l.config, &carried.wide, &errors));
-    /* No [sources] configs is the server's error, not rscache's. */
-    CHECK(has_error(&errors, "r.ini", 0, "[sources] configs is not stated"));
+    /* No [sources] content is the server's error, not rscache's. */
+    CHECK(has_error(&errors, "r.ini", 0, "[sources] content is not stated"));
     TorirsPack_CarriedFree(&carried);
     TorirsPack_ErrorsFree(&errors);
     unload(&l);
 }
 
-/* A narrow type that runs out of client ids stops the load, naming it. */
+/* A bare npc line stops the load, naming the type: every npc ships in the
+ * world's client, so its table pins it. */
 static void
 test_full(void)
 {
     struct Loaded l;
 
-    put("full/c.pack", "9 = npc @ npc.compack\n");
-    put("full/npc.compack", "65535=last\none_more\n");
+    put("full/c.pack", "9 = npc @ npc.pack\n");
+    put("full/npc.pack", "65535=last\none_more\n");
     put("full/r.ini", "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n"
                       "[dat2_pack:client]\nmaster_index = 255\n2 = c.pack\n");
     load(&l, "full/r.ini");
@@ -435,11 +438,9 @@ test_full(void)
 }
 
 /*
- * The server agrees with the cache (docs/PACK_REVCONFIG.md): what a server
- * section's line for a client key is, by the field register's
- * `server_section` class. The build-level proof is the pure client's
- * byte-for-byte equality with the cache while 3,852 loc and 32 obj server
- * sections add a category; this pins the rule itself.
+ * The field register's `server_section` classes parse, and which keys are
+ * client keys at all (a record is stated once, whole: there is no server
+ * section to judge a client key against any more).
  */
 static void
 test_client_key_rules(void)
@@ -473,18 +474,6 @@ test_client_key_rules(void)
     CHECK(name && name->server_section == RSCACHE_REGISTER_SERVER_SECTION_NONE);
     RSCache_RegisterParse(reg_bad, "loc", bad, sizeof(bad) - 1);
     CHECK(reg_bad->rejected == 1);
-
-    /* adds: allowed only where the cache's copy states none. */
-    CHECK(cp_client_key_verdict(category, 0, 0) == CP_CLIENT_KEY_ACCEPT);
-    CHECK(cp_client_key_verdict(category, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
-    CHECK(cp_client_key_verdict(category, 1, 0) == CP_CLIENT_KEY_DIFFERS);
-    /* Any other client key: stating what the cache lacks is a fabrication. */
-    CHECK(cp_client_key_verdict(name, 0, 0) == CP_CLIENT_KEY_DIFFERS);
-    CHECK(cp_client_key_verdict(name, 1, 0) == CP_CLIENT_KEY_DIFFERS);
-    CHECK(cp_client_key_verdict(name, 1, 1) == CP_CLIENT_KEY_REDUNDANT);
-    CHECK(cp_client_key_verdict(NULL, 0, 0) == CP_CLIENT_KEY_DIFFERS);
-    /* Both stating nothing is the cache's own (absent) value. */
-    CHECK(cp_client_key_verdict(category, 0, 1) == CP_CLIENT_KEY_REDUNDANT);
 
     /* Which keys are client keys at all: `own` and text-only keys are not. */
     memset(&set, 0, sizeof(set));

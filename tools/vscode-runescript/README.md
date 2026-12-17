@@ -3,11 +3,11 @@
 Syntax highlighting and intellisense for `.rs2` (ServerScript), `.cs2`
 (ClientScript), and the content tree's declaration files — `.npc`, `.obj`,
 `.loc`, `.varp`, `.enum`, `.dbrow`, `.dbtable`, `.param`, `.struct`, `.inv`,
-`.if`, `.constant`, `.spawn`, and the `.alloc` / `.pack` / `.compack` ledgers.
+`.if`, `.constant`, `.spawn`, and the `.pack` / `.compack` id tables.
 
 Highlighting is driven by a tree-sitter parse resolved against a workspace
-index, so `bronze_bar` colours as an obj, `%bankpin_code` as the varp
-`pack/varp.alloc` allocated, and a name nothing declares stays plain. The
+index, so `bronze_bar` colours as an obj, `%varp_torirs_bankpin_code` as the varp
+its `.varp` record declares, and a name nothing declares stays plain. The
 server behind it is [`tools/runescript-lsp`](../runescript-lsp).
 
 ---
@@ -74,10 +74,9 @@ it launched and when that file was built.
 ## What you get
 
 Hover a name for its namespace, id, declaring file and doc comment.
-Go-to-definition on `%bankpin_code` offers the `.varp` record, the
-`pack/varp.alloc` line that allocated the id, and the `configs/osrs243/all.varp.compack`
-entry the cache knows it by — because which one you wanted depends on what you
-were about to change. Find-all-references works across scripts and configs
+Go-to-definition on `%varp_torirs_bankpin_code` offers the `.varp` record and
+the world's `pack/<world>/varp.pack` line that gives its id — because which one
+you wanted depends on what you were about to change. Find-all-references works across scripts and configs
 alike. Completion is sigil-aware; inside a config file it offers the keys that
 file type actually uses. Signature help quotes the callee's declared arguments.
 

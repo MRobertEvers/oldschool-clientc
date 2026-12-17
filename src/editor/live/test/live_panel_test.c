@@ -11,19 +11,24 @@
  *   - Teleport to selection -> `tele level_mx_mz_lx_lz` for the player;
  *   - the cheat line -> the peer runs it, the line is cleared;
  *   - RUN -> the run line reads done, the log lists the build lines, and the
- *     play line follows the lane's play client (a fake launcher): RUN starts
+ *     play line follows the session's play client (a fake launcher): RUN starts
  *     it, the peer's player list logs it in, the next RUN reads "reloaded in
  *     the running client"; Stop and Play;
  *   - Build packs -> FACT_BUILD_DONE folded;
  *   - STATE_LIVE_FOCUS from another window fills the player field;
+ *   - on a world, a RUN whose reload the server could not apply (it must
+ *     restart on the new build) -> the run line says nothing was applied,
+ *     the Problems list and the log name every reason;
  *   - Detach -> detached, cheat disabled.
  *
  *   live_panel_test <scratch-dir> <peer-script> <repo-root>
  */
 
+#include "editor/editor_alloc.h"
 #include "editor/editor_ui.h"
 #include "editor/live/live_client.h"
 #include "editor/live/live_panel.h"
+#include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
@@ -31,21 +36,17 @@
 #include "ui/uitree_debug_overlay.h"
 #include "platform/launch_sessions.h"
 #include "torirsmaped/torirs_maped_build.h"
+/* Sockets, a sleep, the environment, folders and the Python peer's process
+ * on POSIX and Windows alike. */
+#include "platform/test/test_posix.h"
 
-#include <arpa/inet.h>
 #include <assert.h>
-#include <netinet/in.h>
 #include <signal.h>
-#include <spawn.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
-#include <sys/wait.h>
+#include <sys/stat.h>
 #include <time.h>
-#include <unistd.h>
-
-extern char** environ;
 
 static int g_checks;
 static int g_failures;
@@ -255,7 +256,7 @@ frames_for(int ms)
     while( now_ms() < deadline )
     {
         frame();
-        usleep(2000);
+        test_sleep_ms(2);
     }
 }
 
@@ -314,7 +315,7 @@ wait_label(
         frame();
         if( label_has(widget, needle) )
             return 1;
-        usleep(2000);
+        test_sleep_ms(2);
     }
     fprintf(stderr, "  (label reads \"%s\")\n", widget >= 0 ? ToriRSChrome_Text(&g_chrome, widget) : "?");
     return 0;
@@ -346,7 +347,7 @@ wait_peer(
         frame();
         if( peer_has(needle) )
             return 1;
-        usleep(5000);
+        test_sleep_ms(5);
     }
     return 0;
 }
@@ -356,19 +357,19 @@ free_port(void)
 {
     struct sockaddr_in addr;
     socklen_t length = sizeof(addr);
-    int fd = socket(AF_INET, SOCK_STREAM, 0);
+    int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
     int port;
     memset(&addr, 0, sizeof(addr));
     addr.sin_family = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) != 0 )
     {
-        close(fd);
+        sock_close(fd);
         return 0;
     }
     getsockname(fd, (struct sockaddr*)&addr, &length);
     port = ntohs(addr.sin_port);
-    close(fd);
+    sock_close(fd);
     return port;
 }
 
@@ -399,14 +400,14 @@ main(
     char content[1024];
     char live[1024];
     char text[256];
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildMock* mock;
     struct ToriRSMapEdBuildRunner runner;
     struct ToriRSMapEdLiveLink link;
     struct ToriRSMapEdTransport server_side;
     struct Editor_LiveTransport transport;
     int port;
-    pid_t peer;
+    TestProc peer;
     int panel;
     int w_status;
     int w_run_line;
@@ -436,34 +437,44 @@ main(
     scratch = argv[1];
     peer_script = argv[2];
     repo_root = argv[3];
+#ifdef SIGPIPE
     signal(SIGPIPE, SIG_IGN);
+#endif
+    sock_startup();
     ToriMem_Init();
     /* The editor server starts its children through the host's spawner, as
      * the client and torirsmaped hand it theirs (torirs_maped_build.h). */
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    /* Set but empty: ToriRSMapEd_Open binds no default lane or live link
+    /* Set but empty: ToriRSMapEd_Open binds no default session or live link
      * (ToriRSMapEd_BindLiveFromEnv), so the link bound below is the first,
      * not a replacement -- a replaced link starts the panel at "detached:
      * the live link was replaced", and the status label is found by its
      * "detached". */
-    setenv("TORIRSMAPED_LIVE_DIR", "", 1);
-    unsetenv("MOCK_PEER_TICKET");
+#ifdef _WIN32
+    /* Windows' C runtime cannot set an empty variable (that removes it):
+     * the recipe sets it empty for this process (live-editor.mk). */
+    check(getenv("TORIRSMAPED_LIVE_DIR") && !getenv("TORIRSMAPED_LIVE_DIR")[0],
+        "TORIRSMAPED_LIVE_DIR is set and empty (the recipe sets it)");
+#else
+    test_setenv("TORIRSMAPED_LIVE_DIR", "");
+#endif
+    test_unsetenv("MOCK_PEER_TICKET");
     snprintf(content, sizeof(content), "%s/content", scratch);
     snprintf(live, sizeof(live), "%s/live", scratch);
     snprintf(g_peer_log, sizeof(g_peer_log), "%s/peer.log", scratch);
-    setenv("MOCK_PEER_LOG", g_peer_log, 1);
+    test_setenv("MOCK_PEER_LOG", g_peer_log);
 
     /* the server */
     g_maped = calloc(1, sizeof(*g_maped));
     assert(g_maped);
     ToriRSMapEd_Open(g_maped, content, repo_root);
-    ToriRSMapEd_LaneDefaults(&lane, repo_root, content, live);
-    check(ToriRSMapEd_SetLane(g_maped, &lane), "lane bound");
+    ToriRSMapEd_SetupDefaults(&setup, repo_root, content, live);
+    check(ToriRSMapEd_BindSetup(g_maped, &setup), "session bound");
     mock = calloc(1, sizeof(*mock));
     assert(mock);
-    mock->lane = lane;
+    mock->setup = setup;
     {
-        static const char* const lines[] = { "compiled  server/scripts/x.rs2 — edited", "== packs: ok" };
+        static const char* const lines[] = { "compiled  scripts/x/osrs243/x.rs2 — edited", "== packs: ok" };
         static const uint32_t archives[] = { 2, 16 };
         mock->scripts[TORIRSMAPED_BUILD_PACKS].lines = lines;
         mock->scripts[TORIRSMAPED_BUILD_PACKS].line_count = 2;
@@ -472,7 +483,7 @@ main(
     }
     ToriRSMapEd_BuildRunnerMock(&runner, mock);
     ToriRSMapEd_SetBuildRunner(g_maped, &runner);
-    check(ToriRSMapEd_LiveLinkNative(&link, &lane), "native link");
+    check(ToriRSMapEd_LiveLinkNative(&link, &setup), "native link");
     ToriRSMapEd_SetLiveLink(g_maped, &link);
     {
         struct ToriRSMapEdPlayLauncher fake;
@@ -500,9 +511,10 @@ main(
     port = free_port();
     {
         char port_text[16];
-        char* peer_argv[] = { (char*)"python3", (char*)peer_script, port_text, NULL };
+        char* peer_argv[] = { (char*)TEST_PYTHON, (char*)peer_script, port_text, NULL };
         snprintf(port_text, sizeof(port_text), "%d", port);
-        check(posix_spawnp(&peer, "python3", NULL, NULL, peer_argv, environ) == 0, "the mock peer started");
+        peer = test_proc_spawn(peer_argv);
+        check(peer != -1, "the mock peer started");
     }
 
     /* the panel */
@@ -515,6 +527,7 @@ main(
     transport.release = transport_release;
     transport.publish = transport_publish;
     Editor_Live_RegisterWith(&g_ui, &transport);
+    Editor_Problems_Register(&g_ui);
     check(Editor_UiFindPanel(&g_ui, "live") != NULL, "registered as \"live\"");
     Editor_UiSetVisible(&g_ui, 1);
     panel = find_panel("Live");
@@ -529,7 +542,7 @@ main(
     w_address = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Address");
     w_attach = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Attach");
     w_detach = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Detach");
-    w_run = find_widget(panel, TORIRS_CHROME_W_BUTTON, "RUN");
+    w_run = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Submit");
     w_packs = find_widget(panel, TORIRS_CHROME_W_BUTTON, "Build packs");
     w_player = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Player");
     w_varps = find_widget(panel, TORIRS_CHROME_W_TEXTINPUT, "Varps");
@@ -594,7 +607,7 @@ main(
 
     /* RUN */
     press(w_run);
-    check(wait_label(w_run_line, "RUN done", 10000), "RUN: the run line reads done");
+    check(wait_label(w_run_line, "Submit applied", 10000), "RUN: the run line reads applied (Submit)");
     check(peer_has("\"req\": \"reload\""), "RUN: the peer was asked to reload");
     frames_for(50);
     check(model->log_count > 3 && vlist_has(w_log, "RUN done"), "RUN: the log lists the outcome");
@@ -645,6 +658,49 @@ main(
             "STATE_LIVE_FOCUS from another window fills the player field");
     }
 
+    /* A world's server reloads its pair whole or not at all: a RUN it could
+     * not apply says so, and names every reason. */
+    {
+        char path[1300];
+        FILE* f;
+        int kind = -1;
+        /* tw is a world: meta.ini's [worlds] list names it. */
+        snprintf(path, sizeof(path), "%s/meta.ini", content);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 tw\n", f);
+        fclose(f);
+        snprintf(path, sizeof(path), "%s/pack", content);
+        test_mkdir(path);
+        snprintf(path, sizeof(path), "%s/pack/tw", content);
+        test_mkdir(path);
+        snprintf(path, sizeof(path), "%s/pack/tw/pack_revconfig_tw.ini", content);
+        f = fopen(path, "wb");
+        assert(f);
+        fputs("[pack]\nrevision = 243\n\n[sources]\nrev = osrs243\n", f);
+        fclose(f);
+        Editor_AllocSetPackRevconfig("pack_revconfig_tw.ini");
+        Editor_AllocSetActiveWorld(content);
+        check(Editor_AllocActiveWorld() != NULL, "world: tw is active");
+        ToriRSChrome_SetText(&g_chrome, w_cheat_input, "restartpairnext");
+        press(w_cheat);
+        check(wait_peer("\"line\": \"restartpairnext\"", 5000), "world: the peer will answer RESTART_NEEDED");
+        press(w_run);
+        check(wait_label(w_run_line,
+                  "Submit applied nothing: the game server must restart on the new build for: the field registers "
+                  "(`fields`) changed (+1 more). Restart it, then Attach again.",
+                  10000),
+            "world RUN: the run line says nothing was applied, the first reason and what to do");
+        (void)Editor_Live_RunOutcome(&g_ui, &kind);
+        check(kind == EDITOR_LIVE_RUN_NOT_APPLIED, "world RUN: the outcome is not-applied, not done or stopped");
+        check(Editor_Problems_CountOf(&g_ui, "RUN", EDITOR_PROBLEM_ERROR) == 3,
+            "world RUN: the Problems list has the sentence and both reasons");
+        frames_for(50);
+        check(vlist_has(w_log, "restart needed: config kind 9 changed"), "world RUN: the log lists the reasons");
+        Editor_AllocSetPackRevconfig(NULL);
+        Editor_AllocSetActiveWorld(NULL);
+    }
+
     /* detach */
     press(w_detach);
     check(wait_label(w_status, "detached", 3000), "Detach: the status line reads detached");
@@ -656,8 +712,7 @@ main(
     ToriRSMapEd_Close(g_maped);
     free(g_maped);
     free(mock);
-    kill(peer, SIGTERM);
-    waitpid(peer, NULL, 0);
+    test_proc_stop(peer);
     printf("live_panel_test: %d checks, %d failed\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
 }

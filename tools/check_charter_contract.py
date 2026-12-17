@@ -40,7 +40,7 @@ would fail in the game rather than in the compiler:
      builds the pins by walking the same table with `db_findall`. The cache
      states that order itself, in `dbindex/dbindex_206.dbi`'s `[master]` block —
      "every row id in the table, which DB_FINDALL returns". This asserts that
-     block still matches the order `configs/osrs243/all.dbrow` presents the rows in,
+     block still matches the order osrs243's dbrow list presents the rows in,
      which is the order this engine's `db_listall` produces. If they ever
      diverge the player clicks Catherby and sails to Prifddinas, and nothing
      else in the tree would notice.
@@ -57,32 +57,37 @@ import sys
 from pathlib import Path
 
 import config_text
+import world_lists
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "OSRS-Content/osrs-content"
-FEATURE = BASE / "server/scripts/osrs243/transport_charter"
+
+
+def feature(name: str) -> Path:
+    """The transport_charter file `name` of the ones osrs243's lists name."""
+    return Path(world_lists.path(BASE, "osrs243", "transport_charter/" + name))
+
 
 # TextIO performs universal-newline conversion.  That matters on Windows:
 # parsing decoded bytes directly leaves CRLF in place, while the cache-row
 # grammar below deliberately matches LF-delimited section headers.
 # config_text.read_text opens in text mode too, and drops the full-key format's
 # `key=default` / `key=empty` marker lines.
-ALL_DBROW = config_text.read_text(
-    BASE / "configs/osrs243/all.dbrow", encoding="utf-8", errors="replace")
-PORT_DBROW = config_text.read_text(FEATURE / "configs/charter_port.dbrow")
-FARE_DBROW = config_text.read_text(FEATURE / "configs/charter_fare.dbrow")
-PORT_DBTABLE = config_text.read_text(FEATURE / "configs/charter_port.dbtable")
-FARE_DBTABLE = config_text.read_text(FEATURE / "configs/charter_fare.dbtable")
-CONSTANT = (FEATURE / "configs/charter.constant").read_text()
-SPAWN = (FEATURE / "configs/charter.spawn").read_text()
-PORT_RS2 = (FEATURE / "scripts/charter_port.rs2").read_text()
-MAP_RS2 = (FEATURE / "scripts/charter_map.rs2").read_text()
-DBINDEX = BASE / "dbindex/dbindex_206.dbi"
-TRAVEL_RS2 = (FEATURE / "scripts/charter_travel.rs2").read_text()
+ALL_DBROW = config_text.revision_text(BASE, "osrs243", "dbrow")
+PORT_DBROW = config_text.read_text(feature("charter_port.dbrow"))
+FARE_DBROW = config_text.read_text(feature("charter_fare.dbrow"))
+PORT_DBTABLE = config_text.read_text(feature("charter_port.dbtable"))
+FARE_DBTABLE = config_text.read_text(feature("charter_fare.dbtable"))
+CONSTANT = (feature("charter.constant")).read_text()
+SPAWN = (feature("charter.spawn")).read_text()
+PORT_RS2 = (feature("charter_port.rs2")).read_text()
+MAP_RS2 = (feature("charter_map.rs2")).read_text()
+DBINDEX = BASE / "dbindex/osrs243/dbindex_206.dbi"   # the tree's own indexes: dbindex/<rev>/
+TRAVEL_RS2 = (feature("charter_travel.rs2")).read_text()
 DOC = (ROOT / "docs/transport/CHARTER_SHIPS.md").read_text()
 
 # clientscript 9104's own exclusions, by cache dbrow id. Transcribed from
-# OSRS-Content/osrs-content/scripts/script_9104.cs2.
+# OSRS-Content/osrs-content/clientscripts/osrs243/script_9104.cs2.
 CLIENT_EXCLUSIONS = {
     frozenset(("Port Sarim", "Musa Point")),
     frozenset(("Port Sarim", "Port Piscarilius")),
@@ -103,12 +108,12 @@ GATES = {
 }
 
 CONSTANT_SOURCES = [
-    "server/scripts/osrs243/quests/quest_cabinfever/configs/cabinfever.constant",
-    "server/scripts/osrs243/quests/quest_priestperil/configs/quest_priestperil.constant",
-    "server/scripts/osrs243/quests/quest_mm/configs/quest_mm.constant",
-    "server/scripts/osrs243/quests/quest_grandtree/configs/quest_grandtree.constant",
-    "server/scripts/osrs243/quests/quest_regicide/configs/quest_regicide.constant",
-    "server/scripts/osrs243/quests/quest_songoftheelves/configs/songoftheelves.constant",
+    "quests/quest_cabinfever/cabinfever.constant",
+    "quests/quest_priestperil/quest_priestperil.constant",
+    "quests/quest_mm/quest_mm.constant",
+    "quests/quest_grandtree/quest_grandtree.constant",
+    "quests/quest_regicide/quest_regicide.constant",
+    "quests/quest_songoftheelves/songoftheelves.constant",
 ]
 
 PLANE_BIAS = 1 << 28
@@ -136,8 +141,7 @@ def parse_cache_destinations() -> dict:
     """suffix -> the row of dbtable 206 (`chartering_destinations`), its columns
     read by name: id (0), name (1), port_coord (3), inzone (6),
     related_content (8). Coords as the packed ints the cache stores."""
-    tables = config_text.parse_dbtables(config_text.read_text(
-        BASE / "configs/osrs243/all.dbtable", encoding="utf-8", errors="replace"))
+    tables = config_text.parse_dbtables(config_text.revision_text(BASE, "osrs243", "dbtable"))
     rows = config_text.parse_dbrows(ALL_DBROW, tables)
     names = config_text.Names(BASE)
     out = {}
@@ -270,7 +274,7 @@ def main() -> int:
     # --- 5. quest gates still name live constants with live values ------
     defined = {}
     for rel in CONSTANT_SOURCES:
-        text = (BASE / rel).read_text()
+        text = Path(world_lists.path(BASE, "osrs243", rel)).read_text()
         defined.update({m.group(1): int(m.group(2))
                         for m in re.finditer(r"^\^(\w+) = (-?\d+)$", text, re.M)})
     for port_symbol, gates in GATES.items():
@@ -327,8 +331,8 @@ def main() -> int:
             fail("charter.spawn tile (%s,%s) is on level %s" % (x, z, level))
     for op in ("opnpc3", "opnpc4", "opnpc5"):
         bound = set(re.findall(r"^\[%s,(\S+)\]$" % op,
-                               (FEATURE / "scripts/charter_npc.rs2").read_text()
-                               + (FEATURE / "scripts/charter_shop.rs2").read_text(), re.M))
+                               (feature("charter_npc.rs2")).read_text()
+                               + (feature("charter_shop.rs2")).read_text(), re.M))
         if not parents <= bound:
             fail("%s is not bound on every multinpc parent: missing %r"
                  % (op, sorted(parents - bound)))
@@ -343,7 +347,7 @@ def main() -> int:
         else:
             want = [int(v) for v in master.group(1).split(",")]
             row_ids = {}
-            for line in (BASE / "configs/osrs243/all.dbrow.compack").read_bytes().decode(
+            for line in (BASE / "pack/osrs243/dbrow.pack").read_bytes().decode(
                     "utf-8", "replace").splitlines():
                 m = re.match(r"^(\d+)=(\S+)$", line.strip())
                 if m:
@@ -381,7 +385,7 @@ def main() -> int:
     for path, text in (("charter_port.rs2", PORT_RS2), ("charter_travel.rs2", TRAVEL_RS2),
                        ("charter_map.rs2", MAP_RS2)):
         # ~chatnpc_specific* names its npc type as an argument and never reads
-        # NPC_TYPE (interface_chat/scripts/chat.rs2), so it is safe here: Trader
+        # NPC_TYPE (interface_chat/osrs243/chat.rs2), so it is safe here: Trader
         # Stan's Crandor refusal (Dragon Slayer I, RSProx 4556, 1347d4352c) uses it.
         for line in text.split("\n"):
             if (line.strip().startswith("~chatnpc")

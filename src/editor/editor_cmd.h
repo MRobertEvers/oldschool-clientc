@@ -60,8 +60,18 @@ enum Editor_DocKind
 };
 
 #define EDITOR_DOC_KIND_COUNT 8
-/** Bytes in a document key, the terminator included. */
-#define EDITOR_DOC_KEY_MAX 128
+/** Characters in a world's name, the most and the fewest: the rule
+ *  tools/revconfig_new.py check_name makes worlds by (NAME_MIN, NAME_MAX), and
+ *  Editor_AllocWorldNameCheck serves them by. Every buffer and key that holds
+ *  a world's name is sized from the most, so raising it is this one line. */
+#define EDITOR_WORLD_NAME_LEN_MAX 40
+#define EDITOR_WORLD_NAME_LEN_MIN 2
+/** Bytes in a document key, the terminator included. What the editor makes
+ *  for the server is keyed by its path in the world's place
+ *  ("rs2:scripts/edited/<s>/<world>/<s>.interaction"), so a key is the 128
+ *  bytes it had before worlds plus "<world>/": a world's name never costs a
+ *  builder subject, a shop key or an instance name any of theirs. */
+#define EDITOR_DOC_KEY_MAX (128 + EDITOR_WORLD_NAME_LEN_MAX + 1)
 /** Bytes in a square's storage name ("" = the content tree's maps/,
  *  "maps/<world>" = a world's own), the terminator included. */
 #define EDITOR_DOC_STORAGE_MAX 128

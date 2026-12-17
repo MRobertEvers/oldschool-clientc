@@ -90,10 +90,9 @@ TORIRS_ENV_KNOB(torirs_env_wedge_zoom, "TORIRS_WEDGE_ZOOM")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_wedge_fov_debug, "TORIRS_WEDGE_FOV_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_orbit_debug, "TORIRS_ORBIT_DEBUG")
 TORIRS_ENV_DEBUG_KNOB(torirs_env_loc_lane_trace, "TORIRS_LOC_LANE_TRACE")
-/* How a server REBUILD is done: "blocking" (default) or "background", and a
- * background rebuild's deadline in ms (App_WorldRebuildModeInit). */
+/* How a server REBUILD is done: "blocking" (default) or "background"
+ * (App_WorldRebuildModeInit). */
 TORIRS_ENV_KNOB(torirs_env_world_rebuild, "TORIRS_WORLD_REBUILD")
-TORIRS_ENV_KNOB(torirs_env_world_job_deadline_ms, "TORIRS_WORLD_JOB_DEADLINE_MS")
 /* Where a rebuild's milliseconds go; the renderers read it here (the world
  * builder keeps its own reading, WorldBuilder_TimingOn). */
 TORIRS_ENV_KNOB(torirs_env_rebuild_timing, "TORIRS_REBUILD_TIMING")
@@ -108,6 +107,11 @@ TORIRS_ENV_KNOB(torirs_env_low_memory, "TORIRS_LOW_MEMORY")
  * reservation cannot hold (app_world_stage_heap_fits). Unset on every other
  * host: its heap is not a fixed reservation. */
 TORIRS_ENV_KNOB(torirs_env_heap_reserve_mb, "TORIRS_HEAP_RESERVE_MB")
+/* A test's GPU memory, in MB: the WebGL2 and GLES3 renderers' zone pool refuses a buffer
+ * that would take it past this, as a GL out of memory would (gpu_world_alloc
+ * ok:0). How the browser test (tools/web/web_gl_survive.mjs) makes a world
+ * buffer refusal happen on a desktop GPU. Unset: no limit but the GL's. */
+TORIRS_ENV_KNOB(torirs_env_gpu_pool_test_mb, "TORIRS_GPU_POOL_TEST_MB")
 /* What the web page's device check (src/web/torirs_devicecheck.js) chose and
  * the player confirmed with OK, set for that one boot only. FPS is the Limit
  * Framerate value (5/15/20/30/60, 999 = Unlimited); RENDERER is the Client

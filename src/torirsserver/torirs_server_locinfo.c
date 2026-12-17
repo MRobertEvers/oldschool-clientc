@@ -114,7 +114,7 @@ struct LocCategoryRow
 };
 
 /* Examine texts, the same shape as the names: 3,437 of 62,194 records carry
- * one (content's configs/osrs243/examine.loc). */
+ * one (the cache's loc examine text). */
 static char* g_desc_blob;
 static size_t g_desc_blob_len;
 static size_t g_desc_blob_cap;

@@ -5,6 +5,8 @@
 #include "torirs_server_packcheck.h"
 #include "torirs_server_servcache.h"
 
+#include "rscache_treehome.h"
+
 #include <datatypes/dat2_configs.h>
 
 #include <assert.h>
@@ -47,7 +49,7 @@ ToriRSServer_ServPackDir(
             return;
         }
     }
-    snprintf(out, out_size, "%s/server/pack", content_dir);
+    snprintf(out, out_size, "%s/%s", content_dir, RSCache_TreeServerPack());
 }
 
 int

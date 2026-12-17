@@ -1,6 +1,6 @@
 -- Creature of Fenkenstrain -- full route, sign through completion.
 -- Guide: Quest Helper CreatureOfFenkenstrain.java (5ea99d5e), 35 leaf steps
--- across 7 panels. Content: OSRS-Content quests/quest_fenkenstrain/scripts/
+-- across 7 panels. Content: OSRS-Content quests/quest_fenkenstrain/osrs243/
 -- {fenkenstrain,fenkenstrain_parts,fenkenstrain_lightning,fenkenstrain_finish}.rs2.
 --
 -- Every action row that drives a guide leaf step is named EXACTLY after that
@@ -39,7 +39,7 @@
 --     3537,3554,1). North room -> poordoor 3552,3555 -> poordoor 3557,3555
 --     -> the east stair hall (fenk_stairs_lv1 3559,3551; 3559,3550,0 ->
 --     3559,3554,1). Stair tops come down to 3537,3549,0 / 3559,3549,0
---     (ladders_stairs/configs/maplink.dbrow 13014-13126).
+--     (ladders_stairs/osrs243/maplink.dbrow 13014-13126).
 --   level 1: the corridor joining both stair tops; poordoor 3558,3554 -> the
 --     east bookcase room; poordoor 3539,3554 -> the west room (bookcase,
 --     fireplace); fenk_door 3549,3543,1 -> the ladder 3548,3539 up to the
@@ -263,7 +263,7 @@ return {
         -- ================= Into Morytania =================
         -- The fixture stands in Lumbridge (3206,3233); no walk crosses the
         -- Salve (reach 3206,3233 -> 3496,3489 UNREACHABLE at margin 600), and no
-        -- spell this pack implements lands in Morytania (skill_magic/scripts/
+        -- spell this pack implements lands in Morytania (skill_magic/osrs243/
         -- spells/teleport.rs2). So the way in is the one Priest in Peril opens,
         -- walked as mortton.lua / makinghistory.lua do (sample_tools/reach.py
         -- --root <worktree>, doors closed):

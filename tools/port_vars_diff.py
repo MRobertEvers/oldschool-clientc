@@ -56,6 +56,7 @@ import re
 import sys
 
 import config_text
+import world_lists  # tools/world_lists.py
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -126,12 +127,12 @@ def blocks(path, full_key=False):
 
 def pack_ids(namespace):
     """name -> id from the namespace's two layers: the cache's member index
-    (configs/osrs243/all.<ns>.compack) and our name tables (pack/<rev>/<ns>.names, the
-    tree's and every lane's, with the build's ids: tools/name_ids.py)."""
+    (pack/osrs243/<ns>.pack) and our name table (pack/<rev>/<ns>.pack, the
+    tree revision's, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out = {}
-    path = os.path.join(TREE, "configs", "osrs243", "all.%s.compack" % namespace)
+    path = os.path.join(TREE, "pack", "osrs243", "%s.pack" % namespace)
     if os.path.exists(path):
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
@@ -150,8 +151,11 @@ def pack_ids(namespace):
 def carrier_set():
     """varp name -> [(varbit, startbit, endbit)], from the cache's own records."""
     carriers = collections.defaultdict(list)
-    for name, kv, _ in blocks(os.path.join(TREE, "configs", "osrs243", "all.varbit"),
-                              full_key=True):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_blocks  # noqa: E402  (tools/home_blocks.py)
+    every = [b for rel in home_blocks.listed(TREE, "osrs243", "varbit")
+             for b in blocks(os.path.join(TREE, rel), full_key=True)]
+    for name, kv, _ in every:
         base = kv.get("basevar")
         if base is None:
             continue
@@ -180,8 +184,18 @@ BIT_RE = re.compile(r"\b(?:testbit|setbit|clearbit)\s*\(\s*%([A-Za-z_][A-Za-z0-9
 
 def scan_scripts(root, skip=SKIP_DIRS):
     """(uses, whole-varp writes, bit ops) per `%name` over a script tree."""
+    return scan_files(walk(root, (".rs2",), skip=skip))
+
+
+def tree_files(suffix):
+    """The `suffix` files the tree's worlds' lists name (tools/world_lists.py)."""
+    return [os.path.join(TREE, p) for p in world_lists.files(TREE, None, (suffix,))]
+
+
+def scan_files(paths):
+    """(uses, whole-varp writes, bit ops) per `%name` over the .rs2 files."""
     uses, writes, bitops = collections.Counter(), collections.Counter(), collections.Counter()
-    for path in walk(root, (".rs2",), skip=skip):
+    for path in paths:
         with open(path, encoding="utf-8", errors="replace") as handle:
             for raw in handle:
                 text = raw.split("//")[0]
@@ -207,7 +221,7 @@ def measure():
     uses, writes, bitops = scan_scripts(os.path.join(REF, "scripts"), skip=SKIP_DIRS + ("_unpack",))
 
     tree_declared = set()
-    for path in walk(os.path.join(TREE, "server", "scripts"), (".varp",)):
+    for path in tree_files(".varp"):
         for name, _, _ in blocks(path):
             tree_declared.add(name)
 
@@ -441,7 +455,7 @@ def main():
         return 0
 
     facts, carriers, _varps, varbits, _declared = measure()
-    tree_uses, _w, _b = scan_scripts(os.path.join(TREE, "server", "scripts"))
+    tree_uses, _w, _b = scan_files(tree_files(".rs2"))
 
     if args.write_map:
         count = write_map(facts, load_map())

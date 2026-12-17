@@ -1,5 +1,11 @@
 # Weapon animations, sounds and specials — the findings catalog
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Written 2026-08-04, from measurement. Every number here comes from a command
 > that is printed beside it; re-run it rather than believing the prose
 > (PORTING_GUIDE §7). The port itself is
@@ -23,7 +29,7 @@ which obj plays which of them.
 
 `[proc,combat_attack_anim]` (`skill_combat/combat_stats.rs2:383`) resolves the
 swing as `oc_param($weapon, <style>attack_anim)`, and those params carry a
-`default=` (`skill_combat/configs/combat.param:101-125`):
+`default=` (`skill_combat/osrs243/combat.param:101-125`):
 
 | param | default |
 |---|---|
@@ -228,9 +234,9 @@ checkable lists, not a thousand decisions.
 ## 5. Weapon type is already content, and it is the right key
 
 `[proc,combat_weapon_type]`
-(`interface_combat/scripts/weapon_type.rs2:23`) already maps `oc_category` →
+(`interface_combat/osrs243/weapon_type.rs2:23`) already maps `oc_category` →
 varbit 357's weapon type over 23 categories, with
-`interface_combat/configs/weapon_type.constant` naming the 36 rows of DBTable
+`interface_combat/osrs243/weapon_type.constant` naming the 36 rows of DBTable
 78. It exists because writing the category straight into the varbit drew a
 plausible wrong panel (see the `weapon-category-vs-weapon-type` note and
 `combat_hud.md`).
@@ -251,7 +257,7 @@ The LostCity combat port deleted `sound_synth` wholesale, and said so in each
 file header:
 
 ```sh
-grep -rn "drop sound_synth" OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/
+grep -rn "drop sound_synth" OSRS-Content/osrs-content/scripts/skill_combat/osrs243/
 ```
 
 — `player_ranged.rs2`, `player_magic.rs2`, `npc_combat_magic.rs2`,
@@ -433,7 +439,7 @@ This is that table landing.
 
 ### 7.1 One correction to `combat.param`
 
-`skill_combat/configs/combat.param:116` says the general `attack_anim` is *"the
+`skill_combat/osrs243/combat.param:116` says the general `attack_anim` is *"the
 cache's own `attack_anim` (param 2635)"*. Measured:
 
 ```sh
@@ -454,11 +460,11 @@ go look for it.
 
 Two different gaps wearing one name.
 
-**What exists.** `skill_combat/configs/special_attack.obj` — 12 obj rows
+**What exists.** `skill_combat/osrs243/special_attack.obj` — 12 obj rows
 (`specwep` / `sa_energy` / `sa_kind`) covering dragon dagger (+p/+p+/+p++),
 dragon longsword, dragon mace, dragon battleaxe, Excalibur, rune claws,
 Saradomin godsword, magic shortbow, magic longbow. Seven scripts in
-`skill_combat/scripts/player/specs/`. Energy, the toggle, the orb and the regen
+`skill_combat/osrs243/player/specs/`. Energy, the toggle, the orb and the regen
 timer are all ported and working (`specwep.rs2`). This is LostCity's set, and
 again it stops in 2004.
 

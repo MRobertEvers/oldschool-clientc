@@ -1,5 +1,11 @@
 # Rig pass: serpent_shaman (colosseum)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Npc: `colosseum_standard_mager`, id 12811, name "Serpent shaman", models 50747, 53212-53214
 (cache_npc.txt line 115, configs/osrs243/all.npc:415461). hp 125 per AV_INVENTORY.
 

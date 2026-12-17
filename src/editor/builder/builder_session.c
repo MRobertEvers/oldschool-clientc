@@ -12,6 +12,7 @@
 #include "editor/editor_doc.h"
 #include "editor/editor_spawn.h"
 #include "editor/map_editor_ghost.h"
+#include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanel_npcdoc.h"
 #include "editor/panels/edpanels.h"
 #include "mem/torirs_mem.h"
@@ -75,8 +76,16 @@ session_current(
     Editor_PumpFacts(editor);
     if( !Editor_DocFind(&editor->doc, kind, key, &handle) || !Editor_DocHandleLoaded(&handle) )
     {
-        if( !Editor_OpenDoc(editor, kind, key) )
+        /* Asked without waiting (the window never waits on its server): the
+         * action that wanted it is remembered and runs again when it is in,
+         * and writes nothing now. A document the server cannot open has no
+         * text (NULL, 0), as before. */
+        if( !edp_ensure_doc(user_data, kind, key) )
+        {
+            if( edp_doc_on_its_way(user_data, key) )
+                *out_length = BUILDER_CURRENT_PENDING;
             return NULL;
+        }
         if( !Editor_DocFind(&editor->doc, kind, key, &handle) )
             return NULL;
     }
@@ -84,6 +93,19 @@ session_current(
         return NULL;
     *out_length = handle.text->length;
     return handle.text->text ? handle.text->text : "";
+}
+
+static int
+session_ensure(
+    void* user_data,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    struct EditorUi* ui = user_data;
+    int const loaded = edp_ensure_doc(ui, kind, key);
+    if( loaded )
+        return 1;
+    return edp_doc_on_its_way(ui, key) ? 0 : -1;
 }
 
 static int
@@ -102,7 +124,7 @@ record_field(
     const char* key)
 {
     const char* value = NULL;
-    /* The last source wins: a server overlay restates over the cache. */
+    /* A record is stated once, by one file: its fields in that block's order. */
     for( int i = 0; i < record->field_count; i++ )
     {
         if( record->fields[i].key && strcmp(record->fields[i].key, key) == 0 )
@@ -119,7 +141,7 @@ session_npcdoc(
 /**
  * An npc the catalog index does not list yet: a Copy to new that has not
  * been saved lives only in the session's documents (its block in
- * configs/osrs243/all.npc), and the index is rebuilt on Save. The NPC editor must
+ * its .npc file), and the index is rebuilt on Save. The NPC editor must
  * open it anyway -- "make its own type, then give it a route" is one
  * sitting -- so the record is read from the documents instead. Its id is
  * not known here (-1): the spawn rows match on the name.
@@ -148,7 +170,7 @@ session_record_unsaved(
     for( int r = 0; r < record->row_count; r++ )
     {
         const struct Editor_CfgRecordRow* row = &record->rows[r];
-        if( row->layer < 0 || row->sub[0] || strcmp(row->value, "default") == 0 || strcmp(row->value, "hidden") == 0 )
+        if( !row->stated || row->sub[0] || strcmp(row->value, "default") == 0 || strcmp(row->value, "hidden") == 0 )
             continue;
         if( strcmp(row->key, "name") == 0 )
             snprintf(out->display, sizeof(out->display), "%s", row->value);
@@ -159,6 +181,8 @@ session_record_unsaved(
     return 1;
 }
 
+/** Builder_Services.record: 1 found, 0 not, -1 while the catalog's record is
+ *  on its way. */
 static int
 session_record(
     void* user_data,
@@ -169,6 +193,7 @@ session_record(
 {
     struct Editor* editor = session_editor(user_data);
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     uint32_t kind = subject == BUILDER_SUBJECT_NPC ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_LOC;
 
     assert(name);
@@ -184,8 +209,12 @@ session_record(
         snprintf(out->name, sizeof(out->name), "%s", name);
         return 1;
     }
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&editor->host, kind, id, name, &record) != EDITOR_HOST_OK )
+    /* Not waited for: -1 while it is on its way, and the action that asked
+     * runs again when it is in (edp_ensure_record). */
+    status = edp_ensure_record(user_data, kind, id, name, &record);
+    if( status == EDITOR_HOST_BUSY )
+        return -1;
+    if( status != EDITOR_HOST_OK )
         return subject == BUILDER_SUBJECT_NPC && name[0] ? session_record_unsaved(user_data, name, out) : 0;
     out->found = 1;
     out->id = record.id;
@@ -300,10 +329,14 @@ session_triggers(
     snprintf(filter, sizeof(filter), "subject=%s", subject);
     for( ;; )
     {
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0,
-                                         page_index, 0, &page)
-            != EDITOR_HOST_OK )
+        /* Opening a subject is an action: it runs again when the page is in. */
+        status = edp_ask_query(user_data, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page);
+        /* -1 while a page is on its way: not "no catalog". */
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
             return 0;
         for( int i = 0; i < page.row_count && out->count < BUILDER_EXISTING_MAX; i++ )
         {
@@ -331,7 +364,8 @@ session_triggers(
 }
 
 /** Is `name` one exact record of catalog kind `kind`? 1, 0, or -1 when
- *  the catalog cannot be asked. */
+ *  the catalog cannot be asked or its answer is still on its way (the lint
+ *  asks again). */
 static int
 session_catalog_has(
     struct Editor* editor,
@@ -342,7 +376,7 @@ session_catalog_has(
     int found = 0;
 
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&editor->host, kind, name, TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
+    if( Editor_HostMapEdCatalogQueryCached(&editor->host, kind, name, TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
         != EDITOR_HOST_OK )
         return -1;
     for( int i = 0; i < page.row_count && !found; i++ )
@@ -827,6 +861,7 @@ session_services(
     out->submit.stroke = session_stroke;
     out->submit.current = session_current;
     out->save = session_save;
+    out->ensure = session_ensure;
     out->record = session_record;
     out->triggers = session_triggers;
     out->state_set = session_state_set;

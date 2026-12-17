@@ -169,7 +169,7 @@ block. It refuses source paths outside the session directory.
 ```sh
 .venv/bin/python tools/canoe_cutscene_mutation_test.py \
   --session build/canoe-frozen \
-  --source build/canoe-frozen/content/server/scripts/osrs243/canoes/scripts/canoe_cutscene.rs2
+  --source build/canoe-frozen/content/scripts/canoes/osrs243/canoe_cutscene.rs2
 ```
 
 The minimap-orbs plugin has a separate hide/restore regression in

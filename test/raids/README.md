@@ -42,9 +42,9 @@ the quest gate script (`tools/raid_gate/README.md`).
   wrappers refuse to run if any `test/raids/<id>.lua` shares an id with
   `test/quests/` or `QUEUE.tsv`.
 - A PASS is published to
-  `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/minigames/<raid>/<room>/play/`
+  `OSRS-Content/osrs-content/selftest/osrs243/minigames/<raid>/<room>/play/`
   (`tob_maiden` -> `tob/maiden`: the id split at its first `_`), not under
-  `selftest/quests/`. `--no-publish` skips it.
+  `selftest/osrs243/quests/`. `--no-publish` skips it.
 - `gate.py`'s Quest Helper coverage check reads "not graded" for a raid id (no
   `QUEUE.tsv` row, no guide) -- right: a room's coverage is its encounter spec
   table, graded by the raid lane's own checker, not by a quest guide.
@@ -368,7 +368,7 @@ python3 tools/raid_gate/gate.py _party_smoke                           # grades 
 
 The id is `<raid>_<room>_<mode>` (`tob_maiden_normal`, `tob_maiden_hard`): `raid_coverage.py`
 grades it against `<room>.tsv`, and its evidence publishes to
-`selftest/minigames/tob/<room>_<mode>/play/` (the id split at its first `_`). The file
+`selftest/osrs243/minigames/tob/<room>_<mode>/play/` (the id split at its first `_`). The file
 declares `party = 3,` (and `fixture = "tob_normal_done.ini"` for Hard), and every raider
 calls `t.raid.enter("tob", "<room>", {mode = "<mode>"})` with the same arguments: the leader
 lands with `::tobmode`, each member joins the leader's instance with its own typed

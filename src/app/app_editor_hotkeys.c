@@ -566,6 +566,24 @@ app_hk_run(
     case EDITOR_HK_PALETTE_PREVIOUS:
         (void)Editor_CatalogPalette_Step(ui, -1);
         break;
+    case EDITOR_HK_COLLISION_TOGGLE_BLOCK:
+    case EDITOR_HK_COLLISION_SELECT_LOC:
+    case EDITOR_HK_COLLISION_OPEN_RECORD:
+    {
+        /* The tile the collision readout describes (collision on, a tile
+         * under the pointer or selected). */
+        struct AppCollOverlayStats const* stats = app_map_editor_collision_stats();
+        char message[160];
+        if( stats->inspect_x < 0 )
+            Editor_UiStatus(ui, "Collision: turn the Collision layer on (Alt+C) and point at a tile");
+        else
+        {
+            (void)app_map_editor_collision_action(app, (int)(action - EDITOR_HK_COLLISION_TOGGLE_BLOCK),
+                stats->inspect_x, stats->inspect_z, stats->inspect_level, 0, message, sizeof(message));
+            Editor_UiStatus(ui, "Collision: %s", message);
+        }
+        break;
+    }
     case EDITOR_HK_VIEW_CLOSE_PANEL:
     {
         /* A panel under the pointer is open by definition, so the View
@@ -586,6 +604,48 @@ app_hk_run(
         }
         break;
     }
+}
+
+/** The window app_editor_hotkeys_frame last ran in: an App-bound action
+ *  that waited for its document or record runs again through it. */
+static struct App* g_hk_app;
+
+static void
+app_hk_run_action(
+    struct App* app,
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action);
+
+static int
+app_hk_rerun(
+    struct EditorUi* ui,
+    int action)
+{
+    if( !g_hk_app )
+        return 0;
+    app_hk_run_action(g_hk_app, ui, (enum Editor_HotkeyAction)action);
+    return 1;
+}
+
+/** app_hk_run as a running action (edpanel_common.h): what it asks of the
+ *  editor server that is still on its way makes it run again when that is
+ *  in, as Editor_HotkeyRun's actions do (an App-bound one asked outside any
+ *  action: the Catalog palette's Add pick lost its press). */
+static void
+app_hk_run_action(
+    struct App* app,
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    int const outer = ui->edits_wait.running_action_plus1;
+    int (*const outer_runner)(struct EditorUi*, int) = ui->edits_wait.action_runner;
+
+    g_hk_app = app;
+    ui->edits_wait.running_action_plus1 = (int)action + 1;
+    ui->edits_wait.action_runner = app_hk_rerun;
+    app_hk_run(app, ui, action);
+    ui->edits_wait.running_action_plus1 = outer;
+    ui->edits_wait.action_runner = outer_runner;
 }
 
 /* ---- editor_hotkeys.ini ------------------------------------------------------------ */
@@ -659,8 +719,15 @@ app_hk_recent_tick(
     }
     if( app_mapeditor_state(app)->hotkeys.recent_state == 1 )
     {
+        int revconfig_new;
         if( !app_mapeditor_state(app)->hotkeys.recent_load.done )
             return;
+        /* The revconfig this window opened, when the file does not say it
+         * yet: written, as a change is. */
+        revconfig_new = ui->recent.revconfig[0]
+                        && (!app_mapeditor_state(app)->hotkeys.recent_load.found
+                            || strcmp(app_mapeditor_state(app)->hotkeys.recent_load.recent.revconfig,
+                                   ui->recent.revconfig) != 0);
         if( app_mapeditor_state(app)->hotkeys.recent_load.found )
         {
             /* Squares opened before the file landed (the boot's) stay in
@@ -674,13 +741,16 @@ app_hk_recent_tick(
                 if( Editor_RecentEntry(&ui->recent, i, &mx, &mz, storage, (int)sizeof(storage)) )
                     Editor_RecentNote(&merged, mx, mz, storage);
             }
+            /* The revconfig this window opened is newer than the file's. */
+            if( ui->recent.revconfig[0] )
+                snprintf(merged.revconfig, sizeof(merged.revconfig), "%s", ui->recent.revconfig);
             merged.serial = ui->recent.serial + 1;
             ui->recent = merged;
             Editor_UiLog(ui, "editor: %d recent square(s) and the %s camera scheme from %s", ui->recent.count,
                 Editor_CameraSchemeName(ui->recent.camera_scheme), app_mapeditor_state(app)->hotkeys.recent_path);
         }
-        app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial;
-        app_mapeditor_state(app)->hotkeys.recent_loaded_serial = ui->recent.serial;
+        app_mapeditor_state(app)->hotkeys.recent_saved_serial = ui->recent.serial - (revconfig_new ? 1u : 0u);
+        app_mapeditor_state(app)->hotkeys.recent_loaded_serial = ui->recent.serial - (revconfig_new ? 1u : 0u);
         app_mapeditor_state(app)->hotkeys.recent_state = 2;
         return;
     }
@@ -770,7 +840,7 @@ app_editor_hotkeys_frame(
         int const pending = Editor_CmdPalette_TakePendingAction(ui);
         if( pending >= 0 )
         {
-            app_hk_run(app, ui, (enum Editor_HotkeyAction)pending);
+            app_hk_run_action(app, ui, (enum Editor_HotkeyAction)pending);
             RedrawRequest_Raise(&app->redraw_request);
         }
     }
@@ -909,7 +979,7 @@ app_editor_hotkeys_frame(
             if( Editor_HotkeyRetiredNote(&ui->hotkeys, action, chord, note, (int)sizeof(note)) )
                 Editor_UiLog(ui, "%s", note);
         }
-        app_hk_run(app, ui, action);
+        app_hk_run_action(app, ui, action);
         ToriRS_InputClaimsTakeFrame(&app->input_claims);
         RedrawRequest_Raise(&app->redraw_request);
     }

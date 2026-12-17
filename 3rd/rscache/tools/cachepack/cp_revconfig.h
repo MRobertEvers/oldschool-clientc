@@ -30,9 +30,10 @@
  *
  *   [sources]
  *   content = <content tree, relative to the revconfig's directory>
- *   base    = <the base cache directory>
  *   rev     = <cachepack profile name, e.g. osrs243>
- *   configs = <walk roots under content; the first is rank 0>
+ *
+ * The files read are what pack/<world>/<type>.packsources name; `configs`
+ * (and `base`: the base cache is the build's argument) is refused.
  *
  * A group's reference-table name hash is its line's hashname("...") /
  * hashcode(N) (RSCache_PackRevGroup.hash), else its name's.
@@ -75,5 +76,25 @@ cp_rev_build(
     const char* out_dir,
     uint32_t* out_master_crc,
     struct RSCache_PackRevError* err);
+
+/**
+ * Open `ctx` for a command that reads one world's tree with no layout (pack
+ * --server-only/--incremental/--asset-only/--check-only, a whole tree pack,
+ * verify, missing, keys, exact's tree form): the world is the pack revconfig
+ * at `path`. What it reads of it: `[sources] content` (the content root,
+ * relative to the revconfig's folder), `rev` (the profile; `rev_override`
+ * replaces it when set), `registers`, `server_keys`, `names`; and
+ * `[statements]`, required, every statement file the command reads. The
+ * world's folder (its id tables, lists and pack files) is the revconfig's
+ * folder (cp_tables_dir). No base cache is opened, no layout is read. 1, or 0
+ * with a sentence naming the file in `err`.
+ */
+int
+cp_tree_open(
+    struct CP_Ctx* ctx,
+    const char* path,
+    const char* rev_override,
+    char* err,
+    size_t err_size);
 
 #endif

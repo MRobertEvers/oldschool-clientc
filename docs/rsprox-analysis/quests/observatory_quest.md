@@ -1,5 +1,10 @@
 # Observatory Quest vs RSProx index 4412
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recording: index 4412 (rev 241.1, world 611, 2026-10-29, "Observatory Quest"),
 the whole quest: the goblin village [318..364], the reception [371..551], the
 three hand-overs [584..662], the dungeon [755..1087], the mould and the lens
@@ -16,9 +21,9 @@ Content: `quests/quest_itgronigen/` (`observatory_professor.rs2`,
 signpost, the planets, the west door and the ambience, `observatory_stairs.rs2`,
 `observatory_dungeon.rs2`, `goblin_guard.rs2`, `observatory_cutscene.rs2`,
 `observatory_telescope.rs2`, `book_of_astrology.rs2` both books,
-`itgronigen_journal.rs2`), `skill_crafting/scripts/glass/glass.rs2` (the lens),
-`interface_book/scripts/book.rs2` (`~book_read_spread_obj`),
-`quests/scripts/questscroll.rs2` (the scroll title), `questpoints.rs2` (the
+`itgronigen_journal.rs2`), `skill_crafting/osrs243/glass/glass.rs2` (the lens),
+`interface_book/osrs243/book.rs2` (`~book_read_spread_obj`),
+`quests/osrs243/questscroll.rs2` (the scroll title), `questpoints.rs2` (the
 jingle).
 
 The port was LostCity's, i.e. the 2004 RSC-era quest: none of its pages were

@@ -1,5 +1,16 @@
 # Inferno sound — the search, the sources, and what is still open
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 > **Superseded (2026-10-18) for the Zuk fight, every Jad and every wave mob.** Recorded Jagex
 > packets now give the exact sounds, delays and ranges: [zuk.md](rsprox-analysis/inferno/zuk.md)
 > and [mobs.md](rsprox-analysis/inferno/mobs.md) under docs/rsprox-analysis/inferno/.
@@ -296,7 +307,7 @@ Two smaller traps:
 - **loop count 1, never 0.** `RS_Audio_QueueEffect` refuses zero, matching the
   reference's `queueSoundEffect` requiring `var1 != 0`, because the count it
   hands the mixer is `loops - 1`. `~sound_area` and `~sound_within_distance` in
-  `general/scripts/misc/sound.rs2` both pass 0 and would be silent; they have no
+  `general/osrs243/misc/sound.rs2` both pass 0 and would be silent; they have no
   live callers and were left as the port found them.
 - **`sound_synth`'s delay is client cycles**, the same unit `~player_projectile`
   and `~npc_projectile` return — which is why the impact sounds pass the flight

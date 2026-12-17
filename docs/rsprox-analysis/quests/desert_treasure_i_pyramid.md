@@ -1,9 +1,9 @@
 # Desert Treasure I: the pillars, the pyramid, Azzanadra, the completion, Eblis afterwards
 
 Source: RSProx index 4629 (rev 242, the owner's playthrough), ticks [4356..5922]. One recording,
-so every rate below is one roll. Scripts: `quest_deserttreasure/scripts/dt_pyramid.rs2`,
-`dt_start_eblis_complete.rs2`; two shared files touched (`quests/scripts/questscroll.rs2`,
-`skill_magic/scripts/spellbook_switch.rs2`). Test: `test/quests/_dt_pyramid.lua` (71 of 71 rows
+so every rate below is one roll. Scripts: `quest_deserttreasure/osrs243/dt_pyramid.rs2`,
+`dt_start_eblis_complete.rs2`; two shared files touched (`quests/osrs243/questscroll.rs2`,
+`skill_magic/osrs243/spellbook_switch.rs2`). Test: `test/quests/_dt_pyramid.lua` (71 of 71 rows
 on the seed with three pit falls, 59 of 59 on one with none), headless.
 
 ## Actions in the window (verdict per row)
@@ -131,7 +131,7 @@ again." / "Greetings!") and its menu.
 - The mummies' and scarabs' own combat (regular monsters) was not audited: the recorder prayed
   melee and every hit on them read 0.
 - The magic carpet's `opnpc3` menu ("Carpet rides cost 100 coins." Uzer / Bedabin camp /
-  Pollnivneach / Cancel, [3914], [5781]) does not match `areas/area_desert/scripts/magic_carpet.rs2`.
+  Pollnivneach / Cancel, [3914], [5781]) does not match `areas/area_desert/osrs243/magic_carpet.rs2`.
 - The journal after the scroll: no recording opens it at stage 15.
 
 ## The mummies' fight (2026-11-23)

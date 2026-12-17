@@ -131,9 +131,9 @@ Two inputs are not obviously written anywhere yet, and finding out is part of
 the task rather than a blocker on it:
 
 - **`%varbit12633 helper_agility_current_course`** — nothing in
-  `OSRS-Content/.../server/scripts/` writes it. The agility lane does track laps
+  `OSRS-Content/.../scripts/` writes it. The agility lane does track laps
   (`agility_lap_course` / `agility_lap_step` in
-  `skill_agility/configs/agility.varp`), so the course id is derivable; whether
+  `skill_agility/osrs243/agility.varp`), so the course id is derivable; whether
   the mapping from lane course to the cache's course id already exists is
   unchecked.
 - **The slayer task varps** (394, 395, 2096) — `skill_slayer/` exists; whether it

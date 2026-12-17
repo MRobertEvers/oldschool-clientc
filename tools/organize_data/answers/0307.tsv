@@ -1,0 +1,249 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	46953	tilekit_brick01_broken01	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46955	tilekit_brick01_broken02	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46959	tilekit_brick01_broken04	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46961	tilekit_brick01_broken05	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46963	tilekit_brick01_broken06	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46967	tilekit_brick01_broken08	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46969	tilekit_brick01_broken09	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46971	tilekit_brick01_broken10	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46973	tilekit_brick01_broken11	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46974	tilekit_brick01_broken12	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46975	tilekit_brick01_broken13	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46976	tilekit_brick01_broken14	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46977	tilekit_brick01_broken15	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46978	tilekit_brick01_broken16	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46979	tilekit_brick01_broken17	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46954	tilekit_brick01_broken01_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46956	tilekit_brick01_broken02_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46958	tilekit_brick01_broken03_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46960	tilekit_brick01_broken04_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46962	tilekit_brick01_broken05_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46964	tilekit_brick01_broken06_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46966	tilekit_brick01_broken07_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46968	tilekit_brick01_broken08_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46970	tilekit_brick01_broken09_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46972	tilekit_brick01_broken10_light	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46982	tilekit_brick01_carpet01	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46983	tilekit_brick01_carpet02	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46984	tilekit_brick01_carpet03	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46985	tilekit_brick01_carpet04	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46986	tilekit_brick01_carpet05	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46950	tilekit_brick01_default01	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46951	tilekit_brick01_default02	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46952	tilekit_brick01_default03	general	tilekit.loc	medium	generic tile kit in many areas
+loc	50903	tilekit_brick01_default01_water	general	tilekit.loc	medium	generic tile kit in many areas
+loc	50904	tilekit_brick01_default03_minigame	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46987	tilekit_brick01_fabric01	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46988	tilekit_brick01_fabric02	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46989	tilekit_brick01_fabric03	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46990	tilekit_brick01_fabric04	general	tilekit.loc	medium	generic tile kit in many areas
+loc	46981	tilekit_brick01_water01	general	tilekit.loc	medium	generic tile kit in many areas
+loc	61307	tilekit_drakan_brick01_default01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61309	tilekit_drakan_brick01_default02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61310	tilekit_drakan_brick01_default03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61308	tilekit_drakan_brick01_default01_transport	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61311	tilekit_drakan_brick01_falloff01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61312	tilekit_drakan_brick01_falloff02	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61313	tilekit_drakan_brick01_falloff03	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61314	tilekit_drakan_brick01_falloff04	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61315	tilekit_drakan_brick01_falloff05	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61316	tilekit_drakan_brick01_falloff06	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	61317	tilekit_drakan_brick01_falloff07	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; squares 36_115
+loc	48103	tilekit_lassar_brick01_default01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; area_lassar_undercity
+loc	48104	tilekit_lassar_brick01_diagonal01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; area_lassar_undercity
+loc	48105	tilekit_lassar_brick01_diagonal02	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; area_lassar_undercity
+loc	47869	tilekit_lassar_brick01_diagonal01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; area_lassar_undercity
+loc	56860	tilekit_tonali_brick01_square01	areas/area_cam_torum	cam_torum.loc	low	stem tonali; Cam Torum cavern
+loc	56571	tilekit_twilight_brick01_default01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56572	tilekit_twilight_brick01_default02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56573	tilekit_twilight_brick01_default03	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56574	tilekit_twilight_brick01_falloff01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56575	tilekit_twilight_brick01_falloff02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56576	tilekit_twilight_brick01_falloff03	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56577	tilekit_twilight_brick01_falloff04	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56578	tilekit_twilight_brick01_falloff05	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56579	tilekit_twilight_brick01_falloff06	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	56580	tilekit_twilight_brick01_falloff07	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem twilight; placed varlamore underground
+loc	1607	timber_overhang	areas/area_ardougne_east	ardougne_east.loc	high	placed area_ardougne_east high
+loc	1609	timber_scafold	general	scaffold.loc	medium	scaffold in several areas
+loc	1610	timber_scafoldedge	general	scaffold.loc	medium	scaffold in several areas
+loc	1612	timber_scafoldtall	general	scaffold.loc	medium	scaffold in several areas
+loc	1611	timber_scafoldtop	general	scaffold.loc	medium	scaffold in several areas
+loc	830	timberdefence	areas/area_gnome	gnome.loc	medium	placed gnome area
+loc	831	timberdefence_edgel	areas/area_gnome	gnome.loc	medium	placed gnome area
+loc	832	timberdefence_edger	areas/area_gnome	gnome.loc	medium	placed gnome area
+loc	1602	timberwall	areas/area_ardougne_east	ardougne_east.loc	high	placed area_ardougne_east high
+loc	5634	timberwall_2	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	5636	timberwall_brown	areas/area_brimhaven	brimhaven.loc	medium	placed brimhaven high
+loc	1603	timberwall_no_occlude	areas/area_ardougne_east	ardougne_east.loc	high	placed area_ardougne_east high
+loc	1762	tithe_door_new	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	6943	tithe_door_new_m	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	27429	tithe_plant_cart	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	27430	tithe_plant_seed_table	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1759	tithe_roof_f	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1760	tithe_roof_f2	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1755	tithe_roof_a	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1756	tithe_roof_a2	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1757	tithe_roof_g	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1758	tithe_roof_g2	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1761	tithe_roof_h	minigames/minigame_tithefarm	tithefarm.loc	medium	stem tithe; Tithe Farm minigame
+loc	1133	tk1	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1134	tk2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1135	tk3	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1136	tk4	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1139	tk_end	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1140	tk_end2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1138	tk_l	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1143	tk_ns	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1137	tk_r	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1141	tk_top	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1142	tk_top2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1146	tkbush_l	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1145	tkbush_ns	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1144	tkbush_r	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1129	tkcanopycorner	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1132	tkcanopycorner2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1128	tkcanopyfiller	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1131	tkcanopyfiller2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1127	tkcanopymiddle	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	1130	tkcanopymiddle2	areas/area_gnome	gnome.loc	medium	gnome tree kit; placed gnome high
+loc	57547	tlati_bush01_orange	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57549	tlati_bush01_red	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57548	tlati_bush02_orange	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57550	tlati_bush02_red	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57588	tlati_crate_01_dark	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57590	tlati_crate_02_dark	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57473	tlati_edgekit_stone02_corner01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57474	tlati_edgekit_stone02_corner02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57470	tlati_edgekit_stone02_side01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57471	tlati_edgekit_stone02_side02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57472	tlati_edgekit_stone02_side03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57603	tlati_grape01_barrel01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50946	tlati_grass_tall1	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50947	tlati_grass_tall2	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50948	tlati_grass_tall3	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50949	tlati_grass_tall4	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50943	tlati_grass_verylong_1	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50944	tlati_grass_verylong_2	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50945	tlati_grass_verylong_3	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57554	tlati_hibiscus01_petals	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57555	tlati_hibiscus02_petals	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57556	tlati_hibiscus03_petals	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57557	tlati_hibiscus04_petals	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57552	tlati_hibiscus_orange	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57553	tlati_hibiscus_red	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57303	tlati_kastori_riverboat	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50942	tlati_mushroom01_large01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57595	tlati_north_river_log_balance_3	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57551	tlati_orange_scatter	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57560	tlati_paradise_plant	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57561	tlati_pitcher01_plant	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57562	tlati_pitcher02_plant	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57601	tlati_plant01_grapevine01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57602	tlati_plant01_grapevine02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57541	tlati_plant_cluster01_default01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57542	tlati_plant_cluster01_default02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57543	tlati_plant_cluster01_default03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57544	tlati_plant_cluster02_default01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57545	tlati_plant_cluster02_default02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57546	tlati_plant_cluster02_default03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50939	tlati_plant_fern01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57563	tlati_plant_talteklan01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57564	tlati_plant_talteklan02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57565	tlati_plant_talteklan03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57566	tlati_plant_talteklan04	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57534	tlati_rock01_1x1a	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57535	tlati_rock01_2x2a	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57536	tlati_rock01_2x2a_m	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57537	tlati_rock02_1x1a	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57538	tlati_rock02_2x2a	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57539	tlati_rock02_2x2b	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57540	tlati_rock02_2x2b_m	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57570	tlati_rockslide01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57571	tlati_rockslide02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57572	tlati_rockslide03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57573	tlati_rockslide04	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57613	tlati_rockslide01_grey	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57617	tlati_rockslide01_grey02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57614	tlati_rockslide02_grey	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57618	tlati_rockslide02_grey02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57615	tlati_rockslide03_grey	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57619	tlati_rockslide03_grey02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57616	tlati_rockslide04_grey	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57620	tlati_rockslide04_grey02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57528	tlati_root_default01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57530	tlati_root_large01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57532	tlati_root_large02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57531	tlati_root_large01_3x3	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57533	tlati_root_large02_3x3	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57529	tlati_root_small01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57596	tlati_root_temple01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57597	tlati_root_temple02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57559	tlati_spiky_plant	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57558	tlati_tiger_plant	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57606	tlati_tree_areashortcut_middle	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50935	tlati_tree_base01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57511	tlati_tree_base02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57512	tlati_tree_base03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57513	tlati_tree_base04	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50936	tlati_tree_middle01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57514	tlati_tree_middle02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57515	tlati_tree_middle03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57516	tlati_tree_middle04	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57518	tlati_tree_small01_default01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57519	tlati_tree_small01_default02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57520	tlati_tree_small01_default03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57521	tlati_tree_small02_default01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57522	tlati_tree_small02_default02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50937	tlati_tree_top01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	57517	tlati_tree_top02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	56958	tlati_vat_chocolate	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50951	tlati_vine01_corner01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50953	tlati_vine01_diag01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50954	tlati_vine01_diag02	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50955	tlati_vine01_diag03	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50956	tlati_vine01_diagfiller01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50957	tlati_vine01_end01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50958	tlati_vine01_end01_diag01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50952	tlati_vine01_junction01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	50950	tlati_vine01_straight01	areas/area_tlati	tlati.loc	medium	stem tlati; Tlati rainforest
+loc	45203	toa_akkha01_pillar01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46049	toa_akkha_dugupsoil01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46050	toa_akkha_dugupsoil02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46051	toa_akkha_dugupsoil03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46052	toa_akkha_dugupsoil04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46053	toa_akkha_dugupsoil05	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46054	toa_akkha_dugupsoil06	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46045	toa_akkha_ornaments01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46044	toa_akkha_sarcophagus01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45851	toa_baba_debris_stone02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45852	toa_baba_debris_stone03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45853	toa_baba_debris_stone04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45854	toa_baba_debris_stone05	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45855	toa_baba_debris_stone06	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45856	toa_baba_debris_stone07	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45838	toa_baba_dugupsoil01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45839	toa_baba_dugupsoil02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45840	toa_baba_dugupsoil03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45857	toa_baba_dugupsoil04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45858	toa_baba_dugupsoil05	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45859	toa_baba_dugupsoil06	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45825	toa_baba_steps01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45826	toa_baba_tiles01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45827	toa_baba_tiles02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45828	toa_baba_tiles03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45829	toa_baba_tiles04	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45830	toa_baba_tiles05	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45831	toa_baba_tiles06	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45832	toa_baba_tiles07	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45833	toa_baba_tiles08	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45834	toa_baba_tiles09	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45835	toa_baba_tiles10	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45836	toa_baba_tiles11	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45837	toa_baba_tiles12	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46223	toa_bank_camel_parent	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	46076	toa_bank_noop	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45325	toa_bones01_default01	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45326	toa_bones01_default02	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa
+loc	45327	toa_bones01_default03	minigames/minigame_toa	toa.loc	high	stem toa; minigame_toa

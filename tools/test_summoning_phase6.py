@@ -3,8 +3,8 @@
 
 This is deliberately a container *foundation*, not a shop or a Beast-of-Burden
 UI.  The world states one cache-native, player-owned thirty-slot inventory
-(configs/torirs_extras/summoning_bob.inv), pins it in the world's own inv
-table (configs/torirs_extras/inv.names), and leaves it out of the tree's and
+(summoning_bob.inv, named by its inv.packsources), pins it in the world's own inv
+table (pack/torirs_extras/inv.pack), and leaves it out of the tree's and
 the torirs world's tables, so neither osrs243 nor torirs carries it.
 """
 
@@ -69,7 +69,7 @@ def values(entries: list[tuple[str, str]], label: str) -> dict[str, str]:
 
 
 def names_table(path: Path) -> dict[str, int | None]:
-    """One `.names` table (tools/name_ids.py): name -> pinned id, or None for
+    """One id table (tools/name_ids.py): name -> pinned id, or None for
     a bare (server-only) line. A name listed twice is malformed."""
     result: dict[str, int | None] = {}
     for ident, name in name_ids.read_table(str(path)):
@@ -93,9 +93,9 @@ def validate_bob_record(records: dict[str, list[tuple[str, str]]]) -> str | None
 
 
 def validate_world_membership(lines: list[str]) -> str | None:
-    """The world's inv.names pins the BoB (its client holds the record)."""
+    """The world's inv.pack pins the BoB (its client holds the record)."""
     if BOB not in lines:
-        return f"the world's inv.names must pin {BOB}, got {lines}"
+        return f"the world's inv.pack must pin {BOB}, got {lines}"
     return None
 
 
@@ -117,9 +117,9 @@ def main() -> int:
 
     content = tree / "content.ini"
     fields = tree / "fields/inv.ini"
-    config = world.configs(tree) / "summoning_bob.inv"
-    root_names = Path(name_ids.tree_pack(str(tree))) / "inv.names"
-    torirs_names = tree / "configs/torirs/inv.names"
+    config = world.file(tree, "summoning_bob.inv")
+    root_names = Path(name_ids.tree_pack(str(tree))) / "inv.pack"
+    torirs_names = tree / "pack/torirs/inv.pack"
     world_names = world.table(tree, "inv")
     inputs = (content, fields, config, root_names, world_names)
     expect(all(path.is_file() for path in inputs), "Phase-6a source inputs are incomplete")
@@ -128,9 +128,11 @@ def main() -> int:
 
     try:
         content_sections = parse_sections(content)
-        expect(values(content_sections.get("namespace:inv", []), "namespace:inv") ==
-               {"membership": "authored"},
-               "content.ini must declare cache-named inv membership as authored only")
+        # inv states nothing in content.ini: its names are the cache's (the
+        # register's default) and a record's client half is its pin in the
+        # world's inv.pack.
+        expect(values(content_sections.get("namespace:inv", []), "namespace:inv") == {},
+               "content.ini must state nothing for inv (names from the cache, membership from inv.pack)")
 
         # inv.size is the cache-native half; everything else is the server
         # band (a shop's definition), dropped from the client.
@@ -157,13 +159,13 @@ def main() -> int:
         # world's table does, pinned (its client holds the record).
         root = names_table(root_names)
         expect(BOB not in root,
-               f"the tree's inv.names must not list {BOB}, got {root.get(BOB)!r}")
+               f"the tree's inv.pack must not list {BOB}, got {root.get(BOB)!r}")
         if torirs_names.is_file():
             expect(BOB not in names_table(torirs_names),
-                   f"the torirs world's inv.names must not list {BOB}")
+                   f"the torirs world's inv.pack must not list {BOB}")
         world_mapping = names_table(world_names)
         expect(world_mapping.get(BOB) == BOB_ID,
-               f"the world's inv.names pins {BOB} at {world_mapping.get(BOB)!r}, expected {BOB_ID}")
+               f"the world's inv.pack pins {BOB} at {world_mapping.get(BOB)!r}, expected {BOB_ID}")
         ids = world.ids(tree, "inv")
         expect(ids.get(BOB) == BOB_ID,
                f"the build gives {BOB} inv id {ids.get(BOB)!r}, expected {BOB_ID}")
@@ -172,7 +174,7 @@ def main() -> int:
         }, "summoning_bob is not a distinct inv id")
 
         membership_error = validate_world_membership(pinned_names(world_names))
-        expect(membership_error is None, membership_error or "invalid world inv.names")
+        expect(membership_error is None, membership_error or "invalid world inv.pack")
     except (OSError, ValueError) as exc:
         errors.append(f"cannot parse Phase-6a source contract: {exc}")
 
@@ -186,15 +188,15 @@ def main() -> int:
     expect(validate_world_membership([]) is not None,
            "a world table pinning nothing was accepted")
 
-    # The id rule's own check (what RSCache_NameIdsLoadWorld refuses): every
+    # The id rule's own check (what RSCache_NameIdsLoadTable refuses): every
     # table of the world is well formed and no name is bound two ways, in inv
-    # and in every other namespace the world has a table for.
-    for table in sorted(world.configs(tree).glob("*.names")):
-        ns = table.name[:-len(".names")]
+    # and in every other namespace.
+    for ns in name_ids.namespaces(str(tree)):
+        table = world.table(tree, ns)
         try:
             name_ids.name_ids(str(tree), ns, world=str(table))
         except ValueError as exc:
-            errors.append(f"configs/{world.WORLD}/{ns}.names does not load: {exc}")
+            errors.append(f"pack/{world.WORLD}/{ns}.pack does not load: {exc}")
         checks += 1
 
     return finish(errors, checks)

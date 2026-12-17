@@ -3,7 +3,7 @@
 
 /*
  * The client half of the accounts module (torirsmaped/torirs_maped_accounts.h
- * defines the frames): what the editor server last said about the lane's
+ * defines the frames): what the editor server last said about the session's
  * accounts (FACT_ACCOUNTS), the account one window looks at (FACT_ACCOUNT),
  * the content's quest rows (FACT_QUESTS) and the status lines. Fed frames,
  * never a socket: an Editor_AccountsTransport carries the requests up and
@@ -23,7 +23,7 @@ enum
     EDITOR_ACCOUNTS_VARPS_MAX = 512,
     /** Backpack, worn, bank, then the other containers' items. */
     EDITOR_ACCOUNTS_ITEMS_MAX = 28 + 14 + 1200 + 4096,
-    /** configs/osrs243/all.inv's invs the model keeps (FACT_INVS). */
+    /** The tree's inv records the model keeps (FACT_INVS). */
     EDITOR_ACCOUNTS_INVS_MAX = 2048,
     EDITOR_ACCOUNTS_QUEUE_MAX = 64,
     EDITOR_ACCOUNTS_QUESTS_MAX = 320,
@@ -79,7 +79,7 @@ struct Editor_AccountContainer
 {
     uint32_t inv;
     char name[64];
-    /** configs/osrs243/all.inv's size; 0 when it states none. */
+    /** The inv record's size; 0 when it states none. */
     uint32_t size;
 };
 
@@ -152,7 +152,7 @@ struct Editor_AccountQuest
 struct Editor_AccountsModel
 {
     /* ---- FACT_ACCOUNTS ---- */
-    /** EDITOR_HOST_UNSUPPORTED while the server has no lane. */
+    /** EDITOR_HOST_UNSUPPORTED while the server has no session. */
     uint32_t list_status;
     char live_dir[1024];
     char play_account[64];

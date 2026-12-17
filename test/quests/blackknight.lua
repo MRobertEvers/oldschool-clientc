@@ -1,6 +1,6 @@
 -- Black Knights' Fortress -- driven through the real Sir Amik Varze dialogue
--- tree (areas/falador/scripts/sir_amik_varze.rs2), the witchgrill listen and
--- the cabbage-in-the-hole sabotage (quests/quest_blackknight/scripts/
+-- tree (areas/falador/osrs243/sir_amik_varze.rs2), the witchgrill listen and
+-- the cabbage-in-the-hole sabotage (quests/quest_blackknight/osrs243/
 -- quest_blackknight.rs2), never through ::setvar on %spy.
 --
 -- Every closed space is entered and left on foot (owner rule 2026-10-03):
@@ -18,7 +18,7 @@
 --   useCabbageOnHole, and out again (pushWall2, the meeting ladder down,
 --   bkfortressdoor2, bkfortressdoor1).
 -- The m47_54 square has no maplink rows, so every dk ladder is the
--- +/-1-plane default on the PLAYER's own tile (ladders_stairs/scripts/
+-- +/-1-plane default on the PLAYER's own tile (ladders_stairs/osrs243/
 -- ladders.rs2 [proc,climb]): each climb walks to the stand tile first, and
 -- that tile decides the landing (L1 3021,3511 is solid on L0, so ladder 6 is
 -- climbed from 3022,3510; ladder 5 from 3025,3514 lands in the corridor that
@@ -31,7 +31,7 @@
 -- "Die, intruder!" and turn on the player. No `::passive`: the recording's
 -- knights are not passive. So the guide's recommended food is carried and
 -- eaten, and each fight leg ends in a margin row. The cabbage is a cutscene in
--- a copy of the fortress (quest_blackknight/scripts/bkf_cutscene.rs2).
+-- a copy of the fortress (quest_blackknight/osrs243/bkf_cutscene.rs2).
 -- The run keeps a tick log (build/quest_gate/<run>/ticklog.tsv) for the wire
 -- audit against index 4368 (docs/rsprox-analysis/quests/black_knights_fortress.md).
 --
@@ -278,7 +278,7 @@ return {
         -- teleports the player to 3016,3515.
         t.exec("goto-fortress-door", t.player.goto_tile, 3016, 3512, 0)
         -- 3016,3512 is in a [zone,0_47_54_16_56] wilderness_warning zone
-        -- (areas/area_wilderness/scripts/wilderness_warning.rs2): the first
+        -- (areas/area_wilderness/osrs243/wilderness_warning.rs2): the first
         -- entry queues three mesboxes and p_stopaction, which swallowed run
         -- 1's door click. Read them through before the door.
         local warn_open = t.await({

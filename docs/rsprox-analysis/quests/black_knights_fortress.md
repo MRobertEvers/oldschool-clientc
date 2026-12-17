@@ -1,5 +1,16 @@
 # Black Knights' Fortress against RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 **Recording:** index 4368, recorded 2026-10-24, rev 241.1, world 631 (a normal world). It covers the whole quest, from Sir Amik [378] to the scroll [861]. The recorder was combat 27, with Defence 1 and 10 Hitpoints, wearing the disguise (bronze med helm and iron chainbody) plus an adamant scimitar and a glory.
 
 **Our run:** `test/quests/blackknight.lua`, scriptrun, 90/90 PASS. It keeps a tick log (`t.ticklog.start()`). The tick numbers in "ours" below come from the run on 2026-10-24 (`build/bkf_private/ticklog_run*.tsv`). Bracketed ticks are from the recording.
@@ -10,13 +21,13 @@
 
 | file | what |
 |---|---|
-| `quest_blackknight/scripts/quest_blackknight.rs2` | doors, secret walls, ladders, grill, hole, reward, the meeting-room aggro, fortress music |
-| `quest_blackknight/scripts/bkf_cutscene.rs2` | the cabbage scene, played in a copy of square 47,54 |
-| `quest_blackknight/configs/quest_blackknight.npc` | combat for the three knight types; the witch and Greldo wander |
-| `areas/falador/scripts/sir_amik_varze.rs2` | page text, moods and ordering |
-| `areas/world/configs/m47_54.spawn` + `tools/gen_spawns.py` `NPC_SPAWN_ID_CORRECTIONS` | six `aggressive_black_knight_f` |
+| `quest_blackknight/osrs243/quest_blackknight.rs2` | doors, secret walls, ladders, grill, hole, reward, the meeting-room aggro, fortress music |
+| `quest_blackknight/osrs243/bkf_cutscene.rs2` | the cabbage scene, played in a copy of square 47,54 |
+| `quest_blackknight/osrs243/quest_blackknight.npc` | combat for the three knight types; the witch and Greldo wander |
+| `areas/falador/osrs243/sir_amik_varze.rs2` | page text, moods and ordering |
+| `areas/world/osrs243/m47_54.spawn` + `tools/gen_spawns.py` `NPC_SPAWN_ID_CORRECTIONS` | six `aggressive_black_knight_f` |
 | `npc_movement/{f/fortwitch,g/greldo}.move` (authored), `npc_movement.generated.npc`, `server_fields.generated.npc` | lines that conflicted with the content's own `.npc` were removed |
-| `quests/scripts/questpoints.rs2` | quest_complete_1 for this quest [861] |
+| `quests/osrs243/questpoints.rs2` | quest_complete_1 for this quest [861] |
 | `skill_combat/combat.rs2` | block sound for the iron chainbody |
 | `src/torirsserver/torirs_server_world.c`, `_scripts.c`, `.h` | region fades 0/60/60/0; the track returns at a jingle's end |
 

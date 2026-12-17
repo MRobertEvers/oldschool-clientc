@@ -17,10 +17,10 @@
 /** A check row's sentence: what a chrome label holds
  *  (TORIRS_CHROME_INPUT_MAX). */
 #define EDITOR_INSTANCE_MESSAGE_MAX 192
-/** "areas/area_lumbridge/scripts/ladders.rs2:12": where a trigger is. */
+/** "scripts/ladders_stairs/osrs243/ladders.rs2:12": where a trigger is. */
 #define EDITOR_INSTANCE_WHERE_FILE_MAX 96
 
-/** What the lane's catalog says of a name the form holds. The dialog asks;
+/** What the session's catalog says of a name the form holds. The dialog asks;
  *  a form that never asked (a test's, a window with no catalog) is
  *  UNCHECKED and passes. */
 enum Editor_InstanceNameState
@@ -68,7 +68,7 @@ struct Editor_InstanceForm
     char loc[EDITOR_INSTANCE_LOC_MAX];
     /** Where the trigger lands ("" = the middle of the first square). */
     char coord[EDITOR_INSTANCE_COORD_MAX + 8];
-    /** The lane's server reports TORIRSMAPED_CAP_MAP_INSTANCE. */
+    /** The session's server reports TORIRSMAPED_CAP_MAP_INSTANCE. */
     int runtime_capable;
 
     /** The exit's subject loc ("" = no exit block). The trigger loc itself

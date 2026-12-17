@@ -271,10 +271,6 @@ static cp_codec_fn g_codecs[CP_TYPE_COUNT] = {
     [CP_TYPE_HITSPLAT] = codec_hitsplat,   [CP_TYPE_HEALTHBAR] = codec_healthbar,
     [CP_TYPE_STRUCT] = codec_struct,       [CP_TYPE_MAPELEMENT] = codec_mapelement,
     [CP_TYPE_DBROW] = NULL,                [CP_TYPE_DBTABLE] = NULL,
-    /* cp_late.c's unpackers refuse a record their packer would not rebuild
-     * byte for byte, so there is no separate struct round trip to run. */
-    [CP_TYPE_AMBIENTSOUND] = NULL,         [CP_TYPE_VARCLAN] = NULL,
-    [CP_TYPE_VARCLANSETTING] = NULL,       [CP_TYPE_WORLDENTITY] = NULL,
 };
 
 cp_codec_fn

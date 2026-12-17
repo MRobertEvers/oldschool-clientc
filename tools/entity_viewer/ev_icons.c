@@ -212,10 +212,10 @@ read_name_table(
     return top;
 }
 
-/* `kind`'s names: the cache's (configs/osrs243/all.<kind>.compack) and the ids the
- * content tree pinned itself (the pinned `id=name` lines of its name table,
- * pack/<rev>/<kind>.names: rscache_nameids.h). A save names both
- * (torirs_server_save.h), so the player editor needs both to read one back. */
+/* `kind`'s names: the world's id table, pack/<rev>/<kind>.pack (`id=name`, the
+ * cache's ids and the ones the content tree pinned; a server-only `name` line has
+ * no id and is skipped). A save names both (torirs_server_save.h), so the player
+ * editor needs both to read one back. */
 static int
 read_compack(
     char const* content,
@@ -225,18 +225,15 @@ read_compack(
 {
     char path[1024];
     char tree_pack[900];
-    int top;
 
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s.compack", content, kind);
-    top = read_name_table(path, names, cap, 0);
     if( !RSCache_TreePackDir(content, tree_pack, sizeof(tree_pack)) )
     {
-        fprintf(stderr, "ev_icons: %s/meta.ini names no [cache] rev_name (its %s.names left out)\n", content,
+        fprintf(stderr, "ev_icons: %s/meta.ini names no [cache] rev_name (its %s names left out)\n", content,
                 kind);
-        return top;
+        return 0;
     }
-    snprintf(path, sizeof(path), "%s/%s.names", tree_pack, kind);
-    return read_name_table(path, names, cap, top);
+    snprintf(path, sizeof(path), "%s/%s.pack", tree_pack, kind);
+    return read_name_table(path, names, cap, 0);
 }
 
 /* ---- sprites ------------------------------------------------------------ */

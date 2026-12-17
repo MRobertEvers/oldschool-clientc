@@ -199,6 +199,7 @@ Editor_PrefsDecode(
     const char* at;
     const char* end;
     int in_view = 0;
+    int in_editor = 0;
     int skipped = 0;
 
     assert(prefs);
@@ -227,6 +228,40 @@ Editor_PrefsDecode(
         if( line[0] == '[' )
         {
             in_view = prefs_is(line, line_end, "[view]");
+            in_editor = prefs_is(line, line_end, "[external_editor]");
+            continue;
+        }
+        if( in_editor )
+        {
+            /* A command holds ';' as often as not (a shell's separator), so
+             * this section's lines keep it: only the whole line was cut. */
+            const char* full_end = memchr(line, '\n', (size_t)(end - line));
+            const char* key_end;
+            const char* value;
+            if( !full_end )
+                full_end = end;
+            eq = memchr(line, '=', (size_t)(full_end - line));
+            if( !eq )
+            {
+                skipped++;
+                continue;
+            }
+            key_end = eq;
+            value = eq + 1;
+            {
+                const char* key = line;
+                const char* value_end = full_end;
+                prefs_trim(&key, &key_end);
+                prefs_trim(&value, &value_end);
+                if( prefs_is(key, key_end, "preset") && (size_t)(value_end - value) < sizeof(prefs->editor_preset) )
+                    snprintf(prefs->editor_preset, sizeof(prefs->editor_preset), "%.*s", (int)(value_end - value), value);
+                else if( prefs_is(key, key_end, "command")
+                         && (size_t)(value_end - value) < sizeof(prefs->editor_command) )
+                    snprintf(prefs->editor_command, sizeof(prefs->editor_command), "%.*s", (int)(value_end - value),
+                        value);
+                else if( prefs_is(key, key_end, "preset") || prefs_is(key, key_end, "command") )
+                    skipped++;
+            }
             continue;
         }
         if( !in_view )
@@ -260,7 +295,7 @@ Editor_PrefsEncode(
     char scale[16];
     char* text;
     int length;
-    size_t const capacity = 512;
+    size_t const capacity = 1024;
     char spawn_view[128] = "";
     size_t used = 0;
 
@@ -291,14 +326,21 @@ Editor_PrefsEncode(
         "text_size = %s\n"
         "text_rendering = %s\n"
         "spawn_view = %s\n"
-        "gallery_tile = %s\n",
+        "gallery_tile = %s\n"
+        "\n"
+        "; Open in editor's program (Triggers > External editor): {path} {line} {col}\n"
+        "; {folder}. TORIRS_EDITOR_OPEN_CMD, when set, is used instead.\n"
+        "[external_editor]\n"
+        "preset = %s\n"
+        "command = %s\n",
         EDITOR_PREFS_VERSION, scale, prefs->text_large ? "large" : "normal",
         prefs->text_smooth ? "smooth" : "bitmap", spawn_view,
         prefs->gallery_tile == EDITOR_PREFS_GALLERY_TILE_S     ? "S"
         : prefs->gallery_tile == EDITOR_PREFS_GALLERY_TILE_L   ? "L"
         : prefs->gallery_tile == EDITOR_PREFS_GALLERY_TILE_XL  ? "XL"
         : prefs->gallery_tile == EDITOR_PREFS_GALLERY_TILE_XXL ? "XXL"
-                                                               : "M");
+                                                               : "M",
+        prefs->editor_preset, prefs->editor_command);
     assert(length > 0);
     assert((size_t)length < capacity);
     *out_text = text;

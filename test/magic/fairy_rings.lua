@@ -1,4 +1,4 @@
--- The fairy ring network (general/scripts/misc/fairy_rings.rs2): every code
+-- The fairy ring network (general/osrs243/misc/fairy_rings.rs2): every code
 -- dialled from Zanaris's ring with the dial's own buttons, each landing
 -- checked against the cache's `fairyring` table (the tile 34 recorded codes
 -- landed on, RSProx 92 sessions), and the recorded refusals and shapes:

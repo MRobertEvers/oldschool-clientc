@@ -1156,7 +1156,7 @@ ToriRSServer_SceneLocOpOverlay(
         memset(entry, 0, sizeof(*entry));
         entry->loc_id = loc_id;
     }
-    /* Last statement wins, so a lane's overlay can restate a base tree's op. */
+    /* Last statement wins, so a later block can restate an earlier one's op. */
     ToriMem_Free(ToriMem_ServerContent(), entry->ops[op_num - 1]);
     entry->ops[op_num - 1] = ToriMem_Strdup(ToriMem_ServerContent(), text);
     assert(entry->ops[op_num - 1]);
@@ -1467,9 +1467,12 @@ apply_loc_collision(
         switch( loc->shape )
         {
         case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
-            /* Inactive ground decor never blocks — the reference gates on
-             * blockwalk == 1 *and* interactive. */
-            if( blockwalk == 1 && config->is_interactive )
+            /* Interact type 1. The 2004 reference also asks for active; the
+             * Old School client does not (deob class85.method6698). The
+             * era's ground_decor_blocks_inactive says which, the field the
+             * client's world_collision.u.c reads, so the two maps agree. */
+            if( blockwalk == 1 &&
+                (config->is_interactive || ToriRSServer_SceneFeatures()->ground_decor_blocks_inactive) )
             {
                 if( add )
                     collision_map_add_floor(map, scene_x, scene_z);
@@ -1740,7 +1743,7 @@ record_loc(
  * builds share one copy of the rules below.
  */
 /* The revision-239 cache's ocean overlay families, not player BLOCK flags.
- * Map overlay IDs are one-based; configs/osrs243/all.overlay records 441..624 are
+ * Map overlay IDs are one-based; the cache's overlay records 441..624 are
  * the sea textures. The transparent middle record of each triplet is an
  * underlay companion, not proof of water. Partial shore tiles also refuse a
  * hull. See docs/sailing_collision.md for cache evidence and fixture coords.

@@ -45,8 +45,7 @@ DEP_CFLAGS := -std=c11 -O3 -g -w $(INCLUDES)
 #
 # Windows sets $(OS) itself, so it is told apart without a shell: every
 # $(shell) here is a sh.exe started at parse time, 0.1-0.2 s each on Windows,
-# and the map editor's RUN parses this file once per build
-# (src/maped/live-editor.mk, maped-run-tools).
+# and every build that makes cachepack parses this file.
 ifneq ($(OS),Windows_NT)
 ifeq ($(shell uname -s),Linux)
 CFLAGS     += -D_GNU_SOURCE
@@ -59,6 +58,11 @@ endif
 # signature is never checked (cp_revconfig.c called RSCache_EntryKindsFree
 # that way). Appended for the same reason as -D_GNU_SOURCE.
 CFLAGS += -Werror=implicit-function-declaration
+# The packer's read tracking on a linker with no --wrap (macOS): src/makefile
+# passes `-include .../cachepack/cp_track_hook.h` for torirspack's library
+# (cp_prevbuild.h). Empty everywhere else.
+CP_HOOK_CFLAGS ?=
+CFLAGS += $(CP_HOOK_CFLAGS)
 
 # The linker writes cachepack.exe on Windows. A rule named for `cachepack`
 # finds no such file, relinks on every make, and under the editor's RUN
@@ -161,11 +165,11 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_names.c \
 	$(TOOLS)/cachepack/cp_register.c \
 	$(TOOLS)/cachepack/cp_fields.c \
-	$(TOOLS)/cachepack/cp_membership.c \
 	$(TOOLS)/cachepack/cp_common.c \
 	$(TOOLS)/cachepack/cp_value.c \
 	$(TOOLS)/cachepack/cp_import.c \
 	$(TOOLS)/cachepack/cp_unpack.c \
+	$(TOOLS)/cachepack/cp_organize.c \
 	$(TOOLS)/cachepack/cp_pack.c \
 	$(TOOLS)/cachepack/cp_codec.c \
 	$(TOOLS)/cachepack/cp_binary.c \
@@ -176,6 +180,8 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/cp_decode.c \
 	$(TOOLS)/cachepack/cp_sprite.c \
 	$(TOOLS)/cachepack/cp_incremental.c \
+	$(TOOLS)/cachepack/cp_prevbuild.c \
+	$(TOOLS)/cachepack/cp_records.c \
 	$(TOOLS)/cachepack/cp_revconfig.c \
 	$(TOOLS)/cachepack/config/cp_flo.c \
 	$(TOOLS)/cachepack/config/cp_var.c \
@@ -186,7 +192,6 @@ CACHEPACK_SRCS := \
 	$(TOOLS)/cachepack/config/cp_obj.c \
 	$(TOOLS)/cachepack/config/cp_loc.c \
 	$(TOOLS)/cachepack/config/cp_db.c \
-	$(TOOLS)/cachepack/config/cp_late.c \
 	$(TOOLS)/port_lostcity/lc_pack.c
 
 $(BUILD):

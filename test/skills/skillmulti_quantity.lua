@@ -1,5 +1,5 @@
 -- skillmulti_quantity: the make-menu remembers the last quantity
--- (interface_skillmulti/scripts/skill_multi.rs2 ~skill_multi_default /
+-- (interface_skillmulti/osrs243/skill_multi.rs2 ~skill_multi_default /
 -- ~skill_multi_remember, varp_torirs_skillmulti_quantity). From the RSProx
 -- index: a pick below the menu's max is remembered as itself, a pick of the
 -- whole max as "All" (^skillmulti_max, 28), and the next menu opens on

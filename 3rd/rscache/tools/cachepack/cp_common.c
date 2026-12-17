@@ -155,8 +155,6 @@ cp_group_open_disk(
         return 1;
     }
 
-    if( addr.group < 0 && (t->flags & CP_TYPE_ADDRESSED) )
-        return 0;
     int config_group = addr.group >= 0 ? addr.group : t->config_kind;
     group->archive = RSCache_Dat2DiskArchiveNewLoad(disk_cache->disk, table, config_group);
     if( !group->archive )
@@ -791,8 +789,8 @@ cp_param_types_load(struct CP_Ctx* ctx)
                         type_text);
                 continue;
             }
-            /* A later layer restating a type overrides an earlier one, matching
-             * the merge's rank rule — `cp_walk` hands them back in rank order.
+            /* A later file restating a type overrides an earlier one —
+             * `cp_walk` hands them back in list order.
              * A server-only param in the band goes to the wide list. */
             if( id >= ctx->param_types_count )
                 param_type_wide_set(ctx, id, code);

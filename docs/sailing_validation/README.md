@@ -18,7 +18,7 @@ current tree, which discharged the rebuild the 09:30 audit was owed and closed
 |---|---|
 | `src/torirs` (embedded client and server) | `5e34b81f9d2a45eae7306e8ddf93de5c590a0b3cd475d726a7745eb0deffd03b` |
 | `src/build_opt/torirsserver` | `6a0e7f0441c25f1249bc8342a5103744a4dbd991d721b67eaea1846db7d910d4` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` (**unchanged**) |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` (**unchanged**) |
 
 Hashes: `/tmp/sailing-fin3/hashes.txt`. The server hash matches the intermediate
 09:34 build byte for byte because the last batch of edits added only `assert()`
@@ -75,8 +75,8 @@ Build once, then keep the client loaded:
 ```sh
 make -C src -j8 EMBED_SERVER=1 torirs
 make -C src sscompile
-src/build_opt/sscompile --src OSRS-Content/osrs-content/server/scripts \
-  --out OSRS-Content/osrs-content/server/scripts/build \
+src/build_opt/sscompile --sources OSRS-Content/osrs-content/pack/osrs243/script.packsources \
+  --out OSRS-Content/osrs-content/build/scripts/osrs243 \
   --content-root OSRS-Content/osrs-content
 python3 tools/sailing_harness.py --session /tmp/sailing start --headless
 python3 tools/sailing_harness.py --session /tmp/sailing save ocean
@@ -244,7 +244,7 @@ new pair. **The section below, and its hash table, belong to the previous
 |---|---|
 | `src/torirs` (embedded client and server) | `5e34b81f9d2a45eae7306e8ddf93de5c590a0b3cd475d726a7745eb0deffd03b` |
 | `src/build_opt/torirsserver` | `6a0e7f0441c25f1249bc8342a5103744a4dbd991d721b67eaea1846db7d910d4` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 
 Hashes verified on disk before the first run: `/tmp/sailing-fin3/hashes.txt`.
 Build logs `/tmp/sailing-fin3/{server,client}-build.log`, both `exit=0`.
@@ -313,7 +313,7 @@ marked `restamp`, they still describe what the frames show.
 |---|---|
 | `src/torirs` (embedded client and server) | `4854e3036abf814d07ce97649845d30206bac647b49adce560e3e9b28fa927a4` |
 | `src/build_opt/torirsserver` | `214b43d7a30dd47b67b47693e1b9820d299c2154eeb2193aeb2c4ec0b7082186` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 
 All three were verified on disk before the first run. Every session below
 recorded the client and pack hashes itself, with `allow_stale_scripts: false`.
@@ -391,7 +391,7 @@ both. This section and its hash table are historical.
 |---|---|
 | `src/torirs` (embedded client and server) | `c7e62cce180aaeb6bc4cd044818b0209ca99edb478f5280c3ebd10d6b79b1d8d` |
 | `src/build_opt/torirsserver` | `a53899eb8ce5d086e36df3653aaccfd2ee93c05f8e767ece05ecc40a94b9c3db` |
-| `OSRS-Content/.../server/scripts/build/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat`, 30,076 scripts | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 
 Each session recorded those same client and pack hashes with no stale-pack
 override, and every results JSON in this section repeats them:

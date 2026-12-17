@@ -1,5 +1,5 @@
 -- One Small Favour (tier 2). Driven against the real relay chain in
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_onesmallfavour/
+-- OSRS-Content/osrs-content/scripts/quests/quest_onesmallfavour/osrs243/
 -- (onesmallfavour_relay.rs2, onesmallfavour_puzzles.rs2, onesmallfavour.constant)
 -- plus the shared-npc owner files each leg merges into (yanni_salika.rs2,
 -- jungle_forester.rs2, brian.rs2, aggie.rs2, dttd_haminfiltrate.rs2,
@@ -633,7 +633,7 @@ return {
         local EAT = { eat = { item = "shark", below = 50 } }
 
         -- === Yanni Salika (Shilo Village) -- start the favour chain ======
-        -- areas/area_shilo/scripts/yanni_salika.rs2:9-27 (osf_not_started
+        -- areas/area_shilo/osrs243/yanni_salika.rs2:9-27 (osf_not_started
         -- branch, additive ahead of the antiques-trading fallback).
         sail_to_musa("talkToYanni")
         karamja_gate_west("talkToYanni")
@@ -649,9 +649,9 @@ return {
         t.expect("quest.stage.forester_axe", t.quest.expect_stage("forester_axe"))
 
         -- === Jungle Forester (Karamja jungle) =============================
-        -- quests/quest_legends/scripts/jungle_forester.rs2:14-22
+        -- quests/quest_legends/osrs243/jungle_forester.rs2:14-22
         -- ([opnpc1,jungleforester_m/f] @osf_jungleforester_check;).
-        -- Real spawn row (areas/world/configs/m43_46.spawn): jungleforester_f
+        -- Real spawn row (areas/world/osrs243/m43_46.spawn): jungleforester_f
         -- 2759,2944,0 -- outside Shilo's walls, on foot from Brimhaven.
         cart_to_brimhaven("talkToJungleForester")
         t.exec("goto-talkToJungleForester", t.player.goto_tile, 2759, 2945, 0)
@@ -748,7 +748,7 @@ return {
         fred_out("talkToFred")
 
         -- === Seth Groats (farm north east of Lumbridge) ====================
-        -- quests/quest_idesofmilk/scripts/idesofmilk.rs2:142-151.
+        -- quests/quest_idesofmilk/osrs243/idesofmilk.rs2:142-151.
         seth_in("talkToSeth")
         t.exec("talkToSeth", t.player.talk_to, "favour_seth_groats", 1)
         t.exec("talkToSeth-dialog", t.chat.play, {
@@ -835,7 +835,7 @@ return {
         t.expect("quest.stage.hammerspike_told", t.quest.expect_stage("hammerspike_told"))
 
         -- === Sanfew (Taverley herblore store, upstairs) =====================
-        -- areas/area_taverly/scripts/sanfew.rs2:12-19.
+        -- areas/area_taverly/osrs243/sanfew.rs2:12-19.
         mine_up("leaveMine")
         taverley_in("talkToSanfew")
         sanfew_up("talkToSanfew", "goUpToSanfew")
@@ -1069,7 +1069,7 @@ return {
         cromperty_out("returnToCromperty")
 
         -- === Pigeon cages behind Jerico's house =============================
-        -- Three `pigeons` ground spawns (areas/world/configs/m40_51.spawn:116-118);
+        -- Three `pigeons` ground spawns (areas/world/osrs243/m40_51.spawn:116-118);
         -- the guide wants five, so the loop waits for the respawn. Horvik
         -- converts them into the chicken cages (horvik.rs2, talkToHorvikFinal).
         -- Jerico's garden is open ground (reach.py: REACH from Cromperty's
@@ -1269,7 +1269,7 @@ return {
         -- Tassie gives the soft clay and teaches pot lids (wiki Transcript
         -- "Tassie"; walkthrough "Tassie, who will give you some soft clay");
         -- the pot is the one in the Barbarian Village helmet shop (Quest
-        -- Helper pickUpPot; areas/world/configs/m48_53.spawn pot_empty
+        -- Helper pickUpPot; areas/world/osrs243/m48_53.spawn pot_empty
         -- 3074,3431).
         t.exec("goto-returnToTassie", t.player.goto_tile, 3085, 3408, 0)
         t.exec("returnToTassie", t.player.talk_to, "favour_tassie_slipcast", 1)

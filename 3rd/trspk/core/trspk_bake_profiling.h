@@ -3,23 +3,23 @@
 
 /*
  * BAKE PROFILING -- what a renderer spends, frame by frame, on making a new
- * world build drawable, behind ONE compile-time switch. Every renderer that
- * goes through the bake scheduler (trspk_bake.h) gets the same breakdown; the
- * scheduler writes it, and a renderer adds one line around its draw.
+ * window of zones drawable, behind ONE compile-time switch. Every renderer
+ * goes through the bake scheduler (trspk_bake.h) and gets the same
+ * breakdown; the scheduler writes it, and a renderer adds one line around
+ * its draw.
  *
- * WHAT IT MEASURES. From the first world event of a rebuild (the stage
- * opening, a swap, or the END of a build in place) until 30 frames after the
- * drawn build is whole, one row per frame:
+ * WHAT IT MEASURES. From the first zone of a rebuild (a stage's, or a build
+ * in place's) until 30 frames after the presented window is whole, one row
+ * per frame:
  *
  *   interval    render start to render start: the frame period
  *   render      the renderer's frame, from its start to the after-frame step
  *   bake        records baked after the frame (time, count) and the budget
- *   up_world    uploads into the DRAWN build's buffer: time, calls, bytes
- *   up_stage    the same into the staged build's buffer
+ *   up_zone     uploads of baked zones into their buffers: time, calls, bytes
  *   draw        the renderer's draw sequence (the draws after the uploads:
  *               a driver that stalls on a buffer in use stalls here)
- *   held        draws of a pose not baked and uploaded yet, not drawn
- *   unbaked     what is left of the drawn and the staged build
+ *   held        draws of a record whose zone is not up yet, not drawn
+ *   queued      zones waiting for the bake, and their vertices
  *   gpu_lag     fences not passed (a renderer that offers backend.gpu_lag)
  *
  * WHERE IT GOES. trspk_bake_prof_json() returns every capture's summary and,
@@ -59,8 +59,7 @@ struct TRSPK_Bake;
 enum TRSPK_BakeProfPhase
 {
     TRSPK_BAKE_PROF_BAKE,
-    TRSPK_BAKE_PROF_UP_WORLD,
-    TRSPK_BAKE_PROF_UP_STAGE,
+    TRSPK_BAKE_PROF_UP_ZONE,
     TRSPK_BAKE_PROF_DRAW,
     /* count only */
     TRSPK_BAKE_PROF_HELD,
@@ -101,7 +100,8 @@ void
 trspk_bake_prof_budget(uint64_t budget_us);
 
 /* The scheduler's: the active one (its clock), the frame's render over, the
- * frame over, and the world events that open and close a capture. */
+ * frame over, and the zone events that open and close a capture ("begin":
+ * the first zone after a present; "present"; "whole"). */
 void
 trspk_bake_prof_attach(struct TRSPK_Bake* bake);
 
@@ -124,8 +124,8 @@ trspk_bake_prof_event(
 char*
 trspk_bake_prof_json(int with_rows);
 
-/* The GPU pool changed size (a buffer made or deleted): a "bake_pool" report
- * of its counts, for the pool's size over a session. */
+/* The GPU buffers changed (one made or deleted): a "bake_pool" report of the
+ * pool's and the zones' counts, for their size over a session. */
 void
 trspk_bake_prof_pool(struct TRSPK_Bake* bake);
 

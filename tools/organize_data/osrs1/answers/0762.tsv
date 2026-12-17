@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	5230	obj_5230	skill_farming	farming.obj	high	user seed farming
+obj	5231	obj_5231	skill_farming	farming.obj	high	user seed farming
+obj	5232	obj_5232	skill_farming	farming.obj	high	user seed farming
+obj	5233	obj_5233	skill_farming	farming.obj	high	user seed farming
+obj	5234	obj_5234	skill_farming	farming.obj	high	user seed farming
+obj	5235	obj_5235	skill_farming	farming.obj	high	user seed farming
+obj	5236	obj_5236	skill_farming	farming.obj	high	user seed farming
+obj	5237	obj_5237	skill_farming	farming.obj	high	user seed farming
+obj	5238	obj_5238	skill_farming	farming.obj	high	user seed farming
+obj	5239	obj_5239	skill_farming	farming.obj	high	user seed farming
+obj	5240	obj_5240	skill_farming	farming.obj	high	user seed farming
+obj	5241	obj_5241	skill_farming	farming.obj	high	user seed farming
+obj	5242	obj_5242	skill_farming	farming.obj	high	user seed farming
+obj	5243	obj_5243	skill_farming	farming.obj	high	user seed farming
+obj	5244	obj_5244	skill_farming	farming.obj	high	user seed farming
+obj	5245	obj_5245	skill_farming	farming.obj	high	user seed farming
+obj	5246	obj_5246	skill_farming	farming.obj	high	user seed farming
+obj	5247	obj_5247	skill_farming	farming.obj	high	user seed farming
+obj	5248	obj_5248	skill_farming	farming.obj	high	user seed farming
+obj	5249	obj_5249	skill_farming	farming.obj	high	user seed farming
+obj	5250	obj_5250	skill_farming	farming.obj	high	user seed farming
+obj	5251	obj_5251	skill_farming	farming.obj	high	user seed farming
+obj	5252	obj_5252	skill_farming	farming.obj	high	user seed farming
+obj	5253	obj_5253	skill_farming	farming.obj	high	user seed farming
+obj	5254	obj_5254	skill_farming	farming.obj	high	user seed farming
+obj	5255	obj_5255	skill_farming	farming.obj	high	user seed farming
+obj	5256	obj_5256	skill_farming	farming.obj	high	user seed farming
+obj	5257	obj_5257	skill_farming	farming.obj	high	user seed farming
+obj	5258	obj_5258	skill_farming	farming.obj	high	user seed farming
+obj	5259	obj_5259	skill_farming	farming.obj	high	user seed farming
+obj	5260	obj_5260	skill_farming	farming.obj	high	user seed farming
+obj	5261	obj_5261	skill_farming	farming.obj	high	user seed farming
+obj	5262	obj_5262	skill_farming	farming.obj	high	user seed farming
+obj	5263	obj_5263	skill_farming	farming.obj	high	user seed farming
+obj	5264	obj_5264	skill_farming	farming.obj	high	user seed farming
+obj	5265	obj_5265	skill_farming	farming.obj	high	user seed farming
+obj	5266	obj_5266	skill_farming	farming.obj	high	user seed farming
+obj	5267	obj_5267	skill_farming	farming.obj	high	user seed farming
+obj	5268	obj_5268	skill_farming	farming.obj	high	user seed farming
+obj	5269	obj_5269	skill_farming	farming.obj	high	user seed farming
+obj	5270	obj_5270	skill_farming	farming.obj	high	user seed farming
+obj	5271	obj_5271	skill_farming	farming.obj	high	user seed farming
+obj	5272	obj_5272	skill_farming	farming.obj	high	user seed farming
+obj	5273	obj_5273	skill_farming	farming.obj	high	user seed farming
+obj	5274	obj_5274	skill_farming	farming.obj	high	user seed farming
+obj	5275	obj_5275	skill_farming	farming.obj	high	user seed farming
+obj	5276	obj_5276	skill_crafting	crafting.obj	medium	user woadleaf crafting
+obj	5277	obj_5277	skill_crafting	crafting.obj	medium	user woadleaf crafting
+obj	5278	obj_5278	skill_crafting	crafting.obj	medium	user woadleaf crafting
+obj	5279	obj_5279	skill_crafting	crafting.obj	medium	user woadleaf crafting
+obj	5350	obj_5350	skill_farming	farming.obj	high	user plant pot seq farming
+obj	5354	obj_5354	skill_farming	farming.obj	medium	plant pot; near farming
+obj	5551	obj_5551	skill_runecraft	runecraft.obj	medium	soul tiara; near runecraft
+obj	5676	obj_5676	skill_combat	equipment.obj	medium	weapon; near combat
+obj	5688	obj_5688	skill_combat	equipment.obj	medium	weapon; near combat
+obj	5694	obj_5694	skill_combat	equipment.obj	medium	weapon; near combat
+obj	5698	obj_5698	skill_combat	equipment.obj	medium	weapon; near combat
+obj	5726	obj_5726	skill_combat	equipment.obj	medium	weapon; near combat
+obj	5891	obj_5891	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5893	obj_5893	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5895	obj_5895	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5897	obj_5897	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5915	obj_5915	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5917	obj_5917	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5919	obj_5919	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5921	obj_5921	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	5976	obj_5976	skill_farming	farming.obj	medium	mead/coconut; near farming
+obj	6022	obj_6022	skill_farming	farming.obj	low	leaves; near farming and general
+obj	6024	obj_6024	skill_farming	farming.obj	low	leaves; near farming and general
+obj	6026	obj_6026	skill_farming	farming.obj	low	leaves; near farming and general
+obj	6028	obj_6028	skill_farming	farming.obj	low	leaves; near farming and general
+obj	6030	obj_6030	skill_farming	farming.obj	low	leaves; near farming and general
+obj	6114	obj_6114	quests/quest_forgettabletale	forgettabletale.obj	high	user kelda hop seed
+obj	6115	obj_6115	quests/quest_forgettabletale	forgettabletale.obj	high	user kelda hop seed
+obj	6116	obj_6116	quests/quest_forgettabletale	forgettabletale.obj	high	user kelda hop seed
+obj	6117	obj_6117	quests/quest_forgettabletale	forgettabletale.obj	high	user kelda hop seed
+obj	6213	obj_6213	minigames/game_mortton	mortton.obj	low	pyre log; near mortton
+obj	6307	obj_6307	areas/area_karamja	karamja.obj	high	user village trade sticks
+obj	6308	obj_6308	areas/area_karamja	karamja.obj	high	user village trade sticks
+obj	6309	obj_6309	areas/area_karamja	karamja.obj	high	user village trade sticks
+obj	6310	obj_6310	areas/area_karamja	karamja.obj	high	user village trade sticks
+obj	6320	obj_6320	quests/quest_fairytale1	fairytale1.obj	high	user mosquito proboscis
+obj	6321	obj_6321	quests/quest_fairytale1	fairytale1.obj	high	user mosquito proboscis
+obj	6330	obj_6330	skill_crafting	crafting.obj	medium	crafted item; near crafting
+obj	6392	obj_6392	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6394	obj_6394	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6396	obj_6396	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6398	obj_6398	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6400	obj_6400	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6402	obj_6402	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6404	obj_6404	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6406	obj_6406	quests/quest_thefeud	thefeud.obj	medium	menaphite gear; near thefeud
+obj	6440	obj_6440	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6441	obj_6441	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6442	obj_6442	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6443	obj_6443	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6444	obj_6444	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6445	obj_6445	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6446	obj_6446	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6447	obj_6447	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	6449	obj_6449	minigames/minigame_blastfurnace	blastfurnace.obj	high	user blast furnace seq
+obj	6451	obj_6451	minigames/minigame_blastfurnace	blastfurnace.obj	high	user blast furnace seq
+obj	6480	obj_6480	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6481	obj_6481	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6482	obj_6482	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6483	obj_6483	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6484	obj_6484	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6485	obj_6485	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6486	obj_6486	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6487	obj_6487	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6488	obj_6488	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6489	obj_6489	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6490	obj_6490	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6491	obj_6491	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6492	obj_6492	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6493	obj_6493	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6494	obj_6494	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6495	obj_6495	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6496	obj_6496	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6497	obj_6497	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6498	obj_6498	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6499	obj_6499	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6500	obj_6500	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6501	obj_6501	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6502	obj_6502	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6503	obj_6503	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6504	obj_6504	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6505	obj_6505	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6506	obj_6506	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6507	obj_6507	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6508	obj_6508	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6509	obj_6509	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6510	obj_6510	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6511	obj_6511	quests/quest_gardenoftranquility	gardenoftranquility.obj	high	user garden seed; near
+obj	6530	obj_6530	general	tzhaar_token.obj	medium	user tzhaar_token general
+obj	6531	obj_6531	general	tzhaar_token.obj	medium	user tzhaar_token general
+obj	6532	obj_6532	general	tzhaar_token.obj	medium	user tzhaar_token general
+obj	6533	obj_6533	general	tzhaar_token.obj	medium	user tzhaar_token general
+obj	6534	obj_6534	general	tzhaar_token.obj	medium	user tzhaar_token general
+obj	6579	obj_6579	skill_crafting	crafting.obj	medium	crafted item; near crafting
+obj	6605	obj_6605	skill_combat	equipment.obj	medium	weapon; near combat
+obj	6667	obj_6667	skill_slayer	slayer.obj	medium	fishbowl; near slayer
+obj	6675	obj_6675	quests/quest_currentaffairs	currentaffairs.obj	medium	empty box; near currentaffairs
+obj	6959	obj_6959	quests/quest_handinthesand	handinthesand.obj	low	cape; near handinthesand
+obj	7004	obj_7004	general	chisel.obj	medium	chisel used by quest and fletching
+obj	7151	obj_7151	quests/quest_cabinfever	cabinfever.obj	high	user fever tack
+obj	7152	obj_7152	quests/quest_cabinfever	cabinfever.obj	high	user fever tack
+obj	7153	obj_7153	quests/quest_cabinfever	cabinfever.obj	high	user fever tack
+obj	7154	obj_7154	quests/quest_cabinfever	cabinfever.obj	high	user fever tack
+obj	7332	obj_7332	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7334	obj_7334	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7336	obj_7336	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7338	obj_7338	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7340	obj_7340	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7342	obj_7342	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7344	obj_7344	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7346	obj_7346	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7348	obj_7348	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7350	obj_7350	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7352	obj_7352	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7354	obj_7354	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7356	obj_7356	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7358	obj_7358	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7360	obj_7360	skill_combat	equipment.obj	medium	heraldic shield; near combat
+obj	7370	obj_7370	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7372	obj_7372	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7374	obj_7374	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7376	obj_7376	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7378	obj_7378	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7380	obj_7380	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7382	obj_7382	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7384	obj_7384	skill_combat	equipment.obj	medium	d'hide armour; near combat
+obj	7390	obj_7390	minigames/game_trail	trail.obj	medium	trimmed wizard robe; near trail
+obj	7392	obj_7392	minigames/game_trail	trail.obj	medium	trimmed wizard robe; near trail
+obj	7394	obj_7394	minigames/game_trail	trail.obj	medium	trimmed wizard robe; near trail
+obj	7396	obj_7396	minigames/game_trail	trail.obj	medium	trimmed wizard robe; near trail
+obj	7521	obj_7521	skill_cooking	cooking.obj	medium	crab meat; near cooking
+obj	7652	obj_7652	skill_herblore	herblore.obj	medium	unfinished potion; near herblore
+obj	7654	obj_7654	skill_herblore	herblore.obj	medium	unfinished potion; near herblore
+obj	7656	obj_7656	skill_herblore	herblore.obj	medium	unfinished potion; near herblore
+obj	7658	obj_7658	skill_herblore	herblore.obj	medium	unfinished potion; near herblore
+obj	7758	obj_7758	skill_construction	construction.obj	high	user whetstone seq construction
+obj	7804	obj_7804	skill_combat	equipment.obj	medium	weapon; near combat
+obj	7923	obj_7923	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	7924	obj_7924	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	7925	obj_7925	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	7926	obj_7926	skill_fletching	fletching.obj	high	user shaft/arrow fletching
+obj	8514	obj_8514	skill_construction	construction.obj	medium	furniture; near construction
+obj	8620	obj_8620	skill_construction	construction.obj	medium	furniture; near construction
+obj	8644	obj_8644	skill_construction	construction.obj	medium	furniture; near construction
+obj	8648	obj_8648	skill_construction	construction.obj	medium	furniture; near construction
+obj	8796	obj_8796	skill_construction	construction.obj	medium	furniture; near construction
+obj	8798	obj_8798	skill_construction	construction.obj	high	user chair seqs construction
+obj	8799	obj_8799	skill_construction	construction.obj	high	user chair seqs construction
+obj	8800	obj_8800	skill_construction	construction.obj	high	user chair seqs construction
+obj	8801	obj_8801	skill_construction	construction.obj	high	user chair seqs construction
+obj	8802	obj_8802	skill_construction	construction.obj	high	user chair seqs construction
+obj	8803	obj_8803	skill_construction	construction.obj	high	user chair seqs construction
+obj	8804	obj_8804	skill_construction	construction.obj	high	user chair seqs construction
+obj	8805	obj_8805	skill_construction	construction.obj	high	user chair seqs construction
+obj	8806	obj_8806	skill_construction	construction.obj	high	user chair seqs construction
+obj	8807	obj_8807	skill_construction	construction.obj	high	user chair seqs construction
+obj	8808	obj_8808	skill_construction	construction.obj	high	user chair seqs construction
+obj	8809	obj_8809	skill_construction	construction.obj	high	user chair seqs construction
+obj	8810	obj_8810	skill_construction	construction.obj	high	user chair seqs construction
+obj	8811	obj_8811	skill_construction	construction.obj	high	user chair seqs construction
+obj	8812	obj_8812	skill_construction	construction.obj	high	user chair seqs construction
+obj	8813	obj_8813	skill_construction	construction.obj	high	user chair seqs construction
+obj	8814	obj_8814	skill_construction	construction.obj	high	user chair seqs construction
+obj	8815	obj_8815	skill_construction	construction.obj	high	user chair seqs construction
+obj	8816	obj_8816	skill_construction	construction.obj	high	user chair seqs construction
+obj	8817	obj_8817	skill_construction	construction.obj	high	user chair seqs construction
+obj	8818	obj_8818	skill_construction	construction.obj	high	user chair seqs construction
+obj	8819	obj_8819	skill_construction	construction.obj	low	unnamed; near construction
+obj	8820	obj_8820	skill_construction	construction.obj	low	unnamed; near construction
+obj	8821	obj_8821	skill_construction	construction.obj	low	unnamed; near construction
+obj	8822	obj_8822	skill_construction	construction.obj	low	unnamed; near construction
+obj	8823	obj_8823	skill_construction	construction.obj	low	unnamed; near construction
+obj	8824	obj_8824	skill_construction	construction.obj	low	unnamed; near construction
+obj	8825	obj_8825	skill_construction	construction.obj	low	unnamed; near construction
+obj	8826	obj_8826	skill_construction	construction.obj	high	user chair seqs construction
+obj	8827	obj_8827	skill_construction	construction.obj	high	user chair seqs construction
+obj	8852	obj_8852	minigames/minigame_warriorsguild	warriorsguild.obj	high	user warguild tokens
+obj	8853	obj_8853	minigames/minigame_warriorsguild	warriorsguild.obj	high	user warguild tokens
+obj	8854	obj_8854	minigames/minigame_warriorsguild	warriorsguild.obj	high	user warguild tokens
+obj	8855	obj_8855	minigames/minigame_warriorsguild	warriorsguild.obj	high	user warguild tokens
+obj	8880	obj_8880	skill_combat	equipment.obj	medium	weapon; near combat
+obj	8883	obj_8883	skill_combat	equipment.obj	medium	user dttd bolts combat
+obj	8884	obj_8884	skill_combat	equipment.obj	medium	user dttd bolts combat
+obj	8885	obj_8885	skill_combat	equipment.obj	medium	user dttd bolts combat
+obj	8886	obj_8886	skill_combat	equipment.obj	medium	user dttd bolts combat
+obj	8891	obj_8891	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8892	obj_8892	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8893	obj_8893	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8894	obj_8894	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8895	obj_8895	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8896	obj_8896	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8897	obj_8897	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8898	obj_8898	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8899	obj_8899	minigames/minigame_mta	mta.obj	high	user magic training coins
+obj	8924	obj_8924	skill_combat	equipment.obj	low	bandana; near combat
+obj	8925	obj_8925	skill_combat	equipment.obj	low	bandana; near combat
+obj	8926	obj_8926	skill_combat	equipment.obj	low	bandana; near combat
+obj	8927	obj_8927	skill_combat	equipment.obj	low	bandana; near combat
+obj	8984	obj_8984	minigames/minigame_trouble_brewing	trouble_brewing.obj	high	user piece of eight
+obj	8985	obj_8985	minigames/minigame_trouble_brewing	trouble_brewing.obj	high	user piece of eight
+obj	9060	obj_9060	areas/draynor	draynor.obj	medium	user dye mixing seqs draynor
+obj	9061	obj_9061	areas/draynor	draynor.obj	medium	user dye mixing seqs draynor
+obj	9062	obj_9062	areas/draynor	draynor.obj	medium	user dye mixing seqs draynor
+obj	9063	obj_9063	areas/draynor	draynor.obj	medium	user dye mixing seqs draynor

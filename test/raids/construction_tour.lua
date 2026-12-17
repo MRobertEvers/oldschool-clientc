@@ -1,6 +1,6 @@
 -- construction_tour: the house's whole-house flows on one account. Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/skill_construction/
--- (poh_estate_agent, poh_enter_leave, poh_options).
+-- the osrs243 world's skill_construction scripts (poh_estate_agent,
+-- poh_enter_leave, poh_options; pack/osrs243/script.packsources names them).
 --
 --   1. buy      Varrock estate agent sells the starter house (1,000 coins).
 --   2. portals  for each of the nine locations: the estate agent moves the

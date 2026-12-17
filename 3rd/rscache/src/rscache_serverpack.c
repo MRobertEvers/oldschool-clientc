@@ -4,10 +4,14 @@
 #include "archive.h"
 #include "checksum.h"
 #include "dat2disk.h"
+#include "rscache_dirkind.h"
+#include "rscache_nameids.h"
+#include "rscache_packsources.h"
 
 #include <assert.h>
 #include <dirent.h>
 #include <inttypes.h>
+#include <limits.h>
 #include <sys/stat.h>
 #include <stdlib.h>
 #include <string.h>
@@ -376,28 +380,20 @@ fingerprint_push(
     files->count++;
 }
 
-/* A config file of server/scripts: a config type's extension, a constant, or a
- * member index. */
-static int
-fingerprint_config_file(const char* name)
-{
-    static const char* const k_extensions[] = {
-        "underlay", "overlay", "idk",    "inv",       "loc",     "enum",      "npc",
-        "obj",      "param",   "seq",    "spotanim",  "varbit",  "varp",      "varc",
-        "hitsplat", "healthbar", "struct", "mapelement", "dbrow", "dbtable", "constant",
-        "compack",
-    };
-    const char* dot = strrchr(name, '.');
+/* The config types a server pack is written from, cachepack's (cp_types.c) by
+ * name: each has its list (pack/<rev>/<type>.packsources, files ending
+ * `.<type>`), its id table (<type>.pack), maybe its server fields
+ * (<type>.serverfields) and maybe its register (fields/<type>.ini). */
+static const char* const k_fingerprint_types[] = {
+    "underlay", "overlay",  "idk",       "inv",       "loc",    "enum",  "npc",
+    "obj",      "param",    "seq",       "spotanim",  "varbit", "varp",  "varc",
+    "hitsplat", "healthbar", "struct",   "mapelement", "dbrow", "dbtable",
+};
 
-    if( !dot )
-        return 0;
-    for( size_t i = 0; i < sizeof(k_extensions) / sizeof(k_extensions[0]); i++ )
-    {
-        if( strcmp(dot + 1, k_extensions[i]) == 0 )
-            return 1;
-    }
-    return 0;
-}
+/* The id tables no list goes with (names only: stat, category, ...). */
+static const char* const k_fingerprint_tables[] = {
+    "category", "stat", "varn", "vars",
+};
 
 /* ---- entry kinds -------------------------------------------------------------- */
 
@@ -518,111 +514,51 @@ RSCache_EntryKindsIsDir(
     return kind;
 }
 
-/* Every file under `dir` (relative path `rel`), or only config files. */
+/* `rel` (relative to `srcdir`) when it is a file. */
 static void
-fingerprint_walk(
+fingerprint_push_file(
     struct FingerprintFiles* files,
-    struct RSCache_EntryKinds* kinds,
     const char* srcdir,
-    const char* rel,
-    int configs_only,
-    const char* only_extension)
+    const char* rel)
 {
-    char dir[2048];
-    DIR* handle;
-    struct dirent* entry;
+    char path[2048];
+    struct stat info;
 
-    snprintf(dir, sizeof(dir), "%s/%s", srcdir, rel);
-    handle = opendir(dir);
-    if( !handle )
+    snprintf(path, sizeof(path), "%s/%s", srcdir, rel);
+    if( stat(path, &info) != 0 || (info.st_mode & S_IFDIR) )
         return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        char child[2048];
-        char path[2048];
-        int is_dir = -1;
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(child, sizeof(child), "%s/%s", rel, entry->d_name);
-        snprintf(path, sizeof(path), "%s/%s", srcdir, child);
-        /* d_type first: a stat() per entry was most of this walk once
-         * server/scripts held ~50,000 selftest screenshots. */
-#ifdef DT_DIR
-        if( entry->d_type == DT_DIR )
-            is_dir = 1;
-        else if( entry->d_type == DT_REG )
-            is_dir = 0;
-#endif
-        if( is_dir < 0 )
-        {
-            is_dir = RSCache_EntryKindsIsDir(kinds, path);
-            if( is_dir < 0 )
-                continue;
-        }
-        if( is_dir )
-        {
-            char marker[2100];
-            struct stat st;
-
-            /* A revision's own folder (holding `.revision`, docs/PACK_REVCONFIG.md
-             * "One folder per kind of asset") is not this tree's: no walk enters it. */
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( stat(marker, &st) == 0 )
-                continue;
-            fingerprint_walk(files, kinds, srcdir, child, configs_only, only_extension);
-            continue;
-        }
-        if( configs_only && !fingerprint_config_file(entry->d_name) )
-            continue;
-        if( only_extension )
-        {
-            const char* dot = strrchr(entry->d_name, '.');
-
-            if( !dot || strcmp(dot + 1, only_extension) != 0 )
-                continue;
-        }
-        fingerprint_push(files, child);
-    }
-    closedir(handle);
+    fingerprint_push(files, rel);
 }
 
-/* pack/'s world folders: each folder below pack/ except a revision's own
- * (`.revision`), walked as fingerprint_walk walks it. A file at the top of
- * pack/ is not an input: there is no pack/ root (docs/PACK_REVCONFIG.md). */
+/* The files the list `list_rel` names that end in `tails[only_kind]` (every
+ * one when `only_kind` is -1), and the list itself when `with_list`. A list
+ * that does not read adds only its own bytes: the build refuses it anyway. */
 static void
-fingerprint_walk_pack_folders(
+fingerprint_push_listed(
     struct FingerprintFiles* files,
-    struct RSCache_EntryKinds* kinds,
-    const char* srcdir)
+    const char* srcdir,
+    const char* list_rel,
+    const char* const* tails,
+    int tail_count,
+    int only_kind,
+    int with_list)
 {
-    char dir[2048];
-    DIR* handle;
-    struct dirent* entry;
+    struct RSCache_PackSources listed;
+    char list[2048];
+    char why[512];
 
-    snprintf(dir, sizeof(dir), "%s/pack", srcdir);
-    handle = opendir(dir);
-    if( !handle )
+    if( with_list )
+        fingerprint_push_file(files, srcdir, list_rel);
+    snprintf(list, sizeof(list), "%s/%s", srcdir, list_rel);
+    if( !RSCache_PackSourcesRead(list, tails, tail_count, &listed, why, sizeof(why)) )
         return;
-    while( (entry = readdir(handle)) != NULL )
+    for( int i = 0; i < listed.count; i++ )
     {
-        char child[2048];
-        char path[2048];
-        char marker[2100];
-        struct stat st;
-
-        if( entry->d_name[0] == '.' )
+        if( only_kind >= 0 && listed.kinds[i] != only_kind )
             continue;
-        snprintf(child, sizeof(child), "pack/%s", entry->d_name);
-        snprintf(path, sizeof(path), "%s/%s", srcdir, child);
-        if( RSCache_EntryKindsIsDir(kinds, path) != 1 )
-            continue;
-        snprintf(marker, sizeof(marker), "%s/.revision", path);
-        if( stat(marker, &st) == 0 )
-            continue;
-        fingerprint_walk(files, kinds, srcdir, child, 0, NULL);
+        fingerprint_push_file(files, srcdir, listed.paths[i]);
     }
-    closedir(handle);
+    RSCache_PackSourcesFree(&listed);
 }
 
 static int
@@ -670,20 +606,315 @@ mix_bytes(
     return fnv1a(hash, bytes + i, size - i);
 }
 
-/* The fingerprint's file set, sorted: everything a server pack is built from. */
+/* `dir_rel/path` (both relative to the content root, `/`-separated) with
+ * `.` and `..` folded, into `out`. 0 when it climbs out of the content root. */
+static int
+fingerprint_join(
+    const char* dir_rel,
+    const char* path,
+    char* out,
+    size_t cap)
+{
+    char joined[1024];
+    char* parts[128];
+    int count = 0;
+    size_t at = 0;
+
+    snprintf(joined, sizeof(joined), "%s%s%s", dir_rel, dir_rel[0] ? "/" : "", path);
+    for( char* part = strtok(joined, "/"); part; part = strtok(NULL, "/") )
+    {
+        if( strcmp(part, ".") == 0 )
+            continue;
+        if( strcmp(part, "..") == 0 )
+        {
+            if( count == 0 )
+                return 0;
+            count--;
+            continue;
+        }
+        assert(count < (int)(sizeof(parts) / sizeof(parts[0])));
+        parts[count++] = part;
+    }
+    out[0] = '\0';
+    for( int i = 0; i < count; i++ )
+        at += (size_t)snprintf(out + at, cap > at ? cap - at : 0, "%s%s", i ? "/" : "", parts[i]);
+    return count > 0 && at < cap;
+}
+
+/* One revconfig line's `key = value`, trimmed, in place. 0 for a blank line,
+ * a comment or a section header (`*section` gets the header's name). */
+static int
+fingerprint_ini_line(
+    char* line,
+    char* section,
+    size_t section_cap,
+    char** key,
+    char** value)
+{
+    char* end;
+    char* eq;
+
+    while( *line == ' ' || *line == '\t' )
+        line++;
+    end = line + strlen(line);
+    while( end > line && (end[-1] == '\n' || end[-1] == '\r' || end[-1] == ' ' || end[-1] == '\t') )
+        *--end = '\0';
+    if( !line[0] || line[0] == ';' || line[0] == '#' )
+        return 0;
+    if( line[0] == '[' )
+    {
+        char* close = strchr(line, ']');
+
+        if( close )
+            *close = '\0';
+        snprintf(section, section_cap, "%s", line + 1);
+        return 0;
+    }
+    eq = strchr(line, '=');
+    if( !eq )
+        return 0;
+    *eq = '\0';
+    *key = line;
+    *value = eq + 1;
+    for( end = eq; end > line && (end[-1] == ' ' || end[-1] == '\t'); )
+        *--end = '\0';
+    while( **value == ' ' || **value == '\t' )
+        (*value)++;
+    end = *value + strlen(*value);
+    /* A value's trailing comment (`2 = 2_configs.pack ; the configs`). */
+    for( char* c = *value; *c; c++ )
+    {
+        if( (*c == ';' || *c == '#') && c > *value && (c[-1] == ' ' || c[-1] == '\t') )
+        {
+            *c = '\0';
+            end = c;
+            break;
+        }
+    }
+    while( end > *value && (end[-1] == ' ' || end[-1] == '\t') )
+        *--end = '\0';
+    return 1;
+}
+
+/* The interface members (`.compack`) the interfaces index's pack file names:
+ * each group line's `file("...")`, else its name, under interfaces/ -- the
+ * place cachepack's pack reads a component's name from (cp_value.c). */
+static void
+fingerprint_push_compacks(
+    struct FingerprintFiles* files,
+    const char* srcdir,
+    const char* pack_rel)
+{
+    char path[2048];
+    char line[1024];
+    FILE* file;
+
+    snprintf(path, sizeof(path), "%s/%s", srcdir, pack_rel);
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    while( fgets(line, sizeof(line), file) )
+    {
+        char member[512];
+        char rel[600];
+        const char* name = line;
+        const char* quoted = strstr(line, "file(\"");
+        size_t length;
+
+        while( *name == ' ' || *name == '\t' )
+            name++;
+        if( !*name || *name == '\n' || *name == '\r' || *name == ';' || *name == '#' ||
+            (name[0] == '/' && name[1] == '/') )
+            continue;
+        if( quoted )
+        {
+            quoted += 6;
+            length = strcspn(quoted, "\"");
+            snprintf(member, sizeof(member), "%.*s", (int)length, quoted);
+        }
+        else
+        {
+            const char* eq = strchr(name, '=');
+
+            if( eq )
+                name = eq + 1;
+            while( *name == ' ' || *name == '\t' )
+                name++;
+            length = strcspn(name, " \t\r\n");
+            snprintf(member, sizeof(member), "%.*s", (int)length, name);
+        }
+        if( !member[0] )
+            continue;
+        snprintf(rel, sizeof(rel), "interfaces/%s.compack", member);
+        fingerprint_push_file(files, srcdir, rel);
+    }
+    fclose(file);
+}
+
+/* A pack revconfig (`ini_rel`, relative to the content root), its includes,
+ * and every pack file its `[dat2_pack:<output>]` sections name -- except
+ * what is under its `[sources] scripts` (sscompile's output: a script build
+ * does not stale the server pack) -- and, for the interfaces index, the
+ * members its pack file names. */
+static void
+fingerprint_push_revconfig(
+    struct FingerprintFiles* files,
+    const char* srcdir,
+    const char* ini_rel,
+    int depth)
+{
+    char path[2048];
+    char dir_rel[1024];
+    char scripts_rel[1024] = "";
+    char section[128] = "";
+    char line[1024];
+    const char* slash;
+    FILE* file;
+
+    assert(depth < 8);
+    snprintf(path, sizeof(path), "%s/%s", srcdir, ini_rel);
+    file = fopen(path, "rb");
+    if( !file )
+        return;
+    fingerprint_push(files, ini_rel);
+    slash = strrchr(ini_rel, '/');
+    snprintf(dir_rel, sizeof(dir_rel), "%.*s", slash ? (int)(slash - ini_rel) : 0, ini_rel);
+    /* [sources] scripts first: a pack line under it is not an input. */
+    while( fgets(line, sizeof(line), file) )
+    {
+        char* key;
+        char* value;
+
+        if( fingerprint_ini_line(line, section, sizeof(section), &key, &value) &&
+            strcmp(section, "sources") == 0 && strcmp(key, "scripts") == 0 &&
+            !fingerprint_join(dir_rel, value, scripts_rel, sizeof(scripts_rel)) )
+            scripts_rel[0] = '\0';
+    }
+    rewind(file);
+    section[0] = '\0';
+    while( fgets(line, sizeof(line), file) )
+    {
+        char* key;
+        char* value;
+        char rel[1024];
+        size_t scripts_length = strlen(scripts_rel);
+
+        if( !fingerprint_ini_line(line, section, sizeof(section), &key, &value) )
+            continue;
+        if( strcmp(section, "pack") == 0 && strcmp(key, "include") == 0 )
+        {
+            if( fingerprint_join(dir_rel, value, rel, sizeof(rel)) )
+                fingerprint_push_revconfig(files, srcdir, rel, depth + 1);
+            continue;
+        }
+        if( strncmp(section, "dat2_pack:", 10) != 0 || key[0] < '0' || key[0] > '9' )
+            continue;
+        if( !fingerprint_join(dir_rel, value, rel, sizeof(rel)) )
+            continue;
+        if( scripts_length && strncmp(rel, scripts_rel, scripts_length) == 0 &&
+            rel[scripts_length] == '/' )
+            continue;
+        fingerprint_push_file(files, srcdir, rel);
+        if( atoi(key) == RSCACHE_DAT2_OSRS_TABLE_INTERFACES )
+            fingerprint_push_compacks(files, srcdir, rel);
+    }
+    fclose(file);
+}
+
+/* The fingerprint's file set, sorted: everything a server pack is built from,
+ * which is what cachepack's build of the tree's revision reads, each found
+ * the way cachepack finds it and never by a walk:
+ *   - per config type: the revision's list (pack/<rev>/<type>.packsources)
+ *     and every file it names, its id table (<type>.pack), its server fields
+ *     (<type>.serverfields) and its register (fields/<type>.ini) -- the
+ *     records (cp_walk_listed) and how they are encoded;
+ *   - the revision's other id tables (category, stat, varn, vars);
+ *   - the constant files the revision's script list names (the `^constants`
+ *     records state; the list itself is not one: a new script does not stale
+ *     the pack, and a new constant file is a new input of its own);
+ *   - the revision's pack revconfig, its includes, every pack file it names
+ *     but the script pack, and the interface members its interfaces pack
+ *     names (component names, cp_value.c); client.crcs beside it;
+ *   - every world's (meta.ini [worlds]) pack revconfig and per-type id
+ *     tables: the server-only id bands are numbered across them. */
 static void
 fingerprint_collect(
     struct FingerprintFiles* files,
-    struct RSCache_EntryKinds* kinds,
     const char* srcdir)
 {
+    char rev[64];
+    char rel[RSCACHE_WORLD_NAME_MAX * 2 + 64];
+    char worlds[32][RSCACHE_WORLD_NAME_MAX];
+    int world_count;
+
     memset(files, 0, sizeof(*files));
-    fingerprint_walk(files, kinds, srcdir, "configs", 0, NULL);
-    fingerprint_walk(files, kinds, srcdir, "fields", 0, NULL);
-    fingerprint_walk_pack_folders(files, kinds, srcdir);
-    fingerprint_walk(files, kinds, srcdir, "interfaces", 0, "compack");
-    fingerprint_walk(files, kinds, srcdir, "server/scripts", 1, NULL);
+    if( RSCache_TreeRev(srcdir, rev, sizeof(rev)) )
+    {
+        for( size_t t = 0; t < sizeof(k_fingerprint_types) / sizeof(k_fingerprint_types[0]); t++ )
+        {
+            const char* type = k_fingerprint_types[t];
+            char tail[64];
+            const char* const tails[1] = { tail };
+
+            snprintf(tail, sizeof(tail), ".%s", type);
+            snprintf(rel, sizeof(rel), "pack/%s/%s.packsources", rev, type);
+            fingerprint_push_listed(files, srcdir, rel, tails, 1, -1, 1);
+            snprintf(rel, sizeof(rel), "pack/%s/%s.pack", rev, type);
+            fingerprint_push_file(files, srcdir, rel);
+            snprintf(rel, sizeof(rel), "pack/%s/%s.serverfields", rev, type);
+            fingerprint_push_file(files, srcdir, rel);
+            snprintf(rel, sizeof(rel), "fields/%s.ini", type);
+            fingerprint_push_file(files, srcdir, rel);
+        }
+        for( size_t t = 0; t < sizeof(k_fingerprint_tables) / sizeof(k_fingerprint_tables[0]); t++ )
+        {
+            snprintf(rel, sizeof(rel), "pack/%s/%s.pack", rev, k_fingerprint_tables[t]);
+            fingerprint_push_file(files, srcdir, rel);
+        }
+        {
+            static const char* const tails[2] = { ".rs2", ".constant" };
+
+            snprintf(rel, sizeof(rel), "pack/%s/script.packsources", rev);
+            fingerprint_push_listed(files, srcdir, rel, tails, 2, 1, 0);
+        }
+        snprintf(rel, sizeof(rel), "pack/%s/pack_revconfig_%s.ini", rev, rev);
+        fingerprint_push_revconfig(files, srcdir, rel, 0);
+        /* The client cache's CRCs, beside the revconfig where cachepack keeps
+         * them: which params the client holds decides a param record's
+         * server band (cp_pack.c, cp_client_crcs_has). */
+        snprintf(rel, sizeof(rel), "pack/%s/client.crcs", rev);
+        fingerprint_push_file(files, srcdir, rel);
+    }
+    world_count = RSCache_TreeWorlds(srcdir, worlds, (int)(sizeof(worlds) / sizeof(worlds[0])));
+    for( int w = 0; w < world_count; w++ )
+    {
+        /* A world's name is under RSCACHE_WORLD_NAME_MAX bytes (TreeWorlds). */
+        snprintf(rel, sizeof(rel), "pack/%.*s/pack_revconfig_%.*s.ini", RSCACHE_WORLD_NAME_MAX - 1,
+                 worlds[w], RSCACHE_WORLD_NAME_MAX - 1, worlds[w]);
+        fingerprint_push_file(files, srcdir, rel);
+        for( size_t t = 0; t < sizeof(k_fingerprint_types) / sizeof(k_fingerprint_types[0]); t++ )
+        {
+            snprintf(rel, sizeof(rel), "pack/%.*s/%s.pack", RSCACHE_WORLD_NAME_MAX - 1, worlds[w],
+                     k_fingerprint_types[t]);
+            fingerprint_push_file(files, srcdir, rel);
+        }
+    }
     qsort(files->paths, (size_t)files->count, sizeof(*files->paths), fingerprint_order);
+    /* A file two lists name is one input. */
+    {
+        int kept = 0;
+
+        for( int i = 0; i < files->count; i++ )
+        {
+            if( kept > 0 && strcmp(files->paths[kept - 1], files->paths[i]) == 0 )
+            {
+                RSCACHE_FREE(files->paths[i]);
+                continue;
+            }
+            files->paths[kept++] = files->paths[i];
+        }
+        files->count = kept;
+    }
 }
 
 int
@@ -697,7 +928,8 @@ RSCache_ServerPackInputsKinds(
     assert(srcdir);
     assert(kinds);
     assert(out_paths);
-    fingerprint_collect(&files, kinds, srcdir);
+    (void)kinds; /* nothing is walked: kept for cachepack's callers */
+    fingerprint_collect(&files, srcdir);
     *out_paths = files.paths;
     return files.count;
 }
@@ -728,12 +960,7 @@ RSCache_ServerPackFingerprint(const char* srcdir)
 
     assert(srcdir);
     assert(chunk);
-    {
-        struct RSCache_EntryKinds* kinds = RSCache_EntryKindsNew();
-
-        fingerprint_collect(&files, kinds, srcdir);
-        RSCache_EntryKindsFree(kinds);
-    }
+    fingerprint_collect(&files, srcdir);
 
     hash = fnv1a(hash, &version, sizeof(version));
     for( int i = 0; i < files.count; i++ )
@@ -849,10 +1076,8 @@ RSCache_ServerPackClose(struct RSCache_ServerPack* pack)
     if( pack->dat2 )
         fclose(pack->dat2);
     for( int i = 0; i < pack->idx_count; i++ )
-    {
-        if( pack->idx[i].file )
-            fclose(pack->idx[i].file);
-    }
+        RSCACHE_FREE(pack->idx[i].bytes);
+    RSCACHE_FREE(pack->window);
     memset(pack, 0, sizeof(*pack));
 }
 
@@ -863,6 +1088,7 @@ idx_for_group(
 {
     char path[1100];
     struct RSCache_ServerPackIdx* idx;
+    FILE* file;
     long size;
 
     for( int i = 0; i < pack->idx_count; i++ )
@@ -872,17 +1098,25 @@ idx_for_group(
     }
     assert(pack->idx_count < (int)(sizeof(pack->idx) / sizeof(pack->idx[0])));
 
-    /* A group with no idx file is recorded too (file NULL, 0 entries), so a scan
-     * over an absent group asks the filesystem once, not per id. */
+    /* A group with no idx file is recorded too (bytes NULL, 0 entries), so a
+     * scan over an absent group asks the filesystem once, not per id. The
+     * file is read whole (the struct's note says why). */
     idx = &pack->idx[pack->idx_count++];
     idx->group = group;
     snprintf(path, sizeof(path), "%s/main_file_cache.idx%d", pack->dir, group);
-    idx->file = fopen(path, "rb");
-    if( !idx->file )
+    file = fopen(path, "rb");
+    if( !file )
         return idx;
-    fseek(idx->file, 0, SEEK_END);
-    size = ftell(idx->file);
-    idx->entries = size > 0 ? (int)(size / SERVERPACK_IDX_ENTRY) : 0;
+    fseek(file, 0, SEEK_END);
+    size = ftell(file);
+    fseek(file, 0, SEEK_SET);
+    if( size >= SERVERPACK_IDX_ENTRY )
+    {
+        idx->bytes = RSCACHE_MALLOC((size_t)size);
+        assert(idx->bytes);
+        idx->entries = (int)(fread(idx->bytes, 1, (size_t)size, file) / SERVERPACK_IDX_ENTRY);
+    }
+    fclose(file);
     return idx;
 }
 
@@ -893,6 +1127,53 @@ RSCache_ServerPackEntryCount(
 {
     assert(pack);
     return idx_for_group(pack, group)->entries;
+}
+
+/** RSCache_Dat2DiskSectorRead from the pack's window of its dat2: refilled
+ *  (one seek, one read of up to RSCACHE_SERVERPACK_WINDOW bytes) when the
+ *  bytes asked for are not all in it. */
+static int
+serverpack_window_read(
+    void* user,
+    uint64_t offset,
+    uint8_t* out,
+    int size)
+{
+    struct RSCache_ServerPack* pack = user;
+    uint64_t const end = offset + (uint64_t)size;
+
+    assert(size >= 0);
+    assert(size <= RSCACHE_SERVERPACK_WINDOW);
+    if( !pack->window )
+    {
+        pack->window = RSCACHE_MALLOC(RSCACHE_SERVERPACK_WINDOW);
+        assert(pack->window);
+        pack->window_size = 0;
+    }
+    if( offset < pack->window_at || end > pack->window_at + (uint64_t)pack->window_size )
+    {
+        size_t got;
+#ifdef _WIN32
+        if( offset > (uint64_t)INT64_MAX || _fseeki64(pack->dat2, (__int64)offset, SEEK_SET) != 0 )
+            return -1;
+#else
+        if( offset > (uint64_t)LONG_MAX || fseek(pack->dat2, (long)offset, SEEK_SET) != 0 )
+            return -1;
+#endif
+        got = fread(pack->window, 1, RSCACHE_SERVERPACK_WINDOW, pack->dat2);
+        pack->window_at = offset;
+        pack->window_size = (int)got;
+    }
+    {
+        uint64_t const from = offset - pack->window_at;
+        int n = pack->window_size - (int)from;
+        if( n > size )
+            n = size;
+        if( n <= 0 )
+            return 0;
+        memcpy(out, pack->window + from, (size_t)n);
+        return n;
+    }
 }
 
 int
@@ -916,17 +1197,20 @@ RSCache_ServerPackRead(
     assert(out_size);
     *out_owned = NULL;
     idx = idx_for_group(pack, group);
-    if( !idx->file || archive_id < 0 || archive_id >= idx->entries )
+    if( !idx->bytes || archive_id < 0 || archive_id >= idx->entries )
         return RSCACHE_SERVERPACK_ABSENT;
-    /* Nonzero is "no such archive", not corruption: the idx zero-fills the gaps
+    /* Zero is "no such archive", not corruption: the idx zero-fills the gaps
      * between the ids that exist. A damaged archive shows only once there are
      * bytes to hold to the header, below. */
-    if( RSCache_Dat2DiskIndexFileReadRecord(idx->file, archive_id, &record) != 0 )
-        return RSCACHE_SERVERPACK_ABSENT;
+    {
+        const uint8_t* at = idx->bytes + (size_t)archive_id * SERVERPACK_IDX_ENTRY;
+        record.length = (at[0] << 16) | (at[1] << 8) | at[2];
+        record.sector = (at[3] << 16) | (at[4] << 8) | at[5];
+    }
     if( record.sector <= 0 || record.length <= 0 )
         return RSCACHE_SERVERPACK_ABSENT;
-    if( RSCache_Dat2DiskDat2FileReadArchive(pack->dat2, group, archive_id, record.sector,
-                                            record.length, &archive) != 0 )
+    if( RSCache_Dat2DiskDat2ReadArchiveVia(serverpack_window_read, pack, group, archive_id, record.sector,
+                                           record.length, &archive) != 0 )
         return RSCACHE_SERVERPACK_INVALID;
     if( !RSCache_ArchiveDecryptDecompress(&archive, NULL) ||
         !RSCache_ServerPackUnframe((const uint8_t*)archive.data, (uint32_t)archive.data_size,

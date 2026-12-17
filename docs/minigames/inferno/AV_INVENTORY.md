@@ -1,14 +1,20 @@
 # The Inferno: audiovisual and presentation inventory
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 `AV_INVENTORY.tsv` has 386 rows. Each row is one rev-239 cache asset that ships for the Inferno, set against where our content uses it. The columns are `kind, id, cache_name, unit, purpose, used_by, status, detail`.
 
 The assets come from `sources/cache_{npc,seq,spotanim,sounds,locs,vars,objs,interfaces,enums_dbrows,music}.txt`. `tools/waves_gate/cache_dump.py` writes those files; its selection rules are in `sources/LEDGER_cache.md`.
 
-Paths below are relative to the worktree. `MI/` means `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_inferno/`. Every finding that is a defect in our content is a row in `docs/minigames/waves_loop/CONTENT_BUGS.md` (INF-AV-001 to INF-AV-009).
+Paths below are relative to the worktree. `MI/` means `OSRS-Content/osrs-content/scripts/minigames/minigame_inferno/osrs243/`. Every finding that is a defect in our content is a row in `docs/minigames/waves_loop/CONTENT_BUGS.md` (INF-AV-001 to INF-AV-009).
 
 **How "used" was decided.** Each asset was matched whole-symbol against every non-comment line of these files:
 - `MI/` (scripts and configs);
-- the 13 other server files that name an Inferno symbol: `player/death.rs2`, `login.rs2`, `logout.rs2`, `areas/world/configs/m38_79.spawn`, the POH gallery and menagerie, `tele_destinations.rs2`, `tele_names.enum`, `loc_transform_carriers.varp`, `skill_combat/combat.rs2`, `inferno_potions.rs2`, `godwars_private.rs2`, and `cheat_max_gear.rs2` (debug);
+- the 13 other server files that name an Inferno symbol: `player/death.rs2`, `login.rs2`, `logout.rs2`, `areas/world/osrs243/m38_79.spawn`, the POH gallery and menagerie, `tele_destinations.rs2`, `tele_names.enum`, `loc_transform_carriers.varp`, `skill_combat/combat.rs2`, `inferno_potions.rs2`, `godwars_private.rs2`, and `cheat_max_gear.rs2` (debug);
 - `src/torirsserver/*.c`.
 
 Hits are sorted as follows:
@@ -26,7 +32,7 @@ An asset also counts as used when it is reached through other content:
   - the `anim=` of a spotanim we spawn or of a placed loc.
 - **Sounds:** the `soundid=` of a placed loc. A frame sound of a sequence we play would also count, but no Inferno sequence has one.
 - **Locs:** a loc the cache map places in the instanced square (m35_83) or in the live entrance area, or that a live line adds with `loc_add` / `loc_change`, or a multiloc child that a placed parent can resolve to.
-- **Npcs:** an npc is used when it is spawned: by a live `npc_add` or `~inferno_spawn*`, by `areas/world/configs/m38_79.spawn`, or as a `multinpc` child of one of those. An npc only referenced in handlers is `unused`, with `referenced in handlers only, never spawned` in detail. This is stricter than the raid inventory.
+- **Npcs:** an npc is used when it is spawned: by a live `npc_add` or `~inferno_spawn*`, by `areas/world/osrs243/m38_79.spawn`, or as a `multinpc` child of one of those. An npc only referenced in handlers is `unused`, with `referenced in handlers only, never spawned` in detail. This is stricter than the raid inventory.
 - **Vars:** a var that is read and never written is `unused`.
 - **Clientscripts:** run by the onload chain of an interface we open.
 - **Music:** played by the engine's region table.

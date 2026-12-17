@@ -63,7 +63,7 @@
 --       now only says "You'll need an empty barrel..."; the real fill is
 --       `[oplocu,...]` on `last_useitem = regicide_barrel_empty`, a real
 --       ground-spawned barrel at the pickUpBarrel tile
---       (areas/world/configs/m38_52.spawn:38, 2487,3371,0).
+--       (areas/world/osrs243/m38_52.spawn:38, 2487,3371,0).
 --   (3) the naphtha leg: no more `::give regicide_barrel_naphtha` shortcut.
 --       mend1_poison.rs2's 2026-09-23 header wires this quest into
 --       Regicide's own real fractionalising-still chain
@@ -102,7 +102,7 @@
 --       header); the finished `mourning_bloated_toad_<colour>` comes from
 --       using that dyed bellows on a real swamp toad (Big Chompy Bird
 --       Hunting's `toad`, Feldip Hills m36_47/m37_47.spawn, spliced onto
---       `quest_chompybird/scripts/swamp_toad.rs2`'s own `[opnpcu,toad]`).
+--       `quest_chompybird/osrs243/swamp_toad.rs2`'s own `[opnpcu,toad]`).
 --
 -- RE-AUTHOR after OSRS-Content 70487ebee8 (on top of parity1m's 565711aa90):
 -- two content-parity passes landed since this file was last green, and
@@ -138,7 +138,7 @@
 --       takes the mourner gear off before visiting her) and the barrel-fill
 --       message changed ("You scoop up a barrel full of the rotten apples.");
 --       the toxic naphtha now cooks on ANY range (driven here at the Mourner
---       HQ's own range, 2547,3322 -- `skill_cooking/scripts/cooking.rs2`'s
+--       HQ's own range, 2547,3322 -- `skill_cooking/osrs243/cooking.rs2`'s
 --       `[oplocu,_cooking_oven]` hook), not Carnillean's; and Essyllt's
 --       "The mourners' plan" / Arianwyn's final report are the full verbatim
 --       Temple-of-Light closes. A third food store (`mourning_sack_full3`)
@@ -154,9 +154,9 @@
 -- Arandar pass's Huge Gate (Tirannwn is
 -- sealed from Kandarin but for it: regicide_arandar_gate_guard.rs2), Lletya's
 -- elf_village_treegate trees (2305,3191; Pass both ways,
--- quest_mourningsendparti/scripts/mend1_lletya_access.rs2, OSRS-Content
+-- quest_mourningsendparti/osrs243/mend1_lletya_access.rs2, OSRS-Content
 -- 3e8fbb4d30), the West Ardougne city wall door ardougnedoor_l/_r
--- (2557-2558,3299; the Biohazard walk-through, area_ardougne_west/scripts/
+-- (2557-2558,3299; the Biohazard walk-through, area_ardougne_west/osrs243/
 -- doors.rs2, same commit), the Mourner HQ's front door, its trapdoor room's
 -- poordoor, the trapdoor down and the basement ladder mourner_hideout_ladder1
 -- back up (it climbs to the trapdoor room, 2542,3326: mend1_hideout_ladder.rs2,
@@ -238,7 +238,7 @@ return {
         -- (regicide_traps.rs2:22): one 4-dose antipoison for the crossings.
         "::setlevel agility 56",
         "::give 4doseantipoison 1",
-        -- Elena (elena2, configs/osrs243/all.npc) is a HIDDEN multinpc shell
+        -- Elena (elena2, scripts/_unpack/osrs243/all.npc) is a HIDDEN multinpc shell
         -- (multinpc1=-1, multinpc3=-1) until %plaguecity_elena_at_home = 1
         -- (multinpc2=elena2_vis, value 1) -- quest_elena.rs2's own comment
         -- names it: "Elena's East Ardougne home placement is a hidden
@@ -253,7 +253,7 @@ return {
         -- header's wiki cross-check: "Regicide, Underground Pass, Biohazard,
         -- Plague City, Waterfall Quest via Roving Elves"), same tier as the
         -- Waterfall/Regicide/Chompy Bird staging below -- quest_plaguecity
-        -- has its own ::complete arm (quests/scripts/quest_cheat.rs2:947-951)
+        -- has its own ::complete arm (quests/osrs243/quest_cheat.rs2:947-951)
         -- that calls quest_elena_set_progress(^elena_complete), which writes
         -- %plaguecity_elena_at_home = 1 itself (quest_elena.rs2:9-13).
         "::complete quest_plaguecity",
@@ -274,7 +274,7 @@ return {
         "::complete quest_sheepherder",
         -- Biohazard is the next link of the same chain (Roving Elves ->
         -- Regicide -> Underground Pass -> Biohazard); West Ardougne's city
-        -- doors open on it (area_ardougne_west/scripts/doors.rs2:36-49).
+        -- doors open on it (area_ardougne_west/osrs243/doors.rs2:36-49).
         "::complete quest_biohazard",
     },
 
@@ -891,7 +891,7 @@ return {
             points = 2,
         })
         t.step("quest.bind", bind_result == "ok" and "PASS" or "FAIL", bind_detail)
-        -- configs/osrs243/all.varp's own [mourning_quest] body is EMPTY (no
+        -- scripts/_unpack/osrs243/all.varp's own [mourning_quest] body is EMPTY (no
         -- transmit=yes), the same shape docs/QUEST_AUTHORING.md section 8
         -- names for [makinghistory]: every quest.expect_stage read would
         -- stay client=0 forever regardless of real server progress. Every
@@ -910,7 +910,7 @@ return {
         end
         do
         -- ---- Eluned, Isafdar (2289,3145,0 --
-        -- areas/world/configs/m35_49.spawn:79, spawned as base symbol
+        -- areas/world/osrs243/m35_49.spawn:79, spawned as base symbol
         -- roving_female_woodelf). RE-AUTHOR (this file's header, parity1m):
         -- the quest now starts here, not at Islwyn -- the cache dbrow's own
         -- startnpc (1116) resolves to this symbol, and Islwyn's own hook
@@ -919,7 +919,7 @@ return {
         -- more crystal equipment?"). rovingelves_eluned.rs2's own
         -- [opnpc1,roving_female_woodelf] calls ~mend1_eluned_start once
         -- %rovingelves_quest is complete and %mourning_quest < ^mend1_briefed. ----
-        -- OBSOLETE: talkToIslwyn the live game starts Mourning's End Part I at Eluned (https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_I?oldid=15292327#Starting_the_quest: "Start point: Talk to Eluned inside the elven woods of Isafdar"); quest-helper's Islwyn start predates Song of the Elves' 2019 rework, and Islwyn's hook starts nothing (quests/quest_mourningsendparti/scripts/mend1_shared.rs2:103-105) -- driven below as talkToEluned.
+        -- OBSOLETE: talkToIslwyn the live game starts Mourning's End Part I at Eluned (https://oldschool.runescape.wiki/w/Mourning%27s_End_Part_I?oldid=15292327#Starting_the_quest: "Start point: Talk to Eluned inside the elven woods of Isafdar"); quest-helper's Islwyn start predates Song of the Elves' 2019 rework, and Islwyn's hook starts nothing (quests/quest_mourningsendparti/osrs243/mend1_shared.rs2:103-105) -- driven below as talkToEluned.
         -- From the Lumbridge fixture overland to the members' gate west of
         -- Falador (first goto of the run; reach.py REACH 387, every door
         -- shut), through it, overland to Kandarin's side of the Arandar pass,
@@ -1308,7 +1308,7 @@ return {
         t.exec("equip.gloves", t.player.equip, "mourning_mourner_gloves")
 
         -- ---- Mourners' HQ front door, West Ardougne (mournerstewdoor) --
-        -- areas/area_ardougne_west/scripts/doors.rs2's own
+        -- areas/area_ardougne_west/osrs243/doors.rs2's own
         -- [oploc1,mournerstewdoor] extends into the mourning_quest branch
         -- that this quest owns: the full disguise alone lets the player
         -- walk straight through. RE-AUTHOR (parity1o): the letter is no
@@ -1715,7 +1715,7 @@ return {
         -- equip the device, and fire it at the sheep herd mend1_sheep.rs2's
         -- own mend1_try_fire_sheep maps to herder_plaguesheep_1. The LIVE
         -- entity is the map's own base symbol, plaguesheep_1
-        -- (areas/world/configs/m40_52.spawn), which diseased_sheep.rs2's
+        -- (areas/world/osrs243/m40_52.spawn), which diseased_sheep.rs2's
         -- [opnpc1,plaguesheep_1] -> prod_sheep(herder_plaguesheep_1) routes
         -- into the same shared label (trap 19/20's base-symbol shape). ----
         t.drive.camera(SHOT_YAW, 383, SHOT_ZOOM_OUTDOOR)
@@ -1860,7 +1860,7 @@ return {
         t.expect("talkToEssylltAfterSheep.stage6", t.var.await_server("varp_mourning_quest", 6, 10))
         -- ---- Pick up the rotten apple, north-west of the Mourner HQ
         -- (mend1_poison.rs2's own header: a real `rottenapples` ground item
-        -- sits at areas/world/configs/m39_52.spawn x2535/y3333, exactly
+        -- sits at areas/world/osrs243/m39_52.spawn x2535/y3333, exactly
         -- quest-helper's own pickUpRottenApple WorldPoint -- "already works
         -- for free" via the engine's generic ground-item take, no script
         -- needed, but driven here as its own row rather than left to
@@ -2012,7 +2012,7 @@ return {
         -- ---- Barrel + apple pile, north-west of the Mourner HQ
         -- (mourning_orchard_applepile, mend1_poison.rs2:45-58, RE-AUTHOR per
         -- this file's header point (2): pickUpBarrel is a real ground item
-        -- now (regicide_barrel_empty, areas/world/configs/m38_52.spawn:38,
+        -- now (regicide_barrel_empty, areas/world/osrs243/m38_52.spawn:38,
         -- exactly quest-helper's own pickUpBarrel WorldPoint) and
         -- useBarrelOnPile is a real [oplocu,...] use-on -- the bare
         -- [oploc1,...] only tells the player they need a barrel now. ----
@@ -2054,7 +2054,7 @@ return {
         -- ---- Apple press (mourning_orchard_applebarrel_empty,
         -- mend1_poison.rs2:83-99). RETRY after 1858fe69a: the reasoning this
         -- file carried above (missing op1= => t.drive.op bypass => no_row =>
-        -- blocked) was measured WRONG -- configs/osrs243/all.loc's own
+        -- blocked) was measured WRONG -- scripts/_unpack/osrs243/all.loc's own
         -- [mourning_orchard_applebarrel_empty] record never had an op1= line
         -- to be missing; the press is a USE-ON target by design, the same
         -- shape quest-helper's own step reads ("Use the rotten apples on the
@@ -2330,12 +2330,12 @@ return {
                 .. "mend1_poison.rs2:459-460 deletes only the mix)")
 
         -- ---- Cook the toxic naphtha on a range -- not a fire. RE-AUTHOR
-        -- (parity1o): any range works now (skill_cooking/scripts/
+        -- (parity1o): any range works now (skill_cooking/osrs243/
         -- cooking.rs2's [oplocu,_cooking_oven] hook calls
         -- ~mend1_heat_toxic_naphtha), driven here at the Mourner HQ's own
         -- range (2547,3322 -- symbol "range", the client's cooking-range
         -- category) instead of the underground Carnillean one. ----
-        -- ANY-OF: cookNaphtha cookToxin the guide targets only carnilleanrange, but the content cooks the naphtha on ANY range via skill_cooking/scripts/cooking.rs2:11's [oplocu,_cooking_oven] hook (mend1_poison.rs2's ~mend1_heat_toxic_naphtha) -- cooked below at the Mourner HQ range as cookToxin.
+        -- ANY-OF: cookNaphtha cookToxin the guide targets only carnilleanrange, but the content cooks the naphtha on ANY range via skill_cooking/osrs243/cooking.rs2:11's [oplocu,_cooking_oven] hook (mend1_poison.rs2's ~mend1_heat_toxic_naphtha) -- cooked below at the Mourner HQ range as cookToxin.
         -- From Rimmington back through the members' gate, overland to East
         -- Ardougne's side of the city wall, through the wall door, in at the
         -- HQ's front door; the range (2547,3322-3323) stands in the front
@@ -2504,7 +2504,7 @@ return {
         })
         t.chat.close()
         t.ticks(2)
-        -- configs/osrs243/all.varp's [mourning_quest] body is empty (no transmit=yes,
+        -- scripts/_unpack/osrs243/all.varp's [mourning_quest] body is empty (no transmit=yes,
         -- see the bind banner at the top of this file), so every stage read
         -- below goes through the SERVER copy (t.var.server) or the journal,
         -- never t.quest.expect_stage, which would read a stale client 0.

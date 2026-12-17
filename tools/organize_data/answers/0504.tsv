@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	7197	mortimer_darkbeasts	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7195	mortimer_drakes	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7189	mortimer_dustdevils	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7192	mortimer_gargoyles	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7180	mortimer_gryphons	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7200	mortimer_hydras	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7178	mortimer_infernalmages	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7181	mortimer_jellies	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7190	mortimer_kurask	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7194	mortimer_nechryael	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7177	mortimer_pyrefiends	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7175	mortimer_rockslugs	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7199	mortimer_smokedevil	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7183	mortimer_turoth	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7191	mortimer_venators	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7184	mortimer_warpedcreatures	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	7188	mortimer_wyrms	skill_slayer	slayer.dbrow	high	slayer master task; skill_slayer
+dbrow	5165	mud_from_earthaltar	skill_runecraft	runecraft.dbrow	high	combination rune recipe
+dbrow	5166	mud_from_wateraltar	skill_runecraft	runecraft.dbrow	high	combination rune recipe
+dbrow	2511	music_7th_realm	areas/area_brimhaven	brimhaven.dbrow	high	unlockhint brimhaven dungeon
+dbrow	2512	music_a_farmers_grind	skill_farming	farming.dbrow	medium	unlockhint farming guild
+dbrow	2513	music_adventure	areas/varrock	varrock.dbrow	medium	unlockhint varrock
+dbrow	2514	music_al_kharid	areas/area_alkharid	alkharid.dbrow	high	unlockhint al kharid
+dbrow	2515	music_alchemical_hydra	minigames/minigame_hydra	hydra.dbrow	high	unlockhint fighting the alchemical hydra
+dbrow		maplink_0_37_148_6_16	minigames/minigame_castlewars	castlewars.dbrow	high	loc castlewars; square 38_48
+dbrow	3735	music_aldarin	areas/area_varlamore	varlamore.dbrow	medium	unlockhint aldarin
+dbrow	3740	music_aldarin_2	areas/area_varlamore	varlamore.dbrow	medium	unlockhint aldarin
+dbrow	2516	music_alls_fairy_in_love_n_war	quests/quest_fairytale2	fairytale2.dbrow	high	unlockhint fairytale ii - cure a queen
+dbrow	2518	music_altarego	areas/area_ourania_altar	ourania_altar.dbrow	high	unlockhint ourania cave
+dbrow	2519	music_alternative_root	quests/quest_whatliesbelow	whatliesbelow.dbrow	high	unlockhint what lies below quest
+dbrow	2520	music_amascuts_thralls	quests/quest_beneathcursedsands	beneathcursedsands.dbrow	high	unlockhint beneath cursed sands quest
+dbrow	2521	music_ambient_jungle	areas/area_shilo	shilo.dbrow	medium	unlockhint shilo village
+dbrow	2522	music_amlodd	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint prifddinas
+dbrow	15395	league_task_catch_a_crystal_impling	seasonal	seasonal.dbrow	medium	league task; near ids seasonal
+dbrow	3738	music_amoxliatl	quests/quest_heartofdarkness	heartofdarkness.dbrow	high	unlockhint heart of darkness quest
+dbrow	2523	music_ancient_prison	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	2524	music_anywhere	areas/area_ape_atoll	ape_atoll.dbrow	high	unlockhint ape atoll
+dbrow	2525	music_arabian	areas/area_alkharid	alkharid.dbrow	high	unlockhint al kharid
+dbrow	2526	music_arabian2	areas/area_alkharid	alkharid.dbrow	high	unlockhint al kharid
+dbrow	2527	music_arabian3	areas/area_desert	desert.dbrow	medium	unlockhint kharidian desert
+dbrow	2528	music_arabique	areas/area_dungeon	dungeon.dbrow	medium	unlockhint taverley dungeon
+dbrow	3675	music_araxxor	bosses/boss_araxxor	araxxor.dbrow	high	unlockhint fighting araxxor
+dbrow	2529	music_araxyte	quests/quest_nightatthetheatre	nightatthetheatre.dbrow	high	unlockhint a night at the theatre quest
+dbrow	2530	music_arboretum	quests/quest_sinsofthefather	sinsofthefather.dbrow	high	unlockhint sins of the father quest
+dbrow	2531	music_arceuus	areas/area_arceuus	arceuus.dbrow	high	unlockhint arceuus
+dbrow	2532	music_arceuus_outskirts	areas/area_arceuus	arceuus.dbrow	high	unlockhint north of arceuus
+dbrow	5403	greenman_mask_willow	minigames/minigame_ent_totems	ent_totems.dbrow	low	names ent_totems; siblings in general
+dbrow	7073	music_ardent_ocean	sailing	sailing.dbrow	medium	unlockhint ardent ocean
+dbrow	7074	music_ardent_ocean_2	sailing	sailing.dbrow	medium	unlockhint ardent ocean
+dbrow	7097	music_area_group_oceans	interface_music	music.dbrow	medium	music area group; interface_music
+dbrow	2533	music_armadyl_alliance	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	2534	music_armageddon	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	2535	music_army_of_darkness	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2536	music_arrival	areas/area_falador	falador.dbrow	medium	unlockhint falador
+dbrow	2537	music_artistry	macro_mime	macro_mime.dbrow	high	unlockhint mime random event
+dbrow	2538	music_ascent	areas/area_quidamortem	quidamortem.dbrow	high	unlockhint mount quidamortem
+dbrow	3248	music_assassin_boss	quests/quest_secretsofthenorth	secretsofthenorth.dbrow	high	unlockhint secrets of the north quest
+dbrow	2539	music_assault_and_battery	minigames/minigame_barbarianassault	barbarianassault.dbrow	high	unlockhint barbarian assault minigame
+dbrow	2540	music_athletes_foot	interface_music	music.dbrow	low	unlockhint somewhere
+dbrow	2541	music_attack1	areas/area_port_khazard	port_khazard.dbrow	medium	unlockhint khazard battlefield
+dbrow	2542	music_attack2	quests/quest_dragon	dragon.dbrow	high	unlockhint dragon slayer i quest
+dbrow	2543	music_attack3	areas/area_wilderness	wilderness.dbrow	medium	unlockhint lava maze dungeon
+dbrow	2544	music_attack4	quests/quest_arena	arena.dbrow	high	unlockhint fight arena quest
+dbrow	2545	music_attack5	areas/area_wilderness	wilderness.dbrow	medium	unlockhint fighting the king black dragon
+dbrow	2546	music_attack6	areas/area_feldip_hills	feldip_hills.dbrow	medium	unlockhint gu'tanoth
+dbrow	2547	music_attention	areas/rimmington	rimmington.dbrow	medium	unlockhint rimmington
+dbrow	5378	music_auburn_valley_1	areas/area_varlamore	varlamore.dbrow	medium	unlockhint auburn valley
+dbrow	5379	music_auburn_valley_2	areas/area_varlamore	varlamore.dbrow	medium	unlockhint auburn valley
+dbrow	2548	music_autumn_in_bridgelum	interface_music	music.dbrow	low	unlockhint somewhere
+dbrow	2549	music_autumn_voyage	areas/lumbridge	lumbridge.dbrow	medium	unlockhint lumbridge
+dbrow	3471	music_avium_savannah	areas/area_varlamore	varlamore.dbrow	medium	unlockhint avium savannah
+dbrow	3741	music_avium_savannah_2	areas/area_varlamore	varlamore.dbrow	medium	unlockhint avium savannah
+dbrow	5385	music_avium_savannah_3	areas/area_varlamore	varlamore.dbrow	medium	unlockhint avium savannah
+dbrow	2550	music_aye_car_rum_ba	areas/area_braindeath_island	braindeath_island.dbrow	high	unlockhint braindeath island
+dbrow	2551	music_aztec	minigames/game_agilityarena	agilityarena.dbrow	high	unlockhint brimhaven agility arena
+dbrow	2552	music_back_to_life	areas/area_desert	desert.dbrow	medium	unlockhint sophanem
+dbrow	2553	music_background	areas/entrana	entrana.dbrow	high	unlockhint entrana
+dbrow	2554	music_bait	quests/quest_tasteofhope	tasteofhope.dbrow	high	unlockhint a taste of hope quest
+dbrow	2555	music_ballad_of_enchantment	areas/area_ardougne_west	ardougne_west.dbrow	medium	unlockhint south of ardougne
+dbrow	2556	music_bandit_camp	areas/area_desert	desert.dbrow	medium	unlockhint kharidian bandit camp
+dbrow	2557	music_bandos_battalion	areas/area_godwars	godwars.dbrow	high	unlockhint god wars dungeon
+dbrow	2558	music_barb_assault_tutorial	minigames/minigame_barbarianassault	barbarianassault.dbrow	high	unlockhint barbarian assault tutorial
+dbrow	2559	music_barb_wire	areas/area_ancient_cavern	ancient_cavern.dbrow	high	unlockhint ancient cavern
+dbrow	2560	music_barbarianism	areas/barbarian_village	barbarian_village.dbrow	high	unlockhint barbarian village
+dbrow	2561	music_barking_mad	skill_agility	agility.dbrow	medium	unlockhint werewolf agility course
+dbrow	2562	music_baroque	areas/area_ardougne_east	ardougne_east.dbrow	medium	unlockhint east ardougne
+dbrow	7085	music_barracuda_trials	sailing	sailing.dbrow	medium	unlockhint barracuda trial
+dbrow	2563	music_barrelchest_battle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.dbrow	high	unlockhint great brain robbery quest
+dbrow	2564	music_barrenland	areas/area_trollweiss	trollweiss.dbrow	medium	unlockhint icy lands around weiss
+dbrow	2565	music_basilisk_ballad	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	unlockhint fremennik exiles quest
+dbrow	2566	music_basilisk_fight	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	unlockhint fremennik exiles quest
+dbrow	2567	music_basilisk_jaws	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	unlockhint fremennik exiles quest
+dbrow	2568	music_basilisk_lair	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	unlockhint fremennik exiles quest
+dbrow	2569	music_basilisk_reign	quests/quest_fremennikexiles	fremennikexiles.dbrow	high	unlockhint fremennik exiles quest
+dbrow	2570	music_battlefront	areas/area_kebos	kebos.dbrow	medium	unlockhint kebos battlefront
+dbrow	2571	music_beetle_juice	quests/quest_contact	contact.dbrow	high	unlockhint contact! quest
+dbrow	2572	music_beneath_the_stronghold	areas/area_gnome	gnome.dbrow	medium	unlockhint gnome stronghold slayer cave
+dbrow	2573	music_berating_the_king	quests/quest_thefremennikisles	thefremennikisles.dbrow	high	unlockhint fremennik isles quest
+dbrow	2574	music_beyond	areas/area_white_wolf_mountain	white_wolf_mountain.dbrow	medium	unlockhint white wolf mountain
+dbrow	2575	music_big_chords	areas/area_yanille	yanille.dbrow	high	unlockhint and around yanille
+dbrow	2576	music_bim_training	quests/quest_belowicemountain	belowicemountain.dbrow	high	unlockhint below ice mountain quest
+dbrow	3598	music_black_of_knight	quests/quest_whileguthixsleeps	whileguthixsleeps.dbrow	high	unlockhint while guthix sleeps quest
+dbrow	2577	music_blistering_barnacles	areas/area_braindeath_island	braindeath_island.dbrow	high	unlockhint braindeath island
+dbrow	2578	music_bloodbath	areas/area_slepe	slepe.dbrow	high	unlockhint slepe
+dbrow	2580	music_body_parts	quests/quest_fenkenstrain	fenkenstrain.dbrow	medium	unlockhint fenkenstrain's dungeon
+dbrow	3419	music_bolries_diary	quests/quest_pathofglouphrie	pathofglouphrie.dbrow	high	unlockhint path of glouphrie quest
+dbrow	2581	music_bone_dance	minigames/game_mortton	mortton.dbrow	medium	unlockhint west of mort'ton
+dbrow	2582	music_bone_dry	areas/area_desert	desert.dbrow	medium	unlockhint pollnivneach smoke dungeon
+dbrow	2583	music_book_of_spells	areas/lumbridge	lumbridge.dbrow	medium	unlockhint lumbridge
+dbrow	2584	music_borderland	areas/area_rellekka	rellekka.dbrow	medium	unlockhint area around rellekka
+dbrow	2585	music_boxofdelights	minigames/game_trail	trail.dbrow	low	unlockhint mimic chest
+dbrow	2586	music_breeze	areas/area_tirannwn	tirannwn.dbrow	medium	unlockhint isafdar
+dbrow	2587	music_brew_hoo_hoo	areas/area_port_phasmatys	port_phasmatys.dbrow	high	unlockhint port phasmatys brewery
+dbrow		maplink_0_47_52_30_54_up	areas/area_falador	falador_maplinks.dbrow	high	loc fai_falador; Falador stairs
+dbrow	16412	music_bridge_attack	quests/quest_sinsofthefather	sinsofthefather.dbrow	high	unlockhint sins of the father quest
+dbrow	2588	music_brimstails_scales	areas/area_gnome	gnome.dbrow	low	unlockhint brimstail's cave
+dbrow	8662	music_brutus_cow_boss	quests/quest_idesofmilk	idesofmilk.dbrow	high	unlockhint ides of milk quest
+dbrow	2589	music_bubble_and_squeak	minigames/minigame_rat_pits	rat_pits.dbrow	high	unlockhint keldagrim rat pits
+dbrow	2590	music_bunny_sugar_rush	seasonal	seasonal.dbrow	high	unlockhint easter event
+dbrow	2591	music_burning_desire	minigames/minigame_karuulm	karuulm.dbrow	high	unlockhint mount karuulm
+dbrow	2592	music_cabin_fever	quests/quest_cabinfever	cabinfever.dbrow	high	unlockhint cabin fever quest
+dbrow	7086	music_calm_islands	sailing	sailing.dbrow	medium	unlockhint various islands out at sea
+dbrow	3473	music_cam_torum	areas/area_cam_torum	cam_torum.dbrow	high	unlockhint cam torum
+dbrow	2593	music_camdozaal_ruins	quests/quest_belowicemountain	belowicemountain.dbrow	high	unlockhint below ice mountain quest
+dbrow	2594	music_camdozaal_vault	areas/area_camdozaal	camdozaal.dbrow	high	unlockhint camdozaal vault
+dbrow	2595	music_camelot	areas/area_camelot	camelot.dbrow	high	unlockhint camelot
+dbrow	16410	music_castle_drakan	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	high	unlockhint blood moon rises quest
+dbrow	2596	music_castlewars	minigames/minigame_castlewars	castlewars.dbrow	high	unlockhint castle wars minigame
+dbrow	2597	music_catacombs_and_tombs	quests/quest_landofthegoblins	landofthegoblins.dbrow	high	unlockhint land of the goblins quest
+dbrow	2599	music_cave_background	areas/area_dwarven_mines	dwarven_mines.dbrow	medium	unlockhint dwarven mine
+dbrow	2601	music_cave_of_the_goblins	areas/lumbridge	lumbridge.dbrow	medium	unlockhint lumbridge swamp
+dbrow	2602	music_cavern	skill_agility	agility.dbrow	medium	unlockhint yanille agility dungeon
+dbrow	2603	music_cellar_song	areas/varrock	varrock.dbrow	medium	unlockhint varrock west bank
+dbrow	2604	music_chain_of_command	quests/quest_ikov	ikov.dbrow	high	unlockhint temple of ikov quest
+dbrow	2605	music_chamber	quests/quest_hauntedmine	hauntedmine.dbrow	high	unlockhint haunted mine
+dbrow	2606	music_chef_surprise	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	unlockhint recipe for disaster quest
+dbrow	2607	music_chickened_out	areas/area_lostcity	lostcity.dbrow	medium	unlockhint evil chicken's lair
+dbrow	3447	music_children_of_the_sun	quests/quest_childrenofthesun	childrenofthesun.dbrow	high	unlockhint children of the sun quest
+dbrow	2608	music_chompy_hunt	areas/area_feldip_hills	feldip_hills.dbrow	medium	unlockhint feldip hills
+dbrow	4969	music_christmas_2025	seasonal	seasonal.dbrow	high	unlockhint christmas event
+dbrow	2609	music_city_guardians	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint prifddinas
+dbrow	2610	music_city_of_the_dead	areas/area_desert	desert.dbrow	medium	unlockhint sophanem
+dbrow	3470	music_civitas_illa_fortis	areas/area_varlamore	varlamore.dbrow	medium	unlockhint civitas illa fortis
+dbrow	3743	music_civitas_illa_fortis_2	areas/area_varlamore	varlamore.dbrow	medium	unlockhint civitas illa fortis
+dbrow	2611	music_clanliness	areas/area_clan_hall	clan_hall.dbrow	medium	unlockhint clan hall
+dbrow	2612	music_clanwars	minigames/game_clanwars	clanwars.dbrow	high	unlockhint clan wars minigame
+dbrow	2613	music_claustrophobia	quests/quest_betweenarock	betweenarock.dbrow	high	unlockhint between a rock quest
+dbrow	2614	music_close_quarters	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2615	music_coil	minigames/minigame_zulrah	zulrah.dbrow	high	unlockhint fighting zulrah
+dbrow	2616	music_competition	areas/area_burthorpe	burthorpe.dbrow	high	unlockhint burthorpe games room
+dbrow	2618	music_confrontation	quests/quest_kingdomdivided	kingdomdivided.dbrow	high	unlockhint a kingdom divided quest
+dbrow	2619	music_conspiracy	quests/quest_tasteofhope	tasteofhope.dbrow	high	unlockhint a taste of hope quest
+dbrow	2620	music_contest	areas/area_trollheim	trollheim.dbrow	medium	unlockhint southern troll country
+dbrow	2622	music_corporal_punishment	macro_drill_demon	macro_drill_demon.dbrow	high	unlockhint drill demon random event
+dbrow	2623	music_corporealbeast	bosses/boss_corp	corp.dbrow	high	unlockhint fighting the corporeal beast
+dbrow	2624	music_corridors_of_power	quests/quest_royaltrouble	royaltrouble.dbrow	high	unlockhint royal trouble quest
+dbrow	2625	music_courage	areas/area_dungeon	dungeon.dbrow	medium	unlockhint taverley dungeon
+dbrow	2626	music_creature_cruelty	quests/quest_toweroflife	toweroflife.dbrow	high	unlockhint tower of life quest
+dbrow	2627	music_crest_of_a_wave	interface_music	music.dbrow	medium	unlockhint automatically
+dbrow	2628	music_crwys	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint prifddinas
+dbrow	2629	music_crystal_castle	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint south of prifddinas
+dbrow	2630	music_crystal_cave	areas/area_lostcity	lostcity.dbrow	medium	unlockhint zanaris
+dbrow	2631	music_crystal_sword	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2632	music_cursed	quests/quest_upass	upass.dbrow	high	unlockhint underground pass quest
+dbrow	5386	music_custodia_mountains	areas/area_varlamore	varlamore.dbrow	medium	unlockhint custodia mountains
+dbrow	2633	music_dagannoth_dawn	areas/area_waterbirth_island	waterbirth_island.dbrow	high	unlockhint waterbirth island dungeon
+dbrow	2634	music_dance_of_death	areas/area_stronghold	stronghold.dbrow	high	unlockhint stronghold of security
+dbrow	2635	music_dance_of_the_meilyr	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint prifddinas
+dbrow	2636	music_dance_of_the_undead	minigames/minigame_barrows	barrows.dbrow	high	unlockhint barrows
+dbrow	2637	music_dangerous	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	7088	music_dangerous_islands	sailing	sailing.dbrow	medium	unlockhint various islands out at sea
+dbrow	3599	music_dangerous_logic	quests/quest_whileguthixsleeps	whileguthixsleeps.dbrow	high	unlockhint while guthix sleeps quest
+dbrow	2638	music_dangerous_road	quests/quest_dragon	dragon.dbrow	medium	unlockhint crandor
+dbrow	2639	music_dangerous_way	minigames/minigame_barrows	barrows.dbrow	high	unlockhint barrows
+dbrow	2640	music_dark	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2641	music_darklyaltared	minigames/minigame_skotizo	skotizo.dbrow	high	unlockhint fighting skotizo
+dbrow	2642	music_darkmeyer	quests/quest_sinsofthefather	sinsofthefather.dbrow	high	unlockhint sins of the father quest
+dbrow	2643	music_darknessinthedepths	minigames/minigame_chasm_of_fire	chasm_of_fire.dbrow	high	unlockhint chasm of fire
+dbrow	2644	music_davy_jones_locker	quests/quest_recipefordisaster	recipefordisaster.dbrow	high	unlockhint recipe for disaster quest
+dbrow	2645	music_dead_can_dance	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2646	music_dead_quiet	areas/area_mortmyre	mortmyre.dbrow	high	unlockhint mort myre swamp
+dbrow	2647	music_deadlands	areas/area_canifis	canifis.dbrow	low	unlockhint haunted woods
+dbrow	2648	music_deep_down	quests/quest_hauntedmine	hauntedmine.dbrow	high	unlockhint haunted mine
+dbrow	2649	music_deep_wildy	areas/area_wilderness	wilderness.dbrow	medium	unlockhint wilderness
+dbrow	2650	music_delrith_summoning	quests/quest_demon	demon.dbrow	high	unlockhint demon slayer quest
+dbrow	2651	music_desert_heat	areas/area_desert	desert.dbrow	medium	unlockhint kharidian desert
+dbrow	2652	music_desert_voyage	areas/area_desert	desert.dbrow	medium	unlockhint kharidian desert
+dbrow	2653	music_desolatemage	areas/area_quidamortem	quidamortem.dbrow	high	unlockhint mount quidamortem
+dbrow	2655	music_diangos_little_helpers	seasonal	seasonal.dbrow	high	unlockhint christmas event
+dbrow	2656	music_diesirae	seasonal	seasonal.dbrow	high	unlockhint halloween event
+dbrow	2657	music_dimension_x	areas/area_gnome	gnome.dbrow	low	unlockhint gorak plane
+dbrow	2658	music_distant_land	areas/area_burgh_de_rott	burgh_de_rott.dbrow	high	unlockhint burgh de rott
+dbrow	2659	music_distillery_hilarity	areas/area_mos_leharmless	mos_leharmless.dbrow	medium	unlockhint trouble brewing minigame
+dbrow	2660	music_dogs_of_war	areas/area_stronghold	stronghold.dbrow	high	unlockhint stronghold of security
+dbrow	2661	music_domain_of_the_vampyres	quests/quest_darknessofhallowvale	darknessofhallowvale.dbrow	high	unlockhint darkness of hallowvale quest
+dbrow	2662	music_dont_panic_zanik	quests/quest_landofthegoblins	landofthegoblins.dbrow	high	unlockhint land of the goblins quest
+dbrow	5388	music_doom_boss	minigames/minigame_dom	dom.dbrow	high	unlockhint fighting the doom of mokhaiotl
+dbrow	2663	music_doorways	areas/varrock	varrock.dbrow	medium	unlockhint area around varrock
+dbrow	2664	music_dorgeshuun_city	areas/dorgeshkaan	dorgeshkaan.dbrow	high	unlockhint dorgesh-kaan
+dbrow	2665	music_dorgeshuun_deep	areas/dorgeshkaan	dorgeshkaan.dbrow	high	unlockhint dorgesh-kaan south dungeon
+dbrow	2666	music_dorgeshuun_treaty	quests/quest_losttribe	losttribe.dbrow	high	unlockhint lost tribe quest
+dbrow	3445	music_dots_yuletide	seasonal	seasonal.dbrow	high	unlockhint christmas event
+dbrow	2667	music_down_and_out	quests/quest_dreammentor	dreammentor.dbrow	high	unlockhint dream mentor quest
+dbrow		poh_runtime_furniture_poh_cage_dungeon_bones	skill_construction	construction.dbrow	high	player-owned house furniture
+dbrow	2668	music_down_below	areas/draynor	draynor.dbrow	high	unlockhint draynor sewers
+dbrow	2669	music_down_to_earth	skill_runecraft	runecraft.dbrow	high	unlockhint earth altar
+dbrow	2670	music_dragonkintemple	quests/quest_dragonslayer2	dragonslayer2.dbrow	high	unlockhint dragon slayer ii quest
+dbrow	2671	music_dragonkintheme	quests/quest_dragonslayer2	dragonslayer2.dbrow	high	unlockhint dragon slayer ii quest
+dbrow	2672	music_dragontooth_island	areas/area_karamja	karamja.dbrow	low	unlockhint dragontooth island
+dbrow	2673	music_dragonwaves	quests/quest_dragonslayer2	dragonslayer2.dbrow	high	unlockhint dragon slayer ii quest
+dbrow	16396	music_drakan_boss_3	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	high	unlockhint blood moon rises quest
+dbrow	16398	music_drakan_boss_4_main_section	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	high	unlockhint blood moon rises quest
+dbrow	16408	music_drakans_speech	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	high	unlockhint blood moon rises quest
+dbrow	2674	music_dream	areas/lumbridge	lumbridge.dbrow	medium	unlockhint lumbridge
+dbrow	3464	music_dream_theatre	quests/quest_defenderofvarrock	defenderofvarrock.dbrow	high	unlockhint defender of varrock quest
+dbrow	2675	music_dreamstate	quests/quest_lunardiplomacy	lunardiplomacy.dbrow	high	unlockhint lunar diplomacy quest
+dbrow	2676	music_drunken_dwarf	interface_music	music.dbrow	low	unlockhint somewhere
+dbrow	3367	music_dt2_digsite	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3360	music_dt2_ghorrock	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3371	music_dt2_horn_part_1	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3372	music_dt2_horn_part_2	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3373	music_dt2_horn_part_3	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3374	music_dt2_horn_part_4	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3375	music_dt2_horn_part_5	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3376	music_dt2_horn_part_6	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3363	music_dt2_leviathan	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3362	music_dt2_pursuer	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3361	music_dt2_scar	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3416	music_dt2_stranglewood	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3364	music_dt2_sucellus	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3365	music_dt2_vardorvis	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3358	music_dt2_vault	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	3366	music_dt2_whisperer	quests/quest_deserttreasureii	deserttreasureii.dbrow	high	unlockhint desert treasure ii - the fallen
+dbrow	2677	music_duelarena	minigames/game_duelarena	duelarena.dbrow	medium	unlockhint emir's arena north-east of al kharid
+dbrow	2678	music_dunjun	areas/area_dungeon	dungeon.dbrow	medium	unlockhint taverley dungeon
+dbrow	2679	music_dusk_in_yubiusk	sailing	sailing.dbrow	low	unlockhint yu'biusk
+dbrow	2680	music_dwarf_theme	areas/area_dwarven_mines	dwarven_mines.dbrow	medium	unlockhint entrance to the dwarven mines
+dbrow	2681	music_dynasty	areas/area_desert	desert.dbrow	medium	unlockhint pollnivneach
+dbrow	2682	music_eagle_peak	areas/area_eagles_peak	eagles_peak.dbrow	high	unlockhint eagles' peak
+dbrow	3527	music_easter_2024	seasonal	seasonal.dbrow	high	unlockhint easter event
+dbrow	2683	music_easter_jig	seasonal	seasonal.dbrow	high	unlockhint easter event
+dbrow	2684	music_egypt	areas/area_desert	desert.dbrow	medium	unlockhint kharidian desert
+dbrow	17194	music_elementary	quests/quest_writingsonthewall	writingsonthewall.dbrow	high	unlockhint writing's on the wall quest
+dbrow	2685	music_elvargs_theme	quests/quest_dragon	dragon.dbrow	high	unlockhint dragon slayer i quest
+dbrow	2686	music_elven_mist	areas/area_tirannwn	tirannwn.dbrow	medium	unlockhint isafdar
+dbrow	2687	music_elven_seed	areas/area_prifddinas	prifddinas.dbrow	medium	unlockhint gwenith
+dbrow	5382	music_emissary_combat_1	quests/quest_heartofdarkness	heartofdarkness.dbrow	high	unlockhint heart of darkness quest
+dbrow	5383	music_emissary_combat_2	quests/quest_finaldawn	finaldawn.dbrow	high	unlockhint final dawn quest
+dbrow	2688	music_emotion	areas/area_gnome	gnome.dbrow	medium	unlockhint tree gnome maze
+dbrow		hunter_impling_crystal_steveo	skill_hunter	hunter.dbrow	high	impling catch row; skill_hunter
+dbrow	2689	music_emperor	areas/rimmington	rimmington.dbrow	medium	unlockhint rimmington
+dbrow	2690	music_enclave	areas/area_ferox_enclave	ferox_enclave.dbrow	high	unlockhint ferox enclave
+dbrow	2691	music_escape	areas/area_witchaven	witchaven.dbrow	high	unlockhint witchaven dungeon
+dbrow	2692	music_espionage	quests/quest_coldwar	coldwar.dbrow	high	unlockhint cold war quest
+dbrow	2693	music_etcetera_theme	areas/area_miscellania	miscellania.dbrow	medium	unlockhint throne of miscellania quest
+dbrow	2694	music_etceteria	areas/area_miscellania	miscellania.dbrow	medium	unlockhint etceteria

@@ -1,5 +1,11 @@
 # Client of Kourend modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `audit-pending` — the native quest row, permanent primary and house
 varbits, all six world NPCs, quest items, Dark Altar coordinate, journal,
 completion hook, and broad interview-to-orb route exist. A normal player can
@@ -155,12 +161,12 @@ and a five-line varp overlay.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_clientofkourend/configs/clientofkourend.constant` | State values, route coordinates, altar range, lamp count | Broadly correct; states 2/3/6 have no production writers |
-| `server/scripts/osrs243/quests/quest_clientofkourend/configs/clientofkourend.varp` | Native permanent carrier overlay | Correct carrier properties; bit fields come from shared cache config |
-| `server/scripts/osrs243/quests/quest_clientofkourend/scripts/clientofkourend.rs2` | Start, interviews, items, altar, finale, completion, journal, and debug | Playable outline with unsafe transactions, compressed route, wrong/unusable reward, and stale deferred claims |
+| `scripts/quests/quest_clientofkourend/osrs243/clientofkourend.constant` | State values, route coordinates, altar range, lamp count | Broadly correct; states 2/3/6 have no production writers |
+| `scripts/quests/quest_clientofkourend/osrs243/clientofkourend.varp` | Native permanent carrier overlay | Correct carrier properties; bit fields come from shared cache config |
+| `scripts/quests/quest_clientofkourend/osrs243/clientofkourend.rs2` | Start, interviews, items, altar, finale, completion, journal, and debug | Playable outline with unsafe transactions, compressed route, wrong/unusable reward, and stale deferred claims |
 
 The file header says the Kourend Castle Teleport unlock is deferred. That is
-stale: `skill_magic/scripts/spells/teleport.rs2` already refuses the Kourend
+stale: `skill_magic/osrs243/spells/teleport.rs2` already refuses the Kourend
 spell below `%veos_progress >= 7` and executes the shared teleport at or above
 7. Preserve and test this existing durable gate rather than duplicating it in
 the quest script.
@@ -174,16 +180,16 @@ the quest script.
 | `configs/osrs243/all.npc` | Veos wrappers/leaves and controlled-Veos asset | World actors exist; `veos_controlled` is available but unused |
 | `configs/osrs243/all.obj` | Scroll, quill, orb, correct lamp, memoirs, collar | Correct assets exist; current completion grants a different quest's lamp |
 | `configs/osrs243/all.loc` | Old Memorial | `kourendwoodland_statue` exists with Inspect but has no recharge handler |
-| `areas/world/configs/m28_57.spawn` | Piscarilius Veos | Spawned and visibility-gated |
-| `areas/world/configs/m47_50.spawn` | Port Sarim Veos | Spawned and visibility-gated |
-| `areas/world/configs/m28_58.spawn`, `m27_56.spawn`, `m23_56.spawn`, `m24_58.spawn`, `m26_58.spawn` | Five storekeepers | All canonical interview owners are spawned |
+| `areas/world/osrs243/m28_57.spawn` | Piscarilius Veos | Spawned and visibility-gated |
+| `areas/world/osrs243/m47_50.spawn` | Port Sarim Veos | Spawned and visibility-gated |
+| `areas/world/osrs243/m28_58.spawn`, `m27_56.spawn`, `m23_56.spawn`, `m24_58.spawn`, `m26_58.spawn` | Five storekeepers | All canonical interview owners are spawned |
 | `quest_xmarksthespot` | Prerequisite and Veos travel/visibility handoff | Normal completion exposes Piscarilius Veos; Talk-to delegation exists only while Client is incomplete |
-| `skill_magic/scripts/spells/teleport.rs2` | Kourend Castle Teleport | Correct state-7 unlock predicate already exists |
-| `general/scripts/enchanted_jewellry/kharedst_memoirs.rs2` | Reward item, pages, charges, teleports | Reminisce/Check and page consumption exist; Read, recharge, safe destroy, and full recovery lifecycle do not |
+| `skill_magic/osrs243/spells/teleport.rs2` | Kourend Castle Teleport | Correct state-7 unlock predicate already exists |
+| `general/osrs243/enchanted_jewellry/kharedst_memoirs.rs2` | Reward item, pages, charges, teleports | Reminisce/Check and page consumption exist; Read, recharge, safe destroy, and full recovery lifecycle do not |
 | Five Kourend house quest roots | Memoir page rewards | Ascent, Depths, and Queen grant pages; Tale and Forsaken omit their documented page item grants |
 | `quest_kingdomdivided` | Memoirs → Book of the Dead upgrade | Grants Book of the Dead without consuming/upgrading memoirs or preserving native page/charge state |
 | Downstream quest roots | Required-for contract | Only 3 of 7 explicitly enforce Client completion in production |
-| `quests/scripts/quest_cheat.rs2` | Generic completion adapter | Writes only state 7; omits reward entitlements, visibility/travel normalization, and quest-item cleanup |
+| `quests/osrs243/quest_cheat.rs2` | Generic completion adapter | Writes only state 7; omits reward entitlements, visibility/travel normalization, and quest-item cleanup |
 | Generic `[opheld5,_]` drop owner | Destroy fallback | Scroll, quill, orb, lamp, memoirs, and collar use cache `Destroy` text but currently fall into ordinary drop behavior |
 
 ### Production placement and visibility

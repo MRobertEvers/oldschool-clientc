@@ -1,5 +1,11 @@
 # Troll Romance — RSProx index 4456
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recorded 2026-11-02, rev 241.1, world 495, one session end to end (2,507 ticks), labelled
 "Troll Romance": a glory to Edgeville and the Varrock underwall tunnel [124..173], the Grand
 Exchange and a bank [186..311], the minigames necklace to Burthorpe [320], the stronghold
@@ -24,10 +30,10 @@ lost elsewhere, and invented lines when the sled was stowed or lost.
 trollromance_arrg.rs2 (pages and the challenge), trollromance_arrg_fight.rs2 (the duel,
 audited separately below), trollromance_burthorpe.rs2 (new: Tenzing's and Dunstan's
 arms), trollromance_sled.rs2, troll_love_journal.rs2, quest_troll_love.obj (new),
-quest_troll_love.constant); the hooks in `quests/quest_death/scripts/death_tenzing.rs2`
+quest_troll_love.constant); the hooks in `quests/quest_death/osrs243/death_tenzing.rs2`
 and `death_dunstan.rs2` (3draster-e9's files, edited with their agreement);
-`interface_questjournal/scripts/quest_overview_start.rs2`; `quests/scripts/questpoints.rs2`
-(the jingle row); `macro_rick_turpentine/` (new); `skill_agility/scripts/
+`interface_questjournal/osrs243/quest_overview_start.rs2`; `quests/osrs243/questpoints.rs2`
+(the jingle row); `macro_rick_turpentine/` (new); `skill_agility/osrs243/
 agility_shortcuts_osrs.rs2` (the Varrock tunnel); two generated blocks
 (`server_fields.generated.obj` [trollromance_toboggon_waxed]'s stance lines,
 `server_fields.generated.npc` [trollromance_ice_wolf_1b]'s sounds);

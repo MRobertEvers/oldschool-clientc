@@ -4,7 +4,8 @@
 /**
  * The floor colours as the client shows them, headless.
  *
- * An underlay record is one 0xRRGGBB (configs/osrs243/all.underlay `colour=`), but
+ * An underlay record is one 0xRRGGBB (`colour=` of a .underlay file the world's
+ * pack/<world>/underlay.packsources lists), but
  * the ground is never that colour: the world builder averages the HSL24 of
  * every underlay within five tiles (engine/world_builder/blendmap.c, an
  * 11x11 window with the hue as a chroma/luminance ratio), packs the average

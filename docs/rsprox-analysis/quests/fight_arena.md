@@ -1,5 +1,11 @@
 # Fight Arena — rebuilt from RSProx index 4395 and 4396
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recordings: index **4395** ("Fight Arena Part 1", rev 241.1, 2026-10-27: start to the
 Bouncer fight, logged out in it) and **4396** ("Part 2 - Killing Khazard": Bouncer, the
 Servils freed, the General fought and beaten, his return, Lady Servil). Together they
@@ -16,7 +22,7 @@ Head Guard, the Door Guards, `arena_guard5..7`, every `*_cutscene` actor, the
 `*_cage` pens, `fightarena_door2_escape`, `arena_prisondoor_noop`, and varbits
 14717..14720 on `varp_arenaquest_secondary`.
 
-Files: `quests/quest_arena/scripts/arena_cutscenes.rs2` (the frame, the copies, every
+Files: `quests/quest_arena/osrs243/arena_cutscenes.rs2` (the frame, the copies, every
 scene and round), `lady_servil.rs2`, `khazard_guard.rs2` (the guards, the Head Guard, the
 Door Guards), `sammy_servil.rs2`, `hengrad.rs2`, `fightslave.rs2`, `arena_spectator.rs2`,
 `khazard_barman.rs2`, `arena_locs.rs2`, `arena_journal.rs2`; configs `.constant`,
@@ -77,7 +83,7 @@ page appears in our run in order (the scene rows of the test check each one).
 
 The compound's npcs are the copy the scorpion round is fought in (4395 [746]): a
 fresh copy puts every npc on its spawn tile. `quest_arena.spawn` carries them; the
-square's generated list (`areas/world/configs/m40_49.spawn`, a pre-rework dump: an
+square's generated list (`areas/world/osrs243/m40_49.spawn`, a pre-rework dump: an
 `arena_guard1` on the west door where rev 241 has the Door Guard, no Head Guard, no
 watchers, no cages, no off-duty guard) lost its 34 arena rows, and
 `tools/gen_spawns.py` `NPC_SPAWN_EXCLUSIONS` keeps them out. Our copies do not copy
@@ -260,7 +266,7 @@ Fixed after the scorpion audit (2026-10-27, parent session):
 - The ogre's earth weakness re-bounded: this recorder's Earth Strike maxes at 8 on targets with
   no weakness (Bouncer 4/4, the General 8/8; the wiki's "6 or 8"), so the ogre's 11 bounds the
   percent to 37.5..49: 40, unverified. Our Earth Strike was a fixed 6; fixed (2026-10-27):
-  `skill_combat/scripts/player/player_magic.rs2` now scales every elemental spell (strike,
+  `skill_combat/osrs243/player/player_magic.rs2` now scales every elemental spell (strike,
   bolt, blast, wave, surge) to the highest spell of its tier the caster's current Magic level
   unlocks, never past the tier's top, as Project Rebalance did on 29 May 2024
   (Update:Project_Rebalance:_Combat_Changes; each spell's wiki Damage table). `::spellmaxhits`

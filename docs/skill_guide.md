@@ -1,5 +1,11 @@
 # The skill guide, and the two seams it needed
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **What this is.** The rev-230 skill guide (`skill_guide_v2`, interface 860),
 > opened from the stats sidebar tab. It is a `PORTING_GUIDE.md` §5 feature —
 > 2004 RuneScape shipped no skill guide, so there is no LostCity reference for
@@ -461,7 +467,7 @@ the index↔name check to §4's screenshots rather than asserting it here.
   "where a RuneScript trigger reads them"; it is corrected.
 - **`configs/osrs243/all.enum` is loaded by the server (rank-0).** Authored
   `server/scripts/**/*.enum` still override on name. The claim that
-  `torirs_server_content.c` walked `.enum` under `server/scripts` only is retired —
+  `torirs_server_content.c` walked `.enum` under `scripts` only is retired —
   see `docs/account_summary_server_reqs.md` §1. `enum(int, stat, enum_681, $i)`
   is expressible; the skill guide still does not need it server-side.
 - **The server's copy of every cache dbtable is an empty shell.** The `.dbtable`

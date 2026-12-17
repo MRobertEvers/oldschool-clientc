@@ -689,7 +689,7 @@ end
 --
 -- `::bankgive` IS SETUP ONLY (seam bank_withdraw_and_deposit_verbs,
 -- matthew-mbp-m4-b56-seam2).  It stocks the bank the t.bank verbs withdraw
--- from (general/scripts/misc/cheat_bank.rs2), which is the bank-side twin of
+-- from (general/osrs243/misc/cheat_bank.rs2), which is the bank-side twin of
 -- a setup `::give` -- and, after the quest is bound, a mid-run `::give` with a
 -- detour through the bank (trap 16).  Every quest file's run() binds first
 -- (t.quest.bind, or the legs harness's top-level `bind` before leg 1), and

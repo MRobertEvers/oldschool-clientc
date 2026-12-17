@@ -18,7 +18,7 @@ is no dialogue and no drop table until it is built.
 
 ```
 make -C src ToriRSServer              # the server
-make -C src torirsserver-scripts      # compile content/scripts/**.rs2
+make -C src torirsserver-packs        # the world's script pack and server pack
 make -C src torirsserver-pack         # the validator / cache exporter
 make -C src test-ToriRSServer         # the game logic, no socket
 
@@ -30,107 +30,109 @@ src/build/ToriRSServer_Pack -v        # ... and list every definition
 
 ## 1. Layout
 
-The content tree is shared with the unpacked cache — see `OSRS-Content/README.md`.
-`pack/` and `maps/` belong to both halves; `server/` is the part that never enters
-a cache.
+The content tree holds every world's files; see `OSRS-Content/README.md`. A
+world is built from exactly the files its lists name:
+`pack/<world>/<kind>.packsources`, one path from the content root per line.
+Nothing is found by folder or extension, and a list may name a file of any
+world.
 
 ```
 OSRS-Content/osrs-content/
-  pack/                      id=name, one file per namespace — written by cachepack
-    npc.pack obj.pack loc.pack seq.pack        the cache's own gameval names
-    interface.pack component.pack varbit.pack
-    varp.pack inv.pack param.pack hitsplat.pack
-  maps/
-    m50_50.jm2 …             ==== MAP ==== / ==== LOC ==== from the cache,
-                             ==== NPC ==== / ==== OBJ ==== spawns from the server
-  server/
-    pack/
-      stat.pack              skills; no cache table holds them
-      varp_mock.pack         aliases for varps this world repurposed
-      category.pack          obj categories the cache states but does not name
-    scripts/
-      interface_chat/scripts/chat.rs2            ~chatnpc / ~chatplayer / ~mesbox
-      interface_chat/configs/chat.constant       chathead expressions
-      areas/lumbridge/configs/lumbridge.npc      combat blocks
-      areas/lumbridge/scripts/*.rs2              dialogue: hans, bob,
-                                                 father_aereck, tutors, citizens
-      skill_combat/configs/combat.param          LostCity's param names, verbatim
-      skill_combat/configs/npc_combat.param
-      skill_combat/combat.rs2
-      skill_combat/configs/equipment.obj          equip requirements, GENERATED
-      skill_combat/configs/equipment_disputed.obj the 18 the sources fight over
-      skill_thieving/scripts/pickpocket.rs2      [opnpc3] on every human
-      skill_thieving/configs/thieving.constant   levels, experience, stun
-      skill_prayer/scripts/bury_bone.rs2         [opheld1,_bones]
-      skill_prayer/scripts/altar.rs2             [oploc1,altar]
-      skill_prayer/configs/bones.constant        prayer experience per bone
-      skill_prayer/configs/prayers.dbtable       the prayer table (schema)
-      skill_prayer/configs/prayers.dbrow         the 29 prayers (rows)
-      skill_prayer/scripts/cheat_prayer.rs2      [debugproc,pray]
-      skill_prayer/configs/prayers.constant      overhead icon indices
-      general/scripts/food.rs2                   eating, bound by obj category
-      general/configs/food.constant              hitpoints healed per food
-      doors/configs/doors.loc                    generated + cache-validated
-      drop_tables/scripts/*.rs2                  [ai_queue3] drop tables
-      drop_tables/configs/lootdrop.constant
-      interface_bank/scripts/*.rs2               the bank — docs/torirs_server_bank.md
-      interface_bank/configs/bank.varp           the varps its varbits live in
-      interface_bank/configs/bank.constant       quantity modes
-      interface_bank/configs/bank.enum           tab index -> tab-size varbit
-      player/configs/worn.enum                   worn-tab cell -> wear slot
-      player/login.rs2
-      build/                                     compiled script pack (gitignored)
+  pack/<world>/                  the world's tables and lists (never shared)
+    npc.pack obj.pack loc.pack …   ids and names; a pinned line is a client id
+    stat.pack                      skills; no cache table holds them
+    category.pack                  obj categories the cache states but does not name
+    npc.packsources …              the record files each kind is built from
+    script.packsources             the .rs2 and .constant files it compiles
+    spawn.packsources              the .spawn files, in load order
+  maps/<world>/
+    m50_50.jm2 / .jl2 …          ==== MAP ==== terrain / ==== LOC ==== scenery
+  scripts/<area or feature>/<world>/   scripts and records together
+    interface_chat/osrs243/chat.rs2            ~chatnpc / ~chatplayer / ~mesbox
+    interface_chat/osrs243/chat.constant       chathead expressions
+    areas/area_lumbridge/osrs243/lumbridge.npc     the Lumbridge roster's records
+    areas/area_lumbridge/osrs243/lumbridge.spawn   where they stand
+    areas/area_lumbridge/osrs243/*.rs2             dialogue: hans, bob,
+                                                father_aereck, tutors, citizens
+    skill_combat/osrs243/combat.param          LostCity's param names, verbatim
+    skill_combat/osrs243/npc_combat.param
+    skill_combat/osrs243/combat.rs2
+    skill_combat/osrs243/equipment.obj         equip requirements, GENERATED
+    skill_combat/osrs243/equipment_disputed.obj the 18 the sources fight over
+    skill_thieving/osrs243/pickpocket.rs2      [opnpc3] on every human
+    skill_thieving/osrs243/thieving.constant   levels, experience, stun
+    skill_prayer/osrs243/bury_bone.rs2         [opheld1,_bones]
+    skill_prayer/osrs243/altar.rs2             [oploc1,altar]
+    skill_prayer/osrs243/bones.constant        prayer experience per bone
+    skill_prayer/osrs243/prayers.dbtable       the prayer table (schema)
+    skill_prayer/osrs243/prayers.dbrow         the 29 prayers (rows)
+    skill_prayer/osrs243/cheat_prayer.rs2      [debugproc,pray]
+    skill_prayer/osrs243/prayers.constant      overhead icon indices
+    general/osrs243/food.rs2                   eating, bound by obj category
+    general/osrs243/food.constant              hitpoints healed per food
+    doors/osrs243/doors.loc                    generated + cache-validated
+    drop_tables/osrs243/*.rs2                  [ai_queue3] drop tables
+    drop_tables/osrs243/lootdrop.constant
+    interface_bank/osrs243/*.rs2               the bank — docs/torirs_server_bank.md
+    interface_bank/osrs243/bank.varp           the varps its varbits live in
+    interface_bank/osrs243/bank.constant       quantity modes
+    interface_bank/osrs243/bank.enum           tab index -> tab-size varbit
+    player/osrs243/worn.enum                   worn-tab cell -> wear slot
+    player/osrs243/login.rs2
+  build/                         compiled output (gitignored)
+    scripts/<world>/               the script pack
+    serverpack/                    the server pack
 ```
 
-`server/` is **read at boot**, not packed. LostCity compiles its configs into the
-cache its *client* serves, because its content invents npcs and locs. Nothing
-here invents one: every npc, obj and loc already exists in `cache.osrs239`
-exactly as OldSchool ships it, so a config block is an **overlay** carrying only
-what a cache cannot state. Reading the text costs about a millisecond and takes
-a build step out of the edit loop.
+**A record is whole.** A config block states every field, the client's and the
+server's in one block; a server-only param is a `server_param=` line. There is
+no layer over the cache's record and no partial record. `cachepack` packs the
+world's client cache and the server pack from the same blocks, driven by
+`fields/<type>.ini`, and the server boots from the server pack: it reads no
+config text. For osrs243 the client half packs to exactly Jagex's cache.
 
-When you *do* need a portable cache that carries those overlays (npc combat
-params, door `next_loc_stage`), `cachepack pack` is the baker: it emits the
-client projection (every `client = param:<name>` field) and the server band
-from one merged record, driven by `fields/<type>.ini` — see
-`CONTENT_PACK_PLAN.md` §5.4. (`ToriRSServer_Pack --cache-out`, which used to bake
-the params on its own, is deleted; `ToriRSServer_Pack` validates only. See §8.)
+(`ToriRSServer_Pack --cache-out`, which used to bake the params on its own, is
+deleted; `ToriRSServer_Pack` validates only. See §8.)
 
 ---
 
 ## 2. What a config block is allowed to say
 
-`content/scripts/areas/lumbridge/configs/lumbridge.npc` uses LostCity's keys:
+`scripts/areas/area_lumbridge/osrs243/lumbridge.npc` uses LostCity's keys
+(shortened here):
 
 ```
 [goblin]
+name=Goblin
+model1=24458
+…                      every client field; `default` where the cache sets none
+op2=Attack
+…
 hitpoints=5
 attack=1
 strength=1
 defence=1
 respawnrate=25
 wanderrange=8
-huntmode=aggressive
-param=huntrange,4
-param=attackrate,4
-param=attack_anim,goblin_attack
-param=defend_anim,goblin_block
-param=death_anim,goblin_death
-param=death_drop,bones
+huntmode=none
+server_param=attackrate,4
+server_param=attack_anim,slice_surface_goblin_squat_unarmed_attack
+server_param=defend_anim,slice_surface_goblin_defend
+server_param=death_anim,slice_surface_goblin_death
+server_param=death_drop,bones
 ```
 
-**Omitted is the normal case.** Name, models, recolours, walk and ready
-animations, menu ops and combat level all come from the cache record. So do the
-*equipment bonuses* — see §4 — which is why a config almost never states one.
+**Every field is stated.** Name, models, recolours, walk and ready animations,
+menu ops and combat level are the cache's values, written out in the block. So
+are the *equipment bonuses* — see §4 — as `param=` lines.
 
-What has to be authored is what an OldSchool cache has no field for: hitpoints,
-the three combat levels, aggression, and the drop. Values follow OpenRune's own
+What content adds is what an OldSchool cache has no field for: hitpoints, the
+three combat levels, aggression, and the drop. Values follow OpenRune's own
 combat def where it has one (its `CowPlugin.kt` is where the cow's 8 hitpoints
 and 6-tick attack come from) and the OldSchool monster stats otherwise.
 
-`model=`, `name=`, `op1=` and friends are *accepted and ignored*, so a LostCity
-config can be pasted in unedited — but never silently: the loader reports every
-key it did not act on.
+A LostCity block states only some fields. Pasted in here, it needs the rest
+written out before a list names its file.
 
 ### Drops are scripts, not config
 
@@ -185,7 +187,7 @@ in `cache.osrs239`, and a 39th needs no edit:
 [opheld1,_cooked_fish] @eat_food(last_slot, last_item);
 ```
 
-The cache has no table naming categories, so `server/pack/category.pack` does —
+The cache has no table naming categories, so `pack/<world>/category.pack` does —
 six of them, each checked by grouping the obj table and confirming the group is
 what the name claims. **Category 0 is not a name and must not be one**: it is
 the decoder's default for "no category stated", so a trigger bound to it would
@@ -230,8 +232,8 @@ C cannot write `bankmain:items` and have a compiler resolve it, which is what
 LostCity's engine gets for free. `src/torirsserver/torirs_server_ids.h` is the substitute:
 one struct naming every id the engine addresses by hand, filled once at boot by
 `ToriRSServer_IdsResolve()` out of the packs and the `.constant` files, and
-**nothing downstream holds a literal**. Adding an interface is a line in
-`the cache's own gameval table` and a field in that struct.
+**nothing downstream holds a literal**. Adding an interface is a field in that
+struct; its name is already in the world's tables.
 
 Three kinds of number stay in C on purpose, and the distinction is worth
 keeping:
@@ -278,13 +280,13 @@ LostCity keeps player variables in two places and so does this: a `.varp` config
 declares each one, and content writes it as an ordinary `%name = value`.
 
 ```
-content/scripts/player/configs/player_controls.varp
+scripts/player/osrs243/player_controls.varp
   [option_nodef]
   protect=no
   transmit=yes
   scope=perm
 
-content/scripts/player/login.rs2
+scripts/player/osrs243/login.rs2
   %com_mode = ^attack_style_accurate;
   %option_nodef = ^player_auto_retaliate_on;
   %sa_attack = 0;
@@ -314,7 +316,7 @@ some:
   never learns there are two packets.
 
 There is no varp id in any header. `com_mode` is resolved through
-`configs/osrs243/all.varp.compack` at the one place the engine needs it (the attack style, which
+`pack/osrs243/varp.pack` at the one place the engine needs it (the attack style, which
 the combat formulas read back) — so the engine and the scripts name the same
 thing, and the id lives in one file.
 
@@ -322,7 +324,7 @@ thing, and the id lives in one file.
 
 ## 3. Dialogue
 
-`interface_chat/scripts/chat.rs2` is LostCity's dialogue toolkit, and every
+`interface_chat/osrs243/chat.rs2` is LostCity's dialogue toolkit, and every
 conversation in the tree goes through it. Four procs:
 
 ```rs2
@@ -353,7 +355,7 @@ Three differences from the reference, all with the same root:
   lines is clipped rather than paged, which is the one thing this does worse.
 - **`<p,expression>` becomes an argument.** The tag is stripped by `split_init`
   in the reference, so the expression is the first argument of the `_anim` form
-  instead. `configs/chat.constant` maps the seven one-for-one.
+  instead. `interface_chat/osrs243/chat.constant` maps the seven one-for-one.
 - **No `~p_choice2..5`, and this is the real gap.** rev 230's option dialogue
   (interface 219, `chatmulti`) has *two* components and builds its rows with
   `cc_create` from a clientscript, so `if_settext` cannot address them at all —
@@ -388,8 +390,9 @@ hand-written bonus table for any item in the game. `torirs_server_objinfo.c` and
 a future cache moves those param ids, every fight goes quietly wrong rather than
 failing.
 
-A `param=slashattack,7` line in a config overrides what the cache said. It
-should be rare enough to deserve a comment.
+A record's `param=` lines are these params, written out. In osrs243 a record
+must stay Jagex's, so a world that needs another value (`param=slashattack,7`)
+has its own file at the same path in its own place, with a comment saying why.
 
 ---
 
@@ -399,7 +402,7 @@ The bonuses in §4 are not the half of it. An OldSchool obj record also carries
 the name, the description, the model and its recolours, the 2D transforms, the
 `cost` (so alchemy values are `× 6/10` and `× 4/10`, never authored), the weight,
 stackability, the four stack variants, all three wear positions, the category,
-the inventory ops, and the note/placeholder links. `configs/osrs243/all.param.compack` names four
+the inventory ops, and the note/placeholder links. `pack/osrs243/param.pack` names four
 more that nothing was reading: ranged strength (12 on ammunition, **189** on worn
 gear — two ids for one equipment-stats row, and naming only the one OpenRune
 documents would silently zero every arrow in the game), attack range (13), and
@@ -431,8 +434,8 @@ half-stated in two distinct ways, and each cost a wrong first attempt:
   *and* carry a creation requirement — so the engine's test is whether the skill
   is a **combat** skill, because no combat skill is ever a creation requirement.
   A non-combat requirement that really does gate wearing (a skill cape needs 99,
-  a larupia hat 28 Hunter) comes in through the overlay, stated rather than
-  inferred.
+  a larupia hat 28 Hunter) is a `levelrequire<n>=` line in the obj's record,
+  stated rather than inferred.
 
 a Kronos dump (importer since removed) fills the rest in from Kronos'
 `data/items/item_info.json` — 11,512 hand-curated entries whose ladders match
@@ -442,7 +445,7 @@ OldSchool exactly — and prints an audit rather than asserting the merge:
 $ a Kronos dump (importer since removed) --report
 kronos entries with a requirement : 1172
   cache already states it exactly : 251  (no line emitted)
-  emitted to the overlay          : 790
+  emitted to equipment.obj        : 790
   no name match in this cache     : 108
   name matches, id drifted 184->239: 65
   withheld, sources disagree      : 18  -> equipment_disputed.obj
@@ -466,7 +469,7 @@ Both directions, in the same list. Preferring the cache because it is 55
 revisions newer puts the twisted bow ten levels too high; preferring Kronos
 because it is hand-curated drops guardian boots fifteen too low. So the importer
 **withholds** them and they are settled by hand in
-`skill_combat/configs/equipment_disputed.obj`, each carrying both candidates in a
+`skill_combat/osrs243/equipment_disputed.obj`, each carrying both candidates in a
 comment and two marked `UNSURE`. The generator does not own that file and will
 not overwrite it — the same rule the LostCity exporter has.
 
@@ -481,17 +484,18 @@ torirsserver: content loaded (… 1496 equip reqs (675 from the cache) …)
 ```
 
 **The requirement is a MERGE, and the parenthesis is the half everyone misread.**
-1,496 objs carry one, and only **857** of them come from `param=levelrequire` in
-`skill_combat/configs/*.obj`. The other 639 come from the cache's own
-`skillrequire` / `levelrequire` params (434/436 and 435/437), read by
-`read_requirements` in `torirs_server_objinfo.c` for every wearable and filtered by
-`gates_wearing()`. The `.obj` overlay then **replaces** an obj's set outright
-rather than adding to it, which is what lets `equipment_disputed.obj` *correct*
-the cache for the eighteen items where the two disagree.
+1,496 objs carry one, and only **857** of them come from the `levelrequire<n>=`
+lines in `skill_combat/osrs243/equipment.obj` and `equipment_disputed.obj`. The
+other 639 come from the cache's own `skillrequire` / `levelrequire` params
+(434/436 and 435/437), read by `read_requirements` in `torirs_server_objinfo.c`
+for every wearable and filtered by `gates_wearing()`. An obj's `levelrequire`
+lines then **replace** its set outright rather than adding to it, which is what
+lets `equipment_disputed.obj` *correct* the cache for the eighteen items where
+the two disagree.
 
 That matters more than it looks. Every prose account of this data — including
-this file until 2026-08-02 — quoted the overlay's 857 objs / 1,254 pairs as if it
-were the whole table. It is 59% of it. Anything built against the overlay alone
+this file until 2026-08-02 — quoted the authored lines' 857 objs / 1,254 pairs as if
+they were the whole table. They are 59% of it. Anything built against those alone
 passes a structural check against the `.obj` files and silently stops gating 639
 items, a rune scimitar among them, whose Attack 40 is the cache's.
 
@@ -511,12 +515,12 @@ relocated: the `.obj` params remain the authored home, `ToriRSServer_Pack` still
 validates them, and `ToriRSServer_ObjRequire` still holds them. What did not survive
 is the inference that a rule reading data must therefore be C. A
 refusal-with-a-message is a rule, and rules are content's:
-`~levelrequire_check` (`skill_combat/scripts/levelrequire.rs2`) decides and
+`~levelrequire_check` (`skill_combat/osrs243/levelrequire.rs2`) decides and
 speaks, from one `[opheld2,_]` binding rather than 857, and
 `ToriRSServer_EquipmentMayWear` is deleted (`osrs230_mockserver.md` §3.18, triage
 §10.1).
 
-It reads both halves in their own natural forms — the overlay through a
+It reads both halves in their own natural forms — the authored lines through a
 generated `levelrequire.dbtable` (125 rows, transposed: a row is one
 *requirement* and `obj` is a `LIST`, because the requirements repeat hard), the
 cache's two pairs through `oc_param`, which is already the opcode for reading a
@@ -541,28 +545,12 @@ textual diff go away without anyone learning the gate had been wrong in between.
 
 ## 6. Where the ids come from, and why they are checked
 
-the cache's own gameval table reads OpenRune's `data/cfg/gamevals-binary/gamevals.dat`
-— a Java `writeUTF` table of every id in its cache with the symbolic name its
-content refers to it by — and writes the `.pack` files.
-
-```
-the cache's own gameval table --search npcs goblin
-the cache's own gameval table --names the cache's own gameval table \
-    --out OSRS-Content/osrs-content/names
-```
-
-`the cache's own gameval table` is the request list; a symbol not in it is not
-imported, which keeps the packs a readable subset rather than 3 MB of text.
-
-**`--out` is `names/`, not `pack/`.** This command used to say `pack/`, and the
-script opened every output with `"w"` — so running it as documented truncated
-`configs/osrs243/all.npc.compack` from 16,292 lines to 39 and `configs/osrs243/all.varp.compack` from 5,705 to 11,
-after which a `cachepack unpack` refilled them from the cache and reverted every
-alias the import had just made. An imported name is an *authored* name from a
-foreign revision, so it belongs in layer 1; `pack/` is regenerated wholesale from
-the cache's own gameval table. The script now refuses a `pack/` output and merges
-into whatever is already in the target rather than replacing it. See
-[`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md) §4.1 and §6.2.
+A world's ids and names are its own tables, `pack/<world>/<type>.pack`.
+`cachepack unpack` writes them from a cache's gameval table; a pinned line is a
+client id, and a name content made has a bare line. The tree's first names came
+from OpenRune's gameval table (`data/cfg/gamevals-binary/gamevals.dat`, every id
+in its cache with the symbolic name its content uses), through an importer that
+is since removed. That history is why the check below exists.
 
 **OpenRune's cache is revision 235.10 and the mock runs against 230.** An id
 that moved between them does not fail loudly — it resolves to a *different* npc,
@@ -576,9 +564,9 @@ the authored hitpoints. That line is not an assertion — neither number derives
 from the other — but a level-2 goblin with 75 hitpoints is visibly the huge
 spider's row.
 
-an OpenRune spawn dump (importer since removed) does the same job for OpenRune's Lumbridge
+An OpenRune spawn importer (since removed) did the same job for OpenRune's Lumbridge
 `SpawnPlugin.kt`, converting `spawnNpc(npc = "npcs.man", x = 3206, z = 3219)`
-into the `==== NPC ====` section of the map square it stands on. `walkRadius` is
+into a spawn line (now `areas/area_lumbridge/osrs243/lumbridge.spawn`). `walkRadius` was
 dropped on purpose: LostCity carries wander range on the npc *type*, and so does
 this tree.
 
@@ -588,16 +576,18 @@ this tree.
 
 Two loc ids look identical to a cache reader — one closed, one open — and
 nothing in the cache says which pairs with which. LostCity records the pairing
-as a config overlay, and so does `content/scripts/doors/configs/doors.loc`:
+in the loc's config, and so does `scripts/doors/osrs243/doors.loc` (each record
+is whole; the lines that matter here):
 
 ```
 [poordoor]
+op1=Open
 category=door_closed
-param=next_loc_stage,poordooropen
+server_param=next_loc_stage,poordooropen
 
 [poordooropen]
 category=door_opened
-param=next_loc_stage,poordoor
+server_param=next_loc_stage,poordoor
 ```
 
 The engine's door handler is then one generic rule and every door in the game is
@@ -617,7 +607,7 @@ src/build/ToriRSServer_Pack --prune-doors
 ```
 
 A closed door offers an "Open" action and its partner does not. A pair failing
-that test is deleted from the config, both halves together. 454 derived pairs
+that test is deleted from the loc files the loc list names, both halves together. 454 derived pairs
 went in; 374 survived.
 
 **Stairs and ladders have no config at all.** The direction is already in the
@@ -636,15 +626,14 @@ src/build/ToriRSServer_Pack [--check-only] [--content DIR] [--cache DIR]
 
 Validates, and exits non-zero on an error. It checks that every spawned id is in
 the cache, that every symbol resolves, that a config with a combat block names
-an npc the cache makes attackable, that every door pair holds up (§6), that
-every namespace's allocation base clears the cache's high-water mark, and that
-`server/pack` (when present) agrees byte-for-byte with the text parse.
+an npc the cache makes attackable, that every door pair holds up (§7), that
+every equipment requirement and obj category holds, and that every server-only
+id is above the last id the cache's group gives the client.
 `--check-only` is accepted explicitly — validation is all the tool does, so the
 flag changes nothing, but the documented `ToriRSServer_Pack --check-only` invocation
 runs as written.
 
-It used to also write: `--cache-out` copied the source cache and folded the
-server overlays into each record's param table. That was the second baker
-`CONTENT_PACK_PLAN.md` §5.4 retires — `cachepack pack` now emits the cache
-projection and the server band from one merged record, so the export here is
-deleted rather than kept as a diverging twin.
+It used to also write: `--cache-out` copied the source cache and baked the
+server's params into each record's param table. `cachepack pack` now packs the
+client cache and the server pack from the same whole record, so the export here
+is deleted rather than kept as a diverging twin.

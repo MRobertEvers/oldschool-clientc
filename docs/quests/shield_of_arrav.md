@@ -67,7 +67,7 @@ varp has moved; a player who walks straight to Charlie (as this port's
 `tramp.rs2` -- correctly -- does) reaches stage 1 (`talkToCharlie`/
 `talkToKatrine`) without ever seeing that fallback.
 
-**This port's `areas/varrock/scripts/tramp.rs2` is correct as written.** No
+**This port's `areas/area_varrock/osrs243/tramp.rs2` is correct as written.** No
 Reldo gate should be added; doing so would be the same failure mode as the
 already-reverted `gertrude.rs2` "prerequisite" edit documented in
 `docs/QUEST_CONTENT_AUDIT_2026-09-22.md` B1 -- inventing a mechanic on an
@@ -87,7 +87,7 @@ unsourced claim.
 
 Checked whether this pack implements the wiki's Ironman workaround ("use the
 key/certificate on each other" to drop at feet, without a formal trade) as a
-general engine mechanic: it does not -- `grep` across `server/scripts/` for a
+general engine mechanic: it does not -- `grep` across `scripts/` for a
 player-targeted `opheldu` found nothing. That is an engine-level gap (a
 generic "use item on another player" op), not something a single quest's
 content directory can supply. `test/quests/blackarmgang.lua` stands in for
@@ -108,8 +108,8 @@ guarded so a repeat call is a no-op -- in place of the raw ladder cheats
 (`::goto`, `::give arravcertificate_lft 1`) a scratch driver script used to
 stand in for the partner before. This is the idiom `QUEST_SERVER_CHEATS.md`
 already documents for other two-player/partner legs in this pack (compare
-`quest_royaltrouble/scripts/royal_bmp.rs2`'s partner debugprocs and
-`quest_hero/scripts/quest_hero.rs2`'s own `[debugproc,hero_partner]`,
+`quest_royaltrouble/osrs243/royal_bmp.rs2`'s partner debugprocs and
+`quest_hero/osrs243/quest_hero.rs2`'s own `[debugproc,hero_partner]`,
 landed the same pass).
 
 Proved (scratch script, not `test/quests/blackarmgang.lua` -- see
@@ -138,7 +138,7 @@ The fourteenth pass was ordered to "make Reldo start and advance BOTH
 routes exactly as LostCity does". Re-checked against the sources, raw
 wikitext this time (`?action=raw`, fetched 2026-09-25):
 
-- **LostCity** `areas/area_varrock/scripts/reldo.rs2` reads and writes
+- **LostCity** `areas/area_varrock/osrs243/reldo.rs2` reads and writes
   `%phoenixgang` only (`reldo_phoenixstart` -> `^phoenixgang_started`,
   `reldo_read_book` -> `^phoenixgang_spoken_reldo`). It never starts or
   advances `%blackarmgang`; `tramp.rs2` does. The port already matched.
@@ -146,7 +146,7 @@ wikitext this time (`?action=raw`, fetched 2026-09-25):
   think they would let me join?" is "If the player has not yet joined
   either gang" -- no Reldo/book gate. Unchanged.
 - **Transcript:Reldo** is where the OSRS form DIFFERS from LostCity, in two
-  details, both now ported (`areas/varrock/scripts/reldo.rs2`):
+  details, both now ported (`areas/area_varrock/osrs243/reldo.rs2`):
   1. `{{topt|cond=If Shield of Arrav has not been started:|I'm in search of
      a quest.}}` -- the offer is withdrawn once EITHER route has started, so
      Reldo's four menus now read `%blackarmgang` as well as `%phoenixgang`.
@@ -181,7 +181,7 @@ I have something, if you're definitely interested?":
 `{{tbox|Before starting this quest, be aware that you combat level is lower
 than the recommended level of 10.}}`, then the "Start the Shield of Arrav
 quest?" select. An OSRS-era detail (LostCity's reldo.rs2 has no box and no
-confirm). Ported in `areas/varrock/scripts/reldo.rs2` `[label,
+confirm). Ported in `areas/area_varrock/osrs243/reldo.rs2` `[label,
 reldo_phoenixstart]` as `if (~player_combat_level < 10) ~mesbox(...)` -- the
 pack's idiom for a recommended-level advisory (`kaqemeex.rs2:103`, Druidic
 Ritual). The box has no choice of its own (unlike Kaqemeex's, the transcript

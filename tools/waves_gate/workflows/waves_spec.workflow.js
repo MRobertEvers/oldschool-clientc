@@ -43,8 +43,8 @@ const extraContext = (args && args.context) ? `\n\nCURRENT PICTURE: ${args.conte
 const GAME = {
   inferno: {
     name: 'the Inferno', docs: `${WT}/docs/minigames/inferno`, blertType: 5,
-    content: `${CONTENT}/server/scripts/osrs243/minigames/minigame_inferno`,
-    constants: `${CONTENT}/server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.constant`,
+    content: `${CONTENT}/scripts/minigames/minigame_inferno/osrs243`,
+    constants: `${CONTENT}/scripts/minigames/minigame_inferno/osrs243/inferno.constant`,
     existing: `${WT}/docs/INFERNO_SOUNDS.md (the sound table is a reconstruction; read it), ${WT}/docs/BOSS_ASSETS.md, ${WT}/docs/minigames/FIGHT_CAVES.md`,
     wikiPages: 'Inferno, Inferno/Strategies, TzKal-Zuk, TzKal-Zuk/Strategies if it exists, JalTok-Jad, Jal-Nib, Jal-MejRah, Jal-Ak, Jal-AkRek-Mej, Jal-AkRek-Xil, Jal-AkRek-Ket, Jal-ImKot, Jal-Xil, Jal-Zek, Jal-MejJak, Yt-HurKot, Ancestral Glyph, Rocky support, Infernal cape, Jal-Nib-Rek, Tokkul, TzHaar-Ket-Keh, Mor Ul Rek, each Combat Achievements page that names an Inferno task (the Inferno rows of the Master and Grandmaster tiers), the Inferno music track page',
     newsQueries: 'Inferno, TzKal-Zuk, Infernal cape, Jal-Nib-Rek, Mor Ul Rek, Jad, Inferno practice',
@@ -57,8 +57,8 @@ const GAME = {
   },
   colosseum: {
     name: 'the Fortis Colosseum', docs: `${WT}/docs/minigames/colosseum`, blertType: 4,
-    content: `${CONTENT}/server/scripts/osrs243/minigames/minigame_colosseum (does not exist yet: the Colosseum has no content; the corpus and the tables come first)`,
-    constants: `${CONTENT}/server/scripts/osrs243/minigames/minigame_colosseum/configs/colosseum.constant (absent until the build seams)`,
+    content: `${CONTENT}/scripts/minigames/minigame_colosseum/osrs243 (does not exist yet: the Colosseum has no content; the corpus and the tables come first)`,
+    constants: `${CONTENT}/scripts/minigames/minigame_colosseum/osrs243/colosseum.constant (absent until the build seams)`,
     existing: 'none',
     wikiPages: 'Fortis Colosseum, Fortis Colosseum/Strategies, Sol Heredit, Sol Heredit/Strategies if it exists, Fremennik warband archer, Fremennik warband seer, Fremennik warband berserker, Javelin Colossus, Jaguar warrior, Serpent shaman, Manticore, Shockwave Colossus, Minotaur (Fortis Colosseum), Minimus, Glory (Fortis Colosseum), Dizana\'s quiver, Smol heredit, Sunfire splinters, Tonalztics of ralos, Echo crystal, each modifier page or the modifiers section, the reward table page, the Combat Achievements pages that name Colosseum tasks, the Colosseum music track pages',
     newsQueries: 'Fortis Colosseum, Colosseum, Sol Heredit, Varlamore, Dizana\'s quiver, Colosseum beta, Colosseum changes, Colosseum hotfix',

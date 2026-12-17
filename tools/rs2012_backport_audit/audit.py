@@ -86,6 +86,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(TOOL_DIR))
 
 sys.path.insert(0, os.path.dirname(TOOL_DIR))
 import config_text  # noqa: E402  (tools/config_text.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 # Engine constants the findings are judged against (3rd/toridraw/toridraw.c).
 DEPTH_LEVELS_REFERENCE = 1500
@@ -223,9 +224,23 @@ def run_tool(status, args, timeout=600):
     return proc.stdout or "", proc.returncode
 
 
-def parse_seq_config(path, wanted):
-    """rs2012.seq is a plain text config: [name] sections with frame=packed,len
-    lines. Returns {name: [(packed_id, delay), ...]} for the wanted names."""
+def parse_seq_config(paths, wanted):
+    """The rs2012 seq configs are plain text: [name] sections with
+    frame=packed,len lines. Returns {name: [(packed_id, delay), ...]} for the
+    wanted names, read from every file of `paths`."""
+    sections = {}
+    for path in paths:
+        sections.update(_seq_sections(path))
+    out = {}
+    for name in wanted:
+        if name not in sections:
+            raise SystemExit("audit: sequence %r not in %s (has %d sections)"
+                             % (name, ", ".join(paths), len(sections)))
+        out[name] = sections[name]
+    return out
+
+
+def _seq_sections(path):
     sections = {}
     current = None
     with open(path, "r", encoding="utf-8", errors="replace") as f:
@@ -243,13 +258,7 @@ def parse_seq_config(path, wanted):
                 except ValueError:
                     continue
                 sections[current].append((packed, delay))
-    out = {}
-    for name in wanted:
-        if name not in sections:
-            raise SystemExit("audit: sequence %r not in %s (has %d sections)"
-                             % (name, path, len(sections)))
-        out[name] = sections[name]
-    return out
+    return sections
 
 
 def sample_frames(frames, cap):
@@ -2256,7 +2265,7 @@ def main():
         description="Animation-aware painter-vs-zbuffer audit for backported "
                     "RS2012 models, with a live web UI.")
     ap.add_argument("--preset", choices=sorted(presets), default=None,
-                    help="fill --model/--seq/--cache/--seqcfg from presets.json")
+                    help="fill --model/--seq/--cache from presets.json")
     ap.add_argument("--model", action="append", default=[],
                     help=".ob3 part, repeatable; parts merge like npc model1/model2")
     ap.add_argument("--seq", action="append", default=[],
@@ -2337,14 +2346,17 @@ def main():
         p = presets[o.preset]
         o.model = o.model or p.get("models", [])
         o.seq = o.seq or p.get("seqs", [])
-        o.seqcfg = o.seqcfg or p.get("seqcfg")
         o.cache = o.cache or p.get("cache")
         o.out = o.out or os.path.join("build", "backport_audit", o.preset)
     if not o.model or not o.seq:
         ap.error("need --model and --seq (or --preset)")
-    o.seqcfg = o.seqcfg or os.path.join(
-        "OSRS-Content", "osrs-content", "ported", "rs2012_qbd_td",
-        "configs", "rs2012.seq")
+    # Without --seqcfg: every rs2012 seq config the torirs_extras seq list names.
+    content = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
+    o.seqcfg = [o.seqcfg] if o.seqcfg else [
+        os.path.join(content, p)
+        for p in world_lists.listed(content, "torirs_extras", "seq")
+        if os.path.basename(p).startswith("rs2012")]
+    assert o.seqcfg, "torirs_extras lists no rs2012 seq config"
     o.cache = o.cache or "cache.osrs239.rs2012"
     o.seq = [s if not s.isdigit() else "rs2012_seq_" + s for s in o.seq]
     if not o.out:
@@ -2359,7 +2371,7 @@ def main():
         "%s=%s" % (spec.partition("=")[0],
                    ",".join(absify(p) for p in spec.partition("=")[2].split(",")))
         for spec in o.candidate]
-    o.seqcfg = absify(o.seqcfg)
+    o.seqcfg = [absify(p) for p in o.seqcfg]
     o.cache = absify(o.cache)
     o.out = absify(o.out)
     o.viewer = absify(o.viewer)

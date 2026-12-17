@@ -16,7 +16,7 @@ and it is named and kept separate so no shared-binary claim rests on it.
 |---|---|
 | `src/torirs` (embedded client/server) | `c7e62cce180aaeb6bc4cd044818b0209ca99edb478f5280c3ebd10d6b79b1d8d` |
 | `src/build_opt/torirsserver` (**shared** server) | `a53899eb8ce5d086e36df3653aaccfd2ee93c05f8e767ece05ecc40a94b9c3db` |
-| `OSRS-Content/.../server/scripts/build/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 | `src/build_server_opt/torirsserver` (**private** build, fix verification only) | `309c9b1eecc64977578b62eef22c00aecec862d02b68d1bad84f1b56e35e56c9` |
 
 All runs: `TORIRSSERVER_REV=osrs239`, `TORIRSSERVER_CACHE=cache.osrs239`.
@@ -117,7 +117,7 @@ players land within 12 tiles of 3059,2979, walkable and not sailable.
 ## Isolated packs for the full suite
 
 `src/torirsserver/torirs_server_world_selftest.c` hard-coded
-`"OSRS-Content/osrs-content/server/scripts/build"` 118 times and its `../`
+`"OSRS-Content/osrs-content/build/scripts/osrs243"` 118 times and its `../`
 sibling form 115 times — 233 literals across ~118 load sites. Only the canoe
 section read `TORIRSSERVER_SCRIPTS`.
 A worker validating its own `sscompile` output could therefore run the
@@ -139,7 +139,7 @@ Proof is in the logs, not in a passing exit code — the run's own load lines
 name the directory:
 
 - run 4 (no `TORIRSSERVER_SCRIPTS`): every `scripts loaded from ...` line says
-  `OSRS-Content/osrs-content/server/scripts/build`.
+  `OSRS-Content/osrs-content/build/scripts/osrs243`.
 - run 5 (`TORIRSSERVER_SCRIPTS=/tmp/sailing-final-packroot/build`): all **106**
   load lines say `/tmp/sailing-final-packroot/build`, and **zero** say the
   canonical path. Same 220 sections, same 250,071 checks, 0 failures as run 4.
@@ -244,7 +244,7 @@ the shared server, and the caveat above about the full suite is now discharged.*
 |---|---|
 | `src/torirs` (embedded client/server) | `4854e3036abf814d07ce97649845d30206bac647b49adce560e3e9b28fa927a4` |
 | `src/build_opt/torirsserver` (**shared** server) | `214b43d7a30dd47b67b47693e1b9820d299c2154eeb2193aeb2c4ec0b7082186` |
-| `OSRS-Content/.../server/scripts/build/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 
 All three matched the values root published at 08:08 exactly. No private build
 was used and no source was edited for either run.
@@ -307,7 +307,7 @@ pairs: the first to `a53899eb`, the re-stamp to `214b43d7`.
 |---|---|
 | `src/torirs` (embedded client/server) | `5e34b81f9d2a45eae7306e8ddf93de5c590a0b3cd475d726a7745eb0deffd03b` |
 | `src/build_opt/torirsserver` (**shared** server) | `6a0e7f0441c25f1249bc8342a5103744a4dbd991d721b67eaea1846db7d910d4` |
-| `OSRS-Content/.../server/scripts/build/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
+| `OSRS-Content/.../build/scripts/osrs243/script.dat` (30,076 scripts) | `902a6b8d242bba01990b3955100e301c2a0edb6b1f18fc6ca83fd703a880df59` |
 
 Hashes: `/tmp/sailing-fin3/hashes.txt`. Build logs
 `/tmp/sailing-fin3/server-build.log` and `client-build.log`, both `exit=0`

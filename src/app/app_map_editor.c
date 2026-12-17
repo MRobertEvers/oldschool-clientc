@@ -12,6 +12,7 @@
 #include "mem/torimem_toridraw.h"
 #include "app/app_internal.h"
 #include "app/app_mapeditor_state.h"
+#include "editor/editor_view_state.h"
 #include "app/app_editor_campath.h"
 #include "app/app_record_thumbs.h"
 #include "perf/frame_stats.h"
@@ -19,7 +20,7 @@
 #include "editor/builder/builder_panels.h"
 #include "editor/builder/builder_shell.h"
 #include "editor/editor_derive.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "editor/accounts/accounts_panel.h"
 #include "app/app_camera_clamp.h"
 #include "editor/editor_view.h"
@@ -142,6 +143,15 @@ app_editor_on_state(
     assert(app);
     /* STATE_VIEW_SELF or a camera key is the view's alone; STATE_SELECTION
      * answers 0 here, so the panels still get it. */
+    /* The shared view state is the session's link's alone; a viewer's
+     * toolbar mirrors it on its next frame (EditorView_AppFrame). */
+    if( app->map_editor && app->map_editor->session->view_state.initialised
+        && EditorViewStateLink_OnFact(&app->map_editor->session->view_state, key, values, count) )
+    {
+        /* Still counted against a joining viewer's STATE_SYNC replay. */
+        (void)EditorView_AppOnState(app, key, values, count);
+        return;
+    }
     if( EditorView_AppOnState(app, key, values, count) )
         return;
     /* The var preview is the world's too: every shell keyed on a listed var
@@ -267,9 +277,9 @@ app_map_editor_shutdown(struct App* app)
     /* The var preview is the editor's: the world resolves with the
      * player's vars again once it closes. */
     (void)VarPManager_SetPreview(&app->varps, NULL, 0);
-    /* The lane's records stop being defined from a session that is closing
-     * (editor/editor_lanerecs.h). */
-    Editor_LaneRecords_Detach();
+    /* The session's records stop being defined from a session that is closing
+     * (editor/editor_sessionrecs.h). */
+    Editor_SessionRecords_Detach();
     /* The embedded server's loopback listener, before the session it serves
      * goes (app/app_editor_view.c). */
     EditorView_AppShutdown(app);
@@ -575,6 +585,18 @@ ui_service_preview_zoom(
     struct App* app = user_data;
     assert(app);
     EditorPreviewCamera_ZoomBy(&app->dev_overlay->preview_camera, ratio_q16);
+    RedrawRequest_Raise(&app->redraw_request);
+}
+
+static void
+ui_service_preview_pan(
+    void* user_data,
+    int dx,
+    int dy)
+{
+    struct App* app = user_data;
+    assert(app);
+    EditorPreviewCamera_Pan(&app->dev_overlay->preview_camera, dx, dy);
     RedrawRequest_Raise(&app->redraw_request);
 }
 
@@ -1329,6 +1351,7 @@ app_map_editor_ui_services(
     out->preview_invalidate = ui_service_preview_invalidate;
     out->preview_orbit = ui_service_preview_orbit;
     out->preview_zoom = ui_service_preview_zoom;
+    out->preview_pan = ui_service_preview_pan;
     out->world_busy = ui_service_world_busy;
     out->request_redraw = ui_service_request_redraw;
     /* The square picker's world map, native and web: the web's DOM well
@@ -1367,6 +1390,14 @@ app_map_editor_ui_services(
     out->world_eye = EditorCamPath_AppEye;
     out->world_eye_set = EditorCamPath_AppEyeSet;
     out->world_ground = EditorCamPath_AppGround;
+    /* The Minimap view (app/app_editor_minimap.c): the client's bake without
+     * a player, and the map icons' sprites. */
+    out->minimap_blocks = EditorMinimap_AppBlocks;
+    out->mapelement_icon = EditorMinimap_AppElementIcon;
+    /* The Tile panel: the collision inspector and its actions. */
+    out->tile_inspect = app_tile_inspect_service;
+    out->tile_inspect_at = app_tile_inspect_at_service;
+    out->tile_action = app_tile_action_service;
 }
 
 static struct AppMapEditShadow*
@@ -1706,7 +1737,7 @@ app_map_editor_close_square(
 
 /**
  * Load the working set the Square map's Open squares asked for: those
- * squares together, in place of what the window shows. A square from a lane
+ * squares together, in place of what the window shows. A square from a session
  * (or a created one) opens in the mirror by its full key first, as a single
  * open does; the camera goes to the first square's centre once it lands.
  */
@@ -1717,7 +1748,24 @@ app_map_editor_open_square_set(
 {
     int chunks[EDITOR_UI_OPEN_SET_MAX * 2];
     int count = 0;
+    int waiting = 0;
     struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+
+    /* Every square's document first, without waiting: the set opens on the
+     * frame the last one is in (app_map_editor_open_pending_square asks again
+     * each frame while sq_set_count holds it). */
+    for( int i = 0; i < panel->sq_set_count; i++ )
+    {
+        struct EditorUiSquareRef const* ref = &panel->sq_set[i];
+        char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+        if( ref->storage[0] )
+            snprintf(key, sizeof(key), "%s/m%d_%d", ref->storage, ref->map_x, ref->map_z);
+        else
+            snprintf(key, sizeof(key), "m%d_%d", ref->map_x, ref->map_z);
+        waiting += Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0;
+    }
+    if( waiting > 0 )
+        return;
 
     for( int i = 0; i < panel->sq_set_count; i++ )
     {
@@ -1726,7 +1774,9 @@ app_map_editor_open_square_set(
         {
             char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
             snprintf(key, sizeof(key), "%s/m%d_%d", ref->storage, ref->map_x, ref->map_z);
-            if( !Editor_OpenDoc(app->map_editor->session, EDITOR_DOC_SQUARE, key) )
+            /* Answered above (loaded, or refused): this reads it, never
+             * asks again and waits. */
+            if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) <= 0 )
             {
                 TORIRS_ERR("editor: cannot open %s\n", key);
                 continue;
@@ -1761,7 +1811,7 @@ app_map_editor_open_square_set(
  *
  * Replace opens the one square; add keeps every square the document has open
  * and adds this one (a world load names its whole square list). A square from
- * a lane (or one DOC_CREATE just made) is opened in the mirror by its full
+ * a session (or one DOC_CREATE just made) is opened in the mirror by its full
  * key first and its provider records seeded from the document, because the
  * load's own seeding only reads maps/ by coordinates.
  */
@@ -1777,6 +1827,35 @@ app_map_editor_open_pending_square(struct App* app)
     panel = &app->map_editor->editor_panel;
     if( !app->map_editor )
         return;
+    /* A load that went on without squares whose documents were still on
+     * their way (Editor_LoadSquare -1, the editor's start-up among them)
+     * showed the cache there: once every one is in, the scene loads again
+     * from the text, the camera held. Nothing waited meanwhile. */
+    if( app->map_editor->session->squares_deferred && Editor_OpensPending(app->map_editor->session) == 0
+        && !WorldLoadState_Inflight(&app->world_load) && !panel->sq_open_pending && panel->sq_set_count == 0 )
+    {
+        int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
+        int const shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
+        struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
+
+        app->map_editor->session->squares_deferred = 0;
+        if( shown_count > 0 && app->provider )
+        {
+            for( int i = 0; i < shown_count; i++ )
+            {
+                struct Editor_Square* square =
+                    Editor_DocFindSquare(&app->map_editor->session->doc, shown[i * 2], shown[i * 2 + 1]);
+                if( square && square->loaded )
+                    app_edit_seed_provider(&ctx, square);
+            }
+            TORIRS_LOG("editor: %d square%s arrived; the scene loads them from their text\n", shown_count,
+                shown_count == 1 ? "" : "s");
+            WorldLoadState_ForgetAttempt(&app->world_load);
+            app_world_load_begin(app, shown, shown_count);
+            RedrawRequest_Raise(&app->redraw_request);
+            return;
+        }
+    }
     /* The camera move an Open asked for, once the square's load has landed.
      * Cleared whether or not the tile turned out to be in the scene, so a
      * square the load could not bring does not keep a stale request. */
@@ -1807,13 +1886,101 @@ app_map_editor_open_pending_square(struct App* app)
         return;
     if( WorldLoadState_Inflight(&app->world_load) )
         return; /* the request waits for the load in flight */
+    if( panel->sq_open_add )
+    {
+        /* The squares ADDED (editor_openset.h): every document asked for at
+         * once -- the server answers them back to back -- and the set opens
+         * as one load, with what the window shows, once all are in. The
+         * status line counts them meanwhile; nothing waits. */
+        struct Editor_OpenSet* adds = &panel->sq_adds;
+        int waiting = 0;
+        int shown[APP_MAP_EDITOR_OPEN_MAX * 2];
+        int shown_count;
+
+        if( adds->count == 0 )
+        {
+            panel->sq_open_pending = 0; /* every add was cancelled */
+            return;
+        }
+        for( int i = 0; i < adds->count; i++ )
+        {
+            char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+            if( adds->refs[i].storage[0] )
+                snprintf(key, sizeof(key), "%s/m%d_%d", adds->refs[i].storage, adds->refs[i].map_x,
+                    adds->refs[i].map_z);
+            else
+                snprintf(key, sizeof(key), "m%d_%d", adds->refs[i].map_x, adds->refs[i].map_z);
+            waiting += Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0;
+        }
+        if( waiting > 0 )
+            return;
+        panel->sq_open_pending = 0;
+        /* What the window shows stays (as many as fit beside the adds), then
+         * the adds in the order asked; the last asked is the anchor. */
+        shown_count = app_map_editor_shown_squares(app, shown, APP_MAP_EDITOR_OPEN_MAX);
+        for( int i = 0; i < shown_count && count < APP_MAP_EDITOR_OPEN_MAX - adds->count; i++ )
+        {
+            int in_set = 0;
+            for( int k = 0; k < adds->count; k++ )
+                in_set |= adds->refs[k].map_x == shown[i * 2] && adds->refs[k].map_z == shown[i * 2 + 1];
+            if( in_set )
+                continue;
+            chunks[count * 2] = shown[i * 2];
+            chunks[count * 2 + 1] = shown[i * 2 + 1];
+            count++;
+        }
+        for( int i = 0; i < adds->count && count < APP_MAP_EDITOR_OPEN_MAX; i++ )
+        {
+            chunks[count * 2] = adds->refs[i].map_x;
+            chunks[count * 2 + 1] = adds->refs[i].map_z;
+            count++;
+        }
+        Editor_OpenSetClear(adds);
+        {
+            struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world,
+                app->scene };
+            for( int i = 0; i < count; i++ )
+            {
+                struct Editor_Square* square =
+                    Editor_DocFindSquare(&app->map_editor->session->doc, chunks[i * 2], chunks[i * 2 + 1]);
+                if( square && square->loaded && app->provider )
+                    app_edit_seed_provider(&ctx, square);
+            }
+        }
+        TORIRS_LOG("editor: adding squares: %d in the window\n", count);
+        app_map_editor_world_begin(app, panel, chunks, count, count - 1);
+        if( panel->sq_open_goto_valid )
+        {
+            panel->sq_goto_pending = 1;
+            panel->sq_goto_x = panel->sq_open_goto_x;
+            panel->sq_goto_z = panel->sq_open_goto_z;
+            panel->sq_goto_level = panel->sq_open_goto_level;
+            panel->sq_open_goto_valid = 0;
+        }
+        return;
+    }
+    {
+        /* The square's document first, without waiting: the open stays
+         * pending (the window drawing) until its DOC_OPEN is answered, and
+         * the load then seeds from the mirror instead of waiting inside
+         * Editor_LoadSquare. A failure falls through to the old path, which
+         * says why. */
+        char key[EDITOR_DOC_KEY_MAX + EDITOR_DOC_STORAGE_MAX];
+        if( panel->sq_open_storage[0] )
+            snprintf(key, sizeof(key), "%s/m%d_%d", panel->sq_open_storage, panel->sq_open_x, panel->sq_open_z);
+        else
+            snprintf(key, sizeof(key), "m%d_%d", panel->sq_open_x, panel->sq_open_z);
+        if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) == 0 )
+            return;
+    }
     panel->sq_open_pending = 0;
 
     if( panel->sq_open_storage[0] )
     {
         char key[EDITOR_DOC_KEY_MAX];
         snprintf(key, sizeof(key), "%s/m%d_%d", panel->sq_open_storage, panel->sq_open_x, panel->sq_open_z);
-        if( !Editor_OpenDoc(app->map_editor->session, EDITOR_DOC_SQUARE, key) )
+        /* Answered above (loaded, or refused): read, never waited for. */
+        if( Editor_OpenDocAsync(app->map_editor->session, EDITOR_DOC_SQUARE, key) <= 0 )
         {
             TORIRS_ERR("editor: cannot open %s\n", key);
             return;
@@ -1841,7 +2008,7 @@ app_map_editor_open_pending_square(struct App* app)
     count++;
 
     /* Every square already in the mirror seeds the provider from the
-     * document (an open lane square, a created one, unsaved edits). */
+     * document (an open session square, a created one, unsaved edits). */
     {
         struct AppEditCtx ctx = { app->map_editor->session, app->provider, app->world_builder, app->world, app->scene };
         for( int i = 0; i < count; i++ )
@@ -1854,6 +2021,12 @@ app_map_editor_open_pending_square(struct App* app)
 
     TORIRS_LOG("editor: opening m%d_%d%s (%d square%s)\n", panel->sq_open_x, panel->sq_open_z,
         panel->sq_open_add ? ", added" : "", count, count == 1 ? "" : "s");
+    /* Adds asked while this replace was pending open after it, as a set. */
+    if( panel->sq_adds.count > 0 )
+    {
+        panel->sq_open_pending = 1;
+        panel->sq_open_add = 1;
+    }
     /* The square asked for is the last of the list and the scene's anchor. */
     app_map_editor_world_begin(app, panel, chunks, count, count - 1);
     /* Open brings the camera: to the tile the open asked for (the palette's
@@ -2186,6 +2359,9 @@ app_map_editor_edit_step(
         struct Editor_Square* square = Editor_DocFindSquare(&editor->doc, map_x, map_z);
         struct AppMapEditShadow* sh;
 
+        /* Its collision rasters (and its neighbours', which a wall or a
+         * large loc reaches into) are stale. */
+        app_map_editor_collision_mark_square(map_x, map_z);
         /* A neighbour across the seam the document never opened. */
         if( !square || !square->loaded )
             continue;
@@ -2329,12 +2505,12 @@ app_map_editor_flush(struct App* app)
     Editor_PumpFacts(app->map_editor->session);
     FrameStats_Span(FRAME_STATS_PUMP, t);
     t = FrameStats_Now();
-    /* A lane record the world may show was decoded again from its text (a
+    /* A session record the world may show was decoded again from its text (a
      * field set in the Record panel, a copy undone or redone,
-     * editor/editor_lanerecs.h): what stands of it was built from the old
+     * editor/editor_sessionrecs.h): what stands of it was built from the old
      * record, and only a bake of the window shows the new one -- the floor
      * records' rule, and its flag. */
-    if( Editor_LaneRecords_Tick() )
+    if( Editor_SessionRecords_Tick() )
         app_mapeditor_state(app)->edit.floor_rebake = 1;
     app_map_editor_flush_edits(app);
     FrameStats_Span(FRAME_STATS_EDIT_FLUSH, t);
@@ -3306,7 +3482,13 @@ app_map_editor_view_middle_drag(
         if( !input->curr.mouse_button_down[TORIRSM_MIDDLE] || !ToriRSChrome_HasVisiblePanel(ui->chrome) )
             return;
         hit = ToriRSChrome_HitTest(ui->chrome, x, y);
-        if( hit < 0 || ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW )
+        /* A GRAPH well too: the chrome hands it the pan as a scroll
+         * (GRAPH_SCROLL, the content following the pointer), so a
+         * middle-drag pans the Minimap view, the square picker and the
+         * dialogue graph the way it pans the World. */
+        if( hit < 0
+            || (ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW
+                && ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_GRAPH) )
             return;
         app_mapeditor_state(app)->drag.view_mmb.active = 1;
         app_mapeditor_state(app)->drag.view_mmb.press_x = x;
@@ -3330,13 +3512,61 @@ app_map_editor_view_middle_drag(
     gesture.y = app_mapeditor_state(app)->drag.view_mmb.press_y;
     gesture.dx = x - app_mapeditor_state(app)->drag.view_mmb.last_x;
     gesture.dy = y - app_mapeditor_state(app)->drag.view_mmb.last_y;
-    gesture.fingers = 1;
+    /* A GRAPH well pans under two fingers (one is its own drag): the
+     * middle button is that pan. A MODELVIEW orbits under one. */
+    {
+        int const hit = ToriRSChrome_HitTest(ui->chrome, gesture.x, gesture.y);
+        gesture.fingers = hit >= 0 && ui->chrome->widgets[hit].kind == TORIRS_CHROME_W_GRAPH ? 2 : 1;
+    }
     gesture.scale_q16 = 65536;
     gesture.phase = TORIRS_CHROME_GESTURE_UPDATE;
     app_mapeditor_state(app)->drag.view_mmb.last_x = x;
     app_mapeditor_state(app)->drag.view_mmb.last_y = y;
     (void)ToriRSChrome_Gesture(ui->chrome, &gesture);
     RedrawRequest_Raise(&app->redraw_request);
+}
+
+/*
+ * A double middle-click on a chrome model view frames it again, as its
+ * panel's Reset view does (the editor's pointer convention,
+ * editor/editor_pointer.h). Beside the middle-drag rather than inside it: the
+ * drag is the turn, this only watches the presses, and a press that turned
+ * the model is never half of a double. The frame is claimed on the second
+ * press, so nothing behind the well hears it either.
+ */
+static void
+app_map_editor_view_middle_double(
+    struct App* app,
+    struct LibToriRS_Input* input,
+    struct EditorUi* ui)
+{
+    struct EditorPointerDrag* click = &app_mapeditor_state(app)->drag.view_mmb_click;
+    unsigned const now = (unsigned)ui->chrome->now_ms;
+    int const x = input->curr.mouse_x;
+    int const y = input->curr.mouse_y;
+    int dx;
+    int dy;
+
+    if( input->curr.mouse_button_down[TORIRSM_MIDDLE] )
+    {
+        int const hit = ToriRSChrome_HasVisiblePanel(ui->chrome) ? ToriRSChrome_HitTest(ui->chrome, x, y) : -1;
+        if( hit < 0 || ui->chrome->widgets[hit].kind != TORIRS_CHROME_W_MODELVIEW )
+        {
+            memset(click, 0, sizeof(*click));
+            return;
+        }
+        if( EditorPointerDrag_Press(click, x, y, now) && ToriRSChrome_ViewReset(ui->chrome, x, y) )
+        {
+            ToriRS_InputClaimsTakeFrame(&app->input_claims);
+            RedrawRequest_Raise(&app->redraw_request);
+        }
+        return;
+    }
+    if( !click->active )
+        return;
+    (void)EditorPointerDrag_Move(click, x, y, &dx, &dy);
+    if( input->curr.mouse_button_up[TORIRSM_MIDDLE] || !LibToriRS_Input_IsMouseHeld(input, TORIRSM_MIDDLE) )
+        EditorPointerDrag_Release(click, now);
 }
 
 void
@@ -3356,6 +3586,7 @@ app_map_editor_gestures(
     /* The touch flag: the hint strip spells gestures while it is up. */
     Editor_UiSetTouchInput(ui, ToriRS_InputLastWasTouch(input));
     app_map_editor_view_middle_drag(app, input, ui);
+    app_map_editor_view_middle_double(app, input, ui);
     count = ToriRS_InputGestures(input, &frames);
     if( count <= 0 )
         return;
@@ -3821,7 +4052,7 @@ app_map_editor_world_click(
         return;
     }
 
-    /* Place player: the lane's play account onto the tile, through the
+    /* Place player: the session's play account onto the tile, through the
      * Accounts panel's server request (::tele online, the save offline; the
      * answer lands in the console). Nothing of the document changes. */
     if( tool == EDITOR_TOOL_PLACE_PLAYER )
@@ -4198,6 +4429,61 @@ app_map_editor_level_env(
         TORIRS_REPORT("editor: TORIRS_EDITOR_LEVEL camera at %d,%d level %d\n", pose.x / 128, pose.z / 128,
             pose.level);
     }
+}
+
+/*
+ * TORIRS_EDITOR_VIEW=<layers>[,<level mode>[,<roof mode>[,<active level>]]]
+ * -- a photograph of the view state where no agent API reaches (the web
+ * build): once, as soon as the session has its view link, sets the layer
+ * bits (EDITOR_VIEW_STATE_LAYER_*, a number in any C base: 0x39f is the
+ * world, collision on and the three walk layers; | 0x10000 is x-ray) and the modes by their
+ * agent names (all, active_only, ...; shown, hidden_above, as_in_game).
+ * The window then leaves the session's group, so a state the editor server
+ * still holds from another window does not replace it. Read once per
+ * process.
+ */
+static void
+app_map_editor_view_env(struct App* app)
+{
+    static int resolved;
+    struct EditorViewStateLink* link;
+    struct EditorViewState next;
+    char const* value;
+    char level_mode[24] = "";
+    char roof_mode[24] = "";
+    unsigned layers = 0u;
+    int active = -1;
+    int n;
+
+    if( resolved )
+        return;
+    link = App_MapEditorViewLink(app);
+    if( !link || !link->initialised )
+        return;
+    resolved = 1;
+    value = getenv("TORIRS_EDITOR_VIEW");
+    if( !value || !value[0] )
+        return;
+    n = sscanf(value, "%i,%23[^,],%23[^,],%d", (int*)&layers, level_mode, roof_mode, &active);
+    if( n < 1 || (layers & ~(unsigned)EDITOR_VIEW_STATE_LAYER_KNOWN) != 0u )
+    {
+        TORIRS_REPORT("editor: TORIRS_EDITOR_VIEW=%s: not <layers>[,<level mode>[,<roof mode>[,<level>]]]\n", value);
+        return;
+    }
+    next = link->state;
+    next.layers = layers;
+    if( n >= 2 && EditorViewState_LevelModeByName(level_mode) >= 0 )
+        next.level_mode = EditorViewState_LevelModeByName(level_mode);
+    if( n >= 3 && EditorViewState_RoofModeByName(roof_mode) >= 0 )
+        next.roof_mode = EditorViewState_RoofModeByName(roof_mode);
+    if( n >= 4 && active >= 0 && active <= 3 )
+        next.active_level = active;
+    EditorViewStateLink_SetGrouped(link, 0);
+    (void)EditorViewStateLink_Set(link, &next);
+    RedrawRequest_Raise(&app->redraw_request);
+    TORIRS_REPORT("editor: TORIRS_EDITOR_VIEW layers 0x%x, levels %s, roofs %s, level %d (out of the group)\n",
+        next.layers, EditorViewState_LevelModeName(next.level_mode), EditorViewState_RoofModeName(next.roof_mode),
+        next.active_level);
 }
 
 /** This frame's pointer for the previews: the hover tile (or the env's), the
@@ -4735,6 +5021,35 @@ app_map_editor_spawn_preview_update(
                 }
         }
     }
+}
+
+/* The painter refuses an element at its ceiling rather than wrap its index
+ * (painters.h PAINTER_INDEX_WIDE; the 4x4-window hang of 2026-12-13): say so
+ * in the status bar and the console when the count changes, so a user who
+ * misses spawn previews (or locs) knows why. */
+static void
+app_map_editor_painter_refusals(
+    struct App* app,
+    struct EditorUi* ui)
+{
+    static int said = 0;
+    enum PainterPool pool;
+    int used;
+    int limit;
+    int refused;
+
+    if( !app->world_builder || !app->world_builder->paint || !app->world_builder->paint->painter )
+        return;
+    refused = painter_refused_count(app->world_builder->paint->painter, &pool, &used, &limit);
+    if( refused == said )
+        return;
+    said = refused;
+    if( refused > 0 )
+        Editor_UiStatus(ui, "%d element%s not drawn: the painter's %s is full (%d of %d); close squares or hide "
+                            "spawns in the world",
+            refused, refused == 1 ? " is" : "s are", painter_pool_name(pool), used, limit);
+    else
+        Editor_UiStatus(ui, "Every element is drawn again (the painter has room)");
 }
 
 /** A previewed spawn into the Spawns selection. */
@@ -5828,12 +6143,14 @@ app_map_editor_ghost_update(struct App* app)
     app_map_editor_hover_update(app, panel);
     app_map_editor_hover_env_arm(app, ui);
     app_map_editor_level_env(app, ui);
+    app_map_editor_view_env(app);
     /* Nothing lands while a load rewrites the scene: its origin is already
      * the new one, and what stood is down until the load finishes. */
     if( app->world && app->world->load_complete && !WorldLoadState_Inflight(&app->world_load) )
     {
         app_map_editor_spawn_ghost_update(app, ui);
         app_map_editor_spawn_preview_update(app, ui);
+        app_map_editor_painter_refusals(app, ui);
         app_map_editor_player_ghost_update(app, ui);
         app_map_editor_player_preview_update(app, ui);
     }
@@ -5987,6 +6304,16 @@ app_map_editor_ghost_update(struct App* app)
     }
 }
 
+/** `v` inside [lo, hi]. */
+static int
+app_preview_clampi(
+    int v,
+    int lo,
+    int hi)
+{
+    return v < lo ? lo : (v > hi ? hi : v);
+}
+
 /**
  * Render the Preview panel's subject (the catalog's pick, else the selected
  * loc: Editor_Preview_Subject) into its model-view well.
@@ -6040,6 +6367,8 @@ app_preview_raster(
     size_t const pixel_count = (size_t)sprite_w * (size_t)sprite_h;
     int zoom;
     int middle_y;
+    int pan_x;
+    int pan_y;
 
     assert(width > 0);
     assert(height > 0);
@@ -6064,10 +6393,22 @@ app_preview_raster(
     memset(&view_port, 0, sizeof(view_port));
     view_port.width = sprite_w;
     view_port.height = sprite_h;
-    view_port.clip_left = (sprite_w - width) / 2;
-    view_port.clip_top = (sprite_h - height) / 2;
-    view_port.clip_right = view_port.clip_left + width;
-    view_port.clip_bottom = view_port.clip_top + height;
+    /* A pan slides the finished picture, not the camera: the model moves
+     * across the well as it is, the perspective and the orbit untouched. The
+     * raster centres the model on its clip window's middle (not on
+     * x_center), so the window stays centred on the sprite and grows by the
+     * pan each way: the shift below then brings a whole picture into the
+     * well's middle, with no unrastered strip along the edge it left. */
+    pan_x = app->dev_overlay->preview_camera.pan_x;
+    pan_y = app->dev_overlay->preview_camera.pan_y;
+    {
+        int const half_w = width / 2 + (pan_x < 0 ? -pan_x : pan_x);
+        int const half_h = height / 2 + (pan_y < 0 ? -pan_y : pan_y);
+        view_port.clip_left = app_preview_clampi(sprite_w / 2 - half_w, 0, sprite_w);
+        view_port.clip_right = app_preview_clampi(sprite_w / 2 + half_w, 0, sprite_w);
+        view_port.clip_top = app_preview_clampi(sprite_h / 2 - half_h, 0, sprite_h);
+        view_port.clip_bottom = app_preview_clampi(sprite_h / 2 + half_h, 0, sprite_h);
+    }
     view_port.x_center = sprite_w / 2;
     view_port.y_center = sprite_h / 2;
     view_port.stride = sprite_w;
@@ -6087,12 +6428,22 @@ app_preview_raster(
     assert(pixels);
     ToriDraw_RenderModelWithTable(hnd, app->scene, &position, &view_port, &camera, pixels,
         ToriDraw_KernelGetSpriteBaker());
-    argb = TORIDRAW_MALLOC(pixel_count * sizeof(uint32_t));
+    argb = TORIDRAW_CALLOC(pixel_count, sizeof(uint32_t));
     assert(argb);
-    for( size_t i = 0; i < pixel_count; i++ )
+    for( int y = 0; y < sprite_h; y++ )
     {
-        uint32_t const rgb = toripixel_to_argb8888(pixels[i]) & 0xFFFFFFu;
-        argb[i] = rgb ? (rgb | 0xFF000000u) : 0u;
+        int const from_y = y - pan_y;
+        if( from_y < 0 || from_y >= sprite_h )
+            continue;
+        for( int x = 0; x < sprite_w; x++ )
+        {
+            int const from_x = x - pan_x;
+            uint32_t rgb;
+            if( from_x < 0 || from_x >= sprite_w )
+                continue;
+            rgb = toripixel_to_argb8888(pixels[(size_t)from_y * (size_t)sprite_w + (size_t)from_x]) & 0xFFFFFFu;
+            argb[(size_t)y * (size_t)sprite_w + (size_t)x] = rgb ? (rgb | 0xFF000000u) : 0u;
+        }
     }
     TORIDRAW_FREE(pixels);
     return ToriDraw_SpriteNewFromArgbOwned(argb, sprite_w, sprite_h);

@@ -4,7 +4,12 @@ import os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen, walk, copymap
 S = os.path.dirname(os.path.abspath(__file__)) + '/'
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_forgettabletale/scripts/forget_tracks.rs2')
+REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..')
+sys.path.insert(0, os.path.join(REPO, 'tools'))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+# the file osrs243's script list names
+OUT = world_lists.path(os.path.join(REPO, 'OSRS-Content/osrs-content'), 'osrs243',
+                       'quests/quest_forgettabletale/forget_tracks.rs2')
 # each platform's box (RSProx 4646 card_box locs on plane 3 per group)
 BOX = {(1, 1): (1898, 4985), (1, 2): (1897, 4986), (1, 3): (1915, 4987),
        (2, 1): (1898, 4985), (2, 2): (1906, 4985), (2, 3): (1918, 4990),

@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	10742	sharathteerk_descend_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11802	sharathteerk_elias_bind_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	1048	elemental_water_death	quests/quest_elemental_workshop	elemental_workshop.seq	high	used by elemental workshop npc
+seq	11803	sharathteerk_elias_bind_impactanim_01	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11804	sharathteerk_elias_bind_impactanim_02	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	10741	sharathteerk_idle_02	quests/quest_curseofarrav	curseofarrav.seq	medium	near curseofarrav
+seq	11	shark_divedown	general	general.seq	low	near ids only
+seq	12	shark_diveup	general	general.seq	low	near ids only
+seq	1736	sheep_graze	general	general.seq	low	generic sheep anims
+seq	5346	sheep_update_shaggy_defend	general	general.seq	low	generic sheep anims
+seq	12436	shield_spawn	minigames/minigame_dom	dom.seq	low	near dom ids
+seq	3900	shifter_ready_two	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest scores user
+seq	5765	shipjourney_iznot_to_rellekka	areas/area_fremennik_isles	fremennik_isles.seq	medium	ship journeys rellekka isles
+seq	5767	shipjourney_izso_to_rellekka	areas/area_fremennik_isles	fremennik_isles.seq	medium	ship journeys rellekka isles
+seq	5764	shipjourney_rellekka_to_iznot	areas/area_fremennik_isles	fremennik_isles.seq	medium	ship journeys rellekka isles
+seq	5766	shipjourney_rellekka_to_izso	areas/area_fremennik_isles	fremennik_isles.seq	medium	ship journeys rellekka isles
+seq	5057	shove_1h	general	general.seq	low	near ids only
+seq	2592	side_hurt	skill_agility	agility.seq	low	near agility ids
+seq	6338	dream_illusive_ready	quests/quest_dreammentor	dreammentor.seq	high	used by dreammentor npc
+seq	2593	side_hurtl	skill_agility	agility.seq	low	near agility ids
+seq	7098	sire_apocalypse	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5751	sire_attack_double_hook	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5755	sire_attack_double_whips	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	4531	sire_attack_miasma	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5367	sire_attack_miasma_two	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5369	sire_attack_right_whip	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	7095	sire_attack_spawns_two	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5368	sire_attack_teleport_player	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	4532	sire_mobilising	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	7096	sire_panic_mode	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	5366	sire_right_hook	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	4528	sire_waking	bosses/boss_abyssal_sire	abyssal_sire.seq	high	abyssal sire stem; near ids
+seq	7190	situp_short	macro_drill_demon	macro_drill_demon.seq	low	situp sibling
+seq	2758	situps_getdown	macro_drill_demon	macro_drill_demon.seq	medium	drill demon exercises
+seq	2760	situps_getup	macro_drill_demon	macro_drill_demon.seq	medium	drill demon exercises
+seq	2554	skeleton_become_skeleton_death	general	general.seq	medium	spotanim for generic skeleton
+seq	1495	skeleton_hound_attack	quests/quest_routequest	routequest.seq	medium	near routequest ids
+seq	1496	skeleton_hound_block	quests/quest_routequest	routequest.seq	medium	near routequest ids
+seq	1497	skeleton_hound_death	quests/quest_routequest	routequest.seq	medium	near routequest ids
+seq	1494	skeleton_hound_ready	quests/quest_routequest	routequest.seq	medium	near routequest ids
+seq	1493	skeleton_hound_walk	quests/quest_routequest	routequest.seq	medium	near routequest ids
+seq	3171	skeleton_killerwatt_electricshock	general	general.seq	medium	used by tob, kourend, consumption
+seq	3994	skeleton_mage_rise	quests/quest_swansong	swansong.seq	medium	skeleton mage swansong; near
+seq	3995	skeleton_mage_smoke	quests/quest_swansong	swansong.seq	medium	skeleton mage swansong; near
+seq	1417	skeleton_reverse_death	quests/quest_mm	mm.seq	low	near mm ids
+seq	1444	skeleton_sitdown	quests/quest_hauntedmine	hauntedmine.seq	medium	near hauntedmine ids
+seq	1443	skeleton_summon	quests/quest_hauntedmine	hauntedmine.seq	medium	near hauntedmine ids
+seq	265	skeleton_trans_attack	general	general.seq	low	transparent creature anims; near general
+seq	266	skeleton_trans_block	general	general.seq	low	transparent creature anims; near general
+seq	268	skeleton_trans_death	general	general.seq	low	transparent creature anims; near general
+seq	267	skeleton_trans_ready	general	general.seq	low	transparent creature anims; near general
+seq	264	skeleton_trans_walk	general	general.seq	low	transparent creature anims; near general
+seq	15268	skeleton_update_attack_axe_throw	quests/quest_graveyard	graveyard.seq	medium	near graveyard ids
+seq	5488	skeleton_update_attack_sword_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5486	skeleton_update_attack_weapon_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5516	skeleton_update_champ_projectile	quests/quest_championschallenge	championschallenge.seq	medium	champion skeleton; near ids
+seq	5515	skeleton_update_champ_spotanim	quests/quest_championschallenge	championschallenge.seq	medium	champion skeleton; near ids
+seq	5512	skeleton_update_champion_attack	quests/quest_championschallenge	championschallenge.seq	medium	champion skeleton; near ids
+seq	5514	skeleton_update_champion_death	quests/quest_championschallenge	championschallenge.seq	medium	champion skeleton; near ids
+seq	13674	skeleton_update_champion_death_thrall	skill_magic	magic.seq	medium	thrall arceuus spell
+seq	5513	skeleton_update_champion_defend	quests/quest_championschallenge	championschallenge.seq	medium	champion skeleton; near ids
+seq	13673	skeleton_update_champion_defend_thrall	skill_magic	magic.seq	medium	thrall arceuus spell
+seq	5492	skeleton_update_death_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5490	skeleton_update_defend_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5500	skeleton_update_giant_attack_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5503	skeleton_update_giant_death	general	general.seq	low	skeleton update anims; near general
+seq	5504	skeleton_update_giant_death_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5502	skeleton_update_giant_defend_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5494	skeleton_update_giant_ready_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5496	skeleton_update_giant_vary2_ready_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5507	skeleton_update_giant_vary3_attack	general	general.seq	low	skeleton update anims; near general
+seq	5509	skeleton_update_giant_vary3_death	general	general.seq	low	skeleton update anims; near general
+seq	5508	skeleton_update_giant_vary3_defend	general	general.seq	low	skeleton update anims; near general
+seq	5498	skeleton_update_giant_walk_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5524	skeleton_update_human_become_skeleton	general	general.seq	low	skeleton update anims; near general
+seq	5528	skeleton_update_mage_casting_swansong	quests/quest_swansong	swansong.seq	medium	name swansong
+seq	5522	skeleton_update_mage_rise_summon	general	general.seq	low	skeleton update anims; near general
+seq	15265	skeleton_update_ranged_attack	quests/quest_graveyard	graveyard.seq	medium	near graveyard ids
+seq	15267	skeleton_update_ranged_death	quests/quest_graveyard	graveyard.seq	medium	near graveyard ids
+seq	15266	skeleton_update_ranged_defend	quests/quest_graveyard	graveyard.seq	medium	near graveyard ids
+seq	5484	skeleton_update_ready_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5525	skeleton_update_skeleton_become_skeleton	general	general.seq	low	skeleton update anims; near general
+seq	5482	skeleton_update_walk_shield_transparent	general	general.seq	low	skeleton update anims; near general
+seq	5480	skeleton_update_walk_transparent	general	general.seq	low	skeleton update anims; near general
+seq	4959	skill_cape_attack	interface_emote	emote.seq	medium	skillcape emote
+seq	4961	skill_cape_defend	interface_emote	emote.seq	medium	skillcape emote
+seq	4967	skill_cape_slayer	interface_emote	emote.seq	medium	skillcape emote
+seq	4965	skill_cape_thieving	interface_emote	emote.seq	medium	skillcape emote
+seq	12846	skill_lore_obsidian_golem_attack	general	general.seq	low	near general ids
+seq	12848	skill_lore_obsidian_golem_death	general	general.seq	low	near general ids
+seq	12847	skill_lore_obsidian_golem_defend	general	general.seq	low	near general ids
+seq	12849	skill_lore_obsidian_golem_mountain_strength	general	general.seq	low	near general ids
+seq	12843	skill_lore_obsidian_golem_ready_plus_extra	general	general.seq	low	near general ids
+seq	12844	skill_lore_obsidian_golem_ready_timer	general	general.seq	low	near general ids
+seq	12845	skill_lore_obsidian_golem_summon	general	general.seq	low	near general ids
+seq	12842	skill_lore_obsidian_golem_walk	general	general.seq	low	near general ids
+seq	4962	skillcape_defend_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4964	skillcape_farming_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4953	skillcapes_construction_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	4954	skillcapes_construction_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4955	skillcapes_cooking_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	4956	skillcapes_cooking_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4949	skillcapes_crafting_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	4950	skillcapes_crafting_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4951	skillcapes_fishing_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	4952	skillcapes_fishing_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4938	skillcapes_fletching_bow_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4977	skillcapes_human_agility	interface_emote	emote.seq	medium	skillcape emote
+seq	4975	skillcapes_human_firemaking	interface_emote	emote.seq	medium	skillcape emote
+seq	4969	skillcapes_human_herblore	interface_emote	emote.seq	medium	skillcape emote
+seq	4971	skillcapes_human_hitpoints	interface_emote	emote.seq	medium	skillcape emote
+seq	5158	skillcapes_human_hunting	interface_emote	emote.seq	medium	skillcape emote
+seq	4979	skillcapes_human_prayer	interface_emote	emote.seq	medium	skillcape emote
+seq	4973	skillcapes_human_range	interface_emote	emote.seq	medium	skillcape emote
+seq	4981	skillcapes_human_strength	interface_emote	emote.seq	medium	skillcape emote
+seq	4940	skillcapes_magic_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4942	skillcapes_mining_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4937	skillcapes_player_fletching_bow	interface_emote	emote.seq	medium	skillcape emote
+seq	4939	skillcapes_player_magic	interface_emote	emote.seq	medium	skillcape emote
+seq	4941	skillcapes_player_mining	interface_emote	emote.seq	medium	skillcape emote
+seq	4945	skillcapes_player_quest_cape	interface_emote	emote.seq	medium	skillcape emote
+seq	4947	skillcapes_player_runecrafting	interface_emote	emote.seq	medium	skillcape emote
+seq	4943	skillcapes_player_smithing	interface_emote	emote.seq	medium	skillcape emote
+seq	4764	sang_mining_wall_adamant_pickaxe	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	near hallowvale ids
+seq	4946	skillcapes_quest_cape_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4948	skillcapes_runecrafting_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	13074	skillcapes_sailing_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	13075	skillcapes_sailing_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4944	skillcapes_smithing_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	4957	skillcapes_woodcutting_player_anim	interface_emote	emote.seq	medium	skillcape emote
+seq	4958	skillcapes_woodcutting_spotanim	interface_emote	emote.seq	medium	skillcape emote
+seq	2771	skip_throw_bucketofwater	minigames/game_trawler	trawler.seq	medium	bucket throw trawler
+seq	13638	slayer_aquanite_special	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	13639	slayer_aquanite_special_os	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	224	slayer_dustdevil_dust	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	3109	slayer_harpie_dodge	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	3110	slayer_harpie_hit	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	3112	slayer_harpie_nospin	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	2310	slayer_infernalmage_caststrike	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	7135	slayer_kraken_arise	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	2776	slayer_lizard_attack	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	2778	slayer_lizard_death	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	2777	slayer_lizard_defend	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	2774	slayer_lizard_ready	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	8898	slayer_lizard_walk_fast	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	1574	slayer_salt_sprinkle	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	1575	slayer_salt_sprinkle_spotanim	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	13645	slayer_sup_aquanite_special_os	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	7137	slayer_tots_charge	skill_combat	combat.seq	medium	trident charge weapon
+seq	13905	slayer_tots_charge_orn	skill_combat	combat.seq	medium	trident charge weapon
+seq	1587	jelly_death	skill_slayer	slayer.seq	medium	slayer monster anim
+seq	3858	slayer_tots_charge_toxic	skill_combat	combat.seq	medium	trident charge weapon
+seq	13906	slayer_tots_charge_toxic_orn	skill_combat	combat.seq	medium	trident charge weapon
+seq	3025	slayer_tots_i_charge	skill_combat	combat.seq	medium	trident charge weapon
+seq	13907	slayer_tots_i_charge_orn	skill_combat	combat.seq	medium	trident charge weapon
+seq	7836	slayer_tots_i_charge_toxic	skill_combat	combat.seq	medium	trident charge weapon
+seq	13908	slayer_tots_i_charge_toxic_orn	skill_combat	combat.seq	medium	trident charge weapon
+seq	8571	sleepwalker_absorb	bosses/boss_nightmare	nightmare.seq	high	nightmare sleepwalkers
+seq	8572	sleepwalker_spawn	bosses/boss_nightmare	nightmare.seq	high	nightmare sleepwalkers
+seq	13603	small_shipwreck_depleted_to_full	sailing	sailing.seq	high	sailing shipwreck
+seq	13602	small_shipwreck_full_to_depleted	sailing	sailing.seq	high	sailing shipwreck
+seq	10110	small_spider_update_run	quests/quest_deserttreasureii	deserttreasureii.seq	low	near ids only
+seq	2766	smalllock_rotate	macro_pillory	macro_pillory.seq	high	used by pillory
+seq	270	smallscorpion_attack	general	general.seq	low	transparent creature anims; near general
+seq	271	smallscorpion_block	general	general.seq	low	transparent creature anims; near general
+seq	273	smallscorpion_death	general	general.seq	low	transparent creature anims; near general
+seq	272	smallscorpion_ready	general	general.seq	low	transparent creature anims; near general
+seq	269	smallscorpion_walk	general	general.seq	low	transparent creature anims; near general
+seq	15241	smki_banshee_boss_death	quests/quest_ragandboneman	ragandboneman.seq	medium	near ragandboneman ids
+seq	15242	smki_banshee_boss_special	quests/quest_ragandboneman	ragandboneman.seq	medium	near ragandboneman ids
+seq	1921	smokeoverlay	quests/quest_deserttreasure	deserttreasure.seq	high	used by dt scripts
+seq	11421	smokepuff_quick	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	used by wgs
+seq	4511	smouderstone_charge_axe	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	7405	smouderstone_charge_harpoon	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	4513	smouderstone_charge_pickaxe	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	4512	smouderstone_recharge_axe	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	7406	smouderstone_recharge_harpoon	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	10969	vfx_djinn_blood_pool_attack_01	quests/quest_sinsofthefather	sinsofthefather.seq	medium	used by sinsofthefather npcs
+seq	4514	smouderstone_recharge_pickaxe	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	11847	smouderstone_recharge_trailblazer_axe	seasonal	seasonal.seq	medium	league trailblazer
+seq	11851	smouderstone_recharge_trailblazer_harpoon	seasonal	seasonal.seq	medium	league trailblazer
+seq	11850	smouderstone_recharge_trailblazer_pickaxe	seasonal	seasonal.seq	medium	league trailblazer
+seq	11848	smouderstone_recharge_trailblazer_reloaded_axe	seasonal	seasonal.seq	medium	league trailblazer
+seq	11852	smouderstone_recharge_trailblazer_reloaded_harpoon	seasonal	seasonal.seq	medium	league trailblazer
+seq	11849	smouderstone_recharge_trailblazer_reloaded_pickaxe	seasonal	seasonal.seq	medium	league trailblazer
+seq	4508	smoulderstone_charge_axe_spotanim	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	7404	smoulderstone_charge_harpoon	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	4509	smoulderstone_charge_pickaxe_spotanim	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	4510	smoulderstone_create_tools	minigames/minigame_cerberus	cerberus.seq	medium	smoulderstone tools; near cerberus
+seq	14475	snail_attack_merge	general	general.seq	low	near ids only
+seq	1899	snake_into_charm	quests/quest_thefeud	thefeud.seq	medium	snake charmer; near thefeud
+seq	3015	snakeboss_fletching	minigames/minigame_zulrah	zulrah.seq	low	snakeboss zulrah
+seq	2415	snakeboss_pet_chathead_talk	minigames/minigame_zulrah	zulrah.seq	medium	snakeboss zulrah
+seq	7151	snakeboss_sliceeel	minigames/minigame_zulrah	zulrah.seq	low	snakeboss zulrah
+seq	1880	snakecharmer_ready	quests/quest_thefeud	thefeud.seq	medium	snake charmer; near thefeud
+seq	1489	snowfall	quests/quest_troll_love	troll_love.seq	low	near troll_love ids
+seq	1490	snowfall2	quests/quest_troll_love	troll_love.seq	low	near troll_love ids
+seq	4518	soul_skull_open	minigames/minigame_cerberus	cerberus.seq	medium	cerberus lair locs
+seq	4517	soul_skull_active	minigames/minigame_cerberus	cerberus.seq	medium	cerberus lair locs
+seq	4516	soul_wave_anim	minigames/minigame_cerberus	cerberus.seq	medium	cerberus lair locs
+seq	12151	soulflame_horn_blow_02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	chasm of fire horn
+seq	12158	soulflame_horn_blow_03	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	chasm of fire horn
+seq	12159	soulflame_horn_blow_03_no_fire	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	chasm of fire horn
+seq	8773	sourhog_dead	quests/quest_porcineofinterest	porcineofinterest.seq	medium	near porcineofinterest
+seq	8774	sourhog_dead_fadeaway	quests/quest_porcineofinterest	porcineofinterest.seq	medium	near porcineofinterest
+seq	8772	sourhog_death_slayer_npc	quests/quest_porcineofinterest	porcineofinterest.seq	medium	near porcineofinterest
+seq	1069	sp_attack_chainhit_launch_spotanim	skill_combat	combat.seq	medium	weapon special spotanim
+seq	1070	sp_attack_chainhit_travel_spotanim	skill_combat	combat.seq	medium	weapon special spotanim
+seq	636	sp_attackglow_quick	skill_combat	combat.seq	medium	weapon special spotanim
+seq	3526	speak_no_evil_wants_to_talk	quests/quest_recipefordisaster	recipefordisaster.seq	high	rfd stem; near
+seq	11064	special_atlatl_cast_spotanim_02	skill_combat	combat.seq	medium	weapon special spotanim
+seq	11063	special_atlatl_spotanim_02	skill_combat	combat.seq	medium	weapon special spotanim
+seq	11056	special_spell_spear_spotanim	skill_combat	combat.seq	medium	weapon special spotanim
+seq	1571	specter_goo_impact	minigames/minigame_cox	cox.seq	medium	used by cox olm spotanims
+seq	1570	specter_goo_travel	minigames/minigame_cox	cox.seq	medium	used by cox olm spotanims
+seq	8530	spectre_ghost_range_attack	minigames/minigame_cerberus	cerberus.seq	low	near cerberus ids
+seq	13194	specular_spyglass_loc	sailing	sailing.seq	high	sailing spyglass
+seq	13195	specular_spyglass_loc_alternate	sailing	sailing.seq	high	sailing spyglass
+seq	9819	speedrun_home_teleport	seasonal	seasonal.seq	medium	league speedrun
+seq	9820	speedrun_home_teleport_1	seasonal	seasonal.seq	medium	league speedrun
+seq	9821	speedrun_home_teleport_2	seasonal	seasonal.seq	medium	league speedrun
+seq	9822	speedrun_home_teleport_3	seasonal	seasonal.seq	medium	league speedrun
+seq	9823	speedrun_home_teleport_4	seasonal	seasonal.seq	medium	league speedrun
+seq	9824	speedrun_home_teleport_5	seasonal	seasonal.seq	medium	league speedrun
+seq	9825	speedrun_home_teleport_6	seasonal	seasonal.seq	medium	league speedrun
+seq	9829	speedrun_home_teleport_return	seasonal	seasonal.seq	medium	league speedrun
+seq	9812	speedrun_scroll_read	seasonal	seasonal.seq	medium	league speedrun
+seq	10002	spells_vetion01_special	minigames/minigame_wildy_bosses	wildy_bosses.seq	medium	vetion wilderness boss
+seq	2032	sphinx_sit_down	general	general.seq	low	near general ids
+seq	2034	sphinx_sit_up	general	general.seq	low	near general ids
+seq	280	spider_attack	general	general.seq	low	generic spider anims
+seq	281	spider_block	general	general.seq	low	generic spider anims
+seq	2809	spider_dead	quests/quest_rumdeal	rumdeal.seq	low	near rumdeal ids
+seq	282	spider_death	general	general.seq	low	generic spider anims
+seq	6862	spider_falls_from_ceiling	quests/quest_itgronigen	itgronigen.seq	low	near itgronigen
+seq	5319	spider_update_attack_large	general	general.seq	low	generic spider anims
+seq	5330	spider_update_casting	general	general.seq	low	generic spider anims
+seq	5322	spider_update_casting_large	general	general.seq	low	generic spider anims
+seq	5321	spider_update_death_large	general	general.seq	low	generic spider anims
+seq	5320	spider_update_defend_large	general	general.seq	low	generic spider anims
+seq	5331	spider_update_teleport	general	general.seq	low	generic spider anims
+seq	5323	spider_update_teleport_large	general	general.seq	low	generic spider anims
+seq	5324	spider_update_teleport_large_reverse	general	general.seq	low	generic spider anims
+seq	5332	spider_update_teleport_reverse	general	general.seq	low	generic spider anims
+seq	279	spider_walk	general	general.seq	low	generic spider anims
+seq	7736	spinetree_attack	areas/area_fossil_island	fossil_island.seq	high	fossil island monster; near
+seq	7737	spinetree_ready	areas/area_fossil_island	fossil_island.seq	high	fossil island monster; near
+seq	1870	spinning_machine	skill_crafting	crafting.seq	low	spinning
+seq	4183	spinning_shot	minigames/minigame_warriorsguild	warriorsguild.seq	medium	shot put room
+seq	2033	spinx_sit	general	general.seq	low	near general ids
+seq	3180	spit_anim	skill_cooking	cooking.seq	low	spit roast guess
+seq	3181	spit_anim_player	skill_cooking	cooking.seq	low	spit roast guess
+seq	3182	spit_end_anim_player	skill_cooking	cooking.seq	low	spit roast guess
+seq	11260	bountyhunter_cave_entry	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	used by wgs script
+seq	1016	spit_fire	general	general.seq	low	near ids only
+seq	6869	splatter_teleport	minigames/minigame_pestcontrol	pestcontrol.seq	high	pest control splatter

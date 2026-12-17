@@ -1,5 +1,11 @@
 # Gertrude's Cat vs RSProx index 4401
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recording: index 4401 (rev 241.1, world 495, 2026-10-28, "Gertrude's Cat"), the
 whole quest from the not-started overview [18] and Gertrude's first page [164]
 to the scroll [1031], then logout [1052]. One playthrough, so every random
@@ -10,7 +16,7 @@ scriptrun for every quest (no clientscripts run there).
 
 Content: `quests/quest_fluffs/` (`quest_fluffs.rs2` the boys, crates, fence,
 Fluffs; `kitten_pet.rs2` the reward follower; `fluffs_journal.rs2`),
-`areas/varrock/scripts/gertrude.rs2`. First ported from LostCity (2004), so per
+`areas/area_varrock/osrs243/gertrude.rs2`. First ported from LostCity (2004), so per
 the rsprox-content skill §16 every page and shape was rebuilt from the
 recording. Branches the recording never took keep the wiki's text
 (`Transcript:Gertrude's_Cat`, marked `[wiki]`, moods unverified) or LostCity's
@@ -48,7 +54,7 @@ recording. Branches the recording never took keep the wiki's text
 | 557 | 1 | fai_falador_bankbooth, bank ops [561..613] | generic (bank, stamina, dropping cooked meat) |
 | 685 | 1 | oploc1 exchange_bank_wall_exchange | generic (GE booth) |
 | 698 | 1 | GE buy teleportscroll_lumberyard | generic |
-| 715 | 1 | teleportscroll_lumberyard Teleport | generic, **was unbound**: now `skill_magic/scripts/spells/teleport_scroll.rs2` |
+| 715 | 1 | teleportscroll_lumberyard Teleport | generic, **was unbound**: now `skill_magic/osrs243/spells/teleport_scroll.rs2` |
 | 754 | 1 | seasoned_sardine on Fluffs | this content |
 | 776 | 2 | oploc1 fai_varrock_laddertop | generic ladder down |
 | 899 | 1 | gertrudekittens on Fluffs | this content (rebuilt) |
@@ -115,7 +121,7 @@ The stage values are Jagex's (varp 180 `fluffs`, 0..6), `transmit=yes`:
 No other session in the index opens this journal (searched 2026-12-07: varp
 180, and every journal row's text), and the wiki has none. Every other stage
 is LostCity's 2004 journal verbatim (LostCityRS/content
-`quest_fluffs/scripts/fluffs_journal.rs2`, from 2004 video), whose stage 3 is
+`quest_fluffs/osrs243/fluffs_journal.rs2`, from 2004 video), whose stage 3 is
 the four rows above word for word, so the 2004 text is what Jagex still sends.
 Until 2026-12-07 those stages were instructions written for this port
 ("climb the broken fence into the Lumber Yard...", "I should return to

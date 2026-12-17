@@ -12,16 +12,21 @@
 
 #include "rscache_nameids.h"
 #include "torirs_maped.h"
+#include "torirs_maped_files.h"
 #include "torirs_maped_catalog.h"
 #include "torirs_maped_view.h"
 #include "torirs_maped_build.h"
 #include "torirs_maped_live.h"
+#include "torirs_maped_watch_set.h"
 #include "torirs_maped_accounts.h"
+#include "torirs_maped_import.h"
+#include "torirs_maped_revconfig.h"
 
 #include "editor/editor_alloc.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_doc.h"
 #include "editor/editor_jm2.h"
+#include "editor/editor_worldfile.h"
 #include "mem/torirs_mem.h"
 
 #include <assert.h>
@@ -72,6 +77,12 @@ static void handle_run(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
     uint32_t length);
+static void handle_submit(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t type,
+    const uint8_t* body,
+    uint32_t length);
 static void handle_live(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
@@ -92,48 +103,77 @@ static void handle_accounts(
     const uint8_t* body,
     uint32_t length);
 static void acct_state_drop(struct ToriRSMapEd* maped);
-/* Editor lanes (torirs_maped_lanes_wire.c, compiled into this unit last). */
-static void handle_lanes(
+/* Revconfig management (torirs_maped_revconfig.c, compiled into this unit
+ * after the session's half): 1 when `type` was one of its requests. */
+static int handle_revconfig_manage(
     struct ToriRSMapEdSession* session,
     struct ToriRSMapEd* maped,
     uint32_t type,
     const uint8_t* body,
     uint32_t length);
-static void lanes_service(struct ToriRSMapEd* maped);
-static void lanes_scan_free(struct ToriRSMapEd* maped);
-static void lanes_make_drop(struct ToriRSMapEd* maped);
-static int lanes_plain_write_guard(void* ctx, const char* rel, char* why, size_t why_size);
+/* REQ_REVCONFIG_LIST (torirs_maped_session_wire.c, compiled into this unit
+ * last). */
+static void handle_revconfig_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t length);
+/* FILE_LIST / FILE_READ (torirs_maped_files_wire.c, compiled into this unit
+ * last). */
+static void handle_file_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
+static void handle_file_read(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
+/* REQ_WORLD and the editor links (torirs_maped_links_wire.c, compiled into
+ * this unit last). */
+static void handle_world(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped);
+static void handle_links(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
+/* The content tree's watcher and REQ_CATALOG_REVALIDATE (torirs_maped_watch.c,
+ * compiled into this unit last). */
+static void handle_catalog_revalidate(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped);
+/* Import a chunk (torirs_maped_import_wire.c, compiled into this unit last). */
+static void handle_import(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    const uint8_t* body,
+    uint32_t length);
 
 /* ------------------------------------------------------------------ */
 /* Server lifecycle                                                    */
 /* ------------------------------------------------------------------ */
 
-void
-ToriRSMapEd_Open(
+/** ToriRSMapEd_Open, with the tree lock at `lock_path` (a session's own,
+ *  named `lock_label` in a refusal) when given, else the tree-wide one. */
+static void
+maped_open(
     struct ToriRSMapEd* maped,
     const char* content_dir,
-    const char* repo_root)
+    const char* repo_root,
+    const char* lock_path,
+    const char* lock_label)
 {
     assert(maped);
     assert(content_dir);
 
     memset(maped, 0, sizeof(*maped));
     Editor_HostOpenLocal(&maped->files, content_dir, repo_root);
+    if( lock_path )
+        Editor_HostLocalSetLockPath(&maped->files, lock_path, lock_label);
     snprintf(maped->content_dir, sizeof(maped->content_dir), "%s", content_dir);
     snprintf(maped->repo_root, sizeof(maped->repo_root), "%s", repo_root ? repo_root : "");
-    /* Until OpenLane says otherwise, this tree is its own main lane. */
-    ToriRSMapEdLanes_Main(maped->repo_root[0] ? maped->repo_root : ".", content_dir, &maped->lane);
-    /* A lane's content opened as a plain tree (content_dir or --content
-     * naming build/lanes/<name>/content, no lane=): its directories may still
-     * be links to the base, and a save through one lands in the base. Its
-     * writes are guarded all the same; OpenLane replaces this guard. */
-    if( ToriRSMapEdLanes_OfContent(content_dir, &maped->plain_lane) )
-    {
-        Editor_HostLocalSetWriteGuard(&maped->files, lanes_plain_write_guard, &maped->plain_lane);
-        TORIRS_LOG("torirsmaped: %s is lane '%s''s content (base %s); its saves make the lane's directories real "
-                   "first\n",
-            content_dir, maped->plain_lane.name, maped->plain_lane.base);
-    }
     maped->open = 1;
 
     /* The document never derives here — deriving needs the cache profile,
@@ -157,18 +197,35 @@ ToriRSMapEd_Open(
     maped->catalog = ToriRSMapEdCatalog_Create(content_dir);
     maped->capabilities
         |= TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS
-           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT;
-    /* The lanes' workbench frames are the wire half's (torirs_maped_lanes_wire.c). */
-    maped->capabilities |= TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_LANE_HANDOUT;
+           | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT
+           | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_CATALOG_CHANGED;
     /* DOC_CREATE joins an open stroke when asked (the instance helper). */
     maped->capabilities |= TORIRSMAPED_CAP_DOC_CREATE_STROKE;
+    /* A joining window asks what is unsaved (REQ_UNSAVED_LIST). */
+    maped->capabilities |= TORIRSMAPED_CAP_UNSAVED_LIST;
+    /* The world it serves, and the editor links over its tree
+     * (torirs_maped_links_wire.c): a client never reads the tree itself. */
+    maped->capabilities |= TORIRSMAPED_CAP_WORLD | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_IMPORT;
+    /* FILE_LIST / FILE_READ: the tree, read only (torirs_maped_files.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_FILES;
+    /* New, New from, Open revconfig's states, Changes (torirs_maped_revconfig.h). */
+    maped->capabilities |= TORIRSMAPED_CAP_REVCONFIG_MANAGE;
 
     /* Builds and the live link: empty until a host binds them, or the
-     * environment names a live lane (torirs_maped_live.h). No repo root: no
-     * baking, so no live lane either. */
+     * environment names a live dir (torirs_maped_live.h; a session sets it to
+     * its folder). No repo root: no builds, so no live binding either. */
     maped->jobs = jobs_create();
     if( repo_root )
         ToriRSMapEd_BindLiveFromEnv(maped, repo_root, content_dir);
+}
+
+void
+ToriRSMapEd_Open(
+    struct ToriRSMapEd* maped,
+    const char* content_dir,
+    const char* repo_root)
+{
+    maped_open(maped, content_dir, repo_root, NULL, NULL);
 }
 
 void
@@ -180,6 +237,10 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
 
     if( maped->open )
     {
+        /* session.json first: a tool must not find a session that is going,
+         * and what follows (stopping a build, the game server) can take
+         * longer than a closing editor waits. */
+        ToriRSMapEd_SessionDetach(maped);
         maped->files.vtable->session(maped->files.user_data, 0);
         Editor_HostClose(&maped->files);
         Editor_DocFree(&maped->doc);
@@ -193,8 +254,14 @@ ToriRSMapEd_Close(struct ToriRSMapEd* maped)
         /* Stops a running build and whatever the live link launched. */
         jobs_free(maped);
         acct_state_drop(maped);
-        lanes_scan_free(maped);
-        lanes_make_drop(maped);
+        ToriRSMapEd_WatchStop(maped);
+        ToriRSMapEdChangeSet_Free(maped->changes);
+        maped->changes = NULL;
+        ToriRSMapEd_LinksClose(maped);
+        ToriRSMapEd_LinksStateFree(&maped->links_state);
+        ToriRSMapEd_TriggerIndexFree(&maped->links_session_index);
+        ToriRSMapEd_CompileSetFree(&maped->links_session_set);
+        maped->links_loaded = 0;
         maped->open = 0;
     }
 }
@@ -551,6 +618,12 @@ saved_path_add(
     maped->saved_paths[maped->saved_path_count] = ToriMem_Strdup(ToriMem_Editor(), rel);
     assert(maped->saved_paths[maped->saved_path_count]);
     maped->saved_path_count++;
+    /* The journal of the changed set: a Submit saves and builds at once,
+     * before the watcher's event for this write could arrive. */
+    if( maped->changes )
+        ToriRSMapEdChangeSet_Note(maped->changes, rel);
+    /* The watcher's event for this write is this server's own. */
+    ToriRSMapEd_WatchOwnFile(maped, rel);
 }
 
 /** Whether a file call that returned `status` may have changed the tree: OK,
@@ -576,7 +649,14 @@ saved_doc_note(
     char rel[1024];
     size_t length;
 
-    if( !saved_status_wrote(status) || !Editor_HostDocPath(maped->content_dir, kind, key, part, rel, sizeof(rel)) )
+    if( !saved_status_wrote(status) )
+        return;
+    /* What the save actually wrote: a record's base block may land in another
+     * file than its key names today (editor_host_local.c cfg_base_save), and
+     * a list beside it. */
+    for( int i = 0; i < Editor_HostLocalSavedCount(); i++ )
+        saved_path_add(maped, Editor_HostLocalSaved(i));
+    if( !Editor_HostDocPath(maped->content_dir, kind, key, part, rel, sizeof(rel)) )
         return;
     saved_path_add(maped, rel);
     length = strlen(rel);
@@ -588,7 +668,9 @@ saved_doc_note(
 }
 
 /** The active world's square storage, "maps/<world>" (maps/torirs), or ""
- *  when the active pack revconfig has no folder of its own. */
+ *  when the active pack revconfig has no folder of its own. A frozen
+ *  revision's (maps/osrs1) is read here; its saves are refused by
+ *  save_changes_frozen_client. */
 static void
 maped_world_storage(
     const struct ToriRSMapEd* maped,
@@ -599,7 +681,8 @@ maped_world_storage(
     char label[64];
 
     out[0] = '\0';
-    if( Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_OWN )
+    (void)Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, sizeof(label));
+    if( world[0] )
         snprintf(out, out_size, "maps/%s", world);
 }
 
@@ -637,11 +720,26 @@ maped_read_rel(
     return data;
 }
 
+/* 1 when the line before the one at `line_at` is a version note. */
+static int
+maped_line_noted(
+    const char* text,
+    size_t line_at)
+{
+    size_t start = line_at - 1;
+    char of[256];
+    char hash[40];
+
+    while( start > 0 && text[start - 1] != '\n' )
+        start--;
+    return Editor_WorldFileNoteParse(text + start, line_at - 1 - start, of, sizeof(of), hash, sizeof(hash));
+}
+
 /**
  * The world's own pack line for square `bare` (m50_50) in
  * pack/<world>/5_maps.pack: `<gid> = <bare> file("<world>/<bare>")`, the
- * line tools/pack_revconfig_init.py writes for a world's own file of a
- * group the cache has (WORLD_KIND_DIRS). OK when it already says so; a
+ * line for a world's own file of a group the cache has; the file() it named
+ * before is kept in a version note above it. OK when it already says so; a
  * square the cache lacks gets its own line, group (x << 8) | z in id order.
  * ABSENT when that group id is another name's, or there is no such pack.
  */
@@ -704,9 +802,60 @@ maped_world_map_line(
     {
         size_t const line_length = found_end - (size_t)(found - text);
         char* stated = memchr(found, '(', line_length) ? strstr(found, " file(\"") : NULL;
+        size_t const world_length = strlen(world);
 
-        if( stated && (size_t)(stated - text) < found_end )
-            status = EDITOR_HOST_OK; /* already the world's (or a redirect it keeps) */
+        if( stated && (size_t)(stated - text) < found_end && strncmp(stated + 7, world, world_length) == 0
+            && stated[7 + world_length] == '/' )
+            status = EDITOR_HOST_OK; /* already the world's (or a redirect to another of its files) */
+        else if( stated && (size_t)(stated - text) < found_end )
+        {
+            /* The revision's file (`file("osrs243/m50_50")`): the world's copy
+             * REPLACES it. Kept, a build that does not regenerate the pack
+             * first (torirspack build by hand, the committed-pack server
+             * caches) would read the old square and the edit would not
+             * appear; tools/check_world_files.py fails such a pack. */
+            const char* close = memchr(stated + 7, '"', found_end - (size_t)(stated + 7 - text));
+            size_t const want_length = strlen(want);
+            size_t cut_from;
+            size_t cut_to;
+            size_t out_size;
+            char* out;
+
+            if( !close || close + 1 >= text + found_end || close[1] != ')' )
+                status = EDITOR_HOST_REFUSED; /* a line this code cannot read */
+            else
+            {
+                /* The note above the line keeps the file() it named before
+                 * (editor_worldfile.h): the provenance, and what a removal
+                 * of the world's file gives the line back. */
+                char note[300] = "";
+                size_t const line_at = (size_t)(found - text);
+                int const noted = line_at > 0 && maped_line_noted(text, line_at);
+                size_t note_length;
+                char of[200];
+
+                snprintf(of, sizeof(of), "%.*s", (int)(close - (stated + 7)), stated + 7);
+                if( !noted )
+                    (void)Editor_WorldFileNote(of, NULL, note, sizeof(note) - 1);
+                if( note[0] )
+                    strcat(note, "\n");
+                note_length = strlen(note);
+                cut_from = (size_t)(stated - text);
+                cut_to = (size_t)(close + 2 - text);
+                out_size = size - (cut_to - cut_from) + want_length + note_length;
+                out = ToriMem_Alloc(ToriMem_Editor(), out_size + 1);
+                assert(out);
+                memcpy(out, text, line_at);
+                memcpy(out + line_at, note, note_length);
+                memcpy(out + line_at + note_length, text + line_at, cut_from - line_at);
+                memcpy(out + cut_from + note_length, want, want_length);
+                memcpy(out + cut_from + note_length + want_length, text + cut_to, size - cut_to);
+                status = Editor_HostLocalWriteFile(&maped->files, rel, out, out_size);
+                if( status == EDITOR_HOST_OK )
+                    saved_path_add(maped, rel);
+                ToriMem_Free(ToriMem_Editor(), out);
+            }
+        }
         else
         {
             size_t const want_length = strlen(want);
@@ -726,8 +875,7 @@ maped_world_map_line(
     else if( !gid_taken )
     {
         /* A square the cache lacks: its own group, numbered as the cache
-         * numbers every map group, (x << 8) | z, in id order -- the line
-         * tools/pack_revconfig_init.py writes for it (MAP_SQUARE). */
+         * numbers every map group, (x << 8) | z, in id order. */
         char line_text[200];
         size_t at = insert_at == (size_t)-1 ? size : insert_at;
         int const n = snprintf(line_text, sizeof(line_text), "%ld = %s file(\"%s/%s\")\n", gid, bare, world, bare);
@@ -752,8 +900,8 @@ maped_world_map_line(
 
 /**
  * Move square `index`, open from the tree's maps/, to the active world's
- * own folder before its first save there (docs/PACK_REVCONFIG.md, "The
- * torirs world"): a world states its squares in maps/<world>/ and its pack
+ * own folder before its first save there (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig"):
+ * a world states its squares in maps/<world>/ and its pack
  * line points the group there, so the tree's maps/<name> -- which every
  * other revision packs -- is never written. Its member files and filepack
  * are copied; both halves are then written whole. OK with nothing to do
@@ -851,29 +999,75 @@ square_move_to_world(
 }
 
 /**
- * Whether saving a document of `kind` keyed `key` would change the CLIENT
- * cache of a labelled revision (pack/osrs243, pack/osrs1: Editor_AllocWorld
- * FROZEN), whose client half is its cache: a map square, an interface, or a
- * record's client section in configs/osrs243/all.<type> (a CFG key with no
- * "@overlay"). Server-only documents -- an overlay, a script, a name table,
- * a spawn file -- are saved on any revision. `label` gets the revision's
- * name when it is refused.
+ * Whether saving a document of `kind` would change the CLIENT
+ * cache of a labelled revision (Editor_AllocWorld FROZEN: a pack revconfig
+ * named ^osrs[0-9]+$, osrs243 and osrs1), whose client half is its cache: a
+ * map square, an interface, or a record (its one block states its client keys
+ * too: save_frozen_server_only lets one through whose client lines do not
+ * move). Server-only documents -- a script, a name table, a spawn file -- are
+ * saved on any revision. `label` gets the revision's name when it is
+ * refused.
  */
 static int
 save_changes_frozen_client(
     const struct ToriRSMapEd* maped,
     enum Editor_DocKind kind,
-    const char* key,
     char* label,
     size_t label_size)
 {
     char world[64];
 
     assert(maped);
-    assert(key);
-    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE || (kind == EDITOR_DOC_CFG && !strchr(key, '@'))) )
+    if( !(kind == EDITOR_DOC_SQUARE || kind == EDITOR_DOC_IFACE || kind == EDITOR_DOC_CFG) )
         return 0;
     return Editor_AllocWorld(maped->content_dir, world, sizeof(world), label, label_size) == EDITOR_ALLOC_WORLD_FROZEN;
+}
+
+/*
+ * A labelled revision's record whose save changes only fields the server
+ * reads: allowed. A record states its server fields in its one block with its
+ * client keys, so a server-field edit there is the revision's server half.
+ * Any client key that differs, or a record the file does not hold yet, would
+ * change the client: refused.
+ */
+static int
+save_frozen_server_only(
+    struct ToriRSMapEd* maped,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* text,
+    size_t length,
+    char* client_key,
+    size_t client_key_size)
+{
+    const char* colon = strchr(key, ':');
+    struct EditorHost_Blob old = { NULL, 0 };
+    struct EditorHost_Blob reg = { NULL, 0 };
+    struct Editor_CfgRegisterField* fields;
+    char reg_key[64];
+    int field_count = 0;
+    int same = 0;
+
+    client_key[0] = '\0';
+    if( kind != EDITOR_DOC_CFG || !colon || !text || (size_t)(colon - key) >= 32 )
+        return 0;
+    if( maped->files.vtable->doc_load(maped->files.user_data, EDITOR_DOC_CFG, key, 0, &old) != EDITOR_HOST_OK )
+        return 0;
+    snprintf(reg_key, sizeof(reg_key), "fields:%.*s.ini", (int)(colon - key), key);
+    fields = ToriMem_Calloc(ToriMem_Editor(), EDITOR_CFG_REGISTER_MAX, sizeof(*fields));
+    assert(fields);
+    if( maped->files.vtable->doc_load(maped->files.user_data, EDITOR_DOC_TEXT, reg_key, 0, &reg) == EDITOR_HOST_OK )
+    {
+        char type[32];
+
+        snprintf(type, sizeof(type), "%.*s", (int)(colon - key), key);
+        field_count = Editor_CfgRegisterParse(type, reg.data, reg.size, fields, EDITOR_CFG_REGISTER_MAX);
+        same = !Editor_CfgClientDiff(fields, field_count, old.data, old.size, text, length, client_key, client_key_size);
+    }
+    ToriMem_Free(ToriMem_Editor(), fields);
+    Editor_HostBlobFree(&reg);
+    Editor_HostBlobFree(&old);
+    return same;
 }
 
 static void
@@ -932,7 +1126,7 @@ handle_square_save(
         char key[EDITOR_DOC_KEY_MAX];
 
         Editor_SquareKey(key, map_x, map_z);
-        if( save_changes_frozen_client(maped, EDITOR_DOC_SQUARE, key, label, sizeof(label)) )
+        if( save_changes_frozen_client(maped, EDITOR_DOC_SQUARE, label, sizeof(label)) )
         {
             save_frozen_log(key, label);
             send_status(session, TORIRSMAPED_REQ_SQUARE_SAVE, EDITOR_HOST_FROZEN);
@@ -1006,34 +1200,6 @@ handle_spawn_save(
             saved_path_add(maped, rel);
     }
     send_status(session, TORIRSMAPED_REQ_SPAWN_SAVE, status);
-}
-
-static void
-bake_progress_line(
-    void* user_data,
-    const char* line)
-{
-    struct ToriRSMapEdSession* session = user_data;
-
-    assert(session);
-    assert(line);
-
-    send_frame(
-        session, TORIRSMAPED_FACT_BAKE_LINE, (const uint8_t*)line, (uint32_t)strlen(line));
-}
-
-static void
-handle_bake(
-    struct ToriRSMapEdSession* session,
-    struct ToriRSMapEd* maped)
-{
-    enum EditorHost_Status status;
-    uint8_t payload[4];
-
-    status = maped->files.vtable->bake(maped->files.user_data, bake_progress_line, session);
-
-    ToriRSMapEd_WriteU32(payload, (uint32_t)status);
-    send_frame(session, TORIRSMAPED_FACT_BAKE_DONE, payload, sizeof(payload));
 }
 
 /* ------------------------------------------------------------------ */
@@ -1401,6 +1567,41 @@ handle_doc_open(
     }
 }
 
+/** REQ_UNSAVED_LIST: every document the authority holds unsaved, so a
+ *  window that joined after the edits counts them (torirs_maped.h). */
+static void
+handle_unsaved_list(
+    struct ToriRSMapEdSession* session,
+    struct ToriRSMapEd* maped,
+    uint32_t length)
+{
+    struct ToriRSMapEdBuf out;
+    struct Editor_DocRef* rows;
+    int count;
+    int const max = 4096;
+
+    if( length != 0 )
+    {
+        session->alive = 0;
+        return;
+    }
+    rows = ToriMem_Alloc(ToriMem_Editor(), sizeof(*rows) * (size_t)max);
+    assert(rows);
+    count = Editor_DocUnsavedList(&maped->doc, rows, max);
+    if( count > max )
+        count = max;
+    memset(&out, 0, sizeof(out));
+    ToriRSMapEd_PutU32(&out, (uint32_t)count);
+    for( int i = 0; i < count; i++ )
+    {
+        ToriRSMapEd_PutU32(&out, (uint32_t)rows[i].kind);
+        ToriRSMapEd_PutString(&out, rows[i].key);
+    }
+    send_buf(session, TORIRSMAPED_FACT_UNSAVED_LIST, &out);
+    ToriRSMapEd_BufFree(&out);
+    ToriMem_Free(ToriMem_Editor(), rows);
+}
+
 static void
 handle_doc_close(
     struct ToriRSMapEdSession* session,
@@ -1478,10 +1679,12 @@ handle_cmd(
         send_status(session, TORIRSMAPED_REQ_CMD, EDITOR_HOST_ABSENT);
         return;
     }
+    /* A cache record's edit on a world needs no table line: the world's id
+     * table restates every name it packs (docs/PACK_REVCONFIG.md, "One id
+     * table per world and type"). */
     if( !Editor_CmdApply(&maped->doc, &command, EDITOR_CMD_FORWARD) )
     {
-        send_status(
-            session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
+        send_status(session, TORIRSMAPED_REQ_CMD, v1 ? EDITOR_HOST_IO_ERROR : EDITOR_HOST_REFUSED);
         return;
     }
     Editor_UndoPush(&maped->undo, &command);
@@ -1553,103 +1756,6 @@ save_doc(
     struct Editor_DocRef* out_ref);
 
 /**
- * Before a cache record's client section is saved on a world (its own copy,
- * configs/<world>/<name>.<type>: Editor_HostDocPath), pin it at the cache's
- * id in the world's table, the document configs:<world>/<type>.names, so the
- * generator except()s it from the revision's line. Through the document,
- * not behind it: an open, dirty table saved after a file write would drop
- * the line. The table is saved here. OK with nothing to do.
- */
-static enum EditorHost_Status
-world_record_pin(
-    struct ToriRSMapEd* maped,
-    const char* key)
-{
-    const char* world = Editor_AllocActiveWorld();
-    const char* colon = strchr(key, ':');
-    const char* name = colon ? colon + 1 : NULL;
-    char rel[256];
-    char table_key[EDITOR_DOC_KEY_MAX];
-    char line[300];
-    size_t size = 0;
-    char* index;
-    long id = -1;
-    struct Editor_TextDoc* table;
-    struct Editor_AllocText current;
-    struct Editor_Cmd commands[8];
-    int count;
-    int n;
-
-    assert(world);
-    assert(colon);
-    {
-        /* The cache's member index, in the tree's records (configs/<rev>/). */
-        char rev[64];
-
-        if( !RSCache_TreeRev(maped->content_dir, rev, sizeof(rev)) )
-            return EDITOR_HOST_REFUSED;
-        snprintf(rel, sizeof(rel), "configs/%s/all.%.*s.compack", rev, (int)(colon - key), key);
-    }
-    index = maped_read_rel(maped, rel, &size);
-    for( size_t at = 0; index && at < size && id < 0; )
-    {
-        const char* row = index + at;
-        const char* newline = memchr(row, '\n', size - at);
-        size_t length = newline ? (size_t)(newline - row) : size - at;
-        const char* eq = memchr(row, '=', length);
-
-        at += length + 1;
-        while( length > 0 && row[length - 1] == '\r' )
-            length--;
-        if( eq && (size_t)(row + length - (eq + 1)) == strlen(name) && memcmp(eq + 1, name, strlen(name)) == 0 )
-            id = strtol(row, NULL, 10);
-    }
-    ToriMem_Free(ToriMem_Editor(), index);
-    if( id < 0 )
-    {
-        TORIRS_LOG("torirsmaped: %s is not a cache record; its world copy is not pinned\n", key);
-        return EDITOR_HOST_OK;
-    }
-    snprintf(table_key, sizeof(table_key), "configs:%s/%.*s.names", world, (int)(colon - key), key);
-    table = authority_text_doc(maped, EDITOR_DOC_TEXT, table_key);
-    if( !table )
-        return EDITOR_HOST_IO_ERROR;
-    n = snprintf(line, sizeof(line), "%ld=%s", id, name);
-    for( size_t at = 0; table->text && at < table->length; )
-    {
-        const char* row = table->text + at;
-        const char* newline = memchr(row, '\n', table->length - at);
-        size_t length = newline ? (size_t)(newline - row) : table->length - at;
-
-        at += length + 1;
-        while( length > 0 && row[length - 1] == '\r' )
-            length--;
-        if( length == (size_t)n && memcmp(row, line, (size_t)n) == 0 )
-            return EDITOR_HOST_OK; /* pinned already */
-    }
-    {
-        char bytes[320];
-        int const lead = table->length > 0 && table->text[table->length - 1] != '\n';
-        int const length = snprintf(bytes, sizeof(bytes), "%s%s\n", lead ? "\n" : "", line);
-
-        current = alloc_text_of(table);
-        count = Editor_AllocEmitAppend(table_key, &current, bytes, (size_t)length, commands, 8);
-        assert(count > 0);
-        for( int i = 0; i < count; i++ )
-            server_command(maped, &commands[i]);
-    }
-    {
-        struct Editor_DocHandle handle = { EDITOR_DOC_TEXT, NULL, NULL, table };
-        struct Editor_DocRef ref;
-        enum EditorHost_Status const status = save_doc(maped, &handle, &ref);
-
-        if( status == EDITOR_HOST_OK )
-            broadcast_saved(maped, &ref, 1);
-        return status;
-    }
-}
-
-/**
  * Write one dirty document through the file layer. Only the changed half of
  * a square is emitted — rewriting an untouched `.jl2` would diff placements
  * the user never edited — except for a square DOC_CREATE made, which writes
@@ -1678,9 +1784,19 @@ save_doc(
             snprintf(key, sizeof(key), "%s", handle->text->key);
         else
             key[0] = '\0';
-        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, key, label, sizeof(label)) )
+        char client_key[EDITOR_CMD_NAME_MAX] = "";
+
+        if( (handle->square || handle->text) && save_changes_frozen_client(maped, handle->kind, label, sizeof(label))
+            && !(handle->text
+                && save_frozen_server_only(maped, handle->kind, key, handle->text->text, handle->text->length,
+                    client_key, sizeof(client_key))) )
         {
-            save_frozen_log(key, label);
+            if( client_key[0] )
+                TORIRS_LOG("torirsmaped: save of %s refused: its client key '%s' differs from %s's cache (only the "
+                           "fields the server reads may change on a labelled revision)\n",
+                    key, client_key, label[0] ? label : "this revision");
+            else
+                save_frozen_log(key, label);
             snprintf(out_ref->key, sizeof(out_ref->key), "%s", key);
             return EDITOR_HOST_FROZEN;
         }
@@ -1757,24 +1873,19 @@ save_doc(
     {
         assert(handle->text);
         snprintf(out_ref->key, sizeof(out_ref->key), "%s", handle->text->key);
-        /* A cache record's world copy: pinned in the world's table first. */
-        if( handle->kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !strchr(handle->text->key, '@')
-            && handle->text->length > 0 )
-        {
-            status = world_record_pin(maped, handle->text->key);
-            if( status != EDITOR_HOST_OK )
-                return status;
-        }
         /* An emptied TEXT document (a detached builder's .interaction) goes
          * away, like an emptied spawn file, and so does an AREAS document
-         * whose last record was removed (the codec takes its header back);
-         * a CFG or IFACE save always names its text. */
+         * whose last record was removed (the codec takes its header back),
+         * and so does an emptied CFG document (a Copy to new undone): the
+         * host takes the record's block out, and a file left with nothing
+         * goes with its list line. An IFACE save always names its text. */
         status = files->doc_save(user,
             handle->kind,
             handle->text->key,
             0,
             (handle->kind == EDITOR_DOC_TEXT || handle->kind == EDITOR_DOC_AREAS
-                || handle->kind == EDITOR_DOC_PALETTES || handle->kind == EDITOR_DOC_SCENES)
+                || handle->kind == EDITOR_DOC_PALETTES || handle->kind == EDITOR_DOC_SCENES
+                || handle->kind == EDITOR_DOC_CFG)
                     && handle->text->length == 0
                 ? NULL
                 : handle->text->text,
@@ -2169,132 +2280,23 @@ save_as_catalog_kind(const char* type)
     return -1;
 }
 
-/** Server overlays one record is read from at most: the record editor's
- *  layers less the cache half (editor_cfg.h). */
-#define SAVE_AS_OVERLAYS_MAX (EDITOR_CFG_RECORD_LAYERS_MAX - 1)
-
-/**
- * The server half of SAVE_AS (editor_alloc.h Editor_AllocCopyOverlayPlan):
- * the commands that give `new_name` an authored overlay of its own holding
- * what the source's server overlays resolve to. A loc, npc or obj only (a
- * floor has no server half). The overlays are the ones the catalog says
- * state the source; each block is read from the AUTHORITY's document, so an
- * unsaved edit of the source is copied as it stands.
- *
- * Returns the command count with `*out_commands` owned by the caller (NULL
- * when 0). -1 while the catalog is still being built: nobody can say yet
- * which overlays state the source, and the caller refuses the copy. 0 when
- * the source states no server field, and -- said in the log, never silently
- * -- when the copy's overlay key does not fit: the copy is made without its
- * server half, as every copy was before 2026-11-11.
- */
-static int
-save_as_overlay_plan(
-    struct ToriRSMapEd* maped,
-    const char* type,
-    const char* name,
-    const char* new_name,
-    const char* world,
-    struct Editor_Cmd** out_commands)
-{
-    char (*overlays)[TORIRSMAPED_CATALOG_OVERLAY_MAX];
-    struct Editor_AllocOverlayLayer layers[SAVE_AS_OVERLAYS_MAX];
-    struct Editor_Cmd* commands;
-    int const kind = save_as_catalog_kind(type);
-    int overlay_count;
-    int layer_count = 0;
-    int capacity;
-    int count;
-
-    *out_commands = NULL;
-    if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0 )
-        return 0;
-    if( !maped->catalog || kind < 0 )
-        return 0;
-    overlays = ToriMem_Calloc(ToriMem_Editor(), SAVE_AS_OVERLAYS_MAX, sizeof(*overlays));
-    assert(overlays);
-    overlay_count =
-        ToriRSMapEdCatalog_RecordOverlays(maped->catalog, (uint32_t)kind, name, overlays, SAVE_AS_OVERLAYS_MAX);
-    if( overlay_count < 0 )
-    {
-        /* Which overlays state the source is the index's answer: without
-         * it the copy would be a monster that fights like nothing. */
-        ToriMem_Free(ToriMem_Editor(), overlays);
-        return -1;
-    }
-    for( int i = 0; i < overlay_count; i++ )
-    {
-        char key[EDITOR_DOC_KEY_MAX];
-        struct Editor_TextDoc* doc;
-
-        if( !Editor_CfgOverlayKey(key, type, name, overlays[i]) )
-            continue;
-        doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
-        if( !doc || doc->length == 0 )
-            continue;
-        layers[layer_count].overlay = overlays[i];
-        layers[layer_count].text = doc->text;
-        layers[layer_count].length = doc->length;
-        layer_count++;
-    }
-    if( layer_count == 0 )
-    {
-        ToriMem_Free(ToriMem_Editor(), overlays);
-        return 0;
-    }
-    /* The copy's overlay document, open in the authority before a command
-     * names it (a command to a document nobody opened is dropped), and
-     * empty: a file left there by an earlier record of this name is not
-     * written over. */
-    {
-        char path[EDITOR_DOC_KEY_MAX];
-        char key[EDITOR_DOC_KEY_MAX];
-        struct Editor_TextDoc* doc = NULL;
-
-        if( Editor_AllocCopyOverlayPath(type, new_name, world, path, sizeof(path))
-            && Editor_CfgOverlayKey(key, type, new_name, path) )
-            doc = authority_text_doc(maped, EDITOR_DOC_CFG, key);
-        if( !doc || doc->length > 0 )
-        {
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its overlay server/scripts/%s %s, so the copy has "
-                          "the cache block only\n", type, name, new_name, path,
-                doc ? "already holds a block of that name" : "cannot be opened (a name over 34 bytes?)");
-            ToriMem_Free(ToriMem_Editor(), overlays);
-            return 0;
-        }
-    }
-    capacity = Editor_AllocCopyOverlayBound(layers, layer_count);
-    commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
-    assert(commands);
-    count = Editor_AllocCopyOverlayPlan(type, name, new_name, world, layers, layer_count, commands, capacity);
-    ToriMem_Free(ToriMem_Editor(), overlays);
-    if( count <= 0 )
-    {
-        if( count < 0 )
-            TORIRS_REPORT("torirsmaped: SAVE_AS %s:%s -> %s: its server overlay could not be planned (a name "
-                          "over 34 bytes?), so the copy has the cache block only\n", type, name, new_name);
-        ToriMem_Free(ToriMem_Editor(), commands);
-        return 0;
-    }
-    *out_commands = commands;
-    return count;
-}
-
 /**
  * SAVE_AS(CFG, "<type>:<name>", "<type>:<new name>"): copy a loc, npc, obj,
  * underlay or overlay definition to a new name with a fresh id (design #save
  * "Save as new").
  *
  * The copy is a cache record with model data, so a client must hold it: it
- * is a PINNED line of pack/<rev>/<type>.names, `id=name` at the namespace's next
+ * is a PINNED line of pack/<rev>/<type>.pack, `id=name` at the namespace's next
  * pinned id (editor_alloc.h), numbered over the tree's name tables and
  * member indexes with the table and the member index read from their OPEN
  * documents when they are open — a copy not saved yet holds its id, one an
  * undo took back does not. The copy goes out as ordinary FACT_CMDs in one
  * undo step: the table line, the CFG_BLOCK add and every field of the
- * source -- and, for a loc, npc or obj,
- * the source's SERVER fields into the copy's own authored overlay
- * (save_as_overlay_plan), so a copied monster fights as its source does.
+ * source. The source's one block states the record whole (client and server
+ * fields), so the copy is one whole record under "<type>:<new name>": its
+ * save makes the world's new record file (editor_worldfile.h RECORD) and adds
+ * its list line, and a copied monster fights as its source does. Undone, its
+ * document is empty and a save leaves neither the file nor the line.
  */
 static void
 handle_save_as(
@@ -2315,22 +2317,16 @@ handle_save_as(
     struct Editor_TextDoc* source;
     struct Editor_TextDoc* target;
     struct Editor_TextDoc* table;
-    struct Editor_TextDoc* index = NULL;
-    struct Editor_TextDoc* world_table = NULL;
-    struct Editor_DocHandle handle;
     struct Editor_AllocNs state;
     struct Editor_AllocCopyRequest request;
     char world[64];
     char world_label[64];
     enum Editor_AllocWorldKind world_kind;
     struct Editor_AllocText table_text;
-    struct Editor_AllocText index_text;
     struct Editor_AllocResult result;
     struct Editor_Cmd* commands;
-    struct Editor_Cmd* overlay_commands = NULL;
     enum Editor_AllocStatus status;
     int capacity;
-    int overlay_count;
     int was_in_stroke;
 
     ToriRSMapEd_ReaderInit(&reader, body, length);
@@ -2342,8 +2338,8 @@ handle_save_as(
         session->alive = 0;
         return;
     }
-    /* An overlay block ("npc:x@<overlay>") is not a definition to copy. */
-    if( kind != EDITOR_DOC_CFG || Editor_CfgKeyOverlay(key) || Editor_CfgKeyOverlay(new_key) )
+    if( kind != EDITOR_DOC_CFG || !Editor_DocKeyValid(EDITOR_DOC_CFG, key)
+        || !Editor_DocKeyValid(EDITOR_DOC_CFG, new_key) )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_UNSUPPORTED);
         return;
@@ -2357,8 +2353,8 @@ handle_save_as(
     }
     /* The types whose records are a block of fields and an id a name table
      * pins. The floors are two of them (the Palette's New underlay / New
-     * overlay): their ids are pinned in pack/<rev>/<type>.names too -- a world's
-     * underlays are in its configs/<world>/underlay.names the same way -- and a
+     * overlay): their ids are pinned in pack/<rev>/<type>.pack too -- a world's
+     * underlays are in its pack/<world>/underlay.pack the same way -- and a
      * map states one as the id + 1. */
     if( strcmp(type, "loc") != 0 && strcmp(type, "npc") != 0 && strcmp(type, "obj") != 0
         && strcmp(type, "underlay") != 0 && strcmp(type, "overlay") != 0 )
@@ -2395,46 +2391,22 @@ handle_save_as(
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
         return;
     }
-    if( world_kind == EDITOR_ALLOC_WORLD_OWN )
+    /* The world's id table: the copy's line is appended to it. */
+    Editor_AllocLearnTreeRev(maped->content_dir);
+    if( !Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key)) )
     {
-        /* The world's own record file and its name table, open in the
-         * authority before a command names them (and the record file empty). */
-        char world_key[EDITOR_DOC_KEY_MAX];
-
-        Editor_AllocRecordKey(type, new_name, world, world_key, sizeof(world_key));
-        target = authority_text_doc(maped, EDITOR_DOC_CFG, world_key);
-        if( !target || target->length > 0 )
-        {
-            TORIRS_LOG("torirsmaped: SAVE_AS refused — %s already exists\n", world_key);
-            send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
-            return;
-        }
-        snprintf(doc_key, sizeof(doc_key), "configs:%s/%s.names", world, type);
-        world_table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
-        if( !world_table )
-        {
-            send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
-            return;
-        }
+        send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_REFUSED);
+        return;
     }
-    Editor_AllocDocKey(type, "names", doc_key, sizeof(doc_key));
     table = authority_text_doc(maped, EDITOR_DOC_TEXT, doc_key);
     if( !table )
     {
         send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_IO_ERROR);
         return;
     }
-    /* The member index is read from disk unless someone has it open. */
-    Editor_AllocDocKey(type, "index", doc_key, sizeof(doc_key));
-    if( Editor_DocFind(&maped->doc, EDITOR_DOC_TEXT, doc_key, &handle) && handle.text
-        && handle.text->loaded )
-        index = handle.text;
 
     table_text = alloc_text_of(table);
-    if( index )
-        index_text = alloc_text_of(index);
-    if( !Editor_AllocNsLoadWith(
-            &state, maped->content_dir, type, index ? &index_text : NULL, &table_text) )
+    if( !Editor_AllocNsLoadWith(&state, maped->content_dir, type, NULL, &table_text) )
     {
         TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: %s\n", key, new_key, state.error);
         Editor_AllocNsFree(&state);
@@ -2450,11 +2422,6 @@ handle_save_as(
     request.new_name = new_name;
     request.target = EDITOR_ALLOC_CLIENT;
     request.names_file = table_text;
-    if( world_kind == EDITOR_ALLOC_WORLD_OWN )
-    {
-        request.world = world;
-        request.world_names_file = alloc_text_of(world_table);
-    }
     capacity = Editor_AllocCopyCommandBound(&request);
     commands = ToriMem_Alloc(ToriMem_Editor(), sizeof(*commands) * (size_t)capacity);
     assert(commands);
@@ -2470,33 +2437,15 @@ handle_save_as(
         return;
     }
 
-    /* The server half (a loc / npc / obj): what the source's overlays say,
-     * into the copy's own. Planned before anything applies, so the step is
-     * whole or absent. */
-    overlay_count = save_as_overlay_plan(maped, type, name, result.name,
-        world_kind == EDITOR_ALLOC_WORLD_OWN ? world : NULL, &overlay_commands);
-    if( overlay_count < 0 )
-    {
-        /* Refused whole, not made without its server half (until
-         * 2026-11-11 a copy in a fresh lane's first two minutes was). */
-        TORIRS_LOG("torirsmaped: SAVE_AS %s -> %s refused: the catalog index is still being built\n", key, new_key);
-        ToriMem_Free(ToriMem_Editor(), commands);
-        send_status(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_BUSY);
-        return;
-    }
-
     /* One undo step, whatever stroke a client has open. */
     was_in_stroke = maped->undo.in_stroke;
     Editor_UndoStrokeBegin(&maped->undo);
     for( int i = 0; i < result.command_count; i++ )
         server_command(maped, &commands[i]);
-    for( int i = 0; i < overlay_count; i++ )
-        server_command(maped, &overlay_commands[i]);
     Editor_UndoStrokeEnd(&maped->undo);
     if( was_in_stroke )
         Editor_UndoStrokeBegin(&maped->undo);
     ToriMem_Free(ToriMem_Editor(), commands);
-    ToriMem_Free(ToriMem_Editor(), overlay_commands);
 
     /* No file holds the copy until a save: the catalog lists it from the
      * authority's document meanwhile (ToriRSMapEdCatalog_PendingSync, before
@@ -2507,8 +2456,8 @@ handle_save_as(
             ToriRSMapEdCatalog_PendingAdd(maped->catalog, (uint32_t)kind, (int)result.id, result.name);
     }
 
-    TORIRS_LOG("torirsmaped: copied %s to %s:%s, id %d (%d commands, %d of them its server overlay)\n", key,
-        type, result.name, (int)result.id, result.command_count + overlay_count, overlay_count);
+    TORIRS_LOG("torirsmaped: copied %s to %s:%s, id %d (%d commands, one whole record)\n", key, type, result.name,
+        (int)result.id, result.command_count);
     send_status_extra(session, TORIRSMAPED_REQ_SAVE_AS, EDITOR_HOST_OK, (uint32_t)result.id);
 }
 
@@ -2534,6 +2483,21 @@ handle_catalog(
     (void)ToriRSMapEdCatalog_PendingSync(catalog, &maped->doc);
     if( type == TORIRSMAPED_REQ_CATALOG_QUERY )
     {
+        /* u32 kind, string filter, u32 flags: a TORIRSMAPED_CATALOG_WATCH
+         * asker hears FACT_CATALOG_CHANGED from now on. */
+        if( length >= 8 )
+        {
+            uint32_t const filter = (uint32_t)body[4] | ((uint32_t)body[5] << 8) | ((uint32_t)body[6] << 16)
+                                    | ((uint32_t)body[7] << 24);
+            if( filter <= length - 8 && length - 8 - filter >= 4 )
+            {
+                const uint8_t* f = body + 8 + filter;
+                uint32_t const flags =
+                    (uint32_t)f[0] | ((uint32_t)f[1] << 8) | ((uint32_t)f[2] << 16) | ((uint32_t)f[3] << 24);
+                if( flags & TORIRSMAPED_CATALOG_WATCH )
+                    session->catalog_changed = 1;
+            }
+        }
         ok = ToriRSMapEdCatalog_HandleQuery(catalog, body, length, &out);
         fact = TORIRSMAPED_FACT_CATALOG_PAGE;
     }
@@ -2619,6 +2583,9 @@ catalog_saved(struct ToriRSMapEd* maped)
     assert(catalog);
     if( maped->saved_path_count == 0 )
         return;
+    /* A saved script or script.packsources changes what the links find. */
+    maped->links_stale = 1;
+    maped->links_stale_serial++;
     if( ToriRSMapEdCatalog_Built(catalog) )
     {
         uint32_t const maps = ToriRSMapEdCatalog_MapsRevision(catalog);
@@ -2630,32 +2597,78 @@ catalog_saved(struct ToriRSMapEd* maped)
     saved_paths_clear(maped);
 }
 
-/** The lane change counts' cache (torirs_maped_lanes_wire.c) holds until a
- *  request that can write a tree arrives: note it before it runs. A read
- *  (ACCOUNTS_LIST, which the Accounts panel and the spawn preview ask every
- *  few seconds; a VIEW, the quest or inventory lists) is not one: counting
- *  those expired the cache before every one of the chip's asks. */
-static void
-note_lane_writes(
-    struct ToriRSMapEd* maped,
-    uint32_t type)
+/*
+ * TORIRSMAPED_TEST_DELAY=<REQUEST>:<ms>[,<REQUEST>:<ms>...]: sleep that long
+ * before answering each such request (a name -- SAVE_ALL, SAVE, CATALOG_QUERY,
+ * DOC_OPEN, SQUARE_OPEN, CMD, UNDO, CATALOG_RECORD -- a frame number, or * for
+ * every request). A
+ * test hook: it proves the editor window keeps drawing while its server is
+ * slow (editor_host.h, "requests that do not wait"). In an embedded server
+ * the sleep is the window's own, as every embedded request's work is.
+ */
+static int
+test_delay_ms(uint32_t type)
 {
-    if( type == TORIRSMAPED_REQ_SQUARE_SAVE || type == TORIRSMAPED_REQ_SPAWN_SAVE || type == TORIRSMAPED_REQ_BAKE
-        || type == TORIRSMAPED_REQ_SAVE_ALL || type == TORIRSMAPED_REQ_SAVE || type == TORIRSMAPED_REQ_SAVE_AS
-        || type == TORIRSMAPED_REQ_DOC_CREATE || type == TORIRSMAPED_REQ_BUILD || type == TORIRSMAPED_REQ_RUN
-        || type == TORIRSMAPED_REQ_ACCOUNT_CREATE || type == TORIRSMAPED_REQ_ACCOUNT_DELETE
-        || type == TORIRSMAPED_REQ_ACCOUNT_DUPLICATE || type == TORIRSMAPED_REQ_ACCOUNT_USE
-        || type == TORIRSMAPED_REQ_ACCOUNT_SET || type == TORIRSMAPED_REQ_ACCOUNT_PLACE
-        || type == TORIRSMAPED_REQ_LOADOUT_SAVE || type == TORIRSMAPED_REQ_LOADOUT_DELETE )
+    static const struct
     {
-        maped->lane_writes_own++;
-        if( getenv("TORIRSMAPED_LANES_DEBUG") )
-            fprintf(stderr, "torirsmaped: lanes: request %u counts as a write of this lane (writes_own %u)\n", type,
-                maped->lane_writes_own);
+        const char* name;
+        uint32_t type;
+    } names[] = {
+        { "SAVE_ALL", TORIRSMAPED_REQ_SAVE_ALL },
+        { "SAVE", TORIRSMAPED_REQ_SAVE },
+        { "CATALOG_QUERY", TORIRSMAPED_REQ_CATALOG_QUERY },
+        { "CATALOG_RECORD", TORIRSMAPED_REQ_CATALOG_RECORD },
+        { "DOC_OPEN", TORIRSMAPED_REQ_DOC_OPEN },
+        { "SQUARE_OPEN", TORIRSMAPED_REQ_SQUARE_OPEN },
+        { "CMD", TORIRSMAPED_REQ_CMD },
+        { "UNDO", TORIRSMAPED_REQ_UNDO },
+    };
+    const char* spec = getenv("TORIRSMAPED_TEST_DELAY");
+    const char* at;
+
+    if( !spec || !spec[0] )
+        return 0;
+    for( at = spec; *at; )
+    {
+        const char* colon = strchr(at, ':');
+        const char* comma;
+        size_t name_length;
+        uint32_t named = 0;
+
+        if( !colon )
+            return 0;
+        name_length = (size_t)(colon - at);
+        /* "*": every request (the window's never-waits check). */
+        if( at[0] == '*' && name_length == 1 )
+            named = type;
+        else if( at[0] >= '0' && at[0] <= '9' )
+            named = (uint32_t)atoi(at);
+        else
+            for( size_t i = 0; i < sizeof(names) / sizeof(names[0]); i++ )
+                if( strlen(names[i].name) == name_length && strncmp(names[i].name, at, name_length) == 0 )
+                    named = names[i].type;
+        if( named == type )
+            return atoi(colon + 1);
+        comma = strchr(colon, ',');
+        if( !comma )
+            return 0;
+        at = comma + 1;
     }
-    else if( type == TORIRSMAPED_REQ_LANE_PUBLISH || type == TORIRSMAPED_REQ_LANE_DISCARD
-             || type == TORIRSMAPED_REQ_LANE_CREATE )
-        maped->lane_writes_all++;
+    return 0;
+}
+
+static void
+test_delay(uint32_t type)
+{
+    int const ms = test_delay_ms(type);
+    struct timespec ts;
+
+    if( ms <= 0 )
+        return;
+    fprintf(stderr, "torirsmaped: TORIRSMAPED_TEST_DELAY: request %u answered %d ms late\n", type, ms);
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (long)(ms % 1000) * 1000000L;
+    nanosleep(&ts, NULL);
 }
 
 static void
@@ -2671,8 +2684,8 @@ handle_frame(
     assert(session);
     assert(maped);
     assert(maped->open);
+    test_delay(type);
 
-    note_lane_writes(maped, type);
     switch( type )
     {
     case TORIRSMAPED_REQ_HELLO:
@@ -2721,7 +2734,7 @@ handle_frame(
                 TORIRSMAPED_FACT_HELLO,
                 payload,
                 session->version >= TORIRSMAPED_PROTO_VERSION ? 16 : 12);
-        /* The lane's state follows the greeting (torirs_maped_live.h
+        /* The live state follows the greeting (torirs_maped_live.h
          * ToriRSMapEd_LiveWelcome): the host keeps the facts for the panels
          * that take them once they exist. */
         ToriRSMapEd_LiveWelcome(maped, session);
@@ -2740,9 +2753,6 @@ handle_frame(
     case TORIRSMAPED_REQ_SPAWN_SAVE:
         handle_spawn_save(session, maped, body, length);
         catalog_saved(maped);
-        return;
-    case TORIRSMAPED_REQ_BAKE:
-        handle_bake(session, maped);
         return;
     case TORIRSMAPED_REQ_SQUARE_OPEN:
         handle_square_open(session, maped, body, length);
@@ -2926,12 +2936,30 @@ handle_frame(
         handle_run(session, maped, length);
         return;
     }
+    /* The Submit queue and Restart world (torirs_maped_submit.c). */
+    if( v2
+        && (type == TORIRSMAPED_REQ_SUBMIT || type == TORIRSMAPED_REQ_SUBMIT_CANCEL
+            || type == TORIRSMAPED_REQ_LIVE_RESTART || type == TORIRSMAPED_REQ_LIVE_DEBUG) )
+    {
+        handle_submit(session, maped, type, body, length);
+        return;
+    }
     if( v2
         && (type == TORIRSMAPED_REQ_LIVE_ATTACH || type == TORIRSMAPED_REQ_LIVE_DETACH
             || type == TORIRSMAPED_REQ_LIVE_CHEAT || type == TORIRSMAPED_REQ_LIVE_SUBSCRIBE
             || type == TORIRSMAPED_REQ_LIVE_PLAY) )
     {
         handle_live(session, maped, type, body, length);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_CATALOG_REVALIDATE )
+    {
+        handle_catalog_revalidate(session, maped);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_UNSAVED_LIST )
+    {
+        handle_unsaved_list(session, maped, length);
         return;
     }
     if( v2
@@ -2946,9 +2974,41 @@ handle_frame(
         handle_accounts(session, maped, type, body, length);
         return;
     }
-    if( v2 && type >= TORIRSMAPED_REQ_LANES_RANGE_FIRST && type <= TORIRSMAPED_REQ_LANES_RANGE_LAST )
+    if( v2 && type == TORIRSMAPED_REQ_WORLD )
     {
-        handle_lanes(session, maped, type, body, length);
+        handle_world(session, maped);
+        return;
+    }
+    /* File > Open revconfig's list (torirs_maped_session_wire.c). */
+    if( v2 && type == TORIRSMAPED_REQ_REVCONFIG_LIST )
+    {
+        handle_revconfig_list(session, maped, length);
+        return;
+    }
+    /* New, New from, Open revconfig's states, Changes, Discard
+     * (torirs_maped_revconfig.c). */
+    if( v2 && handle_revconfig_manage(session, maped, type, body, length) )
+        return;
+    if( v2 && type == TORIRSMAPED_REQ_LINKS )
+    {
+        handle_links(session, maped, body, length);
+        return;
+    }
+    /* The content tree, read only, for a window without one of its own
+     * (torirs_maped_files.h). */
+    if( v2 && type == TORIRSMAPED_REQ_FILE_LIST )
+    {
+        handle_file_list(session, maped, body, length);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_FILE_READ )
+    {
+        handle_file_read(session, maped, body, length);
+        return;
+    }
+    if( v2 && type == TORIRSMAPED_REQ_IMPORT )
+    {
+        handle_import(session, maped, body, length);
         return;
     }
 
@@ -3094,15 +3154,50 @@ ToriRSMapEd_SessionPump(struct ToriRSMapEdSession* session)
 #include "torirs_maped_build.c"
 #include "torirs_maped_live.c"
 
-/* Accounts: the lane's player saves (torirs_maped_accounts.h, BUILD NOTE).
+/* Accounts: the session's player saves (torirs_maped_accounts.h, BUILD NOTE).
  * After the live half: it reads the jobs' player list and sends cheats. */
 /* Its pure pieces first: the save codec and the tables (torirs_maped_acctsave.h),
  * also linked alone by io_server. */
 #include "torirs_maped_acctsave.c"
 #include "torirs_maped_accounts.c"
 
-/* Editor lanes (torirs_maped_lanes.h): the module (registry, mirror, changes,
- * publish, discard; also compiled alone by lanes_test), then its wire
- * handlers, which use this unit's session helpers and save path. */
-#include "torirs_maped_lanes.c"
-#include "torirs_maped_lanes_wire.c"
+/* Editor sessions (torirs_maped_session.h): the session folder, its ports and
+ * state files (also compiled alone by session_test), then the server's half,
+ * which boots the session's game server through the live half above. */
+#include "torirs_maped_session.c"
+#include "torirs_maped_session_wire.c"
+
+/* Revconfig management (torirs_maped_revconfig.h): New, New from, Open
+ * revconfig's states, Changes. After the session's half, whose helpers it
+ * reads; its codec is linked by the client too (maped/revconfig.mk). */
+#include "torirs_maped_revconfig_codec.c"
+#include "torirs_maped_revconfig.c"
+
+/* Editor links (torirs_maped_links.h): the lookups (also compiled alone by
+ * links_test), then REQ_WORLD and REQ_LINKS, which use this unit's session
+ * helpers. The client reaches them only over the wire. */
+#include "torirs_maped_links.c"
+#include "torirs_maped_links_wire.c"
+/* The development store's codec (src/devstore/devstore.c, libc only): the
+ * build service's texts, deltas, verdicts, the session's generation folders.
+ * Compiled in here so every link of the editor server -- the binary, the
+ * client's embedded one, each test's own list -- has it once; a client with
+ * the embedded game server has it from the server core. */
+#if !defined(TORIRS_EMBED_SERVER)
+#include "devstore/devstore.c"
+#endif
+
+/* The changed set (also compiled alone by its test), then the watcher that
+ * feeds it. */
+#include "torirs_maped_watch_set.c"
+#include "torirs_maped_watch.c"
+#include "torirs_maped_files.c"
+#include "torirs_maped_files_wire.c"
+
+/* Import a chunk (torirs_maped_import.h): the planner and the world reader
+ * (also compiled alone by the import unit test), the codec (both directions
+ * of REQ_IMPORT / FACT_IMPORT, which the client calls through this unit), then
+ * the handler, which uses this unit's session helpers and edit path. */
+#include "torirs_maped_import.c"
+#include "torirs_maped_import_codec.c"
+#include "torirs_maped_import_wire.c"

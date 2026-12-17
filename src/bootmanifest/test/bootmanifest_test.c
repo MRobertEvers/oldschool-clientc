@@ -733,7 +733,7 @@ test_chrome_scale(void)
     CHECK(bm.chrome_scale == 6);
     BootManifest_ApplyToConfig(&bm, &cfg);
     CHECK(cfg.chrome_scale == 6);
-    CHECK(BootManifest_LoadFile(&bm, "../manifests/manifest_osrs242_mapeditor.ini") == 0);
+    CHECK(BootManifest_LoadFile(&bm, "../manifests/manifest_torirs_mapeditor.ini") == 0);
     CHECK(bm.chrome_scale == -1);
     BootManifest_ConfigRelease(&cfg);
 }

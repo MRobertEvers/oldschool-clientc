@@ -9,10 +9,10 @@
   why= name: varp_inferno_perm_noprotect_transmit; bind: basevar of varbit varbit_inferno_safespot1_health, basevar of varbit varbit_inferno_safespot2_health, basevar of varbit varbit_inferno_safespot3_health
 
 [1574] varp_inferno_temp_protect_transmit    (configs/osrs243/all.varp:3166)
-  why= name: varp_inferno_temp_protect_transmit; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.varp:16; bind: basevar of varbit varbit_inferno_prisonroof_hidden
+  why= name: varp_inferno_temp_protect_transmit; ref: scripts/minigames/minigame_inferno/osrs243/inferno.varp:16; bind: basevar of varbit varbit_inferno_prisonroof_hidden
 
 [1575] varp_inferno_temp_noprotect_transmit    (configs/osrs243/all.varp:3168)
-  why= name: varp_inferno_temp_noprotect_transmit; ref: server/scripts/osrs243/minigames/minigame_inferno/configs/inferno.varp:8; bind: basevar of varbit varbit_inferno_zuk_hp, basevar of varbit varbit_inferno_zuk_base_hp, basevar of varbit varbit_player_in_inferno
+  why= name: varp_inferno_temp_noprotect_transmit; ref: scripts/minigames/minigame_inferno/osrs243/inferno.varp:8; bind: basevar of varbit varbit_inferno_zuk_hp, basevar of varbit varbit_inferno_zuk_base_hp, basevar of varbit varbit_player_in_inferno
 
 [1585] varp_total_zuk_kills    (configs/osrs243/all.varp:3188)
   why= name: varp_total_zuk_kills; bind: multivarp of npc inferno_master
@@ -35,43 +35,43 @@
   endbit=4
 
 [5646] varbit_inferno_sacrificed_firecape    (configs/osrs243/all.varbit:28233)
-  why= name: varbit_inferno_sacrificed_firecape; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:221 (+8); bind: multivarbit of loc inferno_entrance
+  why= name: varbit_inferno_sacrificed_firecape; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:221 (+8); bind: multivarbit of loc inferno_entrance
   basevar=varp_inferno_perm_protect_transmit
   startbit=0
   endbit=1
 
 [5652] varbit_inferno_prisonroof_hidden    (configs/osrs243/all.varbit:28263)
-  why= name: varbit_inferno_prisonroof_hidden; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:104 (+9); bind: multivarbit of loc inferno_collapsing_prison_roof
+  why= name: varbit_inferno_prisonroof_hidden; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:104 (+9); bind: multivarbit of loc inferno_collapsing_prison_roof
   basevar=varp_inferno_temp_protect_transmit
   startbit=0
   endbit=0
 
 [5653] varbit_inferno_zuk_hp    (configs/osrs243/all.varbit:28268)
-  why= name: varbit_inferno_zuk_hp; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:102 (+3)
+  why= name: varbit_inferno_zuk_hp; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:102 (+3)
   basevar=varp_inferno_temp_noprotect_transmit
   startbit=0
   endbit=10
 
 [5654] varbit_inferno_zuk_base_hp    (configs/osrs243/all.varbit:28273)
-  why= name: varbit_inferno_zuk_base_hp; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:103 (+1)
+  why= name: varbit_inferno_zuk_base_hp; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:103 (+1)
   basevar=varp_inferno_temp_noprotect_transmit
   startbit=11
   endbit=21
 
 [5655] varbit_inferno_safespot1_health    (configs/osrs243/all.varbit:28278)
-  why= name: varbit_inferno_safespot1_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:7 (+1); bind: multivarbit of loc inferno_safespot1
+  why= name: varbit_inferno_safespot1_health; ref: scripts/minigames/minigame_inferno/osrs243/inferno_pillars.rs2:7 (+1); bind: multivarbit of loc inferno_safespot1
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=0
   endbit=7
 
 [5656] varbit_inferno_safespot2_health    (configs/osrs243/all.varbit:28283)
-  why= name: varbit_inferno_safespot2_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:12 (+1); bind: multivarbit of loc inferno_safespot2
+  why= name: varbit_inferno_safespot2_health; ref: scripts/minigames/minigame_inferno/osrs243/inferno_pillars.rs2:12 (+1); bind: multivarbit of loc inferno_safespot2
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=8
   endbit=15
 
 [5657] varbit_inferno_safespot3_health    (configs/osrs243/all.varbit:28288)
-  why= name: varbit_inferno_safespot3_health; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno_pillars.rs2:16 (+1); bind: multivarbit of loc inferno_safespot3
+  why= name: varbit_inferno_safespot3_health; ref: scripts/minigames/minigame_inferno/osrs243/inferno_pillars.rs2:16 (+1); bind: multivarbit of loc inferno_safespot3
   basevar=varp_inferno_perm_noprotect_transmit
   startbit=16
   endbit=23

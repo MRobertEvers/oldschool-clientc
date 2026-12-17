@@ -10,6 +10,7 @@
  * writes lands there.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "rscache_nameids.h"
 #include "editor/editor_areas.h"
@@ -22,6 +23,7 @@
 #include "editor/builder/builder_ssc.h"
 #include "editor/editor_host.h"
 #include "editor/editor_panel.h"
+#include "editor/editor_pointer.h"
 #include "editor/editor_ui.h"
 #include "editor/editor_view.h"
 #include "editor/live/live_client.h"
@@ -1097,53 +1099,45 @@ write_catalog_fixture(const char* root)
 
     snprintf(path, sizeof(path), "%s/pack", root);
     mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/configs/t", root);
-    mkdir(path, 0755);
-    write_text(root, "configs/t/all.loc",
+    {
+        static const char* const k_dirs[] = { "scripts", "scripts/general", "scripts/general/t", "scripts/npc",
+            "scripts/npc/t", "scripts/quest_fixture", "scripts/quest_fixture/t", "scripts/areas",
+            "scripts/areas/area_test", "scripts/areas/area_test/t" };
+        for( size_t i = 0; i < sizeof(k_dirs) / sizeof(k_dirs[0]); i++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", root, k_dirs[i]);
+            mkdir(path, 0755);
+        }
+    }
+    write_text(root, "scripts/general/t/all.loc",
         "// test locs\n\n[test_crate]\nname=Crate\nmodels=15402\nop1=Search\n\n[test_door]\nname=Door\nop1=Open\n");
-    write_text(root, "configs/t/all.loc.compack", "0=test_crate\n1=test_door\n");
-    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\nop1=Talk-to\n");
-    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
-    snprintf(path, sizeof(path), "%s/server", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/quest_fixture", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/quest_fixture/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
-    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    /* test_guard: one block, in the one listed file that states it
+     * (edp_record_file). */
+    write_text(root, "scripts/areas/area_test/t/all.npc",
+        "// test npcs\n\n[test_guard]\nname=Guard\nop1=Talk-to\nwanderrange=2\nmaxrange=12\nrespawnrate=30 // "
+        "wiki\nparam=death_drop,bones\nparam=huntrange,4\n\n// trailing note\n");
+    write_text(root, "scripts/quest_fixture/t/fixture.spawn", "==== NPC ====\nfixture_quest_guard 3250 3250 0\n");
+    write_text(root, "scripts/general/t/all.obj", "[test_knife]\nname=Knife\n");
+    /* Its tables: pack/t/; its one world, t. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     snprintf(path, sizeof(path), "%s/pack/t", root);
     mkdir(path, 0755);
-    write_text(root, "pack/t/loc.names", "// our loc names\n");
+    /* The spawn files the tree's revision builds: its list names them. */
+    write_text(root, "pack/t/spawn.packsources", "// t\nscripts/quest_fixture/t/fixture.spawn\n");
+    /* The scripts it compiles: its script list names them. */
+    write_text(root, "pack/t/script.packsources", "// t\nscripts/areas/area_test/t/test.rs2\n");
+    /* The world's id tables (pack/t/<type>.pack): every record's id. */
+    write_text(root, "pack/t/loc.pack", "// our loc ids\n0=test_crate\n1=test_door\n");
+    write_text(root, "pack/t/npc.pack", "0=test_guard\n");
+    write_text(root, "pack/t/obj.pack", "0=test_knife\n");
 
-    /* test_guard's server half: a generated layer and an authored overlay
-     * over it (the merge order the Record panel resolves). */
-    snprintf(path, sizeof(path), "%s/server/scripts/_explicit", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test", root);
-    mkdir(path, 0755);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test/configs", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/_explicit/configs/server_fields.generated.npc",
-        "// generated\n\n[test_guard]\nwanderrange=9\nmaxrange=12\nrespawnrate=30 // "
-        "wiki\nparam=death_drop,bones\n\n// trailing note\n");
-    write_text(root, "server/scripts/areas/test/configs/test.npc",
-        "// authored\n[test_guard]\nwanderrange=2\nparam=huntrange,4\n");
     /* Two triggers the catalog indexes (the Record panel's Scripts rows, the
      * Script panel). */
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/test/scripts", root);
-    mkdir(path, 0755);
-    write_text(root, "server/scripts/areas/test/scripts/test.rs2",
+    write_text(root, "scripts/areas/area_test/t/test.rs2",
         "// test triggers\n[oploc1,test_crate]\nmes(\"A crate.\");\n\n[opnpc1,test_guard]\nmes(\"Halt.\");\n");
     write_field_register(root);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
 }
 
 /** The model over the embedded server: a query per change, none per frame. */
@@ -1434,8 +1428,8 @@ test_catalog_panel(void)
     CHECK(g_cat_ui.tools.pick_id == 0 && cat_console_has("must be [a-z0-9_]"), "catalog: a bad new name is refused here");
     ToriRSChrome_SetText(&g_cat_chrome, new_name, "test_crate_copy");
     cat_activate(copy);
-    /* 2: the next pinned id past the loc compack's highest (1): a copy is a
-     * client record, pinned in pack/<rev>/loc.names (rscache_nameids.h). */
+    /* 2: the next pinned id past the loc table's highest (1): a copy is a
+     * client record, pinned in pack/<world>/loc.pack (rscache_nameids.h). */
     CHECK(g_cat_ui.tools.pick_kind == 0 && g_cat_ui.tools.pick_id == 2
               && strcmp(g_cat_ui.tools.pick_name, "test_crate_copy (2)") == 0,
         "catalog: Copy to new makes the copy the pick, id 2 (%d)", g_cat_ui.tools.pick_id);
@@ -1445,7 +1439,7 @@ test_catalog_panel(void)
                      handle.text->length)
                      == 0,
         "catalog: the copy is open in the mirror with every field of the source");
-    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "pack:loc.names", &handle) == 0
+    CHECK(Editor_DocFind(&g_editor.doc, EDITOR_DOC_TEXT, "table:t/loc", &handle) == 0
               || (handle.text && strstr(handle.text->text, "\n2=test_crate_copy\n")),
         "catalog: a mirror holding the name table follows it");
     ToriRSChrome_VListSetSelected(&g_cat_chrome, list, 0);
@@ -2205,11 +2199,11 @@ test_picker_gestures(
     f.px_per_notch = 48;
     CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "a mouse wheel over the well is taken");
     frame();
-    CHECK(fabs(picker->zoom / (zoom * 1.25) - 1.0) < 1e-9, "a mouse notch is still one x1.25 step (%.3f -> %.3f)", zoom,
-        picker->zoom);
+    CHECK(fabs(picker->zoom / (zoom / 1.25) - 1.0) < 1e-9, "a mouse notch down is still one x1.25 step out (%.3f -> %.3f)",
+        zoom, picker->zoom);
 
     /* ctrl+wheel zooms continuously: a quarter notch is a quarter of the
-     * ratio, in the plain wheel's direction (down is in). */
+     * ratio, in the plain wheel's direction (up is in, as in the World). */
     zoom = picker->zoom;
     memset(&f, 0, sizeof(f));
     f.x = sx;
@@ -2220,7 +2214,7 @@ test_picker_gestures(
     f.trackpad = 1;
     CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "ctrl+wheel over the well is taken");
     frame();
-    CHECK(fabs(picker->zoom / (zoom * pow(1.25, 0.25)) - 1.0) < 1e-4, "ctrl + a quarter notch zooms by 1.25^0.25 (%.4f -> %.4f)",
+    CHECK(fabs(picker->zoom / (zoom * pow(1.25, -0.25)) - 1.0) < 1e-4, "ctrl + a quarter notch down zooms by 1.25^-0.25 (%.4f -> %.4f)",
         zoom, picker->zoom);
     /* ...and with only an integer wheel (no exact deltas), a whole step. */
     zoom = picker->zoom;
@@ -2230,7 +2224,7 @@ test_picker_gestures(
     f.wheel = 1;
     (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
     frame();
-    CHECK(fabs(picker->zoom / (zoom / 1.25) - 1.0) < 1e-4, "ctrl + a whole notch up is one step out (%.4f)", picker->zoom);
+    CHECK(fabs(picker->zoom / (zoom * 1.25) - 1.0) < 1e-4, "ctrl + a whole notch up is one step in (%.4f)", picker->zoom);
 
     /* A browser's pinch arrives as a ctrl+wheel too: the pinch takes it and
      * its wheel echo is spent, not stepped on top. */
@@ -2494,12 +2488,13 @@ test_chrome(void)
     }
     {
         double const cell = picker->zoom;
+        /* A notch up (positive) zooms in, as the World camera does. */
         push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 1);
         frame();
-        CHECK(picker->zoom < cell, "the wheel zooms out (%.2f -> %.2f)", cell, picker->zoom);
+        CHECK(picker->zoom > cell, "the wheel up zooms in (%.2f -> %.2f)", cell, picker->zoom);
         push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -1);
         frame();
-        CHECK(fabs(picker->zoom - cell) < 1e-9, "...and back in (%.2f)", picker->zoom);
+        CHECK(fabs(picker->zoom - cell) < 1e-9, "...and down back out (%.2f)", picker->zoom);
     }
 
     test_picker_gestures(graph, (struct Editor_Picker*)picker);
@@ -2741,7 +2736,7 @@ test_chrome(void)
         search_field("m50_50");
         CHECK(picker_point(picker, 50, 50, &x, &y), "m50_50 is in view");
         /* Back out so the cells around it are in the well too. */
-        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 8);
+        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -8);
         frame();
         CHECK(picker_point(picker, 50, 50, &x, &y) && picker_point(picker, 51, 49, &x2, &y2),
             "m50_50 and m51_49 are in view (zoom %.1f)", picker->zoom);
@@ -3339,7 +3334,7 @@ test_worldmap(void)
         search_field("m50_50");
         settle_map(40);
         picker_point(picker, 50, 50, &x, &y);
-        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, -1);
+        push_graph(graph, TORIRS_CHROME_EVENT_GRAPH_WHEEL, x, y, 1);
         frame();
         pictures = picker->underlay.count;
         CHECK(pictures > 0 && underlay_covers(picker, x, y), "the frame after a zoom still shows the map there (%d pictures)",
@@ -4875,6 +4870,20 @@ fake_preview_zoom(
     g_preview_zoom_q16 = ratio_q16;
 }
 
+static int g_preview_pan_x;
+static int g_preview_pan_y;
+
+static void
+fake_preview_pan(
+    void* user,
+    int dx,
+    int dy)
+{
+    (void)user;
+    g_preview_pan_x += dx;
+    g_preview_pan_y += dy;
+}
+
 /** layout_boot with services standing in for an App: the Catalog, and with
  *  it the Preview and Record panels, register. */
 static void
@@ -4896,6 +4905,7 @@ layout_boot_catalog(
     g_ui.app_services.preview_invalidate = fake_preview_invalidate;
     g_ui.app_services.preview_orbit = fake_preview_orbit;
     g_ui.app_services.preview_zoom = fake_preview_zoom;
+    g_ui.app_services.preview_pan = fake_preview_pan;
     g_ui.app_services.world_camera = fake_world_camera;
     g_ui.app_services.spawn_panel = fake_spawn_panel;
     Editor_UiRegisterToolsPanels(&g_ui);
@@ -5184,46 +5194,6 @@ preview_pick_row(
     activate(list);
 }
 
-/* The Publish panel (edpanel_publish.c): File > Publish... opens it, it sits
- * on the surface beside or in the column without covering the world, Close
- * hides it, and the hotkey toggles it back. */
-static void
-test_publish(void)
-{
-    int publish;
-    struct ToriRSChromeRect r;
-
-    layout_boot(1280, 800, 1);
-    /* Titled Lanes since workbench 6.5 (the lanes' switch, publish and
-     * discard in one panel); the module is still "publish". */
-    publish = find_panel("Lanes");
-    CHECK(publish >= 0, "publish: the panel registers (module \"publish\", titled Lanes)");
-    if( publish < 0 )
-    {
-        Editor_UiFree(&g_ui);
-        return;
-    }
-    CHECK(!g_chrome.panels[publish].visible, "publish: starts closed");
-    CHECK(Editor_UiFindPanel(&g_ui, "publish") != NULL, "publish: found by module name");
-    (void)Editor_HotkeyRun(&g_ui, EDITOR_HK_FILE_PUBLISH);
-    for( int i = 0; i < 6; i++ )
-        frame();
-    r = g_chrome.panels[publish].last_rect;
-    CHECK(g_chrome.panels[publish].visible, "publish: File > Publish... opens it");
-    CHECK(r.w > 0 && r.h > 0 && r.x >= 0 && r.y >= 0 && r.x + r.w <= g_chrome.surface_w
-              && r.y + r.h <= g_chrome.surface_h,
-        "publish: it is on the surface (%d,%d %dx%d)", r.x, r.y, r.w, r.h);
-    /* An on-demand panel flies out beside the column (never into it, never
-     * under it), as the Live panel does. */
-    CHECK(r.x + r.w <= g_ui.dock_x && r.y >= g_ui.dock_top, "publish: it flies out beside the column (%d,%d %dx%d; column at %d)",
-        r.x, r.y, r.w, r.h, g_ui.dock_x);
-    (void)Editor_HotkeyRun(&g_ui, EDITOR_HK_FILE_PUBLISH);
-    for( int i = 0; i < 3; i++ )
-        frame();
-    CHECK(!g_chrome.panels[publish].visible, "publish: the hotkey again closes it");
-    Editor_UiFree(&g_ui);
-}
-
 static void
 test_preview(void)
 {
@@ -5409,6 +5379,125 @@ test_preview(void)
         CHECK(ToriRSChrome_Gesture(&g_chrome, &g) == 1, "preview: a pinch over the well is the chrome's");
         frame();
         CHECK(g_preview_zoom_q16 == 3 * 65536 / 2, "preview: a pinch zooms by its ratio (%d)", g_preview_zoom_q16);
+    }
+
+    /* The editor's pointer convention over the well (editor/editor_pointer.h,
+     * 2026-12-13): the wheel zooms the model and never scrolls the panel; a
+     * trackpad's two-finger scroll orbits; Ctrl+wheel and a measured pinch
+     * zoom; Shift turns the middle-drag's pan into a slide; a double middle-
+     * click frames it again. None of it moves the tool or the selection. */
+    {
+        struct ToriRSChromeWidget const* w = &g_chrome.widgets[view];
+        struct ToriRSChromeWheelFrame f;
+        struct ToriRSChromeGesture g;
+        int const scale = g_chrome.scale > 0 ? g_chrome.scale : 1;
+        int const tool = g_ui.tools.tool;
+        int const locs = g_ui.tools.loc_count;
+        int const scroll_y = g_chrome.panels[preview].scroll_y;
+        int const mx = w->x + w->w / 2;
+        int const my = w->y + w->h / 2;
+
+        g_preview_orbit_pitch = g_preview_orbit_yaw = g_preview_orbits = g_preview_zoom_q16 = 0;
+        g_preview_pan_x = g_preview_pan_y = 0;
+
+        /* A mouse notch up as Windows sends it: the integer wheel and 48 px
+         * of exact scroll, no trackpad flag. Closer by one step. */
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.wheel = 1;
+        f.scroll_dy = 48.0f;
+        f.px_per_notch = 48;
+        CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "preview: the wheel over the well is the chrome's");
+        frame();
+        CHECK(g_preview_zoom_q16 == EditorPointer_WheelZoomQ16(1.0) && g_preview_zoom_q16 > 65536,
+            "preview: a wheel notch up zooms in one step (%d)", g_preview_zoom_q16);
+        CHECK(g_preview_orbits == 0, "preview: a mouse wheel orbited the model");
+        CHECK(g_chrome.panels[preview].scroll_y == scroll_y, "preview: the wheel scrolled the panel under the well");
+        g_preview_zoom_q16 = 0;
+        f.wheel = -1;
+        f.scroll_dy = -48.0f;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 > 0 && g_preview_zoom_q16 < 65536, "preview: a notch down zooms out (%d)",
+            g_preview_zoom_q16);
+
+        /* A trackpad's two-finger scroll: an orbit at the pan's gearing,
+         * the fingers' way (scroll right is content left, so the fingers
+         * went left: yaw -). No zoom. */
+        g_preview_zoom_q16 = 0;
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.scroll_dx = (float)(5 * scale);
+        f.scroll_dy = (float)(-3 * scale);
+        f.px_per_notch = 48;
+        f.trackpad = 1;
+        CHECK(ToriRSChrome_WheelFrame(&g_chrome, &f) == 1, "preview: a trackpad scroll over the well is the chrome's");
+        frame();
+        CHECK(g_preview_orbit_yaw == -20 && g_preview_orbit_pitch == -6 && g_preview_zoom_q16 == 0,
+            "preview: two fingers orbit, 4 yaw and 2 pitch a px (%d, %d, zoom %d)", g_preview_orbit_yaw,
+            g_preview_orbit_pitch, g_preview_zoom_q16);
+
+        /* A Windows touchpad's pinch: Ctrl + its exact scroll, a fraction of
+         * a step. */
+        g_preview_orbit_yaw = g_preview_orbit_pitch = 0;
+        f.scroll_dx = 0.0f;
+        f.scroll_dy = 24.0f;
+        f.ctrl = 1;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 == EditorPointer_WheelZoomQ16(0.5) && g_preview_orbit_yaw == 0
+                  && g_preview_orbit_pitch == 0,
+            "preview: ctrl + half a notch zooms half a step, no orbit (%d)", g_preview_zoom_q16);
+
+        /* A Mac's magnify (or a browser's pinch with its wheel echo). */
+        memset(&f, 0, sizeof(f));
+        f.x = mx;
+        f.y = my;
+        f.wheel = 1;
+        f.pinch_scale = 1.25f;
+        f.pinch_x = mx;
+        f.pinch_y = my;
+        f.pinch_from_wheel = 1;
+        (void)ToriRSChrome_WheelFrame(&g_chrome, &f);
+        frame();
+        CHECK(g_preview_zoom_q16 == 5 * 65536 / 4, "preview: a measured pinch zooms by its ratio (%d)",
+            g_preview_zoom_q16);
+
+        /* Shift with the middle-drag (its pan frame): the model slides, the
+         * angle stays. */
+        g_preview_orbit_yaw = g_preview_orbit_pitch = g_preview_orbits = 0;
+        memset(&g, 0, sizeof(g));
+        g.kind = TORIRS_CHROME_GESTURE_PAN;
+        g.x = mx;
+        g.y = my;
+        g.dx = 7 * scale;
+        g.dy = 4 * scale;
+        g.fingers = 1;
+        g.phase = TORIRS_CHROME_GESTURE_UPDATE;
+        g_ui.shift_held = 1;
+        (void)ToriRSChrome_Gesture(&g_chrome, &g);
+        frame();
+        g_ui.shift_held = 0;
+        CHECK(g_preview_pan_x == Editor_UiPx(&g_ui, 7) && g_preview_pan_y == Editor_UiPx(&g_ui, 4) && g_preview_orbits == 0,
+            "preview: Shift + middle-drag slides the model (%d, %d), no orbit (%d)", g_preview_pan_x, g_preview_pan_y,
+            g_preview_orbits);
+
+        /* A double middle-click: Reset view's request. Off the well it is
+         * nobody's. */
+        {
+            int const asked = g_preview_resets;
+            CHECK(ToriRSChrome_ViewReset(&g_chrome, mx, my) == 1, "preview: a double middle-click on the well is taken");
+            frame();
+            CHECK(g_preview_resets == asked + 1, "preview: a double middle-click frames the model again (%d)",
+                g_preview_resets - asked);
+            CHECK(ToriRSChrome_ViewReset(&g_chrome, 2, 2) == 0, "preview: a double middle-click off the well was taken");
+        }
+
+        CHECK(g_ui.tools.tool == tool && g_ui.tools.loc_count == locs,
+            "preview: the pointer over the well changed the tool or the selection (%d -> %d, %d -> %d locs)", tool,
+            g_ui.tools.tool, locs, g_ui.tools.loc_count);
     }
 
     /* The well fills the body, and grows with the panel. */
@@ -6912,8 +7001,8 @@ test_spawn_edit(void)
         Editor_SpawnFree(&generated);
     }
 
-    /* The wander preview: test_guard's record (generated 9/12, authored
-     * wanderrange 2) through the catalog, then without a pending move. */
+    /* The wander preview: test_guard's record (wanderrange 2, maxrange 12)
+     * through the catalog, then without a pending move. */
     Editor_Spawns_Select(&g_cat_ui, &a, 1);
     cat_frame();
     n = Editor_Spawns_WanderRects(&g_cat_ui, 0, 0, 0, 0, -1, rects, MAP_EDITOR_WANDER_RECTS_MAX);
@@ -7085,7 +7174,7 @@ test_spawn_preview(void)
     CHECK(count == 0, "preview: off empties the list");
 }
 
-/* ---- the Record panel: every field of every layer ------------------------------- */
+/* ---- the Record panel: one record, one block, every field ----------------------- */
 
 static void
 test_record_editor(void)
@@ -7094,35 +7183,30 @@ test_record_editor(void)
     int row;
     int n;
 
-    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.npc"), "keys: an overlay key");
-    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a plain key keeps its meaning");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@../configs/t/all.npc"), "keys: no .. in an overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.loc"),
-        "keys: the overlay's extension is the type");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@"), "keys: an empty overlay");
-    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:@areas/x.npc"), "keys: an empty name");
+    CHECK(Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard"), "keys: a record's key is <type>:<name>");
+    CHECK(!Editor_DocKeyValid(EDITOR_DOC_CFG, "npc:test_guard@scripts/areas/area_test/t/test.npc"),
+        "keys: no key names a file");
 
     CHECK(Editor_Record_Open(&g_cat_ui, TORIRSMAPED_CATALOG_NPC, "test_guard") == 1, "record: opens test_guard");
     cat_frame();
     record = Editor_Record_Current(&g_cat_ui);
-    CHECK(record && record->layer_count == 3 && record->layers[0].rank == 0 && record->layers[1].rank == 1
-              && record->layers[2].rank == 2 && record->layers[1].present && record->layers[2].present,
-        "record: three layers in merge order: all.npc, the generated overlay, the authored one");
-    if( !record || record->layer_count != 3 )
+    CHECK(record && record->present && strcmp(record->doc_key, "npc:test_guard") == 0
+              && strcmp(record->file, "scripts/areas/area_test/t/all.npc") == 0,
+        "record: one block, npc:test_guard, in all.npc (%s)", record ? record->file : "none");
+    if( !record || !record->present )
         return;
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "2") == 0
-              && record->rows[row].shadowed == 1,
-        "record: wanderrange is the authored 2, over the generated 9");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "2") == 0,
+        "record: wanderrange is the block's 2");
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 1 && strcmp(record->rows[row].value, "30") == 0,
-        "record: respawnrate is the generated 30 (its // comment is not the value)");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "30") == 0,
+        "record: respawnrate is 30 (its // comment is not the value)");
     row = Editor_CfgRecordFindRow(record, "param", "huntrange", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "4") == 0,
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "4") == 0,
         "record: param huntrange is its own field");
     row = Editor_CfgRecordFindRow(record, "op1", "", 0);
-    CHECK(row >= 0 && record->rows[row].layer == 0 && strcmp(record->rows[row].value, "Talk-to") == 0,
-        "record: op1 comes from all.npc");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "Talk-to") == 0,
+        "record: op1 is the block's");
     {
         struct Editor_NpcMovement movement;
         struct Editor_NpcEffective effective;
@@ -7134,43 +7218,43 @@ test_record_editor(void)
             "record: and the guard wanders 2 with leash 12");
     }
 
-    /* Edit where stated: the authored overlay's line, one undo step. */
-    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "6", -1);
+    /* An edit writes the record's block: its line, one undo step. */
+    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "6");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "6") == 0
-              && newest_group_named("edit record"),
-        "record: wanderrange set to 6 in the authored overlay, named edit record");
+    {
+        struct Editor_DocHandle handle;
+        CHECK(n == 1 && record->rows[row].stated && strcmp(record->rows[row].value, "6") == 0
+                  && newest_group_named("edit record")
+                  && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:test_guard", &handle) && handle.text
+                  && strstr(handle.text->text, "\nwanderrange=6\n"),
+            "record: wanderrange set to 6 in the record's block (npc:test_guard), named edit record");
+    }
     CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "wanderrange", "", 0);
     CHECK(strcmp(record->rows[row].value, "2") == 0, "record: the undo brings back 2");
 
-    /* A generated value keeps its trailing comment. */
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "50", -1);
+    /* A value keeps its trailing comment. */
+    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "50");
     {
         struct Editor_DocHandle handle;
-        CHECK(n == 1
-                  && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG,
-                      "npc:test_guard@_explicit/configs/server_fields.generated.npc", &handle)
-                  && handle.text && strstr(handle.text->text, "respawnrate=50 // wiki"),
-            "record: respawnrate 50 written into the generated block, comment kept");
+        CHECK(n == 1 && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, "npc:test_guard", &handle) && handle.text
+                  && strstr(handle.text->text, "respawnrate=50 // wiki"),
+            "record: respawnrate 50 written into the block, comment kept");
     }
     CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
 
-    /* Override: respawnrate into the authored overlay, then removed again. */
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "45", 2);
+    /* A field taken out of the block: no other file's value shows through. */
+    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 2 && strcmp(record->rows[row].value, "45") == 0
-              && record->rows[row].shadowed == 1,
-        "record: override in the authored overlay wins over the generated 30");
-    n = Editor_Record_SetField(&g_cat_ui, "respawnrate", "", "", -1);
+    CHECK(n == 1 && (row < 0 || !record->rows[row].stated), "record: respawnrate taken out of the block is unstated");
+    CHECK(Editor_Undo(&g_editor) == 1, "record: undo");
     record = Editor_Record_Current(&g_cat_ui);
     row = Editor_CfgRecordFindRow(record, "respawnrate", "", 0);
-    CHECK(n == 1 && record->rows[row].layer == 1 && strcmp(record->rows[row].value, "30") == 0,
-        "record: removing the override shows the generated 30 again");
-    CHECK(Editor_Undo(&g_editor) == 1 && Editor_Undo(&g_editor) == 1, "record: two undos");
+    CHECK(row >= 0 && record->rows[row].stated && strcmp(record->rows[row].value, "30") == 0,
+        "record: the undo brings back 30");
 
     /* Every key of the field register can be set through the commands. */
     {
@@ -7198,10 +7282,10 @@ test_record_editor(void)
                 k = key;
             }
             snprintf(value, sizeof(value), "%d", 7000 + f);
-            n = Editor_Record_SetField(&g_cat_ui, k, sub, value, -1);
+            n = Editor_Record_SetField(&g_cat_ui, k, sub, value);
             record = Editor_Record_Current(&g_cat_ui);
             r = Editor_CfgRecordFindRow(record, k, sub, 0);
-            if( n >= 1 && r >= 0 && strcmp(record->rows[r].value, value) == 0 && record->rows[r].layer >= 0 )
+            if( n >= 1 && r >= 0 && strcmp(record->rows[r].value, value) == 0 && record->rows[r].stated )
                 set_ok++;
             else
                 printf("  register: %s%s%s did not set (n=%d)\n", k, sub[0] ? ":" : "", sub, n);
@@ -7213,60 +7297,44 @@ test_record_editor(void)
             undo_ok);
     }
 
-    /* A layer with no block yet: CFG_BLOCK add, then the field. */
+    /* A record no file states yet: CFG_BLOCK add, then the field, in its
+     * own plain-key document. */
     {
         struct Editor_CfgRecord fresh;
         struct Editor_Cmd commands[2];
-        struct Editor_DocHandle handle;
-        const char* key = "npc:test_guard@areas/test/configs/more.npc";
-        Editor_CfgRecordInit(&fresh, "npc", "test_guard");
-        CHECK(Editor_OpenDoc(&g_editor, EDITOR_DOC_CFG, key), "record: a new overlay's block opens empty");
-        Editor_CfgRecordAddLayer(&fresh, "areas/test/configs/more.npc", "", 0);
+        Editor_CfgRecordInit(&fresh, "npc", "test_newcomer");
+        Editor_CfgRecordSet(&fresh, "", "", 0);
         Editor_CfgRecordResolve(&fresh, NULL, 0);
-        n = Editor_CfgRecordFieldCommands(&fresh, "wanderrange", "", 0, "3", 0, commands, 2);
-        CHECK(n == 2 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[1].kind == EDITOR_CMD_CFG_FIELD,
-            "record: overriding into a file without the block opens it first");
-        CHECK(apply_all(commands, n) == 2 && Editor_DocFind(&g_editor.doc, EDITOR_DOC_CFG, key, &handle)
-                  && handle.text && handle.text->length == strlen("[test_guard]\nwanderrange=3\n")
-                  && memcmp(handle.text->text, "[test_guard]\nwanderrange=3\n", handle.text->length) == 0,
-            "record: the new block reads [test_guard] wanderrange=3");
+        n = Editor_CfgRecordFieldCommands(&fresh, "wanderrange", "", 0, "3", commands, 2);
+        CHECK(n == 2 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && commands[1].kind == EDITOR_CMD_CFG_FIELD
+                  && strcmp(commands[0].doc_key, "npc:test_newcomer") == 0
+                  && strcmp(commands[1].doc_key, "npc:test_newcomer") == 0,
+            "record: a record not made yet opens its block first, in npc:test_newcomer");
         Editor_CfgRecordFree(&fresh);
     }
 
-    /* Save writes the overlay block back over itself, nothing else. */
-    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "4", -1);
+    /* Save writes the block back over itself in its file, nothing else. */
+    n = Editor_Record_SetField(&g_cat_ui, "wanderrange", "", "4");
     CHECK(n == 1, "record: wanderrange 4");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@areas/test/configs/test.npc"),
-        "record: save the authored overlay");
-    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard@_explicit/configs/server_fields.generated.npc")
-              || 1,
-        "record: saving an unchanged block is harmless");
+    CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_CFG, "npc:test_guard"), "record: save the record");
     {
         char path[2048];
         FILE* f;
         char text[512] = "";
         size_t got;
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/test/configs/test.npc", g_tmp_root);
+        snprintf(path, sizeof(path), "%s/scripts/areas/area_test/t/all.npc", g_tmp_root);
         f = fopen(path, "rb");
         got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
         if( f )
             fclose(f);
         text[got] = '\0';
-        CHECK(strcmp(text, "// authored\n[test_guard]\nwanderrange=4\nparam=huntrange,4\n") == 0,
-            "record: the overlay file holds exactly the edit (%s)", text);
-        snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs/server_fields.generated.npc", g_tmp_root);
-        f = fopen(path, "rb");
-        got = f ? fread(text, 1, sizeof(text) - 1, f) : 0;
-        if( f )
-            fclose(f);
-        text[got] = '\0';
-        CHECK(strcmp(text, "// generated\n\n[test_guard]\nwanderrange=9\nmaxrange=12\nrespawnrate=30 // wiki\n"
-                           "param=death_drop,bones\n\n// trailing note\n")
+        CHECK(strcmp(text, "// test npcs\n\n[test_guard]\nname=Guard\nop1=Talk-to\nwanderrange=4\nmaxrange=12\n"
+                           "respawnrate=30 // wiki\nparam=death_drop,bones\nparam=huntrange,4\n\n// trailing note\n")
                   == 0,
-            "record: the generated file is byte for byte as it was (%s)", text);
+            "record: the record's file holds exactly the edit (%s)", text);
     }
 
-    /* The catalog's record view follows the merge order too. */
+    /* The catalog's record view reads the saved block. */
     {
         struct EditorHost_CatalogRecord cat;
         memset(&cat, 0, sizeof(cat));
@@ -7276,7 +7344,7 @@ test_record_editor(void)
             int found = 0;
             for( int i = 0; i < cat.field_count; i++ )
                 found |= strcmp(cat.fields[i].key, "wanderrange") == 0 && strcmp(cat.fields[i].value, "4") == 0;
-            CHECK(found, "record: the catalog's merged record reads the authored wanderrange (saved: 4)");
+            CHECK(found, "record: the catalog's record reads the saved wanderrange (4)");
         }
         else
             CHECK(0, "record: the catalog answers test_guard");
@@ -7841,7 +7909,7 @@ test_active_level(void)
         op.brush.radius = 0;
         op.brush.step = 1;
         count = Editor_BrushCommands(&g_editor.doc, &op, g_cmds, EDITOR_RECT_TILES_MAX);
-        /* A read-only window (another editor holds the lane) refuses the
+        /* A read-only window (another editor holds the session) refuses the
          * edit and says why; it does not apply what it can never save. */
         {
             int const was = g_editor.writable;
@@ -8086,23 +8154,23 @@ test_hotkeys(void)
         CHECK(hotkeys_row(panel, EDITOR_HK_EDIT_UNDO) >= 0, "hotkeys: an empty search shows all");
     }
 
-    /* Click Bake's first chord cell, press Ctrl+Z: Bake is bound, the File
-     * row says so, and Bake and Undo clash, marked on both rows. */
-    hotkeys_click_cell(EDITOR_HK_FILE_BAKE, 1);
-    CHECK(Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_BAKE && Editor_Hotkeys_CaptureSlot(&g_ui) == 0,
+    /* Click Close editor's first chord cell, press Ctrl+Z: Close editor is
+     * bound, the File row says so, and it and Undo clash, marked on both rows. */
+    hotkeys_click_cell(EDITOR_HK_FILE_CLOSE, 1);
+    CHECK(Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_CLOSE && Editor_Hotkeys_CaptureSlot(&g_ui) == 0,
         "hotkeys: a click on a chord cell captures for it");
-    CHECK(hotkeys_feed("shift") == 1 && Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_BAKE,
+    CHECK(hotkeys_feed("shift") == 1 && Editor_Hotkeys_Capturing(&g_ui) == EDITOR_HK_FILE_CLOSE,
         "hotkeys: a modifier alone never binds");
     CHECK(hotkeys_feed("ctrl+z") == 1 && Editor_Hotkeys_Capturing(&g_ui) < 0, "hotkeys: Ctrl+Z ends the capture");
     frame();
     (void)Editor_ChordParse("ctrl+z", &parsed);
     Editor_ChordDisplay(parsed, chord, (int)sizeof(chord));
     {
-        const char* row = menu_row(menu_drop("File"), "Bake cache (slow)");
-        snprintf(expect, sizeof(expect), "Bake cache (slow)\t%s", chord);
+        const char* row = menu_row(menu_drop("File"), "Close editor");
+        snprintf(expect, sizeof(expect), "Close editor\t%s", chord);
         CHECK(row && strcmp(row, expect) == 0, "hotkeys: the File row re-labels at once (%s)", row ? row : "-");
     }
-    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_BAKE, 5), "!") == 0 && strcmp(hotkeys_cell(EDITOR_HK_EDIT_UNDO, 5), "!") == 0,
+    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_CLOSE, 5), "!") == 0 && strcmp(hotkeys_cell(EDITOR_HK_EDIT_UNDO, 5), "!") == 0,
         "hotkeys: the clash is marked on both rows");
     CHECK(strcmp(hotkeys_cell(EDITOR_HK_EDIT_REDO, 5), "") == 0, "hotkeys: Redo is not");
 
@@ -8117,7 +8185,7 @@ test_hotkeys(void)
         snprintf(expect, sizeof(expect), "Undo\t%s", chord);
         CHECK(row && strcmp(row, expect) == 0, "hotkeys: Edit > Undo shows the new chord (%s)", row ? row : "-");
     }
-    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_BAKE, 5), "") == 0, "hotkeys: no clash left");
+    CHECK(strcmp(hotkeys_cell(EDITOR_HK_FILE_CLOSE, 5), "") == 0, "hotkeys: no clash left");
 
     /* Esc cancels; Backspace unbinds the slot. */
     hotkeys_click_cell(EDITOR_HK_TOOL_HEIGHT, 1);
@@ -9554,7 +9622,7 @@ test_statusbar(void)
 /** The Live log's serial counts ROWS: a line too long for a row continues
  *  on the next ones, and the readers of the serial (Editor_BuildJobPoll,
  *  the Problems stream) read that many of the newest rows. Counted once a
- *  line, a failed Check on a lane -- whose server prints the lane's long
+ *  line, a failed Check on a session -- whose server prints the session's long
  *  paths after the DONE row -- hid its DONE row, and Check said "still
  *  running" from then on (2026-11-11). */
 static void
@@ -9603,8 +9671,10 @@ test_live_log_rows(void)
 static void
 test_triggers(void)
 {
-    static const char* const k_test_rel = "areas/test/scripts/test.rs2";
-    static const char* const k_edited = "rs2:edited/test_crate/scripts/test_crate.rs2";
+    static const char* const k_test_rel = "scripts/areas/area_test/t/test.rs2";
+    /* The subject's own script is in the tree's revision's place (meta.ini:
+     * t). */
+    static const char* const k_edited = "rs2:scripts/edited/test_crate/t/test_crate.rs2";
     struct Editor_ScriptRef rows[16];
     char opened_log[2048];
     char open_cmd[2300];
@@ -9652,7 +9722,7 @@ test_triggers(void)
     CHECK(n == 1 && strcmp(rows[0].kind, "oploc1") == 0 && strcmp(rows[0].rel, k_test_rel) == 0 && rows[0].line == 2,
         "triggers: oploc1 at test.rs2:2");
     CHECK(list >= 0 && cat_vrow(list, 0) && strstr(cat_vrow(list, 0), "oploc1")
-              && strstr(cat_vrow(list, 0), "test.rs2:2") && strstr(cat_vrow(list, 0), "areas/test/scripts"),
+              && strstr(cat_vrow(list, 0), "test.rs2:2") && strstr(cat_vrow(list, 0), "scripts/areas/area_test/t"),
         "triggers: the row reads kind, file:line, directory (%s)", list >= 0 && cat_vrow(list, 0) ? cat_vrow(list, 0) : "-");
     {
         int const kinds = cat_widget(panel, TORIRS_CHROME_W_DROPDOWN, "Trigger");
@@ -9670,7 +9740,7 @@ test_triggers(void)
 #ifdef _WIN32
         /* The absolute path, quoted by the template, then the line. */
         CHECK(wait_file_has(opened_log, "test.rs2\":2", got, sizeof(got)) && got[0] == '"'
-                  && strstr(got, "\\server\\scripts\\areas\\test\\scripts\\test.rs2\":2") != NULL,
+                  && strstr(got, "\\scripts\\areas\\area_test\\t\\test.rs2\":2") != NULL,
             "triggers: Open in editor ran TORIRS_EDITOR_OPEN_CMD with the path and line (%s)", got);
         (void)expect;
 #else
@@ -9679,7 +9749,7 @@ test_triggers(void)
         char root_abs[PATH_MAX];
         if( !realpath(g_tmp_root, root_abs) )
             snprintf(root_abs, sizeof(root_abs), "%s", g_tmp_root);
-        snprintf(expect, sizeof(expect), "%s/server/scripts/areas/test/scripts/test.rs2:2\n", root_abs);
+        snprintf(expect, sizeof(expect), "%s/scripts/areas/area_test/t/test.rs2:2\n", root_abs);
         CHECK(wait_file_has(opened_log, "test.rs2:2", got, sizeof(got)) && strcmp(got, expect) == 0,
             "triggers: Open in editor ran TORIRS_EDITOR_OPEN_CMD with the path and line (%s)", got);
 #endif
@@ -9699,7 +9769,7 @@ test_triggers(void)
         "triggers: file mode lists both headers of test.rs2 (%d)", n);
     CHECK(cat_vrow(list, 1) && strstr(cat_vrow(list, 1), "[opnpc1,test_guard]"),
         "triggers: a file row names its subject");
-    CHECK(Editor_Triggers_ShowFile(&g_cat_ui, "../x.rs2") == 0, "triggers: a path out of server/scripts is refused");
+    CHECK(Editor_Triggers_ShowFile(&g_cat_ui, "../x.rs2") == 0, "triggers: a path out of scripts/ is refused");
 
     /* Follow: the Record panel's record. */
     CHECK(Editor_Record_Open(&g_cat_ui, TORIRSMAPED_CATALOG_LOC, "test_crate") == 1, "triggers: record test_crate");
@@ -9730,9 +9800,9 @@ test_triggers(void)
         cat_frame();
         rec = Editor_Record_Current(&g_cat_ui);
         row = rec ? Editor_CfgRecordFindRow(rec, "op3", "", 0) : -1;
-        CHECK(row >= 0 && rec->rows[row].layer >= 0 && strcmp(rec->rows[row].value, "Search") == 0,
+        CHECK(row >= 0 && rec->rows[row].stated && strcmp(rec->rows[row].value, "Search") == 0,
             "triggers: op3=Search written through the Record panel");
-        if( row < 0 || rec->rows[row].layer < 0 )
+        if( row < 0 || !rec->rows[row].stated )
             dump_console(8);
         CHECK(text_of(k_edited)
                   && strcmp(text_of(k_edited),
@@ -9745,14 +9815,14 @@ test_triggers(void)
             "triggers: ONE History row holding the field and the trigger");
         n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
         CHECK(n == 2 && strcmp(rows[1].kind, "oploc3") == 0
-                  && strcmp(rows[1].rel, "edited/test_crate/scripts/test_crate.rs2") == 0 && rows[1].line == 3
+                  && strcmp(rows[1].rel, "scripts/edited/test_crate/t/test_crate.rs2") == 0 && rows[1].line == 3
                   && rows[1].unsaved && ToriRSChrome_VListSelected(&g_cat_chrome, list) == 1,
             "triggers: the new trigger is a row (unsaved), selected (%d)", n);
 
         /* A trigger the tree already declares is refused. */
         ToriRSChrome_DropdownSetSelected(&g_cat_chrome, kinds, 0);
         cat_activate(add);
-        CHECK(cat_console_has("already declared in areas/test/scripts/test.rs2:2"),
+        CHECK(cat_console_has("already declared in scripts/areas/area_test/t/test.rs2:2"),
             "triggers: oploc1 exists in test.rs2: refused");
 
         /* Open in editor on the unsaved row saves it first. */
@@ -9761,9 +9831,9 @@ test_triggers(void)
         cat_activate(cat_widget(panel, TORIRS_CHROME_W_BUTTON, "Open in editor"));
         {
             char disk[2048];
-            snprintf(disk, sizeof(disk), "%s/server/scripts/edited/test_crate/scripts/test_crate.rs2", g_tmp_root);
+            snprintf(disk, sizeof(disk), "%s/scripts/edited/test_crate/t/test_crate.rs2", g_tmp_root);
             CHECK(read_file_text(disk, got, sizeof(got)) && strcmp(got, text_of(k_edited)) == 0
-                      && cat_console_has("saved edited/test_crate/scripts/test_crate.rs2 first"),
+                      && cat_console_has("saved scripts/edited/test_crate/t/test_crate.rs2 first"),
                 "triggers: Open in editor saved the edited script before handing it over");
             CHECK(wait_file_has(opened_log, OPENED_AT("test_crate.rs2", "3"), got, sizeof(got)),
                 "triggers: and handed over line 3");
@@ -9786,7 +9856,7 @@ test_triggers(void)
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6 && !rows[2].unsaved,
                 "triggers: the trigger written outside is a row at once (%d)", n);
             CHECK(Editor_Triggers_ReloadFromDisk(&g_cat_ui) == 1 && read_file_text(disk, got, sizeof(got))
-                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload edited/test_crate"),
+                      && strcmp(got, text_of(k_edited)) == 0 && newest_group_named("Reload scripts/edited/test_crate"),
                 "triggers: Reload from disk makes the document the disk's text, one undo step");
             n = Editor_Triggers_Rows(&g_cat_ui, rows, 16);
             CHECK(n == 3 && strcmp(rows[2].kind, "oploc4") == 0 && rows[2].line == 6,
@@ -9794,7 +9864,7 @@ test_triggers(void)
             /* Saved and written outside again: Add trigger writes into the
              * file as it is now (it refused until 2026-11-11, and sent the
              * person to Refresh and Reload from disk after every save). */
-            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:edited/test_crate/scripts/test_crate.rs2") >= 0,
+            CHECK(Editor_SaveDoc(&g_editor, EDITOR_DOC_TEXT, "rs2:scripts/edited/test_crate/t/test_crate.rs2") >= 0,
                 "triggers: the reloaded copy saved");
             {
                 FILE* file = fopen(disk, "ab");
@@ -9815,7 +9885,7 @@ test_triggers(void)
         CHECK(Editor_Undo(&g_editor) >= 1 && Editor_Undo(&g_editor) == 2, "triggers: undo the reload, then the add");
         rec = Editor_Record_Current(&g_cat_ui);
         row = rec ? Editor_CfgRecordFindRow(rec, "op3", "", 0) : -1;
-        CHECK((row < 0 || rec->rows[row].layer < 0) && text_of(k_edited) && text_of(k_edited)[0] == '\0',
+        CHECK((row < 0 || !rec->rows[row].stated) && text_of(k_edited) && text_of(k_edited)[0] == '\0',
             "triggers: op3 unstated and the edited script empty again");
     }
 
@@ -9830,8 +9900,8 @@ test_triggers(void)
 
     /* Check: a result's rows; no compiler here, and the hotkeys reach it. */
     {
-        static const char k_out[] = "/stage/areas/x/scripts/y.rs2:7: warning: unused local $a\n"
-                                    "/stage/areas/test/scripts/test.rs2:3: unknown command 'mess'\n"
+        static const char k_out[] = "/stage/scripts/areas/area_x/t/y.rs2:7: warning: unused local $a\n"
+                                    "/stage/scripts/areas/area_test/t/test.rs2:3: unknown command 'mess'\n"
                                     "sscompile: 1 compiled, 0 reused, 1 failed\n";
         struct Builder_SscResult* result = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*result));
         int diags;
@@ -9843,7 +9913,7 @@ test_triggers(void)
         cat_frame();
         diags = cat_widget(panel, TORIRS_CHROME_W_VLIST, "Problems");
         CHECK(diags >= 0 && cat_vrow(diags, 0)
-                  && strcmp(cat_vrow(diags, 0), "test.rs2:3: unknown command 'mess'   areas/test/scripts") == 0,
+                  && strcmp(cat_vrow(diags, 0), "test.rs2:3: unknown command 'mess'   scripts/areas/area_test/t") == 0,
             "triggers: the Problems row is file:line: message, directory (%s)",
             diags >= 0 && cat_vrow(diags, 0) ? cat_vrow(diags, 0) : "-");
         ToriRSChrome_VListSetSelected(&g_cat_chrome, diags, 0);
@@ -9851,10 +9921,10 @@ test_triggers(void)
         cat_activate(cat_widget(panel, TORIRS_CHROME_W_BUTTON, "Open problem"));
         /* The path as this machine spells it (triggers_native_path). */
 #ifdef _WIN32
-        CHECK(wait_file_has(opened_log, OPENED_AT("areas\\test\\scripts\\test.rs2", "3"), got, sizeof(got)),
+        CHECK(wait_file_has(opened_log, OPENED_AT("scripts\\areas\\area_test\\t\\test.rs2", "3"), got, sizeof(got)),
             "triggers: Open problem hands over its file and line (errors listed before warnings)");
 #else
-        CHECK(wait_file_has(opened_log, OPENED_AT("areas/test/scripts/test.rs2", "3"), got, sizeof(got)),
+        CHECK(wait_file_has(opened_log, OPENED_AT("scripts/areas/area_test/t/test.rs2", "3"), got, sizeof(got)),
             "triggers: Open problem hands over its file and line (errors listed before warnings)");
 #endif
         /* Check is the editor server's BUILD job (workbench 6.6), heard
@@ -9879,7 +9949,7 @@ test_triggers(void)
     Editor_UiFree(&g_cat_ui);
 }
 
-/* ---- the command palette (docs/MAPED_HOTKEYS.md "The command palette") -------- */
+/* ---- the command palette (docs/MAPED_HOTKEYS.md "View") -------- */
 
 /** The selected row's item of the command palette, NULL when none. */
 static const struct Editor_CmdPalItem*
@@ -10087,9 +10157,9 @@ main(
     /* A crash must not eat the FAIL lines before it. */
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_catalog_fixture(root);
@@ -10127,7 +10197,6 @@ main(
     test_catalog_panel();
     test_preview();
     test_gallery();
-    test_publish();
     test_spawn_duplicate();
     test_spawn_edit();
     test_spawn_escape();

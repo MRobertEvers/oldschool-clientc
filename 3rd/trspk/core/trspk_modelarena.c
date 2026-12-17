@@ -44,7 +44,9 @@ move_vertices(
         return;
 
     trspk_vbo_move(vbo, dst, src, count);
-    trspk_vbo_set_dirty(vbo);
+    /* What moved, not the whole buffer: a compaction's upload is the
+     * relocated span, from the first hole to the new end. */
+    trspk_vbo_mark_dirty_range(vbo, dst, count);
 }
 
 static void
@@ -494,6 +496,7 @@ trspk_modelarena_clear(struct TRSPK_ModelArena* arena)
     arena->write_cursor = 0u;
     arena->orphaned_vertices = 0u;
     arena->live_vertices = 0u;
+    arena->compacting = false;
 
     /* Every bucket head names a slot that no longer exists. Leaving them
      * would let find hand back a slot index from the previous scene. */
@@ -528,7 +531,16 @@ trspk_modelarena_release(struct TRSPK_ModelArena* arena)
 struct TRSPK_ModelArenaGCResult
 trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
 {
+    return trspk_modelarena_gc_budget(arena, UINT32_MAX);
+}
+
+struct TRSPK_ModelArenaGCResult
+trspk_modelarena_gc_budget(
+    struct TRSPK_ModelArena* arena,
+    uint32_t max_move_vertices)
+{
     assert(arena != NULL);
+    assert(max_move_vertices > 0u);
 
     struct TRSPK_ModelArenaGCResult result = { 0u, false };
 
@@ -562,12 +574,25 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
     }
     if( !has_interior_hole )
     {
+        arena->compacting = false;
         arena->write_cursor = live_extent;
         if( arena->vbo->vertex_count > live_extent )
             arena->vbo->vertex_count = live_extent;
         discard_reclaimed_slot_ranges(arena);
         return result;
     }
+
+    /* A compaction moves every live slot past the first hole, and the
+     * renderer sends all of that to the GPU again: the static group of a
+     * loaded region is ~400,000 vertices, 13 MB uploaded in one frame (WebGL2,
+     * every loc change or pose-cache trim that left a hole: a 15-20 ms frame
+     * on a desktop). So the holes wait until they are worth it -- a quarter
+     * of what the arena spans -- or the arena is a page or less, where the
+     * upload is small anyway. Holes cost memory only until then: nothing
+     * draws from a dead range, and loads keep appending at the cursor. */
+    if( !arena->compacting && arena->write_cursor > TRSPK_PAGE_VERTICES &&
+        ((uint64_t)arena->write_cursor - arena->live_vertices) * 4u < (uint64_t)arena->write_cursor )
+        return result;
 
     struct TRSPK_ModelSlot** alive = (struct TRSPK_ModelSlot**)TRSPK_MALLOC(
         arena->slot_count * sizeof(struct TRSPK_ModelSlot*));
@@ -585,6 +610,8 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
     qsort(alive, alive_count, sizeof(struct TRSPK_ModelSlot*), compare_slots_by_vertex_base);
 
     uint32_t write_cursor = 0u;
+    uint64_t moved = 0u;
+    bool stopped = false;
 
     for( uint32_t i = 0u; i < alive_count; ++i )
     {
@@ -592,8 +619,16 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
         const uint32_t compacted_base = align_vertex_base(
             write_cursor, slot->vertex_count, arena_page(arena));
 
+        if( slot->vertex_base != compacted_base && moved >= max_move_vertices )
+        {
+            /* The step's budget is spent: this slot and every one above it
+             * stay where they are, for the next step. */
+            stopped = true;
+            break;
+        }
         if( slot->vertex_base != compacted_base )
         {
+            moved += slot->vertex_count;
             move_vertices(
                 arena->vbo,
                 compacted_base,
@@ -614,14 +649,26 @@ trspk_modelarena_gc(struct TRSPK_ModelArena* arena)
 
     TRSPK_FREE(alive);
 
+    if( stopped )
+    {
+        /* Part way: the live extent stands (the slots above stay), and every
+         * hole below it -- the ranges the moved slots left, the dead slots'
+         * below, discarded next -- is one no slot names: orphaned, so the
+         * next step sees an interior hole. */
+        arena->compacting = true;
+        arena->write_cursor = live_extent;
+        arena->orphaned_vertices = (uint32_t)((uint64_t)live_extent - arena->live_vertices);
+        assert(arena->orphaned_vertices > 0u);
+        discard_reclaimed_slot_ranges(arena);
+        return result;
+    }
+    arena->compacting = false;
     arena->write_cursor = write_cursor;
     arena->orphaned_vertices = 0u;
     if( arena->vbo->vertex_count > write_cursor )
         arena->vbo->vertex_count = write_cursor;
 
-    if( result.did_compact )
-        trspk_vbo_set_dirty(arena->vbo);
-
+    /* Each move marked its own span dirty (move_vertices). */
     discard_reclaimed_slot_ranges(arena);
 
     return result;

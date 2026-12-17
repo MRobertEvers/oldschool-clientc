@@ -1,4 +1,4 @@
--- Ferox Enclave's barriers (areas/area_wilderness/scripts/ferox_barrier.rs2)
+-- Ferox Enclave's barriers (areas/area_wilderness/osrs243/ferox_barrier.rs2)
 -- and the aggressive Wilderness skeletons by the Mage of Zamorak.
 --
 -- Barrier (RSProx 3909 [622..627] in, 4145 [205..209] out, 4144 [87..95] the

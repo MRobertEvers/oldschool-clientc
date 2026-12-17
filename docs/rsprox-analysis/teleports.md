@@ -13,7 +13,7 @@ one whose box holds every recorded landing; where two tiles do, the box's middle
 rounded up. A destination with one landing is that landing (its centre is
 uncertain by the radius).
 
-## Spellbook teleports (`skill_magic/configs/magic_spells.dbrow`)
+## Spellbook teleports (`skill_magic/osrs243/magic_spells.dbrow`)
 
 | spell | recorded (landings / sessions) | box | tile | was |
 |---|---|---|---|---|
@@ -91,7 +91,7 @@ Master scroll book).
 
 ## Sweetcorn (index 4739, 1095)
 
-`general_use/scripts/pickables.rs2`, `[oploc2,_pickable_sweetcorn]`. Recorded
+`general_use/osrs243/pickables.rs2`, `[oploc2,_pickable_sweetcorn]`. Recorded
 (4739 [88..90], [96..98], [99..100]; 1095 [10516], [10519]): the player stays
 beside the plant; walked to, the face at L+1, `human_pickuptable` 832 a tick
 later, and on the next tick "You pick some sweetcorn." as spam, the plant

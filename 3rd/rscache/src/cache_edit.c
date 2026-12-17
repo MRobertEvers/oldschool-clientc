@@ -36,6 +36,8 @@ struct RSCache_Dat2Edit
     struct RSCache_Dat2EditPut* puts;
     int put_count;
     int put_capacity;
+    /* RSCache_Dat2EditSetCompression: what the groups are written with. */
+    int compression;
 };
 
 struct RSCache_Dat2EditFileEntry
@@ -345,12 +347,13 @@ dat2_edit_encode_and_write(
     int archive_id,
     const uint8_t* payload,
     uint32_t payload_size,
+    int compression,
     struct RSCache_Dat2EditWriteInfo* out_info)
 {
     assert(directory != NULL);
     assert(out_info != NULL);
 
-    uint32_t bound = RSCache_ArchiveEncodeBound(payload_size, RSCACHE_ARCHIVE_COMPRESSION_GZIP);
+    uint32_t bound = RSCache_ArchiveEncodeBound(payload_size, compression);
     uint8_t* container = RSCACHE_MALLOC(bound ? bound : 1);
     if( !container )
         return false;
@@ -360,7 +363,7 @@ dat2_edit_encode_and_write(
         bound,
         payload,
         payload_size,
-        RSCACHE_ARCHIVE_COMPRESSION_GZIP,
+        compression,
         NULL);
     if( container_size == 0 )
     {
@@ -600,7 +603,7 @@ dat2_edit_commit_file_group(
 
     memset(out_info, 0, sizeof(*out_info));
     bool ok = dat2_edit_encode_and_write(
-        directory, table_id, archive_id, group, group_size, out_info);
+        directory, table_id, archive_id, group, group_size, edit->compression, out_info);
     RSCACHE_FREE(group);
     dat2_edit_file_entries_free(entries, count);
     if( !ok )
@@ -627,7 +630,7 @@ dat2_edit_commit_archive_put(
 
     memset(out_info, 0, sizeof(*out_info));
     if( !dat2_edit_encode_and_write(
-            directory, put->table_id, put->archive_id, put->data, put->size, out_info) )
+            directory, put->table_id, put->archive_id, put->data, put->size, edit->compression, out_info) )
         return false;
 
     /* Whole-archive puts replace the decompressed payload. New archives get a
@@ -867,7 +870,17 @@ RSCache_Dat2EditNew(struct RSCache_Dat2Disk* disk)
     if( !edit )
         return NULL;
     edit->disk = disk;
+    edit->compression = RSCACHE_ARCHIVE_COMPRESSION_GZIP;
     return edit;
+}
+
+void
+RSCache_Dat2EditSetCompression(
+    struct RSCache_Dat2Edit* edit,
+    int compression)
+{
+    assert(edit != NULL);
+    edit->compression = compression;
 }
 
 void

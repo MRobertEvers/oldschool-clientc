@@ -105,15 +105,15 @@ is a pure server-content job. [cache]
 **2. The invocation system is cache data too.** All 46 invocations live in
 `all.struct` with their index, category, raid-level modifier, numeric argument,
 prerequisite and description (§ENCOUNTERS §0). Hand-authoring that table would
-repeat a mistake this tree has already paid for: a config that a tool owns, kept
-by hand, drifts silently. **Generate it**, the way `tob_nylo.dbrow` is generated
-by `tools/gen_tob_nylo_waves.py` and marked "never hand-edit". The check that the
+repeat a mistake this tree has already paid for. (Since 2026-12-17 a generator
+writes a file's first version only and the file is kept by hand: docs/PACK_REVCONFIG.md,
+"Generators"; `tob_nylo.dbrow` too.) The check that the
 read is correct is arithmetic: one invocation from each of the four exclusive
 categories plus every non-exclusive toggle sums to exactly **600**, the
 documented ceiling.
 
 **3. The Theatre of Blood is the template, and it is finished.**
-`server/scripts/osrs243/minigames/minigame_tob/` is 5 configs and 18 scripts, ~17.5 kLOC,
+`scripts/minigames/minigame_tob/osrs243/` is 5 configs and 18 scripts, ~17.5 kLOC,
 with a selftest proven able to fail. Everything ToA needs structurally — one
 instance per room, a party in instance registers, a watchdog-driven progression,
 a points-to-loot chest, a performance board, Combat Achievements through
@@ -139,7 +139,7 @@ copies that shape deliberately and says so at each step.
 Following the ToB layout exactly:
 
 ```
-OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_toa/
+OSRS-Content/osrs-content/scripts/minigames/minigame_toa/osrs243/
   configs/
     toa.constant          every id, tile, tick and threshold, each with a
                           provenance tag or an [Mn]

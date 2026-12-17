@@ -8,7 +8,7 @@
 Each --cand is a cam_moveto eye (world tile x,z and height) and a cam_lookat
 target (world tile x,z and height). The player is put at --stand (where the
 real cutscene's player stands, so the loaded scene is the right one), each
-candidate is framed with the ::cam debugproc (general/scripts/misc/
+candidate is framed with the ::cam debugproc (general/osrs243/misc/
 cheat_cam.rs2), photographed, and released with ::camreset. --landmark symbols
 are looked up with t.world.loc_near so the look-at can be anchored on real
 tiles.

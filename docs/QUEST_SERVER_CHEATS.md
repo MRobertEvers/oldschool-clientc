@@ -72,7 +72,7 @@ every line below shifted with it.
 | `setlevel` | 8244 | `::setlevel <stat> <level>` sets a stat's level (base + xp to threshold) |
 | `wield ` | 8273 | `::wield <item_name\|objid>` (resolved like `::give`) runs the real OPHELD-equip path on a backpack item; every miss answers FAILED naming it (seam29), and run.py's setup loop reads the worn container back |
 | `equipstats` | 8316 | `::equipstats` opens the equipment bonus screen |
-| `run` | 8324 | `::run [0\|1]` toggles the run-energy option -- SHADOWED: content's `[debugproc,run]` (general/scripts/misc/cheat_run.rs2) answers first and SETS run energy to N%, so no cheat turns the orb off; use a fixture with `run_toggle = 0` (seam35) |
+| `run` | 8324 | `::run [0\|1]` toggles the run-energy option -- SHADOWED: content's `[debugproc,run]` (general/osrs243/misc/cheat_run.rs2) answers first and SETS run energy to N%, so no cheat turns the orb off; use a fixture with `run_toggle = 0` (seam35) |
 | `god` | 8338 | `::god [0\|1]` player invulnerability; heals to full on enable |
 | `bank` | 8363 | `::bank` opens the bank |
 | `fight` | 8372 | `::fight [slot]` engages an npc (nearest attackable if no slot given) |
@@ -104,11 +104,13 @@ split added, answer FAILED, which is what lets a test tell "no such
 variable" from "it worked" (:7838-7849). Falling off the end is NONE, and
 the caller owns "Unknown command".
 
-**Not in the C ladder at all**: `die`, `killall`, `hit`, `heal`, `xp`,
+### Not in the C ladder: content debugprocs and the grind fast-forwards
+
+Not in the C ladder at all: `die`, `killall`, `hit`, `heal`, `xp`,
 `pray`, `quest`, `stage`, `skip`, `invincible`. Where these exist they are
 **content debugprocs**, resolved by `cheat_dispatch`'s content-first step:
 - `[debugproc,tele]`, `[debugproc,telefind]` --
-  OSRS-Content/osrs-content/server/scripts/osrs243/general/scripts/misc/cheat_tele.rs2:51+
+  OSRS-Content/osrs-content/scripts/general/osrs243/misc/cheat_tele.rs2:51+
   -- a `string` cheat (coord literal or curated name, see §E) that answers
   the packet BEFORE the C ladder's own `tele %d %d`/`vesselgoto` ever see the
   word "tele".
@@ -370,7 +372,7 @@ Is there an engine cheat to kill an npc / set a varp by name?
   C ladder). Instead, per-quest "skip"/"pass" debugprocs exist that write
   the specific varp(s) a quest needs directly, e.g.
   `[debugproc,biohazard_pass_mourner]`
-  (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_biohazard/scripts/quest_biohazard.rs2:85-90):
+  (OSRS-Content/osrs-content/scripts/quests/quest_biohazard/osrs243/quest_biohazard.rs2:85-90):
   ```
   [debugproc,biohazard_pass_mourner]
   if (%biohazard = ^biohazard_poisoned_stew) {
@@ -448,9 +450,9 @@ Black Arm player at `^hero_blackarm_mansion_unlocked` passes (`garv.rs2`); LostC
 gives "one for you, and one for the person who killed Grip for you". Proof:
 the green `test/quests/hero.lua` rows `inSecretRoom`..`getCandlestick` (125/125 to the scroll).
 
-Sources: `quest_hero/scripts/quest_hero.rs2` `[debugproc,hero_partner]`,
+Sources: `quest_hero/osrs243/quest_hero.rs2` `[debugproc,hero_partner]`,
 `[debugproc,hero_partner_lure]`, `[debugproc,hero_partner_candlestick]`,
-`quest_blackarmgang/scripts/quest_blackarmgang.rs2`
+`quest_blackarmgang/osrs243/quest_blackarmgang.rs2`
 `[debugproc,blackarmgang_partner]`; briefs `docs/quests/shield_of_arrav.md`.
 The C selftest pins the Heroes' Quest door to the LostCity form (op1 from the
 north stays locked, `misc_key` via oplocu walks through).
@@ -629,7 +631,7 @@ and the same binary with only the four `::passive` setup lines differing:
 
 ## H. Quest-authored debugprocs: A Forgettable Tale of a Drunken Dwarf
 
-`[debugproc,...]` scripts in `quest_forgettabletale/scripts/` run as `::<name>`
+`[debugproc,...]` scripts in `quest_forgettabletale/osrs243/` run as `::<name>`
 (no ladder branch). All three are test affordances; the real waits are game
 time, so a client run drives the real step and uses these only to skip the wait.
 Both waits are `date_minutes` deadlines, so a quest test uses `t.clock.skip`
@@ -670,39 +672,42 @@ so `if ($row = quest_wanted)` compiled to `$row = 571` and the arm never
 matched (`::complete quest_wanted` said "has no arm" and `wanted_main` stayed
 0; Devious Minds' monk refused). The arm now spells the row through
 `~quest_cheat_row(quest_wanted)`, a `dbrow`-typed proc argument. The same
-collision still miscompiles `interface_questjournal/scripts/quest_journal.rs2`
+collision still miscompiles `interface_questjournal/osrs243/quest_journal.rs2`
 (`$row = quest_wanted`) and the generated
-`skill_construction/scripts/poh_quest_status_generated.rs2`; run
+`skill_construction/osrs243/poh_quest_status_generated.rs2`; run
 `SSCOMPILE_AMBIGUOUS=all` sscompile and grep `dbrow` to find any other.
 
-Arms added by parity3g (2026-10-01): `quest_undergroundpass` (`%upass =
+### Arms added by parity3g (2026-10-01)
+
+`quest_undergroundpass` (`%upass =
 ^upass_complete`, 10; king_lathas.rs2 `upass_quest_complete`) and
 `quest_treegnomevillage` (`%treequest = ^tree_complete`, 9; king_bolren.rs2
 `[queue,tree_quest_complete]`).
 
-Arms added by seam35 (`complete_cheat_arms_for_every_quest_row`, 2026-10-01).
+### Arms added by seam35 (`complete_cheat_arms_for_every_quest_row`, 2026-10-01)
+
 Every row that a completion site passes to `~quest_complete_rewards` now has an
 arm. Each arm writes what that site writes, including the site's own side
 resets:
 
 | row | writes | source |
 |---|---|---|
-| `quest_bigchompybirdhunting` | `%chompybird = ^chompybird_complete` (65), `%chompybird_kills = 0` | quest_chompybird/scripts/rantz.rs2 `[queue,quest_chompybird_complete]` |
-| `quest_eadgarsruse` | `%eadgar_quest = ^eadgar_complete` (110) | area_taverly/scripts/sanfew.rs2 `[label,sanfew_eadgar_turnin]` |
+| `quest_bigchompybirdhunting` | `%chompybird = ^chompybird_complete` (65), `%chompybird_kills = 0` | quest_chompybird/osrs243/rantz.rs2 `[queue,quest_chompybird_complete]` |
+| `quest_eadgarsruse` | `%eadgar_quest = ^eadgar_complete` (110) | area_taverly/osrs243/sanfew.rs2 `[label,sanfew_eadgar_turnin]` |
 | `quest_elementalworkshop1` | varbit `%elemental_workshop_finished = 1`, plus book/key/fire/bellows/bellows_switch/switch = 1 | quest_elemental_workshop.rs2 `[proc,elem1_make_shield]`. The side bits are the set EW2's own EW1-complete stage writes (elem2_bmp.rs2 `[proc,elem2bmp_ew1]`), so the bookcase's lost-key branch behaves as it does after a real finish |
-| `quest_familycrest` | `%crestquest = ^crest_complete` (11), `%crest_spells_levers_gauntlets = 0` | quest_crest/scripts/crest_dimintheis.rs2 (crest hand-in) |
-| `quest_fightarena` | `%arenaquest = ^arena_complete` (14) | quest_arena/scripts/lady_servil.rs2. The General-killed ending writes 15; 14 is the lower ending and the cache endstate, so every `>=` gate opens |
-| `quest_horrorfromthedeep` | `%horrorquest = ^horror_complete` (10) | quest_horror/scripts/horror_encounter.rs2 `[queue,horror_quest_complete]` |
-| `quest_insearchofthemyreque` | `%routequest = ^routequest_complete` (105) | quest_routequest/scripts/routequest_hideout.rs2 `[queue,routequest_complete]` |
-| `quest_lostcity` | `%zanaris = ^zanaris_complete` (6) | quest_zanaris/scripts/leprechaun_tree.rs2 `[queue,zanaris_quest_complete]` |
-| `quest_onesmallfavour` | `%onesmallfavour = ^osf_complete` (285) | area_shilo/scripts/yanni_salika.rs2 (mahogany hand-in) |
-| `quest_regicide` | `%regicide_quest = ^regicide_complete` (15) | area_ardougne_east/scripts/king_lathas.rs2 (Iorwerth's message) |
-| `quest_scorpioncatcher` | `%scorpcatcher = ^scorpcatcher_complete` (6) | quest_scorpcatcher/scripts/scorpcatcher_scorpions.rs2 `[queue,scorpcatcher_quest_complete]` |
+| `quest_familycrest` | `%crestquest = ^crest_complete` (11), `%crest_spells_levers_gauntlets = 0` | quest_crest/osrs243/crest_dimintheis.rs2 (crest hand-in) |
+| `quest_fightarena` | `%arenaquest = ^arena_complete` (14) | quest_arena/osrs243/lady_servil.rs2. The General-killed ending writes 15; 14 is the lower ending and the cache endstate, so every `>=` gate opens |
+| `quest_horrorfromthedeep` | `%horrorquest = ^horror_complete` (10) | quest_horror/osrs243/horror_encounter.rs2 `[queue,horror_quest_complete]` |
+| `quest_insearchofthemyreque` | `%routequest = ^routequest_complete` (105) | quest_routequest/osrs243/routequest_hideout.rs2 `[queue,routequest_complete]` |
+| `quest_lostcity` | `%zanaris = ^zanaris_complete` (6) | quest_zanaris/osrs243/leprechaun_tree.rs2 `[queue,zanaris_quest_complete]` |
+| `quest_onesmallfavour` | `%onesmallfavour = ^osf_complete` (285) | area_shilo/osrs243/yanni_salika.rs2 (mahogany hand-in) |
+| `quest_regicide` | `%regicide_quest = ^regicide_complete` (15) | area_ardougne_east/osrs243/king_lathas.rs2 (Iorwerth's message) |
+| `quest_scorpioncatcher` | `%scorpcatcher = ^scorpcatcher_complete` (6) | quest_scorpcatcher/osrs243/scorpcatcher_scorpions.rs2 `[queue,scorpcatcher_quest_complete]` |
 | `quest_seaslug` | `%seaslugquest = ^seaslug_complete` (12) | ardougne_east/scripts/caroline.rs2 `[queue,seaslug_quest_complete]` |
-| `quest_shadesofmortton` | `%morttonquest = ^mortton_quest_complete` (85) | quest_mortton/scripts/quest_mortton.rs2 `[queue,mortton_quest_complete]` |
-| `quest_shilovillage` | `%zombiequeen = ^zombiequeen_complete` (15) | quest_zombiequeen/scripts/quest_zombiequeen.rs2 `[queue,zombiequeen_quest_complete]` |
-| `quest_tribaltotem` | `%totemquest = ^totem_complete` (5) | area_brimhaven/scripts/kangai_mau.rs2 `[proc,totem_finish_quest]` |
-| `quest_witchshouse` | `%ballquest = ^ball_complete` (7) | area_taverly/scripts/boy.rs2 `[queue,ball_quest_complete]` |
+| `quest_shadesofmortton` | `%morttonquest = ^mortton_quest_complete` (85) | quest_mortton/osrs243/quest_mortton.rs2 `[queue,mortton_quest_complete]` |
+| `quest_shilovillage` | `%zombiequeen = ^zombiequeen_complete` (15) | quest_zombiequeen/osrs243/quest_zombiequeen.rs2 `[queue,zombiequeen_quest_complete]` |
+| `quest_tribaltotem` | `%totemquest = ^totem_complete` (5) | area_brimhaven/osrs243/kangai_mau.rs2 `[proc,totem_finish_quest]` |
+| `quest_witchshouse` | `%ballquest = ^ball_complete` (7) | area_taverly/osrs243/boy.rs2 `[queue,ball_quest_complete]` |
 
 None of these sixteen names is also a varp, varbit or constant, so the bare
 `$row = <name>` compare compiles to the dbrow (`SSCOMPILE_AMBIGUOUS=all` prints

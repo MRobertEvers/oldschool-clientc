@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	17730	placeholder_fairy_symptoms_list	quests/quest_fairytale1	fairytale1.obj	medium	Fairytale I items
+obj	17199	placeholder_fairytale2_flower_herbs	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	17198	placeholder_fairytale2_gorak_claws	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	17200	placeholder_fairytale2_ground_gorak_claws	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	20432	placeholder_fairytale2_nuffs_certificate	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	17201	placeholder_fairytale2_starflowervial	quests/quest_fairytale2	fairytale2.obj	high	stem fairytale2_
+obj	18028	placeholder_fake_coins	stay	-	high	placeholder; no stem or evidence
+obj	22042	placeholder_fall_imcandoria	stay	-	high	placeholder; no stem or evidence
+obj	17658	placeholder_family_crest	quests/quest_crest	crest.obj	medium	Family Crest quest item
+obj	20010	placeholder_fancy_tiara	stay	-	high	placeholder; no stem or evidence
+obj	33250	placeholder_fang_of_the_hound	stay	-	high	placeholder; no stem or evidence
+obj	14628	placeholder_farmers_fork	stay	-	high	placeholder; no stem or evidence
+obj	17697	placeholder_favour_airtight_pot	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17689	placeholder_favour_animate_rock	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17700	placeholder_favour_breathing_salts	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17701	placeholder_favour_chicken_cage	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17690	placeholder_favour_directionals_broken	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17691	placeholder_favour_directionals_fixed	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17684	placeholder_favour_herbal_tincture	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17688	placeholder_favour_iron_oxide	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17683	placeholder_favour_jungleforesteraxe_blunt	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17702	placeholder_favour_jungleforesteraxe_sharp	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17704	placeholder_favour_key_ring	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17703	placeholder_favour_mahogany_log	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17687	placeholder_favour_matress_comfy	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17686	placeholder_favour_matress_stodgy	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17692	placeholder_favour_ornament_broken	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17693	placeholder_favour_ornament_fixed	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17694	placeholder_favour_pillar_broken	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17695	placeholder_favour_pillar_fixed	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	17696	placeholder_favour_weather_report	quests/quest_taibwowannaicleanup	taibwowannaicleanup.obj	medium	stem favour_ (Tai Bwo Wannai favours)
+obj	16471	placeholder_fd_blood_diamond	stay	-	high	placeholder; no stem or evidence
+obj	16470	placeholder_fd_crushed_garlic	stay	-	high	placeholder; no stem or evidence
+obj	16474	placeholder_fd_dark_diamond	stay	-	high	placeholder; no stem or evidence
+obj	16473	placeholder_fd_diamond_fire	stay	-	high	placeholder; no stem or evidence
+obj	16458	placeholder_fd_firekey	stay	-	high	placeholder; no stem or evidence
+obj	16472	placeholder_fd_icediamond	stay	-	high	placeholder; no stem or evidence
+obj	16459	placeholder_fd_ring_visibility	stay	-	high	placeholder; no stem or evidence
+obj	16460	placeholder_fd_silver_pot	stay	-	high	placeholder; no stem or evidence
+obj	16461	placeholder_fd_silver_pot_blessed	stay	-	high	placeholder; no stem or evidence
+obj	16462	placeholder_fd_silver_pot_blood	stay	-	high	placeholder; no stem or evidence
+obj	16463	placeholder_fd_silver_pot_blood_blessed	stay	-	high	placeholder; no stem or evidence
+obj	16464	placeholder_fd_silver_pot_blood_garlic	stay	-	high	placeholder; no stem or evidence
+obj	16465	placeholder_fd_silver_pot_blood_garlic_blessed	stay	-	high	placeholder; no stem or evidence
+obj	16466	placeholder_fd_silver_pot_blood_garlic_spiced	stay	-	high	placeholder; no stem or evidence
+obj	16467	placeholder_fd_silver_pot_blood_garlic_spiced_blessed	stay	-	high	placeholder; no stem or evidence
+obj	16468	placeholder_fd_silver_pot_blood_spiced	stay	-	high	placeholder; no stem or evidence
+obj	16469	placeholder_fd_silver_pot_blood_spiced_blessed	stay	-	high	placeholder; no stem or evidence
+obj	16475	placeholder_fd_sword_cross	stay	-	high	placeholder; no stem or evidence
+obj	15439	placeholder_feather	stay	-	high	placeholder; no stem or evidence
+obj	18275	placeholder_fedora	stay	-	high	placeholder; no stem or evidence
+obj	16517	placeholder_felinemedal	stay	-	high	placeholder; no stem or evidence
+obj	17574	placeholder_fenk_arms	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17578	placeholder_fenk_brain	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17569	placeholder_fenk_brush0	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17570	placeholder_fenk_brush1	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17571	placeholder_fenk_brush2	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17572	placeholder_fenk_brush3	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17568	placeholder_fenk_cane	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17580	placeholder_fenk_conductor	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17576	placeholder_fenk_head_empty	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17577	placeholder_fenk_head_full	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17582	placeholder_fenk_journal	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17575	placeholder_fenk_legs	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17583	placeholder_fenk_letter	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17579	placeholder_fenk_lightning_mould	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17566	placeholder_fenk_marble_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17563	placeholder_fenk_mausoleum_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17567	placeholder_fenk_obsidian_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17565	placeholder_fenk_shed_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17562	placeholder_fenk_star_amulet	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17573	placeholder_fenk_torso	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	17564	placeholder_fenk_tower_key	quests/quest_fenkenstrain	fenkenstrain.obj	high	stem fenk_
+obj	29139	placeholder_fennecfox_cooked	stay	-	high	placeholder; no stem or evidence
+obj	22982	placeholder_ferocious_gloves	stay	-	high	placeholder; no stem or evidence
+obj	16538	placeholder_feud_camel_poison_pooh_bucket	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16537	placeholder_feud_camel_pooh_bucket	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16539	placeholder_feud_camel_receipt	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16546	placeholder_feud_desert_disguise	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16533	placeholder_feud_fib_hint	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16531	placeholder_feud_karidian_fakebeard	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16532	placeholder_feud_karidian_fakebeard_and_hat	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16530	placeholder_feud_karidian_turban	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16528	placeholder_feud_mayors_house_keys	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16529	placeholder_feud_mayors_jewels	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16534	placeholder_feud_nos_note	quests/quest_thefeud	thefeud.obj	high	stem feud_
+obj	16936	placeholder_fever_piracy_book	quests/quest_cabinfever	cabinfever.obj	medium	stem fever_ (Cabin Fever)
+obj	16937	placeholder_fever_rum	quests/quest_cabinfever	cabinfever.obj	medium	stem fever_ (Cabin Fever)
+obj	23016	placeholder_fguild_book_allotments	skill_farming	farming.obj	medium	Farming Guild books
+obj	23012	placeholder_fguild_book_bushes	skill_farming	farming.obj	medium	Farming Guild books
+obj	23010	placeholder_fguild_book_flowers	skill_farming	farming.obj	medium	Farming Guild books
+obj	23022	placeholder_fguild_book_fruit	skill_farming	farming.obj	medium	Farming Guild books
+obj	23018	placeholder_fguild_book_herbs	skill_farming	farming.obj	medium	Farming Guild books
+obj	23014	placeholder_fguild_book_hops	skill_farming	farming.obj	medium	Farming Guild books
+obj	23020	placeholder_fguild_book_trees	skill_farming	farming.obj	medium	Farming Guild books
+obj	25768	placeholder_fiendish_ashes	stay	-	high	placeholder; no stem or evidence
+obj	16995	placeholder_filliman_journal	stay	-	high	placeholder; no stem or evidence
+obj	17636	placeholder_fine_cloth	stay	-	high	placeholder; no stem or evidence
+obj	17084	placeholder_fingernails	stay	-	high	placeholder; no stem or evidence
+obj	13695	placeholder_fire_orb	stay	-	high	placeholder; no stem or evidence
+obj	34424	placeholder_fire_ruby	stay	-	high	placeholder; no stem or evidence
+obj	13699	placeholder_firerune	stay	-	high	placeholder; no stem or evidence
+obj	25583	placeholder_fish_barrel_closed	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	22819	placeholder_fish_chunks	stay	-	high	placeholder; no stem or evidence
+obj	32367	placeholder_fish_crate_empty	stay	-	high	placeholder; no stem or evidence
+obj	16548	placeholder_fish_food	stay	-	high	placeholder; no stem or evidence
+obj	19182	placeholder_fish_pie	stay	-	high	placeholder; no stem or evidence
+obj	22839	placeholder_fish_sack	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	25586	placeholder_fish_sack_barrel_closed	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	18796	placeholder_fishbowl_empty	stay	-	high	placeholder; no stem or evidence
+obj	18799	placeholder_fishbowl_bluefish	stay	-	high	placeholder; no stem or evidence
+obj	18800	placeholder_fishbowl_greenfish	stay	-	high	placeholder; no stem or evidence
+obj	18802	placeholder_fishbowl_net	stay	-	high	placeholder; no stem or evidence
+obj	18801	placeholder_fishbowl_spinefish	stay	-	high	placeholder; no stem or evidence
+obj	18797	placeholder_fishbowl_water	stay	-	high	placeholder; no stem or evidence
+obj	18798	placeholder_fishbowl_water_weed	stay	-	high	placeholder; no stem or evidence
+obj	15438	placeholder_fishing_bait	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	23130	placeholder_fishing_clue_bottle_beginner	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+npc	995	dttd_ham_guard_mill	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.npc	high	stem dttd_; quest scripts
+obj	15484	placeholder_fishing_clue_bottle_easy	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	15487	placeholder_fishing_clue_bottle_elite	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	15486	placeholder_fishing_clue_bottle_hard	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	15485	placeholder_fishing_clue_bottle_medium	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	16945	placeholder_fishing_competition_pass	quests/quest_fishingcompo	fishingcompo.obj	high	Fishing Contest pass
+obj	18809	placeholder_fishing_explosive	stay	-	high	placeholder; no stem or evidence
+obj	15435	placeholder_fishing_rod	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	22847	placeholder_fishingrod_pearl	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	22843	placeholder_fishingrod_pearl_brut	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	22845	placeholder_fishingrod_pearl_fly	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	23123	placeholder_fishingrod_pearl_oily	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	17643	placeholder_flamtaer_bag	stay	-	high	placeholder; no stem or evidence
+obj	21182	placeholder_flamtaer_bracelet	stay	-	high	placeholder; no stem or evidence
+obj	17637	placeholder_flamtaer_hammer	stay	-	high	placeholder; no stem or evidence
+obj	16297	placeholder_flax	stay	-	high	placeholder; no stem or evidence
+obj	31046	placeholder_flax_bale	stay	-	high	placeholder; no stem or evidence
+obj	31542	placeholder_flax_seed	stay	-	high	placeholder; no stem or evidence
+obj	31044	placeholder_fletching_knife	skill_fletching	fletching.obj	medium	fletching tool
+obj	14298	placeholder_flier	stay	-	high	placeholder; no stem or evidence
+obj	23672	placeholder_flier_prif	stay	-	high	placeholder; no stem or evidence
+obj	18938	placeholder_flour	stay	-	high	placeholder; no stem or evidence
+loc	23562	balance40up	areas/area_yanille	yanille.loc	medium	placed Yanille; maplink staircase
+obj	15436	placeholder_fly_fishing_rod	skill_fishing	fishing.obj	medium	fishing tool or fishing product
+obj	30358	placeholder_foragers_pouch	stay	-	high	placeholder; no stem or evidence
+obj	28178	placeholder_forestry_2h_axe_handle	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28144	placeholder_forestry_basket_closed	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28614	placeholder_forestry_cape_pouch	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28165	placeholder_forestry_clothes_pouch	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28168	placeholder_forestry_clothes_pouch_blueprint	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28135	placeholder_forestry_currency	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28627	placeholder_forestry_fox_pet_whistle	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28139	placeholder_forestry_funky_shaped_log	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28631	placeholder_forestry_gloves	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28137	placeholder_forestry_kit	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28148	placeholder_forestry_log_brace	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28176	placeholder_forestry_lumberjack_boots	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28174	placeholder_forestry_lumberjack_hat	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28172	placeholder_forestry_lumberjack_legs	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28170	placeholder_forestry_lumberjack_top	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28619	placeholder_forestry_pheasant_boots	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28617	placeholder_forestry_pheasant_cape	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28625	placeholder_forestry_pheasant_feathers	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28621	placeholder_forestry_pheasant_hat	forestry	forestry.obj	high	stem forestry_/gathering_event_
+inv	954	port_roberts_ore_trader	areas/area_port_roberts	port_roberts.inv	medium	port_roberts stem; shop script
+obj	28623	placeholder_forestry_pheasant_legs	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28664	placeholder_forestry_pheasant_pet_egg	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28675	placeholder_forestry_poh_beehive_part	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28158	placeholder_forestry_ration	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28629	placeholder_forestry_sawmill_voucher	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28162	placeholder_forestry_secateurs_attachment	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28160	placeholder_forestry_secateurs_blade	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	28151	placeholder_forestry_sturdy_harness	forestry	forestry.obj	high	stem forestry_/gathering_event_
+obj	17188	placeholder_forget_cutscene_beer	quests/quest_forgettabletale	forgettabletale.obj	high	stem forget_
+obj	17187	placeholder_forget_cutscene_chair	quests/quest_forgettabletale	forgettabletale.obj	high	stem forget_
+obj	17186	placeholder_forget_gardener_letter	quests/quest_forgettabletale	forgettabletale.obj	high	stem forget_
+obj	30764	placeholder_forgotten_lockbox	stay	-	high	placeholder; no stem or evidence
+obj	29962	placeholder_fortis_ash_white	stay	-	high	placeholder; no stem or evidence
+obj	21544	placeholder_fossil_calcite	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21632	placeholder_fossil_dragonkin_diary	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21654	placeholder_fossil_drift_net	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21552	placeholder_fossil_enriched_bone_large	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21550	placeholder_fossil_enriched_bone_medium	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21554	placeholder_fossil_enriched_bone_rare	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21548	placeholder_fossil_enriched_bone_small	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21625	placeholder_fossil_hoopsnake	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+loc	5491	osf_trapdoor_open	quests/quest_losttribe	losttribe.loc	medium	script quest_losttribe operates it
+obj	21601	placeholder_fossil_large_1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21603	placeholder_fossil_large_2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21605	placeholder_fossil_large_3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21607	placeholder_fossil_large_4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21609	placeholder_fossil_large_5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21567	placeholder_fossil_large_unid	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21581	placeholder_fossil_medium_1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21583	placeholder_fossil_medium_2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21585	placeholder_fossil_medium_3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21587	placeholder_fossil_medium_4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21589	placeholder_fossil_medium_5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21565	placeholder_fossil_medium_unid	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21657	placeholder_fossil_mermaid_tear	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	25616	placeholder_fossil_mine_water_container_dummy	minigames/minigame_volcanic_mine	volcanic_mine.obj	medium	Volcanic Mine item
+obj	29479	placeholder_fossil_motherlode_reward_boots	minigames/minigame_motherlode	motherlode.obj	medium	Motherlode reward outfit
+obj	29473	placeholder_fossil_motherlode_reward_hat	minigames/minigame_motherlode	motherlode.obj	medium	Motherlode reward outfit
+obj	29477	placeholder_fossil_motherlode_reward_legs	minigames/minigame_motherlode	motherlode.obj	medium	Motherlode reward outfit
+obj	29475	placeholder_fossil_motherlode_reward_top	minigames/minigame_motherlode	motherlode.obj	medium	Motherlode reward outfit
+obj	21665	placeholder_fossil_note1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21667	placeholder_fossil_note2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21669	placeholder_fossil_note3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+loc	22931	dorgesh_2stairs_internal	areas/dorgeshkaan	dorgeshkaan.loc	high	placed Dorgesh-Kaan; stem dorgesh_
+obj	21671	placeholder_fossil_note4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21673	placeholder_fossil_note5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21675	placeholder_fossil_note6	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21677	placeholder_fossil_note7	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21679	placeholder_fossil_note8	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21681	placeholder_fossil_note9	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21683	placeholder_fossil_note10	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21663	placeholder_fossil_note_book	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21556	placeholder_fossil_numulite	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21591	placeholder_fossil_plant_1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21593	placeholder_fossil_plant_2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21595	placeholder_fossil_plant_3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21597	placeholder_fossil_plant_4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21599	placeholder_fossil_plant_5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21546	placeholder_fossil_pyrophosphite	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21611	placeholder_fossil_rare_1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21613	placeholder_fossil_rare_2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21615	placeholder_fossil_rare_3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21617	placeholder_fossil_rare_4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21619	placeholder_fossil_rare_5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21621	placeholder_fossil_rare_6	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	20955	raids_vial_revitalisation_3	skill_herblore	herblore.obj	medium	owner potion enum in skill_herblore
+obj	21569	placeholder_fossil_rare_unid	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21571	placeholder_fossil_small_1	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21573	placeholder_fossil_small_2	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21575	placeholder_fossil_small_3	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21577	placeholder_fossil_small_4	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21579	placeholder_fossil_small_5	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21563	placeholder_fossil_small_unid	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21628	placeholder_fossil_sulliuscep_cap	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21630	placeholder_fossil_swamp_diary	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	21542	placeholder_fossil_tablet_volcanoteleport	minigames/minigame_volcanic_mine	volcanic_mine.obj	medium	Volcanic Mine item
+obj	21623	placeholder_fossil_volcanic_ash	areas/area_fossil_island	fossil_island.obj	high	stem fossil_
+obj	16456	placeholder_four_diamonds_etchings	stay	-	high	placeholder; no stem or evidence
+obj	16457	placeholder_four_diamonds_translation_primer	stay	-	high	placeholder; no stem or evidence
+obj	18667	placeholder_fremennik_boots_easy	stay	-	high	placeholder; no stem or evidence
+obj	18670	placeholder_fremennik_boots_elite	stay	-	high	placeholder; no stem or evidence
+obj	18669	placeholder_fremennik_boots_hard	stay	-	high	placeholder; no stem or evidence
+obj	18668	placeholder_fremennik_boots_medium	stay	-	high	placeholder; no stem or evidence
+obj	35028	placeholder_fremennik_graceful_kit	stay	-	high	placeholder; no stem or evidence
+obj	23248	placeholder_fremennik_kilt	stay	-	high	placeholder; no stem or evidence
+obj	35030	placeholder_fremennik_sail_kit	stay	-	high	placeholder; no stem or evidence
+obj	17668	placeholder_fris_kingly_helm	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17674	placeholder_fris_pie	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17672	placeholder_frisd_jester_boots	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17669	placeholder_frisd_jester_hat	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17671	placeholder_frisd_jester_legs	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17670	placeholder_frisd_jester_top	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)
+obj	17673	placeholder_frisd_jesterstick	quests/quest_thefremennikisles	thefremennikisles.obj	medium	stem fris_ (Fremennik Isles)

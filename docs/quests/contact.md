@@ -1,5 +1,11 @@
 # Contact! modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `audit-pending` — the native quest row, packed progress varbit, most
 principal actors, item configs, journal dispatch, requirement procedure, and a
 recognisable 0–130 story outline exist. The production route is not completable.
@@ -181,18 +187,18 @@ Mandatory cross-directory surfaces include:
 | `configs/osrs243/all.obj` | Parchment, four Keris variants, and the correct `contact_lantern` resolve with native operations |
 | `configs/osrs243/all.npc` | High Priest, Jex, three Osman forms, Maisa, boss, and minions; cave Osman is state-110 gated |
 | `configs/osrs243/all.loc` | Trapdoor, ladders, Kaleef body, traps, shops, bank, and dungeon transforms |
-| `areas/world/configs/m51_43.spawn` | High Priest, Jex, market multis, guards, and Sophanem surface actors |
-| `areas/world/configs/m43_80.spawn` | Bank-cellar scenery and actors |
+| `areas/world/osrs243/m51_43.spawn` | High Priest, Jex, market multis, guards, and Sophanem surface actors |
+| `areas/world/osrs243/m43_80.spawn` | Bank-cellar scenery and actors |
 | `areas/world/configs/m35_67.spawn` | The placed searchable Kaleef body in the real low-Y chasm |
-| `areas/world/configs/m50_144.spawn` | Static high-Y Maisa and encounter creatures used by the broken shortcut |
+| `areas/world/osrs243/m50_144.spawn` | Static high-Y Maisa and encounter creatures used by the broken shortcut |
 | `quest_beneathcursedsands` | Owns the shared High Priest operation and must enforce Contact! at its real start |
 | `quest_icthlarinslittlehelper` | Fallthrough owner for ordinary High Priest dialogue |
 | market/shop scripts | Post-quest Sophanem merchant access must not be exposed at state 40 |
 | bank scripts/locs | Bank access must be completion-gated and proven from both sides of the entrance |
 | combat/poison/light systems | Giant Scarab/Keris effects and dungeon light extinction must use general modern systems |
 | Nightmare Zone and music unlocks | Completion must expose Giant Scarab and the two reward tracks |
-| `quests/scripts/questpoints.rs2` | Shared modern completion scroll, points, count, and jingle lifecycle |
-| `quests/scripts/quest_cheat.rs2` | End-state adapter only; must set coherent permanent unlock state and be idempotent |
+| `quests/osrs243/questpoints.rs2` | Shared modern completion scroll, points, count, and jingle lifecycle |
+| `quests/osrs243/quest_cheat.rs2` | End-state adapter only; must set coherent permanent unlock state and be idempotent |
 
 No production handler exists for `contact_lantern`. No production reference to
 `contact_keris` implements its Scabarite/Kalphite damage effect or replacement

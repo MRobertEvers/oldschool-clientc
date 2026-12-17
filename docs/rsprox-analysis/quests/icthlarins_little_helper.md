@@ -1,8 +1,14 @@
 # Icthlarin's Little Helper, from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-11-08 from **index 4481** (start, part 0), **4486** (start, part 1), **4487** (end), all rev 242.1, world 386/369, the owner's recordings. Cites are `[tick]` in 4487 unless a session is named. The old content was an invented wiki/Quest Helper ladder (stage numbers 8..23 did not match, cat gated via inventory, ceremony "dialogue only", the jar and memory flow simplified). Every page, stage and op below replaces it.
 
-Files: `quests/quest_icthlarin/` (`icthlarin.rs2` Wanderer/start/hypnosis, `icthlarin_town.rs2` Sophanem's people, `icthlarin_pyramid.rs2` door/copy/pit/doors/tile game/chest/hazards, `icthlarin_jar.rs2`, `icthlarin_embalm.rs2`, `icthlarin_ceremony.rs2` incl. journal), `configs/icthlarin.constant`, `configs/icthlarin.npc`. Targeted edits: `quest_contact/scripts/contact_jex.rs2` (Jex at ILH stages, wiki standard menu), `minigame_pyramidplunder/scripts/plunder.rs2` (Tarik), `quest_beneathcursedsands/scripts/beneathcursedsands.rs2` (the invented post-quest line), `shop/sophanem/scripts/the_spice_is_right.rs2` (Trade gated on Contact!), `quests/scripts/questpoints.rs2` (jingle 152), `_explicit/configs/server_fields.generated.npc` (12 lines), new `areas/area_desert/scripts/wingstone.rs2`. Test: `test/quests/icthlarin.lua` follows the recorded flow; `SCRIPTRUN PASS`, 187 rows, private pack (shared pack currently fails on Death on the Isle's uncommitted `deathontheisle.rs2`/`di_bmp.rs2`; compiled from a mirror with HEAD's copy of that quest).
+Files: `quests/quest_icthlarin/` (`icthlarin.rs2` Wanderer/start/hypnosis, `icthlarin_town.rs2` Sophanem's people, `icthlarin_pyramid.rs2` door/copy/pit/doors/tile game/chest/hazards, `icthlarin_jar.rs2`, `icthlarin_embalm.rs2`, `icthlarin_ceremony.rs2` incl. journal), `configs/icthlarin.constant`, `configs/icthlarin.npc`. Targeted edits: `quest_contact/osrs243/contact_jex.rs2` (Jex at ILH stages, wiki standard menu), `minigame_pyramidplunder/osrs243/plunder.rs2` (Tarik), `quest_beneathcursedsands/osrs243/beneathcursedsands.rs2` (the invented post-quest line), `shop/sophanem/osrs243/the_spice_is_right.rs2` (Trade gated on Contact!), `quests/osrs243/questpoints.rs2` (jingle 152), `_explicit/configs/server_fields.generated.npc` (12 lines), new `areas/area_desert/osrs243/wingstone.rs2`. Test: `test/quests/icthlarin.lua` follows the recorded flow; `SCRIPTRUN PASS`, 187 rows, private pack (shared pack currently fails on Death on the Isle's uncommitted `deathontheisle.rs2`/`di_bmp.rs2`; compiled from a mirror with HEAD's copy of that quest).
 
 ## Stages (ics_little_var 418, transmit via varp445 main_ics_var)
 

@@ -1,5 +1,11 @@
 # Ancient Magicks: what Jagex's server sends for a cast
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 These findings come from **RSProx recordings** of real OSRS sessions. `tools/rsprox_ancients.py` read 2,520 casts made by the recording player across 155 transcripts (revisions 223–239), plus every Ancient flight, impact graphic and impact sound that other players' casts put on npcs in the same sessions.
 
 `magic_combat_spells.dbrow` and `player_magic.rs2` now follow these numbers. Before this pass the sixteen rows came from Near-Reality's `CombatSpell` table, and no Ancient spell played a sound.
@@ -51,7 +57,7 @@ Ice Burst was the one row with a wrong graphic: Near-Reality throws nothing, and
 
 Re-transcribing with `PLAYER_APPEARANCE_BAS` and `PLAYER_APPEARANCE_EQUIPMENT` on (they are off by default) prints each appearance's worn weapon and base animation set. The full table is in [weapon_bas.txt](weapon_bas.txt).
 
-The **ancient sceptre** (529 appearances; the blood sceptre 11,439), the **kodai wand** (19), the drygore blowpipe, the eye of ayak, the twinflame staff, the purging staff and the rat bone staff all stand on the staff set: ready `human_staffready`, turn `human_halberdturnonspot`, walk `human_halberdwalk_f/b/l/r`, run `human_halberdrunning`. The generated layer (`server_fields.generated.obj`) had all of them on the unarmed set. The authored overlay is now `skill_combat/configs/bas/sceptres_wands.obj`. It also covers the unrecorded members of each family: the other sceptres, the Mage Training Arena wands, the 3rd age and dragon hunter wands, which follow the kodai wand.
+The **ancient sceptre** (529 appearances; the blood sceptre 11,439), the **kodai wand** (19), the drygore blowpipe, the eye of ayak, the twinflame staff, the purging staff and the rat bone staff all stand on the staff set: ready `human_staffready`, turn `human_halberdturnonspot`, walk `human_halberdwalk_f/b/l/r`, run `human_halberdrunning`. The generated layer (`server_fields.generated.obj`) had all of them on the unarmed set. The authored overlay is now `skill_combat/osrs243/bas/sceptres_wands.obj`. It also covers the unrecorded members of each family: the other sceptres, the Mage Training Arena wands, the 3rd age and dragon hunter wands, which follow the kodai wand.
 
 **Not every staff takes the staff stance.** The Guthix, Saradomin and Zamorak staves are recorded on the unarmed set (3344), and the generated layer is right for them.
 

@@ -12,7 +12,7 @@
  *     (now the server's own), atomic writes;
  *   - protocol v2: DOC_OPEN answering the same text as the v1 SQUARE_OPEN
  *     alias, spawn / config / script documents with their commands and
- *     saves, DOC_CREATE of a new square in a lane storage, and a v1 peer on
+ *     saves, DOC_CREATE of a new square in a storage, and a v1 peer on
  *     the same server hearing only the v1 frames it knows.
  *
  *   maped_embed_test <scratch-dir> <source-jm2> <source-jl2>
@@ -20,6 +20,7 @@
  * Writes only inside the scratch directory it is given.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
@@ -35,7 +36,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
+#if !defined(_WIN32)
 #include <sys/wait.h>
+#endif
 #include <unistd.h>
 #include <string.h>
 
@@ -197,6 +200,7 @@ asking_on_state(
     Editor_HostCatalogRecordFree(&record);
 }
 
+#if !defined(_WIN32)
 /* 1 when, in a child, a catalog request from inside `viewer`'s drain of a
  * state fact `controller` published aborts (SIGABRT). */
 static int
@@ -229,6 +233,7 @@ aborts_asking_in_drain(
     waitpid(pid, &status, 0);
     return WIFSIGNALED(status) && WTERMSIG(status) == SIGABRT;
 }
+#endif
 
 static int
 open_square_into(
@@ -300,14 +305,18 @@ open_doc_into(
 
 #include <errno.h>
 #include <sys/stat.h>
+#include "torirsmaped/torirs_maped_import.h"
+#include "torirsmaped/torirs_maped_revconfig.h"
 
 /* What a core with no host bindings serves (ToriRSMapEd_Create): the catalog
- * and its answers, the lanes' frames, strokes joined by DOC_CREATE. BUILD,
+ * and its answers, strokes joined by DOC_CREATE. BUILD,
  * LIVE and SPAWN_VIEW come only from a host that binds them. */
 #define EMBED_CAPS                                                                                    \
     (TORIRSMAPED_CAP_CATALOG | TORIRSMAPED_CAP_CATALOG_PROGRESS | TORIRSMAPED_CAP_CATALOG_SQUARE_LOCS    \
-     | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_LANES_V2 | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
-     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_LANE_HANDOUT)
+     | TORIRSMAPED_CAP_CATALOG_USES | TORIRSMAPED_CAP_DOC_CREATE_STROKE                \
+     | TORIRSMAPED_CAP_CATALOG_SQUARES_NOWAIT | TORIRSMAPED_CAP_WORLD          \
+     | TORIRSMAPED_CAP_LINKS | TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT | TORIRSMAPED_CAP_FILES | TORIRSMAPED_CAP_IMPORT                \
+     | TORIRSMAPED_CAP_REVCONFIG_MANAGE | TORIRSMAPED_CAP_CATALOG_CHANGED | TORIRSMAPED_CAP_UNSAVED_LIST)
 
 static void
 mkdir_p_or_die(char const* path)
@@ -469,7 +478,7 @@ test_v1_peer(char const* scratch)
         raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_HELLO && length > 16
             && ToriRSMapEd_ReadU32(body) == 2
             && ToriRSMapEd_ReadU32(body + 12) == EMBED_CAPS,
-        "a v2 HELLO gets FACT_HELLO v2 with capabilities (the catalog, the lanes, strokes; no build or live)");
+        "a v2 HELLO gets FACT_HELLO v2 with capabilities (the catalog, strokes; no build or live)");
     {
         /* This server is read-only (the first embed holds the tree): its v2
          * HELLO names the holder after the capabilities -- this process. */
@@ -485,15 +494,57 @@ test_v1_peer(char const* scratch)
         check(ToriRSMapEd_ReadU32(body + 4) == 0 && strstr(reason, want) != NULL,
             "a read-only server's v2 HELLO names who holds the tree (pid)");
     }
-    /* The greeting is followed by the lane as it is (ToriRSMapEd_LiveWelcome):
-     * no lane here, so detached and no play client. A v1 peer gets neither. */
+    /* The greeting is followed by the live state (ToriRSMapEd_LiveWelcome):
+     * no live binding here, so detached and no play client. A v1 peer gets neither. */
     check(raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_LIVE_STATUS
               && ToriRSMapEd_ReadU32(body) == TORIRSMAPED_LIVE_DETACHED,
         "a v2 HELLO is followed by the live status (detached)");
     check(raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_LIVE_PLAY
               && ToriRSMapEd_ReadU32(body) == TORIRSMAPED_PLAY_NONE,
         "and by the play state (none)");
-    check(!raw_take(v1, &type, &length, &body), "the v1 peer is not told the lane (it cannot read the facts)");
+    check(!raw_take(v1, &type, &length, &body), "the v1 peer is not told the live state (it cannot read the facts)");
+    /* An older v2 client never asks REQ_WORLD: the frames above are all it
+     * hears, the HELLO's 16 bytes and the live state, as before CAP_WORLD. */
+    check(!raw_take(v2, &type, &length, &body), "a v2 peer that does not ask hears no FACT_WORLD");
+    raw_send_frame(v2, TORIRSMAPED_REQ_WORLD, NULL, 0);
+    {
+        struct ToriRSMapEdReader reader;
+        char world[64] = "x";
+        char label[64] = "x";
+        char rev[64] = "";
+        char root[1024] = "";
+        char line[1400] = "";
+        char session_dir[1024] = "x";
+        char token[128] = "x";
+        char worlds[4096] = "";
+        uint32_t session_words = 0;
+        uint32_t kind = 99;
+        int const got = raw_take(v2, &type, &length, &body) && type == TORIRSMAPED_FACT_WORLD;
+        if( got )
+        {
+            ToriRSMapEd_ReaderInit(&reader, body, length);
+            kind = ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, world, sizeof(world));
+            ToriRSMapEd_GetString(&reader, label, sizeof(label));
+            ToriRSMapEd_GetString(&reader, rev, sizeof(rev));
+            ToriRSMapEd_GetString(&reader, root, sizeof(root));
+            ToriRSMapEd_GetString(&reader, line, sizeof(line));
+            /* The session fields (torirs_maped_session.h): none here, a
+             * server over a bare tree says "" and zeros. */
+            ToriRSMapEd_GetString(&reader, session_dir, sizeof(session_dir));
+            for( int i = 0; i < 5; i++ )
+                session_words |= ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, token, sizeof(token));
+            /* The tree's worlds, meta.ini's `[worlds] list`. */
+            ToriRSMapEd_GetString(&reader, worlds, sizeof(worlds));
+        }
+        check(got && ToriRSMapEd_ReaderDone(&reader), "REQ_WORLD is answered with one FACT_WORLD");
+        check(strcmp(worlds, "t") == 0, "FACT_WORLD names the tree's worlds, meta.ini's list (t)");
+        check(got && !session_dir[0] && session_words == 0 && !token[0],
+            "a server that is no session says no session folder, no ports and no token");
+        check(kind == 0 && !world[0] && !label[0] && strcmp(rev, "t") == 0 && root[0] && strstr(line, "NO world"),
+            "a server named no pack revconfig serves the tree: kind tree, no world, the tree's revision, its root");
+    }
 
     {
         uint8_t coords[8];
@@ -721,164 +772,6 @@ test_state_store_bounds(char const* scratch)
     free(b);
 }
 
-/* The server pack's manifest diff RUN uses to name the server-pack groups a
- * packs build rewrote (ToriRSMapEd_BuildServPackDiff). */
-struct servpack_rows
-{
-    uint32_t rows[16][2];
-    int count;
-};
-
-static void
-servpack_rows_archive(
-    void* user,
-    uint32_t index,
-    uint32_t archive)
-{
-    struct servpack_rows* rows = user;
-    if( rows->count < 16 )
-    {
-        rows->rows[rows->count][0] = index;
-        rows->rows[rows->count][1] = archive;
-    }
-    rows->count++;
-}
-
-static int
-servpack_rows_has(
-    const struct servpack_rows* rows,
-    uint32_t group)
-{
-    for( int i = 0; i < rows->count && i < 16; i++ )
-        if( rows->rows[i][0] == TORIRSMAPED_RELOAD_SERVPACK_INDEX && rows->rows[i][1] == group )
-            return 1;
-    return 0;
-}
-
-/* ---- a lane's content opened as a plain tree ------------------------------- */
-
-/* A manifest's content_dir (or --content) naming build/lanes/<name>/content
- * without its lane: ToriRSMapEd_Open, not OpenLane. The lane's directories
- * are still links to its base, so a save must still make them real first,
- * or it lands in the base. */
-static void
-test_plain_open_on_lane(char const* scratch)
-{
-    struct ToriRSMapEd* maped = calloc(1, sizeof(*maped));
-    struct ToriRSMapEdLaneDef lane;
-    char repo[1024];
-    char base[1100];
-    char path[2048];
-    char why[512];
-    char* disk;
-    size_t disk_size = 0;
-
-    if( !maped )
-    {
-        fprintf(stderr, "out of memory\n");
-        exit(2);
-    }
-    snprintf(repo, sizeof(repo), "%s/plainrepo", scratch);
-    snprintf(base, sizeof(base), "%s/base", repo);
-    mkdir_p_or_die(repo);
-    mkdir_p_or_die(base);
-    snprintf(path, sizeof(path), "%s/server", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a", base);
-    mkdir_p_or_die(path);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/a.rs2", base);
-    write_text(path, "[proc,a]\n");
-    check(ToriRSMapEdLanes_Create(repo, base, "plain", &lane, why, sizeof(why)) && lane.sparse,
-        "plain open: a sparse lane to open");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(ToriRSMapEdLanes_IsLink(path), "plain open: the lane's areas/ is a link to its base");
-
-    ToriRSMapEd_Open(maped, lane.content, NULL);
-    check(maped->writable, "plain open: the lane's content opens writable");
-    check(maped->files.vtable->doc_save(maped->files.user_data, EDITOR_DOC_TEXT, "rs2:areas/a/new.rs2", 0,
-              "[proc,new]\n", 11)
-              == EDITOR_HOST_OK,
-        "plain open: a script saves under the linked directory");
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/new.rs2", base);
-    disk = slurp(path, &disk_size);
-    check(disk == NULL, "plain open: nothing landed in the lane's base");
-    free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas/a/new.rs2", lane.content);
-    disk = slurp(path, &disk_size);
-    check(disk && strcmp(disk, "[proc,new]\n") == 0, "plain open: the script is the lane's");
-    free(disk);
-    snprintf(path, sizeof(path), "%s/server/scripts/areas", lane.content);
-    check(!ToriRSMapEdLanes_IsLink(path), "plain open: areas/ was made real first");
-    ToriRSMapEd_Close(maped);
-    free(maped);
-}
-
-static void
-test_servpack_diff(void)
-{
-    static const char before[] =
-        "torirs-server-pack 1\n"
-        "config 4b7387697f9b9abb\n"
-        "input 4561257 1792535173408192663 fd05f3bfb89d53c3 configs/t/all.loc\n"
-        "unit loc ba6fafb47e0f0266 1 62393\n"
-        "archive 6 1187 1111111111111111 1 loc\n"
-        "archive 70 4 2222222222222222 1 loc\n"
-        "archive 70 5 3333333333333333 1 loc\n"
-        "archive 73 12 4444444444444444 1 npc\n"
-        "archive 128 0 5555555555555555 1 names\n"
-        "archive 192 9 6666666666666666 1 npc\n"
-        "archive 16 99 7777777777777777 1 varp\n";
-    /* loc: two records archives changed (one row, group 70); npc: its
-     * [default] band changed (192/9 -> the npc band group 9); varp 16/99
-     * gone; obj 74/1 new; the name table unchanged; the band 6/1187 the same. */
-    static const char after[] =
-        "torirs-server-pack 1\n"
-        "config 4b7387697f9b9abb\n"
-        "input 4561300 1792535173408199999 0d05f3bfb89d53c3 configs/t/all.loc\n"
-        "unit loc 0a6fafb47e0f0266 2 62393\n"
-        "archive 6 1187 1111111111111111 1 loc\n"
-        "archive 70 4 2222222222222299 2 loc\n"
-        "archive 70 5 3333333333333399 2 loc\n"
-        "archive 73 12 4444444444444444 1 npc\n"
-        "archive 74 1 8888888888888888 1 obj\n"
-        "archive 128 0 5555555555555555 1 names\n"
-        "archive 192 9 6666666666666699 2 npc\n";
-    struct ToriRSMapEdBuildSink sink;
-    struct servpack_rows rows;
-    int groups = -1;
-    int changed;
-
-    memset(&rows, 0, sizeof(rows));
-    memset(&sink, 0, sizeof(sink));
-    sink.user = &rows;
-    sink.archive = servpack_rows_archive;
-    changed = ToriRSMapEd_BuildServPackDiff(before, sizeof(before) - 1, after, sizeof(after) - 1,
-        &sink, &groups);
-    check(changed == 5, "servpack diff: 5 archives changed (2 loc records, npc default, varp gone, obj new)");
-    check(groups == 4 && rows.count == 4, "servpack diff: one reload row per group (4)");
-    check(servpack_rows_has(&rows, 70), "servpack diff: (255, 70) for the loc records group");
-    check(servpack_rows_has(&rows, 9), "servpack diff: the npc [default] band names the npc kind (255, 9)");
-    check(servpack_rows_has(&rows, 16), "servpack diff: a vanished archive is a change (255, 16)");
-    check(servpack_rows_has(&rows, 74), "servpack diff: a new archive is a change (255, 74)");
-    check(!servpack_rows_has(&rows, 6) && !servpack_rows_has(&rows, 73) && !servpack_rows_has(&rows, 128),
-        "servpack diff: unchanged groups are not named");
-
-    memset(&rows, 0, sizeof(rows));
-    changed = ToriRSMapEd_BuildServPackDiff(after, sizeof(after) - 1, after, sizeof(after) - 1, &sink,
-        &groups);
-    check(changed == 0 && groups == 0 && rows.count == 0, "servpack diff: the same manifest names nothing");
-    changed = ToriRSMapEd_BuildServPackDiff("archive 2 6 1 1 loc\n", 20, after, sizeof(after) - 1, &sink,
-        &groups);
-    check(changed == -1, "servpack diff: a text with no server-pack header is refused");
-    check(ToriRSMapEd_BuildServPackReloadGroup(193, 10) == 10
-              && ToriRSMapEd_BuildServPackReloadGroup(74, 3) == 74,
-        "servpack diff: the client-id group names its kind; a records group names itself");
-}
-
 int
 main(
     int argc,
@@ -912,12 +805,20 @@ main(
     }
     scratch = argv[1];
 
-    test_servpack_diff();
 
     snprintf(jm2_path, sizeof(jm2_path), "%s/maps/m50_50.jm2", scratch);
     snprintf(jl2_path, sizeof(jl2_path), "%s/maps/m50_50.jl2", scratch);
     copy_file(argv[2], jm2_path);
     copy_file(argv[3], jl2_path);
+    {
+        /* The scratch names its revision, t, from the start, and t is its
+         * one world: the edited spawns go in t's folder of the edited spawns,
+         * scripts/areas/edited/t/ (Editor_HostServerRoot, editor_worldfile.h
+         * EDITOR_WORLDFILE_SPAWN). */
+        char meta[1100];
+        snprintf(meta, sizeof(meta), "%s/meta.ini", scratch);
+        write_text(meta, "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+    }
 
     ma.doc = malloc(sizeof(*ma.doc));
     mb.doc = malloc(sizeof(*mb.doc));
@@ -963,6 +864,13 @@ main(
 
     check(Editor_HostMapEdCapabilities(&a) == EMBED_CAPS,
         "HELLO v2 reports what the core serves and no build or live binding yet");
+    {
+        /* A new client asks the world right after HELLO and keeps the answer. */
+        struct EditorHost_World said;
+        check(Editor_HostMapEdWorld(&a, &said) == 1 && said.kind == 0 && strcmp(said.tree_rev, "t") == 0,
+            "the client took the server's FACT_WORLD at connect: the tree, revision t");
+        check(strcmp(said.worlds, "t") == 0, "...and the tree's worlds (t)");
+    }
     {
         struct EditorHost_Blob jm2 = { NULL, 0 };
         struct EditorHost_Blob jl2 = { NULL, 0 };
@@ -1187,11 +1095,7 @@ main(
         check(Editor_HostMapEdSave(&b, EDITOR_DOC_SPAWN, "m50_50") == 1, "SAVE(SPAWN) writes it");
         drain(&a, &ma);
         drain(&b, &mb);
-        snprintf(
-            path,
-            sizeof(path),
-            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
-            scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/edited/t/m50_50.spawn", scratch);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, expect) == 0, "the edited spawn file on disk is exact");
         free(disk);
@@ -1257,53 +1161,13 @@ main(
         }
     }
 
-    /* ---- an overlay record block: "<type>:<name>@<overlay>" ------------------ */
+    /* ---- a record's key is "<type>:<name>", never a file ------------------ */
 
-    {
-        struct Editor_Cmd field;
-        struct Editor_DocHandle handle;
-        char const* overlay = "[a]\nx=1\n\n[b]\ny=2 // note\n\n[c]\nz=3\n";
-        FILE* f;
-
-        snprintf(path, sizeof(path), "%s/server/scripts/areas", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs", scratch);
-        mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs/t.npc", scratch);
-        f = fopen(path, "wb");
-        check(f != NULL, "write the overlay fixture");
-        if( f )
-        {
-            fputs(overlay, f);
-            fclose(f);
-        }
-        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc") == 1
-                  && Editor_DocFind(ma.doc, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", &handle)
-                  && handle.text->length == strlen("[b]\ny=2 // note\n\n")
-                  && memcmp(handle.text->text, "[b]\ny=2 // note\n\n", handle.text->length) == 0,
-            "an overlay key opens just that block of the overlay file");
-        Editor_CmdInit(&field, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", EDITOR_CMD_CFG_FIELD);
-        field.has_before = 1;
-        field.has_after = 1;
-        snprintf(field.u.cfg_field.key, sizeof(field.u.cfg_field.key), "y");
-        snprintf(field.u.cfg_field.before, sizeof(field.u.cfg_field.before), "2 // note");
-        snprintf(field.u.cfg_field.after, sizeof(field.u.cfg_field.after), "5 // note");
-        check(Editor_HostMapEdCmd(&a, &field) == EDITOR_HOST_OK, "a CFG_FIELD on the overlay block is accepted");
-        check(Editor_HostMapEdSave(&a, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc") == 1, "SAVE writes it");
-        drain(&a, &ma);
-        disk = slurp(path, &disk_size);
-        check(disk && strcmp(disk, "[a]\nx=1\n\n[b]\ny=5 // note\n\n[c]\nz=3\n") == 0,
-            "the overlay file changed in that block only");
-        free(disk);
-        check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@../t.npc") == 0, "an overlay path with .. is refused");
-        check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:b@areas/t/configs/t.npc", "npc:b2", NULL)
-                  == EDITOR_HOST_UNSUPPORTED,
-            "SAVE_AS of an overlay block is unsupported");
-        check(Editor_HostMapEdUndo(&a) == 1, "undo the overlay edit");
-        drain(&a, &ma);
-    }
+    /* One listed file states a record, whole (the lists say which): a key
+     * that names a file of its own, the old overlay form, is refused. */
+    check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@scripts/areas/area_t/t/t.npc") == 0,
+        "a CFG key naming a file ('@') is refused");
+    check(open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "npc:b@../t.npc") == 0, "...and one with .. too");
 
     /* ---- a script document: TEXT_SPLICE ----------------------------------- */
 
@@ -1313,9 +1177,9 @@ main(
         char const* body = "[opheld1,test]\nmes(\"hi\");\n";
 
         check(
-            open_doc_into(&a, ma.doc, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2") == 1,
+            open_doc_into(&a, ma.doc, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2") == 1,
             "a script that does not exist yet opens empty");
-        Editor_CmdInit(&splice, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2",
+        Editor_CmdInit(&splice, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2",
             EDITOR_CMD_TEXT_SPLICE);
         splice.u.text_splice.offset = 0;
         splice.u.text_splice.before_len = 0;
@@ -1324,7 +1188,7 @@ main(
         check(Editor_HostMapEdCmd(&a, &splice) == EDITOR_HOST_OK, "an insert splice is accepted");
         drain(&a, &ma);
         check(
-            Editor_DocFind(ma.doc, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2", &handle)
+            Editor_DocFind(ma.doc, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2", &handle)
                 && strcmp(handle.text->text, body) == 0,
             "the mirror's text took the splice");
 
@@ -1336,12 +1200,12 @@ main(
         check(Editor_HostMapEdCmd(&a, &splice) == EDITOR_HOST_REFUSED, "a stale splice is refused");
 
         check(
-            Editor_HostMapEdSave(&a, EDITOR_DOC_TEXT, "rs2:edited/doors/my_door.rs2") == 1,
+            Editor_HostMapEdSave(&a, EDITOR_DOC_TEXT, "rs2:scripts/edited/doors/t/my_door.rs2") == 1,
             "SAVE(TEXT) writes the script");
         drain(&a, &ma);
-        snprintf(path, sizeof(path), "%s/server/scripts/edited/doors/my_door.rs2", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/edited/doors/t/my_door.rs2", scratch);
         disk = slurp(path, &disk_size);
-        check(disk && strcmp(disk, body) == 0, "the script landed under server/scripts/");
+        check(disk && strcmp(disk, body) == 0, "the script landed at its key's content path");
         free(disk);
     }
 
@@ -1354,15 +1218,18 @@ main(
         char const* after_file = "// header\n\n[door_a]\nname=Gate\nop1=Open\n\n"
                                  "[door_b]\nname=Other\n";
 
-        snprintf(path, sizeof(path), "%s/configs", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/doors", scratch);
         mkdir_p_or_die(path);
-        snprintf(path, sizeof(path), "%s/configs/t", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/doors/t", scratch);
         mkdir_p_or_die(path);
-        /* The scratch names its revision, t: its records are configs/t/. */
+        /* The scratch names its revision, t, its one world: its records are
+         * in t's folder of a feature (scripts/doors/t/). */
         snprintf(path, sizeof(path), "%s/meta.ini", scratch);
-        write_text(path, "[cache]\nrev_name = t\n");
-        snprintf(path, sizeof(path), "%s/configs/t/all.loc", scratch);
+        write_text(path, "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+        snprintf(path, sizeof(path), "%s/scripts/doors/t/doors.loc", scratch);
         write_text(path, before_file);
+        /* Its lists: records are found through them (editor/editor_records.h). */
+        editor_test_lists_write(scratch, "t");
 
         check(
             open_doc_into(&a, ma.doc, EDITOR_DOC_CFG, "loc:door_a") == 1,
@@ -1385,11 +1252,11 @@ main(
         drain(&a, &ma);
         disk = slurp(path, &disk_size);
         check(disk && strcmp(disk, after_file) == 0,
-            "only the record's block changed in all.loc");
+            "only the record's block changed in doors.loc");
         free(disk);
     }
 
-    /* ---- DOC_CREATE: a new square in a lane ------------------------------- */
+    /* ---- DOC_CREATE: a new square in a storage ---------------------------- */
 
     {
         struct EditorHost_DocCreate create;
@@ -1486,7 +1353,7 @@ main(
         free(disk);
     }
 
-    /* ---- the file lane still works ----------------------------------------- */
+    /* ---- the file path still works ----------------------------------------- */
 
     {
         char const* spawns = "[npc,1234]\ncoord=0_50_50_10_10\n";
@@ -1494,11 +1361,7 @@ main(
             a.vtable->spawn_save(a.user_data, 50, 50, spawns, strlen(spawns))
                 == EDITOR_HOST_OK,
             "spawn_save answers OK");
-        snprintf(
-            path,
-            sizeof(path),
-            "%s/server/scripts/osrs243/areas/edited/configs/m50_50.spawn",
-            scratch);
+        snprintf(path, sizeof(path), "%s/scripts/areas/edited/t/m50_50.spawn", scratch);
         disk = slurp(path, &disk_size);
         check(disk != NULL, "the spawn file landed on disk");
         free(disk);
@@ -1514,15 +1377,18 @@ main(
         struct EditorHost_DocText text;
         struct Editor_DocHandle handle;
         int id = -1;
-        char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\n";
-        char const* names_text = "// our npc names\n";
+        /* The record whole in its one home: the client fields and the server
+         * fields in one block (a COPY brings every one of them). */
+        char const* npc_text = "// one npc\n\n[src_npc]\nname=Src\nop1=Talk-to\nhitpoints=7\nparam=attackrate,4\n";
+        char const* names_text = "// our npc ids\n0=src_npc\n";
+        char const* copy_text = "[copy_npc]\nname=Src\nop1=Talk-to\nhitpoints=7\nparam=attackrate,4\n";
         FILE* f;
 
-        snprintf(dir, sizeof(dir), "%s/configs", scratch);
+        snprintf(dir, sizeof(dir), "%s/scripts/npcs", scratch);
         mkdir_p_or_die(dir);
-        snprintf(dir, sizeof(dir), "%s/configs/t", scratch);
+        snprintf(dir, sizeof(dir), "%s/scripts/npcs/t", scratch);
         mkdir_p_or_die(dir);
-        /* The scratch names its revision, t: its name tables are in pack/t/. */
+        /* The scratch names its revision, t: its id tables are in pack/t/. */
         snprintf(dir, sizeof(dir), "%s/pack", scratch);
         mkdir_p_or_die(dir);
         snprintf(dir, sizeof(dir), "%s/pack/t", scratch);
@@ -1532,10 +1398,10 @@ main(
         check(f != NULL, "the scratch's meta.ini is written");
         if( f )
         {
-            fputs("[cache]\nrev_name = t\n", f);
+            fputs("[cache]\nrev_name = t\n\n[worlds]\nlist = t\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.npc", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/npcs/t/npcs.npc", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the npc fixture is written");
         if( f )
@@ -1543,14 +1409,7 @@ main(
             fputs(npc_text, f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.npc.compack", scratch);
-        f = fopen(path, "wb");
-        if( f )
-        {
-            fputs("0=src_npc\n", f);
-            fclose(f);
-        }
-        snprintf(path, sizeof(path), "%s/pack/t/npc.names", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/npc.pack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
@@ -1558,31 +1417,11 @@ main(
             fclose(f);
         }
 
-        /* The source's SERVER half: a generated overlay and an authored one
-         * that restates part of it. The copy must fight as its source does. */
-        snprintf(dir, sizeof(dir), "%s/server/scripts/_explicit", scratch);
-        mkdir_p_or_die(dir);
-        snprintf(dir, sizeof(dir), "%s/server/scripts/_explicit/configs", scratch);
-        mkdir_p_or_die(dir);
-        snprintf(path, sizeof(path), "%s/server/scripts/_explicit/configs/server_fields.generated.npc", scratch);
-        f = fopen(path, "wb");
-        if( f )
-        {
-            fputs("[other_npc]\nhitpoints=1\n\n[src_npc]\nhitpoints=3\nhuntmode=none\nparam=attackrate,6\n", f);
-            fclose(f);
-        }
-        snprintf(path, sizeof(path), "%s/server/scripts/areas/t/configs/src.npc", scratch);
-        f = fopen(path, "wb");
-        check(f != NULL, "the source's authored overlay is written");
-        if( f )
-        {
-            fputs("[src_npc]\nhitpoints=7\nwanderrange=20\nparam=attackrate,4\n", f);
-            fclose(f);
-        }
+        /* Its lists: records are found through them (editor/editor_records.h). */
+        editor_test_lists_write(scratch, "t");
         /* The index, current with the fixtures just written (a request
          * answers from the index it has; the sweep that would find them runs
-         * a slice a frame): SAVE_AS reads the source's overlay files from
-         * it. */
+         * a slice a frame). */
         {
             struct EditorHost_CatalogPage page;
             struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
@@ -1597,30 +1436,14 @@ main(
         }
 
         /* Client 2's mirror holds the name table: it must follow. */
-        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "pack:npc.names"),
-            "a second Client mirrors pack:npc.names");
+        check(open_doc_into(&b, mb.doc, EDITOR_DOC_TEXT, "table:t/npc"),
+            "a second Client mirrors table:t/npc");
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "npc:src_npc", "npc:copy_npc", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies npc:src_npc to npc:copy_npc");
-        /* The compack's highest is 0: a copy is a client record, pinned at the
+        /* The table's highest is 0: a copy is a client record, pinned at the
          * next id (rscache_nameids.h). */
         check(id == 1, "the copy takes the next pinned npc id (1)");
-        /* Its server half, in the same step: the overlays resolved (the
-         * authored value where both state a field, a param by its name) into
-         * the copy's own authored overlay. */
-        {
-            char const* want = "[copy_npc]\nhitpoints=7\nhuntmode=none\nparam=attackrate,4\nwanderrange=20\n";
-            memset(&text, 0, sizeof(text));
-            check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@edited/copy_npc/configs/copy_npc.npc", &text)
-                      == EDITOR_HOST_OK
-                      && text.part_count == 1 && text.parts[0].size == strlen(want)
-                      && memcmp(text.parts[0].data, want, text.parts[0].size) == 0,
-                "the copy's own overlay holds the source's server fields, resolved");
-            if( text.part_count == 1 && text.parts[0].data )
-                printf("  (copy's overlay: %.*s)\n", (int)text.parts[0].size, (char const*)text.parts[0].data);
-            Editor_HostDocTextFree(&text);
-        }
         /* And the copy is a record of the catalog at once, though no file
          * holds it: by name, by id, with the fields of its block. */
         {
@@ -1647,21 +1470,19 @@ main(
             Editor_HostCatalogPageFree(&page);
         }
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "table:t/npc", &handle) && handle.text
                   && handle.text->length == strlen(names_text) + strlen("1=copy_npc\n")
                   && memcmp(handle.text->text + strlen(names_text), "1=copy_npc\n", 11) == 0,
             "the other Client's mirror receives the pinned table line as FACT_CMDs");
         memset(&text, 0, sizeof(text));
         check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG, "npc:copy_npc", &text) == EDITOR_HOST_OK
                   && text.part_count == 1
-                  && text.parts[0].size == strlen("[copy_npc]\nname=Src\nop1=Talk-to\n")
-                  && memcmp(text.parts[0].data, "[copy_npc]\nname=Src\nop1=Talk-to\n",
-                         text.parts[0].size)
-                         == 0,
-            "the copy opens as [copy_npc] with every field of the source");
+                  && text.parts[0].size == strlen(copy_text)
+                  && memcmp(text.parts[0].data, copy_text, text.parts[0].size) == 0,
+            "the copy opens as [copy_npc] with every field of the source, its server fields too");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:npc.names", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "table:t/npc", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
                   && strstr((char const*)text.parts[0].data, "\n1=copy_npc\n") != NULL,
             "the name table pins 1=copy_npc");
@@ -1674,18 +1495,11 @@ main(
             "SAVE_AS of a square is UNSUPPORTED (that is DOC_CREATE)");
         check(Editor_HostMapEdUndo(&a) > 0, "undo takes the copy back");
         drain(&b, &mb);
-        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "pack:npc.names", &handle) && handle.text
+        check(Editor_DocFind(mb.doc, EDITOR_DOC_TEXT, "table:t/npc", &handle) && handle.text
                   && handle.text->length == strlen(names_text),
             "and the other mirror's name table is its old bytes");
         {
             struct EditorHost_CatalogRecord record;
-            memset(&text, 0, sizeof(text));
-            check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_CFG,
-                      "npc:copy_npc@edited/copy_npc/configs/copy_npc.npc", &text)
-                      == EDITOR_HOST_OK
-                      && (text.part_count == 0 || text.parts[0].size == 0),
-                "the same undo took the copy's overlay back");
-            Editor_HostDocTextFree(&text);
             memset(&record, 0, sizeof(record));
             check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_NPC, -1, "copy_npc", &record)
                       == EDITOR_HOST_ABSENT,
@@ -1712,7 +1526,11 @@ main(
         int id = -1;
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/t/all.underlay", scratch);
+        snprintf(path, sizeof(path), "%s/scripts/floors", scratch);
+        mkdir_p_or_die(path);
+        snprintf(path, sizeof(path), "%s/scripts/floors/t", scratch);
+        mkdir_p_or_die(path);
+        snprintf(path, sizeof(path), "%s/scripts/floors/t/floors.underlay", scratch);
         f = fopen(path, "wb");
         check(f != NULL, "the underlay fixture is written");
         if( f )
@@ -1720,13 +1538,14 @@ main(
             fputs("[underlay_0]\ncolour=0x282820\n", f);
             fclose(f);
         }
-        snprintf(path, sizeof(path), "%s/configs/t/all.underlay.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/underlay.pack", scratch);
         f = fopen(path, "wb");
         if( f )
         {
             fputs("0=underlay_0\n", f);
             fclose(f);
         }
+        editor_test_lists_write(scratch, "t");
         check(Editor_HostMapEdSaveAs(&a, EDITOR_DOC_CFG, "underlay:underlay_0", "underlay:my_grass", &id)
                   == EDITOR_HOST_OK,
             "SAVE_AS copies underlay:underlay_0 to underlay:my_grass");
@@ -1738,7 +1557,7 @@ main(
             "the copy opens as [my_grass] with the source's colour");
         Editor_HostDocTextFree(&text);
         memset(&text, 0, sizeof(text));
-        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "pack:underlay.names", &text) == EDITOR_HOST_OK
+        check(Editor_HostMapEdDocOpen(&a2, EDITOR_DOC_TEXT, "table:t/underlay", &text) == EDITOR_HOST_OK
                   && text.part_count == 1 && text.parts[0].data
                   && strstr((char const*)text.parts[0].data, "\n1=my_grass\n") != NULL,
             "the new name table pins 1=my_grass, so the cache build packs the record");
@@ -1862,7 +1681,6 @@ main(
 
     test_v1_peer(scratch);
     test_state_store_bounds(scratch);
-    test_plain_open_on_lane(scratch);
 
     /* ---- a second SERVER over the same tree is read-only ------------------- */
 
@@ -1890,12 +1708,12 @@ main(
         struct ToriRSMapEd* server = Editor_HostMapEdEmbedServer(&a);
         FILE* f;
 
-        snprintf(path, sizeof(path), "%s/configs/t/all.varp.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/varp.pack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("29=varp_cookquest\n", f);
         fclose(f);
-        snprintf(path, sizeof(path), "%s/configs/t/all.varbit.compack", scratch);
+        snprintf(path, sizeof(path), "%s/pack/t/varbit.pack", scratch);
         f = fopen(path, "wb");
         assert(f);
         fputs("1200=varbit_golem_a\n", f);
@@ -1942,7 +1760,16 @@ main(
 
         /* A state fact published by the controller reaches the viewer's
          * drain; a handler that asks the catalog there aborts. */
+#if defined(_WIN32)
+        /* The abort must happen in a copy of this process that holds the same
+         * embedded server and links (fork), so the parent can check its own
+         * link afterwards; Windows has no fork, and a fresh process holds
+         * neither. Linux and macOS run it. */
+        printf("maped_embed_test: the drain-abort check is not run on Windows (it needs fork)\n");
+        (void)asking_on_state;
+#else
         check(aborts_asking_in_drain(&a, &a2), "a request from inside the fact drain aborts");
+#endif
         drain(&a, &ma);
         check(Editor_HostMapEdCatalogRecord(&a, TORIRSMAPED_CATALOG_VARP, 29, "", &record)
                   == EDITOR_HOST_OK,

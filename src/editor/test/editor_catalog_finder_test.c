@@ -18,7 +18,7 @@
  *
  * Part 3, the registered Catalog and Preview over an embedded ToriRSMapEd on
  * a synthetic tree written under the directory given (150 locs whose
- * configs/t/all.loc states shape lines, an npc, an obj; no OSRS-Content): the
+ * scripts/general/t/fixture.loc states shape lines, an npc, an obj; no OSRS-Content): the
  * cells rows and their thumbnails (asked for the rows on screen only), a
  * scroll that lands on the prefetched page, chips typed and removed, a shape
  * keycap click, the favourite star through the authority and its undo, the
@@ -26,6 +26,7 @@
  * Preview following the selection after a pick.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_cmd.h"
 #include "editor/editor_doc.h"
@@ -48,6 +49,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 static int g_checks;
 static int g_failed;
@@ -906,12 +911,15 @@ write_fixture(const char* root)
     size_t cat = 0;
 
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
     at += (size_t)snprintf(config + at, sizeof(config) - at,
         "[fence_wood]\nname=Fence\nshape1=0,100\nshape2=2,101\nshape3=9,102\ncategory=fence\n\n"
@@ -924,12 +932,14 @@ write_fixture(const char* root)
             (i % 3) + 1);
         cat += (size_t)snprintf(compack + cat, sizeof(compack) - cat, "%d=thing_%03d\n", i, i);
     }
-    write_text(root, "configs/t/all.loc", config);
-    write_text(root, "configs/t/all.loc.compack", compack);
-    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\n");
-    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
-    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
+    write_text(root, "scripts/general/t/fixture.loc", config);
+    write_text(root, "pack/t/loc.pack", compack);
+    write_text(root, "scripts/npc/t/test_guard.npc", "[test_guard]\nname=Guard\n");
+    write_text(root, "pack/t/npc.pack", "0=test_guard\n");
+    write_text(root, "scripts/general/t/test_knife.obj", "[test_knife]\nname=Knife\n");
+    write_text(root, "pack/t/obj.pack", "0=test_knife\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
 }
 
 static void
@@ -945,6 +955,19 @@ frames(int n)
 {
     for( int i = 0; i < n; i++ )
         frame();
+}
+
+/** Sleep a couple of milliseconds between pumped frames, so a worker thread
+ *  the frames wait on gets the CPU on a loaded machine. */
+static void
+nap_ms(int ms)
+{
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    struct timespec nap = { 0, (long)ms * 1000L * 1000L };
+    nanosleep(&nap, NULL);
+#endif
 }
 
 static void
@@ -1204,7 +1227,21 @@ test_panels(const char* root)
         "the results are a cells list with a header row");
     CHECK(find_widget(panel, TORIRS_CHROME_W_BUTTON, "Next page", 0) < 0, "no Next page button");
     frames(3);
-    model = Editor_Catalog_Model(&g_ui);
+    /* The index is read on the catalog's warm thread: three frames are enough
+     * on an idle machine and not on one running the whole test table at once
+     * (tools/check_maped.py), where this read "0 loc so far, index 0% read".
+     * Pump until the answer is whole, for up to two minutes. */
+    {
+        time_t const deadline = time(NULL) + 120;
+        model = Editor_Catalog_Model(&g_ui);
+        while( (!model || Editor_CatalogModelPartial(model) || Editor_CatalogModelViewCount(model) < FIXTURE_LOCS)
+               && time(NULL) < deadline )
+        {
+            nap_ms(5);
+            frame();
+            model = Editor_Catalog_Model(&g_ui);
+        }
+    }
     CHECK(model && Editor_CatalogModelViewCount(model) == FIXTURE_LOCS, "the list is all %d locs (%d)", FIXTURE_LOCS,
         model ? Editor_CatalogModelViewCount(model) : -1);
     CHECK(strcmp(g_chrome.widgets[count_row].text, "1 to 100 of 150 loc") == 0, "the count: %s",
@@ -1496,15 +1533,18 @@ test_atlas_locs(const char* base)
 
     snprintf(root, sizeof(root), "%s_atlas", base);
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
-    write_text(root, "configs/t/all.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
-    write_text(root, "configs/t/all.loc.compack", "0=fence_wood\n");
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n"); /* its tables: pack/t/ */
+    write_text(root, "scripts/general/t/fence.loc", "[fence_wood]\nname=Fence\nshape1=0,100\n");
+    write_text(root, "pack/t/loc.pack", "0=fence_wood\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 1 2: 0 0 0\n0 3 4: 0 0 1\n");
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "t");
     memset(&host, 0, sizeof(host));
     memset(&peer, 0, sizeof(peer));
     memset(&sink, 0, sizeof(sink));
@@ -1576,9 +1616,9 @@ main(
     test_local_and_recents();
     test_preview_follow();
     test_favourites_codec();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);

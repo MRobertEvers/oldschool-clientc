@@ -6,7 +6,7 @@
 -- teleports to the island, so the setup's last cheat stands the player back on the fixture's
 -- Lumbridge tile; the voyage is the guide's travelToMisc: Camelot Teleport from Lumbridge (the
 -- Taverley members' gate is the only way north on foot), overland Camelot -> Rellekka's docks, and
--- the Rellekka sailor's longship (quest_viking/scripts/viking_sailor.rs2 [opnpc1,viking_sailor],
+-- the Rellekka sailor's longship (quest_viking/osrs243/viking_sailor.rs2 [opnpc1,viking_sailor],
 -- which needs The Fremennik Trials; Throne of Miscellania, this quest's requirement, needs it too).
 -- Every room is walked into and out of on every visit, each door pressed by tile and level (the
 -- routes are misc.lua's, b59, proven there):

@@ -4076,6 +4076,8 @@ app_plugin_display_setting_set(void* user, int setting, int value)
             return 0;
         option = RS_CS2_DEVICEOPTION_RENDERER;
         app->host.renderer_picked = true;
+        /* The player's pick replaces the page's (a failure's software). */
+        app->host.renderer_page_request = 0;
         break;
     case TORIRS_DISPLAY_DUAL_CORE:
         if( value != 0 && value != 1 )
@@ -4631,6 +4633,26 @@ app_plugin_draw_tile(
      * which on a slope lifts one corner clear of the ground it is marking.
      */
     plane_y = app_world_height(app, scene_x * 128, scene_z * 128, level);
+
+    /*
+     * In the scene under a renderer that draws END_3D's world overlay: world
+     * geometry on the tile's plane, depth-tested, so what stands on the tile
+     * covers it. Those renderers skip a 2D draw inside the 3D pass, so the
+     * staged-polygon path below never reached their raster at all. One item
+     * billed, as a marker is one thing to the plugin's budget.
+     */
+    if( in_scene && app->render_mode.renderer_world_overlay )
+    {
+        int const alpha = fill_alpha > 255 ? 255 : fill_alpha < 0 ? 0 : fill_alpha;
+        app_world_overlay_mark_tile(app,
+            scene_x,
+            scene_z,
+            plane_y,
+            ((uint32_t)alpha << 24) | (fill_rgb & 0x00FFFFFFu),
+            app_plugin_overlay_argb(rgb),
+            outline_width > 0 ? outline_width : 0);
+        return 1;
+    }
 
     for( int c = 0; c < 4; c++ )
     {

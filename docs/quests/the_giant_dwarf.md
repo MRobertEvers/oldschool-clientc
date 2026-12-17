@@ -37,7 +37,7 @@ Thieving and Firemaking XP.
 
 Boots and the consortium points game follow the sections above
 (`gdwarf_boots.rs2`, `gdwarf_consortium.rs2`, telegrab hook in
-`skill_magic/scripts/spells/telegrab.rs2`). Not modelled: the task time
+`skill_magic/osrs243/spells/telegrab.rs2`). Not modelled: the task time
 limits; the strict any-order of
 clothes/boots/axe (the ladder is linear); the cutscenes (spec pending, docs/quests/cutscenes/). Driving notes:
 docs/quests/ladders/giantdwarf.notes.md.

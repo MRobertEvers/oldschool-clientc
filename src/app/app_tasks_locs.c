@@ -65,6 +65,7 @@
  */
 
 #include "app/app_internal.h"
+#include "telemetry/telemetry.h"
 #include "app/app_gameproto_exec.h"
 #include "game/rs_loc_tasks.h"
 #include "game/rs_server_state.h"
@@ -505,6 +506,22 @@ app_world_loc_refresh_ops(
     struct RS_LocChange c;
 
     assert(ops);
+    /* A varp moved this multiloc: a build of the same map now resolves it
+     * otherwise, so the zones about it no longer hold what the next build
+     * would send there -- never kept (the zone reuse rules' varp rule,
+     * engine/world_builder/world_zone_facts.u.c). Its reach is its footprint
+     * and two tiles, at most a zone past its own for any loc the rules keep
+     * zones beside; a larger one already made its zones unsafe. Only view 0
+     * is zoned. Marked whether or not the re-place below goes ahead. */
+    if( view == WORLDVIEW_ROOT )
+    {
+        struct World const* world = WorldviewRegistry_Get(&app->worldviews, view)->world;
+        int const zone_x = (world->_base_tile_x + scene_x) >> 3;
+        int const zone_z = (world->_base_tile_z + scene_z) >> 3;
+        for( int dz = -1; dz <= 1; dz++ )
+            for( int dx = -1; dx <= 1; dx++ )
+                ToriDraw_SceneZoneMarkDirty(app->scene, zone_x + dx, zone_z + dz);
+    }
     /* A change already pending for the tile and layer is newer than what the
      * scene shows, and it resolves its own transform chain when it loads:
      * re-placing the standing loc over it would undo the server's change. */
@@ -854,17 +871,36 @@ App_WorldViewLoadFinish(
     world = WorldviewRegistry_Get(&app->worldviews, view)->world;
     assert(world);
     assert(world->load_complete);
+    /* TORIRS_REBUILD_TIMING: the steps below, one line (rebuild_timing:
+     * view_finish). */
+    double t[5] = { 0 };
+    int const timing = WorldBuilder_TimingOn();
+    if( timing )
+        t[0] = WorldBuilder_TimingNowMs();
     /* Every loc in the new scene gets its LOC_ADD trigger. */
     app_client_triggers_world_loaded(app, world);
+    if( timing )
+        t[1] = WorldBuilder_TimingNowMs();
     /* Ground items still without a model and with no task waiting for one
      * (their loads gave up): asked for again, once per rebuild. */
     app_ground_stacks_sweep(app, world, view);
+    if( timing )
+        t[2] = WorldBuilder_TimingNowMs();
     /* The sequences its locs play that the build did not wait for. */
     loc_seq_bind_continuation(app, view);
+    if( timing )
+        t[3] = WorldBuilder_TimingNowMs();
     /* Server-driven only: an offline or editor load builds from text that
      * already holds its edits. */
     if( server_driven )
         loc_changes_carry_over(app, view);
+    if( timing )
+    {
+        t[4] = WorldBuilder_TimingNowMs();
+        TORI_TELEM_LINE(REBUILD_TIMING,
+            "rebuild_timing: view_finish view=%d loc_add=%.2fms ground_stacks=%.2fms seq_bind=%.2fms carry=%.2fms\n",
+            view, t[1] - t[0], t[2] - t[1], t[3] - t[2], t[4] - t[3]);
+    }
     /* The root's finish syncs its textures in its own tail. */
     if( view != WORLDVIEW_ROOT )
     {

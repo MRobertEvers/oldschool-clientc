@@ -16,8 +16,8 @@ seasonal passes through the Count's room). Branches it does not take use the OSR
 
 Files: `quests/quest_vampire/{scripts/quest_vampire.rs2, scripts/count_draynor.rs2,
 scripts/vampire_crypt_stairs.rs2, scripts/vampire_journal.rs2, configs/*}`,
-`areas/draynor/scripts/{morgan,garlic_cupboard}.rs2`, `areas/varrock/scripts/{harlow,bartender}.rs2`,
-`skill_combat/configs/combat.param` (`death_script`), `quests/scripts/questpoints.rs2` (the jingle),
+`areas/area_draynor/osrs243/{morgan,garlic_cupboard}.rs2`, `areas/area_varrock/osrs243/{harlow,bartender}.rs2`,
+`skill_combat/osrs243/combat.param` (`death_script`), `quests/osrs243/questpoints.rs2` (the jingle),
 engine `src/torirsserver/torirs_server_combat.c` (`npc_queue_death_script`);
 tests `test/quests/vampire.lua`, `test/quests/vampire_regenerate.lua`.
 

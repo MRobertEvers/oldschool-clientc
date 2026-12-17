@@ -2,7 +2,7 @@
 
 What Jagex's server sends for the Gauntlet, read out of RSProx transcripts, and
 what changed after the recordings (wiki, `sources/`). Our content is
-`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_gauntlet/`.
+`OSRS-Content/osrs-content/scripts/minigames/minigame_gauntlet/osrs243/`.
 
 ## Sessions
 

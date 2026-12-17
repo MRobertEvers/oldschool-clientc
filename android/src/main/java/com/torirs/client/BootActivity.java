@@ -259,6 +259,9 @@ public final class BootActivity extends Activity
         scroller.addView(list);
         root.addView(scroller, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        /* The app's one setting. Touching it stops the countdown like any
+         * touch (onUserInteraction), so the boot it is meant for waits. */
+        root.addView(LowMemorySetting.view(this));
 
         if( selected == null )
             status.setText("no profile on this device can boot - see the reasons above");

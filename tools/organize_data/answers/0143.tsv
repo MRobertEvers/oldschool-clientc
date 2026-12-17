@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	25201	soul_fragment	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25202	soul_wars_bandages	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25210	soul_wars_barricade_blue	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25209	soul_wars_barricade_red	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25208	soul_wars_blue_cape	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25199	soul_wars_bones	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25203	soul_wars_buff_potion_4	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25204	soul_wars_buff_potion_3	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25205	soul_wars_buff_potion_2	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25206	soul_wars_buff_potion_1	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25340	soul_wars_ectoplasmator	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25211	soul_wars_explosive_potion	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25226	soul_wars_icon_blue_dali	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25213	soul_wars_icon_blue_goaty	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25221	soul_wars_icon_blue_handlebar	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25214	soul_wars_icon_blue_long	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25215	soul_wars_icon_blue_medium	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25216	soul_wars_icon_blue_moustache	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25224	soul_wars_icon_blue_moustache4	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25222	soul_wars_icon_blue_mutton	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25223	soul_wars_icon_blue_muttonfull	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25217	soul_wars_icon_blue_none	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25218	soul_wars_icon_blue_short	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25219	soul_wars_icon_blue_short2	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25220	soul_wars_icon_blue_split	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25227	soul_wars_icon_blue_vizier	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25225	soul_wars_icon_blue_waxed	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25242	soul_wars_icon_red_dali	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25229	soul_wars_icon_red_goaty	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25237	soul_wars_icon_red_handlebar	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25230	soul_wars_icon_red_long	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25231	soul_wars_icon_red_medium	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25232	soul_wars_icon_red_moustache	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	29637	deadman2doseoverload	minigames/minigame_deadman	deadman.obj	medium	deadman blighted potion
+obj	25240	soul_wars_icon_red_moustache4	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25238	soul_wars_icon_red_mutton	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25239	soul_wars_icon_red_muttonfull	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25233	soul_wars_icon_red_none	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25234	soul_wars_icon_red_short	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25235	soul_wars_icon_red_short2	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25236	soul_wars_icon_red_split	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25243	soul_wars_icon_red_vizier	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25241	soul_wars_icon_red_waxed	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25212	soul_wars_playericon_blue	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25228	soul_wars_playericon_red	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25207	soul_wars_red_cape	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25342	soul_wars_spoils	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25195	soul_wars_tut_blue_cape	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25197	soul_wars_tut_book	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25196	soul_wars_tut_soul_fragment	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	30762	soulflame_horn_special_dummy	minigames/minigame_chasm_of_fire	yama.obj	low	soulflame horn from Yama
+obj	28321	soulreaper_axe_eye	bosses/boss_dt2	dt2.obj	medium	soulreaper axe parts; DT2 bosses
+loc	16525	ectopool_sc_wallclimb	skill_agility	maplink_agility.loc	medium	agility maplink dbrow; shortcut
+obj	28319	soulreaper_axe_head	bosses/boss_dt2	dt2.obj	medium	soulreaper axe parts; DT2 bosses
+obj	28325	soulreaper_axe_lure	bosses/boss_dt2	dt2.obj	medium	soulreaper axe parts; DT2 bosses
+obj	28323	soulreaper_axe_staff	bosses/boss_dt2	dt2.obj	medium	soulreaper axe parts; DT2 bosses
+obj	25348	soulwarspet_blue	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25350	soulwarspet_red	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	952	spade	general	spade.obj	medium	tool used by many features
+obj	5327	spade_handle	general	spade.obj	medium	tool used by many features
+obj	5328	spade_head	general	spade.obj	medium	tool used by many features
+obj	34495	spaniel_black_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	34567	spaniel_black_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	34491	spaniel_red_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	34563	spaniel_red_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	34493	spaniel_white_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	34565	spaniel_white_puppy_object	quests/quest_ruffsituation	ruffsituation.obj	medium	adoptable dog pets
+obj	33427	spectator_oculus	stay	-	high	nothing points anywhere
+obj	12823	spectral_sigil	bosses/boss_corp	corp.obj	medium	Corporeal Beast sigil
+obj	26971	speedrun_points	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	26973	speedrun_trophies_bronze	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27781	speedrun_trophies_diamond	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	26977	speedrun_trophies_gold	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	26979	speedrun_trophies_platinum	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	26975	speedrun_trophies_silver	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27418	speedrun_trophy_bronze	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27783	speedrun_trophy_diamond	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27422	speedrun_trophy_gold	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27424	speedrun_trophy_platinum	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27420	speedrun_trophy_silver	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	27416	speedy_teleport_scroll	minigames/minigame_speedrunning	speedrunning.obj	medium	speedrun mode items
+obj	23389	spiked_manacles	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	10077	spiked_vambraces	skill_crafting	crafting.obj	medium	crafting script
+obj	4613	spinning_plate	quests/quest_forgettabletale	forgettabletale.obj	low	single script folder
+obj	4614	spinning_plate_broken	quests/quest_forgettabletale	forgettabletale.obj	low	single script folder
+obj	25598	spirit_angler_boots	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross rewards
+obj	25592	spirit_angler_hat	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross rewards
+obj	25596	spirit_angler_legs	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross rewards
+obj	25594	spirit_angler_top	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross rewards
+obj	25588	spirit_flakes	minigames/minigame_tempoross	tempoross.obj	medium	Tempoross rewards
+obj	6053	spirit_roots	stay	-	high	nothing points anywhere
+obj	5127	spirit_seed_2	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5128	spirit_seed_3	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5129	spirit_seed_4	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5130	spirit_seed_5	skill_farming	farming.obj	medium	farming seed or patch product
+obj	6063	spirit_tree_dummy	skill_farming	farming.obj	medium	farming seed or patch product
+obj	30496	spirit_tree_league05_dummy	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5317	spirit_tree_seed	skill_farming	farming.obj	medium	farming seed or patch product
+obj	30495	spirit_tree_xmas20_dummy	skill_farming	farming.obj	medium	farming seed or patch product
+obj	9990	spit_burned_beast_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9982	spit_burned_bird_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	7222	spit_burned_rabbit_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	7225	spit_iron	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9986	spit_raw_beast_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9978	spit_raw_bird_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9988	spit_roasted_beast_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9980	spit_roasted_bird_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	7223	spit_roasted_rabbit_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9992	spit_skewered_beast_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	9984	spit_skewered_bird_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	7230	spit_skewered_chompy	skill_cooking	cooking.obj	medium	spit-roasting family
+npc	11757	toa_warden_tumeken_phase2_range	minigames/minigame_toa	toa.npc	high	stem toa_; toa script
+obj	7224	spit_skewered_rabbit_meat	skill_cooking	cooking.obj	medium	spit-roasting family
+obj	6965	square_sandwich	macro_sandwich_lady	macro_sandwich_lady.obj	medium	single script folder
+obj	31572	squid_beak	skill_herblore	herblore.obj	low	squid paste herblore dbrow
+obj	31569	squid_paste	skill_herblore	herblore.obj	low	squid paste herblore dbrow
+obj	27790	stackable_nightshade	skill_farming	farming.obj	medium	farming seed or patch product
+obj	27792	stackable_nightshade_2	skill_farming	farming.obj	medium	farming seed or patch product
+obj	27793	stackable_nightshade_3	skill_farming	farming.obj	medium	farming seed or patch product
+obj	25527	star_dust	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25529	star_dust_25	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25530	star_dust_75	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25531	star_dust_125	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25532	star_dust_175	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25547	star_fragment	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25535	star_pack_essence	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25533	star_pack_softclay	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	25537	star_reward_gem_bag	minigames/game_shootingstars	shootingstars.obj	medium	shooting star items
+obj	22625	statius_full_helm	skill_combat	combat.obj	low	combat gear
+obj	22628	statius_platebody	skill_combat	combat.obj	low	combat gear
+obj	27910	statius_warhammer_bh_inactive	skill_combat	combat.obj	low	combat gear
+obj	29897	statue_of_ates_aldarin_repair	quests/quest_deathontheisle	deathontheisle.obj	medium	single script folder
+obj	12798	steam_staff_upgrade_kit	skill_combat	combat.obj	low	combat gear
+obj	29412	steamforge_brew	stay	-	high	nothing points anywhere
+obj	4694	steamrune	general	rune.obj	medium	rune used by many features
+obj	5618	steel_arrow_p+	skill_combat	combat.obj	low	combat gear
+obj	5624	steel_arrow_p++	skill_combat	combat.obj	low	combat gear
+obj	31922	steel_chainshot_cannonball	sailing	sailing.obj	medium	sailing dbrows
+obj	33408	steel_chainshot_cannonball_sidepanel	sailing	sailing.obj	medium	sailing dbrows
+obj	20178	steel_full_helm_gold	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20193	steel_full_helm_trim	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	31936	steel_incendiary_cannonball	sailing	sailing.obj	medium	sailing dbrows
+obj	33415	steel_incendiary_cannonball_sidepanel	sailing	sailing.obj	medium	sailing dbrows
+obj	19574	steel_javelin_head	skill_fletching	fletching.obj	medium	fletching script
+obj	20453	steel_parryingdagger_broken	minigames/minigame_warriorsguild	warriorsguild.obj	low	broken defender
+obj	20169	steel_platebody_gold	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20184	steel_platebody_trim	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20172	steel_platelegs_gold	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20187	steel_platelegs_trim	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20175	steel_plateskirt_gold	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	20190	steel_plateskirt_trim	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	30895	steel_ring	stay	-	high	nothing points anywhere
+obj	30397	stonebound_echoing_orb	stay	-	high	nothing points anywhere
+obj	31732	stormy_key	sailing	sailing.obj	medium	sailing dbrows
+obj	24738	strange_old_lockpick	minigames/minigame_sepulchre	sepulchre.obj	high	sepulchre script; lockpick
+obj	24740	strange_old_lockpick_full	minigames/minigame_sepulchre	sepulchre.obj	high	sepulchre script; lockpick
+obj	28471	stranglewood_stink_bomb	areas/area_stranglewood	stranglewood.obj	medium	stem stranglewood
+obj	5504	strawberry	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5147	strawberry_seed_2	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5148	strawberry_seed_3	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5149	strawberry_seed_4	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5150	strawberry_seed_5	skill_farming	farming.obj	medium	farming seed or patch product
+obj	5323	strawberry_seed	skill_farming	farming.obj	medium	farming seed or patch product
+obj	7327	strawboater_black	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	7325	strawboater_blue	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	7323	strawboater_green	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	7321	strawboater_orange	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	12309	strawboater_pink	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	12311	strawboater_purple	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	7319	strawboater_red	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+npc	9029	crystal_unicorn	minigames/minigame_gauntlet	gauntlet_monsters.npc	high	gauntlet scripts
+obj	12313	strawboater_white	minigames/game_trail	trail.obj	medium	clue scroll reward; trail_reward dbrow
+obj	22601	stronghold_teleport_basalt	stay	-	high	nothing points anywhere
+obj	21111	strung_jade_amulet	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	6581	strung_onyx_amulet	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	21108	strung_opal_amulet	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	10567	strung_sapphire_amulet_7	minigames/minigame_barbarianassault	barbarianassault.obj	low	text Healer icon
+obj	10569	strung_sapphire_amulet_6	stay	-	high	nothing points anywhere
+obj	10571	strung_sapphire_amulet_5	stay	-	high	nothing points anywhere
+obj	10573	strung_sapphire_amulet_4	stay	-	high	nothing points anywhere
+obj	10575	strung_sapphire_amulet_3	stay	-	high	nothing points anywhere
+obj	10577	strung_sapphire_amulet_2	stay	-	high	nothing points anywhere
+obj	10579	strung_sapphire_amulet_1	stay	-	high	nothing points anywhere
+obj	21114	strung_topaz_amulet	skill_crafting	crafting.obj	high	crafting script and dbrow
+obj	31726	strykewyrm_bones	general	bones.obj	medium	bones used by many
+obj	33653	stymphike_carcass	skill_hunter	hunter.obj	medium	hunter script
+obj	33651	stymphike_feather	skill_hunter	hunter.obj	medium	hunter script
+obj	33628	stymphike_tartare	skill_hunter	hunter.obj	medium	hunter script
+obj	29087	sulphurous_essence	stay	-	high	nothing points anywhere
+obj	13203	summer2015_mask	seasonal	seasonal.obj	low	holiday item
+obj	7218	summer_pie	skill_cooking	cooking.obj	medium	pie; cooking dbrow
+obj	29378	sun_kissed_bone	skill_crafting	crafting.obj	medium	crafting script
+obj	29409	sunbeam_ale	stay	-	high	nothing points anywhere
+obj	28929	sunfirerune	general	rune.obj	medium	rune used by many features
+obj	28924	sunfiresplinter	minigames/minigame_colosseum	colosseum.obj	medium	colosseum rewards
+obj	28926	sunfiresplinter_2	minigames/minigame_colosseum	colosseum.obj	medium	colosseum rewards
+obj	28927	sunfiresplinter_3	minigames/minigame_colosseum	colosseum.obj	medium	colosseum rewards
+obj	28928	sunfiresplinter_4	minigames/minigame_colosseum	colosseum.obj	medium	colosseum rewards
+obj	35033	sunken_treasure	sailing	sailing.obj	medium	sailing dbrows
+obj	28872	sunlight_antelope_bolt	skill_hunter	hunter.obj	medium	sunlight antelope products
+obj	28884	sunlight_antler	skill_hunter	hunter.obj	medium	sunlight antelope products
+obj	30386	sunlight_cuffs	minigames/minigame_colosseum	colosseum.obj	medium	colosseum rewards
+obj	29421	sunshine	stay	-	high	nothing points anywhere
+obj	34020	sunstone	skill_mining	mining.obj	medium	mining dbrow sunstone
+obj	34022	sunstone_core	skill_mining	mining.obj	medium	mining dbrow sunstone
+obj	34032	sunstone_crystal	skill_mining	mining.obj	medium	mining dbrow sunstone
+obj	4608	super_kebab	quests/quest_thefeud	thefeud.obj	high	single script quest
+obj	4610	superhot_kebab_sauce	quests/quest_thefeud	thefeud.obj	high	single script quest
+obj	33630	supply_drop_dummy	stay	-	high	nothing points anywhere
+obj	12643	supremepet	minigames/minigame_dagannothkings	dagannothkings.obj	medium	Dagannoth Supreme pet
+obj	9081	suqka_hide	stay	-	high	nothing points anywhere
+obj	9080	suqka_hide_untanned	stay	-	high	nothing points anywhere
+obj	9079	suqka_tooth	stay	-	high	nothing points anywhere
+obj	11002	surok_diary	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11005	surok_folder_full	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11004	surok_folder_papers	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11013	surok_glowingwand	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11011	surok_instructions	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11009	surok_letter1	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11010	surok_letter2	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11012	surok_metalwand	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11008	surok_paper	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11003	surok_rat_emptyfolder	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11007	surok_rat_fullfolder	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11006	surok_rat_halffolder	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11014	surok_ring	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	11001	surok_tome	quests/quest_whatliesbelow	whatliesbelow.obj	high	surok items; quest scripts
+obj	25264	sw_berzerker_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25266	sw_black_mask_10	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+loc	54526	tapoyauik_temple_exit	minigames/minigame_colosseum	colosseum.loc	low	colosseum_exit model
+obj	25267	sw_black_mask_9	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25268	sw_black_mask_8	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25269	sw_black_mask_7	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25270	sw_black_mask_6	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25271	sw_black_mask_5	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25272	sw_black_mask_4	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25273	sw_black_mask_3	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25274	sw_black_mask_2	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25275	sw_black_mask_1	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25276	sw_black_mask	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25244	sw_dungeon_chest_key	minigames/minigame_soul_wars	soul_wars.obj	high	stem soul_wars
+obj	25193	sw_granite_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25254	sw_heavy_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	33441	sw_league_6_slayer_helm1_i	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	33447	sw_league_6_slayer_helm2_i	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25260	sw_ranger_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25252	sw_rotg	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25250	sw_salve_amulet	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25278	sw_salve_amulet_e	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25258	sw_seer_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+loc	56715	vmq4_crypt_shortcut_3_bottom	quests/quest_sinsofthefather	sinsofthefather.loc	medium	vmq4 stem; vampyre quest 4
+obj	25256	sw_sharp_ring	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25177	sw_slayer_helm_i	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	29820	sw_slayer_helm_i_araxyte	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25179	sw_slayer_helm_i_black	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_
+obj	25181	sw_slayer_helm_i_green	item_imbue	item_imbue.obj	medium	imbued (i) items; stem sw_

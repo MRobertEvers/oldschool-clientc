@@ -54,9 +54,10 @@ TORIRSSERVER_SCRIPT_OUT=<absolute path> PLATFORM_OBJ_BASE=<scratch>`, then
    (all forms, seqs, orbs, the poison-cloud loc, every reward), the entire
    Tombs of Amascut (12 map squares, 183 npcs, 10 interfaces), and the
    Varrock Museum quiz (14 plaque locs with `op1=Study`, interface 533, all
-   varbits) were each fully in the cache, referenced by nothing. Search
-   `configs/osrs243/all.{npc,loc,obj,seq,spotanim,varbit,if...}` and the gameval
-   names before authoring a single asset. Authoring what the cache ships is
+   varbits) were each fully in the cache, referenced by nothing. Search the
+   osrs243 records (`git grep -n '^\[name\]' -- 'scripts/*/osrs243/*.npc'`; the
+   files `pack/osrs243/<type>.packsources` names), `pack/osrs243/<type>.pack` and
+   the gameval names before authoring a single asset. Authoring what the cache ships is
    wasted work *and* usually wrong.
 2. **Source ladder.** OSRS wiki raw wikitext (`?action=raw` — NEVER the
    rendered page: multi-version infoboxes render the wrong variant, and
@@ -122,7 +123,7 @@ so any client you spawn from the same shell stays clean.
 =======
 **Named Gate D BMPs live in the `OSRS-Content` submodule.** Parent-verify
 with `git -C OSRS-Content ls-tree -r --name-only <gitlink-sha> --
-osrs-content/server/scripts/osrs243/selftest/<quest_dir>` and unique MD5s.
+osrs-content/selftest/osrs243/<quest_dir>` and unique MD5s.
 `git ls-tree` on the parent branch only shows the gitlink — it will
 report 0 `.bmp` files even when the content SHA has them. Commit the
 BMPs in OSRS-Content **and** push that SHA, then move the parent
@@ -163,7 +164,7 @@ for the whole walk. Only a step whose assertion *is* death sends
 Rules that keep this honest:
 
 - **Two script packs exist.** `ToriRSServer --selftest` reads
-  `server/scripts/build/`; `./run-live.sh <manifest>` reads whatever the
+  `build/scripts/osrs243/`; `./run-live.sh <manifest>` reads whatever the
   manifest's `scripts=` names (e.g. `build_summoning_curses`, a *different
   compile* with lanes on). Compiling one and verifying against it proves
   nothing about the other — this cost a 5-hour session of "you didn't fix
@@ -215,8 +216,8 @@ Rules that keep this honest:
   sessions' commits or wiped by a reset. Re-applying a patch takes two
   minutes; reconstructing from a transcript takes twenty.
 - A build failing on a file you never touched, or `'X:Y' is not a command`
-  for a table that plainly exists, is usually another session mid-edit or an
-  `ss_allocate.py` race — check the compile summary counts, wait, re-run.
+  for a table that plainly exists, is usually another session mid-edit —
+  check the compile summary counts, wait, re-run.
 - Before trusting any before/after suite count, check `git diff` for hunks
   you did not write, and `git log` in OSRS-Content for commits you did not
   make.
@@ -246,7 +247,7 @@ surfaces them one build at a time. Sweep first:
 | `mes(append("lit ",` split across a newline before arg 2 | "expected ')'" reported ~1700 lines later | Keep it on one line |
 | Bare stat/enum names colliding with pack symbols | Compiles to the wrong id, silently (`hitpoints` is also param 2100; a `bolts` category vs obj `bolts` cost every crossbow its ammo bonus) | Symbol resolution takes the lowest-numbered kind. When a name exists in two namespaces, rename one (`bolt_ammo`); `switch_category` does NOT disambiguate |
 | Coord literals in `.enum` files historically read as 0 | Content walks toward world (0,0) | Fixed for `outputtype=coord`; when adding a NEW `.enum` type, check `pack_kind_for_type` in `torirs_server_content.c` knows it — the literal fallback is `atoi` |
-| A new `param=<name>` on an npc | Silently ignored | Needs a branch in `torirs_server_content.c` too (npc overlay param whitelist) |
+| A new server-only param on an npc | Silently ignored | Declare the `.param`, write it as a `server_param=` line in the npc's record, and check `torirs_server_content.c` reads it |
 | `attackrate=N` bare key | Parsed nowhere | Must be `param=attackrate,N` |
 
 Runtime abort "`ran past the last instruction without a return`" is a
@@ -273,7 +274,7 @@ not a missing statement.
   varbit ladder is usually the quest's own feature gate.
 - **`op<N>` on an obj = GROUND action, `iop<N>` = inventory.** Cache
   `op3=Crush` means `[opobj3,...]`; ground slot 3 is the Take slot and your
-  name-bound rung shadows `player/scripts/pickup.rs2` — bind the wrong
+  name-bound rung shadows `player/osrs243/pickup.rs2` — bind the wrong
   number and the player silently pockets the thing. Probe the negative
   (gone from floor AND absent from backpack).
 - **`p_oploc` validates the op against the multiloc-RESOLVED child** (a base
@@ -285,14 +286,14 @@ not a missing statement.
   misses the rest. **A bound symbol can be entirely invented and still
   compile clean** — Sea Slug's `[oploc1,slugladder]`/`[oploc1,loosepanel]`/
   `[oploc1,fishingcrane]` all resolved to real, valid ids in the pack
-  (`configs/osrs243/all.loc` genuinely has `[slugladder]` etc.) but this cache's own
+  (`scripts/ladders_stairs/osrs243/ladders.loc` genuinely has `[slugladder]` etc.) but this cache's own
   Fishing Platform map data placed NONE of them anywhere — the whole
   "help Kennith escape" puzzle was a dead click, discovered only by scanning
   the built scene for the exact id (`ToriRSServer_SceneFindLocId` over the
   loaded window) and finding nothing, then dumping every REAL loc actually
   standing near the target NPC (`ToriRSServer_SceneFindLoc(x,z,lvl,-1)` +
   `ToriRSServer_ScriptLocResolve` for the raw id, cross-referenced by counting
-  `[` blocks in `configs/osrs243/all.loc` up to that id) to find the cache's actual
+  `pack/osrs243/loc.pack` for that id) to find the cache's actual
   names (`seaslug_ladder`, `seaslug_crane`, `slug_breakable_panel`).
   **A closed/open pair is often a MULTILOC SHELL, not two standalone
   locs** — `slug_breakable_panel`'s own cache record is
@@ -318,8 +319,8 @@ reading as "it got harder at 70%"):
    a script. `huntmode=none` alone lasts until the first hit —
    `ToriRSServer_CombatHitNpc` latches `combat_target` on damage and the engine
    then runs a second attack clock beside yours. Note
-   `combat_stats.generated.npc` emits `huntmode=aggressive` for anything
-   with wiki stats, so a generated block can re-arm the bug.
+   many npc records state `huntmode=aggressive` (stats taken from the wiki),
+   so check the record before relying on the default.
 2. **`retaliate=no` is also the "walks toward a goal" fix**: a latched
    `combat_target` makes the npc phase skip its waypoint drain — one player
    splat froze a crab/nylocas forever.
@@ -329,12 +330,10 @@ reading as "it got harder at 70%"):
    `grep -c npc_settimer` before reasoning about intervals.
 4. **Stats come ONLY from `.npc` blocks.** Cache `statN=` is never read;
    defaults are `hitpoints=10`, `attack=1...`. 10 hp reads as "no hitsplats"
-   (any hit is lethal, splat gone same tick). The parser takes the FIRST
-   `[gameval]` block across all `.npc` files and silently drops later
-   duplicates — so an authored combat block must **restate the anim rows**
-   the generated file carried, and the packer's "duplicate config" warning
-   is not noise. Server-only fields also need the record named in
-   `pack/npc.server` or `--server-only` packing drops them.
+   (any hit is lethal, splat gone same tick). An npc is one whole block in
+   one file; a world refuses a second block for it ("is stated twice"), so
+   edit the npc's own record, never add a block beside it. Server-only params
+   are `server_param=` lines in that record.
 5. **The swing hangs on `[ai_opplayer2]`, never `[ai_applayer2]`** (approach,
    consumed before the clock). `npc_setmode(applayer2)` once = one swing;
    every tick = a swing per tick bypassing attackrate.
@@ -489,7 +488,7 @@ reading as "it got harder at 70%"):
   north so local coords keep meaning). `map_instance_alloc` register space
   is shared and finite; pick a private base range and mind neighbours.
 - **World state that isn't a player's** goes in `%vars`
-  (`configs/*.vars` + `tools/ss_allocate.py`); testing it needs TWO players
+  (a `.vars` record in the feature's folder, its id a line in `pack/<world>/vars.pack`); testing it needs TWO players
   or the shared/per-player distinction is unobservable.
 - **A `queue()` you armed will sit BLOCKED forever if `player_can_access()`
   is false, and nothing tells you why.** `player_can_access()` requires
@@ -539,7 +538,7 @@ reading as "it got harder at 70%"):
   after one that frees its pack (check with `grep -n
   ToriRSServer_ScriptsFree` around your insertion point), reload your own
   copy at the top (`ToriRSServer_ScriptsLoad(srv, "OSRS-Content/
-  osrs-content/server/scripts/build")`, with the `../` fallback and
+  osrs-content/build/scripts/osrs243")`, with the `../` fallback and
   `ToriRSServer_ScriptsFree` at your own end, same as `::elenarun`/
   `::waterfallrun` already do) rather than assuming a pack is already
   loaded. Cost the Jungle Potion audit (2026-08-20) a long detour chasing a
@@ -550,9 +549,11 @@ reading as "it got harder at 70%"):
 
 ## 6. Quests specifically
 
-- **Layout:** `server/scripts/osrs243/quests/quest_<name>/{scripts,configs}` —
-  mirror an existing quest dir. Progress is a varp/varbit allocated via the
-  content tree (`ss_allocate.py`), stepped exactly on Quest Helper's
+- **Layout:** `scripts/quests/quest_<name>/<world>/` holds the quest's scripts
+  and records together — mirror an existing quest dir, and name each new file in
+  the world's `pack/<world>/<kind>.packsources`. Progress is a varp/varbit
+  declared in the quest's `.varp`/`.varbit` file (its id is the line in
+  `pack/<world>/varp.pack`), stepped exactly on Quest Helper's
   `steps.put(N)` ladder so the helper's own values document your states.
   Journal + questlist wiring: copy a completed quest, don't invent.
 - **Dialogue:** `~chatnpc` / `~chatplayer` / `~mesbox` / `~p_choice2..5` all
@@ -603,7 +604,7 @@ reading as "it got harder at 70%"):
 6. **"It does nothing" has two halves** — prove the request reached the
    server and the repaint separately before touching either.
 7. **Re-check a documented blocker before quoting it.** "Blocked on data"
-   rows go stale; the data is often already in `configs/osrs243/all.param` or the
+   rows go stale; the data is often already in the osrs243 `.param` records or the
    cache.
 8. **Report honestly**: what's built, what's a disclosed approximation
    (tag M-numbers like the boss docs do), what's untested and why.
@@ -611,7 +612,7 @@ reading as "it got harder at 70%"):
 ## 8. The two-minute pre-flight, verbatim
 
 ```sh
-# in OSRS-Content/osrs-content/server/scripts, before compiling:
+# in OSRS-Content/osrs-content/scripts, before compiling:
 grep -rEn '^\[[a-z_0-9]+,[^]]+,[^]]+\]' <your files>        # stacked-name headers
 grep -rEn 'return\(.* (&|\|) .*\);' <your files>            # boolean returns
 # non-ASCII inside STRING LITERALS only (comments may use any typography):

@@ -1,5 +1,16 @@
 # Raid driver notes
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 What a raid room-test author (`test/raids/<raid>_<room>.lua`) needs to know about the
 verbs the raid seam passes added to the quest driver, and the engine facts those passes
 measured. Each heading names what you see in a ledger row or a verb's detail. The verbs
@@ -25,7 +36,7 @@ raids.
   QUEUE.tsv is not read. With both variables unset, the quest gate behaves exactly as
   before.
 - A passing room publishes to
-  `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/minigames/<raid>/<room>/play/`.
+  `OSRS-Content/osrs-content/selftest/osrs243/minigames/<raid>/<room>/play/`.
   Use `--no-publish` for scratch runs.
 - A raid id must never equal a quest id. `build/quest_gate/<id>/`, the session lock and
   the relay checkpoints are keyed by id alone, so the wrappers exit 2 when a
@@ -339,13 +350,13 @@ asserts after it. Each was measured with a scratch script that entered the room 
 
 - `run.py` checks and rebuilds the SHARED pack first, so another worker's half-written
   file breaks your run. To isolate a before/after, build a private content root:
-  `git archive HEAD -- osrs-content/server/scripts` (leave out `selftest` and
-  `build*`), symlink the other content directories, compile it with
-  `src/build_opt/sscompile --src <copy>/server/scripts --out <copy>/server/scripts/build
+  `git archive HEAD -- osrs-content/scripts osrs-content/pack`, symlink the other
+  content directories, compile it with
+  `src/build_opt/sscompile --sources <copy>/pack/osrs243/script.packsources --out <copy>/build/scripts/osrs243
   --content-root <copy>`, and run with `TORIRSSERVER_CONTENT=<copy>` and
-  `TORIRSSERVER_SCRIPTS=<copy>/server/scripts/build`. The embedded server also reads the
+  `TORIRSSERVER_SCRIPTS=<copy>/build/scripts/osrs243`. The embedded server also reads the
   `.npc` configs from that root.
-- Keep that pack inside its own worktree (`<copy>/osrs-content/server/scripts/build`).
+- Keep that pack inside its own worktree (`<copy>/osrs-content/build/scripts/osrs243`).
   The server's stale check walks the pack's parent directory, so a pack in a shared
   scratch directory picks up other workers' files.
 - The C `--selftest` loads the repo's shared pack unless `TORIRSSERVER_SCRIPTS` is set.
@@ -603,7 +614,7 @@ under `build/seam_state/matthew-mbp-m4-raid-b1-seam3/`.
 - `t.npc.state_text(row)` adds `last face square X,Z on tick T` (or `none`). On a binary
   older than seam3 it says `last face square unread`.
 - Ordinary-npc subject: Hans in Lumbridge. Every `~chatnpc` page runs
-  `npc_facesquare(coord)` (interface_chat/scripts/chat.rs2:192), so talking to him turns
+  `npc_facesquare(coord)` (interface_chat/osrs243/chat.rs2:192), so talking to him turns
   him to the player's tile. Conformance row `seam.npc_facing_read`.
 
 ## t.npc.await_face(selector, since_row, ticks[, opts]): "the boss turned on tick T"
@@ -672,7 +683,7 @@ under `build/seam_state/matthew-mbp-m4-raid-b1-seam3/`.
 
 ## Bosses never retaliate through content any more (retaliate=no honoured)
 
-- `minigame_tob/scripts/tob_retaliate.rs2` binds a no-op `[ai_queue1,<record>]` for each
+- `minigame_tob/osrs243/tob_retaliate.rs2` binds a no-op `[ai_queue1,<record>]` for each
   of the 93 `retaliate=no` ToB records, replacing the default `[ai_queue1,_]`
   (`npc_setmode(opplayer2)`). A boss now attacks only on its own `[ai_timer]` clock, and
   Maiden's and Verzik's `playerface` latch survives a hit.
@@ -863,12 +874,11 @@ under `build/seam_state/matthew-mbp-m4-raid-b1-seam3/`.
   in the same pump tops hitpoints up (the god branch heals on the way in); the
   `hit_player` rows outside that window keep their real damage. Never in a room test.
 - A private content root, for measuring while other workers edit OSRS-Content:
-  `git archive` OSRS-Content HEAD `server/scripts` with the pathspecs
-  `':(exclude)osrs-content/server/scripts/osrs243/selftest'` and
-  `':(exclude)osrs-content/server/scripts/build*'` (or the archive is 16 GB), symlink
-  every other entry of osrs-content and osrs-content/server, `mkdir
-  server/scripts/build` (or sscompile fails "cannot write .../build/script.dat"), run
-  `tools/ss_allocate.py --tree` and `src/build_opt/sscompile --src/--out/--content-root`,
+  `git archive` OSRS-Content HEAD `scripts` and `pack` with the pathspec
+  `':(exclude)osrs-content/selftest/osrs243'`, symlink
+  every other entry of osrs-content, `mkdir
+  build/scripts/osrs243` (or sscompile fails "cannot write .../build/script.dat"), run
+  `src/build_opt/sscompile --sources <root>/pack/osrs243/script.packsources --out ... --content-root <root>`,
   then run with `TORIRSSERVER_CONTENT` / `TORIRSSERVER_SCRIPTS` set
   (build/seam_state/matthew-mbp-m4-raid-b1-seam3/vz3/pack.sh and prun.py).
 - A `::tele` on a run's very first tick can crash the client in
@@ -1061,7 +1071,7 @@ retaliation floor and exit. The fixers' reports are under
 
 ## Ordinary npcs for a footprint check
 
-- `goblin_unarmed_melee_1` 1, `man` 1, `cow` 2 (configs/osrs243/all.npc `[cow] size=2`).
+- `goblin_unarmed_melee_1` 1, `man` 1, `cow` 2 (the osrs243 `[cow]` record: `size=2`).
 - `::spawn cow` in the Lumbridge goblin field gives a size-2 subject.
 
 ## A press no longer takes another copy's row from a stale menu
@@ -1207,7 +1217,7 @@ retaliation floor and exit. The fixers' reports are under
 - `t.ticklog.rows` has no from_type/to_type filter for `npc_retype`; filter with
   `where=function(r) return r.to_type == X end`.
 - `run.py <quest>` without `--no-publish` copies that run's shots and ledger over the
-  quest's committed evidence in OSRS-Content (`selftest/quests/<dir>/play`). Seam
+  quest's committed evidence in OSRS-Content (`selftest/osrs243/quests/<dir>/play`). Seam
   regression runs pass `--no-publish`, and `--name <label>` when another worker holds
   the quest id's lock.
 - Entering a raid a fourth time in one session stood an Entry Xarpus up at 1768 of 1768
@@ -1421,7 +1431,7 @@ outside its files, and changed nothing. The fixers' reports are under
 
 ## An eat held every queued npc hit (fixed by the eat-delay port)
 
-- HISTORY. Until OSRS-Content 7936c59bf9 general/scripts/food.rs2 ate with `p_delay(^eat_delay)`
+- HISTORY. Until OSRS-Content 7936c59bf9 general/osrs243/food.rs2 ate with `p_delay(^eat_delay)`
   (2 ticks), and a delayed player runs no queue of any kind (torirs_server_scripts.c:938
   and :1540, the same canAccess gate as LostCity). A hit due at +1 landed at +3 when the
   eat landed on the swing tick and at +4 the tick after (Sotetseg's melee and balls,
@@ -1445,15 +1455,14 @@ outside its files, and changed nothing. The fixers' reports are under
 
 ## Proving a content change without the shared tree
 
-- Make a scratchpad copy of osrs-content as a symlink farm, with configs/, pack/,
-  server/pack and server/scripts (minus build* and selftest) copied, so ss_allocate's
-  writes stay private.
-- Build its pack with `make -C src torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<copy> TORIRSSERVER_SCRIPT_OUT=<copy>/server/scripts/build`.
+- Make a scratchpad copy of osrs-content as a symlink farm, with pack/ and
+  scripts copied, so the build's writes stay private.
+- Build its pack with `make -C src torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<copy> TORIRSSERVER_SCRIPT_OUT=<copy>/build/scripts/osrs243`.
 - Run with `TORIRSSERVER_CONTENT=<copy> python3 tools/quest_gate/run.py ...
   --no-publish`. Damage rolls are the same in both trees, so a before/after diff shows
   only the timing.
 - Run seam-pass regression quests with `--no-publish`. Without it, run.py rewrites
-  OSRS-Content's tracked selftest/quests/<quest>/play evidence.
+  OSRS-Content's tracked selftest/osrs243/quests/<quest>/play evidence.
 
 # What the fourth ToB room pass tripped on (matthew-mbp-m4-raid-b1-rooms-tob)
 
@@ -1512,7 +1521,7 @@ reports are under `build/seam_state/matthew-mbp-m4-raid-b1-seam6/`.
 ## The eat-delay port: incoming hits land on their tick
 
 - Landed 2026-10-03 on the owner's decision (OSRS-Content 7936c59bf9). An eat or a sip is a pair
-  of clocks in player/scripts/consumption/consume_shared.rs2 (`varp7219_consume_food_delay`,
+  of clocks in player/osrs243/consumption/consume_shared.rs2 (`varp7219_consume_food_delay`,
   `varp7218_consume_combo_delay`, `varp7220_consume_potion_delay`; LostCity
   consume.rs2:96-110's shape), never a `p_delay`. Every food and potion script in the
   tree uses it except the ToA supply drinks (toa_supplies.rs2, still `p_delay(1)`).
@@ -1703,7 +1712,7 @@ damage, hitpoint or spawn rule changed. The fixers' reports and scratches are un
 ## Boss hit sounds
 
 - Every boss form the player fights carries `param=defend_sound,<cache name>` in
-  minigame_tob/configs/tob.npc: `tob_maiden_hit` 3999, `tob_nylocas_hit` 4020 (every
+  minigame_tob/osrs243/tob.npc: `tob_maiden_hit` 3999, `tob_nylocas_hit` 4020 (every
   Ischyros, Toxobolos and Hagios, and Vasilias), `tob_sotetseg_hit` 4019, `tob_xarpus_hit`
   4018 (standing form), `tob_verzik_human_hit` 4009 / `_vampire_hit` 4021 / `_spider_hit`
   4022 (P1/P2/P3). Bloat's `tob_bloat_hit` 3971 since seam8. The source is the cache name and the 281-row `<npc>_hit`
@@ -1718,9 +1727,9 @@ damage, hitpoint or spawn rule changed. The fixers' reports and scratches are un
   find another npc's hit on the same slot (the first conformance run of
   `seam.tob_boss_hit_sound` did).
 - `npc_combat/*.combat` is generated, and for any npc with a block in tob.npc the generator
-  skips the ledger ("NOT COMPILED"). Put a ToB npc's combat sound in tob.npc. Only
-  `verzik_phase{1,2,3}_{hard,story}` have no tob.npc block: their pin is in the ledger
-  (source = authored) and in npc_anims.generated.npc. Do not run `gen_npc_combat.py --write`
+  skips the ledger ("NOT COMPILED"). Put a ToB npc's combat sound in its record in
+  `scripts/minigames/minigame_tob/osrs243/` (tob.npc, tob_verzik.npc, ...); every ToB npc,
+  `verzik_phase{1,2,3}_{hard,story}` included, has its one whole record there. Do not run `gen_npc_combat.py --write`
   to refresh it: today that drifts 516 ledgers and drops 420 config blocks.
 - Entry and Hard Verzik fight on the base records 8370/8372/8374, not on
   `verzik_phase*_story/_hard`.
@@ -1956,14 +1965,13 @@ damage, hitpoint or spawn rule changed. The fixers' reports and scratches are un
 
 ## Proving a presentation change without the shared tree
 
-- A before/after on content: copy server/scripts (minus build*, png, bmp) into a mirror
+- A before/after on content: copy scripts (minus build*, png, bmp) into a mirror
   root whose other entries are symlinks to osrs-content, compile one pack with the HEAD
-  version of the file and one with yours (`build_opt/sscompile --src <root>/server/scripts
+  version of the file and one with yours (`build_opt/sscompile --sources <root>/pack/osrs243/script.packsources
   --out <pack> --content-root <root>`), and run with `TORIRSSERVER_SCRIPTS=<pack>
   TORIRSSERVER_ALLOW_STALE_SCRIPTS=1`. Both packs carry the same snapshot of other edits.
-  Run `ss_allocate` with `--check` there, or it writes .alloc files into the shared pack/.
 - A regression run of a quest must pass `--no-publish`, or it overwrites OSRS-Content's
-  selftest/quests/<dir>/play.
+  selftest/osrs243/quests/<dir>/play.
 - Tick log proof of a presentation fix: npc_spawn + npc_anim on one slot and tick (a spawn
   animation), projectile rows by spotanim, loc_set rows (a loc chain and its timing),
   sound rows with a control synth that must be present. A player's own spotanim or
@@ -2246,7 +2254,7 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
 - `::tobstrangershroud` opens the Sinhaza shroud reward page (needs 100 completions and no
   shroud held). It is a test affordance until the talk offers 'What do you have for me?'.
   The cape page is an objbox: use '*' in `chat.play`.
-- A content-allocated shop inv (an id in pack/inv.alloc, not in all.inv.compack) needs
+- A content-allocated shop inv (a line in pack/<world>/inv.pack the cache does not have) needs
   `size=` in its .inv, or `shop.open` answers 'shopmain is up but <inv> carried no stock'.
 - Rows: `seam.tob_partylist_button_reads_mycontroller`,
   `seam.tob_stranger_sells_escape_crystal_and_it_leaves`,
@@ -2254,16 +2262,16 @@ sounds. Nineteen seam rows prove them. The fixers' reports and scratches are und
 
 ## Proving a change to a file another seam owns
 
-- Build a private content root: HEAD server/scripts plus only your own block (seam8
+- Build a private content root: HEAD scripts plus only your own block (seam8
   `lobby/mk_tob_rs2.py`, `bloat8/pack.sh`), and keep a second private root at HEAD for the
   before runs; run with `TORIRSSERVER_CONTENT` / `TORIRSSERVER_SCRIPTS`. Strip
-  server/scripts/osrs243/selftest down to its sources (the evidence PNGs are 15 GB). run.py still
+  selftest/osrs243 down to its sources (the evidence PNGs are 15 GB). run.py still
   rebuilds the shared pack first, so a concurrent fixer's broken edit can refuse the run:
   retry once it lands.
 - `make torirsserver` compiles the server sources on every call; check the binary carries
   the change (`strings <bin> | grep player_anim`) before trusting a selftest count.
 - Every regression run of a quest passes `--no-publish`. Two seam8 runs without it
-  rewrote OSRS-Content's selftest/quests/quest_cook and quest_druid evidence.
+  rewrote OSRS-Content's selftest/osrs243/quests/quest_cook and quest_druid evidence.
 
 # Seam pass 9: what the client draws, the death stages, the cage on a win
 
@@ -2563,7 +2571,7 @@ reports, scratch scripts and kept tick logs are under
   npc_spawn row (spec melee, grade B, tol exact)'. 'measured melee, 1 instances, ...' is
   graded as the whole string and mismatches.
 - `spec.nylocas.av.vasilias_death.seq` is per form (8005 melee, 7991 magic, 7998 ranged;
-  npc_anims.generated.npc). It is the `npc_anim` on her slot within 3 ticks of her
+  her .npc records). It is the `npc_anim` on her slot within 3 ticks of her
   `npc_death` row, and a run sees only the form she dies in. Its scope is now `stat`
   (nylocas.scope.tsv), so one room is not required to show all three.
 - The section "Nylocas Entry figures that differ from grade D spec rows" above described the
@@ -2825,11 +2833,9 @@ Checked in scratch runs vz10_room3, vz10_room4 and vz10_room5.
 
 ## An npc whose generated record names an attack it never makes (seam11)
 
-- Author `param=attack_anim,null` in the area's .npc. The server applies every
-  `*.generated.npc` block first and every authored .npc block second
-  (torirs_server_content.c `load_npc_generated_config`, then `load_npc_authored_config`),
-  and cachepack ranks generated 1 and authored 2, so an authored value, null included,
-  always wins.
+- State `server_param=attack_anim,null` in the npc's record. A record is one whole
+  block in one file, so the value it states, null included, is the value the server
+  reads; nothing else supplies a field for it.
 - RIG_AUDIT.md's "directory order" claim was stale: the Athanatos' authored null held in
   all three modes before any seam11 edit.
 - Seam11 authored the null for the blood spawn, both Matomenos families, Bloat, both
@@ -2844,8 +2850,8 @@ Checked in scratch runs vz10_room3, vz10_room4 and vz10_room5.
 - `set` means some seq: the script language has no seq-to-int. Read it with
   `t.msg.last` after `t.ticks(1)`.
 - `cache_attack=` is `nc_param`, which reads only the cache's param table and never the
-  overlay, so it says `set` even where the record is null. Never use `nc_param` to read an
-  overlay param (an engine row, CONTENT_BUGS.md seam11).
+  record's `server_param=` lines, so it says `set` even where the record is null. Never use
+  `nc_param` to read a server-only param (an engine row, CONTENT_BUGS.md seam11).
 - A measurement debugproc: fine in scratch and conformance, never in a room test.
 
 ## Adding the first authored block for an npc: restate its generated rows
@@ -3985,12 +3991,11 @@ yet a test (SEAM_LEDGER.md, seam15).
 
 ## Content A/B between two packs
 
-- Build a private HEAD pack: `git -C OSRS-Content archive HEAD -- osrs-content/server/scripts
-  | tar -x -C <dir> --exclude='osrs-content/server/scripts/build*' --exclude='*/selftest/*'`.
-  Symlink every other osrs-content entry and server/pack into it, then run
-  `src/build_opt/sscompile --src <dir>/osrs-content/server/scripts --out
-  <dir>/osrs-content/server/scripts/build --content-root <dir>/osrs-content`. Do NOT run
-  ss_allocate.py on it: it writes through the symlinks.
+- Build a private HEAD pack: `git -C OSRS-Content archive HEAD -- osrs-content/scripts
+  osrs-content/pack | tar -x -C <dir> --exclude='*/selftest/*'`.
+  Symlink every other osrs-content entry into it, then run
+  `src/build_opt/sscompile --sources <dir>/osrs-content/pack/osrs243/script.packsources --out
+  <dir>/osrs-content/build/scripts/osrs243 --content-root <dir>/osrs-content`.
 - Run with TORIRSSERVER_CONTENT and TORIRSSERVER_SCRIPTS set. Compare before and after under
   the SAME --name: the name is the seed, so a different name is a different fight.
 
@@ -4077,11 +4082,11 @@ yet a test (SEAM_LEDGER.md, seam15).
 
 - Build a symlink shadow of the content root: symlink every top-level entry, recreate the path
   down to the one changed file as real directories, and write the old file from
-  `git show HEAD:./server/scripts/...`.
-- Compile it with `src/build_opt/sscompile --src <shadow>/server/scripts --out
-  <shadow>/server/scripts/build --content-root <shadow>`. The content root must be the shadow,
+  `git show HEAD:./scripts/...`.
+- Compile it with `src/build_opt/sscompile --sources <shadow>/pack/osrs243/script.packsources --out
+  <shadow>/build/scripts/osrs243 --content-root <shadow>`. The content root must be the shadow,
   or the content-relative path match fails.
-- Run with `TORIRSSERVER_SCRIPTS=<shadow>/server/scripts/build`. The server only warns on a
+- Run with `TORIRSSERVER_SCRIPTS=<shadow>/build/scripts/osrs243`. The server only warns on a
   stale pack. The script count is the same as the real pack's (42432).
 
 ## Maiden's Matomenos: meet each crab with the weapon in hand (seam18)
@@ -4463,7 +4468,7 @@ the three orbs at 27 on every raider.
 
 - **The id and the file.** The id is `tob_<room>_<mode>` (`tob_maiden_normal`,
   `tob_maiden_hard`). `raid_coverage.py` grades it against `<room>.tsv`. `run.py` publishes
-  it to `selftest/minigames/tob/<room>_<mode>/play/` (the id is split at its first `_`),
+  it to `selftest/osrs243/minigames/tob/<room>_<mode>/play/` (the id is split at its first `_`),
   with the members' `p<n>-` shots. The file declares `party = 3,`. A Hard test also declares
   `fixture = "tob_normal_done.ini"`: that is `fresh_lumbridge.ini` plus
   `varp6826_tob_completions = 1`, because the door refuses Hard to a raider with no
@@ -5591,7 +5596,7 @@ player (so a party's leader log carries every raider, by pid) while `t.ticklog.s
 
 | kind | a..g | label |
 |---|---|---|
-| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp_prayer0` (every prayer lit, one bit each, `configs/osrs243/all.varbit` startbit), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
+| `raider` (every tick, after the tick's real rows) | pid, hitpoints, prayer points, `varp_prayer0` (every prayer lit, one bit each, the varbit record's `startbit`), weapon obj or -1, `com_mode`, special energy (varp300, 0..1000) | `hpmax H prmax P head I input N tgt S`: input 1 = a client packet (walks included) arrived since the previous raider row; tgt = the npc slot interacted with, or -1 |
 | `input` | pid, trigger, subject type, npc slot | the trigger a script ran for, `[opheld1,shark]` (an `[apnpc*]` re-runs every tick of an approach) |
 | `consume` | pid, obj, op, hp before, hp after, prayer before, prayer after | the `[opheld*]` that took the obj out of the backpack |
 
@@ -6208,7 +6213,7 @@ cadence check drops Magic after the wield (the closer set 21: max hit 1).
 
 ## Seq ids for a loadout (seam33)
 
-Seq ids come from all.seq.compack's `id=name` lines (12397 human_eye_of_ayak_normal, 1167
+Seq ids come from pack/osrs243/seq.pack's `id=name` lines (12397 human_eye_of_ayak_normal, 1167
 human_castwave_staff, 5061 snakeboss_blowpipe_attack). Grep the exact name with an
 anchored `=name$`.
 
@@ -6807,9 +6812,9 @@ are not attacks in the count.
 
 ## Proving a server op that no committed content calls (seam41)
 
-Compile a scratch pack with `build_opt/sscompile --src <tree>/server/scripts --out
-<scratch> --content-root <tree> --sources <scratch scripts.sources>` (a copy of a world's
-`pack/<world>/scripts.sources` with a line adding the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
+Compile a scratch pack with `build_opt/sscompile --sources <scratch script.packsources> --out
+<scratch> --content-root <tree>` (a copy of a world's
+`pack/<world>/script.packsources` with a line adding the probe debugproc) and run with `TORIRSSERVER_SCRIPTS=<scratch>`;
 the env reaches the leader's embedded server. `QUEST_BINARY=<HEAD build>` gives the
 before. The seam41 probe for a bound `p_oploc` is kept in the pass state dir
 (`probe/s41_oploc_probe.rs2`), not in the tree, so it has no conformance row.
@@ -6976,7 +6981,7 @@ on a new target.
 
 Blert's mage at 112 Magic is the saturated heart (stat_boost(magic, 4, 10) on 99); 109 is the
 imbued heart, 103 a magic potion. Both hearts exist in content
-(skill_slayer/scripts/imbued_heart.rs2, opheld1), so a plan can invigorate at the door.
+(skill_slayer/osrs243/imbued_heart.rs2, opheld1), so a plan can invigorate at the door.
 
 ## A Nylocas wave stall is slow kills, not a different cap (seam46)
 
@@ -7717,7 +7722,7 @@ a tick with `prayer.set` inside it -- all three switch on three genuinely consec
 after its own press (`seam.prayer_consecutive_ticks`, three conformance runs; and a standalone probe, 9 of 9).
 What loses it is CONTENT: an unprayed Sotetseg ball calls `~prayer_block_protection`
 (tob_sotetseg.rs2:394), which puts all three protections out and then makes `[proc,prayer_can_use]` REFUSE every
-protection press while `%varp6891_prayer_protect_blocked > map_clock` (skill_prayer/scripts/prayer.rs2:108,137-141),
+protection press while `%varp6891_prayer_protect_blocked > map_clock` (skill_prayer/osrs243/prayer.rs2:108,137-141),
 saying "You can't use protection prayers at the moment." Reproduced: the seat's protections vanish on the tick of
 the impact and its presses are refused from that same tick (p2 t64, t66, t67). Piety stays lit and the points are
 untouched, which is why the block is easy to mistake for a lost press -- it only ever takes the three protections.

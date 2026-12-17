@@ -1,6 +1,12 @@
 # Finishing Hunter
 
-Plan to take `OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/`
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
+Plan to take `OSRS-Content/osrs-content/scripts/skill_hunter/osrs243/`
 from its current broad-but-incomplete port to the complete current
 [Hunter](https://oldschool.runescape.wiki/w/Hunter) skill.
 
@@ -8,11 +14,11 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, rewards, traps, locations, success modifiers, and quest gates. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/osrs243/all.npc` for NPC names and ops;
-- `configs/osrs243/all.loc` for scenery names, ops, and multilocs;
-- `configs/osrs243/all.obj` for tools and rewards;
-- `configs/osrs243/all.dbrow` for the in-game Hunter skill guide;
-- `server/scripts/osrs243/areas/world/configs/*.spawn` for authored NPC placement.
+- the osrs243 `.npc` records for NPC names and ops;
+- the osrs243 `.loc` records for scenery names, ops, and multilocs;
+- the osrs243 `.obj` records for tools and rewards;
+- the osrs243 `.dbrow` records for the in-game Hunter skill guide;
+- `scripts/areas/world/osrs243/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
 already contains the 2024 Hunter Guild, 2025 crab trapping, and the June 2026
@@ -204,7 +210,7 @@ systems.
 ### 1.2 Shared trap service
 
 Replace the per-method singleton coordinates with a shared service in
-`skill_hunter/scripts/hunter_traps.rs2`:
+`skill_hunter/osrs243/hunter_traps.rs2`:
 
 - `~hunter_trap_limit(method, coord)` — base 1/2/3/4/5; add one in the
   Wilderness for eligible traps;
@@ -524,8 +530,8 @@ Reference: [Aerial fishing](https://oldschool.runescape.wiki/w/Aerial_fishing)
 | 68 | 73 | [Mottled eel](https://oldschool.runescape.wiki/w/Mottled_eel) | 90 | implemented |
 | 87 | 91 | [Greater siren](https://oldschool.runescape.wiki/w/Greater_siren) | 130 | implemented |
 
-Implemented in `skill_fishing/scripts/fishing_spots/aerial_fishing.rs2`, with
-the shared catch data in `skill_fishing/configs/fishing.constant`. It binds
+Implemented in `skill_fishing/osrs243/fishing_spots/aerial_fishing.rs2`, with
+the shared catch data in `skill_fishing/osrs243/fishing.constant`. It binds
 `fishing_spot_aerial`, Alry the Angler, cormorant glove state, native bird
 flight/projectile graphics, current regular/fine fish offcuts and king worms,
 the Wiki's visible-level catch and Molch-pearl formulas, both skill XP awards,
@@ -846,7 +852,7 @@ fixed communal-looking activity with per-player pit contents and its own cap.
 
 For every new creature or activity:
 
-1. Confirm its symbolic name and ops in `all.npc`/`all.loc`/`all.obj`.
+1. Confirm its symbolic name and ops in `.npc`/`.loc`/`.obj`.
 2. Count existing `.spawn` rows and map loc placements.
 3. If missing, source coordinates from Wiki advanced data, cache map data, or
    another authoritative current-data source and record the provenance in a
@@ -895,7 +901,7 @@ the newer cache assets exist.
 
 ## 11. Test plan
 
-Add `skill_hunter/scripts/hunter_selftest.rs2` and `::hunterrun`.
+Add `skill_hunter/osrs243/hunter_selftest.rs2` and `::hunterrun`.
 
 ### 11.1 Table and roster checks
 

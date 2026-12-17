@@ -98,8 +98,9 @@ Full incident: [`../docs/CRYSTAL_SET_COMMAND.md`](../docs/CRYSTAL_SET_COMMAND.md
 
 ### `gen_dbindex.py`
 
-Re-derives table-21 inverted indexes from `configs/osrs243/all.dbrow` and
-`configs/osrs243/all.dbtable`. Existing binary entry order is retained only as an
+Re-derives table-21 inverted indexes from the dbrow and dbtable records the
+revision's lists name (`pack/osrs243/dbrow.packsources`, `dbtable.packsources`; a
+world's index adds the files its own list adds). Existing binary entry order is retained only as an
 encoding hint; row membership is always regenerated. The check is byte-exact
 across all 147 index archives and is part of `test-port`.
 

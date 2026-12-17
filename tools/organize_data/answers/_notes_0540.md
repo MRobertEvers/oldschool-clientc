@@ -1,0 +1,11 @@
+Least sure (batches 0540-0543, all locs):
+- dragonkin_city_* / dragonkin_door: chose quests/quest_dragonslayer2 (low); near ids said atailoftwocats, placement unknown.
+- floor_civitas_*: chose minigame_colosseum; alternative areas/area_varlamore (near split).
+- floorkit_gradient02 / summoning03: chose minigame_chasm_of_fire; alternative areas/area_yamas_lair. summoning01: general (alternative game_bountyhunter or varlamore).
+- floorkit_gradient05, losanium02: area_tapoyauik (proposed folder) rather than boss_amoxliatl, which is used by near hints but undeclared.
+- di2_* grey cave kit: quest_curseofarrav (near mom2 ids, square 60_71); ice variants went to general; lunar_mine ones to whileguthixsleeps; lava ones to soul_wars.
+- easter26 Varrock items: seasonal rather than area_varrock.
+- glyph_drakan01: chasm_of_fire (anim yama) vs area_castle_drakan (near).
+- decking_*, greatrunestone_*, darkbow_*: general, low; placement square unknown.
+- dungeon_* wall kit: skill_construction (poh_dungeon.loc) vs doors.
+- Proposed folders trouble_brewing and macro_gravedigger only because near hints already home records there.

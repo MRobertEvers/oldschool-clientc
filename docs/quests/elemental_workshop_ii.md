@@ -1,5 +1,11 @@
 # Elemental Workshop II modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `audit-pending` — the cache-native quest row, permanent primary and
 machinery state, entrance clue chain, elemental-metal supply, repair scripts,
 priming state machine, extractor, workbench completion, dynamic journal, cheat
@@ -133,14 +139,14 @@ Mandatory shared and cache surfaces:
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
 | `quests/quest_elemental_workshop/` | Battered/slashed books, odd-wall access, earth-elemental death drop, waterwheel, bellows, furnace, and elemental shield | This implementation really does set waterwheel, bellows, and furnace flags. EW2's comments claiming the middle machinery is unwritten are stale. The shared furnace correctly consumes one ore and four coal and awards 8 XP, but its current-Smithing check and persistent-machine assumptions need cross-quest tests |
-| `ladders_stairs/configs/maplink.dbrow` and generic climb scripts | Surface hatch, hatch return, basement descent/return, catwalk | No EW2 row exists. Generic ±1-plane movement cannot express a cross-map surface transition or the deep map's level 2 ↔ 0 stairs |
+| `ladders_stairs/osrs243/maplink.dbrow` and generic climb scripts | Surface hatch, hatch return, basement descent/return, catwalk | No EW2 row exists. Generic ±1-plane movement cannot express a cross-map surface transition or the deep map's level 2 ↔ 0 stairs |
 | `maps/m30_80.jl2` | Static deep-workshop geometry | Places the crane as `elem2_crane_lava_down_broken`, places repair/machine scenery, and places stairs; it cannot spawn the NPC jig cart |
 | `areas/world/configs/*.spawn` | Production actors | No `elem2_cart_npc` spawn exists anywhere, so both use-bar and take-primed-bar triggers are unreachable |
 | `configs/osrs243/all.loc` / `all.npc` | Native visual variants | The cache includes all sixteen crane variants, six jig-cart NPC leaves, water-door variants, tank level, cog permutations, fan states, gun states, and repair transforms. Current code uses only a fraction |
-| `interface_questjournal/scripts/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~elem2_journal` for `quest_elementalworkshop2` |
-| `quests/scripts/quest_cheat.rs2` | `::complete` adapter | Idempotently writes primary state 11 only; this is registry setup, not XP/QP/item/machinery proof |
-| `quests/scripts/questpoints.rs2` | QP, completed count, jingle, and reward scroll | Modern shared presentation is used; it cannot enforce the quest's preceding item/state transaction |
-| `player/scripts/equip.rs2` and `skill_combat/scripts/levelrequire.rs2` | Mind-shield wear policy | No mind-shield completion branch exists, so a bought shield is wearable before Elemental Workshop II despite the current item contract |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Quest-list dispatch | Correctly calls `~elem2_journal` for `quest_elementalworkshop2` |
+| `quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Idempotently writes primary state 11 only; this is registry setup, not XP/QP/item/machinery proof |
+| `quests/osrs243/questpoints.rs2` | QP, completed count, jingle, and reward scroll | Modern shared presentation is used; it cannot enforce the quest's preceding item/state transaction |
+| `player/osrs243/equip.rs2` and `skill_combat/osrs243/levelrequire.rs2` | Mind-shield wear policy | No mind-shield completion branch exists, so a bought shield is wearable before Elemental Workshop II despite the current item contract |
 | `interface_diaries/` | Kandarin medium diary | Generic area/tier counters exist, but repository search finds no mind-helmet creation task hook |
 
 ## 4. Primary state and current reachability

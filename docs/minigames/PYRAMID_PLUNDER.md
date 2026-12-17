@@ -1,5 +1,11 @@
 # Pyramid Plunder
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Written 2026-08-17; **implemented the same day** — see §13 for what shipped
 > and §14 for what is still unverified. The plan below is kept as written
 > because the measurements in it are the spec; §13 records the three places
@@ -41,13 +47,13 @@
 ## 1. Status: what is already here
 
 Three files, 810 lines, already compiled into every build (the whole
-`server/scripts` tree is a `--src` root of `torirsserver-scripts`):
+`scripts` tree is a `--src` root of `torirsserver-scripts`):
 
 | File | Lines |
 |---|---|
-| [plunder.rs2](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/scripts/plunder.rs2) | 729 |
-| [plunder.constant](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/configs/plunder.constant) | 33 |
-| [plunder.varp](../../OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_pyramidplunder/configs/plunder.varp) | 48 |
+| [plunder.rs2](../../OSRS-Content/osrs-content/scripts/minigames/minigame_pyramidplunder/osrs243/plunder.rs2) | 729 |
+| [plunder.constant](../../OSRS-Content/osrs-content/scripts/minigames/minigame_pyramidplunder/osrs243/plunder.constant) | 33 |
+| [plunder.varp](../../OSRS-Content/osrs-content/scripts/minigames/minigame_pyramidplunder/osrs243/plunder.varp) | 48 |
 
 The port queue marks slices `7`, `7b`, `7c` **done**
 ([SCAPE2009_CONTENT_PORT_QUEUE.md:128-152](../SCAPE2009_CONTENT_PORT_QUEUE.md)),
@@ -214,12 +220,12 @@ two-layer `type=3` progress bar (`com_6` track + `bar` fill).
 Every roll in this minigame is the standard OSRS skilling interpolation in
 256ths. **The engine already exposes it as one opcode**: `stat_random(stat,
 low, high)` (`SS_OP_STAT_RANDOM` 2119), used by
-[thieving.rs2:51](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/scripts/thieving.rs2#L51).
+[thieving.rs2:51](../../OSRS-Content/osrs-content/scripts/skill_thieving/osrs243/thieving.rs2#L51).
 Where the room penalty has to be applied, the arithmetic form is the one
 already written twice in this tree — `~agility_success_chance`
-([agility_lap.rs2:100](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/scripts/agility_lap.rs2#L100))
+([agility_lap.rs2:100](../../OSRS-Content/osrs-content/scripts/skill_agility/osrs243/agility_lap.rs2#L100))
 and `~hunter_success_chance_for`
-([hunter_traps.rs2:40](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/scripts/hunter_traps.rs2#L40)):
+([hunter_traps.rs2:40](../../OSRS-Content/osrs-content/scripts/skill_hunter/osrs243/hunter_traps.rs2#L40)):
 
 ```
 chance256 = floor((low * (99 - level) + high * (level - 1) + 49) / 98) + 1
@@ -272,7 +278,7 @@ obstacle-style rolls is `stat_base` (`~agility_success`).
   (the bandaged arm), message *"A mysterious bandaged hand punches you away
   from the door. Ouch!"*, **stun** and **1–4 damage**. The stun idiom in this
   tree is `%action_delay = calc(map_clock + $ticks)`
-  ([thieving.rs2:71](../../OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/scripts/thieving.rs2#L71)).
+  ([thieving.rs2:71](../../OSRS-Content/osrs-content/scripts/skill_thieving/osrs243/thieving.rs2#L71)).
 - Wrong doors: open at **any** level, no XP, no damage — deposit into one of
   the three empty antechambers.
 - Leaving any antechamber → `^ntk_outside` (north door).
@@ -586,7 +592,7 @@ Two options:
 - **(a) Derive from `map_clock`.** The 25-minute entrance rotation needs no
   mutable state at all: `door = (map_clock / 2500) % 4`, evaluated fresh on
   every search. `map_clock` is already used this way in
-  [sewerpipe.rs2:45](../../OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_elena/scripts/sewerpipe.rs2#L45).
+  [sewerpipe.rs2:45](../../OSRS-Content/osrs-content/scripts/quests/quest_elena/osrs243/sewerpipe.rs2#L45).
   This solves the entrance **completely and for free**. It does *not* solve
   the tomb doors, whose reroll is event-driven.
 - **(b) Implement `vars`.** Add a `.vars` config kind, the alloc file, and VM
@@ -623,7 +629,7 @@ These are real gaps but belong to their own slices; the minigame is playable
 and accurate without them:
 
 - **Sceptre charges + 4 teleports + recharging** (phase 7). Needs the charged-item
-  seam in `general/scripts/charges/`, Desert Diary tiers, and the
+  seam in `general/osrs243/charges/`, Desert Diary tiers, and the
   Jaltevas obelisk commune.
 - **Simon Templeton** (phase 8) — no `npc.server` binding today.
 - **Rocky** — no obj, no pet system hook.

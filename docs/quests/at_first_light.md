@@ -88,9 +88,9 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_atfirstlight/configs/atfirstlight.constant` | Primary states, route coordinates, and XP constants | State and XP values match cache/Wiki; stair destinations are NPC-adjacent shortcuts rather than canonical landings, and the XP comment is wrong |
-| `server/scripts/osrs243/quests/quest_atfirstlight/configs/atfirstlight.varp` | Permanent cache carrier declaration | Correctly exposes native `afl_main`; no new quest varp is needed |
-| `server/scripts/osrs243/quests/quest_atfirstlight/scripts/atfirstlight.rs2` | Completion, journal, all NPC/loc/item triggers, and debug runner | A 408-line monolith containing the full route plus shared-NPC/stair overrides and deliberate soft skips |
+| `scripts/quests/quest_atfirstlight/osrs243/atfirstlight.constant` | Primary states, route coordinates, and XP constants | State and XP values match cache/Wiki; stair destinations are NPC-adjacent shortcuts rather than canonical landings, and the XP comment is wrong |
+| `scripts/quests/quest_atfirstlight/osrs243/atfirstlight.varp` | Permanent cache carrier declaration | Correctly exposes native `afl_main`; no new quest varp is needed |
+| `scripts/quests/quest_atfirstlight/osrs243/atfirstlight.rs2` | Completion, journal, all NPC/loc/item triggers, and debug runner | A 408-line monolith containing the full route plus shared-NPC/stair overrides and deliberate soft skips |
 
 The root totals 444 lines across three files. It is a route sketch connected
 to real native state, not a faithful playable implementation. Splitting it by
@@ -102,12 +102,12 @@ modernization goal.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | Calls the local journal; preserve the registry and expand state/substate guidance |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes state 12 only; useful for registry checks, never evidence for XP or service unlock delivery |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dynamic quest-list dispatcher | Calls the local journal; preserve the registry and expand state/substate guidance |
+| `scripts/quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Writes state 12 only; useful for registry checks, never evidence for XP or service unlock delivery |
 | Hunter Guild world spawn configs | Apatura, Verity, Wolf, Kiko, Fox, and Atza carriers | Apatura, Verity, and Wolf exist; no production spawn was found for Kiko, either Fox transform carrier, or Atza |
-| `server/scripts/osrs243/ladders_stairs/` | Hunter Guild surface/Burrow travel | Down stair has shared maplink rows, but the quest's name trigger wins dispatch; up stair needs a canonical shared reverse mapping |
-| `server/scripts/osrs243/skill_hunter/scripts/box_trap.rs2` and `configs/box_trap.dbrow` | Real jerboa capture | Owner-scoped box-trap machinery and the jerboa data row exist: level 39, 137 XP, one tail; no production jerboa habitat spawn was found |
-| `server/scripts/osrs243/skill_hunter/scripts/hunter_rumours.rs2` | Ordinary and Master rumours | Substantive service exists; Wolf's Master service is gated by `%afl >= 12`, Hunter level 91, and master hunter ID 6 |
+| `scripts/ladders_stairs/osrs243/` | Hunter Guild surface/Burrow travel | Down stair has shared maplink rows, but the quest's name trigger wins dispatch; up stair needs a canonical shared reverse mapping |
+| `scripts/skill_hunter/osrs243/box_trap.rs2` and `configs/box_trap.dbrow` | Real jerboa capture | Owner-scoped box-trap machinery and the jerboa data row exist: level 39, 137 XP, one tail; no production jerboa habitat spawn was found |
+| `scripts/skill_hunter/osrs243/hunter_rumours.rs2` | Ordinary and Master rumours | Substantive service exists; Wolf's Master service is gated by `%afl >= 12`, Hunter level 91, and master hunter ID 6 |
 | Hunter cape and milestone dispatch on Apatura | Shared NPC subjects | Both run ahead of the quest branch; subject arbitration is implicit and can consume the first click |
 | Verity and Wolf rumour dispatch | Shared NPC subjects | Verity handles ordinary rumours; Wolf handles Master rumours after completion. Quest re-talk/post-quest subjects need deliberate coexistence |
 | World needle and hammer spawns | Required tools | Normal needle at the guild and hammer near Atza exist; retain them and accept costume needle/Imcando hammer alternatives |

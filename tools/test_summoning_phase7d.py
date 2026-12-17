@@ -69,9 +69,8 @@ def main() -> int:
         if not ok:
             errors.append(message)
 
-    script_root = CONTENT / "server/scripts/torirs_extras/summoning/scripts"
-    pet_script_path = script_root / "summoning_pet_clockwork_cat.rs2"
-    core_script_path = script_root / "summoning_core.rs2"
+    pet_script_path = world.file(CONTENT, "summoning_pet_clockwork_cat.rs2")
+    core_script_path = world.file(CONTENT, "summoning_core.rs2")
     for path in (
         args.client,
         args.pair / "client" / "main_file_cache.dat2",

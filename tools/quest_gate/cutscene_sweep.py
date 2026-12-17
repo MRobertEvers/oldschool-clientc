@@ -61,6 +61,9 @@ import os
 import re
 import sys
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+import world_files  # noqa: E402  (the world's files, as its lists name them)
+
 CAM_OP = re.compile(r"\bcam_(moveto|lookat|shake|reset|coord)\b")
 # A framing call and its first argument (the coord): `cam_moveto(0_38_154_44_13, ...`
 # or `cam_lookat(movecoord(coord, -1, 0, -1), ...` -- the argument runs to the
@@ -113,26 +116,46 @@ def script_lines(path, skip_debugproc=False):
     return lines
 
 
-def count_cam_ops(quest_dir, skip_debugproc=False):
-    """{op: count} over every .rs2 under quest_dir, plus {'files': {path: n}}.
-    skip_debugproc: see script_lines (the sweep's grading sets it; gate.py's
-    quests_with_cutscene does not)."""
+def lostcity_files(lc_dir):
+    """[(name relative to lc_dir, path)] for every .rs2 under a LostCity
+    quest folder (LostCity's own tree, which has no lists)."""
+    assert lc_dir
+    out = []
+    for root, _dirs, names in os.walk(lc_dir):
+        for name in sorted(names):
+            if name.endswith(".rs2"):
+                path = os.path.join(root, name)
+                out.append((os.path.relpath(path, lc_dir), path))
+    return out
+
+
+def our_files(repo, quest_dir):
+    """[(name inside the quest's feature, content-root path)] for every .rs2
+    of feature quests/<quest_dir> that the world's script list names."""
+    assert repo
     assert quest_dir
+    content = os.path.join(repo, "OSRS-Content/osrs-content")
+    feature = "quests/" + quest_dir
+    return [(world_files.name_in_feature(rel, feature, content), rel)
+            for rel in world_files.scripts(content) if world_files.in_feature(rel, feature)]
+
+
+def count_cam_ops(files, skip_debugproc=False, base=""):
+    """{op: count} over the given [(name, path)] .rs2 files (path joined to
+    `base`), plus {name: n} for each file with any. skip_debugproc: see
+    script_lines (the sweep's grading sets it; gate.py's
+    quests_with_cutscene does not)."""
     counts = {}
-    files = {}
-    for root, _dirs, names in os.walk(quest_dir):
-        for name in names:
-            if not name.endswith(".rs2"):
-                continue
-            path = os.path.join(root, name)
-            text = "\n".join(script_lines(path, skip_debugproc))
-            n_file = 0
-            for m in CAM_OP.finditer(text):
-                counts[m.group(1)] = counts.get(m.group(1), 0) + 1
-                n_file += 1
-            if n_file:
-                files[os.path.relpath(path, quest_dir)] = n_file
-    return counts, files
+    per_file = {}
+    for name, path in files:
+        text = "\n".join(script_lines(os.path.join(base, path), skip_debugproc))
+        n_file = 0
+        for m in CAM_OP.finditer(text):
+            counts[m.group(1)] = counts.get(m.group(1), 0) + 1
+            n_file += 1
+        if n_file:
+            per_file[name] = n_file
+    return counts, per_file
 
 
 def framing(counts):
@@ -145,10 +168,8 @@ def quests_with_cutscene(repo):
     assert repo
     out = {}
     for row in read_queue(repo):
-        our_dir = os.path.join(repo, "OSRS-Content/osrs-content/server/scripts/osrs243/quests", row["quest_dir"])
-        if not os.path.isdir(our_dir):
-            continue
-        counts, files = count_cam_ops(our_dir)
+        counts, files = count_cam_ops(our_files(repo, row["quest_dir"]),
+                                      base=os.path.join(repo, "OSRS-Content/osrs-content"))
         if framing(counts):
             out[row["test_id"]] = files
     return out
@@ -180,27 +201,22 @@ def coord_tile(literal):
     return (mx * 64 + lx, mz * 64 + lz, level)
 
 
-def framing_sites(quest_dir, skip_debugproc=False):
-    """[{file, line, op, arg, tile}] for every cam_moveto/cam_lookat call
-    under quest_dir (comments stripped like count_cam_ops). `file` is
-    relative to quest_dir; `tile` is (x, z, level) when the coord is a
-    literal, else None -- the gate then accepts any keyframe of that op.
+def framing_sites(files, skip_debugproc=False, base=""):
+    """[{file, line, op, arg, tile}] for every cam_moveto/cam_lookat call in
+    the given [(file, path)] .rs2 files (path joined to `base`; comments
+    stripped like count_cam_ops). `tile` is (x, z, level) when the coord is
+    a literal, else None -- the gate then accepts any keyframe of that op.
     skip_debugproc: see script_lines (cutscene_sites does not set it)."""
-    assert quest_dir
     sites = []
-    for root, _dirs, names in os.walk(quest_dir):
-        for name in sorted(names):
-            if not name.endswith(".rs2"):
-                continue
-            path = os.path.join(root, name)
-            lines = script_lines(path, skip_debugproc)
-            for number, line in enumerate(lines, 1):
-                for m in FRAMING_CALL.finditer(line):
-                    arg = framing_first_arg(line, m.end())
-                    sites.append({
-                        "file": os.path.relpath(path, quest_dir), "line": number,
-                        "op": m.group(1), "arg": arg, "tile": coord_tile(arg),
-                    })
+    for name, path in files:
+        lines = script_lines(os.path.join(base, path), skip_debugproc)
+        for number, line in enumerate(lines, 1):
+            for m in FRAMING_CALL.finditer(line):
+                arg = framing_first_arg(line, m.end())
+                sites.append({
+                    "file": name, "line": number,
+                    "op": m.group(1), "arg": arg, "tile": coord_tile(arg),
+                })
     sites.sort(key=lambda s: (s["file"], s["line"]))
     return sites
 
@@ -213,33 +229,29 @@ def cutscene_sites(repo):
     out = {}
     queue = {row["test_id"]: row for row in read_queue(repo)}
     for test_id in quests_with_cutscene(repo):
-        rel = os.path.join("OSRS-Content/osrs-content/server/scripts/osrs243/quests", queue[test_id]["quest_dir"])
-        sites = framing_sites(os.path.join(repo, rel))
-        for site in sites:
-            site["file"] = os.path.join(rel, site["file"])
-        out[test_id] = sites
+        files = [("OSRS-Content/osrs-content/" + rel, rel)
+                 for _name, rel in our_files(repo, queue[test_id]["quest_dir"])]
+        out[test_id] = framing_sites(files, base=os.path.join(repo, "OSRS-Content/osrs-content"))
     return out
 
 
-def unmatched_lostcity_sites(lc_dir, our_dir):
-    """LostCity framing sites with no counterpart in ours, as framing_sites
-    entries (file relative to lc_dir). A counterpart is a call of the same op
+def unmatched_lostcity_sites(lc_dir, ours, base):
+    """LostCity framing sites with no counterpart in ours (our_files' list,
+    paths under `base`), as framing_sites entries (file relative to lc_dir). A counterpart is a call of the same op
     on the same tile (a coord literal) or, for an expression argument, the
     same argument text with whitespace removed; each of ours answers one
     LostCity site. This names the sites a DROPPED/PARTIAL port lost, for the
     next content pass -- a renamed variable reads as lost, so check by eye."""
     assert lc_dir
-    assert our_dir
     def key(site):
         if site["tile"] is not None:
             return (site["op"], site["tile"])
         return (site["op"], re.sub(r"\s+", "", site["arg"]))
     pool = {}
-    if os.path.isdir(our_dir):
-        for site in framing_sites(our_dir, skip_debugproc=True):
-            pool[key(site)] = pool.get(key(site), 0) + 1
+    for site in framing_sites(ours, skip_debugproc=True, base=base):
+        pool[key(site)] = pool.get(key(site), 0) + 1
     lost = []
-    for site in framing_sites(lc_dir, skip_debugproc=True):
+    for site in framing_sites(lostcity_files(lc_dir), skip_debugproc=True):
         if pool.get(key(site), 0) > 0:
             pool[key(site)] -= 1
         else:
@@ -274,12 +286,13 @@ def sweep(repo, lostcity, lostcity_server):
     ledger = read_cutscene_ledger(repo)
     roots = lostcity_quest_roots(lostcity, lostcity_server)
     for q in read_queue(repo):
-        our_dir = os.path.join(repo, "OSRS-Content/osrs-content/server/scripts/osrs243/quests", q["quest_dir"])
+        ours_list = our_files(repo, q["quest_dir"])
         lc_tree, lc_dir = lostcity_quest_dir(roots, q["quest_dir"])
         # Graded with debugprocs blanked on both sides (script_lines).
-        ours, our_files = count_cam_ops(our_dir, skip_debugproc=True) if os.path.isdir(our_dir) else ({}, {})
+        ours, ours_counted = count_cam_ops(ours_list, skip_debugproc=True,
+                                           base=os.path.join(repo, "OSRS-Content/osrs-content"))
         in_lc = lc_dir is not None
-        lc, lc_files = count_cam_ops(lc_dir, skip_debugproc=True) if in_lc else ({}, {})
+        lc, lc_files = count_cam_ops(lostcity_files(lc_dir), skip_debugproc=True) if in_lc else ({}, {})
         f_ours, f_lc = framing(ours), framing(lc)
         if f_lc and not f_ours:
             verdict = "DROPPED"
@@ -312,10 +325,10 @@ def sweep(repo, lostcity, lostcity_server):
         rows.append({
             "quest_dir": q["quest_dir"], "test_id": q["test_id"], "tier": q["tier"],
             "status": q["status"], "in_lostcity": "yes" if in_lc else "no",
-            "lostcity_tree": lc_tree or "", "lostcity_dir": lc_dir or "", "our_dir": our_dir,
+            "lostcity_tree": lc_tree or "", "lostcity_dir": lc_dir or "", "ours": ours_list,
             "lostcity_framing_ops": f_lc, "ours_framing_ops": f_ours,
             "lostcity_files": ";".join(f"{k}:{v}" for k, v in sorted(lc_files.items())),
-            "ours_files": ";".join(f"{k}:{v}" for k, v in sorted(our_files.items())),
+            "ours_files": ";".join(f"{k}:{v}" for k, v in sorted(ours_counted.items())),
             "verdict": verdict,
         })
     return rows
@@ -352,7 +365,8 @@ def main():
             r["quest_dir"], r["test_id"], r["tier"], r["status"], r["verdict"], r["lostcity_tree"] or "-",
             r["lostcity_framing_ops"], r["ours_framing_ops"], r["lostcity_files"] or r["ours_files"]))
         if args.sites and r["verdict"] in ("DROPPED", "PARTIAL"):
-            for site in unmatched_lostcity_sites(r["lostcity_dir"], r["our_dir"]):
+            for site in unmatched_lostcity_sites(r["lostcity_dir"], r["ours"],
+                                                 os.path.join(args.repo, "OSRS-Content/osrs-content")):
                 print("    lost: %s:%d cam_%s(%s)" % (
                     os.path.join(r["lostcity_dir"], site["file"]), site["line"], site["op"], site["arg"]))
     tally = {}

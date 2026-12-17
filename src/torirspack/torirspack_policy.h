@@ -78,24 +78,22 @@ uint32_t
 TorirsPack_WideMask(const struct TorirsPack_Wide* wide);
 
 /* `[sources]`, paths resolved against the revconfig that stated them. */
-#define TORIRSPACK_ROOTS_MAX 16
 
 struct TorirsPack_Sources
 {
     char content[1024];
     char base[1024];
     char rev[64];
-    int root_count;
-    char roots[TORIRSPACK_ROOTS_MAX][512];
     /** `scripts = <dir>`: sscompile's output directory, whose blobs
      *  (`blobs/<id>`, `scripts.info`, `script.dbg`) the server output's scripts
      *  index is packed from, and whose `scripts.pack` is that index's pack
      *  file. Empty when the layout packs no scripts. */
     char scripts[1024];
-    /** `spawns = <dir>`, relative to `content` (`server/scripts`): the
-     *  directory (or directories: the tree's, then a world's own) whose
-     *  `.spawn` files the server output's mapspawns index is built from (torirspack_mapspawns.h). Empty when the layout packs no spawns. */
-    char spawns[512];
+    /** The layout's `spawn.packsources` (beside the pack revconfig): the
+     *  `.spawn` files the server output's mapspawns index is built from, in
+     *  load order (torirspack_mapspawns.h). Empty when the layout's folder
+     *  holds none: it packs no spawns. */
+    char spawns[1024];
     /** `registers = <dir>`: the tree whose `fields/<type>.ini` are the
      *  server-field registers, when `content` holds none (an asset tree
      *  unpacked from a cache; cachepack's CP_Ctx.fields_root). Empty: the
@@ -116,8 +114,8 @@ struct TorirsPack_Sources
     char ids[1024];
     /** `names = tree | revision` (default tree; cachepack's cp_tree_dir):
      *  `revision` when the revision shares the tree's asset folders and keeps
-     *  its own pack files, member indexes, records and meta.ini in
-     *  `pack/<rev>/` and `configs/<rev>/`. */
+     *  its own pack files in `pack/<rev>/` and its member indexes in
+     *  `configs/<rev>/`. */
     int names_revision;
 };
 

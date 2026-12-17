@@ -1,7 +1,13 @@
 # Familiar "Interact" (npc op1) — source references and port
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: fixed 2026-08-12. Implementation lives in
-`OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning/scripts/summoning_interact.rs2`;
+`OSRS-Content/osrs-content/scripts/skill_summoning/torirs_extras/summoning_interact.rs2`;
 acceptance is `make -C src test-summoning-interact`.
 
 ## The defect
@@ -108,8 +114,8 @@ transcripts are that reference.
 | | |
 | --- | --- |
 | Corpus | `docs/summoning_port/familiar_dialogue.json` (checked in) |
-| Built by | `tools/build_familiar_dialogue_corpus.py` — a **one-off** wiki pull; nothing in the build reaches the network |
-| Compiled by | `tools/generate_familiar_dialogue_script.py` → `summoning_dialogue.rs2`, via `make -C src summoning-dialogue` |
+| Built by | `tools/build_familiar_dialogue_corpus.py` (retired) — a **one-off** wiki pull |
+| Compiled by | `tools/generate_familiar_dialogue_script.py` (retired) → `summoning_dialogue.rs2`, kept by hand since 2026-12-17 |
 | Coverage | 78 familiars, 408 conversations, 1,647 dialogue pages |
 | Licence | CC BY-NC-SA 3.0 — attribute the wiki when reusing the transcripts |
 
@@ -140,7 +146,7 @@ untranslated sound and falls back.
 ### What the corpus implements vs. holds out
 
 Every conditional conversation the wiki records is checked against a curated
-table, `CURATED_GUARDS` in `build_familiar_dialogue_corpus.py`: a
+table, `CURATED_GUARDS` in the retired `build_familiar_dialogue_corpus.py`: a
 `(type_id, condition_text)` pair mapped to a real ServerScript check, built
 only from an obj/category token independently confirmed to exist in THIS
 cache (`configs/osrs243/all.obj`, `pack/category.pack`) — not assumed from the wiki's

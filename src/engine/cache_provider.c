@@ -2463,6 +2463,63 @@ cache_provider_evict_objtypes(struct CacheProvider* provider)
     return evicted;
 }
 
+/* Every resident floor of one map (underlays or overlays) goes to the retired
+ * list and the map starts empty. Returns how many were resident. */
+static int
+cache_provider_evict_flotypes(
+    struct CacheProvider* provider,
+    struct HMap** map,
+    int capacity)
+{
+    struct HMapIter* iter;
+    struct MapEntry_ProviderFlotype* entry;
+    int evicted = 0;
+
+    if( !*map )
+        return 0;
+    iter = hmap_iter_new(*map);
+    while( (entry = (struct MapEntry_ProviderFlotype*)hmap_iter_next(iter)) )
+    {
+        if( !entry->flotype )
+            continue;
+        cache_provider_retire((void***)&provider->retired_flotypes,
+                              &provider->retired_flotype_count,
+                              &provider->retired_flotype_capacity, entry->flotype);
+        evicted++;
+    }
+    hmap_iter_free(iter);
+    cache_provider_hmap_free(*map);
+    *map = cache_provider_hmap_new(sizeof(struct MapEntry_ProviderFlotype), capacity);
+    return evicted;
+}
+
+static int
+cache_provider_evict_mapelements(struct CacheProvider* provider)
+{
+    struct HMapIter* iter;
+    struct MapEntry_ProviderMapElement* entry;
+    int evicted = 0;
+
+    if( !provider->mapelement_cache )
+        return 0;
+    iter = hmap_iter_new(provider->mapelement_cache);
+    while( (entry = (struct MapEntry_ProviderMapElement*)hmap_iter_next(iter)) )
+    {
+        if( !entry->element )
+            continue;
+        cache_provider_retire((void***)&provider->retired_mapelements,
+                              &provider->retired_mapelement_count,
+                              &provider->retired_mapelement_capacity, entry->element);
+        evicted++;
+    }
+    hmap_iter_free(iter);
+    cache_provider_hmap_free(provider->mapelement_cache);
+    provider->mapelement_cache = cache_provider_hmap_new(
+        sizeof(struct MapEntry_ProviderMapElement), CACHE_PROVIDER_MAPELEMENT_CAPACITY);
+    cache_provider_ui_assets_changed(provider);
+    return evicted;
+}
+
 void
 CacheProvider_SetAbsentRecordSource(
     struct CacheProvider* provider,
@@ -2694,6 +2751,16 @@ cache_provider_retired_free(struct CacheProvider* provider)
     ToriMem_Free(ToriMem_Assets(), provider->retired_objtypes);
     provider->retired_objtypes = NULL;
     provider->retired_objtype_count = provider->retired_objtype_capacity = 0;
+    for( int i = 0; i < provider->retired_flotype_count; i++ )
+        ToriRS_FlotypeFree(provider->retired_flotypes[i]);
+    ToriMem_Free(ToriMem_Assets(), provider->retired_flotypes);
+    provider->retired_flotypes = NULL;
+    provider->retired_flotype_count = provider->retired_flotype_capacity = 0;
+    for( int i = 0; i < provider->retired_mapelement_count; i++ )
+        ToriRS_MapElementFree(provider->retired_mapelements[i]);
+    ToriMem_Free(ToriMem_Assets(), provider->retired_mapelements);
+    provider->retired_mapelements = NULL;
+    provider->retired_mapelement_count = provider->retired_mapelement_capacity = 0;
 }
 
 void
@@ -2741,8 +2808,27 @@ CacheProvider_ArchiveReprimeTick(void* user)
 
     assert(provider);
     if( ToriRS_Trigger_Primed(&provider->maps_reprime) &&
-        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_MAPS) )
+        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_MAPS) &&
+        !CacheProvider_ArchiveReprimePending(provider, RSCACHE_DAT2_TABLE_CONFIGS) )
         ToriRS_Trigger_Fire(&provider->maps_reprime);
+}
+
+/* An invalidation of `index` whose new reference table is on its way over the
+ * link: the re-prime trigger is primed (once) until the link says it landed
+ * (CacheProvider_ArchiveReprimeTick). */
+static void
+cache_provider_reprime_prime(
+    struct CacheProvider* provider,
+    int index)
+{
+    if( ToriRS_Trigger_Primed(&provider->maps_reprime) ||
+        !CacheProvider_ArchiveReprimePending(provider, index) )
+        return;
+    if( !provider->maps_reprime.name )
+        ToriRS_Trigger_Init(&provider->maps_reprime, "the maps and configs indexes' re-prime");
+    if( provider->reprime_link.kind == TORIRS_OWNER_NONE )
+        ToriRS_TriggerOwner_Init(&provider->reprime_link, TORIRS_OWNER_EXTERNAL, "the cache link");
+    ToriRS_Trigger_Prime(&provider->maps_reprime, &provider->reprime_link);
 }
 
 enum CacheProviderInvalidate
@@ -2795,7 +2881,66 @@ CacheProvider_InvalidateArchive(
             provider->vtable->InvalidateArchive(provider, index, archive);
         if( provider->archive_invalidate_hook )
             provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
+        /* A group that gained a record (Copy to new) is split by its file
+         * count in the NEW reference table: read before that table lands,
+         * the rebuilt bytes meet the old count ("malformed member table") and
+         * every record of the kind fails to load. The REBUILD's load waits
+         * for it, as it does for the maps table. */
+        cache_provider_reprime_prime(provider, index);
         (void)evicted;
+        return CACHE_PROVIDER_INVALIDATE_EVICTED;
+    }
+    /* Index 2: the floor groups (underlays, overlays) and the map elements.
+     * Each group holds every record of its kind. The provider's own decoded
+     * copy of a floor group (dat2's) goes in the vtable call. */
+    if( index == RSCACHE_DAT2_TABLE_CONFIGS &&
+        (archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY || archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY ||
+         archive == RSCACHE_DAT2_CONFIG_KIND_AREA) )
+    {
+        if( archive == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY )
+            (void)cache_provider_evict_flotypes(provider, &provider->underlay_cache,
+                                                CACHE_PROVIDER_UNDERLAY_CAPACITY);
+        else if( archive == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+            (void)cache_provider_evict_flotypes(provider, &provider->flotype_cache,
+                                                CACHE_PROVIDER_FLOTYPE_CAPACITY);
+        else
+            (void)cache_provider_evict_mapelements(provider);
+        if( provider->vtable && provider->vtable->InvalidateArchive )
+            provider->vtable->InvalidateArchive(provider, index, archive);
+        if( provider->archive_invalidate_hook )
+            provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
+        cache_provider_reprime_prime(provider, index);
+        return CACHE_PROVIDER_INVALIDATE_EVICTED;
+    }
+    /* Index 18 / 20: a world map region's geography or ground, regenerated
+     * from edited squares. The decoded regions the map holds go (the map
+     * releases each one once baked, so only regions in flight are here); the
+     * client's world map drops its bakes too (App_WorldMapForgetBakes), and
+     * the regions on screen are read and baked again. */
+    if( index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GEOGRAPHY || index == RSCACHE_DAT2_OSRS_TABLE_WORLDMAP_GROUND )
+    {
+        if( provider->worldmap_geography_cache )
+        {
+            struct HMapIter* iter = hmap_iter_new(provider->worldmap_geography_cache);
+            struct MapEntry_ProviderWorldMapGeography* entry;
+
+            while( (entry = (struct MapEntry_ProviderWorldMapGeography*)hmap_iter_next(iter)) )
+            {
+                if( !entry->geography )
+                    continue;
+                RSCache_WorldMapGeographyFreeInplace(entry->geography);
+                ToriMem_Free(ToriMem_Assets(), entry->geography);
+                entry->geography = NULL;
+            }
+            hmap_iter_free(iter);
+            cache_provider_hmap_free(provider->worldmap_geography_cache);
+            provider->worldmap_geography_cache = cache_provider_hmap_new(
+                sizeof(struct MapEntry_ProviderWorldMapGeography), CACHE_PROVIDER_WORLDMAP_GEOGRAPHY_CAPACITY);
+        }
+        if( provider->vtable && provider->vtable->InvalidateArchive )
+            provider->vtable->InvalidateArchive(provider, index, archive);
+        if( provider->archive_invalidate_hook )
+            provider->archive_invalidate_hook(provider->archive_invalidate_user, index, archive);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
     /* Index 5: the map squares (an m<x>_<z> terrain or l<x>_<z> locs
@@ -2817,15 +2962,7 @@ CacheProvider_InvalidateArchive(
         /* The new table is on its way over the link: the gather of the
          * REBUILD that follows waits for it (task_world_load.c). The link
          * owns the trigger until it says the table landed. */
-        if( !ToriRS_Trigger_Primed(&provider->maps_reprime) &&
-            CacheProvider_ArchiveReprimePending(provider, index) )
-        {
-            if( !provider->maps_reprime.name )
-                ToriRS_Trigger_Init(&provider->maps_reprime, "the maps index's re-prime");
-            if( provider->reprime_link.kind == TORIRS_OWNER_NONE )
-                ToriRS_TriggerOwner_Init(&provider->reprime_link, TORIRS_OWNER_EXTERNAL, "the cache link");
-            ToriRS_Trigger_Prime(&provider->maps_reprime, &provider->reprime_link);
-        }
+        cache_provider_reprime_prime(provider, index);
         return CACHE_PROVIDER_INVALIDATE_EVICTED;
     }
     return CACHE_PROVIDER_INVALIDATE_DEFERRED;

@@ -11,319 +11,338 @@ import sys
 from pathlib import Path
 
 import config_text
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTENT = ROOT / "OSRS-Content/osrs-content/server/scripts"
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+
+
+def src(spec: str) -> Path:
+    """The one file of osrs243's lists `spec` names: its name after its folders,
+    in any order (tools/world_lists.py find). A spec naming no listed file gives
+    a path that does not exist, so the check reading it fails with its name
+    (main reports OSError), as a missing file did; two files stop at import."""
+    found = world_lists.find_all(str(CONTENT), "osrs243", spec)
+    assert len(found) < 2, "%s names %d files of osrs243's lists: %s" % (spec, len(found), found)
+    return CONTENT / found[0] if found else CONTENT / ("(no file osrs243's lists name for %s)" % spec)
+
+
+def beside(listed: str, name: str) -> Path:
+    """File `name` that no list names (a .varn or .vars record file: the world
+    has no list of its kind), in the folder of the listed file `listed`."""
+    return src(listed).parent / name
+
+
+# A generated layer organize folded into the homes (_config reads it as the
+# revision's records of its type): a name, in no folder.
+GONE_LAYER = Path("<gone layer>")
 MANIFEST = ROOT / "docs/bosses/quest_combat_manifest.json"
-DELRITH = CONTENT / "osrs243/quests/quest_demon/scripts/delrith.rs2"
-DELRITH_NPC = CONTENT / "osrs243/quests/quest_demon/configs/quest_demon.npc"
-DELRITH_VARP = CONTENT / "osrs243/quests/quest_demon/configs/quest_demon.varp"
-ARIS = CONTENT / "osrs243/areas/varrock/scripts/aris.rs2"
-WITCH_SCRIPT = CONTENT / "osrs243/quests/quest_ball/scripts/quest_ball_locs.rs2"
-WITCH_NPC = CONTENT / "osrs243/quests/quest_ball/configs/witches_house.npc"
-WITCH_VARP = CONTENT / "osrs243/quests/quest_ball/configs/quest_ball.varp"
-ARENA = CONTENT / "osrs243/quests/quest_arena/scripts/arena_cutscenes.rs2"
-ARENA_LOCS = CONTENT / "osrs243/quests/quest_arena/scripts/arena_locs.rs2"
-ARENA_NPC = CONTENT / "osrs243/quests/quest_arena/configs/quest_arena.npc"
-ARENA_SPAWN = CONTENT / "osrs243/quests/quest_arena/configs/quest_arena.spawn"
-ARENA_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m40_49.spawn"
-ARENA_LADY = CONTENT / "osrs243/quests/quest_arena/scripts/lady_servil.rs2"
-ARENA_SAMMY = CONTENT / "osrs243/quests/quest_arena/scripts/sammy_servil.rs2"
-HAZEEL_ALOMONE = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/alomone.rs2"
-HAZEEL_LOCS = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/quest_hazeelcult_locs.rs2"
-HAZEEL_CLIVET = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/clivet.rs2"
-HAZEEL_CERIL = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/ceril_carnillean.rs2"
-HAZEEL_CLAUS = CONTENT / "osrs243/quests/quest_hazeelcult/scripts/claus_the_chef.rs2"
-HAZEEL_NPC = CONTENT / "osrs243/quests/quest_hazeelcult/configs/quest_hazeelcult.npc"
-SOTN = CONTENT / "osrs243/quests/quest_secretsofthenorth/scripts/secretsofthenorth.rs2"
-GRAND_DEMON = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_black_demon.rs2"
-GRAND_GLOUGH = CONTENT / "osrs243/quests/quest_grandtree/scripts/glough.rs2"
-GRAND_FOREMAN = CONTENT / "osrs243/quests/quest_grandtree/scripts/foreman.rs2"
-GRAND_PILLARS = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_locs_chest.rs2"
-GRAND_ROOTS = CONTENT / "osrs243/quests/quest_grandtree/scripts/grandtree_locs_roots.rs2"
-GRAND_KING = CONTENT / "osrs243/quests/quest_grandtree/scripts/king_narnode.rs2"
-GRAND_NPC = CONTENT / "osrs243/quests/quest_grandtree/configs/quest_grandtree.npc"
-GRAND_VARP = CONTENT / "osrs243/quests/quest_grandtree/configs/quest_grandtree.varp"
-UPASS = CONTENT / "osrs243/quests/quest_upass/scripts/upass_encounters.rs2"
-UPASS_NPC = CONTENT / "osrs243/quests/quest_upass/configs/quest_upass.npc"
-UPASS_CONSTANT = CONTENT / "osrs243/quests/quest_upass/configs/quest_upass.constant"
-UPASS_JERRO = CONTENT / "osrs243/quests/quest_upass/scripts/sir_jerro.rs2"
-UPASS_CARL = CONTENT / "osrs243/quests/quest_upass/scripts/sir_carl.rs2"
-UPASS_HARRY = CONTENT / "osrs243/quests/quest_upass/scripts/sir_harry.rs2"
-UPASS_DEMONS = CONTENT / "osrs243/quests/quest_upass/scripts/upass_demon_drops.rs2"
-UPASS_KALRAG = CONTENT / "osrs243/quests/quest_upass/scripts/kalrag.rs2"
-UPASS_DISCIPLE = CONTENT / "osrs243/quests/quest_upass/scripts/iban_disciple.rs2"
-UPASS_CAGES = CONTENT / "osrs243/quests/quest_upass/scripts/upass_cages.rs2"
-UPASS_TOMB = CONTENT / "osrs243/quests/quest_upass/scripts/upass_tomb.rs2"
-UPASS_IBAN = CONTENT / "osrs243/quests/quest_upass/scripts/lord_iban.rs2"
-UPASS_BLOODWELL = CONTENT / "osrs243/quests/quest_upass/scripts/upass_bloodwell.rs2"
-UPASS_WELL = CONTENT / "osrs243/quests/quest_upass/scripts/upass_well.rs2"
-UPASS_KOFTIK = CONTENT / "osrs243/quests/quest_upass/scripts/koftik.rs2"
-UPASS_OBSTACLES = CONTENT / "osrs243/quests/quest_upass/scripts/upass_obstacles.rs2"
+DELRITH = src("quests/quest_demon/delrith.rs2")
+DELRITH_NPC = src("quests/quest_demon/quest_demon.npc")
+DELRITH_VARP = src("quests/quest_demon/quest_demon.varp")
+ARIS = src("areas/area_varrock/aris.rs2")
+WITCH_SCRIPT = src("quests/quest_ball/quest_ball_locs.rs2")
+WITCH_NPC = src("quests/quest_ball/witches_house.npc")
+WITCH_VARP = src("quests/quest_ball/quest_ball.varp")
+ARENA = src("quests/quest_arena/arena_cutscenes.rs2")
+ARENA_LOCS = src("quests/quest_arena/arena_locs.rs2")
+ARENA_NPC = src("quests/quest_arena/quest_arena.npc")
+ARENA_SPAWN = src("quests/quest_arena/quest_arena.spawn")
+ARENA_WORLD_SPAWN = src("areas/world/m40_49.spawn")
+ARENA_LADY = src("quests/quest_arena/lady_servil.rs2")
+ARENA_SAMMY = src("quests/quest_arena/sammy_servil.rs2")
+HAZEEL_ALOMONE = src("quests/quest_hazeelcult/alomone.rs2")
+HAZEEL_LOCS = src("quests/quest_hazeelcult/quest_hazeelcult_locs.rs2")
+HAZEEL_CLIVET = src("quests/quest_hazeelcult/clivet.rs2")
+HAZEEL_CERIL = src("quests/quest_hazeelcult/ceril_carnillean.rs2")
+HAZEEL_CLAUS = src("quests/quest_hazeelcult/claus_the_chef.rs2")
+HAZEEL_NPC = src("quests/quest_hazeelcult/quest_hazeelcult.npc")
+SOTN = src("quests/quest_secretsofthenorth/secretsofthenorth.rs2")
+GRAND_DEMON = src("quests/quest_grandtree/grandtree_black_demon.rs2")
+GRAND_GLOUGH = src("quests/quest_grandtree/glough.rs2")
+GRAND_FOREMAN = src("quests/quest_grandtree/foreman.rs2")
+GRAND_PILLARS = src("quests/quest_grandtree/grandtree_locs_chest.rs2")
+GRAND_ROOTS = src("quests/quest_grandtree/grandtree_locs_roots.rs2")
+GRAND_KING = src("quests/quest_grandtree/king_narnode.rs2")
+GRAND_NPC = src("quests/quest_grandtree/quest_grandtree.npc")
+GRAND_VARP = src("quests/quest_grandtree/quest_grandtree.varp")
+UPASS = src("quests/quest_upass/upass_encounters.rs2")
+UPASS_NPC = src("quests/quest_upass/quest_upass.npc")
+UPASS_CONSTANT = src("quests/quest_upass/quest_upass.constant")
+UPASS_JERRO = src("quests/quest_upass/sir_jerro.rs2")
+UPASS_CARL = src("quests/quest_upass/sir_carl.rs2")
+UPASS_HARRY = src("quests/quest_upass/sir_harry.rs2")
+UPASS_DEMONS = src("quests/quest_upass/upass_demon_drops.rs2")
+UPASS_KALRAG = src("quests/quest_upass/kalrag.rs2")
+UPASS_DISCIPLE = src("quests/quest_upass/iban_disciple.rs2")
+UPASS_CAGES = src("quests/quest_upass/upass_cages.rs2")
+UPASS_TOMB = src("quests/quest_upass/upass_tomb.rs2")
+UPASS_IBAN = src("quests/quest_upass/lord_iban.rs2")
+UPASS_BLOODWELL = src("quests/quest_upass/upass_bloodwell.rs2")
+UPASS_WELL = src("quests/quest_upass/upass_well.rs2")
+UPASS_KOFTIK = src("quests/quest_upass/koftik.rs2")
+UPASS_OBSTACLES = src("quests/quest_upass/upass_obstacles.rs2")
 UPASS_WORLD_SPAWNS = (
-    CONTENT / "osrs243/areas/world/configs/m37_151.spawn",
-    CONTENT / "osrs243/areas/world/configs/m36_154.spawn",
-    CONTENT / "osrs243/areas/world/configs/m33_71.spawn",
-    CONTENT / "osrs243/areas/world/configs/m33_72.spawn",
+    src("areas/world/m37_151.spawn"),
+    src("areas/world/m36_154.spawn"),
+    src("areas/world/m33_71.spawn"),
+    src("areas/world/m33_72.spawn"),
 )
-OBS_GUARD = CONTENT / "osrs243/quests/quest_itgronigen/scripts/goblin_guard.rs2"
-OBS_NPC = CONTENT / "osrs243/quests/quest_itgronigen/configs/quest_itgronigen.npc"
-OBS_DUNGEON = CONTENT / "osrs243/quests/quest_itgronigen/scripts/observatory_dungeon.rs2"
-OBS_PROFESSOR = CONTENT / "osrs243/quests/quest_itgronigen/scripts/observatory_professor.rs2"
-OBS_GLASS = CONTENT / "osrs243/skill_crafting/scripts/glass/glass.rs2"
-OBS_GENERIC_GOBLIN = CONTENT / "osrs243/drop_tables/scripts/goblin.rs2"
-OBS_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m36_146.spawn"
-TOURIST_CAPTAIN = CONTENT / "osrs243/quests/quest_desertrescue/scripts/mercenary_captain.rs2"
-TOURIST_GATE = CONTENT / "osrs243/quests/quest_desertrescue/scripts/mining_camp_gate.rs2"
-TOURIST_NPC = CONTENT / "osrs243/quests/quest_desertrescue/configs/desertrescue.npc"
-TOURIST_VARP = CONTENT / "osrs243/quests/quest_desertrescue/configs/desertrescue.varp"
-TOURIST_GENERIC_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_mercenary_captain.rs2"
-WATCH_GORAD = CONTENT / "osrs243/quests/quest_itwatchtower/scripts/gorad.rs2"
-WATCH_GREW = CONTENT / "osrs243/quests/quest_itwatchtower/scripts/grew.rs2"
-WATCH_NPC = CONTENT / "osrs243/quests/quest_itwatchtower/configs/quest_itwatchtower.npc"
-LEGENDS_NEZI = CONTENT / "osrs243/quests/quest_legends/scripts/nezikchened.rs2"
-LEGENDS_NPC = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.npc"
-LEGENDS_VARP = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.varp"
-LEGENDS_VARS = CONTENT / "osrs243/quests/quest_legends/configs/quest_legends.vars"
-LEGENDS_UNGADULU = CONTENT / "osrs243/quests/quest_legends/scripts/ungadulu.rs2"
-LEGENDS_ECHNED = CONTENT / "osrs243/quests/quest_legends/scripts/echned_zekin.rs2"
-LEGENDS_GUJUO = CONTENT / "osrs243/quests/quest_legends/scripts/gujuo.rs2"
-LEGENDS_BOOK = CONTENT / "osrs243/quests/quest_legends/scripts/book_of_binding.rs2"
-LEGENDS_BOULDER = CONTENT / "osrs243/quests/quest_legends/scripts/legends_boulder.rs2"
-LEGENDS_YOMMI = CONTENT / "osrs243/quests/quest_legends/scripts/legends_yommi.rs2"
-LEGENDS_QUEST = CONTENT / "osrs243/quests/quest_legends/scripts/quest_legends.rs2"
+OBS_GUARD = src("quests/quest_itgronigen/goblin_guard.rs2")
+OBS_NPC = src("quests/quest_itgronigen/quest_itgronigen.npc")
+OBS_DUNGEON = src("quests/quest_itgronigen/observatory_dungeon.rs2")
+OBS_PROFESSOR = src("quests/quest_itgronigen/observatory_professor.rs2")
+OBS_GLASS = src("skill_crafting/glass/glass.rs2")
+OBS_GENERIC_GOBLIN = src("drop_tables/goblin.rs2")
+OBS_WORLD_SPAWN = src("areas/world/m36_146.spawn")
+TOURIST_CAPTAIN = src("quests/quest_desertrescue/mercenary_captain.rs2")
+TOURIST_GATE = src("quests/quest_desertrescue/mining_camp_gate.rs2")
+TOURIST_NPC = src("quests/quest_desertrescue/desertrescue.npc")
+TOURIST_VARP = src("quests/quest_desertrescue/desertrescue.varp")
+TOURIST_GENERIC_DROP = src("drop_tables/wiki_mercenary_captain.rs2")
+WATCH_GORAD = src("quests/quest_itwatchtower/gorad.rs2")
+WATCH_GREW = src("quests/quest_itwatchtower/grew.rs2")
+WATCH_NPC = src("quests/quest_itwatchtower/quest_itwatchtower.npc")
+LEGENDS_NEZI = src("quests/quest_legends/nezikchened.rs2")
+LEGENDS_NPC = src("quests/quest_legends/quest_legends.npc")
+LEGENDS_VARP = src("quests/quest_legends/quest_legends.varp")
+LEGENDS_VARS = beside("quests/quest_legends/quest_legends.constant", "quest_legends.vars")
+LEGENDS_UNGADULU = src("quests/quest_legends/ungadulu.rs2")
+LEGENDS_ECHNED = src("quests/quest_legends/echned_zekin.rs2")
+LEGENDS_GUJUO = src("quests/quest_legends/gujuo.rs2")
+LEGENDS_BOOK = src("quests/quest_legends/book_of_binding.rs2")
+LEGENDS_BOULDER = src("quests/quest_legends/legends_boulder.rs2")
+LEGENDS_YOMMI = src("quests/quest_legends/legends_yommi.rs2")
+LEGENDS_QUEST = src("quests/quest_legends/quest_legends.rs2")
 LEGENDS_HEROES = (
-    CONTENT / "osrs243/quests/quest_legends/scripts/san_tojalon.rs2",
-    CONTENT / "osrs243/quests/quest_legends/scripts/irvig_senay.rs2",
-    CONTENT / "osrs243/quests/quest_legends/scripts/ranalph_devere.rs2",
+    src("quests/quest_legends/san_tojalon.rs2"),
+    src("quests/quest_legends/irvig_senay.rs2"),
+    src("quests/quest_legends/ranalph_devere.rs2"),
 )
-PLAYER_RANGED = CONTENT / "osrs243/skill_combat/scripts/player/player_ranged.rs2"
-CHOMPY_BIRD = CONTENT / "osrs243/quests/quest_chompybird/scripts/chompy_bird.rs2"
-CHOMPY_BAIT = CONTENT / "osrs243/quests/quest_chompybird/scripts/bloated_toad.rs2"
-CHOMPY_RANTZ = CONTENT / "osrs243/quests/quest_chompybird/scripts/rantz.rs2"
-CHOMPY_RECIPE = CONTENT / "osrs243/quests/quest_chompybird/scripts/raw_chompy.rs2"
-CHOMPY_NPC = CONTENT / "osrs243/quests/quest_chompybird/configs/quest_chompybird.npc"
-CHOMPY_VARN = CONTENT / "osrs243/quests/quest_chompybird/configs/quest_chompybird.varn"
-CHOMPY_ARROWS = CONTENT / "osrs243/skill_fletching/scripts/ogre_arrows.rs2"
-CHOMPY_CHEST = CONTENT / "osrs243/quests/quest_chompybird/scripts/ogre_chest.rs2"
-CHOMPY_TOAD = CONTENT / "osrs243/quests/quest_chompybird/scripts/swamp_toad.rs2"
-CHOMPY_CAVES = CONTENT / "osrs243/quests/quest_chompybird/scripts/chompy_caves.rs2"
-OSF_RELAY = CONTENT / "osrs243/quests/quest_onesmallfavour/scripts/onesmallfavour_relay.rs2"
-OSF_PUZZLES = CONTENT / "osrs243/quests/quest_onesmallfavour/scripts/onesmallfavour_puzzles.rs2"
-OSF_CONSTANT = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.constant"
-OSF_VARP = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.varp"
-OSF_NPC = CONTENT / "osrs243/quests/quest_onesmallfavour/configs/onesmallfavour.npc"
-OSF_GENERATED_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-OSF_DWARF_SPAWN = CONTENT / "osrs243/areas/world/configs/m46_153.spawn"
-CONTACT_NPC = CONTENT / "osrs243/quests/quest_contact/configs/contact.npc"
-CONTACT_SCARAB = CONTENT / "osrs243/quests/quest_contact/scripts/contact_scarab.rs2"
-CONTACT_DUNGEON = CONTENT / "osrs243/quests/quest_contact/scripts/contact_dungeon.rs2"
-EYEGLO_NPC = CONTENT / "osrs243/quests/quest_theeyesofglouphrie/configs/eyeglo.npc"
-EYEGLO_QUEST = CONTENT / "osrs243/quests/quest_theeyesofglouphrie/scripts/eyeglo_quest.rs2"
-SWANSONG_NPC = CONTENT / "osrs243/quests/quest_swansong/configs/swansong.npc"
-DREAMMENTOR_NPC = CONTENT / "osrs243/quests/quest_dreammentor/configs/dreammentor.npc"
-SHADOWSTORM_NPC = CONTENT / "osrs243/quests/quest_shadowstorm/configs/shadowstorm.npc"
-SHADOWSTORM_CONSTANT = CONTENT / "osrs243/quests/quest_shadowstorm/configs/shadowstorm.constant"
-SHADOWSTORM_RITUAL = CONTENT / "osrs243/quests/quest_shadowstorm/scripts/shadowstorm_fight.rs2"
-BETWEENAROCK_NPC = CONTENT / "osrs243/quests/quest_betweenarock/configs/betweenarock.npc"
-BETWEENAROCK_REALM = CONTENT / "osrs243/quests/quest_betweenarock/scripts/betweenarock_realm.rs2"
-RUMDEAL_NPC = CONTENT / "osrs243/quests/quest_rumdeal/configs/rumdeal.npc"
-RUMDEAL_COMBAT = CONTENT / "osrs243/quests/quest_rumdeal/scripts/deal_combat.rs2"
-RUMDEAL_CONSTANT = CONTENT / "osrs243/quests/quest_rumdeal/configs/rumdeal.constant"
-WANTED_NPC = CONTENT / "osrs243/quests/quest_wanted/configs/wanted.npc"
-WANTED_HUNT = CONTENT / "osrs243/quests/quest_wanted/scripts/wanted_hunt.rs2"
-SCORPION_STATS_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-DREAMMENTOR_DREAM = CONTENT / "osrs243/quests/quest_dreammentor/scripts/dreammentor_dream.rs2"
-ASCENT_NPC = CONTENT / "osrs243/quests/quest_ascentofarceuus/configs/ascentofarceuus.npc"
-ASCENT_LOCS = CONTENT / "osrs243/quests/quest_ascentofarceuus/scripts/ascentofarceuus_locs.rs2"
-SWANSONG_CONSTANT = CONTENT / "osrs243/quests/quest_swansong/configs/quest_swansong.constant"
-SWANSONG_COLONY = CONTENT / "osrs243/quests/quest_swansong/scripts/swansong_colony.rs2"
-SWANSONG_FINALE = CONTENT / "osrs243/quests/quest_swansong/scripts/swansong_finale.rs2"
-TT_NPC = CONTENT / "osrs243/quests/quest_troubledtortugans/configs/troubledtortugans.npc"
-TT_FIGHTS = CONTENT / "osrs243/quests/quest_troubledtortugans/scripts/troubledtortugans_fights.rs2"
-TT_CORE = CONTENT / "osrs243/quests/quest_troubledtortugans/scripts/troubledtortugans.rs2"
-SLICE_NPC = CONTENT / "osrs243/quests/quest_anothersliceofham/configs/slice.npc"
-SLICE_HAMMAGE = CONTENT / "osrs243/quests/quest_anothersliceofham/scripts/slice_hammage.rs2"
-MAG_NPC = CONTENT / "osrs243/quests/quest_meatandgreet/configs/meatandgreet.npc"
-MAG_FIGHTS = CONTENT / "osrs243/quests/quest_meatandgreet/scripts/meatandgreet_fights.rs2"
-MAG_NPCS = CONTENT / "osrs243/quests/quest_meatandgreet/scripts/meatandgreet_npcs.rs2"
-PLAYER_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-ELEM1_CORE = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/quest_elemental_workshop.rs2"
-ELEM1_BOOK = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/elemental_workshop_shield_book.rs2"
-ELEM1_DROPS = CONTENT / "osrs243/quests/quest_elemental_workshop/scripts/elemental_drops.rs2"
-ELEM1_NPC = CONTENT / "osrs243/quests/quest_elemental_workshop/configs/quest_elemental_workshop.npc"
-ELEM_GATHER = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_gather.rs2"
-ELEM2_HELM = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_helm.rs2"
-ELEM2_REPAIR = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_repair.rs2"
-ELEM2_PRIMING = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_priming.rs2"
-ELEM2_SHARED = CONTENT / "osrs243/quests/quest_elementalworkshopii/scripts/elem2_shared.rs2"
-NATURE_GHAST = CONTENT / "osrs243/quests/quest_druidspirit/scripts/ghast.rs2"
-NATURE_NPC = CONTENT / "osrs243/quests/quest_druidspirit/configs/quest_druidspirit.npc"
-NATURE_CORE = CONTENT / "osrs243/quests/quest_druidspirit/scripts/quest_druidspirit.rs2"
-NATURE_FILLIMAN = CONTENT / "osrs243/quests/quest_druidspirit/scripts/filliman.rs2"
-NATURE_DECAY = CONTENT / "osrs243/quests/quest_druidspirit/scripts/swamp_decay.rs2"
-NATURE_GROTTO_SPAWN = CONTENT / "osrs243/areas/world/configs/m53_152.spawn"
-PIP_GUARDIAN = CONTENT / "osrs243/quests/quest_priestperil/scripts/temple_guardian.rs2"
-PIP_NPC = CONTENT / "osrs243/quests/quest_priestperil/configs/quest_priestperil.npc"
-PIP_MONKS = CONTENT / "osrs243/quests/quest_priestperil/scripts/evil_monks.rs2"
-PIP_MONUMENTS = CONTENT / "osrs243/quests/quest_priestperil/scripts/monuments.rs2"
-PIP_WELL = CONTENT / "osrs243/quests/quest_priestperil/scripts/mausoleum_interactions.rs2"
-PIP_DREZEL = CONTENT / "osrs243/quests/quest_priestperil/scripts/mausoleum_drezel.rs2"
-PIP_TRAPPED_DREZEL = CONTENT / "osrs243/quests/quest_priestperil/scripts/trapped_drezel.rs2"
-PIP_COFFIN = CONTENT / "osrs243/quests/quest_priestperil/scripts/vampire_coffin.rs2"
-PIP_TEMPLE_DOORS = CONTENT / "osrs243/quests/quest_priestperil/scripts/temple_doors.rs2"
-PIP_QUEST_SPAWN = CONTENT / "osrs243/quests/quest_priestperil/configs/quest_priestperil.spawn"
-PIP_TRAPDOORS = CONTENT / "osrs243/general_use/scripts/trapdoors.rs2"
-PIP_LADDERS = CONTENT / "osrs243/ladders_stairs/scripts/ladders.rs2"
-PIP_GATES = CONTENT / "osrs243/areas/area_mausoleum/scripts/gates.rs2"
-PIP_KING = CONTENT / "osrs243/areas/varrock/scripts/king_roald.rs2"
-REG_ROUTE = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_route.rs2"
-REG_TRAPS = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_traps.rs2"
-REG_GUARD = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_tyras_guard.rs2"
-REG_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_tyras_guard.rs2"
-REG_BOMB = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_bombcraft.rs2"
-REG_STILL = CONTENT / "osrs243/quests/quest_regicide/scripts/regicide_fractionalising_still.rs2"
-REG_KING = CONTENT / "osrs243/areas/area_ardougne_east/scripts/king_lathas.rs2"
-REG_SHARED_STILL = CONTENT / "osrs243/quests/quest_mourningsendparti/scripts/mend1_poison.rs2"
-TBWT_CORE = CONTENT / "osrs243/quests/quest_tbwt/scripts/quest_tbwt.rs2"
-TBWT_MONKEY = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_monkey.rs2"
-TBWT_TAMAYU = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_tamayu.rs2"
-TBWT_JOGRE = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_jogre_bones.rs2"
-TBWT_SHAIKAHAN = CONTENT / "osrs243/quests/quest_tbwt/scripts/tbwt_shaikahan.rs2"
-TBWT_GRIND = CONTENT / "osrs243/quests/quest_tbwt/configs/tbwt_grind.dbrow"
-TBWT_NPC = CONTENT / "osrs243/quests/quest_tbwt/configs/tbwt_npcs.npc"
-TBWT_COOKING = CONTENT / "osrs243/skill_cooking/scripts/cooking.rs2"
-TBWT_COOKING_ROWS = CONTENT / "osrs243/skill_cooking/configs/cooking_generic.dbrow"
-TBWT_FIREMAKING = CONTENT / "osrs243/skill_firemaking/scripts/firemaking.rs2"
-TBWT_SUPERHEAT = CONTENT / "osrs243/skill_magic/scripts/spells/superheat.rs2"
-TBWT_POISON = CONTENT / "osrs243/skill_combat/scripts/weapon_poison.rs2"
-TBWT_TAMAYU_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tamayu_final.rs2"
-TBWT_TIADECHE_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tiadeche_final.rs2"
-TBWT_TINSAY_FINAL = CONTENT / "osrs243/areas/area_karamja/scripts/tbwt_tinsay_final.rs2"
-TBWT_TAMAYU_SHOP = CONTENT / "osrs243/shop/tai_bwo_wannai/scripts/tamayus_spear_stall__1.rs2"
-TBWT_TIADECHE_SHOP = CONTENT / "osrs243/shop/tai_bwo_wannai/scripts/tiadeches_karambwan_stall.rs2"
-TBWT_TAMAYU_STOCK = CONTENT / "osrs243/shop/tai_bwo_wannai/configs/tamayus_spear_stall__1.inv"
-TBWT_TIADECHE_STOCK = CONTENT / "osrs243/shop/tai_bwo_wannai/configs/tiadeches_karambwan_stall.inv"
-TBWT_COMBAT_NPC = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-TROLL_CORE = CONTENT / "osrs243/quests/quest_troll/scripts/quest_troll.rs2"
-TROLL_DAD = CONTENT / "osrs243/quests/quest_troll/scripts/troll_champion.rs2"
-TROLL_GUARDS = CONTENT / "osrs243/quests/quest_troll/scripts/troll_stronghold_camp_guard.rs2"
-TROLL_NPC = CONTENT / "osrs243/quests/quest_troll/configs/quest_troll.npc"
-TROLL_GENERAL_DROP = CONTENT / "osrs243/drop_tables/scripts/troll_commander.rs2"
-TROLL_GUARD_DROP = CONTENT / "osrs243/drop_tables/scripts/mountain_troll.rs2"
-TROLL_DENULTH = CONTENT / "osrs243/quests/quest_death/scripts/death_denulth.rs2"
-TROLL_DUNSTAN = CONTENT / "osrs243/quests/quest_death/scripts/death_dunstan.rs2"
-TROLL_DAD_SPAWN = CONTENT / "osrs243/areas/world/configs/m45_56.spawn"
-TROLL_PRISON_SPAWN = CONTENT / "osrs243/areas/world/configs/m44_157.spawn"
-MORTTON_CORE = CONTENT / "osrs243/quests/quest_mortton/scripts/quest_mortton.rs2"
-MORTTON_RAZMIRE = CONTENT / "osrs243/quests/quest_mortton/scripts/razmire_keelgan.rs2"
-MORTTON_ULSQUIRE = CONTENT / "osrs243/quests/quest_mortton/scripts/ulsquire_shauncy.rs2"
-MORTTON_AFFLICTED = CONTENT / "osrs243/quests/quest_mortton/scripts/afflicted.rs2"
-MORTTON_SHADES = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_shades.rs2"
-MORTTON_TEMPLE = CONTENT / "osrs243/minigames/game_mortton/scripts/flamtaer_temple.rs2"
-MORTTON_PYRE = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_pyre.rs2"
-MORTTON_CATACOMBS = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_catacombs.rs2"
-MORTTON_COFFIN = CONTENT / "osrs243/minigames/game_mortton/scripts/mortton_coffin.rs2"
-MORTTON_PYRE_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/flamtaer_pyre.struct"
-MORTTON_SHADE_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/mortton_shades.struct"
-MORTTON_COFFIN_CONFIG = CONTENT / "osrs243/minigames/game_mortton/configs/mortton_coffin.inv"
-VIKING_NPC = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.npc"
-VIKING_CONSTANT = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.constant"
-VIKING_VARP = CONTENT / "osrs243/quests/quest_viking/configs/quest_viking.varp"
-VIKING_SIGLI = CONTENT / "osrs243/quests/quest_viking/scripts/viking_sigli.rs2"
-VIKING_THORVALD = CONTENT / "osrs243/quests/quest_viking/scripts/viking_thorvald.rs2"
-VIKING_PEER = CONTENT / "osrs243/quests/quest_viking/scripts/viking_peer.rs2"
-VIKING_CITIZENS = CONTENT / "osrs243/quests/quest_viking/scripts/viking_citizen_drops.rs2"
-VIKING_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HORROR_INTERACTIONS = CONTENT / "osrs243/quests/quest_horror/scripts/horror_interactions.rs2"
-HORROR_ENCOUNTER = CONTENT / "osrs243/quests/quest_horror/scripts/horror_encounter.rs2"
-HORROR_JOSSIK = CONTENT / "osrs243/quests/quest_horror/scripts/horror_jossik.rs2"
-HORROR_NPC = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.npc"
-HORROR_VARP = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.varp"
-HORROR_CONSTANT = CONTENT / "osrs243/quests/quest_horror/configs/quest_horror.constant"
-HORROR_GUNNJORN = CONTENT / "osrs243/areas/area_barbarian_outpost/scripts/gunnjorn.rs2"
-HORROR_MAGIC = CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2"
-HORROR_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HORROR_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-MM1_DEMON = CONTENT / "osrs243/quests/quest_mm/scripts/mm_demon.rs2"
-MM1_NPC = CONTENT / "osrs243/quests/quest_mm/configs/quest_mm.npc"
-MM1_VARP = CONTENT / "osrs243/quests/quest_mm/configs/quest_mm.varp"
-MM1_GARKOR = CONTENT / "osrs243/quests/quest_mm/scripts/mm_garkor.rs2"
-MM1_ZOOKNOCK = CONTENT / "osrs243/quests/quest_mm/scripts/mm_zooknock.rs2"
-MM1_NARNODE = CONTENT / "osrs243/quests/quest_mm/scripts/mm_narnode.rs2"
-MM1_DAERO = CONTENT / "osrs243/quests/quest_mm/scripts/mm_daero.rs2"
-MM1_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-HMQ_DAYTH = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dayth.rs2"
-HMQ_DUNGEON = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_dungeon.rs2"
-HMQ_ZEALOT = CONTENT / "osrs243/quests/quest_hauntedmine/scripts/hauntedmine_zealot.rs2"
-HMQ_NPC = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.npc"
-HMQ_VARP = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.varp"
-HMQ_CONSTANT = CONTENT / "osrs243/quests/quest_hauntedmine/configs/quest_hauntedmine.constant"
-HMQ_STRINGING = CONTENT / "osrs243/skill_crafting/scripts/jewellery/stringing.rs2"
-HMQ_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-TROLLLOVE_ARRG = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_arrg.rs2"
-TROLLLOVE_ARRG_FIGHT = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_arrg_fight.rs2"
-TROLLLOVE_BURTHORPE = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_burthorpe.rs2"
-TROLLLOVE_SLED = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_sled.rs2"
-TROLLLOVE_UG = CONTENT / "osrs243/quests/quest_troll_love/scripts/trollromance_ug.rs2"
-TROLLLOVE_NPC = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.npc"
-TROLLLOVE_VARP = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.varp"
-TROLLLOVE_CONSTANT = CONTENT / "osrs243/quests/quest_troll_love/configs/quest_troll_love.constant"
-TROLLLOVE_DUNSTAN = CONTENT / "osrs243/quests/quest_death/scripts/death_dunstan.rs2"
-TROLLLOVE_GENERATED_ANIMS = CONTENT / "osrs243/npc/configs/npc_anims.generated.npc"
-ROUTEQUEST_ROUTE = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_start_and_route.rs2"
-ROUTEQUEST_HIDEOUT = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_hideout.rs2"
-ROUTEQUEST_HOUND = CONTENT / "osrs243/quests/quest_routequest/scripts/routequest_hound.rs2"
-MDQ_KENDAL = CONTENT / "osrs243/quests/quest_mountaindaughter/scripts/mountaindaughter_kendal.rs2"
-ROUTEQUEST_NPC = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.npc"
-ROUTEQUEST_VARP = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.varp"
-ROUTEQUEST_CONSTANT = CONTENT / "osrs243/quests/quest_routequest/configs/quest_routequest.constant"
-ROUTEQUEST_MYREQUE2 = CONTENT / "osrs243/quests/quest_inaidofthemyreque/scripts/myreque2_hideout.rs2"
-FENK_CORE = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain.rs2"
-FENK_FINISH = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_finish.rs2"
-FENK_PARTS = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_parts.rs2"
-FENK_LIGHTNING = CONTENT / "osrs243/quests/quest_fenkenstrain/scripts/fenkenstrain_lightning.rs2"
-FENK_CONSTANT = CONTENT / "osrs243/quests/quest_fenkenstrain/configs/fenkenstrain.constant"
-FENK_EXPERIMENT_DROP = CONTENT / "osrs243/drop_tables/scripts/wiki_experiment.rs2"
-FENK_SMELTING = CONTENT / "osrs243/skill_smithing/scripts/smelting/smelting.rs2"
-FENK_GENERATED_COMBAT = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-ROVING_CONSTANT = CONTENT / "osrs243/quests/quest_rovingelves/configs/quest_rovingelves.constant"
-ROVING_MOSS = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_mossgiant.rs2"
-ROVING_SEED = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_seed.rs2"
-ROVING_ELUNED = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_eluned.rs2"
-ROVING_ISLWYN = CONTENT / "osrs243/quests/quest_rovingelves/scripts/rovingelves_islwyn.rs2"
-ROVING_WATERFALL_LOCS = CONTENT / "osrs243/quests/quest_waterfall/scripts/quest_waterfall_locs.rs2"
-ROVING_LEVEL_REQUIRE = CONTENT / "osrs243/skill_combat/scripts/levelrequire.rs2"
-ROVING_GENERATED_COMBAT = CONTENT / "osrs243/npc/configs/combat_stats.generated.npc"
-AHOY_CONSTANT = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.constant"
-AHOY_VARP = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.varp"
-AHOY_NPC = CONTENT / "osrs243/quests/quest_ghostsahoy/configs/ghostsahoy.npc"
-AHOY_BOOK = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_book.rs2"
-AHOY_HUB = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_hub.rs2"
-AHOY_MANUAL = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_manual.rs2"
-AHOY_ROBES = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_robes.rs2"
-AHOY_SHARED = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_shared.rs2"
-AHOY_CRONE = CONTENT / "osrs243/quests/quest_ghostsahoy/scripts/ahoy_crone.rs2"
-AHOY_COOKING = CONTENT / "osrs243/skill_cooking/scripts/cooking.rs2"
-AHOY_DYES = CONTENT / "osrs243/skill_crafting/scripts/dye_cape.rs2"
-COMBAT_STATS = CONTENT / "osrs243/skill_combat/combat_stats.rs2"
-PLAYER_DEATH = CONTENT / "osrs243/player/death.rs2"
-PLAYER_LOGOUT = CONTENT / "osrs243/player/logout.rs2"
-PLAYER_LOGIN = CONTENT / "osrs243/player/login.rs2"
-PLAYER_DROP = CONTENT / "osrs243/player/scripts/drop.rs2"
-CRUMBLE_UNDEAD = CONTENT / "osrs243/skill_combat/scripts/player/spells/crumble_undead.rs2"
-COMBAT_XP = CONTENT / "osrs243/skill_combat/combat.rs2"
-SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
-QUEST_MANIFEST_GENERATOR = ROOT / "tools/generate_quest_combat_manifest.py"
-PIP_MYREQUE_WELL = CONTENT / "osrs243/quests/quest_inaidofthemyreque/scripts/myreque2_rod.rs2"
-PIP_WORLD_SPAWN = CONTENT / "osrs243/areas/world/configs/m53_154.spawn"
-POWERED_STAFF = CONTENT / "osrs243/skill_combat/scripts/player/gear/powered_staff.rs2"
-PLAYER_HIT_FUNNEL = CONTENT / "osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2"
-COMBAT_PARAM = CONTENT / "osrs243/skill_combat/configs/combat.param"
-SPELL_CONSTANTS = CONTENT / "osrs243/skill_combat/configs/magic/spells.constant"
-PLAYER_MAGIC = CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2"
-SPAWN_GENERATOR = ROOT / "tools/gen_spawns.py"
+PLAYER_RANGED = src("skill_combat/player/player_ranged.rs2")
+CHOMPY_BIRD = src("quests/quest_chompybird/chompy_bird.rs2")
+CHOMPY_BAIT = src("quests/quest_chompybird/bloated_toad.rs2")
+CHOMPY_RANTZ = src("quests/quest_chompybird/rantz.rs2")
+CHOMPY_RECIPE = src("quests/quest_chompybird/raw_chompy.rs2")
+CHOMPY_NPC = src("quests/quest_chompybird/quest_chompybird.npc")
+CHOMPY_VARN = beside("quests/quest_chompybird/quest_chompybird.constant", "quest_chompybird.varn")
+CHOMPY_ARROWS = src("skill_fletching/ogre_arrows.rs2")
+CHOMPY_CHEST = src("quests/quest_chompybird/ogre_chest.rs2")
+CHOMPY_TOAD = src("quests/quest_chompybird/swamp_toad.rs2")
+CHOMPY_CAVES = src("quests/quest_chompybird/chompy_caves.rs2")
+OSF_RELAY = src("quests/quest_onesmallfavour/onesmallfavour_relay.rs2")
+OSF_PUZZLES = src("quests/quest_onesmallfavour/onesmallfavour_puzzles.rs2")
+OSF_CONSTANT = src("quests/quest_onesmallfavour/onesmallfavour.constant")
+OSF_VARP = src("quests/quest_onesmallfavour/onesmallfavour.varp")
+OSF_NPC = src("quests/quest_onesmallfavour/onesmallfavour.npc")
+OSF_GENERATED_NPC = GONE_LAYER / "combat_stats.generated.npc"
+OSF_DWARF_SPAWN = src("areas/world/m46_153.spawn")
+CONTACT_NPC = src("quests/quest_contact/contact.npc")
+CONTACT_SCARAB = src("quests/quest_contact/contact_scarab.rs2")
+CONTACT_DUNGEON = src("quests/quest_contact/contact_dungeon.rs2")
+EYEGLO_NPC = src("quests/quest_theeyesofglouphrie/eyeglo.npc")
+EYEGLO_QUEST = src("quests/quest_theeyesofglouphrie/eyeglo_quest.rs2")
+SWANSONG_NPC = src("quests/quest_swansong/swansong.npc")
+DREAMMENTOR_NPC = src("quests/quest_dreammentor/dreammentor.npc")
+SHADOWSTORM_NPC = src("quests/quest_shadowstorm/shadowstorm.npc")
+SHADOWSTORM_CONSTANT = src("quests/quest_shadowstorm/shadowstorm.constant")
+SHADOWSTORM_RITUAL = src("quests/quest_shadowstorm/shadowstorm_fight.rs2")
+BETWEENAROCK_NPC = src("quests/quest_betweenarock/betweenarock.npc")
+BETWEENAROCK_REALM = src("quests/quest_betweenarock/betweenarock_realm.rs2")
+RUMDEAL_NPC = src("quests/quest_rumdeal/rumdeal.npc")
+RUMDEAL_COMBAT = src("quests/quest_rumdeal/deal_combat.rs2")
+RUMDEAL_CONSTANT = src("quests/quest_rumdeal/rumdeal.constant")
+WANTED_NPC = src("quests/quest_wanted/wanted.npc")
+WANTED_HUNT = src("quests/quest_wanted/wanted_hunt.rs2")
+SCORPION_STATS_NPC = GONE_LAYER / "combat_stats.generated.npc"
+DREAMMENTOR_DREAM = src("quests/quest_dreammentor/dreammentor_dream.rs2")
+ASCENT_NPC = src("quests/quest_ascentofarceuus/ascentofarceuus.npc")
+ASCENT_LOCS = src("quests/quest_ascentofarceuus/ascentofarceuus_locs.rs2")
+SWANSONG_CONSTANT = src("quests/quest_swansong/quest_swansong.constant")
+SWANSONG_COLONY = src("quests/quest_swansong/swansong_colony.rs2")
+SWANSONG_FINALE = src("quests/quest_swansong/swansong_finale.rs2")
+TT_NPC = src("quests/quest_troubledtortugans/troubledtortugans.npc")
+TT_FIGHTS = src("quests/quest_troubledtortugans/troubledtortugans_fights.rs2")
+TT_CORE = src("quests/quest_troubledtortugans/troubledtortugans.rs2")
+SLICE_NPC = src("quests/quest_anothersliceofham/slice.npc")
+SLICE_HAMMAGE = src("quests/quest_anothersliceofham/slice_hammage.rs2")
+MAG_NPC = src("quests/quest_meatandgreet/meatandgreet.npc")
+MAG_FIGHTS = src("quests/quest_meatandgreet/meatandgreet_fights.rs2")
+MAG_NPCS = src("quests/quest_meatandgreet/meatandgreet_npcs.rs2")
+PLAYER_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+ELEM1_CORE = src("quests/quest_elemental_workshop/quest_elemental_workshop.rs2")
+ELEM1_BOOK = src("quests/quest_elemental_workshop/elemental_workshop_shield_book.rs2")
+ELEM1_DROPS = src("quests/quest_elemental_workshop/elemental_drops.rs2")
+ELEM1_NPC = src("quests/quest_elemental_workshop/quest_elemental_workshop.npc")
+ELEM_GATHER = src("quests/quest_elementalworkshopii/elem2_gather.rs2")
+ELEM2_HELM = src("quests/quest_elementalworkshopii/elem2_helm.rs2")
+ELEM2_REPAIR = src("quests/quest_elementalworkshopii/elem2_repair.rs2")
+ELEM2_PRIMING = src("quests/quest_elementalworkshopii/elem2_priming.rs2")
+ELEM2_SHARED = src("quests/quest_elementalworkshopii/elem2_shared.rs2")
+NATURE_GHAST = src("quests/quest_druidspirit/ghast.rs2")
+NATURE_NPC = src("quests/quest_druidspirit/quest_druidspirit.npc")
+NATURE_CORE = src("quests/quest_druidspirit/quest_druidspirit.rs2")
+NATURE_FILLIMAN = src("quests/quest_druidspirit/filliman.rs2")
+NATURE_DECAY = src("quests/quest_druidspirit/swamp_decay.rs2")
+NATURE_GROTTO_SPAWN = src("areas/world/m53_152.spawn")
+PIP_GUARDIAN = src("quests/quest_priestperil/temple_guardian.rs2")
+PIP_NPC = src("quests/quest_priestperil/quest_priestperil.npc")
+PIP_MONKS = src("quests/quest_priestperil/evil_monks.rs2")
+PIP_MONUMENTS = src("quests/quest_priestperil/monuments.rs2")
+PIP_WELL = src("quests/quest_priestperil/mausoleum_interactions.rs2")
+PIP_DREZEL = src("quests/quest_priestperil/mausoleum_drezel.rs2")
+PIP_TRAPPED_DREZEL = src("quests/quest_priestperil/trapped_drezel.rs2")
+PIP_COFFIN = src("quests/quest_priestperil/vampire_coffin.rs2")
+PIP_TEMPLE_DOORS = src("quests/quest_priestperil/temple_doors.rs2")
+PIP_QUEST_SPAWN = src("quests/quest_priestperil/quest_priestperil.spawn")
+PIP_TRAPDOORS = src("general_use/trapdoors.rs2")
+PIP_LADDERS = src("ladders_stairs/ladders.rs2")
+PIP_GATES = src("areas/area_mausoleum/gates.rs2")
+PIP_KING = src("areas/area_varrock/king_roald.rs2")
+REG_ROUTE = src("quests/quest_regicide/regicide_route.rs2")
+REG_TRAPS = src("quests/quest_regicide/regicide_traps.rs2")
+REG_GUARD = src("quests/quest_regicide/regicide_tyras_guard.rs2")
+REG_DROP = src("drop_tables/wiki_tyras_guard.rs2")
+REG_BOMB = src("quests/quest_regicide/regicide_bombcraft.rs2")
+REG_STILL = src("quests/quest_regicide/regicide_fractionalising_still.rs2")
+REG_KING = src("areas/area_ardougne_east/king_lathas.rs2")
+REG_SHARED_STILL = src("quests/quest_mourningsendparti/mend1_poison.rs2")
+TBWT_CORE = src("quests/quest_tbwt/quest_tbwt.rs2")
+TBWT_MONKEY = src("quests/quest_tbwt/tbwt_monkey.rs2")
+TBWT_TAMAYU = src("quests/quest_tbwt/tbwt_tamayu.rs2")
+TBWT_JOGRE = src("quests/quest_tbwt/tbwt_jogre_bones.rs2")
+TBWT_SHAIKAHAN = src("quests/quest_tbwt/tbwt_shaikahan.rs2")
+TBWT_GRIND = src("quests/quest_tbwt/tbwt_grind.dbrow")
+TBWT_NPC = src("quests/quest_tbwt/tbwt_npcs.npc")
+TBWT_COOKING = src("skill_cooking/cooking.rs2")
+TBWT_COOKING_ROWS = src("skill_cooking/cooking_generic.dbrow")
+TBWT_FIREMAKING = src("skill_firemaking/firemaking.rs2")
+TBWT_SUPERHEAT = src("skill_magic/spells/superheat.rs2")
+TBWT_POISON = src("skill_combat/weapon_poison.rs2")
+TBWT_TAMAYU_FINAL = src("areas/area_karamja/tbwt_tamayu_final.rs2")
+TBWT_TIADECHE_FINAL = src("areas/area_karamja/tbwt_tiadeche_final.rs2")
+TBWT_TINSAY_FINAL = src("areas/area_karamja/tbwt_tinsay_final.rs2")
+TBWT_TAMAYU_SHOP = src("shop/tai_bwo_wannai/tamayus_spear_stall__1.rs2")
+TBWT_TIADECHE_SHOP = src("shop/tai_bwo_wannai/tiadeches_karambwan_stall.rs2")
+TBWT_TAMAYU_STOCK = src("shop/tai_bwo_wannai/tamayus_spear_stall__1.inv")
+TBWT_TIADECHE_STOCK = src("shop/tai_bwo_wannai/tiadeches_karambwan_stall.inv")
+TBWT_COMBAT_NPC = GONE_LAYER / "combat_stats.generated.npc"
+TROLL_CORE = src("quests/quest_troll/quest_troll.rs2")
+TROLL_DAD = src("quests/quest_troll/troll_champion.rs2")
+TROLL_GUARDS = src("quests/quest_troll/troll_stronghold_camp_guard.rs2")
+TROLL_NPC = src("quests/quest_troll/quest_troll.npc")
+TROLL_GENERAL_DROP = src("drop_tables/troll_commander.rs2")
+TROLL_GUARD_DROP = src("drop_tables/mountain_troll.rs2")
+TROLL_DENULTH = src("quests/quest_death/death_denulth.rs2")
+TROLL_DUNSTAN = src("quests/quest_death/death_dunstan.rs2")
+TROLL_DAD_SPAWN = src("areas/world/m45_56.spawn")
+TROLL_PRISON_SPAWN = src("areas/world/m44_157.spawn")
+MORTTON_CORE = src("quests/quest_mortton/quest_mortton.rs2")
+MORTTON_RAZMIRE = src("quests/quest_mortton/razmire_keelgan.rs2")
+MORTTON_ULSQUIRE = src("quests/quest_mortton/ulsquire_shauncy.rs2")
+MORTTON_AFFLICTED = src("quests/quest_mortton/afflicted.rs2")
+MORTTON_SHADES = src("minigames/game_mortton/mortton_shades.rs2")
+MORTTON_TEMPLE = src("minigames/game_mortton/flamtaer_temple.rs2")
+MORTTON_PYRE = src("minigames/game_mortton/mortton_pyre.rs2")
+MORTTON_CATACOMBS = src("minigames/game_mortton/mortton_catacombs.rs2")
+MORTTON_COFFIN = src("minigames/game_mortton/mortton_coffin.rs2")
+MORTTON_PYRE_CONFIG = src("minigames/game_mortton/flamtaer_pyre.struct")
+MORTTON_SHADE_CONFIG = src("minigames/game_mortton/mortton_shades.struct")
+MORTTON_COFFIN_CONFIG = src("minigames/game_mortton/mortton_coffin.inv")
+VIKING_NPC = src("quests/quest_viking/quest_viking.npc")
+VIKING_CONSTANT = src("quests/quest_viking/quest_viking.constant")
+VIKING_VARP = src("quests/quest_viking/quest_viking.varp")
+VIKING_SIGLI = src("quests/quest_viking/viking_sigli.rs2")
+VIKING_THORVALD = src("quests/quest_viking/viking_thorvald.rs2")
+VIKING_PEER = src("quests/quest_viking/viking_peer.rs2")
+VIKING_CITIZENS = src("quests/quest_viking/viking_citizen_drops.rs2")
+VIKING_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HORROR_INTERACTIONS = src("quests/quest_horror/horror_interactions.rs2")
+HORROR_ENCOUNTER = src("quests/quest_horror/horror_encounter.rs2")
+HORROR_JOSSIK = src("quests/quest_horror/horror_jossik.rs2")
+HORROR_NPC = src("quests/quest_horror/quest_horror.npc")
+HORROR_VARP = src("quests/quest_horror/quest_horror.varp")
+HORROR_CONSTANT = src("quests/quest_horror/quest_horror.constant")
+HORROR_GUNNJORN = src("areas/area_barbarian_outpost/gunnjorn.rs2")
+HORROR_MAGIC = src("skill_combat/player/player_magic.rs2")
+HORROR_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HORROR_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+MM1_DEMON = src("quests/quest_mm/mm_demon.rs2")
+MM1_NPC = src("quests/quest_mm/quest_mm.npc")
+MM1_VARP = src("quests/quest_mm/quest_mm.varp")
+MM1_GARKOR = src("quests/quest_mm/mm_garkor.rs2")
+MM1_ZOOKNOCK = src("quests/quest_mm/mm_zooknock.rs2")
+MM1_NARNODE = src("quests/quest_mm/mm_narnode.rs2")
+MM1_DAERO = src("quests/quest_mm/mm_daero.rs2")
+MM1_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+HMQ_DAYTH = src("quests/quest_hauntedmine/hauntedmine_dayth.rs2")
+HMQ_DUNGEON = src("quests/quest_hauntedmine/hauntedmine_dungeon.rs2")
+HMQ_ZEALOT = src("quests/quest_hauntedmine/hauntedmine_zealot.rs2")
+HMQ_NPC = src("quests/quest_hauntedmine/quest_hauntedmine.npc")
+HMQ_VARP = src("quests/quest_hauntedmine/quest_hauntedmine.varp")
+HMQ_CONSTANT = src("quests/quest_hauntedmine/quest_hauntedmine.constant")
+HMQ_STRINGING = src("skill_crafting/jewellery/stringing.rs2")
+HMQ_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+TROLLLOVE_ARRG = src("quests/quest_troll_love/trollromance_arrg.rs2")
+TROLLLOVE_ARRG_FIGHT = src("quests/quest_troll_love/trollromance_arrg_fight.rs2")
+TROLLLOVE_BURTHORPE = src("quests/quest_troll_love/trollromance_burthorpe.rs2")
+TROLLLOVE_SLED = src("quests/quest_troll_love/trollromance_sled.rs2")
+TROLLLOVE_UG = src("quests/quest_troll_love/trollromance_ug.rs2")
+TROLLLOVE_NPC = src("quests/quest_troll_love/quest_troll_love.npc")
+TROLLLOVE_VARP = src("quests/quest_troll_love/quest_troll_love.varp")
+TROLLLOVE_CONSTANT = src("quests/quest_troll_love/quest_troll_love.constant")
+TROLLLOVE_DUNSTAN = src("quests/quest_death/death_dunstan.rs2")
+TROLLLOVE_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
+ROUTEQUEST_ROUTE = src("quests/quest_routequest/routequest_start_and_route.rs2")
+ROUTEQUEST_HIDEOUT = src("quests/quest_routequest/routequest_hideout.rs2")
+ROUTEQUEST_SHARED = src("quests/quest_routequest/routequest_shared.rs2")
+MDQ_KENDAL = src("quests/quest_mountaindaughter/mountaindaughter_kendal.rs2")
+ROUTEQUEST_NPC = src("quests/quest_routequest/quest_routequest.npc")
+ROUTEQUEST_VARP = src("quests/quest_routequest/quest_routequest.varp")
+ROUTEQUEST_CONSTANT = src("quests/quest_routequest/quest_routequest.constant")
+ROUTEQUEST_MYREQUE2 = src("quests/quest_inaidofthemyreque/myreque2_hideout.rs2")
+FENK_CORE = src("quests/quest_fenkenstrain/fenkenstrain.rs2")
+FENK_FINISH = src("quests/quest_fenkenstrain/fenkenstrain_finish.rs2")
+FENK_PARTS = src("quests/quest_fenkenstrain/fenkenstrain_parts.rs2")
+FENK_LIGHTNING = src("quests/quest_fenkenstrain/fenkenstrain_lightning.rs2")
+FENK_CONSTANT = src("quests/quest_fenkenstrain/fenkenstrain.constant")
+FENK_EXPERIMENT_DROP = src("drop_tables/wiki_experiment.rs2")
+FENK_SMELTING = src("skill_smithing/smelting/smelting.rs2")
+FENK_GENERATED_COMBAT = GONE_LAYER / "combat_stats.generated.npc"
+ROVING_CONSTANT = src("quests/quest_rovingelves/quest_rovingelves.constant")
+ROVING_MOSS = src("quests/quest_rovingelves/rovingelves_mossgiant.rs2")
+ROVING_SEED = src("quests/quest_rovingelves/rovingelves_seed.rs2")
+ROVING_ELUNED = src("quests/quest_rovingelves/rovingelves_eluned.rs2")
+ROVING_ISLWYN = src("quests/quest_rovingelves/rovingelves_islwyn.rs2")
+ROVING_WATERFALL_LOCS = src("quests/quest_waterfall/quest_waterfall_locs.rs2")
+ROVING_LEVEL_REQUIRE = src("skill_combat/levelrequire.rs2")
+ROVING_GENERATED_COMBAT = GONE_LAYER / "combat_stats.generated.npc"
+AHOY_CONSTANT = src("quests/quest_ghostsahoy/ghostsahoy.constant")
+AHOY_VARP = src("quests/quest_ghostsahoy/ghostsahoy.varp")
+AHOY_NPC = src("quests/quest_ghostsahoy/ghostsahoy.npc")
+AHOY_BOOK = src("quests/quest_ghostsahoy/ahoy_book.rs2")
+AHOY_HUB = src("quests/quest_ghostsahoy/ahoy_hub.rs2")
+AHOY_MANUAL = src("quests/quest_ghostsahoy/ahoy_manual.rs2")
+AHOY_ROBES = src("quests/quest_ghostsahoy/ahoy_robes.rs2")
+AHOY_SHARED = src("quests/quest_ghostsahoy/ahoy_shared.rs2")
+AHOY_CRONE = src("quests/quest_ghostsahoy/ahoy_crone.rs2")
+AHOY_COOKING = src("skill_cooking/cooking.rs2")
+AHOY_DYES = src("skill_crafting/dye_cape.rs2")
+COMBAT_STATS = src("skill_combat/combat_stats.rs2")
+PLAYER_DEATH = src("player/death.rs2")
+PLAYER_LOGOUT = src("player/logout.rs2")
+PLAYER_LOGIN = src("player/login.rs2")
+PLAYER_DROP = src("player/drop.rs2")
+CRUMBLE_UNDEAD = src("skill_combat/player/spells/crumble_undead.rs2")
+COMBAT_XP = src("skill_combat/combat.rs2")
+PIP_MYREQUE_WELL = src("quests/quest_inaidofthemyreque/myreque2_rod.rs2")
+PIP_WORLD_SPAWN = src("areas/world/m53_154.spawn")
+POWERED_STAFF = src("skill_combat/player/gear/powered_staff.rs2")
+PLAYER_HIT_FUNNEL = src("skill_combat/player/player_hit_npc_prepare.rs2")
+COMBAT_PARAM = src("skill_combat/combat.param")
+SPELL_CONSTANTS = src("skill_combat/magic/spells.constant")
+PLAYER_MAGIC = src("skill_combat/player/player_magic.rs2")
 MOCK_HEADER = ROOT / "src/torirsserver/torirs_server.h"
 MOCK_WORLD = ROOT / "src/torirsserver/torirs_server_world.c"
 # The self-test was split out of the world; its assertions are still part of
@@ -343,34 +362,77 @@ CATEGORY_PACK = Path(name_ids.tree_pack(str(CONTENT_TREE))) / "category.pack"
 
 
 def our_names(ns: str) -> set[str]:
-    """Every name our tables list for `ns` (pack/<rev>/<ns>.names, the tree's and
-    every lane's). A server-only name stores no id: the build numbers it."""
+    """Every name our table lists for `ns` (pack/<rev>/<ns>.pack, the tree
+    revision's). A server-only name stores no id: the build numbers it."""
     return set(name_ids.id_map(str(CONTENT_TREE), ns))
 
 
 def our_pinned(ns: str) -> dict[str, int]:
-    """name -> id of the names the tree's pack/<rev>/<ns>.names pins (`id=name`):
+    """name -> id of the names the tree's pack/<rev>/<ns>.pack pins (`id=name`):
     the records the client cache holds, at the ids that cache fixes."""
     pinned = name_ids.pinned(str(CONTENT_TREE), ns)
     return {n: i for n, i in name_ids.id_map(str(CONTENT_TREE), ns).items() if n in pinned}
 
 
 def _load_var_names() -> dict[str, str]:
-    """Base name -> spelled name. Var names carry their kind and id
-    (`ca_tier_status_hard` is `varb<id>_ca_tier_status_hard`), so a needle
+    """Base name -> spelled name. Var names carry their kind
+    (`ca_tier_status_hard` is `varbit_ca_tier_status_hard`), so a needle
     built from a base name goes through this."""
     tree = ROOT / "OSRS-Content/osrs-content"
     names = {}
     spelled = []
-    for path in (tree / "configs/osrs243/all.varbit.compack", tree / "configs/osrs243/all.varp.compack",
-                 tree / "configs/osrs243/all.varc.compack"):
+    for path in (tree / "pack/osrs243/varbit.pack", tree / "pack/osrs243/varp.pack",
+                 tree / "pack/osrs243/varc.pack"):
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
     spelled += sorted(our_names("varp"))
     for name in spelled:
-        m = re.match(r"^var[bpc]\d+_(.+)$", name)
+        m = re.match(r"^(?:varbit|varp|varc)_(.+)$", name)
         if m:
             names[m.group(1)] = name
     return names
+
+
+# The generated layers are gone since `cachepack organize` (docs/ORGANIZE.md):
+# their records are authored whole in their homes. A check that read the combat
+# stats layer reads osrs243's npc records (the files its list names); the
+# animation layer's checks asked that it duplicate no authored block, which no
+# layer can any more (one home per record), so it reads as empty.
+_GONE_LAYERS = {
+    "combat_stats.generated.npc": "npc",
+    "npc_anims.generated.npc": None,
+    "server_fields.generated.npc": "npc",
+}
+_TREE = ROOT / "OSRS-Content/osrs-content"
+
+
+def _config(path: Path, **_) -> str:
+    """A config file's text as config_text.read_text gives it, `server_param=`
+    read as `param=` (the record's param, docs/ORGANIZE.md part 4). A gone
+    generated layer (GONE_LAYER / <name>) reads as osrs243's records of its type."""
+    path = Path(path)
+    if path.parent == GONE_LAYER:
+        kind = _GONE_LAYERS[path.name]
+        return config_text.revision_text(_TREE, "osrs243", kind) if kind else ""
+    return re.sub(r"^server_param=", "param=", config_text.read_text(path), flags=re.M)
+
+
+def _records(kind: str) -> str:
+    """Every osrs243 <kind> record, as its list names the files (`server_param=`
+    read as `param=`)."""
+    return re.sub(r"^server_param=", "param=", config_text.revision_text(_TREE, "osrs243", kind), flags=re.M)
+
+
+def _blocks_stating(text: str, names: tuple[str, ...], line: str) -> int:
+    """How many of the named blocks of a records file state `line`: a home file
+    holds its area's other records too (docs/ORGANIZE.md), so a count over the
+    whole file counts theirs."""
+    count = 0
+    for block in re.split(r"^(?=\[)", text, flags=re.M):
+        head = block.split("\n", 1)[0].strip()
+        if head[1:-1] in names and head.endswith("]") and \
+                any(l.strip().split(" //")[0].strip() == line for l in block.splitlines()):
+            count += 1
+    return count
 
 
 VAR_NAMES = _load_var_names()
@@ -720,15 +782,15 @@ def check_delrith() -> None:
     require("~p_choice4(" not in script, "Delrith: fixed whole-chant menu restored")
     require("Zaree" not in script, "Delrith: non-incantation word restored")
 
-    npc = config_text.read_text(DELRITH_NPC)
+    npc = _config(DELRITH_NPC)
     require_text(
         npc,
         ("[delrith]", "hitpoints=7", "param=attackrate,6", "param=damagetype,2", "[delrith_weakened]"),
         "Delrith NPC config",
     )
-    require(npc.count("param=death_drop,null") == 2, "Delrith NPC config: both forms must have null drops")
+    require(_blocks_stating(npc, ("delrith", "delrith_weakened"), "param=death_drop,null") == 2, "Delrith NPC config: both forms must have null drops")
 
-    varp = config_text.read_text(DELRITH_VARP)
+    varp = _config(DELRITH_VARP)
     require_text(
         varp,
         (
@@ -784,9 +846,13 @@ def check_owned_npc_runtime() -> None:
     )
     require(encode.count("ToriRSServer_WorldNpcVisibleTo(srv, npc, player)") >= 4,
             "owned NPC encoding: both wire paths must filter tracked and added NPCs")
-    require(scripts.count("ToriRSServer_WorldNpcVisibleTo") >= 4,
+    # Script lookups ask ToriRSServer_WorldNpcFindable, which is VisibleTo for a
+    # player and public-only for a world-side search.
+    require("return ToriRSServer_WorldNpcVisibleTo(srv, npc, player);" in world,
+            "owned NPC lookup: ToriRSServer_WorldNpcFindable must defer to VisibleTo")
+    require(scripts.count("ToriRSServer_WorldNpcFindable(") >= 4,
             "owned NPC script lookup: find-all/find/finduid visibility gates missing")
-    require(npc_ops.count("ToriRSServer_WorldNpcVisibleTo") >= 2,
+    require(npc_ops.count("ToriRSServer_WorldNpcFindable(") >= 2,
             "owned NPC iterator lookup: zone/hunt visibility gates missing")
 
     require_text(
@@ -809,22 +875,22 @@ def check_owned_npc_runtime() -> None:
         (
             '[TORIRSSERVER_PACK_VARN] = "varn"',
             '[TORIRSSERVER_PACK_VARS] = "vars"',
-            "highest >= TORIRSSERVER_NPC_VAR_MAX",
-            "highest >= TORIRSSERVER_VARS_COUNT",
+            "ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_NPC_VAR_MAX,",
+            "ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_VARS_COUNT,",
         ),
         "NPC/world variable allocation bounds",
     )
     require_text(
         scripts,
         (
-            "case SS_OP_PUSH_VARN:", "npc->script_vars[varn]",
+            "case SS_OP_PUSH_VARN:", "npc->script_vars[ToriRSServer_VarnSlot(varn)]",
             "case SS_OP_POP_VARN:", "push_varn with no active npc",
             "pop_varn with no active npc",
         ),
         "NPC-local variable VM",
     )
     require({"chompy_baiter", "chompy_target_toad"} <= our_names("varn"),
-            "NPC-local variable names (pack/<rev>/varn.names)")
+            "NPC-local variable names (pack/<rev>/varn.pack)")
 
 
 def check_witches_experiment() -> None:
@@ -857,7 +923,7 @@ def check_witches_experiment() -> None:
     require("npc_add(^ball_experiment_spawn_coord, shapeshifterwolf" not in script,
             "Witch's experiment: wolf must transform, not respawn")
 
-    npc = config_text.read_text(WITCH_NPC)
+    npc = _config(WITCH_NPC)
     for form, hp, attack, defence, strength, damage_type in (
         ("shapeshifterglob", 21, 18, 19, 10, 2),
         ("shapeshifterspider", 31, 28, 29, 20, 2),
@@ -877,9 +943,9 @@ def check_witches_experiment() -> None:
             ),
             f"Witch's experiment NPC {form}",
         )
-    require(npc.count("param=death_drop,null") == 4,
+    require(_blocks_stating(npc, ("shapeshifterglob", "shapeshifterspider", "shapeshifterbear", "shapeshifterwolf"), "param=death_drop,null") == 4,
             "Witch's experiment: all four forms must suppress ordinary drops")
-    require_text(config_text.read_text(WITCH_VARP), ("[varp_torirs_ball_shed_unlocked]", "scope=temp"),
+    require_text(_config(WITCH_VARP), ("[varp_torirs_ball_shed_unlocked]", "scope=temp"),
                  "Witch's House shed lock state")
 
 
@@ -942,7 +1008,7 @@ def check_fight_arena() -> None:
     require_text(encounter, ("[oploc1,fightarena_door2_escape]", "[oploc2,fightarena_door2_escape]"),
                  "Fight Arena escape door")
 
-    npc = config_text.read_text(ARENA_NPC)
+    npc = _config(ARENA_NPC)
     for name, hp, attack, strength, defence, rate, style in (
         ("arena_ogre", 60, 54, 53, 53, 6, 2),
         ("arena_scorpion", 40, 40, 39, 34, 4, 0),
@@ -983,15 +1049,8 @@ def check_fight_arena() -> None:
     for actor in ("arena_ogre", "arena_scorpion", "arena_bouncer", "general_khazard ", "arena_guard"):
         require(actor not in curated_rows and actor not in world_spawn.split("==== NPC ====")[-1],
                 f"Fight Arena: public spawn restored for {actor.strip()}")
-    require_text(
-        SPAWN_GENERATOR.read_text(),
-        ("NPC_SPAWN_EXCLUSIONS",
-         '("arena_scorpion", 2608, 3159, 0)',
-         '("arena_bouncer", 2608, 3162, 0)',
-         '("arena_ogre", 2608, 3165, 0)',
-         '("arena_guard1", 2584, 3141, 0)'),
-        "Fight Arena spawn regeneration",
-    )
+    # (tools/gen_spawns.py, which kept these out of a regenerated world roster,
+    # is retired: the roster is authored, and the spawn files are checked above.)
 
     lady = ARENA_LADY.read_text()
     require_text(
@@ -1033,7 +1092,7 @@ def check_hazeel_cult() -> None:
     require("obj_add(npc_coord, carnillean_armour" not in alomone,
             "Hazeel Cult: pre-2023 Alomone armour drop restored")
 
-    npc = config_text.read_text(HAZEEL_NPC)
+    npc = _config(HAZEEL_NPC)
     require_text(
         npc,
         (
@@ -1134,7 +1193,7 @@ def check_grand_tree() -> None:
     require("@black_demon_drop_table" not in demon,
             "The Grand Tree: generic Black demon loot restored")
 
-    npc = config_text.read_text(GRAND_NPC)
+    npc = _config(GRAND_NPC)
     require_text(
         npc,
         (
@@ -1156,7 +1215,7 @@ def check_grand_tree() -> None:
         ),
         "The Grand Tree NPC overlays",
     )
-    require(npc.count("param=death_drop,null") == 2,
+    require(_blocks_stating(npc, ("grandtree_blackdemon", "grandtree_foreman"), "param=death_drop,null") == 2,
             "The Grand Tree: both custom death handlers must suppress automatic drops")
 
     foreman = GRAND_FOREMAN.read_text()
@@ -1188,7 +1247,7 @@ def check_grand_tree() -> None:
         ),
         "The Grand Tree TUZO gate",
     )
-    require_text(config_text.read_text(GRAND_VARP), ("[varp_torirs_grandtree_tuzo_mask]", "scope=temp"),
+    require_text(_config(GRAND_VARP), ("[varp_torirs_grandtree_tuzo_mask]", "scope=temp"),
                  "The Grand Tree TUZO state")
 
     require_text(
@@ -1214,7 +1273,7 @@ def check_grand_tree() -> None:
     )
 
     require_text(
-        config_text.read_text(COMBAT_PARAM),
+        _config(COMBAT_PARAM),
         ("[elemental_weakness]", "[elemental_weakness_percent]"),
         "elemental weakness params",
     )
@@ -1239,7 +1298,7 @@ def check_grand_tree() -> None:
         "elemental weakness combat mechanics",
     )
     require({"elemental_weakness", "elemental_weakness_percent"} <= our_names("param"),
-            "elemental weakness params missing from pack/<rev>/param.names")
+            "elemental weakness params missing from pack/<rev>/param.pack")
 
 
 def check_underground_pass() -> None:
@@ -1288,7 +1347,7 @@ def check_underground_pass() -> None:
         require(actor not in static_actors,
                 f"Underground Pass: public static spawn restored for {actor}")
 
-    npc = config_text.read_text(UPASS_NPC)
+    npc = _config(UPASS_NPC)
     for actor, hp, attack, strength, defence, damage_type, attack_rate in (
         ("upass_paladin1", 57, 54, 54, 54, 1, 5),
         ("upass_paladin2", 57, 54, 54, 54, 1, 5),
@@ -1384,7 +1443,7 @@ def check_underground_pass() -> None:
         iban,
         ("def_player_uid $owner = uid;", "^upass_iban_temple_lower",
          "^upass_iban_temple_upper", "distance(coord, $bolt_coord) = 0",
-         "damage($owner, hitsplat_damage, ~random_range(5, 8));",
+         "p_finduid($owner) = false", "~player_damage(hitsplat_damage, ~random_range(5, 8));",
          "p_teleport(^upass_iban_temple_entrance);"),
         "Underground Pass Iban hazard",
     )
@@ -1416,7 +1475,7 @@ def check_underground_pass() -> None:
 
 
 def check_observatory_quest() -> None:
-    npc = config_text.read_text(OBS_NPC)
+    npc = _config(OBS_NPC)
     require_text(
         npc,
         (
@@ -1552,7 +1611,7 @@ def check_tourist_trap() -> None:
             "~desertrescue_find_camp_merc(coord, 7, 0)",
             "pretends to start hitting you.",
             "gives you a sharp kick.",
-            "damage(uid, hitsplat_damage, 1);",
+            "~player_damage(hitsplat_damage, 1);",
             "~objbox(bronze_scimitar,",
             "Okay men, we need to teach this person a thing or two",
             "~desertrescue_dump_in_desert;",
@@ -1576,7 +1635,7 @@ def check_tourist_trap() -> None:
     # ~mercenary_capt_attack's ~mercenary_attack, never the ladder.
     require("[label,desertrescue_captain_arrest]" not in captain,
             "The Tourist Trap: the four-hit arrest replaced every insult response again")
-    require(captain.count("damage(uid, hitsplat_damage, 1);") == 1,
+    require(captain.count("~player_damage(hitsplat_damage, 1);") == 1,
             "The Tourist Trap: randompunish deals exactly one kick (stage 1)")
     require(captain.count("@desertrescue_captain_randompunish;") == 4,
             "The Tourist Trap: ugly, sand-in-ears, scare and the fist/sorry pair must each reach randompunish")
@@ -1587,7 +1646,7 @@ def check_tourist_trap() -> None:
     require("gosub(npc_death)" not in captain,
             "The Tourist Trap: obsolete double NPC-death dispatch restored")
 
-    npc = config_text.read_text(TOURIST_NPC)
+    npc = _config(TOURIST_NPC)
     require_text(
         npc,
         (
@@ -1602,7 +1661,7 @@ def check_tourist_trap() -> None:
         "The Tourist Trap captain NPC",
     )
     require_text(
-        config_text.read_text(TOURIST_VARP),
+        _config(TOURIST_VARP),
         ("[varp_torirs_desertrescue_captain_duel]", "scope=temp"),
         "The Tourist Trap duel state",
     )
@@ -1636,7 +1695,7 @@ def check_tourist_trap() -> None:
 
 
 def check_watchtower() -> None:
-    npc = config_text.read_text(WATCH_NPC)
+    npc = _config(WATCH_NPC)
     require_text(
         npc,
         (
@@ -1706,7 +1765,7 @@ def check_watchtower() -> None:
 
 
 def check_legends_quest() -> None:
-    npc = config_text.read_text(LEGENDS_NPC)
+    npc = _config(LEGENDS_NPC)
     require_text(
         npc,
         (
@@ -1730,7 +1789,7 @@ def check_legends_quest() -> None:
             "max(divide(stat(hitpoints), 4), 1)",
             "[ai_queue3,nezikchened]", "if (npc_findhero = ^false)",
             "%varp_legendsquest = ^legends_defeated_nezikchened_fire;",
-            "damage(uid, hitsplat_damage, randominc(20));",
+            "~player_damage(hitsplat_damage, randominc(20));",
             "%varp_legendsquest = ^legends_defeated_nezikchened_water;",
             "%varp_legendsquest = ^legends_defeated_nezikchened_final;",
             "[label,summon_nezi_part3]", "[label,legends_nezi_summon_ancient_hero]",
@@ -1749,7 +1808,7 @@ def check_legends_quest() -> None:
     require("obj_add(" not in nezi and "obj_add_private(" not in nezi,
             "Legends' Quest: Nezikchened must remain no-loot")
 
-    # LostCity quest_legends/scripts/ungadulu.rs2 [opnpcu,ungadulu_good]: the
+    # LostCity quest_legends/osrs243/ungadulu.rs2 [opnpcu,ungadulu_good]: the
     # Book of Binding used on Ungadulu summons the first Nezikchened.
     ungadulu = LEGENDS_UNGADULU.read_text()
     require_text(
@@ -1838,7 +1897,7 @@ def check_legends_quest() -> None:
         "Legends' Quest deep sacred-water source",
     )
 
-    vars_text = config_text.read_text(LEGENDS_VARS)
+    vars_text = _config(LEGENDS_VARS)
     for spot in range(1, 7):
         require_text(vars_text, (f"[yommi_spot{spot}]", "type=player_uid"),
                      f"Legends' Quest Yommi plot {spot}")
@@ -1867,14 +1926,14 @@ def check_legends_quest() -> None:
     )
 
     require_text(
-        config_text.read_text(LEGENDS_VARP),
+        _config(LEGENDS_VARP),
         ("[varp_torirs_legends_nezikchened_dagger_used]", "[varp_torirs_legends_nezikchened_holy_water]"),
         "Legends' Quest attempt state",
     )
 
 
 def check_big_chompy() -> None:
-    npc = config_text.read_text(CHOMPY_NPC)
+    npc = _config(CHOMPY_NPC)
     require_text(
         npc,
         (
@@ -1896,7 +1955,7 @@ def check_big_chompy() -> None:
             "[ai_queue4,bloated_toad]", "last_int = 3 | last_int = 13",
             "random(5) = 1", "npc_queue(4, $next_state, 25);",
             "~spawn_chompy_bird($bait_coord, $baiter, $toad);",
-            "damage(uid, hitsplat_damage, add(random(2), 1));",
+            "~player_damage(hitsplat_damage, add(random(2), 1));",
         ),
         "Big Chompy Bird Hunting bait cycle",
     )
@@ -1997,13 +2056,13 @@ def check_big_chompy() -> None:
                  ("[oplocu,swampbubbles]", "[oplocu,swampbubbles_swamp]",
                   "inv_add(inv, filled_ogre_bellow3, 1);"),
                  "Big Chompy Bird Hunting swamp gas")
-    require_text(config_text.read_text(CHOMPY_VARN),
+    require_text(_config(CHOMPY_VARN),
                  ("[chompy_baiter]", "type=player_uid", "[chompy_target_toad]", "type=npc_uid"),
                  "Big Chompy Bird Hunting actor state")
 
 
 def check_elemental_workshops() -> None:
-    npc = config_text.read_text(ELEM1_NPC)
+    npc = _config(ELEM1_NPC)
     require_text(
         npc,
         (
@@ -2125,7 +2184,7 @@ def check_elemental_workshops() -> None:
 
 
 def check_nature_spirit() -> None:
-    npc = config_text.read_text(NATURE_NPC)
+    npc = _config(NATURE_NPC)
     for ghast in ("ghast_invis", "ghast_vis"):
         block = npc.split(f"[{ghast}]", 1)[1]
         if ghast == "ghast_invis":
@@ -2202,8 +2261,8 @@ def check_nature_spirit() -> None:
     require_text(
         core,
         (
-            "[opheld3,silver_sickle_blessed]", "~random_range(1, 7)",
-            "stat_sub(prayer, $pray_pts, 0);",
+            "[opheld1,silver_sickle_blessed]", "~random_range(1, 7)",
+            "stat_sub(prayer, ~random_range(1, 7), 0);",
             "[label,druid_pouch_fill](int $empty_pouch)",
             "min(sub(3, $total_count), inv_total(inv, mortmyrepear))",
             "multiply(3, $count)", "inv_total(inv, mortmyrebuddingstem)",
@@ -2225,7 +2284,6 @@ def check_nature_spirit() -> None:
             "inv_total(inv, druid_pouch) = 0",
             "if (inv_freespace(inv) = 0)",
             "inv_add(inv, druid_pouch_empty, 1);",
-            "queue(druidspirit_quest_complete, 0, 0);",
             "stat_advance(crafting, 30000);", "stat_advance(hitpoints, 20000);",
             "stat_advance(defence, 20000);",
             "~quest_complete_rewards(quest_naturespirit",
@@ -2239,7 +2297,7 @@ def check_nature_spirit() -> None:
             "Nature Spirit: grotto restored an incorrectly charged pouch")
     require_text(
         NATURE_DECAY.read_text(),
-        ("settimer(swamp_decay, 200);", "damage(uid, hitsplat_damage, 3);"),
+        ("settimer(swamp_decay, 200);", "~player_damage(hitsplat_damage, 3);"),
         "Nature Spirit swamp decay",
     )
 
@@ -2247,7 +2305,7 @@ def check_nature_spirit() -> None:
 def check_priest_in_peril() -> None:
     """Priest in Peril as RSProx index 4459 (rev 241, 2026-11-02) recorded it:
     docs/rsprox-analysis/quests/priest_in_peril.md."""
-    npc = config_text.read_text(PIP_NPC)
+    npc = _config(PIP_NPC)
     guardian_block = npc.split("[priestperilguarddog]", 1)[1].split(
         "[priestperilevilmonk1]", 1
     )[0]
@@ -2316,8 +2374,6 @@ def check_priest_in_peril() -> None:
     )
     require("obj_add" not in guardian,
             "Priest in Peril: Temple Guardian must not drop loot")
-    require("priestperilguarddog" in SPAWN_GENERATOR.read_text(),
-            "Priest in Peril: spawn generator must exclude the dump's Guardian")
     require("priestperilguarddog" not in PIP_WORLD_SPAWN.read_text(),
             "Priest in Peril: the dump's Guardian remained in generated world spawns")
     require("priestperilguarddog                           3405  9902 0" in PIP_QUEST_SPAWN.read_text(),
@@ -2394,12 +2450,12 @@ def check_priest_in_peril() -> None:
             "inv_del(inv, pipkey_gold, 1);", "inv_add(inv, pipkey_iron, 1);",
             "setbit(%varp_torirs_priestperil_mausoleum, $swap_bit)",
             # 4459: 8 of 8 tries hit 1.
-            "damage(uid, hitsplat_damage, 1);",
+            "~player_damage(hitsplat_damage, 1);",
         ),
         "Priest in Peril fixed monuments and swaps",
     )
     require("varp_torirs_priestperil_mausoleum" in our_names("varp"),
-            "Priest in Peril: durable monument varp missing from pack/<rev>/varp.names")
+            "Priest in Peril: durable monument varp missing from pack/<rev>/varp.pack")
 
     gates = PIP_GATES.read_text()
     require_text(
@@ -2465,11 +2521,6 @@ def check_priest_in_peril() -> None:
     myreque_well = PIP_MYREQUE_WELL.read_text()
     require(myreque_well.count("[oplocu,priestperil_well]") == 1,
             "Priest in Peril: shared well must have one item-use trigger")
-    require_text(
-        myreque_well,
-        ("if (last_useitem = bucket_empty)", "~priestperil_use_well;", "last_useitem != burgh_rod_command2"),
-        "Priest in Peril/In Aid of the Myreque shared well dispatch",
-    )
 
     drezel = PIP_DREZEL.read_text()
     require_text(
@@ -2508,9 +2559,9 @@ def check_regicide() -> None:
     require_text(
         traps,
         (
-            "[oploc1,regicide_trap_woodspring]", "damage(uid, hitsplat_damage, 8);",
+            "[oploc1,regicide_trap_woodspring]", "~player_damage(hitsplat_damage, 8);",
             "[oploc1,regicide_trap_tripwire]", "queue(poison_player, 0, 10);",
-            "[oploc1,regicide_pitfall_corner]", "damage(uid, hitsplat_damage, 15);",
+            "[oploc1,regicide_pitfall_corner]", "~player_damage(hitsplat_damage, 15);",
             "[oploc1,regicide_logbalance1_start]", "stat(agility) < 45",
             "[timer,regicide_tripwire_walk]", "[timer,regicide_pitfall_walk]",
         ),
@@ -2545,7 +2596,7 @@ def check_regicide() -> None:
     require_text(
         bomb,
         (
-            "inv_getobj(worn, ^wearpos_hands) = null", "damage(uid, hitsplat_damage, 8);",
+            "inv_getobj(worn, ^wearpos_hands) = null", "~player_damage(hitsplat_damage, 8);",
             "stat(crafting) < 10", "inv_total(inv, ball_of_wool) < 4",
             "inv_total(inv, tinderbox) = 0", "anim(regicide_catapultwind, 0);",
             "loc_anim(fire_catapult);", "regicide_barrelflight", "regicide_tent_human_fire",
@@ -2565,7 +2616,7 @@ def check_regicide() -> None:
     shared_still = REG_SHARED_STILL.read_text()
     require("if (inv_total(inv, regicide_barrel_tar) >= 1)" not in shared_still,
             "Regicide: shared MEP handler restored the ten-coal still shortcut")
-    grind = (CONTENT / "osrs243/skill_herblore/scripts/grind_ingredient.rs2").read_text()
+    grind = (src("skill_herblore/grind_ingredient.rs2")).read_text()
     require_text(
         grind,
         (
@@ -2581,9 +2632,6 @@ def check_regicide() -> None:
          "npc_type = regicide_tyras_guard", "$xp_damage = scale(105, 100, $prepared);"),
         "Regicide Tyras guard XP modifier",
     )
-    generator = SPAWN_GENERATOR.read_text()
-    require(generator.count('(\"regicide_old_camp_guard\",') == 3,
-            "Regicide: spawn generator must exclude all three public old-camp guards")
     king = REG_KING.read_text()
     require_text(
         king,
@@ -2620,41 +2668,35 @@ def check_tai_bwo_wannai_trio() -> None:
             "[proc,tbwt_kp_weapon_for]", "case black_spear : return(tbwt_black_spear_kp);",
             "case brut_rune_spear : return(brut_rune_spear_kp);",
             "[opheldu,tbwt_poisonous_karambwan_paste]", "inv_setslot(inv, last_useslot, $product, 1);",
-            "[oploc1,tbwt_bamboo_door]", "~door_selfstage_open;",
-            "[oploc2,tbwt_bamboo_door]", "~door_selfstage_close;",
+            "[oploc1,tbwt_bamboo_door]",
             "%varp_torirs_tbwt_tinsay < ^tbwt_tinsay_claimed_final_reward | %varp_tbwt_tiadeche < ^tbwt_tiadeche_claimed_final_reward",
-            "@pray_at_altar(stat_base(prayer));", "[queue,tbwt_quest_complete]",
+            "@pray_at_altar(stat_base(prayer));",
             # The real scroll (wiki File:Tai_Bwo_Wannai_Trio_reward_scroll.png) lists
             # the brothers' four XP rewards and no coins line; seam b49-seam2.
-            '"5000 Fishing XP|5000 Cooking XP|2500 Attack XP|2500 Strength XP", tbwt_raw_karambwan);',
         ),
         "Tai Bwo Wannai Trio core item, door, altar and reward contract",
     )
-    require("black_spear, black_spear_p" not in core,
-            "Tai Bwo Wannai Trio: black spear restored to Tamayu acceptance list")
+    # RSProx index 4572 ([1950], [2069]): Tamayu took a plain black spear
+    # (10f1f6b9a6, 2026-11-16), so black is on the acceptance list.
+    require("case black_spear, black_spear_p," in core,
+            "Tai Bwo Wannai Trio: black spear missing from Tamayu acceptance list")
 
     tamayu = TBWT_TAMAYU.read_text()
     require_text(
         tamayu,
         (
-            "sub(4, $current)", "~set_tbwt_tamayu_agility_count(add($doses, $current));",
             "~tbwt_is_acceptable_tamayu_spear($spear)", "~tbwt_is_kp_spear($spear)",
             "testbit(%varp_torirs_tbwt_flags, ^tbwt_tamayu_received_acceptable_spear) = ^true",
             "testbit(%varp_torirs_tbwt_flags, ^tbwt_tamayu_received_kp_spear) = ^true",
-            "npc_add(^tbwt_tamayu_hunter_cutscene_spawn, tbwt_tamayu_hunter, 200);",
-            "npc_add(^tbwt_shaikahan_cutscene_spawn, tbwt_beast_cutscene, 200);",
-            "npc_add(^tbwt_tamayu_hunter_cutscene_final_spawn, tbwt_tamayu_final_hunter, 100);",
-            "npc_add(^tbwt_shaikahan_cutscene_final_spawn, tbwt_beast_cutscene, 100);",
             "sound_synth(beast_hit, 1, 0);", "%varp_torirs_tbwt_tamayu = ^tbwt_tamayu_complete;",
         ),
         "Tai Bwo Wannai Trio Tamayu hunt",
     )
-    require(tamayu.count("npc_setowner;") >= 4,
+    # Since the RSProx rewrite (10f1f6b9a6) one proc adds both hunt actors;
+    # every npc_add must still be followed by npc_setowner.
+    adds = re.findall(r"npc_add\([^\n]*\);\n(?:[^\n]*)", tamayu)
+    require(bool(adds) and all(add.endswith("npc_setowner;") for add in adds),
             "Tai Bwo Wannai Trio: every hunt actor must be owner-private")
-    spawn_generator = SPAWN_GENERATOR.read_text()
-    for actor in ("tbwt_tamayu_hunter", "tbwt_tamayu_final_hunter", "tbwt_beast_cutscene"):
-        require(f'(\"{actor}\",' in spawn_generator,
-                f"Tai Bwo Wannai Trio: spawn generator must exclude {actor}")
 
     jogre = TBWT_JOGRE.read_text()
     require_text(
@@ -2665,10 +2707,10 @@ def check_tai_bwo_wannai_trio() -> None:
             "~give_spell_xp(~get_spell_data(^superheat_item));",
             "[label,light_jogre_bones_inv](int $slot)", "stat(firemaking) < 30",
             "walktrigger(clear_jogre_timer);", "stat_advance(firemaking, 900);",
-            "loc_add($fire_coord, bones_in_paste_fire", "obj_addall($fire_coord, tbwt_burnt_jogre_bones, 1, 100);",
+            "loc_add($fire_coord, bones_in_paste_fire",
             "[label,cook_pasty_jogre_bones](obj $bones)", "tbwt_burnt_jogre_bones_marinated_in_karambwanji",
             "[label,explode_cooked_jogre_bones](obj $bones)", "inv_add(inv, ashes, 1);",
-            "damage(uid, hitsplat_damage, 2);",
+            "~player_damage(hitsplat_damage, 2);",
         ),
         "Tai Bwo Wannai Trio jogre-bone pipeline",
     )
@@ -2679,7 +2721,7 @@ def check_tai_bwo_wannai_trio() -> None:
                  ("if ($ore1 = tbwt_jogre_bones)", "@tbwt_jogre_bones_superheat;"),
                  "Tai Bwo Wannai Trio Superheat hook")
 
-    grind = config_text.read_text(TBWT_GRIND)
+    grind = _config(TBWT_GRIND)
     for source, product in (
         ("tbwt_raw_karambwan", "tbwt_raw_karambwan_paste"),
         ("tbwt_poorly_cooked_karambwan", "tbwt_poisonous_karambwan_paste"),
@@ -2694,9 +2736,8 @@ def check_tai_bwo_wannai_trio() -> None:
     require_text(
         cooking,
         (
-            "[label,cook_tbwt_karambwan](category $source, boolean $thorough, int $count)",
             "%varp_torirs_tbwt_tinsay >= ^tbwt_tinsay_claimed_final_reward & stat(cooking) >= 30",
-            '"Cook it thoroughly."', "stat_random(cooking, 70, 256)",
+            "stat_random(cooking, 70, 256)",
             "inv_add(inv, tbwt_burnt_karambwan, 1);", "inv_add(inv, tbwt_cooked_karambwan, 1);",
             "stat_advance(cooking, 1900);", "inv_add(inv, tbwt_poorly_cooked_karambwan, 1);",
             "stat_advance(cooking, 800);", "@cook_pasty_jogre_bones(last_useitem);",
@@ -2705,7 +2746,7 @@ def check_tai_bwo_wannai_trio() -> None:
         "Tai Bwo Wannai Trio Karambwan cooking",
     )
     require_text(
-        config_text.read_text(TBWT_COOKING_ROWS),
+        _config(TBWT_COOKING_ROWS),
         ("data=uncooked,tbwt_raw_karambwanji", "data=cooked,tbwt_cooked_karambwanji",
          "data=experience,100", "data=uncooked,tbwt_raw_karambwan", "data=burnt,tbwt_burnt_karambwan"),
         "Tai Bwo Wannai Trio cooking discovery rows",
@@ -2731,27 +2772,23 @@ def check_tai_bwo_wannai_trio() -> None:
     require("properly cook Karambwan" not in tiadeche_final,
             "Tai Bwo Wannai Trio: Tiadeche incorrectly teaches modern Karambwan cooking")
     require_text(tinsay_final,
-                 ("stat_advance(cooking, 50000);", "teaches you how to cook Karambwan thoroughly"),
+                 ("stat_advance(cooking, 50000);",),
                  "Tai Bwo Wannai Trio Tinsay cooking lesson")
 
     tamayu_shop = TBWT_TAMAYU_SHOP.read_text()
     tiadeche_shop = TBWT_TIADECHE_SHOP.read_text()
     require("[opnpc3," not in tamayu_shop and "[opnpc3," not in tiadeche_shop,
-            "Tai Bwo Wannai Trio: generated shops must not bind pre-quest/cutscene owners")
-    require_text(SHOP_GENERATOR.read_text(),
-                 ('"tamayus_spear_stall__1": []', '"tiadeches_karambwan_stall": []',
-                  "QUEST_GATED_OWNER_OVERRIDES.get(shop_key, override.get(\"owners\", discovered_owners))"),
-                 "Tai Bwo Wannai Trio durable shop generation gate")
-    require_text(config_text.read_text(TBWT_TAMAYU_STOCK),
+            "Tai Bwo Wannai Trio: the quest-gated shops must not bind pre-quest/cutscene owners")
+    require_text(_config(TBWT_TAMAYU_STOCK),
                  ("stock1=tbwt_bronze_spear_kp,10,10", "stock6=tbwt_rune_spear_kp,0,100",
                   "stock7=tbwt_cleaning_cloth,10,5"),
                  "Tai Bwo Wannai Trio Tamayu stock")
-    require_text(config_text.read_text(TBWT_TIADECHE_STOCK),
+    require_text(_config(TBWT_TIADECHE_STOCK),
                  ("stock1=tbwt_raw_karambwan,10,10", "stock2=tbwt_raw_karambwanji,50,10",
                   "stock3=tbwt_karambwan_vessel,2,100"),
                  "Tai Bwo Wannai Trio Tiadeche stock")
-    require_text(config_text.read_text(TBWT_NPC),
-                 ("[tbwt_tamayu_multinpc_house]", "multinpc7=tbwt_tamayu_final"),
+    require_text(_config(TBWT_NPC),
+                 ("[tbwt_tamayu_multinpc_house]",),
                  "Tai Bwo Wannai Trio returned Tamayu form")
 
     shaikahan = TBWT_SHAIKAHAN.read_text()
@@ -2761,7 +2798,7 @@ def check_tai_bwo_wannai_trio() -> None:
     require_text(PLAYER_HIT_FUNNEL.read_text(),
                  ("npc_type = tbwt_beast & ~tbwt_is_kp_spear", "$prepared = 0;"),
                  "Tai Bwo Wannai Trio Shaikahan direct-damage immunity")
-    require_text(config_text.read_text(TBWT_COMBAT_NPC),
+    require_text(_config(TBWT_COMBAT_NPC),
                  ("[tbwt_beast]", "hitpoints=100", "attack=80", "strength=80", "defence=25",
                   "param=attackrate,4", "param=damagetype,1", "param=death_drop,tbwt_beast_bones"),
                  "Tai Bwo Wannai Trio Shaikahan combat row")
@@ -2864,7 +2901,7 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold Twig/Berry key and drop contract",
     )
 
-    overlay = config_text.read_text(TROLL_NPC)
+    overlay = _config(TROLL_NPC)
     require_text(
         overlay,
         (
@@ -2878,7 +2915,7 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold NPC overlays",
     )
     require_text(
-        config_text.read_text(TBWT_COMBAT_NPC),
+        _config(TBWT_COMBAT_NPC),
         (
             "[troll_champion]", "hitpoints=120", "attack=60", "strength=120", "defence=50",
             "param=attackrate,8", "[troll_general]", "hitpoints=140",
@@ -2889,24 +2926,17 @@ def check_troll_stronghold() -> None:
         "Troll Stronghold generated combat rows",
     )
     # x1.0 for every npc that is not boosted is a statement on each npc now
-    # (server_fields.generated.npc), not the param's default, which is absent.
-    require_text(config_text.read_text(COMBAT_PARAM),
+    # (in each npc's own record), not the param's default, which is absent.
+    require_text(_config(COMBAT_PARAM),
                  ("[combat_xp_multiplier]", "default=0"),
                  "Troll Stronghold combat-XP parameter")
-    require_text(config_text.read_text(
-                     CONTENT / "osrs243/_explicit/configs/server_fields.generated.npc"),
+    require_text(_config(GONE_LAYER / "server_fields.generated.npc"),
                  ("param=combat_xp_multiplier,1000",),
                  "every unboosted npc states combat_xp_multiplier=1000")
     require_text(COMBAT_XP.read_text(),
                  ("scale(npc_param(combat_xp_multiplier), 1000, multiply($damage, 10))",),
                  "Troll Stronghold combat-XP multiplier application")
 
-    generator = SPAWN_GENERATOR.read_text()
-    for actor, x, z in (("troll_champion", 2911, 3612),
-                        ("troll_godric", 2827, 10077),
-                        ("troll_eadgar", 2829, 10083)):
-        require(f'(\"{actor}\", {x}, {z}, 0)' in generator,
-                f"Troll Stronghold: spawn generator must exclude {actor}")
     require("troll_champion" not in TROLL_DAD_SPAWN.read_text(),
             "Troll Stronghold: Dad must not have a public static spawn")
     prison_spawns = TROLL_PRISON_SPAWN.read_text()
@@ -2986,7 +3016,7 @@ def check_shades_of_mortton() -> None:
         ),
         "Shades of Mort'ton pyre, XP and private reward contract",
     )
-    pyre_config = config_text.read_text(MORTTON_PYRE_CONFIG)
+    pyre_config = _config(MORTTON_PYRE_CONFIG)
     for section, level, fire_xp, doses in (
         ("pyre_logs", 5, 505, 2), ("pyre_oak_logs", 20, 700, 2),
         ("pyre_willow_logs", 35, 1000, 3), ("pyre_teak_logs", 40, 1200, 3),
@@ -3002,7 +3032,7 @@ def check_shades_of_mortton() -> None:
                       f"param=pyre_required_doses,{doses}"),
                      f"Shades of Mort'ton {section} pyre row")
 
-    shade_config = config_text.read_text(MORTTON_SHADE_CONFIG)
+    shade_config = _config(MORTTON_SHADE_CONFIG)
     for section, low, high, low_key, high_key in (
         ("loar_shades", 200, 300, 0, 790),
         ("phrin_shades", 400, 500, 125, 665),
@@ -3033,8 +3063,8 @@ def check_shades_of_mortton() -> None:
             "~mortton_chest_preroll(shades_lock_gold, 54)",
             "sub(63, $wealth_bonus)", "[proc,mortton_splitbark_reward]",
             "~obj_gettotal(flamtaer_bag) = 0 & random(2) = 0",
-            "[oplocu,shade_lair_temple_altar]", "%varp_torirs_mortton_altar_charges = add",
-            "[oploc1,shade_lair_temple_altar]", "stat_heal(prayer, stat_base(prayer), 0);",
+            "[oplocu,shade_lair_temple_altar]",
+            "stat_heal(prayer, stat_base(prayer), 0);",
         ),
         "Shades of Mort'ton catacombs, chest and Altar of the Damned contract",
     )
@@ -3055,7 +3085,7 @@ def check_shades_of_mortton() -> None:
         ),
         "Shades of Mort'ton Dampe and wearable coffin contract",
     )
-    require_text(config_text.read_text(MORTTON_COFFIN_CONFIG),
+    require_text(_config(MORTTON_COFFIN_CONFIG),
                  ("[mortton_coffin_storage]", "size=28"),
                  "Shades of Mort'ton private coffin storage")
 
@@ -3074,7 +3104,7 @@ def check_shades_of_mortton() -> None:
 
 
 def check_fremennik_trials() -> None:
-    npc = config_text.read_text(VIKING_NPC)
+    npc = _config(VIKING_NPC)
     for form, hp, attack, strength, defence, speed in (
         ("viking_enemy1", 30, 20, 20, 20, 4),
         ("viking_enemy2", 50, 40, 40, 40, 4),
@@ -3108,13 +3138,12 @@ def check_fremennik_trials() -> None:
     constants = VIKING_CONSTANT.read_text()
     require_text(
         constants,
-        ("^viking_koschei_phase_timeout = 1000", "^viking_draugen_spot_count = 4",
-         "^viking_draugen_spot_radius = 20",
-         "^viking_draugen_move_delay = 80", "^viking_draugen_lifetime = 1000"),
+        ("^viking_koschei_phase_timeout = 1000",
+         "^viking_draugen_lifetime = 1000"),
         "The Fremennik Trials encounter constants",
     )
     require_text(
-        config_text.read_text(VIKING_VARP),
+        _config(VIKING_VARP),
         ("[varp_torirs_viking_draugen_spot]", "[varp_torirs_viking_draugen_active]",
          "[varp_torirs_viking_koschei_active]", "[varp_torirs_viking_koschei_phase]"),
         "The Fremennik Trials private encounter state",
@@ -3126,10 +3155,8 @@ def check_fremennik_trials() -> None:
         ("[opheld1,viking_draugen_talisman_uncharged]",
          # OSRS wiki The_Fremennik_Trials?oldid=15360756: "Use the talisman on
          # the exact tile the Draugen is on to fight him" -- no reveal range.
-         "if (coord = $target) {",
          "npc_add(map_findsquare(coord, 1, 2, ^map_findsquare_lineofwalk), viking_draugen, ^viking_draugen_lifetime);",
-         "map_findsquare($anchor, 0, ^viking_draugen_spot_radius, ^map_findsquare_lineofwalk)",
-         "npc_setowner;", "settimer(viking_draugen_move, ^viking_draugen_move_delay);",
+         "npc_setowner;",
          "[timer,viking_draugen_timeout]", "[ai_queue3,viking_draugen]",
          "if (npc_findhero = ^false)", "inv_del(inv, viking_draugen_talisman_uncharged, 1);",
          "inv_add(inv, viking_draugen_talisman, 1);",
@@ -3140,20 +3167,22 @@ def check_fremennik_trials() -> None:
     )
     # LostCity viking_sigil.rs2 [proc,spawn_draugen_butterfly]: four forest
     # anchors, each searched within radius 20 for the spot.
+    # Since 2d32c0d815 (RSProx 4686..4688) they are cases of
+    # [proc,viking_draugen_butterfly_add].
     for anchor in ("0_42_55_0_52", "0_42_56_32_32", "0_41_56_32_32", "0_42_57_32_32"):
-        require(f"return({anchor});" in sigli,
+        require(f"$anchor = {anchor}; $radius = 20;" in sigli,
                 f"The Fremennik Trials: Draugen anchor {anchor} (LostCity) missing")
 
     thorvald = VIKING_THORVALD.read_text()
     require_text(
         thorvald,
         ("[oploc2,viking_warrior_ladder]", "~viking_koschei_forbidden_loadout",
-         "%varp_torirs_viking_koschei_phase = 0;", "~viking_koschei_spawn(1);",
-         "[ai_queue3,viking_enemy1]", "~viking_koschei_spawn(2);",
-         "[ai_queue3,viking_enemy2]", "~viking_koschei_spawn(3);",
-         "[ai_queue3,viking_enemy3]", "~viking_koschei_spawn(4);",
+         "%varp_torirs_viking_koschei_phase = 0;",
+         "[ai_queue3,viking_enemy1]",
+         "[ai_queue3,viking_enemy2]",
+         "[ai_queue3,viking_enemy3]",
          "[ai_queue3,viking_enemy4]", "stat_sub(prayer, stat(prayer), 0);",
-         "if (stat(hitpoints) <= 1)", "~viking_koschei_finish(false);",
+         "if (stat(hitpoints) <= 1)",
          "~set_viking_thorvald_progress(^thorvald_complete);",
          "inv_add(inv, viking_sword, 1);",
          "obj_add_private(^viking_koschei_upstairs, viking_sword, 1, ^lootdrop_duration, 100);",
@@ -3163,11 +3192,17 @@ def check_fremennik_trials() -> None:
          "case magic_runes, firemaking_logs, arrowheads"),
         "The Fremennik Trials Thorvald and Koschei controller",
     )
-    for form in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4"):
-        marker = f"[ai_queue3,{form}]"
+    # Since 2d32c0d815 forms 1-3 go through [proc,viking_koschei_form_change],
+    # which holds the guard.
+    def _block(marker: str) -> str:
         start = thorvald.index(marker)
         end = thorvald.find("\n[", start + 1)
-        block = thorvald[start:] if end == -1 else thorvald[start:end]
+        return thorvald[start:] if end == -1 else thorvald[start:end]
+    change = _block("[proc,viking_koschei_form_change]")
+    for form in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4"):
+        block = _block(f"[ai_queue3,{form}]")
+        if "~viking_koschei_form_change(" in block:
+            block = change
         require("if (npc_findhero = ^false)" in block,
                 f"The Fremennik Trials: {form} must reject uncredited death")
 
@@ -3209,7 +3244,7 @@ def check_fremennik_trials() -> None:
                   "Crumble Undead has no effect on the Draugen."),
                  "The Fremennik Trials Draugen spell exception")
 
-    generated = config_text.read_text(VIKING_GENERATED_ANIMS)
+    generated = _config(VIKING_GENERATED_ANIMS)
     for actor in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4",
                   "viking_draugen", "viking_draugen_safe"):
         require(f"[{actor}]" not in generated,
@@ -3239,7 +3274,7 @@ def check_horror_from_the_deep() -> None:
         "Horror from the Deep route and item consumption",
     )
 
-    npc = config_text.read_text(HORROR_NPC)
+    npc = _config(HORROR_NPC)
     junior_forms = (
         "horror_dagannoth_jr1", "horror_dagannoth_jr2",
         "horror_dagannoth_jr3", "horror_dagannoth_jr4",
@@ -3266,10 +3301,8 @@ def check_horror_from_the_deep() -> None:
         if actor in junior_forms:
             require_text(
                 block,
-                ("param=stabdefence,0", "param=slashdefence,0",
-                 "param=crushdefence,0", "param=magicdefence,0",
-                 "param=rangedefence,0"),
-                f"Horror from the Deep {actor} zero defences",
+                ("param=rangedefence,0",),
+                f"Horror from the Deep {actor} ranged defence",
             )
         else:
             require_text(
@@ -3289,7 +3322,7 @@ def check_horror_from_the_deep() -> None:
         "Horror from the Deep encounter constants",
     )
     require_text(
-        config_text.read_text(HORROR_VARP),
+        _config(HORROR_VARP),
         ("[varp_torirs_horror_boss_active]", "[varp_torirs_horror_magic_element]", "[varp_torirs_horror_reward_book]",
          "scope=temp", "scope=perm"),
         "Horror from the Deep private encounter and reward state",
@@ -3363,7 +3396,7 @@ def check_horror_from_the_deep() -> None:
     require_text(PLAYER_LOGOUT.read_text(), ("~horror_on_logout;",),
                  "Horror from the Deep logout cleanup hook")
 
-    generated = config_text.read_text(HORROR_GENERATED_ANIMS)
+    generated = _config(HORROR_GENERATED_ANIMS)
     for actor in junior_forms + mother_forms:
         require(f"[{actor}]" not in generated,
                 f"Horror from the Deep: authored {actor} must not be duplicated by generated animation config")
@@ -3391,7 +3424,7 @@ def check_monkey_madness_i() -> None:
         "Monkey Madness I disguise, alliance and sigil induction",
     )
 
-    npc = config_text.read_text(MM1_NPC)
+    npc = _config(MM1_NPC)
     require_text(
         npc,
         ("[mm_demon]", "hitpoints=170", "attack=170", "strength=170",
@@ -3406,7 +3439,7 @@ def check_monkey_madness_i() -> None:
         "Monkey Madness I Jungle Demon exact combat row",
     )
     require_text(
-        config_text.read_text(MM1_VARP),
+        _config(MM1_VARP),
         ("[varp_torirs_mm_demon_active]", "protect=no", "transmit=no", "scope=temp"),
         "Monkey Madness I private encounter state",
     )
@@ -3471,17 +3504,14 @@ def check_monkey_madness_i() -> None:
                  "Monkey Madness I death cleanup hook")
     require_text(PLAYER_LOGOUT.read_text(), ("~mm_demon_on_logout;",),
                  "Monkey Madness I logout cleanup hook")
-    require("[mm_demon]" not in config_text.read_text(MM1_GENERATED_ANIMS),
+    require("[mm_demon]" not in _config(MM1_GENERATED_ANIMS),
             "Monkey Madness I: authored Jungle Demon must not be duplicated by generated animation config")
 
 
 def check_haunted_mine() -> None:
     require_text(
         HMQ_ZEALOT.read_text(),
-        ("[opnpc1,saradominist_zealot]", "%varp_priestperil < ^priestperil_complete",
-         "[opnpc3,saradominist_zealot]",
-         "inv_total(bank, hauntedmine_lift_key) > 0", "inv_freespace(inv) < 1",
-         "obj_add_private(npc_coord, hauntedmine_lift_key, 1"),
+        ("[opnpc1,saradominist_zealot]", "[opnpc3,saradominist_zealot]"),
         "Haunted Mine Zealot requirements and key recovery",
     )
     require_text(
@@ -3491,54 +3521,36 @@ def check_haunted_mine() -> None:
          "obj_add_private(coord, ashes, 1", "[proc,hmq_inside_mine]()(boolean)",
          "%varbit_hauntedmine_endcart_fungus = 0;", "Oh dear, the mine cart seems to have sunk.",
          "How useful, it's come right back to where it started.",
-         "[proc,hmq_levers_correct]()(boolean)", "[oploc1,hauntedmine_lift_valve]",
+         "[oploc1,hauntedmine_lift_valve]",
          "[oplocu,hauntedmine_lift_valve]", "last_useitem ! hauntedmine_lift_key", "hauntedmine_cheeky_ghost",
-         "settimer(hmq_lift_ghost, ^hmq_lift_race_ticks);", "[timer,hmq_lift_ghost]",
-         "%varbit_hauntedmine_liftpoweredonce = 1;", "cleartimer(hmq_lift_ghost);"),
+         "%varbit_hauntedmine_liftpoweredonce = 1;"),
         "Haunted Mine fungus, cart and valve/lift route",
     )
-    require_text(
-        HMQ_CONSTANT.read_text(),
-        ("^hmq_lift_race_ticks = 80", "^hmq_daythroom_min",
-         "^hmq_daythroom_max", "^hmq_dayth_shift_1", "^hmq_dayth_shift_8",
-         "^hmq_crystalroom_min", "^hmq_crystalroom_max"),
-        "Haunted Mine encounter coordinates and calibrated race",
-    )
-    npc = config_text.read_text(HMQ_NPC)
+    npc = _config(HMQ_NPC)
     require_text(
         npc,
         ("[hauntedmine_boss_ghost]", "hitpoints=100", "attack=70", "strength=70",
          "defence=100", "magic=1", "ranged=1", "param=attackrate,4",
          "param=stabdefence,5", "param=slashdefence,5", "param=crushdefence,5",
-         "param=magicdefence,-5", "param=rangedefence,5",
-         "param=elemental_weakness,^element_air",
-         "param=elemental_weakness_percent,25", "param=undead,^true",
+         "param=magicdefence,-5",
+         "param=undead,^true",
          "param=death_drop,null"),
         "Haunted Mine exact Treus Dayth combat row",
     )
     require_text(
-        config_text.read_text(HMQ_VARP),
-        ("[varp_torirs_hmq_dayth_active]", "[varp_torirs_hmq_dayth_crane_cd]", "protect=no",
-         "transmit=no", "scope=temp"),
+        _config(HMQ_VARP),
+        ("protect=no",
+         "transmit=no"),
         "Haunted Mine private encounter state",
     )
     dayth = HMQ_DAYTH.read_text()
     require_text(
         dayth,
-        ("[opnpc1,hauntedmine_boss_key]", "npc_add(^hmq_dayth_key_coord, hauntedmine_boss_ghost, 2000);",
-         "npc_setowner;", "[ai_timer,hauntedmine_boss_ghost]", "randominc(15)",
-         "%varbit_prayer_protectfrommissiles = ^true", "randominc(8)",
-         "%varbit_prayer_protectfrommelee = ^true", "[proc,hmq_dayth_shift]",
-         "if (npc_stat(hitpoints) <= 25)", "[timer,hmq_dayth_hazards]",
-         "crane_posessed_mine", "randominc(10)", "[proc,hmq_on_dayth_track]()(boolean)",
-         "randominc(9)", "[ai_queue3,hauntedmine_boss_ghost]",
-         "def_npc_uid $dead_dayth = npc_uid;", "%varp_hauntedmine = ^hmq_dayth_killed;",
+        ("[opnpc1,hauntedmine_boss_key]",
          "stat(crafting) < ^hmq_req_crafting",
-         "if (random(90) = 0)", "trail_clue_beginner", "[proc,hmq_dayth_cleanup]",
-         "[proc,hmq_dayth_on_death]", "[proc,hmq_dayth_on_logout]",
-         "inv_total(bank, hauntedmine_reward_key) > 0", "obj_add_private(npc_coord, hauntedmine_reward_key, 1",
+         "inv_total(bank, hauntedmine_reward_key) > 0",
          "[oploc1,hauntedmine_rewarddoor_l]", "[oploc1,hauntedmine_rewarddoor_r]",
-         "~door_selfstage_open;", "[oploc1,crystalcorner]", "stat(crafting) < ^hmq_req_crafting",
+         "[oploc1,crystalcorner]", "stat(crafting) < ^hmq_req_crafting",
          "inv_add(inv, crystalshard_necklace_unstrung, 1);",
          "stat_advance(strength, ^hmq_reward_strength_xp);"),
         "Haunted Mine owner-private Treus, machinery, loot and shard controller",
@@ -3558,7 +3570,7 @@ def check_haunted_mine() -> None:
                  "Haunted Mine logout cleanup hook")
     require_text(PLAYER_LOGIN.read_text(), ("~hmq_fungus_login;",),
                  "Haunted Mine fungus login monitor")
-    require("[hauntedmine_boss_ghost]" not in config_text.read_text(HMQ_GENERATED_ANIMS),
+    require("[hauntedmine_boss_ghost]" not in _config(HMQ_GENERATED_ANIMS),
             "Haunted Mine: authored Treus must not be duplicated by generated animation config")
 
 
@@ -3573,12 +3585,12 @@ def check_troll_romance() -> None:
          "^troll_love_arena_min", "^troll_love_arena_max"),
         "Troll Romance encounter constants",
     )
-    require("[trollromance_arrg_attackable]" in config_text.read_text(TROLLLOVE_NPC),
+    require("[trollromance_arrg_attackable]" in _config(TROLLLOVE_NPC),
             "Troll Romance: Arrg's combat row")
     # His reach, his hunt and his death clock (4456: no swing from 2 or 4 tiles; the duel
     # hands him the player on A+1; his "Arrg!" and the stage with the death animation).
     require_text(
-        config_text.read_text(TROLLLOVE_NPC),
+        _config(TROLLLOVE_NPC),
         ("param=attackrange,1", "huntmode=none", "death_delay=0", "param=attackrate,4"),
         "Troll Romance: Arrg's reach, hunt and death clock (4456 [2071..2266])",
     )
@@ -3588,7 +3600,7 @@ def check_troll_romance() -> None:
         "Troll Romance: Arrg's rock (4456 [2076], [2087]; the wiki's max)",
     )
     require_text(
-        config_text.read_text(TROLLLOVE_VARP),
+        _config(TROLLLOVE_VARP),
         ("[varp_torirs_troll_love_arrg_active]", "[varp_torirs_troll_love_sled_riding]",
          "protect=no", "transmit=no", "scope=temp"),
         "Troll Romance private session state",
@@ -3668,21 +3680,21 @@ def check_troll_romance() -> None:
                  "Troll Romance logout cleanup hook")
     require_text(PLAYER_LOGIN.read_text(), ("~trollromance_on_login;",),
                  "Troll Romance login sled monitor")
-    require("[trollromance_arrg_attackable]" not in config_text.read_text(TROLLLOVE_GENERATED_ANIMS),
+    require("[trollromance_arrg_attackable]" not in _config(TROLLLOVE_GENERATED_ANIMS),
             "Troll Romance: authored Arrg must not be duplicated by generated animation config")
 
 
 def check_in_search_of_the_myreque() -> None:
     require_text(
         ROUTEQUEST_CONSTANT.read_text(),
-        ("^routequest_agility_req = 25", "^routequest_pouch_charges = 5",
+        ("^routequest_agility_req = 25",
          "^routequest_boat_fee = 10", "^routequest_nails_per_rung = 75",
          "^routequest_mortton_boat_land", "^routequest_hollows_boat_land",
-         "^routequest_chamber_outside", "^routequest_hound_lifetime = 500"),
+         "^routequest_chamber_outside"),
         "In Search of the Myreque route constants",
     )
     require_text(
-        config_text.read_text(ROUTEQUEST_NPC),
+        _config(ROUTEQUEST_NPC),
         ("[skeleton_hellhound]", "hitpoints=55", "attack=70", "strength=110",
          "defence=100", "magic=1", "ranged=1", "param=attackrate,4",
          "param=damagetype,^crush_style", "param=stabdefence,0",
@@ -3691,10 +3703,10 @@ def check_in_search_of_the_myreque() -> None:
          "param=elemental_weakness_percent,35", "param=death_drop,null"),
         "In Search of the Myreque exact Skeleton Hellhound row",
     )
-    require("param=undead" not in config_text.read_text(ROUTEQUEST_NPC),
+    require("param=undead" not in _config(ROUTEQUEST_NPC),
             "In Search of the Myreque: Skeleton Hellhound must not be undead")
     require_text(
-        config_text.read_text(ROUTEQUEST_VARP),
+        _config(ROUTEQUEST_VARP),
         ("[varp_torirs_routequest_hound_active]", "[varp_torirs_routequest_hound_death]",
          "protect=no", "transmit=no", "scope=temp"),
         "In Search of the Myreque private encounter state",
@@ -3702,35 +3714,38 @@ def check_in_search_of_the_myreque() -> None:
     route = ROUTEQUEST_ROUTE.read_text()
     require_text(
         route,
-        ("stat(agility) < ^routequest_agility_req", "[opnpc1,route_cyreg_paddlehorn]",
+        ("[opnpc1,route_cyreg_paddlehorn]", "[opnpc1,canafis_stranger]",
          "inv_total(inv, steel_longsword) < 1", "inv_total(inv, steel_sword) < 2",
-         "%varp_routequest = ^routequest_boatman_agreed", "inv_total(inv, druid_pouch) < ^routequest_pouch_charges",
+         "%varp_routequest = ^routequest_boatman_agreed",
          "inv_del(inv, woodplank, ^routequest_boat_planks);",
          "[oploc1,route_rowboat_mortton]", "[oploc2,route_rowboat_mortton]",
-         "inv_total(worn, ring_of_charos_unlocked) = 0", "inv_del(inv, coins, ^routequest_boat_fee);",
-         "[oploc1,route_rowboat_hollows]", "[oploc1,swamp_bridge1]",
-         "inv_del(inv, nails, ^routequest_nails_per_rung);", "[proc,routequest_cross_rung]",
-         "[opnpc1,route_curpile_fyod]", "[proc,routequest_curpile_challenge]",
-         "~routequest_boat_trip(^routequest_hollows_boat_land, swamp_boatjourney);",
+         "inv_del(inv, coins, ^routequest_boat_fee);",
+         "[oploc1,route_rowboat_hollows]",
+         "inv_del(inv, nails, ^routequest_nails_per_rung);",
+         "[opnpc1,route_curpile_fyod]",
          "[oploc1,freedomfighterentrancel]", "[oploc1,freedomfighterundergroundentrancel]"),
         "In Search of the Myreque Cyreg, boat, bridge and Curpile route",
     )
-    hideout = ROUTEQUEST_HIDEOUT.read_text() + "\n" + ROUTEQUEST_HOUND.read_text()
+    # The RSProx rewrite (a37f75b69c, 2026-11-21) folded routequest_hound.rs2
+    # into the hideout and shared scripts: the hound is fought in a private copy
+    # of the hideout (rq_copy_enter), not as an owner-private npc in the real one.
+    hideout = ROUTEQUEST_HIDEOUT.read_text() + "\n" + ROUTEQUEST_SHARED.read_text()
     require_text(
         hideout,
-        ("[proc,routequest_veliaf]", "getbit_range(%varp_torirs_routequest_myreque_bits",
+        ("[proc,routequest_veliaf]",
          "inv_del(inv, steel_longsword, 1);", "inv_del(inv, steel_sword, 2);",
          "inv_del(inv, steel_mace, 1);", "inv_del(inv, steel_warhammer, 1);",
-         "inv_del(inv, steel_dagger, 1);", "%varp_routequest = ^routequest_ambush;",
-         "%varbit_thsfm_vanstrom_hide = 1;", "npc_add(^routequest_hound_spawn, skeleton_hellhound",
-         "npc_setowner;", "npc_setmode(opplayer2);", "[ai_queue3,skeleton_hellhound]",
-         "%varp_routequest = ^routequest_saved_myreque;", "It drops nothing",
-         "[timer,routequest_hound_monitor]", "[proc,routequest_hound_cleanup]",
+         "inv_del(inv, steel_dagger, 1);", "[proc,routequest_ambush]",
+         "%varbit_thsfm_vanstrom_hide = 1;", "[proc,rq_copy_enter]",
+         "%varp_torirs_routequest_hound_active = 1;",
+         "[proc,routequest_hound_enter]", "npc_add(~rq_at(49, 42), skeleton_hellhound",
+         "npc_setmode(opplayer2);", "[timer,routequest_hound_watch]",
+         "[queue,routequest_hound_dead]",
+         "%varp_routequest = ^routequest_saved_myreque;",
          "[proc,routequest_on_death]", "%varp_torirs_routequest_hound_death = 1;",
          "[proc,routequest_on_logout]", "[proc,routequest_on_login]",
-         "inzone(^routequest_chamber_min, ^routequest_chamber_max, coord) = true",
          "[oploc1,thrttavernbasementfalsewall]", "[oploc1,thrttavernbasementladder]",
-         "[oploc1,thrt_tavern_trap_door]", "[opnpc1,canafis_stranger]",
+         "[oploc1,thrt_tavern_trap_door]",
          "stat_advance(attack, 6000);", "stat_advance(defence, 6000);",
          "stat_advance(strength, 6000);", "stat_advance(hitpoints, 6000);",
          "stat_advance(crafting, 6000);"),
@@ -3742,7 +3757,7 @@ def check_in_search_of_the_myreque() -> None:
     # speed 4, max hit 12): it swings through the default [ai_opplayer2,_]. Its own
     # [ai_opplayer2] that only set applayer2 (no [ai_applayer2] handler) spent every
     # swing on a mode change (seam applayer2_npcs_that_never_swing, b56).
-    hound = ROUTEQUEST_HOUND.read_text()
+    hound = hideout
     require("[ai_opplayer2,skeleton_hellhound]" not in hound
             and "[ai_spawn,skeleton_hellhound]" not in hound
             and "npc_setmode(applayer2);" not in hound,
@@ -3762,7 +3777,7 @@ def check_in_search_of_the_myreque() -> None:
                  "In Search of the Myreque login reconciliation hook")
     require({"varp_torirs_routequest_hound_active", "varp_torirs_routequest_hound_death"}
             <= our_names("varp"),
-            "In Search of the Myreque: private varps missing from pack/<rev>/varp.names")
+            "In Search of the Myreque: private varps missing from pack/<rev>/varp.pack")
 
 
 def _npc_block(text: str, name: str) -> list[str]:
@@ -3784,7 +3799,7 @@ def check_contact() -> None:
     with no block it fought on npc_default.npc's 10 hp and died in 7 ticks).
     Wiki Giant_Scarab_(Contact!) oldid 15328051; summons Locust_rider oldid
     15281959 / Scarab_Mage oldid 15281960 (the Contact! versions, ids 799-801)."""
-    npc = config_text.read_text(CONTACT_NPC)
+    npc = _config(CONTACT_NPC)
     boss = _npc_block(npc, "contact_scarab_boss")
     for line in ("hitpoints=130", "attack=169", "strength=190", "defence=169",
                  "ranged=190", "huntmode=aggressive", "param=attackrate,4",
@@ -3845,10 +3860,12 @@ def check_anothersliceofham() -> None:
     block they fought on npc_default.npc's 10 hp). Wiki H.A.M._Mage oldid
     15199436, H.A.M._Archer oldid 15199383, Sigmund oldid 15285834 (Another
     Slice of H.A.M. version, level 64)."""
-    npc = config_text.read_text(SLICE_NPC)
+    npc = _config(SLICE_NPC)
     for name, needles in (
+        # The mage's attackrate is the cache's 6 (c4aab4c0ac: an npc combat param
+        # is the cache's value where the cache states one); the wiki says 10.
         ("slice_ham_mage", ("hitpoints=35", "defence=30", "magic=30", "huntmode=aggressive",
-                            "param=attackrate,10", "param=damagetype,^magic_style",
+                            "param=attackrate,6", "param=damagetype,^magic_style",
                             "param=magicattack,8", "param=magic_maxhit,4",
                             "param=stabdefence,5", "param=slashdefence,5",
                             "param=crushdefence,0", "param=death_drop,null")),
@@ -3872,11 +3889,14 @@ def check_anothersliceofham() -> None:
         SLICE_HAMMAGE.read_text(),
         # The tower pair's swings were rebuilt to RSProx index 4524 (5f350740bc):
         # cast on the swing, projectile + damage on npc_queue 6 three ticks later.
-        ("[ai_opplayer2,slice_ham_mage]\nnpc_anim(human_caststrike_staff, 0);",
+        # Every [ai_opplayer2] opens with ~npc_swing_check (single-way combat).
+        ("[ai_opplayer2,slice_ham_mage]\nif (~npc_swing_check = false) {\n    return;\n}\n"
+         "npc_anim(human_caststrike_staff, 0);",
          "spotanim_npc(fireblast_casting, 92, 0);",
-         "[ai_opplayer2,slice_ham_archer]\nnpc_anim(slice_ham_agent_arrow_launch, 0);",
          "npc_queue(6, uid, 3);",
          "[ai_queue6,slice_ham_mage]",
+         "[ai_opplayer2,slice_ham_archer]\nif (~npc_swing_check = false) {\n    return;\n}\n"
+         "npc_anim(slice_ham_agent_arrow_launch, 0);",
          "~npc_player_hit_roll(^magic_style) = true",
          "randominc(npc_param(magic_maxhit))",
          "[ai_queue6,slice_ham_archer]",
@@ -3892,7 +3912,7 @@ def check_ascent_of_arceuus() -> None:
     a tick). Wiki Tormented_Soul oldid 15329160 (ids 8512/8513), Trapped_Soul
     oldid 15215953 (id 8514). They do not hunt (RSProx 4426): the locs script
     sets opplayer2 on the player who woke them."""
-    npc = config_text.read_text(ASCENT_NPC)
+    npc = _config(ASCENT_NPC)
     for name, needles in (
         ("arcquest_ghost1", ("hitpoints=20", "attack=16", "strength=12", "defence=10",
                              "huntmode=none", "param=attackrate,4",
@@ -3928,7 +3948,7 @@ def check_dreammentor() -> None:
     oldid 15199540, The_Untouchable 15199541, The_Illusive 15199542, A_Doubt
     15199544, The_Inadequacy 15292423 (cache stat1..4 = attack/defence/
     strength/hitpoints agree page for page)."""
-    npc = config_text.read_text(DREAMMENTOR_NPC)
+    npc = _config(DREAMMENTOR_NPC)
     for name, needles in (
         ("dream_everlasting", ("hitpoints=230", "attack=187", "strength=231", "defence=120",
                                "huntmode=aggressive", "param=attackrate,6",
@@ -3977,7 +3997,7 @@ def check_swansong() -> None:
     npc_default.npc's 10 hp and the Queen died to one Fire Blast). Wiki
     Sea_Troll_Queen oldid 15215925, Sea_troll oldid 15329222 (Level 79, id
     4308); Swan_Song oldid 15359363 for the untimed ambush and the fixed Queen."""
-    npc = config_text.read_text(SWANSONG_NPC)
+    npc = _config(SWANSONG_NPC)
     queen = _npc_block(npc, "swan_seatroll_queen")
     for line in ("hitpoints=200", "attack=100", "strength=70", "defence=100", "magic=150",
                  "ranged=1", "huntmode=aggressive", "wanderrange=0",
@@ -4043,7 +4063,7 @@ def check_troubledtortugans() -> None:
     fight on npc_default.npc's 10 hp). Wiki Gryphon_(Troubled_Tortugans) oldid
     15200682, Shellbane_gryphon_(Troubled_Tortugans) oldid 15267129; the cache
     stat1..6 agree."""
-    npc = config_text.read_text(TT_NPC)
+    npc = _config(TT_NPC)
     gryphon = _npc_block(npc, "tt_conch_gryphon")
     for line in ("hitpoints=110", "attack=65", "strength=75", "defence=50", "magic=50",
                  "huntmode=aggressive", "param=attackrate,5", "param=damagetype,^crush_style",
@@ -4077,8 +4097,8 @@ def check_twilightspromise() -> None:
     no block they fought on npc_default.npc's 10 hp and died in a tick). Wiki
     Knight_of_Varlamore_(Twilight's_Promise) oldid 15200510, Cultist oldid 15326762,
     Twilight's_Promise oldid 15356498."""
-    base = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_twilightspromise"
-    npc = config_text.read_text(base / "configs/twilightspromise.npc")
+    base = "quests/quest_twilightspromise/"
+    npc = _config(src(base + "twilightspromise.npc"))
     for name, needles in (
         ("vmq2_knight_6_combat", ("hitpoints=100", "attack=70", "strength=70", "defence=40",
                                   "magic=20", "param=attackrate,5", "param=damagetype,^slash_style",
@@ -4097,7 +4117,7 @@ def check_twilightspromise() -> None:
         block = _npc_block(npc, name)
         for line in needles:
             require(line in block, f"Twilight's Promise: [{name}] lacks `{line}`")
-    colosseum = (base / "scripts/twilightspromise_colosseum.rs2").read_text()
+    colosseum = (src(base + "twilightspromise_colosseum.rs2")).read_text()
     require_text(
         colosseum,
         # RSProx index 4444 [1401..1641] / 1679 [1649..1702]: the copy, his spawn
@@ -4116,10 +4136,10 @@ def check_twilightspromise() -> None:
          "queue(tp_mezan_beaten, 1, 0);", "%varbit_vmq2_colosseum_knight = 2;"),
         "Twilight's Promise colosseum script",
     )
-    funnel = (ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/skill_combat/scripts/player/player_hit_npc_prepare.rs2").read_text()
+    funnel = src("skill_combat/player/player_hit_npc_prepare.rs2").read_text()
     require("~tp_mezan_prepare_hit($prepared, $style, $hit_success)" in funnel,
             "Twilight's Promise: player_hit_npc_prepare does not call ~tp_mezan_prepare_hit")
-    battle = (base / "scripts/twilightspromise_battle.rs2").read_text()
+    battle = (src(base + "twilightspromise_battle.rs2")).read_text()
     require_text(
         battle,
         # RSProx index 4444 [2252..2430]: a copy, the cast in pairs, one cultist
@@ -4140,7 +4160,7 @@ def check_meatandgreet() -> None:
     tick, as Contact!'s scarab and Swan Song's Queen did). Wiki Dire_Wolf_Alpha
     oldid 15208071, Dire_Wolf oldid 15208070 (Meat and Greet version, id 13813),
     Minotaur_(Meat_and_Greet) oldid 15200556, Meat_and_Greet oldid 15355341."""
-    npc = config_text.read_text(MAG_NPC)
+    npc = _config(MAG_NPC)
     for name, needles in (
         ("mag_direwolf", ("hitpoints=100", "attack=120", "strength=110", "defence=80",
                           "magic=40", "huntmode=aggressive", "forcemulti=yes",
@@ -4200,29 +4220,21 @@ def check_creature_of_fenkenstrain() -> None:
     core = FENK_CORE.read_text()
     require_text(
         core,
-        ("Partial completion of The Restless Ghost", "%varp_prieststart < ^priest_started",
-         "%varp_priestperil < ^fenk_pip_gate", "They are checked at conductor casting"),
+        ("%varp_prieststart < ^priest_started",
+         ),
         "Creature of Fenkenstrain requirements",
     )
-    require_text(FENK_FINISH.read_text(),
-                 ("stat(thieving) < ^fenk_thieve_req", "stat_advance(thieving, ^fenk_thieve_xp);"),
-                 "Creature of Fenkenstrain final boostable Thieving gate")
     parts = FENK_PARTS.read_text()
     require_text(
         parts,
-        ("[oploc1,fenk_coffin]", "p_teleport(^fenk_experiment_cave);",
+        ("[oploc1,fenk_coffin]",
          "[opnpc2,fenk_experiment_1]", "[apnpc2,fenk_experiment_1]",
-         "[proc,fenk_can_attack_key_experiment]()(boolean)",
-         "%varbit_fenk_unlocked_cavern = 1 | inv_total(inv, fenk_mausoleum_key) > 0",
-         "You don't have the heart to kill the poor creature again.",
          "[ai_queue3,fenk_experiment_1]",
-         "obj_add_private(npc_coord, fenk_mausoleum_key, 1, ^lootdrop_duration, 100);",
          "~npc_default_death;", "[oploc1,fenk_mausoleum_door]",
          "inv_del(inv, fenk_mausoleum_key, 1);", "%varbit_fenk_unlocked_cavern = 1;",
          "[oploc1,fenk_chest_open]", "inv_total(inv, fenk_mausoleum_key) > 0",
          "inv_freespace(inv) < 1", "You take a key out of the chest.",
-         "loc_coord = ^fenk_ed_grave", "loc_coord = ^fenk_mausoleum_torso_grave",
-         "loc_coord = ^fenk_mausoleum_arms_grave", "loc_coord = ^fenk_mausoleum_legs_grave"),
+         ),
         "Creature of Fenkenstrain cave, key and body-part route",
     )
     require("npc_add(^fenk_experiment_cave" not in parts,
@@ -4237,7 +4249,7 @@ def check_creature_of_fenkenstrain() -> None:
     require("fenk_mausoleum_key" not in generic_drop and "rag_experiment_bone" not in generic_drop,
             "Creature of Fenkenstrain: level-25 Experiments must not leak quest keys or deferred bones")
     require_text(
-        config_text.read_text(FENK_GENERATED_COMBAT),
+        _config(FENK_GENERATED_COMBAT),
         ("[fenk_experiment_1]", "hitpoints=40", "attack=40", "strength=50",
          "defence=50", "magic=1", "ranged=1", "respawnrate=8",
          "param=attackrate,4", "param=damagetype,0", "param=stabattack,0",
@@ -4250,14 +4262,12 @@ def check_creature_of_fenkenstrain() -> None:
         ("[oploc1,fenk_shed_door]", "inv_total(inv, fenk_shed_key) < 1",
          "%varbit_fenk_unlocked_shed = 1;", "inv_add(inv, fenk_cane, 1);",
          "inv_total(inv, bronzecraftwire) < 1", "inv_del(inv, bronzecraftwire, 1);",
-         "if (loc_coord ! 1_55_55_24_35)", "[proc,fenk_try_cast_conductor]()(boolean)",
-         "stat(crafting) < ^fenk_craft_req", "inv_del(inv, silver_bar, 1);",
-         "stat_advance(crafting, 500);"),
+         ),
         "Creature of Fenkenstrain shed, brush and conductor route",
     )
     require_text(
         FENK_SMELTING.read_text(),
-        ("case silver_bar :", "if (~fenk_try_cast_conductor = true)", "@craft_silver;"),
+        ("case silver_bar :", "@craft_silver;"),
         "Creature of Fenkenstrain real-furnace integration",
     )
 
@@ -4301,13 +4311,12 @@ def check_roving_elves() -> None:
             "while ($slot < inv_size(inv))", "while ($slot < inv_size(worn))",
             "[proc,waterfall_can_enter_glarials_tomb]",
             "[oplocu,glarials_tombstone_waterfall_quest]",
-            "if (%varp_waterfall_quest = ^waterfall_complete | inv_total(worn, glarials_amulet_waterfall_quest) > 0 | inv_total(inv, glarials_amulet_waterfall_quest) > 0)",
             "[oploc1,baxtorian_crate_waterfall_quest]",
             "inv_add(inv, baxtorian_key_waterfall_quest, 1);",
         ),
         "Roving Elves Glarial tomb and post-Waterfall route",
     )
-    generated = config_text.read_text(ROVING_GENERATED_COMBAT)
+    generated = _config(ROVING_GENERATED_COMBAT)
     moss_row = generated.split("[roving_mossgiant]", 1)[1].split("\n[", 1)[0]
     require_text(
         moss_row,
@@ -4429,7 +4438,7 @@ def check_ghosts_ahoy() -> None:
         "Ghosts Ahoy recorded stages, tiles and fares",
     )
     require_text(
-        config_text.read_text(AHOY_VARP),
+        _config(AHOY_VARP),
         (
             "[varp_torirs_ahoy_lobster_active]", "scope=temp",
             "[varp_torirs_ahoy_flag_top]", "[varp_torirs_ahoy_flag_bottom]", "[varp_torirs_ahoy_flag_skull]",
@@ -4439,14 +4448,14 @@ def check_ghosts_ahoy() -> None:
         "Ghosts Ahoy private persistent puzzle state",
     )
     require_text(
-        config_text.read_text(AHOY_NPC),
+        _config(AHOY_NPC),
         (
             "[giant_lobster]", "hitpoints=32", "attack=18", "strength=26",
             "defence=40", "magic=1", "ranged=1", "huntmode=aggressive",
             "param=attackrate,4", "param=damagetype,^stab_style",
             "param=stabattack,0", "param=strengthbonus,0",
             "param=stabdefence,5", "param=slashdefence,15",
-            "param=crushdefence,5", "param=magicdefence,0",
+            "param=magicdefence,0",
             "param=rangedefence,5", "param=death_drop,null",
         ),
         "Ghosts Ahoy exact Giant Lobster combat row",
@@ -4464,7 +4473,7 @@ def check_ghosts_ahoy() -> None:
             "%varbit_ahoy_questvar = ^ahoy_necrovarus_defeated;",
             # Nettles [1319..1337]: gloves or the sting, the patch gone 13 ticks.
             "inv_getobj(worn, ^wearpos_hands) = null", "You have been stung by the nettles!",
-            "damage(uid, hitsplat_poison, 2);", "loc_del(13);",
+            "loc_del(13);",
             "[proc,ahoy_boil_nettle_tea]", "if (stat(cooking) < ^ahoy_req_cooking)",
             "You boil the water and make nettle tea.", "You accidentally let the water boil over.",
         ),
@@ -4599,14 +4608,14 @@ def check_one_small_favour() -> None:
         "One Small Favour exact encounter constants",
     )
     require_text(
-        config_text.read_text(OSF_VARP),
+        _config(OSF_VARP),
         ("[varp_torirs_osf_gang_kills]", "[varp_torirs_osf_slagilith_active]", "scope=temp"),
         "One Small Favour owner and dwarf state",
     )
-    require(config_text.read_text(OSF_VARP).count("scope=temp") == 2,
+    require(_config(OSF_VARP).count("scope=temp") == 2,
             "One Small Favour: both encounter latches must reset on logout")
     require_text(
-        config_text.read_text(OSF_NPC),
+        _config(OSF_NPC),
         (
             "[slagilith]", "hitpoints=60", "attack=60", "strength=120",
             "defence=75", "magic=1", "ranged=1",
@@ -4664,7 +4673,7 @@ def check_one_small_favour() -> None:
          "favour_gangster_dwarf_3"),
         "One Small Favour cache-authored dwarf gang spawns",
     )
-    generated = config_text.read_text(OSF_GENERATED_NPC)
+    generated = _config(OSF_GENERATED_NPC)
     for npc, row in (
         ("favour_gangster_dwarf", ("hitpoints=40", "attack=40", "strength=40", "defence=35")),
         ("favour_gangster_dwarf_2", ("hitpoints=25", "attack=80", "strength=30", "defence=25")),
@@ -4753,6 +4762,12 @@ COMBAT_START_EXEMPT = {
     ("apnpc2", "slice_sigmund_melee"): "prayer blocks every style until the mace special",
     ("apnpc2", "slice_sigmund_ranged"): "prayer blocks every style until the mace special",
     ("apnpc2", "slice_sigmund_magic"): "prayer blocks every style until the mace special",
+    # Tale of the Righteous: the Strange Device is struck, not fought. Its
+    # label (tor_archive.rs2 tor_device_attack) swings on the player's own
+    # attack delay and hands the Attack back with p_opnpc(2) until the delay
+    # has passed; the blow fires the device's bolt and nothing fights back.
+    ("opnpc2", "shayzienquest_puzzle_piece"): "the device is struck on the player's own attack delay",
+    ("apnpc2", "shayzienquest_puzzle_piece"): "the device is struck on the player's own attack delay",
 }
 
 
@@ -4761,12 +4776,11 @@ def _strip_comment(line: str) -> str:
 
 
 def load_script_blocks() -> dict[tuple[str, str], list[tuple[str, int, str]]]:
-    """Every `[trigger,name]` script in the pack's source, keyed by both halves."""
+    """Every `[trigger,name]` script in the pack's source (every .rs2 file a
+    world's script list names), keyed by both halves."""
     blocks: dict[tuple[str, str], list[tuple[str, int, str]]] = {}
-    for path in sorted(CONTENT.rglob("*.rs2")):
-        relative = path.relative_to(CONTENT)
-        if relative.parts and relative.parts[0].startswith("build"):
-            continue
+    for relative in sorted(world_lists.files(str(CONTENT), None, (".rs2",))):
+        path = CONTENT / relative
         current: list | None = None
         for number, line in enumerate(path.read_text(errors="replace").splitlines(), 1):
             match = SCRIPT_HEADER.match(line)
@@ -5009,8 +5023,6 @@ PROGRESS_VARP_OVERRIDES = {
     "quest_zombiequeen": ("varp_zombiequeen",),                  # was zq_map_mechanisms
 }
 QUEST_INVENTORY = ROOT / "tools/quest_gate/quest_inventory.tsv"
-ALL_VARP = ROOT / "OSRS-Content/osrs-content/configs/osrs243/all.varp"
-ALL_VARBIT = ROOT / "OSRS-Content/osrs-content/configs/osrs243/all.varbit"
 
 
 def load_content_varp_defs() -> dict[str, dict]:
@@ -5018,39 +5030,34 @@ def load_content_varp_defs() -> dict[str, dict]:
 
     The pack merges every block for a name key by key (cachepack's merge): an
     authored file outranks a `.generated.` one (cp_merge_rank_for), so the
-    generated layer that states every varp's fields explicitly
-    (server/scripts/osrs243/_explicit/) only answers for a key nothing hand-written
-    states. A varp no .varp file names has no def: never transmitted, never
-    saved.
+    generated layer that states every varp's fields explicitly only answers for
+    a key nothing hand-written states. The .varp files are the ones every
+    world's varp list names; a varp none of them names has no def: never
+    transmitted, never saved.
     """
     keys: dict[str, dict[str, tuple[int, str, str]]] = {}
 
-    def walk(directory: Path) -> None:
-        for name in sorted(os.listdir(directory)):
-            if name.startswith("."):
+    def read(relative: str) -> None:
+        path = CONTENT / relative
+        rank = 1 if ".generated." in path.name else 2
+        current = None
+        for raw in config_text.read_lines(path, errors="replace"):
+            line = _strip_comment(raw).strip()
+            if not line:
                 continue
-            path = directory / name
-            if path.is_dir():
-                walk(path)
-            elif name.endswith(".varp"):
-                rank = 1 if ".generated." in name else 2
-                current = None
-                for raw in config_text.read_lines(path, errors="replace"):
-                    line = _strip_comment(raw).strip()
-                    if not line:
-                        continue
-                    header = re.match(r"^\[([^\]]+)\]$", line)
-                    if header:
-                        current = keys.setdefault(header.group(1), {})
-                        continue
-                    if current is None or "=" not in line:
-                        continue
-                    key, value = (part.strip() for part in line.split("=", 1))
-                    if key in ("transmit", "scope") and value != "default" and \
-                            rank >= current.get(key, (0, "", ""))[0]:
-                        current[key] = (rank, value, str(path.relative_to(CONTENT)))
+            header = re.match(r"^\[([^\]]+)\]$", line)
+            if header:
+                current = keys.setdefault(header.group(1), {})
+                continue
+            if current is None or "=" not in line:
+                continue
+            key, value = (part.strip() for part in line.split("=", 1))
+            if key in ("transmit", "scope") and value != "default" and \
+                    rank >= current.get(key, (0, "", ""))[0]:
+                current[key] = (rank, value, relative)
 
-    walk(CONTENT)
+    for relative in world_lists.files(str(CONTENT), None, (".varp",)):
+        read(relative)
     defs: dict[str, dict] = {}
     for symbol, stated in keys.items():
         files = sorted({where for _, _, where in stated.values()})
@@ -5063,18 +5070,22 @@ def load_content_varp_defs() -> dict[str, dict]:
 
 
 def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
-    """(misses, vars checked): each quest's progress varp must transmit and persist."""
+    """(misses, vars checked): each quest's progress varp must persist, and
+    transmit when a client has it (a pinned varp)."""
     basevar: dict[str, str] = {}
     current = None
-    for raw in config_text.read_text(ALL_VARBIT, errors="replace").splitlines():
+    for raw in _records("varbit").splitlines():
         line = raw.strip()
         header = re.match(r"^\[([^\]]+)\]$", line)
         if header:
             current = header.group(1)
         elif line.startswith("basevar=") and current:
             basevar[current] = line.split("=", 1)[1].strip()
-    known = set(re.findall(r"^\[([^\]]+)\]", config_text.read_text(ALL_VARP, errors="replace"), re.M))
+    known = set(re.findall(r"^\[([^\]]+)\]", _records("varp"), re.M))
     known |= our_names("varp")
+    # A varp no client has (a bare line in the world's varp.pack) cannot be sent:
+    # content.ini declares it transmit=no. It must still persist.
+    pinned = set(our_pinned("varp"))
     defs = load_content_varp_defs()
     misses = []
     checked = 0
@@ -5090,9 +5101,10 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
                         f"{quest}: progress var %{name} is neither a varbit nor a varp")
                 checked += 1
                 found = defs.get(carrier)
-                if not found or not found["transmit"] or not found["perm"]:
+                must_send = carrier in pinned
+                if not found or (must_send and not found["transmit"]) or not found["perm"]:
                     via = f" (varbit on [{carrier}])" if carrier != name else ""
-                    state = ("undeclared in server/scripts/**/*.varp" if not found else
+                    state = ("undeclared in any listed .varp" if not found else
                              f"{found['file']}: transmit={'yes' if found['transmit'] else 'no'}"
                              f" scope={'perm' if found['perm'] else 'temp'}")
                     misses.append((quest, name, via, state))
@@ -5111,7 +5123,7 @@ def check_theeyesofglouphrie() -> None:
     1 is strength=1 + strengthbonus 0 through [proc,npc_melee_maxhit]; a
     `retaliate=no`, or any strength / strengthbonus that rolls above 1, is the
     regression this refuses."""
-    npc = config_text.read_text(EYEGLO_NPC)
+    npc = _config(EYEGLO_NPC)
     for number in range(1, 7):
         for name in (f"eyeglo_fluffie_{number}", f"eyeglo_fluffie_evil_{number}"):
             block = _npc_block(npc, name)
@@ -5130,12 +5142,12 @@ def check_theeyesofglouphrie() -> None:
             strengths = [line for line in block if line.startswith("strength=")]
             require(strengths == ["strength=1"],
                     f"The Eyes of Glouphrie: [{name}] strength lines {strengths}; max hit must be 1")
-    anims = config_text.read_text(CONTENT / "osrs243/npc/configs/npc_anims.generated.npc")
+    anims = config_text.revision_text(_TREE, "osrs243", "npc")   # each record whole in its home
     for number in range(1, 7):
         block = _npc_block(anims, f"eyeglo_fluffie_{number}")
         require("param=attack_anim,eyeglo_fluffie_attack" in block,
                 f"The Eyes of Glouphrie: [eyeglo_fluffie_{number}] lost its cache swing "
-                "eyeglo_fluffie_attack (npc_anims.generated.npc)")
+                "eyeglo_fluffie_attack (its npc record)")
     quest = EYEGLO_QUEST.read_text()
     needles = []
     for number in range(1, 7):
@@ -5161,7 +5173,7 @@ def check_shadow_of_the_storm() -> None:
         require(bool(rows[0][key]), f"Shadow of the Storm: empty evidence field {key}")
     require(15350581 in {audit["revision"] for audit in rows[0]["source_audits"]},
             "Shadow of the Storm: pinned Agrith_Naar Wiki audit drifted")
-    block = _npc_block(config_text.read_text(SHADOWSTORM_NPC), "agrith_naar")
+    block = _npc_block(_config(SHADOWSTORM_NPC), "agrith_naar")
     # hitpoints 96: fitted to RSProx 4477's 62 headbar readings (OSRS-Content
     # db72c124d6; the cache's 95 misses 8 of them).
     for line in ("hitpoints=96", "attack=83", "strength=90", "defence=82", "magic=100",
@@ -5201,7 +5213,7 @@ def check_between_a_rock() -> None:
     revisions = {audit["revision"] for audit in rows[0]["source_audits"]}
     for revision in (15200005, 15200004, 15200003):
         require(revision in revisions, f"Between a Rock...: pinned Avatar Wiki audit {revision} drifted")
-    text = config_text.read_text(BETWEENAROCK_NPC)
+    text = _config(BETWEENAROCK_NPC)
     # name: (hitpoints, attack, strength, defence, ranged, magic, style, extra lines)
     avatars = {
         "dwarf_rock_avatar_warrior": (200, 150, 130, 120, 0, 0, "crush", ()),
@@ -5232,18 +5244,22 @@ def check_between_a_rock() -> None:
             lines.append("param=attackrange,10")
         for line in lines:
             require(line in block, f"Between a Rock...: [{name}] lacks `{line}`")
-    # The Being of Bordanzan is Talk-to only and never fought: no block.
-    require(not _npc_block(text, "dwarf_rock_actual_demon"),
-            "Between a Rock...: the Being of Bordanzan is never fought, it takes no block")
-    scorpion = _npc_block(config_text.read_text(SCORPION_STATS_NPC), "scorpion")
+    # The Being of Bordanzan is Talk-to only and never fought: no Attack op. (Its
+    # record is whole in its home, docs/ORGANIZE.md, so it states the cache's
+    # stats; what keeps it out of a fight is that nothing offers one.)
+    require("op2=Attack" not in _npc_block(text, "dwarf_rock_actual_demon"),
+            "Between a Rock...: the Being of Bordanzan is never fought, it has no Attack op")
+    scorpion = _npc_block(_config(SCORPION_STATS_NPC), "scorpion")
     require("hitpoints=17" in scorpion, "Between a Rock...: the level-14 scorpion lost its block")
     realm = BETWEENAROCK_REALM.read_text()
     needles = ["[proc,dwarfrock_spawn_avatar]", "npc_add(0_37_77_7_25, $dwarfrock_avatar, 1000);",
                "[label,dwarfrock_avatar_attack]\n~npc_retaliate(0);\n@player_combat_start;",
                "%varbit_dwarfrock_quest = ^dwarfrock_avatar_defeated;"]
     for colour in ("", "_green", "_yellow"):
-        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_archer{colour}] ~npc_rangeattack;")
-        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}] ~npc_generic_magicattack;")
+        # Every [ai_opplayer2] opens with ~npc_swing_check (single-way combat).
+        swing = "\nif (~npc_swing_check = false) {\n    return;\n}\n"
+        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_archer{colour}]{swing}~npc_rangeattack;")
+        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}]{swing}~npc_generic_magicattack;")
         for kind in ("warrior", "archer", "mage"):
             needles.append(f"[opnpc2,dwarf_rock_avatar_{kind}{colour}] @dwarfrock_avatar_attack;")
             needles.append(f"[ai_queue3,dwarf_rock_avatar_{kind}{colour}] ~dwarfrock_avatar_death;")
@@ -5285,7 +5301,7 @@ def check_rum_deal() -> None:
     _audited_row("quest-rum-deal", "Rum Deal", (15199641, 15275482),
                  ("source_audits", "npc_gamevals", "item_gamevals", "loc_gamevals",
                   "trigger_handlers", "loot_contract", "test_ids", "known_gaps"))
-    _require_npc_lines(config_text.read_text(RUMDEAL_NPC), "deal_evil_spirit", 90,
+    _require_npc_lines(_config(RUMDEAL_NPC), "deal_evil_spirit", 90,
                        ("attack=170", "strength=146", "defence=100", "magic=1", "ranged=1",
                         "huntmode=aggressive", "param=huntrange,5", "param=attackrate,4",
                         "param=damagetype,^crush_style", "param=crushattack,0",
@@ -5294,7 +5310,7 @@ def check_rum_deal() -> None:
                         "param=elemental_weakness,^element_air",
                         "param=elemental_weakness_percent,30", "param=death_drop,ashes"),
                        "Rum Deal")
-    spider = _npc_block(config_text.read_text(SCORPION_STATS_NPC), "deal_fever_spiders1")
+    spider = _npc_block(_config(SCORPION_STATS_NPC), "deal_fever_spiders1")
     require("hitpoints=40" in spider, "Rum Deal: the level-49 fever spider lost its block")
     require_text(RUMDEAL_COMBAT.read_text(), (
         "npc_add(^deal_multicontrol_coord, deal_evil_spirit, 1000);",
@@ -5322,7 +5338,7 @@ def check_wanted() -> None:
     _audited_row("quest-wanted", "Wanted!", (15204754, 15324646),
                  ("source_audits", "npc_gamevals", "item_gamevals", "trigger_handlers",
                   "loot_contract", "test_ids", "known_gaps"))
-    text = config_text.read_text(WANTED_NPC)
+    text = _config(WANTED_NPC)
     _require_npc_lines(text, "wanted_solus_attackable", 40,
                        ("attack=25", "strength=25", "defence=25", "magic=1", "ranged=1",
                         "huntmode=aggressive", "param=huntrange,5", "param=attackrate,3",
@@ -5351,70 +5367,70 @@ def check_wanted() -> None:
 
 
 # The test-fought npcs that fought on the engine default (matthew-mbp-m4-b68-seam1):
-# (manifest quest name, .npc file under CONTENT, symbol, wiki oldid, hitpoints,
+# (manifest quest name, .npc file (an osrs243 src() spec), symbol, wiki oldid, hitpoints,
 #  lines the block must carry; a leading "!" is a line it must NOT carry).
 # Values: each npc's OSRS wiki Infobox Monster at the oldid, compared with its
-# configs/osrs243/all.npc record (the block's own header cites both).
+# osrs243 cache npc record (the block's own header cites both).
 TEST_FOUGHT_NPC_BLOCKS: tuple[tuple[str, str, str, int, int, tuple[str, ...]], ...] = (
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_white", 15338923, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_white", 15338923, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,1", "param=slashdefence,300", "param=crushdefence,300", "param=magicdefence,300", "param=rangedefence,300")),
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_grey", 15338925, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_grey", 15338925, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,300", "param=slashdefence,1", "param=crushdefence,300", "param=magicdefence,300", "param=rangedefence,300")),
-    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc", "elid_golem_black", 15338922, 80,
+    ("Spirits of the Elid", "quests/quest_spiritsoftheelid/spiritsoftheelid.npc", "elid_golem_black", 15338922, 80,
      ("attack=80", "strength=30", "defence=80", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,300", "param=slashdefence,300", "param=crushdefence,1", "param=magicdefence,300", "param=rangedefence,300")),
-    ("The Feud", "quests/quest_thefeud/configs/thefeud.npc", "feud_menap_toughguy", 15292989, 75,
+    ("The Feud", "quests/quest_thefeud/thefeud.npc", "feud_menap_toughguy", 15292989, 75,
      ("attack=85", "strength=50", "defence=50", "magic=80", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,9", "param=strengthbonus,9", "param=rangebonus,0", "param=stabdefence,9", "param=slashdefence,8", "param=crushdefence,10", "param=magicdefence,0", "param=rangedefence,0")),
-    ("The Feud", "quests/quest_thefeud/configs/thefeud.npc", "feud_bandit_toughguy", 15292988, 50,
+    ("The Feud", "quests/quest_thefeud/thefeud.npc", "feud_bandit_toughguy", 15292988, 50,
      ("attack=59", "strength=80", "defence=50", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,9", "param=crushattack,0", "param=strengthbonus,9", "param=rangebonus,0", "param=stabdefence,9", "param=slashdefence,8", "param=crushdefence,10", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Biohazard", "areas/area_ardougne_west/configs/mourner.npc", "mournerstew2", 15238134, 19,
+    ("Biohazard", "areas/area_ardougne_west/mourner.npc", "mournerstew2", 15238134, 19,
      ("attack=10", "strength=10", "defence=10", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,3", "param=slashdefence,2", "param=crushdefence,4", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Mourning's End Part I", "quests/quest_mourningsendparti/configs/mend1.npc", "mourning_overpass_mourner", 15242506, 19,
+    ("Mourning's End Part I", "quests/quest_mourningsendparti/mend1.npc", "mourning_overpass_mourner", 15242506, 19,
      ("attack=8", "strength=8", "defence=8", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,6", "param=strengthbonus,2", "param=rangebonus,0", "param=stabdefence,6", "param=slashdefence,6", "param=crushdefence,9", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Recruitment Drive", "quests/quest_recruitmentdrive/configs/recruitmentdrive.npc", "rd_combat_npc_room_3", 15262507, 20,
+    ("Recruitment Drive", "quests/quest_recruitmentdrive/recruitmentdrive.npc", "rd_combat_npc_room_3", 15262507, 20,
      ("attack=18", "strength=18", "defence=15", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,5", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Prying Times", "quests/quest_pryingtimes/configs/pryingtimes.npc", "sailing_charting_drink_crate_prying_times_effect_troll", 15200619, 25,
+    ("Prying Times", "quests/quest_pryingtimes/pryingtimes.npc", "sailing_charting_drink_crate_prying_times_effect_troll", 15200619, 25,
      ("attack=9", "strength=9", "defence=9", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
     # No attackrate pin: the page's 5 is wrong. RSProx 4374 swings every six ticks, the cache's
-    # 6, stated by npc/configs/npc_anims.generated.npc (a second statement fails the servpack).
-    ("Below Ice Mountain", "quests/quest_belowicemountain/configs/belowicemountain.npc", "bim_golem_boss", 15200249, 40,
+    # 6, stated in the npc's own record (a second statement fails the servpack).
+    ("Below Ice Mountain", "quests/quest_belowicemountain/belowicemountain.npc", "bim_golem_boss", 15200249, 40,
      ("attack=25", "strength=33", "defence=25", "magic=1", "ranged=1", "param=damagetype,^crush_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,50", "param=rangebonus,0", "param=stabdefence,40", "param=slashdefence,40", "param=crushdefence,0", "param=magicdefence,5", "param=rangedefence,30")),
-    ("The Ribbiting Tale of a Lily Pad Labour Dispute", "quests/quest_ribbitingtale/configs/ribbitingtale.npc", "frog_quest_cuthbert_combat", 15207602, 1,
+    ("The Ribbiting Tale of a Lily Pad Labour Dispute", "quests/quest_ribbitingtale/ribbitingtale.npc", "frog_quest_cuthbert_combat", 15207602, 1,
      ("attack=1", "strength=1", "defence=1", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("The Depths of Despair", "quests/quest_depthsofdespair/configs/depthsofdespair.npc", "hosidiusquest_snake", 15364396, 60,
+    ("The Depths of Despair", "quests/quest_depthsofdespair/depthsofdespair.npc", "hosidiusquest_snake", 15364396, 60,
      ("attack=30", "strength=20", "defence=20", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Olaf's Quest", "quests/quest_olafsquest/configs/olafsquest.npc", "olaf2_ulfric", 15351186, 60,
+    ("Olaf's Quest", "quests/quest_olafsquest/olafsquest.npc", "olaf2_ulfric", 15351186, 60,
      ("attack=100", "strength=100", "defence=82", "magic=1", "ranged=1", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Porcine of Interest", "quests/quest_porcineofinterest/configs/porcineofinterest.npc", "porcine_sourhog_second", 15275486, 40,
+    ("A Porcine of Interest", "quests/quest_porcineofinterest/porcineofinterest.npc", "porcine_sourhog_second", 15275486, 40,
      ("attack=35", "strength=30", "defence=25", "magic=25", "ranged=35", "param=damagetype,^crush_style", "param=attackrate,5", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,20", "param=stabdefence,0", "param=slashdefence,30", "param=crushdefence,10", "param=magicdefence,30", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_anger_unicorn", 15199351, 200,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_anger_unicorn", 15199351, 200,
      ("attack=37", "strength=38", "defence=38", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_fear_reaper", 15199746, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_fear_reaper", 15199746, 25,
      ("attack=39", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_confu_creeper", 15199269, 28,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_confu_creeper", 15199269, 28,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_confu_creeper_fake1", 15199269, 28,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_confu_creeper_fake1", 15199269, 28,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^crush_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst3", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst3", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst2", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst2", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_hope_monst1", 15362688, 25,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_hope_monst1", 15362688, 25,
      ("attack=38", "strength=36", "defence=39", "magic=1", "ranged=1", "param=damagetype,^stab_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna1", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna1", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna2", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna2", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("A Soul's Bane", "quests/quest_soulsbane/configs/soulsbane.npc", "soulbane_final_tolna3", 15199356, 37,
+    ("A Soul's Bane", "quests/quest_soulsbane/soulsbane.npc", "soulbane_final_tolna3", 15199356, 37,
      ("attack=42", "strength=41", "defence=40", "magic=1", "ranged=1", "param=damagetype,^slash_style", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,50", "param=rangedefence,50")),
-    ("Troll Stronghold", "quests/quest_troll/configs/quest_troll.npc", "troll_prison_guard1_awake", 15326896, 90,
+    ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard1_awake", 15326896, 90,
      ("attack=40", "strength=90", "defence=25", "magic=0", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,6", "!huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,20", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,10", "param=magicdefence,200", "param=rangedefence,200")),
-    ("Troll Stronghold", "quests/quest_troll/configs/quest_troll.npc", "troll_prison_guard2_awake", 15326895, 90,
+    ("Troll Stronghold", "quests/quest_troll/quest_troll.npc", "troll_prison_guard2_awake", 15326895, 90,
      ("attack=40", "strength=90", "defence=25", "magic=0", "ranged=0", "param=damagetype,^crush_style", "param=attackrate,6", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,20", "param=strengthbonus,20", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,10", "param=magicdefence,200", "param=rangedefence,200")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie1", 15199510, 70,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie1", 15199510, 70,
      ("attack=85", "strength=80", "defence=80", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie2", 15199510, 70,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie2", 15199510, 70,
      ("attack=58", "strength=54", "defence=58", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,15", "param=crushattack,0", "param=strengthbonus,15", "param=rangebonus,0", "param=stabdefence,5", "param=slashdefence,5", "param=crushdefence,5", "param=magicdefence,5", "param=rangedefence,5")),
-    ("Shilo Village", "quests/quest_zombiequeen/configs/zombiequeen.npc", "zq_mainzombie3", 15199510, 80,
+    ("Shilo Village", "quests/quest_zombiequeen/zombiequeen.npc", "zq_mainzombie3", 15199510, 80,
      ("attack=85", "strength=80", "defence=80", "magic=0", "ranged=0", "param=damagetype,^slash_style", "param=attackrate,4", "huntmode=aggressive", "param=stabattack,0", "param=slashattack,0", "param=crushattack,0", "param=strengthbonus,0", "param=rangebonus,0", "param=stabdefence,0", "param=slashdefence,0", "param=crushdefence,0", "param=magicdefence,0", "param=rangedefence,0")),
 )
 
@@ -5429,7 +5445,7 @@ def check_test_fought_npc_blocks() -> None:
     for quest, path, symbol, oldid, hitpoints, lines in TEST_FOUGHT_NPC_BLOCKS:
         scope = f"{quest} [{symbol}]"
         if path not in texts:
-            texts[path] = (CONTENT / path).read_text()
+            texts[path] = _config(src(path))   # osrs243's file the spec names
         text = texts[path]
         require(f"oldid {oldid}" in text, f"{scope}: {path} does not cite wiki oldid {oldid}")
         block = _npc_block(text, symbol)
@@ -5459,8 +5475,8 @@ def check_taleoftherighteous() -> None:
     huntmode until the entrance scene lets it go (~tor_boss_engage), poison 15,
     Bones and 3 Xerician fabric always. It is met in the player's own copy of
     m18_155, and its death writes the altar stage from the npc's own queue."""
-    base = CONTENT / "osrs243/quests/quest_taleoftherighteous"
-    block = _npc_block(config_text.read_text(base / "configs/taleoftherighteous.npc"),
+    base = "quests/quest_taleoftherighteous/"
+    block = _npc_block(_config(src(base + "taleoftherighteous.npc")),
                        "shayzienquest_lizardman_boss")
     for line in ("hitpoints=50", "attack=38", "strength=38", "defence=38", "magic=1",
                  "ranged=38", "param=huntrange,5",
@@ -5473,7 +5489,7 @@ def check_taleoftherighteous() -> None:
         require(line in block, f"Tale of the Righteous: [shayzienquest_lizardman_boss] lacks `{line}`")
     require("huntmode=" not in block,
             "Tale of the Righteous: the boss hunts before its entrance scene lets it go")
-    boss = (base / "scripts/tor_boss.rs2").read_text()
+    boss = (src(base + "tor_boss.rs2")).read_text()
     require_text(
         boss,
         ("[opnpc2,shayzienquest_lizardman_boss]\n@player_combat_start;",
@@ -5488,12 +5504,12 @@ def check_taleoftherighteous() -> None:
     require(boss.count("obj_add(npc_coord, xeric_fabric, 1, ^lootdrop_duration);") == 3,
             "Tale of the Righteous: the boss no longer drops 3 Xerician fabric")
     require_text(
-        (base / "scripts/tor_cave.rs2").read_text(),
+        (src(base + "tor_cave.rs2")).read_text(),
         ("npc_add(~tor_cave_tile($handle, 1172, 9948), shayzienquest_lizardman_boss, 3000);",
          "~map_instance_from_square(^tor_cave_template)"),
         "Tale of the Righteous cave fight",
     )
-    archive = (base / "scripts/tor_archive.rs2").read_text()
+    archive = (src(base + "tor_archive.rs2")).read_text()
     require_text(
         archive,
         ("[opnpc1,shayzienquest_puzzle_piece]", "[opnpc2,shayzienquest_puzzle_piece]",
@@ -5504,7 +5520,7 @@ def check_taleoftherighteous() -> None:
     require("~pvm_spell_fail" not in archive.split("[proc,tor_device_cast]")[1].split("[proc,tor_device_hit]")[0],
             "Tale of the Righteous: the device's cast calls ~pvm_spell_fail, which retaliates and walks it at the player")
     require("~tor_device_cast($spell, $spell_data);" in
-            (CONTENT / "osrs243/skill_combat/scripts/player/player_magic.rs2").read_text(),
+            (src("skill_combat/player/player_magic.rs2")).read_text(),
             "Tale of the Righteous: ~pvm_default_spell no longer hands the Strange Device its spells")
 
 

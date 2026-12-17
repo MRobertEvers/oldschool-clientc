@@ -121,29 +121,29 @@ Paths in this section are relative to
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_deviousminds/configs/quest_deviousminds.constant` | Authored stages, requirements, XP, and coordinates | Incorrectly claims no pre-existing state readers, compresses native completion from 80 to 60, and invents a duplicate Tiffy |
-| `server/scripts/osrs243/quests/quest_deviousminds/scripts/deviousminds_monk.rs2` | Start, bow-sword hand-in, orb, and dead monk | Hard-gates skills at start, omits recovery/ownership, and compresses dialogue and stages |
-| `server/scripts/osrs243/quests/quest_deviousminds/scripts/deviousminds_items.rs2` | Whetstone, stringing, orb/pouches, altar | Omits action skill gates, item lifecycle, required XP, travel, and the real cutscene |
-| `server/scripts/osrs243/quests/quest_deviousminds/scripts/deviousminds_tiffy.rs2` | Hand-spawned substitute NPC and completion | False owner: duplicates Sir Tiffy and writes 60 rather than native 80 |
-| `server/scripts/osrs243/quests/quest_deviousminds/scripts/deviousminds_journal.rs2` | Dynamic journal | Modern renderer is good; content describes only the compressed authored route |
+| `scripts/quests/quest_deviousminds/osrs243/quest_deviousminds.constant` | Authored stages, requirements, XP, and coordinates | Incorrectly claims no pre-existing state readers, compresses native completion from 80 to 60, and invents a duplicate Tiffy |
+| `scripts/quests/quest_deviousminds/osrs243/deviousminds_monk.rs2` | Start, bow-sword hand-in, orb, and dead monk | Hard-gates skills at start, omits recovery/ownership, and compresses dialogue and stages |
+| `scripts/quests/quest_deviousminds/osrs243/deviousminds_items.rs2` | Whetstone, stringing, orb/pouches, altar | Omits action skill gates, item lifecycle, required XP, travel, and the real cutscene |
+| `scripts/quests/quest_deviousminds/osrs243/deviousminds_tiffy.rs2` | Hand-spawned substitute NPC and completion | False owner: duplicates Sir Tiffy and writes 60 rather than native 80 |
+| `scripts/quests/quest_deviousminds/osrs243/deviousminds_journal.rs2` | Dynamic journal | Modern renderer is good; content describes only the compressed authored route |
 
 ### Shared owners and consumers
 
 | Path | Relationship | Required modernization |
 | --- | --- | --- |
-| `server/scripts/osrs243/areas/entrana/scripts/high_priest_of_entrana.rs2` | Shared High Priest for Desert Treasure I, Devious Minds, and Holy Grail | Replace order-dependent early returns with explicit topics/priority; carrying a DT pot must not hide a critical Devious report |
-| `server/scripts/osrs243/quests/quest_recruitmentdrive/scripts/recruitmentdrive.rs2` | Owns real `rd_teleporter_guy` Sir Tiffy at 2997,3373 | Route a Devious topic after preserving active Recruitment Drive/Wanted!/Slug Menace precedence |
-| `server/scripts/osrs243/quests/quest_wanted/scripts/wanted_tiffy_amik.rs2` | Shared Tiffy continuation | Test every overlapping state and topic; do not replace its owner |
-| `server/scripts/osrs243/quests/quest_theslugmenace/scripts/slugmenace_tiffy.rs2` | Shared Tiffy continuation | Preserve its reachable branches before and after Devious completion |
-| `server/scripts/osrs243/skill_fletching/scripts/bows.rs2` | Claims the generic bow-string use trigger | Add both supported click directions without colliding triggers; include spool behavior |
-| `server/scripts/osrs243/skill_runecraft/scripts/runecraft_pouch.rs2` | Pouch capacity, degradation, filling, emptying, checking, repair | Share pouch-family state rather than transforming an item while silently losing essence/accounting |
-| `server/scripts/osrs243/skill_runecraft/scripts/runecraft_abyss.rs2` | Abyss obstacles and rifts | Success currently awards XP/messages but does not move the player; implement traversal and verify every passage |
-| `server/scripts/osrs243/skill_runecraft/scripts/runecraft.rs2` | Law altar enter/exit data | Retain working Law rift/portal coordinates and cover them in the route test |
-| `server/scripts/osrs243/areas/port_sarim/scripts/monk_of_entrana.rs2`, `server/scripts/osrs243/areas/entrana/scripts/monk_of_entrana.rs2`, and `server/scripts/osrs243/general_use/scripts/gangplank.rs2` | Entrana ferry and gangplanks | Introduce one shared prohibited-item policy; allow the post-body return while rejecting weapons/armour and pre-heist shortcuts |
-| `server/scripts/osrs243/player/login.rs2` | Calls `~deviousminds_tiffy_login` | Remove this call with the duplicate spawn procedure |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dispatches the native dbrow | Keep this modern registration and expand the journal proc |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | Writes authored completion 60 | Move to native 80 and isolate debug state from reward claims |
-| `server/scripts/osrs243/quests/quest_secretsofthenorth/` | Canonical downstream consumer | Add/restore its prerequisite contract and test native Devious completion |
+| `scripts/areas/area_entrana/osrs243/high_priest_of_entrana.rs2` | Shared High Priest for Desert Treasure I, Devious Minds, and Holy Grail | Replace order-dependent early returns with explicit topics/priority; carrying a DT pot must not hide a critical Devious report |
+| `scripts/quests/quest_recruitmentdrive/osrs243/recruitmentdrive.rs2` | Owns real `rd_teleporter_guy` Sir Tiffy at 2997,3373 | Route a Devious topic after preserving active Recruitment Drive/Wanted!/Slug Menace precedence |
+| `scripts/quests/quest_wanted/osrs243/wanted_tiffy_amik.rs2` | Shared Tiffy continuation | Test every overlapping state and topic; do not replace its owner |
+| `scripts/quests/quest_theslugmenace/osrs243/slugmenace_tiffy.rs2` | Shared Tiffy continuation | Preserve its reachable branches before and after Devious completion |
+| `scripts/skill_fletching/osrs243/bows.rs2` | Claims the generic bow-string use trigger | Add both supported click directions without colliding triggers; include spool behavior |
+| `scripts/skill_runecraft/osrs243/runecraft_pouch.rs2` | Pouch capacity, degradation, filling, emptying, checking, repair | Share pouch-family state rather than transforming an item while silently losing essence/accounting |
+| `scripts/skill_runecraft/osrs243/runecraft_abyss.rs2` | Abyss obstacles and rifts | Success currently awards XP/messages but does not move the player; implement traversal and verify every passage |
+| `scripts/skill_runecraft/osrs243/runecraft.rs2` | Law altar enter/exit data | Retain working Law rift/portal coordinates and cover them in the route test |
+| `scripts/areas/area_port_sarim/osrs243/monk_of_entrana.rs2`, `scripts/areas/area_entrana/osrs243/monk_of_entrana.rs2`, and `scripts/general_use/osrs243/gangplank.rs2` | Entrana ferry and gangplanks | Introduce one shared prohibited-item policy; allow the post-body return while rejecting weapons/armour and pre-heist shortcuts |
+| `scripts/player/osrs243/login.rs2` | Calls `~deviousminds_tiffy_login` | Remove this call with the duplicate spawn procedure |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dispatches the native dbrow | Keep this modern registration and expand the journal proc |
+| `scripts/quests/osrs243/quest_cheat.rs2` | Writes authored completion 60 | Move to native 80 and isolate debug state from reward claims |
+| `scripts/quests/quest_secretsofthenorth/osrs243/` | Canonical downstream consumer | Add/restore its prerequisite contract and test native Devious completion |
 | `docs/bosses/quest_combat_manifest.json` | Combat contract entry | Correctly classifies conditional Abyss danger, but its evidence arrays and tests are empty |
 
 No large-pouch or colossal-pouch acquisition path was found in drops or other

@@ -2,7 +2,7 @@
 
 Source: RSProx index 4623 [1956..2120] (rev 242.1, world 442, normal world), transcribed
 `--all-players --bas`. It is the only session on the index holding npc 3456 (or the Nightmare Zone
-copies 4115/6348): one life, one roll. Content: `quests/quest_deserttreasure/scripts/dt_fareed.rs2`,
+copies 4115/6348): one life, one roll. Content: `quests/quest_deserttreasure/osrs243/dt_fareed.rs2`,
 his block in `configs/deserttreasure.npc`. Spawn and hand-off are `dt_smoke.rs2` (smoke section doc).
 Fight test: `test/quests/_dt_fareed.lua` (4 private runs; run 4 12/12 PASS; the last edit, the swing
 clock, is UNRUN).

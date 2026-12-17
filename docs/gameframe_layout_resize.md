@@ -1,5 +1,11 @@
 # Gameframe layout — the client canvas, window resize, and window mode
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Written 2026-08-02. Topic doc for the rev-230 gameframe's *layout* half: what
 size the client canvas is, who is allowed to change it, and what the cache's own
 layout scripts do when it changes. Read [`PORTING_GUIDE.md`](PORTING_GUIDE.md)
@@ -655,7 +661,7 @@ a real, observable `IF_OPENSUB` packet:
   (`src/torirsserver/torirs_server_encode.c:1047`), called once from the login burst
   (`ToriRSServer_WorldLoginFinish`, `src/torirsserver/torirs_server_world.c:8859`). It
   reads the content enum named after the toplevel (§8 above —
-  `player/configs/gameframe.enum`, `[toplevel_osrs_stretch]` /
+  `player/osrs243/gameframe.enum`, `[toplevel_osrs_stretch]` /
   `[toplevel]` / `[toplevel_pre_eoc]`) and calls
   `ToriRSServer_SendIfOpensub` once per row, in file order.
 - `mainmodal`/`sidemodal` are bound the same way but opened later, per
@@ -700,7 +706,7 @@ because the *server* opened a widget whose correct rendering depends entirely
 on state this server doesn't model.
 
 **Fix:** removed the `pvp_icons` row from all three `gameframe.enum` sections
-(`OSRS-Content/osrs-content/server/scripts/osrs243/player/configs/gameframe.enum`).
+(`OSRS-Content/osrs-content/scripts/player/osrs243/gameframe.enum`).
 Interface 90 is now never opened, exactly like a real non-PVP-world server
 apparently leaves some login-time widget unopened rather than shipping a
 script that cannot answer its own preconditions — its `onload` never fires,

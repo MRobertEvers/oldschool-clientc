@@ -2,7 +2,7 @@
 -- recorded it (docs/rsprox-analysis/quests/nature_spirit.md): Filliman first without the amulet,
 -- the gate's warning, the stones with Filliman standing by, the fight unarmed with the sickle in
 -- the pack, the scroll before the farewell.
--- Route facts: quest_druidspirit/scripts/{quest_druidspirit,filliman,druidspirit_drezel,ghast,swamp_decay}.rs2.
+-- Route facts: quest_druidspirit/osrs243/{quest_druidspirit,filliman,druidspirit_drezel,ghast,swamp_decay}.rs2.
 -- Brought along (guide getItemRequirements): amulet of ghostspeak and a silver sickle. The
 -- rest -- pies, mirror, journal, bloom scroll, mushroom, pouch, blessed sickle -- is obtained in play.
 --

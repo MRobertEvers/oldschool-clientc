@@ -10,14 +10,15 @@
  *     the shorter;
  *   - `shape=` resolves the five classes (and numbers) server-side against
  *     the loc's placeable shapes;
- *   - a loc row carries `shapes`, `size` and `layer`, from the merged model
- *     rows (an overlay's win);
+ *   - a loc row carries `shapes`, `size` and `layer`, from the record's model
+ *     rows (a record is stated once, whole, in the one file the lists name);
  *   - the PROGRESS tail is there only when asked for, and a scoped "all"
  *     says when it cut.
  *
  * usage: catalog_finder_test <scratch-dir>
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
 #include "torirsmaped/torirs_maped_catalog.h"
@@ -45,16 +46,6 @@ static int g_failures;
     } while( 0 )
 
 static void
-make_dir(
-    const char* root,
-    const char* relative)
-{
-    char path[2048];
-    snprintf(path, sizeof(path), "%s/%s", root, relative);
-    mkdir(path, 0755);
-}
-
-static void
 write_text(
     const char* root,
     const char* relative,
@@ -63,6 +54,13 @@ write_text(
     char path[2048];
     FILE* f;
     snprintf(path, sizeof(path), "%s/%s", root, relative);
+    /* Its folders first (a table of pack/<world>/ may be the first file there). */
+    for( char* slash = strchr(path + strlen(root) + 1, '/'); slash; slash = strchr(slash + 1, '/') )
+    {
+        *slash = '\0';
+        mkdir(path, 0755);
+        *slash = '/';
+    }
     f = fopen(path, "wb");
     if( !f )
     {
@@ -77,18 +75,15 @@ static void
 write_tree(const char* root)
 {
     mkdir(root, 0755);
-    make_dir(root, "configs");
-    make_dir(root, "configs/osrs243");
-    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    make_dir(root, "server");
-    make_dir(root, "server/scripts");
-    make_dir(root, "server/scripts/area");
-    make_dir(root, "server/scripts/area/configs");
-    write_text(root, "configs/osrs243/all.loc",
+    /* The revision osrs243, the tree's one world. Its records: one feature's
+     * files, scripts/finder/osrs243/ (the area, then the world). */
+    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    write_text(root, "scripts/finder/osrs243/finder.loc",
         "// finder test locs\n\n"
         "[fence_wood]\nname=Fence\nshape1=0,100\nshape2=2,101\nshape3=9,102\nop1=Open\n\n"
         "[fence_wood_corner]\nname=Fence corner\nshape1=3,103\n\n"
-        "[crate]\nname=Crate\nmodels=200\nwidth=2\nlength=1\nop1=Search\n\n"
+        /* Ground decor by its shape row, though it is 2x1. */
+        "[crate]\nname=Crate\nshape1=22,999\nwidth=2\nlength=1\nop1=Search\n\n"
         "[banner]\nname=Banner\nshape1=4,300\n\n"
         "[rug]\nname=Rug\nshape1=22,400\n\n"
         "[roof_a]\nshape1=12,500\nshape2=21,501\n\n"
@@ -99,14 +94,13 @@ write_tree(const char* root)
         "[openx]\nop1=Open\nop2=Openly\n\n"
         "[varloc]\nmultivarbit=varb4153_ics_little_var\nmultiloc1=crate\n\n"
         "[stub]\nshape1=0\n\n");
-    write_text(root, "configs/osrs243/all.loc.compack",
+    write_text(root, "pack/osrs243/loc.pack",
         "0=fence_wood\n1=fence_wood_corner\n2=crate\n3=banner\n4=rug\n5=roof_a\n6=odd11\n7=combo\n8=shell\n"
         "9=opener\n10=openx\n11=varloc\n12=stub\n");
-    write_text(root, "configs/osrs243/all.npc", "[hans]\nname=Hans\n\n[open_guard]\nname=Guard\nop1=Open\n");
-    write_text(root, "configs/osrs243/all.npc.compack", "0=hans\n1=open_guard\n");
-    /* The server's overlay restates the crate's model rows: it is ground
-     * decor now. */
-    write_text(root, "server/scripts/area/configs/area.loc", "[crate]\nshape1=22,999\n");
+    write_text(root, "scripts/finder/osrs243/finder.npc", "[hans]\nname=Hans\n\n[open_guard]\nname=Guard\nop1=Open\n");
+    write_text(root, "pack/osrs243/npc.pack", "0=hans\n1=open_guard\n");
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(root, "osrs243");
 }
 
 /* ---- the wire ---- */
@@ -348,7 +342,7 @@ test_shape_classes(struct ToriRSMapEdCatalog* catalog)
         { "shape=decor", 1, "banner" },           /* 4 drawn as 4..8 */
         { "shape=centre", 1, "combo" },           /* 10 (and 11 from it) */
         { "shape=roof", 1, "roof_a" },
-        { "shape=ground", 2, "crate" },           /* the rug, and the crate by its overlay */
+        { "shape=ground", 2, "crate" },           /* the rug, and the crate by its shape row */
         { "shape=c", 1, "combo" },
         { "shape=Ro", 1, "roof_a" },
         { "shape=g*", 2, "crate" },
@@ -390,7 +384,7 @@ test_loc_fields(struct ToriRSMapEdCatalog* catalog)
     } rows[] = {
         { "fence_wood", "0 2 9", "wall main", "1x1" },
         { "fence_wood_corner", "3", "wall", "1x1" },
-        { "crate", "22", "ground", "2x1" }, /* the overlay's shape row wins over models= */
+        { "crate", "22", "ground", "2x1" }, /* its shape row, though it is 2x1 */
         { "banner", "4 5 6 7 8", "decor", "1x1" },
         { "rug", "22", "ground", "1x1" },
         { "roof_a", "12 21", "main", "1x1" },

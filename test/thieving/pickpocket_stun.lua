@@ -1,5 +1,5 @@
 -- pickpocket_stun: the pickpocket's cadence, coin pouch and stun, against
--- RSProx (skill_thieving/scripts/thieving.rs2 [proc,thieving_stun]).
+-- RSProx (skill_thieving/osrs243/thieving.rs2 [proc,thieving_stun]).
 --
 --   * cadence: clicked every tick, attempts are never one tick apart
 --     (4543/4541: 1,000+ attempts, every click on A+1 ran on A+2);

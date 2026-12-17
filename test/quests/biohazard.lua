@@ -146,7 +146,7 @@ return {
 
         -- A staircase with no maplink row for this direction climbs +/-1
         -- plane on the tile the player stands on ([proc,climb],
-        -- ladders_stairs/scripts/ladders.rs2:69-78), so walk to the stand
+        -- ladders_stairs/osrs243/ladders.rs2:69-78), so walk to the stand
         -- tile first; the click can answer before the climb lands, so wait
         -- for the plane, then grade the landing.
         local function climb(name, sym, x, z, from_level, stand_x, stand_z, want_level, land_ok, land_desc)

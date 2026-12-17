@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+enum	983	enum983_rune_pouch_counts_as_air	skill_magic	magic.enum	medium	rune pouch counts as; near magic
+enum	987	enum987_rune_pouch_counts_as_water	skill_magic	magic.enum	medium	rune pouch counts as; near magic
+enum	988	enum988_staff_supplies_air	skill_magic	magic.enum	medium	staff rune supplies; rune pouch family
+enum	989	enum989_staff_supplies_water	skill_magic	magic.enum	medium	staff rune supplies; rune pouch family
+enum	993	enum993_rune_pouch_counts_as_earth	skill_magic	magic.enum	medium	rune pouch counts as; near magic
+enum	994	enum994_rune_pouch_counts_as_fire	skill_magic	magic.enum	medium	rune pouch counts as; near magic
+enum	996	enum996_staff_supplies_earth	skill_magic	magic.enum	medium	staff rune supplies; rune pouch family
+enum	997	enum997_staff_supplies_fire	skill_magic	magic.enum	medium	staff rune supplies; rune pouch family
+enum	13	enum_13	skill_magic	magic.enum	high	cs2 magic_runecount; names magic
+enum	55	enum_55	skill_magic	magic.enum	high	cs2 magic_runecount; names magic
+enum	60	enum_60	quests/quest_mcannon	mcannon.enum	medium	cannonballs; names mcannon
+enum	63	enum_63	interface_chat	chat.enum	medium	cs2 chat_broadcast_parseurl
+enum	81	enum_81	general	general.enum	medium	skill-stat tables used by many
+enum	108	enum_108	general	general.enum	medium	skill-stat tables used by many
+enum	133	enum_133	skill_combat	combat.enum	medium	iron armour lists; names skill_combat
+enum	139	enum_139	interface_chrome	chrome.enum	high	cs2 toplevel_init/redraw
+enum	140	enum_140	minigames/minigame_deadman	deadman.enum	high	cs2 deadman_spectator
+enum	142	enum_142	minigames/minigame_deadman	deadman.enum	high	cs2 deadman_spectator
+enum	144	enum_144	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	149	enum_149	interface_grandexchange	grandexchange.enum	high	ge offer slots; cs2 ge
+enum	150	enum_150	interface_grandexchange	grandexchange.enum	high	ge offer slots; cs2 ge
+enum	169	enum_169	general	general.enum	low	pet insurance list; no folder
+enum	185	enum_185	skill_combat	combat.enum	medium	iron armour lists; names skill_combat
+enum	207	enum_207	interface_bank	bank.enum	high	cs2 bankmain_tabicon
+enum	236	enum_236	general	general.enum	low	display item list; many areas
+enum	242	enum_242	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	245	enum_245	interface_grandexchange	grandexchange.enum	high	ge offer slots; cs2 ge
+enum	249	enum_249	skill_magic	itemsets.enum	medium	dagonhai robes set; names magic
+enum	250	enum_250	quests/quest_olafsquest	olafsquest.enum	high	names olafsquest
+enum	251	enum_251	quests/quest_ragandboneman	ragandboneman.enum	high	names ragandboneman
+enum	255	enum_255	general	general.enum	medium	skill-stat tables used by many
+enum	256	enum_256	general	general.enum	medium	level to xp table; many users
+enum	284	enum_284	skill_combat	combat.enum	medium	iron armour lists; names skill_combat
+enum	316	enum_316	minigames/minigame_chasm_of_fire	itemsets.enum	medium	oathplate set; names chasm_of_fire
+enum	334	enum_334	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	336	enum_336	skill_combat	combat.enum	medium	bolt pouch lists; names combat
+enum	337	enum_337	skill_combat	combat.enum	medium	bolt pouch lists; names combat
+enum	680	enum_680	general	general.enum	medium	skill-stat tables used by many
+enum	338	enum_338	skill_combat	combat.enum	medium	bolt pouch lists; names combat
+enum	342	enum_342	minigames/minigame_sepulchre	sepulchre.enum	high	cs2 hallowed_tools; names sepulchre
+enum	355	enum_355	skill_cooking	cooking.enum	medium	cocktails; names cooking
+enum	359	enum_359	quests/quest_ragandboneman	ragandboneman.enum	high	names ragandboneman
+enum	373	enum_373	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	374	enum_374	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	375	enum_375	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	376	enum_376	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	2112	enum_2112	interface_collection	collection.enum	high	struct in interface_collection
+enum	377	enum_377	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	383	enum_383	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	421	enum_421	general	general.enum	low	xp reward stat components; many users
+enum	422	enum_422	interface_settings_side	settings_side.enum	medium	cs2 settings tabs; struct lists
+enum	423	enum_423	interface_settings_side	settings_side.enum	medium	cs2 settings tabs; struct lists
+enum	579	enum_579	interface_chat	chat.enum	high	cs2 chatbox and pm scripts
+enum	580	enum_580	interface_chat	chat.enum	high	cs2 chatbox and pm scripts
+enum	588	enum_588	sailing	sailing.enum	medium	cannon panel; names sailing
+enum	678	enum_678	general	general.enum	low	tournament supplies; near ids only
+enum	679	enum_679	minigames/game_pvparena	pvparena.enum	low	1v1 arena review; guess pvp arena
+enum	681	enum_681	general	general.enum	medium	skill-stat tables used by many
+enum	683	enum_683	interface_chat	chat.enum	high	cs2 chatbox and pm scripts
+enum	708	enum_708	seasonal	seasonal.enum	medium	rare items; names seasonal
+enum	709	enum_709	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	711	enum_711	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	712	enum_712	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	713	enum_713	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	714	enum_714	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	715	enum_715	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	716	enum_716	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	717	enum_717	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	718	enum_718	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	719	enum_719	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	720	enum_720	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum		potion_1prayer_regeneration	skill_herblore	potion_store.enum	high	used by herblore objs; names herblore
+enum	721	enum_721	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	722	enum_722	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	723	enum_723	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	724	enum_724	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	725	enum_725	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	726	enum_726	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	727	enum_727	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	728	enum_728	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	729	enum_729	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	730	enum_730	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	731	enum_731	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	732	enum_732	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	733	enum_733	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	734	enum_734	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	735	enum_735	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	736	enum_736	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	740	enum_740	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	742	enum_742	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	743	enum_743	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	744	enum_744	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	745	enum_745	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	746	enum_746	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	747	enum_747	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	748	enum_748	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	749	enum_749	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	750	enum_750	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	751	enum_751	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	752	enum_752	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	753	enum_753	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	754	enum_754	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	755	enum_755	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	756	enum_756	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	757	enum_757	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	758	enum_758	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	759	enum_759	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	760	enum_760	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	2117	enum_2117	interface_collection	collection.enum	high	struct in interface_collection
+enum	761	enum_761	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	762	enum_762	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	763	enum_763	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	793	enum_793	quests/quest_ghostsahoy	ghostsahoy.enum	high	names ghostsahoy
+enum	794	enum_794	quests/quest_animalmagnetism	animalmagnetism.enum	high	names animalmagnetism
+enum	795	enum_795	quests/quest_biohazard	biohazard.enum	high	names biohazard
+enum	796	enum_796	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.enum	high	names brain robbery
+enum	797	enum_797	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	802	enum_802	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	803	enum_803	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	804	enum_804	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	814	enum_814	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	815	enum_815	minigames/minigame_nightmarezone	nightmarezone.enum	high	cs2 nzone scripts
+enum	836	enum_836	interface_chrome	chrome.enum	high	cs2 toplevel_init/redraw
+enum	837	enum_837	interface_chrome	chrome.enum	high	cs2 toplevel_init/redraw
+enum	843	enum_843	skill_slayer	slayer.enum	low	ring descriptions; names slayer
+enum	844	enum_844	skill_smithing	smithing.enum	medium	cs2 smithing_item
+enum	845	enum_845	skill_smithing	smithing.enum	medium	cs2 smithing_item
+enum	846	enum_846	skill_smithing	smithing.enum	medium	cs2 smithing_item
+enum	852	enum_852	minigames/minigame_castlewars	castlewars.enum	high	castlewars trade; names castlewars
+enum	856	enum_856	skill_herblore	herblore.enum	medium	potion lists; names herblore
+enum	859	enum_859	interface_account	account.enum	medium	ironman type button
+enum	861	enum_861	interface_account	account.enum	low	group ironman size; names ca
+enum	864	enum_864	skill_prayer	prayer.enum	medium	prayerbook components
+enum	866	enum_866	seasonal	seasonal.enum	medium	xmas16 items; names seasonal
+enum	867	enum_867	seasonal	seasonal.enum	medium	xmas16 items; names seasonal
+enum	868	enum_868	seasonal	seasonal.enum	medium	xmas16 items; names seasonal
+enum	869	enum_869	seasonal	seasonal.enum	medium	xmas16 items; names seasonal
+enum	877	enum_877	skill_herblore	herblore.enum	medium	potion lists; names herblore
+enum	878	enum_878	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	885	enum_885	seasonal	seasonal.enum	low	holiday transmog names; cs2 only
+enum	892	enum_892	interface_chat	chat.enum	high	cs2 chatbox and pm scripts
+enum	893	enum_893	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	894	enum_894	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	899	enum_899	skill_combat	itemsets.enum	medium	obsidian armour set; names combat
+enum	905	enum_905	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	906	enum_906	skill_combat	combat.enum	medium	weapon charge stats; names combat
+enum	913	enum_913	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	914	enum_914	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	915	enum_915	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	916	enum_916	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	917	enum_917	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	918	enum_918	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	919	enum_919	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	920	enum_920	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	921	enum_921	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	922	enum_922	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	923	enum_923	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	924	enum_924	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	925	enum_925	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	926	enum_926	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	927	enum_927	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	928	enum_928	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	929	enum_929	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	930	enum_930	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	931	enum_931	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	932	enum_932	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	933	enum_933	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	934	enum_934	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum		fishing_movement_0_26_56_freshfish_enum	skill_fishing	fishing.enum	high	fishing npc movement; skill_fishing
+enum	935	enum_935	minigames/game_clanwars	clanwars.enum	high	cs2 clanwars_setup
+enum	973	enum_973	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	974	enum_974	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	981	enum_981	seasonal	seasonal.enum	low	league intro cs2; near ids
+enum	984	enum_984	quests/quest_gardenofdeath	gardenofdeath.enum	high	names gardenofdeath
+enum	990	enum_990	interface_skill_guide	guide.enum	high	skill_guide components
+enum	998	enum_998	areas/area_falador	falador.enum	medium	makeover mage; users falador
+enum	999	enum_999	areas/area_falador	falador.enum	medium	makeover mage; users falador
+enum	1001	enum_1001	interface_emote	emote.enum	high	cs2 emote_init
+enum	1002	enum_1002	interface_emote	emote.enum	high	cs2 emote_init
+enum	1004	enum_1004	quests/quest_mcannon	mcannon.enum	medium	cannon item set; names mcannon
+enum	1005	enum_1005	skill_crafting	itemsets.enum	medium	dragonhide set; names crafting
+enum	1006	enum_1006	skill_crafting	itemsets.enum	medium	dragonhide set; names crafting
+enum	1007	enum_1007	skill_crafting	itemsets.enum	medium	dragonhide set; names crafting
+enum	1008	enum_1008	skill_crafting	itemsets.enum	medium	dragonhide set; names crafting
+enum	1010	enum_1010	quests/quest_cog	cog.enum	high	names cog
+enum	1017	enum_1017	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	1019	enum_1019	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	1020	enum_1020	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	1021	enum_1021	skill_herblore	potion_store.enum	medium	potion store list; names herblore
+enum	1023	enum_1023	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1024	enum_1024	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1025	enum_1025	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1026	enum_1026	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1027	enum_1027	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1028	enum_1028	minigames/minigame_barrows	itemsets.enum	medium	barrows armour set; names barrows
+enum	1033	enum_1033	general	itemsets.enum	medium	item sets index; names general
+enum	1034	enum_1034	general	itemsets.enum	medium	item sets index; names general
+enum	1035	enum_1035	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1036	enum_1036	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1037	enum_1037	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1038	enum_1038	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1039	enum_1039	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1040	enum_1040	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1041	enum_1041	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1042	enum_1042	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1043	enum_1043	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1044	enum_1044	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1045	enum_1045	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1046	enum_1046	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1047	enum_1047	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1048	enum_1048	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1049	enum_1049	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1050	enum_1050	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1051	enum_1051	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1052	enum_1052	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1053	enum_1053	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1054	enum_1054	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1055	enum_1055	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1056	enum_1056	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1057	enum_1057	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1058	enum_1058	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1059	enum_1059	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1060	enum_1060	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1061	enum_1061	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1062	enum_1062	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1063	enum_1063	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1064	enum_1064	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1065	enum_1065	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1066	enum_1066	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1067	enum_1067	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1068	enum_1068	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1069	enum_1069	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1070	enum_1070	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1071	enum_1071	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1072	enum_1072	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1073	enum_1073	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1074	enum_1074	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1075	enum_1075	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1076	enum_1076	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1077	enum_1077	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1078	enum_1078	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	3289	enum_3289	skill_construction	construction.enum	high	rs2 poh_costume
+enum	1079	enum_1079	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1080	enum_1080	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1081	enum_1081	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1082	enum_1082	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1083	enum_1083	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1084	enum_1084	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1085	enum_1085	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1086	enum_1086	skill_combat	itemsets.enum	medium	metal armour set; family names combat
+enum	1087	enum_1087	skill_herblore	itemsets.enum	medium	potion set; names herblore
+enum	1088	enum_1088	skill_herblore	itemsets.enum	medium	potion set; names herblore
+enum	1105	enum_1105	quests/quest_horror	itemsets.enum	medium	holy book set; names horror
+enum	1106	enum_1106	quests/quest_horror	itemsets.enum	medium	holy book set; names horror
+enum	1107	enum_1107	quests/quest_horror	itemsets.enum	medium	holy book set; names horror
+enum	1108	enum_1108	areas/area_godwars	itemsets.enum	medium	god book set; names godwars

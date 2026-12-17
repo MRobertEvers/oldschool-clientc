@@ -72,8 +72,8 @@ TITLE_OVERRIDE = {}
 # only from the base page's prose: `Zombie` lists the Varrock zombies, while
 # the Stronghold of Security's (2501..2509) live on "Zombie (Stronghold of
 # Security)", aggressive where the base ones are not. A roster name maps to
-# every such page; `--fetch` pulls them and gen_npc_stats.py tries them when
-# the name's own page does not list the id. Extend by hand, checked on the
+# every such page; `--fetch` pulls them, and the id join (wiki_npc_join.py)
+# reads every fetched page, so the one that lists the id answers. Extend by hand, checked on the
 # wiki: a guessed title binds nothing, a wrong one binds the wrong monster.
 VARIANT_PAGES = {
     "Zombie": ["Zombie (Stronghold of Security)"],
@@ -182,7 +182,7 @@ def resolve_disambiguations(manifest: dict[str, dict]) -> None:
     disambiguation page (`Cave goblin`, `Warrior`, ...) — the wiki's own
     answer to "which npc" is a list of more specific titles. Fetch every
     candidate those pages link to, and record roster-name -> candidate-title
-    in `disambig.tsv` so `gen_npc_stats.py` can pick the one candidate whose
+    in `disambig.tsv` so the id join (wiki_npc_join.py) finds the one candidate whose
     own `id`/`idN` list actually contains the npc id being resolved. That
     check happens there, not here, because it needs the npc id and this pass
     only has names.

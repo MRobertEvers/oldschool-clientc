@@ -29,6 +29,7 @@
 
 #include "editor.h"
 #include "editor_ui.h"
+#include "editor_openset.h"
 #include "panels/edpanel_ops.h"
 #include "editor_panel_region.h"
 
@@ -68,11 +69,11 @@ struct Editor_Panel
     int visible;
 
     /** The content tree the panels' file paths were last set to
-     *  (panel_set_content_paths): the lane's, once the server has said
-     *  which lane it serves, at the lane serial it was said at. */
-    char lane_paths_root[1024];
-    uint32_t lane_paths_serial;
-    int lane_paths_set;
+     *  (panel_set_content_paths): the served tree's, once the server has
+     *  said which revconfig it serves, at the serial it was said at. */
+    char content_paths_root[1024];
+    uint32_t content_paths_serial;
+    int content_paths_set;
 
     /** The panel registry and the shared tool state (editor_ui.h). Owned:
      *  allocated by Editor_PanelInit, released by Editor_PanelFree. */
@@ -101,6 +102,9 @@ struct Editor_Panel
     int sq_open_z;
     int sq_open_add;
     char sq_open_storage[EDITOR_DOC_STORAGE_MAX];
+    /** The squares ADDED and not yet opened (editor_openset.h has the rule):
+     *  they open as one load once their documents are in. */
+    struct Editor_OpenSet sq_adds;
     /** A working set the Square map's Open squares asked for: these squares,
      *  together, in place of what is open. Drained like sq_open_*, before
      *  it; the camera goes to the first. */

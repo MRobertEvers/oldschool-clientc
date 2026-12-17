@@ -1,5 +1,16 @@
 # God Wars Dungeon implementation plan
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Last audited: **2026-08-17** against the OSRS revision-239 cache and the live
 OSRS Wiki revisions named below.
 
@@ -73,7 +84,8 @@ by the existence of code. As of the audit date, the repository now has:
   specials, contribution loot, overhead rotation, Wrath, scoreboard, cleanup,
   and the cache animations/projectiles/spotanims/sounds named in this plan.
 - [x] Script compilation in an isolated content tree plus deterministic
-  `check-godwars-manifest` and `check-godwars-contract` build gates. The latest
+  `check-godwars-contract` build gate (the manifest, `wiki/godwars_combat_manifest.csv`, is kept by
+  hand since 2026-12-17; its generator is retired). The latest
   focused content compile produced 22,197 scripts and the isolated GWD VM lane
   passed with zero failures, including the Gorak no-drop correction. Unrelated
   Theatre of Blood and Zulrah scripts were omitted from that isolated compile
@@ -487,8 +499,8 @@ diagnostic evidence.
 ## Audit-start repository baseline and known gaps
 
 At the start of this audit, the implementation lived in
-`OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_godwars/`, with classic
-spawns in `areas/world/configs/m44_82.spawn`, `m44_83.spawn`, `m45_82.spawn`, and
+`OSRS-Content/osrs-content/scripts/areas/area_godwars/osrs243/`, with classic
+spawns in `areas/world/osrs243/m44_82.spawn`, `m44_83.spawn`, `m45_82.spawn`, and
 `m45_83.spawn`. It is useful scaffolding, but it is not the acceptance baseline:
 
 - `godwars_entrance.rs2` has rope access, four faction counters, 40-KC doors,
@@ -863,7 +875,7 @@ range, attack_seq, defend_seq, death_seq, move_seq, projectile, start_spotanim,
 impact_spotanim, sound, launch_tick, impact_tick, hitsplat_tick, aoe_shape,
 forced_move, secondary_effect, prayer_rule, player_or_npc_target`.
 
-- [x] Inventory symbolic assets from `configs/osrs243/all.npc`, `all.seq`, spotanim,
+- [x] Inventory symbolic assets from the osrs243 `.npc` records, `.seq`, spotanim,
   projectile, sound, and DB rows. Never hard-code numeric cache IDs in scripts.
 - [x] Reconcile the current generated animation file. In particular, explicitly
   resolve missing overlays for the Saradomin priest, Feral Vampyre, some GWD

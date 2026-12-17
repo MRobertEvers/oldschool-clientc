@@ -33,8 +33,6 @@ from summoning_script_sources import read_all, script_dir
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = REPO / "OSRS-Content/osrs-content"
-WORLD_CONFIGS = world.configs(CONTENT)
-SCRIPT_LANE = CONTENT / "server/scripts/torirs_extras/summoning"
 
 DREAD_NPC = "summoning_cohort_dreadfowl_dreadfowl"
 DREAD_POUCH = "summoning_cohort_dreadfowl_dreadfowl_pouch"
@@ -57,7 +55,7 @@ SIDEBAR_DISMISS = (SIDEBAR_GROUP << 16) | 29
 
 # The familiar's persisted varps. A save names its varps, so the runtime
 # reads and writes them by name. `active` is a client record (the summoning
-# orb reads it: configs/torirs_extras/varp.names pins it at 6275); the other
+# orb reads it: pack/torirs_extras/varp.pack pins it at 6275); the other
 # three are server-only, listed bare and numbered by the build.
 VARP_ACTIVE = "varp_torirs_summoning_familiar_active"
 VARP_ACCUMULATOR = "varp_torirs_summoning_familiar_point_accumulator"
@@ -256,11 +254,13 @@ def static_contract(expect: object) -> None:
     the type, body, ready bind, and composed sidebar head actually load.
     """
     check = expect
-    npc_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.npc"
-    obj_path = WORLD_CONFIGS / "summoning_cohort_dreadfowl.obj"
+    npc_path = world.file(CONTENT, "summoning_cohort_dreadfowl.npc")
+    obj_path = world.file(CONTENT, "summoning_cohort_dreadfowl.obj")
     scripts = script_dir(CONTENT)
-    constants_path = SCRIPT_LANE / "configs/summoning.constant"
-    varp_cfg_path = SCRIPT_LANE / "configs/summoning.varp"
+    constants_path = world.file(CONTENT, "summoning.constant")
+    # The world's summoning.varp files (its list may name more than one).
+    varp_cfg_paths = world.listed(CONTENT, "varp", "summoning.varp")
+    varp_cfg_path = varp_cfg_paths[0]
     names_path = world.table(CONTENT, "varp")
     seq_alloc_path = world.table(CONTENT, "seq")
 
@@ -350,16 +350,16 @@ def static_contract(expect: object) -> None:
     ):
         check(constants.get(name) == value, f"{name}={constants.get(name)!r}, expected {value}")
 
-    # configs/torirs_extras/varp.names: `active` pinned for the orb, the rest
+    # pack/torirs_extras/varp.pack: `active` pinned for the orb, the rest
     # bare (server-only, no id written).
     listed = dict((name, ident) for ident, name in name_ids.read_table(str(names_path)))
     check(listed.get(VARP_ACTIVE) == VARP_ACTIVE_ID,
-          f"{VARP_ACTIVE} is not pinned at {VARP_ACTIVE_ID} in the world's varp.names: "
+          f"{VARP_ACTIVE} is not pinned at {VARP_ACTIVE_ID} in the world's varp.pack: "
           f"{listed.get(VARP_ACTIVE, 'absent')!r}")
     for name in SERVER_ONLY_VARPS:
         check(name in listed and listed[name] is None,
-              f"{name} is not a bare (server-only) line of the world's varp.names: {listed.get(name, 'absent')!r}")
-    varp_cfg = config_text.filter_text(read(varp_cfg_path))
+              f"{name} is not a bare (server-only) line of the world's varp.pack: {listed.get(name, 'absent')!r}")
+    varp_cfg = config_text.filter_text("".join(read(path) for path in varp_cfg_paths))
     for name in (
         "varp_torirs_summoning_familiar_active",
         "varp_torirs_summoning_familiar_point_accumulator",

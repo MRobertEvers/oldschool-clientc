@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	6107	varbit_ds2_mory	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6141	varbit_ds2_mory_coord	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6154	varbit_ds2_plinth_east	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6152	varbit_ds2_plinth_north	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6153	varbit_ds2_plinth_south	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6155	varbit_ds2_plinth_west	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	6105	varbit_ds2_zeah	quests/quest_dragonslayer2	quest_dragonslayer2.varbit	high	stem ds2; quest scripts
+varbit	14862	varbit_dt2	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15110	varbit_dt2_banikan_war_room	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15130	varbit_dt2_catalytic_guardian	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15127	varbit_dt2_ghorrock	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15177	varbit_dt2_ghorrock_shortcut_1	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15178	varbit_dt2_ghorrock_shortcut_2	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15159	varbit_dt2_hideout_entry	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15158	varbit_dt2_in_horn_room	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15126	varbit_dt2_lassar	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15090	varbit_dt2_lassar_teleporter_cathedral	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15088	varbit_dt2_lassar_teleporter_palace	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15089	varbit_dt2_lassar_teleporter_plaza	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15094	varbit_dt2_lassar_teleporter_residential_east	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15093	varbit_dt2_lassar_teleporter_residential_west	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15091	varbit_dt2_lassar_teleporter_science_north	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15092	varbit_dt2_lassar_teleporter_science_south	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15151	varbit_dt2_ring_npc_vis	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15128	varbit_dt2_scar	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15198	varbit_dt2_scar_maze_1_rift_cosmic	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15199	varbit_dt2_scar_maze_1_rift_death	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15197	varbit_dt2_scar_maze_1_rift_earth	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15202	varbit_dt2_scar_maze_1_rift_fire	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15201	varbit_dt2_scar_maze_1_rift_law	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15200	varbit_dt2_scar_maze_1_rift_nature	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15210	varbit_dt2_scar_maze_lights	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15175	varbit_dt2_scoreboards	bosses/boss_dt2	boss_dt2.varbit	medium	boss scoreboard locs
+varbit	15125	varbit_dt2_stranglewood	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15116	varbit_dt2_war_room_altar	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15119	varbit_dt2_war_room_blood_totem	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15120	varbit_dt2_war_room_ice_totem	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15118	varbit_dt2_war_room_shadow_totem	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	15117	varbit_dt2_war_room_smoke_totem	quests/quest_deserttreasureii	quest_deserttreasureii.varbit	high	stem dt2; quest scripts
+varbit	2272	varbit_dttd_collecting_tears	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2275	varbit_dttd_guard_1_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2274	varbit_dttd_guard_1_warned	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2277	varbit_dttd_guard_2_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2276	varbit_dttd_guard_2_warned	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2278	varbit_dttd_guard_3_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2280	varbit_dttd_guard_4_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2279	varbit_dttd_guard_4_warned	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2282	varbit_dttd_guard_5_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2281	varbit_dttd_guard_5_warned	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2273	varbit_dttd_ham_sigmund_present	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2270	varbit_dttd_ham_trapdoor_state	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2258	varbit_dttd_main	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2283	varbit_dttd_mill_guards_dead	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2262	varbit_dttd_tour_citizens	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2259	varbit_dttd_tour_duke	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2261	varbit_dttd_tour_goblins	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2267	varbit_dttd_tour_ham_civilians	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2268	varbit_dttd_tour_ham_deacon	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2269	varbit_dttd_tour_ham_johanhus	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2260	varbit_dttd_tour_priest	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2265	varbit_dttd_tour_shop	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2263	varbit_dttd_tour_sun	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2271	varbit_dttd_zanik_corpse	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	2264	varbit_dttd_zanik_in_cellar	quests/quest_deathtothedorgeshuun	quest_deathtothedorgeshuun.varbit	high	stem dttd; quest scripts
+varbit	310	varbit_dwarfrock_ferryman1_beenbefore	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	311	varbit_dwarfrock_ferryman2_beenbefore	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	313	varbit_dwarfrock_fired_gold_cannonball	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	312	varbit_dwarfrock_gold_boatman_met	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	301	varbit_dwarfrock_gold_cannonball	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	309	varbit_dwarfrock_inside_timeleft	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	308	varbit_dwarfrock_inside_visited	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	314	varbit_dwarfrock_met_engineer	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	299	varbit_dwarfrock_quest	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	305	varbit_dwarfrock_schematics_solved	quests/quest_betweenarock	quest_betweenarock.varbit	high	stem dwarfrock; quest scripts
+varbit	11193	varbit_eaa	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11202	varbit_eaa_betty_told_about_note	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11201	varbit_eaa_crafting_favour_asked	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11208	varbit_eaa_crate_search	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11200	varbit_eaa_crewmember_favour_asked	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11207	varbit_eaa_diadem	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11205	varbit_eaa_fixed_sails	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11206	varbit_eaa_given_notes	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11204	varbit_eaa_given_sails	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11194	varbit_eaa_investigated_display	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11195	varbit_eaa_investigated_tools	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11198	varbit_eaa_questioned_academic	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11196	varbit_eaa_questioned_citizen	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11197	varbit_eaa_questioned_tourist	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	11199	varbit_eaa_shame	quests/quest_ethicallyacquiredantiquities	quest_ethicallyacquiredantiquities.varbit	high	stem eaa; quest scripts
+varbit	3107	varbit_eaglepeak_eagledoor_feather1	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3108	varbit_eaglepeak_eagledoor_feather3	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3106	varbit_eaglepeak_eagledoor_status	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3111	varbit_eaglepeak_entered_puzzle1	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3112	varbit_eaglepeak_entered_puzzle2	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3113	varbit_eaglepeak_entered_puzzle3	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3109	varbit_eaglepeak_jungle_vine	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3110	varbit_eaglepeak_nickolaus_chat	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3090	varbit_eaglepeak_puzzle1_gate1	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3091	varbit_eaglepeak_puzzle1_gate2	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3092	varbit_eaglepeak_puzzle1_gate3	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3093	varbit_eaglepeak_puzzle1_gate4	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3094	varbit_eaglepeak_puzzle1_mechbird1	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3095	varbit_eaglepeak_puzzle1_mechbird2	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3096	varbit_eaglepeak_puzzle1_mechbird3	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3097	varbit_eaglepeak_puzzle1_mechbird4	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3098	varbit_eaglepeak_puzzle1_mechbird5	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3089	varbit_eaglepeak_puzzle1_reset	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3099	varbit_eaglepeak_puzzle2_tracking	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3100	varbit_eaglepeak_puzzle3_allwinches	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3105	varbit_eaglepeak_puzzle3_nettrap	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3101	varbit_eaglepeak_puzzle3_winch1	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3102	varbit_eaglepeak_puzzle3_winch2	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3103	varbit_eaglepeak_puzzle3_winch3	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3104	varbit_eaglepeak_puzzle3_winch4	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	2780	varbit_eaglepeak_quest	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3088	varbit_eaglepeak_unblocked_desert	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	3087	varbit_eaglepeak_unblocked_jungle	quests/quest_eaglepeak	quest_eaglepeak.varbit	high	stem eaglepeak; quest scripts
+varbit	20228	varbit_easter26_first_clue_picked	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19216	varbit_easter26_hunt_loc1	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19218	varbit_easter26_hunt_loc2	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19220	varbit_easter26_hunt_loc3	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19222	varbit_easter26_hunt_loc4	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19224	varbit_easter26_hunt_loc5	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19226	varbit_easter26_hunt_loc6	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	19228	varbit_easter26_hunt_loc7	seasonal	seasonal.varbit	medium	easter26 event stem
+varbit	3463	varbit_easy_clues_completed_deprecated	minigames/game_trail	game_trail.varbit	medium	clue completion counters
+varbit	2655	varbit_elemental_quest_2_air_cog1	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2656	varbit_elemental_quest_2_air_cog2	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2657	varbit_elemental_quest_2_air_cog3	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2660	varbit_elemental_quest_2_air_fan_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2664	varbit_elemental_quest_2_box_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2646	varbit_elemental_quest_2_earth_pipe_1_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2647	varbit_elemental_quest_2_earth_pipe_2_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2648	varbit_elemental_quest_2_earth_pipe_3_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2645	varbit_elemental_quest_2_fire_pos	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2644	varbit_elemental_quest_2_fire_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2641	varbit_elemental_quest_2_hatch	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2640	varbit_elemental_quest_2_hide_key	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2642	varbit_elemental_quest_2_jig_pos	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2643	varbit_elemental_quest_2_jig_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2639	varbit_elemental_quest_2_main	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2662	varbit_elemental_quest_2_mind_jig	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2653	varbit_elemental_quest_2_water_door	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2654	varbit_elemental_quest_2_water_level	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2650	varbit_elemental_quest_2_water_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2651	varbit_elemental_quest_2_water_valve_1	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2652	varbit_elemental_quest_2_water_valve_2	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	stem elemental_quest_2; quest scripts
+varbit	2061	varbit_elemental_workshop_bellows	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2063	varbit_elemental_workshop_bellows_switch	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2056	varbit_elemental_workshop_book	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2067	varbit_elemental_workshop_finished	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2062	varbit_elemental_workshop_fire	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2058	varbit_elemental_workshop_gate1	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2059	varbit_elemental_workshop_gate2	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2057	varbit_elemental_workshop_key	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2065	varbit_elemental_workshop_stairs	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	2060	varbit_elemental_workshop_switch	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	13718	varbit_elementalworkshop	quests/quest_elemental_workshop	quest_elemental_workshop.varbit	medium	elemental workshop quest scripts
+varbit	9658	varbit_elias_white_vis	general	elias_white.varbit	medium	used by npcs of two quests
+varbit	1446	varbit_elid_blackgolem	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1448	varbit_elid_greygolem	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1449	varbit_elid_miningchannel	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1451	varbit_elid_rangingchannel	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1450	varbit_elid_thievingchannel	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1447	varbit_elid_whitegolem	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	1444	varbit_elidquest	quests/quest_spiritsoftheelid	quest_spiritsoftheelid.varbit	high	stem elid; quest scripts
+varbit	3466	varbit_elite_clues_completed_deprecated	minigames/game_trail	game_trail.varbit	medium	clue completion counters
+varbit	12062	varbit_emote_flex	quests/quest_belowicemountain	quest_belowicemountain.varbit	medium	single script folder
+varbit	1606	varbit_enakh_akthanakos_form	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1616	varbit_enakh_akthanakos_hits_dodged	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1576	varbit_enakh_blood_room	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1599	varbit_enakh_boulder_e_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1598	varbit_enakh_boulder_n_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1600	varbit_enakh_boulder_s_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1601	varbit_enakh_boulder_w_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1581	varbit_enakh_brazier_1_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1582	varbit_enakh_brazier_2_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1583	varbit_enakh_brazier_3_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1584	varbit_enakh_brazier_4_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1585	varbit_enakh_brazier_5_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1586	varbit_enakh_brazier_6_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1615	varbit_enakh_choose_statue_head	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1605	varbit_enakh_enakhra_form	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1587	varbit_enakh_fallen_statue_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1577	varbit_enakh_ice_room	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1614	varbit_enakh_k_door	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1602	varbit_enakh_largewall_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1620	varbit_enakh_largewall_needs_trimming	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1617	varbit_enakh_lazim_carrying_stone	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1567	varbit_enakh_lazim_handedoverhead	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1569	varbit_enakh_lazim_headhint	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1564	varbit_enakh_lazim_playerhead_smackdown	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1573	varbit_enakh_lazim_questend_smackdown	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1566	varbit_enakh_lazim_reallyamage	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1561	varbit_enakh_lazim_statue_base_blurb	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1562	varbit_enakh_lazim_statue_body_blurb	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1563	varbit_enakh_lazim_statue_head_blurb	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1568	varbit_enakh_lazim_whendidyouarrive	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1589	varbit_enakh_left_arm_taken	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1607	varbit_enakh_left_armlock	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1591	varbit_enakh_left_leg_taken	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1609	varbit_enakh_left_leglock	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1612	varbit_enakh_m_door	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1580	varbit_enakh_pedestal_head	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1575	varbit_enakh_pedestal_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1572	varbit_enakh_player_helps_akthanakos	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1570	varbit_enakh_player_seen_boneguard	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1571	varbit_enakh_player_seen_larger_boneguard	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1560	varbit_enakh_quest	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1613	varbit_enakh_r_door	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1590	varbit_enakh_right_arm_taken	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1608	varbit_enakh_right_armlock	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1592	varbit_enakh_right_leg_taken	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1610	varbit_enakh_right_leglock	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	8067	varbit_enakh_rubble_limit	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1618	varbit_enakh_seen_pedestal	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1579	varbit_enakh_shadow_room	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1578	varbit_enakh_smoke_room	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1593	varbit_enakh_statue_multivar	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1619	varbit_enakh_used_wrong_head_on_pedestal	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1604	varbit_enakh_where_is_lazim	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	1611	varbit_enakh_z_door	quests/quest_enakhraslament	quest_enakhraslament.varbit	high	stem enakh; quest scripts
+varbit	13717	varbit_enchantedkey	quests/quest_makinghistory	quest_makinghistory.varbit	medium	quest script
+varbit	17227	varbit_ent_totems_intro	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17613	varbit_ent_totems_site_1_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17617	varbit_ent_totems_site_1_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17614	varbit_ent_totems_site_1_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17615	varbit_ent_totems_site_1_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17623	varbit_ent_totems_site_1_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17624	varbit_ent_totems_site_1_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17625	varbit_ent_totems_site_1_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17626	varbit_ent_totems_site_1_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17627	varbit_ent_totems_site_1_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17622	varbit_ent_totems_site_1_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17616	varbit_ent_totems_site_1_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17347	varbit_ent_totems_site_1_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17631	varbit_ent_totems_site_2_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17635	varbit_ent_totems_site_2_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17632	varbit_ent_totems_site_2_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17633	varbit_ent_totems_site_2_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17641	varbit_ent_totems_site_2_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17642	varbit_ent_totems_site_2_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17643	varbit_ent_totems_site_2_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17644	varbit_ent_totems_site_2_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17645	varbit_ent_totems_site_2_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17640	varbit_ent_totems_site_2_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17634	varbit_ent_totems_site_2_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17348	varbit_ent_totems_site_2_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17649	varbit_ent_totems_site_3_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17653	varbit_ent_totems_site_3_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems

@@ -2,7 +2,7 @@
  * The Accounts panel (accounts_panel.h). A chrome WINDOW, hidden until the
  * View menu opens it; everything it shows is the Editor_AccountsModel the
  * transport's facts fill, and every button is one request. Which path an
- * edit takes (a cheat on the attached lane, or the save file) is the
+ * edit takes (a cheat on the attached session, or the save file) is the
  * server's decision; the Log shows its answer.
  *
  * Only the account picker and its one-line status sit above the tabs; each
@@ -180,6 +180,8 @@ struct AcctName
     int id;
     char name[64];
     int wearpos;
+    /** 1 while the catalog's answer is on its way: asked again, not kept. */
+    int asking;
 };
 
 struct AccountsPanel
@@ -193,7 +195,7 @@ struct AccountsPanel
     int label_status;
     int tabs;
     /* Account */
-    int label_lane;
+    int label_session;
     int button_refresh;
     int button_use;
     int button_duplicate;
@@ -339,6 +341,8 @@ struct AccountsPanel
     char var_name[96];
     char find_text[96];
     char find_asked[96];
+    /** 1 while the var's detail line waits for its catalog record. */
+    int var_asking;
     int find_rest;
     struct AcctFind finds[ACCT_FIND_MAX];
     int find_count;
@@ -1113,15 +1117,19 @@ acct_obj_name(
     int id)
 {
     const struct EditorUiAppServices* services = &ui->app_services;
-    struct AcctName* slot;
+    struct AcctName* slot = NULL;
     char text[16];
 
-    for( int i = 0; i < self->obj_name_count; i++ )
+    for( int i = 0; i < self->obj_name_count && !slot; i++ )
         if( self->obj_names[i].id == id )
-            return &self->obj_names[i];
-    if( self->obj_name_count < ACCT_NAMES_MAX )
+        {
+            if( !self->obj_names[i].asking )
+                return &self->obj_names[i];
+            slot = &self->obj_names[i];
+        }
+    if( !slot && self->obj_name_count < ACCT_NAMES_MAX )
         slot = &self->obj_names[self->obj_name_count++];
-    else
+    else if( !slot )
     {
         slot = &self->obj_names[self->obj_name_next];
         self->obj_name_next = (self->obj_name_next + 1) % ACCT_NAMES_MAX;
@@ -1129,14 +1137,19 @@ acct_obj_name(
     slot->id = id;
     slot->name[0] = '\0';
     slot->wearpos = -1;
+    slot->asking = 0;
     snprintf(text, sizeof(text), "%d", id);
     if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, text, TORIRSMAPED_CATALOG_EXACT, 0, 1, &page)
-                == EDITOR_HOST_OK
-            && page.row_count > 0 && page.rows[0].id == id )
+        status = edp_ask_query(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_OBJ, text,
+            TORIRSMAPED_CATALOG_EXACT, 0, 1, &page);
+        /* Still on its way: the slot keeps its place and asks again next
+         * frame (the cache's name meanwhile), instead of keeping a miss. */
+        slot->asking = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK && page.row_count > 0 && page.rows[0].id == id )
         {
             snprintf(slot->name, sizeof(slot->name), "%s", page.rows[0].name ? page.rows[0].name : "");
             for( int f = 0; f < page.rows[0].field_count; f++ )
@@ -1313,9 +1326,15 @@ acct_find_run(
     for( int k = 0; k < 2 && self->find_count < ACCT_FIND_MAX; k++ )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page)
-            == EDITOR_HOST_OK )
+        status =
+            edp_ask_query(ui, EDP_ASK_DISPLAY, kinds[k], self->find_text, 0, 0, ACCT_FIND_MAX / 2, &page);
+        /* Still on its way: not this text's answer, so the tick asks again
+         * next frame (find_text is never "" here). */
+        if( status == EDITOR_HOST_BUSY )
+            self->find_asked[0] = '\0';
+        if( status == EDITOR_HOST_OK )
         {
             for( int i = 0; i < page.row_count && self->find_count < ACCT_FIND_MAX; i++ )
             {
@@ -1339,6 +1358,7 @@ acct_var_detail(
     char text[TORIRS_CHROME_LABEL_MAX];
     int32_t value;
 
+    self->var_asking = 0;
     if( self->var_kind == 0 )
     {
         ToriRSChrome_SetText(ui->chrome, self->label_var, "pick a var above (Find, or a saved varp)");
@@ -1357,10 +1377,14 @@ acct_var_detail(
         const char* basevar = "?";
         const char* start = "?";
         const char* end = "?";
+        enum EditorHost_Status status = EDITOR_HOST_UNSUPPORTED;
         memset(&record, 0, sizeof(record));
-        if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_VARBIT, self->var_id, "", &record)
-                   == EDITOR_HOST_OK )
+        if( ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_VARBIT, self->var_id,
+                "", &record);
+        /* Still on its way: the tick draws the line again until it is in. */
+        self->var_asking = status == EDITOR_HOST_BUSY;
+        if( status == EDITOR_HOST_OK )
         {
             for( int i = 0; i < record.field_count; i++ )
             {
@@ -1399,7 +1423,7 @@ acct_options(
     if( self->option_count == 0 )
     {
         snprintf(self->names[0], sizeof(self->names[0]), "%s",
-            self->model.list_status == EDITOR_HOST_OK ? "(no accounts: New account)" : "(no lane)");
+            self->model.list_status == EDITOR_HOST_OK ? "(no accounts: New account)" : "(no session)");
         self->options[0] = self->names[0];
         ToriRSChrome_DropdownSetOptions(ui->chrome, self->dropdown_account, self->options, 1, 0);
         return;
@@ -1478,27 +1502,36 @@ acct_put_filter(
 }
 
 /** Ask the catalog for `filter`'s objs: the rows, with their names and wear
- *  positions. */
-static void
+ *  positions. 0 while the answer is on its way: no rows, and put_asked left
+ *  "" so the tick asks again. */
+static int
 acct_put_run(
     struct EditorUi* ui,
     struct AccountsPanel* self,
     const char* filter)
 {
     struct EditorHost_CatalogPage page;
+    enum EditorHost_Status status;
 
     self->put_count = 0;
     snprintf(self->put_asked, sizeof(self->put_asked), "%s", filter);
     if( !filter[0] )
-        return;
+        return 1;
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
         Editor_UiLog(ui, "accounts: the server has no catalog to find objs in");
-        return;
+        return 1;
     }
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX, &page)
-        == EDITOR_HOST_OK )
+    /* Typing asks it to draw the list; Return acts on it (and runs again
+     * when the answer is in). */
+    status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_OBJ, filter, 0, 0, ACCT_PUT_MAX, &page);
+    if( status == EDITOR_HOST_BUSY )
+    {
+        self->put_asked[0] = '\0';
+        return 0;
+    }
+    if( status == EDITOR_HOST_OK )
     {
         for( int i = 0; i < page.row_count && self->put_count < ACCT_PUT_MAX; i++ )
         {
@@ -1523,6 +1556,7 @@ acct_put_run(
         }
     }
     Editor_HostCatalogPageFree(&page);
+    return 1;
 }
 
 /** The finder's rows on screen: the game's icon, the pack name, the display
@@ -1775,16 +1809,16 @@ acct_refresh(
         acct_follow_list(ui, self);
         acct_options(ui, self);
         if( m->list_status != EDITOR_HOST_OK )
-            snprintf(text, sizeof(text), "no lane: start torirsmaped with --live-dir (or set TORIRSMAPED_LIVE_DIR)");
+            snprintf(text, sizeof(text), "no session: start torirsmaped with --live-dir (or set TORIRSMAPED_LIVE_DIR)");
         else
         {
             char tip[TORIRS_CHROME_LABEL_MAX];
-            snprintf(text, sizeof(text), "%d account(s); lane %s; play account %s", m->row_count,
+            snprintf(text, sizeof(text), "%d account(s); session %s; play account %s", m->row_count,
                 m->attached ? "attached" : "not attached", m->play_account);
             snprintf(tip, sizeof(tip), "%.60s/saves", m->live_dir);
-            ToriRSChrome_SetTooltip(ui->chrome, self->label_lane, tip);
+            ToriRSChrome_SetTooltip(ui->chrome, self->label_session, tip);
         }
-        ToriRSChrome_SetText(ui->chrome, self->label_lane, text);
+        ToriRSChrome_SetText(ui->chrome, self->label_session, text);
         self->shown_list_serial = m->list_serial;
     }
     if( list_changed || view_changed )
@@ -1977,6 +2011,8 @@ acct_find_tick(
         acct_find_run(ui, self);
         acct_set_rows(ui, self->list_find, self->find_count, acct_find_row, self);
     }
+    if( self->var_asking )
+        acct_var_detail(ui, self);
     if( strcmp(quest_typed, self->quest_find) != 0 )
     {
         snprintf(self->quest_find, sizeof(self->quest_find), "%s", quest_typed);
@@ -2331,7 +2367,7 @@ acct_activate(
         const char* text = ToriRSChrome_Text(ui->chrome, self->input_inv);
         if( !text[0] )
         {
-            Editor_UiLog(ui, "accounts: type an inv name or id to open (configs/osrs243/all.inv)");
+            Editor_UiLog(ui, "accounts: type an inv name or id to open (any inv record the lists name)");
             return 1;
         }
         if( !self->invs_asked )
@@ -2359,8 +2395,11 @@ acct_activate(
         acct_put_filter(self, filter, sizeof(filter));
         if( strcmp(filter, self->put_asked) != 0 )
         {
-            acct_put_run(ui, self, filter);
             self->put_dirty = 1;
+            /* On its way: no row is put yet; this Return runs again when
+             * the rows are in (edp_ask_query remembered it). */
+            if( !acct_put_run(ui, self, filter) )
+                return 1;
         }
         if( self->put_count == 0 )
             Editor_UiLog(ui, "accounts: no obj matches '%s'", self->put_text);
@@ -2623,7 +2662,7 @@ Editor_Accounts_RegisterWith(
     assert(self->tabs >= 0);
 
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ACCT_TAB_ACCOUNT);
-    self->label_lane = ToriRSChrome_Label(chrome, self->panel, "asking the server for its lane...");
+    self->label_session = ToriRSChrome_Label(chrome, self->panel, "asking the server for its session...");
     self->button_refresh = ToriRSChrome_Button(chrome, self->panel, "Refresh");
     self->button_use = ToriRSChrome_Button(chrome, self->panel, "Use for RUN / Play");
     ToriRSChrome_SetTooltip(chrome, self->button_use, "RUN and Play log in as this account (needs its password)");
@@ -2648,7 +2687,7 @@ Editor_Accounts_RegisterWith(
     self->input_password = ToriRSChrome_TextInput(chrome, self->panel, "Password", "");
     ToriRSChrome_SetTooltip(chrome, self->input_password, "8 to 20 characters with a letter and a digit, not the name");
     self->input_fixture = ToriRSChrome_TextInput(chrome, self->panel, "Fixture", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_fixture, "The save a new account starts from (empty: the lane's)");
+    ToriRSChrome_SetTooltip(chrome, self->input_fixture, "The save a new account starts from (empty: the session's)");
     self->button_new = ToriRSChrome_Button(chrome, self->panel, "New account");
 
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ACCT_TAB_ITEMS);
@@ -2656,7 +2695,7 @@ Editor_Accounts_RegisterWith(
     self->container_options[0] = self->container_names[0];
     self->dropdown_container = ToriRSChrome_Dropdown(chrome, self->panel, "Container", self->container_options, 0, -1);
     self->input_inv = ToriRSChrome_TextInput(chrome, self->panel, "Inv", "");
-    ToriRSChrome_SetTooltip(chrome, self->input_inv, "Any inv of configs/osrs243/all.inv by name or id (Enter opens it)");
+    ToriRSChrome_SetTooltip(chrome, self->input_inv, "Any inv record, by name or id (Enter opens it)");
     self->button_inv_open = ToriRSChrome_Button(chrome, self->panel, "Open inv");
     /* A well's height is chrome pixels: the layout inside it is logical. */
     self->graph_items = ToriRSChrome_Graph(chrome, self->panel, "", edp_px(ui, ACCT_WELL_H));
@@ -2926,7 +2965,7 @@ Editor_Accounts_PlacePlayer(
     {
         if( !self->list_asked )
             acct_ask_list(ui, self);
-        Editor_UiLog(ui, "accounts: the lane's play account is not known yet (no lane bound, or the list has not arrived)");
+        Editor_UiLog(ui, "accounts: the session's play account is not known yet (no session bound, or the list has not arrived)");
         return 0;
     }
     memset(&payload, 0, sizeof(payload));

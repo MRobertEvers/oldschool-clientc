@@ -367,6 +367,9 @@ struct TaskWorker_WorldRebuild
     struct TaskWorker_Half half;
     struct pt pt;
     struct TaskWorker_WorldRebuildStart start;
+    /* The start's profile, bound to this side's revision table
+     * (taskworker_profile.h). */
+    struct RSCache profile;
     int32_t* varp_values;
     int32_t* varp_high_ids;
     struct VarBitType* varbits;
@@ -643,6 +646,7 @@ wr_build_begin(struct TaskWorker_WorldRebuild* self)
     self->builder->lowmem = self->start.lowmem;
     self->builder->lowmem_level = self->start.lowmem_level;
     self->builder->loc_occluders_off = self->start.loc_occluders_off;
+    self->builder->ground_decor_blocks_inactive = self->start.ground_decor_blocks_inactive;
     ToriDraw_SceneSetDeferredPool(self->scene, self->builder->static_pool);
     /* The build the game thread's inline implementation begins. */
     TaskWorker_WorldRebuild_BuildBegin(self->builder, &self->window);
@@ -1159,7 +1163,7 @@ TaskWorker_WorldRebuild_Run(
             break;
         /* Asked again after a GATHERED that had everything: gather again. */
         wr_trim_release(self);
-        self->runner = TaskWorker_ProgramRunner(in, &self->start.profile);
+        self->runner = TaskWorker_ProgramRunner(in, &self->profile);
         WorldLoadGatherOut_Reset(&self->out);
         memset(&self->report, 0, sizeof(self->report));
         self->exec_t0 = ToriPlatform_WorkerIOExec_Stats(self->runner->exec);
@@ -1371,6 +1375,7 @@ TaskWorker_WorldRebuild_Create(
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     memcpy(&self->start, start_bytes, sizeof(self->start));
+    self->profile = TaskWorker_WireProfile_Bind(&self->start.profile);
     assert(start_size == (int)sizeof(self->start) + self->start.varp_count * (int)sizeof(int32_t) +
                              self->start.varbit_count * (int)sizeof(struct TaskWorker_WorldRebuildVarbit) +
                              self->start.varp_high_count * (int)sizeof(int32_t));

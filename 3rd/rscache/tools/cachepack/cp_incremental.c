@@ -8,8 +8,12 @@
 #include "asset_access.h"
 #include "cache_edit.h"
 #include "cache_write.h"
+#include "cp_assets.h"
+#include "cp_prevbuild.h"
+#include "cp_records.h"
 #include "cp_walk.h"
 #include "dat2disk.h"
+#include "rscache_packrevconfig.h"
 #include "filelist.h"
 #include "rscache_serverpack.h"
 
@@ -48,6 +52,28 @@
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
+
+/* The server pack's folder and every folder above it: its default place,
+ * build/serverpack/ (RSCache_TreeServerPack), is two folders deep in a tree
+ * that has neither until the first build. */
+static void
+cp_mkdir_tree(const char* dir)
+{
+    char buf[1200];
+    size_t length = strlen(dir);
+
+    assert(length < sizeof(buf));
+    memcpy(buf, dir, length + 1);
+    for( size_t i = 1; i < length; i++ )
+    {
+        if( buf[i] != '/' && buf[i] != '\\' )
+            continue;
+        buf[i] = '\0';
+        cp_mkdir(buf);
+        buf[i] = '/';
+    }
+    cp_mkdir(buf);
+}
 
 enum
 {
@@ -715,6 +741,10 @@ cp_lookup_note(
     uint32_t slot;
     struct Lookup* lookup;
 
+    /* A record's encoding asking for another record of its type by name: its
+     * bytes hold that record's id (cp_records.h plans it with it). */
+    if( op == CP_LOOKUP_NAME_FIND || op == CP_LOOKUP_NAME_ALLOC || op == CP_LOOKUP_NAME_GET )
+        cp_records_note_own_lookup(type, id, op == CP_LOOKUP_NAME_GET ? NULL : name);
     if( !g_cp_recording || !g_unit )
         return;
     key = lookup_key(op, type, id, name) | 1; /* 0 marks an empty slot */
@@ -770,6 +800,61 @@ cp_lookup_note_mutation(void)
         g_unit->mutates = 1;
 }
 
+/* cp_lookups_capture_begin's unit: lookups only, no writes captured. */
+static struct Unit g_capture;
+
+void
+cp_lookups_capture_begin(struct CP_Ctx* ctx)
+{
+    assert(ctx);
+    assert(!g_cp_recording);
+    assert(!g_unit);
+    unit_free(&g_capture);
+    g_ctx = ctx;
+    g_unit = &g_capture;
+    g_unit_writes = 0;
+    g_seen_used = 0;
+    if( g_seen )
+        memset(g_seen, 0, g_seen_capacity * sizeof(uint64_t));
+    g_cp_recording = 1;
+}
+
+int
+cp_lookups_capture_end(
+    CP_LookupSink sink,
+    void* user)
+{
+    int mutates;
+
+    assert(sink);
+    assert(g_unit == &g_capture);
+    g_cp_recording = 0;
+    g_unit = NULL;
+    for( int i = 0; i < g_capture.lookup_count; i++ )
+    {
+        const struct Lookup* lookup = &g_capture.lookups[i];
+
+        sink(user, lookup->op, lookup->type, lookup->id, lookup->name, lookup->digest);
+    }
+    mutates = g_capture.mutates;
+    unit_free(&g_capture);
+    return mutates;
+}
+
+uint64_t
+cp_lookup_digest(
+    struct CP_Ctx* ctx,
+    int op,
+    int type,
+    int id,
+    const char* name)
+{
+    assert(ctx);
+    assert(name);
+    g_ctx = ctx;
+    return lookup_answer(op, type, id, name);
+}
+
 /** Ask again, unrecorded, and hash the answer. */
 static uint64_t
 lookup_answer(int op, int type, int id, const char* name)
@@ -810,6 +895,16 @@ lookup_answer(int op, int type, int id, const char* name)
         const char* text = cp_value_constant_text(g_ctx, name);
 
         h = text ? hash_str(h, text) : hash_u64(h, 0x6e756c6cull);
+        break;
+    }
+    case CP_LOOKUP_ASSET_FIND:
+        h = hash_u64(h, (uint64_t)(uint32_t)cp_asset_name_find(g_ctx, (enum CP_AssetId)type, name));
+        break;
+    case CP_LOOKUP_ASSET_GET:
+    {
+        const char* got = cp_asset_name_get(g_ctx, (enum CP_AssetId)type, id);
+
+        h = got ? hash_str(h, got) : hash_u64(h, 0x6e756c6cull);
         break;
     }
     default:
@@ -1151,8 +1246,8 @@ tree_pack_rel(
 }
 
 /* What no encoder's lookups can be traced through: the registers, the meta,
- * the asset/stat/category indexes and the interface members. The name tables
- * (the all.<type>.compack and <type>.names files) and the constants are not
+ * the asset/stat/category indexes and the interface members. The world's id
+ * tables (pack/<world>/<type>.pack) and the constants are not
  * here — their lookups are recorded per type instead. `pack` is the tree's
  * names folder (tree_pack_rel). */
 static int
@@ -1198,12 +1293,16 @@ type_files_key(
         assert(r);
         key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, r));
     }
-    /* Our names: their ids and which are the client's (rscache_nameids.h). */
+    /* The world's id table: every id and which are the client's
+     * (rscache_nameids.h). */
     {
-        char pack[600];
+        char table[1200];
+        const char* r;
 
-        tree_pack_rel(ctx->srcdir, pack, sizeof(pack));
-        snprintf(rel, sizeof(rel), "%s%s.names", pack, cp_type(type)->name);
+        cp_config_member_index(table, sizeof(table), ctx->srcdir, cp_type(type)->name);
+        r = relative_to(ctx->srcdir, table);
+        assert(r);
+        snprintf(rel, sizeof(rel), "%s", r);
     }
     key = input_digest(key, input_get(inputs, previous, previous_index, ctx->srcdir, rel));
     if( type == CP_TYPE_DBROW )
@@ -1351,9 +1450,12 @@ unit_reusable(
         {
             static const char* const ops[] = { "?",           "name",        "allocated name",
                                                "name of id",  "(retired)",   "constant",
-                                               "constant" };
+                                               "constant",    "asset name",  "asset name of id" };
 
-            if( lookup->op == CP_LOOKUP_NAME_GET )
+            if( lookup->op == CP_LOOKUP_ASSET_FIND || lookup->op == CP_LOOKUP_ASSET_GET )
+                snprintf(why_buf, why_size, "%s %s:%s/%d changed", ops[lookup->op],
+                         cp_asset(lookup->type)->pack, lookup->name, lookup->id);
+            else if( lookup->op == CP_LOOKUP_NAME_GET )
                 snprintf(why_buf, why_size, "%s %s %d changed", ops[lookup->op],
                          cp_type(lookup->type)->name, lookup->id);
             else if( lookup->op >= CP_LOOKUP_CONST_INT )
@@ -1505,7 +1607,7 @@ cp_pack_server_incremental(
     memset(&manifest, 0, sizeof(manifest));
     g_ctx = ctx;
 
-    cp_mkdir(server_dir);
+    cp_mkdir_tree(server_dir);
     if( !lock_take(&lock, server_dir) )
     {
         fprintf(stderr, "cachepack: cannot lock %s/.pack.lock\n", server_dir);
@@ -1687,8 +1789,7 @@ cp_pack_server_incremental(
     printf("Server pack: %d record(s) in %s, %d unresolved names\n", server_total, server_dir,
            ctx->warn_unresolved_name);
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
-               "claim (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a))\n",
+        printf("Membership: %d record(s) no line of the world's id table names\n",
                membership_errors);
     /* As the full build: an unresolved name or a membership error is a failed
      * pack. The live one is left as it was rather than replaced by half a pack. */
@@ -1979,379 +2080,369 @@ cp_client_captured(
     *out_size = g_client_puts[i].size;
 }
 
-/**
- * Do the captured puts [first, end) for (table, archive) change what the cache
- * holds? Answered against the archive's own files: a put whose file is absent
- * or whose bytes differ is a change; a file the puts do not name stays as it
- * is (a commit keeps it), so it is not one.
- */
-static int
-client_archive_differs(
-    struct CP_Ctx* ctx,
-    int table,
-    int archive_id,
-    int first,
-    int end)
+/* ------------------------------------------------------------------ */
+/* One type's build in torirspack's following build (cp_incremental.h) */
+/* ------------------------------------------------------------------ */
+
+static struct CP_TypeRecord* g_record;
+
+static uint64_t
+walk_list_hash(const char* const* paths, int count)
 {
-    struct RSCache_Dat2DiskArchive* archive =
-        RSCache_Dat2DiskArchiveNewLoad(ctx->cache.disk, table, archive_id);
-    struct RSCache_FileList* files = NULL;
-    int differs = 0;
+    uint64_t h = hash_u64(0x7a3c1b4f2e9d5c81ull, (uint64_t)count);
 
-    if( !archive )
-        return 1;
-    if( !RSCache_Dat2DiskArchiveInitMetadata(ctx->cache.disk, archive) || archive->file_count <= 0 )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return 1;
-    }
-    files = RSCache_FileListNewFromDecode(archive->data, archive->data_size, archive->file_count);
-    if( !files )
-    {
-        RSCache_Dat2DiskArchiveFree(archive);
-        return 1;
-    }
-    /* file id -> slot: the ids are ascending in the reference table. */
-    for( int i = first; i < end && !differs; i++ )
-    {
-        const struct ClientPut* put = &g_client_puts[i];
-        int lo = 0;
-        int hi = archive->file_count - 1;
-        int at = -1;
+    for( int i = 0; i < count; i++ )
+        h = hash_str(h, paths[i]);
+    return h;
+}
 
-        if( put->table != table || put->archive != archive_id )
+static void
+record_pseudo(struct CP_ReadSet* set, const char* path, int64_t size, uint64_t stamp,
+              uint64_t content)
+{
+    struct CP_Read read;
+
+    memset(&read, 0, sizeof(read));
+    read.path = (char*)path;
+    read.kind = CP_READ_FILE;
+    read.found = 1;
+    read.size = size;
+    read.stamp = stamp;
+    read.content = content;
+    cp_read_set_add(set, &read);
+}
+
+static uint64_t named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known);
+
+static uint64_t
+named_pack_hash_of(struct CP_Ctx* ctx, const char* what)
+{
+    int known;
+    uint64_t h = named_pack_hash(ctx, what, &known);
+
+    assert(known);
+    return h;
+}
+
+static void
+record_walk(void* user, const char* ext, const char* const* paths, int count)
+{
+    struct CP_TypeRecord* record = user;
+    char path[300];
+
+    snprintf(path, sizeof(path), "@W%s", ext);
+    record_pseudo(record->pseudo, path, count, walk_list_hash(paths, count), 0);
+}
+
+/* A lookup of the type's own names, or of an asset's, is one of tens of
+ * thousands (every record's own id, every model it names): the table it asks
+ * is noted whole instead (@Pnames:<type>, @Passet:<asset>). A new record of
+ * the type moves its own table, and the type is packed for it anyway. */
+static void
+record_lookup(void* user, int op, int type, int id, const char* name, uint64_t digest)
+{
+    struct CP_TypeRecord* record = user;
+    char path[1400];
+
+    if( (op == CP_LOOKUP_NAME_FIND || op == CP_LOOKUP_NAME_ALLOC || op == CP_LOOKUP_NAME_GET) &&
+        type == record->type )
+    {
+        record->own_named = 1;
+        return;
+    }
+    if( op == CP_LOOKUP_ASSET_FIND || op == CP_LOOKUP_ASSET_GET )
+    {
+        assert(type >= 0);
+        assert(type < 64);
+        record->assets_named |= 1ull << type;
+        return;
+    }
+    snprintf(path, sizeof(path), "@L%d:%d:%d:%s", op, type, id, name);
+    record_pseudo(record->pseudo, path, 0, digest, 0);
+}
+
+static uint64_t
+pack_hash(const struct LC_Pack* pack)
+{
+    uint64_t h = 0x3b1d5f7e9a2c4e60ull;
+
+    LC_PACK_FOR_EACH(pack, id)
+    {
+        const char* name = lc_pack_name(pack, id);
+        const char* hashname = lc_pack_hashname(pack, id);
+
+        if( !name )
             continue;
-        while( lo <= hi )
-        {
-            int mid = (lo + hi) / 2;
-
-            if( archive->file_ids[mid] == put->file )
-            {
-                at = mid;
-                break;
-            }
-            if( archive->file_ids[mid] < put->file )
-                lo = mid + 1;
-            else
-                hi = mid - 1;
-        }
-        if( at < 0 || (uint32_t)files->file_sizes[at] != put->size ||
-            (put->size && memcmp(files->files[at], put->data, put->size) != 0) )
-            differs = 1;
+        h = hash_str(hash_u64(h, (uint64_t)(uint32_t)id), name);
+        if( hashname )
+            h = hash_str(h, hashname);
     }
-    RSCache_FileListFree(files);
-    RSCache_Dat2DiskArchiveFree(archive);
-    return differs;
+    return h;
+}
+
+/* The name tables a type reads whole rather than through a recorded lookup:
+ * `@P<what>[:<type>]`. 0 and *known 0 for a spelling this build does not make. */
+static uint64_t
+named_pack_hash(struct CP_Ctx* ctx, const char* what, int* known)
+{
+    int type = -1;
+    const char* colon = strchr(what, ':');
+
+    *known = 1;
+    if( colon )
+        type = atoi(colon + 1);
+    if( strcmp(what, "category") == 0 )
+        return pack_hash(&ctx->names.category);
+    if( strcmp(what, "components") == 0 )
+        return pack_hash(&ctx->names.components);
+    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "alloc:", 6) == 0 )
+        return pack_hash(&ctx->names.alloc[type]);
+    if( type >= 0 && type < CP_TYPE_COUNT && strncmp(what, "names:", 6) == 0 )
+        return hash_u64(pack_hash(&ctx->names.packs[type]), pack_hash(&ctx->names.alloc[type]));
+    if( type >= 0 && type < CP_ASSET_COUNT && strncmp(what, "asset:", 6) == 0 )
+        return pack_hash(&ctx->names.asset_packs[type]);
+    *known = 0;
+    return 0;
+}
+
+void
+cp_type_record_begin(
+    struct CP_TypeRecord* record,
+    struct CP_Ctx* ctx,
+    int type,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit)
+{
+    assert(record);
+    assert(ctx);
+    assert(!g_record);
+    memset(record, 0, sizeof(*record));
+    record->ctx = ctx;
+    record->type = type;
+    record->layout = layout;
+    record->output_bit = output_bit;
+    record->tracked = calloc(1, sizeof(*record->tracked));
+    record->pseudo = calloc(1, sizeof(*record->pseudo));
+    assert(record->tracked);
+    assert(record->pseudo);
+    record->unresolved = ctx->warn_unresolved_name;
+    record->defaults = ctx->defaults_used;
+    g_record = record;
+    cp_walk_observe(record_walk, record);
+    cp_lookups_capture_begin(ctx);
+    cp_track_open(record->tracked);
+}
+
+/* A read the type owns: a file its walk found, or its id table `<type>.pack`. */
+static int
+type_owns(const struct CP_TypeRecord* record, const struct CP_Read* read)
+{
+    const char* base = read->path;
+    char names[200];
+
+    for( const char* c = read->path; *c; c++ )
+    {
+        if( *c == '/' || *c == '\\' )
+            base = c + 1;
+    }
+    snprintf(names, sizeof(names), "%s.pack", cp_type(record->type)->name);
+    if( read->kind == CP_READ_FILE && strcmp(base, names) == 0 )
+        return 1;
+    if( read->kind != CP_READ_FILE )
+        return 0;
+    for( int w = 0; w < record->pseudo->count; w++ )
+    {
+        const struct CP_Read* walk = &record->pseudo->reads[w];
+        const char* paths[CP_PACK_MAX_SOURCES];
+        int count;
+
+        if( strncmp(walk->path, "@W", 2) != 0 )
+            continue;
+        count = cp_walk_find(&record->ctx->walk, walk->path + 2, paths, CP_PACK_MAX_SOURCES);
+        for( int i = 0; i < count; i++ )
+        {
+            if( strcmp(paths[i], read->path) == 0 )
+                return 1;
+        }
+    }
+    return 0;
+}
+
+void
+cp_type_record_end(
+    struct CP_TypeRecord* record,
+    int membership,
+    struct CP_ReadSet* own,
+    struct CP_ReadSet* other)
+{
+    struct CP_Ctx* ctx;
+    char path[600];
+    int mutates;
+
+    assert(record);
+    assert(g_record == record);
+    assert(own);
+    assert(other);
+    ctx = record->ctx;
+    cp_track_close(record->tracked);
+    mutates = cp_lookups_capture_end(record_lookup, record);
+    cp_walk_observe(NULL, NULL);
+    g_record = NULL;
+
+    for( int i = 0; i < record->tracked->count; i++ )
+        cp_read_set_add(type_owns(record, &record->tracked->reads[i]) ? own : other,
+                        &record->tracked->reads[i]);
+    for( int i = 0; i < record->pseudo->count; i++ )
+        cp_read_set_add(own, &record->pseudo->reads[i]);
+    {
+        static const char* const whole[] = { "category", "components" };
+        int known;
+
+        for( size_t w = 0; w < sizeof(whole) / sizeof(whole[0]); w++ )
+        {
+            snprintf(path, sizeof(path), "@P%s", whole[w]);
+            record_pseudo(own, path, 0, named_pack_hash(ctx, whole[w], &known), 0);
+        }
+        /* Client membership: the pinned lines of the world's id table. */
+        snprintf(path, sizeof(path), "@Pnames:%d", record->type);
+        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
+        snprintf(path, sizeof(path), "@Palloc:%d", (int)CP_TYPE_PARAM);
+        record_pseudo(own, path, 0, named_pack_hash(ctx, path + 2, &known), 0);
+    }
+    if( record->layout )
+    {
+        uint64_t h = 0x51f15e3b0c7a9d21ull;
+
+        for( int i = 0; i < record->layout->record_count; i++ )
+        {
+            const struct RSCache_PackRevRecord* r = &record->layout->records[i];
+
+            if( !(r->outputs & record->output_bit) )
+                continue;
+            h = hash_str(hash_u64(h, r->id), r->name);
+        }
+        record_pseudo(own, "@records", 0, h, 0);
+    }
+    if( record->own_named )
+    {
+        snprintf(path, sizeof(path), "@Pnames:%d", record->type);
+        record_pseudo(own, path, 0, named_pack_hash_of(ctx, path + 2), 0);
+    }
+    for( int a = 0; a < 64; a++ )
+    {
+        if( !(record->assets_named & (1ull << a)) )
+            continue;
+        snprintf(path, sizeof(path), "@Passet:%d", a);
+        record_pseudo(own, path, 0, named_pack_hash_of(ctx, path + 2), 0);
+    }
+    if( mutates )
+        record_pseudo(own, "@M", 0, 0, 0);
+    record_pseudo(own, "@N", ctx->warn_unresolved_name - record->unresolved,
+                  (uint64_t)(int64_t)(ctx->defaults_used - record->defaults),
+                  (uint64_t)(int64_t)membership);
+    cp_read_set_free(record->tracked);
+    cp_read_set_free(record->pseudo);
+    free(record->tracked);
+    free(record->pseudo);
+    record->tracked = NULL;
+    record->pseudo = NULL;
 }
 
 int
-cp_pack_client_incremental(
-    struct CP_Ctx* ctx,
-    const struct CP_Selection* sel,
-    const char* base_cache_dir,
-    const char* out_cache_dir)
+cp_type_unit_same(
+    void* user,
+    const struct CP_Read* read)
 {
-    struct State previous;
-    struct State next;
-    struct Inputs inputs;
-    struct Inputs previous_index;
-    struct Lock lock;
-    struct Buf changed;
-    struct RSCache_Dat2Edit* edit = NULL;
-    char path[1400];
-    char** rels = NULL;
-    char tree_pack[600];
-    const char* note;
-    int rel_count = 0;
-    int config_table;
-    uint64_t global;
-    int global_changed;
-    int repacked = 0;
-    int reused = 0;
-    int skipped = 0;
-    int archives_changed = 0;
-    int records = 0;
-    int failed = 0;
-    int status = 1;
-    double started = now_seconds();
-    struct stat info;
+    struct CP_Ctx* ctx = user;
+    const char* path = read->path;
 
     assert(ctx);
-    assert(sel);
-    assert(out_cache_dir);
-    memset(&inputs, 0, sizeof(inputs));
-    memset(&previous_index, 0, sizeof(previous_index));
-    memset(&previous, 0, sizeof(previous));
-    memset(&next, 0, sizeof(next));
-    memset(&changed, 0, sizeof(changed));
-    g_ctx = ctx;
-
-    /* The cache is written in place. Only a target with no store yet is
-     * seeded: from --base when there is one, else created empty. */
-    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", out_cache_dir);
-    if( stat(path, &info) != 0 )
-    {
-        if( base_cache_dir )
-        {
-            if( !cp_check_base_identity(ctx->srcdir, base_cache_dir) )
-                return 0;
-            printf("Copying %s -> %s (first incremental build)\n", base_cache_dir, out_cache_dir);
-            if( tool_copy_cache_dir(base_cache_dir, out_cache_dir) != 0 )
-            {
-                fprintf(stderr, "cachepack: failed to copy the base cache\n");
-                return 0;
-            }
-        }
-        else
-        {
-            printf("Creating %s (no --base: packing the tree alone)\n", out_cache_dir);
-            if( !tool_dat2_create(out_cache_dir) )
-                return 0;
-        }
-    }
-    cp_mkdir(out_cache_dir);
-    if( !lock_take(&lock, out_cache_dir) )
-    {
-        fprintf(stderr, "cachepack: cannot lock %s/.pack.lock\n", out_cache_dir);
+    if( path[1] == 'N' || path[1] == 'K' )
+        return 1; /* replayed, not asked */
+    if( path[1] == 'M' )
         return 0;
-    }
-    if( !tool_dat2_open(out_cache_dir, &ctx->profile, &ctx->cache) )
+    if( path[1] == 'W' )
     {
-        lock_release(&lock);
-        return 0;
+        const char* paths[CP_PACK_MAX_SOURCES];
+        int count;
+
+        assert(!g_record);
+        count = cp_walk_find(&ctx->walk, path + 2, paths, CP_PACK_MAX_SOURCES);
+        return count == read->size && walk_list_hash(paths, count) == read->stamp;
     }
-    ctx->cache_open = true;
-    config_table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CONFIGS);
-    if( config_table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+    if( path[1] == 'L' )
     {
-        fprintf(stderr, "cachepack: the target cache has no config table\n");
-        lock_release(&lock);
-        return 0;
+        int op = 0;
+        int type = 0;
+        int id = 0;
+        int at = 0;
+
+        if( sscanf(path + 2, "%d:%d:%d:%n", &op, &type, &id, &at) != 3 || at <= 0 )
+            return 0;
+        return cp_lookup_digest(ctx, op, type, id, path + 2 + at) == read->stamp;
     }
-
-    cp_walk_content(ctx);
-    cp_constants_load(ctx);
-    printf("Typed %d param(s) from the tree\n", cp_param_types_load(ctx));
-
-    snprintf(path, sizeof(path), "%s/cp.client.state", out_cache_dir);
-    note = state_read(&previous, path);
-    if( ctx->force_server && !note )
-        note = "--force: every type repacks";
-    if( previous.loaded )
+    if( path[1] == 'P' )
     {
-        previous_index.items = previous.inputs;
-        previous_index.count = previous.input_count;
-        inputs_reindex(&previous_index);
+        int known;
+        uint64_t h = named_pack_hash(ctx, path + 2, &known);
+
+        return known && h == read->stamp;
     }
+    return 0;
+}
 
-    /* The global key: the server pack's, under its own seed, plus the
-     * selection (a --types build keys only what it packed). */
-    rel_count = collect_input_list(ctx->srcdir, cp_entry_kinds(ctx), &rels);
-    tree_pack_rel(ctx->srcdir, tree_pack, sizeof(tree_pack));
-    global = hash_u64(0x3c6ef372fe94f82bull, STATE_FORMAT);
-    global = hash_u64(global, executable_hash(NULL));
-    global = hash_u64(global, (uint64_t)ctx->profile.game);
-    global = hash_u64(global, (uint64_t)ctx->profile.revision);
-    global = hash_str(global, ctx->srcdir);
-    global = hash_u64(global, hash_bytes(ctx->param_types,
-                                         (size_t)ctx->param_types_count * sizeof(*ctx->param_types),
-                                         0x9e3779b97f4a7c15ull));
-    /* Field by field: the struct has padding. */
-    for( int w = 0; w < ctx->param_types_wide_count; w++ )
+int
+cp_type_unit_records_same(
+    const struct CP_Unit* previous,
+    const struct RSCache_PackRevType* layout,
+    uint32_t output_bit)
+{
+    uint64_t h = 0x51f15e3b0c7a9d21ull;
+
+    assert(previous);
+    assert(layout);
+    for( int i = 0; i < layout->record_count; i++ )
     {
-        global = hash_u64(global, (uint64_t)(uint32_t)ctx->param_types_wide[w].id);
-        global = hash_u64(global, (uint64_t)(unsigned char)ctx->param_types_wide[w].code);
-    }
-    for( int i = 0; i < rel_count; i++ )
-    {
-        struct Input* input = input_get(&inputs, &previous, previous.loaded ? &previous_index : NULL,
-                                        ctx->srcdir, rels[i]);
+        const struct RSCache_PackRevRecord* r = &layout->records[i];
 
-        if( is_global_input(rels[i], tree_pack) )
-            global = input_digest(global, input);
-    }
-    global_changed = !previous.loaded || previous.global != global;
-    if( !note && global_changed )
-        note = "a global input changed (fields, content.ini, meta.ini, an asset or interface "
-               "index, the param types or the binary): every type repacks";
-    if( note )
-        printf("cachepack: %s\n", note);
-
-    edit = RSCache_Dat2EditNew(ctx->cache.disk);
-    assert(edit);
-    printf("Packing client configs from %s into %s\n", ctx->srcdir, out_cache_dir);
-    for( int u = 0; u < CP_TYPE_COUNT; u++ )
-    {
-        struct Unit* old = &previous.units[u];
-        struct Unit* unit = &next.units[u];
-        const struct CP_Type* type = cp_type(u);
-        uint64_t key = hash_u64(0x6a09e667f3bcc909ull, (uint64_t)u);
-        const char* why = NULL;
-        char why_buf[512];
-        int before_unresolved;
-        int before_defaults;
-        int type_records = 0;
-        int type_failed = 0;
-        int ok;
-        int first;
-        int end;
-
-        if( !sel->all && !(sel->mask & (1u << u)) )
-        {
-            /* Not in this build: keep what the last build knew about it. */
-            *unit = *old;
-            memset(old, 0, sizeof(*old));
+        if( !(r->outputs & output_bit) )
             continue;
-        }
-        if( (type->flags & CP_TYPE_NO_ENCODER) || type->config_kind < 0 )
-        {
-            skipped++;
-            continue;
-        }
-        key = type_files_key(ctx, (enum CP_TypeId)u, key, &inputs, &previous,
-                             previous.loaded ? &previous_index : NULL);
-        if( !global_changed && !ctx->force_server &&
-            unit_reusable(old, key, &why, why_buf, sizeof(why_buf)) )
-        {
-            *unit = *old;
-            memset(old, 0, sizeof(*old));
-            ctx->warn_unresolved_name += unit->unresolved;
-            ctx->defaults_used += unit->defaults;
-            reused++;
-            continue;
-        }
-        if( global_changed || ctx->force_server )
-            why = note;
-
-        unit->present = 1;
-        unit->key = key;
-        g_unit = unit;
-        g_unit_writes = 0;
-        g_seen_used = 0;
-        if( g_seen )
-            memset(g_seen, 0, g_seen_capacity * sizeof(uint64_t));
-        before_unresolved = ctx->warn_unresolved_name;
-        before_defaults = ctx->defaults_used;
-        first = g_client_put_count;
-        g_client_capture = 1;
-        g_cp_recording = 1;
-        ok = cp_client_pack_type(ctx, (enum CP_TypeId)u, edit, config_table, &type_records,
-                                 &type_failed);
-        g_cp_recording = 0;
-        g_client_capture = 0;
-        g_unit = NULL;
-        end = g_client_put_count;
-        unit->unresolved = ctx->warn_unresolved_name - before_unresolved;
-        unit->defaults = ctx->defaults_used - before_defaults;
-        unit->result = type_records > 0 ? 1 : 0;
-        records += type_records;
-        failed += type_failed;
-        if( !ok )
-        {
-            status = 0;
-            break;
-        }
-        repacked++;
-        /* Only an archive whose records moved is staged. One type is one
-         * archive of the config table today (its config kind). */
-        if( end > first &&
-            client_archive_differs(ctx, config_table, type->config_kind, first, end) )
-        {
-            for( int i = first; i < end; i++ )
-            {
-                const struct ClientPut* put = &g_client_puts[i];
-
-                if( !RSCache_Dat2EditPutFile(edit, put->table, put->archive, put->file, put->data,
-                                             put->size) )
-                {
-                    fprintf(stderr, "cachepack: %s: failed to stage a record\n", type->name);
-                    status = 0;
-                    break;
-                }
-            }
-            archives_changed++;
-            buf_printf(&changed, "archive %d %d %s\n", config_table, type->config_kind,
-                       type->name);
-            printf("cachepack: repacked %s — %s; archive %d/%d changed\n", type->name,
-                   why ? why : "", config_table, type->config_kind);
-        }
-        else
-            printf("cachepack: repacked %s — %s; its archive is unchanged\n", type->name,
-                   why ? why : "");
-        client_puts_clear();
-        if( !status )
-            break;
+        h = hash_str(hash_u64(h, r->id), r->name);
     }
-    client_puts_clear();
-    if( !status )
-        goto done;
-    if( failed || ctx->warn_unresolved_name )
+    for( int i = 0; i < previous->reads.count; i++ )
     {
-        fprintf(stderr, "cachepack: %d record(s) failed, %d unresolved name(s): the cache is left "
-                        "as it was\n",
-                failed, ctx->warn_unresolved_name);
-        status = 0;
-        goto done;
+        if( strcmp(previous->reads.reads[i].path, "@records") == 0 )
+            return previous->reads.reads[i].stamp == h;
     }
-    if( !cp_defaults_verdict(ctx) )
-    {
-        status = 0;
-        goto done;
-    }
+    return 0;
+}
 
-    /* One commit: the changed archives and the config table's reference
-     * table, nothing else. No change, no commit. */
-    if( archives_changed > 0 )
+int
+cp_type_unit_replay(
+    struct CP_Ctx* ctx,
+    const struct CP_Unit* previous)
+{
+    int membership = 0;
+
+    assert(ctx);
+    assert(previous);
+    for( int i = 0; i < previous->reads.count; i++ )
     {
-        if( !RSCache_Dat2EditCommit(edit, out_cache_dir) )
+        const struct CP_Read* read = &previous->reads.reads[i];
+
+        if( strcmp(read->path, "@N") == 0 )
         {
-            fprintf(stderr, "cachepack: commit failed\n");
-            status = 0;
-            goto done;
+            ctx->warn_unresolved_name += (int)read->size;
+            ctx->defaults_used += (int)(int64_t)read->stamp;
+            membership += (int)(int64_t)read->content;
         }
-        RSCache_Dat2DiskWriteFlush();
-        ctx->cache_committed = true;
     }
+    return membership;
+}
 
-    /* The state: every input, and the units' keys and lookups. */
-    next.global = global;
-    next.generation = previous.generation + (archives_changed > 0 ? 1 : 0);
-    next.input_count = inputs.count;
-    next.inputs = (struct Input*)calloc((size_t)(inputs.count ? inputs.count : 1), sizeof(struct Input));
-    assert(next.inputs);
-    for( int i = 0; i < inputs.count; i++ )
-    {
-        next.inputs[i] = inputs.items[i];
-        inputs.items[i].rel = NULL;
-    }
-    snprintf(path, sizeof(path), "%s/cp.client.state", out_cache_dir);
-    if( !state_write(&next, path) )
-        status = 0;
-    snprintf(path, sizeof(path), "%s/client.changed", out_cache_dir);
-    if( status && !write_text_atomic(path, changed.data ? (const void*)changed.data : (const void*)"", changed.length) )
-        status = 0;
-    if( status )
-        printf("Client pack: %d type(s) repacked, %d reused, %d without an encoder; %d archive(s) "
-               "changed, %d record(s) packed [total %.2fs]\n",
-               repacked, reused, skipped, archives_changed, records, now_seconds() - started);
-
-done:
-    g_unit = NULL;
-    g_cp_recording = 0;
-    g_client_capture = 0;
-    client_puts_clear();
-    RSCache_Dat2EditFree(edit);
-    for( int i = 0; i < rel_count; i++ )
-        free(rels[i]);
-    free(rels);
-    for( int i = 0; i < inputs.count; i++ )
-        free(inputs.items[i].rel);
-    free(inputs.items);
-    free(inputs.slots);
-    free(previous_index.slots);
-    free(changed.data);
-    state_free(&previous);
-    state_free(&next);
-    lock_release(&lock);
-    return status;
+uint64_t
+cp_names_pack_hash(const struct LC_Pack* pack)
+{
+    assert(pack);
+    return pack_hash(pack);
 }

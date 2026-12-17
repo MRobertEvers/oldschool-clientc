@@ -785,8 +785,10 @@ run_core_op(struct SSVM_State* state, int opcode, int32_t operand, const char* s
 
         /* Resolved inside the VM rather than through the host: the provider is
          * engine-agnostic, so routing a pure bytecode operation through the
-         * game would buy nothing. */
-        target = SSVM_ProviderGet(state->env->provider, script_id);
+         * game would buy nothing. In the state's own table, not the env's:
+         * after a hot swap a parked caller still runs old code, and the new
+         * callee of the same id may take other arguments (ssvm.h `provider`). */
+        target = SSVM_ProviderGet(state->provider, script_id);
         if( !target )
         {
             SSVM_Abort(state, "%s: no script with id %d",
@@ -1345,8 +1347,10 @@ SSVM_Execute(struct SSVM_State* state)
      * already finished. */
     if( state->execution == SSVM_FINISHED || state->execution == SSVM_ABORTED )
         return state->execution;
-    /* Held by the debugger on an error: resuming delivers that error. */
-    if( state->dbg.error_pending )
+    /* Held by the debugger on an error: resuming delivers that error. A held
+     * state whose subject the host removed ends the same way, with the reason
+     * the host wrote into `err`. */
+    if( state->dbg.error_pending || state->dbg.subject_removed )
     {
         state->dbg.error_pending = 0;
         state->execution = SSVM_ABORTED;
@@ -1486,6 +1490,11 @@ SSVM_StateAlloc(
     }
 
     state->env = env;
+    /* An env with no table yet (a host that binds one later) is a contract
+     * violation here: the state would have nowhere to resolve its calls. */
+    assert(env->provider);
+    state->provider = env->provider;
+    env->live_states++;
     state->execution = SSVM_RUNNING;
     state->pc = -1;
     state->trigger = SSVM_ScriptTrigger(script);
@@ -1540,6 +1549,7 @@ SSVM_StateRelease(struct SSVM_State* state)
 
     if( env )
     {
+        env->live_states--;
         state->pool_next = env->free_list;
         env->free_list = state;
     }

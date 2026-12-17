@@ -34,7 +34,9 @@
 
 #include "edpanel_common.h"
 #include "edpanel_picker.h"
+#include "editor/editor_collision_view.h"
 #include "editor/editor_view.h"
+#include "editor/editor_view_state.h"
 #include "edpanels.h"
 #include "mem/torirs_mem.h"
 #include "ui/torirs_chrome_scale_q.h"
@@ -50,9 +52,10 @@
 static const enum Editor_HotkeyAction k_file_actions[] = {
     EDITOR_HK_FILE_NEW, EDITOR_HK_FILE_NEW_INSTANCE, EDITOR_HK_FILE_OPEN_SQUARES, EDITOR_HK_FILE_CLOSE_SQUARE,
     EDITOR_HK_FILE_SAVE_ALL,
-    EDITOR_HK_FILE_SAVE_AS, EDITOR_HK_FILE_BAKE,
-    EDITOR_HK_FILE_NEW_QUEST, EDITOR_HK_FILE_CHECK_SCRIPTS, EDITOR_HK_FILE_RUN, EDITOR_HK_FILE_RESTART_LANE, EDITOR_HK_FILE_PUBLISH, EDITOR_HK_FILE_PROMOTE_LANE, EDITOR_HK_FILE_SCRATCH_LANE,
-    EDITOR_HK_FILE_SAVE_SCENE, EDITOR_HK_FILE_CLOSE,
+    EDITOR_HK_FILE_SAVE_AS,
+    EDITOR_HK_FILE_NEW_QUEST, EDITOR_HK_FILE_CHECK_SCRIPTS, EDITOR_HK_FILE_RUN, EDITOR_HK_FILE_RESTART_WORLD,
+    EDITOR_HK_FILE_SAVE_SCENE, EDITOR_HK_FILE_OPEN_REVCONFIG, EDITOR_HK_FILE_NEW_REVCONFIG,
+    EDITOR_HK_FILE_NEW_REVCONFIG_FROM, EDITOR_HK_FILE_CHANGES, EDITOR_HK_FILE_COPY_LAUNCH_JSON, EDITOR_HK_FILE_CLOSE,
 };
 #define FILE_COUNT ((int)(sizeof(k_file_actions) / sizeof(k_file_actions[0])))
 /* After the action rows: "Recent squares" (a header row; a click reopens
@@ -67,6 +70,10 @@ static const enum Editor_HotkeyAction k_edit_actions[] = {
     EDITOR_HK_EDIT_PASTE,    EDITOR_HK_EDIT_FILL,   EDITOR_HK_EDIT_CLEAR,    EDITOR_HK_EDIT_MARK_AREA,
 };
 #define EDIT_COUNT ((int)(sizeof(k_edit_actions) / sizeof(k_edit_actions[0])))
+/* After the action rows, Import chunk... (edpanel_import.c): not a hotkey
+ * action, so it is the one row the table does not label. */
+#define EDIT_IMPORT_ROW EDIT_COUNT
+#define EDIT_ROWS (EDIT_COUNT + 1)
 
 /* After the panel rows: the layout's own. Reset groups sits before Reset
  * layout, so the last two rows stay Reset layout and Snap to grid. */
@@ -85,7 +92,23 @@ enum
  * and smooth always -- the hotkey actions in that order. */
 #define VIEW_PREF_COUNT (EDITOR_HK_VIEW_TEXT_SMOOTH - EDITOR_HK_VIEW_SCALE_AUTO + 1)
 
-#define MENUBAR_VIEW_MAX (EDITOR_UI_PANELS_MAX + VIEW_PREF_COUNT + VIEW_LAYOUT_COUNT)
+/* After the panel rows (Minimap and Tile among them), the shared view
+ * state's (editor_view_state.h): level mode, roof mode, each layer, each
+ * collision layer and the minimap's Follow -- each a hotkey action, so a row
+ * and its chord run the same Editor_HotkeyRun, and the chosen mode or a layer
+ * that is on says "on". */
+static const enum Editor_HotkeyAction k_view_state_actions[] = {
+    EDITOR_HK_VIEW_LEVEL_ALL, EDITOR_HK_VIEW_LEVEL_ACTIVE_ONLY, EDITOR_HK_VIEW_LEVEL_ACTIVE_BELOW,
+    EDITOR_HK_VIEW_LEVEL_AS_IN_GAME, EDITOR_HK_VIEW_ROOF_SHOWN, EDITOR_HK_VIEW_ROOF_HIDDEN_ABOVE,
+    EDITOR_HK_VIEW_ROOF_AS_IN_GAME, EDITOR_HK_VIEW_LAYER_TERRAIN, EDITOR_HK_VIEW_LAYER_LOCS,
+    EDITOR_HK_VIEW_LAYER_NPCS, EDITOR_HK_VIEW_LAYER_OBJS, EDITOR_HK_VIEW_LAYER_GRID, EDITOR_HK_VIEW_LAYER_CHUNK_GRID,
+    EDITOR_HK_VIEW_LAYER_COLLISION, EDITOR_HK_VIEW_COLL_WALK_WALLS, EDITOR_HK_VIEW_COLL_WALK_LOCS,
+    EDITOR_HK_VIEW_COLL_WALK_FLOOR, EDITOR_HK_VIEW_COLL_PROJ_WALLS, EDITOR_HK_VIEW_COLL_PROJ_LOCS,
+    EDITOR_HK_VIEW_COLL_SIGHT, EDITOR_HK_VIEW_COLL_TILE_FLAGS, EDITOR_HK_VIEW_COLL_XRAY, EDITOR_HK_MINIMAP_FOLLOW,
+};
+#define VIEW_STATE_COUNT ((int)(sizeof(k_view_state_actions) / sizeof(k_view_state_actions[0])))
+
+#define MENUBAR_VIEW_MAX (EDITOR_UI_PANELS_MAX + VIEW_STATE_COUNT + VIEW_PREF_COUNT + VIEW_LAYOUT_COUNT)
 
 /* The Level row: Auto, then one button per plane. */
 #define MENUBAR_LEVEL_BUTTONS (EDITOR_SQUARE_LEVELS + 1)
@@ -119,9 +142,13 @@ struct MenuBarPanel
     const char* view_rows[MENUBAR_VIEW_MAX];
     int view_targets[MENUBAR_VIEW_MAX];
     int view_count;
-    /** Rows that are panels; the view's rows follow them (at
-     *  view_panel_count), then the layout's (at view_layout_first). */
+    /** Rows that are panels; the view state's follow them (at
+     *  view_panel_count), the view's prefs (at view_pref_first), then the
+     *  layout's (at view_layout_first). */
     int view_panel_count;
+    int view_pref_first;
+    /** The view state's serial the rows were marked from. */
+    uint32_t view_built_serial;
     int view_layout_first;
     /** What the view's rows were labelled from: the scale choice, the
      *  scale Auto resolved to, the text size. */
@@ -143,8 +170,10 @@ struct MenuBarPanel
     int file_count;
     /** ui->recent.serial the File rows were made from. */
     uint32_t recent_serial;
-    char edit_labels[EDIT_COUNT][TORIRS_CHROME_LABEL_MAX];
-    const char* edit_rows[EDIT_COUNT];
+    char edit_labels[EDIT_ROWS][TORIRS_CHROME_LABEL_MAX];
+    const char* edit_rows[EDIT_ROWS];
+    /** Editor_Import_Available the Import row was labelled from (-1 never). */
+    int import_shown;
     /** ui->hotkeys.serial every label and tip was made from. */
     uint32_t hint_serial;
     /** The Level row (menubar_level_show). */
@@ -299,7 +328,8 @@ menubar_build_view(
     struct MenuBarPanel* self)
 {
     self->view_count = 0;
-    for( int i = 0; i < ui->panel_count && self->view_count < MENUBAR_VIEW_MAX - VIEW_PREF_COUNT - VIEW_LAYOUT_COUNT;
+    for( int i = 0; i < ui->panel_count
+                    && self->view_count < MENUBAR_VIEW_MAX - VIEW_STATE_COUNT - VIEW_PREF_COUNT - VIEW_LAYOUT_COUNT;
          i++ )
     {
         const struct EditorUiPanel* panel = &ui->panels[i];
@@ -322,6 +352,46 @@ menubar_build_view(
         self->view_count++;
     }
     self->view_panel_count = self->view_count;
+    /* The view state's rows: the chosen level and roof mode and every layer
+     * that is on marked "on" (a window with no session marks none). */
+    for( int i = 0; i < VIEW_STATE_COUNT; i++ )
+    {
+        int const action = k_view_state_actions[i];
+        const struct EditorViewState* st =
+            ui->editor && ui->editor->view_state.initialised ? &ui->editor->view_state.state : NULL;
+        int on = 0;
+        if( st && action >= EDITOR_HK_VIEW_LEVEL_ALL && action <= EDITOR_HK_VIEW_LEVEL_AS_IN_GAME )
+            on = st->level_mode == action - EDITOR_HK_VIEW_LEVEL_ALL;
+        else if( st && action >= EDITOR_HK_VIEW_ROOF_SHOWN && action <= EDITOR_HK_VIEW_ROOF_AS_IN_GAME )
+            on = st->roof_mode == action - EDITOR_HK_VIEW_ROOF_SHOWN;
+        else if( st && action >= EDITOR_HK_VIEW_COLL_WALK_WALLS && action <= EDITOR_HK_VIEW_COLL_TILE_FLAGS )
+            on = (st->layers & EditorColl_LayerBit((enum EditorCollLayer)(action - EDITOR_HK_VIEW_COLL_WALK_WALLS)))
+                 != 0;
+        else if( st && action == EDITOR_HK_MINIMAP_FOLLOW )
+            on = st->follow != 0;
+        else if( st && action == EDITOR_HK_VIEW_COLL_XRAY )
+            on = (st->layers & EDITOR_VIEW_STATE_LAYER_COLL_XRAY) != 0;
+        else if( st && action == EDITOR_HK_VIEW_LAYER_GRID )
+            on = (st->layers & EDITOR_VIEW_STATE_LAYER_TILE_GRID) != 0;
+        else if( st )
+        {
+            uint32_t const bit = action == EDITOR_HK_VIEW_LAYER_TERRAIN      ? EDITOR_VIEW_STATE_LAYER_TERRAIN
+                                 : action == EDITOR_HK_VIEW_LAYER_LOCS       ? EDITOR_VIEW_STATE_LAYER_LOCS
+                                 : action == EDITOR_HK_VIEW_LAYER_NPCS       ? EDITOR_VIEW_STATE_LAYER_NPCS
+                                 : action == EDITOR_HK_VIEW_LAYER_OBJS       ? EDITOR_VIEW_STATE_LAYER_OBJS
+                                 : action == EDITOR_HK_VIEW_LAYER_CHUNK_GRID ? EDITOR_VIEW_STATE_LAYER_CHUNK_GRID
+                                                                             : EDITOR_VIEW_STATE_LAYER_COLLISION;
+            on = (st->layers & bit) != 0;
+        }
+        edp_hotkey_row(ui, action, Editor_HotkeyInfo(action)->name, self->view_labels[self->view_count],
+            TORIRS_CHROME_LABEL_MAX);
+        if( on )
+            menubar_mark_row(self->view_labels[self->view_count], TORIRS_CHROME_LABEL_MAX, "on");
+        self->view_rows[self->view_count] = self->view_labels[self->view_count];
+        self->view_targets[self->view_count++] = -1;
+    }
+    self->view_pref_first = self->view_count;
+    self->view_built_serial = ui->editor && ui->editor->view_state.initialised ? ui->editor->view_state.serial : 0;
     /* The view's rows: radio rows, the chosen one marked. */
     for( int action = EDITOR_HK_VIEW_SCALE_AUTO; action <= EDITOR_HK_VIEW_TEXT_SMOOTH; action++ )
     {
@@ -438,8 +508,14 @@ menubar_hints(
             TORIRS_CHROME_LABEL_MAX);
         self->edit_rows[i] = self->edit_labels[i];
     }
+    /* The row says when the server cannot import (an older one), and a
+     * click then says why rather than opening a panel that cannot plan. */
+    self->import_shown = Editor_Import_Available(ui, NULL, 0);
+    snprintf(self->edit_labels[EDIT_IMPORT_ROW], TORIRS_CHROME_LABEL_MAX, "%s",
+        self->import_shown ? "Import chunk..." : "Import chunk... (server cannot)");
+    self->edit_rows[EDIT_IMPORT_ROW] = self->edit_labels[EDIT_IMPORT_ROW];
     ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_file, self->file_rows, self->file_count, -1);
-    ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_edit, self->edit_rows, EDIT_COUNT, -1);
+    ToriRSChrome_DropdownSetOptions(ui->chrome, self->menu_edit, self->edit_rows, EDIT_ROWS, -1);
     for( int i = 0; i < MENUBAR_LEVEL_BUTTONS; i++ )
     {
         char tip[TORIRS_CHROME_LABEL_MAX];
@@ -516,13 +592,15 @@ menubar_tick(
         menubar_hints(ui, self);
         menubar_build_view(ui, self);
     }
-    else if( self->recent_serial != ui->recent.serial )
+    else if( self->recent_serial != ui->recent.serial || self->import_shown != Editor_Import_Available(ui, NULL, 0) )
         menubar_hints(ui, self);
     if( self->view_built_for != ui->panel_count || self->view_built_snap != ui->snap
         || self->view_built_compact != Editor_UiCompact(ui) * 4 + ui->compact_mode + 1
         || self->view_built_state != menubar_view_state(ui) || self->view_built_scale != ui->prefs.chrome_scale_q
         || self->view_built_auto != ui->scale_auto_q || self->view_built_touch != ui->scale_touch
-        || self->view_built_text != ui->prefs.text_large || self->view_built_render != ui->prefs.text_smooth )
+        || self->view_built_text != ui->prefs.text_large || self->view_built_render != ui->prefs.text_smooth
+        || self->view_built_serial
+               != (ui->editor && ui->editor->view_state.initialised ? ui->editor->view_state.serial : 0) )
         menubar_build_view(ui, self);
     /* A level changed behind the row's back -- another window
      * (STATE_EDIT_LEVEL lands in edit_level alone) or a key: the cap follows
@@ -609,9 +687,16 @@ menubar_activate(
         menubar_open_recent(ui, row == FILE_RECENT_HEADER ? 0 : row - FILE_RECENT_HEADER - 1);
     else if( widget == self->menu_edit && row < EDIT_COUNT )
         (void)Editor_HotkeyRun(ui, k_edit_actions[row]);
-    else if( widget == self->menu_view && row >= self->view_panel_count && row < self->view_layout_first )
+    else if( widget == self->menu_edit && row == EDIT_IMPORT_ROW )
+        (void)Editor_Import_Show(ui);
+    else if( widget == self->menu_view && row >= self->view_panel_count && row < self->view_pref_first )
     {
-        (void)Editor_HotkeyRun(ui, EDITOR_HK_VIEW_SCALE_AUTO + (row - self->view_panel_count));
+        (void)Editor_HotkeyRun(ui, k_view_state_actions[row - self->view_panel_count]);
+        menubar_build_view(ui, self);
+    }
+    else if( widget == self->menu_view && row >= self->view_pref_first && row < self->view_layout_first )
+    {
+        (void)Editor_HotkeyRun(ui, EDITOR_HK_VIEW_SCALE_AUTO + (row - self->view_pref_first));
         menubar_build_view(ui, self);
     }
     else if( widget == self->menu_view && row == self->view_layout_first + VIEW_HIDE )

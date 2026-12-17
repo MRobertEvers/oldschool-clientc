@@ -2,7 +2,7 @@
 
 For each mount of `book` (and each page turn after it) prints the tick, the title if one was sent,
 the two page numbers, and both sides as the rows Jagex broke them -- joined with `|`, a blank row
-empty -- which is the form `~book_read_spread(left, right, ...)` (interface_book/scripts/book.rs2)
+empty -- which is the form `~book_read_spread(left, right, ...)` (interface_book/osrs243/book.rs2)
 takes. Rows a spread does not resend keep their last value.
 """
 import re

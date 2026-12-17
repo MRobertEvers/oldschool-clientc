@@ -1,0 +1,250 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	6251	varp_anl_primary	stay	-	medium	unknown code anl; no folder
+varp	3741	varp_arenaquest_secondary	quests/quest_arena	quest_arena.varp	high	stem arenaquest; varbits arenaquest
+varp	1000	varp_atjun_tasks_1	interface_diaries	diaries.varp	high	Karamja diary task varbits
+varp	1001	varp_atjun_tasks_2	interface_diaries	diaries.varp	high	Karamja diary task varbits
+varp	1002	varp_atjun_tasks_3	interface_diaries	diaries.varp	high	Karamja diary task varbits
+varp	1200	varp_atjun_tasks_4	interface_diaries	diaries.varp	high	Karamja diary task varbits
+varp	259	varp_attack	cannon	cannon.varp	medium	varbits mcannon setup
+varp	4720	varp_autocast_spell_obj	interface_combat	combat_tab.varp	medium	autocast spell selection
+varp	4528	varp_bank_slot_tracking	interface_bank	bank.varp	high	stem bank
+varp	4385	varp_bank_viewcontainer_obj	interface_bank	bank.varp	high	stem bank
+varp	563	varp_bankpin_2	interface_bankpin	bankpin.varp	medium	stem bankpin; varbits are ge
+varp	946	varp_barbarianassault4	minigames/minigame_barbarianassault	barbarianassault.varp	high	varbits barbassault
+varp	947	varp_barbarianassault5	minigames/minigame_barbarianassault	barbarianassault.varp	high	varbits barbassault
+varp	948	varp_barbarianassault6	minigames/minigame_barbarianassault	barbarianassault.varp	high	varbits barbassault
+varp	949	varp_barbarianassault7	minigames/minigame_barbarianassault	barbarianassault.varp	high	varbits barbassault
+varp	4955	varp_bas_primary	stay	-	medium	unknown code bas
+varp	6248	varp_baw_primary	quests/quest_birdsandthewasps	birdsandthewasps.varp	high	stem baw; declared folder
+varp	3424	varp_bcs_burner	quests/quest_beneathcursedsands	beneathcursedsands.varp	medium	bcs urns burners
+varp	3423	varp_bcs_urns	quests/quest_beneathcursedsands	beneathcursedsands.varp	medium	bcs urns burners
+varp	3816	varp_bh_2023_rogue_kill	minigames/game_bountyhunter	bountyhunter.varp	high	stem bh; bounty hunter
+varp	3815	varp_bh_2023_target_kill	minigames/game_bountyhunter	bountyhunter.varp	high	stem bh; bounty hunter
+varp	3813	varp_bh_settings	minigames/game_bountyhunter	bountyhunter.varp	high	stem bh; bounty hunter
+varp	3812	varp_bh_temp_transmit	minigames/game_bountyhunter	bountyhunter.varp	high	stem bh; bounty hunter
+varp	4884	varp_bingo_challenge_parent_1	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4885	varp_bingo_challenge_parent_2	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4886	varp_bingo_challenge_parent_3	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4887	varp_bingo_challenge_parent_4	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4888	varp_bingo_challenge_parent_5	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4889	varp_bingo_challenge_parent_6	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4890	varp_bingo_challenge_parent_7	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4891	varp_bingo_challenge_parent_8	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4892	varp_bingo_challenge_parent_9	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4893	varp_bingo_challenge_parent_10	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4894	varp_bingo_challenge_parent_11	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4895	varp_bingo_challenge_parent_12	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4896	varp_bingo_challenge_parent_13	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4882	varp_bingo_misc	minigames/minigame_bingo	bingo.varp	medium	stem bingo; 14 records
+varp	4209	varp_blast_mining_ores_1	areas/area_lovakengj	lovakengj.varp	medium	varbits lovakengj ore
+varp	4210	varp_blast_mining_ores_2	areas/area_lovakengj	lovakengj.varp	medium	varbits lovakengj ore
+varp	646	varp_boardgames_runesquares_ha	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	647	varp_boardgames_runesquares_hb	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	644	varp_boardgames_runesquares_va	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	645	varp_boardgames_runesquares_vb	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	355	varp_boardgames_varbit	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	356	varp_boardgames_varbit2	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	2991	varp_boardgames_varbit4	minigames/game_gamesroom/general	general.varp	medium	boardgames; not draughts or runelink
+varp	1202	varp_bondif_convert_count	stay	-	medium	bond interface; no folder
+varp	1203	varp_bondif_convert_perbond	stay	-	medium	bond interface; no folder
+varp	1205	varp_bondif_quickopen	stay	-	medium	bond interface; no folder
+varp	1204	varp_bondif_redeem_selected_button	stay	-	medium	bond interface; no folder
+varp	1589	varp_bookofscrolls1	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	1590	varp_bookofscrolls2	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	1591	varp_bookofscrolls3	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	1592	varp_bookofscrolls4	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	1593	varp_bookofscrolls5	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	4254	varp_bookofscrolls6	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	4699	varp_bookofscrolls7	general	bookofscrolls.varp	medium	book of scrolls teleports; shared
+varp	4761	varp_bowstring_spool	skill_fletching	fletching.varp	medium	bowstring spool item
+varp	2382	varp_br_loadouts_0	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2383	varp_br_loadouts_1	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2384	varp_br_loadouts_2	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2385	varp_br_loadouts_3	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2386	varp_br_loadouts_4	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2387	varp_br_loadouts_5	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2388	varp_br_loadouts_6	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2389	varp_br_loadouts_7	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3553	varp_br_loadouts_8	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3554	varp_br_loadouts_9	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3555	varp_br_loadouts_10	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3556	varp_br_loadouts_11	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3557	varp_br_loadouts_12	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3558	varp_br_loadouts_13	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3559	varp_br_loadouts_14	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3560	varp_br_loadouts_15	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3561	varp_br_loadouts_16	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3562	varp_br_loadouts_17	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3563	varp_br_loadouts_18	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3564	varp_br_loadouts_19	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3565	varp_br_loadouts_20	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3566	varp_br_loadouts_21	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3567	varp_br_loadouts_22	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3568	varp_br_loadouts_23	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3569	varp_br_loadouts_24	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3570	varp_br_loadouts_25	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3571	varp_br_loadouts_26	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	3572	varp_br_loadouts_27	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	1373	varp_br_main_1	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	1380	varp_br_rank	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	1377	varp_br_temp_1	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	1378	varp_br_temp_2	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	2900	varp_br_temp_3	areas/area_last_man_standing	last_man_standing.varp	high	stem br; varbits br_loadout
+varp	798	varp_brew_var_1	stay	-	medium	brew code unclear
+varp	799	varp_brew_var_2	stay	-	medium	brew code unclear
+varp	800	varp_brew_var_3	stay	-	medium	brew code unclear
+varp	4478	varp_brew_var_no_reset	stay	-	medium	brew code unclear
+varp	1023	varp_brut_base_1	stay	-	medium	brut code unclear; no folder
+varp	4086	varp_brut_base_3	stay	-	medium	brut code unclear; no folder
+varp	3158	varp_buff_bar_ammo_type	interface_chrome	chrome.varp	medium	buff bar hud
+varp	3198	varp_buff_bar_varp_1	interface_chrome	chrome.varp	medium	buff bar hud
+varp	3160	varp_buff_bar_weapon	interface_chrome	chrome.varp	medium	buff bar hud
+varp	4122	varp_burn_damage2	stay	-	medium	burn damage hitsplat; no folder
+varp	3792	varp_ca_thresholds1	interface_combat_achievements	ca.varp	high	stem ca; varbits ca
+varp	3793	varp_ca_thresholds2	interface_combat_achievements	ca.varp	high	stem ca; varbits ca
+varp	3794	varp_ca_thresholds3	interface_combat_achievements	ca.varp	high	stem ca; varbits ca
+varp	3130	varp_ca_tracking	interface_combat_achievements	ca.varp	high	stem ca; varbits ca
+varp	2954	varp_camdozaal_general	areas/area_camdozaal	camdozaal.varp	high	stem camdozaal
+varp	2952	varp_camdozaal_main	areas/area_camdozaal	camdozaal.varp	high	stem camdozaal
+varp	2955	varp_camdozaal_vault	areas/area_camdozaal	camdozaal.varp	high	stem camdozaal
+varp	2956	varp_camdozaal_vault_loot	areas/area_camdozaal	camdozaal.varp	high	stem camdozaal
+varp	5624	varp_castle_drakan_general_1	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	5625	varp_castle_drakan_general_2	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	5626	varp_castle_drakan_general_3	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	5627	varp_castle_drakan_general_4	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	5628	varp_castle_drakan_general_5	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	4692	varp_castlewars_extra	minigames/minigame_castlewars	castlewars.varp	high	stem castlewars
+varp	379	varp_castlewars_main	minigames/minigame_castlewars	castlewars.varp	high	stem castlewars
+varp	378	varp_castlewars_saradomin	minigames/minigame_castlewars	castlewars.varp	high	stem castlewars
+varp	377	varp_castlewars_zamorak	minigames/minigame_castlewars	castlewars.varp	high	stem castlewars
+varp	617	varp_champions_defeated	quests/quest_championschallenge	championschallenge.varp	high	varbits champions_defeated
+varp	4242	varp_charges_corruption_tracking_1	general	charges.varp	medium	item charges toggles; shared
+varp	4688	varp_charges_corruption_tracking_2	general	charges.varp	medium	item charges toggles; shared
+varp	4671	varp_charges_toggle_quantity_1	general	charges.varp	medium	item charges toggles; shared
+varp	4672	varp_charges_toggle_quantity_2	general	charges.varp	medium	item charges toggles; shared
+varp	4673	varp_charges_toggle_quantity_3	general	charges.varp	medium	item charges toggles; shared
+varp	4674	varp_charges_toggle_quantity_4	general	charges.varp	medium	item charges toggles; shared
+varp	4675	varp_charges_toggle_quantity_5	general	charges.varp	medium	item charges toggles; shared
+varp	4676	varp_charges_toggle_quantity_6	general	charges.varp	medium	item charges toggles; shared
+varp	4677	varp_charges_toggle_quantity_7	general	charges.varp	medium	item charges toggles; shared
+varp	4678	varp_charges_toggle_quantity_8	general	charges.varp	medium	item charges toggles; shared
+varp	4679	varp_charges_toggle_quantity_9	general	charges.varp	medium	item charges toggles; shared
+varp	4680	varp_charges_toggle_quantity_10	general	charges.varp	medium	item charges toggles; shared
+varp	4681	varp_charges_toggle_quantity_11	general	charges.varp	medium	item charges toggles; shared
+varp	4682	varp_charges_toggle_quantity_12	general	charges.varp	medium	item charges toggles; shared
+varp	4683	varp_charges_toggle_quantity_13	general	charges.varp	medium	item charges toggles; shared
+varp	4684	varp_charges_toggle_quantity_14	general	charges.varp	medium	item charges toggles; shared
+varp	4685	varp_charges_toggle_quantity_15	general	charges.varp	medium	item charges toggles; shared
+varp	4686	varp_charges_toggle_quantity_16	general	charges.varp	medium	item charges toggles; shared
+varp	4687	varp_charges_toggle_quantity_17	general	charges.varp	medium	item charges toggles; shared
+varp	4690	varp_charges_toggle_quantity_18	general	charges.varp	medium	item charges toggles; shared
+varp	4691	varp_charges_toggle_quantity_19	general	charges.varp	medium	item charges toggles; shared
+varp	4733	varp_charges_toggle_quantity_20	general	charges.varp	medium	item charges toggles; shared
+varp	4938	varp_charges_toggle_quantity_21	general	charges.varp	medium	item charges toggles; shared
+varp	5892	varp_charges_toggle_quantity_22	general	charges.varp	medium	item charges toggles; shared
+varp	5893	varp_charges_toggle_quantity_23	general	charges.varp	medium	item charges toggles; shared
+varp	4716	varp_chasm_perm_transmit_1	minigames/minigame_chasm_of_fire	yama.varp	medium	varbits yama chasm
+varp	4715	varp_chasm_temp_transmit_1	minigames/minigame_chasm_of_fire	yama.varp	medium	varbits yama chasm
+varp	3023	varp_clan_editing_0	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3024	varp_clan_editing_1	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3025	varp_clan_editing_2	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3026	varp_clan_editing_3	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3027	varp_clan_editing_4	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3011	varp_clan_events_general	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3012	varp_clan_events_general2	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3013	varp_clan_events_general3	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3081	varp_clan_events_general4	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3014	varp_clan_events_general_temp	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	3021	varp_clan_perm_transmit_0	interface_friends	friendchat.varp	medium	clan interface; no clan folder
+varp	5999	varp_client_version_varp	stay	-	medium	client version flag
+varp	3545	varp_cluehelper_infobox_data	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	3547	varp_cluehelper_npc_current_clue	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	3548	varp_cluehelper_npc_id	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	3549	varp_cluehelper_npc_id2	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	3550	varp_cluehelper_npc_id3	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	1854	varp_collection_items_38	interface_collection	collection.varp	high	stem collection
+varp	1855	varp_collection_items_39	interface_collection	collection.varp	high	stem collection
+varp	1860	varp_collection_items_44	interface_collection	collection.varp	high	stem collection
+varp	1862	varp_collection_items_46	interface_collection	collection.varp	high	stem collection
+varp	1863	varp_collection_items_47	interface_collection	collection.varp	high	stem collection
+varp	1990	varp_collection_items_174	interface_collection	collection.varp	high	stem collection
+varp	1996	varp_collection_items_180	interface_collection	collection.varp	high	stem collection
+varp	2001	varp_collection_items_185	interface_collection	collection.varp	high	stem collection
+varp	2003	varp_collection_items_187	interface_collection	collection.varp	high	stem collection
+varp	2027	varp_collection_items_211	interface_collection	collection.varp	high	stem collection
+varp	2035	varp_collection_items_219	interface_collection	collection.varp	high	stem collection
+varp	2038	varp_collection_items_222	interface_collection	collection.varp	high	stem collection
+varp	5411	varp_collection_items_358	interface_collection	collection.varp	high	stem collection
+varp	5729	varp_collection_items_363	interface_collection	collection.varp	high	stem collection
+varp	2946	varp_collection_sections1	interface_collection	collection.varp	high	stem collection
+varp	2947	varp_collection_sections2	interface_collection	collection.varp	high	stem collection
+varp	2948	varp_collection_sections3	interface_collection	collection.varp	high	stem collection
+varp	3977	varp_collection_sections4	interface_collection	collection.varp	high	stem collection
+varp	5504	varp_combat_mastery_temp_1	minigames/minigame_leagues	leagues.varp	medium	league combat mastery varbits
+varp	5505	varp_combat_mastery_temp_2	minigames/minigame_leagues	leagues.varp	medium	league combat mastery varbits
+varp	1111	varp_completed_clues	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	1112	varp_completed_clues1	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	1354	varp_completed_clues2	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	2201	varp_completed_clues5	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	1116	varp_completed_clues_total	minigames/game_trail	trail.varp	medium	clue scrolls
+varp	2747	varp_construction_contract_building_display	skill_construction	construction.varp	high	stem construction
+varp	4942	varp_construction_plank_sack_0	skill_construction	construction.varp	high	stem construction
+varp	4943	varp_construction_plank_sack_1	skill_construction	construction.varp	high	stem construction
+varp	4940	varp_content_restriction_temp_1	stay	-	medium	server restriction flag
+varp	694	varp_cornflour	stay	-	medium	flour mill; one record
+varp	2974	varp_corruption	stay	-	medium	corruption mechanic unclear
+varp	5405	varp_cowboss_misc	stay	-	medium	cowboss; no folder
+varp	3531	varp_cr_quests_cache_int	interface_questjournal	questjournal.varp	medium	quest recommendations cache
+varp	3532	varp_cr_quests_cache_int2	interface_questjournal	questjournal.varp	medium	quest recommendations cache
+varp	3538	varp_cr_quests_cache_int3	interface_questjournal	questjournal.varp	medium	quest recommendations cache
+varp	5739	varp_crab	quests/quest_crabquest	crabquest.varp	high	stem crab; declared quest
+varp	5740	varp_crab_secondary	quests/quest_crabquest	crabquest.varp	high	stem crab; declared quest
+varp	5741	varp_crab_temp	quests/quest_crabquest	crabquest.varp	high	stem crab; declared quest
+varp	1707	varp_csat_temp	stay	-	medium	survey flags; no folder
+varp	1706	varp_csat_visibility	stay	-	medium	survey flags; no folder
+varp	3449	varp_current_speedrun_dbrow	quests	speedrun.varp	medium	speedrun dbrow quests
+varp	466	varp_cutscene_var	minigames/minigame_barbarianassault	barbarianassault.varp	high	varbits barbassault
+varp	2768	varp_cws_var_4	general	warnings.varp	medium	warning flags shared
+varp	3077	varp_date_vars	general	date.varp	medium	shared date vars
+varp	1293	varp_deadman	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1434	varp_deadman2	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1542	varp_deadman3	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	5575	varp_deadman_allstar_data	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	5576	varp_deadman_allstar_data_2	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	5577	varp_deadman_allstar_data_3	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1299	varp_deadman_loot	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	4249	varp_deadman_overload_potion	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	3988	varp_deadman_reusable_protected_1	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	4253	varp_deadman_rewards_general	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	3166	varp_deadman_sigil_cooldowns	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	3165	varp_deadman_sigils	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	5227	varp_deadman_skull_general	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	2741	varp_deadman_teleblock_transmit	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1676	varp_deadman_tournament_mode_pl	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1327	varp_deadman_transmitting_perm	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	5224	varp_deadman_tutorial	minigames/minigame_deadman	deadman.varp	high	stem deadman
+varp	1794	varp_depositbox_requestedquantity	interface_bank	bank.varp	medium	deposit box; script gauntlet weak
+varp	599	varp_desert	areas/area_desert	desert.varp	high	stem desert; script area_desert
+varp	2238	varp_divine_potion_1	skill_herblore	herblore.varp	high	divine potions
+varp	2239	varp_divine_potion_2	skill_herblore	herblore.varp	high	divine potions
+varp	3388	varp_divine_potion_4	skill_herblore	herblore.varp	high	divine potions
+varp	3739	varp_divine_potion_5	skill_herblore	herblore.varp	high	divine potions
+varp	5192	varp_diving_exit_coord	sailing	sailing.varp	low	diving exit; real record
+varp	5734	varp_dog_unlocks	quests/quest_ruffsituation	ruffsituation.varp	medium	dog quest; dog unlocks
+varp	5742	varp_dogquest_main	quests/quest_ruffsituation	ruffsituation.varp	medium	dog quest; dog unlocks
+varp	4817	varp_dom_data_tracking_1	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4818	varp_dom_data_tracking_2	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4819	varp_dom_data_tracking_3	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4820	varp_dom_data_tracking_4	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4821	varp_dom_data_tracking_5	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4806	varp_dom_deepest_level	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4824	varp_dom_level_highscores	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	4799	varp_dom_temp	minigames/minigame_dom	dom.varp	high	stem dom; declared folder
+varp	987	varp_dorgesh_kaan_1	areas/dorgeshkaan	dorgeshkaan.varp	high	stem dorgesh_kaan
+varp	988	varp_dorgesh_kaan_2	areas/dorgeshkaan	dorgeshkaan.varp	high	stem dorgesh_kaan
+varp	1686	varp_dragonslayer2_secondary	quests/quest_dragonslayer2	dragonslayer2.varp	high	stem dragonslayer2
+varp	1687	varp_dragonslayer2_tertiary	quests/quest_dragonslayer2	dragonslayer2.varp	high	stem dragonslayer2
+varp	5666	varp_drakan_encounter_attempts	areas/area_castle_drakan	castle_drakan.varp	high	stem castle_drakan
+varp	2	varp_dropcannon	cannon	cannon.varp	high	scripts cannon, mcannon
+varp	3959	varp_dt2_ghorrock_transmit	quests/quest_deserttreasureii	deserttreasureii.varp	medium	stem dt2; quest over boss
+varp	3943	varp_dt2_lassar_general	quests/quest_deserttreasureii	deserttreasureii.varp	medium	stem dt2; quest over boss

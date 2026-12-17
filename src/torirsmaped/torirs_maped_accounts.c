@@ -1,5 +1,5 @@
 /*
- * Accounts: the lane's player saves managed from the editor
+ * Accounts: the session's player saves managed from the editor
  * (torirs_maped_accounts.h has the wire and the rules). Compiled into
  * torirs_maped.c after torirs_maped_live.c: it reads the jobs' player list
  * (who is online) and sends cheats on the control link.
@@ -7,13 +7,15 @@
  * Three layers, bottom up:
  *   - pure pieces: the stat table, the save codec, the quest arms parser
  *     (exported, tested by accounts_test.c);
- *   - the registry and the per-lane state: `<live>/accounts.ini`, the
+ *   - the registry and the per-session state: `<live>/accounts.ini`, the
  *     snapshots a `::checkpoint` writes, the login watch;
  *   - the request handlers and the service pass.
  */
 
 #include "torirs_maped_accounts.h"
 #include "torirs_maped_catalog.h"
+#include "editor/editor_alloc.h"
+#include "editor/editor_records.h"
 #include "rscache_nameids.h"
 #include "mem/torirs_mem.h"
 
@@ -43,21 +45,19 @@
 /** The kind a var's name spells: `varp_cookquest` -> 1, `varbit_peng_quest`
  *  -> 2, anything else 0. The id is not in the name; the catalog has it. */
 
-/* `<content>/configs/<rev>/<file>`: the tree's own records (RSCache_TreeConfigsDir).
- * A tree that names no revision has none: `out` is left empty, which no read
- * opens. */
+/* The world's id table of `ns` (pack/<world>/<ns>.pack: the active world's,
+ * else the tree revision's). A tree that names no revision has none: `out` is
+ * left empty, which no read opens. */
 static void
-acct_configs_path(
+acct_table_path(
     const char* content_dir,
-    const char* file,
+    const char* ns,
     char* out,
     size_t out_size)
 {
-    char dir[2048];
-
     out[0] = '\0';
-    if( RSCache_TreeConfigsDir(content_dir, dir, sizeof(dir)) )
-        snprintf(out, out_size, "%s/%s", dir, file);
+    if( !RSCache_NameIdsTablePath(content_dir, Editor_AllocTableWorld(), ns, out, out_size) )
+        out[0] = '\0';
 }
 
 static int
@@ -260,7 +260,7 @@ ToriRSMapEd_AcctConstantFind(
 /* The per-server state                                                */
 /* ------------------------------------------------------------------ */
 
-#define ACCT_PATH_MAX (TORIRSMAPED_LANE_PATH_MAX + 256)
+#define ACCT_PATH_MAX (TORIRSMAPED_SETUP_PATH_MAX + 256)
 #define ACCT_SNAPSHOTS_MAX 32
 #define ACCT_SEEN_MAX 32
 #define ACCT_QUESTS_MAX 320
@@ -273,7 +273,7 @@ ToriRSMapEd_AcctConstantFind(
 /** The first checkpoint leg this module uses (the quest harness counts from 1). */
 #define ACCT_LEG_BASE 90001
 
-/** One inv of configs/osrs243/all.inv. */
+/** One inv record. */
 struct acct_inv
 {
     int id;
@@ -318,12 +318,13 @@ struct acct_state
     int quests_loaded;
     struct ToriRSMapEdAcctQuest quests[ACCT_QUESTS_MAX];
     int quest_count;
-    /** configs/osrs243/all.inv: every inv's id, name and size, read on the first
-     *  request that needs it (acct_invs_load). */
+    /** The inv records (the files inv.packsources names): every inv's id,
+     *  name and size, read on the first request that needs it
+     *  (acct_invs_load). */
     int invs_loaded;
     struct acct_inv* invs;
     int inv_count;
-    /** player/configs/appearance.enum's default kit per wear position. */
+    /** player/osrs243/appearance.enum's default kit per wear position. */
     int kits_loaded;
     int default_kit[TORIRSMAPED_ACCT_LOOK_SLOTS];
 };
@@ -368,7 +369,7 @@ acct_state_drop(struct ToriRSMapEd* maped)
         }
 }
 
-/** The lane's live dir, resolved; 0 when no lane is bound. */
+/** The session's live dir, resolved; 0 when no session is bound. */
 static int
 acct_live_dir(
     struct ToriRSMapEd* maped,
@@ -378,12 +379,12 @@ acct_live_dir(
     struct ToriRSMapEdJobs* jobs = maped->jobs;
 
     assert(jobs);
-    if( !jobs->have_lane || !jobs->lane.live_dir[0] )
+    if( !jobs->have_setup || !jobs->setup.live_dir[0] )
     {
         out[0] = '\0';
         return 0;
     }
-    build_resolve(jobs->lane.live_dir, out, out_size);
+    build_resolve(jobs->setup.live_dir, out, out_size);
     return 1;
 }
 
@@ -438,11 +439,15 @@ acct_registry_load(
     if( !ToriRSMapEd_AcctSaveLoad(&state->registry, state->registry_path) )
     {
         static const char header[] =
-            "; ToriRSMapEd accounts (torirs_maped_accounts.h): the lane's play account,\n"
+            "; ToriRSMapEd accounts (torirs_maped_accounts.h): the session's play account,\n"
             "; the passwords of accounts made in the editor, and the cheats queued for\n"
             "; accounts that were offline when they were asked (flushed at their login).\n";
         ToriRSMapEd_AcctSaveParse(&state->registry, header, sizeof(header) - 1);
     }
+    /* Until sessions replaced lanes (2026-12-13) the play account's section
+     * was [lane]: a file from then is read as [session], and the next write
+     * keeps only [session]. */
+    (void)ToriRSMapEd_AcctSaveRenameSection(&state->registry, "lane", "session");
     state->registry_loaded = 1;
 }
 
@@ -467,7 +472,7 @@ acct_registry_write(struct acct_state* state)
     return 1;
 }
 
-/** The password the editor knows for `file`: made here, or the lane's
+/** The password the editor knows for `file`: made here, or the session's
  *  default play account's. */
 static int
 acct_password_for(
@@ -477,18 +482,18 @@ acct_password_for(
     size_t out_size)
 {
     struct ToriRSMapEdJobs* jobs = state->maped->jobs;
-    struct ToriRSMapEdLane plain;
+    struct ToriRSMapEdSessionSetup plain;
     char user[16];
     char pass[24];
 
     if( ToriRSMapEd_AcctSaveGet(&state->registry, "passwords", file, out, out_size) && out[0] )
         return 1;
-    if( !jobs->have_lane )
+    if( !jobs->have_setup )
         return 0;
-    plain = jobs->lane;
+    plain = jobs->setup;
     plain.play_user[0] = '\0';
     plain.play_pass[0] = '\0';
-    ToriRSMapEd_LanePlayAccount(&plain, user, sizeof(user), pass, sizeof(pass));
+    ToriRSMapEd_SetupPlayAccount(&plain, user, sizeof(user), pass, sizeof(pass));
     if( live_name_equal(user, file) )
     {
         snprintf(out, out_size, "%s", pass);
@@ -589,7 +594,7 @@ acct_online_row(
     return NULL;
 }
 
-/** The lane's play account as a save file name. */
+/** The session's play account as a save file name. */
 static void
 acct_play_file(
     struct ToriRSMapEd* maped,
@@ -741,9 +746,9 @@ acct_var_name(
  * saved by NAME"); a save written before that holds their ids, which the
  * server still reads. These turn a save's TOKEN into the id the panel shows
  * and an id into the token a write puts down, through the catalog (the
- * compacks and pack/<rev>/<ns>.names both). Before the catalog is built a name
- * resolves to -1 and a write falls back to the number -- a legacy token the
- * server accepts, never a wrong one.
+ * compacks and pack/<rev>/<ns>.pack both). Before the catalog is built a name
+ * resolves to -1, and a write waits: it is refused with "try again when it is
+ * built" (acct_edit_unnamed), never written as the number.
  *
  * A token matches only a record's name exactly as its table spells it, as the
  * server's load does (ToriRSServer_SaveId; docs/PACK_REVCONFIG.md, "Names,
@@ -780,8 +785,10 @@ acct_token_id(
     return -1;
 }
 
-/** `id` as a save writes it: its catalog name, else the number. */
-static const char*
+/** `id` as a save writes it: its catalog name, always (a save names its
+ *  records: never the number). 0 (out "") when the catalog has no name for
+ *  it, or is not built yet: the write is refused or waits (acct_names_ready). */
+static int
 acct_token_name(
     struct ToriRSMapEd* maped,
     uint32_t kind,
@@ -792,18 +799,27 @@ acct_token_name(
     struct ToriRSMapEdCatalogEntry entry;
     char text[16];
 
+    out[0] = '\0';
     snprintf(text, sizeof(text), "%d", id);
-    if( acct_catalog_find(maped, kind, text, &entry) >= 0 && entry.name[0] )
-        snprintf(out, out_size, "%s", entry.name);
-    else
-        snprintf(out, out_size, "%d", id);
-    return out;
+    if( acct_catalog_find(maped, kind, text, &entry) < 0 || !entry.name[0] )
+        return 0;
+    snprintf(out, out_size, "%s", entry.name);
+    return 1;
+}
+
+/** Whether a write can name what it writes: the catalog is built. A write
+ *  asked before that waits (BUSY), never writes a number. */
+static int
+acct_names_ready(struct ToriRSMapEd* maped)
+{
+    return maped->catalog && ToriRSMapEdCatalog_Built(maped->catalog);
 }
 
 /** The key of `[section]` (a varps line, a container header's tail) whose
  *  token resolves to `id`, into `out`: the line the save already has, in
- *  whichever form it says it, else the token a new line gets. */
-static void
+ *  whichever form it says it, else the name a new line gets. 0 (out "")
+ *  when there is neither. */
+static int
 acct_token_key(
     struct ToriRSMapEd* maped,
     uint32_t kind,
@@ -821,10 +837,10 @@ acct_token_key(
         if( acct_token_id(maped, kind, k) == id )
         {
             snprintf(out, out_size, "%s", k);
-            return;
+            return 1;
         }
     }
-    acct_token_name(maped, kind, id, out, out_size);
+    return acct_token_name(maped, kind, id, out, out_size);
 }
 
 /** An item line's value, `<obj> <count>`, as the obj's id and the count;
@@ -844,8 +860,9 @@ acct_item_line(
     return *out_obj >= 0;
 }
 
-/** `<obj> <count>` as a save writes it, the obj by name. */
-static void
+/** `<obj> <count>` as a save writes it, the obj by name. 0 (out "") when
+ *  the obj has no name to write. */
+static int
 acct_item_text(
     struct ToriRSMapEd* maped,
     int obj,
@@ -855,8 +872,11 @@ acct_item_text(
 {
     char name[128];
 
-    snprintf(out, out_size, "%s %d", acct_token_name(maped, TORIRSMAPED_CATALOG_OBJ, obj, name, sizeof(name)),
-        count);
+    out[0] = '\0';
+    if( !acct_token_name(maped, TORIRSMAPED_CATALOG_OBJ, obj, name, sizeof(name)) )
+        return 0;
+    snprintf(out, out_size, "%s %d", name, count);
+    return 1;
 }
 
 /** A varbit's base varp and bit range from the catalog; 0 when unknown. */
@@ -1125,46 +1145,68 @@ acct_obj_find(
 
 /* ---- the quest index -------------------------------------------------------------- */
 
-/** Every .constant file under `dir`, each handed to `visit`. */
+/** Every file of the world's script list (pack/<label>/script.packsources,
+ *  the revconfig the record lists are read for: the open pack revconfig's
+ *  label, else the tree's revision, as editor_records.h reads them) whose
+ *  name ends `suffix`, each handed to `visit` as a path from the filesystem
+ *  root, in list order. The list names every script and constant file the
+ *  world compiles; no folder is walked. */
 static void
-acct_walk_constants(
-    const char* dir,
-    int depth,
+acct_script_list(
+    const char* content_dir,
+    const char* suffix,
     void (*visit)(void* user, const char* path),
     void* user)
 {
-    DIR* d = opendir(dir);
-    struct dirent* entry;
+    size_t const suffix_length = strlen(suffix);
+    char world[128];
+    char path[ACCT_PATH_MAX];
+    size_t length = 0;
+    char* text;
 
-    if( !d || depth > 12 )
-    {
-        if( d )
-            closedir(d);
+    if( Editor_AllocPackRevconfig()[0] )
+        snprintf(world, sizeof(world), "%s", Editor_AllocPackRevconfigLabel());
+    else if( !RSCache_TreeRev(content_dir, world, sizeof(world)) )
         return;
-    }
-    while( (entry = readdir(d)) )
+    snprintf(path, sizeof(path), "%s/pack/%s/script.packsources", content_dir, world);
+    text = acct_read_file(path, &length);
+    if( !text )
+        return;
+    for( char* line = text; line && *line; )
     {
-        char path[ACCT_PATH_MAX];
-        struct stat st;
-        size_t len;
-        if( entry->d_name[0] == '.' )
-            continue;
-        snprintf(path, sizeof(path), "%s/%s", dir, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        if( S_ISDIR(st.st_mode) )
+        char* next = strchr(line, '\n');
+        size_t n;
+
+        if( next )
+            *next++ = '\0';
+        while( *line == ' ' || *line == '\t' )
+            line++;
+        n = strlen(line);
+        while( n > 0 && (line[n - 1] == '\r' || line[n - 1] == ' ' || line[n - 1] == '\t') )
+            line[--n] = '\0';
+        if( n > suffix_length && line[0] != ';' && line[0] != '#' && !(line[0] == '/' && line[1] == '/')
+            && strcmp(line + n - suffix_length, suffix) == 0 )
         {
-            /* The pack outputs hold no sources. */
-            if( strncmp(entry->d_name, "build", 5) == 0 )
-                continue;
-            acct_walk_constants(path, depth + 1, visit, user);
-            continue;
-        }
-        len = strlen(entry->d_name);
-        if( len > 9 && strcmp(entry->d_name + len - 9, ".constant") == 0 )
+            snprintf(path, sizeof(path), "%s/%s", content_dir, line);
             visit(user, path);
+        }
+        line = next;
     }
-    closedir(d);
+    free(text);
+}
+
+/** acct_script_list's visitor for the quest cheat: the first listed
+ *  quest_cheat.rs2 read into the `char**` it is given. */
+static void
+acct_cheat_visit(
+    void* user,
+    const char* path)
+{
+    char** text = user;
+    size_t length;
+
+    if( !*text )
+        *text = acct_read_file(path, &length);
 }
 
 static void
@@ -1205,18 +1247,30 @@ acct_quests_load(struct acct_state* state)
     assert(arms);
     state->quests_loaded = 1;
     state->quest_count = 0;
-    acct_configs_path(maped->content_dir, "all.dbrow", path, sizeof(path));
-    text = acct_read_file(path, &length);
-    if( text )
+    /* The quest rows: every dbrow file the open revconfig's list names. */
     {
-        state->quest_count = ToriRSMapEd_AcctQuestRows(text, length, state->quests, ACCT_QUESTS_MAX);
-        free(text);
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(maped->content_dir, Editor_RecordsType("dbrow", 5), &files);
+
+        for( int f = 0; f < n && state->quest_count < ACCT_QUESTS_MAX; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", maped->content_dir, files[f]);
+            text = acct_read_file(path, &length);
+            if( !text )
+                continue;
+            state->quest_count += ToriRSMapEd_AcctQuestRows(text, length, state->quests + state->quest_count,
+                ACCT_QUESTS_MAX - state->quest_count);
+            free(text);
+        }
+        Editor_RecordsFilesFree(files, n);
     }
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/quests/scripts/quest_cheat.rs2", maped->content_dir);
-    text = acct_read_file(path, &length);
+    /* The ::complete arms: the quest cheat the world compiles, wherever its
+     * list names it. */
+    text = NULL;
+    acct_script_list(maped->content_dir, "/quest_cheat.rs2", acct_cheat_visit, &text);
     if( text )
     {
-        arm_count = ToriRSMapEd_AcctQuestArms(text, length, arms, ACCT_QUESTS_MAX);
+        arm_count = ToriRSMapEd_AcctQuestArms(text, strlen(text), arms, ACCT_QUESTS_MAX);
         free(text);
     }
     for( int a = 0; a < arm_count; a++ )
@@ -1241,8 +1295,7 @@ acct_quests_load(struct acct_state* state)
         row->complete_value = -1;
     }
     ToriMem_Free(ToriMem_Editor(), arms);
-    snprintf(path, sizeof(path), "%s/server/scripts", maped->content_dir);
-    acct_walk_constants(path, 0, acct_constants_visit, state);
+    acct_script_list(maped->content_dir, ".constant", acct_constants_visit, state);
     TORIRS_LOG("torirsmaped: accounts: %d quest row(s), %d with a ::complete arm\n", state->quest_count, arm_count);
 }
 
@@ -1311,7 +1364,8 @@ acct_values_varp(
     int varp)
 {
     char key[128];
-    acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
+    if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key)) )
+        return 0;
     return acct_values_int(values, "varps", key, 0);
 }
 
@@ -1665,9 +1719,15 @@ acct_put_items(
 /* ------------------------------------------------------------------ */
 
 /**
- * configs/osrs243/all.inv joined to its compack: every inv's id, name and size. A
- * machine dump read once; a record this does not understand is skipped.
+ * The inv member index joined to the inv records the lists name: every inv's
+ * id, name and size. Read once; a record this does not understand is skipped.
  */
+static void
+acct_invs_sizes(
+    char* text,
+    struct acct_inv* invs,
+    int count);
+
 static void
 acct_invs_load(struct acct_state* state)
 {
@@ -1682,7 +1742,7 @@ acct_invs_load(struct acct_state* state)
     if( state->invs_loaded )
         return;
     state->invs_loaded = 1;
-    acct_configs_path(maped->content_dir, "all.inv.compack", path, sizeof(path));
+    acct_table_path(maped->content_dir, "inv", path, sizeof(path));
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -1712,9 +1772,33 @@ acct_invs_load(struct acct_state* state)
         line = next;
     }
     free(text);
-    acct_configs_path(maped->content_dir, "all.inv", path, sizeof(path));
-    text = acct_read_file(path, &length);
-    if( text )
+    /* Each inv's size: the inv files the open revconfig's list names. */
+    {
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(maped->content_dir, Editor_RecordsType("inv", 3), &files);
+
+        for( int f = 0; f < n; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", maped->content_dir, files[f]);
+            text = acct_read_file(path, &length);
+            if( text )
+                acct_invs_sizes(text, invs, count);
+            free(text);
+        }
+        Editor_RecordsFilesFree(files, n);
+    }
+    state->invs = invs;
+    state->inv_count = count;
+    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from the inv files the lists name\n", count);
+}
+
+/* Every `size=` of the `[name]` blocks of one inv file onto `invs`. */
+static void
+acct_invs_sizes(
+    char* text,
+    struct acct_inv* invs,
+    int count)
+{
     {
         struct acct_inv* current = NULL;
         for( char* line = text; line && *line; )
@@ -1741,11 +1825,7 @@ acct_invs_load(struct acct_state* state)
                 current->size = atoi(line + 5);
             line = next;
         }
-        free(text);
     }
-    state->invs = invs;
-    state->inv_count = count;
-    TORIRS_LOG("torirsmaped: accounts: %d inv(s) from configs/osrs243/all.inv\n", count);
 }
 
 /** The inv named `text` (a pack name or its decimal id); NULL when none. */
@@ -1770,23 +1850,29 @@ acct_inv_find(
 }
 
 /**
- * player/configs/appearance.enum's `val=<wearpos>,<idk>` rows: the kit the
+ * The enum `[default_appearance]`'s `val=<wearpos>,<idk>` rows: the kit the
  * game server draws at a wear position the save states none for
- * (torirs_server_encode.c default_kit). -1 everywhere without the file.
+ * (torirs_server_encode.c default_kit), read from the listed file that
+ * states the record (editor_records.h). -1 everywhere without it.
  */
 static void
 acct_kits_load(struct acct_state* state)
 {
+    struct Editor_RecordsPlace place;
     char path[ACCT_PATH_MAX];
     char* text;
     size_t length = 0;
+    int in_record = 0;
+    int line_number = 0;
 
     if( state->kits_loaded )
         return;
     state->kits_loaded = 1;
     for( int i = 0; i < TORIRSMAPED_ACCT_LOOK_SLOTS; i++ )
         state->default_kit[i] = -1;
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/player/configs/appearance.enum", state->maped->content_dir);
+    if( !Editor_RecordsBase(state->maped->content_dir, Editor_RecordsType("enum", 4), "default_appearance", &place) )
+        return;
+    snprintf(path, sizeof(path), "%s/%s", state->maped->content_dir, place.rel);
     text = acct_read_file(path, &length);
     if( !text )
         return;
@@ -1797,7 +1883,12 @@ acct_kits_load(struct acct_state* state)
         int value;
         if( next )
             *next++ = '\0';
-        if( sscanf(line, "val=%d,%d", &key, &value) == 2 && key >= 0 && key < TORIRSMAPED_ACCT_LOOK_SLOTS )
+        line_number++;
+        /* The record's block: from its header line to the next header. */
+        if( line[0] == '[' )
+            in_record = line_number == place.line;
+        else if( in_record && sscanf(line, "val=%d,%d", &key, &value) == 2 && key >= 0
+                 && key < TORIRSMAPED_ACCT_LOOK_SLOTS )
             state->default_kit[key] = value;
         line = next;
     }
@@ -1884,8 +1975,9 @@ acct_save_containers(
 }
 
 /** `[container.<inv>]` and `[container_var.<inv>]` for `inv_id`: the header
- *  the save already has, in whichever form, else the inv's name. */
-static void
+ *  the save already has, in whichever form, else the inv's name. 0 (both
+ *  "") when there is neither. */
+static int
 acct_container_sections(
     struct ToriRSMapEd* maped,
     const struct ToriRSMapEdAcctSave* save,
@@ -1897,7 +1989,9 @@ acct_container_sections(
 {
     char token[128];
 
-    acct_token_name(maped, TORIRSMAPED_CATALOG_INV, inv_id, token, sizeof(token));
+    section[0] = '\0';
+    var_section[0] = '\0';
+    (void)acct_token_name(maped, TORIRSMAPED_CATALOG_INV, inv_id, token, sizeof(token));
     for( int i = 0; i < save->count; i++ )
     {
         char name[192];
@@ -1908,8 +2002,11 @@ acct_container_sections(
             break;
         }
     }
+    if( !token[0] )
+        return 0;
     snprintf(section, section_size, "container.%s", token);
     snprintf(var_section, var_size, "container_var.%s", token);
+    return 1;
 }
 
 /** The slots of inv `inv_id` an edit or a view accepts: its size, else
@@ -2074,9 +2171,12 @@ acct_broadcast_view(
             ToriRSMapEd_PutU32(&payload, (uint32_t)ids[i]);
             ToriRSMapEd_PutString(&payload, inv ? inv->name : "");
             ToriRSMapEd_PutU32(&payload, (uint32_t)(inv ? inv->size : 0));
-            acct_container_sections(maped, &values.save, ids[i], section, sizeof(section), var_section,
-                sizeof(var_section));
-            acct_put_items(maped, &payload, &values, section, acct_container_slots(state, ids[i]));
+            /* No name yet (the catalog indexing) and no header: no items. */
+            if( acct_container_sections(maped, &values.save, ids[i], section, sizeof(section), var_section,
+                    sizeof(var_section)) )
+                acct_put_items(maped, &payload, &values, section, acct_container_slots(state, ids[i]));
+            else
+                acct_put_items(maped, &payload, &values, "container.", acct_container_slots(state, ids[i]));
         }
     }
     ToriRSMapEd_AcctSaveFree(&values.save);
@@ -2120,7 +2220,7 @@ acct_send_quests(
 /* Edits                                                               */
 /* ------------------------------------------------------------------ */
 
-/** FACT_INVS: every inv of configs/osrs243/all.inv. */
+/** FACT_INVS: every inv the lists' inv files state. */
 static void
 acct_send_invs(
     struct acct_state* state,
@@ -2296,7 +2396,14 @@ acct_handle_loadout_save(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, account, "no session is bound (torirsmaped --live-dir)");
+        return;
+    }
+    if( !acct_names_ready(maped) )
+    {
+        acct_status(maped, session, request, EDITOR_HOST_BUSY, account,
+            "the catalog is still indexing: a loadout names its objs, and the names are not known yet; save it again "
+            "when the catalog is built");
         return;
     }
     ToriRSMapEd_AcctLoadoutName(loadout_text, name, sizeof(name));
@@ -2323,9 +2430,35 @@ acct_handle_loadout_save(
         if( acct_loadout_names(state, names, TORIRSMAPED_ACCT_LOADOUTS_MAX) >= TORIRSMAPED_ACCT_LOADOUTS_MAX )
         {
             ToriRSMapEd_AcctSaveFree(&values.save);
-            acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the lane keeps %d loadouts: delete one first",
+            acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the session keeps %d loadouts: delete one first",
                 TORIRSMAPED_ACCT_LOADOUTS_MAX);
             return;
+        }
+    }
+    /* Every obj is written by name: one with none refuses the whole save
+     * before the registry is touched. */
+    for( int pass = 1; pass >= 0; pass-- )
+    {
+        const char* from = pass ? "worn" : "inv";
+        int const slots = pass ? TORIRSMAPED_ACCT_WORN_SLOTS : TORIRSMAPED_ACCT_INV_SLOTS;
+        for( int slot = 0; slot < slots; slot++ )
+        {
+            char key[32];
+            char value[256];
+            int obj = -1;
+            int n = 0;
+            snprintf(key, sizeof(key), "%d", slot);
+            if( !ToriRSMapEd_AcctSaveGet(&values.save, from, key, value, sizeof(value))
+                || !acct_item_line(maped, value, &obj, &n) )
+                continue;
+            if( !acct_item_text(maped, obj, n, value, sizeof(value)) )
+            {
+                ToriRSMapEd_AcctSaveFree(&values.save);
+                acct_status(maped, session, request, EDITOR_HOST_REFUSED, file,
+                    "%s slot %d holds obj %d, which has no name to write it under (a loadout names its objs)", from,
+                    slot, obj);
+                return;
+            }
         }
     }
     acct_registry_drop_section(state, section);
@@ -2351,7 +2484,11 @@ acct_handle_loadout_save(
                 || !acct_item_line(maped, value, &obj, &n) )
                 continue;
             snprintf(key, sizeof(key), "%s.%d", from, slot);
-            acct_item_text(maped, obj, n, value, sizeof(value));
+            {
+                int const named = acct_item_text(maped, obj, n, value, sizeof(value));
+                assert(named); /* checked above */
+                (void)named;
+            }
             ToriRSMapEd_AcctSaveSet(&state->registry, section, key, value);
             if( pass )
                 worn++;
@@ -2387,7 +2524,7 @@ acct_handle_loadout_delete(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, "", "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, "", "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctLoadoutName(loadout_text, name, sizeof(name));
@@ -2472,6 +2609,24 @@ acct_edit_refuse(
     vsnprintf(edit->why, sizeof(edit->why), format, args);
     va_end(args);
     return 0;
+}
+
+/** A write that cannot name what it writes: while the catalog indexes, wait
+ *  (try again when it is built); after, the record has no name. Never the
+ *  number (a save names its records). */
+static int
+acct_edit_unnamed(
+    struct ToriRSMapEd* maped,
+    struct acct_edit* edit,
+    const char* kind,
+    int id)
+{
+    if( !acct_names_ready(maped) )
+        return acct_edit_refuse(edit,
+            "the catalog is still indexing: %s %d's name is not known yet, and a save names its %ss; try again when "
+            "it is built",
+            kind, id, kind);
+    return acct_edit_refuse(edit, "%s %d has no name to write it under (a save names its %ss)", kind, id, kind);
 }
 
 static void
@@ -2692,7 +2847,8 @@ acct_edit_var(
     {
         char key[128];
         char text[16];
-        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", id, key, sizeof(key));
+        if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", id, key, sizeof(key)) )
+            return acct_edit_unnamed(maped, edit, "varp", id);
         snprintf(text, sizeof(text), "%d", a);
         if( a == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2716,7 +2872,8 @@ acct_edit_var(
             return acct_edit_refuse(edit, "varbit %d holds %d bit(s): at most %u (got %d)", id, end - start + 1, mask, a);
         old = (uint32_t)acct_values_varp(maped, values, varp);
         fresh = (old & ~(mask << start)) | (((uint32_t)a & mask) << start);
-        acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key));
+        if( !acct_token_key(maped, TORIRSMAPED_CATALOG_VARP, &values->save, "varps", varp, key, sizeof(key)) )
+            return acct_edit_unnamed(maped, edit, "varp", varp);
         snprintf(text, sizeof(text), "%d", (int)fresh);
         if( fresh == 0 )
             edit->save_changed |= ToriRSMapEd_AcctSaveRemove(&values->save, "varps", key);
@@ -2837,7 +2994,8 @@ acct_edit_items(
         }
         {
             char text[160];
-            acct_item_text(state->maped, obj, count, text, sizeof(text));
+            if( !acct_item_text(state->maped, obj, count, text, sizeof(text)) )
+                return acct_edit_unnamed(state->maped, edit, "obj", obj);
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
         }
         return 1;
@@ -2974,16 +3132,17 @@ acct_edit_container(
         inv_id = inv->id;
     else
     {
-        /* A number, or a name configs/osrs243/all.inv does not size (pack/<rev>/inv.names). */
+        /* A number, or a name no inv record sizes (pack/<rev>/inv.pack). */
         inv_id = acct_token_id(state->maped, TORIRSMAPED_CATALOG_INV, inv_text);
         if( inv_id < 0 )
-            return acct_edit_refuse(edit, "no inv is named '%s' (configs/osrs243/all.inv)", inv_text);
+            return acct_edit_refuse(edit, "no inv is named '%s' (no inv record states it)", inv_text);
     }
     if( online )
         return acct_edit_refuse(edit, "no cheat edits a container online: edit it when the account is offline");
     slots = acct_container_slots(state, inv_id);
-    acct_container_sections(state->maped, &values->save, inv_id, section, sizeof(section), var_section,
-        sizeof(var_section));
+    if( !acct_container_sections(state->maped, &values->save, inv_id, section, sizeof(section), var_section,
+            sizeof(var_section)) )
+        return acct_edit_unnamed(state->maped, edit, "inv", inv_id);
     if( strcmp(dot + 1, "clear") == 0 )
     {
         char k[64];
@@ -3031,7 +3190,8 @@ acct_edit_container(
             }
             edit->obj = obj;
             edit->count = count;
-            acct_item_text(state->maped, obj, count, text, sizeof(text));
+            if( !acct_item_text(state->maped, obj, count, text, sizeof(text)) )
+                return acct_edit_unnamed(state->maped, edit, "obj", obj);
             edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, section, key, text);
             snprintf(edit->what, sizeof(edit->what), "%s slot %ld = %s%s%d x%d", inv ? inv->name : section, slot, obj_name,
                 obj_name[0] ? " " : "", obj, count);
@@ -3113,7 +3273,8 @@ acct_edit_loadout(
         char key[16];
         char text[160];
         snprintf(key, sizeof(key), "%d", items[i].slot);
-        acct_item_text(state->maped, items[i].obj, items[i].count, text, sizeof(text));
+        if( !acct_item_text(state->maped, items[i].obj, items[i].count, text, sizeof(text)) )
+            return acct_edit_unnamed(state->maped, edit, "obj", items[i].obj);
         edit->save_changed |= ToriRSMapEd_AcctSaveSet(&values->save, items[i].section ? "worn" : "inv", key, text);
     }
     snprintf(edit->what, sizeof(edit->what), "loadout %s: %d worn, %d in the backpack", name, worn, inv);
@@ -3242,9 +3403,9 @@ acct_make_save(
 
 /**
  * The play account before its first login has no save. An offline edit of
- * it (Place player above all) seeds the save from the lane's play fixture,
+ * it (Place player above all) seeds the save from the session's play fixture,
  * as the play client's first start would (play_copy_fixture), instead of
- * refusing "no save" -- the owner placed the player on a fresh lane and got
+ * refusing "no save" -- the owner placed the player on a fresh session and got
  * nothing but the refusal (2026-11-06). 1 when `file` is the play account
  * and its save now exists; 0 otherwise (`why` says what failed, "" when
  * `file` is simply not the play account).
@@ -3268,9 +3429,9 @@ acct_seed_play_save(
     jobs_play_account(maped->jobs, user, sizeof(user), pass, sizeof(pass));
     if( strcmp(play, file) != 0 || !user[0] )
         return 0;
-    /* A fixture the lane names but does not have: a new character, as the
+    /* A fixture the session names but does not have: a new character, as the
      * play client's first start would make. */
-    fixture = maped->jobs->lane.play_fixture;
+    fixture = maped->jobs->setup.play_fixture;
     if( fixture[0] && access(fixture, F_OK) != 0 )
         fixture = "";
     return acct_make_save(state, live, fixture, file, user, pass, why, why_size);
@@ -3298,7 +3459,7 @@ acct_handle_set_with(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3386,7 +3547,7 @@ acct_handle_set_with(
         }
         acct_status_edit(maped, session, request, EDITOR_HOST_OK, file, &edit, "offline: %s saves/%s.ini (%s%s)",
             edit.save_changed ? "wrote" : "no change to", file, edit.what,
-            seeded ? "; the play account's first save, from the lane's fixture" : "");
+            seeded ? "; the play account's first save, from the session's fixture" : "");
     }
     ToriRSMapEd_AcctSaveFree(&values.save);
     acct_broadcast_view(state, NULL, file);
@@ -3481,7 +3642,7 @@ acct_handle_create(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     problem = ToriRSMapEd_AcctCredentialsProblem(name, password);
@@ -3511,7 +3672,7 @@ acct_handle_create(
     else if( source_name[0] )
         snprintf(source, sizeof(source), "%s", source_name);
     else
-        snprintf(source, sizeof(source), "%s", maped->jobs->lane.play_fixture);
+        snprintf(source, sizeof(source), "%s", maped->jobs->setup.play_fixture);
     if( !acct_make_save(state, live, source, file, name, password, why, sizeof(why)) )
     {
         acct_status(maped, session, request, EDITOR_HOST_IO_ERROR, file, "%s", why);
@@ -3538,7 +3699,7 @@ acct_handle_delete(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3568,12 +3729,12 @@ acct_handle_delete(
     ToriRSMapEd_AcctSaveRemove(&state->registry, "passwords", file);
     acct_queue_clear(state, file);
     acct_play_file(maped, play, sizeof(play));
-    if( strcmp(play, file) == 0 && maped->jobs->lane.play_user[0] )
+    if( strcmp(play, file) == 0 && maped->jobs->setup.play_user[0] )
     {
-        maped->jobs->lane.play_user[0] = '\0';
-        maped->jobs->lane.play_pass[0] = '\0';
-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_user");
-        ToriRSMapEd_AcctSaveRemove(&state->registry, "lane", "play_pass");
+        maped->jobs->setup.play_user[0] = '\0';
+        maped->jobs->setup.play_pass[0] = '\0';
+        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_user");
+        ToriRSMapEd_AcctSaveRemove(&state->registry, "session", "play_pass");
         jobs_live_broadcast_play(maped);
     }
     acct_registry_write(state);
@@ -3597,7 +3758,7 @@ acct_handle_use(
 
     if( !acct_live_dir(maped, live, sizeof(live)) )
     {
-        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no lane is bound (torirsmaped --live-dir)");
+        acct_status(maped, session, request, EDITOR_HOST_UNSUPPORTED, name, "no session is bound (torirsmaped --live-dir)");
         return;
     }
     ToriRSMapEd_AcctFileName(name, file, sizeof(file));
@@ -3607,10 +3768,10 @@ acct_handle_use(
         acct_status(maped, session, request, EDITOR_HOST_ABSENT, file, "no account %s", name);
         return;
     }
-    if( strlen(file) >= sizeof(jobs->lane.play_user) )
+    if( strlen(file) >= sizeof(jobs->setup.play_user) )
     {
         acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the play account name is at most %d characters",
-            (int)sizeof(jobs->lane.play_user) - 1);
+            (int)sizeof(jobs->setup.play_user) - 1);
         return;
     }
     if( !acct_password_for(state, file, pass, sizeof(pass)) )
@@ -3619,19 +3780,19 @@ acct_handle_use(
             "the editor knows no password for %s: make the account here (New account) to use it for RUN", file);
         return;
     }
-    /* A password the lane cannot hold whole would log in with its first 23
+    /* A password the session cannot hold whole would log in with its first 23
      * characters: refused, as the name is above. (One made here is 8 to 20;
      * a longer one is a hand-edited accounts.ini.) */
-    if( strlen(pass) >= sizeof(jobs->lane.play_pass) )
+    if( strlen(pass) >= sizeof(jobs->setup.play_pass) )
     {
         acct_status(maped, session, request, EDITOR_HOST_REFUSED, file, "the play account's password is at most %d characters",
-            (int)sizeof(jobs->lane.play_pass) - 1);
+            (int)sizeof(jobs->setup.play_pass) - 1);
         return;
     }
-    snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", file);
-    snprintf(jobs->lane.play_pass, sizeof(jobs->lane.play_pass), "%s", pass);
-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_user", file);
-    ToriRSMapEd_AcctSaveSet(&state->registry, "lane", "play_pass", pass);
+    snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", file);
+    snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
+    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_user", file);
+    ToriRSMapEd_AcctSaveSet(&state->registry, "session", "play_pass", pass);
     acct_registry_write(state);
     acct_status(maped, session, request, EDITOR_HOST_OK, file, "RUN and Play log in as %s from now on (a running play client keeps its login)", file);
     jobs_live_broadcast_play(maped);
@@ -3794,19 +3955,19 @@ ToriRSMapEd_AccountsService(struct ToriRSMapEd* maped)
     if( !state->registry_loaded )
         acct_registry_load(state, live);
 
-    /* The remembered play account, onto the lane (again, if the lane was
+    /* The remembered play account, onto the session (again, if the session was
      * rebound under it). */
     {
         char user[64];
         char pass[64];
-        if( ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_user", user, sizeof(user)) && user[0]
-            && ToriRSMapEd_AcctSaveGet(&state->registry, "lane", "play_pass", pass, sizeof(pass)) && pass[0]
-            && strlen(user) < sizeof(jobs->lane.play_user) && strlen(pass) < sizeof(jobs->lane.play_pass)
-            && (strcmp(jobs->lane.play_user, user) != 0 || strcmp(jobs->lane.play_pass, pass) != 0) )
+        if( ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_user", user, sizeof(user)) && user[0]
+            && ToriRSMapEd_AcctSaveGet(&state->registry, "session", "play_pass", pass, sizeof(pass)) && pass[0]
+            && strlen(user) < sizeof(jobs->setup.play_user) && strlen(pass) < sizeof(jobs->setup.play_pass)
+            && (strcmp(jobs->setup.play_user, user) != 0 || strcmp(jobs->setup.play_pass, pass) != 0) )
         {
-            snprintf(jobs->lane.play_user, sizeof(jobs->lane.play_user), "%s", user);
-            snprintf(jobs->lane.play_pass, sizeof(jobs->lane.play_pass), "%s", pass);
-            TORIRS_LOG("torirsmaped: accounts: the lane's play account is %s (accounts.ini)\n", user);
+            snprintf(jobs->setup.play_user, sizeof(jobs->setup.play_user), "%s", user);
+            snprintf(jobs->setup.play_pass, sizeof(jobs->setup.play_pass), "%s", pass);
+            TORIRS_LOG("torirsmaped: accounts: the session's play account is %s (accounts.ini)\n", user);
         }
     }
 

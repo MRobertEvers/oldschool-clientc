@@ -25,6 +25,15 @@ WARNINGS := -Wall -Wextra -Wno-unused-parameter -Wno-pointer-sign
 CFLAGS  ?= -std=c11 -g -O0 -fno-omit-frame-pointer
 CFLAGS  += $(INCLUDES) $(WARNINGS) -MMD -MP
 
+# glibc under -std=c11 hides POSIX (fileno, S_ISDIR, strdup, ...), as in
+# tools/makefile: the same flag, on Linux only, appended so `make CFLAGS=...`
+# keeps it.
+ifneq ($(OS),Windows_NT)
+ifeq ($(shell uname -s),Linux)
+CFLAGS     += -D_GNU_SOURCE
+endif
+endif
+
 # The vendored deps are third-party sources; build them at -O3 without our
 # warning set, matching how src/makefile treats them.
 DEP_CFLAGS := -std=c11 -O3 -g -w $(INCLUDES)
@@ -61,13 +70,16 @@ EXACT_CACHE ?= $(CACHE_ROOT)/cache.osrs1
 EXACT_REV   ?= osrs1
 EXACT_TMP   ?= $(BUILD)/exact_$(EXACT_REV)
 CACHEPACK   := tools/cachepack/cachepack
+EXACT_WORLD  = $(EXACT_TMP)/tree/pack/$(EXACT_REV)
 
+# The export is packed as its world: the pack revconfig and the lists the
+# unpack writes beside it.
 test-exact: tools
 	rm -rf $(EXACT_TMP)
 	mkdir -p $(EXACT_TMP)
 	$(CACHEPACK) unpack --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
 		--assets > $(EXACT_TMP)/unpack.log 2>&1 || (tail -20 $(EXACT_TMP)/unpack.log; exit 1)
-	$(CACHEPACK) exact --cache $(EXACT_CACHE) --rev $(EXACT_REV) --src $(EXACT_TMP)/tree \
+	$(CACHEPACK) exact --cache $(EXACT_CACHE) --revconfig $(EXACT_WORLD)/pack_revconfig_$(EXACT_REV).ini \
 		--tmp $(EXACT_TMP)/gate
 	rm -rf $(EXACT_TMP)
 
@@ -164,17 +176,6 @@ $(BUILD)/cp_fields.o: tools/cachepack/cp_fields.c | $(BUILD)
 $(BUILD)/test_fields: test/test_fields.c $(BUILD)/cp_fields.o $(LIB_OBJS) | $(BUILD)
 	$(CC) $(CFLAGS) -Itest -Itools/cachepack -o $@ $< $(BUILD)/cp_fields.o $(LIB_OBJS) $(LDLIBS)
 
-# The membership suite, here for the third instance of the same reason:
-# `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` are the on-disk statement of which
-# *entities* have a half on each side, they are authored text, and the migration
-# that lands them rests on two emissions of the same content being byte-identical
-# (docs/PACK_ENTITY_SPLIT_PLAN.md §4). Text needs no cache, so this never skips.
-$(BUILD)/cp_membership.o: tools/cachepack/cp_membership.c | $(BUILD)
-	$(CC) $(CFLAGS) -Itools/cachepack -c $< -o $@
-
-$(BUILD)/test_membership: test/test_membership.c $(BUILD)/cp_membership.o | $(BUILD)
-	$(CC) $(CFLAGS) -Itest -Itools/common -Itools/cachepack -o $@ $< $(BUILD)/cp_membership.o
-
 # The bzip2 encoder is ours, so it is also checked against the reference bzip2
 # binary — our own decoder agreeing with our own encoder is not proof.
 # bzip.o too: the encoder allocates through g_bzip_allocator, which bzip.c
@@ -210,6 +211,8 @@ test: $(TEST_BINS) $(BUILD)/bzip_interop_helper
 	sh test/test_cachepack_npc_recolall.sh || status=1; \
 	echo "==> cachepack file()"; \
 	sh test/test_cachepack_file_field.sh $(CACHE_ROOT) || status=1; \
+	echo "==> cachepack import"; \
+	sh test/test_cachepack_import.sh $(CACHE_ROOT) || status=1; \
 	echo "==> dump_stats"; \
 	sh test/test_dump_stats.sh $(CACHE_ROOT) $(BUILD) || status=1; \
 	exit $$status

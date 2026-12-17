@@ -1,7 +1,7 @@
 -- Current Affairs.
--- content: OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_currentaffairs/scripts/currentaffairs.rs2
+-- content: OSRS-Content/osrs-content/scripts/quests/quest_currentaffairs/osrs243/currentaffairs.rs2
 -- Arhein's opnpc1 delegates to `ca_arhein_talk` via
--- areas/area_catherby/scripts/arhein.rs2 (op 1, confirmed). Harry's
+-- areas/area_catherby/osrs243/arhein.rs2 (op 1, confirmed). Harry's
 -- opnpc1 delegates to `ca_harry_talk` the same way, only inside the
 -- quest's ^ca_get_mayor..^ca_show_mayor window (harry.rs2).
 --

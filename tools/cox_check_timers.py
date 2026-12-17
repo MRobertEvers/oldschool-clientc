@@ -20,26 +20,44 @@ This is a static check rather than a runtime one because no script opcode can
 read an npc's timer interval back: `npc_settimer` sets it and nothing gets it.
 The pairing of the two triggers is the only observable the language offers.
 
+A package is a feature folder name (`minigame_cox`): its scripts are the
+`.rs2` files the tree's world's script list (pack/<rev>/script.packsources)
+names under that folder, wherever they are.
+
 Usage:
-    tools/cox_check_timers.py [package-dir ...]     # default: minigame_cox
+    tools/cox_check_timers.py [feature ...]         # default: minigame_cox
     tools/cox_check_timers.py --selftest            # prove the gate can fail
 """
 
 import re
+import shutil
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONTENT = ROOT / "OSRS-Content/osrs-content/server/scripts"
-DEFAULT = [CONTENT / "osrs243/minigames/minigame_cox"]
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+DEFAULT = ["minigame_cox"]
+sys.path.insert(0, str(ROOT / "tools"))
+import server_scripts_stale  # noqa: E402  (the world's lists)
+
+
+def package(feature: str):
+    """(feature, the .rs2 files the world's script list names in a folder
+    named `feature`)."""
+    world = server_scripts_stale.tree_world(CONTENT)
+    files = [p for p in server_scripts_stale.listed_files(CONTENT, world)
+             if p.suffix == ".rs2" and feature in p.relative_to(CONTENT).parts]
+    if not files:
+        raise SystemExit(f"the {world} script list names no .rs2 in a {feature}/ folder")
+    return feature, sorted(files)
 
 TRIGGER = re.compile(r"^\[(ai_timer|ai_spawn),([a-z_0-9]+)\]", re.M)
 
 
-def scan(pkg: Path):
+def scan(files):
     """Return (timers, spawns, settimer_bodies) keyed by npc name."""
     timers, spawns, armed = {}, {}, set()
-    for path in sorted(pkg.rglob("*.rs2")):
+    for path in sorted(files):
         text = path.read_text(encoding="utf-8", errors="replace")
         # CONSECUTIVE HEADERS SHARE ONE BODY. This is the whole subtlety of the
         # file format and the first version of this scanner got it wrong: it
@@ -76,8 +94,8 @@ def scan(pkg: Path):
 
 def check(pkgs) -> int:
     failures = 0
-    for pkg in pkgs:
-        timers, spawns, armed = scan(pkg)
+    for name, files in pkgs:
+        timers, spawns, armed = scan(files)
         for npc in sorted(timers):
             if npc in armed:
                 continue
@@ -99,24 +117,32 @@ def check(pkgs) -> int:
             where = ", ".join(sorted(set(spawns[npc])))
             print(f"ARMED BUT UNHEARD: [ai_spawn,{npc}] calls npc_settimer in {where}, but no [ai_timer,{npc}] exists anywhere")
             failures += 1
-        print(f"{pkg.name}: {len(timers)} ai_timer npc(s), {len(armed)} armed")
+        print(f"{name}: {len(timers)} ai_timer npc(s), {len(armed)} armed")
     return failures
 
 
 def main() -> int:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    pkgs = [Path(a) for a in args] if args else DEFAULT
+    pkgs = [package(a) for a in (args or DEFAULT)]
+
+    def copied(tmp):
+        """The first package's files, copied flat into `tmp`."""
+        out = []
+        for path in pkgs[0][1]:
+            dest = Path(tmp) / path.name
+            assert not dest.exists(), f"two {path.name} in {pkgs[0][0]}"
+            shutil.copyfile(path, dest)
+            out.append(dest)
+        return pkgs[0][0], out
 
     if "--selftest" in sys.argv:
         # A gate that cannot fail is not a gate. Copy the package, strip its
         # npc_settimer calls, and confirm the check goes red.
-        import shutil
         import tempfile
 
         with tempfile.TemporaryDirectory() as tmp:
-            broken = Path(tmp) / pkgs[0].name
-            shutil.copytree(pkgs[0], broken)
-            for path in broken.rglob("*.rs2"):
+            broken = copied(tmp)
+            for path in broken[1]:
                 text = path.read_text(encoding="utf-8", errors="replace")
                 path.write_text(text.replace("npc_settimer", "npc_disarmed"), encoding="utf-8")
             print("--- selftest: with every npc_settimer removed ---")
@@ -132,9 +158,8 @@ def main() -> int:
         # demon's real P1 bug: delete or rename
         # [ai_timer,raids_icedemon_noncombat] and rerun this tool.
         with tempfile.TemporaryDirectory() as tmp:
-            broken = Path(tmp) / pkgs[0].name
-            shutil.copytree(pkgs[0], broken)
-            target = broken / "scripts" / "cox_icedemon.rs2"
+            broken = copied(tmp)
+            target = Path(tmp) / "cox_icedemon.rs2"
             text = target.read_text(encoding="utf-8", errors="replace")
             mutated = text.replace(
                 "[ai_timer,raids_icedemon_noncombat]",

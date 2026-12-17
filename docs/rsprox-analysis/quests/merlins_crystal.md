@@ -1,5 +1,11 @@
 # Merlin's Crystal — RSProx index 4433
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Recorded 2026-10-30, rev 241.1, world 369, one session end to end (4,820 ticks), recorder
 LoveTori (combat 39). It covers the start [498..513], every knight at stages 0, 1, 2/3 and
 4, Arhein [934..1003], four crate rides [1155], [1251], [1356], [4386], the Keep, Sir Mordred
@@ -23,11 +29,11 @@ completion queued with an extra scroll line, and Mordred and Thrantax on human s
 **Ours:** `quests/quest_arthur/` (scripts: `sir_mordred.rs2`, `quest_arthur_crate.rs2`,
 `thrantax_altar.rs2`, `beggar.rs2`, `merlins_crystal.rs2`, `quest_arthur.rs2`,
 `arthur_journal.rs2`; `configs/quest_arthur.npc`, `.constant`),
-`areas/area_camelot/scripts/{king_arthur,sir_*}.rs2`, `areas/area_catherby/scripts/
-{arhein,candle_maker}.rs2`, `quests/quest_currentaffairs/scripts/currentaffairs.rs2` (Arhein's
-greeting), `areas/area_seers/scripts/bees.rs2`, `areas/area_taverly/scripts/lady_of_the_lake.rs2`,
-`interface_questjournal/scripts/quest_journal.rs2` (`~quest_journal_rows`),
-`skill_firemaking/scripts/firemaking.rs2` (the candle onto the tinderbox).
+`areas/area_camelot/osrs243/{king_arthur,sir_*}.rs2`, `areas/area_catherby/osrs243/
+{arhein,candle_maker}.rs2`, `quests/quest_currentaffairs/osrs243/currentaffairs.rs2` (Arhein's
+greeting), `areas/area_seers/osrs243/bees.rs2`, `areas/area_taverly/osrs243/lady_of_the_lake.rs2`,
+`interface_questjournal/osrs243/quest_journal.rs2` (`~quest_journal_rows`),
+`skill_firemaking/osrs243/firemaking.rs2` (the candle onto the tinderbox).
 
 **Tests:** `test/quests/arthur.lua` (scriptrun) and `test/quests/_journals.lua`
 (`journal.merlinscrystal.1..7`, `.4a`, `.4b`). Results in §12.
@@ -59,7 +65,7 @@ ran in the quest test only where the test walks through them).
 | 497.., 4803 | King Arthur | **this content** (§2, §11) |
 | 541, 308, 365, 418, 1836, 2314 | doubledoorr_open, doubledoorl, altarv2, poshdoor_open, oak tree, Ourania chaos altar | clicked and superseded before arrival: nothing answered |
 | 572.., 871, 1222, 1353 | stamina sips | generic: matched |
-| 890 | The 'Wedge' | generic: **added** (`area_seers/scripts/wedge.rs2`): the greeting and menu; its answers need the diary (open) |
+| 890 | The 'Wedge' | generic: **added** (`area_seers/osrs243/wedge.rs2`): the greeting and menu; its answers need the diary (open) |
 | 923, 1092 | man, woman | generic: matched (citizens.rs2) |
 | 931 | Arhein Trade | generic: matched |
 | 934.., 987.. | Arhein Talk-to | **this content** (§3) |
@@ -269,7 +275,7 @@ unverified).
 
 - **Taverley's member gate swings** (RSProx 4433 [3033..3038]: both leaves deleted,
   metalgateopenl/r on the far tiles, `iron_door_open`, the player not moved).
-  `[proc,member_gate_swing]` is written in `general_use/scripts/gates.rs2` but not bound: 58
+  `[proc,member_gate_swing]` is written in `general_use/osrs243/gates.rs2` but not bound: 58
   quest tests cross the gate with the driver's walk-through `cross_gate`, which fails on a
   swing.
 - **Camelot's castle double door** aborts on a second press after its revert (above).

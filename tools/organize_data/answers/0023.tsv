@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	648	trollromance_icetroll_melee1	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	649	trollromance_icetroll_melee2	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	650	trollromance_icetroll_melee3	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	651	trollromance_icetroll_melee4	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	652	trollromance_icetroll_melee5	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	653	trollromance_icetroll_melee6	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	654	trollromance_icetroll_melee7	quests/quest_troll_love	quest_troll_love.npc	high	stem trollromance_
+npc	15012	trr_floopa_vis	quests/quest_troubledtortugans	troubledtortugans.npc	medium	Floopa; sibling tt_floopa
+npc	15026	trr_pirate_1_background	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15030	trr_pirate_1_background_vis	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15672	trr_pirate_1_noop	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15027	trr_pirate_2_background	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15031	trr_pirate_2_background_vis	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15673	trr_pirate_2_noop	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15028	trr_pirate_3_background	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15032	trr_pirate_3_background_vis	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15674	trr_pirate_3_noop	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15029	trr_pirate_4_background	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15033	trr_pirate_4_background_vis	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	15675	trr_pirate_4_noop	quests/quest_troubledtortugans	troubledtortugans.npc	low	stem trr_ with Floopa; guess
+npc	4625	trufitus	quests/quest_junglepotion	junglepotion.npc	medium	Jungle Potion giver; placed Tai Bwo Wannai
+npc	14987	tt_floopa_boat	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	14989	tt_floopa_conch_house	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	14993	tt_floopa_recovering_alt_vis	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	14991	tt_floopa_recovering_noname_vis	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	14992	tt_floopa_recovering_vis	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+loc	24351	canafis_ladder_up	areas/area_canifis	canifis.loc	high	stem canafis; placed canifis
+npc	14997	tt_korel_pearl	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	15002	tt_raley_conch	quests/quest_troubledtortugans	troubledtortugans.npc	high	stem tt_; Troubled Tortugans
+npc	5649	ttrek2_zombie_diff_1_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5650	ttrek2_zombie_diff_1_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5651	ttrek2_zombie_diff_1_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5653	ttrek2_zombie_diff_1_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5654	ttrek2_zombie_diff_1_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5655	ttrek2_zombie_diff_1_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5656	ttrek2_zombie_diff_2_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5657	ttrek2_zombie_diff_2_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5658	ttrek2_zombie_diff_2_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5659	ttrek2_zombie_diff_2_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5660	ttrek2_zombie_diff_2_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5661	ttrek2_zombie_diff_2_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5662	ttrek2_zombie_diff_2_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5663	ttrek2_zombie_diff_2_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5665	ttrek2_zombie_diff_3_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5666	ttrek2_zombie_diff_3_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5667	ttrek2_zombie_diff_3_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5668	ttrek2_zombie_diff_3_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5669	ttrek2_zombie_diff_3_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5670	ttrek2_zombie_diff_3_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5671	ttrek2_zombie_diff_3_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5672	ttrek2_zombie_diff_3_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5673	ttrek2_zombie_diff_4_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5674	ttrek2_zombie_diff_4_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+obj	11851	graceful_hood_worn	skill_agility	agility.obj	medium	graceful outfit; agility reward
+npc	5675	ttrek2_zombie_diff_4_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5676	ttrek2_zombie_diff_4_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5677	ttrek2_zombie_diff_4_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5678	ttrek2_zombie_diff_4_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5679	ttrek2_zombie_diff_4_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5680	ttrek2_zombie_diff_4_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5682	ttrek2_zombie_diff_5_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5683	ttrek2_zombie_diff_5_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5684	ttrek2_zombie_diff_5_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5686	ttrek2_zombie_diff_5_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5687	ttrek2_zombie_diff_5_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5688	ttrek2_zombie_diff_5_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5689	ttrek2_zombie_diff_6_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5690	ttrek2_zombie_diff_6_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5691	ttrek2_zombie_diff_6_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5692	ttrek2_zombie_diff_6_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5693	ttrek2_zombie_diff_6_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5694	ttrek2_zombie_diff_6_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5695	ttrek2_zombie_diff_6_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5696	ttrek2_zombie_diff_6_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5697	ttrek2_zombie_diff_7_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5698	ttrek2_zombie_diff_7_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5699	ttrek2_zombie_diff_7_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5700	ttrek2_zombie_diff_7_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5701	ttrek2_zombie_diff_7_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5702	ttrek2_zombie_diff_7_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+loc	12780	burgh_ladder_generalstore_up	areas/area_burgh_de_rott	burgh_de_rott.loc	high	stem burgh_; placed burgh de rott
+npc	5703	ttrek2_zombie_diff_7_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5704	ttrek2_zombie_diff_7_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5705	ttrek2_zombie_diff_8_ver_1_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5706	ttrek2_zombie_diff_8_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5707	ttrek2_zombie_diff_8_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5708	ttrek2_zombie_diff_8_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5709	ttrek2_zombie_diff_8_ver_2_1	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5710	ttrek2_zombie_diff_8_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5711	ttrek2_zombie_diff_8_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5712	ttrek2_zombie_diff_8_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5714	ttrek2_zombie_diff_9_ver_1_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5715	ttrek2_zombie_diff_9_ver_1_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5716	ttrek2_zombie_diff_9_ver_1_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5718	ttrek2_zombie_diff_9_ver_2_2	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5719	ttrek2_zombie_diff_9_ver_2_3	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	5720	ttrek2_zombie_diff_9_ver_2_4	minigames/minigame_templetrek	templetrek.npc	medium	stem ttrek2_; Temple Trek
+npc	4077	tunnel_dwarf	areas/area_white_wolf_mountain	white_wolf_mountain.npc	high	lostcity white wolf; placed there
+npc	4078	tunnel_dwarf1	areas/area_white_wolf_mountain	white_wolf_mountain.npc	high	sibling tunnel_dwarf; placed there
+npc	9484	tut2_bank_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	9476	tut2_basics_tutor	tutorial	tutorial.npc	high	stem tut2_; placed tutorial
+npc	9482	tut2_combat_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	9483	tut2_giantrat	tutorial	tutorial.npc	high	stem tut2_; placed tutorial island
+npc	9487	tut2_magic_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	9481	tut2_mining_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	9479	tut2_nav_tutor	tutorial	tutorial.npc	high	stem tut2_; placed tutorial
+npc	9485	tut2_prayer_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+loc	30174	slayer_cave_tunnel_right	areas/area_stronghold_underground	stronghold_underground.loc	medium	placed stronghold underground
+npc	9480	tut2_quest_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	9477	tut2_survival_tutor	tutorial	tutorial.npc	high	stem tut2_; lostcity tutorial
+npc	13732	twilight_cultist_acolyte_m_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13733	twilight_cultist_acolyte_m_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13734	twilight_cultist_acolyte_m_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13735	twilight_cultist_acolyte_f_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13736	twilight_cultist_acolyte_f_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13737	twilight_cultist_acolyte_f_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13744	twilight_cultist_ascended_m_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13745	twilight_cultist_ascended_m_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13746	twilight_cultist_ascended_m_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13747	twilight_cultist_ascended_m_4	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13748	twilight_cultist_ascended_f_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13749	twilight_cultist_ascended_f_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13750	twilight_cultist_ascended_f_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13751	twilight_cultist_ascended_f_4	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13738	twilight_cultist_chosen_m_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13739	twilight_cultist_chosen_m_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13740	twilight_cultist_chosen_m_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13741	twilight_cultist_chosen_f_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13742	twilight_cultist_chosen_f_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13743	twilight_cultist_chosen_f_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13752	twilight_cultist_forebearer_m_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13753	twilight_cultist_forebearer_m_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13754	twilight_cultist_forebearer_m_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13755	twilight_cultist_forebearer_f_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+obj	4899	barrows_dharok_legs_75	minigames/minigame_barrows	barrows.obj	medium	stem barrows_; Barrows equipment
+npc	13756	twilight_cultist_forebearer_f_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13757	twilight_cultist_forebearer_f_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13760	twilight_cultist_goat_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13761	twilight_cultist_goat_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13763	twilight_cultist_spectator_1	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13764	twilight_cultist_spectator_2	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	13765	twilight_cultist_spectator_3	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	14470	twilight_cultist_spectator_1_vis	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	14471	twilight_cultist_spectator_2_vis	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	14472	twilight_cultist_spectator_3_vis	quests/quest_twilightspromise	twilightspromise.npc	high	stem twilight_; Twilight's Promise cult
+npc	4231	twocats_bob_bow_tie	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	2644	twocats_carpet_cats	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4234	twocats_gnome_man	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4233	twocats_gnome_woman	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	6201	twocats_niete	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_; placed burthorpe
+npc	4236	twocats_niete_	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4230	twocats_niete_veil	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	2640	twocats_odysseus_cutscene	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4235	twocats_odysseus_ghost	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4232	twocats_special_kitten	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	2637	twocats_sphinx_cutscene	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	4229	twocats_trawler_cats	quests/quest_atailoftwocats	twocats.npc	high	stem twocats_
+npc	9296	typhor	stay	-	medium	no placement or stem evidence
+npc	7680	tzhaar_elder1	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	7681	tzhaar_elder2	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2181	tzhaar_fightpit_master	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2189	tzhaar_fightpit_swarm_1a	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2190	tzhaar_fightpit_swarm_1b	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2191	tzhaar_fightpit_swarm_2a	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2192	tzhaar_fightpit_swarm_2b	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2193	tzhaar_fightpit_swarm_3a	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2194	tzhaar_fightpit_swarm_3b	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	15572	tzhaar_fightpit_swarm_4a	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	15573	tzhaar_fightpit_swarm_4b	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	15574	tzhaar_fightpit_swarm_boss	areas/area_mor_ul_rek	mor_ul_rek.npc	medium	stem tzhaar_fightpit; Mor Ul Rek
+npc	2187	tzhaar_guard_border	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2186	tzhaar_guard_spawningpool	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2161	tzhaar_hur1	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2162	tzhaar_hur2	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2163	tzhaar_hur3	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2164	tzhaar_hur4	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2165	tzhaar_hur5	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2166	tzhaar_hur6	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2154	tzhaar_mej1	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2155	tzhaar_mej2	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2156	tzhaar_mej3	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2157	tzhaar_mej4	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2158	tzhaar_mej5	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2159	tzhaar_mej6	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2160	tzhaar_mej7	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	7652	tzhaar_mej_retireddiarymaster	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	7688	tzhaar_merchant_cityequipment	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	7689	tzhaar_merchant_cityoreandgem	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2183	tzhaar_merchant_equipment	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	2184	tzhaar_merchant_oreandgem	areas/area_mor_ul_rek	mor_ul_rek.npc	high	stem tzhaar_; placed mor ul rek
+npc	4652	ugthanki	areas/area_desert	desert.npc	high	lostcity desert; placed desert
+npc	11585	ullek_locust	areas/area_desert	desert.npc	medium	placed desert
+npc	2133	uncerter_bandit	areas/area_desert	desert.npc	medium	placed desert
+npc	1614	uncerter_rimmington	areas/rimmington	rimmington.npc	high	Phials; placed rimmington
+npc	3957	ungadulu_good	quests/quest_legends	quest_legends.npc	high	lostcity quest_legends; Ungadulu
+npc	2837	unicorn	npc	unicorn.npc	medium	generic unicorn; many areas
+npc	3910	unicorn_foal_1	npc	unicorn.npc	medium	generic unicorn foal; many areas
+npc	14043	unicorn_lowwander	npc	unicorn.npc	medium	generic unicorn family
+npc	9209	unicorn_upass	quests/quest_upass	quest_upass.npc	high	stem upass; lostcity upass
+npc	8986	unicorn_upass_vis	quests/quest_upass	quest_upass.npc	high	stem upass; lostcity upass
+npc	4561	upass_little_spider	quests/quest_upass	quest_upass.npc	high	stem upass_; lostcity upass
+npc	8987	upass_paladin1_vis	quests/quest_upass	quest_upass.npc	high	stem upass_; lostcity upass
+npc	8988	upass_paladin2_vis	quests/quest_upass	quest_upass.npc	high	stem upass_; lostcity upass
+npc	8989	upass_paladin3_vis	quests/quest_upass	quest_upass.npc	high	stem upass_; lostcity upass
+npc	15743	ur_maggot_larvae	stay	-	medium	no placement or stem evidence
+npc	2870	valaine	areas/varrock	varrock.npc	high	lostcity varrock; placed varrock
+npc	9685	valentin_rasputin	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble family; placed near darkmeyer
+npc	9711	valentina_diaemus	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble
+npc	9700	vallessia_dracyula	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble
+npc	9705	vallessia_von_pitt	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble; square beside darkmeyer
+npc	3239	vampire_count	areas/area_mortmyre	mortmyre.npc	medium	lostcity mortmyre
+npc	3234	vampire_flyer	areas/area_mortmyre	mortmyre.npc	medium	lostcity mortmyre
+npc	3238	vampire_juve_hound	areas/area_mortmyre	mortmyre.npc	medium	lostcity mortmyre
+npc	3236	vampire_misty	areas/area_mortmyre	mortmyre.npc	medium	lostcity mortmyre
+npc	8321	vampyre_banker_female	minigames/minigame_tob	tob.npc	low	placed 57_50 with tob nobles
+npc	8322	vampyre_banker_male	minigames/minigame_tob	tob.npc	low	placed 57_50 with tob nobles
+npc	9704	vampyressa_van_von	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble; square beside darkmeyer
+npc	15760	vampyrium_ancient_feral_vyre	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	15755	vampyrium_aranei_forest_guide_bully	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	15761	vampyrium_blood_serpent	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	15757	vampyrium_dire_bat	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	15759	vampyrium_impaler_deer	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	15758	vampyrium_tick	areas/area_vampyrium	vampyrium.npc	high	stem vampyrium_; area name
+npc	9690	vampyrus_diaemus	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble
+npc	16176	vanescula_combat	areas/area_castle_drakan	castle_drakan.npc	medium	Drakan name; castle drakan folder
+npc	8203	vanguard_pet	minigames/minigame_cox	cox.npc	medium	Vanguard pet; CoX boss
+npc	12223	vardorvis	bosses/boss_dt2	boss_dt2.npc	high	Desert Treasure II boss; stranglewood
+npc	12227	vardorvis_axe	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12229	vardorvis_axe_static	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12427	vardorvis_base	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12424	vardorvis_base_anon	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12426	vardorvis_base_postquest	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12225	vardorvis_big_tentacle	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12226	vardorvis_head_tentacle	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12158	vardorvis_pet	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12224	vardorvis_quest	bosses/boss_dt2	boss_dt2.npc	high	stem vardorvis; DT2 boss
+npc	12986	varlamore_alpaca_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12988	varlamore_alpaca_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	14534	varlamore_alpaca_1_noop	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	14535	varlamore_alpaca_2_noop	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	12990	varlamore_alpaca_cria_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12991	varlamore_alpaca_cria_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12987	varlamore_alpaca_sheared_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	12989	varlamore_alpaca_sheared_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14565	varlamore_anteater	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13283	varlamore_bandit_m_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	13284	varlamore_bandit_m_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13285	varlamore_bandit_m_3	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	13286	varlamore_bandit_m_4	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	13287	varlamore_bandit_f_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+npc	13288	varlamore_bandit_f_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13289	varlamore_bandit_f_3	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13290	varlamore_bandit_f_4	areas/area_varlamore	varlamore.npc	high	stem varlamore_; siblings placed varlamore
+loc	7796	calquat_tree_5_diseased	skill_farming	farming.loc	medium	calquat tree; farming patch

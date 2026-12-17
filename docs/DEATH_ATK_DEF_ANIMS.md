@@ -1,5 +1,16 @@
 # Identifying every npc's attack, defend and death animation — and its sounds
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Every npc in this tree was seeded from `[default]` in `npc_default.npc`, which
 hands out the *human unarmed* set: `human_unarmedpunch`, `human_unarmedblock`,
 `human_death`. That is the right global fallback — it is the one animation family
@@ -48,7 +59,7 @@ modern content, identifying the animation *is* identifying the sound. The
 **`OSRS-Content/osrs-content/npc_combat/<shard>/<gameval>.combat`** — one file
 per npc, 16,292 of them, sharded by first character. This is the *decision*.
 
-**`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`** — compiled from the
+**`scripts/npc/osrs243/npc_anims.generated.npc`** — compiled from the
 ledger. This is what the game reads.
 
 A representative ledger file:
@@ -99,7 +110,7 @@ exception. Verified end-to-end — pin a value, regenerate, and it is still in t
 ledger *and* in the compiled config.
 
 One trap the ledger now warns about in the file itself. An npc that also has a
-hand-written `.npc` block anywhere in `server/scripts` is skipped by the compiler
+hand-written `.npc` block anywhere in `scripts` is skipped by the compiler
 entirely, because an authored block always wins. Without a warning, pinning a
 value in such a ledger file looks like it works — it survives every regeneration
 — and never reaches the game. Those 199 files say `// NOT COMPILED` and name the
@@ -365,7 +376,7 @@ figure, `// osrs`.
 `Message.queueSoundEffect` requiring `var1 != 0`, because the count handed to the
 mixer is `loops - 1`. A literal port of that proc would have been silent. Both
 `[proc,sound_area]` and `[proc,sound_within_distance]` in
-`general/scripts/misc/sound.rs2` still pass 0 and are unused; anything that
+`general/osrs243/misc/sound.rs2` still pass 0 and are unused; anything that
 starts calling them will be silent until they are fixed.
 
 ### The authored blocks were the ones actually broken

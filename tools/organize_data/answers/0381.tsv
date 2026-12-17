@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	8335	dog_update_wolf_death_quick	minigames/minigame_gauntlet	gauntlet.seq	high	crystal wolf npcs only
+seq	6557	dog_update_wolf_defend	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6580	dog_update_wolf_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6556	dog_update_wolf_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	11753	dog_update_wolf_walk_slow	quests/quest_meatandgreet	meatandgreet.seq	high	mag_direwolf npc
+seq	7982	dogadile_pet_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	7421	dohgadyle_bark	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7420	dohgadyle_bite	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7426	dohgadyle_death	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7418	dohgadyle_defend	minigames/minigame_cox	cox.seq	medium	raids dogodile; cox scripts
+seq	7423	dohgadyle_emerge	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7417	dohgadyle_idle	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7425	dohgadyle_idle_water	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7422	dohgadyle_lazor	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7424	dohgadyle_slam	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	7419	dohgadyle_walk	minigames/minigame_cox	cox.seq	high	raids dogodile; cox scripts
+seq	12412	dom_area_charge	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12413	dom_area_charge_loop	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12410	dom_beam_cancel	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12408	dom_beam_charge	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12409	dom_beam_charge_loop	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12411	dom_beam_fire	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12420	dom_burrow	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12421	dom_burrow_idle	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12418	dom_burrowed_emerge	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12419	dom_burrowed_explosion	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12417	dom_burrowed_movement	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12422	dom_despawn	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12405	dom_idle	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12416	dom_melee_attack	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12407	dom_rock_throw_attack	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	12406	dom_standard_range_attack	minigames/minigame_dom	dom.seq	high	stem dom_; dom boss npcs
+seq	1941	door_open	doors	doors.seq	high	generic openable anims; many quests
+seq	4281	door_chathead	areas/area_stronghold	stronghold.seq	high	single script stronghold
+seq	1942	door_close	doors	doors.seq	high	generic openable anims; many quests
+seq	1940	door_ready	doors	doors.seq	medium	generic openable anims; many quests
+seq	6064	dorgesh_artifact_spell_human	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6065	dorgesh_artifact_spell_spot	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6057	dorgesh_baby_crawl	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6058	dorgesh_baby_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6059	dorgesh_baby_sit_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6024	dorgesh_back_water	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6056	dorgesh_ball_spotanim	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6026	dorgesh_banners	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6027	dorgesh_conductor_coil	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6025	dorgesh_feature_base	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6023	dorgesh_fountain	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6039	dorgesh_frogspit_rotate	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6048	dorgesh_goblin_chat_listener	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6047	dorgesh_goblin_chat_talker	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6053	dorgesh_goblin_child_ball_kick	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6054	dorgesh_goblin_child_ball_kick_to	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6052	dorgesh_goblin_child_ball_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6055	dorgesh_goblin_child_ball_receive	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6050	dorgesh_goblin_child_pat	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6051	dorgesh_goblin_child_pat_back	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6042	dorgesh_goblin_child_walk	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6007	dorgesh_goblin_club_attack	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6003	dorgesh_goblin_death	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6049	dorgesh_goblin_engineer_operate	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6062	dorgesh_goblin_fish_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6061	dorgesh_goblin_fish_walk	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6060	dorgesh_goblin_frogspit_rotate	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6040	dorgesh_goblin_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6043	dorgesh_goblin_ready_crate	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6004	dorgesh_goblin_ready_mining	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6045	dorgesh_goblin_ready_scribe	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6006	dorgesh_goblin_ready_spear	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6008	dorgesh_goblin_spear_block	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6001	dorgesh_goblin_unarmed_attack	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6002	dorgesh_goblin_unarmed_defend	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6041	dorgesh_goblin_walk	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6044	dorgesh_goblin_walk_crate	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6046	dorgesh_goblin_walk_scribe	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6005	dorgesh_goblin_walk_spear	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6069	dorgesh_grapple_dormant	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6074	dorgesh_grapple_spot	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6070	dorgesh_grapple_swing	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6071	dorgesh_grapple_swing_fail	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6073	dorgesh_grapple_swing_fail_reverse	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6072	dorgesh_grapple_swing_reverse	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6032	dorgesh_light_open	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6063	dorgesh_light_change_human	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6031	dorgesh_light_close_off	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6029	dorgesh_light_glow	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6030	dorgesh_light_off	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6075	dorgesh_magic_scan_ready	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6076	dorgesh_magic_scan_walk	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6036	dorgesh_moths	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6028	dorgesh_plasma_ball	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6037	dorgesh_sink	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	5745	dorgesh_wire_chimney_smoke	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6038	dorgesh_wire_machine	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6066	dorgesh_xbow_launch	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6067	dorgesh_xbow_swing	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6068	dorgesh_xbow_swing_fail	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6359	dorgesh_zanik_pipesqueeze	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6360	dorgesh_zanik_pipeunsqueeze	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6035	dorgesh_zapper_dormant	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6033	dorgesh_zapper_light	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	6034	dorgesh_zapper_moth_death	areas/dorgeshkaan	dorgeshkaan.seq	high	stem dorgesh_; dorgeshkaan npcs and locs
+seq	4550	dossier_explosion	stay	-	high	generic or multi-user; evidence points nowhere
+seq	462	double_springtrap_release	stay	-	high	generic or multi-user; evidence points nowhere
+seq	463	double_springtrap_reset	stay	-	high	generic or multi-user; evidence points nowhere
+seq	10731	dov_chain_lightning_1x1	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10735	dov_chain_lightning_1x1_long	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10729	dov_chain_lightning_2x4_01	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10730	dov_chain_lightning_2x4_02	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10733	dov_chain_lightning_2x4_01_long	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10734	dov_chain_lightning_2x4_02_long	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10728	dov_chain_lightning_3x1	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10732	dov_chain_lightning_3x1_long	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	10727	dov_red_mist	quests/quest_defenderofvarrock	defenderofvarrock.seq	high	stem dov_; dov locs
+seq	14142	dr_dodge_visuals	stay	-	high	generic or multi-user; evidence points nowhere
+seq	80	dragon_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	89	dragon_block	stay	-	high	generic or multi-user; evidence points nowhere
+seq	5283	dragon_claws	skill_combat	skill_combat.seq	medium	weapon special and attack anims
+seq	5749	dragon_claws_spot	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	92	dragon_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4642	dragon_death_elvarg	quests/quest_dragon	dragon.seq	high	elvarg npc; dragon quest script
+seq	81	dragon_firebreath_all_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	86	dragon_firebreath_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	82	dragon_firebreath_left_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	84	dragon_firebreath_middle_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	83	dragon_firebreath_right_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	7870	dragon_flight_idle	quests/quest_dragonslayer2	dragonslayer2.seq	high	ds2 dragon cutscene npcs
+seq	1203	dragon_halberd_special_attack	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	91	dragon_head_attack	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2661	dragon_pickaxe_anim	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	1990	dragon_ranged_attacks	stay	-	high	generic or multi-user; evidence points nowhere
+seq	90	dragon_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	6638	dragon_slayer_qip_candle_fire	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6640	dragon_slayer_qip_cr_journey	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6641	dragon_slayer_qip_elvarg_fly	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6645	dragon_slayer_qip_fire	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6646	dragon_slayer_qip_fire1x1	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	8187	dragon_slayer_qip_fire1x1_long	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	12093	dragon_slayer_qip_fire1x1_noloop	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6647	dragon_slayer_qip_fire_impact	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6648	dragon_slayer_qip_fireball	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6653	dragon_slayer_qip_flames_anim	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6649	dragon_slayer_qip_jen_scared	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6652	dragon_slayer_qip_jenkins_jump	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6636	dragon_slayer_qip_magic_door_open	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6637	dragon_slayer_qip_magic_door_closing	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6635	dragon_slayer_qip_magic_door_ready	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6656	dragon_slayer_qip_oracle_flapping_flag	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6654	dragon_slayer_qip_remove_head_part1	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6655	dragon_slayer_qip_remove_head_part2	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	6639	dragon_slayer_qip_vine_ready	quests/quest_dragon	dragon.seq	high	dragon slayer qip stem; scripts
+seq	2876	dragon_smallaxe_anim	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	2877	dragon_smallaxe_swoosh	skill_combat	skill_combat.seq	medium	weapon special and attack anims
+seq	7524	dragon_taxe_launch_spec	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	8293	dragon_tknives_spec	skill_combat	skill_combat.seq	medium	weapon special and attack anims
+seq	3157	dragon_two_handed_sword	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	3158	dragon_two_handed_sword_blast_spotanim	skill_combat	skill_combat.seq	medium	weapon special and attack anims
+seq	6496	dragon_update_ready_poh_fix	stay	-	high	generic or multi-user; evidence points nowhere
+seq	79	dragon_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	4635	dragon_walk_kbd	stay	-	high	generic or multi-user; evidence points nowhere
+seq	1378	dragon_warhammer_sa_player	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	2261	dragon_warhammer_sa_spotanim	skill_combat	skill_combat.seq	high	weapon special and attack anims
+seq	7864	dragonkin_attack_mage	stay	-	high	generic or multi-user; evidence points nowhere
+seq	7867	dragonkin_death	stay	-	high	generic or multi-user; evidence points nowhere
+seq	2688	dragonkin_ready	stay	-	high	generic or multi-user; evidence points nowhere
+seq	11433	dragonkin_stasis_00	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs stasis npcs; script
+seq	11434	dragonkin_stasis_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs stasis npcs; script
+seq	11435	dragonkin_stasis_02	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs stasis npcs; script
+seq	11436	dragonkin_stasis_02_start	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs stasis npcs; script
+seq	11437	dragonkin_stasis_broken_03	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	high	wgs stasis npcs; script
+seq	2689	dragonkin_walk	stay	-	high	generic or multi-user; evidence points nowhere
+seq	8644	drakan_incinerate_death	quests/quest_sinsofthefather	sinsofthefather.seq	high	script sinsofthefather
+seq	8746	drakan_incinerate_death_spotanim	quests/quest_sinsofthefather	sinsofthefather.seq	medium	script sinsofthefather
+seq	8277	drake_death_01	skill_slayer	skill_slayer.seq	high	slayer monster npcs
+seq	8276	drake_ranged	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	8274	drake_ready	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	8273	drake_walk	skill_slayer	skill_slayer.seq	medium	slayer monster npcs
+seq	3217	draynor_gallows_ghost	areas/draynor	draynor_manor.seq	medium	draynor manor haunted locs
+seq	3173	draynor_machine_active	areas/draynor	draynor_manor.seq	medium	draynor manor haunted locs
+seq	3172	draynor_machine_ready	areas/draynor	draynor_manor.seq	medium	draynor manor haunted locs
+seq	3218	draynor_poltergeist_chair	areas/draynor	draynor_manor.seq	medium	draynor manor haunted locs
+seq	3219	draynor_poltergeist_painting	areas/draynor	draynor_manor.seq	medium	draynor manor haunted locs
+seq	3220	draynor_possesed_chair	areas/draynor	draynor_manor.seq	high	draynor manor haunted locs
+seq	14782	dreadnoth_death01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	14776	dreadnoth_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	14777	dreadnoth_jump01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	14780	dreadnoth_jump02	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	14779	dreadnoth_melee01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	14778	dreadnoth_slide01	areas/area_guthixian_archive	guthixian_archive.seq	high	stem; tfa archive npcs, locs
+seq	6300	dream_crouch	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6287	dream_cyrisus_admire_himself	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6282	dream_cyrisus_barely_conscious	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6281	dream_cyrisus_barely_conscious_transition	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6288	dream_cyrisus_recieve_food_sitting	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6292	dream_cyrisus_recieve_food_standing	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6283	dream_cyrisus_sit_up_transition	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	7187	dream_cyrisus_sit_up_transition_reverse	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6284	dream_cyrisus_sitting_up	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6286	dream_cyrisus_stand_up_transition	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6301	dream_cyrisus_stomp	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6280	dream_cyrisus_unconscious	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6345	dream_everlasting_attack	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6347	dream_everlasting_death	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6346	dream_everlasting_defend	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6343	dream_everlasting_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6356	dream_everlasting_spawn	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6335	dream_everlasting_spawn_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6336	dream_everlasting_transform_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6344	dream_everlasting_walk	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	8294	dream_humidify_spell_projanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6307	dream_humidify_spell_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6353	dream_hunter_spell_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6342	dream_illusive_attack	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6349	dream_illusive_death	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6350	dream_illusive_death_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6351	dream_illusive_death_stomped	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6340	dream_illusive_defend_p1	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6341	dream_illusive_defend_p2	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6358	dream_illusive_digging_back_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6357	dream_illusive_digging_out_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6338	dream_illusive_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6348	dream_illusive_spawn	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6337	dream_illusive_spawn_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6352	dream_illusive_stomp_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6339	dream_illusive_walk	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6320	dream_inadequacy_attack_left	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6321	dream_inadequacy_attack_right	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6319	dream_inadequacy_attack_back	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6318	dream_inadequacy_attack_front	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6322	dream_inadequacy_death	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6324	dream_inadequacy_defend	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6326	dream_inadequacy_mouth_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6325	dream_inadequacy_ranged_attack	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6317	dream_inadequacy_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6354	dream_inadequacy_spawn	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6355	dream_inadequacy_spawn_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6323	dream_inadequacy_transform_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6308	dream_plank_make_spell_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6296	dream_player_dream_spell_ready	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6290	dream_player_feed_cyrisus_lying	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6289	dream_player_feed_cyrisus_sitting	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6291	dream_player_feed_cyrisus_standing	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6285	dream_player_help_cyrisus_stand_up	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6294	dream_player_humidify_spell	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6303	dream_player_hunter_box_spell	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6298	dream_player_make_plank_spell	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6293	dream_player_monsterexam_statspy	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6305	dream_player_points	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6299	dream_player_spellbook_swap	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6327	dream_razor_beast_spawn_projanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor
+seq	6316	dream_razor_beast_spawn_spotanim	quests/quest_dreammentor	dreammentor.seq	high	stem dream_; dreammentor

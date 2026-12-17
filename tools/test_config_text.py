@@ -155,34 +155,23 @@ class Records(unittest.TestCase):
         self.assertFalse(config_text.key_matches("op", "ops"))
         self.assertFalse(config_text.key_matches("op", "ifop1"))
 
-    def test_overlay_missing_key_inherits(self):
-        base = config_text.parse_records(NEW)["bronze_axe"]
-        merged = config_text.apply_overlay(base, [("name", "Shiny axe")])
-        self.assertEqual(config_text.value(merged, "name"), "Shiny axe")
-        self.assertEqual(config_text.values(merged, "recol1s"), ["12"])
-
-    def test_overlay_default_clears_rank0_value(self):
-        base = config_text.parse_records(NEW)["bronze_axe"]
-        overlay = config_text.parse_records("[bronze_axe]\nname=default\nrecol=default\n")
-        merged = config_text.apply_overlay(base, overlay["bronze_axe"])
-        self.assertIsNone(config_text.value(merged, "name"))
-        self.assertEqual(config_text.values(merged, "recol1s"), [])
-        self.assertEqual(config_text.values(merged, "recol1d"), [])
-        self.assertNotIn("name", [k for k, _ in merged])
-        self.assertEqual(config_text.values(merged, "param"), ["levelrequire,1"])
-
-    def test_overlay_empty_replaces_list(self):
-        base = config_text.parse_records(NEW)["bronze_axe"]
-        merged = config_text.apply_overlay(base, [("param", config_text.EMPTY)])
-        self.assertEqual(config_text.values(merged, "param"), [])
-        self.assertIn(("param", config_text.EMPTY), merged)
-
-    def test_overlay_escaped_default_is_a_value(self):
-        base = config_text.parse_records(NEW)["bronze_axe"]
-        overlay = config_text.parse_records("[bronze_axe]\nname=\\default\n")
-        merged = config_text.apply_overlay(base, overlay["bronze_axe"])
-        self.assertEqual(config_text.value(merged, "name"), "default")
-
+    def test_complete_blocks_completes_every_record(self):
+        # A record is whole in its file: one whose name a cache holds is
+        # completed like any other, and the stated lines keep their order.
+        keys = [("name", "-", None), ("desc", "-", None), ("recol", "indexed", None)]
+        saved = config_text.type_keys
+        config_text.type_keys = lambda kind, src, rev="osrs239", cachepack=None: keys
+        try:
+            with tempfile.TemporaryDirectory() as src:
+                os.makedirs(os.path.join(src, "pack", "osrs243"))
+                with open(os.path.join(src, "pack", "osrs243", "obj.pack"), "w") as f:
+                    f.write("0=bronze_axe\n")
+                text = "[bronze_axe]\nrecol1s=12\nname=Bronze axe\n\n[my_axe]\nname=Mine\n// note\n"
+                self.assertEqual(config_text.complete_blocks("obj", text, src), (
+                    "[bronze_axe]\nrecol1s=12\nname=Bronze axe\ndesc=default\n\n"
+                    "[my_axe]\nname=Mine\ndesc=default\nrecol=default\n// note\n"))
+        finally:
+            config_text.type_keys = saved
 
 
 DBTABLE = (
@@ -237,11 +226,11 @@ class Db(unittest.TestCase):
         self.rows = config_text.parse_dbrows(DBROW, self.tables)
         self.tmp = tempfile.TemporaryDirectory()
         root = self.tmp.name
-        os.makedirs(os.path.join(root, "configs"))
+        os.makedirs(os.path.join(root, "configs", "osrs243"))
         os.makedirs(os.path.join(root, "pack", "osrs243"))
         with open(os.path.join(root, "meta.ini"), "w") as f:
             f.write("[cache]\nrev_name = osrs243\n")
-        with open(os.path.join(root, "configs", "osrs243", "all.npc.compack"), "w") as f:
+        with open(os.path.join(root, "pack", "osrs243", "npc.pack"), "w") as f:
             f.write("// member index\n4408=anma_assistant_multi\n")
         with open(os.path.join(root, "pack", "osrs243", "stat.pack"), "w") as f:
             f.write("4=ranged\n8=woodcutting\n")
@@ -328,7 +317,7 @@ class Params(unittest.TestCase):
 
     def test_param_values_by_declared_type(self):
         with tempfile.TemporaryDirectory() as root:
-            os.makedirs(os.path.join(root, "configs"))
+            os.makedirs(os.path.join(root, "configs", "osrs243"))
             os.makedirs(os.path.join(root, "pack", "osrs243"))
             with open(os.path.join(root, "meta.ini"), "w") as f:
                 f.write("[cache]\nrev_name = osrs243\n")
@@ -336,7 +325,7 @@ class Params(unittest.TestCase):
                 f.write("[attackrate]\ntype=int\n[title]\ntype=string\n[prereq]\ntype=struct\n"
                         "[untyped]\ntype=default\n[members]\ntype=boolean\n"
                         "[where]\ntype=coord\n[sound]\ntype=synth\n")
-            with open(os.path.join(root, "configs", "osrs243", "all.struct.compack"), "w") as f:
+            with open(os.path.join(root, "pack", "osrs243", "struct.pack"), "w") as f:
                 f.write("77=struct_77\n")
             with open(os.path.join(root, "pack", "osrs243", "4_soundeffects.pack"), "w") as f:
                 f.write("12=grim_piano_a4\n")

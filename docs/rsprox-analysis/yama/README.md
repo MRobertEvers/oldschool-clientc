@@ -1,6 +1,6 @@
 # Yama's Domain: combat audit (RSProx)
 
-The fight's implementation is `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_chasm_of_fire/`:
+The fight's implementation is `OSRS-Content/osrs-content/scripts/minigames/minigame_chasm_of_fire/osrs243/`:
 `yama_fight.rs2` (instance, entry, challenge, leaving), `yama_attacks.rs2` (the clock, slots, specials,
 damage, the kill), `yama_hazards.rs2` (waves, streaks, flares, glyphs, the P3 crash), `yama_judge.rs2`
 (portal, the Judge, the return, the end), `yama_debug.rs2` (the test's cheats), `configs/yama.npc`,
@@ -431,7 +431,7 @@ Proof (this pass): the Scripts tab's Play on the final client, headless: duo wd4
 | `ambientsound_stop` | every 5 ticks from login, `fade=true`, in all 21 rev-241/242 recordings read, wherever the recorder is, and no `ambientsound_start` in any: rev 242.1 4480, 4490, 4491, 4493, 4494, 4495, 4496, 4499, 4500, 4501, 4502, 4503 and 4498 (Yama, 2,269 sends; the rest are Keldagrim's dwarves, gnomes, the Stronghold cave's demons, open country); rev 241.1 4392 (Chambers of Xeric), 4433 (King Arthur's knights), 4444 (Varlamore), 4446 (the Digsite), 4451 (The Feud's villagers), 4456 (Death Plateau's trolls), 4462 (Ghosts Ahoy's villagers), 4464 (swans and ducks). Rev 237 (4043, Araxxor) sends none | not sent | not changed: the owner's decision | **Open** (engine) |
 | HP HUD re-send | `if_setcolour` x3 (`hpbar_hud` 303:14..16) + `hp_hud_open` re-sent on most ticks a boss HUD is up: Yama 4498 (6,802 `hp_hud_open`, 81% of fight ticks, 1..3 a tick), Chambers of Xeric 4392 (359, sparse over 3,673 ticks), Araxxor 4043 (8,724), and the HUDs in 4480 (120; 82 of 114 HUD ticks) and 4444 (95; 65 of 225) | sent once | not changed: the owner's decision | **Open** (engine) |
 
-### Thralls, all three kinds (OSRS-Content `skill_magic/scripts/spells/thrall.rs2`)
+### Thralls, all three kinds (OSRS-Content `skill_magic/osrs243/spells/thrall.rs2`)
 
 Recorded casts: greater ghost 68 (4498), greater skeleton 5 (4392) and 10 (4292), greater zombie 1
 (4292 [2108]); swings by other raiders' thralls in 4294, 4308..4316 (rev 241). Counts are greater

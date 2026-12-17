@@ -5,7 +5,7 @@ The ordinary content bake -- `torirsserver-cache`, the target that walks the
 tree proper and writes `cache.<rev>.baked` -- is `.PHONY`: asking for it always
 spends a full copy of a ~440 MB base cache plus a repack and a verify, which is
 far too much to pay on every launch, and not asking at all lets a launcher
-answer "up to date" for a cache whose `configs/`, interfaces, CS2 and sprites
+answer "up to date" for a cache whose records, interfaces, CS2 and sprites
 are months behind the tree.
 
 So answer the question `make` would answer for itself if the target were a real
@@ -37,22 +37,27 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_TREE = REPO_ROOT / "OSRS-Content" / "osrs-content"
 
-# What `cachepack pack --src` reads when `torirsserver-cache` walks the tree proper,
-# named from cachepack itself rather than guessed: `configs/` and
-# `server/scripts/` are its two declared config roots (the ROOTS/RANKS pair in
-# cp_pack.c), `pack/` holds the name and id packs (cp_names.c), `fields/<type>.ini`
-# is the field register (cp_fields.c), and the rest is one entry per asset kind
-# in cp_assets.c's `g_assets`.
+# What `cachepack pack --src` reads when `torirsserver-cache` packs the tree's
+# world, named from cachepack itself rather than guessed: `pack/` holds the
+# world's lists, its name and id packs (cp_names.c), `fields/<type>.ini` is the
+# field register (cp_fields.c), and the rest is one entry per asset kind in
+# cp_assets.c's `g_assets` (the clientscript kind's folder is the layout's,
+# tools/content_layout.py CLIENTSCRIPTS, as cp_assets.c spells it). The
+# records are not here: they are what the world's lists name
+# (listed_records, below), wherever the files are.
 #
 # Over-watching costs a needless bake and under-watching costs a session, so a
 # root whose relevance is arguable belongs in this list. What is deliberately
-# NOT here is the derivation corpus — `wiki/`, `npc_stats/`, `npc_combat/`,
-# `port/`. Those feed the generators that write `configs/`, and `configs/` is
-# watched: a corpus edit that has not been regenerated has not changed what a
-# bake would produce, and treating it as if it had would rebake 440 MB for a
+# NOT here is the derivation corpus — `wiki/`, `port/`. Those feed the
+# generators that write the records, and the records
+# are watched: a corpus edit that has not been regenerated has not changed what
+# a bake would produce, and treating it as if it had would rebake 440 MB for a
 # file cachepack never opens.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (tools/content_layout.py)
+import server_scripts_stale  # noqa: E402  (the tree's world: meta.ini rev_name)
+
 CONTENT_ROOTS = (
-    "configs",
     "pack",
     "fields",
     "animsets",
@@ -66,7 +71,7 @@ CONTENT_ROOTS = (
     "textures",
     "binary",
     "jingles",
-    "scripts",
+    content_layout.CLIENTSCRIPTS,
     "fonts",
     "samples",
     "patches",
@@ -75,25 +80,20 @@ CONTENT_ROOTS = (
     "animayas",
 )
 
-# `server/scripts` is a config root AND the ServerScript source tree, and only
-# the first half is a cache input: `cp_walk_find` asks it for files whose
-# extension names a config type, and a `.rs2` is not one of them.
+# Only a config record is a cache input: `cp_walk_find` asks for files whose
+# extension names a config type, and a `.rs2` is not one of them. The world's
+# script list names `.rs2` files beside the `.constant` files the records read,
+# so the same filter keeps the script half out.
 #
-# The distinction is the whole reason this root can be watched at all. Pure
+# The distinction is the whole reason the script list can be read at all. Pure
 # server work needs no bake (src/makefile, `torirsserver-cache`: "Pure server work —
 # scripts, db tables, params, varps, npc/loc server fields — travels by
-# torirsserver-scripts + torirsserver-servpack alone"), and a walk that did not filter
-# would call the client cache stale on every `.rs2` keystroke and spend two
-# minutes rebaking bytes that cannot have moved.
+# torirsserver-scripts + torirsserver-servpack alone"), and a predicate that did
+# not filter would call the client cache stale on every `.rs2` keystroke and
+# spend two minutes rebaking bytes that cannot have moved.
 #
 # One name per row of cp_types.c's register, plus `constant` (cp_common.c reads
 # it to resolve `^names` inside the configs above).
-#
-# This list is also what makes sscompile's own output harmless: `build*/` holds
-# script.dat and script.idx, and neither `dat` nor `idx` is a config extension,
-# so the packs a launch rewrites cannot make the client cache look stale.
-# server_scripts_stale.py has to prune those directories by name because it has
-# no extension filter to do it for free.
 CONFIG_EXTS = frozenset((
     "underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param",
     "seq", "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar",
@@ -125,25 +125,17 @@ def extension_of(name: str) -> str:
     return ext if sep else ""
 
 
-def newest_under(path: Path, prune=None, exts=None) -> tuple[float, Path] | None:
-    """The newest (mtime, file) at or below `path`, or None if it has no files.
-
-    `prune` is called with each directory name and drops the ones it accepts;
-    `exts`, when given, limits the walk to files whose last-dot extension is in
-    it. Both are None for an ordinary whole-tree input.
-    """
+def newest_under(path: Path) -> tuple[float, Path] | None:
+    """The newest (mtime, file) at or below `path` (an asset kind's folder, or
+    one file), or None if it has no files."""
 
     if path.is_file():
         return (path.stat().st_mtime, path)
     if not path.is_dir():
         return None
     newest: tuple[float, Path] | None = None
-    for parent, dirs, files in os.walk(path):
-        if prune:
-            dirs[:] = [d for d in dirs if not prune(d)]
+    for parent, _dirs, files in os.walk(path):
         for name in files:
-            if exts is not None and extension_of(name) not in exts:
-                continue
             member = Path(parent) / name
             try:
                 stamp = member.stat().st_mtime
@@ -156,17 +148,37 @@ def newest_under(path: Path, prune=None, exts=None) -> tuple[float, Path] | None
     return newest
 
 
-def content_inputs_for(tree: Path, base: Path | None,
-                       extra: list[Path]) -> list[tuple[Path, object, object]]:
-    """The ordinary bake's inputs: the tree proper."""
+def listed_records(tree: Path, world: str) -> list[Path]:
+    """Every config record file and constant file the world's lists name
+    (pack/<world>/*.packsources: one path from the content root per line),
+    each once. The lists are the only way a record file is found: nothing is
+    walked, so a file no list names is not an input wherever it is."""
 
-    paths: list[tuple[Path, object, object]] = [
-        (tree / root, None, None) for root in CONTENT_ROOTS
-    ]
-    paths.append((tree / "server" / "scripts", None, CONFIG_EXTS))
+    pack = tree / "pack" / world
+    seen: dict[Path, None] = {}
+    for name in sorted(os.listdir(pack)):
+        if not name.endswith(".packsources"):
+            continue
+        with open(pack / name, encoding="utf-8") as fh:
+            for raw in fh:
+                line = raw.strip()
+                if not line or line.startswith(("//", ";", "#")):
+                    continue
+                if extension_of(line) in CONFIG_EXTS:
+                    seen[tree / line] = None
+    return list(seen)
+
+
+def content_inputs_for(tree: Path, world: str, base: Path | None,
+                       extra: list[Path]) -> list[Path]:
+    """The ordinary bake's inputs: the asset kinds, the world's tables and
+    lists, and the records its lists name."""
+
+    paths = [tree / root for root in CONTENT_ROOTS]
+    paths += listed_records(tree, world)
     if base is not None:
-        paths.append((base, None, None))
-    paths += [(path, None, None) for path in extra]
+        paths.append(base)
+    paths += extra
     return paths
 
 
@@ -190,11 +202,17 @@ def main() -> int:
         print("content_cache_stale: forced")
         return STALE
 
-    if not (args.tree / "configs").is_dir():
-        # A --tree that is not a content tree is a caller that cannot be
-        # answered, and "nothing has changed" is the one answer that must
-        # never be invented.
-        print(f"content_cache_stale: no content tree at {args.tree}",
+    # A --tree that is not a content tree (no meta.ini naming its world, or
+    # no lists for it) is a caller that cannot be answered, and "nothing has
+    # changed" is the one answer that must never be invented.
+    try:
+        world = server_scripts_stale.tree_world(args.tree)
+    except ValueError as err:
+        print(f"content_cache_stale: no content tree at {args.tree}: {err}",
+              file=sys.stderr)
+        return ERROR
+    if not (args.tree / "pack" / world).is_dir():
+        print(f"content_cache_stale: no content tree at {args.tree}: no pack/{world}/",
               file=sys.stderr)
         return ERROR
 
@@ -203,10 +221,16 @@ def main() -> int:
         print(f"content_cache_stale: no cache at {args.cache}")
         return STALE
 
-    inputs = content_inputs_for(args.tree, args.base, args.extra)
+    for path in listed_records(args.tree, world):
+        if not path.is_file():
+            # A list naming a file that is not there: the bake says so.
+            print(f"content_cache_stale: {path} is named by the {world} lists and missing")
+            return STALE
 
-    for path, prune, exts in inputs:
-        newest = newest_under(path, prune, exts)
+    inputs = content_inputs_for(args.tree, world, args.base, args.extra)
+
+    for path in inputs:
+        newest = newest_under(path)
         if newest is None:
             continue
         when, member = newest

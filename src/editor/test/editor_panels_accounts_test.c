@@ -1,11 +1,11 @@
 /*
  * The Accounts panel (editor/accounts/accounts_panel.c), headless, against
- * the real chrome model and an embedded ToriRSMapEd with a lane, over a small
+ * the real chrome model and an embedded ToriRSMapEd with a session, over a small
  * content tree and a live dir written under the directory given:
  *
  *   ./editor_panels_accounts_test <tmp-dir> <repo-root>
  *
- * The panel lists the lane's accounts; a stat edit from the Stats tab writes
+ * The panel lists the session's accounts; a stat edit from the Stats tab writes
  * the save (offline) and the list rows follow; Move and the Place player tool
  * write the position; Find resolves a varp through the catalog and Set writes
  * it; the Quests tab lists the rows with their states and a mark is queued;
@@ -20,6 +20,7 @@
  * objects minus main.o, as test-editor-panels does.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/accounts/accounts_panel.h"
 #include "editor/panels/edpanel_chips.h"
 #include "editor/editor.h"
@@ -78,6 +79,13 @@ write_text(
     FILE* f;
 
     snprintf(path, sizeof(path), "%s/%s", root, relative);
+    /* Its folders first (a table of pack/<world>/ may be the first file there). */
+    for( char* slash = strchr(path + strlen(root) + 1, '/'); slash; slash = strchr(slash + 1, '/') )
+    {
+        *slash = '\0';
+        mkdir(path, 0755);
+        *slash = '/';
+    }
     f = fopen(path, "wb");
     if( !f )
     {
@@ -121,44 +129,48 @@ write_fixture(const char* root)
     snprintf(content, sizeof(content), "%s/content", root);
     make_dir(root, "");
     make_dir(root, "content");
-    make_dir(root, "content/configs");
-    make_dir(root, "content/configs/osrs243");
     make_dir(root, "content/maps");
     make_dir(root, "content/pack");
-    make_dir(root, "content/server");
-    make_dir(root, "content/server/scripts");
-    make_dir(root, "content/server/scripts/osrs243");
-    make_dir(root, "content/server/scripts/osrs243/quests");
-    make_dir(root, "content/server/scripts/osrs243/quests/scripts");
-    make_dir(root, "content/server/scripts/osrs243/quests/configs");
+    make_dir(root, "content/pack/osrs243");
+    make_dir(root, "content/scripts");
+    make_dir(root, "content/scripts/general");
+    make_dir(root, "content/scripts/general/osrs243");
+    make_dir(root, "content/scripts/quests");
+    make_dir(root, "content/scripts/quests/osrs243");
     make_dir(root, "live");
     make_dir(root, "live/saves");
-    write_text(content, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* its records: configs/osrs243/ */
-    write_text(content, "configs/osrs243/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
-    write_text(content, "configs/osrs243/all.varp.compack", "29=varp_cookquest\n281=varp_tutorial\n");
-    write_text(content, "configs/osrs243/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
-    write_text(content, "configs/osrs243/all.varbit.compack", "5078=varbit_soulbearer\n");
-    write_text(content, "configs/osrs243/all.obj",
+    /* Its revision and its one world; its records are where its lists name them. */
+    write_text(content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
+    write_text(content, "scripts/general/osrs243/all.varp", "[varp_cookquest]\nscope=perm\n\n[varp_tutorial]\nscope=perm\n");
+    write_text(content, "pack/osrs243/varp.pack", "29=varp_cookquest\n281=varp_tutorial\n");
+    write_text(content, "scripts/general/osrs243/all.varbit", "[varbit_soulbearer]\nbasevar=varp_tutorial\nstartbit=30\nendbit=31\n");
+    write_text(content, "pack/osrs243/varbit.pack", "5078=varbit_soulbearer\n");
+    write_text(content, "scripts/general/osrs243/all.obj",
         "[coins]\nname=Coins\n\n[bronze_sword]\nname=Bronze sword\nwearpos=3\n\n[bronze_med_helm]\nname=Bronze med helm\nwearpos=0\n");
-    write_text(content, "configs/osrs243/all.obj.compack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
-    write_text(content, "configs/osrs243/all.dbrow",
+    write_text(content, "pack/osrs243/obj.pack", "995=coins\n1277=bronze_sword\n1139=bronze_med_helm\n");
+    write_text(content, "scripts/general/osrs243/all.dbrow",
         "[quest_cooksassistant]\ntable=quest\ndata=displayname,Cook's Assistant\n\n[miniquest_bearyoursoul]\ntable=quest\n"
         "data=displayname,Bear Your Soul\n");
-    write_text(content, "server/scripts/osrs243/quests/scripts/quest_cheat.rs2",
+    write_text(content, "scripts/quests/osrs243/quest_cheat.rs2",
         "if ($row = quest_cooksassistant) {\n    if (%varp_cookquest >= ^cook_complete) {\n        return(^questcheat_already);\n    }\n}\n"
         "if ($row = miniquest_bearyoursoul) {\n    if (%varbit_soulbearer >= ^bys_complete) {\n        return(^questcheat_already);\n    }\n}\n");
-    write_text(content, "server/scripts/osrs243/quests/configs/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
-    write_text(content, "configs/osrs243/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
-    write_text(content, "configs/osrs243/all.inv.compack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
-    make_dir(root, "content/server/scripts/osrs243/player");
-    make_dir(root, "content/server/scripts/osrs243/player/configs");
-    write_text(content, "server/scripts/osrs243/player/configs/appearance.enum",
+    write_text(content, "scripts/quests/osrs243/q.constant", "^cook_complete = 2\n^bys_complete = 3\n");
+    write_text(content, "scripts/general/osrs243/all.inv", "[inv]\nsize=28\n\n[worn]\nsize=14\n\n[bank]\nsize=1410\n\n[tob_chests]\nsize=12\n");
+    write_text(content, "pack/osrs243/inv.pack", "93=inv\n94=worn\n95=bank\n612=tob_chests\n");
+    make_dir(root, "content/scripts/player");
+    make_dir(root, "content/scripts/player/osrs243");
+    write_text(content, "scripts/player/osrs243/appearance.enum",
         "[default_appearance]\ninputtype=int\noutputtype=int\ndefault=-1\nval=4,18\nval=8,0\n");
     write_text(root, "live/saves/tester.ini",
         "; a save\n[player]\nversion = 1\nname = tester\nx = 3206\nz = 3233\nlevel = 0\n\n[appearance]\ngender = 1\n"
         "kit8 = 7\ncolours = 1 2 3 4 5\n\n[varps]\n281 = 1000\n\n[inv]\n0 = 1277 1\n\n[worn]\n3 = 1277 1\n");
     write_text(root, "fixture.ini", "[player]\nversion = 1\nname = fixture\nx = 3100\nz = 3100\nlevel = 0\n");
     write_text(root, "live/accounts.ini", "; test registry\n[passwords]\ntester = Secret123x\n");
+    /* Its lists (editor/editor_records.h: records are found through them;
+     * the scripts and constants it compiles, its script list). */
+    editor_test_lists_write(content, "osrs243");
+    write_text(content, "pack/osrs243/script.packsources",
+        "// osrs243\nscripts/quests/osrs243/q.constant\nscripts/quests/osrs243/quest_cheat.rs2\n");
 }
 
 static void
@@ -519,7 +531,7 @@ test_panel(const char* root)
         return;
 
     /* The list arrives and the first (only) account is shown. */
-    CHECK(settle(list_arrived, 200), "the lane's accounts arrive (%d row(s), status %u)", g_model->row_count,
+    CHECK(settle(list_arrived, 200), "the session's accounts arrive (%d row(s), status %u)", g_model->row_count,
         g_model->list_status);
     CHECK(g_chrome.widgets[dropdown].option_count == 1 && strcmp(g_chrome.widgets[dropdown].options[0], "tester") == 0,
         "the dropdown lists tester (%d)", g_chrome.widgets[dropdown].option_count);
@@ -562,10 +574,10 @@ test_panel(const char* root)
     activate(button_move);
     CHECK(settle(view_moved, 200) && g_model->view.x == 3222 && g_model->view.z == 3218 && file_has(save, "x = 3222\nz = 3218\n"),
         "Move writes the position (%d,%d)", g_model->view.x, g_model->view.z);
-    /* The lane's default play account has never logged in: Place player
+    /* The session's default play account has never logged in: Place player
      * makes its first save (workbench 7.1) instead of refusing. */
     g_want_serial = g_model->status_serial;
-    CHECK(Editor_Accounts_PlacePlayer(&g_ui, 3300, 3300, 0), "Place player for the lane's default play account");
+    CHECK(Editor_Accounts_PlacePlayer(&g_ui, 3300, 3300, 0), "Place player for the session's default play account");
     CHECK(settle(status_moved, 200) && g_model->last_status == EDITOR_HOST_OK && console_has(&g_ui, "first save"),
         "the default play account's first save is made, and the console says so (%s)", g_model->last_message);
     CHECK(settle(NULL, 20) && g_model->row_count == 2, "the list now has its save too (%d)", g_model->row_count);
@@ -932,15 +944,15 @@ main(
     /* The editor server starts its children through the host's spawner, as
      * the client and torirsmaped hand it theirs (torirs_maped_build.h). */
     ToriRSMapEd_SetSpawner(LaunchSessions_SystemSpawner());
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);
     snprintf(content, sizeof(content), "%s/content", root);
     snprintf(g_live, sizeof(g_live), "%s/live", root);
-    /* The embedded server binds the lane from the environment (nothing in
+    /* The embedded server binds the session from the environment (nothing in
      * it is launched: the binaries are never run by this test). */
     setenv("TORIRSMAPED_LIVE_DIR", g_live, 1);
     setenv("TORIRSMAPED_LIVE_SERVER_BIN", "/nonexistent/torirsserver", 1);
@@ -952,7 +964,7 @@ main(
     }
     Editor_OpenHost(&g_editor, &host, content, &g_profile);
     CHECK(g_editor.writable, "the tmp tree is writable");
-    CHECK((g_editor.capabilities & TORIRSMAPED_CAP_LIVE) != 0, "the embedded server bound the lane (live capability)");
+    CHECK((g_editor.capabilities & TORIRSMAPED_CAP_LIVE) != 0, "the embedded server bound the session (live capability)");
     /* The catalog over the small tree, so names resolve at once. */
     ToriRSMapEdCatalog_Refresh(Editor_HostMapEdEmbedServer(&host)->catalog, 1, NULL);
     test_panel(root);

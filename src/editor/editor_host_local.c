@@ -13,7 +13,9 @@
 #include "editor_doc.h"
 #include "editor_if.h"
 #include "editor_open_cmd.h"
+#include "editor_records.h"
 #include "editor_spawn.h"
+#include "editor_worldfile.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
 
@@ -63,10 +65,10 @@ editor_replace_file(
 #endif
 }
 
-/* The scripted spawns' walk (every .spawn under server/scripts that is not
- * the generated areas/world one or the edited one) runs on a worker thread
- * where the platform has one, as the lane scan and the catalog's warm build
- * do; the web and win32 lanes walk inline. The walk allocates through
+/* The scripted spawns' read (every .spawn file the world's spawn list names
+ * but the generated areas/world one and the edited one) runs on a worker thread
+ * where the platform has one, as the catalog's warm build does; the web and
+ * win32 lanes walk inline. The walk allocates through
  * ToriMem_Editor(), a HEAP group, which the catalog's thread does too. */
 #if !defined(__EMSCRIPTEN__) && !defined(_WIN32)
 #include <pthread.h>
@@ -81,9 +83,10 @@ editor_replace_file(
 
 /**
  * The scripted spawns, every row of every quest's and skill's .spawn file,
- * as one snapshot the "spawns:m<x>_<z>" documents are cut from. The walk is
- * a stat of every entry under server/scripts (58k on an OSRS tree, 2-3 s on
- * a lane's symlink mirror), and until 2026-11-08 every square open ran it on
+ * as one snapshot the "spawns:m<x>_<z>" documents are cut from. The read is
+ * a parse of every file the world's spawn list names (about 1,000 on an OSRS
+ * tree; once a stat of the whole script tree, 2-3 s on a cold disk), and
+ * until 2026-11-08 every square open ran it on
  * the UI thread; now the first open joins the walk the host's open started,
  * and every later one answers from the snapshot.
  */
@@ -106,18 +109,47 @@ struct scripted_spawns
 struct local_host
 {
     char content_dir[1024];
-    /** Empty when baking is disabled for this session. */
+    /** As opened; nothing reads it since File > Bake went (2026-12-13). */
     char repo_root[1024];
     /** Path of the lockfile while this session holds it; empty when it does not. */
     char lock_path[1100];
     /** Who holds the tree when the last acquire found it taken
      *  ("<content_dir> is held by pid N (...)"); empty otherwise. */
     char lock_holder[1024];
+    /** Editor_HostLocalSetLockPath: the session's own lockfile and what the
+     *  holder sentence calls it; "" is the tree-wide .editor-session.lock. */
+    char lock_file[1100];
+    char lock_label[256];
     struct scripted_spawns spawns;
-    /** Editor_HostLocalSetWriteGuard; NULL guards nothing (the main tree). */
-    Editor_HostWriteGuardFn write_guard;
-    void* write_guard_ctx;
+    /** Editor_HostLocalVersionOf: files a save has yet to make, each the
+     *  open world's version of another file (Make copy's plan says so). */
+    struct
+    {
+        char rel[EDITOR_RECORDS_PATH_MAX];
+        char of[EDITOR_RECORDS_PATH_MAX];
+    } versions[8];
+    int version_count;
+    /** Editor_HostLocalOnTouch: who hears what this binding writes. */
+    Editor_HostLocalTouchFn touch_fn;
+    void* touch_user;
 };
+
+/* `path` (absolute, under the content root) was touched by this binding:
+ * its listener hears it, content-relative. */
+static void
+host_touch(
+    const struct local_host* host,
+    const char* path,
+    enum Editor_HostLocalTouch what)
+{
+    size_t const n = strlen(host->content_dir);
+
+    if( !host->touch_fn )
+        return;
+    if( strncmp(path, host->content_dir, n) != 0 || path[n] != '/' )
+        return;
+    host->touch_fn(host->touch_user, path + n + 1, what);
+}
 
 static void
 scripted_spawns_land(
@@ -236,94 +268,94 @@ file_is_crlf(const char* path)
     return newline && newline > head && newline[-1] == '\r';
 }
 
-/*
- * The write guard (Editor_HostLocalSetWriteGuard). On an editor lane a
- * directory may still be a link to the base tree, and a file created, renamed
- * or removed inside one is created, renamed or removed IN THE BASE. Every
- * write below goes through host_writable first.
- */
+/* The files the last document save wrote or removed, from the content root
+ * (Editor_HostLocalSavedCount): a record save can write two (a world's new
+ * file and the other file it took blocks from) and a list besides, and
+ * the editor server's change journal must hear of each. */
+#define HOST_SAVED_MAX 8
+static char g_host_saved[HOST_SAVED_MAX][1024];
+static int g_host_saved_count;
 
-/** 1 when the directory `path` is a link: a symlink, or on Windows a junction
- *  (any reparse point). A directory cannot be a hard link, so for a directory
- *  this is ToriRSMapEdLanes_IsLink's rule. */
-static int
-dir_is_link(const char* path)
-{
-#ifdef _WIN32
-    DWORD const attributes = GetFileAttributesA(path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0;
-#else
-    struct stat st;
-    return lstat(path, &st) == 0 && S_ISLNK(st.st_mode);
-#endif
-}
-
-/**
- * Before anything is created, replaced or removed at `path` (or a directory
- * made above it): the guard makes the directories above it real, then each
- * one between the content root and `path` is checked not to be a link. OK, or
- * IO_ERROR with the reason in the log. No guard: OK at once.
- */
-static enum EditorHost_Status
-host_writable(
+/* `path` (absolute) was written or removed: the journal above, and the
+ * record lookup (editor_records.h) reads its headers again. */
+static void
+host_wrote(
     const struct local_host* host,
     const char* path)
 {
-    size_t root_length;
+    size_t const n = strlen(host->content_dir);
     const char* rel;
-    char why[600];
-    char dir[2300];
 
-    assert(host);
-    assert(path);
-    if( !host->write_guard )
-        return EDITOR_HOST_OK;
-    /* Every path this binding writes is "<content_dir>/<relative>". */
-    root_length = strlen(host->content_dir);
-    assert(strncmp(path, host->content_dir, root_length) == 0);
-    assert(path[root_length] == '/');
-    rel = path + root_length + 1;
-    why[0] = '\0';
-    if( !host->write_guard(host->write_guard_ctx, rel, why, sizeof(why)) )
-    {
-        TORIRS_ERR("editor: not written: %s: %s\n", rel, why[0] ? why : "the lane's write guard refused it");
-        return EDITOR_HOST_IO_ERROR;
-    }
-    for( const char* at = rel; *at; at++ )
-    {
-        int linked;
+    if( strncmp(path, host->content_dir, n) != 0 || path[n] != '/' )
+        return;
+    rel = path + n + 1;
+    Editor_RecordsNote(rel);
+    for( int i = 0; i < g_host_saved_count; i++ )
+        if( strcmp(g_host_saved[i], rel) == 0 )
+            return;
+    if( g_host_saved_count < HOST_SAVED_MAX )
+        snprintf(g_host_saved[g_host_saved_count++], sizeof(g_host_saved[0]), "%s", rel);
+}
 
-        if( *at != '/' )
-            continue;
-        snprintf(dir, sizeof(dir), "%.*s", (int)(at - path), path);
-        linked = dir_is_link(dir);
-        if( linked )
-            TORIRS_ERR("editor: %s is still a link to the base tree: a write under it would land in the base\n", dir);
-        assert(!linked);
-        /* The shipping build compiles the assert out; there the write must
-         * still not happen. */
-        if( linked )
-            return EDITOR_HOST_IO_ERROR;
+int
+Editor_HostLocalSavedCount(void)
+{
+    return g_host_saved_count;
+}
+
+const char*
+Editor_HostLocalSaved(int i)
+{
+    assert(i >= 0);
+    assert(i < g_host_saved_count);
+    return g_host_saved[i];
+}
+
+/** The folders of `path` (a file under the content root) that removing it
+ *  left empty, deepest first: a save that made scripts/npc/torirs/ for a copy
+ *  takes it away again when an undo leaves it nothing (the reverse of
+ *  make_parents). A folder directly under the content root (scripts/, maps/)
+ *  stays, and so does the first folder that still holds anything. */
+static void
+host_prune_folders(
+    const struct local_host* host,
+    const char* path)
+{
+    char dir[2200];
+    size_t const root = strlen(host->content_dir);
+
+    if( strncmp(path, host->content_dir, root) != 0 || path[root] != '/' )
+        return;
+    snprintf(dir, sizeof(dir), "%s", path);
+    for( ;; )
+    {
+        char* slash = strrchr(dir, '/');
+
+        if( !slash || (size_t)(slash - dir) <= root )
+            return;
+        *slash = '\0';
+        /* A top-level folder: its relative path has no '/'. */
+        if( !strchr(dir + root + 1, '/') )
+            return;
+        if( rmdir(dir) != 0 )
+            return;
+        host_touch(host, dir, EDITOR_HOST_TOUCH_FOLDER);
     }
-    return EDITOR_HOST_OK;
 }
 
 /** Remove the file at `path`: absent is the state asked for, and a path that
- *  is not there (not even through a lane's link) is that already, so it
- *  explodes nothing. */
+ *  is not there is that already. Folders it leaves empty go with it. */
 static enum EditorHost_Status
 host_remove(
     const struct local_host* host,
     const char* path)
 {
-    enum EditorHost_Status status;
-
     if( access(path, F_OK) != 0 && errno == ENOENT )
         return EDITOR_HOST_OK;
-    status = host_writable(host, path);
-    if( status != EDITOR_HOST_OK )
-        return status;
     remove(path);
+    host_wrote(host, path);
+    host_touch(host, path, EDITOR_HOST_TOUCH_FILE);
+    host_prune_folders(host, path);
     return EDITOR_HOST_OK;
 }
 
@@ -348,24 +380,21 @@ write_file_atomic(
     char temp_path[1200];
     FILE* file;
     int written_ok = 1;
-    enum EditorHost_Status status;
 
     assert(host);
+    (void)host;
     assert(path);
     assert(text || length == 0);
 
     snprintf(temp_path, sizeof(temp_path), "%s.tmp", path);
+    host_touch(host, temp_path, EDITOR_HOST_TOUCH_TEMP);
 
     /* Read before the temporary exists: the target's own line ending. */
     int const crlf = file_is_crlf(path);
-    /* The temporary and the rename land in `path`'s directory. */
-    status = host_writable(host, path);
-    if( status != EDITOR_HOST_OK )
-        return status;
-    /* A NEW file at the temporary's name, never whatever is there: a stray
-     * temporary in a lane can be a LINK to the base's file (a mirror linked
-     * one), and opening it to write would write the base's file. Its own name
-     * goes first, then the file is created exclusively. */
+    /* A NEW file at the temporary's name, never whatever is there (a stray
+     * temporary can be a link to another file, and opening it to write would
+     * write that file). Its own name goes first, then the file is created
+     * exclusively. */
     if( remove(temp_path) != 0 && errno != ENOENT )
     {
         TORIRS_ERR("editor: cannot clear %s: %s\n", temp_path, strerror(errno));
@@ -420,7 +449,611 @@ write_file_atomic(
         remove(temp_path);
         return EDITOR_HOST_IO_ERROR;
     }
+    host_wrote(host, path);
+    host_touch(host, path, EDITOR_HOST_TOUCH_FILE);
     return EDITOR_HOST_OK;
+}
+
+/* ---- a file the editor makes joins the open revconfig's list --------------- */
+
+/* A record file of every config type (cachepack's cp_types.c), wherever it
+ * lives: the type's own list. */
+static const char* const k_list_types[][2] = {
+    { ".underlay", "underlay.packsources" }, { ".overlay", "overlay.packsources" },
+    { ".idk", "idk.packsources" },           { ".inv", "inv.packsources" },
+    { ".loc", "loc.packsources" },           { ".enum", "enum.packsources" },
+    { ".npc", "npc.packsources" },           { ".obj", "obj.packsources" },
+    { ".param", "param.packsources" },       { ".seq", "seq.packsources" },
+    { ".spotanim", "spotanim.packsources" }, { ".varbit", "varbit.packsources" },
+    { ".varp", "varp.packsources" },         { ".varc", "varc.packsources" },
+    { ".hitsplat", "hitsplat.packsources" }, { ".healthbar", "healthbar.packsources" },
+    { ".struct", "struct.packsources" },     { ".mapelement", "mapelement.packsources" },
+    { ".dbrow", "dbrow.packsources" },       { ".dbtable", "dbtable.packsources" },
+};
+
+const char*
+Editor_HostListFor(const char* rel)
+{
+    size_t length;
+
+    assert(rel);
+    length = strlen(rel);
+    for( size_t t = 0; t < sizeof(k_list_types) / sizeof(k_list_types[0]); t++ )
+    {
+        size_t n = strlen(k_list_types[t][0]);
+
+        if( length > n && strcmp(rel + length - n, k_list_types[t][0]) == 0 )
+            return k_list_types[t][1];
+    }
+    if( (length > 4 && strcmp(rel + length - 4, ".rs2") == 0) ||
+        (length > 9 && strcmp(rel + length - 9, ".constant") == 0) )
+        return "script.packsources";
+    if( length > 6 && strcmp(rel + length - 6, ".spawn") == 0 )
+        return "spawn.packsources";
+    return NULL;
+}
+
+/* One line of a list: [start, end) without its newline, and whether it names
+ * a path (not blank, not a comment). */
+static int
+list_line(
+    const char* text,
+    size_t length,
+    size_t at,
+    size_t* end,
+    size_t* next)
+{
+    size_t e = at;
+
+    while( e < length && text[e] != '\n' )
+        e++;
+    *next = e < length ? e + 1 : e;
+    while( e > at && (text[e - 1] == '\r' || text[e - 1] == ' ' || text[e - 1] == '\t') )
+        e--;
+    *end = e;
+    if( e == at )
+        return 0;
+    if( text[at] == ';' || text[at] == '#' || (text[at] == '/' && at + 1 < e && text[at + 1] == '/') )
+        return 0;
+    return 1;
+}
+
+/* Whether [at, end) is a version note (editor_worldfile.h): it belongs to the
+ * path line under it. */
+static int
+list_is_note(
+    const char* text,
+    size_t at,
+    size_t end)
+{
+    static const char k_note[] = EDITOR_WORLDFILE_NOTE;
+
+    return end - at >= sizeof(k_note) - 1 && memcmp(text + at, k_note, sizeof(k_note) - 1) == 0;
+}
+
+static int
+list_cmp(
+    const char* text,
+    size_t at,
+    size_t end,
+    const char* path)
+{
+    size_t const n = strlen(path);
+    size_t const m = end - at;
+    int c = memcmp(text + at, path, m < n ? m : n);
+
+    if( c != 0 )
+        return c;
+    return m < n ? -1 : (m > n ? 1 : 0);
+}
+
+int
+Editor_HostListTextEdit(
+    const char* text,
+    size_t length,
+    const char* add,
+    const char* add_note,
+    const char* remove,
+    int ordered,
+    char** out,
+    size_t* out_length)
+{
+    size_t const add_length = add ? strlen(add) : 0;
+    size_t const note_length = add_note ? strlen(add_note) : 0;
+    size_t cut_start = 0;
+    size_t cut_end = 0;
+    size_t insert_at = length;
+    int have_add = 0;
+    int insert_found = 0;
+    int remove_found = 0;
+    size_t after_last = length;
+    size_t note_run = (size_t)-1;
+    char* merged;
+    size_t w = 0;
+
+    assert(text || length == 0);
+    assert(out);
+    assert(out_length);
+    *out = NULL;
+    *out_length = 0;
+    for( size_t at = 0; at < length; )
+    {
+        size_t end;
+        size_t next;
+        int const is_path = list_line(text, length, at, &end, &next);
+
+        if( !is_path )
+        {
+            /* A note belongs to the path line under it: a line put before
+             * that path goes above its note, and the note goes with it. */
+            if( list_is_note(text, at, end) )
+            {
+                if( note_run == (size_t)-1 )
+                    note_run = at;
+            }
+            else
+                note_run = (size_t)-1;
+            at = next;
+            continue;
+        }
+        if( remove && list_cmp(text, at, end, remove) == 0 )
+        {
+            cut_start = note_run != (size_t)-1 ? note_run : at;
+            cut_end = next;
+            remove_found = 1;
+        }
+        after_last = next;
+        if( add && list_cmp(text, at, end, add) == 0 )
+            have_add = 1;
+        if( add && !ordered && !insert_found && list_cmp(text, at, end, add) > 0 )
+        {
+            insert_at = note_run != (size_t)-1 ? note_run : at;
+            insert_found = 1;
+        }
+        note_run = (size_t)-1;
+        at = next;
+    }
+    if( have_add )
+        add = NULL;
+    if( !add && cut_end == cut_start )
+        return 0;
+    if( ordered )
+        /* The load order: in the removed line's place, else after the last. */
+        insert_at = remove_found ? cut_start : after_last;
+
+    merged = ToriMem_Alloc(ToriMem_Editor(), length + add_length + note_length + 4);
+    for( size_t at = 0; at <= length; at++ )
+    {
+        if( add && at == insert_at )
+        {
+            /* The list's last line may have no newline: the new line starts
+             * one. */
+            if( at == length && length > 0 && text[length - 1] != '\n' )
+                merged[w++] = '\n';
+            if( add_note )
+            {
+                memcpy(merged + w, add_note, note_length);
+                w += note_length;
+                merged[w++] = '\n';
+            }
+            memcpy(merged + w, add, add_length);
+            w += add_length;
+            merged[w++] = '\n';
+        }
+        if( at == length )
+            break;
+        if( at >= cut_start && at < cut_end )
+            continue;
+        merged[w++] = text[at];
+    }
+    *out = merged;
+    *out_length = w;
+    return 1;
+}
+
+/* ---- the lists against the world's own files ------------------------------- */
+
+struct lists_check
+{
+    const char* content_dir;
+    const char* world;
+    /* The tree's worlds: which world's place a file is in. */
+    struct Editor_WorldFileWorlds worlds;
+    Editor_HostListProblem problem;
+    void* context;
+    /* "<list>\n<path>" for every line of every list and every
+     * `// unlisted: <path>` note (as "<list>\n<path>" too), sorted. */
+    char** named;
+    int named_count;
+    int named_capacity;
+    int errors;
+};
+
+static void
+lists_check_name(
+    struct lists_check* check,
+    const char* list,
+    const char* path,
+    size_t length)
+{
+    size_t const list_length = strlen(list);
+    char* entry;
+
+    if( check->named_count == check->named_capacity )
+    {
+        check->named_capacity = check->named_capacity ? check->named_capacity * 2 : 256;
+        check->named = ToriMem_Realloc(ToriMem_Editor(), check->named, sizeof(*check->named) * (size_t)check->named_capacity);
+        assert(check->named);
+    }
+    entry = ToriMem_Alloc(ToriMem_Editor(), list_length + length + 2);
+    assert(entry);
+    memcpy(entry, list, list_length);
+    entry[list_length] = '\n';
+    memcpy(entry + list_length + 1, path, length);
+    entry[list_length + 1 + length] = '\0';
+    check->named[check->named_count++] = entry;
+}
+
+static int
+lists_check_cmp(
+    const void* a,
+    const void* b)
+{
+    return strcmp(*(const char* const*)a, *(const char* const*)b);
+}
+
+/* One list: each path line's file must be there; its lines and its
+ * `// unlisted:` notes are remembered for the folder walk. */
+static void
+lists_check_list(
+    struct lists_check* check,
+    const char* list)
+{
+    static const char k_unlisted[] = "// unlisted: ";
+    char rel[300];
+    char path[1500];
+    struct EditorHost_Blob blob;
+    int line = 0;
+
+    snprintf(rel, sizeof(rel), "pack/%s/%s", check->world, list);
+    snprintf(path, sizeof(path), "%s/%s", check->content_dir, rel);
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+    {
+        check->errors++;
+        check->problem(check->context, 1, rel, 0, rel, "missing: every world has all its lists, and a build stops without it");
+        return;
+    }
+    for( size_t at = 0; at < blob.size; )
+    {
+        size_t end;
+        size_t next;
+        int const is_path = list_line(blob.data, blob.size, at, &end, &next);
+
+        line++;
+        if( !is_path )
+        {
+            if( end - at > sizeof(k_unlisted) - 1 && memcmp(blob.data + at, k_unlisted, sizeof(k_unlisted) - 1) == 0 )
+            {
+                size_t const from = at + sizeof(k_unlisted) - 1;
+                size_t to = from;
+
+                while( to < end && blob.data[to] != ' ' && blob.data[to] != '\t' )
+                    to++;
+                lists_check_name(check, list, blob.data + from, to - from);
+            }
+            at = next;
+            continue;
+        }
+        {
+            char file[1500];
+            char subject[1100];
+            char message[1700];
+            struct stat info;
+
+            snprintf(file, sizeof(file), "%s/%.*s", check->content_dir, (int)(end - at), blob.data + at);
+            if( stat(file, &info) != 0 || !S_ISREG(info.st_mode) )
+            {
+                check->errors++;
+                snprintf(message, sizeof(message), "%.*s does not exist: the next build stops on this line", (int)(end - at),
+                    blob.data + at);
+                snprintf(subject, sizeof(subject), "%.*s", (int)(end - at), blob.data + at);
+                check->problem(check->context, 1, rel, line, subject, message);
+            }
+        }
+        lists_check_name(check, list, blob.data + at, end - at);
+        at = next;
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/* The files under `rel` (a folder from the content root) in the world's place
+ * (Editor_WorldFileOwner) that a list takes and no list line or note names:
+ * tools/revconfig_lists.py check's report, file for file. A revision's raw
+ * dump is in no world's place. */
+static void
+lists_check_walk(
+    struct lists_check* check,
+    const char* rel)
+{
+    char dir_path[1500];
+    DIR* dir;
+    struct dirent* entry;
+
+    snprintf(dir_path, sizeof(dir_path), "%s/%s", check->content_dir, rel);
+    dir = opendir(dir_path);
+    if( !dir )
+        return;
+    while( (entry = readdir(dir)) != NULL )
+    {
+        char child[1100];
+        char full[1700];
+        struct stat info;
+        const char* list;
+
+        if( entry->d_name[0] == '.' )
+            continue;
+        snprintf(child, sizeof(child), "%s/%s", rel, entry->d_name);
+        snprintf(full, sizeof(full), "%s/%s", check->content_dir, child);
+        if( stat(full, &info) != 0 )
+            continue;
+        if( S_ISDIR(info.st_mode) )
+        {
+            lists_check_walk(check, child);
+            continue;
+        }
+        list = Editor_HostListFor(child);
+        if( !list || !S_ISREG(info.st_mode) || !Editor_WorldFileInPlace(child, check->world, &check->worlds) )
+            continue;
+        {
+            char key[1200];
+            const char* probe = key;
+            char message[1500];
+
+            snprintf(key, sizeof(key), "%s\n%s", list, child);
+            if( check->named_count > 0
+                && bsearch(&probe, check->named, (size_t)check->named_count, sizeof(*check->named), lists_check_cmp) )
+                continue;
+            snprintf(message, sizeof(message),
+                "in no revconfig: pack/%s/%s does not name it, so no build reads it (a save in the editor adds the "
+                "line; or say `// unlisted: %s <why>` there)",
+                check->world, list, child);
+            check->problem(check->context, 0, child, 1, child, message);
+        }
+    }
+    closedir(dir);
+}
+
+int
+Editor_HostListsCheck(
+    const char* content_dir,
+    const char* world,
+    Editor_HostListProblem problem,
+    void* context)
+{
+    struct lists_check check;
+    assert(content_dir);
+    assert(world);
+    assert(world[0]);
+    assert(problem);
+    memset(&check, 0, sizeof(check));
+    check.content_dir = content_dir;
+    check.world = world;
+    check.problem = problem;
+    check.context = context;
+    (void)Editor_WorldFileWorldsRead(content_dir, &check.worlds);
+    lists_check_list(&check, "script.packsources");
+    lists_check_list(&check, "spawn.packsources");
+    for( size_t t = 0; t < sizeof(k_list_types) / sizeof(k_list_types[0]); t++ )
+        lists_check_list(&check, k_list_types[t][1]);
+    if( check.named_count > 0 )
+        qsort(check.named, (size_t)check.named_count, sizeof(*check.named), lists_check_cmp);
+    /* The files in the world's place (a revision's included, when the open
+     * revconfig is the revision): every world's features are under the
+     * scripts folder, each world's in its own folder of the feature. */
+    lists_check_walk(&check, RSCACHE_TREE_SCRIPTS);
+    for( int i = 0; i < check.named_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), check.named[i]);
+    ToriMem_Free(ToriMem_Editor(), check.named);
+    return check.errors;
+}
+
+/* FNV-1a of a file, the hash a version note records (torirs_maped_links.c
+ * ToriRSMapEd_LinksFileHash: the links compare it to tell an official file
+ * changed since the world's version of it was made). 0 when the file does not read. */
+static int
+list_file_hash(
+    const char* path,
+    char out[17])
+{
+    struct EditorHost_Blob blob;
+    uint64_t hash = 1469598103934665603ull;
+
+    out[0] = '\0';
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+        return 0;
+    for( size_t i = 0; i < blob.size; i++ )
+    {
+        hash ^= (unsigned char)blob.data[i];
+        hash *= 1099511628211ull;
+    }
+    Editor_HostBlobFree(&blob);
+    snprintf(out, 17, "%016llx", (unsigned long long)hash);
+    return 1;
+}
+
+/* The file a list's version note above `rel`'s line names (the line's file
+ * is the world's version of it: editor_worldfile.h), to `of`. 0 when `rel`
+ * has no note directly above it. */
+static int
+list_version_of(
+    const char* text,
+    size_t length,
+    const char* rel,
+    char* of,
+    size_t of_size)
+{
+    size_t note_at = (size_t)-1;
+    size_t note_end = 0;
+
+    of[0] = '\0';
+    for( size_t at = 0; at < length; )
+    {
+        size_t end;
+        size_t next;
+        int const is_path = list_line(text, length, at, &end, &next);
+
+        if( is_path && list_cmp(text, at, end, rel) == 0 )
+        {
+            char hash[40];
+
+            return note_at != (size_t)-1
+                   && Editor_WorldFileNoteParse(text + note_at, note_end - note_at, of, of_size, hash, sizeof(hash));
+        }
+        if( is_path || !list_is_note(text, at, end) )
+            note_at = (size_t)-1;
+        else
+        {
+            note_at = at;
+            note_end = end;
+        }
+        at = next;
+    }
+    return 0;
+}
+
+/*
+ * A file the editor made (`created`) or removed joins or leaves the open
+ * revconfig's list (the owner's ruling, "Revconfigs spell out EVERY FILE
+ * ALWAYS": a file is in no revconfig until a list names it, and the editor
+ * writes the line when it makes the file). The line goes in its sorted place,
+ * in the same save as the file. Only the open revconfig's list changes: an
+ * edit reaches no other revconfig.
+ *
+ * A made file that is the world's version of another (`of`, said by the
+ * caller -- a world's first save of a record another file states -- or by
+ * Make copy's plan, Editor_HostLocalVersionOf; never worked out from a path)
+ * takes `of`'s line, with the version note `// version of <of> hash <h>`
+ * above it (editor_worldfile.h); its removal gives the note's file its line
+ * back.
+ */
+static void
+list_note_file(
+    struct local_host* host,
+    const char* rel,
+    int created,
+    const char* of)
+{
+    const char* list = Editor_HostListFor(rel);
+    const char* world = Editor_AllocPackRevconfig();
+    char tree_rev[128] = "";
+    char list_rel[400];
+    char list_path[1500];
+    char version_of[EDITOR_RECORDS_PATH_MAX] = "";
+    char note[EDITOR_RECORDS_PATH_MAX + 64] = "";
+    struct EditorHost_Blob blob;
+    const char* add;
+    const char* drop;
+    char* edited;
+    size_t edited_length;
+
+    if( !list )
+        return;
+    if( of )
+        snprintf(version_of, sizeof(version_of), "%s", of);
+    /* What Make copy's plan said of this file is used once: by the save
+     * that makes it. */
+    for( int i = 0; i < host->version_count; i++ )
+        if( strcmp(host->versions[i].rel, rel) == 0 )
+        {
+            if( created && !version_of[0] )
+                snprintf(version_of, sizeof(version_of), "%s", host->versions[i].of);
+            host->versions[i] = host->versions[--host->version_count];
+            break;
+        }
+    /* The open revconfig's list; with none open, the tree revision's own,
+     * the lists the record lookup reads then (editor_records.h). */
+    if( world && world[0] )
+        world = Editor_AllocPackRevconfigLabel();
+    else if( RSCache_TreeRev(host->content_dir, tree_rev, sizeof(tree_rev)) )
+        world = tree_rev;
+    else
+        return;
+    snprintf(list_rel, sizeof(list_rel), "pack/%s/%s", world, list);
+    snprintf(list_path, sizeof(list_path), "%s/%s", host->content_dir, list_rel);
+    if( read_whole_file(list_path, &blob) != EDITOR_HOST_OK )
+    {
+        /* A tree with no revconfig open and no lists of its own (a test's
+         * fixture) has nothing to keep. */
+        if( !tree_rev[0] )
+            TORIRS_ERR("editor: %s is in no revconfig: %s does not read\n", rel, list_rel);
+        return;
+    }
+    if( created )
+    {
+        add = rel;
+        drop = version_of[0] ? version_of : NULL;
+        if( drop )
+        {
+            char of_path[1600];
+            char hash[17];
+
+            snprintf(of_path, sizeof(of_path), "%s/%s", host->content_dir, version_of);
+            (void)Editor_WorldFileNote(version_of, list_file_hash(of_path, hash) ? hash : NULL, note, sizeof(note));
+        }
+    }
+    else
+    {
+        char of_path[1600];
+
+        add = NULL;
+        drop = rel;
+        if( list_version_of(blob.data, blob.size, rel, version_of, sizeof(version_of)) )
+        {
+            snprintf(of_path, sizeof(of_path), "%s/%s", host->content_dir, version_of);
+            if( access(of_path, F_OK) == 0 )
+                add = version_of;
+        }
+    }
+    /* spawn.packsources keeps its load order: a new spawn file goes at the end,
+     * a world's version takes its original's place (Editor_HostListTextEdit). */
+    if( Editor_HostListTextEdit(blob.data, blob.size, add, note[0] ? note : NULL, drop,
+            strcmp(list, "spawn.packsources") == 0, &edited, &edited_length) )
+    {
+        if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
+            TORIRS_LOG("editor: %s %s %s%s%s\n", list_rel, created ? "names" : "no longer names", rel,
+                created && version_of[0] ? ", made from " : "", created && version_of[0] ? version_of : "");
+        ToriMem_Free(ToriMem_Editor(), edited);
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/* `rel` leaves the open revconfig's list, its note with it, and no other
+ * line comes back: its blocks went into another listed file. */
+static void
+list_drop_line(
+    struct local_host* host,
+    const char* rel)
+{
+    const char* list = Editor_HostListFor(rel);
+    const char* world = Editor_AllocPackRevconfig();
+    char list_path[1500];
+    struct EditorHost_Blob blob;
+    char* edited;
+    size_t edited_length;
+
+    if( !list || !world || !world[0] )
+        return;
+    snprintf(list_path, sizeof(list_path), "%s/pack/%s/%s", host->content_dir, Editor_AllocPackRevconfigLabel(), list);
+    if( read_whole_file(list_path, &blob) != EDITOR_HOST_OK )
+        return;
+    if( Editor_HostListTextEdit(blob.data, blob.size, NULL, NULL, rel, strcmp(list, "spawn.packsources") == 0, &edited,
+            &edited_length) )
+    {
+        if( write_file_atomic(host, list_path, edited, edited_length) == EDITOR_HOST_OK )
+            TORIRS_LOG("editor: pack/%s/%s no longer names %s\n", Editor_AllocPackRevconfigLabel(), list, rel);
+        ToriMem_Free(ToriMem_Editor(), edited);
+    }
+    Editor_HostBlobFree(&blob);
 }
 
 static enum EditorHost_Status
@@ -479,8 +1112,8 @@ local_square_list(
  * table binds, and a save turns each id the tree allocated back into its
  * name. Jagex's locs keep their ids on disk; they are facts of the cache.
  *
- * The tables: the main tree's `pack/<rev>/loc.names` and, for a world's own
- * square (`maps/<world>/`), the world's `configs/<world>/loc.names`, with
+ * The tables: the main tree's `pack/<rev>/loc.pack` and, for a world's own
+ * square (`maps/<world>/`), the world's `pack/<world>/loc.pack`, with
  * the ids the build gives their names
  * (rscache_nameids.h: a pinned line's id, else the server-only id the rule
  * numbers it).
@@ -525,8 +1158,12 @@ jl2_names_add(
     names->count++;
 }
 
-/** The loc tables a square at `relative` (content-relative) reads, with the
- *  ids RSCache_NameIdsLoad gives them. */
+/** The locs a square at `relative` (content-relative) writes by name, with
+ *  their ids: a world's own square (maps/<world>/) names the world's own locs,
+ *  the pins of its table (pack/<world>/loc.pack) the tree revision's table
+ *  does not hold; every other square names none (the cache's locs are ids).
+ *  `world` is the active world's folder (Editor_AllocActiveWorld's rule),
+ *  frozen or not: reading its squares is not saving them. */
 static void
 jl2_names_load(
     const struct local_host* host,
@@ -534,35 +1171,43 @@ jl2_names_load(
     struct jl2_names* out)
 {
     struct RSCache_NameIds ids;
+    struct RSCache_NameIds tree;
     char err[512];
     char world[64];
     char label[64];
-    int loaded;
+    char table[1200];
 
     memset(out, 0, sizeof(*out));
     err[0] = '\0';
-    /* A world's own square (maps/<world>/) names the world's locs too: its
-     * table follows the tree's. Every other square names only the tree's. */
-    if( Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_OWN
-        && strncmp(relative, "maps/", 5) == 0 && strncmp(relative + 5, world, strlen(world)) == 0
-        && relative[5 + strlen(world)] == '/' )
-    {
-        char table[1200];
-
-        snprintf(table, sizeof(table), "%s/configs/%s/loc.names", host->content_dir, world);
-        loaded = RSCache_NameIdsLoadWorld(host->content_dir, "loc", table, &ids, err, (int)sizeof(err));
-    }
-    else
-        loaded = RSCache_NameIdsLoad(host->content_dir, "loc", &ids, err, (int)sizeof(err));
-    if( !loaded )
+    /* A world's own square (maps/<world>/) names the world's own locs: the
+     * pins of its table (pack/<world>/loc.pack) the revision's table does not
+     * state. Jagex's locs stay numbers; a labelled revision's squares name
+     * nothing. */
+    if( Editor_AllocWorld(host->content_dir, world, sizeof(world), label, sizeof(label)) == EDITOR_ALLOC_WORLD_FROZEN )
+        return;
+    if( !world[0] || strncmp(relative, "maps/", 5) != 0 || strncmp(relative + 5, world, strlen(world)) != 0
+        || relative[5 + strlen(world)] != '/' )
+        return;
+    snprintf(table, sizeof(table), "%s/pack/%s/loc.pack", host->content_dir, world);
+    if( !RSCache_NameIdsLoadTable(table, "loc", &ids, err, (int)sizeof(err)) )
     {
         /* No names: a square naming one of ours fails its load at the line
          * that names it. */
-        TORIRS_LOG("editor: the loc name tables do not load: %s\n", err);
+        TORIRS_LOG("editor: the world's loc table does not load: %s\n", err);
+        return;
+    }
+    if( !RSCache_NameIdsLoad(host->content_dir, "loc", &tree, err, (int)sizeof(err)) )
+    {
+        TORIRS_LOG("editor: the tree's loc table does not load: %s\n", err);
+        RSCache_NameIdsFree(&ids);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
-        jl2_names_add(out, ids.rows[i].name, (int)ids.rows[i].id);
+    {
+        if( ids.rows[i].pinned && !RSCache_NameIdsFind(&tree, ids.rows[i].name) )
+            jl2_names_add(out, ids.rows[i].name, (int)ids.rows[i].id);
+    }
+    RSCache_NameIdsFree(&tree);
     RSCache_NameIdsFree(&ids);
 }
 
@@ -793,48 +1438,6 @@ local_square_save(
             return status;
     }
     return EDITOR_HOST_OK;
-}
-
-static enum EditorHost_Status
-local_bake(
-    void* user_data,
-    EditorHost_ProgressFn on_progress,
-    void* progress_user_data)
-{
-    struct local_host* host = user_data;
-    char command[2200];
-    FILE* pipe;
-    char line[512];
-    int exit_status;
-
-    assert(host);
-
-    if( host->repo_root[0] == '\0' )
-    {
-        TORIRS_LOG("editor: baking is disabled for this session\n");
-        return EDITOR_HOST_BAKE_FAILED;
-    }
-
-    /* The project's own target, not a hand-assembled cachepack line: it knows
-     * about the base cache, the asset flags and the CS2 name tables, and a
-     * second copy of that here would drift from the one the build uses. */
-    snprintf(command, sizeof(command), "cd '%s' && make -C src torirsserver-cache 2>&1", host->repo_root);
-
-    pipe = popen(command, "r");
-    if( !pipe )
-        return EDITOR_HOST_BAKE_FAILED;
-
-    while( fgets(line, sizeof(line), pipe) )
-    {
-        size_t length = strlen(line);
-        if( length > 0 && line[length - 1] == '\n' )
-            line[length - 1] = '\0';
-        if( on_progress )
-            on_progress(progress_user_data, line);
-    }
-
-    exit_status = pclose(pipe);
-    return exit_status == 0 ? EDITOR_HOST_OK : EDITOR_HOST_BAKE_FAILED;
 }
 
 /**
@@ -1141,7 +1744,10 @@ local_session(
 
     assert(host);
 
-    snprintf(path, sizeof(path), "%s/.editor-session.lock", host->content_dir);
+    if( host->lock_file[0] )
+        snprintf(path, sizeof(path), "%s", host->lock_file);
+    else
+        snprintf(path, sizeof(path), "%s/.editor-session.lock", host->content_dir);
 
     if( !acquire )
     {
@@ -1170,7 +1776,8 @@ local_session(
             return EDITOR_HOST_OK;
         }
         snprintf(host->lock_holder, sizeof(host->lock_holder),
-            "%s is held (%s exists and cannot be read)", host->content_dir, path);
+            "%s is held (%s exists and cannot be read)", host->lock_label[0] ? host->lock_label : host->content_dir,
+            path);
         return EDITOR_HOST_LOCKED;
     }
 
@@ -1191,7 +1798,7 @@ local_session(
             {
                 remove(aside);
                 TORIRS_LOG("editor: %s held a stale lock (%s no longer runs); removed it\n",
-                    host->content_dir, who);
+                    host->lock_label[0] ? host->lock_label : host->content_dir, who);
                 if( lock_create(path) )
                 {
                     snprintf(host->lock_path, sizeof(host->lock_path), "%s", path);
@@ -1208,7 +1815,8 @@ local_session(
     {
         char who[512];
         lock_describe(&holder, who, sizeof(who));
-        snprintf(host->lock_holder, sizeof(host->lock_holder), "%s is held by %s", host->content_dir, who);
+        snprintf(host->lock_holder, sizeof(host->lock_holder), "%s is held by %s",
+            host->lock_label[0] ? host->lock_label : host->content_dir, who);
     }
     return EDITOR_HOST_LOCKED;
 }
@@ -1249,6 +1857,7 @@ local_spawn_save(
     char dir[1200];
     char path[1300];
     enum EditorHost_Status status;
+    int existed;
 
     assert(host);
 
@@ -1269,8 +1878,14 @@ local_spawn_save(
     }
     /* absent == no edited spawns; missing is already that */
     /* null-sentinel: NULL text removes the file */
+    existed = access(path, F_OK) == 0;
     if( !text || length == 0 )
-        return host_remove(host, path);
+    {
+        status = host_remove(host, path);
+        if( status == EDITOR_HOST_OK && existed )
+            list_note_file(host, path + strlen(host->content_dir) + 1, 0, NULL);
+        return status;
+    }
 
     /* mkdir -p the file's folders (the guard first, as make_parents does). */
     status = make_parents(host, path + strlen(host->content_dir) + 1);
@@ -1278,10 +1893,190 @@ local_spawn_save(
         return status;
     (void)dir;
 
-    return write_file_atomic(host, path, text, length);
+    status = write_file_atomic(host, path, text, length);
+    if( status == EDITOR_HOST_OK && !existed )
+        list_note_file(host, path + strlen(host->content_dir) + 1, 1, NULL);
+    return status;
+}
+
+/* ---- where what the editor makes for the server goes ---------------------- */
+
+/* The revision of the tree the last local host was opened on: what a window
+ * with no content tree of its own (a panel) reads the tree's revision from.
+ * Written on the opening thread before any walk starts. */
+static char g_local_tree_rev[EDITOR_HOST_SERVER_ROOT_MAX];
+
+int
+Editor_HostTreeRevision(
+    const char* content_dir,
+    char* out,
+    size_t out_size)
+{
+    char rev[128];
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    /* null-sentinel: NULL is the tree the last local host was opened on */
+    if( content_dir )
+    {
+        if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
+            return 0;
+    }
+    else
+        snprintf(rev, sizeof(rev), "%s", g_local_tree_rev);
+    if( !rev[0] || strlen(rev) >= out_size )
+        return 0;
+    snprintf(out, out_size, "%s", rev);
+    return 1;
+}
+
+int
+Editor_HostServerRoot(
+    const char* content_dir,
+    char* out,
+    size_t out_size)
+{
+    const char* name = NULL;
+    char rev[128];
+
+    assert(out);
+    assert(out_size > 0);
+    out[0] = '\0';
+    if( Editor_AllocActiveWorld() )
+        name = Editor_AllocActiveWorld();
+    else if( Editor_AllocPackRevconfig()[0] )
+        /* A labelled revision: its own files are in its folders
+         * (scripts/<feature>/<name>/). Also a world this process could not
+         * look for (no content tree): its name is its folders'. */
+        name = Editor_AllocPackRevconfigLabel();
+    else if( Editor_HostTreeRevision(content_dir, rev, sizeof(rev)) )
+        name = rev;
+    if( !name || !name[0] || strlen(name) >= EDITOR_HOST_SERVER_ROOT_MAX || strlen(name) >= out_size )
+        return 0;
+    snprintf(out, out_size, "%s", name);
+    return 1;
 }
 
 /* ---- documents by (kind, key) -------------------------------------------- */
+
+
+/*
+ * A record key "<type>:<name>" is the record's one block, and where it is
+ * comes from the open revconfig's lists (editor_records.h), never a fixed
+ * path. A record is stated once, whole, by one file a world's lists name
+ * (cachepack refuses a second block of a name); no file overrides another.
+ *
+ *   `from`   where the block's text is now: the one listed file that states
+ *            it. "" when no listed file does (a new record).
+ *   `write`  where a save puts it (THE RULE, the owner's 2026-12-15; the
+ *            session's world is the open world, or on a revision the
+ *            revision itself):
+ *            When the record's file is in the world's place
+ *            (editor_worldfile.h Editor_WorldFileInPlace, the layout's one
+ *            rule) the save writes into it, whoever else's lists name it
+ *            (they name it, so they get the change). When it is in another
+ *            world's place the save makes the world a NEW file with that whole
+ *            file's blocks (`whole_copy`, Editor_WorldFileNew: the same
+ *            feature and name in the world's place, or the next of its paths
+ *            when that one is taken by a file the world's list does not
+ *            name), and its list line takes that file's, with the
+ *            `// version of <path> hash <h>` note above it; the other world's
+ *            file and lists never change. When the world's list already
+ *            names the new path, the other file's blocks join it (`append`)
+ *            and the other file's line goes. A record no listed file states
+ *            is the world's new record (EDITOR_WORLDFILE_RECORD,
+ *            scripts/<npc|general>/<world>/<name>.<type>). A record two
+ *            listed files state is refused: the packer refuses it too.
+ */
+struct cfg_base
+{
+    char from[EDITOR_RECORDS_PATH_MAX];
+    char write[EDITOR_RECORDS_PATH_MAX];
+    int whole_copy;
+    int append;
+};
+
+static int
+cfg_base_files(
+    const char* content_dir,
+    const char* key,
+    struct cfg_base* out)
+{
+    const char* colon = strchr(key, ':');
+    const char* name = colon + 1;
+    const char* world = Editor_RecordsWorld();
+    struct Editor_RecordsPlace places[2];
+    struct Editor_WorldFileWorlds worlds;
+    int type;
+    int count;
+    char rev[128];
+
+    assert(colon);
+    memset(out, 0, sizeof(*out));
+    type = Editor_RecordsType(key, (size_t)(colon - key));
+    if( type < 0 || !Editor_RecordsRevision(content_dir, rev, sizeof(rev)) )
+        return 0;
+    if( !world )
+        world = rev;
+    count = Editor_RecordsWhere(content_dir, type, name, places, 2);
+    if( count > 1 )
+    {
+        TORIRS_ERR("editor: %s is stated in %s and in %s, both listed: a record is stated by one file (the packer "
+                   "refuses this too), so remove one block first\n",
+            key, places[0].rel, places[1].rel);
+        return 0;
+    }
+    /* Its file in the world's place: in place, whoever else's lists name it. */
+    (void)Editor_WorldFileWorldsRead(content_dir, &worlds);
+    if( count == 1 && Editor_WorldFileInPlace(places[0].rel, world, &worlds) )
+    {
+        snprintf(out->from, sizeof(out->from), "%s", places[0].rel);
+        snprintf(out->write, sizeof(out->write), "%s", places[0].rel);
+        return 1;
+    }
+    if( count == 1 )
+    {
+        const char* rel = places[0].rel;
+
+        snprintf(out->from, sizeof(out->from), "%s", rel);
+        /* A file in another world's place: the world gets a new one in its
+         * own place. The first path that is the world's listed file (its
+         * blocks join it) or free. */
+        for( int attempt = 0; attempt < 10; attempt++ )
+        {
+            char path[2200];
+
+            if( !Editor_WorldFileNew(world, rel, &worlds, attempt, out->write, sizeof(out->write)) )
+                break;
+            if( strcmp(out->write, rel) == 0 )
+                continue;
+            if( Editor_RecordsListed(content_dir, out->write) )
+            {
+                out->whole_copy = 1;
+                out->append = 1;
+                return 1;
+            }
+            snprintf(path, sizeof(path), "%s/%s", content_dir, out->write);
+            if( access(path, F_OK) == 0 )
+                continue;
+            out->whole_copy = 1;
+            return 1;
+        }
+        out->write[0] = '\0';
+        TORIRS_ERR("editor: %s is stated in %s, in another world's place, and %s has no free path for a file of "
+                   "its own\n",
+            key, rel, world);
+        return 0;
+    }
+    /* No listed file states it: the world's new record. */
+    {
+        char type[32];
+
+        snprintf(type, sizeof(type), "%.*s", (int)(colon - key), key);
+        return Editor_WorldFile(world, EDITOR_WORLDFILE_RECORD, name, type, out->write, sizeof(out->write));
+    }
+}
 
 int
 Editor_HostDocPath(
@@ -1320,44 +2115,32 @@ Editor_HostDocPath(
     case EDITOR_DOC_SPAWN:
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
-        /* A world's own spawns live in its own server folder: the tree's
-         * server/scripts is every revision's, and the spawn walkers skip a
-         * `.revision` folder (Editor_AllocActiveWorld). */
-        if( Editor_AllocActiveWorld() )
-            written = snprintf(out, out_size, "server/scripts/%s/areas/edited/configs/%s.spawn",
-                Editor_AllocActiveWorld(), key);
-        else
-            written = snprintf(out, out_size, "server/scripts/osrs243/areas/edited/configs/%s.spawn", key);
+    {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+        if( part != 0 || !Editor_DocKeyValid(kind, key) )
+            return 0;
+        /* The edited spawns of the world being edited live in its own server
+         * folder, and the save names the file in that world's spawn.packsources:
+         * a square edited on torirs is spawned by torirs (and by any world
+         * whose list names the file), never by osrs243. */
+        if( !Editor_HostServerRoot(content_dir, root, sizeof(root)) )
+            return 0;
+        written = Editor_WorldFile(root, EDITOR_WORLDFILE_SPAWN, key, NULL, out, out_size) ? (int)strlen(out) : -1;
         break;
+    }
     case EDITOR_DOC_CFG:
     {
         const char* colon = strchr(key, ':');
-        const char* overlay;
+        struct cfg_base base;
+
         if( part != 0 || !Editor_DocKeyValid(kind, key) || !colon )
             return 0;
-        /* "<type>:<name>@<overlay>": the block lives in that server overlay. */
-        overlay = Editor_CfgKeyOverlay(key);
-        if( overlay && strncmp(overlay, "world:", 6) == 0 )
-            /* A world's own record: configs/<world>/<file> (editor_alloc.h). */
-            written = snprintf(out, out_size, "configs/%s", overlay + 6);
-        else if( overlay )
-            written = snprintf(out, out_size, "server/scripts/%s", overlay);
-        else if( Editor_AllocActiveWorld() )
-            /* A cache record edited on a world is the world's own copy: its
-             * client half lives in configs/<world>, and the revision's
-             * configs/osrs243/all.<type> is its cache (local_doc_load reads that
-             * until the copy exists). */
-            written = snprintf(out, out_size, "configs/%s/%s.%.*s", Editor_AllocActiveWorld(), colon + 1,
-                (int)(colon - key), key);
-        else
-        {
-            /* The tree's own records, configs/<rev>/ (RSCache_TreeConfigsDir). */
-            char rev[128];
-
-            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
-                return 0;
-            written = snprintf(out, out_size, "configs/%s/all.%.*s", rev, (int)(colon - key), key);
-        }
+        /* The record's block, where the open revconfig's lists say
+         * (cfg_base_files): the file a save writes. */
+        if( !cfg_base_files(content_dir, key, &base) )
+            return 0;
+        written = snprintf(out, out_size, "%s", base.write);
         break;
     }
     case EDITOR_DOC_IFACE:
@@ -1391,9 +2174,12 @@ Editor_HostDocPath(
         if( part != 0 || !Editor_DocKeyValid(kind, key) )
             return 0;
         if( strncmp(key, "rs2:", 4) == 0 )
-            written = snprintf(out, out_size, "server/scripts/%s", key + 4);
+            /* A script-tree file: the key names its path from the content
+             * root (editor_worldfile.h Editor_WorldFileDocKey). */
+            written = snprintf(out, out_size, "%s", key + 4);
         else if( strncmp(key, "cs2:", 4) == 0 )
-            return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), "scripts", key + 4, "cs2", out, out_size);
+            return Editor_DocTreeAssetPath(content_dir, Editor_AllocActiveWorld(), RSCACHE_TREE_CLIENTSCRIPTS, key + 4,
+                "cs2", out, out_size);
         else if( strncmp(key, "pack:", 5) == 0 )
         {
             /* The tree's own revision folder: there is no pack/ root. */
@@ -1403,19 +2189,18 @@ Editor_HostDocPath(
                 return 0;
             written = snprintf(out, out_size, "pack/%s/%s", rev, key + 5);
         }
-        else if( strncmp(key, "compack:", 8) == 0 )
+        else if( strncmp(key, "table:", 6) == 0 )
         {
-            char rev[128];
+            /* A world's id table of a namespace (editor_alloc.h). */
+            const char* slash = strchr(key + 6, '/');
 
-            if( !RSCache_TreeRev(content_dir, rev, sizeof(rev)) )
-                return 0;
-            written = snprintf(out, out_size, "configs/%s/all.%s.compack", rev, key + 8);
+            written = snprintf(out, out_size, "pack/%.*s/%s.pack", (int)(slash - (key + 6)), key + 6, slash + 1);
         }
-        else if( strncmp(key, "configs:", 8) == 0 )
-            /* A world's own name table (editor_alloc.h). */
-            written = snprintf(out, out_size, "configs/%s", key + 8);
         else if( strncmp(key, "fields:", 7) == 0 )
             written = snprintf(out, out_size, "fields/%s", key + 7);
+        else if( strncmp(key, "sources:", 8) == 0 )
+            /* A world's script list (a version's line and note). */
+            written = snprintf(out, out_size, "pack/%s/script.packsources", key + 8);
         else if( strncmp(key, "editor:", 7) == 0 )
             /* editor/favourites.txt, outside every pack input like the
              * areas and the palettes (editor_favourites.h). */
@@ -1438,12 +2223,6 @@ Editor_HostDocPath(
             else
                 written = snprintf(out, out_size, "worldmap/areas/%s.wma", key + 4);
         }
-        else if( strncmp(key, "stats:", 6) == 0 )
-            /* An npc's stats ledger (editor_npcstats.h). */
-            written = snprintf(out, out_size, "npc_stats/%s.stats", key + 6);
-        else if( strncmp(key, "move:", 5) == 0 )
-            /* An npc's movement ledger (editor_npc.h). */
-            written = snprintf(out, out_size, "npc_movement/%s.move", key + 5);
         else
             return 0;
         break;
@@ -1464,8 +2243,7 @@ cfg_block_extent(
     size_t* out_end)
 {
     const char* name = strchr(key, ':') + 1;
-    /* An overlay key's record name stops at its '@'. */
-    size_t name_length = strchr(name, '@') ? (size_t)(strchr(name, '@') - name) : strlen(name);
+    size_t name_length = strlen(name);
     size_t at = 0;
 
     while( at < length )
@@ -1499,89 +2277,118 @@ cfg_block_extent(
 /*
  * "spawns:m<x>_<z>": the rows of the square from every .spawn file that is
  * neither the generated areas/world one nor the edited one -- the files quests
- * and skills keep in their own configs/. A read-only document cut from the
+ * and skills keep with their features. A read-only document cut from the
  * snapshot (struct scripted_spawns) of the tree as it stands, so a new file
  * needs no index. Suppression rows in those files are not listed: they hide a
  * spawn, they are not one.
+ *
+ * Only what the server of the world being edited spawns is read: the files
+ * its pack/<world>/spawn.packsources names, so a square edited on torirs is never
+ * previewed on osrs243. With no pack revconfig (the tree itself) the tree's
+ * revision's list is read (pack/<rev>/spawn.packsources): no folder is
+ * walked, and no marker file in one decides anything.
  */
+struct scripted_spawns_skip
+{
+    /** "scripts/areas/world/<rev>": the generated document's folder
+     *  (Editor_SpawnGeneratedKey). */
+    char generated[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+    /** "scripts/areas/edited/<root>": the edited document's folder
+     *  (Editor_HostDocPath, EDITOR_WORLDFILE_SPAWN). */
+    char edited[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+};
+
+/* One .spawn file's rows into `out`, its suppressions too: they hide
+ * spawns on the server from whichever listed file they are in (no folder
+ * makes a file's rows mean more). */
 static void
-scripted_spawns_walk(
-    const struct local_host* host,
-    const char* rel,
+scripted_spawns_file(
+    const char* path,
     struct Editor_SpawnFile* out)
 {
-    char dir_path[2200];
-    DIR* dir;
-    struct dirent* entry;
+    struct EditorHost_Blob blob = { NULL, 0 };
+    struct Editor_SpawnFile file;
 
-    snprintf(dir_path, sizeof(dir_path), "%s/server/scripts/%s", host->content_dir, rel);
-    dir = opendir(dir_path);
-    if( !dir )
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
         return;
-    while( (entry = readdir(dir)) != NULL )
+    Editor_SpawnInit(&file);
+    if( Editor_SpawnParse(&file, blob.data, blob.size).ok )
     {
-        char child[1024];
-        char path[2600];
-        struct stat st;
-        size_t name_length = strlen(entry->d_name);
-
-        if( entry->d_name[0] == '.' )
-            continue;
-        if( snprintf(child, sizeof(child), "%s%s%s", rel, rel[0] ? "/" : "", entry->d_name) >= (int)sizeof(child) )
-            continue;
-        /* The generated file and the edited one are documents of their own.
-         * On a world the edited one is the world's (server/scripts/<world>/
-         * areas/edited), and the tree's shared edited file is read-only
-         * here: shown, its suppressions too, because the server spawns it. */
+        for( int i = 0; i < file.line_count; i++ )
         {
-            const char* world = Editor_AllocActiveWorld();
-            char world_edited[128];
-
-            world_edited[0] = '\0';
-            if( world )
-                snprintf(world_edited, sizeof(world_edited), "%s/areas/edited", world);
-            /* The tree's are its revision's: server/scripts/osrs243/areas/. */
-            if( strcmp(child, "osrs243/areas/world") == 0 || (!world && strcmp(child, "osrs243/areas/edited") == 0)
-                || (world && strcmp(child, world_edited) == 0) )
-                continue;
-        }
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( stat(path, &st) != 0 )
-            continue;
-        if( S_ISDIR(st.st_mode) )
-        {
-            scripted_spawns_walk(host, child, out);
-            continue;
-        }
-        if( name_length > 6 && strcmp(entry->d_name + name_length - 6, ".spawn") == 0 )
-        {
-            struct EditorHost_Blob blob = { NULL, 0 };
-            struct Editor_SpawnFile file;
-
-            if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
-                continue;
-            Editor_SpawnInit(&file);
-            if( Editor_SpawnParse(&file, blob.data, blob.size).ok )
-            {
-                /* The shared edited file's suppressions hide generated
-                 * spawns on the server, so they are carried (a world only:
-                 * elsewhere that file is the edited document itself). */
-                int const shared_edited = strncmp(rel, "osrs243/areas/edited", 20) == 0;
-
-                for( int i = 0; i < file.line_count; i++ )
-                {
-                    const struct Editor_SpawnRow* row = &file.lines[i].row;
-                    if( file.lines[i].kind == EDITOR_SPAWN_LINE_ROW && (!row->suppress || shared_edited) )
-                        (void)Editor_SpawnInsert(out, row);
-                }
-            }
-            else
-                TORIRS_ERR("editor: %s does not parse; its spawns are not previewed\n", path);
-            Editor_SpawnFree(&file);
-            Editor_HostBlobFree(&blob);
+            const struct Editor_SpawnRow* row = &file.lines[i].row;
+            if( file.lines[i].kind == EDITOR_SPAWN_LINE_ROW )
+                (void)Editor_SpawnInsert(out, row);
         }
     }
-    closedir(dir);
+    else
+        TORIRS_ERR("editor: %s does not parse; its spawns are not previewed\n", path);
+    Editor_SpawnFree(&file);
+    Editor_HostBlobFree(&blob);
+}
+
+/** 1 when `rel` (from the content root) is `folder` or inside it. */
+static int
+spawns_rel_under(
+    const char* rel,
+    const char* folder)
+{
+    size_t const n = strlen(folder);
+
+    return n > 0 && strncmp(rel, folder, n) == 0 && (rel[n] == '\0' || rel[n] == '/');
+}
+
+/** The .spawn files the open revconfig's pack/<world>/spawn.packsources names
+ *  (it names every file the world spawns from; with no pack revconfig the
+ *  tree's revision's list), read into `out`; the generated and the edited
+ *  documents of `skip` are documents of their own. Returns the number of
+ *  files read. */
+static int
+scripted_spawns_listed(
+    const struct local_host* host,
+    const struct scripted_spawns_skip* skip,
+    struct Editor_SpawnFile* out)
+{
+    char name[EDITOR_HOST_SERVER_ROOT_MAX];
+    char path[1400];
+    struct EditorHost_Blob list = { NULL, 0 };
+    int count = 0;
+
+    if( Editor_AllocPackRevconfig()[0] )
+        snprintf(name, sizeof(name), "%s", Editor_AllocPackRevconfigLabel());
+    else if( !Editor_HostTreeRevision(host->content_dir, name, sizeof(name)) )
+        return 0;
+    snprintf(path, sizeof(path), "%s/pack/%s/spawn.packsources", host->content_dir, name);
+    if( read_whole_file(path, &list) != EDITOR_HOST_OK )
+    {
+        /* Said, not skipped in silence: the preview would lack every
+         * scripted spawn with nothing to say why. */
+        TORIRS_ERR("editor: %s does not read: no scripted spawns are previewed (tools/revconfig_lists.py "
+                   "convert writes it)\n", path);
+        return 0;
+    }
+    for( size_t at = 0; at < list.size; )
+    {
+        size_t end;
+        size_t next;
+        char rel[1024];
+        char file_path[2600];
+
+        if( !list_line(list.data, list.size, at, &end, &next) || end - at >= sizeof(rel) )
+        {
+            at = next;
+            continue;
+        }
+        snprintf(rel, sizeof(rel), "%.*s", (int)(end - at), list.data + at);
+        at = next;
+        if( spawns_rel_under(rel, skip->generated) || spawns_rel_under(rel, skip->edited) )
+            continue;
+        snprintf(file_path, sizeof(file_path), "%s/%s", host->content_dir, rel);
+        scripted_spawns_file(file_path, out);
+        count++;
+    }
+    Editor_HostBlobFree(&list);
+    return count;
 }
 
 static void
@@ -1589,9 +2396,40 @@ scripted_spawns_run(struct local_host* host)
 {
     struct timespec t0;
     struct timespec t1;
+    struct scripted_spawns_skip skip;
+    char rev[EDITOR_HOST_SERVER_ROOT_MAX];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+
+    memset(&skip, 0, sizeof(skip));
+    if( Editor_HostTreeRevision(host->content_dir, rev, sizeof(rev)) )
+    {
+        /* The revision's generated spawns' folder (editor_worldfile.h): the
+         * generated document shows those. */
+        char generated[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+        char* slash;
+        if( Editor_WorldFile(rev, EDITOR_WORLDFILE_GENERATED, "m0_0", NULL, generated, sizeof(generated))
+            && (slash = strrchr(generated, '/')) != NULL )
+        {
+            *slash = '\0';
+            snprintf(skip.generated, sizeof(skip.generated), "%s", generated);
+        }
+    }
+    if( Editor_HostServerRoot(host->content_dir, root, sizeof(root)) )
+    {
+        /* The open world's own edited spawns' folder (editor_worldfile.h):
+         * the edited document shows those. */
+        char spawn[EDITOR_HOST_SERVER_ROOT_MAX + 64];
+        char* slash;
+        if( Editor_WorldFile(root, EDITOR_WORLDFILE_SPAWN, "m0_0", NULL, spawn, sizeof(spawn))
+            && (slash = strrchr(spawn, '/')) != NULL )
+        {
+            *slash = '\0';
+            snprintf(skip.edited, sizeof(skip.edited), "%s", spawn);
+        }
+    }
 
     clock_gettime(CLOCK_MONOTONIC, &t0);
-    scripted_spawns_walk(host, "", &host->spawns.fresh);
+    (void)scripted_spawns_listed(host, &skip, &host->spawns.fresh);
     clock_gettime(CLOCK_MONOTONIC, &t1);
     if( ToriTelemetry_DebugEnv("TORIRS_EDITOR_HOST_TRACE") )
         fprintf(stderr, "editor: scripted spawns walk of %s took %.1f ms (%d lines)\n", host->content_dir,
@@ -1703,74 +2541,6 @@ scripted_spawns_load(
     return EDITOR_HOST_OK;
 }
 
-/*
- * A plain record key on the active world ("<type>:<name>", no overlay):
- * which file holds it. Editor_HostDocPath names the world's own
- * configs/<world>/<name>.<type>; when that file is absent the record may be
- * one authored with others in a world file (configs/torirs/thistle.obj holds
- * thistle_pelt), and an edit or a copy must reach THAT block -- a second
- * definition in <name>.<type> would be a duplicate the pack refuses. Neither:
- * `relative` is left as named (a save makes the world copy there) and
- * *out_in_world is 0 (a load reads the revision's configs/osrs243/all.<type>).
- */
-static void
-world_cfg_resolve(
-    const struct local_host* host,
-    const char* key,
-    char* relative,
-    size_t relative_size,
-    int* out_in_world)
-{
-    const char* colon = strchr(key, ':');
-    const char* world = Editor_AllocActiveWorld();
-    char path[2200];
-    char suffix[48];
-    size_t suffix_length;
-    struct stat st;
-    DIR* dir;
-    struct dirent* entry;
-
-    assert(host);
-    assert(colon);
-    assert(world);
-    *out_in_world = 0;
-    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
-    if( stat(path, &st) == 0 )
-    {
-        *out_in_world = 1;
-        return;
-    }
-    snprintf(suffix, sizeof(suffix), ".%.*s", (int)(colon - key), key);
-    suffix_length = strlen(suffix);
-    snprintf(path, sizeof(path), "%s/configs/%s", host->content_dir, world);
-    dir = opendir(path);
-    if( !dir )
-        return;
-    while( (entry = readdir(dir)) != NULL )
-    {
-        size_t const name_length = strlen(entry->d_name);
-        struct EditorHost_Blob file = { NULL, 0 };
-        size_t start;
-        size_t end;
-        int found;
-
-        if( name_length <= suffix_length || strcmp(entry->d_name + name_length - suffix_length, suffix) != 0 )
-            continue;
-        snprintf(path, sizeof(path), "%s/configs/%s/%s", host->content_dir, world, entry->d_name);
-        if( read_whole_file(path, &file) != EDITOR_HOST_OK )
-            continue;
-        found = cfg_block_extent(file.data, file.size, key, &start, &end);
-        Editor_HostBlobFree(&file);
-        if( found )
-        {
-            snprintf(relative, relative_size, "configs/%s/%s", world, entry->d_name);
-            *out_in_world = 1;
-            break;
-        }
-    }
-    closedir(dir);
-}
-
 static enum EditorHost_Status
 local_doc_load(
     void* user_data,
@@ -1796,23 +2566,17 @@ local_doc_load(
         return EDITOR_HOST_REFUSED;
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
-    /* A world's own record (its <name>.<type>, or a world file holding it),
-     * else the world's copy of a cache record not made yet: the cache's own
-     * block. */
-    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
+    /* A record's block is read where it is now (cfg_base_files): the file a
+     * save writes may not exist yet (a world's own file, a new record's). */
+    if( kind == EDITOR_DOC_CFG )
     {
-        int in_world;
+        struct cfg_base base;
 
-        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
-        if( !in_world )
-        {
-            const char* colon = strchr(key, ':');
-            char rev[128];
-
-            if( !RSCache_TreeRev(host->content_dir, rev, sizeof(rev)) )
-                return EDITOR_HOST_REFUSED;
-            snprintf(relative, sizeof(relative), "configs/%s/all.%.*s", rev, (int)(colon - key), key);
-        }
+        if( !cfg_base_files(host->content_dir, key, &base) )
+            return EDITOR_HOST_REFUSED;
+        if( !base.from[0] )
+            return EDITOR_HOST_ABSENT;
+        snprintf(relative, sizeof(relative), "%s", base.from);
         snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     }
 
@@ -1852,21 +2616,16 @@ make_parents(
 {
     char dir[2200];
     size_t base;
-    enum EditorHost_Status status;
 
-    /* The guard first: on a lane it makes these directories real (a mkdir
-     * inside a directory link would make it in the base). */
-    snprintf(dir, sizeof(dir), "%s/%s", host->content_dir, relative);
-    status = host_writable(host, dir);
-    if( status != EDITOR_HOST_OK )
-        return status;
     base = (size_t)snprintf(dir, sizeof(dir), "%s/", host->content_dir);
     for( const char* at = relative; *at; at++ )
     {
         if( *at != '/' )
             continue;
         snprintf(dir + base, sizeof(dir) - base, "%.*s", (int)(at - relative), relative);
-        if( editor_mkdir(dir) != 0 && errno != EEXIST )
+        if( editor_mkdir(dir) == 0 )
+            host_touch(host, dir, EDITOR_HOST_TOUCH_FOLDER);
+        else if( errno != EEXIST )
         {
             TORIRS_ERR("editor: cannot create %s: %s\n", dir, strerror(errno));
             return EDITOR_HOST_IO_ERROR;
@@ -1931,6 +2690,664 @@ local_iface_save(
     return status;
 }
 
+/*
+ * A record save rewrites one block of its file and no other byte: `text` NULL
+ * takes the block out. A record file it makes (Copy to new, a world's version
+ * of another world's file, an import)
+ * joins the open revconfig's <type>.packsources in the same save; one its
+ * removal leaves with nothing in it goes, and its line with it: until
+ * 2026-12-14 only scripts and spawn files did, and every build after a Copy to
+ * new stopped at "npc.names names record(s) no file of the world states".
+ */
+static enum EditorHost_Status
+cfg_splice(
+    struct local_host* host,
+    const char* relative,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    char path[2200];
+    struct EditorHost_Blob file = { NULL, 0 };
+    size_t start = 0;
+    size_t end = 0;
+    size_t total;
+    size_t at = 0;
+    char* merged;
+    int found;
+    int existed;
+    int blank = 1;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
+    existed = access(path, F_OK) == 0;
+    if( text )
+    {
+        status = make_parents(host, relative);
+        if( status != EDITOR_HOST_OK )
+            return status;
+    }
+    status = read_whole_file(path, &file);
+    if( status == EDITOR_HOST_IO_ERROR )
+        return status;
+    found = file.data && cfg_block_extent(file.data, file.size, key, &start, &end);
+    if( !found )
+    {
+        start = file.size;
+        end = file.size;
+    }
+
+    total = file.size - (end - start) + (text ? length : 0) + 2;
+    merged = ToriMem_Alloc(ToriMem_Editor(), total);
+    if( start > 0 )
+        memcpy(merged, file.data, start);
+    at = start;
+    if( !found && text && length > 0 && file.size > 0 )
+    {
+        /* A new record goes at the end, after a blank separator line. */
+        if( file.data[file.size - 1] != '\n' )
+            merged[at++] = '\n';
+        if( file.size < 2 || file.data[file.size - 2] != '\n'
+            || file.data[file.size - 1] != '\n' )
+            merged[at++] = '\n';
+    }
+    if( text && length > 0 )
+    {
+        memcpy(merged + at, text, length);
+        at += length;
+    }
+    if( file.size > end )
+    {
+        memcpy(merged + at, file.data + end, file.size - end);
+        at += file.size - end;
+    }
+    for( size_t i = 0; i < at && blank; i++ )
+        blank = merged[i] == ' ' || merged[i] == '\t' || merged[i] == '\r' || merged[i] == '\n';
+    if( blank && !text )
+    {
+        status = existed ? host_remove(host, path) : EDITOR_HOST_OK;
+        if( status == EDITOR_HOST_OK && existed )
+            list_note_file(host, relative, 0, NULL);
+    }
+    else if( !found && !text )
+        status = EDITOR_HOST_OK;
+    else
+    {
+        status = write_file_atomic(host, path, merged, at);
+        if( status == EDITOR_HOST_OK && !existed )
+            list_note_file(host, relative, 1, NULL);
+    }
+    ToriMem_Free(ToriMem_Editor(), merged);
+    Editor_HostBlobFree(&file);
+    return status;
+}
+
+/*
+ * A record's block (cfg_base_files): saved where the lists put it. A world's
+ * first edit of a record in another world's file makes the world a new file
+ * of its own, whole (its list names it in place of the other file, under a
+ * version note; the other world's file is never written). `text` NULL takes
+ * the block out: a file left with nothing in it goes, and its list line with
+ * it (a Copy to new undone: neither the file nor its line stays).
+ */
+static enum EditorHost_Status
+cfg_base_save(
+    struct local_host* host,
+    const char* key,
+    const char* text,
+    size_t length)
+{
+    struct cfg_base base;
+    enum EditorHost_Status status;
+
+    if( !cfg_base_files(host->content_dir, key, &base) )
+        return EDITOR_HOST_REFUSED;
+    if( base.whole_copy && base.append )
+    {
+        struct EditorHost_Blob own = { NULL, 0 };
+        struct EditorHost_Blob other = { NULL, 0 };
+        char path[2200];
+        char from[2200];
+        char* joined;
+        size_t at;
+
+        if( !text )
+            return EDITOR_HOST_OK;
+        /* The world's list names its own file at the version's path and the
+         * other file too: the other's blocks join the world's file, whose
+         * line stays, and the other's line goes. */
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, base.write);
+        snprintf(from, sizeof(from), "%s/%s", host->content_dir, base.from);
+        status = read_whole_file(path, &own);
+        if( status == EDITOR_HOST_OK )
+            status = read_whole_file(from, &other);
+        if( status != EDITOR_HOST_OK )
+        {
+            Editor_HostBlobFree(&own);
+            Editor_HostBlobFree(&other);
+            return status == EDITOR_HOST_ABSENT ? EDITOR_HOST_IO_ERROR : status;
+        }
+        joined = ToriMem_Alloc(ToriMem_Editor(), own.size + other.size + 2);
+        assert(joined);
+        memcpy(joined, own.data, own.size);
+        at = own.size;
+        if( at > 0 && joined[at - 1] != '\n' )
+            joined[at++] = '\n';
+        memcpy(joined + at, other.data, other.size);
+        at += other.size;
+        status = write_file_atomic(host, path, joined, at);
+        ToriMem_Free(ToriMem_Editor(), joined);
+        Editor_HostBlobFree(&own);
+        Editor_HostBlobFree(&other);
+        if( status != EDITOR_HOST_OK )
+            return status;
+        list_drop_line(host, base.from);
+        TORIRS_LOG("editor: %s's blocks joined %s, %s's own file at that path (the list no longer names %s)\n",
+            base.from, base.write, Editor_RecordsWorld(), base.from);
+    }
+    else if( base.whole_copy )
+    {
+        char path[2200];
+
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, base.write);
+        if( access(path, F_OK) != 0 )
+        {
+            struct EditorHost_Blob whole = { NULL, 0 };
+            char from[2200];
+
+            if( !text )
+                return EDITOR_HOST_OK;
+            snprintf(from, sizeof(from), "%s/%s", host->content_dir, base.from);
+            status = read_whole_file(from, &whole);
+            if( status != EDITOR_HOST_OK )
+                return status == EDITOR_HOST_ABSENT ? EDITOR_HOST_IO_ERROR : status;
+            status = make_parents(host, base.write);
+            if( status == EDITOR_HOST_OK )
+                status = write_file_atomic(host, path, whole.data, whole.size);
+            Editor_HostBlobFree(&whole);
+            if( status != EDITOR_HOST_OK )
+                return status;
+            list_note_file(host, base.write, 1, base.from);
+            TORIRS_LOG("editor: %s is %s's own file for %s, which is in another world's place (its list line takes "
+                       "that file's; the other world's file and lists are unchanged)\n",
+                base.write, Editor_RecordsWorld(), base.from);
+        }
+    }
+    return cfg_splice(host, base.write, key, text, length);
+}
+
+/* ---- a world's own asset file and its pack line --------------------------- */
+
+/*
+ * An asset document (an interface, a clientscript) is saved where the world's
+ * pack line says its bytes are (Editor_DocTreeAssetPath). A file in another
+ * world's place is never written: the world gets its own file in its own
+ * place (Editor_WorldFileNew), made from that file, and in the same save its
+ * line in pack/<world>/<stem>.pack names it -- `file("<path under the kind
+ * folder>")`, the group keeping its id and name -- with the note
+ * `// version of <the file() it named before>` above (editor_worldfile.h).
+ * Removing that file gives the line its old file() back (the note's); a line
+ * with no note is the world's own group, and goes with its file. A group the
+ * world's pack has no line for gets one, after the highest id. Nothing else of
+ * the pack file changes, and no other world's pack is read or written.
+ */
+
+/* The line of group `name` in `text` (`<id> = <name> ...`): its start and end
+ * (newline excluded), the start of the note line above it ((size_t)-1: none),
+ * and the highest id of any line. 0 when no line names it. */
+static int
+pack_line_find(
+    const char* text,
+    size_t size,
+    const char* name,
+    size_t* out_start,
+    size_t* out_end,
+    size_t* out_note,
+    long* out_max_id)
+{
+    size_t const name_length = strlen(name);
+    size_t at = 0;
+    size_t previous = (size_t)-1;
+    int found = 0;
+
+    *out_max_id = -1;
+    *out_note = (size_t)-1;
+    while( at < size )
+    {
+        const char* newline = memchr(text + at, '\n', size - at);
+        size_t const end = newline ? (size_t)(newline - text) : size;
+        size_t content = end;
+        size_t i = at;
+
+        if( content > at && text[content - 1] == '\r' )
+            content--;
+        if( i < content && text[i] >= '0' && text[i] <= '9' )
+        {
+            long const id = strtol(text + i, NULL, 10);
+
+            while( i < content && text[i] >= '0' && text[i] <= '9' )
+                i++;
+            while( i < content && (text[i] == ' ' || text[i] == '\t') )
+                i++;
+            if( id > *out_max_id )
+                *out_max_id = id;
+            if( i < content && text[i] == '=' )
+            {
+                i++;
+                while( i < content && (text[i] == ' ' || text[i] == '\t') )
+                    i++;
+                if( !found && content - i >= name_length && memcmp(text + i, name, name_length) == 0
+                    && (i + name_length == content || text[i + name_length] == ' ' || text[i + name_length] == '\t') )
+                {
+                    char of[EDITOR_RECORDS_PATH_MAX];
+                    char hash[40];
+
+                    found = 1;
+                    *out_start = at;
+                    *out_end = content;
+                    if( previous != (size_t)-1
+                        && Editor_WorldFileNoteParse(text + previous, at - 1 - previous, of, sizeof(of), hash,
+                            sizeof(hash)) )
+                        *out_note = previous;
+                }
+            }
+        }
+        previous = at;
+        at = newline ? end + 1 : size;
+    }
+    return found;
+}
+
+/* The file() value of the line [start, end), else the group's name (a line
+ * with no file() is read at its name, cp_asset_file). */
+static void
+pack_line_file(
+    const char* line,
+    size_t length,
+    const char* name,
+    char* out,
+    size_t out_size)
+{
+    const char* at = NULL;
+    const char* close;
+
+    for( size_t i = 0; i + 6 <= length; i++ )
+        if( memcmp(line + i, "file(\"", 6) == 0 )
+            at = line + i + 6;
+    close = at ? memchr(at, '"', length - (size_t)(at - line)) : NULL;
+    if( close )
+        snprintf(out, out_size, "%.*s", (int)(close - at), at);
+    else
+        snprintf(out, out_size, "%s", name);
+}
+
+/* `line` (no newline) with its file() set to `file`: hashname()/hashcode()
+ * and everything before file() are kept. */
+static int
+pack_line_with_file(
+    const char* line,
+    size_t length,
+    const char* file,
+    char* out,
+    size_t out_size)
+{
+    size_t keep = length;
+    int written;
+
+    for( size_t i = 0; i + 7 <= length; i++ )
+        if( memcmp(line + i, " file(\"", 7) == 0 )
+        {
+            keep = i;
+            break;
+        }
+    while( keep > 0 && (line[keep - 1] == ' ' || line[keep - 1] == '\t') )
+        keep--;
+    written = snprintf(out, out_size, "%.*s file(\"%s\")", (int)keep, line, file);
+    return written > 0 && (size_t)written < out_size;
+}
+
+/* Replace [start, end) of `blob` with `with` (`with_length` bytes) and write
+ * the result to `path`. */
+static enum EditorHost_Status
+pack_write_spliced(
+    struct local_host* host,
+    const char* path,
+    const struct EditorHost_Blob* blob,
+    size_t start,
+    size_t end,
+    const char* with,
+    size_t with_length)
+{
+    size_t const total = blob->size - (end - start) + with_length;
+    char* out = ToriMem_Alloc(ToriMem_Editor(), total + 1);
+    enum EditorHost_Status status;
+
+    assert(out);
+    memcpy(out, blob->data, start);
+    memcpy(out + start, with, with_length);
+    memcpy(out + start + with_length, blob->data + end, blob->size - end);
+    status = write_file_atomic(host, path, out, total);
+    ToriMem_Free(ToriMem_Editor(), out);
+    return status;
+}
+
+/* Set `world`'s line of group `name` in pack/<world>/<stem>.pack to name
+ * `file`; `of` (or NULL) is the file() it named before, kept in the note. */
+static enum EditorHost_Status
+pack_line_set(
+    struct local_host* host,
+    const char* world,
+    const char* stem,
+    const char* name,
+    const char* file,
+    const char* of)
+{
+    char path[1600];
+    char line[1400];
+    char note[EDITOR_RECORDS_PATH_MAX + 64] = "";
+    char with[2900];
+    struct EditorHost_Blob blob;
+    size_t start = 0;
+    size_t end = 0;
+    size_t note_at;
+    long max_id;
+    int length;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", host->content_dir, world, stem);
+    status = read_whole_file(path, &blob);
+    if( status != EDITOR_HOST_OK )
+    {
+        TORIRS_ERR("editor: %s does not read: %s's line for %s is not written\n", path, world, name);
+        return EDITOR_HOST_REFUSED;
+    }
+    if( of && of[0] )
+        (void)Editor_WorldFileNote(of, NULL, note, sizeof(note));
+    if( !pack_line_find(blob.data, blob.size, name, &start, &end, &note_at, &max_id) )
+    {
+        /* A group the world adds: after the highest id, at the end. */
+        int const nl = blob.size > 0 && blob.data[blob.size - 1] != '\n';
+
+        length = snprintf(with, sizeof(with), "%s%ld = %s file(\"%s\")\n", nl ? "\n" : "", max_id + 1, name, file);
+        assert(length > 0 && (size_t)length < sizeof(with));
+        status = pack_write_spliced(host, path, &blob, blob.size, blob.size, with, (size_t)length);
+    }
+    else
+    {
+        if( !pack_line_with_file(blob.data + start, end - start, file, line, sizeof(line)) )
+            status = EDITOR_HOST_REFUSED;
+        else
+        {
+            /* A note already above stays: it names the file the world's line
+             * named first. */
+            if( end - start == strlen(line) && memcmp(blob.data + start, line, end - start) == 0 )
+            {
+                /* The line names it already. */
+                Editor_HostBlobFree(&blob);
+                return EDITOR_HOST_OK;
+            }
+            if( note_at != (size_t)-1 || !note[0] )
+                length = snprintf(with, sizeof(with), "%s", line);
+            else
+                length = snprintf(with, sizeof(with), "%s\n%s", note, line);
+            assert(length > 0 && (size_t)length < sizeof(with));
+            status = pack_write_spliced(host, path, &blob, start, end, with, (size_t)length);
+        }
+    }
+    if( status == EDITOR_HOST_OK )
+        TORIRS_LOG("editor: pack/%s/%s.pack: %s is file(\"%s\")%s%s\n", world, stem, name, file,
+            note[0] ? ", made from " : "", note[0] ? of : "");
+    Editor_HostBlobFree(&blob);
+    return status;
+}
+
+/* The world's file `file` of group `name` is gone: its line takes back the
+ * file() its note names, or, with no note, goes (a group the world added). */
+static void
+pack_line_drop(
+    struct local_host* host,
+    const char* world,
+    const char* stem,
+    const char* name,
+    const char* file)
+{
+    char path[1600];
+    char stated[EDITOR_RECORDS_PATH_MAX];
+    char of[EDITOR_RECORDS_PATH_MAX];
+    char hash[40];
+    char line[1400];
+    struct EditorHost_Blob blob;
+    size_t start = 0;
+    size_t end = 0;
+    size_t note_at;
+    long max_id;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", host->content_dir, world, stem);
+    if( read_whole_file(path, &blob) != EDITOR_HOST_OK )
+        return;
+    if( pack_line_find(blob.data, blob.size, name, &start, &end, &note_at, &max_id) )
+    {
+        pack_line_file(blob.data + start, end - start, name, stated, sizeof(stated));
+        if( strcmp(stated, file) != 0 )
+            ; /* the line names another file: not this removal's */
+        else if( note_at != (size_t)-1
+                 && Editor_WorldFileNoteParse(blob.data + note_at, start - 1 - note_at, of, sizeof(of), hash,
+                     sizeof(hash))
+                 && pack_line_with_file(blob.data + start, end - start, of, line, sizeof(line)) )
+        {
+            if( pack_write_spliced(host, path, &blob, note_at, end, line, strlen(line)) == EDITOR_HOST_OK )
+                TORIRS_LOG("editor: pack/%s/%s.pack: %s is file(\"%s\") again\n", world, stem, name, of);
+        }
+        else
+        {
+            size_t const cut_end = end < blob.size ? end + 1 : end;
+
+            if( pack_write_spliced(host, path, &blob, note_at != (size_t)-1 ? note_at : start, cut_end, "", 0)
+                == EDITOR_HOST_OK )
+                TORIRS_LOG("editor: pack/%s/%s.pack: %s's line goes with its file\n", world, stem, name);
+        }
+    }
+    Editor_HostBlobFree(&blob);
+}
+
+/* An asset document's kind folder and extension ("interfaces", "if"), its
+ * group's name, or 0 for a document that is no asset. */
+static int
+asset_doc(
+    enum Editor_DocKind kind,
+    const char* key,
+    const char** out_dir,
+    const char** out_ext,
+    const char** out_name)
+{
+    if( kind == EDITOR_DOC_IFACE )
+    {
+        *out_dir = "interfaces";
+        *out_ext = "if";
+        *out_name = key + 3;
+        return 1;
+    }
+    if( kind == EDITOR_DOC_TEXT && strncmp(key, "cs2:", 4) == 0 )
+    {
+        *out_dir = RSCACHE_TREE_CLIENTSCRIPTS;
+        *out_ext = "cs2";
+        *out_name = key + 4;
+        return 1;
+    }
+    return 0;
+}
+
+/* `rel` (`<dir>/<file>.<ext>`) as its pack line's file() value, `<file>`. */
+static int
+asset_file_value(
+    const char* rel,
+    const char* dir,
+    const char* ext,
+    char* out,
+    size_t out_size)
+{
+    size_t const dir_length = strlen(dir);
+    size_t const ext_length = strlen(ext);
+    size_t const length = strlen(rel);
+    int written;
+
+    if( strncmp(rel, dir, dir_length) != 0 || rel[dir_length] != '/' || length < dir_length + ext_length + 3
+        || rel[length - ext_length - 1] != '.' || strcmp(rel + length - ext_length, ext) != 0 )
+        return 0;
+    written = snprintf(out, out_size, "%.*s", (int)(length - ext_length - 1 - dir_length - 1), rel + dir_length + 1);
+    return written > 0 && (size_t)written < out_size;
+}
+
+/* Copy the file `from` to `to` (both under the content root), when `from`
+ * exists. */
+static enum EditorHost_Status
+asset_copy(
+    struct local_host* host,
+    const char* from,
+    const char* to)
+{
+    char path[2200];
+    struct EditorHost_Blob blob;
+    enum EditorHost_Status status;
+
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, from);
+    status = read_whole_file(path, &blob);
+    if( status == EDITOR_HOST_ABSENT )
+        return EDITOR_HOST_OK;
+    if( status != EDITOR_HOST_OK )
+        return status;
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, to);
+    status = write_file_atomic(host, path, blob.data, blob.size);
+    Editor_HostBlobFree(&blob);
+    return status;
+}
+
+/*
+ * Before an asset document's save: on a world, the file the save writes is
+ * the world's own (in `rel`, rewritten when the world gets a new file), and
+ * the world's pack line names it. OK with nothing to do off a world or for a
+ * document that is no asset.
+ */
+static enum EditorHost_Status
+asset_to_world(
+    struct local_host* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    char* rel,
+    size_t rel_size)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+    const char* stem;
+    char of[EDITOR_RECORDS_PATH_MAX];
+    char file[EDITOR_RECORDS_PATH_MAX];
+    char made[1024];
+    struct Editor_WorldFileWorlds worlds;
+    enum EditorHost_Status status;
+
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name) )
+        return EDITOR_HOST_OK;
+    stem = Editor_DocTreeAssetPack(dir);
+    assert(stem);
+    if( !asset_file_value(rel, dir, ext, of, sizeof(of)) )
+        return EDITOR_HOST_REFUSED;
+    (void)Editor_WorldFileWorldsRead(host->content_dir, &worlds);
+    if( Editor_WorldFileInPlace(rel, world, &worlds) )
+    {
+        /* The world's own file: edited in place; its line names it already,
+         * unless the group is new (no line yet). */
+        return pack_line_set(host, world, stem, name, of, NULL);
+    }
+    made[0] = '\0';
+    for( int attempt = 0; attempt < 100; attempt++ )
+    {
+        char path[2200];
+
+        if( !Editor_WorldFileNew(world, rel, &worlds, attempt, made, sizeof(made)) )
+            return EDITOR_HOST_REFUSED;
+        snprintf(path, sizeof(path), "%s/%s", host->content_dir, made);
+        if( access(path, F_OK) != 0 )
+            break;
+        made[0] = '\0';
+    }
+    if( !made[0] || !asset_file_value(made, dir, ext, file, sizeof(file)) )
+        return EDITOR_HOST_REFUSED;
+    status = make_parents(host, made);
+    if( status != EDITOR_HOST_OK )
+        return status;
+    /* The world's file is made from the one its line named (an interface's
+     * .compack beside it too), then the save writes it. */
+    status = asset_copy(host, rel, made);
+    if( status == EDITOR_HOST_OK && kind == EDITOR_DOC_IFACE )
+    {
+        char from[1100];
+        char to[1100];
+
+        snprintf(from, sizeof(from), "%.*s.compack", (int)(strlen(rel) - 3), rel);
+        snprintf(to, sizeof(to), "%.*s.compack", (int)(strlen(made) - 3), made);
+        status = asset_copy(host, from, to);
+    }
+    if( status == EDITOR_HOST_OK )
+        status = pack_line_set(host, world, stem, name, file, of);
+    if( status == EDITOR_HOST_OK )
+    {
+        TORIRS_LOG("editor: %s is %s's own now: %s (made from %s)\n", name, world, made, rel);
+        snprintf(rel, rel_size, "%s", made);
+    }
+    return status;
+}
+
+/* 1 when `rel`, an asset document's file, is another world's on a world:
+ * a delete there removes no file, only the world's line. */
+static int
+asset_elsewhere(
+    const struct local_host* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* rel)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+    struct Editor_WorldFileWorlds worlds;
+
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name) )
+        return 0;
+    (void)Editor_WorldFileWorldsRead(host->content_dir, &worlds);
+    return !Editor_WorldFileInPlace(rel, world, &worlds);
+}
+
+/* After an asset document's delete (its file removed when it was the
+ * world's own): the world's line follows. */
+static void
+asset_removed(
+    struct local_host* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* rel)
+{
+    const char* world = Editor_AllocActiveWorld();
+    const char* dir;
+    const char* ext;
+    const char* name;
+    char file[EDITOR_RECORDS_PATH_MAX];
+
+    if( !world || !world[0] || !asset_doc(kind, key, &dir, &ext, &name)
+        || !asset_file_value(rel, dir, ext, file, sizeof(file)) )
+        return;
+    if( kind == EDITOR_DOC_IFACE && !asset_elsewhere(host, kind, key, rel) )
+    {
+        char compack[2300];
+
+        snprintf(compack, sizeof(compack), "%s/%.*s.compack", host->content_dir, (int)(strlen(rel) - 3), rel);
+        (void)host_remove(host, compack);
+    }
+    pack_line_drop(host, world, Editor_DocTreeAssetPack(dir), name, file);
+}
+
 static enum EditorHost_Status
 local_doc_save(
     void* user_data,
@@ -1949,6 +3366,7 @@ local_doc_save(
     assert(key);
     assert(text || length == 0);
 
+    g_host_saved_count = 0;
     if( host->lock_path[0] == '\0' )
     {
         TORIRS_ERR("editor: refusing to save without the session lock\n");
@@ -1956,19 +3374,37 @@ local_doc_save(
     }
     if( !Editor_HostDocPath(host->content_dir, kind, key, part, relative, sizeof(relative)) )
         return EDITOR_HOST_REFUSED;
-    /* A world record authored in a world file is saved back into it. */
-    if( kind == EDITOR_DOC_CFG && Editor_AllocActiveWorld() && !Editor_CfgKeyOverlay(key) )
-    {
-        int in_world;
-
-        world_cfg_resolve(host, key, relative, sizeof(relative), &in_world);
-    }
+    /* A record document is its one block: empty, the record is gone. */
+    if( kind == EDITOR_DOC_CFG )
+        return cfg_base_save(host, key, length > 0 ? text : NULL, length);
     snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
 
-    /* A delete makes no directories (a CFG save without text rewrites its
-     * file without the block). */
-    if( kind != EDITOR_DOC_CFG && !text )
-        return host_remove(host, path);
+    /* A delete makes no directories. A script or spawn file made or removed
+     * here joins or leaves the open revconfig's list in the same save. */
+    if( !text )
+    {
+        int const existed = access(path, F_OK) == 0;
+
+        if( asset_elsewhere(host, kind, key, relative) )
+        {
+            /* Another world's file is never removed: the world drops its
+             * line of the group. */
+            asset_removed(host, kind, key, relative);
+            return EDITOR_HOST_OK;
+        }
+        status = host_remove(host, path);
+        if( status == EDITOR_HOST_OK && existed )
+        {
+            list_note_file(host, relative, 0, NULL);
+            asset_removed(host, kind, key, relative);
+        }
+        return status;
+    }
+    /* An asset on a world: the world's own file, its pack line naming it. */
+    status = asset_to_world(host, kind, key, relative, sizeof(relative));
+    if( status != EDITOR_HOST_OK )
+        return status;
+    snprintf(path, sizeof(path), "%s/%s", host->content_dir, relative);
     status = make_parents(host, relative);
     if( status != EDITOR_HOST_OK )
         return status;
@@ -1977,65 +3413,19 @@ local_doc_save(
         return local_iface_save(host, path, text, length);
     if( kind == EDITOR_DOC_SQUARE && part == 1 )
         return jl2_save_named(host, relative, path, text, length);
-    if( kind != EDITOR_DOC_CFG )
-        return write_file_atomic(host, path, text, length);
-
-    /* A record save rewrites one block of its file (all.<type>, or the
-     * world's own <name>.<type>) and no other byte. */
     {
-        struct EditorHost_Blob file = { NULL, 0 };
-        size_t start = 0;
-        size_t end = 0;
-        size_t total;
-        size_t at = 0;
-        char* merged;
-        int found;
+        int const existed = access(path, F_OK) == 0;
 
-        status = read_whole_file(path, &file);
-        if( status == EDITOR_HOST_IO_ERROR )
-            return status;
-        found = file.data && cfg_block_extent(file.data, file.size, key, &start, &end);
-        if( !found )
-        {
-            start = file.size;
-            end = file.size;
-        }
-
-        total = file.size - (end - start) + (text ? length : 0) + 2;
-        merged = ToriMem_Alloc(ToriMem_Editor(), total);
-        if( start > 0 )
-            memcpy(merged, file.data, start);
-        at = start;
-        if( !found && text && length > 0 && file.size > 0 )
-        {
-            /* A new record goes at the end, after a blank separator line. */
-            if( file.data[file.size - 1] != '\n' )
-                merged[at++] = '\n';
-            if( file.size < 2 || file.data[file.size - 2] != '\n'
-                || file.data[file.size - 1] != '\n' )
-                merged[at++] = '\n';
-        }
-        if( text && length > 0 )
-        {
-            memcpy(merged + at, text, length);
-            at += length;
-        }
-        if( file.size > end )
-        {
-            memcpy(merged + at, file.data + end, file.size - end);
-            at += file.size - end;
-        }
-        status = write_file_atomic(host, path, merged, at);
-        ToriMem_Free(ToriMem_Editor(), merged);
-        Editor_HostBlobFree(&file);
+        status = write_file_atomic(host, path, text, length);
+        if( status == EDITOR_HOST_OK && !existed )
+            list_note_file(host, relative, 1, NULL);
         return status;
     }
 }
 
 static const struct EditorHost_VTable local_vtable = {
     local_square_list, local_square_load, local_square_save, local_spawn_save,
-    local_bake,        local_session,     local_free,        local_doc_load,
-    local_doc_save,
+    local_session,     local_free,        local_doc_load,    local_doc_save,
 };
 
 int
@@ -2057,6 +3447,12 @@ Editor_HostOpenLocal(
 
     host->vtable = &local_vtable;
     host->user_data = local;
+    /* The tree's revision, for Editor_HostServerRoot asked without a tree. */
+    {
+        char rev[EDITOR_HOST_SERVER_ROOT_MAX];
+        (void)Editor_HostTreeRevision(content_dir, rev, sizeof(rev));
+        snprintf(g_local_tree_rev, sizeof(g_local_tree_rev), "%s", rev);
+    }
     /* The scripted spawns' walk starts now, so the first square open (the
      * world's, seconds from now) finds its snapshot landed or nearly so. */
     scripted_spawns_start(local);
@@ -2069,22 +3465,6 @@ Editor_HostLocalLockHolder(const struct EditorHost* host)
     assert(host);
     assert(host->vtable == &local_vtable);
     return ((const struct local_host*)host->user_data)->lock_holder;
-}
-
-void
-Editor_HostLocalSetWriteGuard(
-    struct EditorHost* host,
-    Editor_HostWriteGuardFn guard,
-    void* ctx)
-{
-    struct local_host* local;
-
-    assert(host);
-    assert(host->vtable == &local_vtable);
-    assert(guard);
-    local = host->user_data;
-    local->write_guard = guard;
-    local->write_guard_ctx = ctx;
 }
 
 enum EditorHost_Status
@@ -2116,9 +3496,176 @@ Editor_HostLocalWriteFile(
     return write_file_atomic(local, path, data, length);
 }
 
+void
+Editor_HostLocalOnTouch(
+    struct EditorHost* host,
+    Editor_HostLocalTouchFn fn,
+    void* user)
+{
+    struct local_host* local;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    local = host->user_data;
+    local->touch_fn = fn;
+    local->touch_user = user;
+}
+
+void
+Editor_HostLocalListNote(
+    struct EditorHost* host,
+    const char* relative,
+    int present)
+{
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(relative);
+    list_note_file(host->user_data, relative, present, NULL);
+}
+
+void
+Editor_HostLocalVersionOf(
+    struct EditorHost* host,
+    const char* relative,
+    const char* of)
+{
+    struct local_host* local;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(relative);
+    assert(relative[0]);
+    assert(of);
+    assert(of[0]);
+    local = host->user_data;
+    for( int i = 0; i < local->version_count; i++ )
+        if( strcmp(local->versions[i].rel, relative) == 0 )
+        {
+            snprintf(local->versions[i].of, sizeof(local->versions[i].of), "%s", of);
+            return;
+        }
+    /* A plan that never reached its save leaves room for the next. */
+    if( local->version_count == (int)(sizeof(local->versions) / sizeof(local->versions[0])) )
+    {
+        memmove(&local->versions[0], &local->versions[1], sizeof(local->versions) - sizeof(local->versions[0]));
+        local->version_count--;
+    }
+    snprintf(local->versions[local->version_count].rel, sizeof(local->versions[0].rel), "%s", relative);
+    snprintf(local->versions[local->version_count].of, sizeof(local->versions[0].of), "%s", of);
+    local->version_count++;
+}
+
 /* ---- open in the user's editor ---------------------------------------------- */
 
+/** The user's own template (Triggers > External editor; editor_prefs.ini),
+ *  "" for the built-in default. TORIRS_EDITOR_OPEN_CMD wins over it. */
+static char g_open_template[512];
+
+/* Launches held for an agent session (editor_host.h, Editor_HostLocalHoldLaunches). */
+static int g_launch_hold;
+static int g_launch_armed;
+
+void
+Editor_HostLocalHoldLaunches(void)
+{
+    g_launch_hold = 1;
+}
+
+void
+Editor_HostLocalArmLaunches(void)
+{
+    g_launch_armed = 1;
+}
+
 #if defined(__EMSCRIPTEN__)
+#include <emscripten.h>
+EM_JS(int, local_page_focused, (void), { return (typeof document !== 'undefined' && document.hasFocus()) ? 1 : 0; });
+#endif
+
+int
+Editor_HostLocalWindowFocused(void)
+{
+#if defined(_WIN32)
+    /* The foreground window is one of this process's (the editor's own, or
+     * a popped-out panel): the owner is back from their text editor. */
+    HWND const foreground = GetForegroundWindow();
+    DWORD pid = 0;
+    if( !foreground )
+        return 0;
+    (void)GetWindowThreadProcessId(foreground, &pid);
+    return pid == GetCurrentProcessId() ? 1 : 0;
+#elif defined(__EMSCRIPTEN__)
+    return local_page_focused();
+#else
+    /* SDL's focus is the platform layer's; Linux's watcher (inotify) needs no
+     * nudge. Unknown: no revalidation on focus. */
+    return -1;
+#endif
+}
+
+int
+Editor_HostLocalLaunchHeld(char kind)
+{
+    const char* no_editor = getenv("TORIRS_MAPED_NO_EXTERNAL_EDITOR");
+    const char* own = NULL;
+
+    assert(kind == 'e' || kind == 'r' || kind == 'd');
+    if( !g_launch_hold && !(no_editor && no_editor[0] == '1') )
+        return 0;
+    if( kind == 'e' )
+        return !g_launch_armed;
+    own = getenv(kind == 'r' ? "TORIRS_EDITOR_REVEAL_CMD" : "TORIRS_EDITOR_DIFF_CMD");
+    return !(own && own[0]);
+}
+
+#if !defined(__EMSCRIPTEN__)
+/* A held launch: what it would have run, in the client's log. */
+static void
+local_say_held(
+    char kind,
+    const char* command)
+{
+    TORIRS_ERR("editor: not started (an agent session: %s): %s\n",
+        kind == 'e' ? "arm a command with the agent's external_editor verb"
+                    : kind == 'r' ? "set TORIRS_EDITOR_REVEAL_CMD to start a file manager"
+                                  : "set TORIRS_EDITOR_DIFF_CMD to start a diff tool",
+        command);
+}
+#endif
+
+void
+Editor_HostLocalSetOpenTemplate(const char* tmpl)
+{
+    snprintf(g_open_template, sizeof(g_open_template), "%s", tmpl ? tmpl : "");
+}
+
+char
+Editor_HostLocalOpenTemplateSource(
+    char* out,
+    size_t out_size)
+{
+    const char* env = getenv("TORIRS_EDITOR_OPEN_CMD");
+    char source = 'd';
+    const char* tmpl = "";
+
+    if( env && env[0] )
+    {
+        source = 'e';
+        tmpl = env;
+    }
+    else if( g_open_template[0] )
+    {
+        source = 'p';
+        tmpl = g_open_template;
+    }
+    if( out && out_size > 0 )
+        snprintf(out, out_size, "%s", tmpl);
+    return source;
+}
+
+#if defined(__EMSCRIPTEN__)
+
+#include <emscripten.h>
 
 enum EditorHost_Status
 Editor_HostLocalOpenInEditor(
@@ -2146,11 +3693,43 @@ Editor_HostLocalOpenFolderInEditor(
     return Editor_HostLocalOpenInEditor(path, line, out_cmdline, out_size);
 }
 
+/* The page's Script panel (web/index.html window.torirsScriptOpenAt): 1 when
+ * the page has one, which it has on an editor boot that reached the daemon. */
+EM_JS(int, editor_web_script_open_at, (const char* path, int line, int col), {
+    if( typeof window === 'undefined' || typeof window.torirsScriptOpenAt !== 'function' )
+        return 0;
+    return window.torirsScriptOpenAt(UTF8ToString(path), line, col) ? 1 : 0;
+});
+
+/* A browser tab starts no program: an editor link opens the file in the
+ * page's Script panel instead, on the editor server's own document (design
+ * "Editing rs2 in the browser": every editor link opens there, at the line).
+ * `path` is content-relative here ("scripts/..."): the panel names the
+ * document by it. */
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
+    (void)folder;
+    assert(path);
+    if( out_cmdline && out_size > 0 )
+        snprintf(out_cmdline, out_size, "script panel: %s:%d:%d", path, line, col);
+    if( dry_run )
+        return EDITOR_HOST_OK;
+    return editor_web_script_open_at(path, line, col) ? EDITOR_HOST_OK : EDITOR_HOST_UNSUPPORTED;
+}
+
 const char*
 Editor_HostLocalEditorWho(int folder)
 {
     (void)folder;
-    return "no program: a browser tab starts none";
+    return "the page's Script panel: a browser tab starts no program";
 }
 
 int
@@ -2196,6 +3775,9 @@ local_open_template(
     *out_from_env = tmpl && tmpl[0];
     if( *out_from_env )
         return tmpl;
+    /* The user's chosen editor counts as found: it is theirs to start. */
+    if( g_open_template[0] )
+        return *out_from_env = 1, g_open_template;
     return folder ? Editor_OpenFolderCommandDefault(local_have_code(), 'w')
                   : Editor_OpenCommandDefaultWindows(local_have_code());
 }
@@ -2206,6 +3788,8 @@ Editor_HostLocalEditorWho(int folder)
     int from_env;
 
     (void)local_open_template(folder, &from_env);
+    if( Editor_HostLocalOpenTemplateSource(NULL, 0) == 'p' )
+        return "your external editor command";
     if( folder && !from_env && !local_have_code() )
         return "Explorer";
     return Editor_OpenCommandWho(from_env, local_have_code(), 'w');
@@ -2228,6 +3812,19 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size)
 {
+    return Editor_HostLocalOpenAt(folder, path, line, 1, 0, out_cmdline, out_size);
+}
+
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
     int from_env;
     const char* tmpl;
     char command[2048];
@@ -2239,10 +3836,14 @@ Editor_HostLocalOpenFolderInEditor(
     if( out_cmdline && out_size > 0 )
         out_cmdline[0] = '\0';
     tmpl = local_open_template(folder != NULL, &from_env);
-    if( Editor_OpenCommandLineIn(tmpl, folder, path, line, command, sizeof(command)) == 0 )
+    if( Editor_OpenCommandLineAt(tmpl, folder, path, line, col, command, sizeof(command)) == 0 )
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( dry_run )
+        return EDITOR_HOST_OK;
+    if( Editor_HostLocalLaunchHeld('e') )
+        return local_say_held('e', command), EDITOR_HOST_OK;
     /* Through cmd.exe, as the user's own command line (start, a .cmd), with
      * no console and not waited on: the editor is never this process's. */
     snprintf(cmd_line, sizeof(cmd_line), "cmd.exe /d /c %s", command);
@@ -2331,6 +3932,8 @@ Editor_HostLocalRevealInFileManager(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( Editor_HostLocalLaunchHeld('r') )
+        return local_say_held('r', command), EDITOR_HOST_OK;
     /* Started as Open in editor starts its command: cmd.exe, no console, not
      * waited on. explorer.exe hands the request to the running shell and
      * exits 1 even when the window opened; nobody here reads that code, so
@@ -2412,6 +4015,9 @@ local_open_template(
     *out_from_env = tmpl && tmpl[0];
     if( *out_from_env )
         return tmpl;
+    /* The user's chosen editor counts as found: it is theirs to start. */
+    if( g_open_template[0] )
+        return *out_from_env = 1, g_open_template;
     return folder ? Editor_OpenFolderCommandDefault(on_path("code"), LOCAL_OPEN_OS)
                   : Editor_OpenCommandDefault(on_path("code"), LOCAL_OPEN_OS == 'm');
 }
@@ -2422,6 +4028,8 @@ Editor_HostLocalEditorWho(int folder)
     int from_env;
 
     (void)local_open_template(folder, &from_env);
+    if( Editor_HostLocalOpenTemplateSource(NULL, 0) == 'p' )
+        return "your external editor command";
     if( folder && !from_env && !on_path("code") )
         return LOCAL_OPEN_OS == 'm' ? "Finder" : "the file manager";
     return Editor_OpenCommandWho(from_env, on_path("code"), LOCAL_OPEN_OS);
@@ -2446,6 +4054,69 @@ Editor_HostLocalOpenInEditor(
     return Editor_HostLocalOpenFolderInEditor(NULL, path, line, out_cmdline, out_size);
 }
 
+/* Under WSL, `path` as a Windows program reads it: resolved through
+ * symlinks, then `wslpath -w`. 0 (out untouched) when either step fails: the
+ * Linux path is then handed on as it is, and the program says it cannot
+ * find it. */
+static int
+local_wsl_windows_path(
+    const char* path,
+    char* out,
+    size_t out_size)
+{
+#if defined(__ANDROID__) || defined(__APPLE__)
+    (void)path;
+    (void)out;
+    (void)out_size;
+    return 0;
+#else
+    char real[4096];
+    char command[4400];
+    char quoted[4300];
+    char got[2048];
+    FILE* pipe;
+    size_t n;
+
+    if( !realpath(path, real) )
+        snprintf(real, sizeof(real), "%s", path);
+    {
+        size_t const quoted_length = Editor_OpenCommandQuote(real, strlen(real), quoted, 0, sizeof(quoted));
+        if( quoted_length == 0 )
+            return 0;
+        quoted[quoted_length] = '\0';
+    }
+    snprintf(command, sizeof(command), "wslpath -w %s 2>/dev/null", quoted);
+    pipe = popen(command, "r");
+    if( !pipe )
+        return 0;
+    n = fread(got, 1, sizeof(got) - 1, pipe);
+    pclose(pipe);
+    got[n] = '\0';
+    while( n > 0 && (got[n - 1] == '\n' || got[n - 1] == '\r') )
+        got[--n] = '\0';
+    if( n == 0 || n >= out_size )
+        return 0;
+    memcpy(out, got, n + 1);
+    return 1;
+#endif
+}
+
+/** 1 when this process runs under WSL (editor_open_cmd.h's rule). */
+static int
+local_is_wsl(void)
+{
+    char osrelease[256] = "";
+    FILE* file = fopen("/proc/sys/kernel/osrelease", "rb");
+
+    if( file )
+    {
+        size_t const n = fread(osrelease, 1, sizeof(osrelease) - 1, file);
+        osrelease[n] = '\0';
+        fclose(file);
+    }
+    return Editor_OpenCommandIsWsl(getenv("WSL_DISTRO_NAME"), getenv("WSL_INTEROP"), osrelease);
+}
+
 enum EditorHost_Status
 Editor_HostLocalOpenFolderInEditor(
     const char* folder,
@@ -2454,10 +4125,25 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size)
 {
+    return Editor_HostLocalOpenAt(folder, path, line, 1, 0, out_cmdline, out_size);
+}
+
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size)
+{
     int from_env;
     const char* tmpl;
     char command[2048];
     char shell_line[2100];
+    char win_path[2048];
+    char win_folder[2048];
     char* argv[4];
     pid_t pid;
     int status = 0;
@@ -2466,10 +4152,21 @@ Editor_HostLocalOpenFolderInEditor(
     if( out_cmdline && out_size > 0 )
         out_cmdline[0] = '\0';
     tmpl = local_open_template(folder != NULL, &from_env);
-    if( Editor_OpenCommandLineIn(tmpl, folder, path, line, command, sizeof(command)) == 0 )
+    if( Editor_OpenCommandIsWindowsProgram(tmpl) && local_is_wsl() )
+    {
+        if( local_wsl_windows_path(path, win_path, sizeof(win_path)) )
+            path = win_path;
+        if( folder && local_wsl_windows_path(folder, win_folder, sizeof(win_folder)) )
+            folder = win_folder;
+    }
+    if( Editor_OpenCommandLineAt(tmpl, folder, path, line, col, command, sizeof(command)) == 0 )
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( dry_run )
+        return EDITOR_HOST_OK;
+    if( Editor_HostLocalLaunchHeld('e') )
+        return local_say_held('e', command), EDITOR_HOST_OK;
     /* Backgrounded inside the shell, which exits at once: waiting on it is
      * waiting on nothing, and the editor is never this process's child. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);
@@ -2551,6 +4248,8 @@ Editor_HostLocalRevealInFileManager(
         return EDITOR_HOST_REFUSED;
     if( out_cmdline && out_size > 0 )
         snprintf(out_cmdline, out_size, "%s", command);
+    if( Editor_HostLocalLaunchHeld('r') )
+        return local_say_held('r', command), EDITOR_HOST_OK;
     /* Backgrounded inside the shell, as Open in editor's command is: the
      * shell exits at once and the file manager is never this process's. */
     snprintf(shell_line, sizeof(shell_line), "( %s ) >/dev/null 2>&1 &", command);
@@ -2569,3 +4268,22 @@ Editor_HostLocalRevealInFileManager(
 }
 
 #endif
+
+void
+Editor_HostLocalSetLockPath(
+    struct EditorHost* host,
+    const char* path,
+    const char* label)
+{
+    struct local_host* local;
+
+    assert(host);
+    assert(host->vtable == &local_vtable);
+    assert(path);
+    assert(label);
+    local = host->user_data;
+    /* Only before the lock is taken: a held lock stays where it was made. */
+    assert(local->lock_path[0] == '\0');
+    snprintf(local->lock_file, sizeof(local->lock_file), "%s", path);
+    snprintf(local->lock_label, sizeof(local->lock_label), "%s", label);
+}

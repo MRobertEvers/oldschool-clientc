@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	16516	dogq_puppy_two	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; dbrow quest_ruffsituation
+npc	16532	dogq_puppy_two_cutscene	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; same family
+npc	16519	dogq_puppy_two_noop	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; used by puppy multi
+npc	16505	dogq_stray_dog_follower	quests/quest_ruffsituation	ruffsituation.npc	medium	stem dogq
+npc	16717	alliance_druid_2	areas/area_guthixian_archive	guthixian_archive.npc	medium	family alliance_druid; script folder
+npc	16486	dogq_talia	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; dbrow quest_ruffsituation
+npc	16537	dogq_talia_cutscene	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; same family
+npc	16493	dogq_varrock_guard	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; used by multi npcs
+npc	16539	dogq_varrock_guard_cutscene	quests/quest_ruffsituation	ruffsituation.npc	high	stem dogq; cutscene variant
+npc	3187	dorgesh_dark_wizard	areas/dorgeshkaan	dorgeshkaan.npc	medium	stem dorgesh; placed 42_81
+npc	2341	dorgesh_dark_wizard_there	areas/dorgeshkaan	dorgeshkaan.npc	medium	stem dorgesh; used by dark_wizard
+npc	3188	dorgesh_khazard_bodyguard	areas/dorgeshkaan	dorgeshkaan.npc	medium	stem dorgesh; placed 42_81
+npc	2342	dorgesh_khazard_bodyguard_there	areas/dorgeshkaan	dorgeshkaan.npc	medium	stem dorgesh; used by bodyguard
+npc	13874	doti_cleaner	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti; Death on the Isle
+npc	13875	doti_cleaner_vis	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti; used by cleaner
+npc	13825	doti_constantinius	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti; multi variants
+npc	13826	doti_constantinius_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13837	doti_costumer_vis	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13827	doti_cozyac	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13828	doti_cozyac_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13833	doti_headbutler_core	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13835	doti_hutza	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13872	doti_livius_dead	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13873	doti_livius_dead_named	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13818	doti_patzi_core	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+loc	58847	hemp_seed	skill_farming	farming.loc	high	hops patches; script folder skill_farming
+npc	13819	doti_patzi_core_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13831	doti_pavo	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13832	doti_pavo_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13834	doti_stradius	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13829	doti_xocotla	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	13830	doti_xocotla_pickpocket	quests/quest_deathontheisle	deathontheisle.npc	high	stem doti
+npc	12620	dov_aeonisig	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov; Defender of Varrock cast
+npc	12624	dov_ellamaria	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov
+npc	12628	dov_treznor	quests/quest_defenderofvarrock	defenderofvarrock.npc	high	stem dov
+npc	16205	drakan_blood_wave	areas/area_castle_drakan	castle_drakan.npc	medium	stem drakan; Castle Drakan creatures
+npc	8123	dream_aivas	quests/quest_dreammentor	dreammentor.npc	high	stem dream; Dream Mentor cast
+npc	8121	dream_camorra	quests/quest_dreammentor	dreammentor.npc	high	stem dream
+npc	3468	dream_cyrisus	quests/quest_dreammentor	dreammentor.npc	high	stem dream; script dreammentor
+npc	8124	dream_robert	quests/quest_dreammentor	dreammentor.npc	high	stem dream
+npc	8122	dream_tristan	quests/quest_dreammentor	dreammentor.npc	high	stem dream
+npc	8169	ds2_cutscene_brundt	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2; Dragon Slayer II
+npc	8174	ds2_cutscene_oneiromancer	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8173	ds2_cutscene_sir_tiffy_cashien	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8170	ds2_cutscene_wom	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8143	ds2_dragon_head_unlit	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2; family_home dragonslayer2
+npc	11163	tob_stranger_maiden	minigames/minigame_tob	tob.npc	high	stem tob; script folder minigame_tob
+npc	12140	ds2_dragon_shadow	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8145	ds2_fleet_brundt	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8151	ds2_fleet_koschei	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8152	ds2_fleet_koschei_2	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8147	ds2_fleet_peer	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8148	ds2_fleet_swensen	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8146	ds2_fleet_thorvald	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8043	ds2_meeting_aeonisig_raispher	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8048	ds2_meeting_brundt	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2; lostcity viking only name
+npc	9011	ds2_meeting_king_thoros	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8049	ds2_meeting_oneiromancer	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8045	ds2_meeting_sir_tiffy_cashien	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	8052	ds2_meeting_wom	quests/quest_dragonslayer2	dragonslayer2.npc	high	stem ds2
+npc	12292	dt2_asgarnia_smith_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2; Desert Treasure II
+npc	12352	dt2_assassin_anon	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12350	dt2_assassin_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12351	dt2_assassin_cutscene_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12348	dt2_assassin_ghorrock_instance	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12294	dt2_banikan_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12295	dt2_banikan_cutscene_hidden	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12230	dt2_camdozaal_archaeologist_1_vis	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12260	dt2_kasonde_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12261	dt2_kasonde_cutscene_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12258	dt2_kasonde_temple	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12235	dt2_lassar_fake_player	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12239	dt2_lassar_voice_generic_1	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12240	dt2_lassar_voice_generic_2	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12241	dt2_lassar_voice_generic_3	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12242	dt2_lassar_voice_generic_4	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12243	dt2_lassar_voice_generic_5	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12244	dt2_lassar_voice_generic_6	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12245	dt2_lassar_voice_generic_7	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12246	dt2_lassar_voice_generic_8	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12247	dt2_lassar_voice_generic_9	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12237	dt2_lassar_voice_sliske	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12238	dt2_lassar_voice_whisperer	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12381	dt2_persten_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12382	dt2_persten_cutscene_nostaff	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12298	dt2_pursuer_cutscene	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12297	dt2_pursuer_vis	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12347	dt2_vault_bandit_vis	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12344	dt2_war_room_blood_totem_active	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12343	dt2_war_room_blood_totem_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12346	dt2_war_room_ice_totem_active	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12345	dt2_war_room_ice_totem_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12342	dt2_war_room_shadow_totem_active	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12341	dt2_war_room_shadow_totem_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12340	dt2_war_room_smoke_totem_active	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	12339	dt2_war_room_smoke_totem_inactive	quests/quest_deserttreasureii	deserttreasureii.npc	high	stem dt2
+npc	4513	dttd_mill_man_crate_there	quests/quest_deathtothedorgeshuun	dttd_mill.npc	high	stem dttd_mill; existing file
+npc	4514	dttd_mill_man_nocrate_there	quests/quest_deathtothedorgeshuun	dttd_mill.npc	high	stem dttd_mill; existing file
+npc	5934	dungeon_dagganoth_egg3	quests/quest_horror	quest_horror.npc	medium	family_home quest_horror; dagannoth eggs
+npc	7726	dwarf_city_boatman_mines_postquest	quests/quest_giantdwarf	giantdwarf.npc	medium	scripts giantdwarf and betweenarock
+npc	13816	eaa_curator_cutscene	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.npc	high	stem eaa; Curator Haig Halen
+npc	13817	eaa_thief_cutscene	quests/quest_ethicallyacquiredantiquities	ethicallyacquiredantiquities.npc	high	stem eaa
+npc	4770	eadgar_fake_man	quests/quest_eadgar	quest_eadgar.npc	high	stem eadgar; script quest_eadgar
+npc	1484	eaglepeak_nickolaus_shout	quests/quest_eaglepeak	eaglepeak.npc	high	stem eaglepeak; follows owner
+npc	6204	edmond_top	quests/quest_elena	quest_elena.npc	high	scripts quest_elena; Plague City Edmond
+npc	5222	elem2_cart_npc_bar	quests/quest_elementalworkshopii	elementalworkshopii.npc	high	stem elem2; used by cart npc
+npc	5223	elem2_cart_npc_bar_hot	quests/quest_elementalworkshopii	elementalworkshopii.npc	high	stem elem2
+npc	5225	elem2_cart_npc_flat_bar	quests/quest_elementalworkshopii	elementalworkshopii.npc	high	stem elem2
+npc	5224	elem2_cart_npc_flat_hot_bar	quests/quest_elementalworkshopii	elementalworkshopii.npc	high	stem elem2
+npc	1783	elemental_wizard_boss	quests/quest_swansong	swansong.npc	medium	script swansong; Malignius Mortifer
+npc	1102	elena2_vis	quests/quest_elena	quest_elena.npc	high	stem elena; lostcity quest_elena
+npc	4257	elenap_vis	quests/quest_elena	quest_elena.npc	high	stem elena; lostcity quest_elena
+npc	12611	elias_white_cutscene	quests/quest_defenderofvarrock	defenderofvarrock.npc	medium	same name as elias_white_vis
+npc	12610	elias_white_vis	quests/quest_defenderofvarrock	defenderofvarrock.npc	medium	scripts defenderofvarrock first
+npc	4764	elid_ranging_target_done	areas/area_desert	desert.npc	medium	stem elid; family elid_villager desert
+npc	4748	elid_villager2	areas/area_desert	desert.npc	high	family_home desert; placed desert
+npc	4749	elid_villager3	areas/area_desert	desert.npc	high	family_home desert; placed desert
+npc	4750	elid_villager4	areas/area_desert	desert.npc	high	family_home desert; placed desert
+npc	8538	elise_kourend_kebos_diary	areas/area_kingstown	kingstown.npc	medium	placed square table kingstown
+npc	2663	elstan	skill_farming	farming.npc	high	allotment gardener; skill_farming scripts
+npc	3571	enakh_bone_pile	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; follows owner
+npc	3572	enakh_desert_spirit	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh
+npc	3573	enakh_dummy_fountain	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh; script quest
+npc	3575	enakh_enakhra_hooded	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh
+npc	12395	enakh_enakhra_hooded_cutscene	quests/quest_enakhraslament	enakhraslament.npc	high	stem enakh
+npc	14678	ent_enjoyer_1	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_; Taz of ent totems
+npc	14679	ent_enjoyer_2	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_
+npc	14680	ent_enjoyer_3	minigames/minigame_ent_totems	ent_totems.npc	medium	stem ent_
+npc	14635	ent_totems_ent_buffed	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems; used by destinations
+npc	14581	ent_totems_intro_child_cutscene	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems
+npc	14580	ent_totems_intro_child_vis	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems
+npc	14577	ent_totems_intro_ranulph_1op	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems
+npc	14578	ent_totems_intro_ranulph_2op	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems
+npc	14582	ent_totems_intro_ranulph_cs	minigames/minigame_ent_totems	ent_totems.npc	high	stem ent_totems
+npc	12112	ent_trunk_dummy_for_loottracker	stay	-	medium	loot tracker dummy; no placement or refs
+npc	14801	events_shop_1op	areas/varrock	varrock.npc	medium	follows owner areas/varrock
+npc	14802	events_shop_3op	areas/varrock	varrock.npc	medium	follows owner areas/varrock
+npc	1240	eyeglo_fluffie_cute_1	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	1243	eyeglo_fluffie_cute_2	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	1246	eyeglo_fluffie_cute_3	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	1249	eyeglo_fluffie_cute_4	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	1252	eyeglo_fluffie_cute_5	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	1255	eyeglo_fluffie_cute_6	quests/quest_theeyesofglouphrie	eyeglo.npc	high	stem eyeglo; follows owner
+npc	16637	ezekiel_pet	stay	-	medium	pet with no refs or placement
+npc	2901	fai_varrock_cleaner	areas/varrock	varrock.npc	high	stem fai_varrock; placed varrock
+npc	3013	fai_varrock_guard_trainer	areas/varrock	varrock.npc	medium	stem fai_varrock; family varrock
+npc	11906	fai_varrock_guard_trainer02	areas/varrock	varrock.npc	high	stem fai_varrock; placed varrock
+npc	1846	fairy2_dryad	quests/quest_fairytale2	fairytale2.npc	medium	stem fairy2; placed 47_70
+npc	5837	fairy_godfather	quests/quest_fairytale2	fairytale2.npc	high	stem fairy; follows owner
+npc	5838	fairy_henchman1	quests/quest_fairytale2	fairytale2.npc	high	stem fairy; Slim Louie
+npc	5839	fairy_henchman2	quests/quest_fairytale2	fairytale2.npc	high	stem fairy; Fat Rocco
+npc	5840	fairy_mindslayer	quests/quest_fairytale2	fairytale2.npc	medium	scripts fairytale1 and 2; gatekeeper
+npc	5855	fairy_mindslayer_guard	quests/quest_fairytale2	fairytale2.npc	medium	same family as fairy_mindslayer
+npc	2674	farming_gardener_bush_1	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2675	farming_gardener_bush_2	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2676	farming_gardener_bush_3	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2677	farming_gardener_bush_4	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	310	farming_gardener_cactus	skill_farming	farming.npc	high	farming gardener; farming supplies shop
+npc	2688	farming_gardener_calquat	skill_farming	farming.npc	high	family_home skill_farming
+npc	14515	farming_gardener_calquat_2	skill_farming	farming.npc	high	family_home skill_farming
+npc	8629	farming_gardener_farmguild_celastrus	skill_farming	farming.npc	high	farming gardener; farm guild stem
+npc	8536	farming_gardener_farmguild_redwood	skill_farming	farming.npc	high	farming gardener; farm guild stem
+npc	8534	farming_gardener_farmguild_t2	skill_farming	farming.npc	high	family_home skill_farming
+npc	8535	farming_gardener_farmguild_t1	skill_farming	farming.npc	high	family_home skill_farming
+npc	2670	farming_gardener_fruit_4	skill_farming	farming.npc	high	family_home skill_farming
+npc	2683	farming_gardener_fruit_2	skill_farming	farming.npc	high	family_home skill_farming
+npc	14516	farming_gardener_fruit_7	skill_farming	farming.npc	high	family_home skill_farming
+npc	2689	farming_gardener_fruit_tree_5	skill_farming	farming.npc	high	farming gardener; farming supplies shop
+npc	2671	farming_gardener_hops_1	skill_farming	farming.npc	high	family_home skill_farming
+npc	2673	farming_gardener_hops_4	skill_farming	farming.npc	high	family_home skill_farming
+npc	14030	farming_gardener_hops_5	skill_farming	farming.npc	high	family_home skill_farming
+npc	2678	farming_gardener_tree_1	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2679	farming_gardener_tree_2	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2680	farming_gardener_tree_3	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	2681	farming_gardener_tree_4	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	11957	farming_gardener_tree_3_02	skill_farming	farming.npc	high	farming gardener; skill_farming scripts
+npc	14514	farming_gardener_tree_7	skill_farming	farming.npc	high	farming gardener; farming supplies shop
+npc	8599	farming_guild_guard_1	skill_farming	farming.npc	medium	family_home skill_farming; farming guild
+npc	8601	farming_guild_guard_3	skill_farming	farming.npc	medium	family_home skill_farming; farming guild
+npc	8586	farming_guild_master_1op	skill_farming	farming.npc	medium	farming guild master; contracts
+npc	8587	farming_guild_master_2op	skill_farming	farming.npc	medium	farming guild master; contracts
+npc	2539	favour_deacon	areas/area_misthalin_underground	misthalin_underground.npc	medium	placed square table; H.A.M. deacon
+npc	688	fd_elder_village	quests/quest_deserttreasure	deserttreasure.npc	high	stem fd; script deserttreasure
+npc	2014	fenk_fenkenstrain	quests/quest_fenkenstrain	fenkenstrain.npc	high	stem fenk; script fenkenstrain
+npc	1269	fenk_fenkenstrain_model	quests/quest_fenkenstrain	fenkenstrain.npc	high	stem fenk; script fenkenstrain
+npc	1272	fenk_gardener	quests/quest_fenkenstrain	fenkenstrain.npc	high	stem fenk
+npc	11873	feud_ali_the_barman_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script quest_thefeud
+npc	11874	feud_ali_the_barman_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11878	feud_ali_the_discount_camel_seller_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	3546	feud_bjseller	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11886	feud_camel_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11887	feud_camel_postquest2	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11872	feud_drunken_ali_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11870	feud_dye_lady_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11889	feud_egyptian_minder_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+varp	5380	varp_music_playlist_3_42	interface_music	music.varp	high	family varp_music_playlist; music varbits
+npc	11881	feud_hag_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	3537	feud_marketseller	quests/quest_thefeud	thefeud.npc	high	stem feud; script quest_thefeud
+npc	3540	feud_mayor_geom	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11879	feud_mayor_geom_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	3547	feud_menap_boss_vis	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	11882	feud_snakecharmer_multi	quests/quest_thefeud	thefeud.npc	high	stem feud; script quest_thefeud
+npc	11883	feud_snakecharmer_postquest	quests/quest_thefeud	thefeud.npc	high	stem feud
+npc	4021	fever_cutscene_mama_la_fiette	quests/quest_cabinfever	cabinfever.npc	high	stem fever; Cabin Fever cast
+npc	4012	fever_cutscene_teach	quests/quest_cabinfever	cabinfever.npc	high	stem fever; Bill Teach
+npc	4016	fever_harmless_port_ship_teach	quests/quest_cabinfever	cabinfever.npc	high	stem fever
+npc	4023	fever_pirate_island_01	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4024	fever_pirate_island_02	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4027	fever_pirate_island_05	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4028	fever_pirate_island_06	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4029	fever_pirate_island_07	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4031	fever_pirate_island_09	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4032	fever_pirate_island_10	quests/quest_cabinfever	cabinfever.npc	high	family_home cabinfever
+npc	4033	fever_pirate_millitia_01	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4034	fever_pirate_millitia_02	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4035	fever_pirate_millitia_03	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4036	fever_pirate_millitia_04	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+loc	58726	camphor_tree_2_diseased	skill_farming	farming.loc	high	hardwood patch locs; skill thing
+npc	4037	fever_pirate_millitia_05	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4038	fever_pirate_millitia_06	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4039	fever_pirate_millitia_07	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4040	fever_pirate_millitia_08	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4041	fever_pirate_millitia_09	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	4042	fever_pirate_millitia_10	quests/quest_cabinfever	cabinfever.npc	high	stem fever; same square 57_46
+npc	16321	ffg_broken_golem_nopower	stay	-	medium	unknown code ffg; no placement
+npc	16322	ffg_broken_golem_power	stay	-	medium	unknown code ffg; no placement
+npc	16330	ffg_troll_1	stay	-	medium	unknown code ffg; generic troll
+npc	16331	ffg_troll_2	stay	-	medium	unknown code ffg; generic troll
+npc	16332	ffg_troll_3	stay	-	medium	unknown code ffg; generic troll
+npc	14227	fisherman_hugh_noop	stay	-	medium	no placement, refs or known stem
+npc	14228	fisherman_hugh_op	stay	-	medium	no placement, refs or known stem
+npc	14229	fisherman_hugh_up_vis	stay	-	medium	no placement, refs or known stem
+npc	16341	fishing_boat_karambwanfish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16339	fishing_boat_memberfish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16343	fishing_boat_monkfish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16342	fishing_boat_piscariliusfish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16340	fishing_boat_rarefish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16338	fishing_boat_saltfish	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+npc	16346	fishing_spot_aerial_large	skill_fishing	fishing.npc	high	fishing spot; skill_fishing file
+obj	22656	zuriels_robe_bottom	skill_combat	combat.obj	medium	combat gear; dbrow skill_combat
+npc	13323	fortis_barracks_captain	areas/area_varlamore	varlamore.npc	medium	stem fortis; Civitas Illa Fortis
+npc	12766	fortis_gardener	skill_farming	farming.npc	high	farming gardener; farming supplies shop
+npc	13319	fortis_palace_advisor	areas/area_varlamore	varlamore.npc	medium	stem fortis; Civitas Illa Fortis
+npc	13320	fortis_prison_warden	areas/area_varlamore	varlamore.npc	high	stem fortis; placed varlamore
+npc	13321	fortis_prisoner_1	areas/area_varlamore	varlamore.npc	medium	stem fortis; Civitas Illa Fortis
+npc	13322	fortis_prisoner_2	areas/area_varlamore	varlamore.npc	high	stem fortis; placed varlamore
+npc	13342	fortis_shop_crafting	areas/area_varlamore	varlamore.npc	high	stem fortis; placed varlamore
+npc	13333	fortis_shop_maces	areas/area_varlamore	varlamore.npc	medium	stem fortis_shop; placed 27_47
+npc	15607	fortis_shop_seamstress_league	areas/area_varlamore	varlamore.npc	medium	stem fortis_shop; seamstress
+npc	15606	fortis_shop_seamstress_normal	areas/area_varlamore	varlamore.npc	medium	stem fortis_shop; seamstress
+npc	13337	fortis_shop_spices	areas/area_varlamore	varlamore.npc	high	stem fortis; placed varlamore
+npc	13324	fortis_teoki_ralos_vis	areas/area_varlamore	varlamore.npc	medium	stem fortis; Civitas Illa Fortis
+npc	13325	fortis_teoki_ranul_vis	areas/area_varlamore	varlamore.npc	medium	stem fortis; Civitas Illa Fortis
+npc	7773	fossil_charles	areas/area_fossil_island	fossil_island.npc	high	stem fossil; placed fossil island
+npc	7778	fossil_chemist	areas/area_fossil_island	fossil_island.npc	high	stem fossil; placed fossil island
+npc	7774	fossil_john	areas/area_fossil_island	fossil_island.npc	high	stem fossil; placed fossil island

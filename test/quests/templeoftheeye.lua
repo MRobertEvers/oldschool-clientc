@@ -1,5 +1,5 @@
 -- Temple of the Eye. Content:
---   OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_templeoftheeye/scripts/templeoftheeye.rs2
+--   OSRS-Content/osrs-content/scripts/quests/quest_templeoftheeye/osrs243/templeoftheeye.rs2
 --   configs/templeoftheeye.constant (stages 0..130, %varbit_tote on varp_tote_primary),
 --   configs/templeoftheeye.spawn (Persten, the apprentices), configs/templeoftheeye_maplink.dbrow
 --   (the temple's way out).

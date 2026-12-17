@@ -219,6 +219,11 @@ struct RS_MinimenuBuildCtx
      * than by name, since the map editor's tile tools care which layer they
      * would be affecting, not which loc it is. */
     bool mapedit_select_active;
+    /* The map editor's selected loc, as its scene element id plus one (0:
+     * no loc selected). That loc's rows carry the editor's link actions
+     * (RS_MINIMENU_ACTION_MAPEDIT_LINK): only the selection's, so a tile of
+     * ten locs does not grow sixty rows. */
+    int mapedit_selected_element_plus1;
 
     /*
      * The plugin lane's server is unreachable, so no "Manage Plugins" row is
@@ -275,6 +280,58 @@ struct RS_MinimenuBuildCtx
 /* A previewed spawn's row (WorldEntity_NPC / _ObjStack.editor_preview); the
  * pick's id is the entity's scene element. */
 #define RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN (UITREE_MINIMENU_ACTION_CLIENT_BASE + 6)
+
+/*
+ * The map editor's link actions on a selection (design "Editor links and jump
+ * to definition"): Open trigger, Add trigger, Open config, Open spawn row,
+ * What is here, Debug this. `action_index` is the RS_MAPEDIT_LINK_*; the pick
+ * is the row's subject, which the editor selects before it runs the link
+ * action its hotkey runs (so the row and the chord agree on what they act on).
+ */
+#define RS_MINIMENU_ACTION_MAPEDIT_LINK (UITREE_MINIMENU_ACTION_CLIENT_BASE + 10)
+
+enum RS_MapeditLink
+{
+    RS_MAPEDIT_LINK_OPEN_TRIGGER = 0,
+    RS_MAPEDIT_LINK_ADD_TRIGGER,
+    RS_MAPEDIT_LINK_OPEN_CONFIG,
+    RS_MAPEDIT_LINK_OPEN_SPAWN,
+    RS_MAPEDIT_LINK_WHAT_IS_HERE,
+    /** Needs the debugger link (a later step): the row says so. */
+    RS_MAPEDIT_LINK_DEBUG_THIS,
+    RS_MAPEDIT_LINK_COUNT
+};
+
+/** The link rows a selection of pick kind `pick_kind` (UI_MINIMENU_PICK_*)
+ *  carries, in menu order, into `out` (RS_MAPEDIT_LINK_COUNT long); the
+ *  count. A loc has no spawn row (a .jl2 places it) and no What is here (a
+ *  tile's); a tile has no config entry or spawn row of its own. */
+static inline int
+RS_Minimenu_MapeditLinks(
+    int pick_kind,
+    int* out)
+{
+    int n = 0;
+    out[n++] = RS_MAPEDIT_LINK_OPEN_TRIGGER;
+    out[n++] = RS_MAPEDIT_LINK_ADD_TRIGGER;
+    if( pick_kind != UI_MINIMENU_PICK_TERRAIN )
+        out[n++] = RS_MAPEDIT_LINK_OPEN_CONFIG;
+    if( pick_kind == UI_MINIMENU_PICK_NPC || pick_kind == UI_MINIMENU_PICK_OBJ )
+        out[n++] = RS_MAPEDIT_LINK_OPEN_SPAWN;
+    if( pick_kind == UI_MINIMENU_PICK_TERRAIN )
+        out[n++] = RS_MAPEDIT_LINK_WHAT_IS_HERE;
+    out[n++] = RS_MAPEDIT_LINK_DEBUG_THIS;
+    return n;
+}
+
+/** A link row's words (the subject's name follows them). */
+static inline const char*
+RS_Minimenu_MapeditLinkLabel(int link)
+{
+    static const char* const k_labels[RS_MAPEDIT_LINK_COUNT] = { "Open trigger", "Add trigger", "Open config",
+        "Open spawn row", "What is here", "Debug this" };
+    return link >= 0 && link < RS_MAPEDIT_LINK_COUNT ? k_labels[link] : "";
+}
 
 /*
  * A CLIENTOP_* row -- one the cache installed with 6700..6709 ("Mark tile",

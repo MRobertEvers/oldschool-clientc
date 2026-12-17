@@ -151,16 +151,6 @@ enum SSC_SymbolKind
     /** index-11 archive: `midi_jingle`'s and `midi_length`'s `midi` type,
      *  named from `pack/<rev>/11_musicjingles.pack`. See tools/gen_jingle_names.py. */
     SSC_SYM_JINGLE,
-    /**
-     * A config group-15 ambient sound record (`ambientsound(int)`'s argument),
-     * named by gamevals archive 19.
-     *
-     * Its own kind for the reason SSC_SYM_DBROW is: every one of its 26 names is
-     * also a dbrow (`castle_drakan`, `tfa_vault`, ...) and four are npcs
-     * (`tfa_bork`, `tfa_xarth`, `tfa_moia`, `tfa_ezekiel`). Loaded as UNKNOWN,
-     * kind 0, it would win every unqualified lookup of those names.
-     */
-    SSC_SYM_AMBIENTSOUND,
     SSC_SYM_KIND_COUNT,
 };
 
@@ -257,11 +247,6 @@ enum SSC_Query
 typedef void (*SSC_QueryObserver)(void* context, int query, const char* name, int32_t arg);
 /** `is_dir`: a directory listed, or searched for a file that was not there. */
 typedef void (*SSC_InputObserver)(void* context, const char* path, int is_dir);
-struct dirent;
-/** SSC_DirEntryIsDir's question, answered by the incremental build from what
- *  it already knows (ssc_build.c): an editor save lane's tree is one symlink per
- *  file, and every loader's walk would stat the same ~56,000 again. */
-typedef int (*SSC_EntryIsDirAsker)(void* context, const struct dirent* entry, const char* path);
 
 /** One distinct name's chain in the symbol index: its first and last entry. */
 struct SSC_SymbolSlot
@@ -290,8 +275,6 @@ struct SSC_Symbols
     /** Optional observers; NULL for an ordinary build. */
     SSC_QueryObserver observe;
     SSC_InputObserver observe_input;
-    /** The loaders' directory test; NULL: SSC_DirEntryIsDir. */
-    SSC_EntryIsDirAsker entry_is_dir;
     void* observe_context;
 
     /** Carriers, keyed by varp id, in insertion order. See SSC_SymbolsCarrier. */
@@ -318,12 +301,6 @@ struct SSC_Symbols
     int read_exempt_count;
     int read_exempt_capacity;
 };
-
-/** Does `path` (a directory) hold `.revision`? A revision's own folder
- *  (`server/scripts/osrs1/`) is compiled only when its pack lists its files
- *  (`--sources`); no walk of the tree around it enters it. */
-int
-ssc_revision_dir(const char* path);
 
 void
 SSC_SymbolsInit(struct SSC_Symbols* symbols);
@@ -361,32 +338,20 @@ SSC_SymbolsLoadConstants(
     struct SSC_Symbols* symbols,
     const char* path);
 
-/** The file a pack revconfig's directory holds (`pack_revconfig_<name>.ini`). */
-#define SSC_PACK_REVCONFIG_PREFIX "pack_revconfig_"
-
-/** 1 when `dir` holds a pack revconfig (a `pack_revconfig_*.ini`): a
- *  directory tools/pack_revconfig_init.py wrote, whose tables restate the
- *  tree's. 0 for any other directory, or one that cannot be read. */
-int
-SSC_IsPackRevConfigDir(const char* dir);
-
-/** Loads every `*.pack` in a directory, mapping the filename to a kind.
- *  Recurses, except into a pack revconfig's directory (SSC_IsPackRevConfigDir),
- *  which is reported to the input observer as a directory and not read. */
+/** Loads a world's tables, `<dir>/<ns>.pack` for each namespace the register
+ *  names (pack/<world>/npc.pack, pack/<world>/3_interfaces.pack), by name: the
+ *  folder is not listed and nothing below it is read. A table that is not
+ *  there is reported to the input observer as the folder. -1 when `dir` is not
+ *  a directory or a table does not read, else the number of names loaded. */
 int
 SSC_SymbolsLoadPackDir(
     struct SSC_Symbols* symbols,
     const char* dir);
 
-/** Loads every `*.dbtable` under a directory tree, adding `table:column`
- *  symbols. Requires dbtable.pack to be loaded first. */
-int
-SSC_SymbolsLoadDbTableDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
-
 /**
- * Build the carrier set from a directory's varbit record file (`all.varbit`).
+ * One varbit record file's carriers and widths: the files a world's
+ * varbit.packsources names (the revision's homes, its unpack's `all.varbit`,
+ * the world's own), so a varbit is read where it is authored and nowhere else.
  *
  * The `basevar=` key on each varbit record is the only statement anywhere of
  * which varp a varbit lives inside, and the cache is its author — the same file
@@ -395,16 +360,17 @@ SSC_SymbolsLoadDbTableDir(
  * would be a second opinion that can drift.
  *
  * Call *after* the pack directories: it resolves `basevar=<name>` through the
- * varp symbols they load. Returns the number of carrier varps found, or -1 when
- * the directory has no varbit record file (not an error — `pack/` does not).
+ * varp symbols they load. Returns the carrier varps known so far, or -1 when
+ * the file does not open.
  */
 int
-SSC_SymbolsLoadVarbitBases(
+SSC_SymbolsLoadVarbitFile(
     struct SSC_Symbols* symbols,
-    const char* dir);
+    const char* path);
 
 /**
- * Read `wholewrite=allow` out of every `*.varp` under a directory tree.
+ * One `.varp` file's `wholewrite=` / `wholeread=` declarations: the files a
+ * world's `varp.packsources` names. Returns the exemptions read.
  *
  * The escape hatch for the carrier rule, and it is content's to state, not a
  * compiler flag: a tree that genuinely must write a shared container whole says
@@ -414,12 +380,12 @@ SSC_SymbolsLoadVarbitBases(
  * the namespace, and a rule content states in a place only the compiler reads is
  * the same bug wearing a different hat.
  *
- * Call after SSC_SymbolsLoadVarbitBases. Returns the number of exemptions read.
+ * Call after the varbit files.
  */
 int
-SSC_SymbolsLoadVarpDecls(
+SSC_SymbolsLoadVarpDeclFile(
     struct SSC_Symbols* symbols,
-    const char* dir);
+    const char* path);
 
 /**
  * How many bits a varbit holds, 1..32, or 0 when no `.varbit` record gave the
@@ -447,7 +413,14 @@ SSC_SymbolsCarrier(
 void
 SSC_SymbolsSeedBuiltins(struct SSC_Symbols* symbols);
 
-/** Loads every `*.constant` under a directory tree. */
+/** One `.dbtable` file's columns, adding `table:column` symbols: the files a
+ *  world's `dbtable.packsources` names. Requires dbtable.pack to be loaded
+ *  first. Returns the columns added. */
+int
+SSC_SymbolsLoadDbTableFile(
+    struct SSC_Symbols* symbols,
+    const char* path);
+
 /**
  * Component symbols, composed as `(interface << 16) | child` from
  * `<content_dir>/interfaces/<name>.compack`. Call *after* the pack directories:
@@ -457,11 +430,6 @@ int
 SSC_SymbolsLoadComponentDir(
     struct SSC_Symbols* symbols,
     const char* content_dir);
-
-int
-SSC_SymbolsLoadConstantDir(
-    struct SSC_Symbols* symbols,
-    const char* dir);
 
 /*
  * Refuse to compile against a symbol table that answers a name two ways.
@@ -633,6 +601,21 @@ SSC_DeclareAt(
     const struct SSC_Decl* decl,
     int id);
 
+/** Forget the declaration at `id` (which must hold one) and anything compiled
+ *  there: a resident build re-declaring an edited file (ssc_build.c). */
+void
+SSC_Undeclare(struct SSC_Compiler* compiler, int id);
+
+/** Free what was compiled at `id`, leaving the slot empty (as a fresh
+ *  compiler's is) and its declaration as it was. */
+void
+SSC_ScriptRelease(struct SSC_Compiler* compiler, int id);
+
+/** Start the count of ambiguous bare names (and the cap on how many are
+ *  reported) afresh, as a new compiler would: once per resident build. */
+void
+SSC_ResetAmbiguousCount(struct SSC_Compiler* compiler);
+
 /** Grow the id table to at least `size` slots — the ids of retired scripts
  *  stay in the pack as empty slots rather than being reused. */
 int
@@ -644,35 +627,28 @@ SSC_CompileFile(
     const char* path,
     struct SSC_Diag* diag);
 
-/** Compile every `.rs2` under `dir`, recursively, in sorted order. */
+/**
+ * Compile exactly these `.rs2` files as one pack (a world's script list:
+ * nothing is walked), declared and compiled in sorted path order so script
+ * ids are stable. At least one.
+ */
+int
+SSC_CompileFiles(
+    struct SSC_Compiler* compiler,
+    const char* const* paths,
+    int count,
+    struct SSC_Diag* diag);
+
+/**
+ * TEST HELPER, not in the compiler: compile every `.rs2` under a fixture
+ * folder, recursively, in sorted order (SSC_CompileFiles). Defined in
+ * src/serverscript/test/ssc_test_dir.c, which only test programs link; a
+ * product reads a world's lists and never walks a folder for sources.
+ */
 int
 SSC_CompileDir(
     struct SSC_Compiler* compiler,
     const char* dir,
-    struct SSC_Diag* diag);
-
-/** One directory of `.rs2` sources. */
-struct SSC_SourceRoot
-{
-    const char* dir;
-};
-
-/**
- * Compile several source roots as one pack, skipping anything under `excludes`.
- *
- * The exclusions are path prefixes: the official scripts a world replaces
- * with its own copies (a `--sources` list's `<official> -> <copy>` lines).
- *
- * Paths are sorted across all roots together, so a file's script id does not
- * depend on which root it arrived through.
- */
-int
-SSC_CompileRoots(
-    struct SSC_Compiler* compiler,
-    const struct SSC_SourceRoot* roots,
-    int root_count,
-    const char* const* excludes,
-    int exclude_count,
     struct SSC_Diag* diag);
 
 /** Writes `<dir>/script.dat` and `<dir>/script.idx`. */

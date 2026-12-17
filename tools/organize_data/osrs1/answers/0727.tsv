@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	15571	loc_15571	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15572	loc_15572	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15573	loc_15573	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15574	loc_15574	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15575	loc_15575	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15576	loc_15576	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15577	loc_15577	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15578	loc_15578	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15579	loc_15579	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15580	loc_15580	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15581	loc_15581	skill_mining	mining.loc	medium	Rocks Mine,Prospect
+loc	15585	loc_15585	areas/area_lunar_isle	lunar_isle.loc	low	names lunar isle records
+loc	15586	loc_15586	areas/area_lunar_isle	lunar_isle.loc	low	names lunar isle records
+loc	15587	loc_15587	quests/quest_lunardiplomacy	lunardiplomacy.loc	medium	names lunardiplomacy records
+loc	15590	loc_15590	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15591	loc_15591	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15592	loc_15592	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15593	loc_15593	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15594	loc_15594	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15595	loc_15595	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15597	loc_15597	quests/quest_mcannon	mcannon.loc	medium	names mcannon records; near ids
+loc	15608	loc_15608	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15609	loc_15609	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15610	loc_15610	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15611	loc_15611	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15612	loc_15612	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15614	loc_15614	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15615	loc_15615	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15622	loc_15622	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15623	loc_15623	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15631	loc_15631	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15632	loc_15632	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15633	loc_15633	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15634	loc_15634	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15635	loc_15635	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15636	loc_15636	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15637	loc_15637	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15639	loc_15639	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15640	loc_15640	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15641	loc_15641	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15644	loc_15644	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15647	loc_15647	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15650	loc_15650	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15653	loc_15653	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15656	loc_15656	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15657	loc_15657	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15666	loc_15666	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15667	loc_15667	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15669	loc_15669	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15670	loc_15670	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15671	loc_15671	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15672	loc_15672	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15673	loc_15673	minigames/minigame_warriorsguild	warriorsguild.loc	high	placed 44_55 Warriors Guild; near
+loc	15681	loc_15681	areas/area_lumbridge	lumbridge.loc	medium	placed 49_49 Lumbridge
+loc	15682	loc_15682	general	scenery.loc	low	scenery in Lumbridge, Entrana, caves
+loc	15687	loc_15687	areas/area_lumbridge	lumbridge.loc	medium	placed 49_49 Lumbridge
+loc	15688	loc_15688	areas/area_lumbridge	lumbridge.loc	medium	placed 49_49 Lumbridge
+loc	15689	loc_15689	areas/area_lumbridge	lumbridge.loc	medium	placed 49_49 Lumbridge
+loc	15692	loc_15692	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	low	49_49 Lumbridge; near dttd ids
+loc	15694	loc_15694	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	low	49_49 Lumbridge; near dttd ids
+loc	15701	loc_15701	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15702	loc_15702	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15703	loc_15703	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15708	loc_15708	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15710	loc_15710	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	high	anim dttd_zanik; names dttd
+loc	15712	loc_15712	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15716	loc_15716	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15717	loc_15717	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15718	loc_15718	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15729	loc_15729	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15734	loc_15734	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15735	loc_15735	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15736	loc_15736	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15737	loc_15737	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15738	loc_15738	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15739	loc_15739	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15740	loc_15740	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15741	loc_15741	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15742	loc_15742	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15743	loc_15743	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15744	loc_15744	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15745	loc_15745	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15763	loc_15763	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15764	loc_15764	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15765	loc_15765	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15766	loc_15766	quests/quest_deathtothedorgeshuun	deathtothedorgeshuun.loc	medium	near dttd ids; names dttd records
+loc	15785	loc_15785	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15786	loc_15786	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15787	loc_15787	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15792	loc_15792	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15793	loc_15793	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15794	loc_15794	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15795	loc_15795	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15796	loc_15796	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15797	loc_15797	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15798	loc_15798	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15799	loc_15799	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15803	loc_15803	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15804	loc_15804	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15805	loc_15805	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15806	loc_15806	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15807	loc_15807	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15808	loc_15808	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15809	loc_15809	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless squares
+loc	15810	loc_15810	quests/quest_olafsquest	olafsquest.loc	low	39_82 square; near ladders only
+loc	15815	loc_15815	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15816	loc_15816	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15820	loc_15820	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15821	loc_15821	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15822	loc_15822	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15823	loc_15823	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15824	loc_15824	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15825	loc_15825	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15826	loc_15826	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15827	loc_15827	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15828	loc_15828	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15829	loc_15829	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15830	loc_15830	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15831	loc_15831	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15832	loc_15832	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15834	loc_15834	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15835	loc_15835	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15836	loc_15836	areas/area_mos_leharmless	mos_leharmless.loc	medium	placed Mos Le Harmless caves
+loc	15889	loc_15889	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15915	loc_15915	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15944	loc_15944	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15948	loc_15948	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15949	loc_15949	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15951	loc_15951	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15952	loc_15952	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15954	loc_15954	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15955	loc_15955	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15972	loc_15972	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15973	loc_15973	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15974	loc_15974	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15975	loc_15975	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15976	loc_15976	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15977	loc_15977	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	15980	loc_15980	areas/area_mos_leharmless	mos_leharmless.loc	low	placed 59_47 Mos Le Harmless
+loc	15999	loc_15999	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16000	loc_16000	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16004	loc_16004	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16008	loc_16008	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16009	loc_16009	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16011	loc_16011	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	placed 59_46; near trouble brewing
+loc	16025	loc_16025	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	Take-Rum; names trouble brewing
+loc	16026	loc_16026	minigames/minigame_trouble_brewing	trouble_brewing.loc	medium	Take-Rum; names trouble brewing
+loc	16027	loc_16027	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16028	loc_16028	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16029	loc_16029	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16030	loc_16030	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16031	loc_16031	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16032	loc_16032	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16033	loc_16033	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16034	loc_16034	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16035	loc_16035	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16036	loc_16036	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16042	loc_16042	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16043	loc_16043	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16044	loc_16044	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16050	loc_16050	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16051	loc_16051	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16052	loc_16052	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16053	loc_16053	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16054	loc_16054	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16058	loc_16058	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16059	loc_16059	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16060	loc_16060	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16061	loc_16061	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16062	loc_16062	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16063	loc_16063	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16064	loc_16064	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16065	loc_16065	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16066	loc_16066	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16069	loc_16069	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16070	loc_16070	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16071	loc_16071	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16072	loc_16072	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16073	loc_16073	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16080	loc_16080	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16082	loc_16082	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16083	loc_16083	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16084	loc_16084	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16085	loc_16085	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16086	loc_16086	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16087	loc_16087	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16088	loc_16088	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16089	loc_16089	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16090	loc_16090	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16093	loc_16093	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16094	loc_16094	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16095	loc_16095	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16096	loc_16096	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16097	loc_16097	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16098	loc_16098	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16099	loc_16099	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16100	loc_16100	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16101	loc_16101	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16102	loc_16102	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16106	loc_16106	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16107	loc_16107	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16108	loc_16108	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16116	loc_16116	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16117	loc_16117	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16119	loc_16119	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16120	loc_16120	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16121	loc_16121	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16122	loc_16122	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16123	loc_16123	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16124	loc_16124	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16125	loc_16125	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16128	loc_16128	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16129	loc_16129	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16130	loc_16130	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16131	loc_16131	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16132	loc_16132	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16133	loc_16133	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16134	loc_16134	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16137	loc_16137	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16138	loc_16138	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16139	loc_16139	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16140	loc_16140	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16141	loc_16141	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16142	loc_16142	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16143	loc_16143	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16144	loc_16144	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16146	loc_16146	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16147	loc_16147	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16148	loc_16148	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16150	loc_16150	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16151	loc_16151	areas/area_stronghold	stronghold.loc	medium	placed Stronghold squares; sos_ anims
+loc	16154	loc_16154	areas/area_stronghold	stronghold.loc	medium	Entrance Climb-down; stronghold entrance
+loc	16171	loc_16171	quests/quest_imp	imp.loc	medium	names imp records
+loc	16175	loc_16175	areas/area_stronghold	stronghold.loc	medium	placed 29_81 stronghold
+loc	16176	loc_16176	areas/area_stronghold	stronghold.loc	medium	placed 29_81 stronghold
+loc	16180	loc_16180	areas/area_lostcity	lostcity.loc	low	placed 37_69 Lost City
+loc	16181	loc_16181	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16182	loc_16182	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16183	loc_16183	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16184	loc_16184	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16185	loc_16185	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16186	loc_16186	transport_fairyrings	transport_fairyrings.loc	medium	Fairy ring Use; same squares
+loc	16192	loc_16192	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16193	loc_16193	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16194	loc_16194	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16195	loc_16195	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16196	loc_16196	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16197	loc_16197	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16200	loc_16200	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares
+loc	16201	loc_16201	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; 47_83 squares

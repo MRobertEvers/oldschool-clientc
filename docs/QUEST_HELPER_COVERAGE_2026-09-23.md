@@ -1,8 +1,14 @@
 # Quest Helper coverage of the green tier 1 quest tests (2026-09-23)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 This audit covers all 39 tier 1 rows marked green in `test/quests/QUEUE.tsv`. For each quest, the Quest Helper guide's `steps.put` ladder and its ConditionalStep leaves are compared with four things:
 - the test's rows and setup cheats in `test/quests/<id>.lua`;
-- its published ledger, now at `selftest/quests/quest_<id>/play/ledger.tsv`, moved from `selftest/quest_tests/<id>/` by OSRS-Content a91e740b15;
+- its published ledger, now at `selftest/osrs243/quests/quest_<id>/play/ledger.tsv`, moved from `selftest/quest_tests/<id>/` by OSRS-Content a91e740b15;
 - the quest's `.rs2` under `OSRS-Content/osrs-content/server/scripts/osrs243/quests/<quest_dir>/`;
 - for a teleport, the content that the teleport steps over.
 
@@ -87,7 +93,7 @@ Totals: 644 guide steps, 443 driven, 140 missing from the content, 56 skipped by
 ## quest_mourningsendpartii: CONTENT GAP (worst case)
 
 - The test is hand-written. Its header (lines 3-17) says it threw away the `new_quest.py` scaffold, which had 161 steps from `MourningsEndPartII.java`, because "this content pack does not implement that maze".
-- The content has **no `[oploc*]` trigger anywhere** in `quest_mourningsendpartii/scripts/`. The whole quest is `mend2_shared.rs2`: five Arianwyn branches and one Essyllt branch.
+- The content has **no `[oploc*]` trigger anywhere** in `quest_mourningsendpartii/osrs243/`. The whole quest is `mend2_shared.rs2`: five Arianwyn branches and one Essyllt branch.
 - The collapse was chosen deliberately in `configs/mend2.constant:59-72` and `:115-146`, citing the content queue's rule that a puzzle with no precedent is collapsed to one deterministic action.
 
 The guide's panels list 110 steps. The test drives 5 of them:
@@ -115,7 +121,7 @@ The test's Arianwyn #4 ("it's done", 40 -> 50) is a step the port invented; the 
 
 The test uses no cheat to skip any leg: `::mend2` (`mend2_debug.rs2:5-9`) only sets not_started and teleports, and the `::give` lines are the guide's `getItemRequirements()` bring-alongs. The hole is entirely in the content, and review could not see it.
 
-The ledger at `selftest/quests/quest_mourningsendpartii/play/ledger.tsv` has 40 PASS rows. Row 22 detail reads: "content line 'You make your way back into the Temple of Light and spend a long while turning its mirrored pillars...'".
+The ledger at `selftest/osrs243/quests/quest_mourningsendpartii/play/ledger.tsv` has 40 PASS rows. Row 22 detail reads: "content line 'You make your way back into the Temple of Light and spend a long while turning its mirrored pillars...'".
 
 ## Per-quest detail (every non-FULL quest)
 
@@ -123,8 +129,8 @@ The ledger at `selftest/quests/quest_mourningsendpartii/play/ledger.tsv` has 40 
 
 COUNTS guide_steps=24 driven=19 skipped_content=3 skipped_cheat=1 skipped_other=1 verdict=MIXED first_gap=findBob (stage 15: operate the catspeak amulet (e)); the test talks to Unferth instead
 
-Paths: T = R/test/quests/atailoftwocats.lua, C = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_atailoftwocats/scripts/twocats.rs2, QH = QH/.../atailoftwocats/ATailOfTwoCats.java.
-Ledger: selftest/quests/quest_atailoftwocats/play/ledger.tsv has 89 rows, every one PASS (SUMMARY 89 PASS).
+Paths: T = R/test/quests/atailoftwocats.lua, C = R/OSRS-Content/osrs-content/scripts/quests/quest_atailoftwocats/osrs243/twocats.rs2, QH = QH/.../atailoftwocats/ATailOfTwoCats.java.
+Ledger: selftest/osrs243/quests/quest_atailoftwocats/play/ledger.tsv has 89 rows, every one PASS (SUMMARY 89 PASS).
 Bring-alongs given by ::give (legit, QH getItemRequirements QH:240): catspeak amulet (e) (T:36), 5 death runes (T:42), rake/dibber/4 potato seeds/logs/tinderbox/chocolate cake/bucket of milk/shears (T:59-66). Prereq cheats (not guide steps): ::complete quest_icthlarinslittlehelper (T:48), ::complete quest_gertrudescat (T:52). No desert shirt/robe or vial of water is given; the content never checks for them.
 
 | guide varp | guide step (short) | test row(s) or cheat | class | evidence |
@@ -160,8 +166,8 @@ Summary: The quest runs end to end through real interactions, and all 89 ledger 
 
 COUNTS guide_steps=23 driven=22 skipped_content=1 skipped_cheat=0 skipped_other=0 verdict=CONTENT GAP first_gap=useGoldBarOnDondakan (60)
 
-Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver; test = R/test/quests/betweenarock.lua; content = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_betweenarock/scripts/; guide = QH/.../betweenarock/BetweenARock.java.
-Ledger: R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_betweenarock/play/ledger.tsv -- SUMMARY 123 PASS, pass=123 fail=0 (every row cited below is PASS).
+Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver; test = R/test/quests/betweenarock.lua; content = R/OSRS-Content/osrs-content/scripts/quests/quest_betweenarock/osrs243/; guide = QH/.../betweenarock/BetweenARock.java.
+Ledger: R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_betweenarock/play/ledger.tsv -- SUMMARY 123 PASS, pass=123 fail=0 (every row cited below is PASS).
 Setup (lua:40-57): ::clearinv, ::setlevel attack/strength/defence/hitpoints 99, mining 40, smithing 50, ::complete quest_fishingcontest (prereq), ::give rune_scimitar, adamant_pickaxe, hammer, gold_bar 4, ammo_mould. All given items are guide bring-alongs (getItemRequirements, java:397-405: pickaxe, goldBars4, hammer, cannonMould, coins1000) or combat gear -- not skips. Travel (tunnels, ferrymen, boatman, Khorvak stairs) done by ::goto; guide lists them as sub-steps of the action they lead to (java:277, 283, 320, 336, 349, 359, 380) and content's travel.rs2 writes no quest state -- merged, not counted.
 
 | guide varp value | guide step text (short) | test row(s) or cheat | class | evidence (file:line) |
@@ -196,7 +202,7 @@ Summary: every guide step is driven through the real client with no stage cheats
 
 COUNTS guide_steps=28 driven=24 skipped_content=0 skipped_cheat=4 skipped_other=0 verdict=TEST GAP first_gap=enterBackyardOfHeadquarters (squeeze through mournerstewfence) bypassed by ::goto
 
-Paths: T = R/test/quests/biohazard.lua; L = R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_biohazard/play/ledger.tsv (132 rows, SUMMARY 132 PASS, no non-PASS rows); S = R/OSRS-Content/osrs-content/server/scripts.
+Paths: T = R/test/quests/biohazard.lua; L = R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_biohazard/play/ledger.tsv (132 rows, SUMMARY 132 PASS, no non-PASS rows); S = R/OSRS-Content/osrs-content/scripts.
 Setup (T:72-85): ::clearinv, ::biohazardreset (reset debugproc, quest_biohazard.rs2:81-83), ::give gasmask 1 (guide getItemRequirements() = gasMask only, Biohazard.java:398-403 -> legit bring-along), ::complete quest_plaguecity (prerequisite), ::give rune_scimitar + ::setlevel hp/att/str/def (combat prep, not a quest leg). No ::setvar, no quest-stage debugproc, no ::kill; biohazard_pass_mourner (quest_biohazard.rs2:85-91) is NOT used.
 Note: every t.player.goto_tile is a ::goto teleport (docs/QUEST_AUTHORING.md:161). Pure travel is merged with the action it leads to; the four rows below marked SKIP-CHEAT are guide action steps (operate loc / talk npc) whose content exists and that the test replaces with a ::goto teleport.
 
@@ -205,16 +211,16 @@ Note: every t.player.goto_tile is a ::goto teleport (docs/QUEST_AUTHORING.md:161
 | 0 | talkToElena: talk to Elena | talkToElena, talkToElena-dialog (L5-7) T:126-141 | DRIVEN | elena.rs2:117 writes ^biohazard_started |
 | 1 | talkToJerico | talkToJerico, -dialog (L9-11) T:146-157 | DRIVEN | jerico.rs2:8,48 |
 | 2 | getBirdFeed: Jerico's cupboard | openJericoCupboard, searchJericoCupboard, -dialog, expectBirdfeed (L15-18) T:171-193 | DRIVEN | quest_biohazard_locs.rs2:20-47 |
-| 2/3 | getPigeonCage: behind Jerico's house | pickupPigeons (L26) T:231-238 | DRIVEN | ground 'pigeons' areas/world/configs/m40_51.spawn:116-118 |
+| 2/3 | getPigeonCage: behind Jerico's house | pickupPigeons (L26) T:231-238 | DRIVEN | ground 'pigeons' areas/world/osrs243/m40_51.spawn:116-118 |
 | 2 | investigateWatchtower (bird feed on tower) | investigateWatchtower (op1) + useBirdfeedOnWatchtower, birdfeed.consumed, stage.used_birdfeed (L13,22-24) T:164-165,198-218 | DRIVEN | [oplocu,biowatchtower_op] quest_biohazard_locs.rs2:58-66 |
 | 3 | clickPigeonCage: open cage by tower | releasePigeons (inv_op pigeons 1), pigeoncage.returned, stage.released_pigeons (L28-30) T:246-253 | DRIVEN | [opheld1,pigeons] quest_biohazard_locs.rs2:69-79 |
 | 4 | talkToOmartToEnterWestArdougne | talkToOmart, -dialog, stage.climbed_ladder (L32-34) T:260-270 | DRIVEN | [opnpc1,omart] quest_biohazard_locs.rs2:173-209 |
-| 5 | enterBackyardOfHeadquarters: squeeze through fence | none -- goto-rottenApple ::goto 2549,3332,0 straight into the yard (L35) T:278 | SKIP-CHEAT (::goto) | [oploc1,mournerstewfence] general_use/scripts/fence.rs2:5-30 exists; no stage write |
+| 5 | enterBackyardOfHeadquarters: squeeze through fence | none -- goto-rottenApple ::goto 2549,3332,0 straight into the yard (L35) T:278 | SKIP-CHEAT (::goto) | [oploc1,mournerstewfence] general_use/osrs243/fence.rs2:5-30 exists; no stage write |
 | 5 | pickupRottenApple | takeRottenApple (L36) T:278-285 | DRIVEN | m39_52.spawn:56 ground obj |
 | 5 | useRottenAppleOnCauldron | poisonCauldron, cauldron.poisonedSettle, stage.poisoned_stew (L40-42) T:299-317 | DRIVEN | [oplocu,mournercauldron_op] quest_biohazard_locs.rs2:103-121 |
 | 6 | exitBackyardOfHeadquarters: fence back out | none -- goto-nurseHut ::goto 2518,3276,0 (L43) T:329 | SKIP-CHEAT (::goto) | fence.rs2:5-30 (reverse branch :15-24) |
 | 6 | searchSarahsCupboard: doctor's gown | openNurseCupboard, searchNurseCupboard, expectDoctorGown, equipDoctorGown (L46-49) T:339-348 | DRIVEN | quest_biohazard_locs.rs2:123-142 |
-| 6 | enterMournerHeadquarters: door while wearing gown | none -- test comment T:350-357 says click FAILed on a driver settle issue; goto-mournerstew2 ::goto 2551,3327,1 (L51) T:367 | SKIP-CHEAT (::goto) | gown-gated guard branch areas/area_ardougne_west/scripts/doors.rs2:19-24,76-95 ("In you go doc.") |
+| 6 | enterMournerHeadquarters: door while wearing gown | none -- test comment T:350-357 says click FAILed on a driver settle issue; goto-mournerstew2 ::goto 2551,3327,1 (L51) T:367 | SKIP-CHEAT (::goto) | gown-gated guard branch areas/area_ardougne_west/osrs243/doors.rs2:19-24,76-95 ("In you go doc.") |
 | 6 | goUpstairs + killMourner (for cage key) | talkToMournerstew2, -dialog, mournerstew2.attack, mournerstew2.dead, expectMournerKey (L52-58) T:366-421 | DRIVEN (real combat; L56 "dead after 28 tick(s), 4 re-engagement(s)"; stats boosted by ::setlevel) | [opnpc1,mournerstew2] mourner.rs2:47-78, [ai_queue3,mournerstew2] mourner.rs2:79 grants key |
 | 6/7 | searchCrateForDistillator (in caged area) | goto-mournerCrate ::goto 2554,3327,1, searchMournerCrate, expectDistillator, stage.found_distillator (L59-62) T:427-435 | DRIVEN (caveat: cage gate never opened -- key obtained but never used; ::goto lands at the crate) | crate quest_biohazard_locs.rs2:249-281 (no key check); key gate [oplocu,mournerquaters_gate*] :144-171 unused |
 | 7 | goBackDownstairs + talkToKilron: return over the wall | none -- goto-elenaDistillator ::goto 2592,3336,0 from West Ardougne (L63) T:446; header T:62-67 calls it "pure navigation" | SKIP-CHEAT (::goto) | [opnpc1,kilron] quest_biohazard_locs.rs2:225-241 (p_teleport ^biohazard_east_wall_dest) |
@@ -226,10 +232,10 @@ Note: every t.player.goto_tile is a ::goto teleport (docs/QUEST_AUTHORING.md:161
 | 12 | hopsVarrock: collect broline | talkToDrunk2, dialog-1/2, drunk2.returnedVial (L90-94) T:603-629 | DRIVEN | errand_boys.rs2:69 |
 | 12 | chancyVarrock: collect honey | talkToGambler2 (L96 detail: "drive.op bypass after 2 failed on-screen presses"), dialog-1/2, gambler2.returnedVial (L97-100) T:631-678 | DRIVEN (op packet, not an on-screen click) | errand_boys.rs2:164 |
 | 12 | vinciVarrock: collect ethenea | talkToArtist2 (L102 detail: "drive.op bypass"), artist2-dialog, artist2.returnedVial (L103-104) T:680-706 | DRIVEN (op packet) | errand_boys.rs2:268 |
-| 12 | talkToAsyff (free priest set; buy = alternative, counted once) | talkToAsyff, asyff-dialog, expectPriestOutfit, equip x2 (L106-110) T:712-731 | DRIVEN | quest_eaglepeak/scripts/asyff.rs2:17 |
+| 12 | talkToAsyff (free priest set; buy = alternative, counted once) | talkToAsyff, asyff-dialog, expectPriestOutfit, equip x2 (L106-110) T:712-731 | DRIVEN | quest_eaglepeak/osrs243/asyff.rs2:17 |
 | 12 | talkToGuidor (priest set worn) | enterGuidorHouse (guidordoor), talkToGuidor, guidor-dialog, guidor.itemsConsumed, stage.found_secret (L114-119) T:742-790 | DRIVEN | guidors_wife.rs2:11; guidor.rs2:9,40 |
 | 14 | returnToElenaAfterSampling | talkToElenaReport, -dialog, stage.reported_elena (L121-123) T:793-807 | DRIVEN | elena.rs2 [opnpc1,elena2]:10 |
-| 15 | informTheKing (+ castle stairs, travel merged) | goto-kingLathas ::goto 2578,3293,1, talkToKingLathas, -dialog, expect_complete, skill.thievingReward (L125-132) T:817-851 | DRIVEN | area_ardougne_east/scripts/king_lathas.rs2:35 |
+| 15 | informTheKing (+ castle stairs, travel merged) | goto-kingLathas ::goto 2578,3293,1, talkToKingLathas, -dialog, expect_complete, skill.thievingReward (L125-132) T:817-851 | DRIVEN | area_ardougne_east/osrs243/king_lathas.rs2:35 |
 
 Summary: Every stage-writing leg is driven through real triggers and the ledger is 132/132 PASS with no stage cheats. The four gaps are all West-Ardougne navigation legs the content implements but the test teleports past with ::goto: the backyard fence in and out (fence.rs2:5), the gown-gated Mourner HQ door (doors.rs2:19-24,76-95; the test comment T:350-357 admits the click failed and was replaced), and the Kilron return crossing (quest_biohazard_locs.rs2:225-241). A fifth near-gap: the ::goto straight onto the crate tile also skips the locked cage gate, so the mourner key the fight earns is never used (quest_biohazard_locs.rs2:147-171).
 
@@ -237,8 +243,8 @@ Summary: Every stage-writing leg is driven through real triggers and the ledger 
 
 COUNTS guide_steps=14 driven=9 skipped_content=3 skipped_cheat=2 skipped_other=0 verdict=MIXED first_gap=startQuest (talk to Reldo / book / Reldo again: the port's tramp starts the Black Arm route with no Reldo gate)
 
-Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/shieldofarrav/ShieldOfArravBlackArmGang.java; T = R/test/quests/blackarmgang.lua; Q = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_blackarmgang/scripts/quest_blackarmgang.rs2; V = R/OSRS-Content/osrs-content/server/scripts/osrs243/areas/varrock/scripts/.
-Ledger: R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackarmgang/play/ledger.tsv -- SUMMARY 42 PASS, fail=0 (every row cited below is PASS).
+Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/shieldofarrav/ShieldOfArravBlackArmGang.java; T = R/test/quests/blackarmgang.lua; Q = R/OSRS-Content/osrs-content/scripts/quests/quest_blackarmgang/osrs243/quest_blackarmgang.rs2; V = R/OSRS-Content/osrs-content/scripts/areas/area_varrock/osrs243/.
+Ledger: R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_blackarmgang/play/ledger.tsv -- SUMMARY 42 PASS, fail=0 (every row cited below is PASS).
 Setup (T:67-86): ::clearinv, ::setlevel hitpoints/defence/attack/strength 99 (combat gearing for the Weaponsmaster fight; not a quest leg).
 
 | guide varp value | guide step text (short) | test row(s) or cheat | class | evidence (file:line) |
@@ -270,8 +276,8 @@ COUNTS guide_steps=8 driven=4 skipped_content=0 skipped_cheat=4 skipped_other=0 
 
 Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, QH=/Users/matthewevers/Documents/git_repos/quest-helper
 Guide = QH/src/main/java/com/questhelper/helpers/quests/blackknightfortress/BlackKnightFortress.java (BKF.java)
-Test = R/test/quests/blackknight.lua ; Ledger = R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/play/ledger.tsv (SUMMARY 37 PASS, fail=0 -- every row PASS, incl. quest.varp_complete client=4 server=4, quest.points 12->15, reward.coins 0->2500)
-Content = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_blackknight/scripts/quest_blackknight.rs2 (qbk.rs2); Sir Amik = R/OSRS-Content/osrs-content/server/scripts/osrs243/areas/falador/scripts/sir_amik_varze.rs2 (amik.rs2)
+Test = R/test/quests/blackknight.lua ; Ledger = R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_blackknight/play/ledger.tsv (SUMMARY 37 PASS, fail=0 -- every row PASS, incl. quest.varp_complete client=4 server=4, quest.points 12->15, reward.coins 0->2500)
+Content = R/OSRS-Content/osrs-content/scripts/quests/quest_blackknight/osrs243/quest_blackknight.rs2 (qbk.rs2); Sir Amik = R/OSRS-Content/osrs-content/scripts/areas/falador/osrs243/sir_amik_varze.rs2 (amik.rs2)
 
 Counting: Falador-castle stair sub-steps are merged into the Amik talks; the six fortress ladders (climbUpLadder1..climbDownLadder6 and back) are merged into the leg they lead to (listen / cabbage); pushWall3 is a sub-step of goUpLadderToCabbageZone; watchCutscene is merged into useCabbageOnHole; recovery steps (exitBasement etc.) are not counted.
 
@@ -294,9 +300,9 @@ Summary: The two %spy-writing actions (listen at the grill, cabbage on the hole)
 
 COUNTS guide_steps=14 driven=10 skipped_content=0 skipped_cheat=4 skipped_other=0 verdict=TEST GAP first_gap=pushWall (push the secret wall in the tunnel to reach the blue cog's cell)
 
-Paths: QH = quest-helper/.../quests/clocktower/ClockTower.java; T = test/quests/cog.lua; S = OSRS-Content/osrs-content/server/scripts; Q = S/quests/quest_cog/scripts.
+Paths: QH = quest-helper/.../quests/clocktower/ClockTower.java; T = test/quests/cog.lua; S = OSRS-Content/osrs-content/scripts; Q = S/quests/quest_cog/scripts.
 Guide: steps.put(0, talkToKojo); steps.put(1..4, doQuest); steps.put(5..7, goFinishQuest) (QH:355-392). The red/blue/black/white sub-ladders are at QH:357-378. Excluded from the count: syncStep (a journal re-sync, not an action) and every ladder/stair climb and plain door (travel only). getBucket/fillBucket (QH:230-233) is left out because the guide itself says it is optional and fills the bucketOfWater bring-along (QH:398-403). The test gives that bucket with `::give bucket_water 1` (T:51), which is legitimate.
-Ledger: selftest/quests/quest_cog/play/ledger.tsv. 37/37 PASS, exit=0.
+Ledger: selftest/osrs243/quests/quest_cog/play/ledger.tsv. 37/37 PASS, exit=0.
 Travel in this test is `t.player.goto_tile`, which teleports (T:106 says "a goto_tile teleport"). Where the guide makes the route itself an action (a loc to operate or a puzzle), skipping that route by teleport is classed as a cheat.
 
 | varp | guide step (short) | test row(s) / cheat | class | evidence |
@@ -324,20 +330,20 @@ Summary: All four cogs are picked up and placed through the real client, and so 
 
 COUNTS guide_steps=9 driven=1 skipped_content=0 skipped_cheat=8 skipped_other=0 verdict=TEST GAP first_gap=getBucket (buy bucket at Lumbridge General Store)
 
-Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/cooksassistant/CooksAssistant.java; T = test/quests/cooks_assistant.lua; Q = OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2; W = .../scripts/general_use/scripts/windmills.rs2.
+Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/cooksassistant/CooksAssistant.java; T = test/quests/cooks_assistant.lua; Q = OSRS-Content/osrs-content/scripts/quests/quest_cook/osrs243/quest_cook.rs2; W = .../scripts/general_use/scripts/windmills.rs2.
 Guide: steps.put(0, doQuest) and steps.put(1, doQuest) (QH:213-214); doQuest/getFlour ConditionalSteps at QH:195-211. The ladder-climb steps (climbLadderOne/TwoUp, climbLadderThree/TwoDown, QH:155-171) are travel and are merged into fillHopper and collectFlour. Only coins (QH:126) are a real bring-along. Egg, milk and flour are what the quest asks you to go and get (getEgg/getFlour/milkCow in the ladder), so they are not bring-alongs.
-Ledger: selftest/quests/quest_cook/play/ledger.tsv. 25/25 PASS, exit=0.
+Ledger: selftest/osrs243/quests/quest_cook/play/ledger.tsv. 25/25 PASS, exit=0.
 
 | varp | guide step (short) | test row(s) / cheat | class | evidence |
 |---|---|---|---|---|
-| 0/1 | getBucket: buy a bucket from the Lumbridge General Store | none; `::cookbmp_test_give_ingredients` hands over bucket_milk directly | SKIP-CHEAT | T:111; debugproc quest_cook_test_ingredients.rs2:11-20; the shop exists: areas/lumbridge/scripts/tutors.rs2:79 [opnpc3,generalshopkeeper1] |
+| 0/1 | getBucket: buy a bucket from the Lumbridge General Store | none; `::cookbmp_test_give_ingredients` hands over bucket_milk directly | SKIP-CHEAT | T:111; debugproc quest_cook_test_ingredients.rs2:11-20; the shop exists: areas/area_lumbridge/osrs243/tutors.rs2:79 [opnpc3,generalshopkeeper1] |
 | 0/1 | getPot: buy a pot from the General Store | same cheat (it gives pot_flour) | SKIP-CHEAT | T:111; tutors.rs2:79 |
-| 0/1 | getEgg: pick up an egg at the farm north of Lumbridge | same cheat (it gives egg) | SKIP-CHEAT | T:111; egg ground spawns at areas/world/configs/m49_51.spawn:147-149 |
-| 0/1 | getWheat: pick wheat north of Lumbridge | same cheat | SKIP-CHEAT | T:111; general_use/scripts/pickables.rs2:49 [oploc2,_pickable_wheat] |
+| 0/1 | getEgg: pick up an egg at the farm north of Lumbridge | same cheat (it gives egg) | SKIP-CHEAT | T:111; egg ground spawns at areas/world/osrs243/m49_51.spawn:147-149 |
+| 0/1 | getWheat: pick wheat north of Lumbridge | same cheat | SKIP-CHEAT | T:111; general_use/osrs243/pickables.rs2:49 [oploc2,_pickable_wheat] |
 | 0/1 | fillHopper (and climbing the mill ladder up): use grain on the hopper | same cheat | SKIP-CHEAT | T:111; W:106-112 [oplocu,hopper1] @hopper_fill |
 | 0/1 | operateControls: operate the hopper controls | same cheat | SKIP-CHEAT | T:111; W:116 [oploc1,hopperlevers1] @hopper_operate |
 | 0/1 | collectFlour (and climbing back down): use the pot on the flour bin | same cheat | SKIP-CHEAT | T:111; W:37,43 [oploc1/oplocu,millbase_flour] |
-| 0/1 | milkCow: milk the dairy cow | same cheat | SKIP-CHEAT | T:111; general_use/scripts/dairy_cow.rs2:13,17 [oploc1/oplocu,fat_cow] |
+| 0/1 | milkCow: milk the dairy cow | same cheat | SKIP-CHEAT | T:111; general_use/osrs243/dairy_cow.rs2:13,17 [oploc1/oplocu,fat_cow] |
 | 0->1, 1->2 | finishQuest: talk to the Cook ("What's wrong?", "Yes"), then hand in egg, milk and flour | cooksassistant.greet, .choose_whats_wrong, .choose_help, .started (varp 1); .handin_talk, .handin_drain, .complete_message, .commit_continue, .commit_settle, quest.varp_complete (varp 2) | DRIVEN | T:68-103, T:139-191; Q:11 [opnpc1,cook], Q:59-64 sets ^cook_started, Q:146-156 commit |
 
 Setup: `::cook` (T:46) resets the quest. Q:193 [debugproc,cook] sets %cookquest = not_started, clears the ingredients and teleports the player. It completes no leg, so it is not a skip.
@@ -348,7 +354,7 @@ Summary: The two Cook talks (start and hand-in) are driven through the real clie
 
 COUNTS guide_steps=20 driven=16 skipped_content=4 skipped_cheat=0 skipped_other=0 verdict=CONTENT GAP first_gap=doAudit (varp 25: answer Catherine's 8 audit questions matching form cr-4p)
 
-Paths: QH=quest-helper/src/main/java/com/questhelper/helpers/quests/currentaffairs/CurrentAffairs.java; T=test/quests/currentaffairs.lua; C=OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_currentaffairs/scripts/currentaffairs.rs2. Ledger (OSRS-Content/.../selftest/quests/quest_currentaffairs/play/ledger.tsv): 66/66 PASS, exit=0.
+Paths: QH=quest-helper/src/main/java/com/questhelper/helpers/quests/currentaffairs/CurrentAffairs.java; T=test/quests/currentaffairs.lua; C=OSRS-Content/osrs-content/scripts/quests/quest_currentaffairs/osrs243/currentaffairs.rs2. Ledger (OSRS-Content/.../selftest/quests/quest_currentaffairs/play/ledger.tsv): 66/66 PASS, exit=0.
 
 Setup (T:43-50): ::clearinv; ::currentaffairs (debugproc C:406-413 -- resets varbits + teleport to Arhein, performs no leg); ::give coins 50 (guide bring-along coinsRequirement QH:146,327 -- legit); ::setlevel sailing 22 / fishing 10 and ::complete quest_pandemonium (guide general requirements QH:315-317 -- legit, not legs). Charcoal is a guide bring-along too but the test obtains it in-quest from the cabinet.
 
@@ -381,7 +387,7 @@ Summary: The test drives every leg the content implements, with no stage cheats;
 
 COUNTS guide_steps=9 driven=8 skipped_content=0 skipped_cheat=1 skipped_other=0 verdict=TEST GAP first_gap=enterCauldronRoom (Prison door into the cauldron room, passed by ::goto teleport)
 
-Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/druidicritual/DruidicRitual.java; T = R/test/quests/druid.lua; L = R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_druid/play/ledger.tsv (SUMMARY pass=27 fail=0; every row PASS); C = R/OSRS-Content/osrs-content/server/scripts.
+Paths: QH = quest-helper/src/main/java/com/questhelper/helpers/quests/druidicritual/DruidicRitual.java; T = R/test/quests/druid.lua; L = R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_druid/play/ledger.tsv (SUMMARY pass=27 fail=0; every row PASS); C = R/OSRS-Content/osrs-content/scripts.
 
 Bring-alongs (getItemRequirements, QH:214-222): raw rat meat, raw bear meat, raw beef, raw chicken -- given by ::give at T:26-29. The ladder has no step for obtaining them (only tooltips QH:112-121), so these are legitimate bring-alongs, not skips.
 
@@ -403,7 +409,7 @@ Summary: Every stage-changing leg (both Kaqemeex talks, both Sanfew talks, all f
 
 COUNTS guide_steps=10 driven=9 skipped_content=0 skipped_cheat=1 skipped_other=0 verdict=TEST GAP first_gap=goUpLadder (climb the cellar ladder out of the blanket cave; test teleports with goto_tile)
 
-Ledger: OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_drunkmonk/play/ledger.tsv -- 42/42 PASS (SUMMARY pass=42 fail=0).
+Ledger: OSRS-Content/osrs-content/selftest/osrs243/quests/quest_drunkmonk/play/ledger.tsv -- 42/42 PASS (SUMMARY pass=42 fail=0).
 Setup (drunkmonk.lua:19-23): ::clearinv, ::give jug_water 1, ::give logs 1. Both are guide bring-alongs (MonksFriend.java:157-161 getItemRequirements = jugOfWater, log); legitimate.
 Traversal: every "goto-*" row is t.player.goto_tile, which is a teleport (test/quests/_conformance.lua:134,266).
 
@@ -427,7 +433,7 @@ Summary: every quest-stage leg is played through real clicks and dialogue, and a
 
 COUNTS guide_steps=27 driven=24 skipped_content=0 skipped_cheat=2 skipped_other=1 verdict=TEST GAP first_gap=get Berry's cell key + unlock Eadgar's cell (::setvar troll_freed_eadgar 1)
 
-Paths: guide = QH/src/main/java/com/questhelper/helpers/quests/eadgarsruse/EadgarsRuse.java (EadgarsRuse.java); test = R/test/quests/eadgar.lua; ledger = R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_eadgar/play/ledger.tsv (SUMMARY line 120: pass=117 fail=0, every row PASS, including thistle.dried at line 84; the QUEUE note about a failing thistle.not_dried row is stale). Content: quest_eadgar/scripts/*.rs2, plus quest_troll/scripts/troll_eadgar.rs2 (Eadgar's state machine), quest_troll/scripts/quest_troll.rs2 (cell doors), areas/area_taverly/scripts/sanfew.rs2 (offer and turn-in), skill_cooking/scripts/cooking.rs2:39-40 (thistle drying).
+Paths: guide = QH/src/main/java/com/questhelper/helpers/quests/eadgarsruse/EadgarsRuse.java (EadgarsRuse.java); test = R/test/quests/eadgar.lua; ledger = R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_eadgar/play/ledger.tsv (SUMMARY line 120: pass=117 fail=0, every row PASS, including thistle.dried at line 84; the QUEUE note about a failing thistle.not_dried row is stale). Content: quest_eadgar/scripts/*.rs2, plus quest_troll/osrs243/troll_eadgar.rs2 (Eadgar's state machine), quest_troll/osrs243/quest_troll.rs2 (cell doors), areas/area_taverly/osrs243/sanfew.rs2 (offer and turn-in), skill_cooking/osrs243/cooking.rs2:39-40 (thistle drying).
 
 Bring-alongs (getItemRequirements, EadgarsRuse.java:535-548): climbing boots or 12 coins, vodka, pineapple chunks, 2 logs, 10 grain, 5 raw chicken, tinderbox, pestle and mortar, ranarr potion (unf). The test ::gives all of these except the boots (eadgar.lua:35-42), which is legitimate. The dirty robe is quest-obtained and is talked out of Tegid for real. Walking steps are merged into the action they lead to (Tenzing boots purchase, stile, climbing rocks, secret entrance, stronghold stairs and doors, cave entrance and exit). The test's goto_tile is a teleport (test/quests/_conformance.lua:134, 266), so it never needs or equips climbing boots.
 
@@ -478,7 +484,7 @@ Bring-alongs (java:298): knife, pickaxe, needle, thread, leather, hammer, 4 coal
 rune scimitar and ::setlevel rows (lua:39-46) cover combatGear (java:304) and the 20 Mining/Smithing/Crafting
 requirements (java:357-359); they are not quest steps.
 The test file has NO t.blocked rows (the bookcase / key-making leg the QUEUE row's old rejection mentioned is
-now driven). Ledger: selftest/quests/quest_elemental_workshop/play/ledger.tsv, SUMMARY 57 PASS, fail=0.
+now driven). Ledger: selftest/osrs243/quests/quest_elemental_workshop/play/ledger.tsv, SUMMARY 57 PASS, fail=0.
 
 | guide condition | guide step (short) | test row(s) / cheat | class | evidence |
 |---|---|---|---|---|
@@ -513,7 +519,7 @@ anywhere in this tree". That comment is stale, because rs2:240 sets it and this 
 
 COUNTS guide_steps=9 driven=6 skipped_content=0 skipped_cheat=3 skipped_other=0 verdict=TEST GAP first_gap=getGarlic (Seers' table garlic given by ::give)
 
-Paths: C = OSRS-Content/osrs-content/server/scripts. Ledger: SUMMARY 48 PASS fail=0 (read at selftest/quests/quest_fishingcompo/play/ledger.tsv; OSRS-Content has since staged a move to selftest/quests/quest_fishingcompo/play/ledger.tsv, same SUMMARY).
+Paths: C = OSRS-Content/osrs-content/scripts. Ledger: SUMMARY 48 PASS fail=0 (read at selftest/osrs243/quests/quest_fishingcompo/play/ledger.tsv; OSRS-Content has since staged a move to selftest/osrs243/quests/quest_fishingcompo/play/ledger.tsv, same SUMMARY).
 Bring-alongs (FishingContest.java:287-290 getItemRequirements: coins, redVineWorm, garlic, spade, fishingRod). Coins (::give coins 10, fishingcompo.lua:45) and fishing rod (fishingcompo.lua:44) are treated as legitimate bring-alongs: the rod's Grandpa Jack leg (grandpaJack/runToJack/teleToHemenster, FishingContest.java:167-190) is a 5gp purchase alternative only reached when no rod is held, so not counted as a step. Garlic and the red vine worm are NOT: the guide ladder has its own steps to obtain them (getGarlic FishingContest.java:145-147; getWorms/goToMcGruborWood/goToRedVine :149-157, :200-202; both tooltips "This can be obtained during the quest", :112, :118), and the content implements both legs. The test's header claim (fishingcompo.lua:15-20: "neither kr_seers_table2 nor red_worm_junction has a single [oploc*] handler") is wrong for this pack: see rows below. ::setlevel fishing 10 (lua:46) is the guide's general requirement (FishingContest.java:282), legitimate.
 
 | varp | guide step | test row(s) / cheat | class | evidence |
@@ -534,8 +540,8 @@ Summary: The dialogue/competition core (Vestri, Bonzo, garlic-in-pipe use_on, li
 
 COUNTS guide_steps=22 driven=18 skipped_content=4 skipped_cheat=0 skipped_other=0 verdict=CONTENT GAP first_gap=talkToElissa (no Elissa trigger in the pack)
 
-Paths: C = OSRS-Content/osrs-content/server/scripts; G = C/quests/quest_golem/scripts/golem.rs2; P = C/quests/quest_golem/scripts/golem_portal.rs2.
-Ledger: the brief's path selftest/quests/quest_golem/play/ledger.tsv no longer exists -- OSRS-Content has an in-progress (staged) move quest_tests -> selftest/quests/; the ledger is now C/selftest/quests/quest_golem/play/ledger.tsv: SUMMARY 86 PASS fail=0.
+Paths: C = OSRS-Content/osrs-content/scripts; G = C/quests/quest_golem/scripts/golem.rs2; P = C/quests/quest_golem/scripts/golem_portal.rs2.
+Ledger: the brief's path selftest/osrs243/quests/quest_golem/play/ledger.tsv no longer exists -- OSRS-Content has an in-progress (staged) move quest_tests -> selftest/osrs243/quests/; the ledger is now C/selftest/quests/quest_golem/play/ledger.tsv: SUMMARY 86 PASS fail=0.
 Bring-alongs (TheGolem.java getItemRequirements: 4 soft clay, vial, pestle and mortar, papyrus) -- ::give at golem.lua:23-26 legitimate. ::give hammer (lua:27) is a tool the port's throne-gem path needs (P:218-227), not a quest-obtained item. ::setlevel crafting 20 / thieving 25 (lua:28-29) are the quest's skill requirements. ::golem (lua:22) is a reset + teleport debugproc (G:136-140), no stage skip. Pure travel (enterRuinForFirstTime/enterRuin/enterRuinWithoutStatuette via ::goto over the maplink stairs, leaveThroneRoom, leaveRuin, goUpInMuseum) merged, not counted.
 
 | varp | guide step | test row(s) / cheat | class | evidence |
@@ -569,7 +575,7 @@ Summary: Every leg the port implements is driven with no stage cheat; the four s
 
 COUNTS guide_steps=15 driven=10 skipped_content=0 skipped_cheat=5 skipped_other=0 verdict=TEST GAP first_gap=pickupSpade (spade/compost/closet-key chain bypassed by ::goto into the closet)
 
-Paths: C = OSRS-Content/osrs-content/server/scripts; Q = C/quests/quest_haunted/scripts/quest_haunted.rs2. Ledger: SUMMARY 36 PASS fail=0 (read at selftest/quests/quest_haunted/play/ledger.tsv; OSRS-Content has since staged a move to selftest/quests/quest_haunted/play/ledger.tsv, same SUMMARY).
+Paths: C = OSRS-Content/osrs-content/scripts; Q = C/quests/quest_haunted/scripts/quest_haunted.rs2. Ledger: SUMMARY 36 PASS fail=0 (read at selftest/osrs243/quests/quest_haunted/play/ledger.tsv; OSRS-Content has since staged a move to selftest/osrs243/quests/quest_haunted/play/ledger.tsv, same SUMMARY).
 No getItemRequirements in the helper; the test gives nothing (setup is ::clearinv + ::haunted, a reset debugproc, haunted.lua:54-55). t.player.goto_tile is the ::goto teleport cheat (script/plugins/quest_driver/pointer.lua:1798; docs/QUEST_SERVER_CHEATS.md:92). Pure travel (stairs, enterManorWithKey, goUpFromBasement, pullLeverToLeave, goToFirstFloor/SecondFloor) is merged; but ::goto used to pass a locked door or a puzzle is counted as a cheat. The file header (haunted.lua:9-27) openly calls the closet key chain and the six-lever maze "walking obstacles" and teleports past them; content implements both.
 
 | varp | guide step | test row(s) / cheat | class | evidence |
@@ -596,7 +602,7 @@ Summary: The item legs that end in a pickup or an item-on-loc are driven, but th
 
 COUNTS guide_steps=22 driven=18 skipped_content=1 skipped_cheat=3 skipped_other=0 verdict=MIXED first_gap=reach deeper Taverley Dungeon (jailer/Velrak/dusty-key gate or pipe bypassed by ::goto to the lava spot)
 
-Paths: C = OSRS-Content/osrs-content/server/scripts; H = C/quests/quest_hero/scripts; M = H/brimhaven_scarface_mansion.rs2. Ledger (moved, see note): C/selftest/quests/quest_hero/play/ledger.tsv SUMMARY 100 PASS fail=0.
+Paths: C = OSRS-Content/osrs-content/scripts; H = C/quests/quest_hero/scripts; M = H/brimhaven_scarface_mansion.rs2. Ledger (moved, see note): C/selftest/quests/quest_hero/play/ledger.tsv SUMMARY 100 PASS fail=0.
 Route: Phoenix Gang (the guide's non-Black-Arm branch, HeroesQuest.java:135-149).
 Setup cheats that are legitimate: ::setvar qp/zanaris/dragonquest/arthur/phoenixgang and ::complete quest_druidicritual (hero.lua:57-62) are OTHER quests' completion (the quest's prerequisites); ::give phoenixkey2 (lua:63) is a Shield of Arrav item; ::setlevel and rune gear/sharks (lua:67-77) are levels/gear. Bring-alongs (HeroesQuest.java getItemRequirements: fishing rod, bait, harralander unf, pickaxe, [ranged/mage gear]) -- ::give at lua:80-85 legitimate; logs/tinderbox for the cooking fire are tools. iceGloves also appears in getItemRequirements but is quest-obtained (killIceQueen) and the test obtains it for real. Travel counted only where it is travel-with-purpose (a gated passage); stairs/ladders to Straven's base merged.
 
@@ -636,11 +642,11 @@ Bring-alongs (getItemRequirements, WitchsPotion.java:101-108 region): onion, bur
 | varp | guide step | test row(s) / cheat | class | evidence |
 |---|---|---|---|---|
 | 0 | Talk to Hetty in Rimmington ("I am in search of a quest." / "Yes") | goto-talkToWitch, talkToWitch, hetty.choose_quest, hetty.choose_darker, hetty.expect_stage_started (ledger rows 3-10 PASS) | DRIVEN | hetty.lua:35-59; content hetty.rs2:8-13,44-81 sets %hetty=^hetty_started |
-| 1 | Kill a rat in the house to the west for a rat tail | `::give rats_tail 1` in setup | SKIP-CHEAT | hetty.lua:13; content implements the leg: drop_tables/scripts/rat.rs2:15,37-39 ([ai_queue3,rat_indoors] drops rats_tail while %hetty started) |
+| 1 | Kill a rat in the house to the west for a rat tail | `::give rats_tail 1` in setup | SKIP-CHEAT | hetty.lua:13; content implements the leg: drop_tables/osrs243/rat.rs2:15,37-39 ([ai_queue3,rat_indoors] drops rats_tail while %hetty started) |
 | 1 | Bring the ingredients to Hetty | returnToWitch, hetty.drain_complete_close, hetty.expect_stage_given (ledger 11-13 PASS) | DRIVEN | hetty.lua:63-69; hetty.rs2:21-30 |
 | 2 | Drink from the cauldron | drinkPotion, completion_mesbox_text, completion_continue, quest.varp_complete/scroll/points/journal, reward.magic (ledger 15-22 PASS) | DRIVEN | hetty.lua:76-93; quest_hetty.rs2:6-17 |
 
-Ledger: SUMMARY 22 PASS, fail=0 (read at selftest/quests/quest_hetty/play/ledger.tsv; during this audit OSRS-Content staged a move to selftest/quests/quest_hetty/play/ledger.tsv, same SUMMARY).
+Ledger: SUMMARY 22 PASS, fail=0 (read at selftest/osrs243/quests/quest_hetty/play/ledger.tsv; during this audit OSRS-Content staged a move to selftest/osrs243/quests/quest_hetty/play/ledger.tsv, same SUMMARY).
 
 Summary: The only gap is the rat kill: the test hands itself rats_tail with ::give (hetty.lua:13) although the content implements the drop from rat_indoors (rat.rs2:37-39) and the guide makes it a quest step. Everything else is driven through real dialogue and the cauldron loc.
 
@@ -648,8 +654,8 @@ Summary: The only gap is the rat kill: the test hands itself rats_tail with ::gi
 
 COUNTS guide_steps=15 driven=14 skipped_content=0 skipped_cheat=1 skipped_other=0 verdict=TEST GAP first_gap=travel to Karamja via Port Sarim seaman (replaced by ::goto teleport to Brimhaven)
 
-Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, QH=quest-helper/.../helpers/quests/piratestreasure, C=R/OSRS-Content/osrs-content/server/scripts.
-Ledger: R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_hunt/play/ledger.tsv -- SUMMARY 71 PASS, pass=71 fail=0, 248 ticks, exit=0. The QUEUE note's suspect row gardener-dead is PASS in the ledger (ledger.tsv:60, "already gone before the wait ... hp 0/30 -> gone"); hunt.gardener_gone PASS (ledger.tsv:61).
+Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, QH=quest-helper/.../helpers/quests/piratestreasure, C=R/OSRS-Content/osrs-content/scripts.
+Ledger: R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_hunt/play/ledger.tsv -- SUMMARY 71 PASS, pass=71 fail=0, 248 ticks, exit=0. The QUEUE note's suspect row gardener-dead is PASS in the ledger (ledger.tsv:60, "already gone before the wait ... hp 0/30 -> gone"); hunt.gardener_gone PASS (ledger.tsv:61).
 Setup (hunt.lua:39-63): ::clearinv, ::give spade 2, ::give coins 100, ::setlevel attack 40, ::setlevel strength 40, ::give rune_scimitar 1. Spade and coins are guide bring-alongs (PiratesTreasure.java:161-165); the levels + scimitar are combat prerequisites for the gardener, not a quest leg. No ::setvar / ::complete / quest debugproc (huntrun, dig.rs2:62) / ::kill used.
 Note: t.player.goto_tile is a teleport cheat (::goto, fallback ::tele) -- R/script/plugins/quest_driver/pointer.lua:1781-1795. Used for every travel.
 
@@ -680,8 +686,8 @@ Summary: The smuggling chain is driven for real end to end; the one skipped leg 
 COUNTS guide_steps=23 driven=19 skipped_content=4 skipped_cheat=0 skipped_other=0 verdict=CONTENT GAP first_gap=talkBrand1 (Brand courtship dialogue, varp 10 court ladder)
 
 Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, QH=quest-helper. J = QH/.../throneofmiscellania/ThroneOfMiscellania.java.
-C = R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_misc/scripts. T = R/test/quests/misc.lua.
-Ledger R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_misc/play/ledger.tsv: SUMMARY 81 rows, pass=81 fail=0 (every row cited below is PASS).
+C = R/OSRS-Content/osrs-content/scripts/quests/quest_misc/osrs243. T = R/test/quests/misc.lua.
+Ledger R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_misc/play/ledger.tsv: SUMMARY 81 rows, pass=81 fail=0 (every row cited below is PASS).
 Route audited: Brand courtship (test chooses Brand, T:106; guide courtBrand J:109-118). Astrid alternative (J:98-106) counted once as the chosen branch.
 Bring-alongs (J:469-481 getItemRequirements): iron bar, logs, ring, flowers, bow/cake, reputation item. Setup ::give coins/iron_bar/logs/gold_ring/cake/bronze_axe (T:66-71) are all bring-alongs -> not skips. Flowers are bought live (not given).
 Prerequisite cheat: "::complete quest_heroes" (T:72) satisfies a general requirement (J:496), not a quest leg -> not counted.
@@ -689,7 +695,7 @@ Travel: travelToMisc (boat from Rellekka, J:319-320) and every spiral-stair Obje
 
 | guide varp | guide step (short) | test row(s) / cheat | class | evidence |
 |---|---|---|---|---|
-| 0 | Buy flowers from Flower Girl (getFlowers, J:321) | buyFlowers, buyFlowers-dialog, inv.gotFlowers (T:120-132; ledger 10-12) | DRIVEN | areas/area_miscellania/scripts/flower_girl.rs2:9,20,32 |
+| 0 | Buy flowers from Flower Girl (getFlowers, J:321) | buyFlowers, buyFlowers-dialog, inv.gotFlowers (T:120-132; ledger 10-12) | DRIVEN | areas/area_miscellania/osrs243/flower_girl.rs2:9,20,32 |
 | 0 | Travel + go upstairs + talk to King Vargas, choose partner (talkToVargas, J:324-326) | goto-vargas1, talkVargas1(-dialog) chooses Brand (T:100-109; ledger 3-5) | DRIVEN | C/misc_king_vargas.rs2:58-69 |
 | 10 (court) | Talk to Prince Brand a few times, 3 choices (talkBrand1, J:358-361) | talkBrandNeedFlowers(-dialog) (T:115-118) lands on the reminder "Did you bring me those flowers?" only | SKIP-CONTENT | Vargas's choice sets %misc_affection = s1_step0 at C/misc_king_vargas.rs2:68, so Brand's switch never hits not_started (C/misc_prince_brand.rs2:25-26); brand_talk1 (C/misc_prince_brand.rs2:43-52, the only writer of misc_s1_d1..d3) is unreachable. Test header T:17-29 acknowledges it. |
 | 10 (court) | Use flowers on Brand (giveFlowersToBrand, J:376) | giveFlowersBrand, giveFlowersBrand.consumed (T:140-147; ledger 14-15) | DRIVEN | C/misc_prince_brand.rs2:94-102 |
@@ -706,7 +712,7 @@ Travel: travelToMisc (boat from Rellekka, J:319-320) and every spiral-stair Obje
 | 50 | Talk to Advisor Ghrim (talkToGhrimDip, J:412) | correctAnthem(-dialog), stage advisor_corrected_anthem, inv.gotGoodAnthem (T:238-248; ledger 45-49) | DRIVEN | C/misc_advisor_ghrim.rs2:35-36,48-55 |
 | 60 | Return to Queen Sigrid with good anthem (talkToSigridDip3, J:418) | giveAnthemToSigrid(-dialog), stage queen_gave_treaty, inv.gotTreaty (T:250-259; ledger 50-54) | DRIVEN | C/misc_queen_sigrid.rs2:23,48-58 |
 | 70 | Return to King Vargas with treaty (talkToVargasDip2, J:423) | giveTreatyToVargas(-dialog), stage gave_king_treaty (T:262-268; ledger 55-58) | DRIVEN | C/misc_king_vargas.rs2:52,110-114 |
-| 80 | Talk to Derrik with iron bar (talkToDerrik, J:428) | forgeNib(-dialog), inv.gotNib (T:270-279; ledger 59-62); iron bar = bring-along ::give T:67 | DRIVEN | areas/area_miscellania/scripts/derrik.rs2:7,11 -> C/misc_smithy.rs2:18-24 |
+| 80 | Talk to Derrik with iron bar (talkToDerrik, J:428) | forgeNib(-dialog), inv.gotNib (T:270-279; ledger 59-62); iron bar = bring-along ::give T:67 | DRIVEN | areas/area_miscellania/osrs243/derrik.rs2:7,11 -> C/misc_smithy.rs2:18-24 |
 | 80 | Use giant nib on logs (makePen, J:432) | makePen, inv.gotPen (T:283-286; ledger 63-64); logs = bring-along ::give T:68 | DRIVEN | C/misc_giant_nib.rs2:7-13 |
 | 80 | Talk to Vargas with giant pen (giveVargasPen, J:435) | giveVargasPen(-dialog), stage king_signed_treaty (T:288-293; ledger 65-68) | DRIVEN | C/misc_king_vargas.rs2:53,116-124 |
 | 90 | Reach 75% support: rake patches / mine coal / cut maples / fish (get75Support, J:462) | askGhrimForWork(-dialog) (T:305-310; ledger 69-71) - a Ghrim talk, not the resource activity | SKIP-CONTENT | C/misc_advisor_ghrim.rs2:57-67: narrated `mes("You spend time raking...")` :64 and `%misc_approval = ^MISC_APPROVAL_75_PERCENT` :66; header :12-22 says the Managing Miscellania loop has no writer |
@@ -720,7 +726,7 @@ Summary: every quest leg the content implements is driven by the test with no qu
 
 COUNTS guide_steps=22 driven=17 skipped_content=4 skipped_cheat=1 skipped_other=0 verdict=MIXED first_gap=repairTemple (stage 50/55, ::mortton_repairtemple debugproc)
 
-Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver; test=R/test/quests/mortton.lua; ledger=R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_mortton/play/ledger.tsv (104 rows, all PASS, "SUMMARY 104 PASS"); QS=R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_mortton/scripts; GM=R/OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_mortton/scripts; QH=ShadesOfMortton.java.
+Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver; test=R/test/quests/mortton.lua; ledger=R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_mortton/play/ledger.tsv (104 rows, all PASS, "SUMMARY 104 PASS"); QS=R/OSRS-Content/osrs-content/scripts/quests/quest_mortton/osrs243; GM=R/OSRS-Content/osrs-content/scripts/minigames/game_mortton/osrs243; QH=ShadesOfMortton.java.
 
 Setup (mortton.lua:37-94): ::give tarrominvial 5 / tinderbox / logs / ashes 5 / hammer / coins 5000 = QH getItemRequirements (QH:284) bring-alongs, legit; rune_scimitar + shark 5 = QH recommended combatGear/food (QH:290), legit; ::setlevel crafting 20 / herblore 15 = quest reqs (QH:318-320); firemaking 99 (req 5) and hp 99 / att/str/def 40 are over-gearing, not quest legs; ::complete quest_priestperil (prereq, QH:317) and quest_druidicritual (herblore unlock) are prerequisites, not legs; ::passive on 4 afflicted types + shadeshadow_level1 (mortton.lua:77-93) removes aggression only, the kills are still real combat (noted, not counted as a skip). No ::setvar of %morttonquest, no ::kill, no ::skipboss.
 
@@ -790,8 +796,8 @@ Summary:
 
 COUNTS guide_steps=19 driven=14 skipped_content=2 skipped_cheat=0 skipped_other=3 verdict=MIXED first_gap=pick up the pungent pot (murderpot2)
 
-Paths: R=3draster-quest-driver; test=R/test/quests/murder.lua; content=R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_murder/scripts/ (abbrev Q/); spawn=R/OSRS-Content/osrs-content/server/scripts/osrs243/areas/world/configs/m42_55.spawn.
-Ledger R/OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_murder/play/ledger.tsv: 95 rows, all PASS (SUMMARY 95 PASS).
+Paths: R=3draster-quest-driver; test=R/test/quests/murder.lua; content=R/OSRS-Content/osrs-content/scripts/quests/quest_murder/osrs243/ (abbrev Q/); spawn=R/OSRS-Content/osrs-content/scripts/areas/world/osrs243/m42_55.spawn.
+Ledger R/OSRS-Content/osrs-content/selftest/osrs243/quests/quest_murder/play/ledger.tsv: 95 rows, all PASS (SUMMARY 95 PASS).
 Setup: ::clearinv, ::give pot_empty 1 (murder.lua:46-47). Pot is the helper's only getItemRequirements item (MurderMystery.java:617-621) -> legitimate bring-along. No ::setvar/::complete/debugproc cheats.
 Per-suspect alternatives (6 barrels, 6 silver items, 6 alibi locs) are counted once each. The test drives BOTH thread-colour candidates (bob/carol in the recorded run); content decides the match.
 
@@ -811,7 +817,7 @@ Per-suspect alternatives (6 barrels, 6 silver items, 6 alibi locs) are counted o
 | 1 | Use flypaper on the floured item | item.paper.X, evidence.have_print.X | DRIVEN | murder.lua:374-375; Q/quest_murder_prints.rs2:25-30 |
 | 1 | Compare suspect's print with killer's print | fingerprint.compare.X, fingerprint.close.X, evidence.fingerprint_match | DRIVEN | murder.lua:381-394; Q/quest_murder_prints.rs2:37, :146-150 (setbit fingerprints :148) |
 | 1 | Talk to Gossip ("Who do you think was responsible?") | (none) | SKIP-OTHER | Content has the dialogue (Q/gossip.rs2:74-77) but writes no murder state; not gating (Q/murder_guard.rs2:75). Test omits it. |
-| 1 | Talk to Poison Salesman about customers | goto.salesman, salesman.talk, salesman.drain_to_options, salesman.choose, salesman.close | DRIVEN | murder.lua:308-312; area_seers/scripts/poison_salesman.rs2:57-63 (sets ^poisonproof_spoken_salesman :61) |
+| 1 | Talk to Poison Salesman about customers | goto.salesman, salesman.talk, salesman.drain_to_options, salesman.choose, salesman.close | DRIVEN | murder.lua:308-312; area_seers/osrs243/poison_salesman.rs2:57-63 (sets ^poisonproof_spoken_salesman :61) |
 | 1 | Talk to Poison Salesman about the pungent pot | (none) | SKIP-OTHER | Content has option 4 (poison_salesman.rs2:40-41, :70-76), only offered with murderpot2 in inventory; writes no state. Test never picked up the pot, so the option is never shown. |
 | 1 | Talk to suspect ("Why'd you buy poison the other day?") | goto.suspect.X, suspect.talk.X, suspect.drain_to_options.X, suspect.choose_poison.X, suspect.close.X | DRIVEN | murder.lua:328-336; e.g. Q/bob.rs2:43-48 |
 | 1 | Search the suspect's alibi thing (compost/hive/drain/web/fountain/crest) | goto.poisonloc.X, poisonloc.search.X, poisonloc.close.X | DRIVEN | murder.lua:337-343; Q/quest_murder_poisonproof.rs2:12-101 |
@@ -823,7 +829,7 @@ Summary: every gating evidence leg (thread, poison proof, fingerprints) is drive
 
 COUNTS guide_steps=13 driven=12 skipped_content=0 skipped_cheat=1 skipped_other=0 verdict=TEST GAP first_gap=useKeyOnDoor (unlock prison door; ::goto into the cell)
 
-Paths: T=test/quests/prince.lua, L=OSRS-Content/.../selftest/quests/quest_prince/play/ledger.tsv (SUMMARY pass=53 fail=0), Q=OSRS-Content/.../quests/quest_prince/scripts/quest_prince.rs2, G=PrinceAliRescue.java, S=OSRS-Content/osrs-content/server/scripts.
+Paths: T=test/quests/prince.lua, L=OSRS-Content/.../selftest/quests/quest_prince/play/ledger.tsv (SUMMARY pass=53 fail=0), Q=OSRS-Content/.../quests/quest_prince/scripts/quest_prince.rs2, G=PrinceAliRescue.java, S=OSRS-Content/osrs-content/scripts.
 Bring-alongs (G:218-233 getItemRequirements) given in setup T:43-54: softclay, 3 wool, yellow dye, redberries, pot of flour, bucket of water, ashes, bronze bar, pink skirt, 3 beer, rope, 100 coins -- all legitimate (none is produced by a guide step; the guide's optional "buy rope from Ned"/"buy dye from Aggie" alternatives are not needed).
 
 | guide varp | guide step (short) | test row(s) / cheat | class | evidence |
@@ -856,7 +862,7 @@ Setup (T:69-74): ::clearinv; ::pryingtimes (quest debugproc P:151-181 -- sets PR
 | 0 | Talk to Steve Beanie to start (G:166) | startQuest + -dialog, quest.stage.deliver | DRIVEN | T:109-122; L:6-8 PASS; P:78-101 |
 | 5 | Take and complete the Port Sarim -> Pandemonium courier port task (G:174 PortTaskStep) | none -- the test just picks "I delivered that cargo for you." | SKIP-CONTENT | P:4 header "Deferred: port-task cargo delivery"; P:59-65 "Soft stand-in for PortTaskStep" sets ^pry_let_steve on the dialogue choice alone |
 | 10 | Let Steve know you delivered the looty (G:175) | letSteveKnow + -dialog, quest.stage.get_key | DRIVEN (same dialogue chains 5->10->15, P:64-65 then P:52-57) | T:130-140; L:9-11 PASS |
-| 15/20 | Get the key (crowbar) from Thurgo with steel bar/hammer/pie (G:178) | goto-thurgo, getKey + -dialog, getKey.crowbar, quest.stage.give_key | DRIVEN | T:143-172; L:12-16 PASS; areas/port_sarim/scripts/thurgo.rs2:20 -> PL:69-82, PL:44-67 |
+| 15/20 | Get the key (crowbar) from Thurgo with steel bar/hammer/pie (G:178) | goto-thurgo, getKey + -dialog, getKey.crowbar, quest.stage.give_key | DRIVEN | T:143-172; L:12-16 PASS; areas/area_port_sarim/osrs243/thurgo.rs2:20 -> PL:69-82, PL:44-67 |
 | 20 | Give the 'key' to Steve (G:182) | giveKey + -dialog, quest.stage.test_key | DRIVEN | T:176-184; L:18-20 PASS; P:36-46 |
 | 25 | Sail to the crate north-west of Pandemonium (G:185 SailStep) | goto-seaCrate (::goto teleport) | SKIP-CONTENT (no sailing in the pack) | P:4 "Deferred: ... SailStep to sea crate"; PL:2 "Deferred: authentic sail-to-crate" |
 | 25 | Open the sealed (floating) crate with the crowbar (G:184) | seaCrate.placed, testKey (click_loc sailing_charting_drink_crate), testKey.stout | DRIVEN | T:192-208; L:21-24 PASS; PL:84-106 |
@@ -898,14 +904,14 @@ Summary: every Roving Elves stage write is driven for real, including an actual 
 
 COUNTS guide_steps=9 driven=7 skipped_content=0 skipped_cheat=2 skipped_other=0 verdict=TEST GAP first_gap=get dusty key + unlock deep Taverley gate (bypassed by ::goto)
 
-Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, T=R/test/quests/scorpcatcher.lua, C=R/OSRS-Content/osrs-content/server/scripts. Ledger: 34/34 PASS (selftest/quests/quest_scorpcatcher/play/ledger.tsv).
+Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, T=R/test/quests/scorpcatcher.lua, C=R/OSRS-Content/osrs-content/scripts. Ledger: 34/34 PASS (selftest/osrs243/quests/quest_scorpcatcher/play/ledger.tsv).
 Setup: ::clearinv, ::setlevel prayer 31 (T:16-17; the 31 Prayer is a general requirement, not a quest leg). Every travel row is t.player.goto_tile = a ::goto teleport (docs/QUEST_AUTHORING.md:161).
 
 | guide varp | guide step (short) | test row(s) or cheat | class | evidence |
 |---|---|---|---|---|
 | 0 | Talk to Thormac, top of Sorcerer's Tower (ladders merged) | goto-thormac, talk.thormac1, talk.thormac1-dialog, quest.stage.started | DRIVEN | T:39-55; C/areas/area_seers/scripts/thormac.rs2 [opnpc1,thormac] |
 | 1 | Talk to a Seer ("I need to locate some scorpions") | goto-seer1, talk.seer1, talk.seer1-dialog, quest.stage.first_hint | DRIVEN | T:58-72; C/areas/area_seers/scripts/seer.rs2:20-37 sets first_hint |
-| 2/3 | Enter Taverley Dungeon; get the dusty key (jailer -> jail key -> Velrak, or 70 Agility pipe / 80 Agility floor) and unlock the deep-dungeon gate | none -- goto-scorpiona teleports straight into the scorpion room (2877,9796) | SKIP-CHEAT | T:76 (::goto via goto_tile). Content has the gate: C/areas/taverly/dungeon/scripts/jail_doors.rs2:17-24 (deepdungeondoor needs dusty_key), :29-32 ("This gate is locked."); velrak_the_explorer.rs2:8-24 gives dusty_key; drop_tables/scripts/jailer.rs2:13 drops jail_key. Test banner T:4-6 claims "no Taverley Dungeon traversal gates the scorpions" -- true of the npc trigger, false of the map. |
+| 2/3 | Enter Taverley Dungeon; get the dusty key (jailer -> jail key -> Velrak, or 70 Agility pipe / 80 Agility floor) and unlock the deep-dungeon gate | none -- goto-scorpiona teleports straight into the scorpion room (2877,9796) | SKIP-CHEAT | T:76 (::goto via goto_tile). Content has the gate: C/areas/taverly/dungeon/scripts/jail_doors.rs2:17-24 (deepdungeondoor needs dusty_key), :29-32 ("This gate is locked."); velrak_the_explorer.rs2:8-24 gives dusty_key; drop_tables/osrs243/jailer.rs2:13 drops jail_key. Test banner T:4-6 claims "no Taverley Dungeon traversal gates the scorpions" -- true of the npc trigger, false of the map. |
 | 2/3 | Search the Old wall | search.oldwall | DRIVEN (out of order) | T:92; C/quests/quest_scorpcatcher/scripts/scorpcatcher_scorpions.rs2:13-20. Clicked AFTER the catch; the teleport already put the player inside the room the wall opens, so the search gated nothing. |
 | 2/3 | Use cage on Taverley scorpion | catch.scorpiona, catch.scorpiona.inv | DRIVEN | T:81-88; scorpcatcher_scorpions.rs2:31-32, 45-58 |
 | 2/3 | Enter Edgeville Monastery (ask Abbot to join the order, climb ladder) | none -- goto-scorpionc teleports to 3058,3488 plane 1 | SKIP-CHEAT | T:112. Content has the gate: C/areas/monastery/scripts/prayer_guild.rs2:14-26 (monasteryladder refuses while %prayer_guild<1), :28-41 (join-the-order choice sets %prayer_guild=1). |
@@ -921,7 +927,7 @@ Summary: every quest-varp transition and all three catches are driven through re
 
 COUNTS guide_steps=7 driven=3 skipped_content=2 skipped_cheat=2 skipped_other=0 verdict=MIXED first_gap=enter Lumbridge Swamp caves (rope) / Juna's cave -- bypassed by ::tearsofguthix teleport
 
-Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, T=R/test/quests/tearsofguthix.lua, Q=R/OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_tearsofguthix/scripts, C=R/OSRS-Content/osrs-content/server/scripts. Ledger: 16/16 PASS (selftest/quests/quest_tearsofguthix/play/ledger.tsv).
+Paths: R=/Users/matthewevers/Documents/git_repos/3draster-quest-driver, T=R/test/quests/tearsofguthix.lua, Q=R/OSRS-Content/osrs-content/scripts/quests/quest_tearsofguthix/osrs243, C=R/OSRS-Content/osrs-content/scripts. Ledger: 16/16 PASS (selftest/osrs243/quests/quest_tearsofguthix/play/ledger.tsv).
 Setup: ::clearinv, ::tearsofguthix, ::setlevel firemaking 49 / crafting 20 / mining 20 (T:38-42). ::tearsofguthix (Q/tearsofguthix.rs2:183-189) sets %qp=43 (:184), resets the stage (:185), GRANTS tog_stone (:186, the quest-mined magic stone) and chisel (:187), and p_teleports to ^tog_juna_stand (:188). The helper's bring-alongs are rope, lit sapphire lantern, tinderbox, chisel and pickaxe, so the chisel is legitimate; tog_stone is not.
 
 | guide varp | guide step (short) | test row(s) or cheat | class | evidence |

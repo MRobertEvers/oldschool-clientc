@@ -9,17 +9,16 @@
 #define TRSPK_VBO_GROUP_STATIC 0u
 #define TRSPK_VBO_GROUP_DYNAMIC 1u
 #define TRSPK_VBO_GROUP_COUNT 2u
-/* The world build: drawn like a group but not an arena -- a renderer that
- * keeps its scene build in its own buffer (GL3's Batch32) names it with this
- * binding. Nothing iterates it as a model group. */
+/* A zone's buffer in an IBO chain that knows only these groups (GL3: the
+ * zone rides as this group, its slot in the node offset). Nothing iterates it
+ * as a model group. */
 #define TRSPK_VBO_GROUP_WORLD 2u
-/* The world build's buffer read a second way: Post-TFA OSRS's PROJECTOR
- * vertices, appended in the same buffer as the build's common ones and read
- * at their own stride (es3/es3_os241tfa_vertex.h). A draw range naming it
- * draws from the world build's projector vertex array. */
+/* A zone's buffer read a second way: Post-TFA OSRS's PROJECTOR vertices,
+ * appended in the same buffer as the zone's common ones and read at their own
+ * stride (es3/es3_os241tfa_vertex.h). */
 #define TRSPK_VBO_GROUP_WORLD_PROJECTOR 3u
-/* The bindings a draw range may name: the arena groups, the world build and
- * its projector stream. */
+/* The bindings a draw range may name: the arena groups, a zone and its
+ * projector stream. */
 #define TRSPK_DRAW_GROUP_COUNT 4u
 
 struct TRSPK_IBO

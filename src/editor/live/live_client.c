@@ -73,7 +73,7 @@ live_log(
         /* One a ROW: its readers take the difference as how many of the
          * newest rows are new (Editor_BuildJobPoll, the Problems stream).
          * Counted once a call, a wrapped line hid the oldest new row from
-         * them -- on a lane, whose paths wrap, the DONE row of a failed
+         * them -- on a session, whose paths wrap, the DONE row of a failed
          * Check, which then stayed "running" for good (2026-11-11). */
         model->log_serial++;
     } while( *at );
@@ -175,6 +175,9 @@ apply_status(
     next.pending_squares = ToriRSMapEd_GetU32(reader);
     next.pending_spawns = ToriRSMapEd_GetU32(reader);
     next.pending_archives = ToriRSMapEd_GetU32(reader);
+    next.store_generation = ToriRSMapEd_GetU32(reader);
+    next.verify_verdict = ToriRSMapEd_GetU32(reader);
+    get_text(reader, next.verify_row, sizeof(next.verify_row));
     if( !ToriRSMapEd_ReaderDone(reader) )
         return 0;
     if( strcmp(next.message, model->message) != 0 && next.message[0] )
@@ -275,10 +278,64 @@ Editor_LiveModelApply(
         model->run_serial++;
         if( status == 0 )
             live_log(model, "RUN done: %s", message);
+        else if( step == TORIRSMAPED_RUN_STEP_RESTART )
+            live_log(model, "RUN applied nothing: %s", message);
         else
             live_log(model, "RUN stopped at %s: %s", ToriRSMapEd_RunStepName(step), message);
         for( int i = 0; i < row_count; i++ )
             live_log(model, "  restart needed: %s", rows[i]);
+        return 1;
+    }
+    if( type == TORIRSMAPED_FACT_SUBMIT )
+    {
+        uint32_t v[12];
+        char message[512];
+        char rows[EDITOR_LIVE_RESTART_MAX][192];
+        int row_count = 0;
+        uint32_t n;
+        for( int i = 0; i < 12; i++ )
+            v[i] = ToriRSMapEd_GetU32(&reader);
+        get_text(&reader, message, sizeof(message));
+        n = ToriRSMapEd_GetU32(&reader);
+        for( uint32_t i = 0; i < n && !reader.bad; i++ )
+        {
+            char row[192];
+            get_text(&reader, row, sizeof(row));
+            if( row_count < EDITOR_LIVE_RESTART_MAX )
+                snprintf(rows[row_count++], sizeof(rows[0]), "%s", row);
+        }
+        if( !ToriRSMapEd_ReaderDone(&reader) )
+            goto malformed;
+        /* id, nonce, scope, origin, flags, state, outcome, superseded_by,
+         * generation, elapsed_ms, build_ms, waiting. */
+        model->submit_id = v[0];
+        model->submit_scope = v[2];
+        model->submit_state = v[5];
+        model->submit_outcome = v[6];
+        model->submit_generation = v[8];
+        model->submit_elapsed_ms = v[9];
+        model->submit_build_ms = v[10];
+        model->submit_waiting = v[11];
+        snprintf(model->submit_message, sizeof(model->submit_message), "%s", message);
+        if( v[5] == TORIRSMAPED_SUBMIT_BUILDING || v[5] == TORIRSMAPED_SUBMIT_APPLYING )
+            model->submit_running_id = v[0];
+        else if( model->submit_running_id == v[0] )
+            model->submit_running_id = 0;
+        model->submit_serial++;
+        if( v[5] == TORIRSMAPED_SUBMIT_DONE || v[5] == TORIRSMAPED_SUBMIT_CANCELLED )
+        {
+            model->submit_done_id = v[0];
+            model->submit_done_outcome = v[5] == TORIRSMAPED_SUBMIT_CANCELLED ? 0 : v[6];
+            snprintf(model->submit_done_message, sizeof(model->submit_done_message), "%s", message);
+            model->submit_row_count = row_count;
+            for( int i = 0; i < row_count; i++ )
+                snprintf(model->submit_rows[i], sizeof(model->submit_rows[0]), "%s", rows[i]);
+            model->submit_done_serial++;
+        }
+        /* The job's own sentence is in the log already (FACT_LIVE_LINE);
+         * the queue's other states are said here. */
+        if( v[5] == TORIRSMAPED_SUBMIT_QUEUED || v[5] == TORIRSMAPED_SUBMIT_SUPERSEDED )
+            live_log(model, "%s", message);
         return 1;
     }
     if( type == TORIRSMAPED_FACT_LIVE_STATUS )
@@ -317,6 +374,51 @@ Editor_LiveModelApply(
         if( !ToriRSMapEd_ReaderDone(&reader) )
             goto malformed;
         live_log(model, "> %s", line);
+        return 1;
+    }
+    if( type == TORIRSMAPED_FACT_LIVE_DEBUG )
+    {
+        /* The server's CTL_FACT_DEBUG_STATE as it came: its counts, the rows
+         * skipped (torirs_server_control.h). Empty: the link went, and with
+         * it the debugger. */
+        uint32_t v[5] = { 0, 0, 0, 0, 0 };
+        uint32_t rows;
+        if( length == 0 )
+        {
+            model->dbg_known = 0;
+            model->dbg_clients = model->dbg_threads = model->dbg_zones = model->dbg_waiting = 0;
+            model->dbg_serial++;
+            return 1;
+        }
+        v[0] = ToriRSMapEd_GetU32(&reader);
+        v[1] = ToriRSMapEd_GetU32(&reader);
+        (void)ToriRSMapEd_GetU32(&reader);
+        v[2] = ToriRSMapEd_GetU32(&reader);
+        rows = v[2] < 64 ? v[2] : 64;
+        for( uint32_t i = 0; i < rows && !reader.bad; i++ )
+        {
+            char text[256];
+            for( int k = 0; k < 3; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            ToriRSMapEd_GetString(&reader, text, sizeof(text));
+            for( int k = 0; k < 4; k++ )
+                (void)ToriRSMapEd_GetU32(&reader);
+        }
+        v[3] = ToriRSMapEd_GetU32(&reader);
+        rows = v[3] < 64 ? v[3] : 64;
+        for( uint32_t i = 0; i < 3 * rows && !reader.bad; i++ )
+            (void)ToriRSMapEd_GetU32(&reader);
+        v[4] = ToriRSMapEd_GetU32(&reader);
+        if( reader.bad )
+            return -1;
+        model->dbg_known = 1;
+        model->dbg_clients = v[0];
+        model->dbg_generation = v[1];
+        model->dbg_threads = v[2];
+        model->dbg_zones = v[3];
+        model->dbg_waiting = v[4];
+        model->dbg_serial++;
         return 1;
     }
     if( type == TORIRSMAPED_FACT_LIVE_PLAY )
@@ -454,6 +556,113 @@ Editor_LiveEncodeRun(struct ToriRSMapEdBuf* out)
 }
 
 uint32_t
+Editor_LiveEncodeSubmit(
+    struct ToriRSMapEdBuf* out,
+    uint32_t scope,
+    uint32_t origin,
+    uint32_t flags,
+    uint32_t nonce)
+{
+    assert(out);
+    assert(scope <= TORIRSMAPED_SUBMIT_SCRIPTS);
+    assert(origin <= TORIRSMAPED_SUBMIT_ORIGIN_LAST);
+    assert((flags & ~TORIRSMAPED_SUBMIT_FLAGS_KNOWN) == 0);
+    ToriRSMapEd_PutU32(out, scope);
+    ToriRSMapEd_PutU32(out, origin);
+    ToriRSMapEd_PutU32(out, flags);
+    ToriRSMapEd_PutU32(out, nonce);
+    return TORIRSMAPED_REQ_SUBMIT;
+}
+
+uint32_t
+Editor_LiveEncodeSubmitCancel(
+    struct ToriRSMapEdBuf* out,
+    uint32_t id)
+{
+    assert(out);
+    ToriRSMapEd_PutU32(out, id);
+    return TORIRSMAPED_REQ_SUBMIT_CANCEL;
+}
+
+uint32_t
+Editor_LiveEncodeDebug(
+    struct ToriRSMapEdBuf* out,
+    uint32_t what,
+    uint32_t action,
+    int32_t a,
+    int32_t b,
+    int32_t c)
+{
+    assert(out);
+    assert(what <= 1);
+    ToriRSMapEd_PutU32(out, what);
+    ToriRSMapEd_PutU32(out, action);
+    ToriRSMapEd_PutU32(out, (uint32_t)a);
+    ToriRSMapEd_PutU32(out, (uint32_t)b);
+    ToriRSMapEd_PutU32(out, (uint32_t)c);
+    return TORIRSMAPED_REQ_LIVE_DEBUG;
+}
+
+uint32_t
+Editor_LiveEncodeDebugBreak(
+    struct ToriRSMapEdBuf* out,
+    const char* scope)
+{
+    assert(scope);
+    (void)Editor_LiveEncodeDebug(out, 0, TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE, 0, 0, 0);
+    ToriRSMapEd_PutString(out, scope);
+    return TORIRSMAPED_REQ_LIVE_DEBUG;
+}
+
+void
+Editor_LiveDebugLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size)
+{
+    assert(model);
+    assert(out);
+    if( !model->dbg_known )
+    {
+        snprintf(out, out_size, "debugger: not on this server");
+        return;
+    }
+    if( !model->dbg_clients && !model->dbg_threads && !model->dbg_waiting )
+    {
+        snprintf(out, out_size, "debugger: none attached (scripts gen %u)", (unsigned)model->dbg_generation);
+        return;
+    }
+    snprintf(out, out_size, "debugger: %u attached, %u held, gen %u, %u waiting", (unsigned)model->dbg_clients,
+        (unsigned)model->dbg_threads, (unsigned)model->dbg_generation, (unsigned)model->dbg_waiting);
+}
+
+uint32_t
+Editor_LiveEncodeRestartWorld(struct ToriRSMapEdBuf* out)
+{
+    assert(out);
+    ToriRSMapEd_PutU32(out, 0);
+    return TORIRSMAPED_REQ_LIVE_RESTART;
+}
+
+void
+Editor_LiveSubmitLine(
+    const struct Editor_LiveModel* model,
+    char* out,
+    size_t out_size)
+{
+    assert(model);
+    assert(out);
+    out[0] = '\0';
+    if( !model->submit_id )
+        return;
+    if( model->submit_state == TORIRSMAPED_SUBMIT_BUILDING || model->submit_state == TORIRSMAPED_SUBMIT_APPLYING
+        || model->submit_state == TORIRSMAPED_SUBMIT_QUEUED )
+        snprintf(out, out_size, "Submit #%u %s (%s)%s", (unsigned)model->submit_id,
+            ToriRSMapEd_SubmitStateName(model->submit_state), ToriRSMapEd_SubmitScopeName(model->submit_scope),
+            model->submit_waiting && model->submit_state != TORIRSMAPED_SUBMIT_QUEUED ? ", 1 waiting" : "");
+}
+
+uint32_t
 Editor_LiveEncodeAttach(
     struct ToriRSMapEdBuf* out,
     int launch,
@@ -579,23 +788,46 @@ Editor_LiveRunOutcomeLine(
     if( model->run_serial == 0 )
         return EDITOR_LIVE_RUN_NONE;
 
+    if( model->run_status != 0 && model->run_last_step == TORIRSMAPED_RUN_STEP_RESTART )
+    {
+        /* Built, and none of it runs: "RUN done, but ..." read as a RUN that
+         * had worked for a world's server, which reloads its pair whole or
+         * not at all. The first reason up to its ": ", cut to what leaves
+         * room for what to do; the log rows have every reason whole. */
+        const char* what = model->restart_count > 0 ? model->restart[0] : "the server gave no reason";
+        const char* colon = strstr(what, ": ");
+        const char* head = model->launched
+                               ? "Submit applied nothing: the session's server must restart on the new build for: "
+                               : "Submit applied nothing: the game server must restart on the new build for: ";
+        const char* tail = model->launched ? ". Press Restart world." : ". Restart it, then Attach again.";
+        char more[24] = "";
+        int length = colon ? (int)(colon - what) : (int)strlen(what);
+        int room;
+        if( model->restart_count > 1 )
+            snprintf(more, sizeof(more), " (+%d more)", model->restart_count - 1);
+        room = (int)out_size - 1 - (int)strlen(head) - (int)strlen(tail) - (int)strlen(more);
+        if( length > room )
+            length = room > 0 ? room : 0;
+        snprintf(out, out_size, "%s%.*s%s%s", head, length, what, more, tail);
+        return EDITOR_LIVE_RUN_NOT_APPLIED;
+    }
     if( model->run_status != 0 )
     {
         /* Refused before it began (another RUN or a build is in flight):
          * no step of this one ran, so it did not stop anywhere. */
         if( model->run_last_step == TORIRSMAPED_RUN_STEP_IDLE && model->run_message[0] )
-            snprintf(out, out_size, "RUN refused: %s", model->run_message);
+            snprintf(out, out_size, "Submit refused: %s", model->run_message);
         else if( reason && reason[0] )
         {
             /* "the packs build failed: <the server's line>; nothing was
              * launched or reloaded": what failed, then the diagnostic. */
             size_t const head = strcspn(model->run_message, ":;");
-            snprintf(out, out_size, "RUN stopped: %.*s: %s", (int)head, model->run_message, reason);
+            snprintf(out, out_size, "Submit failed: %.*s: %s", (int)head, model->run_message, reason);
         }
         else if( model->run_message[0] )
-            snprintf(out, out_size, "RUN stopped: %s", model->run_message);
+            snprintf(out, out_size, "Submit failed: %s", model->run_message);
         else
-            snprintf(out, out_size, "RUN stopped at %s; the server gave no reason",
+            snprintf(out, out_size, "Submit failed at %s; the server gave no reason",
                 ToriRSMapEd_RunStepName(model->run_last_step));
         return EDITOR_LIVE_RUN_STOPPED;
     }
@@ -603,25 +835,25 @@ Editor_LiveRunOutcomeLine(
     {
         /* The reason is cut so the sentence keeps what to do about it: at
          * its first ": " (the server's row is "config varp records: read at
-         * boot with ..."), and to 60 bytes. A lane this editor launched is
-         * its to restart, in one press (Editor_Live_RestartLane: the play
+         * boot with ..."), and to 60 bytes. A session this editor launched is
+         * its to restart, in one press (Editor_Live_RestartWorld: the play
          * client comes back with it); a server it only dialled is not. */
         const char* what = model->restart[0];
         const char* colon = strstr(what, ": ");
         int const length = colon ? (int)(colon - what) : (int)strlen(what);
         if( model->launched )
             snprintf(out, out_size,
-                "RUN done, but the lane's server must restart for: %.*s. Press Restart lane (Live panel, or File "
+                "Submit applied, but the session's server must restart for: %.*s. Press Restart world (Live panel, or File "
                 "menu).",
                 length < 60 ? length : 60, what);
         else
             snprintf(out, out_size,
-                "RUN done, but the game server must restart for: %.*s. Restart it where it runs, then Attach again.",
+                "Submit applied, but the game server must restart for: %.*s. Restart it where it runs, then Attach again.",
                 length < 60 ? length : 60, what);
         return EDITOR_LIVE_RUN_RESTART;
     }
 
-    snprintf(out, out_size, "RUN done");
+    snprintf(out, out_size, "Submit applied");
     if( seconds >= 0 )
         outcome_add(out, out_size, " in %d s", seconds);
     outcome_add(out, out_size, ": ");
@@ -644,12 +876,43 @@ Editor_LiveRunOutcomeLine(
             outcome_add(out, out_size, "%s", note);
     }
     else if( model->run_message[0] )
-        /* Nothing was swapped in: a lane launched on the new build, a RUN
+        /* Nothing was swapped in: a session launched on the new build, a RUN
          * with nothing changed. The server's own words say which. */
         outcome_add(out, out_size, "%s", model->run_message);
     else
         outcome_add(out, out_size, "nothing on the server had to change");
     return EDITOR_LIVE_RUN_DONE;
+}
+
+int
+Editor_LiveRestartOutcomeLine(
+    const struct Editor_LiveModel* model,
+    int seen_down,
+    char* out,
+    size_t out_size)
+{
+    assert(model);
+    assert(out);
+    assert(out_size > 0);
+    (void)seen_down;
+    out[0] = '\0';
+    /* The editor server runs the controlled restart (torirs_maped_submit.c)
+     * and says each step in the status message, "restart: ...": its last one
+     * is the outcome. The link drops and comes back in between, so a status
+     * state alone is no answer. */
+    if( strncmp(model->message, "restart: done", 13) == 0 )
+    {
+        snprintf(out, out_size, "Restart world: %s", model->message + 9);
+        return 1;
+    }
+    if( strncmp(model->message, "restart refused", 15) == 0
+        || strncmp(model->message, "restart: the game server did not", 32) == 0
+        || strncmp(model->message, "restart: the game server stopped but", 36) == 0 )
+    {
+        snprintf(out, out_size, "Restart world: %s", model->message);
+        return 1;
+    }
+    return 0;
 }
 
 void

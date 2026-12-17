@@ -6,7 +6,7 @@
  *
  * A name in RuneScript is resolved against a set of namespaces, not a scope
  * chain — `bronze_bar` is an obj because an obj record is named that, and
- * `%bankpin_code` is a varp because `pack/varp.alloc` allocated one. So the
+ * `%bankpin_code` is a varp because the world's varp table names one. So the
  * index is a name -> (kind, id, definition site) multimap, and the same name
  * legitimately appears in several namespaces at once (an interface and a loc
  * routinely share one).
@@ -15,11 +15,10 @@
  * and they answer different questions:
  *
  *   the record       `[bankpin_code]` in a .varp file — what it IS
- *   the allocation   `5727=bankpin_code` in pack/varp.alloc — the id this
- *                    server gave it
- *   the name index   `5727=bankpin_code` in configs/osrs243/all.varp.compack — the id
- *                    the cache knows it by
- *   the membership   a bare line in pack/varp.server — which half owns it
+ *   the id table     `5727=bankpin_code` in pack/<world>/varp.pack — a
+ *                    pinned line, the id the client knows it by; or a bare
+ *                    `bankpin_code` there — server-only, numbered by the
+ *                    build
  *
  * Go-to-definition returns all of them rather than picking, because which one
  * you wanted depends on what you were about to change.
@@ -91,9 +90,9 @@ enum RS_Kind
 enum RS_Origin
 {
     RS_ORIGIN_RECORD = 0, /**< `[name]` in a .npc/.obj/.varp/... file */
-    RS_ORIGIN_ALLOC,      /**< a line of our pack/<rev>/<ns>.names */
+    RS_ORIGIN_ALLOC,      /**< a bare line of a `.names` file (no tree has one now) */
     RS_ORIGIN_NAMEINDEX,  /**< `id=name` in a .pack/.compack/.memberpack */
-    RS_ORIGIN_MEMBERSHIP, /**< a bare name line in pack/<rev>/<ns>.client|.server */
+    RS_ORIGIN_MEMBERSHIP, /**< a bare name line of pack/<world>/<type>.pack: server-only */
     RS_ORIGIN_SCRIPT,     /**< a `[trigger,subject]` header */
     RS_ORIGIN_CONSTANT,   /**< `^name = value` */
     RS_ORIGIN_SPAWN,      /**< a row in a .spawn file */
@@ -162,6 +161,13 @@ RS_IndexFree(struct RS_Index* index);
 void
 RS_IndexAddRoot(struct RS_Index* index, const char* root);
 
+/**
+ * Index one file, as a root walk would have. A world's index is built this
+ * way, from the list of files the world compiles, instead of by walking.
+ */
+void
+RS_IndexAddFile(struct RS_Index* index, const char* path);
+
 /** Re-read one file, replacing whatever it contributed before. */
 void
 RS_IndexReloadFile(struct RS_Index* index, const char* path);
@@ -203,7 +209,7 @@ RS_IsConfigExtension(const char* extension);
 enum RS_Kind
 RS_KindForExtension(const char* extension);
 
-/** The kind a `pack/<rev>/<stem>.names`-style namespace stem names. */
+/** The kind a `pack/<world>/<stem>.pack` id table's stem names. */
 enum RS_Kind
 RS_KindForNamespace(const char* stem);
 

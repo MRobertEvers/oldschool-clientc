@@ -22,65 +22,67 @@ import os
 import re
 import sys
 
+import world_lists
+
 # course file -> (wiki page, published lap total in XP)
 #
 # Every one of these totals is the sum of that page's own per-obstacle table,
 # which is why it is safe to check the sum rather than each row: the page is
 # internally consistent, so a wrong row here moves the total.
 COURSES = {
-    "skill_agility/scripts/gnome_course.rs2": (
+    "skill_agility/gnome_course.rs2": (
         "Gnome_Stronghold_Agility_Course", 110.5),
-    "skill_agility/scripts/rooftop_draynor.rs2": (
+    "skill_agility/rooftop_draynor.rs2": (
         "Draynor_Village_Rooftop_Course", 120.0),
-    "skill_agility/scripts/rooftop_alkharid.rs2": (
+    "skill_agility/rooftop_alkharid.rs2": (
         "Al_Kharid_Rooftop_Course", 216.0),
-    "skill_agility/scripts/rooftop_varrock.rs2": (
+    "skill_agility/rooftop_varrock.rs2": (
         "Varrock_Rooftop_Course", 269.7),
-    "skill_agility/scripts/rooftop_canifis.rs2": (
+    "skill_agility/rooftop_canifis.rs2": (
         "Canifis_Rooftop_Course", 240.0),
-    "skill_agility/scripts/rooftop_falador.rs2": (
+    "skill_agility/rooftop_falador.rs2": (
         "Falador_Rooftop_Course", 586.0),
-    "skill_agility/scripts/rooftop_seers.rs2": (
+    "skill_agility/rooftop_seers.rs2": (
         "Seers%27_Village_Rooftop_Course", 570.0),
-    "skill_agility/scripts/rooftop_rellekka.rs2": (
+    "skill_agility/rooftop_rellekka.rs2": (
         "Rellekka_Rooftop_Course", 780.0),
-    "skill_agility/scripts/rooftop_ardougne.rs2": (
+    "skill_agility/rooftop_ardougne.rs2": (
         "Ardougne_Rooftop_Course", 889.0),
-    "skill_agility/scripts/barbarian_course.rs2": (
+    "skill_agility/barbarian_course.rs2": (
         "Barbarian_Outpost_Agility_Course", 153.3),
-    "skill_agility/scripts/wilderness_course.rs2": (
+    "skill_agility/wilderness_course.rs2": (
         "Wilderness_Agility_Course", 571.4),
-    "skill_agility/scripts/rooftop_pollnivneach.rs2": (
+    "skill_agility/rooftop_pollnivneach.rs2": (
         "Pollnivneach_Rooftop_Course", 890.0),
-    "skill_agility/scripts/shayzien_course.rs2": (
+    "skill_agility/shayzien_course.rs2": (
         "Shayzien_Agility_Course", 153.5),
     # 485, not the page's 508: the advanced course shares its ladder, monkey
     # bars and first tightrope with the basic one, and those 23 XP are paid by
     # shayzien_course.rs2's own triggers. Counting them here too would pay a
     # player twice for one climb.
-    "skill_agility/scripts/shayzien_advanced.rs2": (
+    "skill_agility/shayzien_advanced.rs2": (
         "Shayzien_Agility_Course", 485.0),
-    "skill_agility/scripts/apeatoll_course.rs2": (
+    "skill_agility/apeatoll_course.rs2": (
         "Ape_Atoll_Agility_Course", 580.0),
     # 350, not the page's 730: the other 380 is the stick hand-in, which needs
     # the Agility Trainer NPC and a ground-spawn lifetime (A15 follow-up).
-    "skill_agility/scripts/werewolf_course.rs2": (
+    "skill_agility/werewolf_course.rs2": (
         "Werewolf_Agility_Course", 350.0),
-    "skill_agility/scripts/penguin_course.rs2": (
+    "skill_agility/penguin_course.rs2": (
         "Penguin_Agility_Course", 540.0),
     # Both Colossal Wyrm routes live in one file because they share three
     # obstacles and the zip line. The expected sum is the basic lap (601.6)
     # plus the four advanced-only obstacles (280) plus the zip line's advanced
     # top-up (320.8, which takes its 341.2 to the published 662) = 1,202.4.
-    "skill_agility/scripts/wyrm_course.rs2": (
+    "skill_agility/wyrm_course.rs2": (
         "Colossal_Wyrm_Agility_Course", 1202.4),
-    "skill_agility/scripts/prif_course.rs2": (
+    "skill_agility/prif_course.rs2": (
         "Prifddinas_Agility_Course", 1285.2),
     # 159 of obstacles, not the page's 2,750: this course pays per obstacle
     # used rather than per lap, and the other 2,432 is Turgall's delivery,
     # which is a hand-in rather than an obstacle. Both halves are in the file;
     # only the obstacle half is a per-lap sum.
-    "skill_agility/scripts/dorgesh_course.rs2": (
+    "skill_agility/dorgesh_course.rs2": (
         "Dorgesh-Kaan_Agility_Course", 159.0),
     # 206.8 = one of each obstacle, which is what this file contains. The
     # wiki's 722 "per lap" is the whole spiral climb, where each obstacle type
@@ -88,7 +90,7 @@ COURSES = {
     # full climb earns the 722 without any trigger paying it. The doorway's
     # bonus (300 + level x 8, capped at 1,000) is arithmetic rather than a
     # literal and cannot be summed here either.
-    "skill_agility/scripts/pyramid_course.rs2": (
+    "skill_agility/pyramid_course.rs2": (
         "Agility_Pyramid", 206.8),
 }
 
@@ -96,7 +98,7 @@ COURSES = {
 # the only one in the game, and its Strength half is exactly the kind of thing
 # that goes missing in a port without being noticed.
 OFF_SKILL = {
-    "skill_agility/scripts/barbarian_course.rs2": ("strength", 41.3),
+    "skill_agility/barbarian_course.rs2": ("strength", 41.3),
 }
 
 # Experience a course pays that is NOT per-lap obstacle experience, and so is
@@ -106,7 +108,7 @@ OFF_SKILL = {
 #
 #   file -> [xp_tenths_to_ignore]
 NOT_LAP_XP = {
-    "skill_agility/scripts/dorgesh_course.rs2": [24320],
+    "skill_agility/dorgesh_course.rs2": [24320],
 }
 
 # Obstacles that appear ONCE in the script but are run more than once per lap,
@@ -116,14 +118,14 @@ NOT_LAP_XP = {
 #
 #   file -> [(xp_tenths_of_the_shared_call, times_run_per_lap)]
 SHARED_TRIGGERS = {
-    "skill_agility/scripts/barbarian_course.rs2": [(137, 3)],
+    "skill_agility/barbarian_course.rs2": [(137, 3)],
     # Werewolf's three hurdle rows are one `[oploc1,werewolf_hurdle_*]` block,
     # jumped once each per lap: 3 x 20 is the wiki's single "Hurdle 60".
-    "skill_agility/scripts/werewolf_course.rs2": [(200, 3)],
+    "skill_agility/werewolf_course.rs2": [(200, 3)],
     # Penguin's four icicle pillars share one trigger, 40 each.
-    "skill_agility/scripts/penguin_course.rs2": [(400, 4)],
+    "skill_agility/penguin_course.rs2": [(400, 4)],
     # Dorgesh-Kaan's route crosses a cable-walk and a cable-swing twice each.
-    "skill_agility/scripts/dorgesh_course.rs2": [(250, 2), (220, 2)],
+    "skill_agility/dorgesh_course.rs2": [(250, 2), (220, 2)],
 }
 
 # Every way a course script grants Agility experience. `~agility_force_move`
@@ -171,14 +173,14 @@ def main():
     parser.add_argument("--tree", default="OSRS-Content/osrs-content")
     args = parser.parse_args()
 
-    # The official courses: the revision folder they are filed under.
-    scripts = os.path.join(args.tree, "server", "scripts", "osrs243")
+    # The official courses: the files the osrs243 world's lists name.
     failures = 0
 
     for rel, (page, want) in sorted(COURSES.items()):
-        path = os.path.join(scripts, rel)
-        if not os.path.exists(path):
-            print("agility_xp_audit: missing %s" % path, file=sys.stderr)
+        try:
+            path = world_lists.path(args.tree, "osrs243", rel)
+        except LookupError as e:
+            print("agility_xp_audit: %s" % e, file=sys.stderr)
             failures += 1
             continue
         text = open(path, encoding="utf-8").read()

@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	24327	loc_24327	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24330	loc_24330	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24331	loc_24331	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24332	loc_24332	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24345	loc_24345	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24346	loc_24346	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24347	loc_24347	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24349	loc_24349	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24350	loc_24350	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24352	loc_24352	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24354	loc_24354	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24355	loc_24355	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24356	loc_24356	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24357	loc_24357	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24364	loc_24364	areas/area_misthalin_underground	misthalin_underground.loc	medium	ladder placed misthalin underground
+loc	24365	loc_24365	areas/area_misthalin_underground	misthalin_underground.loc	medium	stairs placed misthalin underground
+loc	24369	loc_24369	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24370	loc_24370	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24375	loc_24375	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24376	loc_24376	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24378	loc_24378	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24379	loc_24379	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24380	loc_24380	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24381	loc_24381	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24382	loc_24382	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24384	loc_24384	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24385	loc_24385	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24386	loc_24386	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24387	loc_24387	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24388	loc_24388	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24389	loc_24389	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24393	loc_24393	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24394	loc_24394	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24395	loc_24395	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24396	loc_24396	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24397	loc_24397	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24399	loc_24399	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24400	loc_24400	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24401	loc_24401	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24402	loc_24402	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24403	loc_24403	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24404	loc_24404	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24405	loc_24405	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24406	loc_24406	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24407	loc_24407	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24408	loc_24408	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24409	loc_24409	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24410	loc_24410	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24411	loc_24411	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24412	loc_24412	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24413	loc_24413	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24414	loc_24414	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24415	loc_24415	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24416	loc_24416	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24417	loc_24417	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24418	loc_24418	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24419	loc_24419	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24420	loc_24420	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24421	loc_24421	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24422	loc_24422	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24423	loc_24423	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24424	loc_24424	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24425	loc_24425	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24426	loc_24426	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24429	loc_24429	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24430	loc_24430	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24431	loc_24431	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24432	loc_24432	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24433	loc_24433	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24434	loc_24434	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24435	loc_24435	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24436	loc_24436	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24437	loc_24437	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24438	loc_24438	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24439	loc_24439	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24440	loc_24440	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24441	loc_24441	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24442	loc_24442	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24443	loc_24443	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24444	loc_24444	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24445	loc_24445	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24446	loc_24446	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24447	loc_24447	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24448	loc_24448	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24449	loc_24449	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24451	loc_24451	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24453	loc_24453	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24454	loc_24454	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24489	loc_24489	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24490	loc_24490	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24491	loc_24491	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24492	loc_24492	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24493	loc_24493	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24494	loc_24494	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24495	loc_24495	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24496	loc_24496	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24497	loc_24497	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24498	loc_24498	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24499	loc_24499	areas/area_digsite	digsite.loc	medium	placed digsite
+loc	24537	loc_24537	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24538	loc_24538	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24552	loc_24552	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24553	loc_24553	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24554	loc_24554	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24557	loc_24557	areas/area_digsite	digsite.loc	low	Rocks placed digsite and varrock
+loc	24558	loc_24558	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24570	loc_24570	areas/area_varrock	varrock.loc	low	unplaced; varrock id block
+loc	24623	loc_24623	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24626	loc_24626	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24633	loc_24633	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24636	loc_24636	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24638	loc_24638	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24642	loc_24642	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24653	loc_24653	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24662	loc_24662	areas/area_varrock	varrock.loc	medium	placed varrock
+loc	24664	loc_24664	quests/quest_whatliesbelow	whatliesbelow.loc	low	near whatliesbelow ids; placed taverly
+loc	24665	loc_24665	quests/quest_whatliesbelow	whatliesbelow.loc	low	near whatliesbelow ids; placed taverly
+loc	24678	loc_24678	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24702	loc_24702	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24703	loc_24703	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24704	loc_24704	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24705	loc_24705	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24713	loc_24713	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24714	loc_24714	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24715	loc_24715	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24739	loc_24739	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24740	loc_24740	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24741	loc_24741	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24742	loc_24742	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24743	loc_24743	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24745	loc_24745	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24746	loc_24746	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24747	loc_24747	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24748	loc_24748	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24750	loc_24750	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24751	loc_24751	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24752	loc_24752	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24753	loc_24753	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24754	loc_24754	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24755	loc_24755	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24756	loc_24756	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24757	loc_24757	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24758	loc_24758	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24760	loc_24760	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24761	loc_24761	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24762	loc_24762	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24763	loc_24763	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24764	loc_24764	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24773	loc_24773	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24774	loc_24774	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24775	loc_24775	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24776	loc_24776	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24777	loc_24777	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24782	loc_24782	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24783	loc_24783	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24784	loc_24784	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24785	loc_24785	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24786	loc_24786	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24787	loc_24787	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24788	loc_24788	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24789	loc_24789	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24790	loc_24790	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24791	loc_24791	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24792	loc_24792	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24793	loc_24793	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24794	loc_24794	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24797	loc_24797	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24798	loc_24798	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24800	loc_24800	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24801	loc_24801	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24806	loc_24806	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24807	loc_24807	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24809	loc_24809	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24810	loc_24810	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24811	loc_24811	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24812	loc_24812	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24813	loc_24813	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24817	loc_24817	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24818	loc_24818	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24827	loc_24827	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24828	loc_24828	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24829	loc_24829	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24830	loc_24830	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24831	loc_24831	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24832	loc_24832	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24833	loc_24833	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24834	loc_24834	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24835	loc_24835	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24836	loc_24836	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24837	loc_24837	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24838	loc_24838	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24840	loc_24840	quests/quest_grimtales	grimtales.loc	medium	Talk-to; near grimtales only
+loc	24848	loc_24848	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24849	loc_24849	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24850	loc_24850	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24851	loc_24851	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24852	loc_24852	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24853	loc_24853	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24854	loc_24854	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24857	loc_24857	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24858	loc_24858	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24859	loc_24859	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24860	loc_24860	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24861	loc_24861	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24862	loc_24862	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24863	loc_24863	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24864	loc_24864	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24866	loc_24866	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24867	loc_24867	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24870	loc_24870	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24871	loc_24871	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24872	loc_24872	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24873	loc_24873	quests/quest_grimtales	grimtales.loc	low	grimtales id block; neighbours
+loc	24879	loc_24879	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24881	loc_24881	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24882	loc_24882	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24883	loc_24883	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24884	loc_24884	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24885	loc_24885	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24886	loc_24886	quests/quest_grimtales	grimtales.loc	medium	grimtales id block; neighbours
+loc	24888	loc_24888	areas/area_canifis	canifis.loc	low	Scuttle placed canifis; near grimtales
+loc	24901	loc_24901	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24902	loc_24902	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24903	loc_24903	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24904	loc_24904	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24905	loc_24905	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24906	loc_24906	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24912	loc_24912	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24915	loc_24915	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24923	loc_24923	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24924	loc_24924	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24926	loc_24926	areas/area_canifis	canifis.loc	low	stairs placed canifis; near sinsofthefather
+loc	24928	loc_24928	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24930	loc_24930	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24934	loc_24934	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24935	loc_24935	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24936	loc_24936	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24937	loc_24937	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24938	loc_24938	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24939	loc_24939	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24940	loc_24940	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24941	loc_24941	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24942	loc_24942	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24943	loc_24943	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24944	loc_24944	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24945	loc_24945	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24946	loc_24946	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24948	loc_24948	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24951	loc_24951	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours
+loc	24952	loc_24952	areas/area_canifis	canifis.loc	medium	placed canifis; canifis neighbours

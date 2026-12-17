@@ -379,7 +379,7 @@ App_TaskJobFinish(
 {
     assert(app);
     assert(job);
-    /* Past its deadline the job is finished here, with no limit: its own
+    /* The job is finished here, with no limit: its own
      * tasks on the deferred queue (the tree under its root), and the table
      * loads they wait on, which are the parallel queue's and pumped with it
      * as always. Every other deferred task -- continuations, saves -- keeps

@@ -639,7 +639,7 @@ class Probe:
     def __init__(self, binary):
         import subprocess
         root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
-        self.p = subprocess.Popen([binary, "cache.osrs239", "3280", "5264", "OSRS-Content/osrs-content/server/pack"],
+        self.p = subprocess.Popen([binary, "cache.osrs239", "3280", "5264", "OSRS-Content/osrs-content/build/serverpack"],
                                   cwd=root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                   stderr=subprocess.DEVNULL, text=True)
 

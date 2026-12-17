@@ -1,6 +1,12 @@
 # Finishing Agility
 
-Plan to take `OSRS-Content/osrs-content/server/scripts/osrs243/skill_agility/` from
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
+Plan to take `OSRS-Content/osrs-content/scripts/skill_agility/osrs243/` from
 its current rooftops-plus-six-shortcuts port to the complete current
 [Agility](https://oldschool.runescape.wiki/w/Agility) skill.
 
@@ -8,14 +14,14 @@ The OSRS Wiki snapshot checked on **2026-08-17** is the gameplay authority for
 levels, XP, obstacle order, failure rules, rewards, and requirements. The
 checked-in cache is the naming and interaction authority:
 
-- `configs/osrs243/all.loc` (+ `all.loc.compack` for the id↔name map) for obstacle and
+- the osrs243 `.loc` records (+ `pack/osrs243/loc.pack` for the id↔name map) for obstacle and
   shortcut scenery, their ops, and multilocs;
-- `configs/osrs243/all.npc` for course NPCs (`gnometrainer`, `gunnjorn`,
+- the osrs243 `.npc` records for course NPCs (`gnometrainer`, `gunnjorn`,
   `rooftops_grace`, `werewolf_skullballboss`, `agilityarena_clerk`,
   `agilityarena_tickettrader`);
-- `configs/osrs243/all.obj` for rewards and equipment;
-- `configs/osrs243/all.seq` / `all.spotanim` for obstacle animations;
-- `server/scripts/osrs243/areas/world/configs/*.spawn` for authored NPC placement.
+- the osrs243 `.obj` records for rewards and equipment;
+- the osrs243 `.seq` records / `.spotanim` for obstacle animations;
+- `scripts/areas/world/osrs243/*.spawn` for authored NPC placement.
 
 Do not infer the feature set from `meta.ini` saying revision 239. This cache
 already carries Varlamore's Colossal Wyrm course
@@ -23,7 +29,7 @@ already carries Varlamore's Colossal Wyrm course
 `hallowed_*`), Prifddinas (`prif_agility_*`), Shayzien
 (`shayzien_agility_*`) and Pollnivneach (`rooftops_pollnivneach_*`). Use the
 records that are actually present, and resolve every name from
-`all.loc.compack` rather than copying an id out of a reference server.
+`pack/osrs243/loc.pack` rather than copying an id out of a reference server.
 
 Where a Wiki summary table disagrees with the obstacle's own dedicated page,
 record the conflict and use the dedicated page — the same rule the Hunter plan
@@ -151,8 +157,8 @@ obstacles —
 | A11 Brimhaven Arena | **done** for the arena and its rewards — `agilityarena.rs2` ports LostCity's whole obstacle set (all nineteen loc names resolve unchanged in this cache, the only such case in the plan), the 200-coin entry, the streak rule and the per-tag award of a ticket, a Brimhaven voucher and `30 x floor(level/10)` capped at 300. The dispenser rotation is DERIVED from the world clock rather than stored: this tree has no `vars` runtime, and a per-player varp would give every player a different arrow. Reward half — `agilityarena_rewards.rs2` turns two "isn't open for business yet" stubs into the real thing: tickets exchange at 345 XP (379.5 wearing Karamja gloves, which this cache calls `atjun_gloves_easy..elite`), vouchers buy toadflax/snapdragon/amylase/pirate's hook at published prices, and Cap'n Izzy sells the Agility cape at 99. The arena itself — 25 pillars, the minute rotation, the streak rule, fourteen obstacles — is the ~800-line LostCity port and remains |
 | A17 Dorgesh-Kaan | **partial** — `dorgesh_course.rs2`, all six obstacle types (159 XP, paid per use rather than per lap, which is this course's actual rule) plus Turgall's 2,432 delivery for any of the five power-station parts. Where the parts come from — found in the caves, heavy ones required back by this route and delicate ones by the grapple route — needs the grapple route modelled alongside and remains |
 | A10 Agility Pyramid | **partial** — `pyramid_course.rs2`, all nine obstacle types across both coordinate families the pyramid occupies, paying per use (a lap climbs each type three or four times, which is how the published 722 accumulates). The doorway pays the wiki's own `300 + level x 8` capped at 1,000. Failure damage is documented but not rolled — no published rates, and not rolling means no fall destinations had to be invented. The pyramid top (10,000 gp from Simon Templeton) and desert heat remain |
-| A21 Hallowed Sepulchre | **done** for the run — `minigames/minigame_sepulchre/scripts/sepulchre.rs2`. Entry, all five floors with their published level gates and experience (575/925/1,600/2,875/5,725, 11,700 for a full descent), every descent route the cache names, the two-minutes-plus-two-per-floor clock, the exit obelisk's banking, the coffins and all five skill challenges gating them. The moving hazards — four statue types and the strange tiles — are the remainder: they are per-floor animated patterns and no reference in this tree publishes their placements |
-| A12 Yanille dungeon | **done** — the dungeon was already ported except its monkey bars (57, 20 XP), which are now in `areas/area_yanille/scripts/agility_dungeon.rs2`; that file's ledge roll moved onto the shared curve |
+| A21 Hallowed Sepulchre | **done** for the run — `minigames/minigame_sepulchre/osrs243/sepulchre.rs2`. Entry, all five floors with their published level gates and experience (575/925/1,600/2,875/5,725, 11,700 for a full descent), every descent route the cache names, the two-minutes-plus-two-per-floor clock, the exit obelisk's banking, the coffins and all five skill challenges gating them. The moving hazards — four statue types and the strange tiles — are the remainder: they are per-floor animated patterns and no reference in this tree publishes their placements |
+| A12 Yanille dungeon | **done** — the dungeon was already ported except its monkey bars (57, 20 XP), which are now in `areas/area_yanille/osrs243/agility_dungeon.rs2`; that file's ledge roll moved onto the shared curve |
 | A18 Grace's shop | **partial** — `grace.rs2` exchanges marks for all six graceful pieces and amylase packs at the published prices. The recolours are deferred: each is gated behind its own Kourend quest and there is no recolour state to hang them on |
 | A6 Pollnivneach rooftop | **done** — `rooftop_pollnivneach.rs2`, the ninth rooftop, 890 XP a lap. No corpus has this course, so every landing tile is derived from the cache's own collision map and checked standable by the new `make -C src walkable-probe`; the hard-Desert-diary variant and the market stall's failure curve are deferred for want of published data |
 | A23 shortcut experience | **partial** — the 13 category-bound shortcuts whose XP the wiki states unambiguously now pay it (`~agility_shortcut_xp`); they paid nothing before. Rows where the Shortcuts page and the experience table disagree, or where one cache name matches two wiki rows, are deliberately absent |
@@ -238,9 +244,9 @@ Elsewhere in the tree:
 
 - `minigames/game_agilityarena/` — 86 lines, dialogue only. Both NPCs end in
   `mes("The Agility Arena isn't open for business yet.")`.
-- `areas/area_barbarian_outpost/scripts/gunnjorn.rs2` — the course NPC exists,
+- `areas/area_barbarian_outpost/osrs243/gunnjorn.rs2` — the course NPC exists,
   the course does not.
-- `general/scripts/enchanted_jewellry/ring_of_endurance.rs2` — charge tracking
+- `general/osrs243/enchanted_jewellry/ring_of_endurance.rs2` — charge tracking
   is complete; its own header records that the passive 15 % drain reduction
   has nowhere to attach.
 - `docs/SKILLING_SOUNDS.md` §4.12 — the full agility sound catalogue by
@@ -389,7 +395,7 @@ modifiers are the remainder, and they are engine work, not content (§8).
 ## 2. Courses — the complete inventory
 
 Every course the [Agility course](https://oldschool.runescape.wiki/w/Agility_course)
-index enumerates. "Cache" is what `all.loc` already carries for it.
+index enumerates. "Cache" is what `.loc` already carries for it.
 
 ### 2.1 Rooftop courses
 
@@ -470,7 +476,7 @@ Den for marks of grace (`grace`):
 | `graceful_cape` | 40 | −4 kg | +3 % |
 | **full set** | **260** | −25 kg | 20 % + 10 % set bonus = **30 %** |
 
-Recolours (all present in `all.obj` as `graceful_*_<variant>` plus `_worn`
+Recolours (all present in `.obj` as `graceful_*_<variant>` plus `_worn`
 pairs): five Kourend house dyes at 90 marks each behind their own quest, Great
 Kourend at 90 behind all five, `graceful_*_hallowed` (Sepulchre dark dye),
 Brimhaven blue for 250 vouchers, Varlamore for 650 termites, plus the
@@ -532,7 +538,7 @@ tunnels).
 `tools/data/shortest_path/transports/agility_shortcuts.tsv` — the RuneLite
 shortest-path dataset already vendored for [MAPLINKS.md](MAPLINKS.md) — holds
 **572 tile rows**, which collapse to **183 distinct (level, obstacle, verb,
-requirement) groups** once resolved through `all.loc.compack`. Cross-referenced
+requirement) groups** once resolved through `pack/osrs243/loc.pack`. Cross-referenced
 against every `[oploc<n>,…]` binding in the tree and the generated
 `maplink_agility.dbrow`:
 
@@ -605,7 +611,7 @@ row, listed with what each actually needs.
     Mausoleum bridge (69 Agility + 59 Construction to build), Meiyerditch
     advanced cave (93 Agility + 78 Mining), Rogues' Den maze (50 + 50
     Thieving).
-13. **Stiles** — **done** (`skill_agility/scripts/stiles.rs2`). Ported from
+13. **Stiles** — **done** (`skill_agility/osrs243/stiles.rs2`). Ported from
     mid-era LostCity `shortcuts.rs2` `[oploc1,fullstyle]`. Not in the OSRS
     harvest at all, so no placements were invented: the seven `name=Stile`
     records are exactly cache category 211, named `stile` in
@@ -618,13 +624,13 @@ row, listed with what each actually needs.
 
 ### 5.3 The full harvested inventory
 
-Generated from `agility_shortcuts.tsv` × `all.loc.compack` × an `[oploc*]`
+Generated from `agility_shortcuts.tsv` × `pack/osrs243/loc.pack` × an `[oploc*]`
 scan of the whole content tree. "Kind" separates lap-course obstacles from
 true shortcuts; "Repo status" is *scripted* (a hand-authored trigger exists),
 *maplink row* (level check + teleport only), or **absent** (clicking it does
 nothing).
 
-<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x configs/osrs243/all.loc.compack x [oploc*] scan -->
+<!-- generated: tools/data/shortest_path/transports/agility_shortcuts.tsv x pack/osrs243/loc.pack x [oploc*] scan -->
 <!-- summary: {('course', 'scripted'): 40, ('shortcut', 'maplink row'): 47, ('shortcut', 'scripted'): 14, ('shortcut', '**absent**'): 81, ('course', '**absent**'): 1} -->
 | Lvl | Obstacle (wiki menu target) | Verb | Cache loc name(s) | Extra requirement | Kind | Repo status |
 |---|---|---|---|---|---|---|
@@ -896,7 +902,7 @@ that do not. `pack/category.pack` needs one hand-allocated id, the same way
 kind to its sound, including the layer-W rooftop rows, and notes the job size
 as 113 `anim(` call sites. New courses must extend `~agility_sound_for_seq`
 rather than sounding per call site, so a new obstacle of a known kind is
-sounded for free. Seq names to resolve per course from `all.seq` — the known
+sounded for free. Seq names to resolve per course from `.seq` — the known
 families are `human_walk_logbalance{,_ready,_stumble}`,
 `human_walk_sidestep{,l}`, `human_climbing{,_down,_ready}`,
 `human_doublepipesqueeze`, `human_longcrawl`, `human_reachforladder`,

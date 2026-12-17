@@ -56,7 +56,7 @@ local function KINGS_DOOR_OUT()
     return { closed = "elfdoor", open = "elfdooropen", at = { 2575, 3293, 1 }, near = { 2576, 3293 }, far = { 2573, 3293 },
         far_ok = function(tile) return tile.level == 1 and tile.x <= 2574 end, far_desc = "out of the king's room, x <= 2574 level 1" }
 end
--- ardougnedoor_r copy 2558,3300 from the east forcemoves to 2556,3300 (area_ardougne_west/scripts/doors.rs2:35-58)
+-- ardougnedoor_r copy 2558,3300 from the east forcemoves to 2556,3300 (area_ardougne_west/osrs243/doors.rs2:35-58)
 local function CITY_DOOR_WEST()
     return { loc = "ardougnedoor_r", at = { 2558, 3300, 0 }, near = { 2559, 3300 },
         far_ok = function(tile) return tile.x <= 2556 end, far_desc = "in West Ardougne, x <= 2556" }
@@ -92,7 +92,7 @@ end
 -- (regicide_b70b leg 4). A pitfall slip drops the player in its pit (regicide_traps.rs2 [label,regicide_enter_pit]);
 -- the hand holds put him on the ring's SOUTH tile ([oploc1,regicide_trap_hand_holds]), which is the far side of a
 -- southward crossing. A woodspring slip throws him back to the stand side ([label,regicide_fail_trap_woodspring]).
-local ISAFDAR_FAR = { -- stand tile -> far tile (the landings of the rows in skill_agility/configs/maplink_agility.dbrow)
+local ISAFDAR_FAR = { -- stand tile -> far tile (the landings of the rows in skill_agility/osrs243/maplink_agility.dbrow)
     ["2267,3205"] = { 2267, 3201 }, -- ring of leaves by the cave, southward
     ["2238,3181"] = { 2234, 3181 }, -- woodspring, westward
     ["2209,3201"] = { 2209, 3205 }, -- ring of leaves south of the camp, northward
@@ -358,7 +358,7 @@ return {
         "::give tinderbox 1", -- lights the cloth-wrapped arrow (the guide's fire)
         "::give lobster 6", -- food for the pass's traps
         -- Leg 4: killGuard is Quest Helper's Tyras guard (combat 110: 110 hitpoints, defence 100, attack 85, strength 95;
-        -- regicide_tyras_guard.rs2 / combat_stats.generated.npc:21612). Brought along: a ranger's levels, a magic
+        -- regicide_tyras_guard.rs2 / quest_regicide.npc [regicide_tyras_guard]). Brought along: a ranger's levels, a magic
         -- shortbow with rune arrows, and sharks. The guide lists combat gear for this fight.
         "::setlevel ranged 70",
         "::setlevel hitpoints 70",
@@ -956,7 +956,7 @@ return {
                 where(label, x, z, 0)
             end
             -- Every crossing fires ~maplink_agility, which only answers on the exact source tile of its row
-            -- (skill_agility/configs/maplink_agility.dbrow): the stand tiles are those rows' src tiles. A failed
+            -- (skill_agility/osrs243/maplink_agility.dbrow): the stand tiles are those rows' src tiles. A failed
             -- pitfall drops the player in a pit; the hand holds put them back on the src tile.
             local function cross(name, sym, stand_x, stand_z, at_x, at_z, _success_text, via)
                 isafdar_cross(t, { travel = travel, eat = eat_if_low, last = last_lines }, name, sym, stand_x, stand_z, at_x, at_z, via)

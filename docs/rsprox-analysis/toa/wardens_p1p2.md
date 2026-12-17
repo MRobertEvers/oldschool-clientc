@@ -5,7 +5,7 @@ Read from 18 kills: 14 (solo, Entry), 101 (4 solos, 0-700), 553 (3), 1779,
 Ticks are relative to entry (E) or the event named. Full inventory:
 [wardens_p1p2.out](wardens_p1p2.out). Phase 3 is [wardens_p3.md](wardens_p3.md).
 
-**Ours:** `minigame_toa/scripts/toa_wardens.rs2`. Both phases compared
+**Ours:** `minigame_toa/osrs243/toa_wardens.rs2`. Both phases compared
 (`test/raids/toa_wardens_p1_tells.lua`, `toa_wardens_p2_tells.lua`, below).
 
 In every recorded kill Elidinis' Warden is the one fought in phase 2

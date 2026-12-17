@@ -580,10 +580,9 @@ Editor_NpcPreviewRects(
 /* ---- the route as commands ------------------------------------------------- */
 
 /** Editor_CfgRecordFieldCommands plans each field against the record as it
- *  stands, so for a record with no block in its write layer yet EVERY field
- *  comes with a command that opens the block, and the authority refuses the
- *  second (a fresh Copy to new could not be given a route at all). Keep the
- *  first one per file: drop from out[at..at+written) a block-open that the
+ *  stands, so for a record with no block yet EVERY field comes with a command
+ *  that opens the block, and the authority refuses the second. Keep the
+ *  first one: drop from out[at..at+written) a block-open that the
  *  commands before it already hold. Returns the commands kept. */
 static int
 route_plan_keep(
@@ -616,7 +615,6 @@ Editor_NpcRoutePlan(
     int count,
     enum Editor_NpcMode mode,
     int maxrange,
-    int layer,
     struct Editor_Cmd* out,
     int max)
 {
@@ -629,13 +627,12 @@ Editor_NpcRoutePlan(
     assert(waypoints || count == 0);
     assert(out || max == 0);
     assert(count >= 0);
-    if( count > EDITOR_NPC_PATROL_MAX || layer < 0 || layer >= record->layer_count )
+    if( count > EDITOR_NPC_PATROL_MAX )
         return -1;
-    /* The rows the record states now, whichever layer: the ones past the
-     * new count go, from every layer that states them. */
+    /* The rows the record states now: the ones past the new count go. */
     for( int r = 0; r < record->row_count; r++ )
         if( strncmp(record->rows[r].key, "patrol", 6) == 0 && isdigit((unsigned char)record->rows[r].key[6])
-            && record->rows[r].layer >= 0 )
+            && record->rows[r].stated )
         {
             int const index = atoi(record->rows[r].key + 6);
             if( index > stated )
@@ -646,21 +643,20 @@ Editor_NpcRoutePlan(
         int written;
         snprintf(key, sizeof(key), "patrol%d", i + 1);
         Editor_NpcWaypointFormat(&waypoints[i], value, sizeof(value));
-        written = Editor_CfgRecordFieldCommands(record, key, "", 0, value, layer, out + n, max - n);
+        written = Editor_CfgRecordFieldCommands(record, key, "", 0, value, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);
     }
-    /* A bare `patrol=` in the layer the rows go to is the list's "none"
-     * marker (Copy to new writes `patrol=empty` with every other field):
-     * beside patrol1..N in one layer it says both, and cachepack refuses the
-     * record ("a marker beside entries"), failing the whole RUN. */
+    /* A bare `patrol=` is the list's "none" marker (`patrol=empty`): beside
+     * patrol1..N in one block it says both, and cachepack refuses the record
+     * ("a marker beside entries"), failing the whole RUN. */
     if( count > 0 )
     {
         int const row = Editor_CfgRecordFindRow(record, "patrol", "", 0);
-        if( row >= 0 && Editor_CfgRecordLayerStates(record, layer, row, NULL, 0) >= 0 )
+        if( row >= 0 && Editor_CfgRecordStates(record, row, NULL, 0) >= 0 )
         {
-            int const written = Editor_CfgRecordFieldCommands(record, "patrol", "", 0, "", layer, out + n, max - n);
+            int const written = Editor_CfgRecordFieldCommands(record, "patrol", "", 0, "", out + n, max - n);
             if( written < 0 )
                 return -1;
             n += route_plan_keep(out, n, written);
@@ -668,27 +664,20 @@ Editor_NpcRoutePlan(
     }
     for( int i = count; i < stated; i++ )
     {
+        int row;
+        int written;
         snprintf(key, sizeof(key), "patrol%d", i + 1);
-        /* Removed from every layer stating it, so no lower file shows a
-         * tail of the old route through. */
-        for( int l = record->layer_count - 1; l >= 0; l-- )
-        {
-            int row;
-            int written;
-            if( record->layers[l].rank == 1 )
-                continue; /* a generated file is never written */
-            row = Editor_CfgRecordFindRow(record, key, "", 0);
-            if( row < 0 || Editor_CfgRecordLayerStates(record, l, row, NULL, 0) < 0 )
-                continue;
-            written = Editor_CfgRecordFieldCommands(record, key, "", 0, "", l, out + n, max - n);
-            if( written < 0 )
-                return -1;
-            n += written;
-        }
+        row = Editor_CfgRecordFindRow(record, key, "", 0);
+        if( row < 0 || Editor_CfgRecordStates(record, row, NULL, 0) < 0 )
+            continue;
+        written = Editor_CfgRecordFieldCommands(record, key, "", 0, "", out + n, max - n);
+        if( written < 0 )
+            return -1;
+        n += written;
     }
     {
         const char* word = count > 0 ? "patrol" : Editor_NpcModeWord(mode);
-        int written = Editor_CfgRecordFieldCommands(record, "defaultmode", "", 0, word, layer, out + n, max - n);
+        int written = Editor_CfgRecordFieldCommands(record, "defaultmode", "", 0, word, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);
@@ -699,7 +688,7 @@ Editor_NpcRoutePlan(
         char number[16];
         int written;
         snprintf(number, sizeof(number), "%d", maxrange);
-        written = Editor_CfgRecordFieldCommands(record, "maxrange", "", 0, number, layer, out + n, max - n);
+        written = Editor_CfgRecordFieldCommands(record, "maxrange", "", 0, number, out + n, max - n);
         if( written < 0 )
             return -1;
         n += route_plan_keep(out, n, written);
@@ -960,233 +949,4 @@ Editor_NpcRouteReach(
             reach = dz;
     }
     return reach;
-}
-
-/* ---- the ledger ------------------------------------------------------------- */
-
-void
-Editor_NpcMoveDocKey(
-    char out[128],
-    const char* name)
-{
-    char shard;
-
-    assert(out);
-    assert(name);
-    assert(name[0]);
-    shard = isalnum((unsigned char)name[0]) ? (char)tolower((unsigned char)name[0]) : '_';
-    snprintf(out, 128, "move:%c/%s", shard, name);
-}
-
-/** One line of a ledger: [start, end) without its ending; the key span
- *  when it is a `key = value` line. */
-static int
-move_line_key(
-    const char* text,
-    size_t start,
-    size_t end,
-    size_t* out_key_start,
-    size_t* out_key_end,
-    size_t* out_value_start)
-{
-    size_t at = start;
-    size_t eq;
-
-    while( at < end && (text[at] == ' ' || text[at] == '\t') )
-        at++;
-    if( at >= end || text[at] == '/' )
-        return 0;
-    eq = at;
-    while( eq < end && text[eq] != '=' )
-        eq++;
-    if( eq >= end )
-        return 0;
-    /* A "//" before the '=' is a comment, not a line. */
-    for( size_t i = at; i + 1 < eq; i++ )
-        if( text[i] == '/' && text[i + 1] == '/' )
-            return 0;
-    *out_key_start = at;
-    *out_key_end = eq;
-    while( *out_key_end > at && (text[*out_key_end - 1] == ' ' || text[*out_key_end - 1] == '\t') )
-        (*out_key_end)--;
-    *out_value_start = eq + 1;
-    return 1;
-}
-
-static int
-move_word_ok(const char* word)
-{
-    assert(word);
-    if( !word[0] )
-        return 0;
-    for( const char* at = word; *at; at++ )
-        if( !isalnum((unsigned char)*at) && *at != '_' && *at != '+' && *at != '-' )
-            return 0;
-    return 1;
-}
-
-/** Append to a snprintf-contract buffer. */
-static void
-move_put(
-    char* out,
-    size_t capacity,
-    size_t* at,
-    const char* text,
-    size_t length)
-{
-    if( out && *at < capacity )
-    {
-        size_t const room = capacity - *at - 1;
-        size_t const n = length < room ? length : room;
-        memcpy(out + *at, text, n);
-        out[*at + n] = '\0';
-    }
-    *at += length;
-}
-
-int
-Editor_NpcMoveTextSet(
-    const char* old_text,
-    size_t old_length,
-    const char* npc,
-    const char* movement,
-    const char* restrict_word,
-    char* out,
-    size_t out_capacity,
-    size_t* out_length)
-{
-    /* The three lines to state, and whether each has been placed. */
-    const char* keys[3] = { "source", "movement", "restrict" };
-    const char* values[3] = { "authored", movement, restrict_word };
-    int placed[3] = { 0, 0, restrict_word ? 0 : 1 };
-    size_t at = 0;
-    size_t last_field_end = 0;
-    size_t pos = 0;
-
-    assert(old_text || old_length == 0);
-    assert(npc);
-    assert(movement);
-    assert(out || out_capacity == 0);
-    assert(out_length);
-    if( !move_word_ok(movement) || (restrict_word && !move_word_ok(restrict_word)) )
-        return 0;
-    if( old_length == 0 )
-    {
-        char header[512];
-        int const n = snprintf(header, sizeof(header),
-            "// %s -- movement authored in ToriRSMapEd's NPC editor (Movement tab).\n"
-            "// `source = authored`: tools/gen_npc_movement.py reads this file back and\n"
-            "// leaves it exactly as it stands.\n"
-            "\n"
-            "source       = authored\n"
-            "movement     = %s\n",
-            npc, movement);
-        assert(n > 0 && (size_t)n < sizeof(header));
-        move_put(out, out_capacity, &at, header, (size_t)n);
-        if( restrict_word )
-        {
-            char line[128];
-            int const m = snprintf(line, sizeof(line), "restrict     = %s\n", restrict_word);
-            move_put(out, out_capacity, &at, line, (size_t)m);
-        }
-        *out_length = at;
-        return 1;
-    }
-    /* Walk the lines: a stated key's value is replaced in place (the bytes
-     * between '=' and the note or the line's end), everything else copied. */
-    while( pos < old_length )
-    {
-        size_t end = pos;
-        size_t eol;
-        size_t key_start;
-        size_t key_end;
-        size_t value_start;
-        while( end < old_length && old_text[end] != '\n' )
-            end++;
-        eol = end < old_length ? end + 1 : end;
-        if( move_line_key(old_text, pos, end, &key_start, &key_end, &value_start) )
-        {
-            int which = -1;
-            for( int k = 0; k < 3; k++ )
-                if( key_end - key_start == strlen(keys[k]) && strncmp(old_text + key_start, keys[k], key_end - key_start) == 0 )
-                    which = k;
-            if( which >= 0 && !placed[which] && values[which] )
-            {
-                /* key, " = ", value, then the old line's note (from "//")
-                 * at the column it stood in when the new value allows. */
-                size_t note = value_start;
-                size_t value_end;
-                size_t v = value_start;
-                while( note + 1 < end && !(old_text[note] == '/' && old_text[note + 1] == '/') )
-                    note++;
-                if( note + 1 >= end )
-                    note = end;
-                value_end = note;
-                while( value_end > value_start && (old_text[value_end - 1] == ' ' || old_text[value_end - 1] == '\t') )
-                    value_end--;
-                while( v < value_end && (old_text[v] == ' ' || old_text[v] == '\t') )
-                    v++;
-                move_put(out, out_capacity, &at, old_text + pos, v - pos);
-                move_put(out, out_capacity, &at, values[which], strlen(values[which]));
-                if( note < end )
-                {
-                    /* Pad to the note's old column, at least one space. */
-                    size_t const old_width = value_end - v;
-                    size_t const new_width = strlen(values[which]);
-                    size_t pad = note - value_end;
-                    if( new_width < old_width )
-                        pad += old_width - new_width;
-                    else if( new_width > old_width && pad > new_width - old_width )
-                        pad -= new_width - old_width;
-                    else if( new_width > old_width )
-                        pad = 1;
-                    if( pad < 1 )
-                        pad = 1;
-                    for( size_t i = 0; i < pad; i++ )
-                        move_put(out, out_capacity, &at, " ", 1);
-                    move_put(out, out_capacity, &at, old_text + note, eol - note);
-                }
-                else
-                    move_put(out, out_capacity, &at, old_text + end, eol - end);
-                placed[which] = 1;
-            }
-            else
-                move_put(out, out_capacity, &at, old_text + pos, eol - pos);
-            last_field_end = at;
-        }
-        else
-            move_put(out, out_capacity, &at, old_text + pos, eol - pos);
-        pos = eol;
-    }
-    /* Missing lines after the last field line (the file's own column). */
-    for( int k = 0; k < 3; k++ )
-    {
-        char line[160];
-        int n;
-        if( placed[k] )
-            continue;
-        n = snprintf(line, sizeof(line), "%-12s = %s\n", keys[k], values[k]);
-        if( last_field_end == 0 )
-        {
-            /* No field line at all: at the end, after a blank line. */
-            if( at > 0 && out && at - 1 < out_capacity && out[at - 1] != '\n' )
-                move_put(out, out_capacity, &at, "\n", 1);
-            move_put(out, out_capacity, &at, line, (size_t)n);
-        }
-        else
-        {
-            /* Insert at last_field_end: shift the tail. */
-            size_t const tail = at - last_field_end;
-            if( out && at + (size_t)n < out_capacity )
-            {
-                memmove(out + last_field_end + n, out + last_field_end, tail + 1);
-                memcpy(out + last_field_end, line, (size_t)n);
-            }
-            at += (size_t)n;
-            last_field_end += (size_t)n;
-        }
-        placed[k] = 1;
-    }
-    *out_length = at;
-    return 1;
 }

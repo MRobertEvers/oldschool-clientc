@@ -159,7 +159,7 @@ as section 2 allows, or write your own.
 
 | Row | What it adds | Why a wave cannot be played without it |
 |---|---|---|
-| tests directory | the run and gate tooling reads tests from `test/waves/` through an environment override that changes nothing when unset; evidence published under `selftest/minigames/` | a wave test in `test/quests/` would be run by the quest loop's suite |
+| tests directory | the run and gate tooling reads tests from `test/waves/` through an environment override that changes nothing when unset; evidence published under `selftest/osrs243/minigames/` | a wave test in `test/quests/` would be run by the quest loop's suite |
 | `prayer.set / prayer.read` | a prayer pressed by the client's own prayer-book button, settled on the server's varbit | every wave is prayer switching |
 | `npc.state / npc.await_anim` | an npc's animation, graphic, facing, size and the tick the server last sent each; an event when a sequence arrives, repeats included | a tactic reacts to what the monster is doing |
 | `world.hazard_at`, graphics and projectiles | what is on a tile and what is in flight, with ids | dodging needs the thing dodged |

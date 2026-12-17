@@ -1,5 +1,11 @@
 # TzHaar Fight Cave — inventory and completion plan
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every npc, instance, mechanic, cycle and reward the Fight Caves needs, sourced
 from the Old School RuneScape Wiki and cross-checked against this tree's
 `cache.osrs239` config data, followed by what is already implemented and what
@@ -168,7 +174,7 @@ exists and has five working users (Inferno, Pest Control, Gauntlet, QBD, Temple
 Trekking):
 
 ```
-~map_instance_from_square($square)(int)   general/scripts/misc/map_instance_procs.rs2:60
+~map_instance_from_square($square)(int)   general/osrs243/misc/map_instance_procs.rs2:60
 map_instance_coord(handle, lx, lz, level)
 map_instance_find(coord)
 map_instance_free(handle)
@@ -292,7 +298,7 @@ were read correctly, and is why neither is guessed.
 
 **The 11,520 is not a reward — it is a consequence, and checking that is what
 proves three other things at once.** Slayer xp in this tree is
-`npc_basestat(hitpoints)` (`skill_slayer/scripts/slayer_kill.rs2`). Counting
+`npc_basestat(hitpoints)` (`skill_slayer/osrs243/slayer_kill.rs2`). Counting
 what the wave table stands up over waves 1-62 gives 33 Ket-Zek, 34 Yt-MejKot,
 36 Tok-Xil, 40 Tz-Kek and 48 Tz-Kih, plus the two level-22 halves each Tz-Kek
 splits into:
@@ -325,9 +331,9 @@ hitpoints against a published 25,250.
 - **No re-entry cooldown.**
 
 **What the tree already has to hook into**: `~diary_tier_complete_flag(^diary_area_karamja,
-^diary_tier_elite)` at `interface_diaries/scripts/diaries.rs2:241`; the slayer
-kill path `~slayer_on_npc_kill` at `skill_slayer/scripts/slayer_kill.rs2:79`;
-`~inferno_pet_roll` at `minigame_inferno/scripts/inferno.rs2:142` as the pet
+^diary_tier_elite)` at `interface_diaries/osrs243/diaries.rs2:241`; the slayer
+kill path `~slayer_on_npc_kill` at `skill_slayer/osrs243/slayer_kill.rs2:79`;
+`~inferno_pet_roll` at `minigame_inferno/osrs243/inferno.rs2:142` as the pet
 pattern including its full-inventory fallback. **There is no combat-achievement
 subsystem** — `combat_achieve` matches nothing in the tree.
 
@@ -375,7 +381,7 @@ Cache sources [C], under `OSRS-Content/osrs-content/`: `configs/osrs243/all.npc`
 `configs/osrs243/all.loc` (the two wall records), `configs/osrs243/all.obj`, `configs/osrs243/all.seq`
 (the `firebat_*`, `lavabeast_*`, `magmaquris_*`, `lizard_cleric_*`,
 `igniferum_*` families), `configs/osrs243/all.spotanim`,
-`server/scripts/osrs243/npc/configs/npc_anims.generated.npc`.
+`scripts/npc/osrs243/npc_anims.generated.npc`.
 
 Sibling docs: `docs/bosses/jad.md` (TzTok-Jad, Yt-HurKot, and the engine
 attack-clock fix behind them), `docs/INFERNO_SOUNDS.md` §6 (the Fight
@@ -385,7 +391,7 @@ Caves → Inferno asset lineage), `docs/map_instances.md` (the instancing surfac
 
 ## 9. What this tree implements
 
-`server/scripts/osrs243/minigames/minigame_fightcave/`:
+`scripts/minigames/minigame_fightcave/osrs243/`:
 
 | File | Lines | State |
 |---|---|---|
@@ -556,7 +562,7 @@ Two traps, both already paid for elsewhere in this tree:
   1/200 pet roll, on `~inferno_master_talk` (`inferno.rs2:319-333`).
 - Slayer: 25,250 on the Jad kill, 60 per Yt-HurKot, 11,520 on clearing wave 62,
   through `~slayer_on_npc_kill`. A *TzHaar task* is a new dbrow in
-  `skill_slayer/configs/slayer_task_member.dbrow` plus the 100-point unlock —
+  `skill_slayer/osrs243/slayer_task_member.dbrow` plus the 100-point unlock —
   last, because it is slayer work rather than cave work.
 
 ### Phase 6 — combat achievements
@@ -624,7 +630,7 @@ All of the following was run:
 
 All three were restored and the clean run re-confirmed.
 
-One trap worth recording for anyone re-running this: `server/scripts/build` is a
+One trap worth recording for anyone re-running this: `build/scripts/osrs243` is a
 **shared output directory** and more than one build can be writing it. A pack
 that looks stale — or a `::fightcavetest` that "should run" and does not — is
 usually somebody else's build, or a partially written `script.dat` read before

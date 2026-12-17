@@ -2,8 +2,8 @@
 #define RSCACHE_SERVERPACK_H
 
 /*
- * The server pack: `<content>/server/pack`, the one input the game server reads
- * its config records from.
+ * The server pack: `<content>/build/serverpack` (cachepack's default server
+ * output), the one input the game server reads its config records from.
  *
  * ## What it holds
  *
@@ -221,15 +221,24 @@ RSCache_ServerPackIdsDecode(
  * the server recomputes it at boot and refuses a pack that does not match.
  *
  * The inputs are every file's path and contents (not its mtime: a pack shipped in
- * a zip or a fresh checkout has new mtimes and the same bytes) under:
- *   configs/  fields/  pack/  interfaces/ (its .compack files)
- *   server/scripts/  -- the config files only (a config type's extension,
- *                       .constant, .compack), so a script edit does not stale it
+ * a zip or a fresh checkout has new mtimes and the same bytes) that a build of
+ * the tree's revision (meta.ini's rev_name) reads, and nothing found by a walk:
+ *   pack/<rev>/<type>.packsources and every file it names, <type>.pack,
+ *   <type>.serverfields, fields/<type>.ini (cachepack's config types);
+ *   pack/<rev>/{category,stat,varn,vars}.pack;
+ *   the .constant files pack/<rev>/script.packsources names (not the list, so a
+ *   new script does not stale it);
+ *   pack/<rev>/pack_revconfig_<rev>.ini, its includes, every pack file its
+ *   [dat2_pack:*] sections name except under its [sources] scripts, and the
+ *   interfaces/<member>.compack files its interfaces pack's lines name, and
+ *   pack/<rev>/client.crcs beside it;
+ *   every world's (meta.ini [worlds]) pack revconfig and <type>.pack tables
  * hashed in sorted path order with the pack format version, so the answer does
- * not depend on directory order.
+ * not depend on list order.
  */
 /**
- * The files RSCache_ServerPackFingerprint reads, relative to `srcdir`, sorted —
+ * The files RSCache_ServerPackFingerprint reads, relative to `srcdir`, sorted (and
+ * each once) —
  * the input set of a server pack. Returns the count; `*out_paths` is a malloc'd
  * array of malloc'd strings the caller frees.
  */
@@ -240,11 +249,12 @@ RSCache_ServerPackInputs(
 
 /*
  * Is a directory entry whose d_type does not say (a symlink, DT_UNKNOWN) a
- * directory? Answered by stat() once per path, then remembered. An editor
- * save lane's content is a mirror of one symlink per file, so every entry is such
- * a one, each stat goes through its link, and a tool that walks the tree twice
- * (cachepack's content walk, then the server pack's input list) paid for the
- * ~56,000 entries under server/scripts twice. Only for a walk over a tree that
+ * directory? Answered by stat() once per path, then remembered. In a tree
+ * mirrored as one symlink per file (as the editor's save lanes once were),
+ * every entry is such a one, each stat goes through its link, and a tool
+ * that walks the tree twice (cachepack's content walk, then the server
+ * pack's input list) paid for the
+ * ~56,000 entries under scripts/ twice. Only for a walk over a tree that
  * does not change type under it: one tool run, never a long-lived process.
  */
 struct RSCache_EntryKinds;
@@ -261,7 +271,7 @@ RSCache_EntryKindsIsDir(
     struct RSCache_EntryKinds* kinds,
     const char* path);
 
-/** RSCache_ServerPackInputs, typing entries through `kinds`. */
+/** RSCache_ServerPackInputs; `kinds` is unused (nothing is walked any more). */
 int
 RSCache_ServerPackInputsKinds(
     const char* srcdir,
@@ -293,23 +303,45 @@ RSCache_ServerPackStampRead(
 
 /* ---- reading the directory ------------------------------------------------ */
 
+/*
+ * A boot reads every config archive of the pack, ~150k of them, by id. Read
+ * one at a time through stdio, each was a seek and a read of its idx record
+ * and a seek and a read per sector of the dat2 -- and on Windows' stdio every
+ * seek discards the buffer, so every one of those was a 4 KB ReadFile: ~90 s
+ * of a game server's boot there (2026-12-13). So an idx file is read whole
+ * into memory when its group is first asked for (6 bytes an archive), and
+ * the dat2 is read through a window: archives written one after another lie
+ * one after another, and a window holds hundreds of them.
+ */
 struct RSCache_ServerPackIdx
 {
     int group;
-    FILE* file;
+    /** The idx file's bytes (NULL: the group has none). */
+    uint8_t* bytes;
     int entries;
+};
+
+enum
+{
+    RSCACHE_SERVERPACK_WINDOW = 1 << 20,
 };
 
 struct RSCache_ServerPack
 {
     char dir[1024];
     FILE* dat2;
-    /** idx files, opened on first use per group. */
+    /** idx files, read on first use per group. */
     struct RSCache_ServerPackIdx idx[64];
     int idx_count;
+    /** The dat2 bytes [window_at, window_at + window_size), allocated on the
+     *  first read. */
+    uint8_t* window;
+    uint64_t window_at;
+    int window_size;
 };
 
-/** Open the pack at `dir` (the `server/pack` directory itself). Returns 1, or 0
+/** Open the pack at `dir` (the server pack directory itself,
+ *  `<content>/build/serverpack` by default). Returns 1, or 0
  *  when it has no main_file_cache.dat2. */
 int
 RSCache_ServerPackOpen(

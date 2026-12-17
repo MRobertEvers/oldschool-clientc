@@ -1,9 +1,15 @@
 # Finishing Fletching
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Plan to take `skill_fletching/` from its F2P vertical slice to the complete
 [Fletching](https://oldschool.runescape.wiki/w/Fletching) skill. The wiki is the
 authority for content (products, levels, XP, tools, gates); the cache
-(`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.seq`, `pack/category.pack`)
+(the osrs243 `.obj`, `.seq` records; `pack/osrs243/category.pack`)
 is the authority for names and for what is *expressible* at this revision.
 
 ## Implementation status (2026-08-16)
@@ -14,7 +20,7 @@ is the authority for names and for what is *expressible* at this revision.
 construction site); every recipe in §2 down to Broad/S10 is authored as
 `fletching_table` / `fletch_bow_table` / `crossbow_limb_table` rows, wired
 through `[opheldu,…]` dispatchers, and exercised by a new
-`skill_fletching/scripts/fletching_selftest.rs2` (`::fletchingrun`).
+`skill_fletching/osrs243/fletching_selftest.rs2` (`::fletchingrun`).
 
 Two corrections against this plan's own assumptions, found while building it:
 
@@ -113,8 +119,8 @@ signature **21 ints + 1 string** (mode, max, 18 obj ids with `-1` = empty, initi
 quantity, title). `grep skillmulti` across `src/` and the whole content tree
 returns **zero** hits — every skill inlines `~p_choice3("Make 1","Make 5","Make
 10")` instead, and says so in a comment
-(`cut_logs.rs2:3`, `skill_crafting/scripts/{glass,pottery,spinning,leather}`,
-`areas/wizard_tower/scripts/armourmaking_wizard.rs2:7`).
+(`cut_logs.rs2:3`, `skill_crafting/osrs243/{glass,pottery,spinning,leather}`,
+`areas/area_wizard_tower/osrs243/armourmaking_wizard.rs2:7`).
 
 ---
 
@@ -122,7 +128,7 @@ returns **zero** hits — every skill inlines `~p_choice3("Make 1","Make 5","Mak
 
 ### 0.1 What is wired
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/skill_fletching/` is **775 lines**
+`OSRS-Content/osrs-content/scripts/skill_fletching/osrs243/` is **775 lines**
 across 7 scripts plus 5 dbrow files and a 16-line dbtable.
 
 | file | recipes | notes |
@@ -131,7 +137,7 @@ across 7 scripts plus 5 dbrow files and a 16-line dbtable.
 | `scripts/bows.rs2` (74 L) | 6 stringings | 6 hand-written `[opheldu,unstrung_*]` blocks — the scaling wall, see §1.2 |
 | `scripts/arrows.rs2` (93 L) | headless + bronze/iron/steel arrows | owns `[opheldu,feather]`, cap 15 |
 | `scripts/darts.rs2` (45 L) | bronze→rune darts | cap 10; complete against the wiki |
-| `scripts/bolts.rs2` (87 L) | opal/pearl tip cutting + opal/pearl/barb bolts | `[label,make_bolt_tips]`, called from crafting's `[opheldu,chisel]` (`skill_crafting/scripts/gem/uncut_gem.rs2:13`) |
+| `scripts/bolts.rs2` (87 L) | opal/pearl tip cutting + opal/pearl/barb bolts | `[label,make_bolt_tips]`, called from crafting's `[opheldu,chisel]` (`skill_crafting/osrs243/gem/uncut_gem.rs2:13`) |
 | `scripts/ogre_arrows.rs2` (140 L) | full Big Chompy chain | achey shafts, wolfbone tips, ogre headless, ogre arrows |
 | `scripts/fletching.rs2` (6 L) | `~get_fletching_data` | `db_find(fletching_table:item, …)` |
 | `configs/fletching.dbtable` | `fletch_bow_table`, `fletching_table` | 2 schemas, 24 rows total |
@@ -145,13 +151,13 @@ arrow `13` = 1.3, barbed bolts `95` = 9.5. That convention is correct; keep it.
 | layer | location |
 |---|---|
 | Stat id | `pack/stat.pack:12` → `9=fletching` (protocol-fixed by `UPDATE_STAT`) |
-| Display name | `general/configs/stat.enum:30` |
+| Display name | `general/osrs243/stat.enum:30` |
 | XP curve | generic `g_xp_table` in `src/torirsserver/torirs_server_combat.c:527` |
-| Level-up trigger | `levelup/scripts/levelup.rs2:17` → `[advancestat,fletching] @levelup` |
-| Skill guide | `interface_skill_guide/configs/skill_guide.constant:94` = 19 |
-| XP drops | `interface_chrome/configs/xpdrops.varp:117,237` |
+| Level-up trigger | `levelup/osrs243/levelup.rs2:17` → `[advancestat,fletching] @levelup` |
+| Skill guide | `interface_skill_guide/osrs243/skill_guide.constant:94` = 19 |
+| XP drops | `interface_chrome/osrs243/xpdrops.varp:117,237` |
 | Client UI | `interfaces/stats.if:209`, `levelup_display.if`, `xpreward.if` |
-| Cape item + shop | `skill_combat/configs/equipment.obj:1855`, `shop/catherby/hicktons_archery_emporium__2.inv` |
+| Cape item + shop | `skill_combat/osrs243/equipment.obj:1855`, `shop/catherby/hicktons_archery_emporium__2.inv` |
 
 The **level-up dialogue** is a one-line `mes("You feel yourself getting
 stronger.")` for all 23 skills — interface 233 is never opened. That is a
@@ -161,7 +167,7 @@ lane, noted here so it isn't mistaken for a fletching bug.
 
 ### 0.3 Every item this plan needs is already named in the cache
 
-Checked against `configs/osrs243/all.obj` / `all.obj.compack`. **No new obj is required
+Checked against the osrs243 `.obj` records / `pack/osrs243/obj.pack`. **No new obj is required
 anywhere in this plan.** The names that are not guessable:
 
 | thing | cache name |
@@ -192,7 +198,7 @@ anywhere in this plan.** The names that are not guessable:
 **One category trap for #120**: dragon arrows are cache category **701
 `arrows_dragon`**, not 62 `arrows`. `pack/category.pack` documents this at length
 and content must ask `~ammo_is_arrow`
-(`skill_combat/scripts/player/player_ranged.rs2`).
+(`skill_combat/osrs243/player/player_ranged.rs2`).
 
 **Two names to confirm before writing rows**: `ballista_rope` is *probably* the
 [monkey tail](https://oldschool.runescape.wiki/w/Monkey_tail), and `blowpipe_fang`
@@ -201,11 +207,11 @@ Check `oc_name` before committing either — do not assume.
 
 ### 0.4 What has no coverage at all
 
-- **No fletching selftest.** `grep -rn fletching server/scripts/osrs243/selftest*.rs2`
+- **No fletching selftest.** `grep -rn fletching scripts/selftest/osrs243/selftest*.rs2`
   returns nothing.
 - **`skillmulti` is server-side dead** (see above).
 - **`p_countdialog` + `last_int` already works** (bank, farming tools;
-  `torirs_extras/summoning/scripts/summoning_infuse.rs2:31-52` is a proper
+  `skill_summoning/torirs_extras/summoning_infuse.rs2:31-52` is a proper
   1/5/10/X/max shape) — numeric entry is reachable today without new engine work.
 - **`weakqueue` is implemented** (`torirs_server_scripts.c:3035`, `:7739`) and
   [`SERVER_QUEUES.md`](SERVER_QUEUES.md) §1 names "Make-X, fletching, smithing
@@ -224,7 +230,7 @@ Replace the hardcoded `SSVM_PushInt(state, 0)` at
 env override to force a free world.
 
 **Before changing it**, run `grep -rn 'map_members'
-OSRS-Content/osrs-content/server/scripts` and enumerate every other behaviour
+OSRS-Content/osrs-content/scripts` and enumerate every other behaviour
 the flag flips — report that list rather than discovering it from a test failure.
 Then run the full suite and confirm the failure count is unchanged from its
 pre-fletching baseline.
@@ -311,7 +317,7 @@ return(<chosen product>, <chosen quantity>)
 
 `runclientscript*` (opcode 11003) carries up to `TORIRSSERVER_RUNCLIENTSCRIPT_ARG_MAX
 = 28` mixed int/string args — enough for 2046's 21i+1s. Precedent:
-`shop/scripts/shop.rs2:108`, `minigames/minigame_puropuro/scripts/puro_scroll.rs2:27`.
+`shop/osrs243/shop.rs2:108`, `minigames/minigame_puropuro/osrs243/puro_scroll.rs2:27`.
 
 **Three C-side limits this hits** — `src/torirsserver/torirs_server.h:577-587` and
 `torirs_server_scripts.c:7040-7058`:
@@ -325,7 +331,7 @@ return(<chosen product>, <chosen quantity>)
 `RESUME_PAUSEBUTTON` already carries the sub-id into `last_slot` unclamped
 (`torirs_server_world.c:6549-6566`), so raising the two constants is mechanical.
 `if_setobject` is implemented but used **once** tree-wide
-(`quests/scripts/questscroll.rs2:74`, with the note that its third argument is
+(`quests/osrs243/questscroll.rs2:74`, with the note that its third argument is
 *wire zoom, not a count*) — expect to debug it.
 
 Fletching is the first consumer. Smithing, Crafting (glass/pottery/spinning/
@@ -570,7 +576,7 @@ sourcing gap rather than dropping it silently.
   crossbow, 3×/day* ([Fletching cape](https://oldschool.runescape.wiki/w/Fletching_cape),
   99,000 gp from Hickton in Catherby, 99 Fletching). Add `skillcape_fletching` /
   `skillcape_fletching_trimmed` to `~skillcape_boost`
-  (`skill_combat/scripts/player/skillcape_boost.rs2`) — one `if` block matching
+  (`skill_combat/osrs243/player/skillcape_boost.rs2`) — one `if` block matching
   the capes already there. Item and shop inv already exist.
 - **Sources to audit while here** (all *inputs*, not fletching actions):
   [Lowe's Archery Emporium](https://oldschool.runescape.wiki/w/Lowe%27s_Archery_Emporium)
@@ -587,7 +593,7 @@ Worth stating explicitly, because every other skill plan in `docs/` is loc- or
 npc-driven: **Fletching is entirely item-on-item.** No `[oploc*]`, `[opnpc*]` or
 `[opobj*]` work appears anywhere in this plan. The only loc-shaped dependency is
 the spinning wheel for bow string, which is Crafting and already ported
-(`skill_crafting/scripts/spinning`).
+(`skill_crafting/osrs243/spinning`).
 
 ---
 
@@ -640,8 +646,8 @@ S0 (map_members)
 ## 4. Selftests — land with S1, extend per slice
 
 There is no fletching selftest today. Add
-`skill_fletching/scripts/fletching_selftest.rs2` as `[debugproc,fletchingrun]`,
-modelled on the 209-line `skill_fishing/scripts/fishing_selftest.rs2`: print
+`skill_fletching/osrs243/fletching_selftest.rs2` as `[debugproc,fletchingrun]`,
+modelled on the 209-line `skill_fishing/osrs243/fishing_selftest.rs2`: print
 exactly one `fletchingrun OK - N checks passed` / `… FAIL - …` line, and restore
 everything it touches.
 
@@ -689,7 +695,7 @@ asserting the table, not by calling the label.
   `make -C src test-ToriRSServer` — which deliberately re-depends on
   `torirsserver-scripts`, so a fresh binary can never be tested against a stale pack.
 - Use a **scratch `TORIRSSERVER_SAVES`** — headless runs are not independent.
-- **S0**: `grep -rn 'map_members' OSRS-Content/osrs-content/server/scripts`
+- **S0**: `grep -rn 'map_members' OSRS-Content/osrs-content/scripts`
   before and after; enumerate everything else the flag flips, and confirm the
   suite's failure count is unchanged from its pre-fletching baseline.
 - **S1**: A/B — run the existing 24 recipes before and after the refactor and

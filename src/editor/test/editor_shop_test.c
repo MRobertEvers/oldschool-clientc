@@ -10,11 +10,17 @@
  *             owners (SHOPS_PLAN 4.3), a members' specialty shop whose title
  *             holds '"' and two of whose owners are patched stubs, a
  *             quest-gated shop with no owner, a shop with no `special`
- *   parse     the generator's pair parses back (origin GENERATOR, Save
- *             refused with the reason) and re-emits identically; the
- *             builder's own pair (EDITOR_SHOP_MARK, the authored line)
- *             round-trips with origin EDITOR; damaged text is refused with
- *             its line
+ *   parse     the tool's pair parses back (its first line kept as the mark)
+ *             and re-emits identically; the builder's own pair
+ *             (EDITOR_SHOP_MARK, the authored line) round-trips; damaged
+ *             text is refused with its line, and a file with no open label
+ *             is not a shop
+ *   splice    a pair as hands keep it (extra comments, one blank, a quest
+ *             gate, size=/param=, allstock=no) reads; saved unchanged it is
+ *             byte for byte the same; an edit changes only its lines (the
+ *             ~openshop, the stock rows, a trigger more or less, the owner
+ *             line, allstock=); a label opening two invs and a currency
+ *             shop are refused
  *   prices    calc_shop_value by hand: a pot (cost 1) at Lumbridge sells
  *             for 1 and buys for 0 (SHOPS_PLAN 6's unit), bread (cost 12)
  *             at 1300 / 400 sells for 15 and buys for 4, the floor of 1,
@@ -25,6 +31,7 @@
  */
 
 #include "editor/test/editor_test_text.h"
+#include "editor/editor_cmd.h"
 #include "editor/editor_shop.h"
 #include "mem/torirs_mem.h"
 
@@ -35,6 +42,13 @@
 
 static int g_checks;
 static int g_failed;
+
+/** The first line editor_shop_oracle.py has the tool write (its date fixed):
+ *  the line the tree's 615 shops carry, kept by hand since. */
+#define GEN_MARK                                                                                   \
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand \xe2\x80\x94 see "      \
+    "docs/SHOPS_PLAN.md \xc2\xa7"                                                                  \
+    "4."
 
 #define CHECK(cond, ...)                                                                           \
     do                                                                                             \
@@ -142,7 +156,7 @@ load_samples(const char* path)
             snprintf(shop->inv, sizeof(shop->inv), "%s", cells[11]);
             /* gen_shop_scripts.py always binds op3. */
             shop->op = 3;
-            shop->origin = EDITOR_SHOP_ORIGIN_GENERATOR;
+            snprintf(shop->mark, sizeof(shop->mark), "%s", GEN_MARK);
         }
         else if( strcmp(cells[0], "owner") == 0 && n >= 3 )
         {
@@ -212,8 +226,8 @@ test_oracle(const char* oracle_dir)
             CHECK(want != NULL, "oracle: gen_shop_scripts.py wrote %s", path);
             if( !want )
                 continue;
-            length = which ? Editor_ShopEmitInv(shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text))
-                           : Editor_ShopEmitRs2(shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
+            length = which ? Editor_ShopEmitInv(shop, text, sizeof(text))
+                           : Editor_ShopEmitRs2(shop, text, sizeof(text));
             CHECK(length < sizeof(text), "oracle: %s fits", path);
             CHECK(length == want_length && memcmp(text, want, length) == 0,
                 "oracle: %s.%s is gen_shop_scripts.py's bytes (%zu vs %zu)", shop->key, which ? "inv" : "rs2",
@@ -221,8 +235,8 @@ test_oracle(const char* oracle_dir)
             if( length != want_length || memcmp(text, want, length) != 0 )
                 first_difference(path, text, length, want, want_length);
             /* snprintf's sizing: a NULL count is the same length. */
-            CHECK((which ? Editor_ShopEmitInv(shop, EDITOR_SHOP_GENERATOR_MARK, NULL, 0)
-                         : Editor_ShopEmitRs2(shop, EDITOR_SHOP_GENERATOR_MARK, NULL, 0))
+            CHECK((which ? Editor_ShopEmitInv(shop, NULL, 0)
+                         : Editor_ShopEmitRs2(shop, NULL, 0))
                       == length,
                 "oracle: the count call agrees for %s", path);
             free(want);
@@ -263,18 +277,18 @@ test_parse(const char* oracle_dir)
         }
         CHECK(Editor_ShopParse(&parsed, python_rs2, rs2_length, python_inv, inv_length, why, sizeof(why)),
             "parse: gen_shop_scripts.py's %s reads back (%s)", g_samples[s].key, why);
-        CHECK(parsed.origin == EDITOR_SHOP_ORIGIN_GENERATOR, "parse: %s is the generator's", g_samples[s].key);
-        CHECK(Editor_ShopSaveRefusal(&parsed) != NULL, "parse: Save refuses the generator's %s", g_samples[s].key);
+        CHECK(strcmp(parsed.mark, GEN_MARK) == 0, "parse: %s keeps its first line (%s)", g_samples[s].key,
+            parsed.mark);
         CHECK(strcmp(parsed.key, g_samples[s].key) == 0 && parsed.stock_count == g_samples[s].stock_count
                   && parsed.owner_count == g_samples[s].owner_count && parsed.sell == g_samples[s].sell
                   && parsed.buy == g_samples[s].buy && parsed.delta == g_samples[s].delta
                   && parsed.members == g_samples[s].members && strcmp(parsed.inv, g_samples[s].inv) == 0
                   && strcmp(parsed.name, g_samples[s].name) == 0,
             "parse: %s's fields come back", g_samples[s].key);
-        length = Editor_ShopEmitRs2(&parsed, EDITOR_SHOP_GENERATOR_MARK, again, sizeof(again));
+        length = Editor_ShopEmitRs2(&parsed, again, sizeof(again));
         CHECK(length == rs2_length && memcmp(again, python_rs2, length) == 0, "parse: %s.rs2 re-emits identically",
             g_samples[s].key);
-        length = Editor_ShopEmitInv(&parsed, EDITOR_SHOP_GENERATOR_MARK, again, sizeof(again));
+        length = Editor_ShopEmitInv(&parsed, again, sizeof(again));
         CHECK(length == inv_length && memcmp(again, python_inv, length) == 0, "parse: %s.inv re-emits identically",
             g_samples[s].key);
         free(python_rs2);
@@ -294,8 +308,8 @@ test_parse(const char* oracle_dir)
         shop.op = 1;
         Editor_ShopStockAdd(&shop, "pot", 5, 100);
         Editor_ShopStockAdd(&shop, "bread", 10, 50);
-        rs2_length = Editor_ShopEmitRs2(&shop, EDITOR_SHOP_MARK, rs2, sizeof(rs2));
-        inv_length = Editor_ShopEmitInv(&shop, EDITOR_SHOP_MARK, inv, sizeof(inv));
+        rs2_length = Editor_ShopEmitRs2(&shop, rs2, sizeof(rs2));
+        inv_length = Editor_ShopEmitInv(&shop, inv, sizeof(inv));
         CHECK(strstr(rs2, EDITOR_SHOP_AUTHORED_LINE "\n") != NULL, "parse: an authored shop cites no wiki page");
         CHECK(strstr(rs2, "[opnpc1,shop_keeper_lumbridge] @lumbridge_general_open;\n") != NULL,
             "parse: the op chosen is the trigger's");
@@ -307,12 +321,11 @@ test_parse(const char* oracle_dir)
             "parse: the .inv states the stock in order");
         CHECK(Editor_ShopParse(&parsed, rs2, rs2_length, inv, inv_length, why, sizeof(why)),
             "parse: the builder's pair reads back (%s)", why);
-        CHECK(parsed.origin == EDITOR_SHOP_ORIGIN_EDITOR && Editor_ShopSaveRefusal(&parsed) == NULL,
-            "parse: the builder may save over its own pair");
+        CHECK(strcmp(parsed.mark, EDITOR_SHOP_MARK) == 0, "parse: the builder's pair keeps the builder's mark");
         CHECK(parsed.op == 1 && parsed.stock_count == 2 && parsed.stock[1].count == 10 && parsed.stock[1].rate == 50
                   && Editor_ShopIsGeneral(&parsed) && !parsed.page_title[0],
             "parse: op, stock and special come back");
-        CHECK(Editor_ShopEmitRs2(&parsed, EDITOR_SHOP_MARK, again, sizeof(again)) == rs2_length
+        CHECK(Editor_ShopEmitRs2(&parsed, again, sizeof(again)) == rs2_length
                   && memcmp(again, rs2, rs2_length) == 0,
             "parse: and re-emit byte for byte");
 
@@ -334,13 +347,177 @@ test_parse(const char* oracle_dir)
             CHECK(!Editor_ShopParse(&parsed, rs2, rs2_length, damaged, inv_length, why, sizeof(why))
                       && strstr(why, "stock3 where stock2") != NULL,
                 "parse: a skipped stock number is refused (%s)", why);
-            CHECK(!Editor_ShopParse(&parsed, rs2, rs2_length, inv, inv_length - 1, why, sizeof(why)),
-                "parse: an .inv without its final newline is not the emitter's");
-            snprintf(damaged, sizeof(damaged), "%s", "// hand-written\n[opnpc3,x] @y;\n");
+            CHECK(Editor_ShopParse(&parsed, rs2, rs2_length, inv, inv_length - 1, why, sizeof(why)),
+                "parse: an .inv without its final newline reads (a hand may save it so) (%s)", why);
+            snprintf(damaged, sizeof(damaged), "%s", "// a note\n[opnpc3,x] @y_open;\n");
             CHECK(!Editor_ShopParse(&parsed, damaged, strlen(damaged), inv, inv_length, why, sizeof(why))
-                      && strstr(why, "line 1") != NULL,
-                "parse: a file with neither mark is refused at line 1 (%s)", why);
+                      && strstr(why, "no [label,") != NULL,
+                "parse: a file with no open label is not a shop (%s)", why);
         }
+    }
+}
+
+/* ---- saving over a hand-kept pair ------------------------------------------------ */
+
+/** A pair as the tree keeps it now: the generator's head, then what hands
+ *  added since -- a comment, one blank where the generator wrote two, a
+ *  quest gate before ~openshop, the inv record's size= and param=, an
+ *  allstock=no, the early generator's "Members." owner line. */
+static const char k_kept_rs2[] =
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand.\n"
+    "// Lletya Archery Shop\n"
+    "// https://oldschool.runescape.wiki/w/Lletya_Archery_Shop\n"
+    "// Wiki revision 14991841, scraped 2026-08-13.\n"
+    "// Owner: mourning_bow_seller. Members.\n"
+    "// A note a hand wrote.\n"
+    "\n"
+    "[opnpc3,mourning_bow_seller] @lletya_archery_shop_open;\n"
+    "\n"
+    "[label,lletya_archery_shop_open]\n"
+    "if (%varp_x < 1) {\n"
+    "    return;\n"
+    "}\n"
+    "~openshop(lletya_archery_shop_shop, 400, 1300, 30, \"Lletya Archery Shop\");\n";
+static const char k_kept_inv[] =
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand.\n"
+    "// Lletya Archery Shop\n"
+    "[lletya_archery_shop_shop]\n"
+    "size=40\n"
+    "param=default\n"
+    "scope=shared\n"
+    "restock=yes\n"
+    "allstock=no\n"
+    "stackall=yes\n"
+    "stock1=arrow_bronze,100,10\n"
+    "stock2=arrow_iron,50,20\n";
+
+static void
+test_splice(void)
+{
+    static struct Editor_Shop shop;
+    static struct Editor_Shop again;
+    static char rs2[TEXT_MAX];
+    static char inv[TEXT_MAX];
+    char why[256];
+    size_t rs2_length;
+    size_t inv_length;
+
+    CHECK(Editor_ShopParse(&shop, k_kept_rs2, sizeof(k_kept_rs2) - 1, k_kept_inv, sizeof(k_kept_inv) - 1, why,
+              sizeof(why)),
+        "splice: a hand-kept pair reads (%s)", why);
+    CHECK(strcmp(shop.key, "lletya_archery_shop") == 0 && strcmp(shop.inv, "lletya_archery_shop_shop") == 0
+              && shop.sell == 1300 && shop.buy == 400 && shop.delta == 30 && shop.op == 3,
+        "splice: its key, inv and multipliers");
+    CHECK(shop.members && !Editor_ShopIsGeneral(&shop) && shop.owner_count == 1 && shop.owners[0].declared
+              && shop.stock_count == 2 && strcmp(shop.name, "Lletya Archery Shop") == 0,
+        "splice: members, not a general store, one owner, two rows");
+
+    rs2_length = Editor_ShopSpliceRs2(&shop, k_kept_rs2, sizeof(k_kept_rs2) - 1, k_kept_inv, sizeof(k_kept_inv) - 1,
+        rs2, sizeof(rs2), why, sizeof(why));
+    inv_length = Editor_ShopSpliceInv(&shop, k_kept_rs2, sizeof(k_kept_rs2) - 1, k_kept_inv, sizeof(k_kept_inv) - 1,
+        inv, sizeof(inv), why, sizeof(why));
+    CHECK(rs2_length == sizeof(k_kept_rs2) - 1 && memcmp(rs2, k_kept_rs2, rs2_length) == 0,
+        "splice: nothing changed, the .rs2 comes back byte for byte");
+    CHECK(inv_length == sizeof(k_kept_inv) - 1 && memcmp(inv, k_kept_inv, inv_length) == 0,
+        "splice: nothing changed, the .inv comes back byte for byte");
+
+    /* An edit: what the player pays, a row's count, one row more, one owner
+     * more. Only those lines change; the hand's stay. */
+    shop.sell = 1250;
+    shop.stock[0].count = 120;
+    Editor_ShopStockAdd(&shop, "arrow_steel", 25, 30);
+    Editor_ShopOwnerAdd(&shop, "elf_shopkeeper");
+    rs2_length = Editor_ShopSpliceRs2(&shop, k_kept_rs2, sizeof(k_kept_rs2) - 1, k_kept_inv, sizeof(k_kept_inv) - 1,
+        rs2, sizeof(rs2), why, sizeof(why));
+    inv_length = Editor_ShopSpliceInv(&shop, k_kept_rs2, sizeof(k_kept_rs2) - 1, k_kept_inv, sizeof(k_kept_inv) - 1,
+        inv, sizeof(inv), why, sizeof(why));
+    CHECK(strcmp(rs2,
+              "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand.\n"
+              "// Lletya Archery Shop\n"
+              "// https://oldschool.runescape.wiki/w/Lletya_Archery_Shop\n"
+              "// Wiki revision 14991841, scraped 2026-08-13.\n"
+              "// Owner: mourning_bow_seller, elf_shopkeeper. Members.\n"
+              "// A note a hand wrote.\n"
+              "\n"
+              "[opnpc3,mourning_bow_seller] @lletya_archery_shop_open;\n"
+              "[opnpc3,elf_shopkeeper] @lletya_archery_shop_open;\n"
+              "\n"
+              "[label,lletya_archery_shop_open]\n"
+              "if (%varp_x < 1) {\n"
+              "    return;\n"
+              "}\n"
+              "~openshop(lletya_archery_shop_shop, 400, 1250, 30, \"Lletya Archery Shop\");\n")
+              == 0,
+        "splice: the .rs2 changes the owner line, a trigger more and ~openshop, nothing else:\n%s", rs2);
+    CHECK(strcmp(inv,
+              "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand.\n"
+              "// Lletya Archery Shop\n"
+              "[lletya_archery_shop_shop]\n"
+              "size=40\n"
+              "param=default\n"
+              "scope=shared\n"
+              "restock=yes\n"
+              "allstock=no\n"
+              "stackall=yes\n"
+              "stock1=arrow_bronze,120,10\n"
+              "stock2=arrow_iron,50,20\n"
+              "stock3=arrow_steel,25,30\n")
+              == 0,
+        "splice: the .inv changes the stock rows, size=, param= and allstock=no kept:\n%s", inv);
+    CHECK(Editor_ShopParse(&again, rs2, rs2_length, inv, inv_length, why, sizeof(why)) && again.sell == 1250
+              && again.stock_count == 3 && again.owner_count == 2 && again.owners[1].declared,
+        "splice: the saved pair reads back as edited (%s)", why);
+
+    /* An owner taken off: its trigger goes; a general store: allstock=yes
+     * in place of allstock=no. */
+    shop.owner_count = 1;
+    snprintf(shop.special, sizeof(shop.special), "%s", "General store");
+    {
+        static char before_rs2[TEXT_MAX];
+        static char before_inv[TEXT_MAX];
+        static char after[TEXT_MAX];
+        size_t n;
+        memcpy(before_rs2, rs2, sizeof(rs2));
+        memcpy(before_inv, inv, sizeof(inv));
+        n = Editor_ShopSpliceRs2(&shop, before_rs2, strlen(before_rs2), before_inv, strlen(before_inv), after,
+            sizeof(after), why, sizeof(why));
+        CHECK(n > 0 && strstr(after, "elf_shopkeeper] @") == NULL && strstr(after, "[opnpc3,mourning_bow_seller]") != NULL
+                  && strstr(after, "// Owner: mourning_bow_seller. Members. General store.\n") != NULL,
+            "splice: the owner taken off loses its trigger and its name on the owner line:\n%s", after);
+        n = Editor_ShopSpliceInv(&shop, before_rs2, strlen(before_rs2), before_inv, strlen(before_inv), after,
+            sizeof(after), why, sizeof(why));
+        CHECK(n > 0 && strstr(after, "restock=yes\nallstock=yes\nstackall=yes\n") != NULL,
+            "splice: a general store says allstock=yes where allstock=no was:\n%s", after);
+    }
+
+    /* A hand's "Owners:" line names owners whose triggers are elsewhere. */
+    {
+        static const char owners[] = "// First written by a tool; kept by hand.\n"
+                                     "// Lumbridge General Store\n"
+                                     "// Owners: generalshopkeeper1, generalassistant1. F2P. General store.\n"
+                                     "\n"
+                                     "[label,k_open]\n"
+                                     "~openshop(lletya_archery_shop_shop, 400, 1300, 30, \"Lumbridge General Store\");\n";
+        CHECK(Editor_ShopParse(&again, owners, sizeof(owners) - 1, k_kept_inv, sizeof(k_kept_inv) - 1, why,
+                  sizeof(why))
+                  && again.owner_count == 2 && !again.owners[0].declared && !again.owners[1].declared
+                  && strcmp(again.owners[1].npc, "generalassistant1") == 0,
+            "splice: an \"Owners:\" line names two owners declared elsewhere (%s)", why);
+    }
+
+    /* What the builder does not edit is refused with its line. */
+    {
+        static const char two_opens[] = "[label,k_open]\nif (1 = 1) {\n    ~openshop(a, 1, 2, 3, \"A\");\n}\n"
+                                        "~openshop(b, 1, 2, 3, \"A\");\n";
+        static const char currency[] = "[label,k_open]\n~openshop_currency(a, 1, 2, 3, \"A\", tokkul);\n";
+        CHECK(!Editor_ShopParse(&again, two_opens, sizeof(two_opens) - 1, k_kept_inv, sizeof(k_kept_inv) - 1, why,
+                  sizeof(why))
+                  && strstr(why, "line 5: a second ~openshop") != NULL,
+            "splice: a label that opens two invs is refused at the second (%s)", why);
+        CHECK(!Editor_ShopParse(&again, currency, sizeof(currency) - 1, k_kept_inv, sizeof(k_kept_inv) - 1, why,
+                  sizeof(why))
+                  && strstr(why, "~openshop_currency") != NULL,
+            "splice: a shop paid in another currency is refused (%s)", why);
     }
 }
 
@@ -425,10 +602,28 @@ test_check(void)
     {
         char rs2[256];
         char inv[256];
-        Editor_ShopDocKeys("lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
-        CHECK(strcmp(rs2, "rs2:shop/edited/lumbridge_general/scripts/lumbridge_general.rs2") == 0
-                  && strcmp(inv, "rs2:shop/edited/lumbridge_general/configs/lumbridge_general.inv") == 0,
-            "check: the documents live in the builder's own directory (%s, %s)", rs2, inv);
+        char longest[EDITOR_SHOP_KEY_MAX];
+        Editor_ShopDocKeys("torirs", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
+        CHECK(strcmp(rs2, "rs2:scripts/shop/edited/lumbridge_general/torirs/lumbridge_general.rs2") == 0
+                  && strcmp(inv, "rs2:scripts/shop/edited/lumbridge_general/torirs/lumbridge_general.inv") == 0,
+            "check: the documents are the builder's own feature, in the world's place (%s, %s)", rs2, inv);
+        Editor_ShopDocKeys("osrs243", "lumbridge_general", rs2, sizeof(rs2), inv, sizeof(inv));
+        CHECK(strcmp(rs2, "rs2:scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.rs2") == 0
+                  && strcmp(inv, "rs2:scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.inv") == 0,
+            "check: on a labelled revision, in the revision's place (%s)", rs2);
+        /* The longest key under the longest root (a world's name of
+         * EDITOR_WORLD_NAME_LEN_MAX) is still a document key. */
+        char longest_root[EDITOR_WORLD_NAME_LEN_MAX + 1];
+        char want[256];
+        memset(longest, 'a', sizeof(longest) - 1);
+        longest[sizeof(longest) - 1] = '\0';
+        memset(longest_root, 'w', sizeof(longest_root) - 1);
+        longest_root[sizeof(longest_root) - 1] = '\0';
+        CHECK(Editor_ShopKeyValid(longest) && strlen(longest) == 47, "check: the longest key (47) is valid");
+        Editor_ShopDocKeys(longest_root, longest, rs2, EDITOR_DOC_KEY_MAX, inv, EDITOR_DOC_KEY_MAX);
+        snprintf(want, sizeof(want), "rs2:scripts/shop/edited/%s/%s/%s.rs2", longest, longest_root, longest);
+        CHECK(strcmp(rs2, want) == 0 && strlen(inv) < EDITOR_DOC_KEY_MAX,
+            "check: and its keys under a 40-character world fit a document key, whole");
     }
 }
 
@@ -470,6 +665,7 @@ main(
     load_samples(argv[1]);
     test_oracle(argv[2]);
     test_parse(argv[2]);
+    test_splice();
     test_prices();
     test_check();
     test_wiki();

@@ -6,10 +6,9 @@ obj cache, classify by storage model and depletion shape, and emit:
     docs/ITEM_CHARGES.md                              human-readable table
     OSRS-Content/osrs-content/wiki/charged_items.csv   machine ledger
 
-See docs/ITEM_CHARGES_PLAN.md. Reads
-`OSRS-Content/osrs-content/configs/osrs243/all.obj` directly — that file is
-exporter-owned (docs/PORTING_GUIDE.md §3), so nothing here writes to it; this
-tool only reads it and classifies what it finds.
+See docs/ITEM_CHARGES_PLAN.md. Reads every obj record the osrs243 world's list
+names (pack/osrs243/obj.packsources, the records' homes); nothing here writes to
+them: this tool only reads them and classifies what it finds.
 
 Classification is two-layered:
 
@@ -40,7 +39,6 @@ import config_text
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-ALL_OBJ = os.path.join(CONTENT, "configs", "osrs243", "all.obj")
 LEDGER_CSV = os.path.join(CONTENT, "wiki", "charged_items.csv")
 DOC_MD = os.path.join(REPO, "docs", "ITEM_CHARGES.md")
 
@@ -49,9 +47,9 @@ DOC_MD = os.path.join(REPO, "docs", "ITEM_CHARGES.md")
 # ---------------------------------------------------------------------
 
 
-def parse_all_obj(path):
-    """[name] blocks of key=value lines; `param=` repeats. Windows-1252
-    (memory: dat2 strings carry 0x92 etc; the exporter never re-encodes)."""
+def parse_all_obj(content):
+    """[name] blocks of key=value lines of every obj record osrs243's list names
+    (its homes, docs/ORGANIZE.md); `param=` repeats (`server_param` read as one)."""
     records = {}
     name = None
     fields = {}
@@ -63,25 +61,24 @@ def parse_all_obj(path):
             records[name] = {"fields": fields, "params": params}
             order.append(name)
 
-    with open(path, encoding="cp1252", errors="replace") as f:
-        for raw in config_text.filter_lines(f):
-            line = raw.rstrip("\n")
-            if line.startswith("//") or not line.strip():
-                continue
-            m = re.match(r"^\[(.+)\]$", line)
-            if m:
-                flush()
-                name = m.group(1)
-                fields = {}
-                params = []
-                continue
-            if line.startswith("param="):
-                # `param=<name>,<value>`: (name, value text).
-                params.append(config_text.split_param(line[len("param="):]))
-                continue
-            if "=" in line:
-                k, _, v = line.partition("=")
-                fields[k] = v
+    for raw in config_text.revision_text(content, "osrs243", "obj").splitlines():
+        line = raw.split(" //", 1)[0].rstrip()
+        if line.startswith("//") or not line.strip():
+            continue
+        m = re.match(r"^\[(.+)\]$", line)
+        if m:
+            flush()
+            name = m.group(1)
+            fields = {}
+            params = []
+            continue
+        if line.startswith("param="):
+            # `param=<name>,<value>`: (name, value text).
+            params.append(config_text.split_param(line[len("param="):]))
+            continue
+        if "=" in line:
+            k, _, v = line.partition("=")
+            fields[k] = v
     flush()
     return records, order
 
@@ -121,7 +118,7 @@ STEM_TRAILING_TIER_RE = re.compile(r"\s+(?:100|75|50|25|\d{1,2})$")
 # display name shares no substring with the charged form's (a genuine cache
 # fact, not a scan bug): "Uncharged trident" vs "Trident of the seas",
 # "Sara's blessed sword (full)" (stems to "Sara's blessed sword") vs
-# "Saradomin's blessed sword". Checked by hand against configs/osrs243/all.obj
+# "Saradomin's blessed sword". Checked by hand against the osrs243 obj records
 # before adding an entry here — see docs/ITEM_CHARGES_PLAN.md §4a.
 STEM_ALIAS = {
     "Uncharged trident": "Trident of the seas",
@@ -187,7 +184,7 @@ FAMILY_DATA = {
         drain_event="1 charge per cast of the built-in spell",
         status="implemented",
         note="CORRECTED 2026-08-14. This entry said `implemented` and had said so for a year, and NOTHING "
-             "existed: a grep for any of the four charged seas obj ids across server/scripts returned "
+             "existed: a grep for any of the four charged seas obj ids across the content's scripts returned "
              "zero hits, so the trident had no Check, no Uncharge, no charging, and -- worse -- no entry in "
              "gear/powered_staff.rs2's membership test, which meant a wielded trident fell through "
              "[label,player_combat_start] to @player_melee_attack and poked things at melee range with no "
@@ -217,7 +214,7 @@ FAMILY_DATA = {
         charge_source="Vials of blood + 200 blood runes at a vyre well (not implemented; ::fullscythe cheat instead)",
         drain_event="1 charge per swing that lands a hit (any of the up to 3 sub-hits)",
         status="implemented",
-        note="Migrated off its own %varp_torirs_scythe_of_vitur_charges varp (Phase 6); see skill_combat/scripts/player/gear/scythe_of_vitur.rs2.",
+        note="Migrated off its own %varp_torirs_scythe_of_vitur_charges varp (Phase 6); see skill_combat/osrs243/player/gear/scythe_of_vitur.rs2.",
     ),
     "Holy scythe of vitur": dict(
         storage="item_var", depletion="revert", max_charges=20000,
@@ -290,14 +287,14 @@ FAMILY_DATA = {
         storage="item_var", depletion="none", max_charges=2200,
         charge_source="Made from Ring of suffering (r) via the recoil-jewellery family",
         drain_event="Recoil damage consumes 1 charge per proc (shares ring_of_recoil.rs2's mechanic)",
-        status="implemented", note="See general/scripts/enchanted_jewellry/ring_of_recoil.rs2.",
+        status="implemented", note="See general/osrs243/enchanted_jewellry/ring_of_recoil.rs2.",
     ),
     "Saradomin's blessed sword": dict(
         storage="item_var", depletion="revert", max_charges=10000,
         charge_source="Saradomin sword + Saradomin's tear",
         drain_event="1 charge per swing (regardless of hit success)",
         status="implemented",
-        note="Wired into player_hit_npc_prepare (skill_combat/scripts/player/gear/saradomins_blessed_sword.rs2), "
+        note="Wired into player_hit_npc_prepare (skill_combat/osrs243/player/gear/saradomins_blessed_sword.rs2), "
              "the same global funnel blood_fury.rs2 uses. Two cache obj ids for one charge pool ('Sara's "
              "blessed sword (full)' at max, 'Saradomin's blessed sword' the instant any charge is spent, not "
              "two separate tiers) -- swapping between them preserves the count via a read-swap-restore, since "
@@ -307,7 +304,7 @@ FAMILY_DATA = {
              "tree, the same gap blood_fury.rs2 states for its own family.",
     ),
     # -- item_var, implemented: wilderness weapons + bracelet -------------
-    # All six share one mechanic (minigame_revcaves/scripts/wildy_weapons.rs2
+    # All six share one mechanic (minigame_revcaves/osrs243/wildy_weapons.rs2
     # + wildy_passives.rs2 + wildy_upgrades.rs2) and one wiki-confirmed cap:
     # 17,000 raw ether (1,000 activation reserve + 16,000 usable) — checked
     # against Thammaron's, Viggora's, Ursine, and Accursed's own wikitext
@@ -377,7 +374,7 @@ FAMILY_DATA = {
         storage="id_ladder", depletion="degrade_step", max_charges=8,
         charge_source="Bought from the Duel Arena/Castle Wars reward shops",
         drain_event="1 charge per teleport",
-        status="implemented", note="Pre-existing: general/scripts/enchanted_jewellry/ring_of_dueling.rs2.",
+        status="implemented", note="Pre-existing: general/osrs243/enchanted_jewellry/ring_of_dueling.rs2.",
     ),
     "Black mask": dict(
         storage="id_ladder", depletion="degrade_step", max_charges=10,
@@ -407,7 +404,7 @@ FAMILY_DATA = {
         drain_event="1 charge per attack, deducted once regardless of ricochet bounce count",
         status="implemented",
         note="Cosmetic ornament-kit recolour of Venator bow, sharing its exact mechanic -- both wired "
-             "together in skill_combat/scripts/player/gear/venator_bow.rs2, the same shape "
+             "together in skill_combat/osrs243/player/gear/venator_bow.rs2, the same shape "
              "blade_of_saeldor/bow_of_faerdhinen share crystal_weapon_drain. See Venator bow's own note "
              "for the bounce-passive gap this does not depend on.",
     ),
@@ -417,7 +414,7 @@ FAMILY_DATA = {
         drain_event="1 charge lost per 54 seconds spent in combat while worn (time-based, not per-hit)",
         status="implemented",
         note="CORRECTED: 'no time-based combat-degrade ticker exists' is no longer true after this session's "
-             "Barrows work built exactly that (skill_combat/scripts/player/gear/barrows_degrade.rs2) and "
+             "Barrows work built exactly that (skill_combat/osrs243/player/gear/barrows_degrade.rs2) and "
              "confirmed the mechanism (settimer/cleartimer, 90-tick repeating, self-stopping when combat "
              "activity stops). moon_degrade.rs2 reuses the identical shape for all 3 moon sets x 3 pieces "
              "at once: a fresh(no Check)->degraded(has Check) free/instant transition on first combat entry, "
@@ -450,7 +447,7 @@ FAMILY_DATA = {
         storage="item_var", depletion="none", max_charges=20,
         charge_source="Raw meat from hunter creatures or feed, given to Soar Leader Pitri",
         drain_event="1 charge per teleport ('Signal' option)",
-        status="charges_only", note="No Quetzal Transport System exists in server/scripts -- no interface, no charging NPC.",
+        status="charges_only", note="No Quetzal Transport System exists in the content's scripts -- no interface, no charging NPC.",
     ),
     "Expeditious bracelet": dict(
         storage="player_varp", depletion="destroy", max_charges=30,
@@ -458,7 +455,7 @@ FAMILY_DATA = {
         drain_event="25% chance per Slayer-task-matching kill to count as 2 kills; consumes 1 shared charge on proc",
         status="implemented",
         note="player_varp, same shape as bracelet_of_slaughter/dodgy_necklace. Wired into "
-             "skill_slayer/scripts/slayer_kill.rs2's slayer_on_npc_kill, doubling the real %varp_if1 task-count "
+             "skill_slayer/osrs243/slayer_kill.rs2's slayer_on_npc_kill, doubling the real %varp_if1 task-count "
              "decrement instead of a synthetic hook. Crumbles at 0 charges; can never be worn alongside "
              "bracelet of slaughter (same ^wearpos_hands slot). NOT implemented: elite Combat Achievements' "
              "10-percent regen-instead-of-crumble reward -- no Combat Achievements system exists in this tree.",
@@ -528,11 +525,11 @@ FAMILY_DATA = {
              "effect is a +5% success-chance boost on the pickpocket ROLL itself (widens the stat_random "
              "low/high bounds by 13/256, the boost's percentage-point value on that scale), not a "
              "dodgy-necklace-style fail-consequence override -- wired into "
-             "skill_thieving/scripts/thieving.rs2's check_if_success_pick_pocket (the roll) and pick_pocket's "
+             "skill_thieving/osrs243/thieving.rs2's check_if_success_pick_pocket (the roll) and pick_pocket's "
              "fail branch (the drain, same site dodgy_necklace.rs2 hooks). NOT implemented: repairing via "
              "dark kebbit fur + thread/knife/needle (a from-scratch use-item interaction, not a charges gap) "
              "and the Ardougne diary interaction (medium/hard diary completion is tracked for real in "
-             "interface_diaries/scripts/diaries.rs2, but nothing resolves \"is the player in Ardougne\").",
+             "interface_diaries/osrs243/diaries.rs2, but nothing resolves \"is the player in Ardougne\").",
     ),
     "Gnomish firelighter": dict(
         storage="item_var", depletion="none", max_charges=1000,
@@ -541,7 +538,7 @@ FAMILY_DATA = {
         status="charges_only",
         note="obj records only carry ifop4=Check on both charged/uncharged forms (no Uncharge op visible "
              "despite the wiki listing one -- worth a second look at the record before binding). No coloured-"
-             "fire branch exists in skill_firemaking/scripts/firemaking.rs2.",
+             "fire branch exists in skill_firemaking/osrs243/firemaking.rs2.",
     ),
     "Horn of plenty": dict(
         storage="item_var", depletion="revert", max_charges=20000,
@@ -550,7 +547,7 @@ FAMILY_DATA = {
         status="implemented",
         note="general/scripts/enchanted_jewellry/horn_of_plenty.rs2/.constant/.varp. `~horn_of_plenty_catch` "
              "is now called from all 17 Hunter catch sites this tree has (every `stat_advance(hunter, ...)` "
-             "call across skill_hunter/scripts/'s 13 files with one -- bird_snare/box_trap/butterfly x2/"
+             "call across skill_hunter/osrs243/'s 13 files with one -- bird_snare/box_trap/butterfly x2/"
              "common_trail/deadfall/desert_jungle_trail x2/falconry/impling/magic_box/net_trap/pitfall x3/"
              "polar_trail; hunter_traps.rs2/imp_box.rs2/rabbit_hole.rs2 have none of their own), each a "
              "single-line insertion right after the XP grant, found by an exhaustive grep pass rather than "
@@ -568,9 +565,9 @@ FAMILY_DATA = {
         drain_event="1 charge per Iban Blast cast on a monster (2 on a player -- not modelled, always drains 1; this codebase's combat magic has no npc/player branch to hang that on)",
         status="implemented",
         note="Fixed 2026-08-13: migrated off the single account-wide %varp_torirs_iban_staff_charges varp onto item_var "
-             "(same real drain already wired at skill_combat/scripts/player/spells/god_iban.rs2's "
+             "(same real drain already wired at skill_combat/osrs243/player/spells/god_iban.rs2's "
              "~pvm_iban_blast -- it gates the cast and decrements per swing, just needed the right storage). "
-             "Fixed both stubbed grant sites too: quests/quest_upass/scripts/upass_tomb.rs2 (quest reward, "
+             "Fixed both stubbed grant sites too: quests/quest_upass/osrs243/upass_tomb.rs2 (quest reward, "
              "was 0 charges despite the flavour text) and upass_bloodwell.rs2 (free recharge, same). Added "
              "[opheld4,ibanstaff] Check (the record's own ifop4=Check was unbound). depletion=none, not "
              "revert -- the wiki names no uncharged/broken obj form, the spell just refuses to fire at 0.",
@@ -588,7 +585,7 @@ FAMILY_DATA = {
         charge_source="50k coins + Bryophyta's essence to Zaff, or 62 Crafting; charged with up to 1,000 nature runes",
         drain_event="1 nature rune per nature-rune-costing spell cast while equipped; 1/15 chance to save a charge",
         status="charges_only",
-        note="No implementation. skill_magic/scripts/magic.rs2's ~staff_runes/~delete_spell_runes already "
+        note="No implementation. skill_magic/osrs243/magic.rs2's ~staff_runes/~delete_spell_runes already "
              "substitutes air/water/earth/fire for the elemental battlestaves -- no nature entry exists to "
              "extend for this staff.",
     ),
@@ -606,7 +603,7 @@ FAMILY_DATA = {
         storage="item_var", depletion="none", max_charges=10000,
         charge_source="Charged with stardust from Shooting Stars, 1:1", drain_event="1 charge per ore mined",
         status="implemented",
-        note="Wired into skill_mining/scripts/mining.rs2's two ore-success sites, the same site "
+        note="Wired into skill_mining/osrs243/mining.rs2's two ore-success sites, the same site "
              "crystal_pickaxe's own drain already used (a real, small choke point -- unlike Hunter's ~15 "
              "scattered trap files). Op numbers differ between uncharged (ifop2=Wear/ifop3=Charge) and "
              "charged (ifop1=Wear/ifop2=Check/ifop3=Charge/ifop5=Uncharge) forms, checked directly rather "
@@ -623,7 +620,7 @@ FAMILY_DATA = {
         note="Same wiring as Celestial ring (same mining hook, same op-number verification, same "
              "not-implemented ore-tier-cap/quantity-Charge-UX notes) plus the elven signet half: a 10% "
              "chance to skip a crystal item's own charge spend, wired into "
-             "minigame_gauntlet/scripts/crystal_equipment.rs2's crystal_drain_one -- the one shared drain "
+             "minigame_gauntlet/osrs243/crystal_equipment.rs2's crystal_drain_one -- the one shared drain "
              "primitive every crystal item (armour, tools, and per the wiki's own explicit exclusion, all "
              "weapons except blade of Saeldor/bow of Faerdhinen) already calls. NOT implemented: creating "
              "the signet (ring + elven signet + shards + stardust at a singing bowl) -- a crafting recipe, "
@@ -634,7 +631,7 @@ FAMILY_DATA = {
         charge_source="Diango's Toy Store, charged with teleport cards (150gp each)",
         drain_event="1 charge per teleport to Champions' Guild",
         status="implemented",
-        note="Teleports to Charlie the Tramp's real, verified spawn coordinate (areas/world/configs/"
+        note="Teleports to Charlie the Tramp's real, verified spawn coordinate (areas/world/osrs243/"
              "m50_52.spawn: 'tramppg 3208 3391 0') rather than a guessed tile -- no hand-authored "
              "loc-placement data exists in this tree to read the guild door's own coordinate from (locs are "
              "cache-baked, not source scripts), so this grounds the destination in the wiki's own stated "
@@ -657,7 +654,7 @@ FAMILY_DATA = {
         charge_source="The Ides of Milk quest reward, charged 1:1 with air runes",
         drain_event="1 charge per teleport to Lumbridge cow field",
         status="implemented",
-        note="Teleports to a real, verified cow spawn coordinate (areas/world/configs/m50_51.spawn: 'cow "
+        note="Teleports to a real, verified cow spawn coordinate (areas/world/osrs243/m50_51.spawn: 'cow "
              "3254 3267 0') rather than a guessed tile, the same reasoning Chronicle's own destination uses. "
              "Gated at Wilderness level 20 per the wiki. NOT implemented: the milking-speed passive (6 vs 7 "
              "ticks while worn), the separate 'Ring' option (calls nearby cows, unrelated to charges), and "
@@ -668,8 +665,8 @@ FAMILY_DATA = {
         charge_source="Sung at Prifddinas singing bowl from dragon axe + seed + 120 shards, starts at 10,000; recharged 100/shard",
         drain_event="1 charge per log chopped",
         status="implemented",
-        note="Fully wired: minigame_gauntlet/scripts/crystal_equipment.rs2 (storage/Check/Charge/Dismantle) + "
-             "skill_woodcutting/scripts/woodcut.rs2:82 (drains 1/chop). Gap: nothing swaps the obj id to "
+        note="Fully wired: minigame_gauntlet/osrs243/crystal_equipment.rs2 (storage/Check/Charge/Dismantle) + "
+             "skill_woodcutting/osrs243/woodcut.rs2:82 (drains 1/chop). Gap: nothing swaps the obj id to "
              "crystal_axe_inactive at 0 charges -- the counter floors and the message fires, but stats "
              "persist forever.",
     ),
@@ -712,7 +709,7 @@ FAMILY_DATA = {
         charge_source="Sung at singing bowl from dragon harpoon + seed + 120 shards, starts at 10,000; recharged 100/shard",
         drain_event="1 charge per fish caught",
         status="implemented",
-        note="Fully wired: crystal_equipment.rs2 + skill_fishing/scripts/fishing.rs2:82,96 (drains 1/catch). "
+        note="Fully wired: crystal_equipment.rs2 + skill_fishing/osrs243/fishing.rs2:82,96 (drains 1/catch). "
              "Same inactive-swap-at-0 gap as crystal axe.",
     ),
     "Crystal pickaxe": dict(
@@ -720,7 +717,7 @@ FAMILY_DATA = {
         charge_source="Sung at singing bowl from dragon pickaxe + seed + 120 shards, starts at 10,000; recharged 100/shard",
         drain_event="1 charge per ore mined",
         status="implemented",
-        note="Fully wired: crystal_equipment.rs2 + skill_mining/scripts/mining.rs2:129,155 (drains 1/ore). "
+        note="Fully wired: crystal_equipment.rs2 + skill_mining/osrs243/mining.rs2:129,155 (drains 1/ore). "
              "Same inactive-swap-at-0 gap as crystal axe.",
     ),
     "Crystal shield": dict(
@@ -753,9 +750,9 @@ FAMILY_DATA = {
         charge_source="Smouldering stone used on a Dragon axe; recharged the same way",
         drain_event="1/3 chance per log chopped to consume the log for half Firemaking xp instead of a normal burn",
         status="implemented",
-        note="general/scripts/enchanted_jewellry/infernal_axe.rs2, same shape as Infernal pickaxe: present-"
+        note="general/osrs243/enchanted_jewellry/infernal_axe.rs2, same shape as Infernal pickaxe: present-"
              "check covers worn OR backpack, recharge is a full refill (not per-item), one-way revert to the "
-             "untradeable empty obj at 0. Hooked into skill_woodcutting/scripts/woodcut.rs2's `get_logs` "
+             "untradeable empty obj at 0. Hooked into skill_woodcutting/osrs243/woodcut.rs2's `get_logs` "
              "label; Firemaking xp read from the real `firemaking_log_xp` table (unlike Infernal pickaxe's "
              "own Mining-xp stand-in, this tree already has real per-log Firemaking xp data) and halved. Logs "
              "the table doesn't know (redwood/teak/mahogany) get 0 xp and are correctly never destroyed -- a "
@@ -768,8 +765,8 @@ FAMILY_DATA = {
         charge_source="Smouldering stone used on a Dragon harpoon; recharged the same way",
         drain_event="1 charge consumed each time a fish is auto-cooked while harpooning",
         status="implemented",
-        note="general/scripts/enchanted_jewellry/infernal_harpoon.rs2, same shape as Infernal axe. Hooked "
-             "into skill_fishing/scripts/fishing.rs2's shared `fish_roll` (both branches), gated on "
+        note="general/osrs243/enchanted_jewellry/infernal_harpoon.rs2, same shape as Infernal axe. Hooked "
+             "into skill_fishing/osrs243/fishing.rs2's shared `fish_roll` (both branches), gated on "
              "`$equipment = harpoon` exactly like the pre-existing crystal harpoon drain call beside it -- "
              "covers memberfish.rs2's shark catches too since those route through the same shared proc. "
              "Cooking xp read from the real `cooking_generic` dbtable (indexed by the raw fish obj) and "
@@ -783,7 +780,7 @@ FAMILY_DATA = {
         charge_source="Smouldering stone used on a Dragon pickaxe; recharged the same way",
         drain_event="1 charge consumed each time the pickaxe's mining effect activates",
         status="implemented",
-        note="Wired into skill_mining/scripts/mining.rs2's two ore-success sites, alongside Celestial "
+        note="Wired into skill_mining/osrs243/mining.rs2's two ore-success sites, alongside Celestial "
              "ring/signet's own procs at the same site. Present-check covers worn OR anywhere in the "
              "backpack (wiki explicit: 'equipped or in the inventory'), unlike every other item this "
              "session's worn-only checks. Recharging (smouldering stone or another dragon pickaxe) is a "
@@ -898,7 +895,7 @@ FAMILY_DATA = {
         note="general/scripts/enchanted_jewellry/ring_of_endurance.rs2/.constant. Charging is item-on-item "
              "(opheldu, both stamina and extended stamina doses accepted as material -- ifop2=Wear/"
              "ifop4=Check/ifop5=Uncharge on the charged form, no ifop3, matching the item-on-item-not-menu "
-             "charging shape). Drain is hooked into player/scripts/consumption/inferno_potions.rs2's own "
+             "charging shape). Drain is hooked into player/osrs243/consumption/inferno_potions.rs2's own "
              "[label,consume_effect_stamina] (the only place this tree actually drinks a stamina potion): "
              "~ring_of_endurance_consume checks worn+charged, drains 1 charge, and reverts to "
              "ring_of_endurance_nocharges at 0; the label doubles both healenergy and the buff duration when "
@@ -1029,7 +1026,7 @@ FAMILY_DATA = {
         charge_source="Amulet of fury (cache id enchanted_onyx_amulet) + Blood shard; starts at 10,000, +10,000 per additional shard",
         drain_event="1 charge per successful melee hit (multi-hit weapons drain multiple)",
         status="implemented",
-        note="Wired into player_hit_npc_prepare (general/scripts/enchanted_jewellry/blood_fury.rs2), "
+        note="Wired into player_hit_npc_prepare (general/osrs243/enchanted_jewellry/blood_fury.rs2), "
              "the same global melee/ranged/magic damage funnel crystal_weapon_drain uses, gated on "
              "melee style since the wiki is explicit this amulet only drains there. Auto-reverts to "
              "enchanted_onyx_amulet at 0 charges (blood shard lost); the Revert option does the same "
@@ -1045,7 +1042,7 @@ FAMILY_DATA = {
         drain_event="25% chance to use 1 seed instead of 3 when planting an allotment, 1 charge per proc",
         status="implemented",
         note="player_varp, same shape as ring of recoil / dodgy necklace. Wired into "
-             "skill_farming/scripts/farming_plant.rs2's farming_plant_allot, which overrides the real "
+             "skill_farming/osrs243/farming_plant.rs2's farming_plant_allot, which overrides the real "
              "seed_count db field it reads right before spending it. Break (opheld4) destroys the worn "
              "amulet and resets the account-wide counter, distinct from the amulet simply leaving play "
              "with charges still on it.",
@@ -1125,7 +1122,7 @@ FAMILY_DATA = {
         drain_event="1 charge per 54 seconds spent in combat while worn",
         status="implemented",
         note="CORRECTED: the in-combat timer subsystem this note said didn't exist was built this session "
-             "(skill_combat/scripts/player/gear/barrows_degrade.rs2, generalized to moon_degrade.rs2). Same "
+             "(skill_combat/osrs243/player/gear/barrows_degrade.rs2, generalized to moon_degrade.rs2). Same "
              "shared library as Eclipse moon chestplate's own note describes -- all 9 moon-armour pieces "
              "(Eclipse/Blood/Blue x chestplate/helm/tassets) wired together.",
     ),
@@ -1165,7 +1162,7 @@ FAMILY_DATA = {
         status="implemented",
         note="CORRECTED 2026-08-14: the old note here -- 'No powered-staff spell-cast charge-consumption "
              "subsystem exists anywhere in this tree' -- had been false since the Sanguinesti staff landed "
-             "one (skill_combat/scripts/player/gear/powered_staff.rs2); it was the membership list that had "
+             "one (skill_combat/osrs243/player/gear/powered_staff.rs2); it was the membership list that had "
              "never been extended, not the subsystem that was missing. Now "
              "gear/bone_staff.rs2/.constant: charging (chaos runes on the staff, opheldu), Check, Uncharge "
              "(empties in place -- this is the one powered staff with no uncharged obj form to revert to, "
@@ -1187,7 +1184,7 @@ FAMILY_DATA = {
              "death-rune material for this item too; re-checked directly against the live wiki and fixed "
              "before landing -- the real material is ecto-tokens, 25 charges each, not death runes. Same "
              "missing subsystem as Ash sanctifier for the drain itself -- no on-npc-death auto-consume/"
-             "drop-interception hook exists anywhere in this tree. skill_prayer/scripts/bone_xp.rs2's "
+             "drop-interception hook exists anywhere in this tree. skill_prayer/osrs243/bone_xp.rs2's "
              "bone_prayer_exp is the reusable per-bone XP table for whoever wires it.",
     ),
     "Book of the dead": dict(
@@ -1213,7 +1210,7 @@ FAMILY_DATA = {
         drain_event="25% chance per Slayer-task kill to not decrement the task's remaining kill count (full XP still granted), 1 charge per proc",
         status="implemented",
         note="player_varp, same shape as expeditious_bracelet/dodgy_necklace. Wired into "
-             "skill_slayer/scripts/slayer_kill.rs2's slayer_on_npc_kill, skipping the real %varp_if1 task-count "
+             "skill_slayer/osrs243/slayer_kill.rs2's slayer_on_npc_kill, skipping the real %varp_if1 task-count "
              "decrement instead of a synthetic hook (XP is awarded separately in the same proc, unaffected). "
              "The Jad/Zuk exclusion needs no special-casing: both are boss tasks (%varp_if1=-1) that already "
              "return before reaching the decrement, so the effect is never even asked. Crumbles at 0 "
@@ -1268,8 +1265,8 @@ FAMILY_DATA = {
         charge_source="Slayer's enchantment used on a Slayer's staff (raises Magic req to 75)",
         drain_event="1 charge per Magic Dart cast that lands on a monster killed as part of the player's Slayer task",
         status="implemented",
-        note="Wired into skill_combat/scripts/player/spells/magic_dart.rs2's pvm_magic_dart, reusing "
-             "skill_slayer/scripts/slayer_kill.rs2's slayer_npc_matches_task (which already reads the "
+        note="Wired into skill_combat/osrs243/player/spells/magic_dart.rs2's pvm_magic_dart, reusing "
+             "skill_slayer/osrs243/slayer_kill.rs2's slayer_npc_matches_task (which already reads the "
              "ambient npc_category/%varp_if1-3 task state with no npc parameter) to gate on the current target "
              "matching the player's Slayer task. Drains once per cast at a task-matching target regardless "
              "of hit success -- the wiki's 'casts against monsters' reads as attempts, not landed hits, "
@@ -1284,7 +1281,7 @@ FAMILY_DATA = {
         drain_event="1 charge per cast of Earth Strike/Bolt/Blast/Wave with the tome worn; other earth-rune "
                      "spells stay free (infinite runes, no drain)",
         status="implemented",
-        note="general/scripts/enchanted_jewellry/tome_of_elements.rs2 (shared library for all 3 tomes) + "
+        note="general/osrs243/enchanted_jewellry/tome_of_elements.rs2 (shared library for all 3 tomes) + "
              ".constant. The prior note's claim that 'pvm_spell_cast has no off-hand-tome branch to extend' "
              "was correct but beside the point -- the real generalizable hook was shared/skill_magic's own "
              "`staff_runes` (magic.rs2), which already exists to grant a worn staff's free rune and just "
@@ -1426,17 +1423,17 @@ FAMILY_DATA = {
         note="Wiki opens with {{Failed poll|Rewards for Beneath Cursed Sands & PvP Arena}} -- failed its "
              "community poll, never a permanent live-game reward, briefly existed only in tournament-world "
              "PvP Arena testing. No charge quantity/source/drain is documented anywhere (the feature was "
-             "scrapped before being written up), and grep for pvpa_ across server/scripts returns zero hits. "
+             "scrapped before being written up), and grep for pvpa_ across the content's scripts returns zero hits. "
              "Numbers cannot be sourced without inventing them -- left uncharted rather than guessed.",
     ),
     "Amulet of glory": dict(
         storage="id_ladder", depletion="degrade_step", max_charges=4,
         charge_source="Enchanted from Dragonstone amulet; recharged at Fountain of Rune / Font of All",
-        drain_event="1 charge per teleport (general/scripts/enchanted_jewellry/amulet_of_glory.rs2)",
+        drain_event="1 charge per teleport (general/osrs243/enchanted_jewellry/amulet_of_glory.rs2)",
         status="implemented",
         note="Fully working, verified 2026-08-13: ~amulet_of_glory_teleport degrades "
              "the ladder on every use exactly like ring_of_dueling.rs2. Real OSRS has "
-             "no Check op on this family (configs/osrs243/all.obj: no ifop3 anywhere on the "
+             "no Check op on this family (the osrs243 obj records: no ifop3 anywhere on the "
              "ladder) -- the remaining count is legible from the item's own name, "
              "'Amulet of glory(4)'..'Amulet of glory(1)', so there is nothing left to "
              "bind. Corrected max from an earlier wrong guess of 6 -- the ladder is "
@@ -1456,7 +1453,7 @@ FAMILY_DATA = {
         status="charges_only",
         note="SS_OP_DATE_RUNEDAY (§3b) has landed (see Falador shield, now implemented with it), so that is "
              "no longer the blocker. The real blocker: Low/High Level Alchemy is not implemented anywhere "
-             "in this tree at all -- spell ids exist in skill_magic/configs/magic.constant but no .rs2 "
+             "in this tree at all -- spell ids exist in skill_magic/osrs243/magic.constant but no .rs2 "
              "destroys an item and grants coins for either spell, so the ring's headline mechanic has "
              "nothing to hook into. The energy-restore and teleport counters are individually tractable "
              "(same daily-reset shape as Falador shield) but were not built standalone since they are not "
@@ -1494,7 +1491,7 @@ FAMILY_DATA = {
              "purely combat-time-based, everywhere in the game, with no dependency on the minigame at all: "
              "'immediately degrade by 1 point when the player enters combat, and deduct one point for every "
              "54 seconds (90 ticks) whilst still in combat.' Wired as a shared library, "
-             "skill_combat/scripts/player/gear/barrows_degrade.rs2, covering all 6 sets x 4 pieces at once: "
+             "skill_combat/osrs243/player/gear/barrows_degrade.rs2, covering all 6 sets x 4 pieces at once: "
              "a 120-case obj-id chain (5 tiers x 24 pieces) plus a per-piece item_var point counter (0-250 "
              "within the current quarter -- unset=0=quarter just started, same counts-up convention this "
              "session's other player_varps use). The fresh(unnamed)->100 transition is free/instant on first "
@@ -1584,7 +1581,7 @@ FAMILY_DATA = {
         drain_event="1 charge per teleport (5 Slayer dungeons via Rub, no Wilderness rub-teleport on this "
                      "cache's own subaction list)",
         status="charges_only",
-        note="general/scripts/enchanted_jewellry/slayer_ring.rs2 now implements the 8-tier degrade ladder "
+        note="general/osrs243/enchanted_jewellry/slayer_ring.rs2 now implements the 8-tier degrade ladder "
              "(mirroring ring_of_dueling.rs2's own pre-existing switch shape) and Check, both directly "
              "tested. Still charges_only: none of the five teleport destinations (Stronghold Slayer Cave/ "
              "Slayer Tower/Fremennik Slayer Dungeon/Tarn's Lair/Dark Beasts) has a coordinate groundable "
@@ -1627,7 +1624,7 @@ NOT_A_CHARGE_DENYLIST = {
 
 # Real charge items in OSRS, but standalone Leagues relics/rewards with no
 # base-game counterpart — this server does not model Leagues seasons at all
-# (checked: no leagues/ or season/ tree anywhere in server/scripts), so these
+# (checked: no leagues/ or season/ tree anywhere in the content's scripts), so these
 # can never be obtained here. Distinct from NOT_A_CHARGE_DENYLIST (which is
 # "not a charge system in OSRS at all") — status `out_of_scope` says "is one,
 # but the game mode it lives in is not in this tree", so a future Leagues
@@ -1773,7 +1770,7 @@ def write_doc(rows):
     lines.append("# Charged items — catalog\n")
     lines.append(
         "Generated by `tools/charged_items_scan.py` from "
-        "`OSRS-Content/osrs-content/configs/osrs243/all.obj`. Do not hand-edit — "
+        "the osrs243 world's obj records (pack/osrs243/obj.packsources). Do not hand-edit — "
         "edit `FAMILY_DATA` in the tool and re-run. See "
         "`docs/ITEM_CHARGES_PLAN.md` for the storage-class and "
         "depletion-shape definitions.\n"
@@ -1799,7 +1796,7 @@ def main():
     ap.add_argument("--check", action="store_true", help="exit 1 if outputs would change")
     args = ap.parse_args()
 
-    records, _ = parse_all_obj(ALL_OBJ)
+    records, _ = parse_all_obj(CONTENT)
     families = scan_families(records)
     rows = [classify(stem, members) for stem, members in families.items()]
 

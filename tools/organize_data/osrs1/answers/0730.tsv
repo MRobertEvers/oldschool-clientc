@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	17188	loc_17188	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17189	loc_17189	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17190	loc_17190	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17191	loc_17191	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17192	loc_17192	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17193	loc_17193	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17194	loc_17194	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17195	loc_17195	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	low	squares 29_79; eyeglo ids near
+loc	17208	loc_17208	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17210	loc_17210	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17211	loc_17211	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17215	loc_17215	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17216	loc_17216	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17217	loc_17217	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17219	loc_17219	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17220	loc_17220	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17221	loc_17221	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17224	loc_17224	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17226	loc_17226	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17227	loc_17227	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17228	loc_17228	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17229	loc_17229	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17230	loc_17230	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17231	loc_17231	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17244	loc_17244	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17250	loc_17250	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17251	loc_17251	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17252	loc_17252	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17253	loc_17253	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17254	loc_17254	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17255	loc_17255	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17269	loc_17269	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17270	loc_17270	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17280	loc_17280	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17281	loc_17281	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17282	loc_17282	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17283	loc_17283	quests/quest_theeyesofglouphrie	theeyesofglouphrie.loc	medium	eyeglo ids; Stronghold underground
+loc	17285	loc_17285	areas/monastery	monastery.loc	medium	placed Monastery only
+loc	17298	loc_17298	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17310	loc_17310	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17324	loc_17324	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17326	loc_17326	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17327	loc_17327	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17328	loc_17328	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17329	loc_17329	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17330	loc_17330	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17331	loc_17331	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17332	loc_17332	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17333	loc_17333	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17346	loc_17346	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17347	loc_17347	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17349	loc_17349	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17359	loc_17359	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17360	loc_17360	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17361	loc_17361	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17363	loc_17363	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17369	loc_17369	quests/quest_itexam	itexam.loc	medium	qip_digsite ids; Digsite squares
+loc	17383	loc_17383	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17384	loc_17384	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17385	loc_17385	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17391	loc_17391	skill_mining	rocks.loc	medium	mineable rocks; mining skill
+loc	17410	loc_17410	general	scenery.loc	low	many areas, no name
+loc	17411	loc_17411	areas/entrana	entrana.loc	low	placed Entrana
+loc	17416	loc_17416	areas/area_karamja	karamja.loc	low	placed Karamja
+loc	17417	loc_17417	quests/quest_demon	quest_demon.loc	low	Varrock; near qip_ds ids
+loc	17418	loc_17418	quests/quest_demon	quest_demon.loc	low	Varrock; near qip_ds ids
+loc	17419	loc_17419	areas/area_tirannwn	tirannwn.loc	low	placed Tirannwn
+loc	17421	loc_17421	general	scenery.loc	low	many areas, no name
+loc	17422	loc_17422	general	scenery.loc	low	many areas, no name
+loc	17428	loc_17428	quests/quest_demon	quest_demon.loc	medium	names quest_demon records
+loc	17431	loc_17431	quests/quest_demon	quest_demon.loc	medium	names quest_demon records
+loc	17446	loc_17446	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17447	loc_17447	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17448	loc_17448	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17449	loc_17449	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17452	loc_17452	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17453	loc_17453	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17454	loc_17454	quests/quest_demon	quest_demon.loc	medium	qip_ds ids; Varrock placement
+loc	17456	loc_17456	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17457	loc_17457	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17458	loc_17458	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17459	loc_17459	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17460	loc_17460	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17464	loc_17464	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17467	loc_17467	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17468	loc_17468	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17469	loc_17469	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17470	loc_17470	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17471	loc_17471	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17472	loc_17472	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17473	loc_17473	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17474	loc_17474	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17475	loc_17475	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17476	loc_17476	areas/area_varrock	varrock.loc	medium	placed Varrock; fai_varrock ids
+loc	17487	loc_17487	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17489	loc_17489	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17490	loc_17490	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17491	loc_17491	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17492	loc_17492	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17493	loc_17493	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17499	loc_17499	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17501	loc_17501	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17502	loc_17502	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17503	loc_17503	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17504	loc_17504	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17505	loc_17505	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17512	loc_17512	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17513	loc_17513	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17514	loc_17514	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17515	loc_17515	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17516	loc_17516	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17517	loc_17517	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17518	loc_17518	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17519	loc_17519	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17520	loc_17520	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17521	loc_17521	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17522	loc_17522	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17523	loc_17523	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17524	loc_17524	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17525	loc_17525	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17526	loc_17526	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17527	loc_17527	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17528	loc_17528	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17529	loc_17529	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17530	loc_17530	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17531	loc_17531	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17532	loc_17532	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17533	loc_17533	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17534	loc_17534	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17535	loc_17535	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17536	loc_17536	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17537	loc_17537	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17538	loc_17538	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17541	loc_17541	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17542	loc_17542	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17543	loc_17543	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17544	loc_17544	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17564	loc_17564	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17565	loc_17565	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17566	loc_17566	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17567	loc_17567	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17568	loc_17568	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17569	loc_17569	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17570	loc_17570	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17571	loc_17571	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17572	loc_17572	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17573	loc_17573	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17574	loc_17574	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17575	loc_17575	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17576	loc_17576	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17577	loc_17577	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17578	loc_17578	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17579	loc_17579	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17580	loc_17580	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17581	loc_17581	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17582	loc_17582	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17583	loc_17583	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17584	loc_17584	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17585	loc_17585	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17586	loc_17586	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17587	loc_17587	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17588	loc_17588	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17589	loc_17589	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17590	loc_17590	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17591	loc_17591	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17592	loc_17592	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17593	loc_17593	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17594	loc_17594	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17595	loc_17595	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17596	loc_17596	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17597	loc_17597	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17598	loc_17598	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17599	loc_17599	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17602	loc_17602	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17603	loc_17603	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17604	loc_17604	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17605	loc_17605	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17606	loc_17606	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17607	loc_17607	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17608	loc_17608	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17609	loc_17609	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17610	loc_17610	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17611	loc_17611	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17612	loc_17612	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17613	loc_17613	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17614	loc_17614	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17615	loc_17615	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17616	loc_17616	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17617	loc_17617	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17618	loc_17618	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17619	loc_17619	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17620	loc_17620	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17621	loc_17621	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17622	loc_17622	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	low	near myq3 ids; Meiyerditch squares
+loc	17623	loc_17623	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17624	loc_17624	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17628	loc_17628	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17629	loc_17629	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17630	loc_17630	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17632	loc_17632	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17639	loc_17639	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17649	loc_17649	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17650	loc_17650	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17651	loc_17651	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17652	loc_17652	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17653	loc_17653	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17664	loc_17664	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17673	loc_17673	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	myq3 hideout ids; square 56_150
+loc	17674	loc_17674	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17689	loc_17689	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17690	loc_17690	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17691	loc_17691	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17692	loc_17692	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17693	loc_17693	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17694	loc_17694	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17695	loc_17695	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17696	loc_17696	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17697	loc_17697	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17699	loc_17699	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	near myq3 ids; Meiyerditch squares
+loc	17700	loc_17700	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17701	loc_17701	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17703	loc_17703	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17704	loc_17704	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17705	loc_17705	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17706	loc_17706	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17707	loc_17707	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17708	loc_17708	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17713	loc_17713	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17714	loc_17714	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17715	loc_17715	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17716	loc_17716	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17717	loc_17717	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17718	loc_17718	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17719	loc_17719	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17720	loc_17720	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17721	loc_17721	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17722	loc_17722	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17723	loc_17723	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17724	loc_17724	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17725	loc_17725	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17726	loc_17726	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17727	loc_17727	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17728	loc_17728	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17729	loc_17729	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17730	loc_17730	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17731	loc_17731	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17732	loc_17732	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17733	loc_17733	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17734	loc_17734	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares
+loc	17735	loc_17735	areas/area_meiyerditch	meiyerditch.loc	medium	sanguine ids; Meiyerditch squares

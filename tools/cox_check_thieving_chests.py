@@ -44,14 +44,22 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import name_ids  # noqa: E402  (tools/name_ids.py)
+import server_scripts_stale  # noqa: E402  (the tree's world)
+import world_lists  # noqa: E402  (the world's files, by its lists)
 from cox_template_survey import read_jl2, read_names, square_path  # noqa: E402
 
 ROOT = HERE.parent
 CONTENT = ROOT / "OSRS-Content/osrs-content"
-PUZZLES = (
-    ROOT
-    / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_puzzles.rs2"
-)
+
+
+def listed(spec: str) -> Path:
+    """The one file of the tree's world's lists that `spec` names (its file
+    name after the folders it is in: tools/world_lists.py find())."""
+    world = server_scripts_stale.tree_world(CONTENT)
+    return Path(world_lists.path(str(CONTENT), world, spec))
+
+
+PUZZLES = listed("minigame_cox/cox_puzzles.rs2")
 
 PITCH = 32
 # (map square, cell x, cell y) each variant's chests physically occupy --
@@ -106,7 +114,7 @@ def source_tables(puzzles_text: str) -> dict:
 
 def check(puzzles_text: str) -> list:
     failures = []
-    names = read_names(str(CONTENT / "configs/osrs243/all.loc.compack"))
+    names = read_names(str(CONTENT / "pack/osrs243/loc.pack"))
     tables = source_tables(puzzles_text)
     for variant, (map_x, map_z, cell_x, cell_z) in VARIANT_CELLS.items():
         real = real_chest_set(names, map_x, map_z, cell_x, cell_z)

@@ -1,6 +1,8 @@
 #include "editor_vars.h"
 
+#include "editor_alloc.h"
 #include "editor_cfg.h"
+#include "editor_records.h"
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
@@ -503,76 +505,30 @@ compare_names(
     return strcmp(*(char* const*)a, *(char* const*)b);
 }
 
-/** Every `*.varbit` under `dir`, depth first in sorted name order. */
+/** The world's id table of `ns` (pack/<world>/<ns>.pack: the active world's,
+ *  else the tree's own revision's; rscache_nameids.h), fed as `<id>=<name>`
+ *  lines to `add`. A table that does not load feeds nothing; the reason is
+ *  logged. */
 static void
-feed_overlays(
+feed_table(
     struct Editor_VarsIndex* index,
-    const char* dir)
-{
-    DIR* handle = opendir(dir);
-    struct dirent* entry;
-    char** names = NULL;
-    int count = 0;
-    int capacity = 0;
-
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        if( entry->d_name[0] == '.' )
-            continue;
-        if( count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 64;
-            names = ToriMem_Realloc(ToriMem_Editor(), names, sizeof(*names) * (size_t)capacity);
-            assert(names);
-        }
-        names[count] = ToriMem_Strdup(ToriMem_Editor(), entry->d_name);
-        assert(names[count]);
-        count++;
-    }
-    closedir(handle);
-    /* Not with nothing read: names is NULL then, and qsort's nonnull base
-     * lets the optimizer drop the NULL test in the ToriMem_Free below
-     * (editor_alloc.c's lanes, the same crash). */
-    if( count > 1 )
-        qsort(names, (size_t)count, sizeof(*names), compare_names);
-    for( int i = 0; i < count; i++ )
-    {
-        char path[4096];
-        struct stat st;
-        size_t length = strlen(names[i]);
-
-        snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
-        if( stat(path, &st) == 0 && S_ISDIR(st.st_mode) )
-            feed_overlays(index, path);
-        else if( length > 7 && strcmp(names[i] + length - 7, ".varbit") == 0 )
-            feed(index, path, Editor_VarsAddVarbits);
-        ToriMem_Free(ToriMem_Editor(), names[i]);
-    }
-    ToriMem_Free(ToriMem_Editor(), names);
-}
-
-/** Our varp names, the tree's pack/<rev>/varp.names (as before, the lanes'
- *  tables are not this tree's vars), with the ids the build gives them
- *  (rscache_nameids.h: the lanes' tables count toward the numbering), fed as
- *  `<id>=<name>` lines. A table that does not load feeds nothing; the reason
- *  is logged. */
-static void
-feed_varp_names(
-    struct Editor_VarsIndex* index,
-    const char* content_dir)
+    const char* content_dir,
+    const char* ns,
+    void (*add)(struct Editor_VarsIndex*, const char*, size_t))
 {
     struct RSCache_NameIds ids;
     char err[512];
+    char table[3200];
     char* text;
     size_t capacity = 1;
     size_t used = 0;
 
     err[0] = '\0';
-    if( !RSCache_NameIdsLoad(content_dir, "varp", &ids, err, (int)sizeof(err)) )
+    if( !RSCache_NameIdsTablePath(content_dir, Editor_AllocTableWorld(), ns, table, sizeof(table)) )
+        return;
+    if( !RSCache_NameIdsLoadTable(table, ns, &ids, err, (int)sizeof(err)) )
     {
-        TORIRS_LOG("editor: pack/<rev>/varp.names does not load: %s\n", err);
+        TORIRS_LOG("editor: %s does not load: %s\n", table, err);
         return;
     }
     for( int i = 0; i < ids.count; i++ )
@@ -580,12 +536,8 @@ feed_varp_names(
     text = ToriMem_Alloc(ToriMem_Editor(), capacity);
     assert(text);
     for( int i = 0; i < ids.count; i++ )
-    {
-        if( ids.rows[i].repeat || ids.rows[i].lane != -1 )
-            continue;
         used += (size_t)snprintf(text + used, capacity - used, "%u=%s\n", ids.rows[i].id, ids.rows[i].name);
-    }
-    Editor_VarsAddVarps(index, text, used);
+    add(index, text, used);
     ToriMem_Free(ToriMem_Editor(), text);
     RSCache_NameIdsFree(&ids);
 }
@@ -596,25 +548,30 @@ Editor_VarsIndexLoad(
     const char* content_dir)
 {
     char path[4096];
-    char configs[3000];
 
     assert(index);
     assert(content_dir);
 
-    /* The tree's records, configs/<rev>/: a tree that names no revision has
-     * no varbits to index. */
-    if( !RSCache_TreeConfigsDir(content_dir, configs, sizeof(configs)) )
-        return 0;
-    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
-    feed(index, path, Editor_VarsAddVarps);
-    feed_varp_names(index, content_dir);
-    snprintf(path, sizeof(path), "%s/all.varbit.compack", configs);
-    feed(index, path, Editor_VarsAddVarbits);
-    snprintf(path, sizeof(path), "%s/all.varbit", configs);
-    if( !feed(index, path, Editor_VarsAddVarbits) )
-        return 0;
-    snprintf(path, sizeof(path), "%s/server/scripts", content_dir);
-    feed_overlays(index, path);
+    /* The world's tables: every varp and varbit it packs. */
+    feed_table(index, content_dir, "varp", Editor_VarsAddVarps);
+    feed_table(index, content_dir, "varbit", Editor_VarsAddVarbits);
+    /* The varbit records: every file the open revconfig's varbit.packsources
+     * names (the revision's home files, a world's own), never a fixed
+     * file. */
+    {
+        char** files = NULL;
+        int const n = Editor_RecordsFiles(content_dir, Editor_RecordsType("varbit", 6), &files);
+        int read = 0;
+
+        for( int f = 0; f < n; f++ )
+        {
+            snprintf(path, sizeof(path), "%s/%s", content_dir, files[f]);
+            read += feed(index, path, Editor_VarsAddVarbits);
+        }
+        Editor_RecordsFilesFree(files, n);
+        if( read == 0 )
+            return 0;
+    }
     Editor_VarsIndexFinish(index);
     return 1;
 }

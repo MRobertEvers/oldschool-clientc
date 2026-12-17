@@ -110,7 +110,7 @@ TaskWorker_Inline_SoundRender_Create(void const* start_struct)
     assert(self);
     self->head.task.vtable = &TaskWorker_Inline_SoundRender_VTable;
     strcpy(self->head.task.name, "TaskWorker_Inline_SoundRender");
-    self->profile = start->profile;
+    self->profile = TaskWorker_WireProfile_Bind(&start->profile);
     self->sound_id = start->sound_id;
     PT_INIT(&self->pt);
     return &self->head;

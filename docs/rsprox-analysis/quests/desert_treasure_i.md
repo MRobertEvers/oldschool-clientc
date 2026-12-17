@@ -10,7 +10,7 @@ Nothing here is from another recorder; no other session in the index holds any o
 
 ## Where each part is
 
-| part | sessions | script (`quest_deserttreasure/scripts/`) | document | test (`test/quests/`) |
+| part | sessions | script (`quest_deserttreasure/osrs243/`) | document | test (`test/quests/`) |
 |---|---|---|---|---|
 | start: the Archaeologist, Terry Balando, the bandit camp, Eblis, the mirrors | 4621, 4622 | `dt_start.rs2` | `desert_treasure_i_start.md` | `deserttreasure.lua` |
 | smoke: the well, the torches, the chest, the gate | 4623, 4627 | `dt_smoke.rs2` | `desert_treasure_i_smoke.md` | `deserttreasure.lua` |
@@ -89,7 +89,7 @@ two conversations back.
   menu "Carpet rides cost 100 coins." (Uzer / Bedabin camp / Pollnivneach / Cancel) and the ride
   on the pick. The other stations' op 3 is not recorded and still runs their Talk-to.
 - **The Ancient altar before the quest**: "This altar seems to do nothing...".
-- **The completion scroll's close**: `quests/scripts/questscroll.rs2` calls the quest's own step.
+- **The completion scroll's close**: `quests/osrs243/questscroll.rs2` calls the quest's own step.
 - **Dialogue line breaks**: Jagex's own breaks inside a page ("A human, eh?|Give me one good
   reason...") had been dropped by the rewrite; 160 strings have them back and nine strings that
   ran over two recorded pages are two pages again.

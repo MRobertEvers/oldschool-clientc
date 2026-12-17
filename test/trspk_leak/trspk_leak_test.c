@@ -2,8 +2,9 @@
  * CPU-only retained-renderer leak/regrowth regression.
  *
  * This links the real fixed-function D3D9 command dispatcher and drives
- * MODEL_LOAD, ANIM_LOAD, and BATCH3D_CLEAR without creating a window or D3D
- * device.  A forced-in allocator shim checks actual C-heap ownership while
+ * MODEL_LOAD, ANIM_LOAD, WORLD_CLEAR and the static world's zone commands
+ * (ZONE_BEGIN / BATCH3D_MODEL_ADD / ZONE_END / ZONE_DROP / WORLD_PRESENT)
+ * without creating a window or D3D device.  A forced-in allocator shim checks actual C-heap ownership while
  * renderer diagnostics check arena high-water marks and pose relocation.
  */
 
@@ -184,83 +185,60 @@ execute_animation_unload(
     ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
 }
 
+/* WORLD_CLEAR: view 0's static pool cleared -- the retained models go; with
+ * scene_reset every zone too. */
 static void
-execute_batch_clear(struct ToriPlatformWin32_Renderer_D3D9* renderer)
+execute_world_clear(struct ToriPlatformWin32_Renderer_D3D9* renderer, bool scene_reset)
 {
     struct ToriRS_RenderCommand command;
     memset(&command, 0, sizeof(command));
-    command.kind = TORIRSRC_BATCH3D_CLEAR;
-    command.u.batch.batch_id = TORIDRAW_SCENE_INVALID_BATCH_ID;
-    command.u.batch.clear_all = true;
+    command.kind = TORIRSRC_WORLD_CLEAR;
+    command.u.world_clear.scene_reset = scene_reset;
     ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
 }
 
+/* ZONE_BEGIN / ZONE_END / ZONE_DROP (zone_x, zone_z, key) or WORLD_PRESENT
+ * (the window's south-west zone and its side). */
 static void
-execute_batch_begin(struct ToriPlatformWin32_Renderer_D3D9* renderer, int batch_id)
-{
-    struct ToriRS_RenderCommand command;
-    memset(&command, 0, sizeof(command));
-    command.kind = TORIRSRC_BATCH3D_BEGIN;
-    command.u.batch.batch_id = batch_id;
-    ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
-}
-
-static void
-execute_batch_add(
+execute_zone_command(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int batch_id,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    struct ToriDraw_Model* model,
-    int animated)
+    enum ToriRS_RenderCommandKind kind,
+    int zone_x,
+    int zone_z,
+    uint64_t key,
+    int size_zones)
 {
     struct ToriRS_RenderCommand command;
     memset(&command, 0, sizeof(command));
-    command.kind = animated ? TORIRSRC_BATCH3D_ANIM_ADD
-                            : TORIRSRC_BATCH3D_MODEL_ADD;
-    command.u.batch.batch_id = batch_id;
+    command.kind = kind;
+    command.u.zone.zone_x = zone_x;
+    command.u.zone.zone_z = zone_z;
+    command.u.zone.key = key;
+    command.u.zone.size_zones = size_zones;
+    ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
+}
+
+/* One zone of the static world with one record of `element_id`, presented
+ * alone. */
+static void
+execute_static_zone(
+    struct ToriPlatformWin32_Renderer_D3D9* renderer,
+    int zone_x,
+    int zone_z,
+    uint64_t key,
+    int element_id,
+    struct ToriDraw_Model* model)
+{
+    struct ToriRS_RenderCommand command;
+    execute_zone_command(renderer, TORIRSRC_ZONE_BEGIN, zone_x, zone_z, key, 0);
+    memset(&command, 0, sizeof(command));
+    command.kind = TORIRSRC_BATCH3D_MODEL_ADD;
     command.u.batch.element_id = element_id;
-    command.u.batch.anim_index = anim_index;
-    command.u.batch.pose_id = pose_id;
     command.u.batch.model = model_handle(model);
+    command.u.batch.zone_x = zone_x;
+    command.u.batch.zone_z = zone_z;
     ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
-}
-
-static void
-execute_batch_end(struct ToriPlatformWin32_Renderer_D3D9* renderer, int batch_id)
-{
-    struct ToriRS_RenderCommand command;
-    memset(&command, 0, sizeof(command));
-    command.kind = TORIRSRC_BATCH3D_END;
-    command.u.batch.batch_id = batch_id;
-    ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
-}
-
-static void
-execute_batch_target_clear(struct ToriPlatformWin32_Renderer_D3D9* renderer, int batch_id)
-{
-    struct ToriRS_RenderCommand command;
-    memset(&command, 0, sizeof(command));
-    command.kind = TORIRSRC_BATCH3D_CLEAR;
-    command.u.batch.batch_id = batch_id;
-    command.u.batch.clear_all = false;
-    ToriPlatformWin32_Renderer_D3D9_Execute(renderer, &command);
-}
-
-static void
-execute_static_batch(
-    struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    int batch_id,
-    int element_id,
-    struct ToriDraw_Model* model,
-    int include_animated_pose)
-{
-    execute_batch_begin(renderer, batch_id);
-    execute_batch_add(renderer, batch_id, element_id, 0, 0, model, 0);
-    if( include_animated_pose )
-        execute_batch_add(renderer, batch_id, element_id, 1, 3, model, 1);
-    execute_batch_end(renderer, batch_id);
+    execute_zone_command(renderer, TORIRSRC_ZONE_END, zone_x, zone_z, key, 0);
 }
 
 /* Alternating the two tracks is intentional.  Each replacement leaves the
@@ -492,7 +470,7 @@ test_d3d9_retained_execute_steady_state(void)
         }
     }
 
-    execute_batch_clear(renderer);
+    execute_world_clear(renderer, false);
     if( !ToriPlatformWin32_Renderer_D3D9_GetRetainedStats(renderer, &current_stats) )
     {
         failed = report_failure("could not read retained stats after clear");
@@ -503,7 +481,7 @@ test_d3d9_retained_execute_steady_state(void)
         current_stats.groups[TRSPK_VBO_GROUP_STATIC].slot_count != 0u ||
         current_stats.groups[TRSPK_VBO_GROUP_STATIC].alive_slot_count != 0u )
     {
-        failed = report_failure("BATCH3D_CLEAR did not release retained occupancy");
+        failed = report_failure("WORLD_CLEAR did not release retained occupancy");
         goto cleanup;
     }
     if( current_stats.groups[TRSPK_VBO_GROUP_STATIC].vertex_capacity !=
@@ -511,28 +489,28 @@ test_d3d9_retained_execute_steady_state(void)
         current_stats.groups[TRSPK_VBO_GROUP_STATIC].slot_capacity !=
             plateau_stats.groups[TRSPK_VBO_GROUP_STATIC].slot_capacity )
     {
-        failed = report_failure("BATCH3D_CLEAR unexpectedly reallocated retained capacity");
+        failed = report_failure("WORLD_CLEAR unexpectedly reallocated retained capacity");
         goto cleanup;
     }
     if( ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, MAIN_ELEMENT_ID, 0, 0, &probe_base) ||
         ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, MAIN_ELEMENT_ID, 1, 0, &probe_base) ||
         ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, ANCHOR_ELEMENT_ID, 0, 0, &probe_base) )
     {
-        failed = report_failure("BATCH3D_CLEAR left a live pose mapping");
+        failed = report_failure("WORLD_CLEAR left a live pose mapping");
         goto cleanup;
     }
     current_alloc = retained_alloc_snapshot();
     if( current_alloc.live_blocks != plateau_alloc.live_blocks ||
         current_alloc.live_bytes != plateau_alloc.live_bytes )
     {
-        failed = report_failure("BATCH3D_CLEAR changed retained heap ownership");
+        failed = report_failure("WORLD_CLEAR changed retained heap ownership");
         goto cleanup;
     }
 
     for( cycle = 0; cycle < CLEAR_CYCLES; cycle++ )
     {
         execute_model_load(renderer, ANCHOR_ELEMENT_ID, anchor_model);
-        execute_batch_clear(renderer);
+        execute_world_clear(renderer, false);
         if( !ToriPlatformWin32_Renderer_D3D9_GetRetainedStats(renderer, &current_stats) ||
             current_stats.groups[TRSPK_VBO_GROUP_STATIC].write_cursor != 0u ||
             current_stats.groups[TRSPK_VBO_GROUP_STATIC].vertex_count != 0u ||
@@ -578,16 +556,23 @@ cleanup:
     return failed;
 }
 
+/*
+ * The static world is zones: a zone's records are not retained per-element
+ * poses, a runtime unload of a zone's element leaves the retained models
+ * alone, a rebuild (the next window's zone, the old one dropped, the new one
+ * presented) reuses the zone table's storage, and WORLD_CLEAR with
+ * scene_reset drops the zones and the retained models alike. No device: no
+ * zone is baked or uploaded (the after-frame bake is never run).
+ */
 static int
-test_d3d9_static_batch_lifecycle(void)
+test_d3d9_zone_lifecycle(void)
 {
     enum
     {
-        LEGACY_ELEMENT = 9,
-        BATCH_A_ELEMENT = 10,
-        BATCH_B_ELEMENT = 11,
-        BATCH_A = 101,
-        BATCH_B = 202,
+        RETAINED_ELEMENT = 9,
+        ZONE_ELEMENT = 10,
+        ZONE_X = 400,
+        ZONE_Z = 410,
         REBUILD_CYCLES = 16
     };
     struct RetainedAllocSnapshot entry_alloc = retained_alloc_snapshot();
@@ -597,8 +582,7 @@ test_d3d9_static_batch_lifecycle(void)
     struct ToriDraw_Scene* scene = NULL;
     struct ToriDraw_Model* model = NULL;
     struct ToriPlatformWin32_Renderer_D3D9* renderer = NULL;
-    uint32_t batch_a_model_base;
-    uint32_t batch_a_anim_base;
+    uint64_t key = 1u;
     uint32_t probe;
     int failed = 0;
     int cycle;
@@ -612,117 +596,65 @@ test_d3d9_static_batch_lifecycle(void)
     if( !scene || !model || !renderer ||
         !ToriPlatformWin32_Renderer_D3D9_AttachSceneHeadlessForTest(renderer, scene) )
     {
-        failed = report_failure("static-batch fixture allocation failed");
+        failed = report_failure("zone fixture allocation failed");
         goto cleanup;
     }
 
-    execute_model_load(renderer, LEGACY_ELEMENT, model);
-    execute_static_batch(renderer, BATCH_A, BATCH_A_ELEMENT, model, 1);
-    execute_static_batch(renderer, BATCH_B, BATCH_B_ELEMENT, model, 0);
-    if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, LEGACY_ELEMENT, 0, 0, &probe) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 0, 0, &batch_a_model_base) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 1, 3, &batch_a_anim_base) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_B_ELEMENT, 0, 0, &probe) )
+    execute_model_load(renderer, RETAINED_ELEMENT, model);
+    execute_static_zone(renderer, ZONE_X, ZONE_Z, key, ZONE_ELEMENT, model);
+    execute_zone_command(renderer, TORIRSRC_WORLD_PRESENT, ZONE_X, ZONE_Z, 0u, 1);
+    if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, RETAINED_ELEMENT, 0, 0, &probe) )
     {
-        failed = report_failure("batch end did not retain every pose mapping");
+        failed = report_failure("a zone lost the retained pose mapping");
         goto cleanup;
     }
-
-    execute_model_unload(renderer, BATCH_A_ELEMENT);
-    execute_animation_unload(renderer, BATCH_A_ELEMENT, 1);
-    if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 0, 0, &probe) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 1, 3, &probe) )
+    if( ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, ZONE_ELEMENT, 0, 0, &probe) )
     {
-        failed = report_failure(
-            "individual unload mutated geometry owned by a committed batch");
+        failed = report_failure("a zone's record became a retained pose");
         goto cleanup;
     }
 
-    /* One identical rebuild warms all reusable pose/hash/page storage. */
-    execute_static_batch(renderer, BATCH_A, BATCH_A_ELEMENT, model, 1);
+    execute_model_unload(renderer, ZONE_ELEMENT);
+    execute_animation_unload(renderer, ZONE_ELEMENT, 1);
+    if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, RETAINED_ELEMENT, 0, 0, &probe) )
+    {
+        failed = report_failure("unloading a zone's element mutated a retained model");
+        goto cleanup;
+    }
+
+    /* One identical rebuild warms all reusable record and table storage. */
+    execute_static_zone(renderer, ZONE_X, ZONE_Z, key + 1u, ZONE_ELEMENT, model);
+    execute_zone_command(renderer, TORIRSRC_ZONE_DROP, ZONE_X, ZONE_Z, key, 0);
+    execute_zone_command(renderer, TORIRSRC_WORLD_PRESENT, ZONE_X, ZONE_Z, 0u, 1);
+    key++;
     plateau_alloc = retained_alloc_snapshot();
     for( cycle = 0; cycle < REBUILD_CYCLES; cycle++ )
     {
-        uint32_t rebuilt_model_base;
-        uint32_t rebuilt_anim_base;
-        execute_static_batch(renderer, BATCH_A, BATCH_A_ELEMENT, model, 1);
-        if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-                renderer, LEGACY_ELEMENT, 0, 0, &probe) ||
-            !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-                renderer, BATCH_B_ELEMENT, 0, 0, &probe) ||
-            !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-                renderer, BATCH_A_ELEMENT, 0, 0, &rebuilt_model_base) ||
-            !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-                renderer, BATCH_A_ELEMENT, 1, 3, &rebuilt_anim_base) ||
-            rebuilt_model_base != batch_a_model_base ||
-            rebuilt_anim_base != batch_a_anim_base )
+        execute_static_zone(renderer, ZONE_X, ZONE_Z, key + 1u, ZONE_ELEMENT, model);
+        execute_zone_command(renderer, TORIRSRC_ZONE_DROP, ZONE_X, ZONE_Z, key, 0);
+        execute_zone_command(renderer, TORIRSRC_WORLD_PRESENT, ZONE_X, ZONE_Z, 0u, 1);
+        key++;
+        if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, RETAINED_ELEMENT, 0, 0, &probe) )
         {
-            failed = report_failure("batch rebuild changed/lost a stable pose mapping");
+            failed = report_failure("a zone rebuild lost the retained pose mapping");
             goto cleanup;
         }
         current_alloc = retained_alloc_snapshot();
         if( current_alloc.live_blocks != plateau_alloc.live_blocks ||
             current_alloc.live_bytes != plateau_alloc.live_bytes )
         {
-            failed = report_failure("batch rebuild did not reuse retained allocations");
+            failed = report_failure("a zone rebuild did not reuse its allocations");
             goto cleanup;
         }
     }
 
-    execute_batch_target_clear(renderer, BATCH_A);
-    if( ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 0, 0, &probe) ||
-        ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 1, 3, &probe) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_B_ELEMENT, 0, 0, &probe) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, LEGACY_ELEMENT, 0, 0, &probe) )
-    {
-        failed = report_failure("targeted clear affected the wrong batch");
-        goto cleanup;
-    }
-
-    execute_static_batch(renderer, BATCH_A, BATCH_A_ELEMENT, model, 1);
-    execute_batch_target_clear(renderer, BATCH_B);
-    if( !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 0, 0, &probe) ||
-        ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_B_ELEMENT, 0, 0, &probe) ||
-        !ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, LEGACY_ELEMENT, 0, 0, &probe) )
-    {
-        failed = report_failure("second targeted clear affected the wrong owner");
-        goto cleanup;
-    }
-
-    execute_batch_clear(renderer);
-    if( ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 0, 0, &probe) ||
-        ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_A_ELEMENT, 1, 3, &probe) ||
-        ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, BATCH_B_ELEMENT, 0, 0, &probe) ||
-        ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
-            renderer, LEGACY_ELEMENT, 0, 0, &probe) ||
+    execute_world_clear(renderer, true);
+    if( ToriPlatformWin32_Renderer_D3D9_GetPoseBase(renderer, RETAINED_ELEMENT, 0, 0, &probe) ||
         !ToriPlatformWin32_Renderer_D3D9_GetRetainedStats(renderer, &stats) ||
         stats.groups[TRSPK_VBO_GROUP_STATIC].write_cursor != 0u ||
         stats.groups[TRSPK_VBO_GROUP_STATIC].vertex_count != 0u )
     {
-        failed = report_failure("full clear left retained batch or legacy occupancy");
-        goto cleanup;
-    }
-    current_alloc = retained_alloc_snapshot();
-    if( current_alloc.live_blocks != plateau_alloc.live_blocks ||
-        current_alloc.live_bytes != plateau_alloc.live_bytes )
-    {
-        failed = report_failure("batch clear discarded reusable CPU allocations");
+        failed = report_failure("a scene reset left retained occupancy");
         goto cleanup;
     }
 
@@ -734,7 +666,7 @@ cleanup:
     if( current_alloc.live_blocks != entry_alloc.live_blocks ||
         current_alloc.live_bytes != entry_alloc.live_bytes )
     {
-        failed = report_failure("static-batch teardown leaked heap ownership");
+        failed = report_failure("zone teardown leaked heap ownership");
     }
     return failed;
 }
@@ -744,7 +676,7 @@ main(void)
 {
     if( test_d3d9_retained_execute_steady_state() != 0 )
         return 1;
-    if( test_d3d9_static_batch_lifecycle() != 0 )
+    if( test_d3d9_zone_lifecycle() != 0 )
         return 1;
     printf("trspk_leak_test ok\n");
     return 0;

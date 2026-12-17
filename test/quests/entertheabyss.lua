@@ -1,6 +1,6 @@
 -- Enter the Abyss (miniquest). Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_entertheabyss/scripts/entertheabyss.rs2
--- dbrow: OSRS-Content/osrs-content/configs/osrs243/all.dbrow [miniquest_entertheabyss]
+-- OSRS-Content/osrs-content/scripts/quests/quest_entertheabyss/osrs243/entertheabyss.rs2
+-- dbrow: OSRS-Content/osrs-content/scripts/_unpack/osrs243/all.dbrow [miniquest_entertheabyss]
 --   questpoints=0, endstate=4 (^eta_complete), stat_xp_awarded=20,10000
 --   (runecraft, 1000 xp unscaled), displayname="Enter the Abyss".
 --
@@ -219,7 +219,7 @@ return {
 
         -- ---- 2. Varrock Mage of Zamorak: earn the scrying orb ----
         -- Out of the Wilderness on foot: walk south to the Wilderness Ditch and Cross it by click
-        -- (areas/area_wilderness/scripts/wilderness_ditch.rs2 ~wilderness_ditch_cross: the copies at
+        -- (areas/area_wilderness/osrs243/wilderness_ditch.rs2 ~wilderness_ditch_cross: the copies at
         -- z 3521-3522 are angle 0, so from z 3523 the jump lands on z-1 = 3520, three tiles south).
         -- The warning pages only open on a jump NORTH (deeper into the Wilderness), so nothing may
         -- be open after the jump. The goto then leaves the open ground south of the ditch for the open

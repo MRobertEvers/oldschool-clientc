@@ -964,8 +964,7 @@ Editor_CfgKeySplit(
     if( !colon )
         return 0;
     type_length = (size_t)(colon - key);
-    /* An overlay key's name stops at its '@' (Editor_CfgKeyOverlay). */
-    name_length = strchr(colon + 1, '@') ? (size_t)(strchr(colon + 1, '@') - (colon + 1)) : strlen(colon + 1);
+    name_length = strlen(colon + 1);
     if( type_length == 0 || type_length + 1 > type_size || name_length == 0
         || name_length + 1 > name_size )
         return 0;
@@ -976,40 +975,7 @@ Editor_CfgKeySplit(
     return 1;
 }
 
-const char*
-Editor_CfgKeyOverlay(const char* key)
-{
-    const char* colon;
-    const char* at;
-
-    assert(key);
-    colon = strchr(key, ':');
-    if( !colon )
-        return NULL;
-    at = strchr(colon + 1, '@');
-    return at ? at + 1 : NULL;
-}
-
-int
-Editor_CfgOverlayKey(
-    char out[128],
-    const char* type,
-    const char* name,
-    const char* overlay)
-{
-    int written;
-
-    assert(out);
-    assert(type);
-    assert(name);
-    if( !overlay || !overlay[0] )
-        written = snprintf(out, 128, "%s:%s", type, name);
-    else
-        written = snprintf(out, 128, "%s:%s@%s", type, name, overlay);
-    return written > 0 && written < 128;
-}
-
-/* ---- a record across its layers ------------------------------------------- */
+/* ---- a record ----------------------------------------------------------------- */
 
 static void
 trim_span(
@@ -1112,6 +1078,10 @@ Editor_CfgRegisterParse(
                 else if( (size_t)(ke - kb) == 5 && memcmp(kb, "param", 5) == 0
                          && (size_t)(ve - vb) < sizeof(out[0].param) )
                     snprintf(out[current].param, sizeof(out[current].param), "%.*s", (int)(ve - vb), vb);
+                else if( (size_t)(ke - kb) == 14 && memcmp(kb, "server_section", 14) == 0
+                         && (size_t)(ve - vb) < sizeof(out[0].server_section) )
+                    snprintf(out[current].server_section, sizeof(out[current].server_section), "%.*s",
+                        (int)(ve - vb), vb);
             }
         }
         p = nl ? nl + 1 : end;
@@ -1271,6 +1241,8 @@ int
 Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field)
 {
     assert(field);
+    if( strcmp(field->server_section, "own") == 0 )
+        return 0;
     return strcmp(field->scope, "client") == 0 || strcmp(field->client, "native") == 0
            || strncmp(field->client, "param:", 6) == 0;
 }
@@ -1278,7 +1250,7 @@ Editor_CfgRegisterClientSide(const struct Editor_CfgRegisterField* field)
 const char*
 Editor_CfgRowIssueText(int issue)
 {
-    static const char* const k_texts[] = { "", "unknown key", "unknown param", "not a number", "out of range",
+    static const char* const k_texts[] = { "", "unknown param", "not a number", "out of range",
         "not yes or no", "not one of its words" };
     assert(issue >= 0);
     assert(issue <= EDITOR_CFG_ISSUE_NOT_WORD);
@@ -1423,6 +1395,7 @@ Editor_CfgRecordType(
 
     assert(record);
     assert(fields || field_count == 0);
+    /* NULL is "the params are not known", a meaning of its own. */
     assert(known_params || known_count == 0);
     for( int r = 0; r < record->row_count; r++ )
     {
@@ -1438,14 +1411,16 @@ Editor_CfgRecordType(
         if( field )
             row->value_kind = (unsigned char)Editor_CfgRegisterValueKind(field);
         else
-            row->value_kind = (unsigned char)(row->layer < 0 ? EDITOR_CFG_FIELD_TEXT : cfg_guess_kind(row->value));
+            row->value_kind = (unsigned char)(row->stated ? cfg_guess_kind(row->value) : EDITOR_CFG_FIELD_TEXT);
         row->kind = param ? (unsigned char)EDITOR_CFG_FIELD_PARAM : row->value_kind;
-        row->client_side = (row->layer >= 0 && record->layers[row->layer].rank == 0)
-                           || (field && Editor_CfgRegisterClientSide(field));
+        /* A key the register does not name is the cache's own opcode (or a
+         * `param=` line, which cachepack writes into the client cache). */
+        if( strcmp(row->key, "server_param") == 0 )
+            row->client_side = 0;
+        else
+            row->client_side = field ? Editor_CfgRegisterClientSide(field) != 0 : 1;
         row->issue = EDITOR_CFG_ISSUE_NONE;
-        if( row->in_overlay && !field && !param )
-            row->issue = EDITOR_CFG_ISSUE_UNKNOWN_KEY;
-        else if( row->in_overlay && !field )
+        if( row->stated && param && !field && known_params )
         {
             int known = 0;
             for( int k = 0; k < known_count && !known; k++ )
@@ -1453,7 +1428,7 @@ Editor_CfgRecordType(
             if( !known )
                 row->issue = EDITOR_CFG_ISSUE_UNKNOWN_PARAM;
         }
-        else if( row->layer >= 0 && field )
+        else if( row->stated && field )
             row->issue = (unsigned char)Editor_CfgValueIssue(field, row->value_kind, row->value);
         issues += row->issue != EDITOR_CFG_ISSUE_NONE;
     }
@@ -1470,7 +1445,7 @@ Editor_CfgRecordRowName(
     assert(out);
     assert(out_size > 0);
     if( row->sub[0] )
-        snprintf(out, out_size, "param:%s", row->sub);
+        snprintf(out, out_size, "%s:%s", row->key, row->sub);
     else if( row->occurrence > 0 )
         snprintf(out, out_size, "%s#%d", row->key, row->occurrence);
     else
@@ -1537,7 +1512,7 @@ Editor_CfgRecordRowMatches(
 {
     const struct Editor_CfgRecordRow* r;
     char name[EDITOR_CMD_NAME_MAX * 2];
-    const char* layer = "";
+    const char* file;
     const char* p;
 
     assert(record);
@@ -1546,11 +1521,7 @@ Editor_CfgRecordRowMatches(
     assert(query);
     r = &record->rows[row];
     Editor_CfgRecordRowName(r, name, sizeof(name));
-    if( r->layer >= 0 )
-    {
-        const char* slash = strrchr(record->layers[r->layer].label, '/');
-        layer = slash ? slash + 1 : record->layers[r->layer].label;
-    }
+    file = strrchr(record->file, '/') ? strrchr(record->file, '/') + 1 : record->file;
     p = query;
     for( ;; )
     {
@@ -1566,7 +1537,8 @@ Editor_CfgRecordRowMatches(
             p++;
         length = (size_t)(p - b);
         if( !cfg_contains_ci(name, b, length) && !cfg_contains_ci(r->value, b, length)
-            && !cfg_contains_ci(layer, b, length) && !cfg_contains_ci(Editor_CfgFieldKindName(r->kind), b, length)
+            && !(r->stated && cfg_contains_ci(file, b, length))
+            && !cfg_contains_ci(Editor_CfgFieldKindName(r->kind), b, length)
             && !cfg_contains_ci(cfg_field_words(r->key), b, length) )
             return 0;
     }
@@ -1587,12 +1559,11 @@ Editor_CfgRecordRowChanged(
     assert(row < record->row_count);
     r = &record->rows[row];
     at = Editor_CfgRecordFindRow(base, r->key, r->sub, r->occurrence);
-    if( at < 0 || base->rows[at].layer < 0 )
-        return r->layer >= 0;
-    if( r->layer < 0 )
+    if( at < 0 || !base->rows[at].stated )
+        return r->stated;
+    if( !r->stated )
         return 1;
-    return strcmp(base->rows[at].value, r->value) != 0
-           || strcmp(base->layers[base->rows[at].layer].doc_key, record->layers[r->layer].doc_key) != 0;
+    return strcmp(base->rows[at].value, r->value) != 0;
 }
 
 int
@@ -1605,7 +1576,7 @@ Editor_CfgRecordRemovedSince(
     assert(record);
     assert(base);
     for( int i = 0; i < base->row_count; i++ )
-        if( base->rows[i].layer >= 0
+        if( base->rows[i].stated
             && Editor_CfgRecordFindRow(record, base->rows[i].key, base->rows[i].sub, base->rows[i].occurrence) < 0 )
             count++;
     return count;
@@ -1617,12 +1588,19 @@ Editor_CfgRecordInit(
     const char* type,
     const char* name)
 {
+    int written;
+
     assert(record);
     assert(type);
     assert(name);
     memset(record, 0, sizeof(*record));
     snprintf(record->type, sizeof(record->type), "%s", type);
     snprintf(record->name, sizeof(record->name), "%s", name);
+    written = snprintf(record->doc_key, sizeof(record->doc_key), "%s:%s", type, name);
+    assert(written > 0);
+    assert((size_t)written < sizeof(record->doc_key));
+    (void)written;
+    Editor_CfgBlockInit(&record->block);
 }
 
 void
@@ -1630,87 +1608,24 @@ Editor_CfgRecordFree(struct Editor_CfgRecord* record)
 {
     if( !record )
         return;
-    for( int i = 0; i < record->layer_count; i++ )
-        Editor_CfgBlockFree(&record->layers[i].block);
+    Editor_CfgBlockFree(&record->block);
     ToriMem_Free(ToriMem_Editor(), record->rows);
     memset(record, 0, sizeof(*record));
 }
 
-int
-Editor_CfgLayerRank(const char* overlay)
-{
-    const char* base;
-
-    /* NULL is a sentinel with its own meaning, not a missing argument: the
-     * cache's own layer, configs/osrs243/all.<type> (the header says so, and
-     * Editor_CfgRecordAddLayer passes it for that layer). */
-    if( !overlay || !overlay[0] )
-        return 0;
-    /* A world's own record (configs/<world>/, editor_alloc.h): its client
-     * section, a generated layer's rank. */
-    if( strncmp(overlay, "world:", 6) == 0 )
-        return 1;
-    base = strrchr(overlay, '/');
-    base = base ? base + 1 : overlay;
-    if( strstr(base, ".generated.") )
-        return 1;
-    return 2;
-}
-
-int
-Editor_CfgRecordAddLayer(
+void
+Editor_CfgRecordSet(
     struct Editor_CfgRecord* record,
-    const char* overlay,
+    const char* file,
     const char* text,
     size_t length)
 {
-    struct Editor_CfgRecordLayer layer;
-    int at;
-
     assert(record);
+    assert(file);
     assert(text || length == 0);
-
-    if( record->layer_count >= EDITOR_CFG_RECORD_LAYERS_MAX )
-        return 0;
-    memset(&layer, 0, sizeof(layer));
-    if( !Editor_CfgOverlayKey(layer.doc_key, record->type, record->name, overlay) )
-        return 0;
-    if( overlay && overlay[0] )
-        snprintf(layer.label, sizeof(layer.label), "%s", overlay);
-    else
-        snprintf(layer.label, sizeof(layer.label), "configs/osrs243/all.%s", record->type);
-    layer.rank = Editor_CfgLayerRank(overlay);
-    Editor_CfgBlockInit(&layer.block);
-    Editor_CfgBlockSet(&layer.block, text ? text : "", length);
-    layer.present = Editor_CfgBlockNameIs(&layer.block, record->name);
-
-    /* Merge order: rank, then path (the walk is sorted). */
-    at = record->layer_count;
-    while( at > 0 )
-    {
-        const struct Editor_CfgRecordLayer* prev = &record->layers[at - 1];
-        if( prev->rank < layer.rank || (prev->rank == layer.rank && strcmp(prev->label, layer.label) <= 0) )
-            break;
-        at--;
-    }
-    memmove(&record->layers[at + 1], &record->layers[at],
-        (size_t)(record->layer_count - at) * sizeof(record->layers[0]));
-    record->layers[at] = layer;
-    record->layer_count++;
-    return 1;
-}
-
-int
-Editor_CfgRecordFindLayer(
-    const struct Editor_CfgRecord* record,
-    const char* doc_key)
-{
-    assert(record);
-    assert(doc_key);
-    for( int i = 0; i < record->layer_count; i++ )
-        if( strcmp(record->layers[i].doc_key, doc_key) == 0 )
-            return i;
-    return -1;
+    snprintf(record->file, sizeof(record->file), "%s", file);
+    Editor_CfgBlockSet(&record->block, text ? text : "", length);
+    record->present = Editor_CfgBlockNameIs(&record->block, record->name);
 }
 
 /** A FIELD line's key, value core (no trailing comment) and param name. */
@@ -1740,7 +1655,9 @@ record_line_parts(
         }
     trim_span(&vb, &ve);
     sub[0] = '\0';
-    if( strcmp(key, "param") == 0 )
+    /* `server_param=<name>,<value>`: the same param for the server pack only
+     * (docs/ORGANIZE.md, "The server's own params"), its own kind of row. */
+    if( strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0 )
     {
         const char* comma = memchr(vb, ',', (size_t)(ve - vb));
         if( comma && (size_t)(comma - vb) < EDITOR_CMD_NAME_MAX )
@@ -1786,7 +1703,7 @@ record_row_add(struct Editor_CfgRecord* record)
     return &record->rows[record->row_count++];
 }
 
-/** Statement `line` of a layer is which occurrence of its (key, sub)? */
+/** Statement `line` of the block is which occurrence of its (key, sub)? */
 static int
 record_occurrence(
     const struct Editor_CfgBlock* block,
@@ -1819,11 +1736,9 @@ Editor_CfgRecordResolve(
     assert(fields || field_count == 0);
 
     record->row_count = 0;
-    for( int l = 0; l < record->layer_count; l++ )
+    if( record->present )
     {
-        const struct Editor_CfgBlock* block = &record->layers[l].block;
-        if( !record->layers[l].present )
-            continue;
+        const struct Editor_CfgBlock* block = &record->block;
         for( int i = 0; i < block->line_count; i++ )
         {
             char key[EDITOR_CMD_NAME_MAX];
@@ -1837,25 +1752,16 @@ Editor_CfgRecordResolve(
             record_line_parts(block, i, key, sub, value);
             occurrence = record_occurrence(block, i, key, sub);
             at = Editor_CfgRecordFindRow(record, key, sub, occurrence);
-            if( at < 0 )
+            /* (key, sub, occurrence) is one statement of one block. */
+            assert(at < 0);
+            (void)at;
             {
                 struct Editor_CfgRecordRow* row = record_row_add(record);
                 snprintf(row->key, sizeof(row->key), "%s", key);
                 snprintf(row->sub, sizeof(row->sub), "%s", sub);
                 row->occurrence = occurrence;
                 snprintf(row->value, sizeof(row->value), "%s", value);
-                row->layer = l;
-                row->in_overlay = record->layers[l].rank > 0;
-            }
-            else
-            {
-                /* Layers run in merge order: a later statement wins. */
-                struct Editor_CfgRecordRow* row = &record->rows[at];
-                snprintf(row->value, sizeof(row->value), "%s", value);
-                if( row->layer != l )
-                    row->shadowed++;
-                row->layer = l;
-                row->in_overlay |= record->layers[l].rank > 0;
+                row->stated = 1;
             }
         }
     }
@@ -1877,7 +1783,6 @@ Editor_CfgRecordResolve(
             {
                 struct Editor_CfgRecordRow* row = record_row_add(record);
                 snprintf(row->key, sizeof(row->key), "%s", first);
-                row->layer = -1;
                 snprintf(row->scope, sizeof(row->scope), "%s", field->scope);
                 continue;
             }
@@ -1887,41 +1792,11 @@ Editor_CfgRecordResolve(
             struct Editor_CfgRecordRow* row = record_row_add(record);
             snprintf(row->key, sizeof(row->key), "%s", key);
             snprintf(row->sub, sizeof(row->sub), "%s", sub);
-            row->layer = -1;
             at = record->row_count - 1;
         }
         snprintf(record->rows[at].scope, sizeof(record->rows[at].scope), "%s", field->scope);
     }
     (void)Editor_CfgRecordType(record, fields, field_count, NULL, 0);
-}
-
-int
-Editor_CfgRecordAddLayerFor(const struct Editor_CfgRecord* record)
-{
-    assert(record);
-    for( int l = record->layer_count - 1; l >= 0; l-- )
-        if( record->layers[l].present )
-            return l;
-    return 0;
-}
-
-int
-Editor_CfgRecordWriteLayerFor(
-    const struct Editor_CfgRecord* record,
-    int row)
-{
-    assert(record);
-    if( row >= 0 && row < record->row_count )
-        for( int l = record->layer_count - 1; l >= 0; l-- )
-            if( record->layers[l].rank == 2 && Editor_CfgRecordLayerStates(record, l, row, NULL, 0) >= 0 )
-                return l;
-    for( int l = record->layer_count - 1; l >= 0; l-- )
-        if( record->layers[l].rank == 2 && record->layers[l].present )
-            return l;
-    for( int l = record->layer_count - 1; l >= 0; l-- )
-        if( record->layers[l].rank == 2 )
-            return l;
-    return -1;
 }
 
 /** The line of (key, sub, occurrence) in a block, its index among the
@@ -1967,9 +1842,8 @@ record_find_line(
 }
 
 int
-Editor_CfgRecordLayerStates(
+Editor_CfgRecordStates(
     const struct Editor_CfgRecord* record,
-    int layer,
     int row,
     char* out_value,
     size_t value_size)
@@ -1979,15 +1853,13 @@ Editor_CfgRecordLayerStates(
     int seen = 0;
 
     assert(record);
-    assert(layer >= 0);
-    assert(layer < record->layer_count);
     assert(row >= 0);
     assert(row < record->row_count);
     assert(out_value || value_size == 0);
     r = &record->rows[row];
-    if( !record->layers[layer].present )
+    if( !record->present )
         return -1;
-    block = &record->layers[layer].block;
+    block = &record->block;
     for( int i = 0; i < block->line_count; i++ )
     {
         char k[EDITOR_CMD_NAME_MAX];
@@ -2012,11 +1884,9 @@ Editor_CfgRecordFieldCommands(
     const char* sub,
     int occurrence,
     const char* value,
-    int layer,
     struct Editor_Cmd* out,
     int max)
 {
-    const struct Editor_CfgRecordLayer* target;
     char raw[EDITOR_CMD_VALUE_MAX];
     char want[EDITOR_CMD_VALUE_MAX];
     char spec[EDITOR_CMD_NAME_MAX];
@@ -2031,19 +1901,12 @@ Editor_CfgRecordFieldCommands(
     assert(value);
     assert(out || max == 0);
 
-    if( layer < 0 )
-    {
-        int row = Editor_CfgRecordFindRow(record, key, sub, occurrence);
-        layer = row >= 0 && record->rows[row].layer >= 0 ? record->rows[row].layer
-                                                         : Editor_CfgRecordAddLayerFor(record);
-    }
-    if( layer >= record->layer_count || !key[0] || strchr(value, '\n') || strchr(value, '\r') )
+    if( !key[0] || strchr(value, '\n') || strchr(value, '\r') )
         return -1;
-    if( strcmp(key, "param") == 0 && !sub[0] )
+    if( (strcmp(key, "param") == 0 || strcmp(key, "server_param") == 0) && !sub[0] )
         return -1;
-    target = &record->layers[layer];
 
-    line = target->present ? record_find_line(&target->block, key, sub, occurrence, &key_index, raw, sizeof(raw))
+    line = record->present ? record_find_line(&record->block, key, sub, occurrence, &key_index, raw, sizeof(raw))
                            : -1;
     if( line == -2 )
         return -1;
@@ -2086,7 +1949,7 @@ Editor_CfgRecordFieldCommands(
             written = snprintf(spec, sizeof(spec), "%s#%d@%d", key, key_index, line);
         if( written < 0 || (size_t)written >= sizeof(spec) )
             return -1;
-        Editor_CmdInit(&out[0], EDITOR_DOC_CFG, target->doc_key, EDITOR_CMD_CFG_FIELD);
+        Editor_CmdInit(&out[0], EDITOR_DOC_CFG, record->doc_key, EDITOR_CMD_CFG_FIELD);
         out[0].has_before = 1;
         out[0].has_after = want[0] != '\0';
         snprintf(out[0].u.cfg_field.key, sizeof(out[0].u.cfg_field.key), "%s", spec);
@@ -2097,12 +1960,12 @@ Editor_CfgRecordFieldCommands(
 
     if( !want[0] )
         return 0;
-    if( max < (target->present ? 1 : 2) )
+    if( max < (record->present ? 1 : 2) )
         return -1;
-    if( !target->present )
+    if( !record->present )
     {
-        /* "Override in <layer>": the record's block opens there first. */
-        Editor_CmdInit(&out[count], EDITOR_DOC_CFG, target->doc_key, EDITOR_CMD_CFG_BLOCK);
+        /* A record not made yet: its block opens first. */
+        Editor_CmdInit(&out[count], EDITOR_DOC_CFG, record->doc_key, EDITOR_CMD_CFG_BLOCK);
         out[count].has_after = 1;
         snprintf(out[count].u.cfg_block.name, sizeof(out[count].u.cfg_block.name), "%s", record->name);
         count++;
@@ -2113,10 +1976,106 @@ Editor_CfgRecordFieldCommands(
                         : snprintf(spec, sizeof(spec), "%s", key);
     if( written < 0 || (size_t)written >= sizeof(spec) )
         return -1;
-    Editor_CmdInit(&out[count], EDITOR_DOC_CFG, target->doc_key, EDITOR_CMD_CFG_FIELD);
+    Editor_CmdInit(&out[count], EDITOR_DOC_CFG, record->doc_key, EDITOR_CMD_CFG_FIELD);
     out[count].has_after = 1;
     snprintf(out[count].u.cfg_field.key, sizeof(out[count].u.cfg_field.key), "%s", spec);
     snprintf(out[count].u.cfg_field.after, sizeof(out[count].u.cfg_field.after), "%s", want);
     count++;
     return count;
+}
+
+/* The next client line of a block at *at (editor_cfg.h Editor_CfgClientDiff):
+ * its text in [*line, *line_end) and its key; 0 at the end. */
+static int
+cfg_client_next(
+    const struct Editor_CfgRegisterField* fields,
+    int field_count,
+    const char* text,
+    size_t length,
+    size_t* at,
+    size_t* line,
+    size_t* line_end,
+    char* key,
+    size_t key_size)
+{
+    while( *at < length )
+    {
+        size_t start = *at;
+        size_t end = start;
+        const char* eq;
+        int f;
+
+        while( end < length && text[end] != '\n' )
+            end++;
+        *at = end < length ? end + 1 : end;
+        while( end > start && (text[end - 1] == '\r' || text[end - 1] == ' ' || text[end - 1] == '\t') )
+            end--;
+        eq = end > start ? memchr(text + start, '=', end - start) : NULL;
+        if( !eq || text[start] == '[' || (text[start] == '/' && end > start + 1 && text[start + 1] == '/')
+            || (size_t)(eq - (text + start)) >= key_size )
+            continue;
+        snprintf(key, key_size, "%.*s", (int)(eq - (text + start)), text + start);
+        /* A server_param line is the server's alone: never a client key. */
+        if( strcmp(key, "server_param") == 0 )
+            continue;
+        if( strcmp(key, "param") == 0 )
+        {
+            const char* comma = memchr(eq + 1, ',', (size_t)(text + end - (eq + 1)));
+            if( comma && (size_t)(comma - (eq + 1)) < key_size )
+                snprintf(key, key_size, "%.*s", (int)(comma - (eq + 1)), eq + 1);
+        }
+        f = Editor_CfgRegisterFind(fields, field_count, key);
+        if( f >= 0 && !Editor_CfgRegisterClientSide(&fields[f]) )
+            continue;
+        *line = start;
+        *line_end = end;
+        return 1;
+    }
+    return 0;
+}
+
+int
+Editor_CfgClientDiff(
+    const struct Editor_CfgRegisterField* fields,
+    int field_count,
+    const char* before,
+    size_t before_length,
+    const char* after,
+    size_t after_length,
+    char* out_key,
+    size_t out_key_size)
+{
+    size_t at_a = 0;
+    size_t at_b = 0;
+
+    assert(fields || field_count == 0);
+    assert(before || before_length == 0);
+    assert(after || after_length == 0);
+    assert(out_key);
+    assert(out_key_size > 0);
+    out_key[0] = '\0';
+    for( ;; )
+    {
+        char key_a[EDITOR_CMD_NAME_MAX];
+        char key_b[EDITOR_CMD_NAME_MAX];
+        size_t a0;
+        size_t a1;
+        size_t b0;
+        size_t b1;
+        int const has_a = cfg_client_next(fields, field_count, before, before_length, &at_a, &a0, &a1, key_a, sizeof(key_a));
+        int const has_b = cfg_client_next(fields, field_count, after, after_length, &at_b, &b0, &b1, key_b, sizeof(key_b));
+
+        if( !has_a && !has_b )
+            return 0;
+        if( has_a != has_b )
+        {
+            snprintf(out_key, out_key_size, "%s", has_a ? key_a : key_b);
+            return 1;
+        }
+        if( a1 - a0 != b1 - b0 || memcmp(before + a0, after + b0, a1 - a0) != 0 )
+        {
+            snprintf(out_key, out_key_size, "%s", strcmp(key_a, key_b) == 0 ? key_a : key_b);
+            return 1;
+        }
+    }
 }

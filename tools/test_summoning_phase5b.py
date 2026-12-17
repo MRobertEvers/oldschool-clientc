@@ -7,8 +7,8 @@ the world carries only the records roster_boundary_530.json admits by name.
 Phase 5b admits one much smaller projection alongside it: the Dreadfowl
 familiar and pouch, their three models, two ready/walk sequences, one
 animation archive, and one framemap. This test proves that the world holds
-exactly that closure at its reserved ids (configs/torirs_extras: the records,
-the pins, the index packs; the assets under <kind>/torirs_extras/), and that
+exactly that closure at its reserved ids (the world's own records its lists
+name, its pins and index packs; the assets under <kind>/torirs_extras/), and that
 no review-only roster record reached the world unadmitted.
 
 Runtime interaction, lifecycle, and client-render assertions belong in
@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -108,17 +109,15 @@ TABLE_OF = {"npc": "npc", "obj": "obj", "seq": "seq"}
 PACK_OF = {"model": "7_models.pack", "frame_archive": "0_animations.pack",
            "framemap": "1_skeletons.pack"}
 
-# The world's files that name the cohort: its three records, the shared skill
-# guide (UI metadata that may point at an admitted pouch), and the name
-# tables and index packs that list its rows.
+# The world's config files that name the cohort: its three records, the shared
+# skill guide (UI metadata that may point at an admitted pouch), and the index
+# packs that list its rows. (Its id tables are pack/torirs_extras/<type>.pack,
+# checked by the pins above.)
 EXPECTED_NAMING_FILES = {
     "summoning_cohort_dreadfowl.npc",
     "summoning_cohort_dreadfowl.obj",
     "summoning_cohort_dreadfowl.seq",
     "summoning_guide.dbrow",
-    "npc.names",
-    "obj.names",
-    "seq.names",
     "0_animations.pack",
     "1_skeletons.pack",
     "7_models.pack",
@@ -190,6 +189,10 @@ def properties(lines: list[str], path: Path, record: str) -> dict[str, str]:
     values: dict[str, str] = {}
     for line in lines:
         key, value = line.split("=", 1)
+        if key in ("param", "server_param"):
+            # One line per param: the record's param is its name's, whichever
+            # way it is stated (`server_param`: the server's own, ORGANIZE.md part 4).
+            key = "param:" + value.split(",", 1)[0]
         if key in values:
             raise ValueError(f"{path}: duplicate {record} property {key!r}")
         values[key] = value
@@ -204,7 +207,7 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
     tree = world.content(args.tree)
-    configs = world.configs(tree)
+    revconfig = world.pack_dir(tree) / f"pack_revconfig_{world.WORLD}.ini"
 
     errors: list[str] = []
     checked = 0
@@ -215,7 +218,7 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    for path in (configs, args.boundary, args.manifest):
+    for path in (revconfig, args.boundary, args.manifest):
         expect(path.exists(), f"required input is missing: {path}")
     if errors:
         return finish(errors, checked)
@@ -274,7 +277,7 @@ def main() -> int:
         if kind in TABLE_OF:
             pins = world.pinned(tree, TABLE_OF[kind])
             expect(pins.get(name) == ident,
-                   f"{kind} {name} is not pinned at {ident} in {TABLE_OF[kind]}.names: {pins.get(name)}")
+                   f"{kind} {name} is not pinned at {ident} in {TABLE_OF[kind]}.pack: {pins.get(name)}")
         else:
             rows = world.pack_files(tree, PACK_OF[kind])
             expect(rows.get(ident) == f"{world.WORLD}/{name}",
@@ -284,7 +287,7 @@ def main() -> int:
     for kind, table in TABLE_OF.items():
         cohort = {name for name in world.pinned(tree, table) if name.startswith(f"{COHORT}_")}
         expected = {name for k, _s, _i, name in EXPECTED_CLOSURE if k == kind}
-        expect(cohort == expected, f"world {table}.names Dreadfowl rows changed: {sorted(cohort)}")
+        expect(cohort == expected, f"world {table}.pack Dreadfowl rows changed: {sorted(cohort)}")
     for kind, pack in PACK_OF.items():
         cohort = {ident for ident, name in world.pack_rows(tree, pack).items()
                   if name.startswith(f"{COHORT}_")}
@@ -294,14 +297,14 @@ def main() -> int:
         path = world.assets(tree, kind) / filename
         expect(path.is_file() and path.stat().st_size > 0, f"Dreadfowl asset is missing or empty: {path}")
 
-    naming = {path.name for path in configs.iterdir()
-              if path.is_file() and COHORT.encode() in path.read_bytes()}
+    naming = {path.name for path in world.own_records_and_tables(tree)
+              if COHORT.encode() in path.read_bytes()}
     expect(naming == EXPECTED_NAMING_FILES,
            f"Dreadfowl records escaped their exact config closure: {sorted(naming)}")
 
-    npc_path = configs / f"{COHORT}.npc"
-    obj_path = configs / f"{COHORT}.obj"
-    seq_path = configs / f"{COHORT}.seq"
+    npc_path = world.file(tree, f"{COHORT}.npc")
+    obj_path = world.file(tree, f"{COHORT}.obj")
+    seq_path = world.file(tree, f"{COHORT}.seq")
     try:
         npc_records = config_records(npc_path)
         obj_records = config_records(obj_path)
@@ -330,9 +333,12 @@ def main() -> int:
         pouch_ops = {key: value for key, value in pouch.items() if key.startswith("ifop")}
         expect(pouch.get("model") == "120002" and pouch_ops == {"ifop4": "Summon"},
                f"Dreadfowl pouch does not expose exactly its real fourth held-item Summon op: {pouch_ops}")
-        closure_text = "\n".join((*npc_records[f"{COHORT}_dreadfowl"],
+        # A param stated at null names nothing (the world's record states its
+        # server params whole: `server_param=attack_sound,null`, ORGANIZE.md).
+        closure_text = "\n".join(line for line in (*npc_records[f"{COHORT}_dreadfowl"],
                                   *obj_records[f"{COHORT}_dreadfowl_pouch"],
-                                  *(line for lines in seq_records.values() for line in lines))).lower()
+                                  *(line for lines in seq_records.values() for line in lines))
+                                  if not re.match(r"^(server_)?param=\w+,null\b", line)).lower()
         expect(not any(token in closure_text for token in ("special", "scroll", "pet", "sound", "synth")),
                "Dreadfowl config closure includes a deferred special/scroll/pet/audio path")
         for name, lines in seq_records.items():
@@ -346,10 +352,10 @@ def main() -> int:
                     continue
                 expect(frame_id >> 16 == 23000,
                        f"{name} frame {frame_id} does not use Dreadfowl animation archive 23000")
-    for empty in (f"{COHORT}.loc", f"{COHORT}.spotanim"):
-        path = configs / empty
-        expect(not path.exists() or path.stat().st_size == 0,
-               f"Dreadfowl import unexpectedly contains a {path.suffix[1:]} closure")
+    for kind in ("loc", "spotanim"):
+        for path in world.listed(tree, kind, f"{COHORT}."):
+            expect(path.stat().st_size == 0,
+                   f"Dreadfowl import unexpectedly contains a {kind} closure")
 
     # ---- the preserved experiment stays out, except what is admitted by name ----
     review_names = {name for table in ("npc", "obj", "seq", "loc", "spotanim")

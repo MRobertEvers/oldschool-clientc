@@ -1,5 +1,10 @@
 # Heroes' Quest from RSProx
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Rebuilt 2026-12-02 from two rev 243 sessions recorded the same afternoon:
 
 | index | what | ticks |
@@ -77,7 +82,7 @@ Cutscenes: none (the `cam_reset` / `minimap_toggle 0` lines are logins and boats
 
 ## Sections
 
-### Achietties (areas/heroes_guild/scripts/achietties.rs2)
+### Achietties (areas/area_heroes_guild/osrs243/achietties.rs2)
 
 | R (4731) | ours before | now |
 |---|---|---|
@@ -127,7 +132,7 @@ looking...", the raw-eel answer.
 | Ice Queen: human_unarmedpunch with unarmed_punch (2566), human_unarmed_def, human_death, ice_warrior_hit 530, female_death 505 [2225..2294] | attack sound null, defend human_unarmedblock | recorded (quest_hero.npc) |
 | drop two ticks after the death seq: ice_gloves despawn 200, private, "Untradeable drop: Ice gloves" [2294] | obj_add, no line | recorded |
 
-### Katrine (areas/varrock/scripts/katrine.rs2)
+### Katrine (areas/area_varrock/osrs243/katrine.rs2)
 
 | R | ours before | now |
 |---|---|---|

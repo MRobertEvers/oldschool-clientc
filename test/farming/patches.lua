@@ -1,5 +1,5 @@
 -- The patches past the four classic areas (tools/gen_farming_patch_slots.py ->
--- skill_farming/scripts/farming_patch_slots.rs2): each takes a crop, stores it
+-- skill_farming/osrs243/farming_patch_slots.rs2): each takes a crop, stores it
 -- in its own varps, draws it through its wrapper's transmit varbit, grows, and
 -- is harvested through the generic op1.
 local function count(t, name)

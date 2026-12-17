@@ -17,8 +17,9 @@
  * the quest being worked on.
  *
  * The text is RuneScript as THIS content tree writes it, line for line from
- * files that build (server/scripts/osrs243/quests/quest_cook, areas/ardougne_east/
- * scripts/brother_omad.rs2, interface_chat/scripts/chat.rs2): `~chatnpc_anim`
+ * files that build (osrs243's scripts/quests/quest_cook/osrs243/,
+ * scripts/areas/area_ardougne_east/osrs243/brother_omad.rs2,
+ * scripts/interface_chat/osrs243/chat.rs2): `~chatnpc_anim`
  * with a `^chat_` mood, `~p_choice2` returning the option's number, `!` for
  * "is not", `inv_freespace(inv)` before an `inv_add`. A snippet that names a
  * quest variable names it `<record>_quest` with stages `^<record>_started`;
@@ -54,7 +55,7 @@ enum Editor_SnippetFile
     EDITOR_SNIPPET_FILE_VARP,
     /** A `.constant` file. */
     EDITOR_SNIPPET_FILE_CONSTANT,
-    /** A `.npc` file: a server overlay of an npc (its patrol route). */
+    /** A `.npc` file: keys of an npc's record block (its patrol route). */
     EDITOR_SNIPPET_FILE_NPC,
 };
 
@@ -125,17 +126,20 @@ Editor_SnippetRender(
 
 /* ---- a new quest's files ------------------------------------------------------
  *
- * "New quest" (the Triggers panel) starts a quest as three files under
- * server/scripts/osrs243/quests/quest_<name>, modelled on quests/quest_cook:
+ * "New quest" (the Triggers panel) starts a quest as three files in
+ * scripts/quests/quest_<name>/<root>/ -- the place of the world being edited
+ * (Editor_HostServerRoot: torirs, or a labelled revision's osrs243), whose
+ * lists name them when they are saved; editor_worldfile.h's QUEST kind --
+ * modelled on quests/quest_cook:
  *
- *   configs/quest_<name>.varp      the quest's variable, under the name the
+ *   quest_<name>.varp              the quest's variable, under the name the
  *                                  panel listed ([varp_torirs_<name>_quest],
- *                                  a bare line of the lane's pack/varp.names
+ *                                  a bare line of the session's pack/<world>/varp.pack
  *                                  the build numbers), so the script builds
  *                                  before any RUN; or [<name>_quest] when it
  *                                  could not list it
- *   configs/quest_<name>.constant  ^<name>_not_started / _started / _complete
- *   scripts/quest_<name>.rs2       three cheats that set the stage
+ *   quest_<name>.constant          ^<name>_not_started / _started / _complete
+ *   quest_<name>.rs2               three cheats that set the stage
  *                                  (::<name>, ::<name>_start, ::<name>_done)
  *                                  and a Talk-to by stage, left as a comment
  *                                  until an npc's name is put in it
@@ -146,7 +150,7 @@ Editor_SnippetRender(
  * half: the name's rule, the paths and the text.
  */
 
-/** A quest's name, terminator included: quests/quest_<name>/configs/
+/** A quest's name, terminator included: scripts/quests/quest_<name>/<world>/
  *  quest_<name>.constant must be a TEXT document key (EDITOR_DOC_KEY_MAX). */
 #define EDITOR_QUEST_NAME_MAX 32
 
@@ -162,23 +166,23 @@ Editor_QuestNameFrom(
     char* out,
     size_t out_size);
 
-/** "quests/quest_<name>": the quest's folder under server/scripts; in the
- *  world `world` (non-NULL, Editor_AllocWorld: "torirs") the world's own
- *  server folder, "<world>/quests/quest_<name>". */
+/** "scripts/quests/quest_<name>/<root>": the quest's folder in the world
+ *  `root` (Editor_HostServerRoot: "torirs", "osrs243"; never NULL), from the
+ *  content root. Asserted to fit. */
 void
 Editor_QuestFolder(
     const char* name,
-    const char* world,
+    const char* root,
     char* out,
     size_t out_size);
 
-/** The quest's file of kind `file` (script, varp, constant), under
- *  server/scripts, in the world `world` as Editor_QuestFolder. Asserted to
- *  fit. */
+/** The quest's file of kind `file` (script, varp, constant) in the world
+ *  `root` as Editor_QuestFolder: "scripts/quests/quest_<name>/<root>/
+ *  quest_<name>.<ext>". Asserted to fit. */
 void
 Editor_QuestFilePath(
     const char* name,
-    const char* world,
+    const char* root,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size);

@@ -5,7 +5,7 @@
  * What the engine still owns of the worn tab and the equipment-stats screen.
  *
  * The screen itself is
- * `server/scripts/osrs243/interface_equipment/scripts/equipment.rs2`: the mount, the
+ * `scripts/interface_equipment/osrs243/equipment.rs2`: the mount, the
  * eighteen component names, the labels, the number formatting and the order the
  * rows are painted in. Its numbers come from `~equip_get_bonuses`, the same sum
  * the fight rolls against, so the screen cannot disagree with the fight.
@@ -23,7 +23,7 @@ struct ToriRSServer;
  *
  * Reads the `worn_slots` enum, because the mapping is not the component's
  * position: the tab draws eleven slots and the wear positions they stand for
- * skip 6, 8 and 11. See player/configs/worn.enum.
+ * skip 6, 8 and 11. See player/osrs243/worn.enum.
  */
 int
 ToriRSServer_EquipmentWornSlot(int component);

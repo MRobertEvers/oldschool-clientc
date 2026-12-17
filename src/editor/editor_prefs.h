@@ -28,6 +28,13 @@
  *                            ; the Spawns panel's view toggles that are on
  *     gallery_tile = M      ; the Gallery's tile size: S (32 px) | M (48) | L (64)
  *                            ; | XL (96) | XXL (128)
+ *
+ *     [external_editor]     ; the Triggers panel's External editor section
+ *     preset = vscode       ; editor_open_cmd.h Editor_OpenPresets' id; custom
+ *     command = code --goto {path}:{line}:{col}
+ *                            ; the template Open in editor runs ({path},
+ *                            ; {line}, {col}, {folder}); empty: the built-in
+ *                            ; default. TORIRS_EDITOR_OPEN_CMD overrides it.
  */
 
 #define EDITOR_PREFS_VERSION 1
@@ -36,6 +43,8 @@
 #define EDITOR_PREFS_DEFAULT_PATH "editor_prefs.ini"
 /** View > Chrome scale's Auto: the display's device pixel ratio (main.c). */
 #define EDITOR_PREFS_SCALE_AUTO 0
+/** Bytes of [external_editor] command, its terminator included. */
+#define EDITOR_PREFS_COMMAND_MAX 256
 
 struct Editor_Prefs
 {
@@ -54,6 +63,10 @@ struct Editor_Prefs
     /** The Gallery's picture size in px: 32, 48, 64, 96 or 128 (S, M, L, XL,
      *  XXL). */
     int gallery_tile;
+    /** [external_editor]: the preset's id ("" none chosen) and the command
+     *  template ("" the built-in default). */
+    char editor_preset[24];
+    char editor_command[EDITOR_PREFS_COMMAND_MAX];
 };
 /** The Gallery's tile sizes (Editor_Prefs.gallery_tile). */
 enum

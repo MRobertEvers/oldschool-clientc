@@ -1,6 +1,12 @@
 # Red-team review — Summoning port design
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read "the ported lane" below as that world. The text is kept as the design history of the port.
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`scripts/skill_summoning/torirs_extras/` and `<asset>/torirs_extras/`, named by `pack/torirs_extras/*.packsources`); read "the ported lane" below as that world. The text is kept as the design history of the port.
 
 Everything marked **[measured]** I ran against the two trees during this pass.
 
@@ -152,7 +158,7 @@ Against the user's own list:
 | **interfaces** | Three `.if` files named. **Missing: the familiar tab needs `side14`/`stone14`/`icon14` in `toplevel_osrs_stretch` — [measured] side0..13 is full — plus the same edit in `toplevel` (548) and `toplevel_pre_eoc` (164) or the tab disappears on a layout switch, plus row 14 in cache enums `enum_1137/1138/1139` which `script_912` walks.** Only design-flag-and-risk mentions "three toplevels", in Phase 5, deferred. |
 | **skill guide + icons** | design-skill-and-cs2 only, and it is the strongest section in the pack. **`script_9176.cs2b` is bytecode-only, so the Overview tab is unmodifiable** — flagged, not planned around. `enum_1505` (the 13px guide-title icon, **[measured]** `val=23,3230`) appears in *only* that one design; the other two would ship a guide with a blank title icon and never know. |
 | **locs** | Obelisk covered via runtime `loc_add`, which correctly sidesteps `maps/`. **Missing: the 14 "inert obelisk" partner locs** (28717/28718 …) that are the off-state transforms. Plus E6. |
-| **distinct ported folder** | **Three incompatible answers.** `models/torirs_extras/` + `server/scripts/torirs_extras/summoning/` (asset-pipeline) vs `ported_2009scape/summoning/` + `server/scripts/ported_2009scape_summoning/` (server-content) vs a **top-level `torirs_extras/summoning/` deliberately outside every walker** (flag-and-risk). These are not naming variants — the third one has completely different flag semantics from the other two. Unreconciled. |
+| **distinct ported folder** | **Three incompatible answers.** `models/torirs_extras/` + `scripts/skill_summoning/torirs_extras/` (asset-pipeline) vs `ported_2009scape/summoning/` + `server/scripts/ported_2009scape_summoning/` (server-content) vs a **top-level `skill_summoning/torirs_extras/` deliberately outside every walker** (flag-and-risk). These are not naming variants — the third one has completely different flag semantics from the other two. Unreconciled. |
 | **feature flag** | Three answers again, and they don't compose cleanly. Only the separate-cache layer gates *asset presence*; only the `^constant` gates *server behaviour*; only the `script_8950` varbit gates the *tab and totals*. No design writes the composed contract or says which is authoritative when they disagree. |
 
 Also absent across all three: **pets** (descoped in one, silently missing in two — `FamiliarManager.parse` NPEs on `petDetails`, and nobody designs the save shape so it can be added later); **charm drops** (1,222 rev-530 npc ids, deferred to "tier 3" with no id-translation design); a single agreed **`port/` ledger name and `--check` script** (three proposed names); a single agreed **topic-doc name**; and the **`[advancestat,summoning]` name-collision lint** (proposed by one design only — `ssc_compile.c:2286` resolves trigger subjects with `SSC_SYM_UNKNOWN`, so one ported record named bare `summoning` silently mis-binds).

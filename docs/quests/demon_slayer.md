@@ -184,17 +184,17 @@ combat, museum, and downstream owners are counted.
 
 | Surface | Current responsibility | Audit result |
 | --- | --- | --- |
-| `quest_demon/configs/quest_demon.constant` | Old 0–30 aliases, coordinates, and quest constants | Conflicts with native 0–3 state model |
-| `quest_demon/configs/quest_demon.varp` | Whole carrier and five authored chant vars | Erases native side fields and duplicates native chant storage |
-| `quest_demon/configs/quest_demon.npc` | Delrith definitions/drop contract | Useful null-drop setup; encounter lifecycle remains incomplete |
-| `quest_demon/scripts/demon_slayer.rs2` | Completion and drain interaction | Global drain-key object and no native transforms |
-| `quest_demon/scripts/delrith.rs2` | Chant generation, zone summon, damage, weakening, banishment | Static proof exists; shared world and continuity defects remain |
-| `quest_demon/scripts/demon_journal.rs2` | Dynamic journal | Correct adapter, obsolete state ladder and incomplete guidance |
-| `areas/varrock/scripts/aris.rs2` | Start and incantation dialogue | Older LostCity/RSC-shaped dialogue; unreachable NPC; no Wally scene |
-| `areas/varrock/scripts/sir_prysin.rs2` | Key explanation, exchange, recovery | Inventory-only checks and unsafe paid replacement |
-| `areas/varrock/scripts/captain_rovin.rs2` | Rovin key and shared DOV branch | Duplicate key grants and missing capacity/ownership contract |
-| `areas/draynor/scripts/traiborn.rs2` | Bones/key ritual plus RFD/TOTE branches | Unreachable NPC; old per-bone primary states; scene absent |
-| `npc/scripts/dark_wizard.rs2` and generated combat/drop scripts | Ordinary dark-wizard behavior | Not a player-owned final encounter |
+| `quest_demon/osrs243/quest_demon.constant` | Old 0–30 aliases, coordinates, and quest constants | Conflicts with native 0–3 state model |
+| `quest_demon/osrs243/quest_demon.varp` | Whole carrier and five authored chant vars | Erases native side fields and duplicates native chant storage |
+| `quest_demon/osrs243/quest_demon.npc` | Delrith definitions/drop contract | Useful null-drop setup; encounter lifecycle remains incomplete |
+| `quest_demon/osrs243/demon_slayer.rs2` | Completion and drain interaction | Global drain-key object and no native transforms |
+| `quest_demon/osrs243/delrith.rs2` | Chant generation, zone summon, damage, weakening, banishment | Static proof exists; shared world and continuity defects remain |
+| `quest_demon/osrs243/demon_journal.rs2` | Dynamic journal | Correct adapter, obsolete state ladder and incomplete guidance |
+| `areas/area_varrock/scripts/aris.rs2` | Start and incantation dialogue | Older LostCity/RSC-shaped dialogue; unreachable NPC; no Wally scene |
+| `areas/area_varrock/osrs243/sir_prysin.rs2` | Key explanation, exchange, recovery | Inventory-only checks and unsafe paid replacement |
+| `areas/area_varrock/osrs243/captain_rovin.rs2` | Rovin key and shared DOV branch | Duplicate key grants and missing capacity/ownership contract |
+| `areas/area_draynor/osrs243/traiborn.rs2` | Bones/key ritual plus RFD/TOTE branches | Unreachable NPC; old per-bone primary states; scene absent |
+| `npc/osrs243/dark_wizard.rs2` and generated combat/drop scripts | Ordinary dark-wizard behavior | Not a player-owned final encounter |
 | quest journal dispatcher / quest cheat | UI registration and debugging | Journal registration is modern; cheat writes obsolete completion value |
 | world spawn files | Native NPC discovery | Prysin/Rovin exist; Aris/Traiborn were dropped during ID/name migration |
 | Varrock Museum | Historian Minas claim | `%vm_silverlight` exists, but no dialogue owner implements it |
@@ -522,7 +522,7 @@ Selftest command (private scratch):
 
 ```sh
 make -C src sscompile PLATFORM_OBJ_BASE=/tmp/gp-demon-t1-obj
-/tmp/gp-demon-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/server/scripts \
+/tmp/gp-demon-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/scripts \
   --out /tmp/gp-demon-t1-obj/scripts \
   --content-root OSRS-Content/osrs-content
 make -C src torirsserver PLATFORM_OBJ_BASE=/tmp/gp-demon-t1-obj
@@ -560,19 +560,19 @@ playthrough evidence. Boss cheat name: `[debugproc,demon_skipboss]` /
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=demonbmp_*`). 11 BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_demon/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/01_talk_aris.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/03_prysin_keys.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/04_rovin_key.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/05_drain_pour.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/06_sewer_key.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/07_traiborn.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/08_silverlight.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/09_boss_delrith_precheat.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/10_boss_delrith_skip.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_demon/scenes/11_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/01_talk_aris.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/03_prysin_keys.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/04_rovin_key.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/05_drain_pour.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/06_sewer_key.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/07_traiborn.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/08_silverlight.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/09_boss_delrith_precheat.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/10_boss_delrith_skip.png`
+- `osrs-content/selftest/osrs243/quests/quest_demon/scenes/11_reward_scroll.png`
 
 Gate D: **verified-modern** (boss deferred; cheat `demon_skipboss`).

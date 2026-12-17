@@ -1,13 +1,13 @@
 # The Thistlewick Howl: the scripts
 
 The files of the quest in [QUEST_TUTORIAL.md](QUEST_TUTORIAL.md), as they stand in the `thistlewick` lane
-(`build/lanes/thistlewick/content/server/scripts/...`). The map, the copied records, the spawns, the stamps and
+(`build/lanes/thistlewick/content/scripts/...`). The map, the copied records, the spawns, the stamps and
 the camera path are made in the editor and saved by it; these are the files the editor started and that were
 finished in VS Code (the last is entirely the editor's).
 
 ## Stages and places
 
-`server/scripts/osrs243/quests/quest_thistlewick/configs/quest_thistlewick.constant`
+`scripts/quests/quest_thistlewick/osrs243/quest_thistlewick.constant`
 
 ```
 // Thistlewick: the values the quest's variable takes, named so a script reads
@@ -42,7 +42,7 @@ finished in VS Code (the last is entirely the editor's).
 
 ## The quest's variable (written by Triggers > New quest)
 
-`server/scripts/osrs243/quests/quest_thistlewick/configs/quest_thistlewick.varp`
+`scripts/quests/quest_thistlewick/osrs243/quest_thistlewick.varp`
 
 ```
 // Thistlewick: the quest's progress, one number for each player.
@@ -64,7 +64,7 @@ wholeread=deny
 
 ## Dialogue, triggers, cutscene, journal, rewards, cheats
 
-`server/scripts/osrs243/quests/quest_thistlewick/scripts/quest_thistlewick.rs2`
+`scripts/quests/quest_thistlewick/osrs243/quest_thistlewick.rs2`
 
 ```
 // The Thistlewick Howl: a custom quest in the village of Thistlewick, the four
@@ -339,10 +339,10 @@ if (stat($stat) > $level) {
 
 ## The den (written by File > New instance, then edited) and Greyfang
 
-`server/scripts/edited/thistle_den/scripts/thistle_den.rs2`
+`scripts/edited/thistle_den/<world>/thistle_den.rs2`
 
 ```
-// server/scripts/edited/thistle_den/scripts/thistle_den.rs2: written by the ToriRSEd instance helper
+// edited/thistle_den/scripts/thistle_den.rs2, in the world's scripts folder: written by the ToriRSEd instance helper
 // (File > New instance...) for the instance thistle_den. It is yours to edit from here.
 //
 // WHERE THINGS ARE
@@ -356,7 +356,7 @@ if (stat($stat) > $level) {
 //              it is map_instance_coord($handle, dx, dz, level): dx, dz count tiles
 //              from the template's south-west corner 0_0_100_0_0.
 //   Edits      to the template show on the next entry, after Save and RUN.
-//   Reference  general/scripts/misc/map_instance_procs.rs2, docs/map_instances.md.
+//   Reference  general/osrs243/misc/map_instance_procs.rs2, docs/map_instances.md.
 //
 // Edited for The Thistlewick Howl: the helper wrote ENTER as [oploc1,thistle_cellar_door];
 // the quest's own [oploc1,thistle_cellar_door] (quest_thistlewick.rs2) checks the stage and
@@ -526,7 +526,7 @@ if_closesub(toplevel_osrs_stretch:overlay_atmosphere);
 
 ## Odo's record overlay with his patrol (written by the NPC editor's Movement tab)
 
-`server/scripts/edited/thistle_shepherd/configs/thistle_shepherd.npc`
+`scripts/edited/thistle_shepherd/<world>/thistle_shepherd.npc`
 
 ```
 [thistle_shepherd]

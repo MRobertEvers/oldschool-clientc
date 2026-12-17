@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	7878	wild_cave_icegiant	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7879	wild_cave_icegiant2	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7880	wild_cave_icegiant3	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7881	wild_cave_imp	minigames/minigame_revcaves	revcaves.npc	high	revenant; placed revenant cave squares
+loc	46659	ghorrock_metal_gate_open	areas/area_ghorrock_prison	ghorrock_prison.loc	medium	name ghorrock; closed twin in doors
+npc	14814	wild_cave_imp_deadman	minigames/minigame_revcaves	revcaves.npc	medium	revenant deadman copy
+npc	10474	wild_cave_inactive_ghost	minigames/minigame_revcaves	revcaves.npc	medium	inactive revenant ghost
+npc	10475	wild_cave_inactive_ghost_small_roam	minigames/minigame_revcaves	revcaves.npc	medium	inactive revenant ghost
+npc	11237	wild_cave_inactive_ghost_small_roam2	minigames/minigame_revcaves	revcaves.npc	medium	inactive revenant ghost
+npc	11241	wild_cave_jelly_1	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	11242	wild_cave_jelly_2	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	11243	wild_cave_jelly_3	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	11244	wild_cave_jelly_4	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	11245	wild_cave_jelly_5	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7939	wild_cave_knight	minigames/minigame_revcaves	revcaves.npc	high	revenant; placed revenant cave squares
+npc	15184	wild_cave_knight_deadman	minigames/minigame_revcaves	revcaves.npc	medium	revenant deadman copy
+npc	7865	wild_cave_lesser_demon	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7866	wild_cave_lesser_demon2	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7867	wild_cave_lesser_demon3	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	11240	wild_cave_nechryael	minigames/minigame_wildyslayer	wildyslayer.npc	medium	stem wild_cave; wilderness slayer cave
+npc	7937	wild_cave_ork	minigames/minigame_revcaves	revcaves.npc	high	revenant; placed revenant cave squares
+npc	15182	wild_cave_ork_deadman	minigames/minigame_revcaves	revcaves.npc	medium	revenant deadman copy
+npc	7932	wild_cave_pyrefiend	minigames/minigame_revcaves	revcaves.npc	high	revenant; placed revenant cave squares
+npc	14865	wild_cave_pyrefiend_deadman	minigames/minigame_revcaves	revcaves.npc	medium	revenant deadman copy
+npc	11246	wild_cave_superior	minigames/minigame_revcaves	revcaves.npc	medium	revenant maledictus superior
+npc	7995	wild_chaos_uncerter	areas/area_wilderness	wilderness.npc	medium	stem wild_chaos; placed 46_59
+npc	6608	wilderness_ankou	areas/area_wilderness	wilderness.npc	high	stem wilderness; placed wilderness
+npc	6621	wilderness_gwd_boulder	areas/area_godwars	godwars.npc	high	stem gwd; placed godwars
+loc	39767	herb_irit_leaf_seed	skill_farming	farming.loc	high	farming herb patch loc states
+npc	6622	wilderness_gwd_boulder_moving	areas/area_godwars	godwars.npc	medium	stem gwd boulder
+npc	13502	wilderness_hill_giant	areas/area_wilderness	wilderness.npc	medium	stem wilderness; slayer variant
+npc	13503	wilderness_hill_giant2	areas/area_wilderness	wilderness.npc	medium	stem wilderness; slayer variant
+npc	13504	wilderness_hill_giant3	areas/area_wilderness	wilderness.npc	medium	stem wilderness; slayer variant
+npc	6603	wilderness_rogue	areas/area_wilderness	wilderness.npc	high	scripts areas/wilderness; placed wilderness
+npc	6600	wilderness_rune_golem	areas/area_wilderness	wilderness.npc	high	stem wilderness; placed wilderness
+npc	6596	wilderness_zombie	areas/area_wilderness	wilderness.npc	high	stem wilderness; placed wilderness
+npc	6597	wilderness_zombie2	areas/area_wilderness	wilderness.npc	high	stem wilderness; placed wilderness
+npc	6598	wilderness_zombie3	areas/area_wilderness	wilderness.npc	high	stem wilderness; placed wilderness
+npc	7750	wildwars_boss_armour	minigames/game_wildyevents	wildwars.npc	low	wildwars event boss; clancup model
+npc	7751	wildwars_boss_weapons	minigames/game_wildyevents	wildwars.npc	low	wildwars event boss
+npc	7734	wildwars_redeemer	minigames/game_wildyevents	wildwars.npc	low	wildwars event recruiter
+npc	7749	wildwars_timer	minigames/game_wildyevents	wildwars.npc	low	wildwars event timer
+npc	13495	wildy_agility_skeleton_1	skill_agility	agility.npc	high	wildy agility course; placed 46_61
+npc	13496	wildy_agility_skeleton_2	skill_agility	agility.npc	high	wildy agility course skeleton
+npc	13497	wildy_agility_skeleton_3	skill_agility	agility.npc	high	wildy agility course skeleton
+npc	13498	wildy_agility_skeleton_4	skill_agility	agility.npc	high	wildy agility course; placed 46_61
+npc	13499	wildy_agility_skeleton_5	skill_agility	agility.npc	high	wildy agility course skeleton
+npc	13500	wildy_agility_skeleton_1_longhunt	skill_agility	agility.npc	high	wildy agility course skeleton
+npc	13501	wildy_agility_skeleton_2_longhunt	skill_agility	agility.npc	high	wildy agility course; placed 46_61
+npc	10390	wildy_banker_protector	minigames/minigame_deadman	deadman.npc	medium	used_by deadman_banker_wildy
+npc	10379	wildy_hub_acolyte1	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; square 48_56
+npc	10380	wildy_hub_acolyte2	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; square 48_56
+obj	23194	blessed_dhide_shield_zamorak	trail	trail.obj	medium	clue reward; cluehelper and trail rows
+npc	10389	wildy_hub_banker	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; square 48_56
+npc	10377	wildy_hub_chief	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; Ferox
+npc	10378	wildy_hub_guard	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; square 48_56
+npc	10392	wildy_hub_pub_owner	areas/area_ferox_enclave	ferox_enclave.npc	medium	stem wildy_hub; placed 49_56
+npc	13489	wildy_zombie_pirate_1	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	13490	wildy_zombie_pirate_2	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	13491	wildy_zombie_pirate_3	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	13492	wildy_zombie_pirate_4	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	13493	wildy_zombie_pirate_5	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	13494	wildy_zombie_pirate_friendly	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	14177	wildy_zombie_pirate_friendly_1op	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	14178	wildy_zombie_pirate_friendly_2ops	areas/area_wilderness	wilderness.npc	medium	stem wildy; wilderness zombie pirate
+npc	5585	wileycat	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	5587	wileycat_black	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	5589	wileycat_bluegrey	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	5586	wileycat_brown	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	5588	wileycat_browngrey	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	5590	wileycat_hell	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	wily cat family
+npc	5584	wileycat_light	quests/quest_darknessofhallowvale	darknessofhallowvale.npc	medium	models myq3 cat
+npc	3503	wilough	areas/varrock	varrock.npc	medium	placed varrock; lostcity varrock.npc
+npc	8545	wint_master_smith_dinh	quests/quest_forsakentower	forsakentower.npc	high	variant of forsakentower wint_master_smith
+npc	8544	wint_master_smith_normal	quests/quest_forsakentower	forsakentower.npc	high	variant of forsakentower wint_master_smith
+npc	7381	wint_toad	minigames/minigame_wintertodt	wintertodt.npc	medium	stem wint; square 25_61 wintertodt
+loc	34463	kebos_farming_guild_door_left_closed	areas/area_kebos	kebos.loc	medium	placed area_kebos; open twin in doors
+npc	3246	wizard_frumscone	areas/area_yanille	yanille.npc	high	placed yanille; lostcity yanille magic guild
+npc	7746	wizard_mizgog_quest	areas/area_wizard_tower	wizard_tower.npc	medium	lostcity wizard tower; owner wizard_mizgog
+npc	106	wolf	npc	wolf.npc	high	generic wolf in many areas
+npc	115	wolfpack_leader	areas/area_white_wolf_mountain	white_wolf_mountain.npc	medium	big wolf twin of whiter variant
+npc	109	wolfpack_leader_whiter	areas/area_white_wolf_mountain	white_wolf_mountain.npc	high	name; placed white wolf mountain
+npc	2115	wom_bed_active	areas/draynor	draynor.npc	medium	stem wom; twin placed draynor
+npc	2114	wom_bed_inactive	areas/draynor	draynor.npc	high	stem wom; placed draynor
+npc	2690	wom_fakeplayer5	areas/draynor	draynor.npc	medium	stem wom draynor family
+npc	2120	wom_marketguard	areas/draynor	draynor.npc	medium	stem wom draynor family
+npc	2109	wom_multi	areas/draynor	draynor.npc	high	stem wom; placed draynor
+npc	2122	wom_watchman	areas/draynor	draynor.npc	medium	stem wom draynor family
+npc	8139	wrath_skeleton	skill_runecraft	runecraft.npc	medium	wrath altar skeletons; square 36_75
+npc	8140	wrath_skeleton_axe	skill_runecraft	runecraft.npc	medium	wrath altar skeletons
+npc	2890	wydin	areas/port_sarim	port_sarim.npc	high	placed port sarim; lostcity port_sarim.npc
+npc	8610	wyrm_dark	minigames/minigame_karuulm	karuulm.npc	medium	karuulm slayer dungeon wyrms
+npc	1427	wyvern_cave_guardian	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.npc	medium	stem wyvern cave; placed ice cave
+npc	7792	wyvern_long_tailed	areas/area_fossil_island	fossil_island.npc	medium	placed fossil island wyvern cave
+npc	7794	wyvern_spitting	areas/area_fossil_island	fossil_island.npc	medium	placed fossil island wyvern cave
+npc	7793	wyvern_taloned	areas/area_fossil_island	fossil_island.npc	medium	placed fossil island wyvern cave
+npc	2783	xbows_sales_dwarf_keldegrim	areas/area_keldagrim	keldagrim.npc	high	name keldegrim; placed keldagrim
+npc	2785	xbows_sales_dwarf_mine	areas/area_dwarven_mines	dwarven_mines.npc	medium	name mine; shop/dwarven_mine
+npc	2784	xbows_sales_dwarf_white_wolf_mt	areas/area_white_wolf_mountain	white_wolf_mountain.npc	high	name white_wolf_mt; shop there
+npc	10564	xmas20_firefly_green_no_catch	seasonal	seasonal.npc	medium	stem xmas20 holiday event
+npc	10561	xmas20_firefly_red_no_catch	seasonal	seasonal.npc	medium	stem xmas20 holiday event
+npc	10566	xmas20_goblin_green	seasonal	seasonal.npc	medium	stem xmas20 holiday event
+npc	10567	xmas20_goblin_red	seasonal	seasonal.npc	medium	stem xmas20 holiday event
+npc	12605	xmas22_goose	seasonal	seasonal.npc	medium	stem xmas22 holiday event
+npc	14171	xmas24_cat_final	seasonal	seasonal.npc	medium	stem xmas24 holiday pet
+npc	14163	xmas24_shepherd_final	seasonal	seasonal.npc	medium	stem xmas24 holiday pet
+npc	14169	xmas24_straydog_final	seasonal	seasonal.npc	medium	stem xmas24 holiday pet
+npc	14167	xmas24_yorkie_final	seasonal	seasonal.npc	medium	stem xmas24 holiday pet
+npc	5816	yak	areas/area_fremennik_isles	fremennik_isles.npc	medium	placed fremennik isles; isles quest scripts
+npc	14181	yama_imp	minigames/minigame_chasm_of_fire	yama.npc	high	stem yama; folder yama.npc
+npc	14204	yama_pet	minigames/minigame_chasm_of_fire	yama.npc	high	stem yama; folder yama.npc
+npc	14157	yama_throne_unoccupied	minigames/minigame_chasm_of_fire	yama.npc	high	stem yama; folder yama.npc
+npc	2880	zaff	areas/varrock	varrock.npc	high	placed varrock; lostcity varrock.npc
+npc	9051	zalcano_golem	bosses/boss_zalcano	zalcano.npc	high	stem zalcano boss
+npc	8739	zalcano_pet	bosses/boss_zalcano	zalcano.npc	high	stem zalcano boss
+npc	9050	zalcano_weak	bosses/boss_zalcano	zalcano.npc	high	stem zalcano boss
+npc	6634	zamorak_pet	areas/area_godwars	godwars.npc	medium	godwars boss pet
+npc	5841	zandar_horfyre	quests/quest_fairytale1	fairytale1.npc	medium	script quest_fairytale1
+npc	11108	zeah_defence_pure_timer	stay	-	medium	unnamed timer npc; no home
+npc	7005	zeah_dock_passenger_04	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; placed piscarilius
+npc	7010	zeah_dock_passenger_09	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; placed piscarilius
+npc	7012	zeah_dock_passenger_11	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; neighbour square
+npc	7013	zeah_dock_passenger_12	areas/area_piscarilius	piscarilius.npc	medium	stem zeah_dock; neighbour square
+npc	6996	zeah_mugger	npc	mugger.npc	medium	generic mugger across kourend areas
+npc	6993	zeah_pirate1	areas/area_piscarilius	piscarilius.npc	medium	placed piscarilius; zeah pirates
+npc	6994	zeah_pirate2	areas/area_piscarilius	piscarilius.npc	medium	placed piscarilius; zeah pirates
+npc	6995	zeah_pirate3	areas/area_piscarilius	piscarilius.npc	medium	placed piscarilius; zeah pirates
+npc	5936	zeah_sandcrab_inactive	npc	sand_crab.npc	medium	generic sand crab on many squares
+npc	7207	zeah_sandcrab_small_inactive	npc	sand_crab.npc	medium	generic sand crab on many squares
+npc	2875	zeke	areas/area_alkharid	alkharid.npc	high	placed alkharid; lostcity alkharid.npc
+npc	8681	zenesha	areas/area_ardougne_east	ardougne_east.npc	high	placed east ardougne; lostcity
+npc	7154	zep_assist_gno_replacement_vis	quests/quest_enlightenedjourney	enlightenedjourney.npc	high	stem zep; zeppelin quest
+npc	1154	zep_shark_1	quests/quest_enlightenedjourney	enlightenedjourney.npc	medium	stem zep; zeppelin quest
+npc	1155	zep_shark_2	quests/quest_enlightenedjourney	enlightenedjourney.npc	medium	stem zep; zeppelin quest
+npc	1156	zep_shark_3	quests/quest_enlightenedjourney	enlightenedjourney.npc	medium	stem zep; zeppelin quest
+npc	862	zogre_dying1	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre; placed feldip hills
+npc	863	zogre_dying2	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre; placed feldip hills
+npc	881	zogre_human_zavistic_rarve	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre; quest scripts
+npc	888	zogre_necromancers_assistant	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre quest cast
+npc	865	zogre_ogre_coffin_guard	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre; placed feldip hills
+npc	861	zogre_uglug_nar	quests/quest_zogreflesheaters	zogreflesheaters.npc	high	stem zogre; quest script
+npc	43	zombie2_b	npc	zombie.npc	medium	generic zombie family
+npc	44	zombie2_c	npc	zombie.npc	medium	generic zombie family
+npc	45	zombie2_rural1	npc	zombie.npc	medium	generic zombie family
+npc	46	zombie2_rural2	npc	zombie.npc	medium	generic zombie family
+npc	47	zombie2_rural3	npc	zombie.npc	medium	generic zombie family
+npc	48	zombie2_rural4	npc	zombie.npc	medium	generic zombie family
+npc	53	zombie_armed_city2	npc	zombie.npc	medium	generic zombie family
+npc	59	zombie_armed_rural1	npc	zombie.npc	medium	generic zombie family
+npc	60	zombie_armed_rural2	npc	zombie.npc	medium	generic zombie family
+npc	61	zombie_armed_rural3	npc	zombie.npc	medium	generic zombie family
+npc	62	zombie_armed_rural4	npc	zombie.npc	medium	generic zombie family
+npc	63	zombie_armed_rural5	npc	zombie.npc	medium	generic zombie family
+npc	33	zombie_unarmed_city2	npc	zombie.npc	medium	generic zombie family
+npc	35	zombie_unarmed_city4	npc	zombie.npc	medium	generic zombie family
+npc	36	zombie_unarmed_city5	npc	zombie.npc	medium	generic zombie family
+npc	3302	zoo_keeper	areas/area_ardougne_east	ardougne_east.npc	high	placed east ardougne; lostcity
+npc	8135	zorgoth_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	8167	zorgoth_fleet	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	8175	zorgoth_fleet_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	8176	zorgoth_fleet_cutscene_large	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	8136	zorgoth_vault	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	12139	zorgoth_vault_cutscene	quests/quest_dragonslayer2	dragonslayer2.npc	medium	zorgoth dragonkin family
+npc	8011	zuk_pet	minigames/minigame_inferno	inferno.npc	high	inferno boss pet TzRek-Zuk
+npc	16337	0_40_134_lavafish	skill_fishing	fishing.npc	high	fishing spot; lostcity skill_fishing
+npc	16335	0_40_34_memberfish	skill_fishing	fishing.npc	high	fishing spot; harpoon big net
+npc	16336	0_40_34_rarefish	skill_fishing	fishing.npc	high	fishing spot; lostcity skill_fishing
+npc	3394	100_agrith_dave	stay	-	medium	stem 100 unresolved; no placement
+npc	3393	100_lumbridge_guide	stay	-	medium	stem 100 unresolved; no placement
+npc	3389	100_pirate	stay	-	medium	stem 100 unresolved; no placement
+npc	11561	100_selim	stay	-	medium	stem 100 unresolved; no placement
+npc	1190	100guide_ahoy_velorina	stay	-	medium	100guide hidden-name family; unresolved
+npc	1185	100guide_deal_pete	stay	-	medium	100guide hidden-name family; unresolved
+npc	1189	100guide_feud_ali_m	stay	-	medium	100guide hidden-name family; unresolved
+npc	1183	100guide_gertrude	stay	-	medium	100guide hidden-name family; unresolved
+npc	1188	100guide_gronigen	stay	-	medium	100guide hidden-name family; unresolved
+npc	1187	100guide_hetty	stay	-	medium	100guide hidden-name family; unresolved
+npc	1184	100guide_kinglathas	stay	-	medium	100guide hidden-name family; unresolved
+npc	1191	100guide_reldo_normal	stay	-	medium	100guide hidden-name family; unresolved
+npc	1186	100guide_roving_bowyer	stay	-	medium	100guide hidden-name family; unresolved
+npc	1182	100guide_twocats_unferth_bald	stay	-	medium	100guide hidden-name family; unresolved
+npc	8487	1v1arena_makeover	stay	-	medium	no placement or refs
+npc	15634	25th_host	stay	-	medium	anniversary host; no placement
+npc	13426	afl_hunter_fox_normal_vis	quests/quest_atfirstlight	atfirstlight.npc	high	stem afl quest
+npc	12931	afl_injured_hunter	quests/quest_atfirstlight	atfirstlight.npc	high	stem afl quest
+npc	2989	ahoy_akharanu	quests/quest_ghostsahoy	ghostsahoy.npc	high	stem ahoy; owner script ghostsahoy
+npc	5859	ahoy_akharanu_multi	quests/quest_ghostsahoy	ghostsahoy.npc	high	script quest_ghostsahoy; placed phasmatys
+npc	2988	ahoy_disciple	quests/quest_ghostsahoy	ghostsahoy.npc	high	script quest_ghostsahoy; placed phasmatys
+npc	6514	ahoy_ghost_banker_deadman	minigames/minigame_deadman	deadman.npc	medium	used_by deadman_banker_ahoy_north
+npc	3002	ahoy_ghost_farmer	quests/quest_ghostsahoy	ghostsahoy.npc	medium	stem ahoy ghost family
+npc	2987	ahoy_ghost_protestor	quests/quest_ghostsahoy	ghostsahoy.npc	high	stem ahoy; protester multis
+npc	10976	akd_artur_hosidius_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10942	akd_assassin_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10993	akd_castle_protester_1	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10994	akd_castle_protester_2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10996	akd_castle_protester_4	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10997	akd_castle_protester_5	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10998	akd_castle_protester_6	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	10999	akd_castle_protester_7	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11000	akd_castle_protester_8	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11001	akd_castle_protester_9	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11002	akd_castle_protester_10	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11003	akd_castle_protester_11	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11004	akd_castle_protester_12	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11005	akd_castle_protester_13	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11006	akd_castle_protester_14	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11007	akd_castle_protester_15	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11008	akd_castle_protester_16	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11009	akd_castle_protester_17	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11010	akd_castle_protester_18	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+npc	11011	akd_castle_protester_19	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd; family_home kingdomdivided
+obj	20978	raids_vial_xericaid_2	skill_herblore	herblore.obj	medium	family raids_vial_xericaid in herblore
+npc	10926	akd_councillor_andrews_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11124	akd_councillor_andrews_jailed	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10927	akd_councillor_andrews_jailed_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10944	akd_councillor_orson_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10945	akd_councillor_orson_cutscene_anon	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10946	akd_councillor_orson_cutscene_floor	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11129	akd_councillor_orson_lookout	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11128	akd_councillor_orson_rose_basement	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10943	akd_councillor_orson_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11140	akd_elena_hosidius	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10983	akd_elena_hosidius_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10982	akd_elena_hosidius_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10931	akd_ginea_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10914	akd_guard_2_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10918	akd_guard_2_cutscene_alt	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10915	akd_guard_3_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10919	akd_guard_3_cutscene_alt	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10916	akd_guard_4_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10920	akd_guard_4_cutscene_alt	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10913	akd_guard_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10917	akd_guard_cutscene_alt	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10921	akd_guard_cutscene_size2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11028	akd_ice_block_big_noop	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11031	akd_ice_block_small_noop	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+loc	24293	fai_falador_party_neg_room_door_bars_big_mirror	areas/area_falador	falador.loc	medium	stem fai_falador; locked party room door
+npc	10937	akd_judge_of_yama_anon	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10966	akd_kandur_hosidius_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10970	akd_kandur_hosidius_cutscene_size2	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10967	akd_kandur_hosidius_king_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10968	akd_kandur_hosidius_king_cutscene_size3	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10969	akd_kandur_hosidius_king_cutscene_size3_alt	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11137	akd_king	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11023	akd_king_thoros_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10977	akd_king_vis	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11015	akd_kualti_battleaxe	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11016	akd_kualti_flail	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11017	akd_kualti_hasta	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11018	akd_kualti_longsword	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11013	akd_kualti_scimitar	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11014	akd_kualti_warhammer	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10923	akd_lydia_fullore_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	11032	akd_man_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10894	akd_martin_holt_cutscene	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast
+npc	10893	akd_martin_holt_cutscene_protest	quests/quest_kingdomdivided	kingdomdivided.npc	high	stem akd quest cast

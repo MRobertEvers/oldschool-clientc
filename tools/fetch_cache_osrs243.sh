@@ -24,9 +24,16 @@ TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 echo "fetching $URL"
 curl -fL --retry 5 --retry-delay 4 -o "$TMP/disk.zip" "$URL"
-python3 - <<PY
+# The paths go to python as arguments, in the form python can open: under Git
+# Bash a native Windows python cannot open /c/... or /tmp/..., and cygpath -m
+# spells them C:/... (MSYS converts argv as well, but not with
+# MSYS_NO_PATHCONV=1). Elsewhere there is no cygpath and the paths pass as they are.
+native_path() {
+	if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+python3 - "$(native_path "$TMP")" "$(native_path "$DEST")" <<'PY'
 import zipfile, pathlib, shutil, sys
-tmp = pathlib.Path("$TMP")
+tmp = pathlib.Path(sys.argv[1])
 out = tmp / "out"
 out.mkdir()
 with zipfile.ZipFile(tmp / "disk.zip") as z:
@@ -35,7 +42,7 @@ hits = list(out.rglob("main_file_cache.dat2"))
 if not hits:
     sys.exit("disk.zip has no main_file_cache.dat2")
 src = hits[0].parent
-dst = pathlib.Path("$DEST")
+dst = pathlib.Path(sys.argv[2])
 dst.mkdir(parents=True, exist_ok=True)
 for p in dst.glob("main_file_cache.*"):
     p.unlink()

@@ -147,6 +147,10 @@ struct ToriRS_Frame
      *  what makes the drain O(1) per command. */
     struct ToriRS_WorldTileMark const* world_tile_marks;
     int world_tile_mark_count;
+    /** @see ToriRS_FrameSetWorldOverlay. */
+    struct ToriRS_WorldOverlayVertex const* world_overlay;
+    int world_overlay_vertex_count;
+    int world_overlay_line_first;
     int world_tile_mark_cursor;
     /* The element ids of the next few painter commands, resolved once when
      * they are prefetched (a terrain command's id is a pool lookup) and
@@ -225,10 +229,10 @@ ToriRS_FrameSetScene(
 /*
  * A frame that draws an emit list into pixels of its own (a plugin panel's
  * custom frame, the chrome's widgets) beside the frame the renderer presents.
- * The scene's event queue -- world batches, model, animation and texture loads
- * -- belongs to the renderer that presents the scene, and a frame that takes
- * it hands those events to a renderer that throws them away: the presenting
- * renderer never sees the world's BATCH3D_BEGIN and the world stays pending
+ * The scene's event queue -- the static world's zones, model, animation and
+ * texture loads -- belongs to the renderer that presents the scene, and a
+ * frame that takes it hands those events to a renderer that throws them away:
+ * the presenting renderer never sees the world's zones and the world stays pending
  * (live sid d77d9ce7, 2026-12-04: a plugin panel's frame took Fortis's rebuild).
  * Call after ToriRS_FrameSetScene, before ToriRS_FrameBegin.
  */
@@ -282,6 +286,15 @@ ToriRS_FrameSetWorldTileMarks(
     struct ToriRS_Frame* frame,
     struct ToriRS_WorldTileMark const* marks,
     int count);
+
+/** The world overlay the world pass's END_3D carries (a triangle list,
+ *  ToriRS_RenderCommand_End3D); 0 for none. Not on a world-only iterator. */
+void
+ToriRS_FrameSetWorldOverlay(
+    struct ToriRS_Frame* frame,
+    struct ToriRS_WorldOverlayVertex const* vertices,
+    int vertex_count,
+    int line_first);
 
 /**
  * Drop every world-entity transform, keeping the root. Called once per frame

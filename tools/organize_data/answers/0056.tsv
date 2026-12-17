@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	7066	bowl_mushroom+onion	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7094	bowl_mushroom_burnt	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7082	bowl_mushroom_fried	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7080	bowl_mushroom_raw	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	4239	bowl_nettletea	quests/quest_ghostsahoy	ghostsahoy.obj	low	nettle tea; ghostsahoy scripts
+obj	4240	bowl_nettletea_milky	quests/quest_ghostsahoy	ghostsahoy.obj	low	nettle tea; ghostsahoy scripts
+obj	4237	bowl_nettlewater	quests/quest_ghostsahoy	ghostsahoy.obj	low	nettle tea; ghostsahoy scripts
+obj	21693	bowl_of_fish	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7092	bowl_onion_burnt	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7084	bowl_onion_fried	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	9996	bowl_spicymeat	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	9994	bowl_spicytomato	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7088	bowl_sweetcorn	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7086	bowl_tuna	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	7068	bowl_tuna+sweetcorn	skill_cooking	cooking.obj	medium	bowl_ cooking intermediates
+obj	31052	bowstring_spool	stay	-	high	no evidence
+obj	11912	box_of_choc_strawberries	stay	-	high	no evidence
+obj	11914	box_of_choc_strawberries_open	stay	-	high	no evidence
+loc	22714	dorgesh_cooking_range2	skill_cooking	cooking_sources.loc	high	range; family in cooking_sources
+obj	20576	br_3a_mage_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27183	br_3a_mage_hat	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20577	br_3a_mage_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27201	br_3a_ranger_coif	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27200	br_3a_ranger_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27199	br_3a_ranger_torso	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20525	br_adamant_arrow_pack	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20582	br_adamant_gloves	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20561	br_adamant_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20415	br_adamant_platebody	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20416	br_adamant_platelegs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20400	br_adamant_scimitar	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20598	br_ahrim_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20599	br_ahrim_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20404	br_air_staff	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20584	br_amulet_of_accuracy	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20586	br_amulet_of_glory	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20585	br_amulet_of_power	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27194	br_ancestral_bottom	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	25518	br_ancestral_hat	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27193	br_ancestral_top	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34623	br_anglerfish	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27172	br_anguish_necklace	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23609	br_anma_50_reward	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33202	br_aranea_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+npc	10849	verzik_phase1_to2_transition_hard	minigames/minigame_tob	tob_verzik.npc	high	verzik; tob script
+obj	20572	br_archer_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	29852	br_atlatl_dart	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33172	br_avernic_treads	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34611	br_bandos_chestplate	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23646	br_bandos_skirt	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34613	br_barbassault_penance_fighter_torso	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	25515	br_barrows_dharok_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23639	br_barrows_dharok_head	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23633	br_barrows_dharok_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23638	br_barrows_guthan_head	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23632	br_barrows_karil_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34609	br_barrows_karil_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23637	br_barrows_torag_head	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23634	br_barrows_torag_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27190	br_barrows_verac_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23636	br_barrows_verac_head	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23635	br_barrows_verac_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20392	br_bass	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27169	br_berserker_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23595	br_berzerker_ring	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20423	br_blackdhide_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20424	br_blackdhide_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20608	br_bloodier_key	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20526	br_bloody_key	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20417	br_bluedhide_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+loc	56514	vmq4_janus_house_puzzle_door_open	quests/quest_sinsofthefather	sinsofthefather.loc	low	vmq4 is the Sins of the Father quest
+obj	20418	br_bluedhide_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33200	br_bone_claws	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24207	br_cape_1	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24209	br_cape_10	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24211	br_cape_50	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24213	br_cape_100	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24215	br_cape_500	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24520	br_cape_1000	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20523	br_catalytic_rune_pack	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20578	br_climbing_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33166	br_crystal_chestplate	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33170	br_crystal_helmet	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33168	br_crystal_platelegs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24189	br_deadman_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24191	br_deadman_cape	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24190	br_deadman_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20428	br_dragon_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27192	br_dragon_bolts_enchanted_opal	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34621	br_dragon_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20427	br_dragon_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23648	br_dragon_javelin	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20429	br_dragon_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23649	br_dstone_bolts_e	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27175	br_elderchaos_bottom	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27176	br_elderchaos_hood	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+loc	49129	dt2_ghorrock_diamond_gate_open	quests/quest_deserttreasureii	deserttreasureii.loc	medium	dt2 stem
+obj	27174	br_elderchaos_top	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20524	br_elemental_rune_pack	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23640	br_enchanted_onyx_amulet	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23644	br_eternal_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20573	br_farseer_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27177	br_fremennik_kilt	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23591	br_fris_kingly_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20411	br_greendhide_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20412	br_greendhide_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27180	br_guthix_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27163	br_guthix_halo	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23593	br_hundred_gauntlets_level_10	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23622	br_infernal_cape	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20574	br_infinity_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27170	br_infinity_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20575	br_infinity_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27196	br_inquisitors_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27195	br_inquisitors_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27198	br_inquisitors_mace	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27197	br_inquisitors_skirt	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27870	br_lightbearer	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23603	br_ma2_guthix_cape	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23607	br_ma2_saradomin_cape	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23605	br_ma2_zamorak_cape	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23652	br_magesbook	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33180	br_magus_ring	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33190	br_masori_body_fortified	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33192	br_masori_chaps_fortified	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20581	br_mithril_gloves	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20409	br_mithril_platebody	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20410	br_mithril_platelegs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20398	br_mithril_scimitar	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	24534	br_mithril_seed	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20547	br_monkfish	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20413	br_moonclan_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20414	br_moonclan_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20425	br_mystic_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27158	br_mystic_body_dark	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27160	br_mystic_body_light	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20579	br_mystic_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20562	br_mystic_hat	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20426	br_mystic_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27159	br_mystic_legs_dark	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27161	br_mystic_legs_light	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23624	br_nzone_seer_ring	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33462	br_oathplate_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23654	br_occult_necklace	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33174	br_osmumtens_fang	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20564	br_proselyte_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20563	br_proselyte_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20565	br_proselyte_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27179	br_ranger_tunic	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20566	br_reddhide_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20567	br_reddhide_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20587	br_rope	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20607	br_rune_arrow_pack	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20583	br_rune_gloves	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20421	br_rune_platebody	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20422	br_rune_platelegs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23650	br_rune_replacement	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27182	br_saradomin_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27165	br_saradomin_halo	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27168	br_secret_ghost_bottom	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27166	br_secret_ghost_hat	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27167	br_secret_ghost_top	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20390	br_shark	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20580	br_snakeskin_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27178	br_spiked_manacles	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20569	br_splitbark_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20568	br_splitbark_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20570	br_splitbark_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20391	br_swordfish	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20430	br_tablet_ancients	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	23533	br_tbwt_cooked_karambwan	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20527	br_token	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20528	br_token_2	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20529	br_token_3	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20530	br_token_4	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20531	br_token_5	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27358	br_tome_of_fire	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27171	br_tormented_bracelet	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27173	br_torture_amulet	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	35057	br_torva_chest	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	34617	br_torva_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33194	br_torva_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33182	br_ultor_ring	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33699	br_vial_empty	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33198	br_virtus_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	33196	br_virtus_top	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20571	br_warrior_helm	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20399	br_willow_bow	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27162	br_wizard_boots	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20419	br_xeric_body	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	20420	br_xeric_legs	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27181	br_zamorak_chaps	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27164	br_zamorak_halo	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	27191	br_zamorakbook	areas/area_last_man_standing	last_man_standing.obj	medium	br_ stem; LMS ruling hint
+obj	21183	bracelet_of_slaughter	stay	-	high	no evidence
+obj	10889	brain_blessed_lamp	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10888	brain_broken_anchor	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10885	brain_deck_gun_powder_barrel	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10886	brain_fog_book	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10884	brain_fuse	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10895	brain_inv_bell_jar	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10893	brain_inv_cranial_clamp	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10899	brain_inv_crate_part	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10900	brain_inv_crate_part_countview_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10901	brain_inv_crate_part_countview_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10902	brain_inv_crate_part_countview_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10903	brain_inv_crate_part_countview_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10898	brain_inv_gun_powder_barrel	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10890	brain_inv_saradomin_book	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10897	brain_inv_shipping_order	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10896	brain_inv_silver_whistle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10904	brain_inv_skull_staple	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10905	brain_inv_skull_staple_countview_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10906	brain_inv_skull_staple_countview_3	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10907	brain_inv_skull_staple_countview_4	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10908	brain_inv_skull_staple_countview_5	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10894	brain_inv_tongs	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10891	brain_inv_wooden_cat	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	10950	brain_plunder	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.obj	high	brain_ stem; quest scripts
+obj	1009	brass_necklace	stay	-	high	no evidence
+obj	24204	brassica_halo	stay	-	high	no evidence
+npc	1004	ratcatcher_guard_right_front	quests/quest_ratcatchers	ratcatchers.npc	medium	ratcatcher stem; quest script
+obj	24155	brassica_halo_broken	stay	-	high	no evidence
+obj	24206	brassica_halo_trouver	stay	-	high	no evidence
+obj	27283	breach_of_the_scarab	minigames/minigame_toa	toa.obj	high	single script folder toa
+obj	29217	bream_fish_cooked	stay	-	high	no evidence
+obj	29216	bream_fish_raw	stay	-	high	no evidence
+obj	8945	brew_angry_blue_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8948	brew_angry_red_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8976	brew_bitternut	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8936	brew_blue_flower	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8943	brew_blue_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8949	brew_blue_pirate_hat	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8941	brew_blue_rum	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8974	brew_bowl_blue	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8972	brew_bowl_red	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8979	brew_bridge_section	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8986	brew_bucket_dummy	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8944	brew_careful_blue_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8947	brew_careful_red_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8966	brew_flag_1	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8967	brew_flag_2	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8968	brew_flag_3	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8969	brew_flag_4	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8970	brew_flag_5	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8971	brew_flag_6	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8987	brew_flaming_torch	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8988	brew_hyper_yeast	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+loc	16106	ahoy_town_walldoor_left_open	stay	-	high	no evidence
+obj	8932	brew_lumber_patch	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8942	brew_monkey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8995	brew_navy_slacks_black	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8991	brew_navy_slacks_blue	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8994	brew_navy_slacks_brown	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8992	brew_navy_slacks_green	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)
+obj	8997	brew_navy_slacks_grey	minigames/minigame_troublebrewing	troublebrewing.obj	medium	Trouble Brewing items (flags, tricorns)

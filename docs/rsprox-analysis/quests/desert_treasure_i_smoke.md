@@ -1,7 +1,7 @@
 # Desert Treasure I: the Smoke Dungeon (section "smoke")
 
 Sources: RSProx 4623 [1250..2135] (rev 242, normal world, the whole dungeon run), 4627 [900..1800]
-(the second visit, after the kill). Content: `quests/quest_deserttreasure/scripts/dt_smoke.rs2`,
+(the second visit, after the kill). Content: `quests/quest_deserttreasure/osrs243/dt_smoke.rs2`,
 constants in `configs/deserttreasure.constant`, one line in `player/logout.rs2`. The fight is `dt_fareed.rs2`
 (not touched). Nothing was run: no server, client or quest gate (shared tree); only the private compile.
 
@@ -33,13 +33,13 @@ constants in `configs/deserttreasure.constant`, one line in `player/logout.rs2`.
 | fight clicks (opnpc2 x27 Fareed, darts, wind/water blast, prayers, staff swaps, food) | | | recorder's own kit / the fight agent |
 
 Generic rows inside the windows (one verdict each): Shantay Pass doorway `shantay_pass_henge_doorway` op1 (4623 [1115], 4627 [978]) bound
-(`areas/area_alkharid/scripts/shantay_pass.rs2`); `shantay` op4 shop and the pass purchase "You purchase a Shantay Pass." bound (`shantay.rs2`);
+(`areas/area_alkharid/osrs243/shantay_pass.rs2`); `shantay` op4 shop and the pass purchase "You purchase a Shantay Pass." bound (`shantay.rs2`);
 `shantay_guard` op2 Attack (4623 [133]) is the recorder's attack, no content; `thbankchest` op1 (4623 [135], 4627 [899]) bound
 (`shantay_chest.rs2`); `banker1_east` op3 and the bank screens bound (`bank.rs2`); `bankdoor_l` op1 (4623 [92]) not individually traced (door category);
 `ge_clerk_1` op3 bound (`ge_offers.rs2`); glory / ring of dueling teleports (4623 [87], 4627 [1249]) bound, not traced;
 Varrock Teleport (4623 [180]) generic; **magic carpet** `magic_carpet_seller1` op3 (4623 [1135], 4627 [985], [1378]): **defect, Open**: recorded
 menu "Carpet rides cost 100 coins." with Uzer / Bedabin camp / Pollnivneach / Cancel; ours opens the talk-style two-option dialogue
-(`areas/area_desert/scripts/magic_carpet.rs2`), and that string is in no script; the 20-odd-tile jumps of the ride (3-tile steps, 4623 [1148]..[1198]) are the carpet's own scene.
+(`areas/area_desert/osrs243/magic_carpet.rs2`), and that string is in no script; the 20-odd-tile jumps of the ride (3-tile steps, 4623 [1148]..[1198]) are the carpet's own scene.
 
 ## 2. Teleports
 

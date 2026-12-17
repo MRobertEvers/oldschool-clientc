@@ -1,5 +1,11 @@
 # ToriRSEd implementation brief (branch v3-maped)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 The design is `docs/MAPED_DESIGN.html` in this worktree (open it as text; the
 section ids are `#verdict`, `#arch`, `#documents`, `#world`, `#windows`,
 `#protocol`, `#chrome`, `#catalog`, `#terrain`, `#placement`, `#locbuilder`,
@@ -58,8 +64,8 @@ Shared files are closed in every parallel phase unless a row below names you:
 | `src/torirsmaped/*` | protocol v2 (section 3): `HELLO` v2 with capabilities, `DOC_OPEN`/`DOC_CLOSE`/`FACT_DOC_TEXT`, kind-tagged `CMD`, `SAVE(kind,key)`, `FACT_SAVED` carrying (kind,key) rows, `DOC_CREATE(kind, key, storage, template)` for a NEW square (design §9b: storage is the content tree's `maps/` or a world's `maps/<world>/`; template empty / copy-of / flat fill; the server creates the document in the authority plus its `.filepack` line and broadcasts the filling commands; refused when the key exists in that storage), v1 `SQUARE_OPEN` kept as an alias. Reserve the frame and state-key ranges in section 3 as comments so later owners do not collide. |
 | `src/editor/editor_cmd.{c,h}` | `struct Editor_Cmd` gains `doc_kind`, `doc_key[128]`, and the kinds `SPAWN`, `SPAWN_SUPPRESS`, `CFG_FIELD`, `CFG_BLOCK`, `IF_FIELD`, `IF_COMPONENT`, `TEXT_SPLICE` with their before/after unions (section 3 fixes the layouts). Apply dispatches on `doc_kind`; TILE/LOC/SPAWN/SPAWN_SUPPRESS/TEXT_SPLICE apply here; CFG and IF kinds call `Editor_CfgApply` / `Editor_IfApply`, which you declare in `editor_doc.h` and implement as **plain text splices on the document text** for now (phase 2 and 3 owners replace the bodies with real codecs; the signatures are yours and fixed). |
 | `src/editor/editor_doc.{c,h}` | the document set becomes kind-keyed: squares (as today), spawn documents, text documents (`kind, key, text, length, dirty`). `Editor_DocOpen(kind,key)`, `Editor_DocFind`, `Editor_DocHasUnsaved`. Keep `Editor_Doc` heap-only. |
-| `src/editor/editor_spawn.{c,h}`, `src/editor/test/editor_spawn_test.c` | the `.spawn` codec: `==== NPC ====`/`==== OBJ ====` sections, rows `name x z level [count]`, comment lines preserved verbatim, and the new suppression row `-name x z level`. Round-trip test over every generated file under `OSRS-Content/osrs-content/server/scripts/osrs243/areas/world/configs/` (972 files) must be byte-exact. |
-| `src/editor/editor_host.{h}`, `editor_host_local.c`, `editor_host_remote.c`, `src/editor/editor.{c,h}` | generic blob load/save for documents by (kind,key) → path under the content root; the server resolves paths (`maps/m<x>_<z>.jm2`, `server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`, `configs/osrs243/all.<type>`, `interfaces/<name>.if`, `scripts/<name>.cs2`, any `server/scripts/**` path for TEXT). The client never names a path outside the content root. |
+| `src/editor/editor_spawn.{c,h}`, `src/editor/test/editor_spawn_test.c` | the `.spawn` codec: `==== NPC ====`/`==== OBJ ====` sections, rows `name x z level [count]`, comment lines preserved verbatim, and the new suppression row `-name x z level`. Round-trip test over every generated file under `OSRS-Content/osrs-content/scripts/areas/world/osrs243/` (972 files) must be byte-exact. |
+| `src/editor/editor_host.{h}`, `editor_host_local.c`, `editor_host_remote.c`, `src/editor/editor.{c,h}` | generic blob load/save for documents by (kind,key) → path under the content root; the server resolves paths (`maps/m<x>_<z>.jm2`, `scripts/areas/edited/osrs243/m<x>_<z>.spawn`, `configs/osrs243/all.<type>`, `interfaces/<name>.if`, `scripts/<name>.cs2`, any `server/scripts/**` path for TEXT). The client never names a path outside the content root. |
 | `src/torirsserver/torirs_server_content.c` | `.spawn` loader: a row whose first character is `-` records a suppression keyed on (name, x, z, level); after every file is merged, suppressed spawns are removed. One pass, no behaviour change for files without `-` rows. Add a selftest-free unit check in `src/torirsserver/test/` if one exists for the loader; otherwise a test target in your `.mk` that loads a temp spawn tree through the loader's public entry. |
 | `src/app/app_map_editor.c` | only what the renamed/extended editor API forces |
 
@@ -223,9 +229,9 @@ On the game port, first byte `0xED` selects the control link (`'G'` is HTTP, `15
 
 | req | payload | answer |
 |---|---|---|
-| `CTL_HELLO 1` | `u32 version=1, string ticket` (empty when no gate) | `CTL_FACT_HELLO 129`: `u32 version, u32 ok, string server_name, u32 players` |
+| `CTL_HELLO 1` | `u32 version` (2; a server takes 1 and 2 and answers with the version asked), `string ticket` (empty when no gate) | `CTL_FACT_HELLO 129`: `u32 version, u32 ok, string server_name, u32 players` |
 | `CTL_STATUS 2` | — | `CTL_FACT_STATUS 130`: `u32 players, u32 tick, string script_pack_stamp, string servpack_stamp, u32 stale_count, stale rows (string path)` |
-| `CTL_RELOAD 3` | `string script_manifest_path, u32 n, n × (u32 index, u32 archive), u32 m, m × (i32 map_x, i32 map_z), u32 k, k × string spawn_file` | zero or more `CTL_FACT_LINE 131` (string), then `CTL_FACT_RELOAD_DONE 132`: `u32 status, u32 scripts_swapped, u32 groups_replaced, u32 squares_reloaded, u32 spawns_changed, u32 restart_needed_count, rows (string reason)` |
+| `CTL_RELOAD 3` | `string script_manifest_path, u32 n, n × (u32 index, u32 archive), u32 m, m × (i32 map_x, i32 map_z), u32 k, k × string spawn_file`; version 2 adds `string server_cache_dir, string client_cache_dir`: the pair to switch to (a world's editor builds each pair into `<live>/devstore/gen/<generation>/`, published by the session's build service), both empty for the running pair's folders | zero or more `CTL_FACT_LINE 131` (string), then `CTL_FACT_RELOAD_DONE 132`: `u32 status, u32 scripts_swapped, u32 groups_replaced, u32 squares_reloaded, u32 spawns_changed, u32 restart_needed_count, rows (string reason)` |
 | `CTL_CHEAT 4` | `string player, string line` | `CTL_FACT_LINE` rows, then `CTL_FACT_STATUS` |
 | `CTL_SUBSCRIBE 5` | `string player, u32 n, n × u32 varp_id` (n=0 unsubscribes) | `CTL_FACT_VARS 133` whenever a value changes: `string player, u32 n, n × (u32 varp_id, i32 value)` |
 | `CTL_BYE 6` | — | — |

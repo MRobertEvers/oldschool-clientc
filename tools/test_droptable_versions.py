@@ -15,12 +15,17 @@ check could see (docs/NPC_WIKI_DROPTABLES_PLAN.md section 9):
      source for, demons left bones instead of ashes, and every variant family
      left its own remains *and* plain bones.
 
+The wiki_*.rs2 tables were first written by tools/wiki_droptable.py and are
+kept by hand: this reads them as they are and never compares them with the
+tool's output. The tool's own grouping (partition_by_table) is still tested,
+for the tables it writes for new npcs.
+
 Run: python3 tools/test_droptable_versions.py
 """
 
 from __future__ import annotations
 
-import glob
+import fnmatch
 import os
 import re
 import sys
@@ -28,12 +33,35 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import wiki_droptable as wd  # noqa: E402
 import config_text  # noqa: E402
+import world_lists  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
-TABLES = os.path.join(CONTENT, "server", "scripts", "osrs243", "drop_tables", "scripts")
-NPC_CONFIG = os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs",
-                          "combat_stats.generated.npc")
+
+
+def drop_tables(pattern="wiki_*.rs2"):
+    """drop_tables' scripts of the osrs243 lists whose name matches `pattern`."""
+    out = []
+    for rel in world_lists.files(CONTENT, "osrs243", (".rs2",)):
+        name = rel.rsplit("/", 1)[-1]
+        if fnmatch.fnmatchcase(name, pattern) and world_lists.matches(rel, "drop_tables/" + name):
+            out.append(os.path.join(CONTENT, rel))
+    return sorted(out)
+
+# The roster: every npc record of osrs243, read whole through its npc list
+# (pack/osrs243/npc.packsources -> the record files, docs/ORGANIZE.md). Each
+# states its own death_drop; the per-npc stats ledgers the wiki derivation
+# once wrote were deleted on 2026-12-17 and are not read.
+
+
+def roster_text() -> str:
+    """Every osrs243 npc record block."""
+    text = config_text.revision_text(CONTENT, "osrs243", "npc")
+    parts = re.split(r"^(?=\[)", text, flags=re.M)
+    kept = [p for p in parts if re.match(r"^\[([A-Za-z0-9_]+)\]$", p.split("\n", 1)[0])]
+    check(len(kept) > 1000, "osrs243's npc list names the roster's records (%d)" % len(kept))
+    # A home line may carry a trailing comment (`... // no wiki page names npc 3298`).
+    return re.sub(r"[ \t]+//.*$", "", "".join(kept), flags=re.M)
 
 failures: list[str] = []
 
@@ -71,9 +99,9 @@ def test_partition_splits_differing_tables() -> None:
 def test_every_binding_resolves_to_a_label() -> None:
     """A binding pointing at a label the file does not define is a compile
     error; a binding pointing at the *wrong* label is silent. Both are caught
-    by reading them back out of the generated files."""
-    files = sorted(glob.glob(os.path.join(TABLES, "wiki_*.rs2")))
-    check(len(files) > 0, "no generated wiki_*.rs2 tables found")
+    by reading them back out of the tables."""
+    files = drop_tables()
+    check(len(files) > 0, "no wiki_*.rs2 tables found")
     multi = 0
     for path in files:
         text = open(path, encoding="latin-1").read()
@@ -105,10 +133,11 @@ def test_known_version_splits() -> None:
         ("wiki_dungeon_rat.rs2", "dungeon_rat2", "rats_tail", "raw_rat_meat"),
     ]
     for filename, gameval, mine, theirs in cases:
-        path = os.path.join(TABLES, filename)
-        if not os.path.exists(path):
+        found = drop_tables(filename)
+        if not found:
             failures.append("%s missing" % filename)
             continue
+        path = found[0]
         text = open(path, encoding="latin-1").read()
         m = re.search(r"^\[ai_queue3,_?%s\]\s*\n@([A-Za-z0-9_]+);" % re.escape(gameval),
                       text, re.M)
@@ -131,7 +160,7 @@ def test_known_version_splits() -> None:
 def test_death_drop_is_always_stated() -> None:
     """Every roster block states the param. An unstated one silently inherits
     `[default] param=death_drop,bones`, which is the whole bug family."""
-    text = config_text.read_text(NPC_CONFIG, encoding="latin-1")
+    text = roster_text()
     blocks = re.split(r"^\[([A-Za-z0-9_]+)\]$", text, flags=re.M)[1:]
     missing = []
     values: dict[str, int] = {}
@@ -158,7 +187,7 @@ def test_no_table_repeats_the_death_drop() -> None:
     the double-drop half: 128 npcs left their variant *and* plain bones."""
     dd: dict[str, str] = {}
     current = None
-    for line in config_text.read_lines(NPC_CONFIG, encoding="latin-1"):
+    for line in roster_text().splitlines():
         s = line.strip()
         m = re.match(r"^\[([A-Za-z0-9_]+)\]$", s)
         if m:
@@ -168,7 +197,7 @@ def test_no_table_repeats_the_death_drop() -> None:
         if m and current:
             dd[current] = m.group(1)
 
-    for path in sorted(glob.glob(os.path.join(TABLES, "wiki_*.rs2"))):
+    for path in drop_tables():
         text = open(path, encoding="latin-1").read()
         for chunk in re.split(r"^\[label,", text, flags=re.M)[1:]:
             label = chunk.split("]", 1)[0]

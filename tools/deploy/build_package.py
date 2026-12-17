@@ -48,8 +48,8 @@ host the package (or one of the same OS). On Windows every make call goes
 through make.ps1, which puts the repository's MinGW and emsdk toolchains on
 PATH; elsewhere it is plain `make -C src`.
 
-What is deliberately NOT in the package: the 11 GB `server/scripts/osrs243/selftest`
-tree, the other worlds' compiled script packs (`build_<world>`), and the map
+What is deliberately NOT in the package: the 11 GB selftest evidence and every
+script file no world's list names, the other worlds' compiled script packs, and the map
 files the server never opens (only `maps/*.jm2` and `multiway.csv` are read --
 see load_maps in torirs_server_content.c). Player saves land in `saves/`
 beside the binaries at run time, so a redeploy over an old unpack keeps them.
@@ -71,10 +71,13 @@ import time
 import zipfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import content_layout  # noqa: E402  (tools/content_layout.py)
+import world_lists  # noqa: E402  (tools/world_lists.py)
+
 REPO = Path(__file__).resolve().parents[2]
 SRC = REPO / "src"
 CONTENT = REPO / "OSRS-Content" / "osrs-content"
-SCRIPT_PACK = CONTENT / "server" / "scripts" / "build"
 # The world this package serves: the current revision, osrs243, unless --world
 # says otherwise. The cache, the manifest and the revconfig are named for it,
 # and the start scripts' templates take it as their {world} field.
@@ -86,12 +89,14 @@ IS_WINDOWS = os.name == "nt"
 EXE = ".exe" if IS_WINDOWS else ""
 
 # The content directories torirsserver opens, relative to the content root
-# (grep torirs_server_content.c for `%s/`): configs/osrs243/all.* and the compacks,
-# the interface packs, the worlds' pack revconfigs under pack/<world>/, the
-# pack cache in server/pack, the script sources it walks for
-# .npc/.loc/.obj/.inv/.spawn/.dbtable/... and the compiled pack under
-# server/scripts/build.
-CONTENT_DIRS = ("configs", "fields", "interfaces", "pack", "server/pack")
+# (grep torirs_server_content.c for `%s/`): the worlds' tables under configs/,
+# the interface packs, the worlds' lists and pack revconfigs under
+# pack/<world>/ and the server pack where the tree keeps it
+# (content_layout.server_pack(), build/serverpack: `make torirsserver-servpack`
+# writes it there and the server opens it there, ToriRSServer_ServPackDir).
+# The script sources (every file a world's list names) and the compiled packs
+# are staged by stage_content from the lists and the pack revconfigs.
+CONTENT_DIRS = ("configs", "fields", "interfaces", "pack", content_layout.server_pack())
 
 
 def log(msg: str) -> None:
@@ -147,32 +152,38 @@ def make_obj_dir(variables: list[str]) -> Path:
     die(f"make print-obj-dir named no OBJ_DIR: {out!r}")
 
 
+def script_pack(name: str | None = None) -> Path:
+    """A world's compiled scripts (the package's world's by default): its pack
+    revconfig's `[sources] scripts`."""
+    return CONTENT / world_lists.scripts_out(str(CONTENT), name or WORLD)
+
+
 def scripts_stale() -> bool:
     """tools/server_scripts_stale.py: exit 1 means current, anything else bake."""
     rc = subprocess.run(
         [sys.executable, str(REPO / "tools" / "server_scripts_stale.py"),
-         "--out", str(SCRIPT_PACK)], cwd=REPO).returncode
+         "--out", str(script_pack())], cwd=REPO).returncode
     return rc != 1
 
 
 # ------------------------------------------------------------------ server cache
 # --server-cache: the world boots from the client cache and server cache one
-# `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "The
-# server cache"; TORIRSSERVER_SERVER_CACHE), not from server/pack and
-# script.dat. The composition is the default package's: the scripts
-# `make torirsserver-scripts` compiles and a pack revconfig generated for the
-# same world, which torirspack refuses to pair if they differ.
+# `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "Packaging";
+# TORIRSSERVER_SERVER_CACHE), not from build/serverpack and script.dat. The
+# composition is the default package's: the scripts `make torirsserver-scripts`
+# compiles and the world's committed pack revconfig, which torirspack refuses
+# to pair if they differ.
 #
-# The revconfig is generated where the design keeps it, `<content>/pack/
-# <world>/`, and the scripts are the default pack's, `server/scripts/build`:
-# both inside the content root, so the server cache's input manifest names them
-# by paths relative to it, and the staged content (which carries pack/ and
-# server/scripts/build already) holds every input under the same relative path
+# The revconfig is the hand-kept one in `<content>/pack/<world>/` (no build
+# writes it), and the scripts are the default pack's, script_pack(): both
+# inside the content root, so the server cache's input manifest names them by
+# paths relative to it, and the staged content (which carries pack/ and the
+# compiled scripts already) holds every input under the same relative path
 # with the same bytes. That is how a freshly staged package boots "fresh", the
-# way today's server pack does (its pack.manifest is relative too). sscompile's
-# symbol walk does not read a pack revconfig's directory
-# (SSC_IsPackRevConfigDir), so the revconfig left in the tree by one build does
-# not change what the next compile produces.
+# way today's server pack does (its pack.manifest is relative too). sscompile
+# reads a world's tables by name (SSC_SymbolsLoadPackDir: `<ns>.pack` for each
+# namespace), never the revconfig's own files beside them, so the revconfig
+# left in the tree by one build does not change what the next compile produces.
 def server_cache_dir() -> str:
     """The server cache's directory in the stage, beside cache.<world>."""
     return f"cache.{WORLD}.server"
@@ -215,8 +226,8 @@ def world_scripts_dir() -> Path:
 def package_script_packs(server_cache: bool) -> list[Path]:
     """The compiled script packs this package ships or builds its pair from."""
     if server_cache and revision_world():
-        return [world_scripts_dir()] if (CONTENT / "pack" / WORLD / "scripts.sources").is_file() else []
-    packs = [SCRIPT_PACK]
+        return [world_scripts_dir()] if (CONTENT / "pack" / WORLD / "script.packsources").is_file() else []
+    packs = [script_pack()]
     if server_cache and layout_name() != WORLD:
         packs.append(layout_script_pack())
     return packs
@@ -267,11 +278,12 @@ def stage_world_server_cache(stage: Path, torirspack: Path) -> None:
     log(f"{client.name} + {server.name}: {total / 1e6:.0f} MB")
 
 
-# What a revision world's server opens from the tree, besides its pair: the
-# revision's names and records (pack/<world>/, configs/<world>/), the files its
-# world.ini names (the registers' fields/, the server sections of its records,
-# the compiled scripts, the spawns, the name tables), the scripts.sources list
-# and every file on it, the member indexes of its interfaces (the
+# What a revision world's server opens from the tree, besides its pair: its
+# pack folder (pack/<world>/) and configs/<world>/ (the raw groups and stored
+# orders its revconfig's [statements] name), the files its world.ini names when
+# it has one (the registers' fields/, the compiled scripts, the name tables),
+# every file the world's lists name (pack/<world>/*.packsources: its records,
+# scripts and spawns), the member indexes of its interfaces (the
 # `file("...")` its 3_interfaces.pack lines name), and content.ini. The asset
 # folders are not among them: their bytes are in the client cache. Staged as
 # content/osrs-content, under the same relative paths, so the server cache's
@@ -292,15 +304,13 @@ def world_content_files() -> list[Path]:
     for key in ("configs", "scripts"):
         for word in (src.get(key) or "").split():
             roots.append(CONTENT / word)
-    if ini.has_section("spawns"):
-        roots.extend(CONTENT / d for d in ini["spawns"])
     if ini.has_section("names"):
         files.extend(CONTENT / v for v in ini["names"].values())
-    sources = pack / "scripts.sources"
-    if sources.is_file():
+    # Every file the world's lists name (pack/<world>/*.packsources).
+    for sources in sorted(pack.glob("*.packsources")):
         for line in sources.read_text(encoding="utf-8").splitlines():
             line = line.strip()
-            if line and not line.startswith(";"):
+            if line and not line.startswith(("//", ";", "#")):
                 files.append(CONTENT / line)
     interfaces = pack / "3_interfaces.pack"
     if interfaces.is_file():
@@ -334,9 +344,9 @@ def stage_world_content(stage: Path) -> None:
 
 # The committed layout a world's pair is built from. osrs243 itself is the
 # pure revision (pack/osrs243: the 243 cache and nothing else); the live world
-# is pack/torirs, that cache with the world's own records (configs/torirs) and
-# files (<kind>/torirs) over it (make torirsserver-servcache-torirs,
-# docs/PACK_REVCONFIG.md "The torirs world"). Its client revconfig is
+# is pack/torirs, whose lists and pack files name the cache's files and the
+# world's own records and files (make torirsserver-servcache-torirs,
+# docs/PACK_REVCONFIG.md "The live world is its own pack revconfig"). Its client revconfig is
 # revconfig/torirs's, which names that layout: a stamped world refuses a login
 # naming any other.
 LIVE_LAYOUTS = {"osrs243": "torirs"}
@@ -361,25 +371,23 @@ def server_revconfig_staged() -> str:
 
 
 def layout_script_pack() -> Path:
-    """The compiled scripts the layout's pack revconfig names: the tree's own
-    (server/scripts/build) for a revision, server/scripts/build_<layout> for a
-    world with its own scripts (make torirsserver-scripts-<layout>)."""
-    name = layout_name()
-    return SCRIPT_PACK if name == WORLD else SCRIPT_PACK.parent / f"build_{name}"
+    """The compiled scripts the layout's pack revconfig names (`[sources]
+    scripts`): the revision's own for a revision, the layout's for a world with
+    its own scripts (make torirsserver-scripts-<layout>)."""
+    return script_pack(layout_name())
 
 
 def generate_revconfig() -> Path:
-    """The committed pack revconfig the package builds (a build never writes
-    one: `make -C src pack-revconfig-<name>` does, and check-pack-revconfigs
-    says when the committed files are stale)."""
+    """The committed pack revconfig the package builds (hand-kept: a build
+    never writes one; `make -C src check-pack-revconfigs` checks it)."""
     scripts_pack = layout_script_pack() / "scripts.pack"
     if not scripts_pack.is_file():
         die(f"--server-cache: {scripts_pack} missing -- the scripts are not compiled "
             "(run without --skip-scripts)")
     path = revconfig_path()
     if not path.is_file():
-        die(f"--server-cache: {path} is not in the content tree (make -C src "
-            f"pack-revconfig-{layout_name()}, then commit it)")
+        die(f"--server-cache: {path} is not in the content tree (make the world "
+            f"with tools/revconfig_new.py new {layout_name()}, then commit it)")
     return path
 
 
@@ -525,13 +533,29 @@ def stage_site_art(stage: Path) -> None:
     log(f"site-art: {total / 1e3:.0f} KB")
 
 
+def statement_files() -> list[Path]:
+    """Every file the package's pack revconfigs (its world's and its layout's)
+    state in [statements], relative to the content root: the paths are from
+    the revconfig's folder."""
+    files: set[Path] = set()
+    root = CONTENT.resolve()
+    for name in sorted({WORLD, layout_name()}):
+        if not (CONTENT / "pack" / name / f"pack_revconfig_{name}.ini").is_file():
+            continue
+        for value in world_lists.ini(str(CONTENT), name).get("statements", {}).values():
+            path = (CONTENT / "pack" / name / value).resolve()
+            if not path.is_file():
+                die(f"pack/{name}/pack_revconfig_{name}.ini states {value}, which is not a file")
+            files.add(path.relative_to(root))
+    return sorted(files)
+
+
 def stage_content(stage: Path, layout_scripts: bool = False) -> None:
     """`layout_scripts`: the package boots from the live layout's pair
     (--server-cache), whose pack revconfig names that layout's own compiled
-    script pack (server/scripts/build_<layout>); the staged server loads the
-    pack revconfig and refuses to boot without it."""
+    script pack (layout_script_pack()); the staged server loads the pack
+    revconfig and refuses to boot without it."""
     out = stage / "content" / "osrs-content"
-    layout_build = f"build_{layout_name()}" if layout_scripts and layout_name() != WORLD else ""
     total = 0
     for rel in CONTENT_DIRS:
         src = CONTENT / rel
@@ -539,22 +563,32 @@ def stage_content(stage: Path, layout_scripts: bool = False) -> None:
             die(f"content dir missing: {src}")
         total += copy_tree(src, out / rel)
 
-    # server/scripts: the sources the server walks plus the compiled default
-    # pack. Not the 11 GB selftest corpus, not the other worlds' packs.
-    def keep_scripts(rel: Path, is_dir: bool) -> bool:
-        top = rel.parts[0] if rel.parts else ""
-        if top == "selftest":
-            return False
-        if top.startswith("build") and top != "build":
-            return top == layout_build
-        return True
-    total += copy_tree(CONTENT / "server" / "scripts", out / "server" / "scripts",
-                       keep_scripts)
-    if not (out / "server" / "scripts" / "build").is_dir():
-        die("server/scripts/build (the compiled script pack) is missing")
-    if layout_build and not (out / "server" / "scripts" / layout_build / "scripts.pack").is_file():
-        die(f"server/scripts/{layout_build}/scripts.pack (the {layout_name()} layout's compiled "
-            f"script pack) is missing: the staged server could not load its pack revconfig")
+    # The script sources: every file a world's list names (the server reads its
+    # world's lists, never a folder; not the 11 GB selftest evidence). Then the
+    # compiled default pack and, for the live layout, its own; not the other
+    # worlds' packs.
+    for rel in world_lists.files(str(CONTENT)):
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(CONTENT / rel, out / rel)
+        total += (out / rel).stat().st_size
+    packs = [script_pack()]
+    if layout_scripts and layout_name() != WORLD:
+        packs.append(layout_script_pack())
+    for pack in packs:
+        rel = pack.relative_to(CONTENT)
+        if not (pack / "scripts.pack").is_file():
+            die(f"{rel}/scripts.pack (a compiled script pack) is missing: the staged server "
+                "could not load it")
+        total += copy_tree(pack, out / rel)
+
+    # The files the worlds' pack revconfigs state ([statements]): the server
+    # opens them at boot (the cache's gameval tables, gamevals/<rev>/, decide
+    # which of a world's ids are minted) and the pair's input manifest lists
+    # them. Staged by what each revconfig names, wherever it keeps them.
+    for rel in statement_files():
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(CONTENT / rel, out / rel)
+        total += (out / rel).stat().st_size
 
     # maps: load_maps reads m<x>_<z>.jm2 and nothing else; multiway.csv beside.
     def keep_maps(rel: Path, is_dir: bool) -> bool:
@@ -1470,11 +1504,10 @@ def main() -> int:
                     help="boot the world from a client cache and server cache built as one "
                          "stamped pair by `torirspack build` (TORIRSSERVER_SERVER_CACHE; "
                          "docs/PACK_REVCONFIG.md), of the default composition: the scripts "
-                         "make torirsserver-scripts compiles and a pack revconfig generated "
-                         "into <content>/pack/<world>/. The client cache replaces "
+                         "make torirsserver-scripts compiles and the world's committed pack "
+                         "revconfig, <content>/pack/<world>/. The client cache replaces "
                          "cache.<world>; the server cache is staged beside it as "
-                         "cache.<world>.server. For a revision's own world (an unpack in "
-                         "<content>/assets/<world> and a hand-written "
+                         "cache.<world>.server. For a revision's own world (one with a "
                          "<content>/pack/<world>/world.ini, e.g. --world osrs1) the pair is make torirsserver-servcache-world's "
                          "and the content staged is that world's alone")
     args = ap.parse_args()
@@ -1525,7 +1558,7 @@ def main() -> int:
             log("script pack is current")
         if args.server_cache and layout_name() != WORLD:
             # The live layout's scripts are the tree's plus its own folder
-            # (pack/<layout>/scripts.sources), compiled into their own pack.
+            # (pack/<layout>/script.packsources), compiled into their own pack.
             make([f"torirsserver-scripts-{layout_name()}"], jobs=1)
         if args.server_cache:
             # Before the server pack: the revconfig's files are under pack/,

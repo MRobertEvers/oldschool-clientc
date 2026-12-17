@@ -8,25 +8,32 @@
  * wrote. Every part comes from a file the tree already keeps:
  *
  *   QUEUE.tsv           test/quests/QUEUE.tsv: test_id -> quest_dir (the
- *                       quest's directory under server/scripts/osrs243/quests/ and
- *                       its dbrow's name)
+ *                       quest's feature, quests/<dir>, and its dbrow's name)
+ *   the quest's files   the files the open world's script list
+ *                       (pack/<world>/script.packsources) names whose
+ *                       feature is quests/<dir> (RSCache_TreeSplit), in
+ *                       whichever world's place each is: a world builds the
+ *                       versions its list names
  *   inventory           tools/quest_gate/quest_inventory.tsv: the display
  *                       name, the progress var (`%varp_cookquest`) and the
  *                       not_started / complete constants
  *   dbrow               the catalog's DBROW record named quest_dir
- *   var and constants   server/scripts/osrs243/quests/<dir>/configs/<dir>.constant
- *                       (`^cook_started = 1`): the stage constants share the
- *                       not_started constant's prefix
- *   triggers            the catalog's TRIGGER rows under the quest's
- *                       directory (or, with no catalog, its scripts/ read
- *                       from disk), each file read to find which block SETS
- *                       the var to a stage (`%var = ^stage`) and which TESTS it
+ *   var and constants   the quest's listed <dir>.constant (else its first
+ *                       listed .constant): `^cook_started = 1`; the stage
+ *                       constants share the not_started constant's prefix
+ *   triggers            the catalog's TRIGGER rows under the quest's feature
+ *                       folder (scripts/quests/<dir>/) in files the world's
+ *                       list names, then the quest's listed .rs2 files, each
+ *                       file read to find which block SETS the var to a stage
+ *                       (`%var = ^stage`) and which TESTS it
  *   start               the block that sets the first stage after
  *                       not_started, walked up its `@label` / `~proc` callers
  *                       to the op trigger that runs it ("opnpc1 cook"); its
- *                       dialogue size from the npc builder's model when
- *                       edited/<npc>/<npc>.interaction exists, else the
- *                       dialogue calls it and its callees make
+ *                       dialogue size from the npc builder's model when the
+ *                       world's list names the builder's script
+ *                       (editor_worldfile.h EDITED, scripts/edited/<npc>/
+ *                       <world>/<npc>.rs2) and its <npc>.interaction is beside
+ *                       it, else the dialogue calls it and its callees make
  *   stages              each constant between not_started and complete: the
  *                       block that tests it, and whether the test file names
  *                       the stage (`expect_stage("<s>")`, `quest.stage.<s>`)
@@ -106,7 +113,7 @@ enum Editor_QuestOpen
     EDITOR_QUEST_OPEN_RECORD,
     /** The NPC builder on the start npc. */
     EDITOR_QUEST_OPEN_NPC_BUILDER,
-    /** The Triggers panel on a file (`file`, under server/scripts). */
+    /** The Triggers panel on a file (`file`, from the content root). */
     EDITOR_QUEST_OPEN_TRIGGERS,
     /** The Vars editor on the progress var. */
     EDITOR_QUEST_OPEN_VARS,
@@ -120,14 +127,14 @@ struct Editor_QuestRow
     enum Editor_QuestState state;
     /** "dbrow quest_cook", "stage started: opnpc1 cook". */
     char what[EDITOR_QUEST_TEXT_MAX];
-    /** "server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2:12", or
+    /** "scripts/quests/quest_cook/osrs243/quest_cook.rs2:12", or
      *  "" when there is nowhere. */
     char where[EDITOR_QUEST_PATH_MAX];
     enum Editor_QuestOpen open;
     /** OPEN_RECORD: the catalog kind (enum ToriRSMapEdCatalogKind) and name. */
     uint32_t open_kind;
     char open_name[EDITOR_QUEST_NAME_MAX];
-    /** OPEN_TRIGGERS: relative to server/scripts; OPEN_CODE: relative to
+    /** OPEN_TRIGGERS: from the content root; OPEN_CODE: relative to
      *  the repository root. */
     char open_file[EDITOR_QUEST_PATH_MAX];
 };
@@ -175,7 +182,7 @@ struct Editor_QuestLedger
 struct Editor_QuestTrigger
 {
     char header[EDITOR_QUEST_NAME_MAX];
-    /** Relative to the content root ("server/scripts/osrs243/quests/..."). */
+    /** Relative to the content root ("scripts/quests/quest_cook/osrs243/..."). */
     char file[EDITOR_QUEST_PATH_MAX];
     int line;
 };
@@ -211,6 +218,9 @@ struct Editor_QuestCatalog
 struct Editor_QuestBoard
 {
     char id[EDITOR_QUEST_ID_MAX];
+    /** The world the board was read for (Editor_QuestRead's `root`): whose
+     *  list names the quest's files. */
+    char world[EDITOR_QUEST_ID_MAX];
     /** QUEUE.tsv's quest_dir ("quest_cook"): the directory and the dbrow. */
     char quest_dir[EDITOR_QUEST_NAME_MAX];
     int queue_found;
@@ -263,15 +273,19 @@ Editor_QuestBoardFree(struct Editor_QuestBoard* board);
 
 /**
  * Read quest `id` (Editor_QuestIdValid) from `repo_root` (test/quests,
- * tools/quest_gate, build/) and `content_root` (server/scripts), asking
- * `catalog` (may be NULL) for the dbrow and the triggers. Replaces what the
- * board held. Returns the row count.
+ * tools/quest_gate, build/) and `content_root` (meta.ini's worlds, the
+ * lists, the files they name), asking `catalog` (may be NULL) for the dbrow
+ * and the triggers. The quest's files and an npc builder's model are the
+ * ones world `root`'s script list names (Editor_HostServerRoot: the world
+ * being edited; never NULL or empty, under EDITOR_QUEST_ID_MAX bytes).
+ * Replaces what the board held. Returns the row count.
  */
 int
 Editor_QuestRead(
     struct Editor_QuestBoard* board,
     const char* repo_root,
     const char* content_root,
+    const char* root,
     const char* id,
     const struct Editor_QuestCatalog* catalog);
 
@@ -323,7 +337,8 @@ Editor_QuestCanScaffold(
     size_t why_size);
 
 /** Whether "Run gate" can run here: run.py and gate.py, the test file, the
- *  content tree's scripts and the quest client run.py --no-build drives
+ *  board's world's script list (pack/<world>/script.packsources under
+ *  `content_root`) and the quest client run.py --no-build drives
  *  (src/torirs_questtest). 0 with the reason in `why`. */
 int
 Editor_QuestCanGate(

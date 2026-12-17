@@ -48,6 +48,11 @@ struct RSCache_PackIndexFormat
     int whirlpool;
     /** The reference table's own container compression. Default gzip. */
     int compression;
+    /** Set by index_format: the index is not written at all (no group, no
+     *  reference table, no idx file). The development store's build leaves
+     *  an index nothing changed to the previous generation this way. Default
+     *  0. */
+    int skip;
 };
 
 /** How one group is written; the source may change any of it. */
@@ -129,6 +134,16 @@ struct RSCache_PackSource
     void (*close_group)(
         void* ctx,
         const struct RSCache_PackBuildRef* ref);
+    /** Optional, with RSCache_PackBuildOptions.previous_table: 1 when the
+     *  group is exactly the previous build's (the source knows nothing it is
+     *  made from moved). Its entry is copied from the previous table as it
+     *  stands (CRC, version, files, name hashes, sizes, whirlpool) and nothing
+     *  is asked of the source or written: group-level inheritance, the cost
+     *  of a group that did not move is none. Asked only for a group the
+     *  previous table lists. */
+    int (*inherit)(
+        void* ctx,
+        const struct RSCache_PackBuildRef* ref);
 };
 
 struct RSCache_PackBuildOptions
@@ -144,6 +159,14 @@ struct RSCache_PackBuildOptions
     /** 0, 2 or 4: the bytes of the group's version written after each group
      *  container (local caches carry one; the CRC never covers it). */
     int trailer;
+    /** Optional: the previous build's reference table of `index` (NULL: none).
+     *  A group whose container comes out with the CRC and version that table
+     *  states for it is entered in the new table as usual and NOT written:
+     *  the development store's partial build, whose previous generation holds
+     *  those bytes. */
+    const struct RSCache_ReferenceTable* (*previous_table)(
+        void* ctx,
+        const struct RSCache_PackRevIndex* index);
 };
 
 /**
@@ -162,6 +185,19 @@ RSCache_PackBuild(
     const struct RSCache_PackBuildOptions* options,
     uint32_t* out_master_crc,
     struct RSCache_PackRevError* err);
+
+/**
+ * While set (NULL: none), every container RSCache_PackBuild encodes is the
+ * hook's: the same bytes RSCache_ArchiveEncode writes for (`data`, `size`,
+ * `compression`, no key), in RSCACHE_MALLOC'd memory, or NULL when it did not
+ * encode. torirspack's server output takes a container its previous build
+ * made of the same payload instead of compressing it again.
+ */
+void
+RSCache_PackBuildEncodeHook(
+    uint8_t* (*hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                     uint32_t* out_size),
+    void* user);
 
 /*
  * The file-backed source: bytes from files under `root`.

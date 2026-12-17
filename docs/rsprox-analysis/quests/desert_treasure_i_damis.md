@@ -1,6 +1,12 @@
 # Desert Treasure I: Damis, both forms (the Diamond of Shadow)
 
-Fight file `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_deserttreasure/scripts/dt_damis.rs2`,
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
+Fight file `OSRS-Content/osrs-content/scripts/quests/quest_deserttreasure/osrs243/dt_damis.rs2`,
 npc blocks `configs/deserttreasure.npc` (`fd_damis_normal` 682, `fd_damis_tougher` 683), test
 `test/quests/_dt_damis.lua` (private scriptrun `dtdamis3`: 8/8). Lead-up: `desert_treasure_i_shadow.md` §8.
 

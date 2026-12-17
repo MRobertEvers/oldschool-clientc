@@ -34,7 +34,6 @@ import contextlib
 import io
 import json
 import os
-import subprocess
 import sys
 import tempfile
 
@@ -44,9 +43,9 @@ sys.path.append(HERE)
 
 import helper_coverage as hc  # noqa: E402
 import ladder  # noqa: E402
+import world_files  # noqa: E402
 
 LEDGER_COMMIT = "4b277a1d8a"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/%s/play/ledger.tsv"
 QUESTS = {
     "blackarmgang": ("quest_blackarmgang", "(goto past blackarmdoor)"),
     "haunted": ("quest_haunted", "(goto past draynor_panelled_door)"),
@@ -54,9 +53,7 @@ QUESTS = {
 
 
 def fixture(quest_dir):
-    return subprocess.run(["git", "-C", os.path.join(hc.REPO_ROOT, "OSRS-Content"), "show",
-                           "%s:%s" % (LEDGER_COMMIT, LEDGER % quest_dir)],
-                          capture_output=True, text=True, check=True).stdout
+    return world_files.committed_evidence(LEDGER_COMMIT, "quests", quest_dir, "play", "ledger.tsv")
 
 
 @contextlib.contextmanager

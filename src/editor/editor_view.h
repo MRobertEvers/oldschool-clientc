@@ -143,6 +143,8 @@ struct EditorViewToolbar
     int preset_items[EDITOR_VIEW_PRESET_COUNT];
     int item_broadcast;
     int item_unfollow;
+    /** Layers menu: "Share with the session" -- in the view-state group. */
+    int item_grouped;
     int follow_items[EDITOR_VIEW_PEER_MAX];
 };
 
@@ -175,6 +177,10 @@ struct EditorView
      *  pinned (a popped-out World looks at the main window's pinned level),
      *  then keeps its own cap. */
     int sync_pending;
+
+    /** The session's view-state serial (editor_view_state.h) the level cap,
+     *  solo and layers above last mirrored. */
+    uint32_t view_state_serial;
 
     /** Publish this view's camera under its key. */
     int broadcast;
@@ -296,6 +302,18 @@ EditorView_SetLayer(
     struct EditorView* view,
     enum EditorViewLayer layer,
     int shown);
+
+/** The view's level cap, solo and layers INTO the session's shared view
+ *  state (editor_view_state.h), through its one writer: what the toolbar's
+ *  Levels and Layers rows call. A cap of -1 keeps an "as in game" mode. */
+void
+EditorView_WriteViewState(struct EditorView* view);
+
+/** The session's view state INTO the view's cap, solo and layers when it
+ *  changed since the last call (another window, a hotkey). Returns 1 when
+ *  anything was mirrored (the host refreshes the toolbar). */
+int
+EditorView_SyncFromViewState(struct EditorView* view);
 
 /* ---- pose <-> eye ---------------------------------------------------------- */
 

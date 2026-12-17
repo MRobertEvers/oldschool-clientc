@@ -4,6 +4,7 @@
 /* Private to src/editor/panels/: what every module repeats. */
 
 #include "editor/editor.h"
+#include "editor/editor_cfg.h"
 #include "editor/editor_ui.h"
 #include "editor/panels/edpanel_ops.h"
 #include "ui/uitree_debug_overlay.h"
@@ -87,22 +88,40 @@ edp_apply(
     int count,
     const char* what);
 
-/** 1 when a dirty document feeds the pack revconfig's generated tables (a
- *  name table, or on a world a record): asked before a Save all, so
- *  edp_note_tables_stale can say what the save left stale. */
-int
-edp_tables_dirty(struct EditorUi* ui);
-
-/** The status sentence for a Save that left pack/<name>'s generated tables
- *  stale until RUN or Publish regenerates them (maped-pack-revconfig). */
-void
-edp_note_tables_stale(struct EditorUi* ui);
-
 /** After a Save all: on a labelled revision (Editor_AllocWorld FROZEN), say
  *  in the Console how many client documents (squares, interfaces, records'
  *  client sections) the server refused, and where such content is made. */
 void
 edp_note_frozen_unsaved(struct EditorUi* ui);
+
+/**
+ * Save all without stalling the window (Editor_SaveAllBegin): the Save
+ * button's and the hotkey's path. The Console says "saving" at once and the
+ * outcome when the server answers -- inside this call for an embedded
+ * server, on a later frame (edp_save_all_tick) for one in its own process.
+ * `done` (may be NULL) runs after the common outcome lines with the count
+ * Editor_SaveAll would have returned. A second Save all while one runs is
+ * refused with a Console line.
+ */
+void
+edp_save_all(
+    struct EditorUi* ui,
+    void (*done)(struct EditorUi* ui, int saved));
+
+/** Once per frame (Editor_UiTick): land a Save all's answer. */
+void
+edp_save_all_tick(struct EditorUi* ui);
+
+/**
+ * Once per frame: the pending state of this window's edits. Answers that came
+ * after their call returned are said in the status line (a refused edit, an
+ * Undo's count: Editor_SetEditReport); edits the server has not answered for
+ * EDP_EDITS_WAIT_SAY_MS are said once ("Waiting for the editor server: N
+ * edits..."), and so is the server catching up. Input stays live meanwhile:
+ * later edits queue behind the pending ones and apply in order.
+ */
+void
+edp_edits_tick(struct EditorUi* ui);
 
 /** Open document (kind, key) in the mirror unless it already is. 0 when the
  *  session cannot (no editor, or the authority refused). */
@@ -111,6 +130,193 @@ edp_ensure_doc(
     struct EditorUi* ui,
     enum Editor_DocKind kind,
     const char* key);
+
+/**
+ * The panels' catalog lookups, each saying which kind of site asks
+ * (editor_host.h Editor_HostMapEdCatalogRecordCached answers BUSY while the
+ * answer is on its way):
+ *
+ *   EDP_ASK_DISPLAY  code that draws (a row's name, a label, a preview), run
+ *                    every frame or on the next refresh: BUSY is "not yet",
+ *                    and the next frame asks again. Never use it for what a
+ *                    click does.
+ *   EDP_ASK_ACTION   what a click, a hotkey or an agent verb DOES: on BUSY
+ *                    the action that asked is remembered and RUNS AGAIN when
+ *                    the answer is in (edp_edits_tick; an agent verb is asked
+ *                    again by the agent server), and the caller returns
+ *                    without acting and without a refusal. An ACTION ask with
+ *                    no action running has nothing to run again: a click
+ *                    would be lost, so it asserts in a debug build and is
+ *                    said as an error in a release one.
+ *   EDP_ASK_EITHER   a helper both kinds call (a record cache a panel fills
+ *                    while drawing and while applying): ACTION inside an
+ *                    action, DISPLAY outside one.
+ *
+ * The caller owns the copy and frees it (Editor_HostCatalogRecordFree /
+ * PageFree), as with the synchronous calls.
+ */
+enum EdpAskKind
+{
+    EDP_ASK_DISPLAY = 0,
+    EDP_ASK_ACTION,
+    EDP_ASK_EITHER,
+};
+
+enum EditorHost_Status
+edp_ask_record(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+enum EditorHost_Status
+edp_ask_query(
+    struct EditorUi* ui,
+    enum EdpAskKind site,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page);
+
+/** edp_ask_record(ui, EDP_ASK_EITHER, ...): the helpers' spelling. */
+enum EditorHost_Status
+edp_ensure_record(
+    struct EditorUi* ui,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+/**
+ * A record's FILE, from the server's answer (CATALOG_RECORD): the client's one
+ * reading of "where is this record", shared by the Record panel, the NPC
+ * editor and the encounter builder. The server's catalog sources are exactly
+ * the files the open revconfig's lists name (editor_records.h). A record is
+ * stated once, whole, by one of them; its CFG document is "<type>:<name>".
+ *
+ *   path       that file, from the content root ("" when no listed file
+ *              states it yet: a new record), and `line` its header's
+ *   elsewhere  on a world, the file is in another world's place: a save gives
+ *              the world a file of its own (Editor_WorldFileInPlace)
+ *   count      the listed files stating it: 1, or 0 for a new record. Two or
+ *              more is a content error the packer refuses: the panels do not
+ *              edit it, and name the files (edp_record_file_conflict)
+ */
+#define EDP_RECORD_FILES_MAX 4
+struct EdpRecordFile
+{
+    char path[EDITOR_DOC_KEY_MAX];
+    int line;
+    int elsewhere;
+    int count;
+    /** The first EDP_RECORD_FILES_MAX files stating it. */
+    char paths[EDP_RECORD_FILES_MAX][EDITOR_DOC_KEY_MAX];
+};
+
+/** The worlds this window knows (Editor_AllocKnownWorlds: meta.ini's
+ *  worlds list as the editor server said it): what a path's world is read
+ *  against when a panel asks Editor_WorldFileInPlace. */
+struct Editor_WorldFileWorlds;
+void
+edp_known_worlds(struct Editor_WorldFileWorlds* out);
+
+/** Fill `out` from `record` (status OK) for config type `type`. */
+void
+edp_record_file(
+    const struct EditorHost_CatalogRecord* record,
+    const char* type,
+    struct EdpRecordFile* out);
+
+/** 1 when two or more listed files state the record, with the sentence that
+ *  refuses its edit (naming the files) in `out`; 0 otherwise. */
+int
+edp_record_file_conflict(
+    const struct EdpRecordFile* file,
+    const char* type,
+    const char* name,
+    char* out,
+    size_t out_size);
+
+/** The file a save of the record writes: `file` itself, or, on a world whose
+ *  lists name another world's file (`elsewhere`), the world's own new file in
+ *  its place (Editor_WorldFileNew); "" for a new record (the host puts it in
+ *  the world's place). */
+void
+edp_record_write_file(
+    const char* file,
+    int elsewhere,
+    char* out,
+    size_t out_size);
+
+/** 1 when every edit, Undo, save and create this window sent is answered, so
+ *  the mirror and the History read what the server holds: a builder that
+ *  plans splices against the mirror, or counts what its stroke applied, asks
+ *  this before its stroke. 0 while some are on their way: the action that
+ *  asked is remembered and RUNS again when they are answered (an agent verb
+ *  is asked again by the agent server); nothing waits. */
+int
+edp_ensure_settled(struct EditorUi* ui);
+
+/** 1 when the last edp_ensure_doc of `key` found it still on its way (not a
+ *  failure: the action that asked runs again when it arrives). */
+int
+edp_doc_on_its_way(
+    struct EditorUi* ui,
+    const char* key);
+
+/** edp_ensure_doc for a caller that asks again on a later frame (a panel's
+ *  tick): 1 loaded, 0 still on its way (nothing waits for it), -1 the server
+ *  cannot open it (Editor_OpenDocAsync). */
+int
+edp_ensure_doc_async(
+    struct EditorUi* ui,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/* ---- one field of a record (edpanel_common.c) --------------------------------
+ *
+ * The record-edit path the Palette's Recolour takes: the record's CFG
+ * document ("<type>:<name>"; on a world, a cache record's key is the world's
+ * copy of it, scripts/<npc|general>/<world>/<name>.<type>, read from the revision's block
+ * until it exists), one CFG_FIELD command, one undo step. */
+
+/** Field `key` of record `type`:`name` to `value`: 1 applied, 0 it reads so
+ *  already, -1 refused (`message` says why either way). */
+int
+edp_record_field_set(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    const char* value,
+    char* message,
+    size_t message_size);
+
+/** Field `key` of the record as this mirror holds it (opened if needed): 1
+ *  with `out`, 0 when the block does not state it. */
+int
+edp_record_field_get(
+    struct EditorUi* ui,
+    const char* type,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size);
+
+/** The record name of floor `jm2_id` (a .jm2 id: config id + 1) of `type`
+ *  ("underlay" / "overlay"): the world's name ledger (pack:<type>.names),
+ *  then the revision's index (compack:<type>), else "<type>_<id>". */
+void
+edp_floor_record_name(
+    struct EditorUi* ui,
+    const char* type,
+    int jm2_id,
+    char* out,
+    size_t out_size);
 
 /** Commands scratch shared by the modules: one tool action at a time. */
 struct Editor_Cmd*
@@ -400,22 +606,44 @@ edp_square_clear(
     int map_x,
     int map_z);
 
+/** What edp_square_create_begin runs when its create is answered (the square
+ *  in the mirror when `status` is OK): `spawns` the spawns it brought,
+ *  `ctx` the caller's bytes. Runs outside the fact drain: it may act. */
+typedef void (*Edp_SquareCreatedFn)(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx);
+
+#define EDP_SQUARE_CTX_MAX 512
+
 /**
- * A square copy that brings its spawns (New square's "Copy of ...", Copy
- * to..., a scratch square's Place): Editor_CreateSquare with `request`, then
+ * A square create, and a copy that brings its spawns (New square's "Copy of
+ * ...", Copy to..., a scratch square's Place), WITHOUT WAITING: DOC_CREATE
+ * with `request` joins the edit queue and this returns; when it is answered
  * -- `with_spawns`, the copy template, another square's coordinates -- every
- * spawn standing in the source added to the created square's edited spawn
- * file on the same local tiles (edp_square_spawn_commands). One undo step
- * where the server lets a create join a stroke
- * (TORIRSMAPED_CAP_DOC_CREATE_STROKE), else the create's step and the
- * spawns' after it. `*out_spawns` gets the spawns added. Needs ui->editor.
+ * spawn standing in the source is added to the created square's edited
+ * spawn file on the same local tiles (edp_square_spawn_commands), then
+ * `done` runs. One undo step where the server lets a create join a stroke
+ * (TORIRSMAPED_CAP_DOC_CREATE_STROKE): the stroke stays open across the
+ * frames until the answer (Undo takes the square and its spawns together);
+ * else the create's step and the spawns' after it. OK when queued; another
+ * status at once (and `done` does not run) when it was not. `ctx`
+ * (ctx_size <= EDP_SQUARE_CTX_MAX bytes) is copied. Needs ui->editor.
  */
 enum EditorHost_Status
-edp_square_create(
+edp_square_create_begin(
     struct EditorUi* ui,
     const struct EditorHost_DocCreate* request,
     int with_spawns,
-    int* out_spawns);
+    Edp_SquareCreatedFn done,
+    const void* ctx,
+    int ctx_size);
+
+/** Creates begun with edp_square_create_begin not answered yet. */
+int
+edp_square_creates_pending(void);
 
 /** A placed scratch square's slot emptied: edp_square_clear, and every row
  *  of the slot's edited spawn file with it (its spawns went to the placed

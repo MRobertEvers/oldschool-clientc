@@ -36,6 +36,8 @@
 #include "app/app_catalog_palette.h"
 #include "app/app_mapeditor_state.h"
 #include "app/app_record_thumbs.h"
+#include "editor/live/live_panel.h"
+#include "editor/panels/edpanels.h"
 #include "perf/frame_stats.h"
 
 /* Private to this unit, declared up front so definition order is free. */
@@ -375,7 +377,16 @@ app_map_editor_side_app_frame(
      * table claims (Ctrl+S) must be withheld from the manifest's debug
      * hotkeys the overlay, the loc editor and the camera read below, and its
      * keys are marked consumed for the world hotkeys (app_editor_hotkeys.c). */
+    /* The editor server, starting as its own process: the editor opens on
+     * the frame it answers (app.c app_editor_child_poll). */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS && !app->map_editor )
+        app_editor_child_poll(app);
+    /* File > Open revconfig: close this session, start on the other. */
     if( phase == SIDE_APP_PHASE_FIRST_KEYS )
+        app_editor_swap_poll(app);
+    /* No session yet (its server still starting) or none at all (it never
+     * answered): app_editor_hotkeys_frame reads the session's state first. */
+    if( phase == SIDE_APP_PHASE_FIRST_KEYS && app->map_editor )
         app_editor_hotkeys_frame(app, input);
     else if( phase == SIDE_APP_PHASE_POINTER_LATCHED && app->map_editor )
         app_map_editor_side_app_pointer_latched(app, input);
@@ -396,6 +407,9 @@ app_map_editor_side_app_pointer_latched(
      * they queue (a picker zoom, a Preview orbit) drain in it. */
     app_map_editor_gestures(app, input);
     Editor_PanelTick(&app->map_editor->editor_panel, app);
+    /* The shared view state: the World camera's focus, the Vis row and the
+     * tile grid in step with it, its publish (editor_view_state.h). */
+    app_map_editor_view_frame(app);
     app_map_editor_world_click(app, input);
     {
         uint64_t const t_hover = FrameStats_Now();
@@ -436,6 +450,10 @@ app_map_editor_side_app_world_overlay(
 
     assert(self == app);
     (void)self;
+    /* The view state's layers (collision, chunk grid, legend, inspector):
+     * every editor window, a viewer whose panels are hidden too. Under the
+     * selection, which is pushed after them. */
+    app_overlay_build_editor_view_layers(app);
     app_overlay_build_editor_selection(app);
 }
 
@@ -463,6 +481,11 @@ app_map_editor_side_app_menu_flags(
     assert(app);
     assert(ctx);
     ctx->mapedit_select_active = app_mapedit_select_active(app);
+    /* The selected loc earns the link rows (rs_minimenu_world.c). */
+    ctx->mapedit_selected_element_plus1 =
+        ctx->mapedit_select_active && app->map_editor->editor_panel.sel_kind == EDITOR_SELECTION_LOC
+            ? app->map_editor->editor_panel.sel_element_id + 1
+            : 0;
 }
 
 /*
@@ -500,6 +523,56 @@ app_map_editor_side_app_menu_action(
                 opt->pick.secondary_id,
                 opt->pick.tertiary_id,
                 opt->pick.quaternary_id);
+        return 1;
+    }
+    if( action == RS_MINIMENU_ACTION_MAPEDIT_LINK )
+    {
+        /* Select the row's subject, then run the link action its hotkey
+         * runs: the row and the chord act on the same selection. */
+        struct EditorUi* ui = app->map_editor ? app->map_editor->editor_panel.ui : NULL;
+        if( !ui )
+            return 1;
+        if( opt->pick.kind == UI_MINIMENU_PICK_SCENERY && app_mapedit_select_active(app) )
+            Editor_PanelSelectLoc(&app->map_editor->editor_panel, app, opt->pick.id);
+        else if( opt->pick.kind == UI_MINIMENU_PICK_TERRAIN && app_mapedit_select_active(app) )
+            Editor_PanelSelectTerrain(&app->map_editor->editor_panel, app, opt->pick.secondary_id,
+                opt->pick.tertiary_id, opt->pick.quaternary_id);
+        else if( opt->pick.kind == UI_MINIMENU_PICK_NPC || opt->pick.kind == UI_MINIMENU_PICK_OBJ )
+            app_map_editor_spawn_preview_select_element(app, opt->pick.id);
+        if( opt->action_index == RS_MAPEDIT_LINK_DEBUG_THIS )
+        {
+            /* The design's Debug this: a Debug break on the selection, so
+             * the next script that starts for it stops at its first line
+             * (docs/SCRIPT_DEBUGGER.md §10.2). The selection is named by
+             * record and tile -- the editor knows no live npc slot. */
+            struct Editor_LinksRequest req;
+            char why[256];
+            char scope[160] = "";
+            memset(&req, 0, sizeof(req));
+            if( !Editor_Links_FromSelection(ui, &req, why, sizeof(why)) )
+                Editor_UiStatus(ui, "Debug this: %s", why);
+            else
+            {
+                if( strcmp(req.type, "loc") == 0 && req.has_tile )
+                    snprintf(scope, sizeof(scope), "loc:%d,%d,%d", req.x, req.z, req.level);
+                else if( strcmp(req.type, "npc") == 0 && req.name[0] )
+                    snprintf(scope, sizeof(scope), "npc:%.80s", req.name);
+                else if( !req.type[0] && req.has_tile )
+                    snprintf(scope, sizeof(scope), "zone:%d,%d,%d", req.x, req.z, req.level);
+                if( scope[0] )
+                    (void)Editor_Live_DebugBreak(ui, scope);
+                else
+                    Editor_UiStatus(ui, "Debug this: a %s has no Debug break; pick an npc, a loc or a tile",
+                        req.type[0] ? req.type : "selection");
+            }
+        }
+        else if( opt->action_index >= 0 && opt->action_index < RS_MAPEDIT_LINK_DEBUG_THIS )
+        {
+            static const enum Editor_HotkeyAction k_link_actions[RS_MAPEDIT_LINK_DEBUG_THIS] = {
+                EDITOR_HK_LINK_OPEN_TRIGGER, EDITOR_HK_LINK_ADD_TRIGGER, EDITOR_HK_LINK_OPEN_CONFIG,
+                EDITOR_HK_LINK_OPEN_SPAWN, EDITOR_HK_LINK_WHAT_IS_HERE };
+            (void)Editor_HotkeyRun(ui, k_link_actions[opt->action_index]);
+        }
         return 1;
     }
     if( action == RS_MINIMENU_ACTION_MAPEDIT_SELECT_SPAWN )

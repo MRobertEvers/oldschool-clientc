@@ -1,13 +1,19 @@
 # Potion effects — the complete inventory
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every drinkable potion the osrs239 cache ships, what it does, and where its
 Drink handler lives. Built by sweeping `configs/osrs243/all.obj` for every dose family
 and diffing against the `[opheld1,...]` bindings in
-`OSRS-Content/osrs-content/server/scripts`, so it is a mechanical list, not a
+`OSRS-Content/osrs-content/scripts`, so it is a mechanical list, not a
 remembered one. Re-run the sweep rather than trusting this file to stay current:
 
 ```sh
-cd OSRS-Content/osrs-content/server/scripts
+cd OSRS-Content/osrs-content/scripts
 grep -rhoE "^\[opheld[0-9],[a-z0-9_+]+\]" . | sed -E 's/^\[opheld[0-9],//;s/\]$//' | sort -u
 ```
 
@@ -113,7 +119,7 @@ villagers), compost potion (used on a compost bin), weapon poison / + / ++
   than OSRS's three-minute one, so OSRS's number would make an extended super
   antifire exactly as long as a plain one. The wiki's actual relationship —
   extended is twice the base it upgrades — is what is kept. See
-  `player/configs/consumption/antifire.constant`.
+  `player/osrs243/consumption/antifire.constant`.
 * **Party sharing is not implemented** for the hunter's mixes or for tears of
   Elidinis. Nothing in this tree shares a consumable across a party.
 * **Haemostatic dressing does not heal**, because no bleed status exists to

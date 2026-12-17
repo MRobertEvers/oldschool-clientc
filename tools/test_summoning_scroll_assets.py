@@ -86,7 +86,6 @@ def main() -> int:
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     args = parser.parse_args()
     tree = world.content(args.tree)
-    configs = world.configs(tree)
 
     try:
         exports = parse_exports(args.manifest)
@@ -114,15 +113,15 @@ def main() -> int:
         expect(exports.get(14622) == "rise_from_the_ashes_scroll",
                "Phoenix's commented source scroll is not explicitly imported")
 
-        records = named_records(configs / "summoning_scroll.obj")
-        records.update(named_records(configs / "summoning_guide_scroll.obj"))
+        records = named_records(world.file(tree, "summoning_scroll.obj"))
+        records.update(named_records(world.file(tree, "summoning_guide_scroll.obj")))
         expected_names = {PREFIX + name for name in exports.values()}
         guide_only_name = "summoning_guide_scroll_fetch_casket_scroll"
         packed_names = expected_names | {guide_only_name}
         expect(set(records) == packed_names,
                "ported scroll configs differ from the familiar and guide-only manifests")
 
-        guide_text = config_text.read_text(configs / "summoning_guide.dbrow", encoding="utf-8")
+        guide_text = config_text.read_text(world.file(tree, "summoning_guide.dbrow"), encoding="utf-8")
         guide = {
             match.group(1): match.group(2)
             for match in re.finditer(r"^\[([^]]+)\]\n(.*?)(?=^\[|\Z)", guide_text,
@@ -145,13 +144,13 @@ def main() -> int:
         expect(f"data=icon,{guide_only_name}\n" in fetch_row,
                "Fetch Casket's rev-727 guide row is not bound to its packed object")
 
-        # Client-visible: pinned (`id=name`) in the world's obj.names.
+        # Client-visible: pinned (`id=name`) in the world's obj.pack.
         obj_pinned = {ident: name for name, ident in world.pinned(tree, "obj").items()}
         allocated = {obj_id: name for obj_id, name in obj_pinned.items() if name in packed_names}
         expect(len(allocated) == 68 and set(allocated.values()) == packed_names,
                "all 68 visible guide scroll objs are not uniquely pinned")
         expect(packed_names <= set(obj_pinned.values()),
-               "one or more scroll objs are not pinned in the world's obj.names")
+               "one or more scroll objs are not pinned in the world's obj.pack")
 
         model_pack = world.pack_files(tree, "7_models.pack")
         model_ids = {int(record["model"]) for record in records.values()}
@@ -422,7 +421,7 @@ def main() -> int:
             expect(world_has("obj", f"summoning_special_move_{name}"),
                    f"Multichop log {source} is not a record of the world")
 
-        script_root = world.scripts(tree) / "summoning/scripts"
+        script_root = tree
         special_core = read_module(script_root, "summoning_special_core.rs2")
         scroll_dispatch = re.findall(
             r"^if \(\$type = (\d+)\) return\((summoning_scroll_[a-z0-9_]+)\);$",

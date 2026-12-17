@@ -1,0 +1,857 @@
+type	id	name	old_home_folder	new_home_folder	new_home_file	why
+enum	616	enum_616	skill_runecraft	general	unused.enum	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	11361	loc_11361	skill_cooking	skill_cooking	cooking.loc	N file skill_cooking.loc is no file of the folder: its own cooking.loc
+loc	11362	loc_11362	skill_cooking	skill_cooking	cooking.loc	N file skill_cooking.loc is no file of the folder: its own cooking.loc
+loc	11363	loc_11363	skill_cooking	skill_cooking	cooking.loc	N file skill_cooking.loc is no file of the folder: its own cooking.loc
+loc	11666	loc_11666	skill_smithing	skill_smithing	smithing.loc	N file skill_smithing.loc is no file of the folder: its own smithing.loc
+loc	11667	loc_11667	skill_smithing	skill_smithing	smithing.loc	N file skill_smithing.loc is no file of the folder: its own smithing.loc
+loc	11668	loc_11668	skill_smithing	skill_smithing	smithing.loc	N file skill_smithing.loc is no file of the folder: its own smithing.loc
+loc	11669	loc_11669	skill_smithing	skill_smithing	smithing.loc	N file skill_smithing.loc is no file of the folder: its own smithing.loc
+loc	11756	loc_11756	general	general	scenery.loc	N file notice_board.loc is no file of the folder: its own scenery.loc
+loc	12654	loc_12654	quests/quest_recipefordisaster	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	13053	loc_13053	skill_construction	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	13054	loc_13054	skill_construction	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	14361	loc_14361	minigames/minigame_pestcontrol	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1440	loc_1440	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1441	loc_1441	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1444	loc_1444	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1445	loc_1445	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1446	loc_1446	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1447	loc_1447	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1452	loc_1452	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1453	loc_1453	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1454	loc_1454	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1455	loc_1455	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1457	loc_1457	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1458	loc_1458	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1459	loc_1459	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1460	loc_1460	general	general	scenery.loc	N file pineapple_plant_no_pineapples.loc is no file of the folder: its own scenery.loc
+loc	1582	loc_1582	general	general	scenery.loc	N file stone_arched_doortop.loc is no file of the folder: its own scenery.loc
+loc	16171	loc_16171	quests/quest_imp	quests/quest_imp	quest_imp.loc	N file imp.loc is no file of the folder: its own quest_imp.loc
+loc	16363	loc_16363	quests/quest_fairytale2	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1664	loc_1664	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1665	loc_1665	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	16662	loc_16662	areas/area_lunar_isle	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1667	loc_1667	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1670	loc_1670	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1673	loc_1673	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1680	loc_1680	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1681	loc_1681	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1683	loc_1683	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1686	loc_1686	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1688	loc_1688	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1689	loc_1689	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1690	loc_1690	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1695	loc_1695	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1710	loc_1710	general	general	scenery.loc	N file oldpileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1781	loc_1781	general	general	scenery.loc	N file sailobject.loc is no file of the folder: its own scenery.loc
+loc	1784	loc_1784	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1790	loc_1790	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1791	loc_1791	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1792	loc_1792	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1793	loc_1793	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1794	loc_1794	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1795	loc_1795	general	general	scenery.loc	N file millbase_flour.loc is no file of the folder: its own scenery.loc
+loc	1798	loc_1798	general	general	scenery.loc	N file waterfallsquishedrocks.loc is no file of the folder: its own scenery.loc
+loc	18500	loc_18500	quests/quest_elemental_workshop	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1853	loc_1853	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1854	loc_1854	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1855	loc_1855	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1859	loc_1859	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1860	loc_1860	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1862	loc_1862	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	1863	loc_1863	general	general	scenery.loc	N file bay_window.loc is no file of the folder: its own scenery.loc
+loc	18844	loc_18844	quests/quest_thefeud	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1887	loc_1887	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1902	loc_1902	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1903	loc_1903	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1904	loc_1904	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1905	loc_1905	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1909	loc_1909	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1911	loc_1911	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1912	loc_1912	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1913	loc_1913	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1914	loc_1914	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	1923	loc_1923	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1924	loc_1924	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1925	loc_1925	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1926	loc_1926	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1927	loc_1927	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1928	loc_1928	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1929	loc_1929	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1930	loc_1930	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1931	loc_1931	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1933	loc_1933	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1934	loc_1934	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1935	loc_1935	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1936	loc_1936	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1938	loc_1938	general	general	scenery.loc	N file oldlongtable.loc is no file of the folder: its own scenery.loc
+loc	1940	loc_1940	general	general	scenery.loc	N file oldwall_castletower.loc is no file of the folder: its own scenery.loc
+loc	1945	loc_1945	general	general	scenery.loc	N file oldwall_castletower.loc is no file of the folder: its own scenery.loc
+loc	1946	loc_1946	general	general	scenery.loc	N file oldwall_castletower.loc is no file of the folder: its own scenery.loc
+loc	1954	loc_1954	general	general	scenery.loc	N file pileofbricks.loc is no file of the folder: its own scenery.loc
+loc	1955	loc_1955	general	general	scenery.loc	N file pileofbricks.loc is no file of the folder: its own scenery.loc
+loc	20118	loc_20118	quests/quest_animalmagnetism	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	2016	loc_2016	general	general	scenery.loc	N file red_worm_corner.loc is no file of the folder: its own scenery.loc
+loc	21805	loc_21805	quests/quest_generalsshadow	quests/quest_generalsshadow	quest_generalsshadow.loc	N file generalsshadow.loc is no file of the folder: its own quest_generalsshadow.loc
+loc	2275	loc_2275	general	general	scenery.loc	N file rock.loc is no file of the folder: its own scenery.loc
+loc	230	loc_230	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2306	loc_2306	general	general	scenery.loc	N file spikes_many.loc is no file of the folder: its own scenery.loc
+loc	231	loc_231	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	232	loc_232	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	233	loc_233	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	234	loc_234	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	235	loc_235	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	23553	loc_23553	minigames/game_trawler	minigames/game_trawler	trawler.loc	N file game_trawler.loc is no file of the folder: its own trawler.loc
+loc	236	loc_236	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	237	loc_237	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	238	loc_238	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2384	loc_2384	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	2385	loc_2385	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	2386	loc_2386	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	2387	loc_2387	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	2388	loc_2388	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	2389	loc_2389	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	239	loc_239	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2390	loc_2390	general	general	scenery.loc	N file swamp_digdugupsoil.loc is no file of the folder: its own scenery.loc
+loc	240	loc_240	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2402	loc_2402	quests/quest_blackarmgang	quests/quest_blackarmgang	quest_blackarmgang.loc	N file blackarmgang.loc is no file of the folder: its own quest_blackarmgang.loc
+loc	242	loc_242	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	243	loc_243	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	24418	loc_24418	areas/area_varrock	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	2463	loc_2463	skill_runecraft	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	2464	loc_2464	skill_runecraft	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	247	loc_247	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	248	loc_248	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	249	loc_249	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2496	loc_2496	general	general	scenery.loc	N file blankrunestone.loc is no file of the folder: its own scenery.loc
+loc	253	loc_253	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	256	loc_256	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	257	loc_257	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	258	loc_258	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	261	loc_261	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	262	loc_262	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	263	loc_263	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	264	loc_264	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	269	loc_269	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	270	loc_270	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2724	loc_2724	general	general	scenery.loc	N file fireplace.loc is no file of the folder: its own scenery.loc
+loc	2733	loc_2733	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2734	loc_2734	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2735	loc_2735	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2736	loc_2736	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2737	loc_2737	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2738	loc_2738	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2739	loc_2739	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2741	loc_2741	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2742	loc_2742	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2743	loc_2743	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2745	loc_2745	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2747	loc_2747	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2748	loc_2748	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2749	loc_2749	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2750	loc_2750	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2751	loc_2751	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2752	loc_2752	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2753	loc_2753	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2755	loc_2755	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2756	loc_2756	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2758	loc_2758	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2759	loc_2759	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2760	loc_2760	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2761	loc_2761	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2762	loc_2762	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2763	loc_2763	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2764	loc_2764	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2766	loc_2766	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2767	loc_2767	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2768	loc_2768	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2769	loc_2769	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2770	loc_2770	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2771	loc_2771	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2772	loc_2772	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2774	loc_2774	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2775	loc_2775	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	2776	loc_2776	general	general	scenery.loc	N file grandfireplace_oldbrick.loc is no file of the folder: its own scenery.loc
+loc	280	loc_280	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	281	loc_281	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	283	loc_283	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	284	loc_284	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	285	loc_285	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	286	loc_286	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	288	loc_288	skill_combat	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	291	loc_291	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	292	loc_292	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	2933	loc_2933	quests/quest_legends	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	295	loc_295	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	3124	loc_3124	general	general	scenery.loc	N file flag_entrance2l_angled.loc is no file of the folder: its own scenery.loc
+loc	3125	loc_3125	general	general	scenery.loc	N file flag_entrance2l_angled.loc is no file of the folder: its own scenery.loc
+loc	3158	loc_3158	general	general	scenery.loc	N file flag_entrance2l_angled.loc is no file of the folder: its own scenery.loc
+loc	3169	loc_3169	general	general	scenery.loc	N file duel_arena_bed.loc is no file of the folder: its own scenery.loc
+loc	3170	loc_3170	general	general	scenery.loc	N file duel_arena_bed.loc is no file of the folder: its own scenery.loc
+loc	3171	loc_3171	general	general	scenery.loc	N file duel_arena_bed.loc is no file of the folder: its own scenery.loc
+loc	3204	loc_3204	general	general	scenery.loc	N file arena_trapdoor.loc is no file of the folder: its own scenery.loc
+loc	3208	loc_3208	general	general	scenery.loc	N file barrel_godstaffs.loc is no file of the folder: its own scenery.loc
+loc	3358	loc_3358	quests/quest_upass	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	3457	loc_3457	general	general	scenery.loc	N file pip_underground_door.loc is no file of the folder: its own scenery.loc
+loc	3458	loc_3458	general	general	scenery.loc	N file pip_underground_door.loc is no file of the folder: its own scenery.loc
+loc	3459	loc_3459	general	general	scenery.loc	N file pip_underground_door.loc is no file of the folder: its own scenery.loc
+loc	3471	loc_3471	general	general	scenery.loc	N file hangingmeat.loc is no file of the folder: its own scenery.loc
+loc	3472	loc_3472	general	general	scenery.loc	N file hangingmeat.loc is no file of the folder: its own scenery.loc
+loc	3474	loc_3474	general	general	scenery.loc	N file hangingmeat.loc is no file of the folder: its own scenery.loc
+loc	3487	loc_3487	general	general	scenery.loc	N file priestperil_well.loc is no file of the folder: its own scenery.loc
+loc	3512	loc_3512	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3513	loc_3513	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3515	loc_3515	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3518	loc_3518	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3519	loc_3519	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3524	loc_3524	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3530	loc_3530	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3531	loc_3531	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3532	loc_3532	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3533	loc_3533	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3534	loc_3534	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3535	loc_3535	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3536	loc_3536	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3537	loc_3537	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3538	loc_3538	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3539	loc_3539	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3540	loc_3540	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3541	loc_3541	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3542	loc_3542	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3543	loc_3543	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3544	loc_3544	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3545	loc_3545	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.loc	N file druidspirit.loc is no file of the folder: its own quest_druidspirit.loc
+loc	3637	loc_3637	areas/area_godwars	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	4046	loc_4046	areas/area_mortmyre	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	4047	loc_4047	areas/area_mortmyre	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	464	loc_464	general	general	scenery.loc	N file column.loc is no file of the folder: its own scenery.loc
+loc	465	loc_465	general	general	scenery.loc	N file column.loc is no file of the folder: its own scenery.loc
+loc	466	loc_466	general	general	scenery.loc	N file column.loc is no file of the folder: its own scenery.loc
+loc	470	loc_470	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	4730	loc_4730	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4731	loc_4731	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4732	loc_4732	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4733	loc_4733	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4734	loc_4734	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4735	loc_4735	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4736	loc_4736	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4737	loc_4737	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4738	loc_4738	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4739	loc_4739	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4740	loc_4740	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4741	loc_4741	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4742	loc_4742	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4747	loc_4747	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4748	loc_4748	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4749	loc_4749	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4754	loc_4754	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4757	loc_4757	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4758	loc_4758	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4759	loc_4759	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4760	loc_4760	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4761	loc_4761	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4762	loc_4762	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4763	loc_4763	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4782	loc_4782	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4783	loc_4783	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4784	loc_4784	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4785	loc_4785	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4802	loc_4802	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4803	loc_4803	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4804	loc_4804	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4805	loc_4805	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4806	loc_4806	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4808	loc_4808	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4809	loc_4809	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4810	loc_4810	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4811	loc_4811	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4816	loc_4816	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4818	loc_4818	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4820	loc_4820	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4836	loc_4836	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4837	loc_4837	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4838	loc_4838	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4839	loc_4839	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4840	loc_4840	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4841	loc_4841	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4842	loc_4842	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4843	loc_4843	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4844	loc_4844	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4892	loc_4892	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4898	loc_4898	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	4899	loc_4899	quests/quest_mm	quests/quest_mm	quest_mm.loc	N file mm.loc is no file of the folder: its own quest_mm.loc
+loc	521	loc_521	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	522	loc_522	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	5607	loc_5607	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	5988	loc_5988	areas/area_keldagrim	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	6177	loc_6177	general	general	scenery.loc	N file crate is no file of the folder: its own scenery.loc
+loc	6405	loc_6405	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	6407	loc_6407	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	6409	loc_6409	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	6411	loc_6411	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	6417	loc_6417	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	673	loc_673	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	675	loc_675	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	676	loc_676	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	677	loc_677	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	6788	loc_6788	general	general	scenery.loc	N file skeleton is no file of the folder: its own scenery.loc
+loc	683	loc_683	general	general	scenery.loc	N file grandfather_clock.loc is no file of the folder: its own scenery.loc
+loc	6836	loc_6836	general	general	scenery.loc	N file cage is no file of the folder: its own scenery.loc
+loc	6837	loc_6837	general	general	scenery.loc	N file cage is no file of the folder: its own scenery.loc
+loc	6838	loc_6838	general	general	scenery.loc	N file cage is no file of the folder: its own scenery.loc
+loc	6926	loc_6926	general	general	scenery.loc	N file cavewall is no file of the folder: its own scenery.loc
+loc	6967	loc_6967	general	general	scenery.loc	N file church_window is no file of the folder: its own scenery.loc
+loc	6968	loc_6968	general	general	scenery.loc	N file church_window is no file of the folder: its own scenery.loc
+loc	704	loc_704	sailing	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	7054	loc_7054	general	general	scenery.loc	N file stall is no file of the folder: its own scenery.loc
+loc	7055	loc_7055	general	general	scenery.loc	N file stall is no file of the folder: its own scenery.loc
+loc	725	loc_725	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	7376	loc_7376	general	general	scenery.loc	N file torch is no file of the folder: its own scenery.loc
+loc	7389	loc_7389	general	general	scenery.loc	N file bench is no file of the folder: its own scenery.loc
+loc	740	loc_740	general	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	796	loc_796	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	797	loc_797	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	798	loc_798	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	800	loc_800	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	801	loc_801	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	802	loc_802	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	803	loc_803	transport_ship	transport_ship	transport_ship.loc	N file ship.loc is no file of the folder: its own transport_ship.loc
+loc	83	loc_83	general	general	scenery.loc	N file door.loc is no file of the folder: its own scenery.loc
+loc	84	loc_84	general	general	scenery.loc	N file door.loc is no file of the folder: its own scenery.loc
+loc	85	loc_85	general	general	scenery.loc	N file door.loc is no file of the folder: its own scenery.loc
+loc	8692	loc_8692	general	general	scenery.loc	N file milk_urns is no file of the folder: its own scenery.loc
+loc	8693	loc_8693	general	general	scenery.loc	N file milk_urns is no file of the folder: its own scenery.loc
+loc	8694	loc_8694	general	general	scenery.loc	N file milk_urns is no file of the folder: its own scenery.loc
+loc	8718	loc_8718	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8719	loc_8719	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8721	loc_8721	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8722	loc_8722	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8723	loc_8723	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8724	loc_8724	general	general	scenery.loc	N file hay_bale is no file of the folder: its own scenery.loc
+loc	8725	loc_8725	general	general	scenery.loc	N file rock is no file of the folder: its own scenery.loc
+loc	8726	loc_8726	general	general	scenery.loc	N file rock is no file of the folder: its own scenery.loc
+loc	8949	loc_8949	areas/area_waterbirth_island	general	unused.loc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+loc	910	loc_910	general	general	scenery.loc	N file decoration.loc is no file of the folder: its own scenery.loc
+npc	100	npc_100	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	1005	npc_1005	npc	npc	npc.npc	N file giant_bat.npc is no file of the folder: its own npc.npc
+npc	101	npc_101	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	1010	npc_1010	quests/quest_chompybird	quests/quest_chompybird	quest_chompybird.npc	N file chompybird.npc is no file of the folder: its own quest_chompybird.npc
+npc	1015	npc_1015	quests/quest_chompybird	quests/quest_chompybird	quest_chompybird.npc	N file chompybird.npc is no file of the folder: its own quest_chompybird.npc
+npc	1016	npc_1016	quests/quest_chompybird	quests/quest_chompybird	quest_chompybird.npc	N file chompybird.npc is no file of the folder: its own quest_chompybird.npc
+npc	1018	npc_1018	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	1023	npc_1023	npc	npc	npc.npc	N file vampire.npc is no file of the folder: its own npc.npc
+npc	103	npc_103	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	1036	npc_1036	interface_bank	interface_bank	interface_bank.npc	N file bank.npc is no file of the folder: its own interface_bank.npc
+npc	104	npc_104	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	1052	npc_1052	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.npc	N file druidspirit.npc is no file of the folder: its own quest_druidspirit.npc
+npc	1053	npc_1053	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.npc	N file druidspirit.npc is no file of the folder: its own quest_druidspirit.npc
+npc	1073	npc_1073	npc	npc	npc.npc	N file archer.npc is no file of the folder: its own npc.npc
+npc	1074	npc_1074	npc	npc	npc.npc	N file archer.npc is no file of the folder: its own npc.npc
+npc	1075	npc_1075	npc	npc	npc.npc	N file archer.npc is no file of the folder: its own npc.npc
+npc	110	npc_110	npc	npc	npc.npc	N file fire_giant.npc is no file of the folder: its own npc.npc
+npc	111	npc_111	npc	npc	npc.npc	N file ice_giant.npc is no file of the folder: its own npc.npc
+npc	114	npc_114	npc	npc	npc.npc	N file ogre.npc is no file of the folder: its own npc.npc
+npc	1140	npc_1140	npc	npc	npc.npc	N file goat.npc is no file of the folder: its own npc.npc
+npc	1141	npc_1141	npc	npc	npc.npc	N file goat.npc is no file of the folder: its own npc.npc
+npc	115	npc_115	npc	npc	npc.npc	N file ogre.npc is no file of the folder: its own npc.npc
+npc	119	npc_119	npc	npc	npc.npc	N file chaos_dwarf.npc is no file of the folder: its own npc.npc
+npc	1196	npc_1196	npc	npc	npc.npc	N file bear.npc is no file of the folder: its own npc.npc
+npc	1197	npc_1197	npc	npc	npc.npc	N file bear.npc is no file of the folder: its own npc.npc
+npc	120	npc_120	npc	npc	npc.npc	N file dwarf.npc is no file of the folder: its own npc.npc
+npc	121	npc_121	npc	npc	npc.npc	N file dwarf.npc is no file of the folder: its own npc.npc
+npc	1220	npc_1220	npc	npc	npc.npc	N file vampire.npc is no file of the folder: its own npc.npc
+npc	1223	npc_1223	npc	npc	npc.npc	N file vampire.npc is no file of the folder: its own npc.npc
+npc	131	npc_131	npc	npc	npc.npc	N file penguin.npc is no file of the folder: its own npc.npc
+npc	1401	npc_1401	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	1402	npc_1402	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	1403	npc_1403	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	1515	npc_1515	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1516	npc_1516	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1517	npc_1517	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1518	npc_1518	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1519	npc_1519	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	152	npc_152	npc	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1520	npc_1520	minigames/minigame_templetrek	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1549	npc_1549	quests/quest_hauntedmine	quests/quest_hauntedmine	quest_hauntedmine.npc	N file hauntedmine.npc is no file of the folder: its own quest_hauntedmine.npc
+npc	1553	npc_1553	quests/quest_troll_love	quests/quest_troll_love	quest_troll_love.npc	N file troll_love.npc is no file of the folder: its own quest_troll_love.npc
+npc	1557	npc_1557	quests/quest_troll_love	quests/quest_troll_love	quest_troll_love.npc	N file troll_love.npc is no file of the folder: its own quest_troll_love.npc
+npc	1558	npc_1558	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1559	npc_1559	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1582	npc_1582	npc	npc	npc.npc	N file fire_giant.npc is no file of the folder: its own npc.npc
+npc	1583	npc_1583	npc	npc	npc.npc	N file fire_giant.npc is no file of the folder: its own npc.npc
+npc	1584	npc_1584	npc	npc	npc.npc	N file fire_giant.npc is no file of the folder: its own npc.npc
+npc	1585	npc_1585	npc	npc	npc.npc	N file fire_giant.npc is no file of the folder: its own npc.npc
+npc	1589	npc_1589	npc	npc	npc.npc	N file baby_dragon.npc is no file of the folder: its own npc.npc
+npc	1687	npc_1687	quests/quest_ghostsahoy	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1691	npc_1691	npc	npc	npc.npc	N file undead_cow.npc is no file of the folder: its own npc.npc
+npc	1732	npc_1732	quests/quest_deathtothedorgeshuun	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	1754	npc_1754	npc	npc	npc.npc	N file crow.npc is no file of the folder: its own npc.npc
+npc	1755	npc_1755	npc	npc	npc.npc	N file crow.npc is no file of the folder: its own npc.npc
+npc	1756	npc_1756	npc	npc	npc.npc	N file crow.npc is no file of the folder: its own npc.npc
+npc	1766	npc_1766	npc	npc	npc.npc	N file cow_calf.npc is no file of the folder: its own npc.npc
+npc	1768	npc_1768	npc	npc	npc.npc	N file cow_calf.npc is no file of the folder: its own npc.npc
+npc	178	npc_178	npc	npc	npc.npc	N file black_knight.npc is no file of the folder: its own npc.npc
+npc	179	npc_179	npc	npc	npc.npc	N file black_knight.npc is no file of the folder: its own npc.npc
+npc	1811	npc_1811	quests/quest_mountaindaughter	quests/quest_mountaindaughter	quest_mountaindaughter.npc	N file mountaindaughter.npc is no file of the folder: its own quest_mountaindaughter.npc
+npc	1812	npc_1812	quests/quest_mountaindaughter	quests/quest_mountaindaughter	quest_mountaindaughter.npc	N file mountaindaughter.npc is no file of the folder: its own quest_mountaindaughter.npc
+npc	1813	npc_1813	quests/quest_mountaindaughter	quests/quest_mountaindaughter	quest_mountaindaughter.npc	N file mountaindaughter.npc is no file of the folder: its own quest_mountaindaughter.npc
+npc	1819	npc_1819	npc	npc	npc.npc	N file mountain_goat.npc is no file of the folder: its own npc.npc
+npc	1820	npc_1820	npc	npc	npc.npc	N file mountain_goat.npc is no file of the folder: its own npc.npc
+npc	1830	npc_1830	npc	npc	npc.npc	N file frog.npc is no file of the folder: its own npc.npc
+npc	1951	npc_1951	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1952	npc_1952	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1953	npc_1953	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1954	npc_1954	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1955	npc_1955	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1956	npc_1956	npc	npc	npc.npc	N file ice_wolf.npc is no file of the folder: its own npc.npc
+npc	1959	npc_1959	npc	npc	npc.npc	N file mummy.npc is no file of the folder: its own npc.npc
+npc	1965	npc_1965	npc	npc	npc.npc	N file mummy.npc is no file of the folder: its own npc.npc
+npc	1966	npc_1966	npc	npc	npc.npc	N file mummy.npc is no file of the folder: its own npc.npc
+npc	20	npc_20	npc	npc	npc.npc	N file paladin.npc is no file of the folder: its own npc.npc
+npc	2021	npc_2021	quests/quest_tearsofguthix	quests/quest_tearsofguthix	quest_tearsofguthix.npc	N file tearsofguthix.npc is no file of the folder: its own quest_tearsofguthix.npc
+npc	206	npc_206	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	2123	npc_2123	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2125	npc_2125	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	214	npc_214	npc	npc	npc.npc	N file peasant.npc is no file of the folder: its own npc.npc
+npc	215	npc_215	npc	npc	npc.npc	N file peasant.npc is no file of the folder: its own npc.npc
+npc	22	npc_22	npc	npc	npc.npc	N file forester.npc is no file of the folder: its own npc.npc
+npc	2202	npc_2202	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	222	npc_222	npc	npc	npc.npc	N file monk.npc is no file of the folder: its own npc.npc
+npc	2245	npc_2245	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	2246	npc_2246	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	2252	npc_2252	npc	npc	npc.npc	N file crow.npc is no file of the folder: its own npc.npc
+npc	226	npc_226	areas/area_seers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2302	npc_2302	areas/area_desert	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2303	npc_2303	areas/area_desert	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	231	npc_231	npc	npc	npc.npc	N file forester.npc is no file of the folder: its own npc.npc
+npc	2314	npc_2314	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	2370	npc_2370	quests/quest_mourningsendparti	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2403	npc_2403	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2404	npc_2404	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2405	npc_2405	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2406	npc_2406	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2407	npc_2407	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2408	npc_2408	areas/area_keldagrim	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2434	npc_2434	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	2483	npc_2483	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2484	npc_2484	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2485	npc_2485	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2486	npc_2486	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2487	npc_2487	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2488	npc_2488	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2489	npc_2489	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2490	npc_2490	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2491	npc_2491	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2492	npc_2492	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2496	npc_2496	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2497	npc_2497	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2498	npc_2498	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2499	npc_2499	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2500	npc_2500	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2501	npc_2501	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2502	npc_2502	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2503	npc_2503	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2504	npc_2504	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2505	npc_2505	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2506	npc_2506	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2507	npc_2507	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2508	npc_2508	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2509	npc_2509	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2510	npc_2510	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2511	npc_2511	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2512	npc_2512	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2513	npc_2513	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2514	npc_2514	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2515	npc_2515	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2516	npc_2516	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2517	npc_2517	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2518	npc_2518	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2519	npc_2519	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2520	npc_2520	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2521	npc_2521	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2522	npc_2522	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2523	npc_2523	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2524	npc_2524	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2525	npc_2525	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2526	npc_2526	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2527	npc_2527	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2528	npc_2528	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2529	npc_2529	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2530	npc_2530	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2531	npc_2531	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2532	npc_2532	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2533	npc_2533	quests/quest_tbwt	quests/quest_tbwt	quest_tbwt.npc	N file tbwt.npc is no file of the folder: its own quest_tbwt.npc
+npc	2689	npc_2689	npc	npc	npc.npc	N file frog.npc is no file of the folder: its own npc.npc
+npc	2693	npc_2693	npc	npc	npc.npc	N file duck.npc is no file of the folder: its own npc.npc
+npc	2699	npc_2699	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	27	npc_27	npc	npc	npc.npc	N file archer.npc is no file of the folder: its own npc.npc
+npc	2705	npc_2705	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	2716	npc_2716	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	2788	npc_2788	quests/quest_mourningsendparti	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	281	npc_281	npc	npc	npc.npc	N file monk.npc is no file of the folder: its own npc.npc
+npc	2813	npc_2813	areas/area_alkharid	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2816	npc_2816	areas/area_alkharid	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2817	npc_2817	areas/area_alkharid	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2818	npc_2818	areas/area_alkharid	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2819	npc_2819	areas/area_alkharid	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2929	npc_2929	quests/quest_makinghistory	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2930	npc_2930	quests/quest_makinghistory	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2933	npc_2933	quests/quest_makinghistory	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2936	npc_2936	quests/quest_makinghistory	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2974	npc_2974	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2975	npc_2975	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2976	npc_2976	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2977	npc_2977	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2978	npc_2978	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	2979	npc_2979	quests/quest_ratcatchers	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3068	npc_3068	npc	npc	npc.npc	N file skeletal_wyvern.npc is no file of the folder: its own npc.npc
+npc	3070	npc_3070	npc	npc	npc.npc	N file skeletal_wyvern.npc is no file of the folder: its own npc.npc
+npc	3071	npc_3071	npc	npc	npc.npc	N file skeletal_wyvern.npc is no file of the folder: its own npc.npc
+npc	3072	npc_3072	npc	npc	npc.npc	N file ice_giant.npc is no file of the folder: its own npc.npc
+npc	3074	npc_3074	quests/quest_deviousminds	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3076	npc_3076	quests/quest_deviousminds	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3093	npc_3093	quests/quest_deviousminds	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3198	npc_3198	npc	npc	npc.npc	N file banker.npc is no file of the folder: its own npc.npc
+npc	3199	npc_3199	npc	npc	npc.npc	N file banker.npc is no file of the folder: its own npc.npc
+npc	32	npc_32	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	3289	npc_3289	quests/quest_haunted	quests/quest_haunted	quest_haunted.npc	N file haunted.npc is no file of the folder: its own quest_haunted.npc
+npc	3290	npc_3290	quests/quest_haunted	quests/quest_haunted	quest_haunted.npc	N file haunted.npc is no file of the folder: its own quest_haunted.npc
+npc	3292	npc_3292	quests/quest_haunted	quests/quest_haunted	quest_haunted.npc	N file haunted.npc is no file of the folder: its own quest_haunted.npc
+npc	3318	npc_3318	quests/quest_fairytale1	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3323	npc_3323	areas/area_varrock	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	335	npc_335	skill_fishing	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3350	npc_3350	npc	npc	npc.npc	N file white_knight.npc is no file of the folder: its own npc.npc
+npc	3469	npc_3469	quests/quest_recipefordisaster	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3470	npc_3470	quests/quest_recipefordisaster	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3606	npc_3606	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.npc	N file druidspirit.npc is no file of the folder: its own quest_druidspirit.npc
+npc	3607	npc_3607	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.npc	N file druidspirit.npc is no file of the folder: its own quest_druidspirit.npc
+npc	3608	npc_3608	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.npc	N file druidspirit.npc is no file of the folder: its own quest_druidspirit.npc
+npc	3635	npc_3635	quests/quest_tree	quests/quest_tree	quest_tree.npc	N file tree.npc is no file of the folder: its own quest_tree.npc
+npc	3675	npc_3675	npc	npc	npc.npc	N file vulture.npc is no file of the folder: its own npc.npc
+npc	3676	npc_3676	npc	npc	npc.npc	N file vulture.npc is no file of the folder: its own npc.npc
+npc	374	npc_374	npc	npc	npc.npc	N file ogre.npc is no file of the folder: its own npc.npc
+npc	38	npc_38	npc	npc	npc.npc	N file shipyard_worker.npc is no file of the folder: its own npc.npc
+npc	381	npc_381	areas/area_karamja	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3820	npc_3820	quests/quest_swansong	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	3844	npc_3844	npc	npc	npc.npc	N file skeleton_mage.npc is no file of the folder: its own npc.npc
+npc	3851	npc_3851	npc	npc	npc.npc	N file skeleton_mage.npc is no file of the folder: its own npc.npc
+npc	3852	npc_3852	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3853	npc_3853	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3854	npc_3854	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3855	npc_3855	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3872	npc_3872	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3873	npc_3873	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3874	npc_3874	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	3875	npc_3875	macro_evil_twin	macro_evil_twin	macro_evil_twin.npc	N file evil_twin.npc is no file of the folder: its own macro_evil_twin.npc
+npc	391	npc_391	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	392	npc_392	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	393	npc_393	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	394	npc_394	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	395	npc_395	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	396	npc_396	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	40	npc_40	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	41	npc_41	npc	npc	npc.npc	N file chicken.npc is no file of the folder: its own npc.npc
+npc	411	npc_411	npc	npc	npc.npc	N file swarm.npc is no file of the folder: its own npc.npc
+npc	425	npc_425	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	4253	npc_4253	quests/quest_sheepherder	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	4254	npc_4254	quests/quest_sheepherder	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	4255	npc_4255	quests/quest_sheepherder	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	4256	npc_4256	quests/quest_sheepherder	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	4257	npc_4257	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	4259	npc_4259	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	426	npc_426	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	4260	npc_4260	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+npc	4261	npc_4261	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	4264	npc_4264	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	427	npc_427	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	4273	npc_4273	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	428	npc_428	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	429	npc_429	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	430	npc_430	npc	npc	npc.npc	N file shade.npc is no file of the folder: its own npc.npc
+npc	431	npc_431	quests/quest_dreammentor	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	44	npc_44	npc	npc	npc.npc	N file terror_bird.npc is no file of the folder: its own npc.npc
+npc	4487	npc_4487	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	45	npc_45	npc	npc	npc.npc	N file terror_bird.npc is no file of the folder: its own npc.npc
+npc	4500	npc_4500	npc	npc	npc.npc	N file scarab_swarm.npc is no file of the folder: its own npc.npc
+npc	4657	npc_4657	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	4662	npc_4662	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	4663	npc_4663	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	467	npc_467	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	468	npc_468	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	4685	npc_4685	npc	npc	npc.npc	N file ice_giant.npc is no file of the folder: its own npc.npc
+npc	4686	npc_4686	npc	npc	npc.npc	N file ice_giant.npc is no file of the folder: its own npc.npc
+npc	4687	npc_4687	npc	npc	npc.npc	N file ice_giant.npc is no file of the folder: its own npc.npc
+npc	4922	npc_4922	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4923	npc_4923	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4926	npc_4926	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4927	npc_4927	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4938	npc_4938	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4939	npc_4939	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	494	npc_494	interface_bank	interface_bank	interface_bank.npc	N file bank.npc is no file of the folder: its own interface_bank.npc
+npc	4942	npc_4942	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4943	npc_4943	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4944	npc_4944	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	4945	npc_4945	npc	npc	npc.npc	N file giant_rat.npc is no file of the folder: its own npc.npc
+npc	495	npc_495	interface_bank	interface_bank	interface_bank.npc	N file bank.npc is no file of the folder: its own interface_bank.npc
+npc	5066	npc_5066	quests/quest_enlightenedjourney	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5067	npc_5067	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	5068	npc_5068	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	5069	npc_5069	npc	npc	npc.npc	N file shark.npc is no file of the folder: its own npc.npc
+npc	51	npc_51	npc	npc	npc.npc	N file baby_dragon.npc is no file of the folder: its own npc.npc
+npc	5139	npc_5139	skill_hunter	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5157	npc_5157	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5158	npc_5158	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5159	npc_5159	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5160	npc_5160	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5161	npc_5161	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5162	npc_5162	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5163	npc_5163	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5164	npc_5164	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5165	npc_5165	general_use	general_use	general_use.npc	N file sheep.npc is no file of the folder: its own general_use.npc
+npc	5174	npc_5174	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5175	npc_5175	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5176	npc_5176	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5177	npc_5177	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5178	npc_5178	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5179	npc_5179	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5180	npc_5180	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5181	npc_5181	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5182	npc_5182	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5183	npc_5183	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5184	npc_5184	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5185	npc_5185	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5186	npc_5186	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5187	npc_5187	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5188	npc_5188	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5189	npc_5189	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5190	npc_5190	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5191	npc_5191	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5192	npc_5192	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5193	npc_5193	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5194	npc_5194	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5196	npc_5196	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5197	npc_5197	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.npc	N file itwatchtower.npc is no file of the folder: its own quest_itwatchtower.npc
+npc	5342	npc_5342	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5343	npc_5343	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5344	npc_5344	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5345	npc_5345	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5346	npc_5346	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5347	npc_5347	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5348	npc_5348	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5349	npc_5349	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5350	npc_5350	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5351	npc_5351	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5352	npc_5352	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5353	npc_5353	npc	npc	npc.npc	N file undead_one.npc is no file of the folder: its own npc.npc
+npc	5363	npc_5363	npc	npc	npc.npc	N file mithril_dragon.npc is no file of the folder: its own npc.npc
+npc	5369	npc_5369	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5371	npc_5371	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5372	npc_5372	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5373	npc_5373	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	5374	npc_5374	npc	npc	npc.npc	N file ghost.npc is no file of the folder: its own npc.npc
+npc	55	npc_55	npc	npc	npc.npc	N file blue_dragon.npc is no file of the folder: its own npc.npc
+npc	5530	npc_5530	quests/quest_thefremennikisles	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5564	npc_5564	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	5565	npc_5565	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	5566	npc_5566	quests/quest_arena	quests/quest_arena	quest_arena.npc	N file arena.npc is no file of the folder: its own quest_arena.npc
+npc	5573	npc_5573	quests/quest_arena	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5574	npc_5574	quests/quest_arena	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5575	npc_5575	quests/quest_arena	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5576	npc_5576	quests/quest_arena	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5577	npc_5577	quests/quest_arena	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5606	npc_5606	quests/quest_daddyshome	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5853	npc_5853	quests/quest_whatliesbelow	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	5855	npc_5855	npc	npc	npc.npc	N file goblin.npc is no file of the folder: its own npc.npc
+npc	6	npc_6	npc	npc	npc.npc	N file woman.npc is no file of the folder: its own npc.npc
+npc	606	npc_606	quests/quest_squire	quests/quest_squire	quest_squire.npc	N file squire.npc is no file of the folder: its own quest_squire.npc
+npc	6075	npc_6075	quests/quest_ghostsahoy	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	6076	npc_6076	quests/quest_ghostsahoy	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	6077	npc_6077	quests/quest_desertrescue	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	6109	npc_6109	quests/quest_tree	quests/quest_tree	quest_tree.npc	N file tree.npc is no file of the folder: its own quest_tree.npc
+npc	6119	npc_6119	quests/quest_itgronigen	quests/quest_itgronigen	quest_itgronigen.npc	N file itgronigen.npc is no file of the folder: its own quest_itgronigen.npc
+npc	6120	npc_6120	quests/quest_itgronigen	quests/quest_itgronigen	quest_itgronigen.npc	N file itgronigen.npc is no file of the folder: its own quest_itgronigen.npc
+npc	6121	npc_6121	quests/quest_itgronigen	quests/quest_itgronigen	quest_itgronigen.npc	N file itgronigen.npc is no file of the folder: its own quest_itgronigen.npc
+npc	6125	npc_6125	quests/quest_itgronigen	quests/quest_itgronigen	quest_itgronigen.npc	N file itgronigen.npc is no file of the folder: its own quest_itgronigen.npc
+npc	6126	npc_6126	quests/quest_itgronigen	quests/quest_itgronigen	quest_itgronigen.npc	N file itgronigen.npc is no file of the folder: its own quest_itgronigen.npc
+npc	6186	npc_6186	quests/quest_murder	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	6200	npc_6200	npc	npc	npc.npc	N file banker.npc is no file of the folder: its own npc.npc
+npc	651	npc_651	npc	npc	npc.npc	N file monk.npc is no file of the folder: its own npc.npc
+npc	709	npc_709	npc	npc	npc.npc	N file imp.npc is no file of the folder: its own npc.npc
+npc	72	npc_72	npc	npc	npc.npc	N file troll.npc is no file of the folder: its own npc.npc
+npc	748	npc_748	quests/quest_dragon	general	unused.npc	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+npc	78	npc_78	npc	npc	npc.npc	N file giant_bat.npc is no file of the folder: its own npc.npc
+npc	81	npc_81	npc	npc	npc.npc	N file cow.npc is no file of the folder: its own npc.npc
+npc	882	npc_882	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	883	npc_883	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	884	npc_884	quests/quest_demon	quests/quest_demon	quest_demon.npc	N file demon.npc is no file of the folder: its own quest_demon.npc
+npc	9	npc_9	npc	npc	npc.npc	N file guard.npc is no file of the folder: its own npc.npc
+obj	1007	obj_1007	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1019	obj_1019	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1021	obj_1021	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1023	obj_1023	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1025	obj_1025	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1027	obj_1027	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1029	obj_1029	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1031	obj_1031	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1033	obj_1033	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	1035	obj_1035	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	10567	obj_10567	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10569	obj_10569	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10571	obj_10571	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10573	obj_10573	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10575	obj_10575	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10577	obj_10577	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	10579	obj_10579	general	general	general.obj	N file thingy.obj is no file of the folder: its own general.obj
+obj	11412	obj_11412	skill_combat	skill_combat	combat.obj	N file spears.obj is no file of the folder: its own combat.obj
+obj	2894	obj_2894	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2896	obj_2896	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2898	obj_2898	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2900	obj_2900	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2902	obj_2902	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2904	obj_2904	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2906	obj_2906	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2908	obj_2908	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2910	obj_2910	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2912	obj_2912	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2914	obj_2914	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2916	obj_2916	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2918	obj_2918	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2920	obj_2920	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2922	obj_2922	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2924	obj_2924	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2926	obj_2926	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2928	obj_2928	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2930	obj_2930	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2932	obj_2932	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2934	obj_2934	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2936	obj_2936	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2938	obj_2938	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2940	obj_2940	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2942	obj_2942	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	2963	obj_2963	quests/quest_druidspirit	quests/quest_druidspirit	quest_druidspirit.obj	N file druidspirit.obj is no file of the folder: its own quest_druidspirit.obj
+obj	3231	obj_3231	quests/quest_regicide	quests/quest_regicide	quest_regicide.obj	N file regicide.obj is no file of the folder: its own quest_regicide.obj
+obj	3233	obj_3233	quests/quest_regicide	quests/quest_regicide	quest_regicide.obj	N file regicide.obj is no file of the folder: its own quest_regicide.obj
+obj	3235	obj_3235	quests/quest_regicide	quests/quest_regicide	quest_regicide.obj	N file regicide.obj is no file of the folder: its own quest_regicide.obj
+obj	3237	obj_3237	quests/quest_regicide	quests/quest_regicide	quest_regicide.obj	N file regicide.obj is no file of the folder: its own quest_regicide.obj
+obj	3803	obj_3803	general	general	general.obj	N file beer.obj is no file of the folder: its own general.obj
+obj	3844	obj_3844	quests/quest_horror	quests/quest_horror	quest_horror.obj	N file horror.obj is no file of the folder: its own quest_horror.obj
+obj	3850	obj_3850	general	general	general.obj	N file book.obj is no file of the folder: its own general.obj
+obj	4525	obj_4525	general	general	general.obj	N file lantern.obj is no file of the folder: its own general.obj
+obj	4527	obj_4527	general	general	general.obj	N file lantern.obj is no file of the folder: its own general.obj
+obj	4535	obj_4535	general	general	general.obj	N file lantern.obj is no file of the folder: its own general.obj
+obj	4544	obj_4544	general	general	general.obj	N file lantern.obj is no file of the folder: its own general.obj
+obj	4546	obj_4546	general	general	general.obj	N file lantern.obj is no file of the folder: its own general.obj
+obj	626	obj_626	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	628	obj_628	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	630	obj_630	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	632	obj_632	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	634	obj_634	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	636	obj_636	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	638	obj_638	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	640	obj_640	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	642	obj_642	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	644	obj_644	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	646	obj_646	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	648	obj_648	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	650	obj_650	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	652	obj_652	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	6530	obj_6530	general	general	general.obj	N file tzhaar_token.obj is no file of the folder: its own general.obj
+obj	6531	obj_6531	general	general	general.obj	N file tzhaar_token.obj is no file of the folder: its own general.obj
+obj	6532	obj_6532	general	general	general.obj	N file tzhaar_token.obj is no file of the folder: its own general.obj
+obj	6533	obj_6533	general	general	general.obj	N file tzhaar_token.obj is no file of the folder: its own general.obj
+obj	6534	obj_6534	general	general	general.obj	N file tzhaar_token.obj is no file of the folder: its own general.obj
+obj	654	obj_654	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	656	obj_656	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	658	obj_658	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	660	obj_660	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	662	obj_662	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	664	obj_664	general	general	general.obj	N file clothing.obj is no file of the folder: its own general.obj
+obj	7004	obj_7004	general	general	general.obj	N file chisel.obj is no file of the folder: its own general.obj
+obj	716	obj_716	quests/quest_legends	quests/quest_legends	quest_legends.obj	N file legends.obj is no file of the folder: its own quest_legends.obj
+obj	79	obj_79	quests/quest_ikov	quests/quest_ikov	quest_ikov.obj	N file ikov.obj is no file of the folder: its own quest_ikov.obj
+obj	796	obj_796	quests/quest_itwatchtower	quests/quest_itwatchtower	quest_itwatchtower.obj	N file itwatchtower.obj is no file of the folder: its own quest_itwatchtower.obj
+obj	799	obj_799	general	general	general.obj	N file note_template.obj is no file of the folder: its own general.obj
+obj	80	obj_80	quests/quest_ikov	quests/quest_ikov	quest_ikov.obj	N file ikov.obj is no file of the folder: its own quest_ikov.obj
+obj	81	obj_81	quests/quest_ikov	quests/quest_ikov	quest_ikov.obj	N file ikov.obj is no file of the folder: its own quest_ikov.obj
+obj	82	obj_82	quests/quest_ikov	quests/quest_ikov	quest_ikov.obj	N file ikov.obj is no file of the folder: its own quest_ikov.obj
+obj	9158	obj_9158	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9159	obj_9159	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9160	obj_9160	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9161	obj_9161	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9162	obj_9162	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9163	obj_9163	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9164	obj_9164	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9165	obj_9165	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9166	obj_9166	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9167	obj_9167	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9168	obj_9168	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9169	obj_9169	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9274	obj_9274	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9275	obj_9275	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9276	obj_9276	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9277	obj_9277	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9278	obj_9278	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9279	obj_9279	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9280	obj_9280	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9281	obj_9281	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9282	obj_9282	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9283	obj_9283	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9284	obj_9284	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	9285	obj_9285	general	general	general.obj	N file crossbow_bolts.obj is no file of the folder: its own general.obj
+obj	981	obj_981	general	general	general.obj	N file disk_of_returning.obj is no file of the folder: its own general.obj
+obj	9893	obj_9893	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9894	obj_9894	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9895	obj_9895	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9896	obj_9896	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9897	obj_9897	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9898	obj_9898	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+obj	9899	obj_9899	interface_emote	interface_emote	emote.obj	N file interface_emote.obj is no file of the folder: its own emote.obj
+seq	1364	seq_1364	skill_mining	general	unused.seq	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+seq	176	seq_176	general	general	general.seq	N file brownimp.seq is no file of the folder: its own general.seq
+seq	179	seq_179	general	general	general.seq	N file brownimp.seq is no file of the folder: its own general.seq
+seq	229	seq_229	drop_tables	drop_tables	drop_tables.seq	N file crawler.seq is no file of the folder: its own drop_tables.seq
+seq	232	seq_232	drop_tables	drop_tables	drop_tables.seq	N file crawler.seq is no file of the folder: its own drop_tables.seq
+seq	5057	seq_5057	seasonal	general	unused.seq	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+seq	5755	seq_5755	minigames/minigame_barbarianassault	general	unused.seq	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+seq	85	seq_85	npc	npc	npc.seq	N file dragon_firebreath.seq is no file of the folder: its own npc.seq
+seq	87	seq_87	npc	npc	npc.seq	N file dragon_firebreath.seq is no file of the folder: its own npc.seq
+seq	88	seq_88	npc	npc	npc.seq	N file dragon_firebreath.seq is no file of the folder: its own npc.seq
+spotanim	1000	spotanim_1000	areas/area_tarn_razorlor	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1001	spotanim_1001	areas/area_tarn_razorlor	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1007	spotanim_1007	areas/area_tarn_razorlor	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1008	spotanim_1008	areas/area_tarn_razorlor	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1014	spotanim_1014	quests/quest_coldwar	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1036	spotanim_1036	areas/area_dorgeshkaan	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1038	spotanim_1038	quests/quest_whatliesbelow	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1054	spotanim_1054	areas/area_varrock	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1120	spotanim_1120	minigames/minigame_puropuro	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1121	spotanim_1121	minigames/minigame_puropuro	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1122	spotanim_1122	minigames/minigame_puropuro	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1170	spotanim_1170	general	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	1179	spotanim_1179	quests/quest_kingsransom	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	606	spotanim_606	quests/quest_shadowstorm	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	634	spotanim_634	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	635	spotanim_635	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	637	spotanim_637	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	638	spotanim_638	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	640	spotanim_640	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	641	spotanim_641	minigames/minigame_cox	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	660	spotanim_660	minigames/minigame_toa	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	676	spotanim_676	skill_magic	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	677	spotanim_677	skill_magic	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	804	spotanim_804	seasonal	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	862	spotanim_862	seasonal	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	933	spotanim_933	skill_hunter	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	934	spotanim_934	skill_hunter	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	935	spotanim_935	skill_hunter	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	936	spotanim_936	skill_hunter	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	954	spotanim_954	minigames/minigame_colosseum	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	968	spotanim_968	general	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	984	spotanim_984	quests/quest_contact	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	985	spotanim_985	quests/quest_contact	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+spotanim	986	spotanim_986	quests/quest_contact	general	unused.spotanim	U owner's empty/unused ruling: not placed, not used, no display name; answer low (near ids)
+varp	371	varp_371	quests/quest_mm	quests/quest_mm	quest_mm.varp	N file mm.varp is no file of the folder: its own quest_mm.varp
+varp	373	varp_373	quests/quest_mm	quests/quest_mm	quest_mm.varp	N file mm.varp is no file of the folder: its own quest_mm.varp
+varp	374	varp_374	quests/quest_mm	quests/quest_mm	quest_mm.varp	N file mm.varp is no file of the folder: its own quest_mm.varp
+varp	66	varp_66	quests/quest_hetty	quests/quest_hetty	quest_hetty.varp	N file hetty.varp is no file of the folder: its own quest_hetty.varp

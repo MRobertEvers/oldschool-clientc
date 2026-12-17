@@ -1,6 +1,6 @@
 -- Port Sarim <-> Musa Point is the passenger ship's fade crossing (RSProx
 -- index 4378 [92..100] out, [237..245] back; 4420 [690..698]; rev 241,
--- transport_ship/scripts/quick_sail.rs2): the fare line and "You board the
+-- transport_ship/osrs243/quick_sail.rs2): the fare line and "You board the
 -- ship and sail to ..." on the tick the player reaches the sailor, the
 -- teleport five ticks later onto the quay at level 0, no ship_journey
 -- interface and no arrival mesbox.

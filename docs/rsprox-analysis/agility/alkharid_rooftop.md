@@ -6,7 +6,7 @@ w369, 2026-10-29). Three laps, ticks [301]..[400], [409]..[512] and
 tick on every obstacle. Transcripts: `rsprox_index.py get 4428` and
 `get 4428 --bas` (the stances).
 
-Ours: `skill_agility/scripts/rooftop_alkharid.rs2`, test
+Ours: `skill_agility/osrs243/rooftop_alkharid.rs2`, test
 `test/agility/alkharid_rooftop.lua` (scriptrun: the worn glory teleport in, the
 bank door, three laps; 32/32 PASS, 2026-10-29). The wire was read from the tick
 log and `TORIRS_SCRIPTRUN_WIRELOG`; wirelog ticks are the tick log's minus 1.
@@ -141,7 +141,7 @@ sides; `tools/agility_xp_audit.py` agrees.
 `rooftops_bigredjapan` (5921) at (3302,3192,3): 3 lives (one per visit to the
 plane), `spawnangle=west` and `[facing] coord=(3300,3192,3)` on every add, 0
 steps, one seq ever (`emote_wave`, on the gap's face tick, 3/3). Ours:
-`skill_agility/configs/agility.npc` (`defaultmode=none`, `wanderrange=0`,
+`skill_agility/osrs243/agility.npc` (`defaultmode=none`, `wanderrange=0`,
 `facing=west`; the three lines taken out of the generated block), and the gap
 op waves him and faces the player's tile before `p_arrivedelay`. Ours: 0
 steps in 581 ticks, spawn angle 512, the wave and face on each gap.

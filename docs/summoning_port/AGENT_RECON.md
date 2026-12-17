@@ -1,6 +1,6 @@
 
 
-> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`configs/torirs_extras/summoning/`, `<kind>/torirs_extras/`, `server/scripts/torirs_extras/summoning/`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
+> **2026-12 note:** the content-lane machinery this document is written against (a per-lane directory with a descriptor, default-definition seams, overlay caches, `stage_summoning_overlay.py`, the `torirsserver-*-summoning` targets) is gone. Summoning is part of the `torirs_extras` world (`scripts/skill_summoning/torirs_extras/` and `<asset>/torirs_extras/`, named by `pack/torirs_extras/*.packsources`); read the torirs_extras world wherever the text says "the ported lane". The text is kept as the design history of the port.
 
 > **Binding corrections for every report below:** an OSRS239 NPC_INFO v5 add carries a 16-bit
 > per-client NPC index (`0xffff` terminator), then a 14-bit initial NPC definition. Definition ids
@@ -16,6 +16,17 @@
 
 ===== RECON: scape-summoning-logic =====
 # 2009scape Summoning — server behavioural spec (recon)
+
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
 
 Root: `Server/src/main/content/global/skill/summoning/` (102 files). Package `content.global.skill.summoning[.familiar|.pet]`.
 
@@ -1348,7 +1359,7 @@ ref    = loc
 | `jingles/` | 2.3M | 315 `.jmid` | Jagex MIDI container | `cachepack unpack` | Only for a level-up jingle (already exists generically) |
 | `maps/` | 461M | 11,734 (`.jm2`, `.jl2`, `.filepack`, `.extra<N>.bin`) | `==== MAP ====` / `==== LOC ====` (cache) — README says NPC/OBJ too but spawns actually live in `.spawn` (see below) | `cachepack unpack` (first two sections only) | **Yes** — obelisk loc placements, Taverley/Pisc training-area edits. ⚠ `map` is `CP_ASSET_ENCRYPTED`; authoring maps means owning `xteas.json` (`docs/CONTENT_PACK_PLAN.md:754`) |
 | `models/` | 327M | 8,199 loose + `idk/ loc/ npc/ obj/ spot/` subdirs, 61,615 total `.model` | cache-native OSRS v2/v3; named after the config that references them | `cachepack unpack` | **Yes, heavily** — every familiar, every pouch/scroll icon, obelisk |
-| `npc_combat/` | 64M | 16,292 `.combat` in a-z/0-5 shards | `key = value  // layer note`, `source = generated\|authored` | `tools/gen_npc_combat.py --write`; **the server does not read it** — it compiles to `server/scripts/osrs243/npc/configs/npc_anims.generated.npc` (`tools/gen_npc_combat.py:23`) | **Yes** — one `.combat` per new familiar npc |
+| `npc_combat/` | 64M | 16,292 `.combat` in a-z/0-5 shards | `key = value  // layer note`, `source = generated\|authored` | `tools/gen_npc_combat.py --write`; **the server does not read it** — it compiles to `scripts/npc/osrs243/npc_anims.generated.npc` (`tools/gen_npc_combat.py:23`) | **Yes** — one `.combat` per new familiar npc |
 | `pack/` | 3.4M | 39 files | see §5/§7 | mixed: cachepack, `ss_allocate.py`, humans | **Yes** — new `.client`/`.server` pairs, `.alloc` lines, `category.pack` names |
 | `patches/` | 748K | 187 `.patch` | **AUDIO** — MIDI instrument patch banks (binary; `README.md:89` groups it with `songs/ jingles/ synth/ samples/`) | `cachepack unpack` | **No.** ⚠ NOT a patch/override mechanism — see §4 |
 | `port/` | 816K | 8 `.map`/`.signed` | tab-separated ledgers | `tools/port_*.py` | **Yes** — see §3 |
@@ -1451,7 +1462,7 @@ Three error cells (`PACK_ENTITY_SPLIT_PLAN.md:986-1013`):
    server = opcode:150:u4
    ref    = loc
    ```
-2. `server/scripts/osrs243/doors/configs/doors.loc` states `next_loc_stage=poordooropen` on a `[poordoor]` block.
+2. `scripts/doors/osrs243/doors.loc` states `next_loc_stage=poordooropen` on a `[poordoor]` block.
 3. `pack/loc.server` names `poordoor` (851 such names; the file's own header: *"776 locs, every one of them a cache loc the tree overlays with a door stage"*, `content.ini:291-292`).
 4. `pack/loc.client` is empty → `poordoor` still reaches the client because **the base cache already holds loc id 1535** (substrate clause).
 5. `cachepack pack` writes the band entry into `server/pack/main_file_cache.idx6` at `(loc kind, 1535)`; the client record is unchanged.
@@ -1470,7 +1481,7 @@ Key asymmetry (`PACK_ENTITY_SPLIT_PLAN.md:978-982`): *"Being in `<ns>.server` do
 
 ### There is **no directory-naming convention**. ABSENT.
 
-`server/scripts/` has 64 top-level dirs, all functional, none provenance-marked:
+`scripts/` has 64 top-level dirs, all functional, none provenance-marked:
 
 ```
 areas/  bosses/  build/  configs/  doors/  drop_tables/  general/  general_use/
@@ -1487,7 +1498,7 @@ Each is `<domain>_<name>/{configs,scripts}`. **LostCity-, Kronos-, 2009scape- an
 
 ### The convention that *does* exist: a per-file comment header
 
-`server/scripts/osrs243/skill_farming/scripts/farming_bush.rs2:1-4`:
+`scripts/skill_farming/osrs243/farming_bush.rs2:1-4`:
 ```
 // Bushes — redberry on classic patches 1–4.
 // Policy: 2009scape Patch / HealthChecker / FruitAndBerryPicker / DigUpPatchDialogue.
@@ -1524,8 +1535,8 @@ snprintf(manifest.area, sizeof(manifest.area), "%s", "areas/area_ported");
 
 ### RECOMMENDATION (GUESS)
 
-Nothing forbids a new top-level `server/scripts/` dir. The plan should combine:
-1. a ported-content directory under `server/scripts/` (now `server/scripts/torirs_extras/summoning/`) — new top-level dir, provenance in the name;
+Nothing forbids a new top-level `scripts/` dir. The plan should combine:
+1. a ported-content directory under `scripts/` (now `scripts/skill_summoning/torirs_extras/`) — new top-level dir, provenance in the name;
 2. `[namespace:<ns>] names = imported` blocks in `content.ini` for any name table crawled out of the 530 cache;
 3. the existing per-file `// Policy: 2009scape <Class>.java` header on every `.rs2`;
 4. a new `port/summoning_530.map` ledger under `test-port`.
@@ -1541,7 +1552,7 @@ Nothing forbids a new top-level `server/scripts/` dir. The plan should combine:
 ```make
 torirsserver-scripts: sscompile check-crystal-set-contract
 	@python3 $(REPO_ROOT)/tools/ss_allocate.py --tree $(TORIRSSERVER_CONTENT_DIR)
-	./$(OBJ_DIR)/sscompile --src $(TORIRSSERVER_CONTENT_DIR)/server/scripts …
+	./$(OBJ_DIR)/sscompile --src $(TORIRSSERVER_CONTENT_DIR)/scripts …
 ```
 
 Three rules (`ss_allocate.py:23-49`):
@@ -1650,7 +1661,7 @@ GUESS: `rs530` needs `FRAMEMAP_V3` (530 is exactly the threshold — verify whic
 
 13. **UNKNOWN: no runtime feature flag mechanism for content.** `[features:boot] era=` (`manifests/manifest_osrs239.ini:126`, `src/app.c:3448`) is a **client-behaviour** table, not a content gate. Both content walkers — `walk_configs` (`src/torirsserver/torirs_server_content.c:2879`) and `collect_sources` (`src/serverscript/ssc_compile.c:2883`) — skip entries whose name starts with `.`, so a dot-prefixed directory is a *compile-time* on/off switch and the only one that exists. `PORTING_GUIDE` §7 / `.cursor/rules/no-park-sibling-content.mdc` forbid `.skip` parking of *sibling* content but say nothing about your own new lane. A genuine runtime flag would be new engine surface.
 
-14. **UNKNOWN: `README.md` is stale in two places.** `README.md:32` and `:80-82` claim `pack/<type>.pack` is "the id authority, 40 of them" — the tree has 23 `.pack` files and config names actually live in `configs/osrs243/all.<ns>.compack`. `README.md:33,268` claim `server/pack/*.pack` holds "skills, and varp aliases" — `content.ini:61-64` says `server/pack/` is now a generated, gitignored dat2 and `stat.pack` moved to `pack/`. `README.md:41-43` claims `maps/*.jm2` carries `==== NPC ====`/`==== OBJ ====`; the actual spawns are 972 `.spawn` files under `server/scripts/osrs243/areas/world/configs/` generated by `tools/gen_spawns.py`. **Do not plan against README prose without checking the tree.**
+14. **UNKNOWN: `README.md` is stale in two places.** `README.md:32` and `:80-82` claim `pack/<type>.pack` is "the id authority, 40 of them" — the tree has 23 `.pack` files and config names actually live in `configs/osrs243/all.<ns>.compack`. `README.md:33,268` claim `server/pack/*.pack` holds "skills, and varp aliases" — `content.ini:61-64` says `server/pack/` is now a generated, gitignored dat2 and `stat.pack` moved to `pack/`. `README.md:41-43` claims `maps/*.jm2` carries `==== NPC ====`/`==== OBJ ====`; the actual spawns are 972 `.spawn` files under `scripts/areas/world/osrs243/` generated by `tools/gen_spawns.py`. **Do not plan against README prose without checking the tree.**
 
 ===== RECON: rs-cachepack-assets =====
 # RECON: cachepack + asset pipeline — can new assets be injected into osrs239?
@@ -1872,7 +1883,7 @@ pack/7_models.pack        100000=torirs_extras/spirit_wolf
 models/torirs_extras/spirit_wolf.model
 ```
 
-**Configs: works today via rank-1 overlays.** `cp_pack.c:1669` (and `:1788, :2169, :2605`) — `static const char* const ROOTS[] = { "configs", "server/scripts" };` ranks `{0,1}`. Any `.npc`/`.obj`/`.seq`/`.param` file anywhere under `server/scripts/**` is a rank-1 overlay. So a configs folder under `server/scripts/` works with no change. `CP_WALK_MAX_ROOTS = 4` (`cp_walk.h:35`) leaves room for a real third root (e.g. a per-world folder) at the cost of editing 4 identical `ROOTS[]` literals.
+**Configs: works today via rank-1 overlays.** `cp_pack.c:1669` (and `:1788, :2169, :2605`) — `static const char* const ROOTS[] = { "configs", "scripts" };` ranks `{0,1}`. Any `.npc`/`.obj`/`.seq`/`.param` file anywhere under `server/scripts/**` is a rank-1 overlay. So a configs folder under `scripts/` works with no change. `CP_WALK_MAX_ROOTS = 4` (`cp_walk.h:35`) leaves room for a real third root (e.g. a per-world folder) at the cost of editing 4 identical `ROOTS[]` literals.
 
 **Note**: `configs/osrs243/all.<type>` (rank 0) is the machine export of the cache and gets rewritten by `unpack`. Ported records **must not** live there.
 
@@ -1887,7 +1898,7 @@ models/torirs_extras/spirit_wolf.model
 ```
 This task reverses a documented decision. The queue's methodology (§"Methodology (non-negotiable)") also states: *"No game-facing strings / ids / config constants in C"*, *"Resolve names through the pack — never copy 2009scape / rev-530 ids into osrs239 content"*, *"Interfaces: drive the rev-230 panel; do not invent IF1"*.
 
-Also relevant: `docs/PORTING_GUIDE.md` §1 (pipeline diagram, lines 47-64), §3.5 (`:485-495`, "new client-visible content"), §3.2 item 5 (*"cachepack does not look inside server/scripts at all"* — false for configs, true for `.rs2`).
+Also relevant: `docs/PORTING_GUIDE.md` §1 (pipeline diagram, lines 47-64), §3.5 (`:485-495`, "new client-visible content"), §3.2 item 5 (*"cachepack does not look inside scripts at all"* — false for configs, true for `.rs2`).
 
 ---
 
@@ -1907,7 +1918,7 @@ Also relevant: `docs/PORTING_GUIDE.md` §1 (pipeline diagram, lines 47-64), §3.
 12. **`cachepack --gamevals` skips archive 14** (interfaces/components nesting), so ported interface component names never reach the cache's own symbol table. Cosmetic — nothing outside cachepack reads it.
 13. **Fidelity suite skips when no cache is present** — and a skip reads as a pass (known trap, `MEMORY.md` "Pristine baseline skips"). Any CI claim about a summoning bake must assert the suite actually ran.
 14. **UNKNOWN**: whether the 2009scape cache's XTEA-encrypted map archives matter. rev530 maps are pre-237 so `CP_ASSET_ENCRYPTED` applies; no `xteas.json` was located in `2009scape/Server/data/`. Not needed if no new map squares are ported.
-15. **UNKNOWN**: what feature-flag mechanism to use. `src/features/features.h` is a *client engine era* table (`ToriRS_FeatureTable`, keyed by `ToriRS_Features_ForCache(game, epoch, revision)`) — it has no per-content flags and no notion of a content feature. There is **no existing content feature-flag seam**; one must be designed (GUESS: a varbit + a `content.ini` key + a compile-time gate on the ported `server/scripts` subtree).
+15. **UNKNOWN**: what feature-flag mechanism to use. `src/features/features.h` is a *client engine era* table (`ToriRS_FeatureTable`, keyed by `ToriRS_Features_ForCache(game, epoch, revision)`) — it has no per-content flags and no notion of a content feature. There is **no existing content feature-flag seam**; one must be designed (GUESS: a varbit + a `content.ini` key + a compile-time gate on the ported `scripts` subtree).
 
 Scratch probe tree (safe to delete): `/private/tmp/claude-501/-Users-matthewevers-Documents-git-repos-3draster/24607df3-1c87-44c1-b268-71a42635e4ab/scratchpad/rev530probe`
 
@@ -1994,15 +2005,15 @@ Three independent tables, and they must agree:
 
 **XP drops — client CS2 only, ABSENT server-side.**
 - Interface `122 = xp_drops` (`pack/3_interfaces.pack:123`), plus `xpdrops_setup` (`pack/3_interfaces.pack` — see `xpdrops_setup.if`).
-- Mounted by content: `server/scripts/osrs243/interface_orbs/scripts/orbs.rs2:41-68` (`[proc,xpdrops_sync_mount]`, `%xpdrops_enabled`).
+- Mounted by content: `scripts/interface_orbs/osrs243/orbs.rs2:41-68` (`[proc,xpdrops_sync_mount]`, `%xpdrops_enabled`).
 - The drops themselves are computed **in CS2** from `if_setonstattransmit`. 27 clientscripts read `enum_681`: `script_393/999/1004/1007/1008/1010/1022/1026/1320/1521/1904/2091/3201/3806/3807/4375/5446/5451/5452/5455/5466/5469/5833/702/7628/7629/9343`.
 - **Hardcoded 24 in CS2:** `scripts/script_1010.cs2:19-21` — `def_stat $statarray0(24); while ($int48 <= 24) { … if ($int48 < 24) … }`. Also literal `24` counts in `script_1004` (3), `script_1026` (12), `script_1904` (13), `script_999` (11), `script_9343` (3). A 25th skill requires **recompiling these CS2 scripts and re-baking the cache**.
 
-**Level-up interface `233 = levelup_display`** (`pack/3_interfaces.pack:234`). It is in the cache; **nothing in this tree ever mounts it** — `grep levelup_display` over `server/scripts/` and `src/` returns nothing. ABSENT.
+**Level-up interface `233 = levelup_display`** (`pack/3_interfaces.pack:234`). It is in the cache; **nothing in this tree ever mounts it** — `grep levelup_display` over `scripts/` and `src/` returns nothing. ABSENT.
 
 **Level-up jingle: ABSENT end-to-end.** `SS_OP_MIDI_JINGLE 2064` (`src/serverscript/ss_opcode.h:138`) has **no handler** in `src/torirsserver/` (only a name in `torirs_server_wire.c:1282`). Not in `torirs_server_opcode_coverage.gen.h`.
 
-**What level-up actually does today:** `ToriRSServer_CombatAddXp` fires `SS_TRIGGER_ADVANCESTAT` (160) when the base level changes → `OSRS-Content/osrs-content/server/scripts/osrs243/levelup/scripts/levelup.rs2`, which is **23 `[advancestat,<skill>]` lines** all routing to `[label,levelup]` → `mes("You feel yourself getting stronger."); ~summary_combat_level_push;`. No sailing line. A Summoning line must be added here.
+**What level-up actually does today:** `ToriRSServer_CombatAddXp` fires `SS_TRIGGER_ADVANCESTAT` (160) when the base level changes → `OSRS-Content/osrs-content/scripts/levelup/osrs243/levelup.rs2`, which is **23 `[advancestat,<skill>]` lines** all routing to `[label,levelup]` → `mes("You feel yourself getting stronger."); ~summary_combat_level_push;`. No sailing line. A Summoning line must be added here.
 
 **Total level / total xp in CS2** are enum-driven and therefore self-extending: `script_1007.cs2` (`[proc,stat_totallevel]`) and `script_1008.cs2` (`[proc,stats_totalxp]`) walk `enum_681` until null, skipping anything `~script8950` gates. Adding a row to `enum_681` puts Summoning in total level automatically. Adding a `case 24:` to script 8950 is how you'd gate it.
 
@@ -2030,9 +2041,9 @@ Only production caller: `SS_OP_STAT_ADVANCE` at `torirs_server_scripts.c:7666-76
 
 **Persistence** — `torirs_server_save.c:201-210` writes `[stats] <id> = <boosted> <xp_tenths>`, skipping untouched stats; load at `:480-511` rejects `stat >= TORIRSSERVER_STAT_COUNT`. **Widening TORIRSSERVER_STAT_COUNT is save-compatible** (id-keyed ini).
 
-**Seed** — `torirs_server_world.c:7865` loops 0..COUNT setting level/boosted 1, xp 0; content raises HP via `[proc,newplayer_stats]` in `server/scripts/osrs243/player/newplayer.rs2:66-70` (`stat_advance(hitpoints, 11540)`).
+**Seed** — `torirs_server_world.c:7865` loops 0..COUNT setting level/boosted 1, xp 0; content raises HP via `[proc,newplayer_stats]` in `scripts/player/osrs243/newplayer.rs2:66-70` (`stat_advance(hitpoints, 11540)`).
 
-**Combat level (server)** — `torirs_server_combat.c:913-925` `ToriRSServer_CombatLevel()`: def+hp+pray/2 and atk+str only (melee-only; no ranged/magic term — a separate pre-existing inaccuracy). Content's version: `server/scripts/osrs243/player/scripts/combat_level.rs2:5-11` `[proc,player_combat_level]`. **Neither reads Summoning.** ✅
+**Combat level (server)** — `torirs_server_combat.c:913-925` `ToriRSServer_CombatLevel()`: def+hp+pray/2 and atk+str only (melee-only; no ranged/magic term — a separate pre-existing inaccuracy). Content's version: `scripts/player/osrs243/combat_level.rs2:5-11` `[proc,player_combat_level]`. **Neither reads Summoning.** ✅
 
 ---
 
@@ -2098,10 +2109,10 @@ Name resolution: `ssc_compile.c:770-772` sets `base_hint = SSC_SYM_STAT` when th
 
 **Content — server half**
 - `OSRS-Content/osrs-content/pack/stat.pack` — 23 rows, `0=attack`…`22=construction`. **No sailing.**
-- `server/scripts/osrs243/levelup/scripts/levelup.rs2:8-30` — 23 `[advancestat,X]` blocks
-- `server/scripts/osrs243/interface_skill_guide/scripts/skill_guide.rs2:96-119` — 24 `if_setevents(stats:X, …)` incl. `stats:sailing`; `:153+` — 24 `[if_button2,stats:X]` blocks
-- `server/scripts/osrs243/player/scripts/combat_level.rs2:5-11` — 7 stats
-- `server/scripts/osrs243/player/newplayer.rs2:66-70` — hitpoints seed
+- `scripts/levelup/osrs243/levelup.rs2:8-30` — 23 `[advancestat,X]` blocks
+- `scripts/interface_skill_guide/osrs243/skill_guide.rs2:96-119` — 24 `if_setevents(stats:X, …)` incl. `stats:sailing`; `:153+` — 24 `[if_button2,stats:X]` blocks
+- `scripts/player/osrs243/combat_level.rs2:5-11` — 7 stats
+- `scripts/player/osrs243/newplayer.rs2:66-70` — hitpoints seed
 
 **Content — cache half (client-visible, requires a bake)**
 - `configs/osrs243/all.enum` `[enum_681]` 24 rows (1→0 … 24→23)
@@ -2131,18 +2142,18 @@ Name resolution: `ssc_compile.c:770-772` sets `base_hint = SSC_SYM_STAT` when th
 **ABSENT: any content feature-flag mechanism.**
 - `sscompile` has **no include/exclude flag** — `src/serverscript/ssc_main.c:50-72` accepts only `--src`, `--out`, `--pack`, `--constants`.
 - `collect_sources` (`ssc_compile.c:2866-2910`) recurses everything under `--src` taking every `*.rs2`; skips only names starting with `.`.
-- `walk_configs` (`torirs_server_content.c:2868-2890`) recurses everything under `server/scripts` by extension; skips only names starting with `.`.
+- `walk_configs` (`torirs_server_content.c:2868-2890`) recurses everything under `scripts` by extension; skips only names starting with `.`.
 - So a new directory `OSRS-Content/osrs-content/server/scripts/ported_summoning/` is **picked up automatically with no opt-in**, and the only existing way to exclude it is a leading `.` in the directory name (a hack, and `docs/SKILLS_CONTENT_PORT_QUEUE.md:33-37` explicitly forbids `.skip`-style parking of content).
 
 GUESS: the three plausible flag designs are (a) a new `content.ini` key + a directory filter shared by `collect_sources` and `walk_configs` (touches two walkers in two binaries), (b) a varbit/varp guard at the top of every ported script + a `stat.pack` entry that is always present (cheap, but Summoning still appears in the skills tab), (c) an env var read at `ToriRSServer_BootLoad` gating a directory. None of these exist today.
 
-**Precedent for "clearly marked as ported":** the tree already uses a `_lostcity` file suffix (`server/scripts/osrs243/skill_combat/configs/equipment_lostcity.obj`) and a `port/` directory of ledgers (`port/names.map`, `port/configs.map`, `port/constants.map`, `port/vars.map`, `port/categories.map`, `port/name_diff.signed`) checked by `make -C src test-port` (`src/Makefile:1992-2016`).
+**Precedent for "clearly marked as ported":** the tree already uses a `_lostcity` file suffix (`scripts/skill_combat/osrs243/equipment_lostcity.obj`) and a `port/` directory of ledgers (`port/names.map`, `port/configs.map`, `port/constants.map`, `port/vars.map`, `port/categories.map`, `port/name_diff.signed`) checked by `make -C src test-port` (`src/Makefile:1992-2016`).
 
 ---
 
 ## 10. Build / verification path (what a change has to pass)
 
-- `make -C src torirsserver-scripts` — `tools/ss_allocate.py` then `sscompile --src <tree>/server/scripts --out .../build --pack .../pack --pack .../configs` (`src/Makefile:1616-1622`)
+- `make -C src torirsserver-scripts` — `tools/ss_allocate.py` then `sscompile --src <tree>/scripts --out .../build --pack .../pack --pack .../configs` (`src/Makefile:1616-1622`)
 - `make -C src torirsserver-servpack` — `cachepack pack --server-only` → `<tree>/server/pack` (gitignored)
 - `make -C src torirsserver-cache` — **required for any client-visible edit** (CS2, interfaces, enums, sprites, models); `--base cache.osrs239 --out cache.osrs239.baked` (`src/Makefile:1671-1690`)
 - `make -C src test-content` → `test-content-register`, `test-servercodec`, `test-ss-symbols`, `torirsserver-scripts`, `torirsserver-servpack`, `test-membership`, `torirsserver-pack`, `test-server-clean`, `test-port` (`src/Makefile:1861`)
@@ -2347,7 +2358,7 @@ Hook-list ceilings are fine: `RS_CS2_HOST_TRANSMIT_TRIGGER_MAX 32` (`rs_cs2_host
 **Interface 214 = `skill_guide` (legacy), interface 860 = `skill_guide_v2` (the live one)** — `pack/3_interfaces.pack:215`, `:861`. 860 draws none of itself; everything is built by clientscript **1902** → `1903` → `1904` (`~script1911`, `if_callonresize`). Fully documented in **`docs/skill_guide.md`** (a case file) and **`docs/skill_guide_server_reqs.md`**.
 
 Server side already exists and is complete for 24 skills:
-- `OSRS-Content/osrs-content/server/scripts/osrs243/interface_skill_guide/scripts/skill_guide.rs2` — 24 `if_setevents(stats:<skill>, 0, 0, ^if_event_op2)` + 24 `[if_button2,stats:<skill>]` handlers + `[proc,skill_guide_open]` (`if_opensub` then `runclientscript*`, order load-bearing)
+- `OSRS-Content/osrs-content/scripts/interface_skill_guide/osrs243/skill_guide.rs2` — 24 `if_setevents(stats:<skill>, 0, 0, ^if_event_op2)` + 24 `[if_button2,stats:<skill>]` handlers + `[proc,skill_guide_open]` (`if_opensub` then `runclientscript*`, order load-bearing)
 - `.../configs/skill_guide.constant` — `^clientscript_skill_guide_init = 1902`, `^skill_guide_tab_default = 0`, and `^skill_guide_attack..^skill_guide_sailing = 1..24`
 
 ### Per-skill content is DBTABLE-sourced (cache tables, not server tables)
@@ -2532,9 +2543,9 @@ How a flag would reach each consumer:
 **(d) CS2 clientscripts** — CS2 lives *inside the cache* (`OSRS-Content/osrs-content/scripts/*.cs2`, 9,725 files, packed to idx 12). It cannot read a C-side flag at all. Its only inputs are varps/varbits (server-transmitted) and whether the interface/component exists in the loaded cache. **A CS2 gate is necessarily a varbit or a varp.**
 
 **(e) cachepack** — a real, already-working content gate, in two layers:
-  - **Per-type**: `fields/<type>.ini` `records = client|server` → `CP_Fields.records_client` (`cp_fields.c:297`, default **0 via `memset` at `cp_fields.c:222`**). `record_is_client()` (`cp_pack.c:524-530`) = `!(origin_rank > 0 && !records_client)`. **A new record authored under `server/scripts/` therefore does NOT reach the client cache unless the type opts in.** Only `dbrow/dbtable/enum/param` state a value today (all `= server`); `obj`, `npc`, `loc` state none → default server → **new Summoning pouches/scrolls would be silently server-only**.
+  - **Per-type**: `fields/<type>.ini` `records = client|server` → `CP_Fields.records_client` (`cp_fields.c:297`, default **0 via `memset` at `cp_fields.c:222`**). `record_is_client()` (`cp_pack.c:524-530`) = `!(origin_rank > 0 && !records_client)`. **A new record authored under `scripts/` therefore does NOT reach the client cache unless the type opts in.** Only `dbrow/dbtable/enum/param` state a value today (all `= server`); `obj`, `npc`, `loc` state none → default server → **new Summoning pouches/scrolls would be silently server-only**.
   - **Per-entity**: `pack/<ns>.client` / `pack/<ns>.server`, parsed by `3rd/rscache/tools/cachepack/cp_membership.c`, routed by `cp_pack.c:690-760`. Exists for exactly 5 namespaces today: `enum, loc, npc, param, varp` (`ls OSRS-Content/osrs-content/pack/`). **ABSENT for `obj`, `seq`, `spotanim`, `struct`, `inv`, `varbit`, models, sprites, interfaces.**
-  - cachepack CLI (`3rd/rscache/tools/cachepack/main.c:16-90`) has `--types a,b` (config types) but **no subtree/lane exclusion**. And `cachepack does not look inside server/scripts at all` (`docs/PORTING_GUIDE.md` §3.2 item 5).
+  - cachepack CLI (`3rd/rscache/tools/cachepack/main.c:16-90`) has `--types a,b` (config types) but **no subtree/lane exclusion**. And `cachepack does not look inside scripts at all` (`docs/PORTING_GUIDE.md` §3.2 item 5).
 
 ---
 
@@ -2678,7 +2689,7 @@ Both queue docs must be edited or the loop agents will keep skipping the slice.
 7. `ToriRSServer_BankLoad(cache_dir)` — inv sizes from cache config group 5 + varbit bit ranges
 8. `ToriRSServer_WorldSetHome` (default 3222,3218 Lumbridge)
 
-Content dir resolution: `TORIRSSERVER_CONTENT` env → `OSRS-Content/osrs-content` → `../OSRS-Content/osrs-content`. Scripts: `TORIRSSERVER_SCRIPTS` → `<content>/server/scripts/build`.
+Content dir resolution: `TORIRSSERVER_CONTENT` env → `OSRS-Content/osrs-content` → `../OSRS-Content/osrs-content`. Scripts: `TORIRSSERVER_SCRIPTS` → `<content>/build/scripts/osrs243`.
 
 ### Transport / session / embed seam
 - `torirs_server_transport.h` — 4-fn vtable (`recv/send/pollfd/close`). Two impls: socket (`ToriRSServer_TransportSocket`, wraps `ToriRSServerConn`, which itself sniffs raw TCP vs RFC-6455 WebSocket) and memory (`ToriRSServer_TransportMemory` over a `ToriRSServerPipe` FIFO pair).
@@ -2734,7 +2745,7 @@ Plus rev-230-only **EXTRA_TRIGGERS** allocated above 167 (`gen_opcode_meta.py:46
 
 ### Where `.rs2` lives and how it compiles
 - Sources: `OSRS-Content/osrs-content/server/scripts/**` — **1,464 `.rs2` files** across ~70 subject folders (`skill_*`, `interface_*`, `quests/`, `npc/`, `areas/`, `minigames/`, `shop/`, `bosses/`, `player/`, `levelup/`, `drop_tables/`). Configs colocated: 972 `.spawn`, 267 `.constant`, 234 `.varp`, 58 `.dbrow`, 46 `.dbtable`, 33 `.npc`, 23 `.param`, 21 `.enum`, 20 `.loc`, 16 `.obj`, 1 `.struct`.
-- Compile: `make -C src torirsserver-scripts` (`src/makefile:1616-1622`) → `tools/ss_allocate.py --tree <content>` (appends ids for new `.enum`/`.dbtable`/`.param` blocks to `pack/*.alloc`) → `sscompile --src server/scripts --out server/scripts/build --pack pack --pack configs`.
+- Compile: `make -C src torirsserver-scripts` (`src/makefile:1616-1622`) → `tools/ss_allocate.py --tree <content>` (appends ids for new `.enum`/`.dbtable`/`.param` blocks to `pack/*.alloc`) → `sscompile --src scripts --out build/scripts/osrs243 --pack pack --pack configs`.
 - Output: `server/scripts/build/{script.dat,script.idx}` — **gitignored** (`OSRS-Content/.gitignore`).
 - Discovery is recursive over `*.rs2` only (`ssc_compile.c:2896`). **Compile order is sorted path order** — a gosub compiles to a script *id*, so an unstable order silently repoints every call.
 - Compiler is two-pass over the file set (names, then code); `SSC_MAX_SCRIPTS 16384`.
@@ -2759,7 +2770,7 @@ Extending the engine vocabulary is an established path: **EXTRA_OPCODES at 11000
 - Missing: `NPC_CHANGETYPE_KEEPALL 2506`, `NPC_HEROPOINTS 2524`, `NPC_INRANGE 2527`, `NPC_DESTINATION 2528`, `NPC_SETHUNT 2534`, `NPC_WALKTRIGGER 2546`.
 
 ### Following
-`npc_setmode(playerfollow)` exists and works: `TORIRSSERVER_NPCMODE_PLAYERFOLLOW = 4` (`torirs_server.h:1550`), handled in `npc_run_mode` (`torirs_server_world.c:2752`, follow case at 2782) via `npc_walk_to_player(npc, player, 1)` — closes to range 1 and stops. Movement goes through `ToriRSServer_WorldNpcWalkTo` (`torirs_server_world.c:2574`): greedy step, then `ToriRSServer_SceneRoute` **BFS** when the greedy step is refused. Selftest exists (`server/scripts/osrs243/selftest.rs2:407-410`, C assertions `torirs_server_world.c:14794-14804`, `21422`).
+`npc_setmode(playerfollow)` exists and works: `TORIRSSERVER_NPCMODE_PLAYERFOLLOW = 4` (`torirs_server.h:1550`), handled in `npc_run_mode` (`torirs_server_world.c:2752`, follow case at 2782) via `npc_walk_to_player(npc, player, 1)` — closes to range 1 and stops. Movement goes through `ToriRSServer_WorldNpcWalkTo` (`torirs_server_world.c:2574`): greedy step, then `ToriRSServer_SceneRoute` **BFS** when the greedy step is refused. Selftest exists (`scripts/selftest/osrs243/selftest.rs2:407-410`, C assertions `torirs_server_world.c:14794-14804`, `21422`).
 
 ### The blocker
 **`npc_run_mode` follows `srv->active_player`, not an owner.** `torirs_server_world.c:2764`:
@@ -2814,7 +2825,7 @@ Two independent systems, both live and both used by real content:
 - Drained in `ToriRSServer_ScriptsProcessTimers` (`torirs_server_scripts.c:1075`), two passes NORMAL-then-SOFT: NORMAL needs `canAccess()` and runs with protected access, SOFT runs while the player is busy without it.
 - **8 slots is a real ceiling for a summoning port** if it wants decay + special-restore + BoB timers alongside existing content timers.
 
-**NPC timers** — `npc->timer_interval` / `timer_clock` + `[ai_timer,<npc>]` (`advance_npcs`, `torirs_server_world.c:2990-2997`); `npc_settimer(n)`, `npc_settimer(0)` stops. Resolved by npc **type** at fire time, so a `npc_changetype` picks up the new type's `[ai_timer]`. Live content examples: `quests/quest_sheepherder/scripts/diseased_sheep.rs2:99-106`, `quests/quest_ball/scripts/nora_t_hagg.rs2:11-41`, `quests/quest_grandtree/scripts/grandtree_black_demon.rs2:12`.
+**NPC timers** — `npc->timer_interval` / `timer_clock` + `[ai_timer,<npc>]` (`advance_npcs`, `torirs_server_world.c:2990-2997`); `npc_settimer(n)`, `npc_settimer(0)` stops. Resolved by npc **type** at fire time, so a `npc_changetype` picks up the new type's `[ai_timer]`. Live content examples: `quests/quest_sheepherder/osrs243/diseased_sheep.rs2:99-106`, `quests/quest_ball/osrs243/nora_t_hagg.rs2:11-41`, `quests/quest_grandtree/osrs243/grandtree_black_demon.rs2:12`.
 `npc_queue(n, arg, delay)` → `[ai_queue<n>]`, 4 slots per npc (`TORIRSSERVER_NPC_QUEUE_MAX = 4`).
 
 Also: `npc_add(coord, type, duration)` gives a free expiry — `despawn_tick` is checked at the top of `advance_npcs` (`torirs_server_world.c:2963`), so a fixed-lifetime familiar needs no timer at all.
@@ -2860,7 +2871,7 @@ Client-side: the rev-239 stat panel is CS2 over the cache's own stat table — a
 
 ## 8. Combat — could a familiar fight for the player?
 
-`torirs_server_combat.c` (55 KB) header (`:1-30`): *"Combat, minus the combat."* Every number — effective levels, rolls, max hit, accuracy, XP, animations, prayers — is content in `server/scripts/osrs243/skill_combat/combat_stats.rs2`, fired via `[opnpc2,<npc>]` (player swing), `[ai_opplayer2,<npc>]` (npc swing), `[advancestat,<stat>]`.
+`torirs_server_combat.c` (55 KB) header (`:1-30`): *"Combat, minus the combat."* Every number — effective levels, rolls, max hit, accuracy, XP, animations, prayers — is content in `scripts/skill_combat/osrs243/combat_stats.rs2`, fired via `[opnpc2,<npc>]` (player swing), `[ai_opplayer2,<npc>]` (npc swing), `[advancestat,<stat>]`.
 
 What the engine holds:
 - `ToriRSServer_CombatEngage(srv, slot)` (`:765`) — `player->combat_target = <npc slot>`; arms `TORIRSSERVER_INTERACT_NPC` op 2 so content owns the swing loop.
@@ -2910,12 +2921,12 @@ Death credit is player-indexed: `ToriRSServerNpc.death_credit_players[TORIRSSERV
    to scope or tier the port.
 2. **Everything about the client half is out of this recon's scope and is ABSENT**: no summoning tab interface, no orb, no XP drop, no familiar models, no pouch/scroll sprites, no CS2. A working server with no client surface is invisible.
 3. `ToriRSServer_ContentLoadServerBand` prints LOADED/MISSING/STALE — a stale band silently falls back to text overlays. New summoning npc/obj fields must survive `make -C src torirsserver-servpack` and the identical-to-text verification.
-4. `server/scripts/build/` and `server/pack/` are gitignored; a fresh checkout has no script pack, and the engine's trigger fallbacks are *gated on a pack being loaded* — so a summoning slice that appears not to run may just be an unbuilt pack.
+4. `build/scripts/osrs243/` and `server/pack/` are gitignored; a fresh checkout has no script pack, and the engine's trigger fallbacks are *gated on a pack being loaded* — so a summoning slice that appears not to run may just be an unbuilt pack.
 5. **GUESS:** the client does not need an `inv` config record to render an arbitrary inv id in an UPDATE_INV-bound component (it keys containers by id at runtime); only the *server's* size lookup needs the cache record. Not verified — check `src/inv/inv_manager.c` `InvManager_EnsureContainer` against the rev-239 UPDATE_INV decoder before assuming.
 6. **GUESS:** `npc_setmode(playerfollow)` + `npc_finduid` + a player `settimer` is enough to express a non-combat familiar in pure content *today* for a single-player world. Untested; the `active_player` staleness makes it wrong the moment a second player logs in.
 7. rev-530 ids (varp 1160, varbits 4280-4282, ifaces 662/671, npc/obj ids) from 2009scape are a *behaviour* reference only — `PORTING_GUIDE.md` and both port queues forbid copying them into osrs239 content. Every id must be allocated fresh through `pack/*.alloc` + `tools/ss_allocate.py`.
 8. `ToriRSServer_ContainerScope` and the absent inv namespace are a known, documented blocker (`shop` is blocked on the same thing). Landing `fields/inv.ini` + `[namespace:inv]` is arguably a prerequisite slice of its own, not part of Summoning.
-9. "Distinct folder clearly marked as ported" has no precedent in the tree: the two `port`-named things are `osrs-content/port/` (id-mapping `.map` files from a cache diff, not scripts) and `docs/*_PORT_QUEUE.md`. `server/scripts/` is organised strictly by subject (`skill_*`, `quests/`, …). A `server/scripts/ported_summoning/` breaks that convention; `skill_summoning/` matches it but is not marked. Needs a decision.
+9. "Distinct folder clearly marked as ported" has no precedent in the tree: the two `port`-named things are `osrs-content/port/` (id-mapping `.map` files from a cache diff, not scripts) and `docs/*_PORT_QUEUE.md`. `scripts/` is organised strictly by subject (`skill_*`, `quests/`, …). A `server/scripts/ported_summoning/` breaks that convention; `skill_summoning/` matches it but is not marked. Needs a decision.
 10. I did not audit: `torirs_server_zone.c` event buffering, `torirs_server_mapinstance.c` interaction with familiars, whether `TORIRSSERVER_PLAYER_MAX = 8` × 16 containers × a BoB row hits any static-size ceiling, or the RSProt/osrs239 codec path (`docs/RSPROT_OSRS239_PORT.md`).
 
 ===== RECON: rs-interfaces-ui =====
@@ -2984,7 +2995,7 @@ Ownership split:
 Key rules:
 
 1. **Nothing is clickable until `IF_SETEVENTS`** (`UI_ERA_PORTING_GUIDE.md` §2.2). The cache still shows the verb and runs the local clientscript; no packet leaves. Wire: we speak **v1 (i32)** even against a rev-239 cache — bit 0 = op-less click, bits 1-10 = ops 1..10, bits 11-16 = target kinds, 17-19 drag depth, 20 drag target, 21 target. A v2 (i64) mask over a v1 packet arms nothing and reports no error.
-2. **Events are purged when the interface unmounts.** Anything armed must be re-armed on every open. Landed mechanism: `[if_open,<interface>]` trigger (`SS_TRIGGER_IF_OPEN` = 178, `src/serverscript/ss_trigger.h:178`), dispatched from `ToriRSServer_SendIfOpensub` at `src/torirsserver/torirs_server_encode.c:933`. **Doc drift:** `UI_ERA_PORTING_GUIDE.md` §4 still lists "an if-open trigger" as *not landed* — it is landed and in use (`server/scripts/osrs243/interface_journal/scripts/journal.rs2:47`, `interface_bank/scripts/bank.rs2:80`).
+2. **Events are purged when the interface unmounts.** Anything armed must be re-armed on every open. Landed mechanism: `[if_open,<interface>]` trigger (`SS_TRIGGER_IF_OPEN` = 178, `src/serverscript/ss_trigger.h:178`), dispatched from `ToriRSServer_SendIfOpensub` at `src/torirsserver/torirs_server_encode.c:933`. **Doc drift:** `UI_ERA_PORTING_GUIDE.md` §4 still lists "an if-open trigger" as *not landed* — it is landed and in use (`scripts/interface_journal/osrs243/journal.rs2:47`, `interface_bank/osrs243/bank.rs2:80`).
 3. **`IF_CLOSESUB` slot poison** (`memory/if-closesub-slot-poison.md`): close must hide the outgoing **group** (`hide` + `hide_unmounted` on its roots), never the slot. Nothing clears a slot's `behavior.hide`, so hiding the slot poisons it forever and every later mount lays out but never draws. **Test open → close → REOPEN**; the bug only shows on the second open.
 4. **Clipping is per-surface, never compounded** (`memory/interface-layer-clip-surface.md`). A layer clips children to `own_bounds ∩ surface_clip`, not `∩ parent_clip`. Rule lives in `UITree_LayerChildClip` + `UITree_ComponentEstablishesSurface` (`src/ui/uitree_scroll.c`), called by all four walks (emit / hit-test / menu-collect / hover / drop-target). Do not re-implement inline. Exception: an IF3 **scroll viewport** *does* establish a surface.
 5. **Input blocking is declared, never named in C** (`REV230_UI_OWNERSHIP.md` §4): an interface is opaque to the world where a `noclickthrough=yes` layer covers the point, **or** where a modal (`IF_OPENSUB type == 0`) mount covers it. Overlays (type 1) are click-through unless they raise the flag themselves. Answered by `UITree_PointBlocksWorld()` (`src/ui/uitree_input.c`), consumed by `app_world_mouse_gate()`.
@@ -3007,7 +3018,7 @@ Key rules:
 
 **ServerScript ops** (`src/serverscript/ss_opcode.h:429`): `IF_SETEVENTS` 11000, `IF_OPENSUB` 11001, `RUNCLIENTSCRIPT_SS` 11002, `RUNCLIENTSCRIPTVARARG` 11003, `P_COUNTDIALOG_NOPROMPT` 11004, `IF_CLOSESUB` 11005, `IF_OPENTOP` 11006, `IF_MOVESUB` 11007, `IF_GETMAIN` 11008.
 
-**The mount table is content, not C:** `OSRS-Content/osrs-content/server/scripts/osrs243/player/configs/gameframe.enum` — `[toplevel_osrs_stretch]` `inputtype=component outputtype=interface`, 24 rows: 9 HUD overlays (`chat_container→chatbox`, `orbs→orbs`, `hpbar_hud`, `buff_bar`, `stat_boosts_hud`, `pm_container`, `pvp_icons`, `popout`, `tli_listener`) + `side0..side13`. **Order matters** — mounted in file order.
+**The mount table is content, not C:** `OSRS-Content/osrs-content/scripts/player/osrs243/gameframe.enum` — `[toplevel_osrs_stretch]` `inputtype=component outputtype=interface`, 24 rows: 9 HUD overlays (`chat_container→chatbox`, `orbs→orbs`, `hpbar_hud`, `buff_bar`, `stat_boosts_hud`, `pm_container`, `pvp_icons`, `popout`, `tli_listener`) + `side0..side13`. **Order matters** — mounted in file order.
 
 **Sidebar tabs: visibility is purely `if_hassub`.** `scripts/script_912.cs2` = `[proc,toplevel_sidebuttons_enable]`:
 
@@ -3026,7 +3037,7 @@ No varbit gates them. A slot the server never opens is a tab that does not exist
 - `enum_1139` → `icon0..icon13` = 161:66..72, 50..56
 - 161's compack has exactly 99 components, **side0..side13 and no spare** (`interfaces/toplevel_osrs_stretch.compack`).
 
-**Content idiom for a panel** (`server/scripts/osrs243/interface_journal/scripts/journal.rs2:35`):
+**Content idiom for a panel** (`scripts/interface_journal/osrs243/journal.rs2:35`):
 ```
 if_setevents(side_journal:quest_list, 0, 0, ^if_event_op1);
 [if_open,side_journal]
@@ -3079,14 +3090,14 @@ Baseline facts:
 | **BoB container** | **PORT 530's 671 layout + AUTHOR the cells; needs a new inv.** | Geometry can be transcoded from 530:671 (31 components). But rev 230 has **no `TYPE_INV`** — cells must be `cc_create`d by a new `.cs2` (copy the bank's `script274` `cc_create($component7, 5, …) + cc_setoutline(1) + cc_setsize(36,32,0,0)` loop). Server side: a new record in `configs/osrs243/all.inv` (currently 1026 records, ids 0..1025; **no `pack/inv.alloc` exists** — inv is a cache-id namespace, so a new inv needs either an id ≥1026 routed via `pack/inv.client` (untested path) or an unused cache id). Mount as a **modal** (`if_opensub type 0`) so it blocks world input. |
 | **Familiar special-move button** | **AUTHORABLE, easy.** | It is just a `type=0` layer with `clickmask` + `op1` + a `<col>` text child and a percentage bar — exactly `orbs:specbutton`/`orbs:orb_specenergy` (`orbs.if`). Either add it to the summoning orb block, or as a component in the familiar panel. Needs `if_setevents(…, ^if_event_op1)` + `[if_button,<iface>:<com>]` in `.rs2`. |
 | **Infusion interface** | **PORT 530's 669, or author fresh.** Medium. | 24 components; a list + model preview + buttons. Rev-230 idiom is a CS2 builder reading an enum of pouches + `oc_param` per obj (the prayerbook pattern, `UI_ERA_PORTING_GUIDE.md` §2.4). Cheaper to **author** a new `.if` in the 239 visual vocabulary than to transcode 530 pixel-for-pixel, because a 530 record's `graphic=`/`font=` ids point at 530 sprites/fonts that mean different things in 239 — every id needs remapping regardless. |
-| **Summoning sidebar tab** (not asked but implied) | **AUTHORABLE, highest cost.** | 161 has exactly `side0..side13` / `stone0..13` / `icon0..13` and **no spare slot**. Needs: 3 new components appended to `toplevel_osrs_stretch.{if,compack}` (×3 tops if you want Fixed/Modern too), row 14 added to cache enums `enum_1137/1138/1139` in `configs/osrs243/all.enum`, a row in `server/scripts/osrs243/player/configs/gameframe.enum`, new stone/icon sprites, and stone-strip geometry (currently 7+7). |
+| **Summoning sidebar tab** (not asked but implied) | **AUTHORABLE, highest cost.** | 161 has exactly `side0..side13` / `stone0..13` / `icon0..13` and **no spare slot**. Needs: 3 new components appended to `toplevel_osrs_stretch.{if,compack}` (×3 tops if you want Fixed/Modern too), row 14 added to cache enums `enum_1137/1138/1139` in `configs/osrs243/all.enum`, a row in `scripts/player/osrs243/gameframe.enum`, new stone/icon sprites, and stone-strip geometry (currently 7+7). |
 | **New standalone interface (id ≥ 969)** | **Mechanically supported, never done.** | `cp_assets.c:1400` walks `pack/3_interfaces.pack` (the id authority) rather than the directory, and `put_archive` updates the reference table — so `969=summoning_infusion` + `interfaces/summoning_infusion.{if,compack}` mints a new archive in the baked cache. **Zero precedent** (see §4). |
 
 **Ported-content folder.** GUESS, worth testing early: because `import_one` builds the path as `snprintf(base, "%s/%s", root, name)` and `torirs_server_content.c:284` does `snprintf(path, "%s/interfaces/%s.compack", dir, iface_name)`, a pack line `969=ported530/summoning_infusion` would resolve to `interfaces/ported530/summoning_infusion.{if,compack}` on both sides. The cost is that the *symbol* then contains a slash, which leaks into `[if_button,ported530/summoning_infusion:foo]`. Untested.
 
 ## 6. The rev-239 minimap orb area
 
-**Interface 160 = `orbs`**, mounted into **`toplevel_osrs_stretch:orbs` = 161:33** by `server/scripts/osrs243/player/configs/gameframe.enum:33` (`val=toplevel_osrs_stretch:orbs,orbs`). 57 components, ids 0..56, listed in `interfaces/orbs.compack`.
+**Interface 160 = `orbs`**, mounted into **`toplevel_osrs_stretch:orbs` = 161:33** by `scripts/player/osrs243/gameframe.enum:33` (`val=toplevel_osrs_stretch:orbs,orbs`). 57 components, ids 0..56, listed in `interfaces/orbs.compack`.
 
 Container blocks and their `onload` scripts (from `interfaces/orbs.if`):
 
@@ -3246,7 +3257,7 @@ From `docs/CONTENT_ARCHITECTURE.md` (1,074 lines), `docs/CONTENT_PACK_PLAN.md` (
 - Lossy encoders (§11 table): `npc obj loc seq spotanim enum mapelement` are `CP_TYPE_LOSSY`; `loc` drops ~24 opcodes at the export border. **An unknown opcode cannot be preserved opaquely** (§10, L830–836).
 - New assets (§6.1, L742–758): drop the file in `assets/<type>/`, name it in `pack/<type>.pack`, reference the name from a config. `sprite`/`map`/`script` go through codecs; `map` is encrypted (owning `xteas.json`); `texture`/`dbindex` are multifile.
 - Server RS2 **never enters the client cache**; client CS2 does (§6.2).
-- Pure-server loop (`CONTENT_ARCHITECTURE.md` §6.7, L843–853): edit `server/scripts/…` → `make -C src torirsserver-scripts` → `make -C src torirsserver-servpack` → boot. `git status` on `configs/`, `pack/*.pack`, `pack/*.client` must stay clean (pinned by `test-server-clean`).
+- Pure-server loop (`CONTENT_ARCHITECTURE.md` §6.7, L843–853): edit `scripts/…` → `make -C src torirsserver-scripts` → `make -C src torirsserver-servpack` → boot. `git status` on `configs/`, `pack/*.pack`, `pack/*.client` must stay clean (pinned by `test-server-clean`).
 
 ---
 
@@ -3262,7 +3273,7 @@ From `docs/CONTENT_ARCHITECTURE.md` (1,074 lines), `docs/CONTENT_PACK_PLAN.md` (
 `skill_hunter/` — the most recently completed whole skill (SCAPE2009 rows 2a–2at, ~40 queue ticks):
 
 ```
-OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/   38 files, 5,589 lines
+OSRS-Content/osrs-content/scripts/skill_hunter/osrs243/   38 files, 5,589 lines
   scripts/  16 × .rs2      pitfall 333, net_trap 332, common_trail 320, polar_trail 288,
                            desert_jungle_trail 252, bird_snare 229, deadfall 228,
                            box_trap 213, rabbit_snare 206, magic_box 196, falconry 188,
@@ -3295,8 +3306,8 @@ src/build/ToriRSServer_Pack --check-only           # MUST be 0 errors  (PORTING_
 
 **Script pack**
 ```sh
-make -C src torirsserver-scripts     # tools/ss_allocate.py --tree ... ; then sscompile --src server/scripts
-                                #   --out server/scripts/build --pack pack --pack configs   (makefile:1616–1622)
+make -C src torirsserver-scripts     # tools/ss_allocate.py --tree ... ; then sscompile --src scripts
+                                #   --out build/scripts/osrs243 --pack pack --pack configs   (makefile:1616–1622)
 make -C src torirsserver-servpack    # cachepack pack --src OSRS-Content/osrs-content --server-only (1631–1634)
 make -C src torirsserver-cache       # ONLY for client-visible edits: cachepack pack --base --out --rev osrs239
                                 #   --assets --binary --gamevals, then torirsserver-cache-check (1676–1717)
@@ -3389,7 +3400,7 @@ the applicable rules remain in `PORTING_GUIDE.md`, the queue documents, and
 24. **ABSENT: there is no content-level feature-flag mechanism today.** `src/features/` is the *client-behaviour-per-era* seam (`ToriRS_FeatureEra` LOSTCITY/OSRS/SERVER_ROUTED), not a content gate; the mock server's env vars (`TORIRSSERVER_*`, `torirs_server_boot.c:43–104`) are paths/verbosity, not feature toggles; no `enabled`/`feature` key exists in `content.ini` or any `.constant`. The plan must **invent** the flag and say which layer owns it. GUESS at the cheapest legal shape: a `^summoning_enabled` in a `summoning.constant` read by every entry-point script (pure content, no C, no new namespace) — an env var or a C branch would be a §2.4-item-2/3 violation.
 
 **Distinct ported folder**
-25. **ABSENT: there is no existing "ported content" folder convention.** Every tree under `server/scripts/` is subject-named (`skill_*`, `quests/`, `areas/`, `minigames/`, `interface_*`); provenance is recorded in queue Notes and `port/*.map`, not in directory names. A new marked folder (e.g. `skill_summoning/` with a README stating provenance, or a `ported_2009scape/` prefix) is a **new convention** the plan must justify against §7's "live trees must stay as normal paths" and against `sscompile --src` walking `server/scripts` recursively (`ssc_main.c:6`) — a directory name has no meaning to any tool, so the marker must be a README/comment, not a path the toolchain interprets.
+25. **ABSENT: there is no existing "ported content" folder convention.** Every tree under `scripts/` is subject-named (`skill_*`, `quests/`, `areas/`, `minigames/`, `interface_*`); provenance is recorded in queue Notes and `port/*.map`, not in directory names. A new marked folder (e.g. `skill_summoning/` with a README stating provenance, or a `ported_2009scape/` prefix) is a **new convention** the plan must justify against §7's "live trees must stay as normal paths" and against `sscompile --src` walking `scripts` recursively (`ssc_main.c:6`) — a directory name has no meaning to any tool, so the marker must be a README/comment, not a path the toolchain interprets.
 
 **Verification / done**
 26. `ToriRSServer_Pack --check-only` 0 errors; `make -C src test-content` green (incl. `test-membership`, `test-server-clean`, `test-port`); `make -C src test-ToriRSServer` selftest green; `test-torirsserver-coverage` green if any opcode landed.

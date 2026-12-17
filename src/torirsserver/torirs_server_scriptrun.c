@@ -6392,12 +6392,24 @@ ToriRSServer_ScriptRun(
         if( tick_ms > 0 )
         {
             int64_t left = tick_ms - (now_ms() - tick_started);
-            if( left > 0 )
+            /* The control link is answered between ticks, as the host
+             * answers it (ToriRSServer_ControlBetweenTicks): sleep in slices
+             * while one is open. */
+            while( left > 0 )
             {
                 struct timespec pause;
-                pause.tv_sec = (time_t)(left / 1000);
-                pause.tv_nsec = (long)((left % 1000) * 1000000);
+                int const slice = ToriRSServer_ControlWaitMs();
+                int64_t const step = slice >= 0 && left > slice ? slice : left;
+                pause.tv_sec = (time_t)(step / 1000);
+                pause.tv_nsec = (long)((step % 1000) * 1000000);
                 nanosleep(&pause, NULL);
+                if( slice >= 0 )
+                {
+                    if( control_fd >= 0 )
+                        ToriRSServer_ControlListenPump(control_fd);
+                    ToriRSServer_ControlBetweenTicks(srv);
+                }
+                left = tick_ms - (now_ms() - tick_started);
             }
         }
     }

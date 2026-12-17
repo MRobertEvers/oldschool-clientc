@@ -21,6 +21,6 @@ Storekeepers (no wandering seen): Leenz 1807,3723; Regath 1720,3724; Munty 1551,
 Jennifer 1519,3591; Horace 1773,3588. Each has a trade option from the same greeting.
 
 Different from the guide: the lamp is veos_lamp (Rub opens the shared xpreward picker, kind 7,
-quest_atailoftwocats/scripts/twocats.rs2 twocats_lamp_obj; 500 XP, any skill, no level).
+quest_atailoftwocats/osrs243/twocats.rs2 twocats_lamp_obj; 500 XP, any skill, no level).
 Veos's non-quest menu lines (Where am I / take me somewhere / advice) are not ported:
 the transcript gives no replies. Stage 2/3/6 resume points exist (clientofkourend.rs2:178,207,257).

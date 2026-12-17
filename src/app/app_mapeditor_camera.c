@@ -16,6 +16,7 @@
 
 #include "app/app_internal.h"
 #include "app/app_camera_clamp.h"
+#include "app/app_mapeditor_state.h"
 #include "render/cam_script.h"
 #include "editor/editor_panel.h"
 #include "editor/editor_view.h"
@@ -88,7 +89,7 @@ app_camera_keep_over_scene(struct App* app)
 /* The scheme's latches: struct MapEditorCameraUnity (editor/map_editor_camera.h),
  * App.map_editor->camera.unity. */
 
-/* The grab pan (docs/MAPED_HOTKEYS.md "Pan (Space)"): Space held over the
+/* The grab pan (docs/MAPED_HOTKEYS.md "Camera", Pan (Space)): Space held over the
  * World, then a left-drag, under either scheme -- or Alt+Ctrl+left-drag
  * (Option+Cmd) under the Unity scheme. One latch for both: the press
  * starts it over the world, the drag then keeps the pointer until the left
@@ -312,6 +313,11 @@ int
 App_WantsPanCursor(struct App const* app)
 {
     assert(app);
+    /* A middle-drag that began on a panel's view (the Preview's well, the
+     * Minimap, the square picker) moves that view until the release, wherever
+     * the pointer goes: the same cursor says so. */
+    if( app->map_editor && app_mapeditor_state(app)->drag.view_mmb.active )
+        return 1;
     /* The latches and the hover flag are written by the editor's gates,
      * which run only while it owns the camera: off it, nothing pans. */
     if( !app_editor_hotkeys_owns_camera(app) || !app->world || !app->world_views.frame || !app_camera_grab_free(app) )

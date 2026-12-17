@@ -1,7 +1,7 @@
 /*
  * The command line.
  *
- *   cs2dom build [--project DIR] [--dry-run] [--no-verify]
+ *   cs2dom build [--project DIR] [--world W] [--dry-run] [--no-verify]
  *   cs2dom dev [--project DIR] [--cache DIR --rev NAME] [--port N] [--no-open]
       Watch ui/*.tsx, rebuild on save and show the result in a browser: the
       authored, imported content and Dat2 interfaces in the same live DOM/React
@@ -51,10 +51,12 @@ export function main(argv) {
 function usage(code) {
     process.stdout.write(
         'cs2dom — compile React components into CS2 source and IF3 interface records\n\n' +
-        '  cs2dom build [--project DIR] [--dry-run] [--no-verify]\n' +
-        '      Render every ui/*.tsx, write interfaces/<name>.if, its .compack and\n' +
-        '      scripts/<name>.cs2 into the content tree, and allocate ids in the pack\n' +
-        '      files. Bake afterwards with: make -C src torirsserver-cache\n\n' +
+        '  cs2dom build [--project DIR] [--world W] [--dry-run] [--no-verify]\n' +
+        '      Render every ui/*.tsx, write interfaces/<W>/<name>.if, its .compack and\n' +
+        '      clientscripts/<W>/<name>.cs2 into the content tree, and add a line per\n' +
+        '      new name to pack/<W>/3_interfaces.pack and 12_clientscripts.pack.\n' +
+        '      W: --world, else the project\'s "world". Then build the world:\n' +
+        '      make -C src torirsserver-servcache-<W>\n\n' +
         '  cs2dom dev [--project DIR] [--cache DIR --rev NAME] [--port N] [--no-open]\n' +
         '      Open an interface in the browser and run it in the REAL client —\n' +
         '      build-web/torirs.wasm, drawing with toridraw and hit-testing with its\n' +
@@ -81,6 +83,7 @@ function parseFlags(args) {
         else if( arg === '--out' ) flags.out = args[++i];
         else if( arg === '--cache' ) flags.cache = args[++i];
         else if( arg === '--rev' ) flags.rev = args[++i];
+        else if( arg === '--world' ) flags.world = args[++i];
         else if( arg === '--dry-run' ) flags.dryRun = true;
         else if( arg === '--no-verify' ) flags.noVerify = true;
         else if( arg === '--quiet' ) flags.quiet = true;
@@ -93,6 +96,7 @@ function parseFlags(args) {
 
 function commandBuild(flags) {
     const project = loadProject(flags.project);
+    if( flags.world ) project.world = flags.world;
     const say = flags.quiet ? () => {} : (text) => process.stdout.write(text + '\n');
 
     /* Render and emit first, write second: a build that cannot compile its own

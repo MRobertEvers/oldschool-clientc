@@ -270,7 +270,7 @@ cleared on *every* mount, so a naive presence check is wrong (plan D6).
 
 `text`, `head`, `name`, `item`, `expect_*`, `scroll.*`, `levelup.*`.
 `head` and `item` need the widget model reader; confirm it is wired before
-assuming it is. `levelup_display` is opened by `levelup/scripts/levelup.rs2`
+assuming it is. `levelup_display` is opened by `levelup/osrs243/levelup.rs2`
 (queued after the xp, as RSProx records it), so `levelup.skill` waits for the
 box to mount and the conformance row reads Cook's Assistant's Cooking box.
 

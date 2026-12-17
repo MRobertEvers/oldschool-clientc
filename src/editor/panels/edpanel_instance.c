@@ -14,7 +14,7 @@
  *   Storage      maps/ or a world's maps/<world>, as New square.
  *   Name         the .wma's area, the trigger's directory, a collection.
  *   Map area     worldmap/areas/<name>.wma, or none (hidden).
- *   Entry        a runtime map instance (the default when the lane's server
+ *   Entry        a runtime map instance (the default when the session's server
  *                reports TORIRSMAPED_CAP_MAP_INSTANCE: each player who
  *                enters gets a private copy stamped from the template), a
  *                teleport trigger (everyone into the template itself), none;
@@ -41,9 +41,11 @@
 #include "editor/editor.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_doc.h"
+#include "editor/editor_host.h"
 #include "editor/editor_scenes.h"
 #include "editor/editor_view.h"
 #include "editor/editor_wma.h"
+#include "editor/editor_worldfile.h"
 #include "edpanel_ops.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "mem/torirs_mem.h"
@@ -166,6 +168,19 @@ struct InstancePanel
     /** The last Create's tally, for the status line and the tests. */
     int created_squares;
     int created_spawns;
+    /** Create on its way, one square at a time (instance_square_created):
+     *  what the rest of it needs, kept across the frames until the last
+     *  square's answer. `creating` 1 meanwhile (a second Create is refused);
+     *  `create_result` the outcome when it finished inside the call (a
+     *  server in this process). */
+    int creating;
+    int create_index;
+    int create_result;
+    int create_spawn_count;
+    int create_applied_before;
+    struct Editor_InstanceForm* create_form;
+    struct Editor_InstanceCheck* create_check;
+    struct Editor_SpawnRow* create_spawns;
     /** The scene "instance:<name>" went into the step. */
     int created_scene;
 };
@@ -348,7 +363,7 @@ instance_validate_npc(
 }
 
 /** What Create would make that will not work as it stands, said and not
- *  refused: a name the lane's catalog does not have (a record made this
+ *  refused: a name the session's catalog does not have (a record made this
  *  session is not indexed until it is saved; Check scripts fails until it
  *  is), else a loc whose category's trigger the new one takes over, else a
  *  trigger loc with no first option for a player to click. */
@@ -384,7 +399,7 @@ instance_validate_note(
     if( n > 0 )
     {
         snprintf(check->note, sizeof(check->note),
-            "note: this lane has no %s named %.40s%s%s%s%.40s yet; Check scripts will say so until it does", kinds[0],
+            "note: this session has no %s named %.40s%s%s%s%.40s yet; Check scripts will say so until it does", kinds[0],
             missing[0], n > 1 ? ", no " : "", n > 1 ? kinds[1] : "", n > 1 ? " " : "", n > 1 ? missing[1] : "");
         return;
     }
@@ -532,7 +547,7 @@ Editor_InstanceValidate(
     if( form->entry == EDITOR_INSTANCE_ENTRY_RUNTIME && !form->runtime_capable )
     {
         snprintf(check->message, sizeof(check->message),
-            "runtime map instance: the lane's server does not report map instances; use a teleport trigger");
+            "runtime map instance: the session's server does not report map instances; use a teleport trigger");
         return 0;
     }
     if( form->entry == EDITOR_INSTANCE_ENTRY_RUNTIME && (plan->w > 2 || plan->h > 2) )
@@ -726,9 +741,10 @@ instance_key_order(const char* key)
 /**
  * The name of a loc record's category ("dairy_churn"), into `out`; "" when
  * it has none. A dumped record states it as the category's id (category=1175),
- * which the catalog's category pack names.
+ * which the catalog's category pack names. 0 while that category's record
+ * is on its way, else 1.
  */
-static void
+static int
 instance_loc_category(
     struct EditorUi* ui,
     const struct EditorHost_CatalogRecord* record,
@@ -744,16 +760,19 @@ instance_loc_category(
         if( strcmp(record->fields[f].key, "category") == 0 )
             value = record->fields[f].value ? record->fields[f].value : "";
     if( !value[0] || strcmp(value, "default") == 0 || strcmp(value, "null") == 0 )
-        return;
+        return 1;
     id = strtol(value, &end, 10);
     if( end && end != value && *end == '\0' )
     {
         struct EditorHost_CatalogRecord category;
+        enum EditorHost_Status status = EDITOR_HOST_ABSENT;
         memset(&category, 0, sizeof(category));
-        if( id >= 0
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "", &category)
-                   == EDITOR_HOST_OK
-            && category.name )
+        if( id >= 0 )
+            status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_CATEGORY, (int)id, "",
+                &category);
+        if( status == EDITOR_HOST_BUSY )
+            return 0;
+        if( status == EDITOR_HOST_OK && category.name )
             snprintf(out, out_size, "%s", category.name);
         Editor_HostCatalogRecordFree(&category);
     }
@@ -761,10 +780,11 @@ instance_loc_category(
         snprintf(out, out_size, "%s", value);
     if( !Editor_InstanceLocNameValid(out) )
         out[0] = '\0';
+    return 1;
 }
 
 /**
- * What the lane's catalog says of `name` (a record of `kind`), asked once
+ * What the session's catalog says of `name` (a record of `kind`), asked once
  * per name: KNOWN with its id, ABSENT, and for a loc (`trigger` 1) TAKEN
  * when the tree already declares its [oploc1,<name>], or CATEGORY when it
  * declares its category's [oploc1,_<category>], with where. UNCHECKED for a
@@ -792,7 +812,14 @@ instance_name_fact(
         return fact;
     snprintf(fact->name, sizeof(fact->name), "%s", name);
     memset(&record, 0, sizeof(record));
-    status = Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &record);
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, name, &record);
+    /* Still on its way: UNCHECKED this frame, and not remembered, so the
+     * form asks again next frame. */
+    if( status == EDITOR_HOST_BUSY )
+    {
+        fact->name[0] = '\0';
+        return fact;
+    }
     if( status == EDITOR_HOST_OK )
     {
         fact->state = EDITOR_INSTANCE_NAME_KNOWN;
@@ -811,8 +838,8 @@ instance_name_fact(
     }
     else if( status == EDITOR_HOST_ABSENT )
         fact->state = EDITOR_INSTANCE_NAME_ABSENT;
-    if( trigger && status == EDITOR_HOST_OK )
-        instance_loc_category(ui, &record, fact->category, sizeof(fact->category));
+    if( trigger && status == EDITOR_HOST_OK && !instance_loc_category(ui, &record, fact->category, sizeof(fact->category)) )
+        fact->name[0] = '\0'; /* the category on its way: asked again next frame */
     Editor_HostCatalogRecordFree(&record);
     if( trigger )
     {
@@ -1284,9 +1311,9 @@ instance_open_selection(
         || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return;
     first = &ui->tools.locs[0];
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record)
-            == EDITOR_HOST_OK
+    /* On its way: the dialog opens with the field as it is, and the open
+     * runs again when the record is in (edp_ensure_record). */
+    if( edp_ask_record(ui, EDP_ASK_ACTION, TORIRSMAPED_CATALOG_LOC, first->loc_id, "", &record) == EDITOR_HOST_OK
         && record.name && Editor_InstanceLocNameValid(record.name) )
     {
         self->selected_loc_id = first->loc_id;
@@ -1329,7 +1356,7 @@ Editor_Instance_Open(struct EditorUi* ui)
     memset(self->facts, 0, sizeof(self->facts));
     instance_open_selection(ui, self);
     ToriRSChrome_RadioSelect(ui->chrome, self->radio_map[0]);
-    /* The entry: a private copy per player wherever the lane's server takes
+    /* The entry: a private copy per player wherever the session's server takes
      * map instances (TORIRSMAPED_CAP_MAP_INSTANCE: this tree's torirsserver
      * over a content tree with the map_instance procs, torirs_maped_live.c),
      * else the teleport into the template, the runtime chip disabled and
@@ -1339,7 +1366,7 @@ Editor_Instance_Open(struct EditorUi* ui)
     ToriRSChrome_SetDisabled(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME], !instance_runtime_capable(ui));
     ToriRSChrome_SetTooltip(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME],
         instance_runtime_capable(ui) ? "Each player who enters gets a private copy of the template"
-                                     : "The lane's server reports no map instances");
+                                     : "The session's server reports no map instances");
     Editor_SquarePicker_Mark(ui, 0, 0, 0, 0);
     self->shown = 1;
     self->checked_valid = 0;
@@ -1641,7 +1668,22 @@ instance_documents_free(
     }
     if( form->entry != EDITOR_INSTANCE_ENTRY_NONE )
     {
-        Editor_InstanceTriggerKey(form->name, key);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        char path[512];
+
+        if( !Editor_HostServerRoot(NULL, root, sizeof(root)) )
+        {
+            snprintf(message, message_size, "%s",
+                "the trigger has no folder: no world is named and the tree's meta.ini names no revision");
+            return 0;
+        }
+        if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, form->name, "rs2", path, sizeof(path)) )
+            snprintf(path, sizeof(path), "%s", "its script");
+        if( !Editor_InstanceTriggerKey(root, form->name, key) )
+        {
+            snprintf(message, message_size, "%s is too long a name for a script (%s)", form->name, path);
+            return 0;
+        }
         if( !instance_text(ui, key, &length) )
         {
             snprintf(message, message_size, "the server will not open %s", key + 4);
@@ -1649,8 +1691,7 @@ instance_documents_free(
         }
         if( length > 0 )
         {
-            snprintf(message, message_size, "server/scripts/edited/%s/ already has its script: pick another name",
-                form->name);
+            snprintf(message, message_size, "%s already exists: pick another name", path);
             return 0;
         }
     }
@@ -1674,148 +1715,32 @@ instance_refuse(
     Editor_UiStatus(ui, "Create instance refused: %s", message);
 }
 
-int
-Editor_Instance_Create(struct EditorUi* ui)
+/** The rest of Create once every square is in (or one failed): the spawns,
+ *  the areas, the map area and the trigger, the scene, the stroke's end. */
+static void
+instance_finish(
+    struct EditorUi* ui,
+    struct InstancePanel* self,
+    int failed,
+    const char* why)
 {
-    struct InstancePanel* self;
-    struct Editor_InstanceForm form;
-    struct Editor_InstanceCheck check;
-    const struct Editor_Picker* picker;
+    struct Editor_InstanceForm form = *self->create_form;
+    struct Editor_InstanceCheck check = *self->create_check;
+    struct Editor_SpawnRow* spawns = self->create_spawns;
+    int const spawn_count = self->create_spawn_count;
+    int const applied_before = self->create_applied_before;
     struct Builder_Submit submit;
-    struct Editor_SpawnRow* spawns;
     char message[EDITOR_INSTANCE_MESSAGE_MAX];
-    char verb[32];
-    int capacity;
-    struct Editor_Cmd* commands;
-    int failed = 0;
-    int spawn_count = 0;
-    int applied_before;
 
-    assert(ui);
-    self = instance_self(ui);
-    assert(self);
-    picker = edp_squares_picker(ui);
-    instance_read(ui, self, &form);
-    if( !picker || !Editor_InstanceValidate(picker, &form, &check) )
-    {
-        instance_check(ui, self, 1);
-        Editor_UiStatus(ui, "Create instance refused: %s",
-            picker ? check.message : "the picker has no atlas yet");
-        return 0;
-    }
-    if( !ui->editor || !ui->editor->host_open )
-    {
-        instance_refuse(ui, self, "no editor session");
-        return 0;
-    }
-    if( !(ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) )
-    {
-        instance_refuse(ui, self, "this server cannot make squares inside one undo step (an older ToriRSMapEd)");
-        return 0;
-    }
-    if( ui->tools.stroke_open )
-    {
-        instance_refuse(ui, self, "a stroke is open; finish it first");
-        return 0;
-    }
-    if( !instance_documents_free(ui, self, &form, message, sizeof(message)) )
-    {
-        instance_refuse(ui, self, message);
-        return 0;
-    }
-
-    /* Everything the copy reads, open in the mirror before the stroke. */
-    for( int i = 0; i < check.plan.count; i++ )
-        if( !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, check.plan.sources[i].key) )
-        {
-            snprintf(message, sizeof(message), "the server will not open %s", check.plan.sources[i].key);
-            instance_refuse(ui, self, message);
-            return 0;
-        }
-    spawns = ToriMem_Alloc(ToriMem_Editor(), sizeof(*spawns) * INSTANCE_SPAWNS_MAX);
-    assert(spawns);
-    for( int i = 0; (form.copy & EDITOR_INSTANCE_COPY_SPAWNS) && i < check.plan.count; i++ )
-        spawn_count += instance_source_spawns(ui, &check.plan, i, spawns + spawn_count,
-            INSTANCE_SPAWNS_MAX - spawn_count);
-    for( int i = 0; i < spawn_count; i++ )
-        if( !Editor_InstanceRebaseSpawn(&check.plan, &spawns[i], &spawns[i]) )
-            spawns[i].name[0] = '\0';
-    for( int i = 0; i < spawn_count; i++ )
-    {
-        char key[EDITOR_DOC_KEY_MAX];
-        if( !spawns[i].name[0] )
-            continue;
-        Editor_SpawnDocKeyAt(key, spawns[i].abs_x, spawns[i].abs_z);
-        (void)edp_ensure_doc(ui, EDITOR_DOC_SPAWN, key);
-    }
-
+    snprintf(message, sizeof(message), "%s", why ? why : "");
     memset(&submit, 0, sizeof(submit));
     submit.user_data = ui;
     submit.apply = instance_submit_apply;
     submit.stroke = instance_submit_stroke;
     submit.current = instance_submit_current;
-
-    commands = edp_scratch(&capacity);
-    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
-    snprintf(verb, sizeof(verb), "instance %.22s", form.name);
-    Editor_StrokeBegin(ui->editor);
-    Editor_HistoryName(ui->editor, verb);
-    self->created_squares = 0;
-    self->created_spawns = 0;
-    self->created_scene = 0;
-
-    /* The squares: DOC_CREATE (the copy template) inside the stroke, then
-     * what trims each to the Copy row. */
-    for( int i = 0; i < check.plan.count && !failed; i++ )
-    {
-        struct EditorHost_DocCreate request;
-        struct Editor_Square* created;
-        struct Editor_Square* source;
-        int x;
-        int z;
-        int n;
-
-        Editor_InstanceDest(&check.plan, i, &x, &z);
-        memset(&request, 0, sizeof(request));
-        request.kind = EDITOR_DOC_SQUARE;
-        Editor_SquareKey(request.key, x, z);
-        snprintf(request.storage, sizeof(request.storage), "%s", check.storage);
-        request.template_kind = Editor_InstanceTemplate(form.copy);
-        snprintf(request.source_key, sizeof(request.source_key), "%s", check.plan.sources[i].key);
-        request.join_stroke = 1;
-        if( Editor_CreateSquare(ui->editor, &request) != EDITOR_HOST_OK )
-        {
-            snprintf(message, sizeof(message), "the server would not create %s (it exists there, or is open)",
-                request.key);
-            failed = 1;
-            break;
-        }
-        self->created_squares++;
-        created = Editor_DocFindSquare(&ui->editor->doc, x, z);
-        source = Editor_DocFindSquare(&ui->editor->doc, check.plan.sources[i].map_x, check.plan.sources[i].map_z);
-        assert(created);
-        if( !(form.copy & EDITOR_INSTANCE_COPY_TERRAIN) && (form.copy & EDITOR_INSTANCE_COPY_LOCS) && !source )
-        {
-            snprintf(message, sizeof(message), "%s is not open in this window", check.plan.sources[i].key);
-            failed = 1;
-            break;
-        }
-        n = Editor_InstanceCopyCommands(&check.plan, form.copy, created, source, NULL, 0);
-        if( n > capacity )
-        {
-            snprintf(message, sizeof(message), "%s needs %d trim commands, more than one action holds (%d)",
-                request.key, n, capacity);
-            failed = 1;
-            break;
-        }
-        n = Editor_InstanceCopyCommands(&check.plan, form.copy, created, source, commands, capacity);
-        for( int c = 0; c < n && !failed; c++ )
-            if( !Editor_Apply(ui->editor, &commands[c]) )
-            {
-                snprintf(message, sizeof(message), "the authority refused the copy of %s", request.key);
-                failed = 1;
-            }
-    }
+    self->creating = 0;
+    self->create_spawns = NULL;
+    ui->tools.stroke_open = 0;
 
     /* The spawns, rebased to the new absolute tiles. */
     for( int i = 0; i < spawn_count && !failed; i++ )
@@ -1862,7 +1787,14 @@ Editor_Instance_Create(struct EditorUi* ui)
         char text[8192];
         struct Editor_InstanceScript script;
         size_t length;
-        Editor_InstanceTriggerKey(form.name, key);
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
+        /* The check above found the root and fitted the key. */
+        int const rooted = Editor_HostServerRoot(NULL, root, sizeof(root));
+        assert(rooted);
+        int const fits = Editor_InstanceTriggerKey(root, form.name, key);
+        assert(fits);
+        (void)rooted;
+        (void)fits;
         Editor_InstanceScriptOf(&form, &check, &script);
         length = Editor_InstanceTriggerText(&check.plan, form.name, &script, text, sizeof(text));
         assert(length < sizeof(text));
@@ -1878,12 +1810,13 @@ Editor_Instance_Create(struct EditorUi* ui)
 
     if( failed )
     {
-        /* Half an instance is not an instance: the step goes back whole. */
-        if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        /* Half an instance is not an instance: the step goes back whole,
+         * once its answers are in. */
+        Editor_AbandonStroke(ui->editor, applied_before);
         instance_refuse(ui, self, message);
         Editor_SquarePicker_Refresh(ui);
-        return 0;
+        self->create_result = 0;
+        return;
     }
 
     {
@@ -1900,9 +1833,13 @@ Editor_Instance_Create(struct EditorUi* ui)
             form.map_area ? ", a .wma" : "", form.entry != EDITOR_INSTANCE_ENTRY_NONE ? ", a trigger" : "",
             self->created_scene ? ", a scene" : "");
         if( form.entry != EDITOR_INSTANCE_ENTRY_NONE )
-            Editor_UiLog(ui, "Its script: server/scripts/edited/%s/scripts/%s.rs2 (the Triggers panel opens it in your "
-                             "editor)",
-                form.name, form.name);
+        {
+            char root[EDITOR_HOST_SERVER_ROOT_MAX];
+            char path[512];
+            if( Editor_HostServerRoot(NULL, root, sizeof(root))
+                && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, form.name, "rs2", path, sizeof(path)) )
+                Editor_UiLog(ui, "Its script: %s (the Triggers panel opens it in your editor)", path);
+        }
         Editor_UiLog(ui, "%s", where);
         Editor_UiLog(ui, "%s", stamp);
     }
@@ -1923,7 +1860,246 @@ Editor_Instance_Create(struct EditorUi* ui)
      * one. */
     Editor_InstanceStatusText(&check.plan, form.name, form.entry, self->status_pending);
     self->status_wait = INSTANCE_STATUS_SETTLE_FRAMES;
-    return 1;
+    self->create_result = 1;
+}
+
+static void
+instance_square_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id);
+
+/** The next square of the instance: DOC_CREATE (the copy template) inside
+ *  the open stroke, asked without waiting; its answer trims it to the Copy
+ *  row and asks the one after it. After the last, the rest. */
+static void
+instance_square_next(
+    struct EditorUi* ui,
+    struct InstancePanel* self)
+{
+    const struct Editor_InstanceCheck* check = self->create_check;
+    const struct Editor_InstanceForm* form = self->create_form;
+    struct EditorHost_DocCreate request;
+    struct EditorUi* at = ui;
+    int const i = self->create_index;
+    int x;
+    int z;
+
+    if( i >= check->plan.count )
+    {
+        instance_finish(ui, self, 0, NULL);
+        return;
+    }
+    Editor_InstanceDest(&check->plan, i, &x, &z);
+    memset(&request, 0, sizeof(request));
+    request.kind = EDITOR_DOC_SQUARE;
+    Editor_SquareKey(request.key, x, z);
+    snprintf(request.storage, sizeof(request.storage), "%s", check->storage);
+    request.template_kind = Editor_InstanceTemplate(form->copy);
+    snprintf(request.source_key, sizeof(request.source_key), "%s", check->plan.sources[i].key);
+    request.join_stroke = 1;
+    if( Editor_CreateSquareBegin(ui->editor, &request, instance_square_created, &at, (int)sizeof(at))
+        != EDITOR_HOST_OK )
+    {
+        char message[EDITOR_INSTANCE_MESSAGE_MAX];
+        snprintf(message, sizeof(message), "the server would not create %s (the link is gone)", request.key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    Editor_UiStatus(ui, "Create instance: square %d of %d on its way...", i + 1, check->plan.count);
+}
+
+static void
+instance_square_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct EditorUi* ui;
+    struct InstancePanel* self;
+    const struct Editor_InstanceCheck* check;
+    const struct Editor_InstanceForm* form;
+    struct Editor_Square* created;
+    struct Editor_Square* source;
+    struct Editor_Cmd* commands;
+    char message[EDITOR_INSTANCE_MESSAGE_MAX];
+    char key[EDITOR_DOC_KEY_MAX];
+    int capacity;
+    int i;
+    int x;
+    int z;
+    int n;
+
+    (void)id;
+    memcpy(&ui, ctx, sizeof(ui));
+    self = instance_self(ui);
+    assert(self);
+    assert(self->creating);
+    check = self->create_check;
+    form = self->create_form;
+    i = self->create_index;
+    Editor_InstanceDest(&check->plan, i, &x, &z);
+    Editor_SquareKey(key, x, z);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(message, sizeof(message), "the server would not create %s (it exists there, or is open)", key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    self->created_squares++;
+    created = Editor_DocFindSquare(&editor->doc, x, z);
+    source = Editor_DocFindSquare(&editor->doc, check->plan.sources[i].map_x, check->plan.sources[i].map_z);
+    assert(created);
+    if( !(form->copy & EDITOR_INSTANCE_COPY_TERRAIN) && (form->copy & EDITOR_INSTANCE_COPY_LOCS) && !source )
+    {
+        snprintf(message, sizeof(message), "%s is not open in this window", check->plan.sources[i].key);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    commands = edp_scratch(&capacity);
+    n = Editor_InstanceCopyCommands(&check->plan, form->copy, created, source, NULL, 0);
+    if( n > capacity )
+    {
+        snprintf(message, sizeof(message), "%s needs %d trim commands, more than one action holds (%d)", key, n,
+            capacity);
+        instance_finish(ui, self, 1, message);
+        return;
+    }
+    n = Editor_InstanceCopyCommands(&check->plan, form->copy, created, source, commands, capacity);
+    for( int c = 0; c < n; c++ )
+        if( !Editor_Apply(editor, &commands[c]) )
+        {
+            snprintf(message, sizeof(message), "the authority refused the copy of %s", key);
+            instance_finish(ui, self, 1, message);
+            return;
+        }
+    self->create_index++;
+    instance_square_next(ui, self);
+}
+
+int
+Editor_Instance_Create(struct EditorUi* ui)
+{
+    struct InstancePanel* self;
+    struct Editor_InstanceForm form;
+    struct Editor_InstanceCheck check;
+    const struct Editor_Picker* picker;
+    struct Builder_Submit submit;
+    struct Editor_SpawnRow* spawns;
+    char message[EDITOR_INSTANCE_MESSAGE_MAX];
+    char verb[32];
+    int capacity;
+    struct Editor_Cmd* commands;
+    int failed = 0;
+    int spawn_count = 0;
+    int applied_before;
+
+    assert(ui);
+    self = instance_self(ui);
+    assert(self);
+    picker = edp_squares_picker(ui);
+    instance_read(ui, self, &form);
+    if( !picker || !Editor_InstanceValidate(picker, &form, &check) )
+    {
+        instance_check(ui, self, 1);
+        Editor_UiStatus(ui, "Create instance refused: %s",
+            picker ? check.message : "the picker has no atlas yet");
+        return 0;
+    }
+    if( !ui->editor || !ui->editor->host_open )
+    {
+        instance_refuse(ui, self, "no editor session");
+        return 0;
+    }
+    if( !(ui->editor->capabilities & TORIRSMAPED_CAP_DOC_CREATE_STROKE) )
+    {
+        instance_refuse(ui, self, "this server cannot make squares inside one undo step (an older ToriRSMapEd)");
+        return 0;
+    }
+    if( self->creating )
+    {
+        Editor_UiStatus(ui, "Create instance: the last Create is still on its way");
+        return 0;
+    }
+    if( ui->tools.stroke_open )
+    {
+        instance_refuse(ui, self, "a stroke is open; finish it first");
+        return 0;
+    }
+    if( !instance_documents_free(ui, self, &form, message, sizeof(message)) )
+    {
+        instance_refuse(ui, self, message);
+        return 0;
+    }
+    /* The History is read once the edits still on their way have landed:
+     * until then Create runs again when they have. */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Create instance: waiting for the edits still on their way; it runs when they land");
+        return 0;
+    }
+
+    /* Everything the copy reads, open in the mirror before the stroke. */
+    for( int i = 0; i < check.plan.count; i++ )
+        if( !edp_ensure_doc(ui, EDITOR_DOC_SQUARE, check.plan.sources[i].key) )
+        {
+            snprintf(message, sizeof(message), "the server will not open %s", check.plan.sources[i].key);
+            instance_refuse(ui, self, message);
+            return 0;
+        }
+    spawns = ToriMem_Alloc(ToriMem_Editor(), sizeof(*spawns) * INSTANCE_SPAWNS_MAX);
+    assert(spawns);
+    for( int i = 0; (form.copy & EDITOR_INSTANCE_COPY_SPAWNS) && i < check.plan.count; i++ )
+        spawn_count += instance_source_spawns(ui, &check.plan, i, spawns + spawn_count,
+            INSTANCE_SPAWNS_MAX - spawn_count);
+    for( int i = 0; i < spawn_count; i++ )
+        if( !Editor_InstanceRebaseSpawn(&check.plan, &spawns[i], &spawns[i]) )
+            spawns[i].name[0] = '\0';
+    for( int i = 0; i < spawn_count; i++ )
+    {
+        char key[EDITOR_DOC_KEY_MAX];
+        if( !spawns[i].name[0] )
+            continue;
+        Editor_SpawnDocKeyAt(key, spawns[i].abs_x, spawns[i].abs_z);
+        (void)edp_ensure_doc(ui, EDITOR_DOC_SPAWN, key);
+    }
+
+    /* Kept for the rest of it, which runs as the squares are answered. */
+    if( !self->create_form )
+    {
+        self->create_form = ToriMem_Alloc(ToriMem_Editor(), sizeof(*self->create_form));
+        self->create_check = ToriMem_Alloc(ToriMem_Editor(), sizeof(*self->create_check));
+        assert(self->create_form);
+        assert(self->create_check);
+    }
+    *self->create_form = form;
+    *self->create_check = check;
+    self->create_spawns = spawns;
+    self->create_spawn_count = spawn_count;
+    self->create_applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    snprintf(verb, sizeof(verb), "instance %.22s", form.name);
+    /* ONE stroke for the whole instance, open across the frames until the
+     * last square is answered: one undo step, as before. */
+    Editor_StrokeBegin(ui->editor);
+    Editor_HistoryName(ui->editor, verb);
+    ui->tools.stroke_open = 1;
+    self->created_squares = 0;
+    self->created_spawns = 0;
+    self->created_scene = 0;
+    self->creating = 1;
+    self->create_result = -1;
+    self->create_index = 0;
+    (void)message;
+    (void)capacity;
+    (void)commands;
+    (void)failed;
+    (void)applied_before;
+    (void)submit;
+    instance_square_next(ui, self);
+    /* A server in this process answered every square inside the call. */
+    return self->creating ? 1 : self->create_result == 1;
 }
 
 int
@@ -2086,7 +2262,7 @@ instance_activate(
     }
     if( widget == self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME] && !instance_runtime_capable(ui) )
     {
-        Editor_UiStatus(ui, "Runtime map instance unavailable: the lane's server reports no map instances");
+        Editor_UiStatus(ui, "Runtime map instance unavailable: the session's server reports no map instances");
         ToriRSChrome_RadioSelect(ui->chrome, self->radio_entry[EDITOR_INSTANCE_ENTRY_TELEPORT]);
         instance_check(ui, self, 1);
         return 1;
@@ -2151,7 +2327,7 @@ Editor_Instance_Register(struct EditorUi* ui)
     ToriRSChrome_SetTooltip(chrome, self->input_name, "Area name, script directory, collection");
     self->radio_map[0] = ToriRSChrome_Radio(chrome, self->panel, "Map area: add a .wma", INSTANCE_GROUP_MAP, 1);
     self->radio_map[1] = ToriRSChrome_Radio(chrome, self->panel, "Map area: none (hidden)", INSTANCE_GROUP_MAP, 0);
-    /* The runtime entry first: it is the default wherever the lane's server
+    /* The runtime entry first: it is the default wherever the session's server
      * takes map instances (Editor_Instance_Open). */
     self->radio_entry[EDITOR_INSTANCE_ENTRY_RUNTIME] =
         ToriRSChrome_Radio(chrome, self->panel, "Entry: runtime map instance", INSTANCE_GROUP_ENTRY, 0);

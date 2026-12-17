@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	7532	spot_battlestaff_create	skill_crafting	crafting.seq	medium	battlestaff crafting spotanims
+seq	7513	spot_dclaws_spec	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	7523	spot_dinhs_bulwark_block	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	7522	spot_dinhs_bulwark_idle	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	7530	spot_make_wine	skill_cooking	cooking.seq	medium	wine making spotanim
+seq	8185	spot_spear_wall_spec	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	9710	spotanim_amascut01_strike01_fire01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9707	spotanim_amascut01_sucking01_enraged01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9706	spotanim_amascut01_sucking01_flash01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9708	spotanim_amascut01_sucking01_glow01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9705	spotanim_amascut01_sucking01_idle01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	12202	spotanim_chasm_of_fire_anvil_sparks	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	medium	stem chasm_of_fire
+seq	10905	spotanim_colossi_finalboss_01_death	minigames/minigame_colosseum	colosseum.seq	medium	colossi finalboss; colosseum script
+seq	10906	spotanim_colossi_finalboss_01_land	minigames/minigame_colosseum	colosseum.seq	medium	colossi finalboss; colosseum script
+seq	10909	spotanim_colossi_finalboss_01_melee	minigames/minigame_colosseum	colosseum.seq	medium	colossi finalboss; colosseum script
+seq	10908	spotanim_colossi_finalboss_01_triple_attack	minigames/minigame_colosseum	colosseum.seq	medium	colossi finalboss; colosseum script
+seq	10907	spotanim_colossi_finalboss_01_triple_attack_shorter	minigames/minigame_colosseum	colosseum.seq	medium	colossi finalboss; colosseum script
+seq	9609	spotanim_dungball_explosion01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	10919	spotanim_glaive_01_impact_regular_01	stay	-	medium	shared vfx; no single owner
+seq	10918	spotanim_glaive_01_impact_special_01	stay	-	medium	shared vfx; no single owner
+seq	10920	spotanim_glaive_02_impact_special_01	stay	-	medium	shared vfx; no single owner
+seq	10921	spotanim_glaive_charged_regular	stay	-	medium	shared vfx; no single owner
+seq	10915	spotanim_glaive_charged_special	stay	-	medium	shared vfx; no single owner
+seq	10917	spotanim_glaive_uncharged_special	stay	-	medium	shared vfx; no single owner
+seq	10098	spotanim_leviathan_smoke_01	stay	-	medium	shared vfx; no single owner
+seq	10099	spotanim_leviathan_smoke_02	stay	-	medium	shared vfx; no single owner
+seq	10100	spotanim_leviathan_smoke_03	stay	-	medium	shared vfx; no single owner
+seq	10101	spotanim_leviathan_smoke_04	stay	-	medium	shared vfx; no single owner
+seq	10102	spotanim_leviathan_smoke_05	stay	-	medium	shared vfx; no single owner
+seq	10103	spotanim_leviathan_smoke_06	stay	-	medium	shared vfx; no single owner
+seq	10104	spotanim_leviathan_smoke_07	stay	-	medium	shared vfx; no single owner
+seq	10105	spotanim_leviathan_smoke_08	stay	-	medium	shared vfx; no single owner
+seq	9757	spotanim_mandrill_explode	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	11442	spotanim_scorching_bow_impact	stay	-	medium	shared vfx; no single owner
+seq	9830	spotanim_speedrun_home_teleport_return	stay	-	medium	shared vfx; no single owner
+seq	9704	spotanim_wardens01_core01_beat01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9696	spotanim_wardens01_death02_idle01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9691	spotanim_wardens01_death02_offset01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9692	spotanim_wardens01_death02_offset02	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9693	spotanim_wardens01_death02_offset03	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9694	spotanim_wardens01_death02_offset04	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9695	spotanim_wardens01_death02_offset05	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9711	spotanim_wardens01_dronestrike01_fire01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9687	spotanim_wardens01_explosion01_explode01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9688	spotanim_wardens01_explosion01_idle01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9690	spotanim_wardens01_idle05_idle01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9686	spotanim_wardens01_magic01_activate01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9697	spotanim_wardens01_undertile01_explode01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9698	spotanim_wardens01_undertile01_explode02	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9699	spotanim_wardens01_undertile01_explode03	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9700	spotanim_wardens01_undertile01_explode04	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9689	spotanim_wardens01_wakeup02	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9647	spotanim_zebak_attack_roar	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	11596	spotanim_zebak_attack_roar_short	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9638	spotanim_zebak_magic01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9644	spotanim_zebak_pitcher01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9641	spotanim_zebak_ranged01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	9646	spotanim_zebak_shield01	minigames/minigame_toa	toa.seq	high	toa warden/amascut/zebak family
+seq	460	springtrap_release	stay	-	medium	shared vfx; no single owner
+seq	461	springtrap_reset	stay	-	medium	shared vfx; no single owner
+seq	2799	squidy_ready	stay	-	high	nothing points anywhere
+seq	2798	squidy_walk	stay	-	high	nothing points anywhere
+seq	7311	squirrel_attack	skill_agility	agility.seq	medium	agility skillpet
+seq	12524	squirrel_fly	areas/area_varlamore	varlamore.seq	medium	follows owner varlamore npcs
+seq	7310	squirrel_hop	skill_agility	agility.seq	medium	agility skillpet
+seq	7309	squirrel_idle	skill_agility	agility.seq	medium	agility skillpet
+seq	12522	squirrel_monkey_idle	areas/area_varlamore	varlamore.seq	medium	follows owner varlamore npcs
+seq	12523	squirrel_monkey_walk	areas/area_varlamore	varlamore.seq	medium	follows owner varlamore npcs
+seq	3211	squirrel_ready	stay	-	high	nothing points anywhere
+seq	3212	squirrel_ready2	stay	-	high	nothing points anywhere
+seq	3210	squirrel_walk	stay	-	high	nothing points anywhere
+seq	6095	stab_wolbanedagger	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	3652	staff_of_balance_special	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	7967	staff_of_light_special	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	1134	star_attack	stay	-	high	nothing points anywhere
+seq	8863	star_meteor_rock_change	minigames/game_shootingstars	shootingstars.seq	medium	star locs use it
+seq	2761	starjump_5	macro_drill_demon	macro_drill_demon.seq	high	drill demon script
+seq	11053	statue_icosahedron01_idle	stay	-	high	nothing points anywhere
+seq	10416	statue_lassar_shadow_01_idle	areas/area_lassar_undercity	lassar_undercity.seq	medium	lassar statues
+seq	9363	statue_runestone01_active	stay	-	high	nothing points anywhere
+seq	9362	statue_runestone01_inactive	stay	-	high	nothing points anywhere
+seq	2834	steam_head_spot	stay	-	high	nothing points anywhere
+seq	4242	steam_pump	stay	-	high	nothing points anywhere
+seq	502	stoneglow	stay	-	high	nothing points anywhere
+seq	8196	stoneglow_long	stay	-	high	nothing points anywhere
+seq	3188	straight_rope_lift	quests/quest_elena	elena.seq	medium	single script elena
+seq	10356	stranglewood_spike_01_spawn_01	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10360	stranglewood_spike_med_wall_despawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10359	stranglewood_spike_med_wall_spawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10358	stranglewood_spike_short_wall_despawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10357	stranglewood_spike_short_wall_spawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10362	stranglewood_spike_tall_wall_despawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	10361	stranglewood_spike_tall_wall_spawn	areas/area_stranglewood	stranglewood.seq	medium	stranglewood vardorvis spikes
+seq	4776	straydog_attack	stay	-	high	nothing points anywhere
+seq	4775	straydog_death	stay	-	high	nothing points anywhere
+seq	4774	straydog_defend	stay	-	high	nothing points anywhere
+seq	4777	straydog_ready	stay	-	high	nothing points anywhere
+seq	9836	straydog_ready02	stay	-	high	nothing points anywhere
+seq	4773	straydog_walk	stay	-	high	nothing points anywhere
+seq	658	strike_casting	skill_magic	magic.seq	medium	spell animations
+seq	14419	strike_casting_quick	skill_magic	magic.seq	medium	spell animations
+seq	660	strike_impact	skill_magic	magic.seq	medium	spell animations
+seq	659	strike_travel	skill_magic	magic.seq	medium	spell animations
+seq	6684	stringing_longbow	skill_fletching	fletching.seq	high	fletching dbrows
+seq	6678	stringing_shortbow	skill_fletching	fletching.seq	high	fletching dbrows
+seq	699	stun_casting	skill_magic	magic.seq	medium	spell animations
+seq	700	stun_travel	skill_magic	magic.seq	medium	spell animations
+seq	706	stunned	stay	-	high	nothing points anywhere
+seq	14422	stunned_2cycle	areas/area_guthixian_archive	guthixian_archive.seq	medium	single script archive
+seq	1874	stunned_blackjack	skill_thieving	thieving.seq	medium	single script thieving
+seq	1066	stunned_shove	stay	-	high	nothing points anywhere
+seq	1054	stunned_thieving	stay	-	high	nothing points anywhere
+seq	14280	stymphike_death	skill_hunter	hunter.seq	high	hunter stymphike
+seq	13947	stymphike_hunting_hide	skill_hunter	hunter.seq	high	hunter stymphike
+seq	14281	stymphike_idle	skill_hunter	hunter.seq	high	hunter stymphike
+seq	14278	stymphike_landing	skill_hunter	hunter.seq	high	hunter stymphike
+seq	8284	sulphur_lizard_death	stay	-	high	nothing points anywhere
+seq	8282	sulphur_lizard_ready	stay	-	high	nothing points anywhere
+seq	8281	sulphur_lizard_walk	stay	-	high	nothing points anywhere
+seq	2883	summon_floor_spot	stay	-	high	nothing points anywhere
+seq	2891	summon_point	quests/quest_recipefordisaster	recipefordisaster.seq	medium	single script rfd
+seq	2878	summon_portal_end	stay	-	high	nothing points anywhere
+seq	2880	summon_summon	quests/quest_shadowstorm	shadowstorm.seq	medium	single script shadowstorm
+seq	2814	summon_summon_spot	stay	-	high	nothing points anywhere
+seq	2879	summon_summon_start	quests/quest_shadowstorm	shadowstorm.seq	medium	single script shadowstorm
+seq	687	superheatitem_casting	skill_magic	magic.seq	medium	spell animations
+seq	8762	superior_drake_melee_special	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	7010	superior_hydra_attack_magic	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	7008	superior_hydra_attack_ranged	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	8759	superior_hydra_attack_special	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	8760	superior_hydra_death	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	7002	superior_hydra_idle	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	7006	superior_hydra_walk	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	8761	superior_wyrm_transition_up	skill_slayer	slayer.seq	medium	superior slayer monsters
+seq	4387	suqka_attack	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4388	suqka_attack_swords	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4389	suqka_death	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4384	suqka_defend	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4385	suqka_defend_swords	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4386	suqka_ready	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	4383	suqka_walk	areas/area_lunar_isle	lunar_isle.seq	medium	lunar suqka npcs
+seq	6139	surface_goblin_update_banner_ready	stay	-	high	nothing points anywhere
+seq	6138	surface_goblin_update_banner_walk	stay	-	high	nothing points anywhere
+seq	6136	surface_goblin_update_bow	quests/quest_losttribe	losttribe.seq	medium	single script losttribe
+seq	6137	surface_goblin_update_dance	quests/quest_losttribe	losttribe.seq	medium	single script losttribe
+seq	6140	surface_goblin_update_eyeglo_crazy_scared	quests/quest_theeyesofglouphrie	theeyesofglouphrie.seq	medium	follows eyeglo owner
+seq	6141	surface_goblin_update_eyeglo_scared_run	quests/quest_theeyesofglouphrie	theeyesofglouphrie.seq	medium	follows eyeglo owner
+seq	6204	surface_goblin_wormbrain_death	stay	-	high	nothing points anywhere
+seq	7857	surge_casting	skill_magic	magic.seq	medium	spell animations
+seq	11422	surge_casting_fast	skill_magic	magic.seq	medium	spell animations
+seq	7856	surge_travel	skill_magic	magic.seq	medium	spell animations
+seq	6103	surok_player_climbing_into_tunnel	general	general.seq	medium	single script general
+seq	7141	surok_rune_combine_loop	minigames/minigame_fountain_of_rune	fountain_of_rune.seq	low	fountain of rune loc
+seq	6105	surok_rune_combine_spot	minigames/minigame_fountain_of_rune	fountain_of_rune.seq	low	fountain of rune loc
+seq	6097	surok_surok_document_burning_spot	stay	-	high	nothing points anywhere
+seq	5640	surok_surok_spell_casting_impact	stay	-	high	nothing points anywhere
+seq	5639	surok_surok_spell_casting_proj	stay	-	high	nothing points anywhere
+seq	5638	surok_surok_spell_casting_spot	stay	-	high	nothing points anywhere
+seq	5636	surok_zaff_spell_casting_impact	stay	-	high	nothing points anywhere
+seq	5635	surok_zaff_spell_casting_proj	stay	-	high	nothing points anywhere
+seq	5634	surok_zaff_spell_casting_spot	stay	-	high	nothing points anywhere
+seq	1491	swamp_boatjourney	quests/quest_routequest	routequest.seq	medium	single script routequest
+seq	1492	swamp_boatjourney_back	quests/quest_routequest	routequest.seq	medium	single script routequest
+seq	2126	swamp_fishing_point	skill_fishing	fishing.seq	high	cavefish spots
+seq	480	swampbubs	stay	-	high	nothing points anywhere
+seq	3976	swan_crush	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3861	swan_crush_loop	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3980	swan_general_attack	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3979	swan_general_death	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3981	swan_general_defend	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3978	swan_general_ready	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3982	swan_general_shakefist	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3977	swan_general_walk	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3971	swan_hammer	minigames/minigame_motherlode	motherlode.seq	medium	single script motherlode
+seq	8947	swan_hammer_imcando_hammer	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3970	swan_infinitedeath	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3973	swan_machine_use	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3972	swan_pot_open	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3975	swan_pot_spotanim	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3991	swan_queen_attack	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3993	swan_queen_death	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3990	swan_queen_defend	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3989	swan_queen_ready	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3992	swan_queen_spellcast	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3242	swan_ready	stay	-	medium	real swans, not quest
+seq	3985	swan_seatroll_attack	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3986	swan_seatroll_block	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3988	swan_seatroll_death	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3987	swan_seatroll_ready	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3984	swan_seatroll_walk	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3983	swan_seatroll_water_rise	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3974	swan_stone_throw_launch	quests/quest_swansong	swansong.seq	medium	swan_ stem; swansong owner
+seq	3241	swan_walk	stay	-	medium	real swans, not quest
+seq	1	swarm_attack	stay	-	high	nothing points anywhere
+seq	2	swarm_block	stay	-	high	nothing points anywhere
+seq	0	swarm_walk	stay	-	high	nothing points anywhere
+seq	458	swinginglogtrap_release	quests/quest_upass	upass.seq	medium	single script upass
+seq	3014	tan_leather	skill_magic	magic.seq	medium	spell animations
+seq	3262	tanglefoot_attack	quests/quest_fairytale1	fairytale1.seq	high	fairytale1 owner
+seq	3260	tanglefoot_block	quests/quest_fairytale1	fairytale1.seq	high	fairytale1 owner
+seq	3263	tanglefoot_death	quests/quest_fairytale1	fairytale1.seq	high	fairytale1 owner
+seq	3259	tanglefoot_ready	quests/quest_fairytale1	fairytale1.seq	high	fairytale1 owner
+seq	3261	tanglefoot_walk	quests/quest_fairytale1	fairytale1.seq	high	fairytale1 owner
+seq	7314	tangleroot_attack	skill_farming	farming.seq	medium	farming skillpet
+seq	7312	tangleroot_idle	skill_farming	farming.seq	medium	farming skillpet
+seq	7313	tangleroot_walk	skill_farming	farming.seq	medium	farming skillpet
+seq	8286	tasa_kaal_chathead_ready	quests/quest_ascentofarceuus	ascentofarceuus.seq	medium	tassa kaal
+seq	8285	tassa_kaal_seated_ready	quests/quest_ascentofarceuus	ascentofarceuus.seq	medium	tassa kaal
+seq	371	taxe_launch	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	372	taxe_travel	skill_combat	combat.seq	medium	weapon special or attack animation
+seq	3700	taxidermist_tube	stay	-	high	nothing points anywhere
+seq	2401	tbw_broodoo_dance	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2404	tbw_broodoo_shield_spotanim	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2380	tbw_cleanup_bush_shake	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2381	tbw_cleanup_chippings	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2392	tbw_cleanup_snake_surprise_attack	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2400	tbw_cleanup_tribesmen_surprise	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2397	tbw_mosquito_attack	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2398	tbw_mosquito_death	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2399	tbw_mosquito_defend	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2395	tbw_mosquito_ready	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	2396	tbw_mosquito_walk	quests/quest_tbwt	tbwt.seq	medium	tbw stem; tbwcu owner
+seq	7482	tekton_attack_stab	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7493	tekton_attack_stab_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7474	tekton_avil_transition_to_idle	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7487	tekton_avil_transition_to_idle_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7495	tekton_death	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	8637	tekton_enraged_pet_walk	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7484	tekton_hammer_crush	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7492	tekton_hammer_crush_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7476	tekton_idle	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7485	tekton_idle_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7475	tekton_idle_transition_to_anvil	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7478	tekton_idle_transition_to_ready	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7488	tekton_idle_transition_to_ready_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7983	tekton_pet_walk	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7480	tekton_ready	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7481	tekton_ready_defend	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7490	tekton_ready_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7479	tekton_ready_transition_to_idle	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7489	tekton_ready_transition_to_idle_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7483	tekton_slash	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7494	tekton_slash_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7473	tekton_spawn	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7477	tekton_walk	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	7486	tekton_walk_enraged	minigames/minigame_cox	cox.seq	high	tekton; cox script
+seq	1822	tele_block_impact	skill_magic	magic.seq	medium	spell animations
+seq	1821	tele_block_travel	skill_magic	magic.seq	medium	spell animations
+seq	681	telegrab_casting	skill_magic	magic.seq	medium	spell animations
+seq	683	telegrab_impact	skill_magic	magic.seq	medium	spell animations

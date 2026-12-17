@@ -45,6 +45,7 @@ import sys
 import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 from pack_cache_compare import Dat2, container_body, reference_table, split  # noqa: E402
 
 CONFIG_INDEX = 2
@@ -257,7 +258,8 @@ def decoded_changes(cachepack, built_path, jagex_path, rev, work):
         sys.stderr.write(run.stdout)
         raise RuntimeError("cachepack unpack failed (%d)" % run.returncode)
     out = {}
-    unpack_dir = os.path.join(work, "configs", "_unpack", rev)
+    # The comparison is written beside the export, in the dump's folder.
+    unpack_dir = os.path.join(work, content_layout.unpack_dir(rev))
     if os.path.isdir(unpack_dir):
         for name in sorted(os.listdir(unpack_dir)):
             if name.startswith("all.") and name.endswith(".merge"):
@@ -329,7 +331,7 @@ def main():
         print("pack_client_records_compare: %s" % e, file=sys.stderr)
         return 2
     decoded = {t for t in names.values()
-               if os.path.isfile(os.path.join(work, "configs", "osrs243", "all.%s" % t))}
+               if os.path.isfile(os.path.join(work, content_layout.unpack_dir(args.rev), "all.%s" % t))}
 
     print("config records (index 2), decoded and compared by id:")
     total_records = 0

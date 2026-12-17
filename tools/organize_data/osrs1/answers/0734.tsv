@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	19212	loc_19212	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19213	loc_19213	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19214	loc_19214	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19237	loc_19237	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19238	loc_19238	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19239	loc_19239	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19240	loc_19240	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19241	loc_19241	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19242	loc_19242	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19243	loc_19243	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19244	loc_19244	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19245	loc_19245	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19246	loc_19246	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19247	loc_19247	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19248	loc_19248	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19249	loc_19249	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19250	loc_19250	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19251	loc_19251	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19252	loc_19252	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19253	loc_19253	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19254	loc_19254	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19255	loc_19255	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19256	loc_19256	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19257	loc_19257	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19258	loc_19258	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19259	loc_19259	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19260	loc_19260	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19261	loc_19261	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19262	loc_19262	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19263	loc_19263	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19264	loc_19264	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19265	loc_19265	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19266	loc_19266	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19267	loc_19267	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19268	loc_19268	skill_hunter	hunter.loc	high	anim hunter_bigcat_dead
+loc	19269	loc_19269	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19270	loc_19270	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19271	loc_19271	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19272	loc_19272	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19273	loc_19273	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19274	loc_19274	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19275	loc_19275	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19276	loc_19276	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19277	loc_19277	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19278	loc_19278	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19279	loc_19279	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19280	loc_19280	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19281	loc_19281	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19282	loc_19282	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19283	loc_19283	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19284	loc_19284	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19285	loc_19285	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19286	loc_19286	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19287	loc_19287	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19288	loc_19288	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19289	loc_19289	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19290	loc_19290	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19291	loc_19291	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19292	loc_19292	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19293	loc_19293	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19294	loc_19294	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19295	loc_19295	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19296	loc_19296	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19297	loc_19297	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19298	loc_19298	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19299	loc_19299	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19300	loc_19300	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19301	loc_19301	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19302	loc_19302	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19303	loc_19303	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19304	loc_19304	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19305	loc_19305	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19306	loc_19306	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19307	loc_19307	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19308	loc_19308	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19309	loc_19309	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19310	loc_19310	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19311	loc_19311	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19312	loc_19312	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19313	loc_19313	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19314	loc_19314	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19315	loc_19315	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19316	loc_19316	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19317	loc_19317	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19318	loc_19318	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19319	loc_19319	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19320	loc_19320	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19321	loc_19321	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19322	loc_19322	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19323	loc_19323	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19324	loc_19324	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19325	loc_19325	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19326	loc_19326	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19327	loc_19327	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19328	loc_19328	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19329	loc_19329	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19330	loc_19330	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19331	loc_19331	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19332	loc_19332	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19431	loc_19431	skill_hunter	hunter.loc	medium	near hunter ids
+loc	19432	loc_19432	skill_hunter	hunter.loc	medium	near hunter ids
+loc	19433	loc_19433	skill_hunter	hunter.loc	medium	near hunter ids
+loc	19436	loc_19436	skill_hunter	hunter.loc	medium	near hunter ids
+loc	19437	loc_19437	skill_hunter	hunter.loc	medium	near hunter ids
+loc	19439	loc_19439	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19440	loc_19440	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19441	loc_19441	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19442	loc_19442	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19443	loc_19443	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19444	loc_19444	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19445	loc_19445	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19446	loc_19446	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19447	loc_19447	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19448	loc_19448	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19449	loc_19449	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19450	loc_19450	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19451	loc_19451	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19452	loc_19452	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19453	loc_19453	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19454	loc_19454	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19455	loc_19455	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19456	loc_19456	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19457	loc_19457	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19458	loc_19458	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19459	loc_19459	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19460	loc_19460	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19461	loc_19461	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19462	loc_19462	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19463	loc_19463	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19464	loc_19464	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19465	loc_19465	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19466	loc_19466	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19467	loc_19467	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19468	loc_19468	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19469	loc_19469	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19470	loc_19470	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19471	loc_19471	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19472	loc_19472	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19473	loc_19473	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19474	loc_19474	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19475	loc_19475	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19476	loc_19476	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19477	loc_19477	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19478	loc_19478	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19479	loc_19479	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19480	loc_19480	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19481	loc_19481	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19482	loc_19482	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19483	loc_19483	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19484	loc_19484	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19485	loc_19485	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19486	loc_19486	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19487	loc_19487	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19488	loc_19488	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19489	loc_19489	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19490	loc_19490	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19491	loc_19491	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19493	loc_19493	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19494	loc_19494	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19495	loc_19495	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19496	loc_19496	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19497	loc_19497	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19498	loc_19498	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19499	loc_19499	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19500	loc_19500	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19501	loc_19501	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19502	loc_19502	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19503	loc_19503	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19504	loc_19504	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19505	loc_19505	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19506	loc_19506	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19507	loc_19507	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19508	loc_19508	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19509	loc_19509	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19510	loc_19510	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19511	loc_19511	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19512	loc_19512	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19513	loc_19513	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19514	loc_19514	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19515	loc_19515	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19516	loc_19516	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19517	loc_19517	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19518	loc_19518	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19519	loc_19519	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19520	loc_19520	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19521	loc_19521	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19522	loc_19522	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19523	loc_19523	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19524	loc_19524	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19525	loc_19525	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19526	loc_19526	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19527	loc_19527	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19528	loc_19528	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19529	loc_19529	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19530	loc_19530	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19531	loc_19531	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19532	loc_19532	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19533	loc_19533	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19534	loc_19534	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19535	loc_19535	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19536	loc_19536	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19537	loc_19537	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19538	loc_19538	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19539	loc_19539	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19540	loc_19540	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19541	loc_19541	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19542	loc_19542	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19543	loc_19543	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19544	loc_19544	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19545	loc_19545	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19546	loc_19546	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19547	loc_19547	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19548	loc_19548	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19549	loc_19549	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19550	loc_19550	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19551	loc_19551	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19553	loc_19553	skill_hunter	hunter.loc	high	deadfall/burrow; near hunter
+loc	19554	loc_19554	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19555	loc_19555	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19556	loc_19556	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19557	loc_19557	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19558	loc_19558	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19559	loc_19559	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19560	loc_19560	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19561	loc_19561	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19562	loc_19562	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19563	loc_19563	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19564	loc_19564	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19565	loc_19565	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19566	loc_19566	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19567	loc_19567	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19568	loc_19568	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19569	loc_19569	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19570	loc_19570	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19571	loc_19571	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19572	loc_19572	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19573	loc_19573	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19574	loc_19574	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19575	loc_19575	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19576	loc_19576	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19577	loc_19577	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19578	loc_19578	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19579	loc_19579	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19580	loc_19580	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19581	loc_19581	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19582	loc_19582	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19583	loc_19583	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19584	loc_19584	skill_hunter	hunter.loc	medium	near hunter; names hunter record
+loc	19585	loc_19585	skill_hunter	hunter.loc	high	anim hunting_footprints
+loc	19586	loc_19586	skill_hunter	hunter.loc	high	anim hunting_footprints

@@ -1,5 +1,11 @@
 # The Tool Leprechaun's store, and the four things it broke
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **What this is.** The rev-230 farming tool store (`farming_tools` 125 and
 > `farming_tools_side` 126), opened from the Tool Leprechaun. It is a
 > `PORTING_GUIDE.md` §5 feature — Farming launched five months after the
@@ -246,7 +252,7 @@ instead of dereferencing one.
 
 ## 3. What is content
 
-All of it, except the four seams above. `server/scripts/osrs243/interface_farming/`:
+All of it, except the four seams above. `scripts/interface_farming/osrs243/`:
 
 | file | what |
 |---|---|
@@ -261,7 +267,7 @@ Two things in there used to be transcriptions of cache data rather than reads
 of it, and both are marked as such: the twelve capacities (`enum_2193`) and the
 watering can's charge table (`enum_136`). **That limitation is retired** —
 `torirs_server_content.c` now loads `configs/osrs243/all.enum` as rank-0 config (authored
-`.enum` under `server/scripts` still wins on name), so
+`.enum` under `scripts` still wins on name), so
 `enum_getoutputcount(enum_2193)` is expressible. The constants remain until a
 follow-up rewrites those two tables to read the cache; the Character Summary /
 chrome popout path already consumes the loader

@@ -429,7 +429,7 @@ and right-click → "Use" on an inventory item still arms the selection.
 script **2153** (`chatbox_keyinput_matched`) → `if_resume_pausebutton`.
 
 **Who owns what.** LostCity puts the dialogue interfaces and their resume
-buttons in content (`interface_chat/scripts/chat.rs2` uses `if_addresumebutton`
+buttons in content (`interface_chat/osrs243/chat.rs2` uses `if_addresumebutton`
 + `p_pausebutton`). The key-to-code delivery and the `RESUME_PAUSEBUTTON` write
 are engine.
 

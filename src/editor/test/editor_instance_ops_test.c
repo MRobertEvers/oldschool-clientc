@@ -20,7 +20,7 @@
  *             back; Save writes the files; the catalog's atlas reader takes
  *             the .wma (the squares claimed by the new area)
  *   trim      level 0 only and no locs, through the authority
- *   runtime   a lane that takes map instances: the runtime entry is the
+ *   runtime   a session that takes map instances: the runtime entry is the
  *             default, and Create writes ~map_instance_from_square_block,
  *             the npc added on entering and the one loc that leaves from
  *             inside the copy; the status bar says where the template is
@@ -32,6 +32,7 @@
  * note for a name the catalog lacks are in "refusals".
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor.h"
 #include "editor/editor_areas.h"
 #include "editor/editor_cmd.h"
@@ -57,6 +58,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <time.h>
+#if defined(_WIN32)
+#include <windows.h>
+#endif
 
 static int g_checks;
 static int g_failed;
@@ -115,6 +120,13 @@ write_text(
     FILE* f;
 
     snprintf(path, sizeof(path), "%s/%s", root, relative);
+    /* Its folders first (a table of pack/<world>/ may be the first file there). */
+    for( char* slash = strchr(path + strlen(root) + 1, '/'); slash; slash = strchr(slash + 1, '/') )
+    {
+        *slash = '\0';
+        mkdir(path, 0755);
+        *slash = '/';
+    }
     f = fopen(path, "wb");
     if( !f )
     {
@@ -175,26 +187,30 @@ make_dir(
 static void
 write_fixture(const char* root)
 {
-    static const char* const dirs[] = { "", "configs", "configs/osrs243", "maps", "pack", "editor", "maps/testworld",
-        "worldmap", "worldmap/areas", "server", "server/scripts", "server/scripts/osrs243", "server/scripts/osrs243/areas",
-        "server/scripts/osrs243/areas/edited", "server/scripts/osrs243/areas/edited/configs", "server/scripts/osrs243/areas/world",
-        "server/scripts/osrs243/areas/world/configs" };
+    static const char* const dirs[] = { "", "maps", "pack", "pack/osrs243", "editor", "maps/testworld", "worldmap",
+        "worldmap/areas", "scripts", "scripts/general", "scripts/general/osrs243", "scripts/areas", "scripts/areas/edited",
+        "scripts/areas/edited/osrs243", "scripts/areas/world", "scripts/areas/world/osrs243" };
     for( size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++ )
         make_dir(root, dirs[i]);
-    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n"); /* the tree's records: configs/osrs243/ */
+    /* Its revision and its one world; its records where its lists name them. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
     /* Both can be clicked (op1), and a third cannot: the dialog notes it. */
-    write_text(root, "configs/osrs243/all.loc",
+    write_text(root, "scripts/general/osrs243/all.loc",
         "[test_wall]\nname=Wall\nop1=Open\n\n[cave_entrance]\nname=Cave\nop1=Enter\n\n[dead_rock]\nname=Rock\n");
-    write_text(root, "configs/osrs243/all.loc.compack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
+    write_text(root, "pack/osrs243/loc.pack", "1902=test_wall\n1903=cave_entrance\n1904=dead_rock\n");
     write_text(root, "maps/m50_50.jm2", k_jm2_a);
     write_text(root, "maps/m50_50.jl2", k_jl2_a);
     write_text(root, "maps/m50_51.jm2", k_jm2_b);
     write_text(root, "maps/m50_51.jl2", k_jl2_b);
     write_text(root, "maps/testworld/m0_100.jm2", "==== MAP ====\n0 1 1: h3\n");
-    write_text(root, "server/scripts/osrs243/areas/edited/configs/m50_50.spawn", k_spawn_a);
-    write_text(root, "server/scripts/osrs243/areas/world/configs/m50_51.spawn", k_spawn_b);
+    write_text(root, "scripts/areas/edited/osrs243/m50_50.spawn", k_spawn_a);
+    write_text(root, "scripts/areas/world/osrs243/m50_51.spawn", k_spawn_b);
+    write_text(root, "pack/osrs243/spawn.packsources",
+        "// osrs243\nscripts/areas/edited/osrs243/m50_50.spawn\nscripts/areas/world/osrs243/m50_51.spawn\n");
     write_text(root, "editor/areas.txt", k_areas);
     write_text(root, "worldmap/areas/taken_area.wma", k_taken_wma);
+    /* Its lists (editor/editor_records.h: records are found through them). */
+    editor_test_lists_write(root, "osrs243");
 }
 
 static void
@@ -453,7 +469,7 @@ test_open_and_refusals(const char* root)
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_CREATE))
               && !g_chrome.widgets[W(EDITOR_INSTANCE_W_NOTE)].hidden
               && strstr(ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)), "no loc named no_such_rope") != NULL,
-        "an exit loc the lane does not have is a note (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)));
+        "an exit loc the session does not have is a note (%s)", ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_NOTE)));
     /* So is a loc with no first option: nobody could click it. */
     set_text(EDITOR_INSTANCE_W_EXIT, "dead_rock");
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_CREATE))
@@ -558,7 +574,7 @@ test_open_and_refusals(const char* root)
         form.npc_state = EDITOR_INSTANCE_NAME_ABSENT;
         CHECK(Editor_InstanceValidate(picker, &form, &check) && check.npc_x == 5 * 64 + 10
                   && strstr(check.note, "no npc named goblin") != NULL,
-            "a typed npc tile, and an npc the lane lacks is a note (%s)", check.note);
+            "a typed npc tile, and an npc the session lacks is a note (%s)", check.note);
         form.npc_state = EDITOR_INSTANCE_NAME_KNOWN;
         form.loc_state = EDITOR_INSTANCE_NAME_NO_OPTION;
         CHECK(Editor_InstanceValidate(picker, &form, &check)
@@ -576,20 +592,20 @@ test_open_and_refusals(const char* root)
                   && strstr(check.message, ", an exit to 1_50_50_12_11, npc goblin; unsaved until Save") != NULL,
             "an empty Returns to is the trigger loc's own tile (%s)", check.message);
         form.loc_state = EDITOR_INSTANCE_NAME_TAKEN;
-        snprintf(form.loc_where, sizeof(form.loc_where), "areas/caves/scripts/cave.rs2:12");
+        snprintf(form.loc_where, sizeof(form.loc_where), "scripts/areas/area_caves/osrs243/cave.rs2:12");
         CHECK(!Editor_InstanceValidate(picker, &form, &check)
-                  && strstr(check.message, "cave_entrance already has an [oploc1] (areas/caves/scripts/cave.rs2:12)")
+                  && strstr(check.message, "cave_entrance already has an [oploc1] (scripts/areas/area_caves/osrs243/cave.rs2:12)")
                          != NULL,
             "a trigger loc the tree already scripts: said, with where (%s)", check.message);
         /* A loc whose category the tree scripts: its own trigger takes that
          * option over for every loc of the type, so said, naming both. */
         form.loc_state = EDITOR_INSTANCE_NAME_CATEGORY;
         snprintf(form.loc_category, sizeof(form.loc_category), "dairy_churn");
-        snprintf(form.loc_where, sizeof(form.loc_where), "general_use/scripts/dairy_churn.rs2:38");
+        snprintf(form.loc_where, sizeof(form.loc_where), "scripts/general_use/osrs243/dairy_churn.rs2:38");
         CHECK(Editor_InstanceValidate(picker, &form, &check)
                   && strstr(check.note,
                          "note: cave_entrance's op1 has a category trigger [oploc1,_dairy_churn] "
-                         "(general_use/scripts/dairy_churn.rs2:38): this replaces it for every cave_entrance; Copy to "
+                         "(scripts/general_use/osrs243/dairy_churn.rs2:38): this replaces it for every cave_entrance; Copy to "
                          "new for your own")
                          != NULL,
             "a trigger loc its category scripts: a note, with the category and where (%s)", check.note);
@@ -598,7 +614,7 @@ test_open_and_refusals(const char* root)
         snprintf(form.exit_loc, sizeof(form.exit_loc), "bank_booth");
         form.exit_state = EDITOR_INSTANCE_NAME_CATEGORY;
         snprintf(form.exit_category, sizeof(form.exit_category), "bankbooth");
-        snprintf(form.exit_where, sizeof(form.exit_where), "general/scripts/bank.rs2:7");
+        snprintf(form.exit_where, sizeof(form.exit_where), "scripts/general/osrs243/bank.rs2:7");
         CHECK(Editor_InstanceValidate(picker, &form, &check)
                   && strstr(check.note, "note: bank_booth's op1 has a category trigger [oploc1,_bankbooth]") != NULL,
             "an exit loc its category scripts: the same note (%s)", check.note);
@@ -643,7 +659,7 @@ test_create_undo_save(const char* root)
     CHECK(groups() == g0 + 1, "ONE undo group (%d -> %d)", g0, groups());
     CHECK(console_has("Created instance tutorial_cave: 2 squares at m1_100, 3 spawns"),
         "the console says what was made (%s)", Editor_UiConsoleLine(&g_ui, 4));
-    CHECK(console_has("Its script: server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2"),
+    CHECK(console_has("Its script: scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2"),
         "and where its script is");
     /* The status sentence waits for the World to open the template (it says
      * its own sentence first): a few frames. */
@@ -698,7 +714,7 @@ test_create_undo_save(const char* root)
     expected_length = Editor_WmaNewAreaText("tutorial_cave", "Tutorial cave", 1, 100, 1, 101, 0, 4, expected,
         sizeof(expected));
     CHECK(text && length == expected_length && memcmp(text, expected, length) == 0, "the .wma document holds the new area");
-    text = text_doc("rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
+    text = text_doc("rs2:scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2", &length);
     CHECK(text && strstr(text, "[oploc1,cave_entrance]\np_telejump(0_1_100_32_32);\n") != NULL,
         "the trigger teleports to the middle of m1_100");
 
@@ -717,8 +733,8 @@ test_create_undo_save(const char* root)
 
     /* Nothing written until Save. */
     CHECK(!exists(root, "maps/m1_100.jm2") && !exists(root, "worldmap/areas/tutorial_cave.wma")
-              && !exists(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2")
-              && !exists(root, "server/scripts/osrs243/areas/edited/configs/m1_100.spawn"),
+              && !exists(root, "scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2")
+              && !exists(root, "scripts/areas/edited/osrs243/m1_100.spawn"),
         "nothing is on disk before Save");
 
     /* Undo: the whole instance, every document. */
@@ -728,7 +744,7 @@ test_create_undo_save(const char* root)
     CHECK(spawn_rows(1, 100, rows, 8) == 0 && spawn_rows(1, 101, rows, 8) == 0, "their spawns are gone");
     text = text_doc("wma:tutorial_cave", &length);
     CHECK(text && length == 0, "the .wma is empty again");
-    text = text_doc("rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2", &length);
+    text = text_doc("rs2:scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2", &length);
     CHECK(text && length == 0, "the trigger is empty again");
     areas = Editor_Areas_File(&g_ui, NULL);
     CHECK(areas && Editor_AreasFindCollection(areas, "tutorial_cave") < 0
@@ -748,10 +764,10 @@ test_create_undo_save(const char* root)
     on_disk = read_text(root, "worldmap/areas/tutorial_cave.wma");
     CHECK(on_disk && strcmp(on_disk, expected) == 0, "worldmap/areas/tutorial_cave.wma is the area, byte for byte");
     free(on_disk);
-    on_disk = read_text(root, "server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2");
+    on_disk = read_text(root, "scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2");
     CHECK(on_disk && strstr(on_disk, "p_telejump(0_1_100_32_32);") != NULL, "the trigger is on disk");
     free(on_disk);
-    on_disk = read_text(root, "server/scripts/osrs243/areas/edited/configs/m1_101.spawn");
+    on_disk = read_text(root, "scripts/areas/edited/osrs243/m1_101.spawn");
     CHECK(on_disk && strstr(on_disk, "guard") != NULL && strstr(on_disk, "rat") != NULL, "m1_101's spawns are on disk");
     free(on_disk);
 
@@ -811,14 +827,14 @@ test_trim(void)
     {
         size_t length;
         CHECK(!text_doc("wma:flat_copy", &length) || length == 0, "no .wma");
-        CHECK(!text_doc("rs2:edited/flat_copy/scripts/flat_copy.rs2", &length) || length == 0, "no trigger");
+        CHECK(!text_doc("rs2:scripts/edited/flat_copy/osrs243/flat_copy.rs2", &length) || length == 0, "no trigger");
     }
     Editor_Undo(&g_editor);
     CHECK(groups() == g0 && square_empty(2, 100), "Undo empties it");
 }
 
-/* A lane whose server takes map instances (TORIRSMAPED_CAP_MAP_INSTANCE,
- * stated here as torirs_maped_live.c states it for a real lane): the
+/* A session whose server takes map instances (TORIRSMAPED_CAP_MAP_INSTANCE,
+ * stated here as torirs_maped_live.c states it for a real session): the
  * runtime entry is the default, and Create writes the tree's own idiom with
  * the exit and the npc that were asked for. */
 static void
@@ -836,7 +852,7 @@ test_runtime(void)
     frame();
     CHECK(!ToriRSChrome_Disabled(&g_chrome, W(EDITOR_INSTANCE_W_ENTRY_RUNTIME))
               && ToriRSChrome_Checked(&g_chrome, W(EDITOR_INSTANCE_W_ENTRY_RUNTIME)),
-        "a capable lane: the runtime entry is enabled and the default");
+        "a capable session: the runtime entry is enabled and the default");
     CHECK(strstr(ToriRSChrome_Text(&g_chrome, W(EDITOR_INSTANCE_W_WHERE_STAMP)),
               "each player who enters gets a private copy stamped from the template")
               != NULL,
@@ -863,7 +879,7 @@ test_runtime(void)
     CHECK(strstr(check_row(), expected) != NULL, "the check row says the whole of it (%s)", check_row());
     CHECK(Editor_Instance_Create(&g_ui), "Create (%s)", check_row());
     CHECK(groups() == g0 + 1, "one group");
-    text = text_doc("rs2:edited/boss_room/scripts/boss_room.rs2", &length);
+    text = text_doc("rs2:scripts/edited/boss_room/osrs243/boss_room.rs2", &length);
     snprintf(expected, sizeof(expected), "def_int $handle = ~map_instance_from_square_block(0_%d_%d_0_0, 1, 2);\n", dx,
         dz);
     CHECK(text && strstr(text, expected) != NULL
@@ -888,6 +904,19 @@ test_runtime(void)
     g_editor.capabilities &= ~(uint32_t)TORIRSMAPED_CAP_MAP_INSTANCE;
 }
 
+/** Sleep a couple of milliseconds between pumped frames, so a worker thread
+ *  the frames wait on gets the CPU on a loaded machine. */
+static void
+nap_ms(int ms)
+{
+#if defined(_WIN32)
+    Sleep((DWORD)ms);
+#else
+    struct timespec nap = { 0, (long)ms * 1000L * 1000L };
+    nanosleep(&nap, NULL);
+#endif
+}
+
 int
 main(
     int argc,
@@ -904,9 +933,9 @@ main(
     root = argv[1];
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);
@@ -928,6 +957,18 @@ main(
     Editor_UiSetVisible(&g_ui, 1);
     for( int i = 0; i < 4; i++ )
         frame();
+    /* The picker's atlas is the catalog's answer, read on its warm thread:
+     * four frames are enough on an idle machine and not on one running the
+     * whole test table at once (tools/check_maped.py). Pump until it is
+     * there, for up to two minutes. */
+    {
+        time_t const deadline = time(NULL) + 120;
+        while( !edp_squares_picker(&g_ui) && time(NULL) < deadline )
+        {
+            nap_ms(5);
+            frame();
+        }
+    }
     if( !edp_squares_picker(&g_ui) )
     {
         printf("FAIL: the picker has no atlas\n");

@@ -110,28 +110,22 @@ enum Editor_HotkeyAction
     EDITOR_HK_FILE_NEW = 0,
     EDITOR_HK_FILE_SAVE_ALL,
     EDITOR_HK_FILE_SAVE_AS,
-    EDITOR_HK_FILE_BAKE,
     EDITOR_HK_FILE_CLOSE,
     /* The Triggers panel's Check (sscompile over the scripts on disk) and the
      * Live panel's RUN. */
     EDITOR_HK_FILE_CHECK_SCRIPTS,
     EDITOR_HK_FILE_RUN,
-    EDITOR_HK_FILE_PUBLISH,
-    /* Workbench 6.5: save the session's state as a scene (the Scenes panel),
-     * make a scratch lane from main and switch to it (the Lanes panel). */
+    /* Workbench 6.5: save the session's state as a scene (the Scenes panel). */
     EDITOR_HK_FILE_SAVE_SCENE,
-    EDITOR_HK_FILE_SCRATCH_LANE,
-    /* A lane's life-cycle (the Lanes panel, edpanel_publish.c): a new lane
-     * from this lane's changes; the picked lane deleted; and the picked
-     * change's file opened, shown in its folder, diffed against the base,
-     * put back, and the listed paths copied. */
-    EDITOR_HK_FILE_PROMOTE_LANE,
-    EDITOR_HK_FILE_DELETE_LANE,
-    EDITOR_HK_FILE_LANE_OPEN,
-    EDITOR_HK_FILE_LANE_REVEAL,
-    EDITOR_HK_FILE_LANE_DIFF,
-    EDITOR_HK_FILE_LANE_DISCARD,
-    EDITOR_HK_FILE_LANE_COPY,
+    /* The session (edpanel_revconfig.c): open another revconfig (the
+     * session swaps), and the debugger's launch.json snippet. */
+    EDITOR_HK_FILE_OPEN_REVCONFIG,
+    EDITOR_HK_FILE_COPY_LAUNCH_JSON,
+    /* Revconfig management (edpanel_revconfig.c, edpanel_changes.c): New,
+     * New from (a copy of the open one), and the Changes panel. */
+    EDITOR_HK_FILE_NEW_REVCONFIG,
+    EDITOR_HK_FILE_NEW_REVCONFIG_FROM,
+    EDITOR_HK_FILE_CHANGES,
     /* The instance helper's dialog (edpanel_instance.c) over the open set. */
     EDITOR_HK_FILE_NEW_INSTANCE,
     /* Drop one square from what the window shows (Squares > Close square). */
@@ -139,8 +133,8 @@ enum Editor_HotkeyAction
     /* The Triggers panel's New quest: a quest's folder, its variable, stages
      * and script, opened in the user's editor. */
     EDITOR_HK_FILE_NEW_QUEST,
-    /* The Live panel's Restart lane: what a RUN that added a var asks for. */
-    EDITOR_HK_FILE_RESTART_LANE,
+    /* The Live panel's Restart world: what a RUN that added a var asks for. */
+    EDITOR_HK_FILE_RESTART_WORLD,
     /* The Square map's sweep: up to 3x3 squares opened as the working set. */
     EDITOR_HK_FILE_OPEN_SQUARES,
     /* Edit */
@@ -384,9 +378,8 @@ enum Editor_HotkeyAction
     EDITOR_HK_VIEW_LAYER_OBJS,
     EDITOR_HK_VIEW_LAYER_COLLISION,
     EDITOR_HK_VIEW_LAYER_GRID,
-    /* Scene (design section 12): save the scene and a scratch lane are the
-     * File group's (EDITOR_HK_FILE_SAVE_SCENE, EDITOR_HK_FILE_SCRATCH_LANE,
-     * workbench 6.5). */
+    /* Scene (design section 12): save the scene is the File group's
+     * (EDITOR_HK_FILE_SAVE_SCENE, workbench 6.5). */
     /* Graph (context Q): lay the focused dialogue graph out. */
     EDITOR_HK_GRAPH_AUTO_LAYOUT,
     /** A new node of the Node kind dropdown's kind, after the selected one
@@ -411,6 +404,55 @@ enum Editor_HotkeyAction
     EDITOR_HK_NPC_PLAY_ROUTE,
     /* Builder_RouteFixLegs: waypoints round every stuck leg. */
     EDITOR_HK_NPC_FIX_LEGS,
+    /* Links (edpanels.h Editor_Links_Hotkey, design "Editor links and jump
+     * to definition"): from the selection to its script in the user's own
+     * editor, in this order. */
+    EDITOR_HK_LINK_OPEN_TRIGGER,
+    EDITOR_HK_LINK_ADD_TRIGGER,
+    EDITOR_HK_LINK_OPEN_CONFIG,
+    EDITOR_HK_LINK_OPEN_SPAWN,
+    EDITOR_HK_LINK_WHAT_IS_HERE,
+    EDITOR_HK_LINK_OPEN_QUEST,
+    /* The shared view state (editor_view_state.h): the layers the Layers
+     * menu has no chord for, each collision layer, the level and roof
+     * modes, and leaving / rejoining the group; in this order (the
+     * EDITOR_HK_VIEW_COLL_* run follows EditorCollLayer's). Unbound. */
+    EDITOR_HK_VIEW_LAYER_TERRAIN,
+    EDITOR_HK_VIEW_LAYER_CHUNK_GRID,
+    EDITOR_HK_VIEW_COLL_WALK_WALLS,
+    EDITOR_HK_VIEW_COLL_WALK_LOCS,
+    EDITOR_HK_VIEW_COLL_WALK_FLOOR,
+    EDITOR_HK_VIEW_COLL_PROJ_WALLS,
+    EDITOR_HK_VIEW_COLL_PROJ_LOCS,
+    EDITOR_HK_VIEW_COLL_SIGHT,
+    EDITOR_HK_VIEW_COLL_TILE_FLAGS,
+    EDITOR_HK_VIEW_LEVEL_ALL,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_ONLY,
+    EDITOR_HK_VIEW_LEVEL_ACTIVE_BELOW,
+    EDITOR_HK_VIEW_LEVEL_AS_IN_GAME,
+    EDITOR_HK_VIEW_ROOF_SHOWN,
+    EDITOR_HK_VIEW_ROOF_HIDDEN_ABOVE,
+    EDITOR_HK_VIEW_ROOF_AS_IN_GAME,
+    EDITOR_HK_VIEW_SHARE_STATE,
+    /* The collision inspector's actions on the tile it describes (the
+     * selected tile, else the one under the pointer): App-bound. */
+    EDITOR_HK_COLLISION_TOGGLE_BLOCK,
+    EDITOR_HK_COLLISION_SELECT_LOC,
+    EDITOR_HK_COLLISION_OPEN_RECORD,
+    /* The Minimap view (editor_minimap.h): the panel, Follow and its four
+     * tools, in EditorMinimapTool's order. Unbound. */
+    EDITOR_HK_MINIMAP_PANEL,
+    EDITOR_HK_MINIMAP_FOLLOW,
+    EDITOR_HK_MINIMAP_TOOL_LOOK,
+    EDITOR_HK_MINIMAP_TOOL_PAINT,
+    EDITOR_HK_MINIMAP_TOOL_ICON,
+    EDITOR_HK_MINIMAP_TOOL_RECOLOUR,
+    /* The Tile panel (panels/edpanel_tile.c): the collision inspector as a
+     * dockable panel. Unbound. */
+    EDITOR_HK_TILE_PANEL,
+    /* The collision layers drawn over the scene (x-ray) instead of on the
+     * ground under a depth renderer (EDITOR_VIEW_STATE_LAYER_COLL_XRAY). */
+    EDITOR_HK_VIEW_COLL_XRAY,
     EDITOR_HK_COUNT
 };
 

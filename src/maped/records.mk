@@ -19,22 +19,39 @@ MAPED_CLIENT_SRCS += editor/panels/edpanel_problems.c
 #
 #   make -C src maped-script-check TORIRSSERVER_CONTENT_DIR=<tree> MAPED_CHECK_DIR=<live>/check
 #       maped_script_check (editor/builder/builder_ssc_main.c): the builders'
-#       stage of server/scripts under MAPED_CHECK_DIR/scripts, the server's
+#       stage of the tree's server scripts under MAPED_CHECK_DIR/scripts, the server's
 #       unsaved script documents (MAPED_CHECK_DIR/puts) over it, sscompile,
 #       one `<file>:<line>: [warning: ]<message>` line per diagnostic and a
 #       `check: ...` summary. Nothing is written in the content tree (the
 #       tool refuses a MAPED_CHECK_DIR inside it).
+#
+#   [MAPED_PACK_REVCONFIG=<world>]: on a pair a session builds (MAPED_WORLD,
+#       live-editor.mk: a world, or a labelled revision with a pack revconfig)
+#       Check compiles what the pair compiles -- pack/<world>/script.packsources
+#       against the name tables torirsserver-scripts-<world> uses -- not a
+#       walk of the tree's folders, which never entered a world's own folder
+#       and so checked none of the world's own or editor-made scripts.
+# The lists check (editor/editor_host_local.c, Editor_HostListsCheck) and what
+# that file needs, linked into the tool as test-editor-lists links them.
+MAPED_CHECK_LINK_SRCS = editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
+	editor/editor_cfg.c editor/editor_if.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c \
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_packsources.c
 MAPED_CHECK_DIR ?=
+MAPED_CHECK_WORLD_ARGS = $(if $(MAPED_WORLD),--world $(MAPED_WORLD) \
+	--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(MAPED_WORLD),)
 .PHONY: maped-script-check
 maped-script-check: sscompile
 	@[ -n "$(MAPED_CHECK_DIR)" ] || { echo "maped-script-check: MAPED_CHECK_DIR=<dir> is required" >&2; exit 2; }
 	@mkdir -p $(OBJ_DIR) $(MAPED_CHECK_DIR)
 	@[ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.c ] \
 		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc_main.c ] \
-		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/builder/builder_ssc.h ] \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host_local.c editor/editor_records.c ] \
+		&& [ $(OBJ_DIR)/maped_script_check -nt editor/editor_host.h ] \
+		|| $(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(MAPED_CHECK_LINK_SRCS) \
 			editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
 	@$(abspath $(OBJ_DIR))/maped_script_check $(abspath $(SSC_BIN)) $(TORIRSSERVER_CONTENT_DIR) \
-		$(abspath $(MAPED_CHECK_DIR))
+		$(abspath $(MAPED_CHECK_DIR)) $(MAPED_CHECK_WORLD_ARGS)
 
 # ---------------------------------------------------------------------------
 # The models, content-free (editor/test/editor_records_test.c): the field
@@ -49,7 +66,7 @@ maped-script-check: sscompile
 test-editor-records:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -UNDEBUG -o $(OBJ_DIR)/editor_records_test $(TORIMEM_SRCS) editor/editor_cfg.c \
-		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
+		editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_packsources.c editor/test/editor_records_test.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_records_test
 
 test-editor: test-editor-records
@@ -57,18 +74,19 @@ test-editor: test-editor-records
 # The Check job's tool end to end (editor/test/maped_script_check_test.sh): a
 # synthetic tree and a stand-in sscompile; an unsaved put staged and its error
 # a job line, the put gone, a clean rerun, a work dir in the tree refused.
+# The stand-in is a #!/bin/sh script; on Windows, which cannot start a script
+# as a program, the tool is handed platform/test/sh_script_exe.c's program
+# copied beside it as fake_sscompile.exe (it runs `sh fake_sscompile ...`).
 .PHONY: test-maped-script-check
-ifeq ($(OS),Windows_NT)
-test-maped-script-check:
-	@echo "test-maped-script-check: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
 test-maped-script-check:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(RSCACHE_DIR)/src/rscache_nameids.c \
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_script_check $(TORIMEM_SRCS) editor/builder/builder_ssc.c $(MAPED_CHECK_LINK_SRCS) \
 		editor/builder/builder_ssc_main.c platform/launch_sessions.c $(MAPED_TEST_LDFLAGS)
-	sh editor/test/maped_script_check_test.sh $(abspath $(OBJ_DIR))/maped_script_check \
-		$(abspath $(OBJ_DIR))/tmp/maped_script_check
+ifeq ($(OS),Windows_NT)
+	$(CC) -O2 -o $(OBJ_DIR)/sh_script_exe.exe platform/test/sh_script_exe.c
 endif
+	sh editor/test/maped_script_check_test.sh $(abspath $(OBJ_DIR))/maped_script_check \
+		$(abspath $(OBJ_DIR))/tmp/maped_script_check $(if $(filter Windows_NT,$(OS)),$(abspath $(OBJ_DIR))/sh_script_exe.exe)
 
 test-editor: test-maped-script-check
 
@@ -90,9 +108,9 @@ test-editor: test-maped-script-check
 .PHONY: test-editor-records-panels
 test-editor-records-panels:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_records_panels_test editor/test/editor_records_panels_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_records_panels_test editor/test/editor_records_panels_test.c \
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_records
 	mkdir -p $(OBJ_DIR)/tmp/editor_records
 	./$(OBJ_DIR)/editor_records_panels_test $(abspath $(OBJ_DIR)/tmp/editor_records)

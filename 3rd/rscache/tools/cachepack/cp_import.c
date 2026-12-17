@@ -2,7 +2,6 @@
 
 #include "cachepack.h"
 #include "cp_assets.h"
-#include "cp_membership.h"
 
 #include "asset_access.h"
 #include "datatypes/dat2_config_npc.h"
@@ -20,6 +19,7 @@
 #include "filelist.h"
 #include "port_plan.h"
 #include "reference_table.h"
+#include "rscache_treehome.h"
 #include "tool_profile.h"
 
 #include <assert.h>
@@ -58,7 +58,7 @@ struct Import_Footprints { struct Import_Footprint* v; int n, cap; };
 struct Import_Manifest
 {
     char from_rev[64], from_cache[1024], to_rev[64], to_tree[1024];
-    char dest[256], ledger[512], prefix[96], config_stem[96];
+    char dest[256], feature[256], ledger[512], prefix[96], config_stem[96];
     int npc_base, obj_base, loc_base, spotanim_base;
     int model_base, seq_base, animset_base, framemap_base, synth_base;
     int sample_base, sample_identity_min, sample_setup_dest;
@@ -345,7 +345,6 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
 {
     memset(m, 0, sizeof(*m));
     tool_id_map_init(&m->texture_map);
-    snprintf(m->prefix, sizeof(m->prefix), "summoning");
     m->npc_base = 20000;
     m->obj_base = 40000;
     m->loc_base = 20000;
@@ -382,6 +381,7 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
             else if( strcmp(key, "to_rev") == 0 ) snprintf(m->to_rev, sizeof(m->to_rev), "%s", value);
             else if( strcmp(key, "to_tree") == 0 ) join_manifest_path(m->to_tree, sizeof(m->to_tree), path, value);
             else if( strcmp(key, "dest") == 0 ) snprintf(m->dest, sizeof(m->dest), "%s", value);
+            else if( strcmp(key, "feature") == 0 ) snprintf(m->feature, sizeof(m->feature), "%s", value);
             else if( strcmp(key, "ledger") == 0 ) snprintf(m->ledger, sizeof(m->ledger), "%s", value);
             else if( strcmp(key, "prefix") == 0 ) snprintf(m->prefix, sizeof(m->prefix), "%s", value);
             else if( strcmp(key, "config_stem") == 0 ) snprintf(m->config_stem, sizeof(m->config_stem), "%s", value);
@@ -444,7 +444,8 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
             }
             else if( strcmp(key, "from_rev") != 0 && strcmp(key, "from_cache") != 0 &&
                      strcmp(key, "to_rev") != 0 && strcmp(key, "to_tree") != 0 &&
-                     strcmp(key, "dest") != 0 && strcmp(key, "ledger") != 0 &&
+                     strcmp(key, "dest") != 0 && strcmp(key, "feature") != 0 &&
+                     strcmp(key, "ledger") != 0 &&
                      strcmp(key, "prefix") != 0 && strcmp(key, "config_stem") != 0 &&
                      strcmp(key, "material_mode") != 0 )
             {
@@ -525,18 +526,22 @@ static int manifest_load(const char* path, struct Import_Manifest* m)
     if( m->legacy_scape2009 && m->texture_map.count == 0 && !load_texture_map_file(path, m) )
         return 0;
     /* The output stem is deliberately separate from prefix: prefix owns all
-     * canonical record and asset names, while this only names the config files.
-     * Resolve the default after parsing so an overridden prefix remains the
-     * backward-compatible filename for manifests without config_stem. */
+     * canonical record and asset names (a manifest must state it), while this
+     * only names the config files, and defaults to the prefix. */
     if( !m->config_stem[0] )
         snprintf(m->config_stem, sizeof(m->config_stem), "%s", m->prefix);
     if( !m->from_rev[0] || !m->from_cache[0] || !m->to_rev[0] || !m->to_tree[0] ||
-        !m->dest[0] || !m->prefix[0] || strchr(m->prefix, '/') || strchr(m->config_stem, '/') ||
+        !m->dest[0] || strchr(m->dest, '/') || !m->feature[0] || m->feature[0] == '/' ||
+        m->feature[strlen(m->feature) - 1] == '/' || strstr(m->feature, "..") ||
+        !m->prefix[0] || strchr(m->prefix, '/') || m->config_stem[0] == '/' ||
+        strstr(m->config_stem, "..") ||
         (m->npcs.n == 0 && m->objs.n == 0 && m->models.n == 0 && m->seqs.n == 0 &&
          m->spotanims.n == 0 && m->locs.n == 0 && m->synths.n == 0 &&
          m->songs.n == 0 && m->patches.n == 0 && m->samples.n == 0) )
     {
-        fprintf(stderr, "cachepack import: manifest needs from_rev/from_cache/to_rev/to_tree/dest and exports\n");
+        fprintf(stderr, "cachepack import: manifest needs from_rev/from_cache/to_rev/to_tree, "
+                        "dest (the world), feature (scripts/<feature>/<dest>/ holds the records), "
+                        "prefix (every record and asset name starts with it) and exports\n");
         return 0;
     }
     return 1;
@@ -587,8 +592,18 @@ static int reserve_dest_allocations(
     FILE* alloc;
     int ok = 1;
 
-    if( !m->dest[0] ) return 1;
-    snprintf(path, sizeof(path), "%s/%s/pack/%s.names", m->to_tree, m->dest, kind);
+    /* The world's table of the kind: a config's id table, or an asset
+     * index's pack file. A pinned line holds its id; a bare (server-only)
+     * line holds none a client sees. */
+    static const char* const asset_tables[][2] = {
+        { "model", "7_models" }, { "frame_archive", "0_animations" },
+        { "framemap", "1_skeletons" }, { "synth", "4_soundeffects" },
+        { "sample", "14_musicsamples" },
+    };
+    const char* table = kind;
+    for( size_t i = 0; i < sizeof(asset_tables) / sizeof(asset_tables[0]); i++ )
+        if( strcmp(kind, asset_tables[i][0]) == 0 ) table = asset_tables[i][1];
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", m->to_tree, m->dest, table);
     alloc = fopen(path, "rb");
     if( !alloc )
     {
@@ -603,15 +618,17 @@ static int reserve_dest_allocations(
         char* equals;
         int id;
 
-        if( !*text ) continue;
+        if( !*text || strncmp(text, "//", 2) == 0 ) continue;
         equals = strchr(text, '=');
-        if( !equals || equals == text || !equals[1] )
+        if( !equals ) continue;
+        if( equals == text || !equals[1] )
         {
             fprintf(stderr, "cachepack import: malformed allocation in %s: %s\n", path, text);
             ok = 0;
             break;
         }
         *equals = '\0';
+        text = trim(text);
         if( !parse_nonnegative("allocation id", text, &id) )
         {
             fprintf(stderr, "cachepack import: malformed allocation in %s\n", path);
@@ -864,44 +881,159 @@ static int emit_config(struct CP_Ctx* ctx, enum CP_TypeId type, int id,
     struct CP_Lines lines; cp_lines_init(&lines);
     const struct CP_Type* t = cp_type(type);
     int ok = t->unpack(ctx, id, bytes, size, &lines);
-    /* A ported record is a new record: it states every key, like rank 0. */
+    /* A ported record is a new record: it states every key, like a dump. */
     if( ok ) ok = cp_keys_check_lines(ctx, t, name, &lines);
     if( ok ) cp_lines_write(&lines, name, out);
     cp_lines_free(&lines);
     return ok;
 }
 
-static int save_alloc(struct CP_Ctx* ctx, enum CP_TypeId type, const char* tree, const char* dest)
+/*
+ * Add one line to a table of world `m->dest`, `pack/<dest>/<table>.pack`:
+ * `id=name` for a config's id table, `id = name file("<dest>/<name>")` for an
+ * asset index's (the asset is in `<kind>/<dest>/`). The world's table restates
+ * every name it packs and is hand-kept, so this appends; it never rewrites. A
+ * line already stating the pair is left alone (a re-import); the id or the
+ * name bound otherwise is an error. The table must exist: a world's tables are
+ * made with the world (tools/pack_revconfig_init.py).
+ */
+static int world_table_add(const struct Import_Manifest* m, const char* table,
+                           int id, const char* name, int asset)
 {
-    /* `id=name` lines: an imported record is the destination cache's, so pinned
-     * (rscache_nameids.h). */
-    char path[1400]; snprintf(path, sizeof(path), "%s/%s/pack/%s.names", tree, dest, cp_type(type)->name);
-    char dir[1400]; snprintf(dir, sizeof(dir), "%s/%s/pack", tree, dest); mkdir_p(dir);
-    return lc_pack_save(&ctx->names.alloc[type], path);
+    char path[1500], line[4096];
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.pack", m->to_tree, m->dest, table);
+    FILE* f = fopen(path, "rb");
+    if( !f )
+    {
+        fprintf(stderr, "cachepack import: world %s has no %s\n", m->dest, path);
+        return 0;
+    }
+    int ends_in_newline = 1;
+    while( fgets(line, sizeof(line), f) )
+    {
+        size_t n = strlen(line);
+        ends_in_newline = n && line[n - 1] == '\n';
+        char* text = line;
+        while( isspace((unsigned char)*text) ) text++;
+        if( !*text || strncmp(text, "//", 2) == 0 || *text == ';' || *text == '#' ) continue;
+        char* equals = strchr(text, '=');
+        char* row_name = equals ? equals + 1 : text;
+        while( isspace((unsigned char)*row_name) ) row_name++;
+        size_t len = strcspn(row_name, " \t\r\n");
+        int row_id = equals ? atoi(text) : -1;
+        int same_name = strlen(name) == len && strncmp(row_name, name, len) == 0;
+        if( row_id == id && same_name )
+        {
+            fclose(f);
+            return 1;
+        }
+        if( row_id == id || same_name )
+        {
+            fprintf(stderr, "cachepack import: %s already binds %s: %.*s (wanted %d=%s)\n",
+                    path, row_id == id ? "that id" : "that name", (int)strcspn(text, "\r\n"),
+                    text, id, name);
+            fclose(f);
+            return 0;
+        }
+    }
+    fclose(f);
+    f = fopen(path, "ab");
+    if( !f ) { fprintf(stderr, "cachepack import: cannot write %s\n", path); return 0; }
+    if( !ends_in_newline ) fputc('\n', f);
+    if( asset ) fprintf(f, "%d = %s file(\"%s/%s\")\n", id, name, m->dest, name);
+    else fprintf(f, "%d=%s\n", id, name);
+    return fclose(f) == 0;
 }
 
-static int save_asset_pack(const struct LC_Pack* pack, const char* tree,
-                           const char* dest, const char* packname)
+static int world_table_add_all(const struct Import_Manifest* m, const char* table,
+                               const struct LC_Pack* entries, int asset)
 {
-    char dir[1400], path[1500];
-    snprintf(dir, sizeof(dir), "%s/%s/pack", tree, dest); mkdir_p(dir);
-    snprintf(path, sizeof(path), "%s/%s.pack", dir, packname);
-    return lc_pack_save(pack, path);
+    int ok = 1;
+    LC_PACK_FOR_EACH(entries, id)
+    {
+        if( !ok ) break;
+        ok = world_table_add(m, table, id, lc_pack_name(entries, id), asset);
+    }
+    return ok;
 }
 
-static int save_client_membership(const struct Import_Manifest* m, const char* ns,
-                                  const struct Import_List* exports,
-                                  const struct Import_Ints* ids, const char* closure_kind)
+/*
+ * Name a record file in the world's list, `pack/<dest>/<type>.packsources`, in
+ * its sorted place (a line already there is left alone). The whole-line
+ * comments directly above a line belong to it (`// version of ...`), so a new
+ * line goes above them.
+ */
+static int world_list_add(const struct Import_Manifest* m, const char* type, const char* rel)
 {
-    /* No membership file (docs/PACK_REVCONFIG.md, phase 6): an imported
-     * record is pinned in the destination's pack/<ns>.names (save_alloc), and a
-     * pinned name is the client's. */
-    (void)m;
-    (void)ns;
-    (void)exports;
-    (void)ids;
-    (void)closure_kind;
-    return 1;
+    char path[1500];
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.packsources", m->to_tree, m->dest, type);
+    FILE* f = fopen(path, "rb");
+    char** lines = NULL;
+    int count = 0, cap = 0;
+    char line[4096];
+    while( f && fgets(line, sizeof(line), f) )
+    {
+        line[strcspn(line, "\r\n")] = '\0';
+        if( strcmp(line, rel) == 0 )
+        {
+            for( int i = 0; i < count; i++ ) free(lines[i]);
+            free(lines);
+            fclose(f);
+            return 1;
+        }
+        if( count == cap )
+        {
+            cap = cap ? cap * 2 : 256;
+            lines = realloc(lines, (size_t)cap * sizeof(*lines));
+            assert(lines);
+        }
+        lines[count] = strdup(line);
+        assert(lines[count]);
+        count++;
+    }
+    if( f ) fclose(f);
+    int at = count;
+    for( int i = 0; i < count; i++ )
+        if( lines[i][0] && strncmp(lines[i], "//", 2) != 0 && strcmp(lines[i], rel) > 0 )
+        {
+            at = i;
+            while( at > 0 && strncmp(lines[at - 1], "//", 2) == 0 ) at--;
+            break;
+        }
+    f = fopen(path, "wb");
+    int ok = f != NULL;
+    if( !f ) fprintf(stderr, "cachepack import: cannot write %s\n", path);
+    for( int i = 0; ok && i <= count; i++ )
+    {
+        if( i == at ) fprintf(f, "%s\n", rel);
+        if( i < count ) fprintf(f, "%s\n", lines[i]);
+    }
+    if( f && fclose(f) != 0 ) ok = 0;
+    for( int i = 0; i < count; i++ ) free(lines[i]);
+    free(lines);
+    return ok;
+}
+
+/* `scripts/<feature>/<dest>/<config_stem>.<type>`: where the import writes one
+ * type's records (RSCache_TreeHome), relative to the content root. */
+static const char* record_home(const struct Import_Manifest* m, const char* type,
+                               char* out, size_t cap)
+{
+    char name[400];
+    snprintf(name, sizeof(name), "%s.%s", m->config_stem, type);
+    return RSCache_TreeHome(m->feature, m->dest, name, out, cap);
+}
+
+/* Open one type's record file for writing, its folder made. */
+static FILE* record_open(const struct Import_Manifest* m, const char* type)
+{
+    char rel[1000], path[1600];
+    record_home(m, type, rel, sizeof(rel));
+    snprintf(path, sizeof(path), "%s/%s", m->to_tree, rel);
+    path_dir(path);
+    FILE* f = fopen(path, "wb");
+    if( !f ) fprintf(stderr, "cachepack import: cannot write %s: %s\n", path, strerror(errno));
+    return f;
 }
 
 /* Update one translation without regenerating the human-owned ledger.  Existing
@@ -2105,6 +2237,23 @@ static int import_run(struct Import_Manifest* m, int apply)
 
     struct CP_Ctx emit; memset(&emit, 0, sizeof(emit)); emit.profile = to; emit.warn_limit = 20;
     snprintf(emit.srcdir, sizeof(emit.srcdir), "%s", m->to_tree);
+    if( ok )
+    {
+        /* `dest` is a world of the tree: its folder holds its pack revconfig
+         * and every table the import reads and adds to. */
+        char world[1400], revconfig[1600];
+        struct stat st;
+        snprintf(world, sizeof(world), "%s/pack/%s", m->to_tree, m->dest);
+        snprintf(revconfig, sizeof(revconfig), "%s/pack_revconfig_%s.ini", world, m->dest);
+        if( stat(revconfig, &st) != 0 )
+        {
+            fprintf(stderr, "cachepack import: dest %s is not a world of %s (no %s)\n",
+                    m->dest, m->to_tree, revconfig);
+            ok = 0;
+        }
+        else
+            cp_tables_dir(world);
+    }
     if( ok && !cp_names_load(&emit.names, m->to_tree) ) ok = 0;
     int prayer_headicon_archive = ok
         ? lc_pack_find(&emit.names.asset_packs[CP_ASSET_SPRITE], "headicons_prayer")
@@ -2112,6 +2261,8 @@ static int import_run(struct Import_Manifest* m, int apply)
 
     struct LC_Pack model_pack = {0}, frame_pack = {0}, fm_pack = {0}, synth_pack = {0};
     struct LC_Pack song_pack = {0}, sample_pack = {0}, patch_pack = {0};
+    struct LC_Pack pins[CP_TYPE_COUNT];
+    memset(pins, 0, sizeof(pins));
     snprintf(model_pack.type, sizeof(model_pack.type), "7_models");
     snprintf(frame_pack.type, sizeof(frame_pack.type), "0_animations");
     snprintf(fm_pack.type, sizeof(fm_pack.type), "1_skeletons");
@@ -2121,58 +2272,60 @@ static int import_run(struct Import_Manifest* m, int apply)
     snprintf(patch_pack.type, sizeof(patch_pack.type), "15_musicpatches");
     for( int i = 0; ok && i < models.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_model_%d", m->dest, m->prefix, models.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s_model_%d", m->prefix, models.v[i]);
         ok = lc_pack_set(&model_pack, map_id(&model_map, models.v[i]), name);
     }
     for( int i = 0; ok && i < seqs.n; i++ )
     {
         char name[128]; export_or_closure_name(m, &m->seqs, seqs.v[i], "seq", name, sizeof(name));
-        ok = lc_pack_set(&emit.names.alloc[CP_TYPE_SEQ], map_id(&seq_map, seqs.v[i]), name);
+        ok = lc_pack_set(&emit.names.alloc[CP_TYPE_SEQ], map_id(&seq_map, seqs.v[i]), name) &&
+             lc_pack_set(&pins[CP_TYPE_SEQ], map_id(&seq_map, seqs.v[i]), name);
     }
     for( int i = 0; ok && i < frames.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_animset_%d", m->dest, m->prefix, frames.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s_animset_%d", m->prefix, frames.v[i]);
         ok = lc_pack_set(&frame_pack, map_id(&frame_map, frames.v[i]), name);
     }
     for( int i = 0; ok && i < framemaps.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_framemap_%d", m->dest, m->prefix, framemaps.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s_framemap_%d", m->prefix, framemaps.v[i]);
         ok = lc_pack_set(&fm_pack, map_id(&fm_map, framemaps.v[i]), name);
     }
     for( int i = 0; ok && i < synths.n; i++ )
     {
-        char name[320]; snprintf(name, sizeof(name), "%s/%s_synth_%d", m->dest, m->prefix, synths.v[i]);
+        char name[320]; snprintf(name, sizeof(name), "%s_synth_%d", m->prefix, synths.v[i]);
         ok = lc_pack_set(&synth_pack, map_id(&synth_map, synths.v[i]), name);
     }
     if( ok && (samples.n || songs.n) )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_sample_setup_727", m->dest, m->prefix);
+        snprintf(name, sizeof(name), "%s_sample_setup_727", m->prefix);
         ok = lc_pack_set(&sample_pack, m->sample_setup_dest, name);
     }
     for( int i = 0; ok && i < samples.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_sample_%d", m->dest, m->prefix, samples.v[i]);
+        snprintf(name, sizeof(name), "%s_sample_%d", m->prefix, samples.v[i]);
         ok = lc_pack_set(&sample_pack, map_id(&sample_map, samples.v[i]), name);
     }
     for( int i = 0; ok && i < songs.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_song_%d", m->dest, m->prefix, songs.v[i]);
+        snprintf(name, sizeof(name), "%s_song_%d", m->prefix, songs.v[i]);
         ok = lc_pack_set(&song_pack, songs.v[i], name);
     }
     for( int i = 0; ok && i < patches.n; i++ )
     {
         char name[320];
-        snprintf(name, sizeof(name), "%s/%s_patch_%d", m->dest, m->prefix, patches.v[i]);
+        snprintf(name, sizeof(name), "%s_patch_%d", m->prefix, patches.v[i]);
         ok = lc_pack_set(&patch_pack, patches.v[i], name);
     }
 #define REGISTER_EXPORTS(field, cpkind, map) \
     for( int i = 0; ok && i < m->field.n; i++ ) { \
         char name[128]; canonical_name(m, name, sizeof(name), m->field.v[i].name); \
         ok = lc_pack_set(&emit.names.alloc[cpkind], \
-                         map_id(map, m->field.v[i].source_id), name); \
+                         map_id(map, m->field.v[i].source_id), name) && \
+             lc_pack_set(&pins[cpkind], map_id(map, m->field.v[i].source_id), name); \
     }
     REGISTER_EXPORTS(npcs, CP_TYPE_NPC, &npc_map);
     REGISTER_EXPORTS(objs, CP_TYPE_OBJ, &obj_map);
@@ -2215,12 +2368,7 @@ static int import_run(struct Import_Manifest* m, int apply)
             ok = write_raw_audio_asset(m, &src, RSCACHE_DAT2_TABLE_MUSIC_PATCHES,
                                        patches.v[i], "patches", "patch", "patch");
 
-        char configdir[1500], path[1550];
-        snprintf(configdir, sizeof(configdir), "%s/%s/configs", m->to_tree, m->dest);
-        mkdir_p(configdir);
-
-        snprintf(path, sizeof(path), "%s/%s.seq", configdir, m->config_stem);
-        FILE* seqout = seqs.n ? fopen(path, "wb") : NULL;
+        FILE* seqout = seqs.n ? record_open(m, "seq") : NULL;
         for( int i = 0; ok && seqout && i < seqs.n; i++ )
         {
             struct RSCache_Dat2ConfigSequence* seq = tool_dat2_seq_load(&src, seqs.v[i]);
@@ -2295,8 +2443,7 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( seqout ) fclose(seqout); else if( seqs.n ) ok = 0;
 
-        snprintf(path, sizeof(path), "%s/%s.npc", configdir, m->config_stem);
-        FILE* npcout = m->npcs.n ? fopen(path, "wb") : NULL;
+        FILE* npcout = m->npcs.n ? record_open(m, "npc") : NULL;
         for( int i = 0; ok && npcout && i < m->npcs.n; i++ )
         {
             if( m->legacy_scape2009 )
@@ -2362,8 +2509,7 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( npcout ) fclose(npcout); else if( m->npcs.n ) ok = 0;
 
-        snprintf(path, sizeof(path), "%s/%s.obj", configdir, m->config_stem);
-        FILE* objout = m->objs.n ? fopen(path, "wb") : NULL;
+        FILE* objout = m->objs.n ? record_open(m, "obj") : NULL;
         for( int i = 0; ok && objout && i < m->objs.n; i++ )
         {
             int dest_id = map_id(&obj_map, m->objs.v[i].source_id);
@@ -2402,8 +2548,7 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( objout ) fclose(objout); else if( m->objs.n ) ok = 0;
 
-        snprintf(path, sizeof(path), "%s/%s.spotanim", configdir, m->config_stem);
-        FILE* spotout = m->spotanims.n ? fopen(path, "wb") : NULL;
+        FILE* spotout = m->spotanims.n ? record_open(m, "spotanim") : NULL;
         for( int i = 0; ok && spotout && i < m->spotanims.n; i++ )
         {
             int dest_id = map_id(&spot_map, m->spotanims.v[i].source_id);
@@ -2423,8 +2568,7 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( spotout ) fclose(spotout); else if( m->spotanims.n ) ok = 0;
 
-        snprintf(path, sizeof(path), "%s/%s.loc", configdir, m->config_stem);
-        FILE* locout = m->locs.n ? fopen(path, "wb") : NULL;
+        FILE* locout = m->locs.n ? record_open(m, "loc") : NULL;
         for( int i = 0; ok && locout && i < m->locs.n; i++ )
         {
             int dest_id = map_id(&loc_map, m->locs.v[i].source_id);
@@ -2471,23 +2615,26 @@ static int import_run(struct Import_Manifest* m, int apply)
         }
         if( locout ) fclose(locout); else if( m->locs.n ) ok = 0;
 
-#define SAVE_ALLOC_IF(field, kind) if( ok && m->field.n ) ok = save_alloc(&emit, kind, m->to_tree, m->dest)
-        SAVE_ALLOC_IF(npcs, CP_TYPE_NPC); SAVE_ALLOC_IF(objs, CP_TYPE_OBJ);
-        SAVE_ALLOC_IF(locs, CP_TYPE_LOC); SAVE_ALLOC_IF(spotanims, CP_TYPE_SPOTANIM);
-#undef SAVE_ALLOC_IF
-        if( ok && seqs.n ) ok = save_alloc(&emit, CP_TYPE_SEQ, m->to_tree, m->dest);
-        if( ok && models.n ) ok = save_asset_pack(&model_pack, m->to_tree, m->dest, "7_models");
-        if( ok && frames.n ) ok = save_asset_pack(&frame_pack, m->to_tree, m->dest, "0_animations");
-        if( ok && framemaps.n ) ok = save_asset_pack(&fm_pack, m->to_tree, m->dest, "1_skeletons");
-        if( ok && synths.n ) ok = save_asset_pack(&synth_pack, m->to_tree, m->dest, "4_soundeffects");
-        if( ok && songs.n ) ok = save_asset_pack(&song_pack, m->to_tree, m->dest, "6_musictracks");
-        if( ok && samples.n ) ok = save_asset_pack(&sample_pack, m->to_tree, m->dest, "14_musicsamples");
-        if( ok && patches.n ) ok = save_asset_pack(&patch_pack, m->to_tree, m->dest, "15_musicpatches");
-        if( ok && m->npcs.n ) ok = save_client_membership(m, "npc", &m->npcs, NULL, NULL);
-        if( ok && m->objs.n ) ok = save_client_membership(m, "obj", &m->objs, NULL, NULL);
-        if( ok && m->locs.n ) ok = save_client_membership(m, "loc", &m->locs, NULL, NULL);
-        if( ok && m->spotanims.n ) ok = save_client_membership(m, "spotanim", &m->spotanims, NULL, NULL);
-        if( ok && seqs.n ) ok = save_client_membership(m, "seq", NULL, &seqs, "seq");
+        /* The world's own: each record file in its list, each record and
+         * asset pinned in its id table (a pinned name is in the client). */
+        static const enum CP_TypeId record_types[] = {
+            CP_TYPE_SEQ, CP_TYPE_NPC, CP_TYPE_OBJ, CP_TYPE_SPOTANIM, CP_TYPE_LOC,
+        };
+        for( size_t t = 0; ok && t < sizeof(record_types) / sizeof(record_types[0]); t++ )
+        {
+            const char* type = cp_type(record_types[t])->name;
+            char rel[1000];
+            if( lc_pack_next(&pins[record_types[t]], -1) < 0 ) continue;
+            ok = world_list_add(m, type, record_home(m, type, rel, sizeof(rel))) &&
+                 world_table_add_all(m, type, &pins[record_types[t]], 0);
+        }
+        if( ok && models.n ) ok = world_table_add_all(m, "7_models", &model_pack, 1);
+        if( ok && frames.n ) ok = world_table_add_all(m, "0_animations", &frame_pack, 1);
+        if( ok && framemaps.n ) ok = world_table_add_all(m, "1_skeletons", &fm_pack, 1);
+        if( ok && synths.n ) ok = world_table_add_all(m, "4_soundeffects", &synth_pack, 1);
+        if( ok && songs.n ) ok = world_table_add_all(m, "6_musictracks", &song_pack, 1);
+        if( ok && (samples.n || songs.n) ) ok = world_table_add_all(m, "14_musicsamples", &sample_pack, 1);
+        if( ok && patches.n ) ok = world_table_add_all(m, "15_musicpatches", &patch_pack, 1);
         if( ok ) ok = save_ledger(m, &models, &seqs, &frames, &framemaps, &synths,
                                   &songs, &samples, &patches,
                                   &npc_map, &obj_map, &loc_map, &spot_map,
@@ -2515,6 +2662,7 @@ static int import_run(struct Import_Manifest* m, int apply)
     lc_pack_free(&model_pack); lc_pack_free(&frame_pack); lc_pack_free(&fm_pack);
     lc_pack_free(&synth_pack); lc_pack_free(&song_pack); lc_pack_free(&sample_pack);
     lc_pack_free(&patch_pack); cp_names_free(&emit.names);
+    for( int i = 0; i < CP_TYPE_COUNT; i++ ) lc_pack_free(&pins[i]);
     RSCache_Dat2MaterialTableFree(materials);
     tool_dat2_close(&src);
     return ok;

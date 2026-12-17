@@ -12,14 +12,14 @@ Branches no recording reaches are taken from the OSRS wiki's transcript
 (`Transcript:Creature_of_Fenkenstrain`, fetched 2026-11-18) and marked `[wiki]`
 in the scripts.
 
-Files: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_fenkenstrain/`
+Files: `OSRS-Content/osrs-content/scripts/quests/quest_fenkenstrain/osrs243/`
 (`fenkenstrain.rs2`, `_parts`, `_lightning`, `_finish`, `configs/*.constant`,
-`.varp`, `.npc`), plus hooks in `general_use/scripts/spade.rs2`,
-`skill_crafting/scripts/jewellery/jewellery{,_if}.rs2`,
-`skill_smithing/scripts/smelting/smelting.rs2`,
-`areas/area_canifis/scripts/werewolfinnkeeper.rs2`,
-`quests/scripts/quest_cheat.rs2` and
-`interface_questjournal/scripts/quest_overview_start.rs2`. Test:
+`.varp`, `.npc`), plus hooks in `general_use/osrs243/spade.rs2`,
+`skill_crafting/osrs243/jewellery/jewellery{,_if}.rs2`,
+`skill_smithing/osrs243/smelting/smelting.rs2`,
+`areas/area_canifis/osrs243/werewolfinnkeeper.rs2`,
+`quests/osrs243/quest_cheat.rs2` and
+`interface_questjournal/osrs243/quest_overview_start.rs2`. Test:
 `test/quests/fenkenstrain.lua`.
 
 ## 1. Stages and vars
@@ -261,7 +261,7 @@ Sounds and loc anims (ids and loops/delay from [480] on, recorded -> ours):
 `fenk_capstone_moves` and `fenk_lightning` all go out with the same fields.
 Counts follow the route. Found and fixed: the castle's double doors played
 `door_open` (62); they now play `nicedoor_open` (81, 16/16 recorded; the close
-is unrecorded) through `doors/scripts/door_procs.rs2`.
+is unrecorded) through `doors/osrs243/door_procs.rs2`.
 
 Var transmit (`varp_transmit_audit.py`): `pagepos` (334), the letter scroll's
 counter, was `transmit=no`, and the recording sends 1..100. It is stated

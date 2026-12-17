@@ -1,5 +1,11 @@
 # Recruitment Drive -- RSProx 4413 and 4414
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt from two recordings of one playthrough, rev 241.1, recorder male,
 combat 34:
 
@@ -13,8 +19,8 @@ combat 34:
 
 The old port (2009scape / Quest Helper, "all seven rooms in a fixed order",
 stages 0..4) was replaced. Content: `quests/quest_recruitmentdrive/`, Sir Amik's
-branch in `areas/falador/scripts/sir_amik_varze.rs2`, the worn-slot hook in
-`player/scripts/equip.rs2`, the scroll title in `quests/scripts/questscroll.rs2`
+branch in `areas/falador/osrs243/sir_amik_varze.rs2`, the worn-slot hook in
+`player/osrs243/equip.rs2`, the scroll title in `quests/osrs243/questscroll.rs2`
 and `questpoints.rs2`, the overview text in `quest_overview_start.rs2`, Sir
 Spishyus' and Sir Tiffy's spawn facing in `_explicit/configs/server_fields.generated.npc`.
 Test: `test/quests/recruitmentdrive.lua`; journal rows in `test/quests/_journals.lua`.
@@ -42,7 +48,7 @@ Carriers: varp496 perm/transmit (unchanged). varp497 and varp498 were `temp`;
 |---|---|
 | 4413 [2], 4414 [5] welcome_screen:play | engine login |
 | questlist op2 x5, questjournal close, overview close | the journal (below); [35] is Recipe for Disaster's |
-| [49] Falador teleport tablet break -> [53] 2964,3378 | generic: `skill_magic/scripts/spells/teleport_tablet.rs2` binds `poh_tablet_faladorteleport` |
+| [49] Falador teleport tablet break -> [53] 2964,3378 | generic: `skill_magic/osrs243/spells/teleport_tablet.rs2` binds `poh_tablet_faladorteleport` |
 | [65] bank booth op2, depositinv/worn, withdraw stamina, drink, drop | generic (bank category 684, potion consumption, drop) |
 | spiral stairs up x2, down x2 | generic maplinks; the test climbs all four and lands on the recorded tiles (2956,3338,1 / 2959,3339,2 / 2960,3340,1 / 2955,3337,0) |
 | sir_amik_varze op1 | this content |

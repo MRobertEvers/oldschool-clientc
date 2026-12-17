@@ -1,5 +1,11 @@
 # Another Slice of H.A.M. from RSProx 4524 (rev 242, 2026-11-11)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Source: RSProx index 4524, world 370, recorded 2026-11-11: a full playthrough from
 the start confirm to the quest scroll, with a Prison Pete random event in the middle.
 `[n]` is the tick in the session. Transcripts: `rsprox_index.py get 4524` (also `--bas`,
@@ -16,7 +22,7 @@ the post-quest Tegdak), the wiki transcript is used and marked UNVERIFIED in the
 
 | file | what |
 |---|---|
-| `quest_anothersliceofham/scripts/slice_urtag.rs2` | Ur-tag and Alvijar: the argument, the start confirm, the stage replies, Alvijar's argue seq every tick |
+| `quest_anothersliceofham/osrs243/slice_urtag.rs2` | Ur-tag and Alvijar: the argument, the start confirm, the stage replies, Alvijar's argue seq every tick |
 | `slice_tegdak.rs2` | Tegdak, the builders, the six sites, the table, finds dropped back into the ground, the hand-in, Tegdak after the quest |
 | `slice_zanik.rs2` | Zanik at the dig and following, the scribe's mace pages, Oldak's quest pages, the sphere breaks, the arrival in the village, the tunnel doorways |
 | `slice_village.rs2` | Zanik and the village goblins, the generals' hut scene, the speech and ambush, the snipers' line of fire, the tower, the kidnap scene, the generals at stage 8 |
@@ -24,9 +30,9 @@ the post-quest Tegdak), the wiki transcript is used and marked UNVERIFIED in the
 | `slice_sergeants.rs2` | the sergeants, the hole, the H.A.M. tunnel (ported separately; see its own header) |
 | `slice_sigmund.rs2` | Sigmund's chamber, the fight hooks, his escape, the untying, the train, the opening of the line, the completion |
 | `slice_journal.rs2` | the journal, row for row |
-| `areas/dorgeshkaan/scripts/oldak.rs2`, `configs/dorgeshkaan.{npc,spawn}` | Oldak on his multinpc PARENT (talk, lecture, sphere shop, muttering), his spawn |
-| `areas/varrock/scripts/vm_specimen_table.rs2` | the museum tables' kit check, slice finds cleaned there, the tool rack |
-| `areas/falador/scripts/goblin_village/goblin_soldiers.rs2` | one hook: Zanik's exchange with a village goblin at stage 5 |
+| `areas/dorgeshkaan/osrs243/oldak.rs2`, `configs/dorgeshkaan.{npc,spawn}` | Oldak on his multinpc PARENT (talk, lecture, sphere shop, muttering), his spawn |
+| `areas/area_varrock/osrs243/vm_specimen_table.rs2` | the museum tables' kit check, slice finds cleaned there, the tool rack |
+| `areas/falador/osrs243/goblin_village/goblin_soldiers.rs2` | one hook: Zanik's exchange with a village goblin at stage 5 |
 
 Deleted: `slice_bmp.rs2` (90 debug photographs of invented pages), `slice_generals.rs2`,
 `slice_leftovers.rs2`, the selftest scene/play images. Land of the Goblins' Oldak branch
@@ -78,7 +84,7 @@ Every scene is in an instance copy, read on the `--raw` transcript:
 | the untying and the train | the click on Zanik's ropes after the fight | (the same copy) | [4302..4322] |
 | the opening of the line | the train's fade | 38_86 (the station) | [4325..4357] |
 
-Each lock and unlock is `general/scripts/cutscene_frame.rs2`'s (fov_clamp 1). The hut,
+Each lock and unlock is `general/osrs243/cutscene_frame.rs2`'s (fov_clamp 1). The hut,
 the kidnap and the chamber open with no fade; the speech, the re-entry, the chamber's
 ladder, the train and the opening fade with `fade_overlay` 948.
 
@@ -122,13 +128,13 @@ has no per-state journal transcript for this quest).
 | [154] | x9 | `[oploc1_v3] id=dorgesh_1stairs_posh (22939)` | generic: category climb/door; OPEN: landings not diffed |
 | [191] | x3 | `[if_buttonx] com=inventory:items (149:0), obj=2dosestamina (12629), op=2` | generic: drink/eat |
 | [214] | x9 | `[oploc1_v3] id=dorgesh_inner_door_closed (22914)` | generic: category climb/door; OPEN: landings not diffed |
-| [220] | x1 | `[opnpc1_v2] npc=(id=dorgesh_male_bone_seller (2344), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/scripts/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
-| [419] | x1 | `[opnpc1_v2] npc=(id=dorgesh_female_council_2 (2289), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/scripts/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
+| [220] | x1 | `[opnpc1_v2] npc=(id=dorgesh_male_bone_seller (2344), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/osrs243/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
+| [419] | x1 | `[opnpc1_v2] npc=(id=dorgesh_female_council_2 (2289), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/osrs243/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
 | [468] | x3 | `[oploc1_v3] id=dorgesh_1stairs (22937)` | generic: category climb/door; OPEN: landings not diffed |
 | [481] | x4 | `[oploc1_v3] id=dorgesh_1stairs_top (22938)` | generic: category climb/door; OPEN: landings not diffed |
 | [498] | x3 | `[if_buttonx] com=inventory:items (149:0), obj=1dosestamina (12631), op=2` | generic: drink/eat |
-| [502] | x6 | `[opnpc1_v2] npc=(id=dorgesh_oldak (11398)), )` | this content + generic: areas/dorgeshkaan/scripts/oldak.rs2 (parent binding) |
-| [510] | x2 | `[opnpc3_v2] npc=(id=dorgesh_oldak (11398)), )` | this content + generic: areas/dorgeshkaan/scripts/oldak.rs2 (parent binding) |
+| [502] | x6 | `[opnpc1_v2] npc=(id=dorgesh_oldak (11398)), )` | this content + generic: areas/dorgeshkaan/osrs243/oldak.rs2 (parent binding) |
+| [510] | x2 | `[opnpc3_v2] npc=(id=dorgesh_oldak (11398)), )` | this content + generic: areas/dorgeshkaan/osrs243/oldak.rs2 (parent binding) |
 | [563] | x2 | `[oploc1_v3] id=dorgesh_2stairs_internal (22931)` | generic: category climb/door; OPEN: landings not diffed |
 | [572] | x5 | `[oploc1_v3] id=dorgesh_inner_door_posh_closed (22921)` | generic: category climb/door; OPEN: landings not diffed |
 | [585] | x3 | `[opnpc1_v2] npc=(id=dorgesh_male_scribe (2302), )` | this content: slice_zanik.rs2 (mace page); use-on default |
@@ -189,7 +195,7 @@ has no per-state journal transcript for this quest).
 | [1326] | x1 | `[opnpct] npc=(id=archaeological_expert (3639), ), com=inventory:items (149:0), obj=slice_artifa` | generic (Dig Site expert): finds answer the default, "Nothing interesting happens." [1314..1327]; Terry's own page is quest_itexam |
 | [1328] | x1 | `[if_buttont] selectcom=inventory:items (149:0), selectedselectedobj=specimen_brush (670), targe` | this content: "You need to do that at the specimen table." (slice_tegdak.rs2) |
 | [1336] | x1 | `[if_buttonx] com=inventory:items (149:0), obj=poh_tablet_varrockteleport (8007), op=2` | generic: teleport items (tablets, Digsite scroll, Dorgesh-Kaan sphere) |
-| [1367] | x1 | `[opnpc1_v2] npc=(id=vm_museum_guard (1910), )` | generic: the museum gate guard (`areas/varrock/scripts/vm_museum_guard.rs2`), recorded in `test/dorgeshkaan/citizens.lua` |
+| [1367] | x1 | `[opnpc1_v2] npc=(id=vm_museum_guard (1910), )` | generic: the museum gate guard (`areas/area_varrock/osrs243/vm_museum_guard.rs2`), recorded in `test/dorgeshkaan/citizens.lua` |
 | [1377] | x5 | `[oploc1_v3] id=vm_specimen_table2 (24556)` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |
 | [1388] | x2 | `[oploc1_v3] id=vm_digsite_tools (24535)` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |
 | [1418] | x2 | `[oploct_v2] id=vm_specimen_table2 (24556), , com=inventory:items (149:0), obj=slice_artifact_5_` | this content + generic: vm_specimen_table.rs2 (kit mesbox, slice finds, tool rack) |
@@ -224,7 +230,7 @@ has no per-state journal transcript for this quest).
 | [2081] | x1 | `[opnpc1_v2] npc=(id=prisonpete_balloon4 (5494)), )` | generic: Prison Pete random event (macro_prison_pete) |
 | [2176] | x4 | `[opnpc1_v2] npc=(id=slice_zanik_follower (5147), )` | this content: slice_zanik.rs2 |
 | [2201] | x4 | `[oploc1_v3] id=slice_underground_wall_exit_goblin (23285)` | this content: the tunnel doorways (slice_zanik.rs2) |
-| [2215] | x1 | `[opnpc1_v2] npc=(id=dorgesh_male_patrol2 (2301), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/scripts/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
+| [2215] | x1 | `[opnpc1_v2] npc=(id=dorgesh_male_patrol2 (2301), )` | generic: Dorgesh-Kaan citizens (`areas/dorgeshkaan/osrs243/citizens.rs2`), recorded path in `test/dorgeshkaan/citizens.lua` |
 | [2254] | x1 | `[if_buttonx] com=wornitems:slot7 (387:21), op=1` | recorder's own kit: bank, equip, drop |
 | [2255] | x2 | `[if_buttonx] com=wornitems:slot4 (387:19), op=1` | recorder's own kit: bank, equip, drop |
 | [2255] | x1 | `[if_buttonx] com=wornitems:slot2 (387:17), op=1` | recorder's own kit: bank, equip, drop |

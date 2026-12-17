@@ -29,6 +29,7 @@
 #include "edpanel_ops_stamps.h"
 #include "edpanels.h"
 #include "editor/builder/builder_panels.h"
+#include "editor/editor_collision_view.h"
 #include "editor/editor_path.h"
 #include "editor/editor_region.h"
 #include "editor/live/live_panel.h"
@@ -73,6 +74,19 @@ hk_current_square(
     return 0;
 }
 
+/** After a Save all lands: a scratch square is not saved but placed, and
+ *  the Square map asks where (docs/MAPED_STATUS.md "Scratch squares"). */
+static void
+hk_saved(
+    struct EditorUi* ui,
+    int saved)
+{
+    char key[EDITOR_DOC_KEY_MAX];
+
+    if( saved >= 0 && Editor_NewSquare_UnplacedScratch(ui, key) )
+        Editor_SquarePicker_Place(ui, key, 1);
+}
+
 static void
 hk_run_file(
     struct EditorUi* ui,
@@ -92,21 +106,9 @@ hk_run_file(
         Editor_Instance_Open(ui);
     else if( action == EDITOR_HK_FILE_SAVE_ALL )
     {
-        int const stale = edp_tables_dirty(ui);
-        int const saved = ui->editor ? Editor_SaveAll(ui->editor) : -1;
-        if( saved < 0 )
-            Editor_UiLog(ui, "editor: read-only session, nothing saved");
-        else
-        {
-            Editor_UiLog(ui, "editor: saved %d document(s) as text", saved);
-            edp_note_frozen_unsaved(ui);
-            if( stale && saved > 0 )
-                edp_note_tables_stale(ui);
-            /* A scratch square is not saved but placed: the Square map asks
-             * where (docs/MAPED_STATUS.md "Scratch squares"). */
-            if( Editor_NewSquare_UnplacedScratch(ui, key) )
-                Editor_SquarePicker_Place(ui, key, 1);
-        }
+        /* Never waits on the server: the outcome lands from the frame tick
+         * (hk_saved runs then). */
+        edp_save_all(ui, hk_saved);
     }
     else if( action == EDITOR_HK_FILE_SAVE_AS )
     {
@@ -121,41 +123,26 @@ hk_run_file(
         else
             Editor_UiLog(ui, "editor: open or select a square first");
     }
-    else if( action == EDITOR_HK_FILE_BAKE )
-    {
-        if( ui->hooks.bake )
-            ui->hooks.bake(ui->hooks_user);
-        else
-            Editor_UiLog(ui, "editor: this window cannot bake");
-    }
     else if( action == EDITOR_HK_FILE_CHECK_SCRIPTS )
         (void)Editor_Triggers_Check(ui);
     else if( action == EDITOR_HK_FILE_NEW_QUEST )
         (void)Editor_Triggers_NewQuest(ui, NULL);
     else if( action == EDITOR_HK_FILE_RUN )
         (void)Editor_Live_Run(ui);
-    else if( action == EDITOR_HK_FILE_RESTART_LANE )
-        (void)Editor_Live_RestartLane(ui);
-    else if( action == EDITOR_HK_FILE_PUBLISH )
-        (void)Editor_Publish_Open(ui);
+    else if( action == EDITOR_HK_FILE_RESTART_WORLD )
+        (void)Editor_Live_RestartWorld(ui);
     else if( action == EDITOR_HK_FILE_SAVE_SCENE )
         (void)Editor_Scenes_Save(ui, NULL);
-    else if( action == EDITOR_HK_FILE_SCRATCH_LANE )
-        (void)Editor_Lanes_Scratch(ui);
-    else if( action == EDITOR_HK_FILE_PROMOTE_LANE )
-        (void)Editor_Lanes_Promote(ui, NULL);
-    else if( action == EDITOR_HK_FILE_DELETE_LANE )
-        (void)Editor_Lanes_Delete(ui);
-    else if( action == EDITOR_HK_FILE_LANE_OPEN )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_OPEN);
-    else if( action == EDITOR_HK_FILE_LANE_REVEAL )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_REVEAL);
-    else if( action == EDITOR_HK_FILE_LANE_DIFF )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_DIFF);
-    else if( action == EDITOR_HK_FILE_LANE_DISCARD )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_DISCARD);
-    else if( action == EDITOR_HK_FILE_LANE_COPY )
-        (void)Editor_Lanes_ChangeCommand(ui, EDITOR_LANE_CHANGE_COPY_LIST);
+    else if( action == EDITOR_HK_FILE_OPEN_REVCONFIG )
+        (void)Editor_Revconfig_Open(ui);
+    else if( action == EDITOR_HK_FILE_COPY_LAUNCH_JSON )
+        (void)Editor_Revconfig_CopyLaunchJson(ui);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG )
+        (void)Editor_Revconfig_New(ui, 0, NULL);
+    else if( action == EDITOR_HK_FILE_NEW_REVCONFIG_FROM )
+        (void)Editor_Revconfig_New(ui, 1, NULL);
+    else if( action == EDITOR_HK_FILE_CHANGES )
+        (void)Editor_Changes_Show(ui);
     else
     {
         struct EditorUiGuard guard;
@@ -319,6 +306,10 @@ hk_run_edit(
         int const steps = ui->editor ? Editor_Undo(ui->editor) : 0;
         if( steps > 0 )
             Editor_UiStatus(ui, "Undo: reverted %d edit%s", steps, steps == 1 ? "" : "s");
+        else if( steps < 0 )
+            /* The server is slow: the answer's count is said when it comes
+             * (edp_edit_report); the window does not wait for it. */
+            Editor_UiStatus(ui, "Undo: waiting for the editor server...");
         else
             Editor_UiStatus(ui, "Nothing to undo");
         return 1;
@@ -328,6 +319,8 @@ hk_run_edit(
         int const steps = ui->editor ? Editor_Redo(ui->editor) : 0;
         if( steps > 0 )
             Editor_UiStatus(ui, "Redo: reapplied %d edit%s", steps, steps == 1 ? "" : "s");
+        else if( steps < 0 )
+            Editor_UiStatus(ui, "Redo: waiting for the editor server...");
         else
             Editor_UiStatus(ui, "Nothing to redo");
         return 1;
@@ -470,8 +463,122 @@ hk_run_edit(
     }
 }
 
+/** A view-state action: build the state it asks for and hand it to the
+ *  link's one writer (editor_view_state.h); the frame publishes it. */
+static int
+hk_run_view_state(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    struct EditorViewStateLink* link;
+    struct EditorViewState next;
+    uint32_t bit = 0;
+
+    if( !ui->editor || !ui->editor->view_state.initialised )
+    {
+        Editor_UiStatus(ui, "%s refused: this window has no editor session", Editor_HotkeyInfo(action)->name);
+        return 1;
+    }
+    link = &ui->editor->view_state;
+    next = link->state;
+    switch( action )
+    {
+    case EDITOR_HK_VIEW_LAYER_LOCS:
+        bit = EDITOR_VIEW_STATE_LAYER_LOCS;
+        break;
+    case EDITOR_HK_VIEW_LAYER_NPCS:
+        bit = EDITOR_VIEW_STATE_LAYER_NPCS;
+        break;
+    case EDITOR_HK_VIEW_LAYER_OBJS:
+        bit = EDITOR_VIEW_STATE_LAYER_OBJS;
+        break;
+    case EDITOR_HK_VIEW_LAYER_COLLISION:
+        bit = EDITOR_VIEW_STATE_LAYER_COLLISION;
+        break;
+    case EDITOR_HK_VIEW_LAYER_TERRAIN:
+        bit = EDITOR_VIEW_STATE_LAYER_TERRAIN;
+        break;
+    case EDITOR_HK_VIEW_LAYER_CHUNK_GRID:
+        bit = EDITOR_VIEW_STATE_LAYER_CHUNK_GRID;
+        break;
+    case EDITOR_HK_VIEW_COLL_WALK_WALLS:
+    case EDITOR_HK_VIEW_COLL_WALK_LOCS:
+    case EDITOR_HK_VIEW_COLL_WALK_FLOOR:
+    case EDITOR_HK_VIEW_COLL_PROJ_WALLS:
+    case EDITOR_HK_VIEW_COLL_PROJ_LOCS:
+    case EDITOR_HK_VIEW_COLL_SIGHT:
+    case EDITOR_HK_VIEW_COLL_TILE_FLAGS:
+        bit = EditorColl_LayerBit((enum EditorCollLayer)(action - EDITOR_HK_VIEW_COLL_WALK_WALLS));
+        /* Picking a collision layer while collision is off means "show me
+         * this": the master switch comes on with it. */
+        if( !(next.layers & bit) )
+            next.layers |= EDITOR_VIEW_STATE_LAYER_COLLISION;
+        break;
+    case EDITOR_HK_VIEW_LEVEL_ALL:
+    case EDITOR_HK_VIEW_LEVEL_ACTIVE_ONLY:
+    case EDITOR_HK_VIEW_LEVEL_ACTIVE_BELOW:
+    case EDITOR_HK_VIEW_LEVEL_AS_IN_GAME:
+        next.level_mode = (int32_t)(action - EDITOR_HK_VIEW_LEVEL_ALL);
+        break;
+    case EDITOR_HK_VIEW_ROOF_SHOWN:
+    case EDITOR_HK_VIEW_ROOF_HIDDEN_ABOVE:
+    case EDITOR_HK_VIEW_ROOF_AS_IN_GAME:
+        next.roof_mode = (int32_t)(action - EDITOR_HK_VIEW_ROOF_SHOWN);
+        break;
+    case EDITOR_HK_VIEW_COLL_XRAY:
+        bit = EDITOR_VIEW_STATE_LAYER_COLL_XRAY;
+        break;
+    case EDITOR_HK_VIEW_SHARE_STATE:
+        EditorViewStateLink_SetGrouped(link, !link->grouped);
+        Editor_UiStatus(ui, "View: %s", link->grouped ? "shared with the session" : "this window's own");
+        return 1;
+    default:
+        return 0;
+    }
+    if( bit )
+        next.layers ^= bit;
+    (void)EditorViewStateLink_Set(link, &next);
+    if( bit )
+        Editor_UiStatus(ui, "View: %s %s", Editor_HotkeyInfo(action)->name, (next.layers & bit) ? "on" : "off");
+    else
+        Editor_UiStatus(ui, "View: levels %s, roofs %s, active level %d",
+            EditorViewState_LevelModeName(next.level_mode), EditorViewState_RoofModeName(next.roof_mode),
+            next.active_level);
+    return 1;
+}
+
+static int
+hotkey_run(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action);
+
+static int
+hotkey_rerun(
+    struct EditorUi* ui,
+    int action)
+{
+    return Editor_HotkeyRun(ui, (enum Editor_HotkeyAction)action);
+}
+
 int
 Editor_HotkeyRun(
+    struct EditorUi* ui,
+    enum Editor_HotkeyAction action)
+{
+    int ran;
+
+    assert(ui);
+    /* Remembered while it runs (edp_ensure_doc): an action whose document is
+     * still on its way runs again when it arrives. */
+    ui->edits_wait.running_action_plus1 = (int)action + 1;
+    ui->edits_wait.action_runner = hotkey_rerun;
+    ran = hotkey_run(ui, action);
+    ui->edits_wait.running_action_plus1 = 0;
+    return ran;
+}
+
+static int
+hotkey_run(
     struct EditorUi* ui,
     enum Editor_HotkeyAction action)
 {
@@ -674,12 +781,14 @@ Editor_HotkeyRun(
         (void)edp_tile_grid_cycle(ui);
         return 1;
     }
-    if( action >= EDITOR_HK_VIEW_LAYER_LOCS && action <= EDITOR_HK_VIEW_LAYER_GRID )
-    {
-        Editor_UiStatus(ui, "%s refused: the World HUD's layer toggles are not built yet (the chord is kept for them)",
-            info->name);
-        return 1;
-    }
+    /* The shared view state's layers and modes (editor_view_state.h). */
+    if( (action >= EDITOR_HK_VIEW_LAYER_LOCS && action <= EDITOR_HK_VIEW_LAYER_COLLISION)
+        || (action >= EDITOR_HK_VIEW_LAYER_TERRAIN && action <= EDITOR_HK_VIEW_SHARE_STATE)
+        || action == EDITOR_HK_VIEW_COLL_XRAY )
+        return hk_run_view_state(ui, action);
+    /* The inspector's actions need the world: the App's. */
+    if( action >= EDITOR_HK_COLLISION_TOGGLE_BLOCK && action <= EDITOR_HK_COLLISION_OPEN_RECORD )
+        return 0;
     /* The dialogue graph's (workbench 6.6): Builder_GraphHotkey runs them
      * on the NPC builder's graph, or says why it cannot. */
     if( action == EDITOR_HK_GRAPH_AUTO_LAYOUT || action == EDITOR_HK_GRAPH_NEW_NODE )
@@ -717,6 +826,27 @@ Editor_HotkeyRun(
             (void)Builder_RouteFixLegs(ui);
         else
             (void)Builder_RouteSetTool(ui, action == EDITOR_HK_NPC_ADD_WAYPOINT ? 1 : 2);
+        return 1;
+    }
+    /* The Minimap view: Follow (the view state's) and its tools. */
+    if( action == EDITOR_HK_MINIMAP_FOLLOW )
+    {
+        if( !Editor_Minimap_SetFollow(ui, -1) )
+            Editor_UiStatus(ui, "%s refused: this window has no editor session", info->name);
+        return 1;
+    }
+    if( action >= EDITOR_HK_MINIMAP_TOOL_LOOK && action <= EDITOR_HK_MINIMAP_TOOL_RECOLOUR )
+    {
+        if( !Editor_Minimap_SetTool(ui, (int)(action - EDITOR_HK_MINIMAP_TOOL_LOOK)) )
+            Editor_UiStatus(ui, "%s refused: this window has no Minimap view", info->name);
+        return 1;
+    }
+    /* Links: the selection to its script, config entry or spawn row. */
+    if( action >= EDITOR_HK_LINK_OPEN_TRIGGER && action <= EDITOR_HK_LINK_OPEN_QUEST )
+    {
+        static const enum Editor_LinksAction k_links[] = { EDITOR_LINKS_OPEN_TRIGGER, EDITOR_LINKS_ADD_TRIGGER,
+            EDITOR_LINKS_OPEN_CONFIG, EDITOR_LINKS_OPEN_SPAWN, EDITOR_LINKS_WHAT_IS_HERE, EDITOR_LINKS_OPEN_QUEST };
+        (void)Editor_Links_Hotkey(ui, k_links[action - EDITOR_HK_LINK_OPEN_TRIGGER]);
         return 1;
     }
     if( info->panel )

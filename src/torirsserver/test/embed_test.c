@@ -1158,7 +1158,7 @@ main(void)
      * LostCity_Server/content/scripts/engine.rs2:205) is a content call, and the
      * queue's own bar for slice 7 is "a [debugproc] calling sound_synth is
      * audible headlessly". No content script does that yet — the natural home
-     * (`general/scripts/misc/engine_op_debug.rs2`, the file this pattern was
+     * (`general/osrs243/misc/engine_op_debug.rs2`, the file this pattern was
      * copied from for `projanim`/`multiway`/`statadd`) is not in lane C's file
      * ownership (WEAPON_FX_PORT_QUEUE.md §1), so this dispatches
      * SS_OP_SOUND_SYNTH the same way a compiled `sound_synth(...)` call would —
@@ -2115,7 +2115,7 @@ main(void)
      * The door is the one the selftest uses — Lumbridge castle's courtyard door
      * at 3226,3223, which the content tree pairs 1535 (closed) with 1536 (open).
      *
-     * **It swings**, since `doors/scripts/doors.rs2` took the behaviour over on
+     * **It swings**, since `doors/osrs243/doors.rs2` took the behaviour over on
      * 2026-08-02: the reference is `loc_del` on the door's own tile then
      * `loc_add` on the tile the hinge turns onto, so the *open* half lands one
      * east at 3227,3223 and the assertions below read that tile. The last-loc

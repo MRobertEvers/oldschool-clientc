@@ -1,7 +1,7 @@
 # Mount Quidamortem (the surface outside the Chambers of Xeric)
 
 What Jagex's server sends on the summit, from RSProx, and how the content
-follows it. Content: `areas/area_quidamortem/`, `minigames/minigame_cox/scripts/cox_party.rs2`,
+follows it. Content: `areas/area_quidamortem/`, `minigames/minigame_cox/osrs243/cox_party.rs2`,
 `transport_lovakengj_minecart/`. Tests: `test/raids/cox_surface.lua` (one raider),
 `test/raids/cox_party_board.lua` (two).
 

@@ -8,7 +8,7 @@ duo). The wiki has no mechanics for them. The Dagon'hai are the west fourth boss
 
 Content: `scripts/tfa_dagonhai.rs2`, `configs/tfa_dagonhai.npc`,
 `configs/tfa_west.constant`; the channel hook in
-`skill_combat/scripts/player/player_magic.rs2` (`~tfa_dh_spell_lands`). Test:
+`skill_combat/osrs243/player/player_magic.rs2` (`~tfa_dh_spell_lands`). Test:
 `test/guthixian_archive/tfa_dagonhai.lua` (`::tfaroom 9 3`, `::tfadhinterrupt`,
 `::tfadhbreak`, `::tfadhritual`).
 

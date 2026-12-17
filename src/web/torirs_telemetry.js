@@ -189,7 +189,7 @@
     if (kind.startsWith('world_') || kind.startsWith('gpu_world')) {
       lastWorld = { k: kind, t: ev.t };
     }
-    if (!LIVE_ONLY_KINDS.has(kind)) { persist(false); }
+    if (!LIVE_ONLY_KINDS.has(kind)) { persistSoon(urgent); }
     if (urgent) { flushSoon(); }
     return ev;
   }
@@ -654,10 +654,27 @@
   // ------------------------------------------------------------------ store
 
   /*
-   * Written on every event, synchronously: the case this is for is a tab the
-   * OS kills, which runs no handler, so anything still waiting on a timer is
-   * lost with it. Events are rare (never per frame), and the write is small.
+   * The case this is for is a tab the OS kills, which runs no handler, so
+   * anything still waiting on a timer is lost with it. An URGENT event (a
+   * GPU allocation refused, a lost context: what precedes a kill) is written
+   * at once, synchronously. Every other one is written by one timer at most
+   * PERSIST_COALESCE_MS after it, with whatever came with it: written on
+   * every event, a rebuild's frames each wrote the whole store (a JSON of
+   * the snapshot and the last events, 0.6 ms a write on a desktop) once per
+   * event -- 1.2 ms of a rebuild's commit frame (WebGL2, 2026-12-14). A kill
+   * inside that second loses those events, not the store.
    */
+  const PERSIST_COALESCE_MS = 1000;
+  let persistTimer = 0;
+  function persistSoon(urgent) {
+    if (urgent) {
+      if (persistTimer) { global.clearTimeout(persistTimer); persistTimer = 0; }
+      persist(false);
+      return;
+    }
+    if (persistTimer) { return; }
+    persistTimer = global.setTimeout(() => { persistTimer = 0; persist(false); }, PERSIST_COALESCE_MS);
+  }
   let clean = false;
   function persist(markClean) {
     if (markClean) { clean = true; }
@@ -953,7 +970,7 @@
   /* The last session ended cleanly having built a world: one more clean
    * session for the low-memory rule's count. */
   const previousCleanRebuilt = !!(previous && previous.clean && !previousDeath &&
-    (previous.events || []).some(ev => ev && (ev.k === 'world_job_commit' || ev.k === 'world_swap' || ev.k === 'gpu_world_end')));
+    (previous.events || []).some(ev => ev && (ev.k === 'world_job_commit' || ev.k === 'world_swap')));
   /* The build the last session ran: its module's size (the `module` event). */
   const previousBuild = (() => {
     const m = previous && (previous.events || []).find(ev => ev && ev.k === 'module');
@@ -962,6 +979,10 @@
 
   global.ToriRS_Telemetry = {
     sid,
+    /** The last session's id and whether it ended with a pagehide: the
+     *  renderer note's expiry (torirs_host.js rendererMemory). */
+    previousSid: previous ? previous.sid : null,
+    previousClean: !!(previous && previous.clean),
     previousDeath,
     previousDeathDetail,
     previousCleanRebuilt,
@@ -1052,14 +1073,12 @@
     try { d = JSON.parse(detail); } catch (err) { /* keep the string */ }
     recordModule();
     if (STACK_KINDS.has(kind) && d && typeof d === 'object') { d.stack = wasmStack(); }
-    /* Sent at once: a world that will not come (world_stuck, an END the
-     * renderer refused) is what a player sees as a black view. */
-    const urgent = (kind === 'gpu_world_alloc' && d && d.ok === 0) || kind === 'world_stuck' ||
-      kind === 'gpu_world_end_refused';
+    /* Sent at once: a zone buffer the GL refused is what a player sees as
+     * a black view. */
+    const urgent = kind === 'gpu_world_alloc' && !!d && d.ok === 0;
     if (kind === 'long_frame') { d = longFrameDetail(d); }
     record(String(kind), d, urgent);
-    if (kind === 'gpu_world_end' || kind === 'gpu_world_swap' || kind === 'world_load_finish' ||
-        kind === 'gpu_stage_prepared') {
+    if (kind === 'world_load_finish' || kind === 'gpu_stage_prepared') {
       memTreeWanted = kind;
     }
   };

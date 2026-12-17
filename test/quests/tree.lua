@@ -1,6 +1,6 @@
 -- Tree Gnome Village -- hand-written against the quest's own scripts
--- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_tree/,
--- areas/area_gnome/scripts/{king_bolren,commander_montai,elkoy}.rs2) and
+-- (OSRS-Content/osrs-content/scripts/quests/quest_tree/osrs243/,
+-- areas/area_gnome/osrs243/{king_bolren,commander_montai,elkoy}.rs2) and
 -- Quest Helper's TreeGnomeVillage.java step ladder. Tier 2.
 --
 -- RE-AUTHOR after 08782520b [seam23]: King Bolren's PoG hub now falls

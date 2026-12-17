@@ -2342,7 +2342,7 @@ send_varp_value(
  *
  * Then content hears the root went up (`[proc,if_opened]`, on the player's
  * engine queue), which is where it arms the side stones every switch arms
- * (player/scripts/gameframe_stones.rs2).
+ * (player/osrs243/gameframe_stones.rs2).
  */
 static void
 gameframe_root_opened(
@@ -4835,7 +4835,7 @@ ToriRSServer_SendInvPartial(
  * vocabulary (pkt_player_appearance.h); each writer below only spells that out
  * in its revision's tags, through Appearance_WirePack. *Which* kit fills a bare
  * slot is the player's character and is content's, in
- * `player/configs/appearance.enum`. */
+ * `player/osrs243/appearance.enum`. */
 /* torirs_server.h states these for the player struct without being able to
  * include the wire header. One place says so out loud rather than two drifting. */
 _Static_assert(TORIRSSERVER_APPEARANCE_SLOTS == APPEARANCE_SLOT_COUNT,
@@ -4863,7 +4863,7 @@ default_kit(int wearpos)
  *
  * -1 is the sentinel and not 0, because idk 0 is `hair0` — a real, bald head.
  * A character created before the design panel existed carries -1 everywhere and
- * keeps following `player/configs/appearance.enum`, which is what lets an
+ * keeps following `player/osrs243/appearance.enum`, which is what lets an
  * operator restyle the default player without rewriting saves.
  */
 static int
@@ -5212,9 +5212,9 @@ put_appearance(
      * docs/torirs_server_player_systems.md §4.
      *
      * Eight icons is all this shape can carry, so a caller holding a bit above
-     * 7 loses it here. The only content that does is the Ancient Curses lane
-     * (icons 24..29), and that lane is a rev-239 cache — `put_appearance_v5`
-     * writes an index byte and has the whole range. Widening this field would
+     * 7 loses it here. The only content that does is Ancient Curses
+     * (torirs_extras, icons 24..29), and its appearance is `put_appearance_v5`,
+     * which writes an index byte and has the whole range. Widening this field would
      * change a wire format that is not this lane's to change.
      */
     {

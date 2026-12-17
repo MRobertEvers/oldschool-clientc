@@ -1,6 +1,6 @@
 -- Agility shortcuts that offered their op and did nothing before 2026-11-17
--- (skill_agility/scripts/shortcuts_recorded.rs2,
--- quest_losttribe/scripts/losttribe_hole.rs2): each lands where its
+-- (skill_agility/osrs243/shortcuts_recorded.rs2,
+-- quest_losttribe/osrs243/losttribe_hole.rs2): each lands where its
 -- recording lands.
 local function at(t)
     local _, tile = t.world.tile()

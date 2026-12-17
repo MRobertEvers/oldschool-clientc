@@ -18,9 +18,9 @@ MAPED_CLIENT_SRCS += editor/editor_layout.c editor/task_editor_layout_io.c
 .PHONY: test-editor-groups
 test-editor-groups:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_groups_test editor/test/editor_groups_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_groups_test
 
 test-editor: test-editor-groups

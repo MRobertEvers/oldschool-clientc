@@ -54,7 +54,7 @@ TaskWorker_SampleDecode_ClientOpen(
         return;
     }
     start = TaskWorker_Threaded_BlockNew((int)sizeof(*start) + setup_size + sample_size);
-    start->profile = *profile;
+    start->profile = TaskWorker_WireProfile_Of(profile);
     start->source = source;
     start->sample_id = sample_id;
     start->setup_id = setup_id;

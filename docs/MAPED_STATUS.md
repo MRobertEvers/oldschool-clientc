@@ -1,10 +1,56 @@
 # ToriRSEd status (branch v3-maped, after phase 5)
 
-The design is `docs/MAPED_DESIGN.html`; the per-phase ownership brief is
-`docs/MAPED_IMPLEMENTATION.md`. This page says what is built against each
-design section, what is not, every open issue the four phases left (with the
-file and line to start from), and how to run the editor. Read it first when
-picking the editor up again.
+The design is `docs/MAPED_DESIGN.html`; `docs/MAPED_IMPLEMENTATION.md` is the
+finished per-phase ownership brief of phases 0-4, kept as a record. This page
+says what is built against each design section, what is not, every open issue
+the phases left (with the file and line to start from), and how to run the
+editor. Read it first when picking the editor up again; then
+`docs/MAPED_SESSIONS.md` (how a session opens, builds and joins) and
+`docs/AGENT_API.md` (driving a running editor).
+
+**The editor as it is now** (the dated sections below are history and use the
+words and paths of their day):
+
+- **Sessions, not lanes.** The editor opens one revconfig (a world,
+  `pack/<world>/`) as a session: its own editor server (`torirsmaped`), the
+  world's game server with the script debugger, and its build output, logs,
+  saves and ports in `build/sessions/<world>/` (docs/MAPED_SESSIONS.md).
+  Editor lanes, `build/lanes/`, Publish and Restart lane are gone
+  (2026-12-13); `build/live/default` is left only as the web profiles' live
+  dir, a bare-tree editor server that builds into its own development store
+  like a session (2026-12-17). Where an older section says "lane",
+  read "session"; where it says RUN, read **Submit** (the same Ctrl+Return).
+- **Saves go straight into the content tree.** A world's lists
+  (`pack/<world>/<kind>.packsources`) name every file it reads, and the editor
+  finds every file through them. A save follows one rule
+  (`src/editor/editor_worldfile.h`): a file in the editing world's own place
+  (`scripts/<feature>/<world>/`, `maps/<world>/`, `interfaces/<world>/`, ...)
+  is edited in place; a file in another world's place gets a new file at the
+  same relative path in this world's place, and this world's list line is
+  swapped to it under a `// version of <path> hash <h>` note. The other
+  world never changes. Copy to new writes one whole record and its list line
+  (`scripts/npc/<world>/<name>.npc`, `scripts/general/<world>/<name>.<type>`),
+  its id pinned in `pack/<world>/<type>.pack`.
+- **A record is one block** in one listed file, client and server fields
+  together (a server-only param is `server_param=`); the Catalog, the Record
+  panel and `torirsmapedctl cfg-set` all address that block
+  (`src/editor/editor_records.h`). Old sections name the record exports and
+  server overlays of their day (`configs/osrs243/all.<type>`,
+  `server/scripts/...`, `@<overlay>` keys); to find a record now, run
+  `python tools/cache_find.py <type> "<display name>"` or see
+  docs/PACK_REVCONFIG.md, "The content layout as it is".
+- **One way a build publishes.** Every editor server -- a session's, and one
+  over a bare tree with `--live-dir` (the web profiles' `build/live/default`,
+  the live end-to-end scripts) -- builds its world by requests to its build
+  service (`torirspack serve`), which publishes `<live>/devstore/gen/<n>/
+  {client,server}` (docs/MAPED_SESSIONS.md, "Builds"). Where an older section
+  names `<live>/pair/<n>`, `generations.ini` or the make targets
+  `maped-world-pair` / `maped-run-build`, read a generation of the store.
+- **Shops are hand-kept.** tools/gen_shop_scripts.py first wrote the tree's
+  shops and now writes only new ones; the Shop panel opens and saves any
+  pair of the shop shape, whatever its first comment says
+  (`src/editor/editor_shop.h`). Where an older section says the panel
+  refuses the generator's pair, read that it saves over it.
 
 Commits: phase 0 `86bc224de` (design + brief), 0b `f2998b6af` (picker and New
 square in the brief), 1 `a0eeeb676`, 2 `ffdc6be36`, 3 `aa8798eae`, 4 `ceabbc9c2`,
@@ -14,6 +60,96 @@ brush footprint, spawn ghosts, History panel, slider skin).
 
 The plan for the editor as a game editor, measured against the editors
 people know, is docs/MAPED_ROADMAP.md.
+
+## Shops kept by hand; the live status follows the generation (2026-12-17)
+
+The owner's rule for generators: one writes a file up front (or for a new
+Jagex release), then the file is kept by hand. The 615 shop files
+tools/gen_shop_scripts.py wrote begin `// First written by
+tools/gen_shop_scripts.py (2026-08-13); kept by hand -- see
+docs/SHOPS_PLAN.md §4.` (content). The editor no longer knows a generator
+mark, and `Editor_ShopSaveRefusal` is gone.
+
+The parser had read only the generator's exact output, so it opened none of
+the tree's 303 tool-written pairs (on v3 too): the `.inv` records carry
+`size=` and `param=` since records became whole, 62 had the ASCII `--`
+mark, others had one blank line where the generator wrote two, a quest gate
+before `~openshop`, or a trigger moved. `Editor_ShopParse` now reads a pair by
+what it holds (the open label and its `~openshop`, the triggers that call
+the label wherever they are, the inv's block and its `stock<N>=` rows and
+`allstock=`; the generator's citation and owner line when they are there),
+and a save is a splice (`Editor_ShopSpliceRs2` / `_SpliceInv`): only the
+lines whose value changed are rewritten, so the hand's lines stay, and an
+unchanged save is byte for byte the file. 302 of the 303 open (the other is
+`~openshop_currency`); an unchanged splice of each gives the file back and an
+edit reads back with one `.rs2` line changed. Refused with the line: a label
+that opens two invs on a condition (the skillcape shops), more than 8
+owners, a shop whose inv is in another file.
+
+The Shop panel saves over the pair it read when that pair is in the
+session world's place; when it is another world's (torirs lists the osrs243
+shops), Save first asks the editor server to make the world's own pair
+(Make copy, which now takes an `.inv` and swaps its line in
+`inv.packsources`) and then saves there; the new pair is the splice of the
+one it is a version of, so it differs from it only in the lines edited.
+Driven on Windows 2026-12-17 (torirs session): lumbridge_general_store, Sell
+1500 and the knife row's count 10, Save made
+`shop/lumbridge/torirs/lumbridge_general_store.{rs2,inv}` with the two list
+lines swapped, and the copy differs from osrs243's in the `~openshop` line
+and `stock5=` only; a second Save in place changed the one line again; the
+inv change made Submit ask for Restart world (`config inv generalshop1
+changed`), after which the status read "generation 2 runs"; a price-only
+Save and Submit swapped one script, "running generation 3", and the play
+client reloaded without a relog. tools/gen_shop_scripts.py skips
+every shop whose `.rs2` or `.inv` exists; tools/check_quest_combat_contract.py
+no longer reads it.
+
+The editor's live status ("attached to <server>, running generation N") was
+written once, at attach; a reload that switches generations now rewrites it
+(`jobs_attached_message`, src/torirsmaped/torirs_maped_live.c).
+
+## Removed: the pair folders of a bare tree's editor server (2026-12-17)
+
+An editor server over a bare tree with `--live-dir` built each RUN into
+`<live>/pair/<n>/{client,server}` with `make maped-world-pair` (later
+`torirspack submit` directly), kept its numbers in `pair/generations.ini` and
+deleted every folder nothing ran. That path is deleted: such a server builds
+into the development store like a session (`<live>/devstore/gen/<n>/`, the
+build service; the store numbers and prunes its generations, never at or
+above the one the game server runs), and the make targets `maped-world-pair`,
+`maped-live-packs`, `maped-client-cache` and `maped-run-build`,
+`MAPED_PAIR_OUT` / `MAPED_PAIR_PREVIOUS` and `TORIRSMAPED_DEVSTORE` are gone
+(`maped-world-tools` stays: the tools step the service asks for). A Submit
+that changed nothing publishes no generation on a bare tree too ("no change
+since generation N"; nothing reloaded). A test that compares a generation's
+client with a cache materializes it first (`torirspack materialize-half`):
+a generation's half is an overlay on the revision's cache.
+
+## Removed: the 242 editor and File > Bake (2026-12-13)
+
+Two entry points edited the wrong thing and are gone:
+
+- **The osrs242 editor** (`manifests/manifest_osrs242_mapeditor.ini`,
+  `profiles/osrs242-mapeditor{,-tcp,-view,-web}.ini`). It rendered from
+  `cache.osrs242` while editing the osrs243 content with no world (its client
+  revconfig has no `[pack]`), and 242 is not a revision in `pack/`. Start
+  instead:
+
+      ./launch run torirs-mapeditor          # the torirs world: where content is made
+      ./launch run osrs243-mapeditor         # the labelled revision osrs243 (client edits refused)
+
+  Each has `-tcp`, `-view` and `-web` variants (`profiles/torirs-mapeditor*.ini`,
+  `profiles/osrs243-mapeditor*.ini`); the agent API starts
+  `manifests/manifest_torirs_mapeditor.ini`. `revconfig/osrs242/` and the
+  non-editor osrs242 manifests and profiles stay.
+- **File > Bake cache (slow)** (`file.bake`, the editor host's `bake`, the
+  wire's BAKE request 6 and facts 133 / 134, now reserved, and
+  `torirsmapedctl bake`). It ran `make -C src torirsserver-cache` on the UI
+  thread for minutes, ignored the lane and the world, and wrote
+  `cache.osrs243.baked`, which nothing in the editor reads. Submit (Ctrl+Return)
+  builds the session's pair. The make target itself stays. A `file.bake = ...`
+  line in an old `editor_hotkeys.ini` is reported as an unknown action and
+  ignored.
 
 ## Straight roads, a cave den and a story that holds (2026-11-12)
 
@@ -106,7 +242,7 @@ The nine owner packages the same work started, each implemented, used in the edi
   The Squares pane never hides its actions; it scrolls. On the Square map, a pick opens centred on the work and is redrawn when the well resizes (no empty frame). The top line always names the cell under the pointer. Save during the index build waits, then places.
   Verified by driving on lane wpa1111; RUN + ::tele walked from m72_48 into m72_49. Not done: index N% in the message.
 
-- 2026-11-11 — Cloned records are first-class (wpb, reviewed). A loc, npc or obj made with Catalog > Copy to new is listed and selected at once. It is drawn and placed (Place, Swap, Spawns > Use catalog pick) from its own [name] block before any Save, RUN or restart (editor_recdef.c, editor_lanerecs.c). Record-panel edits show at once, and .jl2/.spawn rows carry the copy's id. The copy also takes the source's server fields into server/scripts/edited/<name>/configs/<name>.<type> in the same undo step. While the index is still building it is refused rather than made without them. The status line gives the script name ([oploc1,<name>]). Record panel: a Find that leaves one field picks it, so 'examine'/'display' + Value + Set field is the whole rename. Placing an npc/obj makes it the only selection (Delete used to remove the previously placed loc), Delete works with the Spawns tab hidden, and both say so in the status bar. Placing an undone copy says it is gone (Ctrl+Y), not 'still loading'. RUN keeps squares saved before a restart in <live>/maps_unbuilt.txt.
+- 2026-11-11 — Cloned records are first-class (wpb, reviewed). A loc, npc or obj made with Catalog > Copy to new is listed and selected at once. It is drawn and placed (Place, Swap, Spawns > Use catalog pick) from its own [name] block before any Save, RUN or restart (editor_recdef.c, editor_sessionrecs.c). Record-panel edits show at once, and .jl2/.spawn rows carry the copy's id. The copy also takes the source's server fields into server/scripts/edited/<name>/configs/<name>.<type> in the same undo step. While the index is still building it is refused rather than made without them. The status line gives the script name ([oploc1,<name>]). Record panel: a Find that leaves one field picks it, so 'examine'/'display' + Value + Set field is the whole rename. Placing an npc/obj makes it the only selection (Delete used to remove the previously placed loc), Delete works with the Spawns tab hidden, and both say so in the status bar. Placing an undone copy says it is gone (Ctrl+Y), not 'still loading'. RUN keeps squares saved before a restart in <live>/maps_unbuilt.txt.
 
 - 2026-11-11 -- Scripts in a lane, written in VS Code (wpc; reviewed). The Triggers, Problems, Record > Triggers, Quest and Shop panels now use the active lane's script files. Open in editor and Copy path first make the file the lane's own. Show in Explorer, and a new quest's VS Code folder, do the same for every file in the folder shown, up to 200 (ToriRSMapEdLanes_HandOutFolder). A neighbour opened from Explorer then stays in the lane. New quest (file.new_quest) makes quests/quest_<name>/ and opens it in VS Code. A var written with no id gets one on RUN in a lane. Restart lane (file.restart_lane) restarts the lane and its play client. Fixed in review: a failed Check on a lane stuck at "still running" (the Live log's serial now counts rows). Problems no longer keeps a Check's error after a RUN compiles the fix. A second New quest press no longer hides the sentence saying where the quest was made. The boss and patrol snippets now say which npcs they work for.
 
@@ -142,7 +278,7 @@ all of them (`Editor_Spawns_ClearSelection`, `tile_valid`, and the App drops
 the player's mark before running it), `panel_sync_primary` lets a TERRAIN
 subject go to NONE when the tile went, and the Place-tool ghost drop waits
 until the spawn selection is empty too. editor_panels_test
-`test_spawn_escape`. docs/MAPED_HOTKEYS.md "Deselect / cancel".
+`test_spawn_escape`. docs/MAPED_HOTKEYS.md "Edit" (Deselect / cancel).
 
 ## Lanes: the switch made legible (2026-11-08)
 
@@ -208,61 +344,62 @@ map_editor_ghost.h `MapEditorSpawnPreview`; landing: app_map_editor.c; rows and
 filters: edpanel_spawns.c. `TORIRS_EDITOR_SPAWN_PREVIEW=1` ticks the box for a
 headless photograph.
 
-Rows from the `.spawn` files quests and skills keep under their own `configs/`
+Rows from the other `.spawn` files the world's `spawn.packsources` names (the
+ones quests and skills keep with their features; not the generated
+`scripts/areas/world/<rev>/` nor the edited `scripts/areas/edited/<world>/`)
 come from a read-only TEXT document, `spawns:m<x>_<z>`, which the server builds
-on open by walking `server/scripts` (skipping `areas/world` and `areas/edited`).
+on open from those files.
 They are listed marked `~`, have a cyan marker and a Quest and skill rows
 toggle; an edit suppresses them and adds an edited row, as for generated rows.
-The server cuts it from a snapshot of every scripted `.spawn` file, walked
+The server cuts it from a snapshot of every such `.spawn` file, read
 on a worker thread when the server opens and again, in the background, once
 the snapshot is 30 s old and a square asks (editor_host_local.c
 `scripted_spawns`); a change to such a file shows after the square is
-reopened, once the next walk has landed. Until 2026-11-08 every square open
-walked the 58k entries of server/scripts on the UI thread (2-3 s a time). The toggles persist as `spawn_view` in
+reopened, once the next read has landed. Until 2026-11-08 every square open
+walked the 58k entries of scripts on the UI thread (2-3 s a time). The toggles persist as `spawn_view` in
 `editor_prefs.ini`. The Place player ghost and the active player also work on
-the web lane.
+the web.
 
 ## How to run it
 
-### Quick start (2026-11-02)
+### Quick start
 
 **Desktop, one command:**
 
-    ./launch run osrs242-mapeditor
+    ./launch run torirs-mapeditor           # the torirs world: content is made here
+    ./launch run osrs243-mapeditor          # the labelled revision osrs243: client edits refused
 
-builds the client and the live lane's `torirsserver` and `js5_server` (the
-profile's `build=`), and opens the editor window with its embedded editor
-server on the **working lane**: `build/lanes/working/content`, a
-copy-on-write mirror of `OSRS-Content/osrs-content` made on the first run
-(the manifest's `[editor:boot] lane=working`; see "Editor lanes" below).
-Every save lands in the lane, never in the tree; **File > Publish...**
-(Ctrl+Shift+U) writes the lane's changes into the tree, another lane or a
-new one. **RUN** (Ctrl+Return, or the Live panel's RUN) saves every dirty
-document, builds the packs and the client cache into the lane's live dir
-(`build/lanes/working/live`; `build/live/default` for a `lane=main`
-session), then reloads the lane's running server -- or, when the lane is down, launches its game server and js5_server
-on what it just built -- and starts the lane's play client (a second window,
-logged in as `maped43620`), or reloads the one it already started.
+builds the client and opens the editor window. The window opens the
+revconfig its client revconfig names (**torirs** for the world, **osrs243**
+for the labelled revision) as a **session** (docs/MAPED_SESSIONS.md): it
+starts its editor server, `torirsmaped --revconfig <world>`, which takes the
+session lock, allocates the ports and boots the world's game server with the
+script debugger, on the newest pair in `build/sessions/<world>/` or after a
+first pair build that every window sees (the editor works meanwhile). Every
+save writes the content tree (`OSRS-Content/osrs-content`) directly, by the
+rule at the top of this page; **File > Changes...** lists what the revconfig
+changed against git HEAD and can Discard a file (the editor runs no git
+write). **Submit** (Ctrl+Return, or the Live panel's Submit) saves every
+dirty document, has the session's build service publish the world's next
+generation into `build/sessions/<world>/devstore/gen/<n>/`, reloads what changed in the running game
+server (or says a restart is needed and offers the controlled restart:
+"Submit" at the end of this page), and starts the session's play client or
+reloads the one it started. File > Open revconfig swaps to another world.
 
-A RUN shows a **progress bar** while it runs: at the foot of the main window
-and in the Live panel, with the step (save, build, reload, play client),
-what the build is on, and the time left estimated from the last RUN that
-finished on this lane (`build/live/default/run_times.ini`). The first RUN
-into a new lane has no estimate and says so. `torirsmapedctl run` prints the
-same rows. How long a RUN takes, measured 2026-11-02 (see "RUN speed"):
-
-| RUN                                  | before   | now      |
-|--------------------------------------|----------|----------|
-| warm lane, server up (edit + reload) | ~5 s     | ~3 s     |
-| warm lane, server down (launch too)  | ~7 s     | ~5 s     |
-| brand-new lane (first RUN ever)      | ~90 s    | ~25 s    |
+A Submit shows a **progress bar** while it runs: at the foot of the main
+window and in the Live panel, with the step (save, build, reload, play
+client), what the build is on, and the time left estimated from the last
+Submit that finished in this session (`<session>/run_times.ini`). The first
+one has no estimate and says so. `torirsmapedctl submit` prints the same
+rows. A Submit of a world builds the whole pair with `torirspack`: about
+two minutes in WSL ("Checking a change", below, has measured times).
 
 **Web, one command:**
 
-    ./launch run osrs242-mapeditor-web      # then open http://localhost:8088/
+    ./launch run torirs-mapeditor-web       # then open http://localhost:8088/
 
 starts the torirsmaped daemon (the editor server: content tree, lock, BUILD,
-RUN, lane `build/live/default`), a js5_server for the page's cache and
+Submit, its session folder), a js5_server for the page's cache and
 io_server, which serves the page (from `build-web/`, which the launcher's
 `make -C src web` refreshes) and proxies `/maped/` to the daemon. The bare
 URL is the whole URL: io_server sends `/` to the editor's command line
@@ -270,75 +407,79 @@ URL is the whole URL: io_server sends `/` to the editor's command line
 has no filesystem, so there is no in-page editor server any more (owner,
 2026-11-02); a page whose io_server reaches no daemon says so in one line
 with the command above and stops. In the tab: the editor and its dock; Pop
-out opens a tab per panel on the same daemon; RUN builds, reloads or
-launches the lane, and opens the play tab (the lane's own io_server on
-43622, logged in as `maped43620` with the fixture save -- no hand-typed `ws=`
-or `js5_url=`: the lane publishes the whole URL). Why not the daemon's
+out opens a tab per panel on the same daemon; Submit builds, reloads or
+launches the session's game server, and opens the play tab (the session's own
+io_server, logged in with the fixture save -- no hand-typed `ws=` or
+`js5_url=`: the session publishes the whole URL). Why not the daemon's
 WebSocket: see "The web editor's link to the daemon" below.
 
-**What RUN never does:** launch or reload anything after a failed step. A
-failed packs or client-cache build stops the RUN with the failing tool's own
-line in the RUN message ("the packs build failed: sscompile:
+**What Submit never does:** launch or reload anything after a failed step. A
+failed build stops the Submit with the failing tool's own
+line in its message ("the packs build failed: sscompile:
 quests/.../wanted.varp:4: ... ; nothing was launched or reloaded") and its
 last lines repeated at the end of the Live panel's log; Launch and Play
-refuse a lane whose last build failed or that was never built ("the lane has
-not been built (no <live>/servpack/pack.manifest): press RUN"). A launched
+refuse a session whose last build failed or that was never built, and the
+game server stays on the last good generation. A launched
 server that exits before it answers shows the last lines of its log in the
 panel, and its last line in the status ("exited (status 1) before it
 answered: torirsserver: no server pack at ...").
 
-**Where the logs are:** `build/live/default/logs/{server,js5,io,play}.log`
-(the lane's processes); `./launch logs osrs242-mapeditor-web [torirsmaped|
+**Where the logs are:** `build/sessions/<world>/logs/` (`server.log`,
+`io.log`, `play.log`, the build's logs: the session's processes); `./launch logs torirs-mapeditor-web [torirsmaped|
 io_server|js5_server]` (the web run's services); the editor's Console panel
-and the Live panel's log (build lines, RUN outcomes, a dead server's log
+and the Live panel's log (build lines, Submit outcomes, a dead server's log
 tail).
 
-**The lock message.** One editor server writes a content tree at a time:
-`<content_dir>/.editor-session.lock` names its holder (`pid`, `since`,
-`cmd`). A second editor on the same tree opens READ-ONLY and says who holds
-it -- in the Console at boot, in the Inspector's first row, and in RUN's stop:
-
-    read-only: /.../OSRS-Content/osrs-content is held by pid 43893
-    (torirs --manifest manifests/manifest_osrs242_mapeditor.ini, since 16:22)
-    -- close it, or run this window against the daemon
-
-Close that process, or point this window at the daemon that holds the tree
-(`server=tcp`, `osrs242-mapeditor-tcp`). A lock whose pid no longer runs (a
-crash, a kill -9) is moved aside and taken at the next start, with one
-console line ("held a stale lock (pid N ... no longer runs); removed it").
+**The lock.** One session per revconfig per content tree:
+`build/sessions/<world>/session.lock`. A second window that opens the same
+revconfig JOINS the session (one editor server, one game server, both windows
+live); only a second editor SERVER on it is refused, with one sentence naming
+the holder ("revconfig torirs on <tree> is held by pid N (...)"). A lock
+whose pid no longer runs is taken over. With no session (an editor server over
+a bare tree, `TORIRS_MAPED_SERVER=embed`: the unit tests' mode and the web's)
+the tree-wide `<content_dir>/.editor-session.lock` is the lock, and a second
+editor on that tree opens read-only and says who holds it.
 
 **Launcher options for a private run** (how the checks below were made, and
 how to run a private build against a scratch tree): `--binary <client>` runs
 that client instead of building one; `--set SECTION.KEY=VALUE` sets one
 profile key for the run (`override:editor:boot.content_dir=<mirror>`,
-`service:torirsmaped.binary=<private daemon>`, `service:torirsmaped.live_dir=
-<scratch lane>`, `service:io_server.root=<private web build>`); the
+`service:torirsmaped.binary=<private daemon>`,
+`service:io_server.root=<private web build>`); the
 generated manifest is then `build/manifests/<profile>.set.ini`, never the
 profile's own.
 
 All commands from the repository root. `OSRS-Content` is the content tree the
-editor edits; in this worktree it is a symlink into the owner's checkout and is
-read only by rule, so editing sessions that SAVE need a writable tree (a real
-checkout, or the mirror `src/maped/test/live_e2e/mirror.py` makes).
+editor edits, and a save writes it directly. An agent never edits the owner's
+tree: `python tools/agent/torirs_agent.py content <dir>` makes a private one
+(a git worktree of OSRS-Content) and `start <manifest> --content <tree>` runs
+an editor session on it, or `--read-only` to only look (CLAUDE.md, "An editor
+UI change is checked by USING the editor"). The end-to-end tests use the
+mirror `src/maped/test/live_e2e/mirror.py` makes.
 
-**Native, one window, embedded editor server** (the default):
+**Native, one window and its session** (the default):
 
     make -C src
-    src/torirs --manifest manifests/manifest_osrs242_mapeditor.ini
+    src/torirs --manifest manifests/manifest_torirs_mapeditor.ini
 
-or through the launcher, which builds the client and prepares the lane first:
+or through the launcher, which builds the client first:
 
-    ./launch run osrs242-mapeditor          # one window, embedded ToriRSMapEd
-    ./launch run osrs242-mapeditor-tcp      # the window attached to a shared daemon (started for you, port 43610)
-    ./launch run osrs242-mapeditor-view     # a viewer window of that session (start -tcp first)
+    ./launch run torirs-mapeditor           # one window; its editor server is a child process
+    ./launch run torirs-mapeditor-tcp       # the window attached to a shared daemon (started for you, port 43610)
+    ./launch run torirs-mapeditor-view      # a viewer window of that session (start -tcp first)
 
-(`profiles/osrs242-mapeditor*.ini`; `./launch list` names the osrs239 twins.
+(`profiles/torirs-mapeditor*.ini`; `profiles/osrs243-mapeditor*.ini` are the
+same four on the labelled revision osrs243, which refuses client edits.
 The preparation runs the content tree's contract checks and refuses a tree
 that fails them; `TORIRS_SKIP_CHECKS=1 ./launch run ...` boots on the tree as
 it stands.)
 
-The manifest's `[editor:boot] server=embed` runs ToriRSMapEd inside the
-process over `content_dir`. The panel set (menu bar, tool rail, terrain,
+The editor starts its editor server as its own child process,
+`torirsmaped 0 --port-file <f> --parent-pid <editor> --revconfig <world>`
+(src/editor/editor_server_child.h), so a save or a build never stalls the
+window. Without a `torirsmaped` beside the binary or in its object folder the
+editor stays off and says how to get one; `TORIRS_MAPED_SERVER=embed` keeps
+the server in the process with no session (the unit tests' mode). The panel set (menu bar, tool rail, terrain,
 palettes, square picker, New, locs, spawns, inspector, catalog, **Preview**,
 console, builders, interface and CS2 tools, Live) is in the same window; the
 View menu opens the hidden ones. **Preview** (module "preview", View >
@@ -388,9 +529,9 @@ main window hides the panel; View > <panel> shows it here again (pop in);
 the other window runs until it is closed. One console line each way.
 Several panels may be out at once, one process each: each is a full client
 (cache, renderer, an EDIT world of the open squares) -- roughly the main
-window's footprint again per window. It works under BOTH server modes: with
-`server=tcp` the window dials the daemon (World may use the daemon's own
-SPAWN_VIEW); with the default `server=embed` the first pop-out opens a
+window's footprint again per window. The popped-out window dials
+the session's editor server (World may use its own SPAWN_VIEW); under
+`TORIRS_MAPED_SERVER=embed` the first pop-out opens a
 loopback listener on the embedded ToriRSMapEd -- 127.0.0.1, an ephemeral
 port, the daemon's own accept/pump code (src/torirsmaped/torirs_maped_net.c)
 polled from the client's frame loop (`EditorView_AppFrame`) -- and the
@@ -432,8 +573,9 @@ tab cannot reach the ToriRSMapEd embedded in another.
   `TORIRS_EDITOR_LEVEL=<level>[,<x>,<z>[,<yaw>,<pitch>,<zoom>]]` (pin a
   level once at boot, optionally with the free camera on absolute tile x,z of
   that level; same file),
-  `TORIRSMAPED_LIVE_DIR` (the live lane, below; unset = `build/live/default`
-  under the repo, so RUN works from the default profile; empty = no lane).
+  `TORIRSMAPED_LIVE_DIR` (where builds and the servers it starts go; a
+  session sets it to its session folder, and an editor server over a bare
+  tree reads it or `--live-dir`).
 - `TORIRS_EDITOR_POPOUT=<module>[,<module>...][@<frame>]` -- for a
   photograph: at main-window editor frame `<frame>` (default 300) pop each
   named panel out, as its title-bar button does
@@ -479,13 +621,13 @@ tab cannot reach the ToriRSMapEd embedded in another.
 - `TORIRS_EDITOR_TRIGGERS=<subject>[,file][,record][,add=<kind>[:<op
   text>]][,check]` -- for a photograph: once the layout ran, dock the
   Triggers panel over the right half of the world on record `<subject>`
-  (with `file`, `<subject>` is a path under server/scripts and the panel
+  (with `file`, `<subject>` is a path under scripts and the panel
   lists that file); `record` opens the Record panel beside it, `add=` runs
   Add trigger, `check` runs Check (src/editor/panels/edpanel_triggers.c).
 - `TORIRS_EDITOR_ACCOUNTS=show[,tab=<n>][,account=<name>]` -- for a
   photograph: once the layout ran, dock the Accounts panel over the column
   under Terrain, open tab `<n>` (0 Position, 1 Stats, 2 Vars, 3 Quests, 4
-  Items) and select `<account>` once the lane's list arrived
+  Items) and select `<account>` once the session's list arrived
   (src/editor/accounts/accounts_panel.c).
 
 **The plugin rail is the client settings.** An editor window -- the main one
@@ -515,32 +657,42 @@ laid out for the new surface. View > Reset layout returns to the default (not
 to the file) and saves that. To move a panel by hand, set `user_placed = 1`
 and its `x/y/w/h` (chrome pixels at scale 1) in the file.
 
-**Native, against the daemon** (several windows on one tree):
+**Native, against the daemon** (an editor server started by hand; windows
+on the same revconfig join it):
 
     make -C src torirsmaped torirsmapedctl
     src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . \
-        [--view-binary src/torirs --view-manifest manifests/manifest_osrs242_mapeditor.ini] \
-        [--live-dir <dir>]
+        --revconfig torirs [--read-only] \
+        [--view-binary src/torirs --view-manifest manifests/manifest_torirs_mapeditor.ini]
+
+(`--revconfig` makes it a session: its folder, ports and game server.
+Without it the server serves the bare tree, and `--live-dir <dir>` says where
+its builds go.)
 
 then boot the client with `server=tcp` in `[editor:boot]` (host/port default
 localhost:43610). `torirsmapedctl` drives the same daemon headless: `status`,
 `squares`, `open`, `doc`, `new`, `select`, `undo`/`redo`, `save`, and since
 phase 4 `text-replace`, `tile-height`, `live-attach`, `live-detach`,
-`live-cheat`, `build packs|client`, `run`, `play [seconds]` (start the lane's
-play client, launching the lane when it is down, and wait until the server
-lists it), `play-restart [seconds]`, `play-stop`, and for spawns and records:
+`live-cheat`, `build packs|client`, `submit [scripts] [restart]` (`run` is
+its old name), `submit-cancel`, `restart-world`, `play [seconds]` (start the
+session's play client, launching the game server when it is down, and wait
+until the server lists it), `play-restart [seconds]`, `play-stop`, and for
+spawns and records:
 
     torirsmapedctl spawn-edit [gen:]<kind> <name> <x> <z> <level> [count] to <kind> <name> <x> <z> <level> [count]
     torirsmapedctl spawn-move [gen:]<kind> <name> <x> <z> <level> [count] to <x> <z> [level]
-    torirsmapedctl cfg-set <type>:<name>[@<overlay>] <key[#n][@line]> <value|->
+    torirsmapedctl cfg-set <type>:<name> <key[#n][@line]> <value|->
 
 A spawn row is `<kind> <name> <x> <z> <level> [count]`: kind `npc`/`obj`
 (`-npc`/`-obj` for a suppression row), the name a pack symbol or `#<id>`,
 ABSOLUTE tiles, a count for an obj only. Same square and kind is one
 SPAWN_EDIT in place; anything else a delete and an add; one undo step either
-way. `gen:` edits a row of the GENERATED file (areas/world): it is suppressed
-and the new row added to the edited file. `cfg-set` is one CFG_FIELD on a
-record block (`-` removes the field).
+way. `gen:` edits a row of the GENERATED file
+(`scripts/areas/world/<rev>/m<x>_<z>.spawn`): it is suppressed and the new
+row added to the world's edited file (`scripts/areas/edited/<world>/`).
+`cfg-set` is one CFG_FIELD on the record's block, in the one listed file
+that states it (`-` removes the field); the save follows the rule at the top
+of this page.
 
 The named areas and square collections (the AREAS document,
 `<content_dir>/editor/areas.txt`):
@@ -561,30 +713,30 @@ the list, none keeps it. Each verb is one undo step, unsaved until `save`.
 moves the camera and filters the picker for a photograph
 (src/editor/panels/edpanel_areas.c).
 
-CFG keys: `<type>:<name>` is the `[name]` block of `configs/osrs243/all.<type>`;
-`<type>:<name>@<overlay>` is that block in a SERVER OVERLAY, `<overlay>` a
-path under `server/scripts` ending `.<type>`
-(`npc:giantspider1@areas/lumbridge/configs/lumbridge.npc`,
-`npc:giantspider1@_explicit/configs/server_fields.generated.npc`). Either is
-block-scoped (the 10 MB generated overlay is never loaded whole) and saved
-back over its block with every other byte kept. `fields:<type>.ini` is the
+CFG keys: `<type>:<name>` is the record's one `[name]` block, in the one file
+the open world's `pack/<world>/<type>.packsources` names that states it
+(`npc:giantspider1` is in `scripts/areas/area_lumbridge/osrs243/lumbridge.npc`;
+src/editor/editor_records.h). It is block-scoped (the file is never loaded
+into the document whole) and saved back over its block with every other byte
+kept. `fields:<type>.ini` is the
 read-only TEXT document of a type's field register.
 
 **Viewer window** (a second camera on the same session):
 
-    src/torirs --manifest manifests/manifest_osrs242_mapeditor.ini --editor-view \
+    src/torirs --manifest manifests/manifest_torirs_mapeditor.ini --editor-view \
         --maped tcp://127.0.0.1:43610 --maped-group <client id> --camera x,z,level,yaw,pitch,zoom
 
 or "Open in new view" in the picker (the daemon spawns it when started with
 `--view-binary/--view-manifest`, else the client's launch service does).
 
-**Web** (the Quick start's `./launch run osrs242-mapeditor-web`, by hand):
+**Web** (the Quick start's `./launch run torirs-mapeditor-web`, by hand):
 
     make -C src servers torirsmaped && make -C src web
-    src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . --live-dir build/live/default &
-    src/build/io_server --manifest manifests/manifest_osrs242_mapeditor.ini --root build-web \
-        --maped-port 43610 --page-query 'args=--manifest,manifests/manifest_osrs242_mapeditor.ini&js5_port=43595'
-    # plus a js5_server on cache.osrs241, port 43595; then open http://localhost:8088/
+    src/build_opt/torirsmaped 43610 --content-dir OSRS-Content/osrs-content --repo-root . \
+        --revconfig torirs &
+    src/build/io_server --manifest manifests/manifest_torirs_mapeditor.ini --root build-web \
+        --maped-port 43610 --page-query 'args=--manifest,manifests/manifest_torirs_mapeditor.ini&js5_port=43595'
+    # plus a js5_server on cache.osrs243, port 43595; then open http://localhost:8088/
 
 **The web editor's link to the daemon (2026-11-02).** A web boot of an
 editor manifest attaches to the native daemon whatever its `server=` says
@@ -608,72 +760,65 @@ use the same proxy. The wasm still links the embedded server's code
 (torirs_maped*.o, 187 KB of wasm objects, about 3% of the 6.3 MB torirs.wasm; it is unreachable on the
 web, not compiled out -- open issue).
 
-A web client PLAYING on a live lane (a RUN goes live in it, row 16): serve the
+A web client PLAYING in a session (a Submit goes live in it, row 16): serve the
 page with io_server (`--root` the web build, `--boot-root` a tree whose
-manifest's `[net:boot]` names the lane's game port and whose `dir=` resolves to
-a dat2 cache, e.g. the lane's), and open
-`/?args=--manifest,manifests/manifest_osrs242.ini,--connect,127.0.0.1:<game>,--user,<name>,--pass,<letters+digits>&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=<fresh name>`
+manifest's `[net:boot]` names the session's game port and whose `dir=` resolves to
+a dat2 cache, e.g. the session's), and open
+`/?args=--manifest,manifests/manifest_osrs243.ini,--connect,127.0.0.1:<game>,--user,<name>,--pass,<letters+digits>&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=<fresh name>`
 (add `&env=TORIRS_CACHE_INVALIDATE_DEBUG%3D1&env=TORIRS_LOC_CFG%3D<id>` to
-see the reload). The lane's server builds its world, and answers the daemon's
+see the reload). The session's server builds its world, and answers the daemon's
 control link, only after that first login.
 
-A LAUNCHED lane serves that page itself when it has an io_server
+A session serves that page itself when it has an io_server
 (`TORIRSMAPED_LIVE_IO_BIN` and `TORIRSMAPED_LIVE_IO_MANIFEST` set -- the
 latter now only switches io_server on; there is no preopen): it starts
 `io_server --root <io_root> --port <io_port> --boot-root <live>/play/web`,
 the tree holding `manifests/manifest_<rev>.ini` (the play manifest, `dir=../cache`,
-the lane's game port), `cache` (a link to the lane's cache: io_server opens only a
+the session's game port), `cache` (a link to the session's cache: io_server opens only a
 cache inside its boot root) and `revconfig` (a link to the repository's), and
 FACT_LIVE_PLAY carries the play URL
-(`ToriRSMapEd_LaneWebPlayUrl`: `http://127.0.0.1:<io>/?args=--manifest,manifests/manifest_<rev>.ini,--connect,127.0.0.1:<game>,--user,maped<game>,--pass,lane<game>run&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=maped<game>`;
+(`ToriRSMapEd_SetupWebPlayUrl`: `http://127.0.0.1:<io>/?args=--manifest,manifests/manifest_<rev>.ini,--connect,127.0.0.1:<game>,--user,maped<game>,--pass,lane<game>run&ws=ws://127.0.0.1:<game>/&js5_url=ws://127.0.0.1:<js5>/&idb=maped<game>`;
 `torirsmapedctl play` prints it as `web play:`). **Checked (2026-11-02):** that
-URL, opened in headless Chromium against a launched lane, logged in as the
-lane's account (server log `maped43633 logged in`, the link attached) and drew
-both RUN spikes, with the build-web/ of 2026-10-22. **The web editor's RUN:**
+URL, opened in headless Chromium against a launched session, logged in as the
+session's account (server log `maped43633 logged in`, the link attached) and drew
+both RUN spikes, with the build-web/ of 2026-10-22. **The web editor's Submit:**
 its Live panel sends LIVE_PLAY browser once (src/editor/live/live_panel.c), so
-the daemon never starts a native client for it, and after a RUN whose account
+the daemon never starts a native client for it, and after a Submit whose account
 is not on the server it opens the play URL in a tab (`window.open`; a
 blocked popup is logged); its Play does the same. That half is
 compile-checked (emcc -fsyntax-only of live_panel.c, live_client.c and
 torirs_maped.c) but was not run in a browser: build-web/ was not rebuilt
-(it is a shared output). A lane with no io_server answers "no play tab: the
-lane serves no web page".
+(it is a shared output). A session with no io_server answers that it serves no web page.
 
-**The launched live lane** (edit, RUN, the live server and clients update):
+**The session's folder** (edit, Submit, the live server and clients update).
+A session's editor server sets `TORIRSMAPED_LIVE_DIR` to its folder,
+`build/sessions/<world>/` (`<world>@<hash>/` on any other content tree), and
+everything a build or a launched process writes lands there:
+`devstore/` (each Submit's generation, `gen/<n>/` client and server caches,
+and the build service's state, its compiled scripts in `state/scripts/`), `saves/` (the game server's accounts,
+`TORIRSSERVER_SAVES`), `logs/`, `play/` (the play client's manifest and
+cache), `session.json`, `ports.ini` (docs/MAPED_SESSIONS.md). Nothing a build
+writes goes into the content tree. The game server runs `--dev` with the
+script debugger, skips the welcome screen (`TORIRSSERVER_SKIP_WELCOME=1`), and
+its game port also serves the pair's client cache over JS5 (no js5_server runs
+in a world's session). The launch settings default from
+`ToriRSMapEd_SetupDefaults` (src/torirsmaped/torirs_maped_build.c) and can be
+overridden with `TORIRSMAPED_LIVE_SERVER_BIN`, `_IO_BIN`, `_IO_MANIFEST`,
+`_IO_ROOT`, `_GAME_PORT`, `_JS5_PORT`, `_IO_PORT`
+(src/torirsmaped/torirs_maped_live.c `live_setup_from_env`). The Live panel
+(View menu) runs BUILD and Submit, follows a player's varps, sends cheats and
+teleports to the selection. A new record's id is a line in the world's
+`pack/<world>/<type>.pack`, written by the save that makes the record.
 
-    torirsmaped ... --content-dir <writable tree> --repo-root . --live-dir <live dir>
-
-`--live-dir` (or `$TORIRSMAPED_LIVE_DIR`; the embedded editor defaults it to
-`<repo>/build/live/default` when unset, and an empty value means no lane) binds the native BuildRunner and
-LiveLink (the repo root, content dir and live dir made absolute first: the
-builds run `make -C <repo>/src`, and a manifest's relative `repo_root=..`
-once built the lane's client cache from a base cache that was not there --
-a 29-byte master index, and a play client that logged in and crashed).
-Everything a build writes lands under the live dir:
-`scripts/` (base script pack), `scripts_lanes/`, `servpack/`, `cache/` (the
-client cache the lane's js5_server serves), `map_archives.txt`. The lane's
-launch settings default from `ToriRSMapEd_LaneDefaults`
-(src/torirsmaped/torirs_maped_build.c) and can be overridden with
-`TORIRSMAPED_LIVE_SERVER_BIN`, `_JS5_BIN`, `_IO_BIN`, `_IO_MANIFEST`,
-`_IO_ROOT`, `_BASE_CACHE`, `_GAME_PORT`, `_JS5_PORT`, `_IO_PORT`
-(src/torirsmaped/torirs_maped_live.c `live_lane_from_env`). The Live panel
-(View menu) attaches or launches, runs BUILD and RUN, follows a player's
-varps, sends cheats and teleports to the selection. The pack build allocates
-ids into the content tree's `pack/<ns>.alloc` (that is what allocation is), so
-the content dir of a lane must be writable. A launched lane's server keeps its
-accounts and saves in `<live>/saves` (`TORIRSSERVER_SAVES`), skips the welcome
-screen (`TORIRSSERVER_SKIP_WELCOME=1`), and every launched process writes
-`<live>/logs/{server,js5,io,play}.log`.
-
-**The play client** (RUN opens a game client, or reloads the one it opened):
-each lane has one, started and tracked by the editor server like the lane's
-servers (src/torirsmaped/torirs_maped_live.h "The play client"), so a RUN
+**The play client** (Submit opens a game client, or reloads the one it opened):
+each session has one, started and tracked by the editor server like the
+session's game server (src/torirsmaped/torirs_maped_live.h "The play client"), so a Submit
 from any window, the Live panel's **Play** / **Stop** and
 `torirsmapedctl play | play-restart [seconds] | play-stop` reach the same one.
 It is `<repo>/src/torirs` (`TORIRSMAPED_LIVE_PLAY_BIN`; "" = none) on
 `<live>/play/manifest.ini`, written at each start from
 `manifests/manifest_<rev>.ini` (`_PLAY_MANIFEST`) with the cache dir
-`<live>/play/cache` (filled over the lane's JS5), `[net:boot]` the lane's game
+`<live>/play/cache` (filled over the session's JS5), `[net:boot]` the session's game
 port and every relative path made absolute, run as `--js5 --js5-host
 127.0.0.1 --js5-port <js5> --js5-fallback-port 0 --user maped<game port>
 --pass lane<game port>run` (`_PLAY_USER`, `_PLAY_PASS`), its first save
@@ -684,19 +829,18 @@ editor keys (`TORIRS_SIM_HOTKEY`, `TORIRS_EXIT_BMP`, `TORIRS_MAX_FRAMES`,
 `TORIRS_BMP_SERIES`, `TORIRS_PRESENT_BMP*`, `TORIRS_SCREENSHOT*`,
 `TORIRS_EDITOR_*`, `TORIRSMAPED_*`) with `TORIRS_PREFS=<live>/play/
 preferences.ini`; `TORIRSMAPED_PLAY_ENV_<NAME>=<value>` reaches it as
-`NAME=<value>` (headless: `TORIRSMAPED_PLAY_ENV_SDL_VIDEODRIVER=dummy`). RUN,
+`NAME=<value>` (headless: `TORIRSMAPED_PLAY_ENV_SDL_VIDEODRIVER=dummy`). A Submit,
 after the reload: no play client -> it is started; one on the server's player
 list -> "reloaded in the running client (<account> at x,z, no relog)" (it took
 CACHE_INVALIDATE and the REBUILD); exited or logged out -> started again;
-still logging in -> left alone. A lane that is DOWN when RUN reaches the
-reload is launched on what the RUN just built (no reload owed) and the client
-started; its login builds the main torirsserver's world, which is when the
-link attaches. A lane that cannot launch (no server binary) keeps the old
-failure plus "Launch the lane first". The Live panel's play line reads `play:
+still logging in -> left alone. A session whose game server is DOWN when a Submit reaches the
+reload launches it on what the Submit just built (no reload owed) and the client
+started; its login builds the torirsserver's world, which is when the
+link attaches. The Live panel's play line reads `play:
 not started | starting <account> | logged in as <account> at m50_50
 (3222,3218) | <account> logged out | exited -- <why>`; Play starts it (or
-restarts a dead or logged-out one, launching the lane when it is down), Stop
-stops it; Detach of a launched lane stops it with the servers.
+restarts a dead or logged-out one, launching the game server when it is down), Stop
+stops it; Detach stops it with the game server.
 `TORIRS_EDITOR_LIVE=show` opens the Live panel with the editor (photographs).
 
 The whole loop, scripted, is `make -C src maped-live-e2e`
@@ -709,81 +853,94 @@ real play client `make -C src maped-live-e2e-play` (run_play.sh, below).
 |---|---|---|---|
 | 1 | What exists, and the verdict | ToriRSMapEd kept as the authority; documents generalised | — |
 | 2 | Architecture | authority + mirrors + facts + group state; EditorHost, BuildRunner and LiveLink vtables; embed, tcp and ws transports; the editor modules name no `struct App`: the App-bound panels (catalog, inspector, areas) ask the client through `struct EditorUiAppServices` (src/editor/editor_ui.h, `user_data` + nullable function pointers like `Builder_Services`), filled by `app_map_editor_ui_services` (src/app/app_map_editor.c) before they register, and the viewer's App glue is a unit of the App layer (src/app/app_editor_view.c) | browser host binding for the content tree (IndexedDB / io_server `/boot/`) |
-| 3 | Documents and commands | kind-keyed documents (square, spawn, cfg incl. server-overlay blocks `<type>:<name>@<overlay>`, iface, text incl. `fields:<type>.ini`, and AREAS: kind 5, key `areas`, `editor/areas.txt`, below); Editor_Cmd per brief §2 with TILE, LOC, SPAWN, SPAWN_SUPPRESS, CFG_FIELD, CFG_BLOCK, IF_FIELD, IF_COMPONENT, TEXT_SPLICE, and SPAWN_EDIT (kind 9: one row rewritten in place, wire `before row, after row, string before_text`, a row being `u32 is_obj, u32 suppress, string name, u32 x, u32 z, u32 level, u32 count`); v2 wire encoding; undo stack grows on demand | DOC_DELETE; DOC_CLOSE unloading; SAVE_AS (reserved, UNSUPPORTED) |
+| 3 | Documents and commands | kind-keyed documents (square, spawn, cfg (a record's one block in its listed file, `<type>:<name>`), iface, text incl. `fields:<type>.ini`, and AREAS: kind 5, key `areas`, `editor/areas.txt`, below); Editor_Cmd per brief §2 with TILE, LOC, SPAWN, SPAWN_SUPPRESS, CFG_FIELD, CFG_BLOCK, IF_FIELD, IF_COMPONENT, TEXT_SPLICE, and SPAWN_EDIT (kind 9: one row rewritten in place, wire `before row, after row, string before_text`, a row being `u32 is_obj, u32 suppress, string name, u32 x, u32 z, u32 level, u32 count`); v2 wire encoding; undo stack grows on demand | DOC_DELETE; DOC_CLOSE unloading; SAVE_AS (reserved, UNSUPPORTED) |
 | 4 | The editing World | WorldBuilderOps with STATIC (pure refactor) and EDIT (resident build maps, placement handles, tile-local flush); `[world:boot] layout=`; per-tile derive | local flush gaps (occluders, minimap icons, LINK_BELOW rebakes); ghost under EDIT still uses runtime loc changes |
 | 5 | Windows, views, cameras | viewer windows as processes (`--editor-view`), STATE_CAMERA publish/follow, SPAWN_VIEW, web viewer tab; **popped-out panels** (`--editor-panel <module>`: one panel filling a window of the session, `Editor_UiSetSolo`), the launch verb's `panel=` key, a new view adopting its Client's pinned level from a boot STATE_SYNC (`EditorView_ExpectSync`); the embedded ToriRSMapEd's on-demand loopback listener (src/torirsmaped/torirs_maped_net.{h,c}, shared with the daemon's reactor), so Open in new view and Pop out work under `server=embed`; tests: views_embed_test (the listener end to end with a TCP client joining the embed's Client, the replayed level cap, the relay both ways; the panel spawn body and launch argv), editor_view_test.js (`panel=`) | layer toggles not read by the painter; see open issues (World, views) |
 | 6 | Server state and protocol | protocol v2, HELLO capabilities, frame/state-key reservations, group state relay | — |
 | 7 | Chrome | TREE, VLIST, TOOLBAR, SLIDER (settings-bar track 2852/2855/2857, gem knob 2858, label column <= 30%), RADIO, MODAL, TOOLTIP, CODE, GRAPH, splitter docking; grid snap on drag/resize release (`ToriRSChrome_SetSnap`, 8 px at 1x, 16 at 2x, edge snap within one cell); 28 baked skin slots; DOM rendering; hollow panels (`ToriRSChrome_PanelSetHollow`: title bar, rails and grip drawn and hit, the body neither painted nor hit, `ToriRSChrome_PanelBodyRect`); the dock layout persisted per device in `editor_layout.ini` (`TORIRS_EDITOR_LAYOUT`; codec src/editor/editor_layout.c, IO tasks src/editor/task_editor_layout_io.c, debounce `app_map_editor_layout_tick`; desktop file / web IndexedDB through host.readClientFile/writeClientFile) | DOM multi-panel dock layout; a drag still in progress at quit is not saved |
 | 7b | World panel | the 3D view is the registry module "world" (editor_ui.c `ui_world_register`, first chrome panel so it draws under the rest): titled, resizable, hollow; in the View menu; the default layout docks it over exactly the region the old world rect was; `Editor_UiWorldRect` is its body; the App cuts the world widget to it through the reference letterbox (`App_MapEditorWorldLetterbox` answers UITREE_HOST_GET_WORLD_LETTERBOX: the 3D pass draws in the body, the rest of the widget box is the black band) and restates `world_emit_desc` (`App_MapEditorWorldView`), so the paint, picks, hover, brush footprint, ghosts and selection marks all follow it; hidden World = no world drawn or picked; part of the saved layout; viewer windows (panels hidden) keep the whole frame; **Pop out / Pop in** (title-bar arrow, `Editor_UiWorldPopOut`; View > World pops it back in) under embed (loopback listener) and tcp, the main window's columns taking the freed space; **Close box** and **edge resize** on World and every other View-menu panel (chrome `poppable`, `closable`, `ToriRSChrome_PanelEdgeAt`); tests: editor_panels_test `test_popout` (button press, camera and pinned level handed to the App, hide, View row "popped out", pop in, refusal kept with its reason, the column closing up, Close box + View row "hidden", left-edge and corner resize with the grid, World's top edge, a solo window); photographed 2026-11-02 under the default embed profile | the box origin of the world widget is taken from last frame's desc (the letterbox request carries only its size); the panel has no maximise / dock-to-edge gesture |
-| 8 | Asset catalog | server-side index of packs, allocs, compacks, config blocks, overlays, interfaces, cs2/rs2 headers, spawns, maps; CATALOG_QUERY/RECORD (a record's fields in the pack's merge order: all.<type>, `.generated.` overlays, authored overlays, path order within a rank); mtime refresh; the Catalog panel queries it (every kind, settled find, paged list, record view, Edit record..., Copy to new; edpanel_catalog_model.c). **Preview panel** (2026-11-02, owner: "the previewer in the catalog should be its own panel connected to the catalog panel"; module "preview", src/editor/panels/edpanel_preview.c, registered by the Catalog, right after it in the View menu and the dock order): the Catalog lost its model well and Reset view (it is that much shorter) and the Preview holds them -- a subject row, the MODELVIEW filling the body (`stretch`, so the dock and a resize give the well every spare pixel; `ToriRSChrome_ModelViewSetBox`), Reset view. Subject (`Editor_Preview_Subject`): the pick (a multiloc's chosen rung, `Editor_Catalog_PreviewId`), else while nothing is picked the primary selected loc. The App renders it at the well's size (src/app/app_map_editor.c `app_map_editor_preview_update`): one 640x512 sprite for every well (`EDITOR_PREVIEW_SPRITE_W/H`; GL3 reuses an atlas tile only at the same size, so per-size sprites would fill the 2D atlas within a few resizes) drawn centred and clipped (`ToriRSChrome_ModelViewSetSprite`), the projection scaled to the well (`EditorPreviewCamera_ProjectionScale`: the reference 120x96 framing, bigger; 384 at the reference, so the calibrated fit no longer cuts the top off trees and npcs) and the model's vertical middle on the view's; a new subject gets the default pose and a fresh fit; a loc or npc config the window never loaded is asked for once (a popped-out window's world need not hold it), and missing models are asked for once per subject, not every frame. Orbit keys as before while the well has the focus (`app_modelview_focused` is any focused MODELVIEW, which is now the Preview's; the editor hotkeys stay gated). **Opening**: when the Catalog opens or a record is picked while the Preview is closed, it opens against the Catalog's left side, top-aligned (`Editor_UiPanelOpenBeside`), unless the user closed it in this session (in-process memory, never the layout file; a relayout with no room, Tab, a pop-out or the editor closing is not a user close). **Relay**: the pick is now heard as well as published (STATE_CATALOG_PICK, `catalog_on_state`, with the shared tools' echo rule; the name asked of the catalog on the next tick), so a popped-out Preview -- or Catalog -- follows the main window's picks; the eyedropper (Shift+I, `Editor_Catalog_Adopt`) publishes too. Tests: editor_panels_test `test_preview` (registry order, furniture, View row and chord, the Catalog has no model view, auto-open beside the Catalog, the selected-loc subject, a picked row, Reset view, the well growing 200 px with the panel and nothing scrolling, a peer window solo on "preview" hearing the pick and naming it, the echo rule, Pop out / pop in, the Close box holding through a pick and a Catalog reopen, a layout file without "preview" loading as the one with it does), editor_ghost_preview_test (projection scale), editor_hotkeys_test (`view.preview`). Photographed 2026-11-02 at 1280x800: the Catalog with oaktree picked beside the Preview; a popped-out Preview showing hans after the main window picked him **Catalog performance** (2026-11-02, owner: "Selecting and searching is very slow"): no request stats the tree any more -- a request answers from the index and, past the 2 s interval, starts a freshness sweep the service pass advances 2 ms a slice; the index warm-builds in 6 ms slices from the server's first service pass; the last query's hits are held (a page flip tests nothing, typing on tests only the held hits); a record view re-reads only its own changed files. Numbers, recipe and test: open issues "Catalog performance" | a Catalog opened in the first ~15 s waits for the rest of the warm build; a sweep that finds a change merges in one ~80-100 ms step; see open issues (Catalog performance, Preview panel) |
+| 8 | Asset catalog | server-side index of the world's `pack/<world>/*.pack` tables, the record blocks of every file its `<type>.packsources` lists name, interfaces, cs2/rs2 headers, the listed spawn files, maps (src/torirsmaped/torirs_maped_catalog.h); CATALOG_QUERY/RECORD (a record's one block, whole, read from the listed file that states it); mtime refresh; the Catalog panel queries it (every kind, settled find, paged list, record view, Edit record..., Copy to new; edpanel_catalog_model.c). **Preview panel** (2026-11-02, owner: "the previewer in the catalog should be its own panel connected to the catalog panel"; module "preview", src/editor/panels/edpanel_preview.c, registered by the Catalog, right after it in the View menu and the dock order): the Catalog lost its model well and Reset view (it is that much shorter) and the Preview holds them -- a subject row, the MODELVIEW filling the body (`stretch`, so the dock and a resize give the well every spare pixel; `ToriRSChrome_ModelViewSetBox`), Reset view. Subject (`Editor_Preview_Subject`): the pick (a multiloc's chosen rung, `Editor_Catalog_PreviewId`), else while nothing is picked the primary selected loc. The App renders it at the well's size (src/app/app_map_editor.c `app_map_editor_preview_update`): one 640x512 sprite for every well (`EDITOR_PREVIEW_SPRITE_W/H`; GL3 reuses an atlas tile only at the same size, so per-size sprites would fill the 2D atlas within a few resizes) drawn centred and clipped (`ToriRSChrome_ModelViewSetSprite`), the projection scaled to the well (`EditorPreviewCamera_ProjectionScale`: the reference 120x96 framing, bigger; 384 at the reference, so the calibrated fit no longer cuts the top off trees and npcs) and the model's vertical middle on the view's; a new subject gets the default pose and a fresh fit; a loc or npc config the window never loaded is asked for once (a popped-out window's world need not hold it), and missing models are asked for once per subject, not every frame. Orbit keys as before while the well has the focus (`app_modelview_focused` is any focused MODELVIEW, which is now the Preview's; the editor hotkeys stay gated). **Opening**: when the Catalog opens or a record is picked while the Preview is closed, it opens against the Catalog's left side, top-aligned (`Editor_UiPanelOpenBeside`), unless the user closed it in this session (in-process memory, never the layout file; a relayout with no room, Tab, a pop-out or the editor closing is not a user close). **Relay**: the pick is now heard as well as published (STATE_CATALOG_PICK, `catalog_on_state`, with the shared tools' echo rule; the name asked of the catalog on the next tick), so a popped-out Preview -- or Catalog -- follows the main window's picks; the eyedropper (Shift+I, `Editor_Catalog_Adopt`) publishes too. Tests: editor_panels_test `test_preview` (registry order, furniture, View row and chord, the Catalog has no model view, auto-open beside the Catalog, the selected-loc subject, a picked row, Reset view, the well growing 200 px with the panel and nothing scrolling, a peer window solo on "preview" hearing the pick and naming it, the echo rule, Pop out / pop in, the Close box holding through a pick and a Catalog reopen, a layout file without "preview" loading as the one with it does), editor_ghost_preview_test (projection scale), editor_hotkeys_test (`view.preview`). Photographed 2026-11-02 at 1280x800: the Catalog with oaktree picked beside the Preview; a popped-out Preview showing hans after the main window picked him **Catalog performance** (2026-11-02, owner: "Selecting and searching is very slow"): no request stats the tree any more -- a request answers from the index and, past the 2 s interval, starts a freshness sweep the service pass advances 2 ms a slice; the index warm-builds in 6 ms slices from the server's first service pass; the last query's hits are held (a page flip tests nothing, typing on tests only the held hits); a record view re-reads only its own changed files. Numbers, recipe and test: open issues "Catalog performance" | a Catalog opened in the first ~15 s waits for the rest of the warm build; a sweep that finds a change merges in one ~80-100 ms step; see open issues (Catalog performance, Preview panel) |
 | 9a | Active level | menu bar Level row after View: `Auto 0 1 2 3 Above`, the pressed button is `tools.edit_level`, Above (pinned only) draws every level; keys PageUp/PageDown step and clamp 0..3 (from Auto, from the plane under the pointer), Ctrl+0..3 pin, the same chord again = Auto; World panel title "World - level N"; a pin caps the view at itself (`vis_level` follows, levels above and roofs not drawn), Auto draws every level as before; `edp_level_*` in src/editor/panels/edpanel_common.c; synced as STATE_EDIT_LEVEL (another window's pin moves the cap too, menu bar tick); with a level pinned the hover, every tool's click (select included), the brush footprint, ghosts, rectangle and inspector use the PINNED plane's tile under the pointer (`app_map_editor_pin_hover` re-picks against that level's height field when the pick met another plane; `Editor_PanelHoverTile`); the free camera's eye shifts by the height between planes on a pin; an empty upper level takes paint, heights, locs and spawns (flushed locally) | see open issues (World, views) |
 | 9 | Terrain tools | brushes with radius/falloff/step, palettes with shape thumbnails, flags, level radio, rectangle select/copy/paste/fill/clear; brush footprint under the pointer (`Editor_Terrain_BrushFootprint`, same weights as the stroke, falloff shown as wash intensity, follows a drag; >121 tiles as nested washes) | — |
-| 9b | Square picker and New square | atlas (storages, world-map areas incl. Unmapped instance regions, colour, spawns, flags), picker GRAPH with area tabs, zoom, hover, search, open/shift-open/right-click; New modal (coordinates, storage maps/ or a lane with lane creation, template empty/copy/flat) -> DOC_CREATE. **World map under the grid, zoomed like 595** (2026-11-02, reworked the same day after the owner's notes): the page's area drawn as the CS2 world map draws it, by the client's own renderer (game/rs_worldmap_render.c `RS_WorldMapRender_RegionPixels`: a region baked into a caller buffer with the icons its locs carry, same loads/waits/request table as `RegionSprite`; `SetFrameBudget`; a used-up geography request is forgotten so the next bake of that region asks again at once). game/rs_worldmap_overview.{h,c} keeps every region at one pixel per tile for the process (~16 KB each, never evicted) plus a pool of close-up bakes at the zoom's own 2..8 px a tile (`RS_WorldMapOverview_BakeScale` = ceil(px/64), 595's range; 96 slots, 64 MB, least recently used out, four 8 px regions a poll), and cuts pictures of a zoom's GLOBAL pixel space (struct RS_WorldMapOverviewTile: square column m starts at floor(m*64*zoom/64), rows from the world's north edge) through each area's compositemap records -- box-filtered below one pixel a tile, the close-up bake pixel for pixel above it. **Zoom**: continuous (`Editor_Picker.zoom`, logical px a square) from the whole page in the well (`Editor_PickerZoomMin`; 4 px for a small page, never below 0.25) to one square filling it (at least 256, `Editor_PickerZoomMax`); the wheel is x1.25 a notch about the cursor (the map point under it stays put); left-drag pans (past 3 px it is a pan, never a click); a still click selects and opens (shift adds); a double-click opens in place; with the well focused (a press focuses it) `+`/`=` and `-`/`_` zoom about its middle and the arrows pan an eighth of it (new `TORIRS_CHROME_EVENT_GRAPH_KEY`; Escape releases); Fit frames the page's squares edge to edge; axis labels thin to 1/2/5/10/20/50/100 so neighbours never touch; the grid and the map share the global pixel space so they agree to the pixel at every zoom. **Tiles** (editor/editor_worldmap.{h,c}): the well is drawn as 128x128 logical-px pictures, each rendered once per zoom, area and page into one of 80 scene sprites (`UITREE_SCENE_EDITOR_PICKER_MAP_BASE` 0x4C000000 + slot, least recently drawn reused) -- every picture the same size. THAT was the owner's "blanks out when I zoom in": the old single picture changed size on every zoom, and the GL3 renderer packs sprites into its shared 2048-square 2D atlas and reuses a sprite's place only for the same size, so after a few zooms the inserts failed and the map silently stopped drawing (src/platform/platform_sdl2_renderer_gl3.c `gl3_sprite_upload_rgba`); pictures are logical px (stretched by the chrome scale) for the same reason. A pan renders only the tiles it brings in; tiles render nearest the middle first, 3M source tiles of work a tick (at least one); until a zoom's tiles are in, the last complete zoom is drawn scaled under them (the transition), so a zoom never flashes black and never stalls a frame. Regions still loading: polled every tick, tiles drawn meanwhile redrawn when the bake serial moves (at most every 10 ticks). **Over the map**: the map element icons (the bakes' loc icons and the compositemap's own list, the latter first so labels survive a crowded view) through `app_mapfunction_scene_id` (config and sprite loaded on demand, like 595), fading in from 40 to 64 px a square, and area labels by text size (large from 6, medium 16, small 40, a grey-to-white fade); outlines: the selection (yellow, the whole cell; a plain click replaces it, shift adds), unsaved (accent), created (green), and the squares in THIS window's world (`EDITOR_PICKER_OPEN_HERE` = loaded and inside the window's own view frame, a cyan 2 px inset) -- the owner's "small selection squares that persist" were the old white open-set outline of every square the mirror had ever opened; the server's open flag no longer draws one, and the view frames are drawn under the selection so a frame never hides it. Squares the page does not show are dimmed; a shown square no area maps keeps its own colour; black elsewhere; a faint grid from 8 px a square. **Full map** page (beside the surface in the Area dropdown, `EDITOR_PICKER_TAB_FULL`): every square of the atlas at its true coordinate, every world-map area composed onto that one grid (worldmap_area("*") = `EDITOR_UI_MAP_AREA_ALL`; `RS_WorldMapOverview_PollAll` / `RenderTileAll` / `IconsAll`, the main area first, where two areas place a region the first keeps it), so dungeons, caves and instance regions show their imagery where their squares are; same search, open, New square and selection. Services on `EditorUiAppServices`: `worldmap_area`, `worldmap_poll` (with the zoom), `worldmap_render_tile`, `image_publish`, `worldmap_icons` (src/app/app_map_editor.c, not filled under `__EMSCRIPTEN__`). A click on an EMPTY square opens New square prefilled with it. No services (headless harness, web): the picker as before; Unmapped page: no map. Timing (osrs241, this Mac, private OPT build): cold full surface 0.73-0.80 s first ask to last bake (about 0.4 s of it one frame reading the 1632 regions' tiles); Lumbridge at 595's 100% (256 px a square) 80 ms; the Full map's whole grid ~1 s cold. `TORIRS_WORLDMAP_STATS=1` prints each poll's regions to come and elapsed ms (stderr). `TORIRS_EDITOR_PICKER=<area>[,fit][,zoom=<px>][,at=<x>:<z>][,click=<x>:<z>]...[,new]` (applied 20 ticks in, after the layout; the short `<area>,<zoom>,<x>,<z>` still works) sets a page, zoom, centre and clicks for photographs. Tests: editor_worldmap_test (31: whole region and chunk records, box filter, 48 px a square drawn exactly over its square, 512 px sharp blocks, close-up bake pixel for pixel, the map's edges equal the picker's at real zooms, composition incl. a shown square's own colour), editor_panels_test `test_worldmap` (fake App: area asked once then after the retry, the poll is the visible squares, every picture 128x128 in a slot below 80, quiet ticks reuse pictures, stale tiles redrawn when regions land, slop vs drag-pan vs click, click A then B leaves one selection mark at B drawn over the frame, the open-here mark gone when the world moves, shift-click then double-click opens in place, `+`/`-`/Left on the focused well, the zoom transition keeps the map under the cursor then leaves no stand-in, 48 px a square has pictures with map in them, icon centred on its tile and opaque at 64, fading at 52, gone at 20 with the large label kept, empty-square click -> New square, Full map extent = every atlas square and m27_83 drawn at 27,83, Unmapped and no-services fall back) and `test_picker` (wheel x1.25 about the cursor, zoom range ends, Fit framing, label spacing). Photographed 2026-11-02 at 1x with the Squares panel enlarged: whole surface Fit, Lumbridge at 256 px a square with icons and labels, one square filling the well, the owner's 48 px view at 49,43, two successive plain clicks, the Full map whole and its underground band (z 140-159) at 40 px **Trackpad gestures** (2026-11-02): the world map takes a pinch and a two-finger scroll. A pinch zooms continuously by its exact ratio about its centre (a 2x spread is 2x, no 1.25 steps); a two-finger scroll pans in the platform's own direction (natural scrolling kept) and never zooms; ctrl+wheel (Cmd on a Mac) zooms continuously by 1.25^(fraction of a notch); a mouse wheel still steps x1.25 about the cursor, and the keys still work. The input layer carries a per-frame pinch (`pinch_scale`/`pinch_x`/`pinch_y`/`pinch_from_wheel`) and the wheel's exact deltas (`scroll_dx`/`scroll_dy`/`scroll_px_per_notch`/`scroll_trackpad`/`scroll_flipped`) as `TORIRS_CMD_INPUT_PINCH` (29) and `TORIRS_CMD_INPUT_SCROLL` (30). Sources: macOS through an AppKit monitor (`platform_macos_gesture.m`: magnify, plus hasPreciseScrollingDeltas scrolls in points, because sdl2-compat does not forward SDL3's pinch); the web through a page listener (ctrl+wheel as exp(-deltaY/100), Safari gesturechange); SDL multi-finger gestures measured from the fingers' spread; fractional SDL and Win32 wheel deltas. The chrome routes them in `ToriRSChrome_WheelFrame` (new `TORIRS_CHROME_EVENT_GRAPH_PINCH` / `GRAPH_SCROLL`); only a GRAPH well takes a pinch or a precise scroll, everything else and the game get the integer wheel they always got, an unclaimed desktop pinch is dropped. Sims: `TORIRS_SIM_PINCH="f,scale,x,y"`, `TORIRS_SIM_SCROLL="f,dx,dy[,trackpad]"`. Tests: editor_panels_test `test_picker_gestures`, sdl_gesture_test (18). **Maximise**: a double-click on any editor panel's title (400 ms / 4 px on the chrome clock) fills everything below the menu bar, drawn over every other panel; another restores the box; a title drag or edge resize past 4 px restores first; Reset layout unmaximises; the layout file records `maximised = 1` with x/y/w/h as the restore box (editor_panels_test `test_maximise`). | picker Delete only clears the square (no DOC_DELETE); a NEW square has no `pack/5_maps.pack` line, so BUILD client cache cannot import it yet; see open issues (Square picker world map) |
+| 9b | Square picker and New square | atlas (storages, world-map areas incl. Unmapped instance regions, colour, spawns, flags), picker GRAPH with area tabs, zoom, hover, search, open/shift-open/right-click; New modal (coordinates, storage `maps/<world>/`, template empty/copy/flat) -> DOC_CREATE. **World map under the grid, zoomed like 595** (2026-11-02, reworked the same day after the owner's notes): the page's area drawn as the CS2 world map draws it, by the client's own renderer (game/rs_worldmap_render.c `RS_WorldMapRender_RegionPixels`: a region baked into a caller buffer with the icons its locs carry, same loads/waits/request table as `RegionSprite`; `SetFrameBudget`; a used-up geography request is forgotten so the next bake of that region asks again at once). game/rs_worldmap_overview.{h,c} keeps every region at one pixel per tile for the process (~16 KB each, never evicted) plus a pool of close-up bakes at the zoom's own 2..8 px a tile (`RS_WorldMapOverview_BakeScale` = ceil(px/64), 595's range; 96 slots, 64 MB, least recently used out, four 8 px regions a poll), and cuts pictures of a zoom's GLOBAL pixel space (struct RS_WorldMapOverviewTile: square column m starts at floor(m*64*zoom/64), rows from the world's north edge) through each area's compositemap records -- box-filtered below one pixel a tile, the close-up bake pixel for pixel above it. **Zoom**: continuous (`Editor_Picker.zoom`, logical px a square) from the whole page in the well (`Editor_PickerZoomMin`; 4 px for a small page, never below 0.25) to one square filling it (at least 256, `Editor_PickerZoomMax`); the wheel is x1.25 a notch about the cursor (the map point under it stays put); left-drag pans (past 3 px it is a pan, never a click); a still click selects and opens (shift adds); a double-click opens in place; with the well focused (a press focuses it) `+`/`=` and `-`/`_` zoom about its middle and the arrows pan an eighth of it (new `TORIRS_CHROME_EVENT_GRAPH_KEY`; Escape releases); Fit frames the page's squares edge to edge; axis labels thin to 1/2/5/10/20/50/100 so neighbours never touch; the grid and the map share the global pixel space so they agree to the pixel at every zoom. **Tiles** (editor/editor_worldmap.{h,c}): the well is drawn as 128x128 logical-px pictures, each rendered once per zoom, area and page into one of 80 scene sprites (`UITREE_SCENE_EDITOR_PICKER_MAP_BASE` 0x4C000000 + slot, least recently drawn reused) -- every picture the same size. THAT was the owner's "blanks out when I zoom in": the old single picture changed size on every zoom, and the GL3 renderer packs sprites into its shared 2048-square 2D atlas and reuses a sprite's place only for the same size, so after a few zooms the inserts failed and the map silently stopped drawing (src/platform/platform_sdl2_renderer_gl3.c `gl3_sprite_upload_rgba`); pictures are logical px (stretched by the chrome scale) for the same reason. A pan renders only the tiles it brings in; tiles render nearest the middle first, 3M source tiles of work a tick (at least one); until a zoom's tiles are in, the last complete zoom is drawn scaled under them (the transition), so a zoom never flashes black and never stalls a frame. Regions still loading: polled every tick, tiles drawn meanwhile redrawn when the bake serial moves (at most every 10 ticks). **Over the map**: the map element icons (the bakes' loc icons and the compositemap's own list, the latter first so labels survive a crowded view) through `app_mapfunction_scene_id` (config and sprite loaded on demand, like 595), fading in from 40 to 64 px a square, and area labels by text size (large from 6, medium 16, small 40, a grey-to-white fade); outlines: the selection (yellow, the whole cell; a plain click replaces it, shift adds), unsaved (accent), created (green), and the squares in THIS window's world (`EDITOR_PICKER_OPEN_HERE` = loaded and inside the window's own view frame, a cyan 2 px inset) -- the owner's "small selection squares that persist" were the old white open-set outline of every square the mirror had ever opened; the server's open flag no longer draws one, and the view frames are drawn under the selection so a frame never hides it. Squares the page does not show are dimmed; a shown square no area maps keeps its own colour; black elsewhere; a faint grid from 8 px a square. **Full map** page (beside the surface in the Area dropdown, `EDITOR_PICKER_TAB_FULL`): every square of the atlas at its true coordinate, every world-map area composed onto that one grid (worldmap_area("*") = `EDITOR_UI_MAP_AREA_ALL`; `RS_WorldMapOverview_PollAll` / `RenderTileAll` / `IconsAll`, the main area first, where two areas place a region the first keeps it), so dungeons, caves and instance regions show their imagery where their squares are; same search, open, New square and selection. Services on `EditorUiAppServices`: `worldmap_area`, `worldmap_poll` (with the zoom), `worldmap_render_tile`, `image_publish`, `worldmap_icons` (src/app/app_map_editor.c, not filled under `__EMSCRIPTEN__`). A click on an EMPTY square opens New square prefilled with it. No services (headless harness, web): the picker as before; Unmapped page: no map. Timing (osrs241, this Mac, private OPT build): cold full surface 0.73-0.80 s first ask to last bake (about 0.4 s of it one frame reading the 1632 regions' tiles); Lumbridge at 595's 100% (256 px a square) 80 ms; the Full map's whole grid ~1 s cold. `TORIRS_WORLDMAP_STATS=1` prints each poll's regions to come and elapsed ms (stderr). `TORIRS_EDITOR_PICKER=<area>[,fit][,zoom=<px>][,at=<x>:<z>][,click=<x>:<z>]...[,new]` (applied 20 ticks in, after the layout; the short `<area>,<zoom>,<x>,<z>` still works) sets a page, zoom, centre and clicks for photographs. Tests: editor_worldmap_test (31: whole region and chunk records, box filter, 48 px a square drawn exactly over its square, 512 px sharp blocks, close-up bake pixel for pixel, the map's edges equal the picker's at real zooms, composition incl. a shown square's own colour), editor_panels_test `test_worldmap` (fake App: area asked once then after the retry, the poll is the visible squares, every picture 128x128 in a slot below 80, quiet ticks reuse pictures, stale tiles redrawn when regions land, slop vs drag-pan vs click, click A then B leaves one selection mark at B drawn over the frame, the open-here mark gone when the world moves, shift-click then double-click opens in place, `+`/`-`/Left on the focused well, the zoom transition keeps the map under the cursor then leaves no stand-in, 48 px a square has pictures with map in them, icon centred on its tile and opaque at 64, fading at 52, gone at 20 with the large label kept, empty-square click -> New square, Full map extent = every atlas square and m27_83 drawn at 27,83, Unmapped and no-services fall back) and `test_picker` (wheel x1.25 about the cursor, zoom range ends, Fit framing, label spacing). Photographed 2026-11-02 at 1x with the Squares panel enlarged: whole surface Fit, Lumbridge at 256 px a square with icons and labels, one square filling the well, the owner's 48 px view at 49,43, two successive plain clicks, the Full map whole and its underground band (z 140-159) at 40 px **Trackpad gestures** (2026-11-02): the world map takes a pinch and a two-finger scroll. A pinch zooms continuously by its exact ratio about its centre (a 2x spread is 2x, no 1.25 steps); a two-finger scroll pans in the platform's own direction (natural scrolling kept) and never zooms; ctrl+wheel (Cmd on a Mac) zooms continuously by 1.25^(fraction of a notch); a mouse wheel still steps x1.25 about the cursor, and the keys still work. The input layer carries a per-frame pinch (`pinch_scale`/`pinch_x`/`pinch_y`/`pinch_from_wheel`) and the wheel's exact deltas (`scroll_dx`/`scroll_dy`/`scroll_px_per_notch`/`scroll_trackpad`/`scroll_flipped`) as `TORIRS_CMD_INPUT_PINCH` (29) and `TORIRS_CMD_INPUT_SCROLL` (30). Sources: macOS through an AppKit monitor (`platform_macos_gesture.m`: magnify, plus hasPreciseScrollingDeltas scrolls in points, because sdl2-compat does not forward SDL3's pinch); the web through a page listener (ctrl+wheel as exp(-deltaY/100), Safari gesturechange); SDL multi-finger gestures measured from the fingers' spread; fractional SDL and Win32 wheel deltas. The chrome routes them in `ToriRSChrome_WheelFrame` (new `TORIRS_CHROME_EVENT_GRAPH_PINCH` / `GRAPH_SCROLL`); only a GRAPH well takes a pinch or a precise scroll, everything else and the game get the integer wheel they always got, an unclaimed desktop pinch is dropped. Sims: `TORIRS_SIM_PINCH="f,scale,x,y"`, `TORIRS_SIM_SCROLL="f,dx,dy[,trackpad]"`. Tests: editor_panels_test `test_picker_gestures`, sdl_gesture_test (18). **Maximise**: a double-click on any editor panel's title (400 ms / 4 px on the chrome clock) fills everything below the menu bar, drawn over every other panel; another restores the box; a title drag or edge resize past 4 px restores first; Reset layout unmaximises; the layout file records `maximised = 1` with x/y/w/h as the restore box (editor_panels_test `test_maximise`). | picker Delete only clears the square (no DOC_DELETE); a NEW square has no `pack/5_maps.pack` line, so BUILD client cache cannot import it yet; see open issues (Square picker world map) |
 | 10 | Placement tools | loc multi-select, nudge (cross-border as one undo), rotate, reshape, duplicate; spawn place/delete/suppress, spawn multi-select and Duplicate (Ctrl+D); translucent npc/obj placement ghost with footprint (`map_editor_ghost.c` spawn ghost, Place click writes the spawn row via `Editor_Locs_PlaceSpawn`); Move tool outlines every selected loc's destination; **spawn edit form** (Spawns > Edit tab: kind, name -- pack symbol, `#<id>`, or a display name the catalog resolves, refused when unknown -- abs X/Z, level, count, Suppressed; Apply = one undo step "edit spawn"/"move spawn" via `Editor_SpawnEditPlan`: SPAWN_EDIT in place, delete+add across a square or kind, suppress+add for a generated row; a multi-selection takes each changed field, X/Z/Level as an offset); **spawn move** typed or "Move: click a tile" (the next world click, `editor_panel.c`), the destination footprint and wander square previewed under the pointer; **wander preview** ("Show wander range", default on: each selected npc's wanderrange square filled and maxrange leash outlined on its level, also around the npc spawn ghost; values from the Record panel when it holds the npc, else the catalog's merged record, else 5/7; `MapEditorWander_Rects`, drawn in `app_overlay.c`); orphan `-name` rows listed and editable; ctl `spawn-edit`/`spawn-move` | arrow nudges commit per press (no preview); the move preview is footprint + wander square, not a translucent npc model; a delete+add edit's undo re-adds the row at its section's end |
 | 11 | Loc interaction builder | `.interaction` model, loc emitter (oploc/oplocu/aploc), step templates, sscompile Check | Check runs synchronously on the UI thread |
-| 12 | NPC interaction and dialogue builder | npc emitter, dialogue graph to nested if/else, multiloc/multinpc shell editor; **Record panel** (Catalog > Edit record..., Spawns > Edit npc record...): one loc/npc/obj record over every file that states it -- `configs/osrs243/all.<type>` and each server overlay the catalog lists, as block-scoped CFG documents -- every field resolved to the layer that wins it (rank 0/1/2, path order, `param=<name>,..` per name), plus every key of `fields/<type>.ini` the record states nowhere; Set field writes where the field is stated or "override in <layer>" (opening the block there with CFG_BLOCK if needed), Remove field shows the layer beneath; one undo step "edit record"; `editor_cfg.h` Editor_CfgRecord; ctl `cfg-set` | (6.6) STATE_VAR_PREVIEW is honoured by every multiloc / multinpc resolve (VarPManager_SetPreview); the dialogue graph's head model in the chat-box preview is unbound |
+| 12 | NPC interaction and dialogue builder | npc emitter, dialogue graph to nested if/else, multiloc/multinpc shell editor; **Record panel** (Catalog > Edit record..., Spawns > Edit npc record...): one loc/npc/obj record, the one block that states it (a block-scoped CFG document of the listed file), every field it states plus every key of `fields/<type>.ini` it does not; Set field writes into that block and the line under it says which file a save writes (src/editor/panels/edpanel_record.c); one undo step "edit record"; `editor_cfg.h` Editor_CfgRecord; ctl `cfg-set` | (6.6) STATE_VAR_PREVIEW is honoured by every multiloc / multinpc resolve (VarPManager_SetPreview); the dialogue graph's head model in the chat-box preview is unbound |
 | 13 | Varp and varbit editor | editor_vars bit map, overlap check, naming; editor_alloc mirrors ss_allocate.py | allocator and vars not wired to the protocol or a panel; constants; live ::getvar/::setvar |
 | 14 | CS2 and the interface editor | `.if`/`.compack` codec (982 interfaces byte exact), component tree, inspector, hooks, CS2 run/trace/watch, CODE editor with `cs2 compile`, App mount/pick/refill | IF1 type 8 not mountable; IF_FIELD values over 190 bytes read only; cs2 compile synchronous |
-| 15 | Save, save as new, export, pack | atomic text saves, FACT_SAVED; SAVE_AS of a loc/npc/obj record (fresh id in pack/<type>.alloc, .client line, every field; one undo step; catalog and shell editor "Copy to new...", `torirsmapedctl cfg-copy`); BUILD packs (`make torirsserver-packs` into the live dir); BUILD client cache (`cachepack pack --incremental`, only changed archives written, reference table bumped, plus saved squares by archive) | Save as new for squares (DOC_CREATE copy covers it), interfaces and builder subjects; export/import lane; incremental repack of interfaces, CS2 and other assets in BUILD client cache; scripts lint and cs2 compile as BUILD kinds |
-| 16 | RUN and the live lane | RUN = SAVE_ALL -> build (packs and client cache at once since 2026-11-02, `TORIRSMAPED_BUILD_RUN`; see "RUN speed") -> CTL_RELOAD -> play client -> FACT_RUN_DONE/LIVE_STATUS, with FACT_RUN_PROGRESS rows (a bar in the Live panel and at the foot of the main window), stop at first failure, pending set kept on a failed reload; control link (0xED) with gate ticket; script hot reload (shadow table, swap at the tick boundary, old table freed when no frame holds it); sequence/healthbar/struct config groups live; square reload with one REBUILD per covering player and reload=1 on REBUILD_REGION; edited-lane spawn reload; CACHE_INVALIDATE (our opcode 237) sent at 239/241 before the REBUILD; Live panel; launch and attach; scriptrun `--control-port` **Config groups go live (phase 9, 2026-11-01):** the editor snapshots `servpack/pack.manifest` before the packs build and diffs its `archive` lines after it (`ToriRSMapEd_BuildServPackDiff`), sending one reload row `(255, group)` per changed group beside the script pack and client rows (build log `servpack: N archive(s) changed in M group(s)`). The server (`ToriRSServer_ReloadConfigKind`, `ToriRSServer_ContentReload{Locs,Npcs,Objs}`) checks the whole kind against the open pack first and keeps the running table on refusal; loc replaces the info tables, scene records, defs, categories and op overlays and owes every logged-in player one REBUILD; npc re-points every live `npc->def` by type in one bounded pass while the old array is held; obj replaces the info table and requirement rows; seq, healthbar and struct as before. A RESTART_NEEDED answer finishes the RUN with restart rows instead of failing every later RUN. **Client:** CACHE_INVALIDATE on 2/6, 2/9, 2/10 evicts the decoded loc/npc/obj records (retired, never freed under a holder) and the dat2 group cache, then the provider's archive hook (registered in main.c, native) drops the platform's decompressed copy and re-primes JS5 -- 255/255, 255/<index>, the rewritten group (`Js5ClientInvalidateArchive`; js5_server re-checks its cache on every master request); the owed REBUILD is forced past the same-zone early-out so placed scenery re-decodes. Proven: e2e RUN (c) loc op3 and (d) npc op4 pressed by the never-relogged bot (16 s / 13 s); a real client logged into a real torirsserver lane re-decoded blueflower's op3 as the new text after one RUN, no relog (`TORIRS_CACHE_INVALIDATE_DEBUG=1`, `TORIRS_LOC_CFG=<id>`). **Web client (2026-11-01):** main.c registers the same hook on the emscripten build (`PlatformWeb_IO_ArchiveInvalidateHook`, platform_web_api.c); `PlatformWeb_IO_InvalidateArchive` (platform_web_io.js) releases the decoded-archive LRU entry, drops the resident container and the index's reference-table memo (owned decode retired, never freed) and moves the table's generation so a read already out keeps nothing; the host's `invalidateArchive` (torirs_hostio.js -> torirs_js5.js) parks the index's outstanding requests (socket reopened when one was on the wire), fetches 255/255, 255/<index> when the stored table no longer matches the master, re-validates every IndexedDB-stored group of the index by its container CRC against the new table (rscache decode, `ToriRS_WebApi_ReferenceTableArchiveCrc`) and overwrites only the rewritten ones; reads of the index wait meanwhile; re-primes are serialised. Proven on a real torirsserver lane in Chromium: one RUN, no relog, the console showed `io 2/6: 1 decompressed copy dropped`, `js5 fetched 255/255`, `255/2`, the 8 groups the client build rewrote, then `loc_cfg 1187 decoded: name='Flower' ops [] [] [Smell] [] []` (`?env=TORIRS_CACHE_INVALIDATE_DEBUG%3D1&env=TORIRS_LOC_CFG%3D1187`). Tests: web_io_invalidate_test 5, js5_invalidate_test 7 (`make -C src test-web-cache-invalidate`, in test-web-channel). **Play client (2026-11-02):** RUN = ... reload -> RUN_STEP_PLAY (6, numbered after DONE) -> DONE: the lane's play client (torirs_maped_live.h "The play client"; How to run it) is started when there is none, left alone when the server lists its account ("reloaded in the running client (<account> at x,z, no relog)"), started again when it exited or logged out; a lane that is down at the reload is LAUNCHED on what the RUN built and the client started (no reload owed), a lane that cannot launch says "Launch the lane first". The editor server owns the process like the lane's servers (a `ToriRSMapEdPlayLauncher` seam: native posix_spawn + waitpid; the test binds a fake), so RUN from any window, the Live panel's play line + **Play** / **Stop**, and `torirsmapedctl play | play-restart | play-stop` drive one client, headless or not; LIVE_PLAY (59) / FACT_LIVE_PLAY (179). **Control link:** CTL_PLAYERS (7) -> CTL_FACT_PLAYERS (134): logins since boot (the pool slots' login generations summed), active count, and per player account, display name, slot, login generation, tile; sent once after an accepted HELLO (which is how the editor knows to ask: an older server closes the link on an unknown frame), then polled with the status (every second while the client logs in). The lane's launched server now keeps its saves in `<live>/saves`, skips the welcome screen, and logs to `<live>/logs/`. **Client:** CACHE_INVALIDATE on index 5 (a map square) now evicts too (`CacheProvider_InvalidateArchive`: the split group, the IO layer's copies through the archive hook -- JS5 re-primes and refetches the square -- and the provider's decoded squares); before, a real client rebuilt the scene from the square it already held and a terrain edit waited for the next login (the scriptrun bot, having no cache provider, never showed it). Proven by `make -C src maped-live-e2e-play` (below) and photographed (a RUN from the editor window launched the lane and started the client; a second RUN raised a second spike in the same, never-relogged client). Tests: live_editor_test 146 (play section: launcher on a fake client binary -- manifest, fixture save, environment -- and the state machine: lane down, online, logged out, died, Play/Stop, detach, a server without CTL_PLAYERS, browser), live_panel_test 34, cache_provider_invalidate_test 25. | the play client's position does not reach STATE_LIVE_FOCUS (viewers do not lock to it); Play cannot raise an existing window (it reports "already logged in"); Restart offer; stale list (always 0) |
-| 16b | Accounts and the Place player tool (2026-11-02) | **Accounts panel** (module "accounts", View > Accounts, starts closed, pops out, every window shares the same facts; src/editor/accounts/accounts_panel.c over the model in accounts_client.c): the lane's accounts are the saves under `<live_dir>/saves/*.ini`, listed by the editor server (only it knows the live dir; windows never touch a file). Per account a dropdown + status row ("online at 3222,3218 level 0: edits are cheats; values from the server's checkpoint" / "offline: edits write the save"), Refresh, **Use for RUN / Play** (the lane's play account at runtime, remembered in `<live_dir>/accounts.ini` [lane] so a daemon restart keeps it; FACT_LIVE_PLAY relays it to every window), Duplicate, Delete (offline only), Name + Password (+ Fixture) + New account (the save from the fixture, default the lane's play fixture; the password is claimed at the first login -- the server's rule -- and remembered in accounts.ini [passwords]); tabs **Position** (x z level + Move, To selection, the Place player tool), **Stats** (25 skills with level and xp; Set level, Set XP, Max all, Reset all), **Vars** (Find = a settled catalog query over varps and varbits by name or id; the save's varps with their catalog names; a varbit's base varp and bits from the catalog; Value + Set), **Quests** (every `quest` dbrow with [x]/[ ]/[?]; Complete = `::complete`, Mark complete = `::questmark`, Mark all complete; offline these are QUEUED per account and flushed 3 s after its login; the queue is shown), **Items** (Backpack / Worn / Bank slot lists; Slot + Obj by id or name or From Catalog pick + Count; Set, Remove, Clear backpack), and a Log of the server's answers (+ the Live log's lines while an online cheat is answered). **Every edit applies at once** (no Apply/Revert): the server chooses the path from CTL_FACT_PLAYERS -- ONLINE = a cheat on the control link (`setlevel`, `xp` (grows only), `maxstats`, `setvar <name>`, `item <id> <n>` (+ `wield`), `tele <coord>`, `complete`, `questmark`, `clearinv`) followed by `::checkpoint <leg>` whose file `saves/checkpoints/<leg>.ini` is read back as the view's SNAPSHOT (flag; "values from the server's checkpoint"); OFFLINE = the save edited in place with a line-preserving codec (comments and unknown keys kept; a varbit spliced into its base varp's bits; stats as `<boosted> <xp_tenths>`). **Daemon module** src/torirsmaped/torirs_maped_accounts.{h,c} (compiled into torirs_maped.c after the live half): requests 65..73 (ACCOUNTS_LIST 65, ACCOUNT_VIEW 66, CREATE 67, DELETE 68, DUPLICATE 69, USE 70, SET 71, PLACE 72, ACCOUNTS_QUESTS 73; range 65..80), facts 191..194 (FACT_ACCOUNTS 191, FACT_ACCOUNT 192, FACT_ACCOUNT_STATUS 193, FACT_QUESTS 194; range 191..200); one SET key vocabulary for the panel and the ctl (`player.pos`, `stats.<stat>[.xp]`, `stats.all max|reset`, `varps.<id|name>`, `varbits.<id|name>`, `vars.<name>`, `inv|worn|bank.<slot> <obj> [n] | -`, `inv.clear`, `quests.<dbrow> complete|mark`, `quests.all mark`, `cheat <line>`, `refresh`); the quest index = the `::complete` arms of quests/scripts/quest_cheat.rs2 (var + `^constant`, the constants read from every `.constant` under server/scripts) joined to the `quest` rows of configs/osrs243/all.dbrow; the service pass (every pump + the daemon's idle loop) restores the play account, watches logins (queue flush), reads landed checkpoints (4 s timeout -> "wrote no checkpoint"). **Place player tool** (EDITOR_TOOL_PLACE_PLAYER, rail icon, hotkey P, `tool.place_player`): a world click sends ACCOUNT_PLACE for the lane's play account; a magenta tile marker follows the hover; the console says "online: ::tele ..." or "offline: wrote saves/...". The arrows and every other key stay the camera's / the table's. **ctl**: `accounts`, `account-view <name>`, `account-new <name> <password> [fixture]`, `account-dup <name> <new> <password>`, `account-delete <name>`, `account-use <name>`, `account-set <name> <section.key> <value...>`, `account-place <name> <x> <z> <level>`, `quests`. `TORIRS_EDITOR_ACCOUNTS=show[,tab=<n>][,account=<name>][,container=<n>][,loadout=<name>]`. **Account builder (2026-11-07)**: only the Account picker and its status line sit above the tabs, which are now **Account** (lane line, Refresh / Use / Duplicate / Delete, the position and Place player tool, New account), **Items**, **Loadouts**, Stats, Vars, **Quests**, **Log**. Items is a container picker over one GRAPH well drawn as the game draws it: Equipment = interfaces/wornitems.if's layout (slot plate sprite 170, the links 172/173, the empty slots' silhouettes 156..166), Backpack = the gameframe's 4 x 7, Bank and every `[container.<inv>]` of the save (or any inv opened by name, Inv + Open inv; the save gets the section on the first Set) = paged 8 x 7 grids sized from configs/osrs243/all.inv; every item is its own icon with its stack printed as the game prints it (new EditorUiAppServices.obj_icon / cache_sprite, native only: the web and the headless harness draw the ids); a press selects a slot and fills Slot / Obj / Count; Set / Remove / Clear container (worn.clear and bank.clear offline; `container.<inv>.<slot|clear>` offline only). **Loadouts** are the lane's, `[loadout.<name>]` in accounts.ini (worn + backpack): the list, the selected one's gear drawn, Save current gear (LOADOUT_SAVE 75), Apply to account (SET `loadout <name>`: offline the save's worn and backpack replaced; online `::clearinv`, `::item`+`::wield` per worn item, `::clearinv`, `::item` per backpack item -- a worn slot the loadout leaves empty keeps its item), Delete loadout (LOADOUT_DELETE 76); FACT_LOADOUTS 195 to every window. **Quests**: the counts, Find + Show (All / Not complete / Complete / Unknown), each row with its progress, the selected row's var and value, Reset (SET `quests.<dbrow> reset`: the var to 0; not a proc arm), Complete shown / Mark shown (SET `quests.list complete|mark <dbrow>...`, batched). FACT_ACCOUNT ends with the LOOK (gender, the 12 kits resolved as the game server resolves them -- the save's `kit<wearpos>`, else player/configs/appearance.enum, else -1 -- and the 5 colours) and the save's other containers (inv, name, size, items); ACCOUNTS_INVS 77 -> FACT_INVS 196 lists configs/osrs243/all.inv. **Place player's ghost**: while the tool is armed the PLAY account stands translucent on the hovered tile in its own body and gear (app_map_editor.c: Editor_Accounts_PlayLook, the slots composed in the server's order -- a worn item's wearpos 2/3 blank their positions, an unclaimed position wears its kit -- configs, idk table and models loaded on demand, then a scene player of its own; down when the tool, the look, the level or the world changes). Photographed 2026-11-07 (osrs242 cache, a scratch lane): the worn layout, backpack, bank, an other inv, a loadout, the quests tab, and the ghost in rune armour and a cape of legends on Lumbridge courtyard. Tests: accounts_test (172: codec byte for byte, quest arms, every SET key offline, queue, use/dup/delete, the look and its defaults, containers by name with their size, the inv list, loadouts saved / listed / applied / replaced / deleted, quest reset and batches, the ONLINE path against the mock control peer incl. the flush, a landed checkpoint, an online loadout and a container refused), maped_daemon_test.sh (11), editor_panels_accounts_test (70: the layout above the tabs, the worn layout's and the backpack's slot keys, a pressed slot, Set / Remove / Open inv / Clear, a loadout end to end, the quest counts, filter, detail, Reset and Complete shown, the play account's look; the default play account's first save made by Place player, workbench 7.1), `make -C src maped-live-e2e-accounts` (the real server + play client: 26 ok, 0 failed). | varcs: no server op or cheat writes a varc for a player and a save holds none, so the panel has no Varcs tab (said here rather than faked); online, one slot cannot be emptied and the bank and other containers cannot be edited (no cheat; the Items tab says so); a loadout applied online cannot empty a worn slot it leaves empty; online xp only grows (`::xp` adds); `::setvar` needs the catalog's name (the daemon refuses while the catalog is still indexing); the view online is the last checkpoint, refreshed after each edit, not live-subscribed; a server attached by address keeps its own saves dir (the module reads the lane's); `::checkpoint` is refused in a dialogue or a fight (the Log says so and the view falls back to the save); accounts.ini holds passwords in plain text (a dev lane); the quest states of the four proc-arm quests are [?] |
+| 15 | Save, save as new, export, pack | atomic text saves, FACT_SAVED; SAVE_AS of a loc/npc/obj record (Copy to new: one whole record with every field of the source, a pinned id in `pack/<world>/<type>.pack`, its own file and list line made by the save; one undo step; catalog and shell editor "Copy to new...", `torirsmapedctl cfg-copy`); a save into another world's file makes the world its own version (the rule at the top of this page); BUILD and Submit build the world's pair into the session's `pair/<n>/` (`make maped-world-pair`, then `torirspack submit`) | Save as new for squares (DOC_CREATE copy covers it), interfaces and builder subjects; export/import bundle; incremental repack of interfaces, CS2 and other assets in BUILD client cache; scripts lint and cs2 compile as BUILD kinds |
+| 16 | RUN (now Submit) and the live lane (now the session) | RUN = SAVE_ALL -> build (packs and client cache at once since 2026-11-02, `TORIRSMAPED_BUILD_RUN`; see "RUN speed") -> CTL_RELOAD -> play client -> FACT_RUN_DONE/LIVE_STATUS, with FACT_RUN_PROGRESS rows (a bar in the Live panel and at the foot of the main window), stop at first failure, pending set kept on a failed reload; control link (0xED) with gate ticket; script hot reload (shadow table, swap at the tick boundary, old table freed when no frame holds it); sequence/healthbar/struct config groups live; square reload with one REBUILD per covering player and reload=1 on REBUILD_REGION; edited-lane spawn reload; CACHE_INVALIDATE (our opcode 237) sent at 239/241 before the REBUILD; Live panel; launch and attach; scriptrun `--control-port` **Config groups go live (phase 9, 2026-11-01):** the editor snapshots `servpack/pack.manifest` before the packs build and diffs its `archive` lines after it (`ToriRSMapEd_BuildServPackDiff`), sending one reload row `(255, group)` per changed group beside the script pack and client rows (build log `servpack: N archive(s) changed in M group(s)`). The server (`ToriRSServer_ReloadConfigKind`, `ToriRSServer_ContentReload{Locs,Npcs,Objs}`) checks the whole kind against the open pack first and keeps the running table on refusal; loc replaces the info tables, scene records, defs, categories and op overlays and owes every logged-in player one REBUILD; npc re-points every live `npc->def` by type in one bounded pass while the old array is held; obj replaces the info table and requirement rows; seq, healthbar and struct as before. A RESTART_NEEDED answer finishes the RUN with restart rows instead of failing every later RUN. **Client:** CACHE_INVALIDATE on 2/6, 2/9, 2/10 evicts the decoded loc/npc/obj records (retired, never freed under a holder) and the dat2 group cache, then the provider's archive hook (registered in main.c, native) drops the platform's decompressed copy and re-primes JS5 -- 255/255, 255/<index>, the rewritten group (`Js5ClientInvalidateArchive`; js5_server re-checks its cache on every master request); the owed REBUILD is forced past the same-zone early-out so placed scenery re-decodes. Proven: e2e RUN (c) loc op3 and (d) npc op4 pressed by the never-relogged bot (16 s / 13 s); a real client logged into a real torirsserver lane re-decoded blueflower's op3 as the new text after one RUN, no relog (`TORIRS_CACHE_INVALIDATE_DEBUG=1`, `TORIRS_LOC_CFG=<id>`). **Web client (2026-11-01):** main.c registers the same hook on the emscripten build (`PlatformWeb_IO_ArchiveInvalidateHook`, platform_web_api.c); `PlatformWeb_IO_InvalidateArchive` (platform_web_io.js) releases the decoded-archive LRU entry, drops the resident container and the index's reference-table memo (owned decode retired, never freed) and moves the table's generation so a read already out keeps nothing; the host's `invalidateArchive` (torirs_hostio.js -> torirs_js5.js) parks the index's outstanding requests (socket reopened when one was on the wire), fetches 255/255, 255/<index> when the stored table no longer matches the master, re-validates every IndexedDB-stored group of the index by its container CRC against the new table (rscache decode, `ToriRS_WebApi_ReferenceTableArchiveCrc`) and overwrites only the rewritten ones; reads of the index wait meanwhile; re-primes are serialised. Proven on a real torirsserver lane in Chromium: one RUN, no relog, the console showed `io 2/6: 1 decompressed copy dropped`, `js5 fetched 255/255`, `255/2`, the 8 groups the client build rewrote, then `loc_cfg 1187 decoded: name='Flower' ops [] [] [Smell] [] []` (`?env=TORIRS_CACHE_INVALIDATE_DEBUG%3D1&env=TORIRS_LOC_CFG%3D1187`). Tests: web_io_invalidate_test 5, js5_invalidate_test 7 (`make -C src test-web-cache-invalidate`, in test-web-channel). **Play client (2026-11-02):** RUN = ... reload -> RUN_STEP_PLAY (6, numbered after DONE) -> DONE: the lane's play client (torirs_maped_live.h "The play client"; How to run it) is started when there is none, left alone when the server lists its account ("reloaded in the running client (<account> at x,z, no relog)"), started again when it exited or logged out; a lane that is down at the reload is LAUNCHED on what the RUN built and the client started (no reload owed), a lane that cannot launch says "Launch the lane first". The editor server owns the process like the lane's servers (a `ToriRSMapEdPlayLauncher` seam: native posix_spawn + waitpid; the test binds a fake), so RUN from any window, the Live panel's play line + **Play** / **Stop**, and `torirsmapedctl play | play-restart | play-stop` drive one client, headless or not; LIVE_PLAY (59) / FACT_LIVE_PLAY (179). **Control link:** CTL_PLAYERS (7) -> CTL_FACT_PLAYERS (134): logins since boot (the pool slots' login generations summed), active count, and per player account, display name, slot, login generation, tile; sent once after an accepted HELLO (which is how the editor knows to ask: an older server closes the link on an unknown frame), then polled with the status (every second while the client logs in). The lane's launched server now keeps its saves in `<live>/saves`, skips the welcome screen, and logs to `<live>/logs/`. **Client:** CACHE_INVALIDATE on index 5 (a map square) now evicts too (`CacheProvider_InvalidateArchive`: the split group, the IO layer's copies through the archive hook -- JS5 re-primes and refetches the square -- and the provider's decoded squares); before, a real client rebuilt the scene from the square it already held and a terrain edit waited for the next login (the scriptrun bot, having no cache provider, never showed it). Proven by `make -C src maped-live-e2e-play` (below) and photographed (a RUN from the editor window launched the lane and started the client; a second RUN raised a second spike in the same, never-relogged client). Tests: live_editor_test 146 (play section: launcher on a fake client binary -- manifest, fixture save, environment -- and the state machine: lane down, online, logged out, died, Play/Stop, detach, a server without CTL_PLAYERS, browser), live_panel_test 34, cache_provider_invalidate_test 25. | the play client's position does not reach STATE_LIVE_FOCUS (viewers do not lock to it); Play cannot raise an existing window (it reports "already logged in"); Restart offer; stale list (always 0) |
+| 16b | Accounts and the Place player tool (2026-11-02) | **Accounts panel** (module "accounts", View > Accounts, starts closed, pops out, every window shares the same facts; src/editor/accounts/accounts_panel.c over the model in accounts_client.c): the lane's accounts are the saves under `<live_dir>/saves/*.ini`, listed by the editor server (only it knows the live dir; windows never touch a file). Per account a dropdown + status row ("online at 3222,3218 level 0: edits are cheats; values from the server's checkpoint" / "offline: edits write the save"), Refresh, **Use for RUN / Play** (the lane's play account at runtime, remembered in `<live_dir>/accounts.ini` [lane] so a daemon restart keeps it; FACT_LIVE_PLAY relays it to every window), Duplicate, Delete (offline only), Name + Password (+ Fixture) + New account (the save from the fixture, default the lane's play fixture; the password is claimed at the first login -- the server's rule -- and remembered in accounts.ini [passwords]); tabs **Position** (x z level + Move, To selection, the Place player tool), **Stats** (25 skills with level and xp; Set level, Set XP, Max all, Reset all), **Vars** (Find = a settled catalog query over varps and varbits by name or id; the save's varps with their catalog names; a varbit's base varp and bits from the catalog; Value + Set), **Quests** (every `quest` dbrow with [x]/[ ]/[?]; Complete = `::complete`, Mark complete = `::questmark`, Mark all complete; offline these are QUEUED per account and flushed 3 s after its login; the queue is shown), **Items** (Backpack / Worn / Bank slot lists; Slot + Obj by id or name or From Catalog pick + Count; Set, Remove, Clear backpack), and a Log of the server's answers (+ the Live log's lines while an online cheat is answered). **Every edit applies at once** (no Apply/Revert): the server chooses the path from CTL_FACT_PLAYERS -- ONLINE = a cheat on the control link (`setlevel`, `xp` (grows only), `maxstats`, `setvar <name>`, `item <id> <n>` (+ `wield`), `tele <coord>`, `complete`, `questmark`, `clearinv`) followed by `::checkpoint <leg>` whose file `saves/checkpoints/<leg>.ini` is read back as the view's SNAPSHOT (flag; "values from the server's checkpoint"); OFFLINE = the save edited in place with a line-preserving codec (comments and unknown keys kept; a varbit spliced into its base varp's bits; stats as `<boosted> <xp_tenths>`). **Daemon module** src/torirsmaped/torirs_maped_accounts.{h,c} (compiled into torirs_maped.c after the live half): requests 65..73 (ACCOUNTS_LIST 65, ACCOUNT_VIEW 66, CREATE 67, DELETE 68, DUPLICATE 69, USE 70, SET 71, PLACE 72, ACCOUNTS_QUESTS 73; range 65..80), facts 191..194 (FACT_ACCOUNTS 191, FACT_ACCOUNT 192, FACT_ACCOUNT_STATUS 193, FACT_QUESTS 194; range 191..200); one SET key vocabulary for the panel and the ctl (`player.pos`, `stats.<stat>[.xp]`, `stats.all max|reset`, `varps.<id|name>`, `varbits.<id|name>`, `vars.<name>`, `inv|worn|bank.<slot> <obj> [n] | -`, `inv.clear`, `quests.<dbrow> complete|mark`, `quests.all mark`, `cheat <line>`, `refresh`); the quest index = the `::complete` arms of quest_cheat.rs2 (`scripts/quests/osrs243/`; var + `^constant`, the constants read from every `.constant` under scripts) joined to the `quest` rows of the dbrow files the world's lists name; the service pass (every pump + the daemon's idle loop) restores the play account, watches logins (queue flush), reads landed checkpoints (4 s timeout -> "wrote no checkpoint"). **Place player tool** (EDITOR_TOOL_PLACE_PLAYER, rail icon, hotkey P, `tool.place_player`): a world click sends ACCOUNT_PLACE for the lane's play account; a magenta tile marker follows the hover; the console says "online: ::tele ..." or "offline: wrote saves/...". The arrows and every other key stay the camera's / the table's. **ctl**: `accounts`, `account-view <name>`, `account-new <name> <password> [fixture]`, `account-dup <name> <new> <password>`, `account-delete <name>`, `account-use <name>`, `account-set <name> <section.key> <value...>`, `account-place <name> <x> <z> <level>`, `quests`. `TORIRS_EDITOR_ACCOUNTS=show[,tab=<n>][,account=<name>][,container=<n>][,loadout=<name>]`. **Account builder (2026-11-07)**: only the Account picker and its status line sit above the tabs, which are now **Account** (lane line, Refresh / Use / Duplicate / Delete, the position and Place player tool, New account), **Items**, **Loadouts**, Stats, Vars, **Quests**, **Log**. Items is a container picker over one GRAPH well drawn as the game draws it: Equipment = interfaces/wornitems.if's layout (slot plate sprite 170, the links 172/173, the empty slots' silhouettes 156..166), Backpack = the gameframe's 4 x 7, Bank and every `[container.<inv>]` of the save (or any inv opened by name, Inv + Open inv; the save gets the section on the first Set) = paged 8 x 7 grids sized from the inv records the world's lists name; every item is its own icon with its stack printed as the game prints it (new EditorUiAppServices.obj_icon / cache_sprite, native only: the web and the headless harness draw the ids); a press selects a slot and fills Slot / Obj / Count; Set / Remove / Clear container (worn.clear and bank.clear offline; `container.<inv>.<slot|clear>` offline only). **Loadouts** are the lane's, `[loadout.<name>]` in accounts.ini (worn + backpack): the list, the selected one's gear drawn, Save current gear (LOADOUT_SAVE 75), Apply to account (SET `loadout <name>`: offline the save's worn and backpack replaced; online `::clearinv`, `::item`+`::wield` per worn item, `::clearinv`, `::item` per backpack item -- a worn slot the loadout leaves empty keeps its item), Delete loadout (LOADOUT_DELETE 76); FACT_LOADOUTS 195 to every window. **Quests**: the counts, Find + Show (All / Not complete / Complete / Unknown), each row with its progress, the selected row's var and value, Reset (SET `quests.<dbrow> reset`: the var to 0; not a proc arm), Complete shown / Mark shown (SET `quests.list complete|mark <dbrow>...`, batched). FACT_ACCOUNT ends with the LOOK (gender, the 12 kits resolved as the game server resolves them -- the save's `kit<wearpos>`, else the enum `[default_appearance]` (`scripts/player/osrs243/appearance.enum`), else -1 -- and the 5 colours) and the save's other containers (inv, name, size, items); ACCOUNTS_INVS 77 -> FACT_INVS 196 lists those inv records. **Place player's ghost**: while the tool is armed the PLAY account stands translucent on the hovered tile in its own body and gear (app_map_editor.c: Editor_Accounts_PlayLook, the slots composed in the server's order -- a worn item's wearpos 2/3 blank their positions, an unclaimed position wears its kit -- configs, idk table and models loaded on demand, then a scene player of its own; down when the tool, the look, the level or the world changes). Photographed 2026-11-07 (osrs242 cache, a scratch lane): the worn layout, backpack, bank, an other inv, a loadout, the quests tab, and the ghost in rune armour and a cape of legends on Lumbridge courtyard. Tests: accounts_test (172: codec byte for byte, quest arms, every SET key offline, queue, use/dup/delete, the look and its defaults, containers by name with their size, the inv list, loadouts saved / listed / applied / replaced / deleted, quest reset and batches, the ONLINE path against the mock control peer incl. the flush, a landed checkpoint, an online loadout and a container refused), maped_daemon_test.sh (11), editor_panels_accounts_test (70: the layout above the tabs, the worn layout's and the backpack's slot keys, a pressed slot, Set / Remove / Open inv / Clear, a loadout end to end, the quest counts, filter, detail, Reset and Complete shown, the play account's look; the default play account's first save made by Place player, workbench 7.1), `make -C src maped-live-e2e-accounts` (the real server + play client: 26 ok, 0 failed). | varcs: no server op or cheat writes a varc for a player and a save holds none, so the panel has no Varcs tab (said here rather than faked); online, one slot cannot be emptied and the bank and other containers cannot be edited (no cheat; the Items tab says so); a loadout applied online cannot empty a worn slot it leaves empty; online xp only grows (`::xp` adds); `::setvar` needs the catalog's name (the daemon refuses while the catalog is still indexing); the view online is the last checkpoint, refreshed after each edit, not live-subscribed; a server attached by address keeps its own saves dir (the module reads the lane's); `::checkpoint` is refused in a dialogue or a fight (the Log says so and the view falls back to the save); accounts.ini holds passwords in plain text (a dev lane); the quest states of the four proc-arm quests are [?] |
 | 17 | The web | wasm editor client, viewer tab boot, capabilities gate the menus | browser BuildRunner/LiveLink (answer UNSUPPORTED); content tree host binding |
 | 3c | Areas and Collections | **AREAS document** (kind 5, key `areas`, `<content_dir>/editor/areas.txt`: in the content tree so the team shares and reviews it, outside every pack input so naming an area never changes a build; header comment in src/editor/editor_areas.h): one record per line, `area <name> \| level <0..3\|all> \| rects <x0> <z0> <x1> <z1>[, ...] [\| colour <0..7>] [\| note <text>]` and `collection <name> \| squares <key> ... [\| note <text>]`, names unique per kind; line-preserving codec (src/editor/editor_areas.c: comments, blank lines, CRLF, no final newline byte-identical; the first record brings a 3-line header comment, the last removed takes it back, an emptied document's save removes the file); opened by every session at `Editor_OpenHost`, so every window mirrors it; held as text, applied by parse -> edit -> emit; **commands** AREA_SET 10, AREA_REMOVE 11, COLLECTION_SET 12, COLLECTION_REMOVE 13 (`u.area`: `int line`, the record line before and after, each <= 511 bytes; wire `i32 line, string before, string after`; a SET with a before replaces by name, a rename when the names differ; a REMOVE's undo re-inserts at its old line; refused when the bytes do not match or a name is taken), History rows from the codec ("Mark area Lumbridge castle", "Rename area A to B", "Set level of area A to 1", "Add rect to area A", "New collection C", "Add 1 square to collection C", "Delete area A"); **Areas panel** (module "areas", View menu, dock order after "squares", admitted when the column has room): Areas tab (list name/level/rects, rect status, Name, New from rect -- the Rect tool's rectangle on its level, "no rectangle" said in the panel --, Add rect (to the selected), Rename, Level + Set level, Delete, Go to -- the free camera to the area's centre, opening its square first when it is not loaded --, Show outlines (on), Hide others) and Collections tab (list name/squares, current square = the picker's focus else the latched tile's square, From open (squares), From picker (the shift-click set), Add / Remove current, Rename, Delete, Open all -- each as a document, into the world one load at a time, a confirm past 16); the Rect panel's "Mark area from rect"; the Squares picker's **Collection** dropdown (`all` + every collection: only its squares, on any Area page, Fit frames them; follows edits; off when the collection goes); **world overlay** (app_overlay.c `app_overlay_build_editor_areas` from `Editor_Areas_Overlay`: each rect washed in its colour on its level, outlined along the ground, the name in the overlay's TEXT at the NW corner of the first rect, the selected area brighter; through `world_emit_desc`, so it follows the World panel); ctl `areas`, `area-set`, `area-remove`, `collection-set`, `collection-remove`; tests editor_areas_test, editor_panels_test `test_areas`, maped_embed_test, maped_daemon_test.sh (9) | see open issues (Areas and collections) |
 | 3d | Catalog palette | **PALETTES document** (kind 6, key `palettes`, `<content_dir>/editor/palettes.txt`, beside areas.txt and outside every pack input; header comment in src/editor/editor_palette.h): `palette <name> [\| note <text>]` headers and `palette <name> \| slot <1..10> \| <loc\|npc\|obj>:<record> [\| shape <0..22> rot <0..3>] [\| note <text>]` entries; keys unique (header per palette, entry per slot); line-preserving codec (src/editor/editor_palette.c), opened by every window at `Editor_OpenHost`; **commands** PALETTE_SET 14 / PALETTE_REMOVE 15 (`u.area`, wire `i32 line, string before, string after`, refused on a byte mismatch or a taken key; rename / delete / swap are one stroke via `Editor_PalettePlan*`), History rows from the codec ("Add oaktree to palette Lumbridge slot 3", "Rename palette A to B", "Swap slots 1 and 2 of palette P"); **Catalog palette panel** (module "catalog_palette", View menu, starts closed, docks after Preview; src/editor/panels/edpanel_catalog_palette.c): palette dropdown, Name + New palette / Rename / Delete, a 2x5 strip of numbered slots each a thumbnail rendered by the App (src/app/app_catalog_palette.c, the Preview's camera, one per frame, cached per record in scene sprites 0x4C001000+n; the record name on the web or while it renders), the pick's slot outlined, hover tooltip; click = the catalog pick (published: a popped-out palette picks for the main window) + Place armed with a loc slot's shape and rotation (an npc/obj pick under Place is the spawn ghost); right-click Remove / Set pose from Place tool / Move to slot 1..10 (held = swap); Add current pick into first free or a chosen slot (a loc with the Place pose); the Catalog's "Add to palette" button and the Preview's menu row; hotkeys Shift+1..9 / Shift+0 slots, Ctrl+Shift+A add, Alt+] / Alt+[ step (docs/MAPED_HOTKEYS.md); `TORIRS_EDITOR_CATALOG_PALETTE=<palette>[,slot=<n>]`; ctl `palettes`, `palette-set <palette> <slot|0> <kind>:<record> [shape <s> rot <r>]` / `palette-set <palette> rename <name>`, `palette-remove <palette> [<slot>]`; tests editor_palette_test, editor_panels_palette_test, maped_daemon_test.sh (10) | thumbnails duplicate the Preview's model building (one helper wanted); no thumbnails on the web; the shown palette is per window; a loc slot holds one pose, not multiloc rungs; slots cannot resolve without the catalog capability |
 | 3b | History panel | `Editor_History` (editor_cmd.c) rebuilt from the FACT_CMD stream + own undo/redo; rows newest first with names ("Raise 21 tiles m50_50 L0", "New square m1_1 (copy of m50_50)"), undone prefix, current marker, filter by key, click-to-jump; rebuilds only on serial change | a late-joining window lists only steps since it connected; another window's long drag may show as several rows until an undo re-cuts them |
 | 5b | Default layout | `Editor_UiLayout` (editor_ui.c) at boot/resize/scale/Reset: menu bar full width, tool rail wraps to 2+ columns, one right column 22% (200..400 px at 1x; order terrain, palette, locs, spawns, rect, inspector, squares, areas, catalog, preview, history), panels admitted while >= 160 px, spare height shared (the remainder to the column's first stretching panel: the picker's well before the Preview's), console strip under the world when <= 1/4 height, the World panel docked over what is left; a saved layout (`editor_layout.ini`) applied before the first pass; panels that do not fit are hidden (View menu); dragged panels keep their place until View > Reset layout; View > Snap to grid | tested 1280x800..2560x1440 at scale 1 and 2 headless + photographed at 1280/1530/1920 |
 | 7c | Hotkeys | docs/MAPED_HOTKEYS.md is the user's reference. **One table** (src/editor/editor_hotkeys.{h,c}): 100 actions (File, Edit, Tools, Brush, Level, Camera, View -- one per View-menu panel module, the unbound ones included), each with an ini id, group, name, doc row, context mask (G, W, L, R, S, N = no loc; L excludes S and N) and kind (edge, repeat after 300 ms at 20 Hz, held); two chords per action at most; chord parse/format (`ctrl+shift+z` <-> "Ctrl+Shift+Z", "Cmd" on Apple); `editor_hotkeys.ini` codec (non-default bindings only, `<action> =` unbound, a bad line skipped and reported); conflicts per context; `Editor_HotkeysResolve` over a plain snapshot (edges, held keys, live contexts) -> fired actions, active held actions, CLAIMED keys; the later binding wins a clash. **One dispatcher** (src/app/app_editor_hotkeys.c, called first in the frame, before the developer overlay): snapshot from LibToriRS_Input, gates (editor open, no text field / model view / menu drop / minimenu), Hotkeys-panel capture, resolve, dispatch through `Editor_HotkeyRun` (src/editor/panels/edpanel_hotkeys.c: the one entry point the File / Edit / View rows also call) or the App-bound actions (camera flight and turn read in app_camera.c, eyedropper I / Shift+I, Ctrl+A select the hovered square's locs on the edit level, Return apply to selection, Ctrl+V paste at the hovered tile, Home / Ctrl+Home framing through the Areas panel's camera move, Escape ending a drag, PageUp/Down from the plane under the pointer); a fired chord sets `input_frame_consumed`, marks `hotkey_consumed` (re-marked after app_ui_hotkeys clears it) and logs `editor: <action> (<chord>)`; claimed chords are skipped by `app_debug_key_down/held` and the world debug keys. Previous tool (`EditorUi.previous_tool`), Tab hide/show every panel but World (`Editor_UiToggleAllPanels`, remembers what was open), brush radius/step/strength steppers that move the Terrain sliders (`edp_brush_step`), Ctrl+4 Auto, Ctrl+5 Above, Shift flies 4x. **Hints** from the table, re-labelled on every rebind (`hotkeys.serial`): menu rows `Name\tChord` drawn right-aligned by the chrome (menu-mode dropdown rows and TREE rows split at a tab), tool rail / Level / Locs / Spawns / Terrain slider tips end with the chord; the old `[D]/[R]/[S]/[Del]` literals are gone. **Hotkeys panel** (module "hotkeys", View, F1): search, capture (Esc cancels, Backspace unbinds, a lone modifier only for Fly faster), clashes red on both rows, Reset to defaults. **Persistence** `editor_hotkeys.ini` / `TORIRS_EDITOR_HOTKEYS` through task_editor_hotkeys_io.c (the layout's IO pattern). Tests: editor_hotkeys_test (854 checks, incl. every action's id and row in the doc, and `view.preview` on Ctrl+Shift+P), editor_panels_test `test_hotkeys`. Photographed 2026-10-31 (F1 panel, `3` arming Raise, F12 hiding World, Ctrl+Z undoing a `torirsmapedctl tile-height` edit with the console line) | see open issues (Hotkeys) |
-| 7d | Triggers panel | **Triggers panel** (module "triggers", View > Triggers, Ctrl+E; src/editor/panels/edpanel_triggers.c): helps with script triggers, the scripts are edited in the user's own editor. Show: *Record / selection* (the Record panel's record, else the selected loc, else the Spawns panel's npc / obj, else the catalog's pick; a name looked up once per id), *Name* (Subject field), *File* (every header of one file under server/scripts: its open document, else the disk, else the catalog). Rows are the catalog's TRIGGER contributions (`trigger`, `subject`, `file`, `line`; `subject=<name>` then an exact match, since the filter also matches `<name>_*`), the subject's edited script read from this window's document when it is open ("(unsaved)"). **Open in editor** on a row, on a Problems row and on a catalog TRIGGER row (Catalog's "Open in editor"): `Editor_HostLocalOpenInEditor` (editor_host_local.c) runs `TORIRS_EDITOR_OPEN_CMD` (editor_open_cmd.h: `{path}` shell-quoted, `{line}`) or the default (`code --goto`, else open / xdg-open) through `/bin/sh -c '... &'`, the command in the console; a document of that file with unsaved edits is saved first; web / Windows answer UNSUPPORTED and the panel shows the path to copy. **Add trigger...**: a kind from the type's list (editor_script.c: oploc1..5/u, aploc1..5/u; opnpc/apnpc; opobj/apobj + opheld1..5/u -- the builders' names), Op text; when the kind answers a menu entry the record lacks (`op<N>`, `ifop<N>` for opheld; "", `default`, `null` count as none) the field is written through the Record panel's `Editor_CfgRecordFieldCommands` (the layer it would choose) and the template (`mes("Nothing interesting happens.");`, `~displaymessage(^dm_default);` for a use-on kind) is appended to `server/scripts/edited/<s>/scripts/<s>.rs2` (opened empty when absent; a header comment starts a new file) as a TEXT_SPLICE from the panel -- one stroke, one History row "Add [oploc3,crate] (op3=Search)"; refused: a kind of another type, a trigger the tree already declares (sscompile refuses duplicates), a builder-generated script, a missing menu text, an edited script that changed on disk. **Refresh** asks the catalog again (it re-stats changed files at most every 2 s) and reads every shown file from disk; a document open here whose bytes differ from the disk (and that has no unsaved edits) is "edited outside" -> **Reload from disk** splices it to the disk's text (`Builder_TextSplices`, one undo step "Reload <file> from disk"). **Check** (Ctrl+Shift+B, File > Check scripts) = sscompile over a stage of the scripts ON DISK (`Builder_SscStage`/`Run`, its own work dir `src/build_opt/tmp/triggers_check`, native only, synchronous; unsaved script documents are not in it and the console says so) -> Problems (`file:line: message`) with Open problem in editor. **Run** (Ctrl+Return, File > Run) = the Live panel's RUN (`Editor_Live_Run`; disabled while `Editor_Live_Busy`). Record panel: "Triggers..." opens the panel following that record. Tests: editor_script_test (pure: parsing, kinds and fields, every template, the add plan, the open command's quoting and defaults, diag lines; plus every template of every kind compiled by sscompile against a stage), editor_panels_test `test_triggers` (subject and file rows, Open in editor through a recording command, Add trigger with op3=Search as one undo step, duplicate / wrong-type refusals, edited outside -> Reload from disk, Problems rows, the hotkeys), editor_hotkeys_test (the three chords and the doc) | see open issues (Triggers panel) |
+| 7d | Triggers panel | **Triggers panel** (module "triggers", View > Triggers, Ctrl+E; src/editor/panels/edpanel_triggers.c): helps with script triggers, the scripts are edited in the user's own editor. Show: *Record / selection* (the Record panel's record, else the selected loc, else the Spawns panel's npc / obj, else the catalog's pick; a name looked up once per id), *Name* (Subject field), *File* (every header of one file under scripts: its open document, else the disk, else the catalog). Rows are the catalog's TRIGGER contributions (`trigger`, `subject`, `file`, `line`; `subject=<name>` then an exact match, since the filter also matches `<name>_*`), the subject's edited script read from this window's document when it is open ("(unsaved)"). **Open in editor** on a row, on a Problems row and on a catalog TRIGGER row (Catalog's "Open in editor"): `Editor_HostLocalOpenInEditor` (editor_host_local.c) runs `TORIRS_EDITOR_OPEN_CMD` (editor_open_cmd.h: `{path}` shell-quoted, `{line}`) or the default (`code --goto`, else open / xdg-open) through `/bin/sh -c '... &'`, the command in the console; a document of that file with unsaved edits is saved first; web / Windows answer UNSUPPORTED and the panel shows the path to copy. **Add trigger...**: a kind from the type's list (editor_script.c: oploc1..5/u, aploc1..5/u; opnpc/apnpc; opobj/apobj + opheld1..5/u -- the builders' names), Op text; when the kind answers a menu entry the record lacks (`op<N>`, `ifop<N>` for opheld; "", `default`, `null` count as none) the field is written through the Record panel's `Editor_CfgRecordFieldCommands` (into the record's one block) and the template (`mes("Nothing interesting happens.");`, `~displaymessage(^dm_default);` for a use-on kind) is appended to `scripts/edited/<s>/<world>/<s>.rs2` (opened empty when absent, and added to the world's `script.packsources` by its first save; a header comment starts a new file) as a TEXT_SPLICE from the panel -- one stroke, one History row "Add [oploc3,crate] (op3=Search)"; refused: a kind of another type, a trigger the tree already declares (sscompile refuses duplicates), a builder-generated script, a missing menu text, an edited script that changed on disk. **Refresh** asks the catalog again (it re-stats changed files at most every 2 s) and reads every shown file from disk; a document open here whose bytes differ from the disk (and that has no unsaved edits) is "edited outside" -> **Reload from disk** splices it to the disk's text (`Builder_TextSplices`, one undo step "Reload <file> from disk"). **Check** (Ctrl+Shift+B, File > Check scripts) = sscompile over a stage of the scripts ON DISK (`Builder_SscStage`/`Run`, its own work dir `src/build_opt/tmp/triggers_check`, native only, synchronous; unsaved script documents are not in it and the console says so) -> Problems (`file:line: message`) with Open problem in editor. **Run** (Ctrl+Return, File > Run) = the Live panel's RUN (`Editor_Live_Run`; disabled while `Editor_Live_Busy`). Record panel: "Triggers..." opens the panel following that record. Tests: editor_script_test (pure: parsing, kinds and fields, every template, the add plan, the open command's quoting and defaults, diag lines; plus every template of every kind compiled by sscompile against a stage), editor_panels_test `test_triggers` (subject and file rows, Open in editor through a recording command, Add trigger with op3=Search as one undo step, duplicate / wrong-type refusals, edited outside -> Reload from disk, Problems rows, the hotkeys), editor_hotkeys_test (the three chords and the doc) | see open issues (Triggers panel) |
 | 18–19 | Build order, risks | phases 0–5 done in order | see open issues |
 
-## The live lane end to end (phase 4)
+## The live session end to end (phase 4)
 
-`make -C src maped-live-e2e` runs `src/maped/test/live_e2e/run.sh`. It writes
-only under `src/build_opt/tmp/live/` and reads OSRS-Content:
+The parts and what each checks are listed in the header of
+`src/maped/test/live_e2e/run.sh`, which is kept current; this section is the
+outline. `make -C src maped-live-e2e` runs it on the
+WORLD torirs (`maped-live-e2e-extras`: torirs_extras, parts `run script
+spawn`; `maped-live-e2e-revision`: run_revision.sh, below). It writes only
+under `src/<obj>/tmp/live_<world>/` (removed when it passes unless
+`LIVE_E2E_KEEP=1`) and reads OSRS-Content; ports `LIVE_E2E_MAPED_PORT`,
+`_GAME_PORT`, `_JS5_PORT`. Rewritten 2026-12-13 (package g): until then it
+drove the pre-worlds layout (`rs2:areas/...` keys, `maps/m50_50.jm2`, the
+tree's two packs copied into the lane) on a daemon with no
+`--pack-revconfig`, i.e. no world at all.
 
 1. `mirror.py` makes `content/`, a writable mirror of
-   `OSRS-Content/osrs-content` (real directories of per-file symlinks for the
-   trees a save or a build writes into; `pack/` copied because ss_allocate
-   rewrites ledgers in place; `server/scripts/build*`, `server/pack` and every
-   `*.lock` left out; large asset trees linked as directories). A save renames
-   over the symlink, so the edited file becomes a real file in the mirror.
-2. `lane/` gets copies of the tree's three packs (`server/pack` ->
-   `servpack/`, `server/scripts/build` -> `scripts/`,
-   `server/scripts/build_summoning_curses` -> `scripts_lanes/`) and of
-   `cache.osrs241` (-> `cache/`).
-3. torirsmaped serves the mirror with `--live-dir lane/`. The lane's game
-   server is `server.sh`: `torirsserver --scriptrun bot.lua --tick-ms 200
-   --control-port <game port>` on the lane's packs and cache, so the bot is the
-   live player. js5_server is the real one on `lane/cache`.
-4. `torirsmapedctl live-attach launch` starts both and attaches; the bot logs
-   in and reads Hans's first line.
-5. (a) `text-replace rs2:areas/lumbridge/scripts/hans.rs2` through the
-   authority, `run`: the RUN saves, builds the packs into the lane, builds the
-   client cache, reloads. The bot, never relogged, reads the new line on a
-   later Talk-to.
-6. (b) `tile-height 50 50 0 22 18 60` on the square the bot stands in, `run`:
-   the bot's wire log shows exactly one REBUILD after the reload, and the
-   CACHE_INVALIDATE before it.
-7. `live-detach` stops the launched processes; OSRS-Content's hans.rs2,
-   m50_50.jm2 and `pack/*.alloc` are checked byte-identical to before.
+   `OSRS-Content/osrs-content` (per-file symlinks; `pack/` copied; build
+   outputs and `*.lock` left out). A save renames over the symlink, so a
+   changed file is a real file in the mirror; the run's last checks list every
+   such path and hold each to the world's own places (`maps/<world>/`,
+   `scripts/<feature>/<world>/`, `pack/<world>/`) or a generated output:
+   nothing in osrs243's places, and nothing under `scripts/` outside a world's
+   folder.
+2. torirsmaped serves the mirror with `--live-dir live/ --pack-revconfig
+   pack_revconfig_<world>.ini`, as the torirs editor does. The session's game
+   server is `server.sh`: a scriptrun bot (`bot_world.lua`, `--control-port`
+   on the game port) logged in at Lumbridge, reporting `elder= copy= loc=` as
+   what the editor puts beside it appears; for Restart world the REAL
+   torirsserver. The servers run with `TORIRSSERVER_DEV=1` (no account server
+   on 8091); RUN's make gets `MAKEFLAGS=PLATFORM_OBJ_BASE=<the test's>`.
+3. `run` with the session down: the build service publishes the world's
+   first generation, `live/devstore/gen/1/`, and the session boots it on the world's server revconfig;
+   every later run builds the next generation. `build check` (Check): an
+   unsaved `mes2` in the world's own script is a job line
+   `quests/quest_thistlewick/torirs/quest_thistlewick.rs2:<line>`
+   (Check compiles `pack/<world>/script.packsources`); undo, clean.
+4. A `[debugproc,thistlewick]` body edit, `run`: `scripts: 1 changed, swapped
+   in`; `live-cheat <bot> ::thistlewick` answers the new line, same session.
+5. `loc-add` of thistle_haybales in m50_50, `run`: the server re-reads the
+   square and owes the bot one REBUILD (the bot itself keeps the squares it
+   decoded at login, so it is not asked to see the loc); `maps/<world>/m50_50.jm2` and
+   the world's `5_maps.pack` line names it. `spawn-add` / `spawn-remove` of a
+   thistle_elder: the bot sees it come and go. `cfg-copy npc thistle_elder
+   thistle_elder_e2e` + a spawn: the copy is one whole record in the world's
+   folders, its file named by the world's `npc.packsources` and its name in
+   `pack/<world>/npc.pack`; the npc live.
+6. `cfg-set enum:enum_3504 default ...` + a spawn, `run`: "restart needed",
+   the reason, pending kept. Restart world (Detach, Launch; now the
+   controlled restart, "Submit" below): the real torirsserver answers HELLO with 0 players, the editor
+   applies what was owed and the pending set clears; a RUN then reloads that
+   server with nobody logged in.
 
-Last run (2026-10-30, integrate-4): **0 failed**. RUN (a) took 52 s (the
-first packs build of the mirror plus a 20-type incremental client pack), RUN
-(b) 25 s. The bot read "Hello. What are you doing here?" at tick 11, the
-RUN (a) reload swapped 1 script (the previous table was freed at once: no
-instance on it) and sent one CACHE_INVALIDATE for the 8 client archives the
-client build wrote, and the bot read "Hello. What are you doing here,
-editor?" at tick 270 on its 37th Talk-to with no login in between. RUN (b)
-reloaded m50_50; the bot's wire log holds REBUILD_NORMAL_V2 at tick 0 (login)
-and exactly one more at tick 397, after two CACHE_INVALIDATEs in the same
-tick. RUN (b) also swapped 7 scripts: the mirror's per-file symlinks follow
-OSRS-Content, which other sessions were editing meanwhile.
+The question this settles: a freshly started torirsserver answers the
+control link (HELLO, STATUS, RELOAD) before anyone logs in --
+torirs_server_host.c's tick pumps `ToriRSServer_ControlTick` while
+`world_built` is 0, and the 0xED connection is adopted on the game port's
+accept path (torirs_server_ws.c) -- so Restart world clears the pending set
+with no player.
 
-What run.sh does NOT cover: a real game client (the scriptrun bot decodes
-with the client's parser but has no cache provider; run_play.sh below is the
-real-client lane); io_server (no io manifest in the lane); the Live panel
-driving the RUN (torirsmapedctl drives the same frames; the panel is covered
-by test-live-panel against the python mock peer); a gated server.
+What run.sh does NOT cover: the real play client (run_play.sh); io_server;
+the Live panel's own buttons (torirsmapedctl sends the same requests); a
+gated server.
 
 **The real server and the real play client:** `make -C src
 maped-live-e2e-play` runs `src/maped/test/live_e2e/run_play.sh` (writes only
@@ -802,7 +959,7 @@ exited, status -9)", it logs in again (login 2); `live-detach` stops server,
 js5_server and client; OSRS-Content checked untouched. `LIVE_E2E_SHOTS=<dir>`
 gives the client a film strip; `LIVE_E2E_MIRROR_HOOK=<command>` may replace a
 file in the MIRROR when another session's half-written content fails the
-packs build (2026-11-02: `quests/quest_wanted/configs/wanted.varp`'s new
+packs build (2026-11-02: `quests/quest_wanted/osrs243/wanted.varp`'s new
 varp9514 lacked `clientcode`/`wholewrite`/`wholeread`). Last run
 (2026-11-02, private OPT build): **23 ok, 0 failed**; RUN (A) 41 s (first
 packs build of the mirror), login 5 s later from an empty play cache, RUN (B)
@@ -920,7 +1077,7 @@ copy-on-write view of its base, in one of two layouts:
   `ToriRSMapEdLanes_MakeWritable(lane, rel)` then makes every ancestor of
   `rel` real, top down, EXPLODING a linked one: a real directory holding one
   link per base entry (sub-directories as directory links). Real from
-  creation: the root, `server/` and `server/scripts/` (the base's pack
+  creation: the root, `server/` and `scripts/` (the base's pack
   outputs stay out, the tools' outputs land in the lane), `maps/` (exploded:
   the first thing a map editor writes) and `pack/` (copied, with its
   `ancestor/` seed). The explode is crash-safe (`<parent>/.<dir>.explode.tmp`
@@ -963,7 +1120,7 @@ copy-on-write view of its base, in one of two layouts:
   server's stale-pack warning (`scripts_scan_newer`) used `lstat` on POSIX
   and now uses `stat`. The tools' in-tree writes reachable from BUILD, RUN
   and Check land only in `pack/` (ss_allocate's ledgers) and
-  `server/scripts/build/` (its stamp), both under directories kept real.
+  `build/scripts/osrs243/` (its stamp), both under directories kept real.
 - **Legacy** (`base = <tree>`, lanes made before; `ToriRSMapEdLanes_Mirror`
   still builds one): a full MIRROR (mirror.py's rules, ported): real
   directories, one link per file, directory links for the pure-asset trees
@@ -1117,9 +1274,9 @@ Fixes (src/maped/live-editor.mk, torirsmaped/torirs_maped_build.{h,c}):
    manual Build packs / Build client cache buttons keep their own jobs and
    steps. Cold: 41 s -> 21 s. A failed half is named from make's error
    lines ("the client cache build failed: ...").
-2. **A new lane is seeded**, not repacked: `maped-lane-seed` copies the
-   tree's own `server/pack`, `server/scripts/build` and
-   `server/scripts/build_summoning_curses` (incremental state included) into
+2. **A new lane is seeded**, not repacked: `maped-live-seed` copies the
+   tree's own `server/pack`, `build/scripts/osrs243` and
+   `build/scripts/summoning_curses` (incremental state included) into
    a lane that has no `pack.manifest` yet, and the build brings them up to
    date; skipped while the tree's pack is mid-write (`.pack.lock`). Nothing
    is written under the tree. The client cache has no seed (its base is
@@ -1469,7 +1626,7 @@ repo root; headless at 1280x800 on soft3d):
       PLATFORM_OBJ_BASE=build_agent_perf PLATFORM_TARGET=build_agent_perf_opt_prof/torirs \
       build_agent_perf_opt_prof/torirs
     python3 src/maped/test/live_e2e/mirror.py OSRS-Content/osrs-content <scratch>/content
-    # manifest: manifests/manifest_osrs242_mapeditor.ini with absolute dir=,
+    # manifest: manifests/manifest_torirs_mapeditor.ini with absolute dir=,
     # content_dir=<scratch>/content, repo_root=<scratch>/repo, client_revconfig=,
     # and `window=1280x800` under [ui:boot]
     TORIRS_HIDPI=0 TORIRS_PREFS="" TORIRS_EDITOR_LAYOUT="" TORIRS_PLUGINS=0 SDL_VIDEODRIVER=dummy \
@@ -1497,7 +1654,7 @@ The numbers (this Mac, the mirror; frame = p50 / p95 ms; the loop is paced at
 | popped-out Preview attached | 8.7 / 10.0 ms | 2.5 / 2.9 ms | the pump (above) |
 | Raise brush drag, 300 frames | 3.7 / 5.1 ms (after the build); remesh flush p50 0.001 ms, max 1.8 ms | same | nothing: the edit layout's per-tile remesh is already cheap |
 | startup | world drawn 0.17-0.20 s, rss 183 MB (0.13 s with the thread); catalog ready never within 24 s (slices) | catalog ready 8.0-8.4 s on the mirror (scan 4.6 s + parse 3.7 s + merge 0.1 s of IO-bound work; the real tree's scan is faster), rss 450 MB at that moment; exit rss 192-206 MB | |
-| random hitches in use (2026-11-08; the owner: camera moves, placing the player, selecting a loc) | every 15 s a 3.4-5.9 s frame: the status bar's lane chip asked LANE_CHANGES COUNT_ONLY and the embedded server walked the lane's 100k-file mirror on the UI thread, because the count cache expired on every ACCOUNTS_LIST (a read the Accounts panel and the spawn preview send every few seconds counted as a lane write); every square open a 2-3 s frame: the `spawns:m<x>_<z>` document walked server/scripts (58k entries) synchronously | no frame over 30 ms after boot in 1500 idle frames; the chip's ask answers from the cache or starts the scan thread and the landing broadcasts FACT_LANE_COUNT; the square open answers from the spawn snapshot | note_lane_writes counts only writing account requests; every lane walk goes through lanes_scan_want (one scan thread, a queue of lane names, torirs_maped_lanes_wire.c); the Publish panel takes a broadcast count into its list row by name and re-asks after 4 periods if an answer never came; `scripted_spawns` snapshot (editor_host_local.c). Found with `TORIRS_EDITOR_FRAME_STATS_SLOW=<ms>` (one line per slow loop iteration with every phase) and `TORIRS_MAPED_PUMP_TRACE=<ms>` (every request and service step of the embedded server over that long, DOC_OPEN with its key); `TORIRSMAPED_LANES_DEBUG=1` says why a count wants a walk, `TORIRS_EDITOR_HOST_TRACE=1` times the spawn walk |
+| random hitches in use (2026-11-08; the owner: camera moves, placing the player, selecting a loc) | every 15 s a 3.4-5.9 s frame: the status bar's lane chip asked LANE_CHANGES COUNT_ONLY and the embedded server walked the lane's 100k-file mirror on the UI thread, because the count cache expired on every ACCOUNTS_LIST (a read the Accounts panel and the spawn preview send every few seconds counted as a lane write); every square open a 2-3 s frame: the `spawns:m<x>_<z>` document walked scripts (58k entries) synchronously | no frame over 30 ms after boot in 1500 idle frames; the chip's ask answers from the cache or starts the scan thread and the landing broadcasts FACT_LANE_COUNT; the square open answers from the spawn snapshot | note_lane_writes counts only writing account requests; every lane walk goes through lanes_scan_want (one scan thread, a queue of lane names, torirs_maped_lanes_wire.c); the Publish panel takes a broadcast count into its list row by name and re-asks after 4 periods if an answer never came; `scripted_spawns` snapshot (editor_host_local.c). Found with `TORIRS_EDITOR_FRAME_STATS_SLOW=<ms>` (one line per slow loop iteration with every phase) and `TORIRS_MAPED_PUMP_TRACE=<ms>` (every request and service step of the embedded server over that long, DOC_OPEN with its key); `TORIRSMAPED_LANES_DEBUG=1` says why a count wants a walk, `TORIRS_EDITOR_HOST_TRACE=1` times the spawn walk |
 | every Save (2026-11-10, Windows, the real tree in a sparse lane) | one frame of ~0.26 s even when nothing was written, ~0.41 s when one square was: after every save the server ran `ToriRSMapEdCatalog_RefreshMaps` (11,862 stats of maps/ and the lanes' maps/, 190-200 ms here, mingw's readdir has no d_type), a full merge when anything changed, and set `invalid` so the next query swept all ~42,000 sources again (1.8 s of stats on the service pass) | a save that wrote nothing: no frame over 50 ms; a one-tile height edit saved: 190-215 ms, of which the catalog is 1 stat + 9 ms parse + 160-181 ms merge | the server notes the files each save wrote or removed (`saved_doc_note`, `Editor_HostDocPath`, an interface's sibling .compack) and `catalog_saved` hands them to `ToriRSMapEdCatalog_RefreshPaths` (one stat each, re-parsed whatever the stat says, then one merge; no `invalid`, a sweep in flight runs on). RefreshMaps is left for Discard. What is left is the full `cat_merge` of ~408,000 records (130-180 ms; a save of `configs/osrs243/all.loc` adds a 90 ms parse); a per-source merge would remove it. `TORIRS_CATALOG_TRACE=1` prints one `refresh paths:` line per save |
 
 Hot functions (`sample`, 8 s, idle with the mouse over the world): 83% of
@@ -3559,7 +3716,7 @@ Small 98 stems, Body 110, Menu 108), and
 `ToriRSChromeGlyphs_RasteriseVector` warps each glyph's flattened outline in
 x so every stem's left edge is a whole device pixel and its width
 max(1, round(q / 4 x width)), linear between the stems, ending at the
-advance (docs/CHROME_SCALE.md, "Horizontal hinting"). The stem-darkening
+advance (docs/CHROME_SCALE.md, "The vector face", horizontal hinting). The stem-darkening
 gamma (1/1.45) became a light one (1/1.2) for the bowls and diagonals.
 Tests: test-chrome-widgets (1099) reads every stem of every Small, Body and
 Menu glyph at q 5, 6, 7, 9, 10, 11 back from the atlas -- its columns 255
@@ -4030,7 +4187,8 @@ What landed:
   back) written as TEXT_SPLICE commands (`Editor_StampSplices`), ONE undo
   step. `Editor_EncounterCentre` (rounded mean, the majority level),
   `Editor_EncounterNpcNames`.
-- **The stats ledger codec** (src/editor/editor_npcstats.{h,c}):
+- **The stats ledger codec** (src/editor/editor_npcstats.{h,c}; history: the
+  ledgers were deleted 2026-12-17 and Apply stats writes only the record):
   `npc_stats/<shard>/<gameval>.stats` as docs/NPC_WIKI_STATS_PLAN.md section 4
   and tools/gen_npc_stats.py (read_ledger, shard_of, write_ledger) define it,
   TEXT key `stats:<shard>/<gameval>` (`Editor_DocKeyValid` checks the shard
@@ -4071,7 +4229,7 @@ What landed:
   ONE undo step; a generated-only stat goes to the ledger alone, for
   gen_npc_stats.py to carry, and the status says so), the derived cells
   following the inputs as typed. Combat tab: melee (`~npc_meleeattack;`),
-  caster (the body of npc/scripts/dark_wizard.rs2's first `[ai_opplayer2]` /
+  caster (the body of npc/osrs243/dark_wizard.rs2's first `[ai_opplayer2]` /
   `[ai_applayer2]`, read from the tree -- refused, never invented, when the
   file is absent), ranger (`~npc_rangeattack;`), healer (the default swing
   then `npc_statheal(hitpoints, 2, 0);`); Open in step builder opens the NPC
@@ -4249,7 +4407,7 @@ What landed:
   test/quests/QUEUE.tsv (test_id -> quest_dir), tools/quest_gate/
   quest_inventory.tsv (display name, `%varp...` var, the constants' prefix),
   the catalog (a `struct Editor_QuestCatalog` the caller binds: the DBROW
-  record named quest_dir, the TRIGGER rows under server/scripts/osrs243/quests/
+  record named quest_dir, the TRIGGER rows under scripts/quests/osrs243/
   <dir>/), the quest's `.constant` file, its scripts (the catalog's files and
   its scripts/ directory): **start** is the block that sets the first stage
   after not_started, walked up its `@label` / `~proc` callers to the op
@@ -4623,7 +4781,8 @@ What landed:
   `check` / `cs2` BUILD kinds of that slice were not built.
 - **6.7, encounters.** The ENCOUNTERS text document `editor:encounters.txt`
   (editor_encounters.{h,c}), the stats ledger `stats:<shard>/<name>`
-  (`npc_stats/<shard>/<name>.stats`, editor_npcstats.{h,c}), the encounter
+  (`npc_stats/<shard>/<name>.stats`, editor_npcstats.{h,c}; deleted
+  2026-12-17), the encounter
   builder (module `encounter`, edpanel_encounter.c: Set, Stats, Combat,
   Drops, Test), the step builder's `[ai,<trigger>]` type, rings in
   app_overlay.c, and Spawns' Group....
@@ -4973,7 +5132,7 @@ What landed:
   `TORIRSMAPED_BUILD_CHECK` (3, was the never-offered SCRIPTS_LINT) runs
   `make -C src maped-script-check` (src/maped/records.mk): the new tool
   maped_script_check (editor/builder/builder_ssc_main.c) stages
-  server/scripts under `<live>/check` with builder_ssc.c, writes the
+  scripts under `<live>/check` with builder_ssc.c, writes the
   server's unsaved `rs2:` documents (the server puts them in
   `<live>/check/puts` just before the job) over the stage, runs sscompile and
   prints `<file>:<line>: [warning: ]<message>` lines and a `check: ok, 0.6 s`
@@ -6512,7 +6671,7 @@ move), as the Move tool previews it. None is drawn on the thing's own tile
 (a translucent double of itself reads as flicker). The press is pending
 until the pointer leaves its tile; let go on it, the frame falls through to
 the click it was (Ctrl+click toggles the selection). docs/MAPED_HOTKEYS.md
-"Select: Ctrl+drag".
+"Place" (Select: Ctrl+drag).
 
 Also today: the Gallery's chips are one line (kinds, S M L, list | grid) and
 its well is sized in chrome pixels from `view_h` as the squares map is (the
@@ -6574,11 +6733,9 @@ its outline a TREE under an Outline heading.
   the authored overlay holding the record, else the editor's own
   `edited/<npc>/configs/<npc>.npc` -- never a generated file
   (`Editor_CfgRecordWriteLayerFor`). A route edit is one undo step: the
-  patrol rows (`Editor_NpcRoutePlan`), `defaultmode`, and the movement
-  ledger `npc_movement/<shard>/<name>.move` set to `movement = patrols`
-  (or wanders / stationary) with `source = authored`
-  (`Editor_NpcMoveTextSet`, line-preserving; TEXT key `move:<shard>/<name>`).
-  `tools/gen_npc_movement.py` reads `patrols` as "do not decide".
+  patrol rows (`Editor_NpcRoutePlan`) and `defaultmode`. (Until 2026-12-17
+  the same step set the movement ledger `npc_movement/<shard>/<name>.move`;
+  the ledgers are deleted and the edit is the record's block alone.)
 - **Record panel**: tab titles `cache` / `generated` / `<file>.npc`; stated
   rows first, the register's unstated rows after them on the write layer's
   tab; a tab switch clears the pick and the scroll; Write to lists the cache
@@ -6721,19 +6878,13 @@ Every issue the phase reports left open, by area, with where to start.
 
 ### From the friction pass (2026-11-09)
 
-- A record made by Copy to new cannot be placed in the session that made it:
-  Place refuses it ("is new: RUN builds it, then it can be placed"), and after
-  RUN the editor's own client still reads the base cache, so it draws nothing
-  for the new id. The test quest's crate was placed by editing the `.jl2` by
-  hand. Start at the editor client's cache provider against the lane's
-  client cache (`build/lanes/<lane>/live`), beside the live reload of added
-  squares.
-- A NEW varp, varbit or varc in a lane fails RUN: `tools/ss_allocate.py:726`
-  runs `<tree>/../tools/var_prefix_names.py`, which a lane does not have, and
-  that script rewrites `OSRS-Content/osrs-content` whatever tree it was asked
-  for. Until it takes a tree, spell the block with its id yourself
-  (`[varp9517_fenwick_lantern]`): the allocator adopts a prefixed name whose
-  id is free.
+- (Resolved 2026-11-11, wpb, at the top of this page.) A record made by Copy
+  to new could not be placed in the session that made it; it is now drawn and
+  placed from its own block before any save or Submit.
+- (Cause gone; not re-tested.) A NEW varp, varbit or varc failed RUN in a lane
+  through `tools/ss_allocate.py` and `tools/var_prefix_names.py`. Neither
+  exists now: a new var is a line in `pack/<world>/<type>.pack` by the one id
+  rule (src/editor/editor_alloc.h), coined `<kind>_torirs_<name>`.
 - The Square map opens a square on ONE click of its cell (no confirm when
   nothing is unsaved), so a stray click moves the session across the world:
   src/editor/panels/edpanel_squares.c `squares_click`. A click that selects
@@ -6761,11 +6912,10 @@ Every issue the phase reports left open, by area, with where to start.
   pound sign) is a space, until `TORIDRAW_FONT_GLYPH_COUNT` grows. The DOM
   presentation (`src/plugin_chrome/`) has no editor theme, no UI faces and
   never hears an icon glyph or `VListSetRows`.
-- The play client RUN starts has no agent port (the editor clears the two
-  agent variables before it starts a window): to drive it, start a second
-  client on the lane by hand with `--agent-port 0 --agent-port-file`, as the
-  command line of the one RUN started shows. The agent API has no inventory,
-  loc list or varps.
+- (Resolved: docs/MAPED_SESSIONS.md, "Opening".) A window driven through an
+  agent port now hands its play clients one too (`TORIRSMAPED_PLAY_AGENT_FILE`,
+  `session.json`'s `play`). Still open: the agent API has no inventory, loc
+  list or varps.
 - A strip's chips that do not fit fold into a "+N" chip, which shows them
   in its tooltip and cannot be pressed: at 2x the Catalog's "same category"
   and "grid" are in "+2". `edp_chips_end` also lays a strip out at 200 px
@@ -6788,28 +6938,13 @@ Every issue the phase reports left open, by area, with where to start.
 
 - DOC_CLOSE never unloads a document (no linger policy):
   src/torirsmaped/torirs_maped.c:909 `handle_doc_close`.
-- Save square as new... into a NEW lane refuses while the square is open
-  from the working lane ("DOC_CREATE m50_50 refused: it exists there, or is
-  open from another storage", the owner's screenshot of 2026-11-06): one
-  storage per open key is the rule, but a copy into a fresh lane is a
-  reasonable ask; the dialog could close the open one first, or the server
-  could allow a copy whose key is open elsewhere.
 - No DOC_DELETE; the picker's Delete clears the square instead:
   src/editor/panels/edpanel_squares.c:845.
-- npc_stats/*.stats, npc_combat/*.combat and npc_movement/*.move are not
-  record layers in the Record panel (the catalog lists the first two as
-  sources; the panel edits `configs/osrs243/all.<type>` and `server/scripts` overlays
-  only): src/editor/panels/edpanel_catalog.c `Editor_Record_Open`.
-- The Record panel finds overlays through the catalog (the record's
-  sources); without a catalog only `configs/osrs243/all.<type>` is edited, and an
-  overlay that does not state the record yet is not offered (override goes
-  into the layers listed).
 - The wander preview's catalog values are the SAVED files'; an unsaved edit
   shows only while the Record panel holds that npc.
-- SAVE_AS copies only loc / npc / obj records, and only their cache block
-  (configs/osrs243/all.<type>): server overlay fields are not copied, and the copy
-  is written into configs/osrs243/all.<type>, not a server overlay file. Other kinds
-  answer UNSUPPORTED: src/torirsmaped/torirs_maped.c `handle_save_as`.
+- SAVE_AS (Copy to new) copies loc, npc, obj, underlay and overlay records
+  (the whole record, client and server fields); other kinds answer
+  UNSUPPORTED: src/torirsmaped/torirs_maped.c `handle_save_as`.
 - CFG_BLOCK add/remove leaves a separator blank line on undo when the file
   ended in one: src/editor/editor_cfg.c.
 - IF_COMPONENT remove only takes back blocks the stub added: src/editor/editor_if.c.
@@ -6892,7 +7027,7 @@ Every issue the phase reports left open, by area, with where to start.
   window one square per world load (the window holds one pending open), so a
   big collection takes several loads; the world shows 16 at once.
 - The picker's collection filter matches full keys: a collection key without
-  a storage ("m50_50") does not match the same square in a lane.
+  a storage ("m50_50") does not match the same square under `maps/<world>/`.
 - No ctl verb sets an area's colour without restating its rectangles
   (area-set replaces the rectangles); the panel has no colour picker yet (the
   colour comes from the file or the area's place in it).
@@ -7021,7 +7156,7 @@ that exposed it):
     TORIRS_PLUGINS=0 TORIRS_HIDPI=0 TORIRS_EDITOR_LAYOUT= TORIRS_EDITOR_HOTKEYS= \
     TORIRS_CATALOG_STATS=1 TORIRS_MAX_FRAMES=1600 \
     TORIRS_EDITOR_CATALOG="loc:oak@200,every=150,pick=0@800,pick=1@950,pick=2@1100,edit=1250,next=1400" \
-      <client> --manifest manifests/manifest_osrs242_mapeditor.ini
+      <client> --manifest manifests/manifest_torirs_mapeditor.ini
 
 (`TORIRS_EDITOR_CATALOG=<kind>:<find>[@<frame>][,every=<frames>][,pick=<row>@<frame>...][,next=<frame>][,edit=<frame>]`
 opens the Catalog, types the find text a character at a time, clicks rows,
@@ -7088,8 +7223,8 @@ tests `make -C src test-catalog-perf` and `test-catalog-finder`):
   the 6.2-6.4 review; the test's own before/after never showed it and no
   run of a pre-branch build is recorded. The
   in-process `ToriRSMapEdCatalog_Query` still answers every match.
-- The warm build never waits on one file: configs/osrs243/all.<type>, its .compack
-  and overlays over 64 KB are parsed in parts of at most 4 MB
+- The warm build never waits on one file: a record file over 64 KB is parsed
+  in parts of at most 4 MB
   (`TORIRSMAPED_CATALOG_SLICE_BYTES`) that also stop at the slice's
   deadline at a block boundary; each source is merged into a live index as
   soon as it is parsed (no full merge in the warm build), locs first, then
@@ -7111,7 +7246,7 @@ Still slow, with where to start:
   this tree: scan 0.5-1.8 s, parse 2.5-3.6 s -- cs2 935 ms, jm2 951 ms, jl2
   527 ms, rs2 357 ms -- merge 80-130 ms) at 6 ms a frame
   (`TORIRSMAPED_CATALOG_WARM_SLICE_MS`, still the shape under
-  `TORIRS_CATALOG_WARM_THREAD=0` and on the web/win32 lanes, where the
+  `TORIRS_CATALOG_WARM_THREAD=0` and on the web and win32 builds, where the
   PROGRESS query answers from the partial index). On the worker thread a
   PROGRESS query gets an empty partial page and the progress until the
   thread is done.
@@ -7135,11 +7270,12 @@ Still slow, with where to start:
   kinds) per keystroke on 405k records before the scoping): no field index.
 - A live merge that outgrows the warm build's hash estimate (id tables'
   bytes / 16) rehashes in one step.
-- Edit record... 22-45 ms: each layer's CFG document is loaded by reading
-  the whole file and scanning it for the block (src/editor/editor_host_local.c
-  `local_doc_load` / `cfg_block_extent`; configs/osrs243/all.loc is 86 MB). The
-  catalog knows every block's offset; a block-offset index there would make
-  it a few ms.
+- Edit record... was 22-45 ms when records sat in one 86 MB export: the CFG
+  document is loaded by reading the record's whole file and scanning it for
+  the block (src/editor/editor_host_local.c `local_doc_load` /
+  `cfg_block_extent`). Records now live in per-feature files; not re-measured.
+  The catalog knows every block's offset; a block-offset index there would
+  make it a few ms.
 
 ### Preview panel
 
@@ -7252,7 +7388,7 @@ Still slow, with where to start:
   Refresh), not a live subscription; `::checkpoint` is refused in a dialogue
   or a fight, and then the view falls back to the save after 4 s.
 - A server attached by ADDRESS keeps its own saves directory; the module
-  reads and writes the lane's.
+  reads and writes the session's (`<session>/saves/`).
 - `accounts.ini` holds the passwords of accounts made here in plain text.
 - The Hotkeys panel's Place player chord is P; the Items tab's "Set" and the
   Vars tab's "Set" are two buttons of the same caption (a test finds them by
@@ -7263,7 +7399,14 @@ Still slow, with where to start:
   marker photograph: `TORIRS_EDITOR_LEVEL=0,3222,3218,0,400,1800
   TORIRS_EDITOR_HOVER=3222,3218,place_player`.
 
-### Live lane: editor side
+### Live session: editor side
+
+These two lists were written in 2026-11 against editor lanes, a live dir with
+`servpack/` and `cache/`, and `cachepack pack --incremental`. A Submit now
+builds the world's next generation with the session's build service into
+`devstore/gen/<n>/` (docs/MAPED_SESSIONS.md), so an item that names a lane's
+`servpack/pack.manifest`, `cp_incremental.c` or `pack/<ns>.client` may no
+longer apply: check it against the code before working it.
 
 - Ease of running (2026-11-02), what remains:
   - The wasm still links the embedded ToriRSMapEd (torirs_maped*.o, 187 KB of
@@ -7288,7 +7431,7 @@ Still slow, with where to start:
     live holder (it is named, so a person can tell); no start-time check.
     Windows never calls a lock stale.
   - The osrs239 profiles' lanes still build and launch osrs241
-    (`ToriRSMapEd_LaneDefaults` rev): src/torirsmaped/torirs_maped_build.c.
+    (`ToriRSMapEd_SetupDefaults` rev): src/torirsmaped/torirs_maped_build.c.
   - The Live panel's label rows are 64 characters: a RUN stop or a lock
     holder is cut there; the whole text is in the panel's log (wrapped) and
     the Console.
@@ -7351,7 +7494,7 @@ Still slow, with where to start:
 - The tracked binary 3rd/rscache/tools/cachepack/cachepack was rebuilt with
   `--incremental` and is committed.
 
-### Live lane: game server and client
+### Live session: game server and client
 
 - Web client: archive invalidation is done (row 16). What it leaves: the
   executor's retired reference tables are never freed (a few per RUN, a dev
@@ -7428,8 +7571,8 @@ Still slow, with where to start:
   TORIRSSERVER_CORE_SRCS needs ws.c's sock_would_block, sock_interrupted and
   sock_set_nonblocking made non-static.
 - Spawn reload pairs by (id, x, z, level); a file new since boot merges last,
-  so its order can differ from a cold boot; the generated lane
-  (areas/world/configs) is refused as restart-needed:
+  so its order can differ from a cold boot; the generated spawns
+  (`scripts/areas/world/<rev>/`) are refused as restart-needed:
   src/torirsserver/torirs_server_world.c:21585, torirs_server_content.c:2237.
 - live_reload_test compiles its packs from a stage of the LIVE content tree;
   other sessions' half-done edits can break that compile, so after one
@@ -7438,3 +7581,230 @@ Still slow, with where to start:
   rebuilds). It is not on test-editor (boots a whole server).
 - test-torirsserver-embed (21 failures) and test-torirsserver-servpack-boot
   fail identically on the phase-3 HEAD (content and scratch-path causes).
+
+## Checking a change (2026-12-13)
+
+One command per platform runs the editor and editor-server test table at
+once: `tools/check_maped.py`, behind three make targets. It builds what the
+tests share in one make call (the client's objects, the panel tests'
+prelinked client, the server's objects, sscompile, torirsmaped, cachepack),
+then runs every target of the tier as its own `make <target>`, all at the same
+time, each with its own TMPDIR and (if it asks) its own block of ports. It
+prints one row per target (verdict, rc, checks, failed, seconds) and exits
+non-zero on anything `tools/check_maped.expect` does not say. That file names
+each target's tier and, per platform, its known failure: the FAIL lines it
+must print, the ones it may print (flaky), and text a crash or a compile error
+leaves in the log. A known failure that changes shape, or starts to pass, is
+UNEXPECTED: update the file in the same change. Logs:
+`src/<objdir>/check_maped/t_<target>.log`, `results.tsv` beside them; the run
+before's in `check_maped.prev/`, and every UNEXPECTED target's log copied to
+`check_maped_failures/<time>/`, which no run wipes (a flake seen once is not
+lost to the next run). Ports: targets bind port 0 and publish what they got
+(`--port-file`), or take free ports below every platform's ephemeral range
+from `tools/free_ports.py`; the few marked `ports` get a block of 10 the
+runner checked free by binding (fixed blocks at 47100+ lay in Linux's
+ephemeral range, 32768-60999, and collided with other tests' port-0 binds).
+
+| Command | What | WSL (32 cores, warm objects) | Windows (warm) |
+|---|---|---|---|
+| `make -C src check-maped-fast` | 73 targets, 44,953 checks: no cache, no world build, seconds each | 45 s | 193 s |
+| `make -C src check-maped` | 79 targets, 47,018 checks: + the cache and server-pack tests, the daemon, the config codec | 100-138 s | 384-543 s |
+| `make -C src check-maped-slow` | servcache-reload and the end-to-end runs (a world build each) | see below | not run |
+| `CHECK_MAPED_ARGS='--only test-catalog test-builder'` | any subset, same table | | |
+
+On Windows use `.\make.ps1 PLATFORM_OBJ_BASE=<short> LTO_CACHE_LINK= check-maped`
+(or Git Bash with the toolchain on PATH). Before this the table ran one target
+at a time: well over an hour per platform.
+
+What made the table fit:
+- Each test's make read 24 MB of `.d` files and ran objverify again: 8-10 s
+  per make on Windows before a test compiled anything. The driver's tests
+  run with `CHECK_MAPED_PREBUILT=1 OBJVERIFY_SKIP=1` after its one full build
+  (src/makefile): 0.9 s.
+- The twenty panel tests each LTO-linked all ~830 client objects (~130
+  CPU-seconds each). They now link one prelinked object (`MAPED_TEST_CLIENT`,
+  `gcc -r`, built once) with their own source compiled without LTO: 3 s. Not
+  on Windows: MinGW's ld cannot relocatable-link LTO objects that define a
+  COMDAT global (TORIRS_SHARED_GLOBAL); there the objects go through a
+  response file, as before.
+- Isolation: test-edit-world-shell linked the same binary path as
+  test-edit-world; torirsmaped (phony, relinked by both the daemon and views
+  tests) is linked in a directory of its own and renamed into place; the catalog finder and
+  instance-ops tests waited a fixed 3-4 frames for the catalog's warm thread
+  and now pump until it answers (up to 120 s).
+
+Slow targets, by hand:
+- `make -C src test-torirsserver-servcache-reload` (WSL): no arguments needed
+  where rsync exists (a private copy of the tree is synced under
+  `src/<objdir>/tmp/servcache_reload`). Steps that edit only what the server
+  reads rebuild the server cache alone (`torirspack server --base
+  cache.<rev>`), checked byte-for-byte against a whole build on every run;
+  `SERVCACHE_RELOAD_REBUILD=full` makes every step a whole build.
+  Measured: 1023 s with the sync and compile (938 s of steps), against 1170-1220 s
+  before, on a loaded machine. Four whole builds remain (the first, and the
+  three client steps: ~120 s each); it needs an incremental client build to
+  fit in minutes.
+- `make -C src maped-live-e2e` (WSL): 17 min, eight editor RUNs of ~120 s,
+  each a whole `torirspack build --exact` of the torirs pair.
+
+Times measured on 2026-12-13 on a machine other agents were loading (load
+average 10 to 90); the Windows full table is bound by test-live-reload and
+test-torirsserver-revconfig, each a boot of the real server content (~120-160 s
+alone on Windows, ~30 s in WSL), and the fast tier by the catalog and builder
+tests' reads of the content tree.
+
+## Importing a chunk (2026-12-13)
+
+Edit > Import chunk... copies a piece of another world's map into the open
+world, feature by feature (design doc "Importing a chunk from another
+revconfig"). The editor server does the work (`REQ_IMPORT`,
+`src/torirsmaped/torirs_maped_import.h`); the panel and the agent verbs
+`import_plan`, `import_apply` and `import_open` (docs/AGENT_API.md) ask it.
+
+What you choose:
+- Source world: any folder under `pack/`. A labelled revision (osrs243,
+  osrs1) is a fine source: it is only read. The source is read from its files
+  on disk, never from a running session or a build: its lists
+  (`pack/<src>/<type>.packsources`, `spawn.packsources`) name its record and
+  spawn files, `pack/<src>/5_maps.pack` names the file each square builds
+  (its own `maps/<src>/m50_50`, or the base revision's
+  `maps/osrs243/m50_50`), and `pack/<src>/<type>.pack` gives its record ids.
+- Rectangle: absolute tiles, `x0,z0,x1,z1` with the end excluded, or a square
+  name (`m50_50`, the whole square), or From selection (the Rectangle tool's).
+  The panel snaps it to whole 8x8 zones by default; the server takes any tile
+  rectangle, because every layer is stored per tile, per placement or per
+  spawn row. At most 256 tiles a side.
+- Levels: any of 0 to 3.
+- Offset: whole zones only (multiples of 8 on each axis), as the design says,
+  so zone-keyed things the import lists but does not move still line up.
+  Rotation and mirroring are not supported.
+- Features: terrain heights, floors (underlay, overlay, shape, rotation),
+  tile settings (block, bridge, remove roof, visible below), locs, npc
+  spawns, obj spawns.
+
+Merge rules:
+- Terrain features replace the tiles of the rectangle (a tile holds one value).
+- Locs, npcs and objs: REPLACE (the default) takes the target's things of that
+  feature in the destination away first; ADD keeps them, drops an incoming
+  exact duplicate, and drops an incoming loc whose level, tile and shape the
+  target already fills. REPLACE deletes a row of the world's own edited spawn
+  file and hides a row of any other file (the generated dump, a feature's
+  `.spawn`) with a suppression row.
+- A loc belongs to the tile of its origin: one whose origin is inside comes
+  whole even when it reaches past the edge (the plan counts these as
+  "straddles the edge"); one whose origin is outside stays.
+
+Records. Locs are placed by id and spawns by name, and ids and records belong
+to a world. For every record the chunk uses, the source's and the target's
+content are compared (the `[name]` block of that type in the files each
+world's list of the type names):
+- the same in both: nothing to decide (a loc id is remapped if the worlds
+  number it differently);
+- missing in the target: Copy (the record, whole, becomes the world's own
+  record file, as Copy to new makes one: `scripts/npc/<world>/<name>.npc` or
+  `scripts/general/<world>/<name>.<type>`, named by the world's list, its id
+  pinned in `pack/<world>/<type>.pack`; its placements use that id) or Skip
+  (its placements are left out). Its models, animations and sprites are not
+  followed: the plan says so;
+- different in the target: Keep (the target's record of that name) or Skip.
+  Copy is refused there: replacing a record the revision also states needs the
+  pack's except() line, which only the build writes today.
+- A floor id the target lacks keeps the target's floor on those tiles.
+
+Plan, then Import. Plan changes nothing: it lists per feature what comes in,
+what goes and what is dropped, and every problem with its choice (click a
+record row to cycle its choices; the panel plans again). Import applies
+exactly the plan shown: the server refuses if the plan it computes now
+differs (something was edited meanwhile). The import is ONE undo step through
+the editor's own edit path: Undo reverts all of it, Redo puts it back, the
+squares show unsaved, and nothing is written until Save. The first save of a
+square makes it the world's own (`maps/<world>/`).
+
+The import is a copy: later edits in the source world do not reach the
+target, and edits in the target do not reach the source ("Edits do not
+propagate"). Refused: a labelled revision as the target (its client half is
+its cache: use New from), a destination square the target does not have
+(make it first), a source that cannot be read. Not imported, and said so:
+the undecoded square layers (2.bin to 4.bin), multiway zones, scripts and
+triggers.
+
+Tests: `test-maped-import` (the pure planner and the world reader, no tree)
+and `test-import-edits` (an embedded server over a scratch tree: plan, apply,
+save, re-read, Undo + Save byte for byte, Redo, a stale plan, a frozen
+target).
+
+Import, part 2 (2026-12-13):
+- The panel: each thing feature's merge rule (replace / add) sits under its
+  checkbox; the plan's sentence and every problem wrap to the panel's width
+  (the whole answer also goes to the console); a record problem has a
+  "Choice: copy (click: skip)" button. While the panel is open the World view
+  outlines the destination (orange, "Import from <world>") and, when the
+  offset moves it, the source rectangle (blue).
+- The source list is the server's (REQ_IMPORT OP_WORLDS), not a listing of
+  pack/ on the window's machine.
+- Copy brings the record whole, client and server fields in its one block,
+  as Copy to new does. Models are still not followed.
+- Not done: a plan still runs on the server's thread, so in embed mode a
+  plan over real content blocks the window for about 3 s.
+
+Squares (2026-12-13):
+- A `//` comment line anywhere in a .jm2 or .jl2 is read as cachepack reads
+  it (skipped) and written back where it stood, so torirs_extras' ported
+  squares open, and open -> save keeps their provenance headers
+  (test-editor-jm2-notes). A comment above a loc that is deleted moves to the
+  end of the file; one above a tile that is cleared stays above the next line.
+- A world's first save of a square points its pack line at the world's copy
+  (`file("torirs/m50_50")` replaces `file("osrs243/m50_50")`): RUN and Submit
+  regenerate the pack anyway, but a build from the committed pack (a hand
+  `torirspack build`, torirsserver-servcache-<world>) read the old square.
+  tools/check_world_files.py, run first by check-pack-revconfigs, fails a pack
+  that names another file where the world has its own.
+
+## Submit: the queue, two scopes, outcomes, the controlled restart (2026-12-13)
+
+Package SB, the design's Build order step 3 (the pair folder per build was
+package H). RUN is called Submit in the editor (button, File menu, the agent's
+`file.submit`, `torirsmapedctl submit`); `run` stays as an alias for one
+release. docs/AGENT_API.md "Submit (was RUN)" has the verbs and the outcome
+sentences.
+
+- The queue lives in the editor server (src/torirsmaped/torirs_maped_submit.c):
+  one running job and at most one waiting; later requests supersede the
+  waiting one (wider scope, every flag). Every state is FACT_SUBMIT (181) to
+  every window. Cancel (REQ_SUBMIT_CANCEL 61) works while a job waits or
+  builds; the cancelled build's generation folder is removed.
+- Scopes: everything, and scripts only (REQ_SUBMIT 60 scope 1), which saves
+  only rs2 documents and refuses to leave other saved edits behind (handed
+  back to a window or the debugger, failed to the command line or an agent,
+  with the list). The pending lists are taken by what each job's snapshot
+  held: a square saved during a build stays owed to the next Submit (it was
+  cleared with the rest before).
+- Outcomes: applied live, restart needed (nothing applied; the reasons
+  named), applied by a restart, failed (the tool's first diagnostic), no
+  change, handed back.
+- The controlled restart (REQ_LIVE_RESTART 62; a Submit with the `restart`
+  flag does it at once when the outcome is restart needed): CTL_RESTART (10)
+  tells the players and stops the server through its own shutdown path (the
+  logout phase, which saves everyone); the editor boots the lane on the newest
+  generation, starts its play client again and waits for the players it had,
+  comparing their tiles. Restart lane's Detach, Launch, Play from the window
+  is replaced by that one request.
+- Tests: test-live-editor (the mock control peer now takes CTL_RESTART and
+  "saves" its players across it): the queue (four presses during a build give
+  two builds), cancel of a waiting and of a building job, scripts only off a
+  world and with a saved spawn pending, restart needed with and without the
+  restart, Restart world bringing a player back at its tile. maped-live-e2e:
+  parts `queue` (three Submits at once) and `scripts`, and `restart` now runs
+  the controlled restart with the bot logged in.
+- The game server prepares a server-cache reload OFF the tick thread
+  (torirs_server_servcache_reload.c; its header comment states the locking
+  rule): a worker takes the pair's locks, opens and checks the new folders,
+  diffs them, loads and checks the shadow script table and opens the client
+  cache; the tick copies the running reference tables when the job starts and
+  later does only the swaps, the CACHE_INVALIDATEs and the answer. The hand-off
+  is one flag (release/acquire); the tick never waits on a lock
+  (ToriRSServer_ReloadTickLockWaits() reads 0, and each answer says so with
+  the times). A CTL_RELOAD during a preparing one queues behind it. Measured on
+  maped-live-e2e (bot ticking every 200 ms): a script reload held the tick
+  1243 ms before, 100 ms after (longest tick 201 ms); a square reload 1250 ms
+  before, 28 ms after (longest tick 202 ms). Spawn staging stays on the tick.

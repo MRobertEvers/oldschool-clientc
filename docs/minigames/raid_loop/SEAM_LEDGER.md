@@ -354,7 +354,7 @@ selftest 11 failures, the baseline set; ::tobrun OK 56; cheats 23/23.
   seam.ticklog_npc_say_row, seam.music_region_unlocks_its_musicmulti,
   seam.pausebutton_sub_zero_latches). Still open: npc_sound_nearby's carry unsourced (not
   changed); tob_board.rs2's stale sub-0 comments; cows and Al Kharid warriors never speak.
-- Closer: the OSRS-Content selftest/quests/quest_cook and quest_druid evidence that two
+- Closer: the OSRS-Content selftest/osrs243/quests/quest_cook and quest_druid evidence that two
   fixer runs republished is still dirty in the working tree (the restore was refused by
   the permission check); it is not committed.
 

@@ -60,7 +60,7 @@
 -- their text.  Where each one comes from:
 --
 --   "I can't reach that!"          [proc,cannot_reach_message] --
---       OSRS-Content/osrs-content/server/scripts/osrs243/player/messages.rs2:123,
+--       OSRS-Content/osrs-content/scripts/player/osrs243/messages.rs2:123,
 --       said by the engine at src/torirsserver/torirs_server_world.c:2276 and
 --       :2306 when an interaction cannot close the distance (the route failed,
 --       or the player stalled with no waypoints left and no step taken).
@@ -76,7 +76,7 @@
 --       sentence exists and a fence that only knows today's call graph is one
 --       commit from being wrong again.
 --   "You can't go any further."    [proc,blocked_message] -- messages.rs2:72,
---       reached from ladders_stairs/scripts/ladders.rs2:75 when a climb would
+--       reached from ladders_stairs/osrs243/ladders.rs2:75 when a climb would
 --       leave the 0-3 plane range: the ladder click landed and moved nobody.
 --
 -- What is deliberately NOT here: the "You need to have a <skill> level of
@@ -194,7 +194,7 @@ end
 -- restless_ghost_coffin_var`, `multiloc1=openghostcoffin_no_head` (15052),
 -- `multiloc2=openghostcoffin_with_head` (15053).  Nothing ever places 15061.
 -- The map places `shutghostcoffin` (2145) and `[oploc1,shutghostcoffin]`
--- (quests/quest_priest/scripts/quest_priest.rs2:19-21) calls
+-- (quests/quest_priest/osrs243/quest_priest.rs2:19-21) calls
 -- `loc_change(openghostcoffin_no_head, 300)` -- the LEAF -- so the scene goes
 -- 2145 -> 15052 and the symbol a human names is in no pool at any point.
 -- 4,675 of this pack's 62,194 loc defs carry a multiloc line.
@@ -3242,7 +3242,7 @@ QD.player._goto_range = 1
 -- the diagnosis: "Fruits de Mer" is the Fishing Platform's, and 2782,3273,0
 -- is `^seaslug_platform_coord` (quest_seaslug.constant:23 = 0_43_51_30_9), so
 -- what put the player there was
--- areas/area_fishing_platform/scripts/holgart.rs2:186
+-- areas/area_fishing_platform/osrs243/holgart.rs2:186
 -- `[proc,board_ardougne_to_fishing_platform]` -- `if_close; mes(...);
 -- p_delay(2); p_telejump(^seaslug_platform_coord)` -- landing AFTER the
 -- ::goto.  The client.log shows the server building the destination scene for
@@ -4438,7 +4438,7 @@ function QD.player.click_loc(loc, op, opts)
     -- answered ok with "Romeo, Romeo, wherefore art thou Romeo?" -- and this
     -- verb answered `timeout` for it anyway, because opening a door mounts no
     -- dialogue, prints no chat line, and issues no route: `~door_open_active`
-    -- (doors/scripts/doors.rs2:93) swaps one loc for another and says
+    -- (doors/osrs243/doors.rs2:93) swaps one loc for another and says
     -- nothing at all.  An author photographing a FAIL row for a door that
     -- visibly opened is the mirror image of the row this pass exists to kill.
     --
@@ -4845,7 +4845,7 @@ end
 --
 -- WHAT WAS WRONG.  inv_op's settle resolves on a chat sub mounting, a
 -- chat line, a route, a page change, a teleport, a modal -- and a Wield or
--- Wear (`[opheld2,_] ~equip`, player/scripts/equip.rs2) produces none of them
+-- Wear (`[opheld2,_] ~equip`, player/osrs243/equip.rs2) produces none of them
 -- when it succeeds: the item leaves the backpack cell, lands in the worn
 -- container, and the server says nothing.  So the press timed out at its full
 -- ten ticks on a click that visibly landed, and the row read like a vanished
@@ -7698,7 +7698,7 @@ end
 -- resolves that same one container. So a mechanic that alternates worn and
 -- carried state had no second half at all: Mourning's End Part I's paint
 -- device must be WORN to fire ([proc,mend1_try_fire_sheep],
--- quests/quest_mourningsendparti/scripts/mend1_sheep.rs2:168-170,
+-- quests/quest_mourningsendparti/osrs243/mend1_sheep.rs2:168-170,
 -- `if (inv_total(worn, mourning_paint_gun) < 1) { return(0); }`) and must be
 -- a BACKPACK cell to be reloaded ([opheldu,mourning_bloated_toad_*] /
 -- [opheldu,mourning_paint_gun], mend1_sheep.rs2:84-110, an item-on-item over
@@ -7711,7 +7711,7 @@ end
 -- HOW A WORN CELL IS PRESSED, AND WHY IT IS NOT inv_op.
 -- The worn tab is eleven components, `wornitems:slot0..slot13` with 6, 8 and
 -- 11 missing, and the component NAMES the wear slot -- content states that
--- mapping itself in player/configs/worn.enum ([worn_slots], "wornitems:slot7
+-- mapping itself in player/osrs243/worn.enum ([worn_slots], "wornitems:slot7
 -- IS wear slot 7"). Remove is the COMPONENT's own op 1, put there by
 -- `~wear_updateslot_546` (`if_setop(1, "Remove", $component0)`) and armed by
 -- `~worn_tab_login` (player/containers.rs2:53-67) -- the worn tab is the one
@@ -7721,7 +7721,7 @@ end
 -- torirs_server_world.c's handle_opheld and its IF_BUTTONX route both check
 -- `ToriRSServer_EquipmentWornSlot(component) >= 0` first and hand the press
 -- to handle_worn_inv_button, whose op 1 runs content's
--- [inv_button1,wornitems:slotN] -- `~unequip(N)`, player/scripts/equip.rs2:
+-- [inv_button1,wornitems:slotN] -- `~unequip(N)`, player/osrs243/equip.rs2:
 -- 135-145 -- or, when that lookup misses, the engine's own unequip_slot,
 -- which runs the same [proc,unequip]. Both were exercised here: the live
 -- press logs `<- IF_BUTTONX 387:18 sub=-1 obj=65535 op=1` followed by
@@ -8304,7 +8304,7 @@ end
 -- whether it went AWAY from the player.
 --
 -- Away, not a direction vector.  `[proc,coord_direction]`
--- (general/scripts/misc/coord_procs.rs2:78) answers one of four compass
+-- (general/osrs243/misc/coord_procs.rs2:78) answers one of four compass
 -- points -- the DOMINANT axis of (npc - player) -- so a prod delivered from a
 -- diagonal tile pushes the sheep one tile due west while the vector away from
 -- the player is west-and-south, and a check for the exact away vector would

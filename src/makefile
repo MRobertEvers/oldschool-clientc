@@ -264,12 +264,40 @@ ifneq ($(ANDROID_ABI),armeabi-v7a)
 $(error HELPER_PROFILE is the ARMv7 run-time helpers: ANDROID_ABI=armeabi-v7a)
 endif
 endif
+# A web build never shares an object folder with a native one. The two make
+# objects of the same names (rscache_unity.o, miniz.o, ...) in different
+# formats, and one folder for both linked wasm objects into the native
+# servers `make web` builds first, or native ones into the module (four
+# packages hit it, 2026-12-13). So PLATFORM=web takes `<base>_web` whatever
+# PLATFORM_OBJ_BASE says, unless the base already names the web (build_web,
+# build_webjs); the stamp below refuses any other mix.
+ifeq ($(PLATFORM),web)
+ifeq ($(findstring web,$(PLATFORM_OBJ_BASE)),)
+override PLATFORM_OBJ_BASE := $(PLATFORM_OBJ_BASE)_web
+endif
+endif
 ifeq ($(OPT),1)
 OBJ_DIR = $(PLATFORM_OBJ_BASE)_opt$(PROFILE_SUFFIX)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = -O3
 else
 OBJ_DIR = $(PLATFORM_OBJ_BASE)$(MEMTRACE_SUFFIX)$(MEMPROF_SUFFIX)$(ASAN_SUFFIX)$(UBSAN_SUFFIX)$(NOSIMD_SUFFIX)$(TORIDRAW_OPT_SUFFIX)$(EMBED_SERVER_SUFFIX)$(CS2VM2_PROFILING_SUFFIX)$(TASK_PROFILING_SUFFIX)$(BAKE_PROFILING_SUFFIX)$(CALLSITE_PROFILE_SUFFIX)$(CLIENT_MONITOR_SUFFIX)$(TELEMETRY_SUFFIX)
 O_LEVEL = $(PLATFORM_DEBUG_O_LEVEL)
+endif
+
+# Which platform an object folder's objects were built for: written when the
+# folder is made (or, for a folder made before the stamp existed, by the
+# first build that uses it), and a build for another platform is refused in
+# one sentence instead of a linker error about a file format.
+OBJ_DIR_STAMP = $(OBJ_DIR)/.built_for
+ifneq ($(wildcard $(OBJ_DIR_STAMP)),)
+OBJ_DIR_BUILT_FOR := $(strip $(file <$(OBJ_DIR_STAMP)))
+ifneq ($(OBJ_DIR_BUILT_FOR),$(PLATFORM))
+ifeq ($(filter clean%,$(MAKECMDGOALS)),)
+$(error src/$(OBJ_DIR)/ holds objects built for PLATFORM=$(OBJ_DIR_BUILT_FOR) and this build is PLATFORM=$(PLATFORM): give it another PLATFORM_OBJ_BASE, or delete the folder)
+endif
+endif
+else ifneq ($(wildcard $(OBJ_DIR)/.),)
+$(shell echo $(PLATFORM) > $(OBJ_DIR_STAMP))
 endif
 
 # What OPT=1 adds beyond -O3. These were not in this makefile: the XP profiling
@@ -1005,7 +1033,6 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	app/app_ui_host.c \
 	app/app_varp_transforms.c \
 	app/app_viewport.c \
-	app/app_world_stuck.c \
 	app/app_wev.c \
 	app/app_world_apply.c \
 	app/app_world_click.c \
@@ -1285,7 +1312,7 @@ SRCS = $(MAIN_SRCS) executor_config.c app.c pacer.c boot_telemetry.c \
 	world/wev.c world/wev_deck.c engine/dat2/task_dat2_wevconfig_load.c engine/dat2/task_dat2_grouptype_load.c engine/dat2/task_dat2_varclantype_load.c \
 	engine/world_builder/task_world_load.c \
 	editor/editor.c editor/editor_doc.c editor/editor_jm2.c editor/editor_spawn.c \
-	editor/editor_cmd.c editor/editor_derive.c editor/editor_host_local.c \
+	editor/editor_cmd.c editor/editor_derive.c editor/editor_host_local.c editor/editor_records.c \
 	editor/editor_host_remote.c editor/editor_panel.c \
 	torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 	torirsmaped/torirs_maped_cmdwire.c torirsmaped/torirs_maped_embed.c \
@@ -1378,6 +1405,8 @@ TORIRSSERVER_CORE_SRCS = torirsserver/torirs_server_world.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
 	torirsserver/torirs_server_servcache.c torirsserver/torirs_server_servcache_scripts.c torirsserver/torirs_server_servcache_reload.c \
+	torirsserver/torirs_server_servcache_delta.c \
+	$(DEVSTORE_CODEC_SRCS) devstore/devstore_read.c $(DEVSTORE_SCRIPTS_SRCS) \
 	torirsserver/torirs_server_revconfig.c \
 	torirspack/torirspack_format.c \
 	torirsserver/torirs_server_db.c \
@@ -1665,6 +1694,22 @@ EIP_SAMPLE_OBJ := $(OBJ_DIR)/toridraw_eip_sample.o
 # --wrap working) links the same sidecars without repeating the list.
 TORIDRAW_UNITY_SIDECAR_OBJS = $(TORIDRAW_PROJECTION_ASM_OBJ) $(TEXSPAN_ASM_OBJ) $(GOURAUD_TRI_ASM_OBJ) $(TEXTRI_ASM_OBJ) $(FLAT_TRI_ASM_OBJ) $(FB_CLEAR_ASM_OBJ) $(NEON_TRI_ASM_OBJS) $(FRAME_AB_OBJ) $(EIP_SAMPLE_OBJ)
 TORIDRAW_UNITY_LINK_OBJS = $(OBJ_DIR)/toridraw_unity.o $(TORIDRAW_UNITY_SIDECAR_OBJS)
+# World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
+# translation unit that #includes its .u.c units). Built via the `world-builder` target.
+# Defined before OBJS: the $(MAPED_TEST_CLIENT) rule below expands OBJS in
+# its prerequisite list when it is read, and WB_OBJS undefined there left the
+# world builder's objects out, so a fresh tree's panel-test link failed.
+WB_DIR = engine/world_builder
+WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_asset_source_provider.o \
+	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
+	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
+	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
+	$(OBJ_DIR)/world_decode_tile.o \
+	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
+	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
+	$(OBJ_DIR)/world_load_state.o \
+	$(OBJ_DIR)/toridraw_model_from_torirs.o
+
 # Objects derived from SRCS (one .o per source, flat in OBJ_DIR) plus the
 # out-of-tree/unity extras that have their own rules below. The world_builder
 # pipeline ($(WB_OBJS), incl. map_minimap.o â the Minimap world.h is written
@@ -1692,18 +1737,52 @@ OBJS = $(sort $(addprefix $(OBJ_DIR)/,$(notdir $(SRCS:.c=.o))) $(OBJC_OBJS) \
 MAIN_OBJS = $(addprefix $(OBJ_DIR)/,$(notdir $(MAIN_SRCS:.c=.o)))
 OBJS_NO_MAIN = $(filter-out $(MAIN_OBJS),$(OBJS))
 
-# World builder pipeline objects (compiled as standalone objects; world_builder.c is a single
-# translation unit that #includes its .u.c units). Built via the `world-builder` target.
-WB_DIR = engine/world_builder
-WB_OBJS = $(OBJ_DIR)/world_builder.o $(OBJ_DIR)/world_paint.o $(OBJ_DIR)/world_asset_source_provider.o \
-	$(OBJ_DIR)/blendmap.o $(OBJ_DIR)/overlaymap.o $(OBJ_DIR)/lightmap.o \
-	$(OBJ_DIR)/shademap.o $(OBJ_DIR)/sharelight_map.o $(OBJ_DIR)/terrain_shapemap.o \
-	$(OBJ_DIR)/contour_ground.o $(OBJ_DIR)/decor_buildmap.o $(OBJ_DIR)/occluder_buildmap.o \
-	$(OBJ_DIR)/world_decode_tile.o \
-	$(OBJ_DIR)/heightmap.o $(OBJ_DIR)/collision_map.o $(OBJ_DIR)/action_plan.o $(OBJ_DIR)/map_minimap.o \
-	$(OBJ_DIR)/world_rebuild_job.o $(OBJ_DIR)/rebuild_frame_stats.o \
-	$(OBJ_DIR)/world_load_state.o \
-	$(OBJ_DIR)/toridraw_model_from_torirs.o
+# The map editor's panel tests (src/maped/*.mk) link the client's objects minus
+# main.o. Each used to name all ~830 of them on its own gcc line, so each link
+# was a whole-program LTO of the client: ~130 CPU-seconds and 9 s of wall per
+# test in WSL, for twenty tests. Instead the objects are LTO-linked ONCE into
+# one relocatable object (gcc -r, nolto-rel), optimised as before, and a test
+# links that with its own sources compiled without LTO (-fno-lto comes after
+# LDFLAGS' -flto): 3 s. The object list goes through a response file: it is
+# longer than a Windows command line with a long objdir name (Error 87).
+#
+# On Windows MinGW's ld cannot finish that relocatable link: objects that
+# define a TORIRS_SHARED_GLOBAL (a COMDAT) fail it with "defined in discarded
+# section .gnu.linkonce.t.g_tori_telem_mask ... (symbol from plugin)" -- in
+# its last step, after LTRANS has compiled every partition. So there the
+# partitions are kept (-save-temps) and joined by a plain `-r` link of their
+# objects plus the few objects that were never LTO (the ones the plugin's
+# resolution file does not name), which is what the failing step would have
+# made. Before, every test link there was a whole-program LTO of the client:
+# ~220 s each for twenty tests in a Windows table run (test-editor-panels
+# 253 s); with this object, 16 s.
+MAPED_TEST_CLIENT_OBJS = $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+MAPED_TEST_CLIENT = $(OBJ_DIR)/maped_test_client.o
+MAPED_TEST_CLIENT_LINK = $(MAPED_TEST_CLIENT) $(LDFLAGS) -fno-lto
+$(MAPED_TEST_CLIENT): $(MAPED_TEST_CLIENT_OBJS)
+	$(call maped_prelink,$(MAPED_TEST_CLIENT_OBJS),$(OBJ_DIR)/tmp/maped_test_client_lt,$@)
+
+# $(call maped_prelink,<LTO objects>,<scratch folder>,<output .o>): the
+# objects LTO-linked once into one relocatable object, as above. A canned
+# recipe: the client's panel tests and the server core's tests use it. The
+# scratch folder holds only what the link writes there; it is emptied after.
+ifeq ($(OS),Windows_NT)
+define maped_prelink
+$(shell mkdir -p $(2))$(file >$(2)/objs.rsp,$(abspath $(1)))
+rm -f $(2)/lt.o.*
+-cd $(2) && $(CC) $(CFLAGS) -r -flinker-output=nolto-rel -save-temps -o lt.o @objs.rsp > lt.log 2>&1
+cd $(2) && ls lt.o.ltrans*.ltrans.o > ltrans.rsp && test "$$(wc -l < ltrans.rsp)" -eq "$$(( $$(wc -l < lt.o.ltrans.out) / 2 ))" || { tail -n 20 lt.log; echo "$(notdir $(3)): LTRANS did not compile every partition"; exit 1; }
+cd $(2) && sed -n 's/^\([^ ]*\.o\) [0-9]*$$/\1/p' lt.o.res > claimed.txt && test "$$(wc -l < claimed.txt)" -gt 0 && { tr ' ' '\n' < objs.rsp | grep . | grep -v -x -F -f claimed.txt > plain.rsp || true; }
+cd $(2) && $(CC) -r -nostdlib -fno-lto -o $(abspath $(3)).tmp @ltrans.rsp @plain.rsp
+mv -f $(3).tmp $(3)
+cd $(2) && rm -f lt.o.* lt.log objs.rsp ltrans.rsp claimed.txt plain.rsp
+endef
+else
+define maped_prelink
+$(file >$(3).rsp,$(1))
+$(CC) $(CFLAGS) -r -flinker-output=nolto-rel -o $(3).tmp @$(3).rsp && mv -f $(3).tmp $(3)
+endef
+endif
 
 # Make does not otherwise notice compiler/linker flag changes: an object built
 # with old lane flags could be silently relinked after its ABI contract
@@ -1746,21 +1825,25 @@ endif
 endif
 
 .PHONY: test-toridraw-mini test-toridraw-mini-16bpp test-toridraw-rscache test-toridraw-small toridraw-tables-gen test-toridraw-tables-precomputed toridraw-model-to-ppm
-.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c
+.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-contract check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c
 .PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5b test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
-.PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
+.PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
-.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-trspk-batch32 test-es3-index-pack
+.PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-es3-index-pack
 .PHONY: check-gauntlet-contract test-poh-menagerie test-poh-league-hall test-poh-house-styles
 .PHONY: check-design-colours check-design-panel
 .PHONY: test-wev test-wev-rebuild test-painters-world-entity test-painters-dynamic-pool
 
-# torirsmaped and its ctl are POSIX only (arpa/inet.h, symlink, two-argument
-# mkdir); MinGW cannot build them, so the Windows lanes ship the client alone.
-# Android ships the client alone too: its `all` is the app's libtorirs.so, and
-# the editor daemon is no program a phone runs (nor does API 21 have
-# posix_spawn).
-ifneq ($(filter win32 win64 android,$(PLATFORM)),)
+# The Windows lanes' `all` is the client alone. torirsmaped and its ctl do
+# build with MinGW (`make -C src torirsmaped torirsmapedctl` gives
+# torirsmaped.exe and torirsmapedctl.exe on win64), and are made when asked
+# for by name, as the launcher's torirsmaped service asks. Android ships the
+# client alone too: its `all` is the app's libtorirs.so, and the editor
+# daemon is no program a phone runs (nor does API 21 have posix_spawn). Nor
+# does a browser: the web lane's `all` is the client module (and its worker,
+# below); a wasm torirsmaped is never served, and on Windows its link failed
+# outright (`wasm-ld: unable to find library -lws2_32`), which failed `make web`.
+ifneq ($(filter win32 win64 android web,$(PLATFORM)),)
 all: $(OBJ_DIR) $(TARGET)
 else
 all: $(OBJ_DIR) $(TARGET) torirsmaped torirsmapedctl
@@ -1844,8 +1927,12 @@ WEB_WORKER_OBJS = $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_e
 # network or a renderer: platform/test/worker_io_exec_test.c links the same
 # closure).
 WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
+# The object list goes in a response file: on Windows emar is a .bat, and
+# cmd.exe cuts a command line at 8191 characters -- mid-name ("llvm-ar:
+# <obj>/net_transp: no such file", 2026-12-13) once the list outgrew it.
 $(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
-	rm -f $@ && emar rcs $@ $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
+	$(file >$@.rsp,$(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN)))
+	rm -f $@ && emar rcs $@ @$@.rsp
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \
@@ -1893,6 +1980,7 @@ release:
 
 $(OBJ_DIR):
 	mkdir -p $(OBJ_DIR)
+	echo $(PLATFORM) > $(OBJ_DIR_STAMP)
 
 # Debug and release share ./torirs; .last_flavor records which flavor linked
 # it so switching flavors forces a relink even when all objects are current.
@@ -2035,6 +2123,23 @@ WEB_PLUGIN_CHROME_FONT = $(wildcard $(REPO_ROOT)/res/plugin_chrome/font/*)
 # The account site's art (website_site.c, website_gate.c's sign-in page):
 # tools/site_art/build_site_art.py writes it, served as /site-art/<name>.
 WEB_SITE_ART = $(wildcard $(SRC_DIR)/websiteserver/site/art/*)
+# The map editor's Script panel (web/script_panel.mjs, design "Editing rs2 in
+# the browser"): CodeMirror 6 and web-tree-sitter, vendored as built files
+# (web/vendor/README.md), and the two grammars compiled to wasm with their
+# highlight queries beside them in build-web/script/.
+WEB_ASSETS += $(SRC_DIR)/web/script_panel.html $(SRC_DIR)/web/script_panel.mjs \
+	$(SRC_DIR)/web/script_highlight.mjs $(SRC_DIR)/web/maped_wire.mjs
+# The session service's editor page (docs/MAPED_WEB.md): its bar and the
+# Script panel's language-server and debugger clients.
+WEB_ASSETS += $(SRC_DIR)/web/script_debug.mjs $(SRC_DIR)/web/editor_shell.mjs $(SRC_DIR)/web/editor_shell.css
+WEB_VENDOR = $(SRC_DIR)/web/vendor/codemirror.bundle.mjs $(SRC_DIR)/web/vendor/web-tree-sitter.js \
+	$(SRC_DIR)/web/vendor/web-tree-sitter.wasm
+SCRIPT_GRAMMARS_OUT = $(REPO_ROOT)/build/script_grammars
+SCRIPT_GRAMMAR_WASM = $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm
+SCRIPT_GRAMMAR_SRCS = $(wildcard $(REPO_ROOT)/tools/tree-sitter-runescript/grammar.js \
+	$(REPO_ROOT)/tools/tree-sitter-runescript/src/*.c $(REPO_ROOT)/tools/tree-sitter-runescript/src/*.json \
+	$(REPO_ROOT)/tools/tree-sitter-runeconfig/grammar.js $(REPO_ROOT)/tools/tree-sitter-runeconfig/src/*.c \
+	$(REPO_ROOT)/tools/tree-sitter-runeconfig/src/*.json)
 ifeq ($(MEMTRACE),1)
 WEB_ASSETS += $(REPO_ROOT)/tools/memtrace/viewer.html
 endif
@@ -2053,14 +2158,16 @@ endif
 # processes every request is signed (service/service_auth.h). js5_server is
 # the JS5 half alone, which its tests drive. Always native, even from a web
 # build.
+# PLATFORM=native: the servers are this machine's programs even when the
+# make that wants them is a web build's (`make PLATFORM=web web`).
 .PHONY: servers
 servers:
-	$(MAKE) io-server
-	$(MAKE) website-server
-	$(MAKE) js5-server
-	$(MAKE) account-server
-	$(MAKE) hiscores-server
-	$(MAKE) torirsd
+	$(MAKE) PLATFORM=native io-server
+	$(MAKE) PLATFORM=native website-server
+	$(MAKE) PLATFORM=native js5-server
+	$(MAKE) PLATFORM=native account-server
+	$(MAKE) PLATFORM=native hiscores-server
+	$(MAKE) PLATFORM=native torirsd
 	@echo "servers: src/build/io_server, src/build/website_server, src/$(OBJ_DIR)/js5_server, src/$(OBJ_DIR)/account_server, src/$(OBJ_DIR)/hiscores_server and src/$(OBJ_DIR)/torirsd"
 
 # What every server links to reach and answer the others: the HTTP server, the
@@ -2126,7 +2233,39 @@ $(OBJ_DIR)/hiscores_server: $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) | $(OB
 	$(CC) $(CFLAGS) -o $@ $(HISCORES_SERVER_SRCS) $(SERVERS_SQLITE_OBJ) -lm $(IO_SERVER_SOCKET_LIBS)
 	@echo "built $@"
 
-web: servers
+# The grammars as wasm, rebuilt when a grammar changes. With emcc on PATH (any
+# web build has it) each checked-in parser.c is compiled straight to a wasm
+# side module, as tree-sitter's own `build --wasm` does, with no download;
+# otherwise by the recipe tools/runescript-lsp owns (grammars-wasm:
+# tree-sitter-cli through npx). Neither is a failed build, not a page without
+# colour.
+SCRIPT_GRAMMAR_EMCC_FLAGS = -fPIC -Os -std=c11 -sWASM=1 -sSIDE_MODULE=2 -sTOTAL_MEMORY=33554432 -sNODEJS_CATCH_EXIT=0
+$(SCRIPT_GRAMMAR_WASM) &: $(SCRIPT_GRAMMAR_SRCS)
+	@mkdir -p $(SCRIPT_GRAMMARS_OUT)
+	@if command -v emcc >/dev/null 2>&1; then \
+	  for g in runescript runeconfig; do \
+	    emcc -o $(SCRIPT_GRAMMARS_OUT)/tree-sitter-$$g.wasm $(SCRIPT_GRAMMAR_EMCC_FLAGS) \
+	      '-sEXPORTED_FUNCTIONS=["_tree_sitter_'$$g'"]' -I$(REPO_ROOT)/tools/tree-sitter-$$g/src \
+	      $(REPO_ROOT)/tools/tree-sitter-$$g/src/parser.c || exit 1; \
+	  done; \
+	  echo "script-grammars: built with emcc into $(SCRIPT_GRAMMARS_OUT)"; exit 0; fi; \
+	command -v npx >/dev/null 2>&1 || { echo "script-grammars: neither emcc nor npx on PATH: the Script panel's highlighting needs one (emcc compiles the grammars; Node's npx runs tree-sitter-cli@0.26.12; tools/runescript-lsp grammars-wasm). Install either, or build without the web target."; exit 1; }; \
+	$(MAKE) -C $(REPO_ROOT)/tools/runescript-lsp grammars-wasm WASM_OUT=$(SCRIPT_GRAMMARS_OUT) \
+		|| { echo "script-grammars: the tree-sitter CLI did not build the grammars (see above): the Script panel would have no highlighting, so the web build stops here"; exit 1; }
+	@test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runescript.wasm && test -s $(SCRIPT_GRAMMARS_OUT)/tree-sitter-runeconfig.wasm \
+		|| { echo "script-grammars: the CLI ran but left no wasm in $(SCRIPT_GRAMMARS_OUT)"; exit 1; }
+
+# The Script panel's files in build-web/: vendored runtime, grammars, queries.
+.PHONY: script-grammars web-script-panel
+script-grammars: $(SCRIPT_GRAMMAR_WASM)
+web-script-panel: script-grammars
+	@mkdir -p $(REPO_ROOT)/build-web/vendor $(REPO_ROOT)/build-web/script
+	@cp $(WEB_VENDOR) $(REPO_ROOT)/build-web/vendor/
+	@cp $(SCRIPT_GRAMMAR_WASM) $(REPO_ROOT)/build-web/script/
+	@cp $(REPO_ROOT)/tools/tree-sitter-runescript/queries/highlights.scm $(REPO_ROOT)/build-web/script/runescript.highlights.scm
+	@cp $(REPO_ROOT)/tools/tree-sitter-runeconfig/queries/highlights.scm $(REPO_ROOT)/build-web/script/runeconfig.highlights.scm
+
+web: servers web-script-panel
 	$(MAKE) PLATFORM=web OPT=1 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
@@ -2143,7 +2282,7 @@ web: servers
 	@echo "built $(REPO_ROOT)/build-web/torirs.js â run it with:"
 	@echo "  ./src/build/io_server --manifest <boot.ini> --root build-web"
 
-web-debug: servers
+web-debug: servers web-script-panel
 	$(MAKE) PLATFORM=web OPT=0 MEMTRACE=$(MEMTRACE) all
 	@cp $(WEB_ASSETS) $(REPO_ROOT)/build-web/
 	@mkdir -p $(REPO_ROOT)/build-web/plugin_chrome/skin
@@ -2266,7 +2405,9 @@ IO_SERVER_SQLITE_OBJ = $(IO_SERVER_OBJ_DIR)/sqlite3.o
 # split on sockstream.c's side) -- closesocket/WSAStartup/select/etc live in
 # ws2_32, not the CRT, so a native Windows link needs it named explicitly.
 ifeq ($(OS),Windows_NT)
-IO_SERVER_SOCKET_LIBS := -lws2_32
+# ole32 too: platform_x_io.c's folder picker (SHBrowseForFolder) brackets
+# itself with CoInitializeEx/CoUninitialize.
+IO_SERVER_SOCKET_LIBS := -lws2_32 -lole32
 else
 # http_server.c runs its handlers on a worker thread (the loop owns the
 # sockets); Windows uses its own threads, everything else pthreads.
@@ -2523,6 +2664,16 @@ WB_TEST_SRCS = engine/world_builder/test/world_builder_test_unit.c \
 	engine/world_builder/test/world_builder_test_cache.c \
 	engine/world_builder/test/world_builder_test_main.c
 
+# The zone reuse rules' facts (engine/world_builder/world_zone_facts.u.c), from
+# real builds of a synthetic map: the edge ring, two windows' overlap, a large
+# loc, a model not resident, a wide contoured model, build options, instance
+# templates -- judged as the scene judges a keep.
+.PHONY: test-zone-facts
+test-zone-facts: $(OBJ_DIR) $(WB_TEST_OBJS)
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/engine/world_builder -o $(OBJ_DIR)/zone_facts_test \
+		engine/world_builder/test/zone_facts_test.c $(WB_TEST_OBJS) $(LDFLAGS)
+	./$(OBJ_DIR)/zone_facts_test
+
 test-world-builder: $(OBJ_DIR) $(WB_TEST_OBJS)
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/painters -I$(SRC_DIR)/engine/world_builder \
 		-I$(SRC_DIR)/engine/world_builder/test -I$(SRC_DIR)/world \
@@ -2555,13 +2706,6 @@ test-world-load-state: $(OBJ_DIR)
 # them, the slice counts, the wanted rule, the staged varps, the commit and
 # the cancel. A wrong one is a job built for the wrong zone, a held packet
 # stream that never lifts, or a timing report that lies.
-# The stuck-world watchdog's decision (app/app_world_stuck.h): when a world
-# left pending behind the loading box is stuck (the client then aborts).
-.PHONY: test-app-world-stuck
-test-app-world-stuck: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/app_world_stuck_test app/app_world_stuck.c app/test/app_world_stuck_test.c
-	./$(OBJ_DIR)/app_world_stuck_test
-
 .PHONY: test-world-rebuild-job
 test-world-rebuild-job: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/world_rebuild_job_test$(PLATFORM_EXE_SUFFIX) \
@@ -2876,6 +3020,7 @@ test-app-extracted: check-app-boundary
 	$(MAKE) test-cache-mounts
 	$(MAKE) test-entity-info-scratch
 	$(MAKE) test-editor-ghost
+	$(MAKE) test-editor-pointer
 	$(MAKE) test-editor
 	$(MAKE) test-world-camera
 	$(MAKE) test-uitree-if-store
@@ -2952,6 +3097,16 @@ test-world-camera: $(OBJ_DIR)
 # old door comes back on top of the new one. The camera shares one zoom between
 # the player's orbit and the fit that frames a new model, and resetting the
 # wrong one makes the well either unturnable or unframed.
+# The editor's one pointer convention (editor/editor_pointer.h): a mouse
+# wheel is never read as a trackpad's scroll, a model is never turned over its
+# own top, and a middle press that turned the view is never half of a double
+# middle-click. Pure functions and the Preview camera; no tree, no cache.
+.PHONY: test-editor-pointer
+test-editor-pointer: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_pointer_test$(PLATFORM_EXE_SUFFIX) \
+		editor/test/editor_pointer_test.c editor/editor_preview_camera.c $(LDFLAGS) $(MAPED_TEST_LDFLAGS) -lm
+	./$(OBJ_DIR)/editor_pointer_test$(PLATFORM_EXE_SUFFIX)
+
 .PHONY: test-editor-ghost
 test-editor-ghost: $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_ghost_preview_test$(PLATFORM_EXE_SUFFIX) $(TORIMEM_SRCS) \
@@ -4315,13 +4470,14 @@ define RS2012_REQUIRE_SRC_CACHE
 		echo "  Copy it there, or pass RS2012_SRC_CACHE=<dir>." >&2; exit 1; }
 endef
 
-# The bake reads and writes the torirs_extras world's folders
+# The bake reads and writes the torirs_extras world's files
 # (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"): its records and
-# index packs in configs/torirs_extras/, its assets in models/, sprites/ and
-# textures/torirs_extras/. The tool names those paths itself under --tree; this
-# is the one the recipe checks. Recursive `=` so TORIRSSERVER_CONTENT_DIR
-# (defined further down, and overridable) is expanded when a recipe runs.
-RS2012_WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/configs/torirs_extras
+# index packs, its assets in models/, sprites/ and textures/torirs_extras/. The
+# tool names those paths itself under --tree; the recipe checks the world is
+# there (its pack folder, pack/torirs_extras/). Recursive `=` so
+# TORIRSSERVER_CONTENT_DIR (defined further down, and overridable) is expanded
+# when a recipe runs.
+RS2012_WORLD_DIR = $(TORIRSSERVER_CONTENT_DIR)/pack/torirs_extras
 
 # Both the source cache and the tree are usually supplied from outside, and on
 # Windows the usual mistake is a backslash path, which make's shell eats
@@ -4331,7 +4487,7 @@ define RS2012_REQUIRE_WORLD
 	@test -d "$(RS2012_WORLD_DIR)" || { \
 		echo "rs2012-bake: no torirs_extras world at $(RS2012_WORLD_DIR)" >&2; \
 		echo "  TORIRSSERVER_CONTENT_DIR=$(TORIRSSERVER_CONTENT_DIR)" >&2; \
-		echo "  is not a content tree carrying configs/torirs_extras." >&2; \
+		echo "  is not a content tree carrying the torirs_extras world (pack/torirs_extras/)." >&2; \
 		case '$(TORIRSSERVER_CONTENT_DIR)' in *\\*) \
 			echo "  (that path contains backslashes -- use forward slashes)" >&2;; esac; \
 		exit 1; }
@@ -4351,7 +4507,7 @@ rs2012-bake: rs2012-material-bake
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/rs2012_material_bake \
 		--cache $(RS2012_SRC_CACHE) --tree $(TORIRSSERVER_CONTENT_DIR) \
 		--matte $(RS2012_BAKE_MATTE) --apply
-	@echo "rs2012-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run make -C src pack-revconfig-torirs_extras torirsserver-servcache-torirs_extras"
+	@echo "rs2012-bake: wrote $(TORIRSSERVER_CONTENT_DIR); now run make -C src torirsserver-servcache-torirs_extras"
 
 # Determinism gate. Two bakes into disposable directories must be byte-identical;
 # if they are not, the bake has picked up uninitialised or address-dependent
@@ -5246,10 +5402,10 @@ test-editor-derive: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 # untouched half stays byte-identical, the file reloads, no .tmp is stranded,
 # and a session without the lock cannot write at all.
 test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c \
-		editor/editor_spawn.c editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c
+		editor/editor_spawn.c editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c editor/test/editor_save_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_save_test $(TORIMEM_SRCS) \
 		editor/editor_jm2.c editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
-		editor/editor_host_local.c editor/editor_alloc.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
+		editor/editor_host_local.c editor/editor_records.c editor/editor_alloc.c editor/test/editor_save_test.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/editor_save_scratch/maps
 	mkdir -p $(OBJ_DIR)/editor_save_scratch/maps
 	./$(OBJ_DIR)/editor_save_test $(OBJ_DIR)/editor_save_scratch \
@@ -5262,13 +5418,13 @@ test-editor-save: $(OBJ_DIR) editor/editor_jm2.c editor/editor_doc.c editor/edit
 # a second embed finding the tree locked, no stranded lock).
 test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c \
-		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c \
+		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c \
 		editor/editor_host_remote.c editor/editor_doc.c editor/editor_cmd.c \
 		editor/editor_spawn.c editor/editor_jm2.c torirsmaped/test/maped_embed_test.c
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/maped_embed_test $(TORIMEM_SRCS) \
 		torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c \
 		torirsmaped/torirs_maped_cmdwire.c \
-		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c \
+		torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c \
 		editor/editor_host_remote.c editor/editor_doc.c editor/editor_cmd.c \
 		editor/editor_spawn.c editor/editor_jm2.c platform/launch_sessions.c \
 		torirsmaped/test/maped_embed_test.c -lm $(MAPED_TEST_LDFLAGS)
@@ -5282,17 +5438,19 @@ test-torirsmaped-embed: $(OBJ_DIR) torirsmaped/torirs_maped.c torirsmaped/torirs
 # structurally cannot â that the same protocol works between processes, and
 # that one Client's selection never reaches another's.
 #
-# TORIRSMAPED_TEST_PORT overrides the port when 43611 is busy.
-ifeq ($(OS),Windows_NT)
-test-torirsmaped-daemon:
-	@echo "test-torirsmaped-daemon: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
-test-torirsmaped-daemon: torirsmaped torirsmapedctl
+# Every daemon binds port 0 and the script reads the port from its
+# --port-file (no fixed port to collide on). On Windows it
+# runs under Git Bash's sh like the rest of the recipes (no fork, no fake
+# binaries: only the real daemon and torirsmapedctl, and the lanes' links
+# checked as "the same file", which a hard link is).
+# Under CHECK_MAPED_PREBUILT (tools/check_maped.py) the runner's build linked
+# both once; asked for here they would relink (phony) while another test runs
+# them.
+test-torirsmaped-daemon: $(if $(CHECK_MAPED_PREBUILT),,torirsmaped torirsmapedctl)
 	sh torirsmaped/test/maped_daemon_test.sh \
-		$(OBJ_DIR)/torirsmaped $(OBJ_DIR)/torirsmapedctl \
+		$(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmapedctl$(PLATFORM_EXE_SUFFIX) \
 		$(OBJ_DIR)/maped_daemon_scratch \
 		$(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2
-endif
 
 # Convex hull (ToriDraw): the silhouette a loc highlight is drawn from, plus the
 # degenerate shapes real footprints produce -- edge-on, collinear, duplicated
@@ -5391,10 +5549,15 @@ test-game-events: $(OBJ_DIR) game/rs_game_events.c game/test/rs_game_events_test
 
 # The compiler is a superset: it links the VM sources so a test can compile a
 # script and immediately run it.
+#
+# SSC_TEST_DIR_SRC is SSC_CompileDir (ssc.h): a test's fixture folder compiled
+# whole. Tests only: the compiler compiles what a world's script.packsources
+# names and walks no folder for sources.
+SSC_TEST_DIR_SRC = serverscript/test/ssc_test_dir.c
 SSC_SRCS = $(SS_SRCS) serverscript/ssc_lex.c serverscript/ssc_symbols.c \
 	content/content_register.c $(INI_SRC) \
 	serverscript/ssc_compile.c \
-	$(RSCACHE_DIR)/src/rscache_nameids.c
+	$(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c
 
 # Generated opcode/trigger tables: arities, pointer masks, ap->op trigger
 # relation, and the 64-bit lookup key that a rev-230 component uid overflows.
@@ -5480,19 +5643,23 @@ endif
 # every pack build. That relink (-O3, LTO) cost more than an incremental
 # compile of the whole tree (docs/serverpack.md).
 SSC_BIN = $(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX)
-SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_main.c
+SSC_MAIN_SRCS = serverscript/ssc_build.c serverscript/ssc_service.c serverscript/ssc_main.c
 
 sscompile: $(SSC_BIN)
 
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS): an editor session runs
+# it, and torirspack and js5_server, as its children, with no MinGW on PATH.
 $(SSC_BIN): $(SSC_SRCS) $(SSC_MAIN_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h) | $(OBJ_DIR)
-	$(CC) $(SSC_CFLAGS) -o $(OBJ_DIR)/sscompile $(TORIMEM_SRCS) $(SSC_SRCS) $(SSC_MAIN_SRCS)
+	$(CC) $(SSC_CFLAGS) -o $(OBJ_DIR)/sscompile $(TORIMEM_SRCS) $(SSC_SRCS) $(SSC_MAIN_SRCS) \
+		$(TORIRSSERVER_STATIC_LDFLAGS)
 	@echo "built $(OBJ_DIR)/sscompile"
 
 # Compiler end to end: each case writes real RuneScript, compiles it, loads it
 # back through the container and runs it on the VM. Bytecode that is structurally
 # valid but semantically wrong only shows up when it runs.
-test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c -lm
+test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c $(SSC_TEST_DIR_SRC)
+	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ssc_test $(TORIMEM_SRCS) $(SSC_SRCS) serverscript/test/ssc_test.c \
+		$(SSC_TEST_DIR_SRC) -lm
 	./$(OBJ_DIR)/ssc_test
 
 # 32-bit ids in the VM and compiler (docs/PACK_REVCONFIG.md): a var operand's
@@ -5500,9 +5667,9 @@ test-ssc: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ssc_test.c
 # one, the compiler's server-only varp operands, and table:column handles on a
 # server-only dbtable beside Jagex's packing on a client one. Synthetic, no
 # corpus. -lm: the VM's math ops (atan2, lround) need it on Linux.
-test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c
+test-ss-wide-ids: $(OBJ_DIR) $(SSC_SRCS) serverscript/test/ss_wide_ids_test.c $(SSC_TEST_DIR_SRC)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ss_wide_ids_test $(TORIMEM_SRCS) $(SSC_SRCS) \
-		serverscript/test/ss_wide_ids_test.c -lm
+		serverscript/test/ss_wide_ids_test.c $(SSC_TEST_DIR_SRC) -lm
 	./$(OBJ_DIR)/ss_wide_ids_test $(OBJ_DIR)/ss_wide_ids_scratch
 
 # sscompile's scripts-as-blobs writer (ssc_build.h, SSC_BlobsWrite): what the
@@ -6046,6 +6213,27 @@ test-painters-world-entity: $(OBJ_DIR)
 		$(TORIDRAW_DIR)/graphics/shared_tables.c
 	./$(OBJ_DIR)/painters_test_world_entity
 
+# The painter's index ceilings (painters.h PAINTER_INDEX_WIDE): 40,000 locs past
+# the old int16 ceiling name their own elements and unlink cleanly cycle after
+# cycle (the 4x4-window spawn-preview hang, 2026-12-13); an add at a lowered
+# ceiling is refused, counted and links nothing; a cycled chain is cut, not
+# walked forever. Built twice: wide (the default) and narrow (the phone's
+# int16, where the same adds stop at 32,767). Bare painter, no cache, no world.
+.PHONY: test-painters-index-ceiling
+test-painters-index-ceiling: $(OBJ_DIR)
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/painters \
+		-o $(OBJ_DIR)/painters_test_index_ceiling $(TORIMEM_SRCS) \
+		painters/test/painters_test_index_ceiling.c \
+		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c
+	./$(OBJ_DIR)/painters_test_index_ceiling
+	$(CC) $(CFLAGS) -DPAINTER_INDEX_WIDE=0 -I$(SRC_DIR)/painters \
+		-o $(OBJ_DIR)/painters_test_index_ceiling_narrow $(TORIMEM_SRCS) \
+		painters/test/painters_test_index_ceiling.c \
+		painters/painters.c painters/painters_cull_project.c painters/scene_occluders.c \
+		$(TORIDRAW_DIR)/graphics/shared_tables.c
+	./$(OBJ_DIR)/painters_test_index_ceiling_narrow
+
 .PHONY: test-sailing-paint-order
 test-sailing-paint-order: $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -o $(OBJ_DIR)/sailing_paint_order_test $(TORIMEM_SRCS) \
@@ -6257,9 +6445,77 @@ test-web-channel:
 	node web/test/js5_reconnect_test.js
 	node web/test/session_resume_test.js
 	node web/test/lowmem_decide_test.js
+	node web/test/gl_loss_decide_test.js
 	$(MAKE) test-web-cache-invalidate
 	$(MAKE) test-web-derived
 	$(MAKE) test-chrome-web-skin
+
+# The web client keeps its WebGL renderer through what browsers do to it
+# (tools/web/web_gl_survive.mjs): a lost context at launch, mid-build and with
+# the world drawn is restored onto the same renderer with the same picture; a
+# refused world buffer is answered by holding one world build; a context that
+# never comes back, and only that, is a failure (software, and it stays so
+# across a reload); a hidden tab's lost context is not timed; and malloc's
+# peak over a boot stays under WEB_GL_HEAP_BUDGET_MB. Runs the shipped page in
+# headless Chromium: needs build-web/ (emsdk: `make PLATFORM=web OPT=1 web`),
+# node with Playwright and its browser (PLAYWRIGHT_DIR: a folder whose
+# node_modules has playwright), io_server, js5_server and cache.osrs243, and
+# says SKIPPED without any of them. Ports: WEB_GL_SURVIVE_PORT and the next.
+WEB_GL_SURVIVE_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),47581)
+.PHONY: test-web-gl-survive
+test-web-gl-survive:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-web-gl-survive: SKIPPED: no node on PATH"; exit 0; fi; \
+	if [ ! -f ../build-web/torirs.wasm ]; then echo "test-web-gl-survive: SKIPPED: no web build (build-web/torirs.wasm)"; exit 0; fi; \
+	if [ ! -d ../cache.osrs243 ]; then echo "test-web-gl-survive: SKIPPED: no cache.osrs243"; exit 0; fi; \
+	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
+	  echo "test-web-gl-survive: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
+	$(MAKE) js5-server io-server >/dev/null || exit 1; \
+	io=$(WEB_GL_SURVIVE_PORT); js5=$$(( $(WEB_GL_SURVIVE_PORT) + 1 )); out=$(abspath $(OBJ_DIR))/web_gl_survive; \
+	rm -rf $$out; mkdir -p $$out; \
+	( cd .. && ./src/$(JS5_SERVER_BIN) --cache cache.osrs243 --port $$js5 --revision 243 > $$out/js5.log 2>&1 & echo $$! > $$out/js5.pid ); \
+	( cd .. && ./src/$(IO_SERVER_OBJ_DIR)/io_server --manifest manifests/manifest_osrs243_bench.ini --root build-web \
+	  --port $$io > $$out/io.log 2>&1 & echo $$! > $$out/io.pid ); \
+	sleep 3; \
+	WEB_GL_URL=http://localhost:$$io/ WEB_GL_JS5=ws://localhost:$$js5/ node ../tools/web/web_gl_survive.mjs $$out; rc=$$?; \
+	kill $$(cat $$out/js5.pid) $$(cat $$out/io.pid) 2>/dev/null; exit $$rc
+
+# The web map editor end to end through the session service
+# (tools/web/websession_e2e.mjs, docs/MAPED_WEB.md): the front page, Open
+# (first pair and game server), the wasm editor's world, an edit, Save,
+# Submit, a play tab's login, the Script panel's open-edit-save-reopen, its
+# conflict prompt, Submit scripts, the language server and the debugger. Needs
+# the web build, node with Playwright (PLAYWRIGHT_DIR) and the session's tools;
+# SKIPPED without them. Port: WEBSESSION_E2E_PORT. Builds a world: slow.
+WEBSESSION_E2E_PORT ?= $(if $(CHECK_MAPED_PORT_BASE),$(CHECK_MAPED_PORT_BASE),48000)
+# The service's --test-latency-ms: the editor link's messages delayed this much
+# each way (the zero-synchronous-reads check is run at 200).
+WEBSESSION_E2E_LATENCY ?= 0
+.PHONY: test-websession-browser
+test-websession-browser:
+	@if ! command -v node >/dev/null 2>&1; then echo "test-websession-browser: SKIPPED: no node on PATH"; exit 0; fi; \
+	if [ ! -f ../build-web/torirs.wasm ]; then echo "test-websession-browser: SKIPPED: no web build (build-web/torirs.wasm)"; exit 0; fi; \
+	if [ ! -d ../cache.osrs243 ]; then echo "test-websession-browser: SKIPPED: no cache.osrs243"; exit 0; fi; \
+	if ! (cd "$${PLAYWRIGHT_DIR:-.}" && node -e "require.resolve('playwright')") >/dev/null 2>&1; then \
+	  echo "test-websession-browser: SKIPPED: no playwright (set PLAYWRIGHT_DIR)"; exit 0; fi; \
+	$(MAKE) torirsmaped js5-server torirsserver sscompile torirspack >/dev/null || exit 1; \
+	$(MAKE) -C ../tools/runescript-lsp >/dev/null || exit 1; \
+	out=$(abspath $(OBJ_DIR))/websession_e2e; rm -rf $$out; mkdir -p $$out; tok=e2e$$$$; \
+	( cd .. && python3 tools/websession/websession.py --port $(WEBSESSION_E2E_PORT) --token $$tok \
+	  --test-latency-ms $(WEBSESSION_E2E_LATENCY) \
+	  --bin-dir src/$(OBJ_DIR) > $$out/service.log 2>&1 & echo $$! > $$out/service.pid ); sleep 2; \
+	WEBSESSION_URL=http://localhost:$(WEBSESSION_E2E_PORT)/ WEBSESSION_TOKEN=$$tok \
+	WEBSESSION_SCRIPT=$${WEBSESSION_SCRIPT:-$$(grep -m1 '/thistle_den\.rs2$$' $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/torirs/script.packsources)} \
+	  node ../tools/web/websession_e2e.mjs $$out; rc=$$?; \
+	kill $$(cat $$out/service.pid) 2>/dev/null; exit $$rc
+
+# The map editor's Script panel (web/script_panel.mjs): its maped frames, the
+# splitting of an edit into TEXT_SPLICEs, the copy hash, and (with the
+# grammars built: script-grammars) the highlight query and an incremental
+# reparse. Node only.
+.PHONY: test-web-script-panel
+test-web-script-panel:
+	@if command -v node >/dev/null 2>&1; then node web/test/script_panel_wire_test.mjs; \
+	else echo "test-web-script-panel: SKIPPED: no node on PATH (the test is a Node script)"; fi
 
 # The CS2 jit pack in the browser (docs/CS2_JIT.md 4.6): the web IO
 # executor's DERIVED_READ / _WRITE kinds against a stub heap, and the derived
@@ -6864,6 +7120,15 @@ check-pt-switch:
 		&& echo "check-pt-switch: PASS (no switch inside a protothread)" \
 		|| (python3 $(REPO_ROOT)/tools/pt_switch_audit.py . && echo "check-pt-switch: FAIL" && exit 1)
 
+# check-doc-citations: every `docs/X.md "Heading"` citation in a tracked file
+# names a heading docs/X.md has (tools/check_doc_citations.py). A bold label or
+# a table row is not a heading: cite the heading it sits under.
+.PHONY: check-doc-citations
+check-doc-citations:
+	@python3 $(REPO_ROOT)/tools/check_doc_citations.py --repo $(REPO_ROOT) \
+		&& echo "check-doc-citations: PASS" \
+		|| (echo "check-doc-citations: FAIL" && exit 1)
+
 # No client task suspends with PT_WAITING (PT_WAIT_UNTIL / _WHILE / PT_RESTART):
 # the task queues assert on it (asyncio.h). Task_WorldLoad's reprime wait did,
 # and the first rebuild after a live reload stopped there (fault A8).
@@ -7370,11 +7635,10 @@ test-trspk-modelarena-index: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/t
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_modelarena_index_test
 
-# The 32-bit world build: contiguous bases, key lookup, rebuild and clear.
-# The bake scheduler (3rd/trspk/core/trspk_bake.h) against a fake back end:
-# budget, hold-back, staging after the adds, the replace path, in place,
-# cancel, release, the heap rule, determinism, the GPU pool.
-# test-trspk-batch32 and test-trspk-modelarena-index link the same toridraw
+# The bake scheduler (3rd/trspk/core/trspk_bake.h) beside its zones, against a
+# fake back end: the after-frame budget, the frame-locked rule, a withheld
+# frame, the retained group's page pool, the stage decision's rules.
+# test-trspk-modelarena-index links the same toridraw
 # objects: the trspk unity's bake module talks to the scene (ToriDraw_Scene*),
 # which an OPT=0 link needs (LTO dropped the calls at OPT=1).
 test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
@@ -7383,21 +7647,26 @@ test-trspk-bake: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_mode
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_test
 
+# The static world's zones (3rd/trspk/core/trspk_zone.h) against a fake back
+# end: the table, the queue under the budget, prepared and present, the
+# buffers' frames in flight and their bound, held records, kept zones and
+# hides, a GPU loss, determinism, the largest window; and the scene's side
+# (toridraw_scene.c) fed to it.
+.PHONY: test-trspk-zone
+test-trspk-zone: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -o $(OBJ_DIR)/trspk_zone_test $(TORIMEM_SRCS) \
+		render/test/trspk_zone_test.c $(TRSPK_UNITY_SRC) \
+		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
+	./$(OBJ_DIR)/trspk_zone_test
+
 # The same tests in a BAKE_PROFILING build (the telemetry source bake_profile):
-# its reports, every test's, byte for byte against the ones the profile made
-# before the port (render/test/trspk_bake_profile_golden.txt).
+# every report one well-formed JSON object, and the captures closed whole.
 .PHONY: test-trspk-bake-profile
 test-trspk-bake-profile: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o $(ASAN_DYLD_SHIM)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -DTORIRS_BAKE_PROFILING=1 -o $(OBJ_DIR)/trspk_bake_profile_test $(TORIMEM_SRCS) \
 		render/test/trspk_bake_test.c $(TRSPK_UNITY_SRC) \
 		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
 	./$(OBJ_DIR)/trspk_bake_profile_test
-
-test-trspk-batch32: $(OBJ_DIR) $(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/trspk_batch32_test $(TORIMEM_SRCS) \
-		render/test/trspk_batch32_test.c $(TRSPK_UNITY_SRC) \
-		$(TORIDRAW_UNITY_LINK_OBJS) $(OBJ_DIR)/toridraw_model_sprite.o -lm
-	./$(OBJ_DIR)/trspk_batch32_test
 
 # The ES 3.0 painter's index packer. Header-only and GL-free, so it builds and
 # runs natively whatever lane the core it belongs to is linked into.
@@ -7922,7 +8191,7 @@ $(JS5_SERVER_BIN): $(TORIMEM_SRCS) $(JS5_SERVER_SRCS) $(JS5_SERVER_HDRS) \
 		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o | $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/js5_server $(TORIMEM_SRCS) $(JS5_SERVER_SRCS) \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
-		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm $(JS5_SOCKET_LIBS)
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm $(JS5_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS)
 	@echo "built $(JS5_SERVER_BIN)"
 
 mock-js5: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
@@ -7993,6 +8262,26 @@ TORIRSSERVER_OBJS    := $(addprefix $(TORIRSSERVER_OBJ_DIR)/,$(notdir $(TORIRSSE
 ifneq ($(words $(TORIRSSERVER_OBJS)),$(words $(sort $(TORIRSSERVER_OBJS))))
 $(error two torirsserver sources share a file name, so their objects would be one file: name the objects by path)
 endif
+# The server core's objects, for the tests that link the core without the
+# server's main, host and loop (test-torirsserver-revconfig, test-live-reload):
+# they used to compile TORIRSSERVER_CORE_SRCS from source in their own one
+# command, one file after another and the 65,000-line selftest at -O3 inside
+# LTO, which made each of them ten minutes of a Windows table run. These are
+# the objects the server's own build already made (proto_info.c is the net
+# core's, as there).
+TORIRSSERVER_CORE_TEST_OBJS = $(addprefix $(TORIRSSERVER_OBJ_DIR)/,$(notdir \
+	$(patsubst %.c,%.o,$(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)))))
+# ... and those objects with the net core, LTO-linked ONCE into one
+# relocatable object (maped_prelink, as the panel tests' client): each of the
+# two tests was a whole-program LTO link of the server, most of its time in a
+# Windows table run (test-torirsserver-revconfig: 418 s alone, of which the
+# test itself ran 89 s). A test links it with its own sources compiled
+# without LTO.
+SERVER_TEST_CORE = $(OBJ_DIR)/server_test_core.o
+SERVER_TEST_CORE_OBJS = $(TORIRSSERVER_CORE_TEST_OBJS) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+SERVER_TEST_CORE_LINK = torirsserver/test/server_test_core_stubs.c $(SERVER_TEST_CORE) -fno-lto
+$(SERVER_TEST_CORE): $(SERVER_TEST_CORE_OBJS)
+	$(call maped_prelink,$(SERVER_TEST_CORE_OBJS),$(OBJ_DIR)/tmp/server_test_core_lt,$@)
 TORIRSSERVER_LINK_OBJS := $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/lua_unity.o \
@@ -8060,7 +8349,10 @@ endif
 # repository MinGW is threads=posix, so without -static the server imports
 # libwinpthread-1.dll and, run from anywhere but a shell with the toolchain's
 # bin/ on PATH, dies before main with STATUS_DLL_NOT_FOUND (0xC0000135, exit
-# 3221225781) -- what a run on Windows 11 found.
+# 3221225781) -- what a run on Windows 11 found. The same holds for every
+# program an editor session starts: sscompile, torirspack (`torirspack serve`,
+# the session's build service: dynamically linked, a Submit's build ended
+# 0xC0000135 before it answered) and js5_server.
 TORIRSSERVER_STATIC_LDFLAGS := $(if $(filter win32 win64,$(PLATFORM)),-static -static-libgcc)
 $(TORIRSSERVER_BIN): $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
 	@mkdir -p $(TORIRSSERVER_OBJ_DIR) $(if $(TORIRSSERVER_LTO_CACHE),$(TORIRSSERVER_LTO_CACHE_DIR))
@@ -8124,7 +8416,7 @@ test-torirsserver-mapspawns: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 TORIRSMAPED_SRCS = torirsmaped/torirs_maped_main.c torirsmaped/torirs_maped.c \
 	torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c \
 	platform/net_transport_ws_frame.c platform/net_transport_ws_handshake.c \
-	editor/editor_host_local.c \
+	editor/editor_host_local.c editor/editor_records.c \
 	editor/editor_doc.c editor/editor_cmd.c editor/editor_jm2.c editor/editor_spawn.c \
 	$(MAPED_SERVER_SRCS)
 
@@ -8148,12 +8440,28 @@ else
 MAPED_TEST_LDFLAGS := $(PLATFORM_STRIP_LDFLAGS)
 endif
 
+# The cache profile the editor's C tests open their fixture trees with
+# (RSCache_ProfileByName(MAPED_TEST_REV)): the tree's own revision, so a
+# revision bump is OSRS_REV and not a string in every test source.
+MAPED_TEST_REV_CFLAGS := -DMAPED_TEST_REV='"$(OSRS_REV)"'
+
 # Phony: `torirsmaped` is also the sources' directory, and with only the
 # objdir as a prerequisite make took that directory for the target and never
 # relinked, so test-torirsmaped-daemon ran whatever server was built last.
 .PHONY: torirsmaped torirsmapedctl
+# Linked in a directory of its own and renamed into place: two test makes at
+# once (test-torirsmaped-daemon and test-editor-views, both asking for this)
+# each relink it, and one must never exec the file while the other writes it.
+# (The directory, not a temp name beside it: -MMD names its .d after -o, and a
+# stray torirsmaped.tmp<pid>.d would be read back by every make.)
+# One file on Windows (TORIRSSERVER_STATIC_LDFLAGS, below's reason): the editor
+# starts it as its child, from Explorer or the launcher too, with no MinGW on
+# PATH -- dynamically linked it died 0xC0000135 before main (2026-12-13).
 torirsmaped: $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/torirsmaped $(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS)
+	mkdir -p $(OBJ_DIR)/tmp/torirsmaped_link.$$$$ && $(CC) $(CFLAGS) -o $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		$(TORIMEM_SRCS) $(TORIRSMAPED_SRCS) -lm $(TORIRSMAPED_SOCKET_LIBS) $(TORIRSSERVER_STATIC_LDFLAGS) \
+		&& mv -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped$(PLATFORM_EXE_SUFFIX) $(OBJ_DIR)/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		&& rm -f $(OBJ_DIR)/tmp/torirsmaped_link.$$$$/torirsmaped.d && rmdir $(OBJ_DIR)/tmp/torirsmaped_link.$$$$
 	@echo "built $(OBJ_DIR)/torirsmaped"
 
 # The controller client: a ToriRSMapEd connection in its own process with no
@@ -8179,7 +8487,7 @@ torirsmapedctl: $(OBJ_DIR)
 # A second binary from the same sources, listening on 43597 rather than 43595.
 # It exists so two people (or two agents) can each hold a live session against
 # their own server without fighting over the port or over one output file.
-# manifests/manifest_osrs230_dev.ini points at it; everything else is identical.
+# A manifest reaches it with [net:boot] port=43597; everything else is identical.
 #
 # The name is `dev_torirsserver`, not `ToriRSServer_Dev`, on purpose: the usual way to
 # stop a stray server is `pkill -f build/torirsserver`, and that pattern is a prefix
@@ -8235,7 +8543,7 @@ test-torirsserver-dev: torirsserver-dev
 
 # A third binary on 43599, same deal as torirsserver-dev above â one more parallel
 # session that owns its own port and its own output file.
-# manifests/manifest_osrs230_alt.ini points at it.
+# A manifest reaches it with [net:boot] port=43599.
 torirsserver-alt: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
 		$(OBJ_DIR)/rsprot_buf.o $(OBJ_DIR)/lua_unity.o \
@@ -8252,7 +8560,7 @@ test-torirsserver-alt: torirsserver-alt
 
 # A fourth binary on 43601, for the bank work. Same sources, same reason as the
 # two above: a live session that owns its own port and its own output file.
-# manifests/manifest_osrs230_bank.ini points at it.
+# A manifest reaches it with [net:boot] port=43601.
 # `rsprot_buf.o` is in this list because $(TORIRSSERVER_SRCS) includes
 # wire_if_inbound.c, which wraps the rev-239 buffer readers. `ToriRSServer`
 # links it and this target did not, so `torirsserver-bank` had been failing to link
@@ -8291,9 +8599,15 @@ test-torirsserver-bank: torirsserver-bank
 # exporting TORIRSSERVER_CONTENT_DIR once, instead of repeating it on every make
 # command line. A command-line assignment still wins over both.
 TORIRSSERVER_CONTENT_DIR ?= $(REPO_ROOT)/OSRS-Content/osrs-content
+# The world the tree packs (`cachepack pack --revconfig`: the server pack, the
+# bake, the editor's live client cache) is named by its pack revconfig, never
+# found by its revision's folder: the tree revision's world by default.
+TORIRSSERVER_TREE_REVCONFIG ?= $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/pack_revconfig_$(OSRS_REV).ini
 # A world's own content is its pack revconfig (pack/<world>/,
-# docs/PACK_REVCONFIG.md): its configs/<world> and server/scripts/<world>
-# folders and its scripts.sources lines. Nothing here names one.
+# docs/PACK_REVCONFIG.md): the files its lists (pack/<world>/*.packsources)
+# name, wherever they are. Nothing here names one, and nothing here spells
+# where a world's script pack goes: its pack revconfig's `[sources] scripts`
+# says (WORLD_SCRIPTS_DIR, below).
 #
 # `pack/` is the one symbol file per namespace (docs/CONTENT_PACK_PLAN.md Â§3).
 # `names/` is the layer it replaced and may not exist; sscompile skips a missing
@@ -8342,17 +8656,12 @@ check-wintertodt-rewards:
 .PHONY: check-content-audits
 check-content-audits: check-crystal-set-contract check-agility-xp check-wintertodt-rewards
 
-# Generated files checked against their generators: each fails only when a
-# checked-in enum or manifest is stale. These are the only checks
-# torirsserver-scripts (and so every launch) runs.
+# The one check torirsserver-scripts (and so every launch) runs: every world's
+# pack files and lists name files that exist. No file is checked against a
+# generator: a generator writes a file once and the file is kept by hand
+# (docs/PACK_REVCONFIG.md, "Generators").
 .PHONY: check-content-staleness
-check-content-staleness: check-pack-revconfigs check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest check-settings-player-vars
-
-# The All Settings vars a player may write (ToriRSServer_SettingsVarWrite), and
-# their carrier varps saved and sent: in step with the cache's own rows and hubs.
-.PHONY: check-settings-player-vars
-check-settings-player-vars:
-	@cd $(REPO_ROOT) && python3 tools/settings/gen_settings_player_vars.py --content $(TORIRSSERVER_CONTENT_DIR) --check
+check-content-staleness: check-pack-revconfigs
 
 # The content contracts: wiki agreement, coverage and authoring-rule sweeps.
 # Tests, not staleness, so they no longer gate a script build; they run here
@@ -8360,10 +8669,7 @@ check-settings-player-vars:
 #
 #     make -C src check-content-contracts
 .PHONY: check-content-contracts
-check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-npc-style-defaults check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
-
-check-godwars-manifest:
-	@cd $(REPO_ROOT) && python3 tools/generate_godwars_combat_manifest.py --content $(TORIRSSERVER_CONTENT_DIR) --check
+check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
 
 check-godwars-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_godwars_contract.py
@@ -8372,21 +8678,18 @@ check-godwars-contract:
 # script build separate lets a God Wars evidence run diagnose itself even
 # when an unrelated content contract blocks the aggregate torirsserver-scripts gate.
 .PHONY: godwars-evidence check-godwars-evidence test-godwars-restart
-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
+godwars-evidence: torirsserver check-godwars-contract
 	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
-check-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
+check-godwars-evidence: torirsserver check-godwars-contract
 	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --check --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
 test-godwars-restart: torirsserver
 	@cd $(REPO_ROOT) && python3 tools/test_godwars_restart.py \
 		--server src/$(OBJ_DIR)/torirsserver \
-		--scripts OSRS-Content/osrs-content/server/scripts/build
-
-check-quest-combat-manifest:
-	@cd $(REPO_ROOT) && python3 tools/generate_quest_combat_manifest.py --check
+		--scripts $(TORIRSSERVER_SCRIPT_OUT)
 
 check-quest-combat-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_quest_combat_contract.py
@@ -8470,7 +8773,8 @@ check-design-colours:
 # inserted into it slides every id after it, and the only symptom would be the
 # client-side step moving the wrong row for one tick.
 check-design-panel:
-	@cd $(REPO_ROOT) && python3 tools/check_player_design_panel.py
+	@cd $(REPO_ROOT) && python3 tools/check_player_design_panel.py \
+		--content $(TORIRSSERVER_CONTENT_DIR) --world $(OSRS_REV)
 
 check-smithing:
 	@cd $(REPO_ROOT) && python3 tools/check_smithing_contract.py
@@ -8490,35 +8794,11 @@ check-stalls:
 check-pickpocket:
 	@cd $(REPO_ROOT) && python3 tools/check_pickpocket_contract.py
 
-check-npc-style-defaults:
-	@cd $(REPO_ROOT) && python3 tools/check_npc_style_defaults.py
-
-check-corpbane:
-	@cd $(REPO_ROOT) && python3 tools/gen_corpbane_weapons.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
 check-agility-courses:
 	@cd $(REPO_ROOT) && python3 tools/check_agility_course_contract.py
 
-check-spellbooks:
-	@cd $(REPO_ROOT) && python3 tools/gen_spellbook_tables.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
 check-dbtable-rows:
 	@cd $(REPO_ROOT) && python3 tools/check_dbtable_rows.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-agility-shortcuts:
-	@cd $(REPO_ROOT) && python3 tools/gen_agility_shortcuts.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-krystilia-tasks:
-	@cd $(REPO_ROOT) && python3 tools/gen_krystilia_tasks.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-chompy-hats:
-	@cd $(REPO_ROOT) && python3 tools/gen_chompy_hats.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-konar-locations:
-	@cd $(REPO_ROOT) && python3 tools/gen_konar_locations.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-clan-crystals:
-	@cd $(REPO_ROOT) && python3 tools/gen_clan_crystals.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-boss-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_boss_contract.py
@@ -8536,12 +8816,6 @@ check-tob-pillar-contract:
 test-construction-catalog:
 	@cd $(REPO_ROOT) && python3 tools/check_construction_catalog.py --self-test \
 		--content $(TORIRSSERVER_CONTENT_DIR)
-	@cd $(REPO_ROOT) && python3 tools/generate_construction_crosswalk.py --check \
-		--content $(TORIRSSERVER_CONTENT_DIR)
-	@cd $(REPO_ROOT) && python3 tools/generate_poh_quest_status.py --check
-
-test-poh-quest-status:
-	@cd $(REPO_ROOT) && python3 tools/generate_poh_quest_status.py --check
 
 test-poh-menagerie:
 	@cd $(REPO_ROOT) && python3 tools/check_poh_menagerie.py
@@ -8566,24 +8840,36 @@ test-poh-servants:
 #
 # The two --pack defaults sscompile applies with no --pack at all are exactly
 # the tree's revision folder, $(TORIRSSERVER_CONTENT_DIR)/pack/<meta.ini rev_name>
-# (pack/osrs243: there is no pack/ root), and /configs, and --constants defaults to --src,
-# which is the real tree rather than a staged copy of it. So the whole command
-# is the source and the output. A world's scripts are its own build
+# (pack/osrs243: there is no pack/ root), and /configs. What it compiles is
+# what pack/<rev>/script.packsources names (with dbtable.packsources and
+# varp.packsources beside it): nothing is walked. A world's scripts are its own build
 # (torirsserver-scripts-<world>, below).
-TORIRSSERVER_SCRIPT_OUT ?= $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
+#
+# Where a world's script pack is: its pack revconfig's `[sources] scripts`
+# (pack/<world>/pack_revconfig_<world>.ini, relative to that folder), read by
+# tools/server_scripts_stale.py --print-out; the place is never spelled here.
+# WORLD_SCRIPTS_DIR is the make function ($(call WORLD_SCRIPTS_DIR,<world>),
+# expanded when a recipe runs); SCRIPTS_PLACE is the command, for a recipe's
+# shell loop (`$$($(SCRIPTS_PLACE) $$w)`). A world with no such line stops
+# the build, naming the file.
+SCRIPTS_PLACE = $(if $(filter Windows_NT,$(OS)),python,python3) \
+	$(abspath $(REPO_ROOT))/tools/server_scripts_stale.py \
+	--tree $(abspath $(TORIRSSERVER_CONTENT_DIR)) --print-out --world
+WORLD_SCRIPTS_DIR = $(or $(shell $(SCRIPTS_PLACE) $(1)),$(error the $(1) script pack's place is not known: \
+	pack/$(1)/pack_revconfig_$(1).ini names no [sources] scripts))
+TORIRSSERVER_SCRIPT_OUT ?= $(call WORLD_SCRIPTS_DIR,$(OSRS_REV))
 
 # No allocation step: a `.enum` or `.dbtable` block declares a record by name,
-# and its id is the name table's (pack/<rev>/<ns>.names, numbered by
+# and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 #
-# It carries only the staleness checks (check-content-staleness): a generated
-# enum that no longer matches its generator. The content contracts are tests,
-# not freshness, and run from check-content-contracts / test-content instead,
-# so a launch that touches a script does not re-prove them all.
+# It carries only check-content-staleness (the world files check). The content
+# contracts are tests and run from check-content-contracts / test-content
+# instead, so a launch that touches a script does not re-prove them all.
 torirsserver-scripts: check-content-staleness sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
+		--sources $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/script.packsources \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
 		--content-root $(TORIRSSERVER_CONTENT_DIR)
 
@@ -8591,7 +8877,7 @@ test-summoning-phase3: test-wire-player-info
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase3.py --tree $(TORIRSSERVER_CONTENT_DIR)
 
 # The server band, `torirsserver-scripts`' sibling (PORTING_GUIDE Â§3.6 item 1): the
-# npc/loc server fields the boot reads from <content>/server/pack instead of
+# npc/loc server fields the boot reads from <content>/build/serverpack instead of
 # re-parsing the text overlays. `--server-only` is the cheap form â no cache is
 # copied or opened; a full `cachepack pack` writes the identical bands. Without
 # this the boot warns and falls back to the text parse â which is still a real
@@ -8621,11 +8907,11 @@ check-loc-var-carriers:
 		--check-carriers
 
 # The two drop-table invariants that shipped broken and that nothing else can
-# see: every roster npc must *state* `param=death_drop` rather than inherit the
+# see: every osrs243 npc record must *state* `param=death_drop` rather than inherit the
 # tree-wide `[default] param=death_drop,bones`, and a page carrying several
 # `dropversion` tables must bind each npc to its own rather than to the first
-# one written. Reads the generated files, so it catches a bad regeneration as
-# well as a bad generator. Hermetic and sub-second; see
+# one written. Reads the hand-kept wiki_*.rs2 tables (first written by
+# tools/wiki_droptable.py), and tests that tool's grouping. Hermetic and sub-second; see
 # docs/NPC_WIKI_DROPTABLES_PLAN.md Â§9.
 test-droptable-versions:
 	@cd $(REPO_ROOT) && python3 tools/test_droptable_versions.py
@@ -8642,7 +8928,7 @@ SERVPACK_OUT ?=
 # `error` refuses the pack (cachepack --defaults; no implicit defaults).
 CACHEPACK_DEFAULTS ?= warn
 #
-# This target used to clear the stamp and rewrite <content>/server/pack in place
+# This target used to clear the stamp and rewrite <content>/build/serverpack in place
 # for ~150 s, and every run booting meanwhile died "has no stamp"; the default
 # tree's pack then went through tools/quest_gate/pack_fingerprint.py, which built
 # into a staging directory and swapped it in whole. The quest runners still call
@@ -8658,7 +8944,7 @@ torirsserver-servpack:
 torirsserver-servpack-direct:
 	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
 	cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack \
-		--src $(TORIRSSERVER_CONTENT_DIR) --server-only \
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) --server-only \
 		$(if $(SERVPACK_OUT),--server-out $(SERVPACK_OUT),) \
 		--defaults=$(CACHEPACK_DEFAULTS)
 
@@ -8669,7 +8955,7 @@ torirsserver-servpack-direct:
 #   make -C src torirsserver-packs
 #
 # Two builds side by side: the script pack (TORIRSSERVER_SCRIPT_OUT) and the
-# server pack (SERVPACK_OUT, default <content>/server/pack). Each is incremental — a script edit recompiles that
+# server pack (SERVPACK_OUT, default <content>/build/serverpack). Each is incremental — a script edit recompiles that
 # file and what depends on it, a config edit repacks that record's type — and a
 # build with nothing to do takes a fraction of a second, so there is no separate
 # "is it fresh?" step to run first. Every tool's output is printed in full, in
@@ -8680,11 +8966,12 @@ torirsserver-servpack-direct:
 # contracts (`torirsserver-scripts` does, for the default pack).
 .PHONY: torirsserver-packs
 torirsserver-packs: sscompile
-	$(if $(MAPED_RUN_TOOLS_BUILT),,@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
 	@cd $(REPO_ROOT) && python3 tools/build_packs.py \
 		--sscompile src/$(SSC_BIN) --cachepack $(CACHEPACK_BIN) \
 		--content $(TORIRSSERVER_CONTENT_DIR) \
 		--out $(TORIRSSERVER_SCRIPT_OUT) \
+		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) \
 		$(if $(SERVPACK_OUT),--servpack-out $(SERVPACK_OUT),) \
 		--defaults $(CACHEPACK_DEFAULTS) $(PACKS_ARGS)
 
@@ -8706,35 +8993,31 @@ torirsserver-packs: sscompile
 # JS5 serves; TORIRSSERVER_CACHE_DIR_DEFAULT in torirs_server.h). When you do bake, point
 # BOTH the world and JS5 at the result.
 #
-# `--base` copies the pristine cache first, so every record the tree does not
-# change keeps the bytes it had, and the output is a fresh 440M rather than an
-# in-place append that grows without bound.
+# The bake is the world's client output, built the way a world's pair is
+# (torirsserver-servcache-world): `torirspack client --exact` reads no base
+# cache; every group and reference table is stated from the statements beside
+# the world's pack revconfig (TORIRSSERVER_TREE_REVCONFIG). A labelled revision
+# (pack/osrs243) comes out as Jagex's cache byte for byte; a client-visible edit
+# is made in a world (pack/torirs), whose pair torirsserver-servcache-<world>
+# builds. The old `cachepack pack --base` bake wrote tree fields Jagex's client
+# never carried (npc desc, loc category) into config groups 6, 9 and 10, which
+# cachepack's labelled-revision check refuses.
 #
-# Base and output are variables, not literals, so a bake can be aimed somewhere
-# else without editing this file:
+# The output is a variable, so a bake can be aimed somewhere else without
+# editing this file:
 #
-#   make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$(REPO_ROOT)/cache.osrs239_packed
+#   make -C src torirsserver-cache TORIRSSERVER_CACHE_DIR=$(REPO_ROOT)/cache.osrs243_packed
 #
-# The default output stays `cache.osrs239.baked` because the osrs239-net profile (profiles/osrs239-net.ini)
-# and the rev-230 manifests name that directory. Previously `--base`/`--out`
-# were spelled literally in the recipe while TORIRSSERVER_CACHE_DIR was used only by
-# the `rm -rf` above them, so the two could disagree and the wrong tree would be
-# cleared.
+# TORIRSSERVER_CACHE_BASE is the pristine cache the staleness and contract
+# checks below read; the bake itself does not.
 TORIRSSERVER_CACHE_BASE ?= $(REPO_ROOT)/cache.$(OSRS_REV)
 TORIRSSERVER_CACHE_DIR ?= $(REPO_ROOT)/cache.$(OSRS_REV).baked
 torirsserver-cache: check-crystal-set-contract check-design-panel
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@# --base is optional. With one, the pristine cache is copied and every record
-	@# the tree does not change keeps the bytes it had. Without one, cachepack
-	@# creates the cache and what lands is exactly what the content tree states --
-	@# so a missing base is a narrower cache, not an error.
+	@$(MAKE) --no-print-directory torirspack
 	rm -rf $(TORIRSSERVER_CACHE_DIR)
 	cd $(REPO_ROOT) && \
-		$(CACHEPACK_BIN) pack \
-		--src $(TORIRSSERVER_CONTENT_DIR) \
-		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)),--base $(TORIRSSERVER_CACHE_BASE),) \
-		--out $(TORIRSSERVER_CACHE_DIR) \
-		--rev $(OSRS_REV) --assets --binary --gamevals
+		$(abspath $(TORIRSPACK_BIN)) client $(TORIRSSERVER_TREE_REVCONFIG) \
+		--out $(TORIRSSERVER_CACHE_DIR) --exact --rev $(OSRS_REV)
 	@$(MAKE) --no-print-directory torirsserver-cache-check TORIRSSERVER_CACHE_DIR=$(TORIRSSERVER_CACHE_DIR)
 
 # Every dat2 table an OldSchool cache carries, by idx id â the OSRS column of
@@ -8744,7 +9027,7 @@ torirsserver-cache: check-crystal-set-contract check-design-panel
 #
 # A bake is only "the whole cache" if every one of these lands. They come from
 # three different writers (configs from the pack itself, the asset tables from
-# --assets/--binary, gamevals from --gamevals), so a missing flag silently costs
+# --assets, gamevals from --gamevals), so a missing flag silently costs
 # a table rather than failing â which is exactly what --gamevals did before it
 # was added above.
 TORIRSSERVER_CACHE_TABLES = 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 18 19 20 21 22 24 255
@@ -8832,13 +9115,6 @@ test-summoning-leash: torirsserver-servcache-torirs_extras
 test-summoning-instance: torirsserver-servcache-torirs_extras
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_instance.py --pair $(SERVCACHE_EXTRAS_OUT)
 
-# Recompile summoning_dialogue.rs2 from the checked-in transcript corpus. The
-# corpus itself is a one-off wiki pull â `build_familiar_dialogue_corpus.py
-# --fetch` refreshes it, and its diff wants reading before it is committed. This
-# target never reaches the network.
-summoning-dialogue:
-	@cd $(REPO_ROOT) && python3 tools/generate_familiar_dialogue_script.py
-
 test-summoning-phase7f: torirsserver-pack
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase7f.py
 
@@ -8905,7 +9181,7 @@ test-summoning-phase4f: torirsserver-servcache-torirs_extras
 # the same content and cache readers but none of the socket or tick code, and it
 # is run by hand rather than as part of a build.
 #
-# The name tables (pack/<rev>/<ns>.names) come in through rscache_unity.o's
+# The name tables (pack/<rev>/<ns>.pack) come in through rscache_unity.o's
 # rscache_nameids.c, the one loader every reader of them shares.
 TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_server_content.c \
 	torirsserver/torirs_spawn_text.c torirsserver/torirs_mapspawns.c \
@@ -8917,7 +9193,7 @@ TORIRSSERVER_PACK_SRCS = torirsserver/torirs_server_pack.c torirsserver/torirs_s
 	torirsserver/torirs_server_locinfo.c torirsserver/torirs_server_paramtable.c \
 	torirsserver/torirs_server_servercodec.c torirsserver/torirs_server_servpack.c torirsserver/torirs_server_packcheck.c \
 	torirsserver/torirs_pack_lock.c torirsserver/torirs_pack_inputs.c \
-	torirsserver/torirs_server_servcache.c torirspack/torirspack_format.c \
+	torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) torirspack/torirspack_format.c \
 	torirsserver/torirs_server_zone_index.c torirsserver/torirs_server_varbit.c \
 	torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
 	torirsserver/torirs_server_shop.c torirsserver/torirs_server_bank_tables.c \
@@ -8983,7 +9259,7 @@ test-torirsserver-coverage:
 # were authored on a branch where that was not yet true, which is why the merge
 # was textually clean and then failed at `_wordpack_pack, referenced from`.
 PARAM_TEST_SRCS = $(TORIRSSERVER_CORE_SRCS) net/jbase37.c net/wordpack.c net/chat_huffman.c \
-	serverscript/ssc_lex.c serverscript/ssc_symbols.c serverscript/ssc_compile.c
+	serverscript/ssc_lex.c serverscript/ssc_symbols.c serverscript/ssc_compile.c $(SSC_TEST_DIR_SRC)
 .PHONY: test-torirsserver-param
 test-torirsserver-param: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)/tommath.o \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o \
@@ -9025,7 +9301,7 @@ test-torirsserver-mapinstance: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/ToriRSServer_MapInstanceTest $(TORIMEM_SRCS) \
 		torirsserver/test/torirs_server_mapinstance_test.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
@@ -9044,14 +9320,16 @@ test-torirsserver-debug: $(OBJ_DIR)
 # ToriRSServer_DebugPump through breakpoints, two halted scripts stepped
 # independently, locals read and written, zone and world pauses. Links the
 # server's objects but its main; the scripts are a fixture compiled by
-# sscompile, so no cache or server pack is needed.
+# sscompile, so no cache or server pack is needed. sscompile is named by its
+# absolute path: the test runs it through system(), and Windows' cmd.exe reads
+# `./dir/sscompile.exe` as a command named `.`.
 .PHONY: test-torirsserver-dap
 test-torirsserver-dap: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(LUA_DIR) $(RSPROT_INCLUDES) \
 		-I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/debug_dap_test torirsserver/test/debug_dap_test.c \
 		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
 		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
-	./$(OBJ_DIR)/debug_dap_test ./$(SSC_BIN)
+	./$(OBJ_DIR)/debug_dap_test $(abspath $(SSC_BIN))
 
 # `split_init`: which markup a continuation row inherits. Links the splitter and
 # the string pool only -- the world and the VM are supplied as two stub seams in
@@ -9063,7 +9341,7 @@ test-torirsserver-split: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o
 		torirsserver/test/split_test.c torirsserver/torirs_server_split.c \
 		serverscript/ssvm_strpool.c torirsserver/torirs_server_mapinstance.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o -lm
@@ -9086,12 +9364,33 @@ test-collision-doors: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
 	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/collision_doors_test $(TORIMEM_SRCS) \
 		torirsserver/test/collision_doors_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c \
 		world/map/collision_map.c features/features.c \
 		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
 		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_doors_test
+
+# A blockwalk ground decoration that is not active, per era, on a real map
+# square: Old School blocks it (deob class85.method6698), osrs1 and the 2004
+# clients do not (ToriRS_FeatureTable::ground_decor_blocks_inactive; the
+# client's half is test-world-builder). Same link line as test-collision-doors.
+# GROUND_DECOR_CACHE: the client cache (cache.osrs243, or a world pair's
+# client); GROUND_DECOR_SERVER_CACHE: that pair's server half, which then
+# supplies the loc records (else the server pack does).
+GROUND_DECOR_CACHE ?= cache.osrs243
+.PHONY: test-collision-ground-decor
+test-collision-ground-decor: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o \
+		$(OBJ_DIR)/bzip_encode.o $(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o
+	$(CC) $(CFLAGS) -I$(SRC_DIR)/torirsserver -o $(OBJ_DIR)/collision_ground_decor_test $(TORIMEM_SRCS) \
+		torirsserver/test/collision_ground_decor_test.c \
+		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c torirsserver/torirs_server_mapinstance.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
+		torirspack/torirspack_format.c \
+		world/map/collision_map.c features/features.c \
+		$(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o $(OBJ_DIR)/bzip_encode.o \
+		$(OBJ_DIR)/miniz.o $(OBJ_DIR)/xteas.o $(PLATFORM_STRIP_LDFLAGS) -lm
+	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/collision_ground_decor_test $(GROUND_DECOR_CACHE) $(GROUND_DECOR_SERVER_CACHE)
 
 # "Is this tile standable, and what is standable near it?" â the geometry
 # question authoring an agility course asks nine times per course. Same link
@@ -9172,8 +9471,8 @@ test-torirsserver-loc: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ_DIR)
 # cache must be the one the same `torirspack build` wrote (the stamp check).
 # Defaults: the tree's own inputs and the pair `make -C src torirsserver-servcache`
 # writes, so the target runs from a clean checkout once that has.
-SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/server/pack \
-	$(SERVCACHE_OUT)/server $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build \
+SERVCACHE_ARGS ?= $(TORIRSSERVER_CONTENT_DIR) $(TORIRSSERVER_CONTENT_DIR)/build/serverpack \
+	$(SERVCACHE_OUT)/server $(TORIRSSERVER_SCRIPT_OUT) \
 	$(SERVCACHE_OUT)/client $(abspath $(OBJ_DIR))/servcache_equal_scratch
 .PHONY: test-torirsserver-servcache
 test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
@@ -9187,6 +9486,19 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 		"SERVCACHE_ARGS = <content> <server pack> <server cache> <script pack dir> <client cache> <scratch dir>" >&2; exit 2; }
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/servcache_equal_test $(SERVCACHE_ARGS)
 
+# The semantic checker's dumper: boots the server's content loader on one cache
+# pair and writes what the engine holds per record, as effective values
+# (torirsserver/test/servcache_semantic.c). tools/servcache_semantic_check.py
+# runs it on two pairs and compares; it is the acceptance test for a content
+# change that may move server bytes but must not move behaviour.
+.PHONY: servcache-semantic
+servcache-semantic: $(OBJ_DIR)/servcache_semantic
+$(OBJ_DIR)/servcache_semantic: torirsserver/test/servcache_semantic.c $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(OBJ_DIR)
+	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
+		$(RSPROT_INCLUDES) -o $@ torirsserver/test/servcache_semantic.c \
+		$(filter-out %/torirs_server_main.o,$(TORIRSSERVER_OBJS)) $(TORIRSSERVER_LINK_OBJS) \
+		-lm $(JS5_SOCKET_LIBS) $(PLATFORM_STRIP_LDFLAGS)
+
 # A live reload in the server-cache mode leaves the world holding what today's
 # reload does, edit by edit (an npc's server field, a script body, a `.spawn`
 # row added and removed, a suppression row, nothing at all), and the reload's
@@ -9197,6 +9509,17 @@ test-torirsserver-servcache: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) | $(
 # for the server cache) and compares the two worlds' dumps.
 # SERVCACHE_RELOAD_ARGS = <a content tree of your own: it is edited and put back> <its pack
 # revconfig> <scratch dir> [<another world's revconfig, for the world refusal>].
+# Unset, where rsync exists: a private copy of the tree under
+# $(OBJ_DIR)/tmp/servcache_reload, synced (only what changed) on each run.
+# SERVCACHE_RELOAD_BASE: the cache the tree was unpacked from, for the
+# server-only rebuilds (servcache_reload_test.sh); SERVCACHE_RELOAD_REBUILD=full
+# makes every step a whole `torirspack build`.
+SERVCACHE_RELOAD_BASE ?= $(wildcard $(REPO_ROOT)/cache.$(OSRS_REV))
+SERVCACHE_RELOAD_REBUILD ?= server
+SERVCACHE_RELOAD_TREE = $(abspath $(OBJ_DIR))/tmp/servcache_reload/tree
+SERVCACHE_RELOAD_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(SERVCACHE_RELOAD_TREE) \
+	$(SERVCACHE_RELOAD_TREE)/pack/$(OSRS_REV)/pack_revconfig_$(OSRS_REV).ini \
+	$(abspath $(OBJ_DIR))/tmp/servcache_reload/scratch)
 .PHONY: test-torirsserver-servcache-reload
 test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJS) $(SSC_BIN) | $(OBJ_DIR)
 	$(CC) $(filter-out -DNDEBUG,$(CFLAGS)) -UNDEBUG -I$(SRC_DIR)/torirsserver -I$(LUA_DIR) \
@@ -9211,11 +9534,90 @@ test-torirsserver-servcache-reload: $(TORIRSSERVER_OBJS) $(TORIRSSERVER_LINK_OBJ
 		"pack/osrs243/pack_revconfig_osrs243.ini> <scratch dir>; e.g. cp -a" \
 		"OSRS-Content/osrs-content /tmp/tree && make -C src test-torirsserver-servcache-reload" \
 		"SERVCACHE_RELOAD_ARGS='/tmp/tree /tmp/tree/pack/osrs243/pack_revconfig_osrs243.ini /tmp/reload'." \
-		"No default: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
-	cd $(REPO_ROOT) && bash src/torirsserver/test/servcache_reload_test.sh \
+		"No default without rsync: it edits the tree it is given, and must not be given the real one" >&2; exit 2; }
+	@if [ "$(word 1,$(SERVCACHE_RELOAD_ARGS))" = "$(SERVCACHE_RELOAD_TREE)" ]; then mkdir -p $(SERVCACHE_RELOAD_TREE) && \
+		echo "test-torirsserver-servcache-reload: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(SERVCACHE_RELOAD_TREE)/; fi
+	cd $(REPO_ROOT) && SERVCACHE_RELOAD_BASE=$(SERVCACHE_RELOAD_BASE) SERVCACHE_RELOAD_REBUILD=$(SERVCACHE_RELOAD_REBUILD) \
+		bash src/torirsserver/test/servcache_reload_test.sh \
 		$(abspath $(OBJ_DIR)/servcache_reload_test) $(abspath $(SSC_BIN)) \
 		$(abspath $(OBJ_DIR)/torirspack) $(abspath $(RSCACHE_DIR)/tools/cachepack/cachepack) \
 		$(SERVCACHE_RELOAD_ARGS)
+
+.PHONY: test-torirspack-incremental test-torirspack-incremental-quick
+# A pair build that follows the previous one (torirspack build --previous-*,
+# 3rd/rscache/tools/cachepack/cp_prevbuild.h) writes the bytes a build from
+# nothing writes: an .rs2 body, a `.spawn` row, a map square and a record
+# edited in turn, each built both ways and compared (tools/
+# torirspack_incremental_check.sh). It edits the tree it is given:
+#   cp -a OSRS-Content/osrs-content /tmp/tree && make -C src test-torirspack-incremental \
+#       INCREMENTAL_CHECK_ARGS='/tmp/tree /tmp/incremental'
+# With rsync the default is a private copy under $(OBJ_DIR)/tmp/incremental,
+# synced (only what changed) on each run, as test-torirsserver-servcache-reload's.
+# Every case (the slow tier); test-torirspack-incremental-quick is one case per
+# edit kind (the full tier). The builds from nothing run side by side at the
+# end (the script's JOBS).
+INCREMENTAL_CASES ?= all
+INCREMENTAL_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/incremental$(if $(filter quick,$(INCREMENTAL_CASES)),_quick)
+INCREMENTAL_CHECK_TREE = $(INCREMENTAL_CHECK_DIR)/tree
+# The builds from nothing, kept per content commit, case list and
+# torirspack/sscompile bytes (the script's REF_CACHE): a second run on the
+# same content with the same programs builds none; a packer built from other
+# code builds its own.
+INCREMENTAL_REF_CACHE ?= $(abspath $(OBJ_DIR))/tmp/incremental_refs
+INCREMENTAL_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(INCREMENTAL_CHECK_TREE) \
+	$(INCREMENTAL_CHECK_DIR)/scratch)
+test-torirspack-incremental-quick:
+	@$(MAKE) --no-print-directory test-torirspack-incremental INCREMENTAL_CASES=quick
+# A world's record files are the files its lists name, wherever they are
+# (tools/test_world_files.py): on a small tree the test writes (every config
+# type, packed from text into the revision's cache), a world's files moved to
+# arbitrary paths build the same client; a name, op and param edited into a
+# world's loc, npc and obj reach its client; the same in the revision's own
+# file is refused by file:line; a listed file taken out of a world's list is
+# refused naming its records. No Jagex cache, no content tree.
+.PHONY: test-world-files
+test-world-files:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_world_files.py --cachepack $(CACHEPACK_BIN)
+
+test-torirspack-incremental: torirspack sscompile
+	@test -n "$(INCREMENTAL_CHECK_ARGS)" || { echo "test-torirspack-incremental: set" \
+		"INCREMENTAL_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
+	@if [ "$(word 1,$(INCREMENTAL_CHECK_ARGS))" = "$(INCREMENTAL_CHECK_TREE)" ]; then mkdir -p $(INCREMENTAL_CHECK_TREE) && \
+		echo "test-torirspack-incremental: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(INCREMENTAL_CHECK_TREE)/; fi
+	@key="$$(git -C $(TORIRSSERVER_CONTENT_DIR) rev-parse HEAD 2>/dev/null)"; \
+	if [ -n "$$(git -C $(TORIRSSERVER_CONTENT_DIR) status --porcelain 2>/dev/null | head -1)" ]; then \
+		echo "test-torirspack-incremental: the content checkout has changes: no kept references"; key=; fi; \
+	[ -n "$$key" ] && key="$$key $(word 1,$(INCREMENTAL_CHECK_ARGS))"; \
+	CASES=$(INCREMENTAL_CASES) \
+		REF_CACHE=$(INCREMENTAL_REF_CACHE) REF_KEY="$$key" \
+		bash $(REPO_ROOT)/tools/torirspack_incremental_check.sh $(abspath $(TORIRSPACK_BIN)) \
+		$(abspath $(SSC_BIN)) $(word 1,$(INCREMENTAL_CHECK_ARGS)) $(SERVCACHE_WORLD_NAME) \
+		$(word 2,$(INCREMENTAL_CHECK_ARGS))
+
+.PHONY: test-torirspack-seed
+# A session's first generation follows the repository's seed of its pair
+# (torirspack submit --seed, torirspack/torirspack_seed.h) only when the seed
+# is whole and this torirspack's, and writes the bytes a build from nothing
+# writes either way: a seed of the same tree, one built while a record
+# differed, one truncated, another torirspack's, one without its server half,
+# one with a stray file, one mid-write, one of another pack revconfig, and a
+# following generation whose previous pair another torirspack built
+# (torirspack/test/seed_check.sh). It edits the tree it is given, a private
+# copy under $(OBJ_DIR)/tmp/seed with rsync (synced on each run).
+SEED_CHECK_DIR = $(abspath $(OBJ_DIR))/tmp/seed
+SEED_CHECK_ARGS ?= $(if $(shell command -v rsync 2>/dev/null),$(SEED_CHECK_DIR)/tree $(SEED_CHECK_DIR)/scratch)
+test-torirspack-seed: torirspack sscompile
+	@test -n "$(SEED_CHECK_ARGS)" || { echo "test-torirspack-seed: set" \
+		"SEED_CHECK_ARGS = <a COPY of the content tree (the test edits it)> <scratch dir>" >&2; exit 2; }
+	@if [ "$(word 1,$(SEED_CHECK_ARGS))" = "$(SEED_CHECK_DIR)/tree" ]; then mkdir -p $(SEED_CHECK_DIR)/tree && \
+		echo "test-torirspack-seed: syncing a private copy of the tree" && \
+		rsync -a --delete $(TORIRSSERVER_CONTENT_DIR)/ $(SEED_CHECK_DIR)/tree/; fi
+	bash torirspack/test/seed_check.sh $(abspath $(TORIRSPACK_BIN)) $(abspath $(SSC_BIN)) \
+		$(word 1,$(SEED_CHECK_ARGS)) $(word 2,$(SEED_CHECK_ARGS)) $(abspath $(REPO_ROOT)) \
+		$(abspath $(TORIRSSERVER_CACHE_BASE))
 
 .PHONY: test-torirsserver-servpack-boot
 # The server boots from the pack alone: a real tree's pack loads with every
@@ -9276,58 +9678,33 @@ test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ
 #
 # Deliberately does not include `make -C 3rd/rscache test` â that needs a cache and
 # takes minutes; it is the other half and is run on its own.
-.PHONY: test-servercodec test-content test-port test-membership test-dbindex
-test-content: check-content-audits check-content-contracts test-content-register test-servercodec test-ss-symbols test-construction-catalog torirsserver-scripts torirsserver-servpack test-membership torirsserver-pack test-server-clean test-port
+.PHONY: test-servercodec test-content test-port test-dbindex
+test-content: check-content-audits check-content-contracts test-content-register test-servercodec test-ss-symbols test-construction-catalog torirsserver-scripts torirsserver-servpack torirsserver-pack test-server-clean test-port
 	@echo "--- content: validating the tree against the cache ---"
 	@cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_Pack$(PLATFORM_EXE_SUFFIX)
 	@echo "test-content: all content bars passed"
 
 # The separation property, pinned as a command: pure server work touches no
-# client-side file. After the full server pipeline (allocator, compiler, band â
-# all run by this target's prerequisites), the machine-owned client mirrors must
-# be exactly as git left them: configs/ (the cache's member indexes and text
-# exports), pack/$(OSRS_REV)/*.pack (layer-0 name tables) and pack/$(OSRS_REV)/*.client
-# (explicit client claims). The allocator writes pack/<rev>/<ns>.alloc, the compiler writes
-# server/scripts/build, the band writes server/pack â and nothing else moves.
+# client-side file. After the full server pipeline (the compiler and the server
+# pack, run by this target's prerequisites), the client's sources must be
+# exactly as git left them: configs/ (the raw tables a revconfig names),
+# pack/ (every world's id tables, lists and pack files) and clientscripts/.
+# The compiler writes the world's script pack (TORIRSSERVER_SCRIPT_OUT, under
+# build/scripts/), the server pack goes to build/serverpack -- and nothing
+# else moves.
 # This is the gate that turns "server content stays out of the client cache"
-# from a design intent into a failure you can see, and it fails on the tree
-# this refactor started from (ss_allocate appended to the compacks).
+# from a design intent into a failure you can see; it failed on the tree the
+# server/client split started from (ss_allocate appended to the compacks).
 test-server-clean: torirsserver-scripts torirsserver-servpack
 	@echo "--- server-clean: a server build must not touch client-side files ---"
 	@cd $(TORIRSSERVER_CONTENT_DIR) && \
-	DIRTY=$$(git status --porcelain -- configs 'pack/$(OSRS_REV)/*.pack' 'pack/$(OSRS_REV)/*.client' 2>/dev/null); \
+	DIRTY=$$(git status --porcelain -- configs pack clientscripts 2>/dev/null); \
 	if [ -n "$$DIRTY" ]; then \
 		echo "test-server-clean: the server pipeline modified client-side files:"; \
 		echo "$$DIRTY"; \
 		exit 1; \
 	fi
-	@echo "test-server-clean: configs/ and client packs untouched"
-
-# The entity split's agreement checks (docs/PACK_ENTITY_SPLIT_PLAN.md Â§3.3).
-#
-# `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say which *entities* have a half on
-# each side. That fact is stated twice on purpose, and these are the two readings
-# of the second statement:
-#
-#   membership vs provenance   here. Every name in a file resolves to a record
-#                              some layer states; every name in `<ns>.server` is
-#                              one the tree either authored a block for or routes
-#                              a field to; and every record the tree authors is
-#                              named by a file. Needs the two-rank merge, which is
-#                              the packer's, so it runs in cachepack.
-#   membership vs the id range in `ToriRSServer_Pack`, below â `server_base` is the
-#                              register's and cachepack links nothing from src/.
-#
-# Split across two binaries because each half runs where its authority lives, and
-# neither half restates the other's fact. Neither is what *enforces* membership â
-# `cachepack pack` routes on the same files (Â§4 step 3) and fails on the plan's
-# cells (a) and (c) itself. These two are the second reading: the packer can only
-# ask what the files say, and these ask whether what they say is true of the tree.
-test-membership:
-	@echo "--- membership: entities against provenance ---"
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) membership \
-		--src $(TORIRSSERVER_CONTENT_DIR) --check-only
+	@echo "test-server-clean: configs/, pack/ and clientscripts/ untouched"
 
 # The port's name-resolution gate (docs/LOSTCITY_PORT_TRIAGE.md Â§9 step 2).
 #
@@ -9411,9 +9788,9 @@ test-membership:
 test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-assets test-summoning-pet-guide-assets
 	@echo "--- port: the name-resolution gate ---"
 	@cd $(REPO_ROOT) && python3 tools/ss_unresolved.py \
-		--src $(TORIRSSERVER_CONTENT_DIR)/server/scripts/$(OSRS_REV) \
+		--sources $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV)/script.packsources \
+		--content-root $(TORIRSSERVER_CONTENT_DIR) \
 		--pack $(TORIRSSERVER_CONTENT_DIR)/pack/$(OSRS_REV) \
-		--pack $(TORIRSSERVER_CONTENT_DIR)/configs/$(OSRS_REV) \
 		--check
 	@cd $(REPO_ROOT) && python3 tools/port_name_diff.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
@@ -9431,20 +9808,15 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check -v
 	@cd $(REPO_ROOT) && python3 tools/port_summoning_ids.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/gen_dbindex.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/check_summoning_isolation.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/ladder_import.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/bank_import.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) --check
 
 test-dbindex:
 	@cd $(REPO_ROOT) && python3 tools/test_gen_dbindex.py
 
 # The compiler's symbol table, against the register and the live tree.
 #
-# Exists because `pack/npc.pack` moving to `configs/osrs243/all.npc.compack` and three
+# Exists because `pack/npc.pack` moving to `pack/osrs243/npc.pack` and three
 # namespaces being renamed silently cost sscompile almost every symbol, and the
 # stale `script.dat` on disk meant the server kept booting. The corpus tests run
 # against a vendored LostCity tree and cannot see any of that.
@@ -9590,11 +9962,11 @@ test-torirsserver-login-index: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OB
 # The server revconfig (torirs_server_revconfig.h): its parser, the boot's
 # pack-revconfig check, and the login CRC check it turns on (game updated).
 .PHONY: test-torirsserver-revconfig
-test-torirsserver-revconfig: $(OBJ_DIR) $(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o
+test-torirsserver-revconfig: $(OBJ_DIR)
+	$(MAKE) $(SERVER_TEST_CORE)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/ToriRSServer_RevconfigTest \
-		torirsserver/test/server_revconfig_test.c $(filter-out net/proto/proto_info.c,$(TORIRSSERVER_CORE_SRCS)) \
-		net/net_out.c \
-		$(NET_CORE_OBJS) $(OBJ_DIR)/net.o $(OBJ_DIR)/cmdring.o -lm
+		torirsserver/test/server_revconfig_test.c net/net_out.c \
+		$(SERVER_TEST_CORE_LINK) -lm $(JS5_SOCKET_LIBS)
 	cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_RevconfigTest
 
 # Revision 239 GAMERECONNECT: a reload hands the character back in the slot the
@@ -9686,6 +10058,21 @@ check-client-revconfig: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 test-agent-game-verbs: all torirsserver torirsserver-scripts torirsserver-servpack
 	cd $(REPO_ROOT) && python3 tools/agent/test_game_verbs.py --exe src/$(TARGET) \
 		--server src/$(OBJ_DIR)/torirsserver
+
+# Agent verbs against a slow editor server (tools/agent/test_verb_waits.py):
+# each verb's effect lands exactly once (History rows, unsaved counts, the
+# files a Save writes, byte for byte), Make copy and Add trigger as the first
+# verb after start, and wait until=settled. The real client, headless (SDL's
+# dummy video driver), on its own content tree (a git worktree of
+# OSRS-Content), every editor-server request delayed VERB_WAITS_DELAY_MS.
+# Slow: the checkout and a few minutes of verbs.
+VERB_WAITS_DELAY_MS ?= 1500
+VERB_WAITS_LOOPS ?= 3
+.PHONY: test-verb-waits
+test-verb-waits: all torirsmaped
+	cd $(REPO_ROOT) && TORIRS_MAPED_BINARY=$(abspath $(OBJ_DIR))/torirsmaped$(PLATFORM_EXE_SUFFIX) \
+		python3 tools/agent/test_verb_waits.py --exe src/$(TARGET) --delay-ms $(VERB_WAITS_DELAY_MS) \
+		--loops $(VERB_WAITS_LOOPS)
 
 # Half-shared placements: the seam hide one placement performs must not reach
 # its siblings through the borrowed face arrays.
@@ -10411,9 +10798,19 @@ test-wasm-link-recipe:
 # object, and make stats none of them but still parses them all). So a make
 # whose goals are ALL in PACK_ONLY_GOALS reads those two tools' .d files and
 # no other. Any other goal beside them, or no goal at all, reads everything.
-PACK_ONLY_GOALS := maped-run-build maped-run-tools maped-lane-seed maped-lane-packs \
-	maped-client-cache maped-script-check torirsserver-packs sscompile
-ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
+PACK_ONLY_GOALS := maped-script-check sscompile \
+	torirsserver-scripts-% torirspack torirspack-lib
+# The last line: a world's scripts and the packer (the session's tools step
+# makes the packer). The packer is built from
+# its sources in one command and its library by its own makefile, so none
+# reads an object's .d: on Windows each of those makes read all of them, a
+# second of every RUN on a world apiece (2026-12-13).
+# CHECK_MAPED_PREBUILT=1 (tools/check_maped.py, after its one build with every
+# .d read): the test makes it runs side by side compile tests from sources and
+# ask only for objects that build left current, so none reads 24 MB of .d
+# files again -- 3 s of each test's make on Windows, times eighty.
+ifneq ($(CHECK_MAPED_PREBUILT),)
+else ifeq ($(and $(MAKECMDGOALS),$(if $(filter-out $(PACK_ONLY_GOALS),$(MAKECMDGOALS)),,pack-only)),pack-only)
 -include $(wildcard $(OBJ_DIR)/sscompile.d $(OBJ_DIR)/maped_script_check.d)
 else
 -include $(wildcard $(OBJ_DIR)/*.d)
@@ -10460,7 +10857,7 @@ test-sailing-collision: $(OBJ_DIR) $(OBJ_DIR)/rscache_unity.o $(OBJ_DIR)/bzip.o 
 		torirsserver/test/sailing_collision_test.c \
 		torirsserver/torirs_server_scene.c torirsserver/torirs_server_loc_ops.c \
 		torirsserver/torirs_server_mapinstance.c torirsserver/torirs_server_vessel.c \
-		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c \
+		torirsserver/torirs_server_servpack.c torirsserver/torirs_server_servcache.c $(DEVSTORE_CODEC_SRCS) \
 		torirspack/torirspack_format.c \
 		world/wev.c world/wev_deck.c \
 		$(TORIDRAW_DIR)/graphics/shared_tables.c $(TORIDRAW_DIR)/toridraw_math.c \
@@ -10503,18 +10900,74 @@ TORIRSPACK_INCLUDES = -I$(SRC_DIR)/torirspack -I$(RSCACHE_DIR)/include -I$(RSCAC
 	-I$(RSCACHE_DIR)/tools/port_lostcity
 TORIRSPACK_CFLAGS = -std=c11 -g -O2 -Wall -Wextra -Wno-unused-parameter -D_GNU_SOURCE
 
-.PHONY: torirspack torirspack-lib test-torirspack
-torirspack-lib:
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) $(TORIRSPACK_TOOLS)/libcachepack.a
+.PHONY: torirspack torirspack-lib test-torirspack torirspack-lib-force
+torirspack-lib: $(TORIRSPACK_TOOLS)/libcachepack.a
 
-torirspack: torirspack-lib
+# The library is its own makefile's to judge (it tracks its headers), so its
+# rule always asks that makefile; make reads the archive's time again after,
+# and the packer below relinks only when the archive or one of its own sources
+# moved. The packer was relinked on every `make torirspack`: 6 s of every map
+# editor RUN on a world on Windows (maped-world-pair), with nothing changed.
+$(TORIRSPACK_TOOLS)/libcachepack.a: torirspack-lib-force
+	$(SUBMAKE) -C $(RSCACHE_DIR)/tools BUILD=$(TORIRSPACK_TOOLS) \
+		CP_HOOK_CFLAGS="$(TORIRSPACK_HOOK)" $(TORIRSPACK_TOOLS)/libcachepack.a
+torirspack-lib-force:
+
+TORIRSPACK_BIN = $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX)
+# Defined before the rule below reads it (a prerequisite list is expanded
+# where the rule stands).
+TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_spawn_text.c \
+	torirsserver/torirs_mapspawns.c
+TORIRSPACK_SRCS = torirspack/torirspack_main.c torirspack/torirspack_policy.c \
+	torirspack/torirspack_server.c torirspack/torirspack_compare.c \
+	torirspack/torirspack_clientids.c \
+	torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
+	torirsserver/torirs_pack_inputs.c torirspack/torirspack_track.c torirspack/torirspack_submit.c \
+	torirspack/torirspack_seed.c torirspack/torirspack_devstore.c torirspack/torirspack_gen.c devstore/devstore.c devstore/devstore_read.c devstore/devstore_write.c \
+	devstore/devstore_scripts.c
+# What the build reads, for the next build's reuse (cachepack/cp_prevbuild.h):
+# every fopen, stat and opendir of the packer goes through
+# torirspack_track.c. MinGW-w64 names stat() stat64i32. ld64 (macOS) has no
+# --wrap: there the tracking reports itself absent and nothing is reused.
+# There the compile-time hooks do it instead (cachepack/cp_track_hook.h,
+# force-included into the packer's sources and its library);
+# TORIRSPACK_HOOK=-include... on the command line tries them anywhere.
+TORIRSPACK_HOOK_FLAG = -include $(RSCACHE_DIR)/tools/cachepack/cp_track_hook.h
+ifeq ($(OS),Windows_NT)
+TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat64i32
+TORIRSPACK_HOOK ?=
+else ifeq ($(shell uname -s),Darwin)
+TORIRSPACK_WRAP =
+TORIRSPACK_HOOK ?= $(TORIRSPACK_HOOK_FLAG)
+else
+TORIRSPACK_WRAP = -Wl,--wrap=fopen -Wl,--wrap=opendir -Wl,--wrap=stat
+TORIRSPACK_HOOK ?=
+endif
+# Every header those sources can reach, by directory, as sscompile's rule
+# lists its own (a one-command build writes no usable .d).
+TORIRSPACK_HDRS = $(wildcard torirspack/*.h torirsserver/*.h serverscript/*.h content/*.h devstore/*.h \
+	platform/*.h mem/*.h $(RSCACHE_DIR)/include/*.h $(RSCACHE_DIR)/src/*.h \
+	$(RSCACHE_DIR)/tools/common/*.h $(RSCACHE_DIR)/tools/cachepack/*.h \
+	$(RSCACHE_DIR)/tools/port_lostcity/*.h)
+
+torirspack: $(TORIRSPACK_BIN)
+
+# The script compiler kept resident (src/serverscript/ssc_service.h): the
+# build service compiles a Submit's scripts in its own process. Built with the
+# compiler's own flags into one relocatable object; rscache's name ids come
+# from the packer's library (its unity holds them).
+TORIRSPACK_SSC_OBJ = $(OBJ_DIR)/torirspack_ssc.o
+TORIRSPACK_SSC_SRCS = $(TORIMEM_SRCS) $(filter-out $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c,$(SSC_SERVICE_SRCS))
+
+$(TORIRSPACK_SSC_OBJ): $(TORIRSPACK_SSC_SRCS) $(wildcard serverscript/*.h) $(wildcard content/*.h)
 	@mkdir -p $(OBJ_DIR)
-	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) \
-		torirspack/torirspack_main.c torirspack/torirspack_policy.c \
-		torirspack/torirspack_server.c torirspack/torirspack_compare.c \
-		torirspack/torirspack_clientids.c \
-		torirspack/torirspack_format.c $(TORIRSPACK_SPAWNS_SRCS) torirsserver/torirs_pack_lock.c \
-		torirsserver/torirs_pack_inputs.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
+	$(CC) $(SSC_CFLAGS) -fno-lto -r -nostdlib -o $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_SSC_SRCS)
+
+$(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/libcachepack.a $(TORIRSPACK_SSC_OBJ)
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_HOOK) $(TORIRSPACK_INCLUDES) -o $(TORIRSPACK_BIN) \
+		$(TORIRSPACK_SRCS) $(TORIRSPACK_SSC_OBJ) $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread \
+		$(TORIRSSERVER_STATIC_LDFLAGS) $(if $(TORIRSPACK_HOOK),,$(TORIRSPACK_WRAP))
 
 # The pair `tools/deploy/build_package.py --server-cache` ships, for a developer,
 # in one command: the tree's own world (the scripts torirsserver-scripts
@@ -10527,30 +10980,28 @@ torirspack: torirspack-lib
 # only: on Windows torirspack refuses a target that already holds a cache.
 SERVCACHE_NAME ?= $(OSRS_REV)
 SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
-# The live world (docs/PACK_REVCONFIG.md, "The torirs world"): the 243 cache
-# with the world's own records (configs/torirs) and files (<kind>/torirs) over
-# it, on the 243 wire; its pair is what build_package.py ships.
+# The live world (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig"): the 243 cache
+# with the world's own records and files (<kind>/torirs; what its lists name)
+# over it, on the 243 wire; its pair is what build_package.py ships.
 SERVCACHE_WORLD_NAME ?= torirs
 SERVCACHE_WORLD_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_WORLD_NAME)
 # The extras world (docs/PACK_REVCONFIG.md, "The extras world: torirs_extras"):
 # torirs plus Summoning, the Queen Black Dragon and Tormented Demons, and the
-# Ancient Curses, each the world's own folders (configs/torirs_extras,
-# server/scripts/torirs_extras, <kind>/torirs_extras). Never the live world.
+# Ancient Curses, each the world's own files (the ones its lists name, and
+# <kind>/torirs_extras). Never the live world.
 SERVCACHE_EXTRAS_NAME ?= torirs_extras
 SERVCACHE_EXTRAS_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_EXTRAS_NAME)
-PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
-	--content $(TORIRSSERVER_CONTENT_DIR)
 
 # Both pairs are built from a COMMITTED pack revconfig and never write one
-# (docs/PACK_REVCONFIG.md, "The pure client"): `pack-revconfig-<name>`
-# regenerates a layout, `check-pack-revconfigs` fails when a committed one is
-# not what the generator writes.
+# (docs/PACK_REVCONFIG.md, "The pure client"). Every file of pack/<name>/ is
+# hand-kept source: nothing regenerates it, and `check-pack-revconfigs` holds
+# each line to a file that exists (tools/check_world_files.py).
 #
 #   torirsserver-servcache         pack/osrs243: the 243 cache and nothing else,
 #                                  byte for byte.
 #   torirsserver-servcache-torirs  pack/torirs: the live world, the 243 cache
-#                                  plus exactly configs/torirs and the files
-#                                  under <kind>/torirs its pack lines name.
+#                                  plus exactly the records its lists and the
+#                                  files under <kind>/torirs its pack lines name.
 #
 # Neither reads a base cache: both are --exact, every group restated from
 # pack/osrs243/*.groups (the torirs layout reads them through `statements`).
@@ -10560,7 +11011,7 @@ PACK_REVCONFIG_INIT = cd $(REPO_ROOT) && python3 tools/pack_revconfig_init.py \
 # decodes to the same records but re-compresses every group it copies
 # (121,653 of them), so it cannot be checked equal and would make every
 # player download the whole cache.
-.PHONY: torirsserver-servcache torirsserver-servcache-torirs
+.PHONY: torirsserver-servcache
 torirsserver-servcache:
 	@echo "torirsserver-servcache: the PURE $(SERVCACHE_NAME) pair (pack/$(SERVCACHE_NAME), --exact, no base cache): its client is cache.$(SERVCACHE_NAME) byte for byte and nothing else; for the live world's client use make torirsserver-servcache-torirs"
 	@$(MAKE) --no-print-directory torirsserver-scripts
@@ -10570,7 +11021,7 @@ torirsserver-servcache:
 		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
 		--exact \
 		--client-out $(SERVCACHE_OUT)/client --server-out $(SERVCACHE_OUT)/server \
-		--state $(SERVCACHE_OUT)/pack.state
+		--state $(SERVCACHE_OUT)/pack.state --seed
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_OUT)/client $(SERVCACHE_OUT)/server
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) client-ids $(SERVCACHE_OUT)/client \
 		$(TORIRSSERVER_CONTENT_DIR)
@@ -10587,142 +11038,103 @@ test-client-ids: torirspack-lib
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_clientids_test
 
-# The client-keys list (pack/osrs243/server_client_keys.txt), rewritten from
-# what the tree states today and only ever shorter: the pure pair is built
-# with CACHEPACK_CLIENT_KEYS_WRITE into a scratch directory (the list is not
-# enforced in that mode), and tools/client_keys_shrink.py refuses an entry
-# the list does not have and any line that only restates the cache's value.
-# The content session's command after fixing content (docs/PACK_REVCONFIG.md,
-# "The server agrees with the cache"):
-#   make -C src client-keys-shrink TORIRSSERVER_CONTENT_DIR=<tree>
-CLIENT_KEYS_LIST = $(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/server_client_keys.txt
-CLIENT_KEYS_SCRATCH ?= $(REPO_ROOT)/build/client-keys-shrink
-.PHONY: client-keys-shrink
-client-keys-shrink:
-	@$(MAKE) --no-print-directory torirsserver-scripts
-	@$(MAKE) --no-print-directory torirspack
-	rm -rf $(CLIENT_KEYS_SCRATCH) && mkdir -p $(CLIENT_KEYS_SCRATCH)
-	CACHEPACK_CLIENT_KEYS_WRITE=$(CLIENT_KEYS_SCRATCH)/found.txt \
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_NAME)/pack_revconfig_$(SERVCACHE_NAME).ini \
-		--exact --client-out $(CLIENT_KEYS_SCRATCH)/client \
-		--server-out $(CLIENT_KEYS_SCRATCH)/server --state $(CLIENT_KEYS_SCRATCH)/pack.state
-	cd $(REPO_ROOT) && python3 tools/client_keys_shrink.py --list $(CLIENT_KEYS_LIST) \
-		--found $(CLIENT_KEYS_SCRATCH)/found.txt --equal $(CLIENT_KEYS_SCRATCH)/found.txt.equal
-	rm -rf $(CLIENT_KEYS_SCRATCH)
+# Any world: a folder pack/<name>/ that is not a labelled revision (osrs<n>;
+# docs/PACK_REVCONFIG.md, "Creating a world") builds with the same two
+# targets, and no world is named here:
+#   torirsserver-scripts-<name>      compile pack/<name>/script.packsources into
+#                                    the world's script pack (its pack
+#                                    revconfig's `[sources] scripts`)
+#   torirsserver-servcache-<name>    the world's pair into build/servcache/<name>
+# What differs between worlds is read from the world's own files by
+# tools/revconfig_new.py (`make-args`): the revision (its pack revconfig's
+# `[sources] rev`: the wire) and the names its scripts compile against (its
+# own pack folder, pack/<world>/: its id tables restate every name it packs).
+# tools/revconfig_new.py new and new-from make a world (with its pack
+# revconfig).
+WORLD_ARGS = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
+	--content $(abspath $(TORIRSSERVER_CONTENT_DIR)) make-args
+WORLD_LIST = cd $(REPO_ROOT) && python3 tools/revconfig_new.py \
+	--content $(abspath $(TORIRSSERVER_CONTENT_DIR)) worlds
+# A pair target's first line, per world (a world with none says only its name).
+SERVCACHE_ABOUT_torirs = the LIVE WORLD: cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change
+SERVCACHE_ABOUT_torirs_extras = the EXTRAS WORLD: torirs plus Summoning, QBD/Tormented Demons and the Ancient Curses
 
-# The live world's scripts: pack/torirs/scripts.sources (the tree's
-# server/scripts/, then the world's own server/scripts/torirs/), compiled
-# against the revision's names (pack/$(OSRS_REV)/: the world reads osrs243's
-# statements) and the world's own (configs/torirs/*.names).
-.PHONY: torirsserver-scripts-torirs
-torirsserver-scripts-torirs: sscompile
-	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
+# A world's scripts: every .rs2 and .constant pack/<name>/script.packsources
+# names (a world's own version of a script is the file its list names), with
+# the .dbtable and .varp files of dbtable.packsources and varp.packsources,
+# compiled against the world's own pack folder (--pack pack/<name>: its id
+# tables, which restate every name it packs, its stat.pack and its index
+# packs; tools/revconfig_new.py make-args). Nothing of another world's is read.
+# WORLD_SCRIPTS_OUT: where they are compiled (and sscompile's ssc.state kept).
+# Unset: the place the committed pack/<name>/ layout names (its `[sources]
+# scripts`, WORLD_SCRIPTS_DIR). An editor session compiles into its own folder
+# (maped-world-pair) and tells torirspack and the server where
+# (--scripts-dir, TORIRSSERVER_SCRIPTS_DIR), so its tree holds no build output.
+WORLD_SCRIPTS_OUT ?=
+torirsserver-scripts-%: sscompile
+	@packs="$$($(WORLD_ARGS) $* scripts)" || exit 1; \
+	out="$(or $(WORLD_SCRIPTS_OUT),$(call WORLD_SCRIPTS_DIR,$*))" && \
+	mkdir -p "$$out" && set -x && \
 	$(abspath $(SSC_BIN)) \
-		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_WORLD_NAME)/scripts.sources \
-		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_WORLD_NAME) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_WORLD_NAME) \
-		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
+		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$*/script.packsources \
+		--out "$$out" \
+		$$packs --content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
 
 # Every script source the boot would find under a compiled pack's roots is an
 # input of that pack (tools/check_script_pack_inputs.py; the boot's walk is
 # torirs_server_packcheck.c's walk_new_sources). A pack the compiler just wrote
 # must boot fresh; on 2026-12-12 the torirs world's own .varp files were in no
-# manifest and a freshly built torirs pair booted "2 stale".
+# manifest and a freshly built torirs pair booted "2 stale". Every world.
 .PHONY: check-script-pack-inputs
 check-script-pack-inputs:
 	@$(MAKE) --no-print-directory torirsserver-scripts
-	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
-	@$(MAKE) --no-print-directory torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
+	@worlds="$$($(WORLD_LIST))" || exit 1; manifests=; \
+	for w in $$worlds; do \
+		$(MAKE) --no-print-directory torirsserver-scripts-$$w || exit 1; \
+		out="$$($(SCRIPTS_PLACE) $$w)" || exit 1; \
+		manifests="$$manifests $$out/pack.manifest"; \
+	done; set -x; \
 	python3 $(REPO_ROOT)/tools/check_script_pack_inputs.py $(TORIRSSERVER_CONTENT_DIR) \
-		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build/pack.manifest \
-		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)/pack.manifest \
-		$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)/pack.manifest
+		$(TORIRSSERVER_SCRIPT_OUT)/pack.manifest $$manifests
 
-# The extras world's scripts: pack/torirs_extras/scripts.sources (the tree's
-# server/scripts/, torirs's server/scripts/torirs/ and the world's own
-# server/scripts/torirs_extras/, with a `<official> -> <copy>` line for every
-# official script a world keeps its own copy of), against the revision's names
-# and the world's own table (configs/torirs_extras/*.names restates torirs's).
-.PHONY: torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
-torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME): sscompile
-	@mkdir -p $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)
-	$(abspath $(SSC_BIN)) \
-		--sources $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(SERVCACHE_EXTRAS_NAME)/scripts.sources \
-		--out $(abspath $(TORIRSSERVER_CONTENT_DIR))/server/scripts/build_$(SERVCACHE_EXTRAS_NAME) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/pack/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(OSRS_REV) \
-		--pack $(abspath $(TORIRSSERVER_CONTENT_DIR))/configs/$(SERVCACHE_EXTRAS_NAME) \
-		--content-root $(abspath $(TORIRSSERVER_CONTENT_DIR))
-
-.PHONY: torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME)
-torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME):
-	@echo "torirsserver-servcache-$(SERVCACHE_EXTRAS_NAME): the EXTRAS WORLD pair (pack/$(SERVCACHE_EXTRAS_NAME), $(OSRS_REV) wire, --exact, no base cache): torirs plus Summoning, QBD/Tormented Demons and the Ancient Curses"
-	@$(MAKE) --no-print-directory torirsserver-scripts-$(SERVCACHE_EXTRAS_NAME)
+# A world's pair, built from its COMMITTED pack revconfig with --exact (no base
+# cache) and stamp-checked. The live world's build compiles and checks the
+# tree's own scripts first, as it always has (torirsserver-scripts runs
+# check-content-staleness). A build from the committed pack first holds every
+# pack line to a file that exists (tools/check_world_files.py: each line parses,
+# is stated once and names a file a build can read); no hashing, so it stays
+# fast enough to run before every build.
+WORLD_FILES_CHECK = cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) \
+	tools/check_world_files.py --content $(TORIRSSERVER_CONTENT_DIR)
+torirsserver-servcache-torirs: torirsserver-scripts
+# The world's scripts are compiled beside the pair (build/servcache/<world>/
+# scripts, sscompile's state kept there), not into the content tree: the
+# tree holds no build output (WORLD_SCRIPTS_OUT, torirspack --scripts-dir).
+torirsserver-servcache-%:
+	@echo "torirsserver-servcache-$*: the $* world's pair (pack/$*, its revision's wire, --exact, no base cache)$(if $(SERVCACHE_ABOUT_$*),: $(SERVCACHE_ABOUT_$*))"
+	@$(WORLD_FILES_CHECK) $*
+	@$(MAKE) --no-print-directory torirsserver-scripts-$* \
+		WORLD_SCRIPTS_OUT=$(abspath $(REPO_ROOT))/build/servcache/$*/scripts
 	@$(MAKE) --no-print-directory torirspack
-	@mkdir -p $(SERVCACHE_EXTRAS_OUT)
+	@mkdir -p $(REPO_ROOT)/build/servcache/$*
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_EXTRAS_NAME)/pack_revconfig_$(SERVCACHE_EXTRAS_NAME).ini \
+		$(TORIRSSERVER_CONTENT_DIR)/pack/$*/pack_revconfig_$*.ini \
 		--exact \
-		--client-out $(SERVCACHE_EXTRAS_OUT)/client --server-out $(SERVCACHE_EXTRAS_OUT)/server \
-		--state $(SERVCACHE_EXTRAS_OUT)/pack.state
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_EXTRAS_OUT)/client \
-		$(SERVCACHE_EXTRAS_OUT)/server
+		--client-out $(REPO_ROOT)/build/servcache/$*/client \
+		--server-out $(REPO_ROOT)/build/servcache/$*/server \
+		--state $(REPO_ROOT)/build/servcache/$*/pack.state --seed \
+		--scripts-dir $(abspath $(REPO_ROOT))/build/servcache/$*/scripts
+	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(REPO_ROOT)/build/servcache/$*/client \
+		$(REPO_ROOT)/build/servcache/$*/server
 
-torirsserver-servcache-torirs:
-	@echo "torirsserver-servcache-torirs: the LIVE WORLD pair (pack/$(SERVCACHE_WORLD_NAME), $(OSRS_REV) wire, --exact, no base cache): cache.$(OSRS_REV)'s groups byte for byte, except the ones the world's own records and files change"
-	@$(MAKE) --no-print-directory torirsserver-scripts
-	@$(MAKE) --no-print-directory torirsserver-scripts-torirs
-	@$(MAKE) --no-print-directory torirspack
-	@mkdir -p $(SERVCACHE_WORLD_OUT)
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(SERVCACHE_WORLD_NAME)/pack_revconfig_$(SERVCACHE_WORLD_NAME).ini \
-		--exact \
-		--client-out $(SERVCACHE_WORLD_OUT)/client --server-out $(SERVCACHE_WORLD_OUT)/server \
-		--state $(SERVCACHE_WORLD_OUT)/pack.state
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(SERVCACHE_WORLD_OUT)/client \
-		$(SERVCACHE_WORLD_OUT)/server
-
-# The committed layouts, regenerated (then commit what changed). Each is the
-# generator with every argument that reproduces the committed files byte for
-# byte; the check runs the same with --check and writes nothing.
-PACK_REVCONFIG_OSRS243_ARGS = --name $(OSRS_REV) --pure \
-	--base $(TORIRSSERVER_CACHE_BASE) --scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build
-PACK_REVCONFIG_TORIRS_ARGS = --name $(SERVCACHE_WORLD_NAME) --pure --wire $(OSRS_REV) \
-	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
-	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_WORLD_NAME)/client_revconfig_$(SERVCACHE_WORLD_NAME).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_WORLD_NAME)
-PACK_REVCONFIG_EXTRAS_ARGS = --name $(SERVCACHE_EXTRAS_NAME) --pure --wire $(OSRS_REV) \
-	--base $(TORIRSSERVER_CACHE_BASE) --world-client configs/torirs \
-	--world-client configs/$(SERVCACHE_EXTRAS_NAME) \
-	--client-revconfig $(REPO_ROOT)/revconfig/$(SERVCACHE_EXTRAS_NAME)/client_revconfig_$(SERVCACHE_EXTRAS_NAME).ini \
-	--scripts $(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(SERVCACHE_EXTRAS_NAME)
-PACK_REVCONFIG_OSRS1_ARGS = --name osrs1
-.PHONY: pack-revconfigs pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
-	pack-revconfig-$(SERVCACHE_EXTRAS_NAME) pack-revconfig-osrs1 check-pack-revconfigs
-pack-revconfigs: pack-revconfig-$(OSRS_REV) pack-revconfig-$(SERVCACHE_WORLD_NAME) \
-	pack-revconfig-$(SERVCACHE_EXTRAS_NAME) pack-revconfig-osrs1
-pack-revconfig-$(OSRS_REV):
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --force
-pack-revconfig-$(SERVCACHE_WORLD_NAME):
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --force
-pack-revconfig-$(SERVCACHE_EXTRAS_NAME):
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_EXTRAS_ARGS) --force
-pack-revconfig-osrs1:
-	$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --force
-# The pure layouts are held to the base cache, and the OS1 one is read from its
-# unpack: each is checked when its input is there and says so when it is not.
+# Every world's pack files are valid (tools/check_world_files.py, every world
+# meta.ini's [worlds] list names): each pack file the revconfig names exists,
+# each line parses, names a file that exists and is stated once, the client
+# group list agrees, each [statements] file exists. Nothing is regenerated and
+# no base cache is read: the files are hand-kept source (docs/PACK_REVCONFIG.md).
+.PHONY: check-pack-revconfigs
 check-pack-revconfigs:
-	@if [ -f $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2 ]; then \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS243_ARGS) --check && \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_TORIRS_ARGS) --check && \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_EXTRAS_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/$(OSRS_REV), pack/$(SERVCACHE_WORLD_NAME) and pack/$(SERVCACHE_EXTRAS_NAME) not checked: no $(TORIRSSERVER_CACHE_BASE)"; fi
-	@if [ -f $(TORIRSSERVER_CONTENT_DIR)/configs/osrs1/groups.pack ]; then \
-		$(PACK_REVCONFIG_INIT) $(PACK_REVCONFIG_OSRS1_ARGS) --check; \
-	else echo "check-pack-revconfigs: pack/osrs1 not checked: no configs/osrs1 (its unpack: tools/content_assets.py --rev osrs1)"; fi
+	@$(WORLD_FILES_CHECK)
 
 # A revision's own world, the same pair for a cache that is not the tree's:
 #   make -C src torirsserver-servcache-world WORLD=osrs1
@@ -10733,63 +11145,77 @@ check-pack-revconfigs:
 # (pack/$(WORLD)/world.ini names them). No unpack runs: tools/content_assets.py
 # is how those files are regenerated from the cache, and says "unchanged" on a
 # tree that is at the committed state. In order: the scripts
-# pack/$(WORLD)/scripts.sources lists, compiled against the revision's names
-# into world.ini's `scripts` directory; `torirspack build` of the COMMITTED
-# pack/$(WORLD) revconfig (regenerated only by make pack-revconfig-$(WORLD);
-# check-pack-revconfigs holds it to the generator) with --exact: no base
+# pack/$(WORLD)/script.packsources lists, compiled against the revision's names
+# into the world's script pack (its pack revconfig's `[sources] scripts`,
+# WORLD_SCRIPTS_DIR); `torirspack build` of the COMMITTED
+# pack/$(WORLD) revconfig (hand-kept; check-pack-revconfigs holds each line
+# to a file that exists) with --exact: no base
 # cache, the client packed from the tree alone and equal to cache.$(WORLD)
 # byte for byte; the stamp check; and `torirsserver
 # --check-world` (an engine name the world neither has nor states absent
-# fails the build, naming its feature). Boot it with
-#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content tree>
+# fails the build, naming its feature). The wire is the one the world's
+# server revconfig states (pack/$(WORLD)/server_revconfig_$(WORLD).ini), not
+# the world's name: torirs and torirs_extras speak osrs243. Boot it with
+#   TORIRSSERVER_SERVER_REVCONFIG=$(WORLD_PACK)/server_revconfig_$(WORLD).ini
+#   TORIRSSERVER_CONTENT=<content tree>
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
 WORLD_SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(WORLD)
 WORLD_TREE = $(abspath $(TORIRSSERVER_CONTENT_DIR))
 WORLD_PACK = $(WORLD_TREE)/pack/$(WORLD)
-WORLD_SOURCES = $(WORLD_PACK)/scripts.sources
-# world.ini's `[sources] scripts` (sscompile's output) and the directories of
-# its `[names]` tables, read when the recipe runs.
-WORLD_INI_READ = python3 -c 'import configparser,os,sys; c=configparser.ConfigParser(inline_comment_prefixes=(";",),allow_no_value=True,delimiters=("=",)); c.optionxform=str; c.read(sys.argv[1]); print(sys.argv[2]=="scripts" and c["sources"]["scripts"] or " ".join(sorted(set("--pack "+os.path.dirname(v) for v in (c["names"].values() if c.has_section("names") else [])))))' $(WORLD_PACK)/world.ini
+WORLD_SOURCES = $(WORLD_PACK)/script.packsources
+# The world's names are its own pack folder's id tables.
 .PHONY: torirsserver-servcache-world
 torirsserver-servcache-world: $(SSC_BIN)
+	@$(WORLD_FILES_CHECK) $(WORLD)
 	@$(MAKE) --no-print-directory torirspack
 	@if [ -f $(WORLD_SOURCES) ]; then \
-		scripts=$(WORLD_TREE)/$$($(WORLD_INI_READ) scripts) && \
-		names="$$(cd $(WORLD_TREE) && $(WORLD_INI_READ) names)" && \
-		mkdir -p $$scripts && cd $(WORLD_TREE) && \
-		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out $$scripts \
-			--pack pack/$(WORLD) --pack configs/$(WORLD) $$names \
-			--content-root . || exit 1; \
+		scripts="$(call WORLD_SCRIPTS_DIR,$(WORLD))" && \
+		mkdir -p "$$scripts" && cd $(WORLD_TREE) && \
+		$(abspath $(SSC_BIN)) --sources $(WORLD_SOURCES) --out "$$scripts" \
+			--pack pack/$(WORLD) --content-root . || exit 1; \
 	fi
 	@mkdir -p $(WORLD_SERVCACHE_OUT)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
 		$(WORLD_PACK)/pack_revconfig_$(WORLD).ini --exact \
 		--client-out $(WORLD_SERVCACHE_OUT)/client --server-out $(WORLD_SERVCACHE_OUT)/server \
-		--state $(WORLD_SERVCACHE_OUT)/pack.state
+		--state $(WORLD_SERVCACHE_OUT)/pack.state --seed
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
 	@$(MAKE) --no-print-directory torirsserver
-	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_TREE) \
+	TORIRSSERVER_SERVER_REVCONFIG=$(WORLD_PACK)/server_revconfig_$(WORLD).ini \
+		TORIRSSERVER_CONTENT=$(WORLD_TREE) \
 		TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
 		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
 		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
 
-# The pack revconfig generator, the first-seen unpack (tools/content_assets.py,
-# tools/cache_upgrade.py's steps after it) and the script pack's staleness
-# check, on small trees they write (tools/test_pack_revconfig_init.py,
-# tools/test_content_assets.py, tools/test_cache_upgrade_first_seen.py,
+# The pack revconfig generator, the first-seen unpack (tools/content_assets.py)
+# and the script pack's staleness check, on small trees they write
+# (tools/test_pack_revconfig_init.py, tools/test_content_assets.py,
 # tools/test_server_scripts_stale.py). Hermetic, a few seconds.
 .PHONY: test-pack-revconfig-init test-server-scripts-stale
 test-pack-revconfig-init:
 	@cd $(REPO_ROOT) && python3 tools/test_pack_revconfig_init.py
 	@cd $(REPO_ROOT) && python3 tools/test_content_assets.py
-	@cd $(REPO_ROOT) && python3 tools/test_cache_upgrade_first_seen.py
-	@cd $(REPO_ROOT) && python3 tools/test_client_keys_shrink.py
 	@cd $(REPO_ROOT) && python3 tools/test_new_revision_scripts.py
 test-server-scripts-stale:
 	@cd $(REPO_ROOT) && python3 tools/test_server_scripts_stale.py
+
+# Making a world (tools/revconfig_new.py new, new-from; the name rule, the dry
+# run, the rollback) on a small tree and repository it writes. Hermetic, a
+# few seconds, Windows too.
+.PHONY: test-revconfig-new
+test-revconfig-new:
+	@cd $(REPO_ROOT) && python3 tools/test_revconfig_new.py
+
+# The web session service (tools/websession/websession.py, docs/MAPED_WEB.md):
+# path safety, the token and Host/Origin gate, open/join/close and idle stop
+# of sessions, the maped pipe and the DAP relay, against a fake editor server.
+# Hermetic, a few seconds, Windows too.
+.PHONY: test-websession
+test-websession:
+	@cd $(REPO_ROOT) && python3 tools/websession/test_websession.py
 
 # The build lock both torirspack and the server take, `<dir>/.pack.lock`
 # (torirsserver/torirs_pack_lock.h): shared against exclusive between
@@ -10805,17 +11231,16 @@ test-pack-lock: | $(OBJ_DIR)
 # input edited, removed and added in turn. No cache, no content tree.
 .PHONY: test-pack-inputs
 test-pack-inputs: torirspack-lib
-	@mkdir -p $(OBJ_DIR)
+	@mkdir -p $(OBJ_DIR)/tmp
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/pack_inputs_test \
 		torirsserver/test/pack_inputs_test.c torirsserver/torirs_pack_inputs.c \
 		torirsserver/torirs_spawn_text.c $(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
-	./$(OBJ_DIR)/pack_inputs_test
+	TMPDIR=$(abspath $(OBJ_DIR)/tmp) ./$(OBJ_DIR)/pack_inputs_test
 
 # The mapspawns index (torirspack_mapspawns.h): the server's own `.spawn`
 # parser and the index's byte format, both under torirsserver/ and linked
-# by the game server too (no server dependency in either).
-TORIRSPACK_SPAWNS_SRCS = torirspack/torirspack_mapspawns.c torirsserver/torirs_spawn_text.c \
-	torirsserver/torirs_mapspawns.c
+# by the game server too (no server dependency in either). Its sources
+# (TORIRSPACK_SPAWNS_SRCS) are named above, with the packer's.
 
 # The `.spawn` parser and the mapspawns index on a small tree and revconfig
 # the test writes: the format's round trip and refusals, order across files
@@ -10828,6 +11253,7 @@ test-torirspack-mapspawns: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_mapspawns_test \
 		torirspack/test/torirspack_mapspawns_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c $(TORIRSPACK_SPAWNS_SRCS) \
+		torirsserver/torirs_pack_inputs.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_mapspawns_test
 
@@ -10871,5 +11297,106 @@ test-torirspack-server: torirspack-lib
 	$(HOST_CC) $(TORIRSPACK_CFLAGS) $(TORIRSPACK_INCLUDES) -o $(OBJ_DIR)/torirspack_server_test \
 		torirspack/test/torirspack_server_test.c torirspack/torirspack_server.c \
 		torirspack/torirspack_format.c torirspack/torirspack_policy.c \
+		torirsserver/torirs_pack_inputs.c torirsserver/torirs_spawn_text.c \
 		$(TORIRSPACK_TOOLS)/libcachepack.a -lm -lpthread
 	./$(OBJ_DIR)/torirspack_server_test
+
+# ---- the _unpack process (package pu, append-only) ----
+# `cachepack unpack <rev> <cache> [<previous cache>]` (docs/UNPACK.md): the raw
+# dump's form, unpack twice = identical, a cache against itself = nothing, one
+# added and one changed record = exactly those. Two tiny caches packed from
+# text in a scratch folder; no Jagex cache, no content tree.
+UNPACK_TEST_PYTHON ?= $(if $(filter Windows_NT,$(OS)),python,python3)
+.PHONY: test-unpack-dump
+test-unpack-dump:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_unpack_dump.py --cachepack $(CACHEPACK_BIN)
+
+# ---- the organize command (package pk3, append-only) ----
+# tools/organize_apply.py resolve: the organize mapping (tools/organize_data/)
+# resolved to one home per record, each precedence rule and check on a small
+# tree and mapping the test writes. No cache, no content tree.
+.PHONY: test-organize-apply
+test-organize-apply:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_apply.py
+
+# tools/organize_folders.py: a revision's feature folder renamed or merged
+# (records files moved or merged, a same-named script renamed, every list line
+# rewritten, other mentions reported) on a small tree the test writes.
+.PHONY: test-organize-folders
+test-organize-folders:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_folders.py
+
+# tools/organize_records.py / organize_unpack.py evidence: a `server_param=`
+# line is the record's param like `param=` (typed by the param, a declared
+# default no use); on a small tree the test writes.
+.PHONY: test-organize-evidence
+test-organize-evidence:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_evidence.py
+
+# tools/organize_worlds.py: a world's own two-file records made whole in the
+# first file its list names, or left split when its client would change; on a
+# small tree the test writes. No cache, no content tree.
+.PHONY: test-organize-worlds
+test-organize-worlds:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize_worlds.py
+
+# `server_param=<name>,<value>` (docs/ORGANIZE.md, "The server's own params"):
+# never in a client body, the server's record as a `param` line, a name stated
+# both ways refused; on test_organize's small world.
+# tools/scripts_move.py (package pk12): a content tree moved to the
+# area-then-world layout (scripts/<feature>/<world>/) on a small tree and
+# repository the test writes: lists line for line, mentions, the rs2012
+# splits (all four), the joins, a clash, a stale plan, a CRLF tree refused,
+# and a second plan that finds nothing. No cache, no content tree.
+.PHONY: test-scripts-move
+test-scripts-move:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_scripts_move.py
+
+# 3rd/rscache/src/rscache_treehome.{h,c}, the C twin of tools/content_layout.py:
+# where a new file of the content tree goes (scripts/<feature>/<world>/,
+# clientscripts/<world>/, the unpack dump, the build outputs). Its own checks, then
+# both held to one table of cases (3rd/rscache/test/treehome_cases.tsv).
+.PHONY: test-treehome
+test-treehome:
+	@mkdir -p $(OBJ_DIR)
+	$(HOST_CC) -std=c11 -D_GNU_SOURCE -g -O1 -I$(RSCACHE_DIR)/src -I$(RSCACHE_DIR)/test -o $(OBJ_DIR)/test_treehome$(PLATFORM_EXE_SUFFIX) \
+		$(RSCACHE_DIR)/test/test_treehome.c $(RSCACHE_DIR)/src/rscache_treehome.c
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_content_layout.py --c-test $(OBJ_DIR)/test_treehome$(PLATFORM_EXE_SUFFIX)
+
+# tools/check_old_paths.py (package pk12): no reader in src/, 3rd/, tools/ or
+# test/ still spells a place of the content tree's old layout (its docstring
+# names them; the moved layout is tools/content_layout.py's). Its allow list
+# names the history docs, and, marked pending, the files packages pk8 and pk11
+# still own; the pending part is emptied when the layout move is applied.
+.PHONY: test-old-paths
+test-old-paths:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_check_old_paths.py
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/check_old_paths.py --repo $(REPO_ROOT) --content $(TORIRSSERVER_CONTENT_DIR)
+
+# tools/check_engine_ids.py: every param, varp or varbit id the engine pins
+# (a `#define ... /* engine-id <type> <name> */`) is the id every world's
+# pack/<world>/<type>.pack gives that name, and no world gives the id to
+# another name. The client has no names for these, so a moved id is read
+# silently as someone else's value.
+.PHONY: test-engine-ids
+test-engine-ids:
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_check_engine_ids.py
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/check_engine_ids.py --repo $(REPO_ROOT) --content $(TORIRSSERVER_CONTENT_DIR)
+
+.PHONY: test-server-param
+test-server-param:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_server_param.py --cachepack $(CACHEPACK_BIN)
+
+# `cachepack organize` (docs/ORGANIZE.md) on a small world the test writes: a
+# revision's inv records in every shape (an authored section with comments, a
+# generated layer, a record the export alone states, a parked contradiction, a
+# server-only record) and a world over it, packed before and after: every group
+# the same, the dump regenerated byte for byte, a second run changes nothing,
+# and the revision's checksum check and `unpack --organized`'s value check
+# fire on a changed home block. No Jagex cache, no content tree.
+.PHONY: test-organize
+test-organize:
+	$(if $(CHECK_MAPED_PREBUILT),,$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
+	$(UNPACK_TEST_PYTHON) $(REPO_ROOT)/tools/test_organize.py --cachepack $(CACHEPACK_BIN)

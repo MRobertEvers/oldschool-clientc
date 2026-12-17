@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	7787	calquat_tree_fruit_3	skill_farming	farming.loc	high	scripts skill_farming; patch family
+loc	52852	bgsound_varlamore_bubbling_stream_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52853	bgsound_varlamore_bubbling_stream_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52854	bgsound_varlamore_bubbling_stream_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54750	bgsound_varlamore_bubbling_stream_small_range_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54751	bgsound_varlamore_bubbling_stream_small_range_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54752	bgsound_varlamore_bubbling_stream_small_range_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52831	bgsound_varlamore_calm_ocean_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52832	bgsound_varlamore_calm_ocean_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52833	bgsound_varlamore_calm_ocean_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52849	bgsound_varlamore_calm_ocean_no_sqeaks_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52850	bgsound_varlamore_calm_ocean_no_sqeaks_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52851	bgsound_varlamore_calm_ocean_no_sqeaks_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52848	bgsound_varlamore_cave_entrance	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52825	bgsound_varlamore_cicadas	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52838	bgsound_varlamore_coastal_wind_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52824	bgsound_varlamore_countryside_wind	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52855	bgsound_varlamore_dwarven_city_rumble_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52856	bgsound_varlamore_dwarven_city_rumble_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52857	bgsound_varlamore_dwarven_city_rumble_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52858	bgsound_varlamore_dwarven_city_rumble_04	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52840	bgsound_varlamore_gentle_wind_bed_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52841	bgsound_varlamore_gentle_wind_bed_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52842	bgsound_varlamore_gentle_wind_bed_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52859	bgsound_varlamore_hunter_guild_bar_rumble_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52860	bgsound_varlamore_hunter_guild_bar_rumble_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54753	bgsound_varlamore_laboratory_rumble_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54754	bgsound_varlamore_laboratory_rumble_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52834	bgsound_varlamore_ocean_shore_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52835	bgsound_varlamore_ocean_shore_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52836	bgsound_varlamore_ocean_shore_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52867	bgsound_varlamore_pm_brazier	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52862	bgsound_varlamore_pm_ico_hum	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52866	bgsound_varlamore_pm_large_fire	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52863	bgsound_varlamore_pm_small_temple_waterfall_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52826	bgsound_varlamore_pond_insects	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52827	bgsound_varlamore_savannah_wind_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52828	bgsound_varlamore_savannah_wind_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52829	bgsound_varlamore_savannah_wind_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52830	bgsound_varlamore_savannah_wind_04	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52844	bgsound_varlamore_strong_wind_bed_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52845	bgsound_varlamore_strong_wind_bed_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52846	bgsound_varlamore_strong_wind_bed_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54758	bgsound_varlamore_undergound_ice_cave_wind_bed_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54759	bgsound_varlamore_undergound_ice_cave_wind_bed_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54760	bgsound_varlamore_undergound_ice_cave_wind_bed_03	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54755	bgsound_varlamore_vineyard_locusts_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54756	bgsound_varlamore_vineyard_locusts_02	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	52847	bgsound_varlamore_waterfall_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	54757	bgsound_varlamore_zema_obelisk_01	areas/area_varlamore	varlamore.loc	medium	stem bgsound_varlamore; placed varlamore squares
+loc	16401	bgsound_waterfall_loop	general	bgsound.loc	medium	bgsound placed in several areas
+loc	21804	bgsound_waterfall_loop_14	general	bgsound.loc	medium	bgsound placed in several areas
+loc	21805	bgsound_whirlpool_loop_15	general	bgsound.loc	medium	bgsound placed in several areas
+loc	16414	bgsound_wilderness_wind_1_15	areas/area_wilderness	wilderness.loc	low	name wilderness; placed several areas
+loc	16415	bgsound_wilderness_wind_2_15	areas/area_wilderness	wilderness.loc	low	name wilderness; placed several areas
+loc	16555	bgsound_windmill	general	bgsound.loc	medium	bgsound placed in several areas
+loc	22861	bgsound_wire_machine	areas/dorgeshkaan	dorgeshkaan.loc	medium	placed dorgeshkaan
+loc	47340	bh_arena_entrance	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47341	bh_arena_entrance_bottom01	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47342	bh_arena_entrance_middle01	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47343	bh_arena_entrance_top01	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47344	bh_arena_exit	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47449	bh_barrel_exploded	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47454	bh_basalt_icon	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47461	bh_coffer_chest	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47452	bh_curtains	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47430	bh_falloff1	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47431	bh_falloff5	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47432	bh_falloff13	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47433	bh_falloff14	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47434	bh_falloff_11	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47435	bh_falloff_12	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47455	bh_iceslide1	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47456	bh_iceslide2	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47457	bh_iceslide3	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47458	bh_iceslide4	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47459	bh_iceslide5	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47460	bh_iceslide6	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	673	bh_icon	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+inv	344	armourshopnardah	shop/nardah	armourshopnardah.inv	high	script folder shop/nardah; name nardah
+loc	47346	bh_portal_enter	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47347	bh_portal_exit	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47426	bh_portal_floating_skull01	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+varp	1729	varp_shayzienquest_main	areas/area_shayzien	shayzien.varp	medium	name shayzien; varbit users
+loc	47427	bh_portal_floating_skull02	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47428	bh_portal_floating_skull03	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47429	bh_portal_floating_skull04	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47421	bh_portal_floor	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47424	bh_portal_skulls01	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47425	bh_portal_skulls02	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47422	bh_portal_stairs	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47423	bh_portal_stairs_trim	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	47453	bh_prison_door_inactive	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	37548	bh_supply_crate_stack	minigames/game_bountyhunter	bountyhunter.loc	medium	stem bh_ bounty hunter portal/arena
+loc	424	bigbed	general	bed.loc	medium	bed placed in many areas
+loc	426	bigbed2	general	bed.loc	medium	bed placed in many areas
+loc	427	bigbed3	general	bed.loc	medium	bed placed in many areas
+loc	429	bigbed4	general	bed.loc	medium	bed placed in many areas
+loc	428	bigbed3_orange	general	bed.loc	medium	bed placed in many areas
+loc	433	bigbed_bamboo	general	bed.loc	medium	bed placed in many areas
+loc	425	bigbed_orange	general	bed.loc	medium	bed placed in many areas
+loc	45	bigdavefishspot	skill_fishing	fishing.loc	high	fishing spot
+loc	2396	bigpinkbed	general	bed.loc	medium	bed placed in many areas
+loc	1912	bigstone_castlewall	general	castle_wall.loc	medium	placed three areas
+loc	19122	bigstone_castlewall_thin_l	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east only
+loc	19123	bigstone_castlewall_thin_r	areas/area_ardougne_east	ardougne_east.loc	medium	placed ardougne east only
+loc	34944	bigtable3	general	table.loc	low	table scenery
+loc	733	bigweb_slashable	general	web.loc	medium	web placed many areas
+loc	11400	bigweb_slashable_shape1	general	web.loc	medium	web placed many areas
+loc	1826	bigwindow	general	window.loc	medium	window placed many areas
+loc	57685	bigwindow_offset	general	window.loc	medium	window placed many areas
+loc	41360	bim_barrel	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41456	bim_bush	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41358	bim_crate_multi	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41359	bim_crate_multi_2	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41357	bim_entrance	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41445	bim_entrance_debris	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41444	bim_entrance_side_l	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41443	bim_entrance_side_r	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41511	bim_mine_cart_full	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41512	bim_mine_cart_empty	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41441	bim_rock	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41518	bim_ruins_door_floor_scratch_right	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41519	bim_ruins_door_floor_scratch_left	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41513	bim_ruins_dugupsoil1	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41514	bim_ruins_dugupsoil2	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41515	bim_ruins_dugupsoil3	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41516	bim_ruins_dugupsoil4	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41517	bim_ruins_dugupsoil5	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41486	bim_ruins_entrance_statue	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41485	bim_ruins_pressureplate	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41494	bim_ruins_table_ores	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41491	bim_ruins_tent_tools01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41492	bim_ruins_tent_tools02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41487	bim_ruins_torch_high01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41489	bim_ruins_torch_high01_inactive	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41488	bim_ruins_torch_low01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41490	bim_ruins_torch_low01_inactive	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41469	bim_ruins_wallkit_corner01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41470	bim_ruins_wallkit_corner02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41471	bim_ruins_wallkit_corner03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41472	bim_ruins_wallkit_corner04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41473	bim_ruins_wallkit_filler01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41474	bim_ruins_wallkit_filler02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41475	bim_ruins_wallkit_filler03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41461	bim_ruins_wallkit_residential01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41462	bim_ruins_wallkit_residential02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41463	bim_ruins_wallkit_residential03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41464	bim_ruins_wallkit_residential04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41465	bim_ruins_wallkit_residential05	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41481	bim_ruins_wallkit_sacred_forge	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41412	bim_ruins_wallkit_sacred_forge_op	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41468	bim_ruins_wallkit_statue01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41467	bim_ruins_wallkit_streetlamp01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41476	bim_ruins_wallkit_walltop01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41477	bim_ruins_wallkit_walltop02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41478	bim_ruins_wallkit_walltop03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41479	bim_ruins_wallkit_walltop04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41480	bim_ruins_wallkit_walltop05	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41466	bim_ruins_wallkit_workshop01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41495	bim_ruins_workbench01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41455	bim_supply_barrel	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41450	bim_supply_crate	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+loc	41452	bim_supply_crate_2	quests/quest_belowicemountain	belowicemountain.loc	high	stem bim_; quest scripts
+obj	5956	antidote++2	skill_herblore	herblore.obj	medium	potion product
+loc	41510	bim_track_buffer	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+obj	27287	keris_partisan_corruption	minigames/minigame_toa	toa.obj	medium	scripts toa; toa drop weapon
+loc	41501	bim_track_corner01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41502	bim_track_corner02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41503	bim_track_corner03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41504	bim_track_corner04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41496	bim_track_straight01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41497	bim_track_straight02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41498	bim_track_straight03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41499	bim_track_straight04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41500	bim_track_straight05	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41505	bim_track_t01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41506	bim_track_t02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41507	bim_track_t03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41508	bim_track_t04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41526	bim_vault_corner01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41527	bim_vault_corner02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41528	bim_vault_corner03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41534	bim_vault_fog01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41535	bim_vault_fog03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41536	bim_vault_fog04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41530	bim_vault_tile01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41533	bim_vault_tile02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41531	bim_vault_tile01debris01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41532	bim_vault_tile01debris02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41520	bim_vault_wall01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41521	bim_vault_wall02	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41522	bim_vault_wall03	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41523	bim_vault_wall04	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41524	bim_vault_wall05	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41525	bim_vault_wall06	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	41529	bim_vault_wallkit_walltop01	areas/area_camdozaal	camdozaal.loc	medium	stem bim_ruins; placed camdozaal
+loc	2066	bioladderwall	quests/quest_biohazard	quest_biohazard.loc	high	stem bio; placed ardougne
+loc	37328	biowatchtower	quests/quest_biohazard	quest_biohazard.loc	high	stem bio; placed ardougne
+loc	35948	biowatchtower_noop	quests/quest_biohazard	quest_biohazard.loc	high	stem bio; placed ardougne
+loc	30161	bird_house_icon	skill_hunter	birdhouse.loc	medium	birdhouse hunter
+loc	56080	birthday_balloons01	seasonal	birthday.loc	medium	birthday event decor
+loc	56081	birthday_balloons02	seasonal	birthday.loc	medium	birthday event decor
+loc	60756	birthday_banner01_anni25_standing01	seasonal	birthday.loc	medium	birthday event decor
+loc	60745	birthday_banner01_year_standing01	seasonal	birthday.loc	medium	birthday event decor
+loc	50080	birthday_posh_chair_white_dressed	seasonal	birthday.loc	medium	birthday event decor
+loc	50078	birthday_rewards_table01	seasonal	birthday.loc	medium	birthday event decor
+loc	50079	birthday_rewards_table02	seasonal	birthday.loc	medium	birthday event decor
+loc	56082	birthday_table01_food01	seasonal	birthday.loc	medium	birthday event decor
+loc	56083	birthday_table01_food02	seasonal	birthday.loc	medium	birthday event decor
+loc	26198	birthdaycake_full	seasonal	birthday.loc	medium	birthday event decor
+loc	26201	birthdaytablel	seasonal	birthday.loc	medium	birthday event decor
+loc	26203	birthdaytablem	seasonal	birthday.loc	medium	birthday event decor
+loc	26202	birthdaytabler	seasonal	birthday.loc	medium	birthday event decor
+loc	17163	bkf_cauldron_multi	quests/quest_blackknight	quest_blackknight.loc	high	black knights fortress stem; scripts
+loc	2337	bkfortressdoor1	quests/quest_blackknight	quest_blackknight.loc	high	black knights fortress stem; scripts
+loc	2341	bksecretdoor	quests/quest_blackknight	quest_blackknight.loc	high	black knights fortress stem; scripts
+loc	12231	black_wall	general	wall.loc	low	plain wall placed several areas
+loc	204	blackcandles	general	candles.loc	medium	candles placed several areas
+loc	1835	blackcurtainedposhbigwindow	areas/area_ardougne_east	ardougne_east.loc	low	placed ardougne east
+loc	27093	blackhole_exit	areas/area_falador	falador.loc	low	blackhole sign placed falador
+loc	26255	blackhole_sign	areas/area_falador	falador.loc	low	blackhole sign placed falador
+loc	1909	blackpaintedbrickwall_1	stay	-	high	unnamed wall nothing points anywhere
+loc	34779	blankrunestone_exit_portal_2	skill_runecraft	runecraft.loc	low	runestone portal; runecraft script
+loc	25636	blankwall_no_blockwalk_no_blockrange_active	minigames/minigame_pestcontrol	pestcontrol.loc	medium	barricade placed pestcontrol
+loc	9131	blast_furnace_airpump_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	29328	blast_furnace_automata_coffer_empty	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	29329	blast_furnace_automata_coffer_full	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	29330	blast_furnace_automata_coffer	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9091	blast_furnace_bars	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9098	blast_furnace_chimney	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9099	blast_furnace_chimney_smoke	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9134	blast_furnace_cogs_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9137	blast_furnace_coke_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9126	blast_furnace_conveyer_belt_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9107	blast_furnace_conveyer_cogs4	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9108	blast_furnace_conveyer_cogs5	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9133	blast_furnace_cycle_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9092	blast_furnace_dispenser	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9132	blast_furnace_dispenser_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9128	blast_furnace_furnace_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9130	blast_furnace_gauge_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9114	blast_furnace_pipes	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9118	blast_furnace_pipes3	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9119	blast_furnace_pipes5	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9122	blast_furnace_pipes7	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9124	blast_furnace_pipes8	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9125	blast_furnace_pipes9	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9123	blast_furnace_pipes7_smoke	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+npc	7530	raids_vespula_flying	minigames/minigame_cox	cox.npc	high	raids stem; cox scripts
+loc	9136	blast_furnace_pipes_corner_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9127	blast_furnace_pipes_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9135	blast_furnace_pipes_ns_minimap	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace
+loc	9115	blast_furnace_pipes_smoke	minigames/minigame_blastfurnace	blastfurnace.loc	high	stem blast_furnace

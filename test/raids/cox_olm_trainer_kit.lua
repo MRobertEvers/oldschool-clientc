@@ -1,5 +1,5 @@
 -- cox_olm_trainer_kit: ::olmtrainer kits a fresh account out (OSRS-Content
--- minigame_cox/scripts/cox_olm_trainer.rs2, ~cox_olmtr_kit) and puts it in the
+-- minigame_cox/osrs243/cox_olm_trainer.rs2, ~cox_olmtr_kit) and puts it in the
 -- Great Olm's chamber: what it carried goes to the bank, then 99s, the
 -- dragon hunter lance worn, the trident switch and the rune pouch carried.
 --

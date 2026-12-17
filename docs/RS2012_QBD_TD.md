@@ -492,7 +492,7 @@ and changes only its loc ID through the import ledger.
 ## 5. QBD definition and media manifest
 
 All source IDs below are revision-727 IDs. Destination IDs are deliberately
-allocated through `ports/rs2012_qbd_td.ini` and recorded in
+allocated through `ports/rs2012_qbd_td.ini` (a one-shot import manifest, deleted 2026-12-17) and recorded in
 `OSRS-Content/osrs-content/port/rs2012_qbd_td.map`; source IDs must never be
 assumed valid in OSRS239.
 
@@ -1004,11 +1004,11 @@ target HP ceilings, and XP-domain scaling remain correct for the special.
 
 ### 8.1 The torirs_extras world and allocation
 
-Manifest: `ports/rs2012_qbd_td.ini`.
+Manifest: `ports/rs2012_qbd_td.ini` (deleted 2026-12-17: its records were split into the QBD and TD features of torirs_extras, so a rerun cannot reproduce them; the records are kept by hand).
 
 World: `torirs_extras` (torirs plus Summoning, QBD / Tormented Demons and
 Ancient Curses). Its files: `configs/torirs_extras/rs2012_qbd_td/` (provenance,
-base placements), `server/scripts/torirs_extras/rs2012_qbd/` and
+base placements), `scripts/bosses/boss_queen_black_dragon/torirs_extras/` and
 `rs2012_tormented_demons/`, and `<kind>/torirs_extras/` for `models/`,
 `animsets/`, `framemaps/`, `synth/`, `samples/`, `patches/`, `songs/`,
 `maps/` and `interfaces/`.
@@ -1162,8 +1162,8 @@ described in §5.6.
 
 QBD:
 
-- `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs/rs2012_grotworm_route.constant`
-- `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_rs2012_qbd/configs/rs2012_qbd.constant`
+- `OSRS-Content/osrs-content/scripts/minigames/minigame_rs2012_qbd/osrs243/rs2012_grotworm_route.constant`
+- `OSRS-Content/osrs-content/scripts/minigames/minigame_rs2012_qbd/osrs243/rs2012_qbd.constant`
 - `.../rs2012_qbd.npc`, `rs2012_qbd.obj`, `rs2012_qbd.varp`, `rs2012_qbd.dbrow`, `rs2012_qbd.inv`
 - `.../scripts/rs2012_qbd_session.rs2`
 - `.../scripts/rs2012_qbd_combat.rs2`
@@ -1184,7 +1184,7 @@ QBD:
 
 TD:
 
-- `OSRS-Content/osrs-content/server/scripts/torirs_extras/rs2012_tormented_demons/configs/`
+- `OSRS-Content/osrs-content/scripts/bosses/boss_tormented_demons/torirs_extras/`
 - `.../scripts/rs2012_td_encounter.rs2`
 - `.../scripts/rs2012_td_combat.rs2`
 - `.../scripts/rs2012_td_player_hit.rs2`
@@ -1196,7 +1196,7 @@ TD:
 Map/cache port:
 
 - `3rd/rscache/tools/map_port/main.c`
-- `ports/rs2012_qbd_td.ini`
+- `ports/rs2012_qbd_td.ini` (deleted 2026-12-17)
 - `OSRS-Content/osrs-content/maps/torirs_extras/`
 - `OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv`
 - `tools/test_rs2012_map_port.py`
@@ -1225,7 +1225,7 @@ in the `rs2012` namespace.
 ## 10. Build, staging, and verification
 
 The world's scripts are compiled by `make -C src torirsserver-scripts-torirs_extras`
-(`pack/torirs_extras/scripts.sources`) and its cache by
+(`pack/torirs_extras/script.packsources`) and its cache by
 `torirsserver-servcache-torirs_extras`; the foreign configs live in the
 world's own folders, not flattened into the osrs243 or torirs trees. The source-to-destination ledger is checked before every apply so adding a
 dependency cannot silently renumber an existing symbol.

@@ -29,7 +29,7 @@ A call site is one line and names nothing at run time:
     uint64_t const t0 = ToriTelemetry_Now(TORI_TELEM_SRC_LONG_FRAME);   /* 0, no clock, when off */
     us = ToriTelemetry_Since(TORI_TELEM_SRC_LONG_FRAME, t0);
     TORI_TELEM_LINE(SCAN_METER, "uitree: ...\n", ...);                   /* stderr, byte for byte */
-    TORI_TELEM_EVENT(WORLD_STUCK, "world_stuck", "{\"act\":\"%s\"}", act); /* the page's black box */
+    TORI_TELEM_EVENT(WORLD_SWAP, "world_swap", "{\"mode\":\"%s\"}", mode); /* the page's black box */
     if( TORI_TELEM_ON(FPS) ) { ...a block that only measures... }
 
 The module's mask, meter, levels, values, clock and output pointers are
@@ -55,7 +55,12 @@ reader that ships); `perf` (TORIRS_PERF's stage timers, counters, CSV and
 window report -- by the owner's rule never a measure to trust; frame time is
 measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 `TORIRS_PERF_WINDOW`, `TORIRS_PERF_DISABLE` and the web's `torirs-pace` /
-`torirs-raf-miss` marks).
+`torirs-raf-miss` marks). Deleted on 2026-12-14, by the owner's decision
+("Just remove the watchdog."): `world_stuck`, the report of the stuck-world
+watchdog, which aborted the client when a world stayed pending behind the
+loading box for 10 s of running frames. The watchdog went with it; a world
+that never arrives now stays black behind the box, and the black-world
+watches (`world_watch`) are what report a world drawn black.
 
 | id | name | class | compiled | default on | sinks | aliases | what it is (inventory row) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -71,12 +76,12 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 9 RETIRED_9 | -- | | | | | | Was `perf` (TORIRS_PERF), deleted 2026-12-03. |
 | 10 EDITOR_FRAMES | `editor_frames` | scope | N A W | -- | stderr | TORIRS_EDITOR_FRAME_STATS | The editor's frame phase clocks (row 11); `_FROM` / `_SLOW` its parameters. |
 | 11 RETIRED_11 | -- | | | | | | Was `perf_audit` (TORIRS_PERF_AUDIT, `TORIRS_PERF_AUDIT_BUILD=1` builds), deleted 2026-12-03. |
-| 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines. |
+| 12 REBUILD_TIMING | `rebuild_timing` | scope | N A W | -- | stderr | TORIRS_REBUILD_TIMING (level 2: units) | World rebuild timing, frame windows, marks (row 13): `rebuild_timing:`, `rebuild_after:`, `rebuild_marks*:`, `rebuild_series:`, `world_rebuild_pair:` / `_timeline:`, `world_load_timing:`, `world_job:` timing lines, the renderers' `es2_world:` / `es3_world:` / `gl3_world:` lines and their zone windows' `es2_zone:` / `es3_zone:` / `gl3_zone:` / `d3d9_zone:` lines ([below](#the-static-worlds-windows)). |
 | 13 GL_CENSUS | `gl_census` | counter | N A W | -- | stderr | TORIRS_REBUILD_TIMING | The renderers' 600-frame `es2_frame:` / `es3_frame:` census (row 14). |
 | 14 WORLD_WATCH | `world_watch` | watchdog | N A W | N A W | stderr, web | -- | The black-world / black-frame watches' REPORT (row 15): the `BLACK` lines and `gpu_frame_black`. |
-| 15 WORLD_STUCK | `world_stuck` | watchdog | N A W | N A W | stderr, web | -- | The stuck-world watchdog's REPORT (row 16): `world_stuck:` lines and the `world_stuck` event. |
+| 15 RETIRED_15 | -- | | | | | | Was `world_stuck` (the stuck-world watchdog's report), deleted 2026-12-14 with the watchdog. |
 | 16 MEM | `mem` | watchdog | N A W | N A W | stderr, web | TORIRS_MEM_STATS (level) | ToriMem's big-block lines and `big_block` / `cpu_storage` events; at a level the exit dump, `trspk: ... holds` and the chrome usage lines (row 17). |
-| 17 BAKE_PROFILE | `bake_profile` | scope | N A W | in a `make BAKE_PROFILING=1` build | stderr natively, web | -- | The bake scheduler's per-frame account of a world build (3rd/trspk/core/trspk_bake_profiling.h): natively a `<lane>_world: bake_profile {...}` / `bake_pool` line per capture, on the web the black box's `bake_profile` / `bake_pool` events and `Module._torirs_bake_profile_json()`. A build of its own (below); off, no clock is read and nothing is recorded. |
+| 17 BAKE_PROFILE | `bake_profile` | scope | N A W | in a `make BAKE_PROFILING=1` build | stderr natively, web | -- | The bake scheduler's per-frame account of a window of zones, from its first zone to 30 frames after it is whole (3rd/trspk/core/trspk_bake_profiling.h): natively a `bake_profile {...}` / `bake_pool` line per capture from the lane's log, on the web the black box's `bake_profile` / `bake_pool` events and `Module._torirs_bake_profile_json()`. A build of its own (below); off, no clock is read and nothing is recorded. |
 | 18 CS2_PROFILE | `cs2_profile` | scope | N A W | -- | stderr | TORIRS_CS2_PROFILE | `make CS2VM2_PROFILING=1` builds' script profile (row 19). |
 | 19 CS2_JIT_STATS | `cs2_jit_stats` | counter | N A W | -- | stderr | TORIRS_CS2_JIT_STATS | The JIT cache's `cs2jit:` line and timers (row 20). |
 | 20 MEMCPY_PROFILE | `memcpy_profile` | counter | N A | in a `make MEMCPY_PROFILE=1` build | stderr | -- | Who calls memcpy, by call site and bytes, every 600 frames: `memcpy_profile:` lines (src/perf/memcpy_profile.h). A build of its own (below); off, no copy is recorded. |
@@ -92,7 +97,7 @@ measured with a sampling profiler -- and with it `TORIRS_PERF_CSV`,
 | 30 EXIT_DUMP | `exit_dump` | sampler | N A W | when any `TORIRS_DUMP_*` / `TORIRS_EXIT_BMP` is set | stderr | the family | The exit-time dumps (row 28): each still chooses its dump, read through `ToriTelemetry_DumpEnv` -- no getenv while the family is off. |
 | 31 DEBUG_TRACE | `debug_trace` | event | N A W | when any `TORIRS_*_DEBUG` / `TORIRS_*_TRACE` / `TORIRS_TRACE_*` (not an alias above) is set | stderr | the family | The debug-trace env family (row 29, ~150 sites and 19 knobs): each variable still chooses its trace, read through `ToriTelemetry_DebugEnv` / `TORIRS_ENV_DEBUG_KNOB` -- a branch, not a getenv per click or resize, while the family is off. |
 | 32 BLACKBOX | `blackbox` | event | W | W | web | -- | The page's black box, `src/web/torirs_telemetry.js` (row 30). Its own master is `?telemetry=0`; it follows the client's master at run time (no recording, no heartbeat work while off). |
-| 33 WEB_EVENTS | `web_events` | event | W | W | web | -- | The native emitters of the black box's events (row 31): world jobs, GPU builds, clicks, touches, preloads, reference tables, audio underruns, world emit. |
+| 33 WEB_EVENTS | `web_events` | event | W | W | web | -- | The native emitters of the black box's events (row 31): world jobs, GPU builds, clicks, touches, preloads, reference tables, audio underruns, world emit, the zone windows (`world_emit`, `gpu_zone_window`: [below](#the-static-worlds-windows)). |
 | 34 STDERR_TAP | `stderr_tap` | event | W | W | web | -- | The page's stderr tap into the black box (row 32): the page side; absent under `?telemetry=0`, and records nothing while the client's master is off. |
 | 35 IO_BUDGET | `io_budget` | event | N A W | -- | stderr | TORIRS_REBUILD_TIMING, TORIRS_IO_BUDGET_TRACE (value: ms) | `io_budget:` per-frame lines during a timed rebuild and the slow-read trace (row 13). |
 | 36 FRAME_HISTORY | `frame_history` | sampler | N A W | N A W | status | -- | The frame-history ring (row 2): a UI feature, written every frame whatever telemetry says (below); its two clock reads are the frame loop's begin and work end, shared through the module. |
@@ -190,7 +195,6 @@ they say is telemetry.
 | GL census | The frame's per-draw counts: the black-world watch's inputs. Only the 600-frame sum and line are the source. |
 | Black-world / black-frame watch | The verdict, the debug assert, and `gpu_world_black` to the page, which takes the renderer down (`torirs_host.js`): sent through `ToriPlatformWeb_Telemetry`, the page's signal path, whatever telemetry says. |
 | GPU build refused | `gpu_world_alloc` with `ok:0`: the page takes the renderer down on it; the signal path. |
-| Stuck-world watchdog | The decision and the abort: a world pending 10 s of running frames stops the client (no recovery; the cause is the bug). |
 | ToriMem | The big-block check, its count and `TORIRS_MEM_STRICT`'s abort on churn; leak and misuse lines are errors. |
 | Pacer | The adaptation (its clock read included). |
 | Device score | The device lock's policy and the DEVICE_REPORT frame to the server. |
@@ -274,10 +278,152 @@ Lines other tools parse, unchanged byte for byte (with the source on, which
 is the default for each one a tool reads unasked): `uitree:` / `scan_meter:`
 (tools/scan_meter_gate.sh, `make -C src check-scan-meter`), `world_swap:`,
 `world_job:`, `rebuild_after:`, `rebuild_marks:`, `io_budget:`,
-`es2_frame:` / `es3_frame:`, `pacer:`, `torimem:`, `world_stuck:`,
+`es2_frame:` / `es3_frame:`, `pacer:`, `torimem:`,
 `queue_contract:`, the boot report. The black box's event names, fields,
 triggers, batching, caps and rate limits, and io_server's `/telemetry` route,
 are unchanged; the page now also tells the client's self-meter what it posted.
+
+## The static world's windows
+
+A rebuild's static world reaches a GPU renderer as zones (render/torirs_render.h,
+3rd/trspk/core/trspk_zone.h); a zone the renderer holds at a coordinate of the
+next window is kept, not sent again, when the reuse rules over the two builds'
+inputs allow it (WorldZoneFacts_Reusable, as RuneLite's canReuse; no content
+hash since 49f4a09dc9). Two sides say one line each a window presented:
+
+- **The scene's** (`world_emit`, web_events; src/render/torirs_frame.c), what
+  the frame handed the renderer since the previous present: `zones` begun,
+  `adds` (their records), `drops`, `kept` (ZONE_KEEPs), `rebinds` (the kept
+  zones' records re-bound to the new scene's elements), `keep_fallbacks`
+  (zones the rules would have kept and were sent after all: a stage's keep
+  whose drawn zone went before the adoption, or one whose records did not
+  match the drawn zone's), `rule_refused` (zones held at a coordinate of the
+  next window that the reuse rule refused, or had no facts to judge) and
+  `dirty_refused` (refused as dirty -- a varp re-placed a multiloc about it --
+  or an add lost). A present's own drops (the zones the window did not keep)
+  follow it and are counted into the next line. `what: clear | reset` on a
+  WORLD_CLEAR.
+- **The renderer's** (`gpu_zone_window` on WebGL2 / WebGL1; `es3_zone:` /
+  `es2_zone:` / `gl3_zone:` / `d3d9_zone:` lines under rebuild_timing, the
+  only form on the Android lanes; one formatter for all,
+  3rd/trspk/core/trspk_zone_lane.c), `what: present` then `what: whole`:
+  `zones` in the window, `uploaded` (on the GPU at the present), `fresh`
+  (sent for it), `kept` and `kept_bytes` (kept, and the bytes their buffers
+  hold: nothing baked or uploaded for them; `kept_kb` in the lines), `uploads`
+  and `bytes` (the zones uploaded for it before the present, or after it for
+  "whole"), `frames` (from the first ZONE_BEGIN after the previous present
+  to the present, or from the present to whole); since the previous line
+  (a present's counts are the stage's, a whole's the replace path's) the
+  buffers the zones took -- `made` (a new GPU buffer: glBufferData /
+  CreateVertexBuffer), `reused` (off the free list), of them `reused_up` (a
+  class larger, TRSPK_ZONE_CLASS_UP) -- and `chunked` (zone bakes that spanned
+  more than one frame step, THE CHUNKED BAKE); and `pool_mb` (`gpu_mb` in the
+  lines: the zones' and the free list's GPU buffers, and on the ES3 lanes the
+  static group's pages). A stage's `gpu_stage_prepared` counts its pending
+  zones (sent, not kept). Under rebuild_timing the ES lanes also print one
+  `es3_pool: made kb= us= frame= pool_mb=` / `es2_pool: made ...` line a
+  buffer made (what one creation cost), `es3_pool: deleted` a buffer deleted,
+  and on Android `es3_pool: refused {json}` / `es2_pool: refused` where the
+  web sends `gpu_world_alloc {ok:0}`. The per-rebuild `world_job_summary`
+  does not carry these: they are the renderer's, per window.
+
+`TORIRS_ZONE_REUSE=0` (behaviour, not a source) keeps nothing: every window is
+sent whole, as before the keys -- the comparison arm.
+
+`TORIRS_ZONE_REUSE_CHECK=1` (behaviour, stderr) compares every keep against
+what would have been sent, aborts on a difference, and prints one `zone reuse
+check:` line per present. Under rebuild_timing each build prints `zone_facts:
+base=x,z kind= pool= safe=n/169 unsafe_large= unsafe_edge= missing_loc=
+missing_seq= missing_texture=`. `TORIRS_ZONE_FACTS_DEBUG=1` (stderr) names
+every mark.
+
+## World rebuilds: why staged or not, and what it cost
+
+A background rebuild builds the next scene beside the drawn one (the stage)
+unless the decision refuses it, in which case the commit builds it in place
+in one long frame (src/app/app_world_job.c; the rule is
+`WorldRebuildJob_StageDecide`, engine/world_builder/world_rebuild_job.h).
+Three events on the web (web_events, long_frame), and the same as
+`world_job:` / `world_job_summary:` lines natively under rebuild_timing /
+TORIRS_LONG_FRAME_LOG:
+
+- **`world_job_stage`** (web_events), one per decision: `at` (`start` --
+  the REBUILD, which also chooses threaded or inline; `gathered` -- the
+  inline build's, after its gather; `built` -- the threaded one's, once the
+  worker says the real size), `outcome` (`staged` | `in_place`), `gate`
+  (`fits`, or the one that refused: `config` = `[memory] world_stage_mb=0`,
+  `elements` = the scene's element id space, `heap` = the heap's fixed
+  budget, `device` = Android's device rule), `threaded` and `thread_why`
+  (empty when threaded; else `would_not_fit`, `disabled_env`,
+  `disabled_setting`, `no_worker_service`, `unsupported_dat1`,
+  `not_admitted` -- no worker thread, frame-locked, a worker lost, or no
+  room -- or, once a threaded conversation was abandoned, its reason: `lost
+  its thread`, ...), `low_memory` and `low_memory_why`
+  (TORIRS_LOW_MEMORY / _WHY). The elements gate: `el_live`, `el_estimate`,
+  `el_headroom`, `el_limit`. The heap gate: `heap_mb` (the heap in use it
+  decided on: `heap_tracked_mb`, the memory tree's process total, or on the
+  web `heap_brk_mb`, the allocator's break -- holes and untracked blocks
+  included -- when that is higher), `heap_budget_mb` (the page's
+  reservation; 0: no fixed budget, not asked), `heap_margin_mb` (64, 128 in
+  low memory), `heap_need_mb` (the second scene's CPU bytes:
+  `el_estimate` x `heap_b_per_el`, which is `measured` from this session's
+  staged rebuilds or the `seed`). The GPU, reported and never
+  refused on: `gpu_mb` (the drawn zones' filled bytes), `gpu_need_max_mb`
+  (the stage if no zone were kept), `gpu_cap_mb` and `gpu_cap` (what set it:
+  `lane_two_scenes`, `lane_low_memory`, `env` = TORIRS_GPU_WORLD_CAP_MB,
+  `none`), `prebake` (`whole` when that upper bound fits the cap, else
+  `part`: the renderer prebakes new zones up to the cap and bakes the rest
+  after the present), `device_cap_mb`. Replaces `world_job_stage {crowded}`
+  and `world_job_stage_refused {heap_mb, reserve_mb, need_mb}` (whose
+  names meant GPU in use / GPU cap / need whenever a GPU cap was set).
+- **`long_frame`** (long_frame) inside a rebuild's window -- the job's frames
+  from its start to its present and 10 after -- is sent for every frame
+  whose own work is over 16.7 ms (not only past the long-frame threshold),
+  at most 40 a window and 600 a session on a budget of its own, with `rbw`:
+  `before` (the job pending), `commit` (the swap and the finish, or a
+  cancel) or `after`.
+- **`world_job_summary`** (long_frame), ONE per rebuild when its window ends:
+  `zone`, `end` (`committed` | `cancelled`), `outcome`, `gate` (`other`:
+  built in place for a reason no gate names -- the worker refused the
+  scene's size, the store lacked a record), `threaded`, `thread_why`, `swap`
+  (`prepared`, `nothing_staged`, `forced_window` -- the window full or the
+  local player off the drawn scene -- or `forced_rig`; no clock forces a
+  swap: `forced_deadline` went 2026-12-14, the owner's "it should just
+  finish when it finishes") and `prep_frames`, `frames`
+  (the job's start to its present, the commit frame included) and `ms`,
+  `after` (frames counted after it), `over16` (frames over 16.7 ms of work in
+  the whole window) with `over16_before` / `over16_after` (the rest is the
+  commit frame), `commit_ms`, `worst_ms` / `worst_at` / `worst_ph` /
+  `worst_ph_ms` (the longest frame, where it fell and its top phase),
+  `heap_start_mb` / `heap_peak_mb` (tracked; the peak includes the moment
+  both scenes are resident, just before the commit frees the old one),
+  `gpu_start_mb` / `gpu_peak_mb` (the zones' filled bytes), `restarts` and
+  `sent` (the window's long_frame events). A job that begins inside the
+  previous one's 10 frames after closes that window early, and its summary
+  then names the new job's zone.
+
+`TORIRS_LONG_FRAME_OVER_MS=<ms>` (behaviour of the long_frame source, not an
+alias) also sends every frame over that much work outside a rebuild, at the
+ordinary rate and cap: the switch for measuring a loc-change burst.
+
+### Low memory mode
+
+The page's `mem_class` event (src/web/torirs_host.js, once per boot when the
+heap is reserved) says whether low memory mode is on and why: `low_memory`,
+`why` (the sentence the console prints and the Status page's "Memory class"
+row shows), and `source`, one of `url` (`?lowmem=1|0`), `user_on` /
+`user_off` (the player's toggle: the device check or the Account page;
+Android sets TORIRS_LOW_MEMORY from its own setting and records no
+mem_class), `declined` (the device check suggested it and the player cleared
+the box), `previous_death` (nobody chose, and a session here died of memory)
+or `default` (off). Also `user`, `user_suggested` (the suggestion the
+player's choice answered), `device_memory_gb`, the kept death (`sticky_why`,
+`sticky_at`, `sticky_clean`), the previous session's `previous_death` /
+`previous_death_detail`, and the heap and renderer it booted with. Being a
+phone never sets it (2026-12-14). The device check's `device_check` event
+(`verdict: ok`) carries `suggested.low_memory` (the reason it suggested low
+memory mode, or null) and `low_memory: {shown, recorded}` (what the box began
+as; `on`, `off` or null for nothing written).
 
 ## Not ported
 

@@ -1,8 +1,8 @@
 -- temple_spiders_chinning: chinchompas at the Forthos Dungeon's temple spiders,
 -- as the owner chinned them in RSProx index 4517..4528 (rev 242).
 -- Content: areas/area_forthos (the Temple Door, the spider's sounds),
--- drop_tables/scripts/temple_spider.rs2, the chinchompa throw in
--- skill_combat/scripts/player/player_ranged.rs2, maps/multiway.csv (the den).
+-- drop_tables/osrs243/temple_spider.rs2, the chinchompa throw in
+-- skill_combat/osrs243/player/player_ranged.rs2, maps/multiway.csv (the den).
 -- Rules and counts: docs/rsprox-analysis/temple_spiders.md.
 --
 -- Walks through the Temple Door from the west, then throws red chinchompas into

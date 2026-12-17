@@ -8,8 +8,8 @@
  *
  * The editor server attaches to one game server at a time, two ways:
  *
- *   launch  it starts the lane's torirsserver, js5_server and io_server
- *           (struct ToriRSMapEdLane, torirs_maped_build.h) itself and owns
+ *   launch  it starts the session's torirsserver, js5_server and io_server
+ *           (struct ToriRSMapEdSessionSetup, torirs_maped_build.h) itself and owns
  *           their lifetime: LIVE_DETACH or the server's Close stops them.
  *   attach  it dials a running server by address ("host:port").
  *
@@ -17,7 +17,7 @@
  * one 0xED byte selects the link, then frames `[u32 type][u32 length]
  * [payload]`, little-endian, strings `u32 len, bytes` (brief section 4):
  *
- *   CTL_HELLO 1       u32 version=1, string ticket  -> CTL_FACT_HELLO 129
+ *   CTL_HELLO 1       u32 version=2, string ticket  -> CTL_FACT_HELLO 129
  *                                                      u32 version, u32 ok,
  *                                                      string server_name,
  *                                                      u32 players
@@ -29,9 +29,9 @@
  *   CTL_RELOAD 3      string script_manifest_path,  -> CTL_FACT_LINE 131 (0+),
  *                     u32 n, n * (u32 index, u32 archive),   CTL_FACT_RELOAD_DONE 132
  *                     u32 m, m * (i32 map_x, i32 map_z),     u32 status, u32 scripts,
- *                     u32 k, k * string spawn_file           u32 groups, u32 squares,
- *                                                            u32 spawns,
- *                                                            u32 restart_count, rows
+ *                     u32 k, k * string spawn_file,          u32 groups, u32 squares,
+ *                     string server_cache_dir,               u32 spawns,
+ *                     string client_cache_dir                u32 restart_count, rows
  *   CTL_CHEAT 4       string player, string line    -> CTL_FACT_LINE rows,
  *                                                      then CTL_FACT_STATUS
  *   CTL_SUBSCRIBE 5   string player, u32 n, n * varp -> CTL_FACT_VARS 133 on change
@@ -53,11 +53,38 @@
  * relog the play client.
  *
  * RUN's reload names, from what this server saw and built since the last
- * successful reload: the lane's script manifest (`<live_dir>/scripts/
+ * successful reload: the session's script manifest (`<live_dir>/scripts/
  * pack.manifest`), the CLIENT-CACHE archives the client build wrote (the
  * clients' CACHE_INVALIDATE list), the squares saved, and the edited spawn
  * files saved (content-relative paths). A failed reload keeps them pending,
- * so the next RUN names them again.
+ * so the next RUN names them again. So does a world's reload that answered
+ * RESTART_NEEDED (it applied nothing: RUN_DONE step RUN_STEP_RESTART), until
+ * a launch of the session -- Restart world -- boots the server on that build:
+ * at its HELLO what that build had leaves the pending lists.
+ *
+ * Control version 2 (the version-1 frames plus two strings at the end of
+ * CTL_RELOAD): a WORLD's build writes every generation into folders of its
+ * own (Windows cannot replace a cache a running server holds open), and the
+ * reload names the folders to switch to; empty, the server re-reads the
+ * folders it runs (a tree session). A generation is
+ * `<live>/devstore/gen/<n>/{server,client}`, published by the session's
+ * build service (src/devstore/devstore.h) -- an editor session's and a
+ * server's over a bare tree with a --live-dir (the web profiles'
+ * build/live/default, the live e2e's) alike. A version-1 server refuses the version-2 HELLO -- the editor says "the game
+ * server speaks control version 1" -- rather than reload the folder it
+ * booted and ignore the one named.
+ *
+ * The generations of a world's session (jobs_pair_*, torirs_maped_build.c):
+ * the store numbers them (`<live>/devstore/current`, the newest published)
+ * and prunes them itself, when its service opens, never at or above the
+ * generation the game server runs. A failed or cancelled build publishes
+ * nothing, and a build that found nothing changed publishes nothing either
+ * (the world keeps the generation it runs, and nothing is reloaded). A
+ * launch boots the newest published and a reload that applied makes the
+ * generation it named the running one. In a world's session no js5_server is
+ * started: the game server's own JS5 store (on the game port) serves the
+ * play client, so the client cache a client is served switches at the very
+ * tick the world does, before the CACHE_INVALIDATE that tells it to ask.
  *
  * Editor frames (live-editor's requests 53..64 / facts 173..190):
  *
@@ -83,12 +110,12 @@
  *
  *   LIVE_PLAY      u32 action (enum ToriRSMapEdPlayAction)
  *                  -> broadcast FACT_LIVE_PLAY (and FACT_LIVE_STATUS when it
- *                     launched the lane)
+ *                     launched the session)
  *
  *   FACT_LIVE_PLAY    u32 play_state (enum ToriRSMapEdPlayState), u32 browser,
  *                     string account, i32 pid, i32 exit_status, string message,
  *                     i32 x, i32 z, i32 level (-1 until seen), u32 starts,
- *                     string web_url ("" when the lane serves no web page),
+ *                     string web_url ("" when the session serves no web page),
  *                     u32 players_known, u32 logins, u32 active,
  *                     u32 rows, rows * (string name, i32 x, i32 z, i32 level)
  *
@@ -118,11 +145,22 @@ enum
     TORIRSMAPED_REQ_LIVE_CHEAT = 57,
     TORIRSMAPED_REQ_LIVE_SUBSCRIBE = 58,
     TORIRSMAPED_REQ_LIVE_PLAY = 59,
+    /** Restart world: the controlled restart (below). u32 flags (0). */
+    TORIRSMAPED_REQ_LIVE_RESTART = 62,
+    /** The debugger from a window: `u32 what (0 a Debug- action, 1 Apply
+     *  now), u32 action_or_scope, i32 a, i32 b, i32 c`, sent on as
+     *  CTL_DEBUG_REQ / CTL_APPLY_PENDING; the server's sentence comes back as
+     *  FACT_LIVE_LINE and the new state as FACT_LIVE_DEBUG. */
+    TORIRSMAPED_REQ_LIVE_DEBUG = 63,
 
     TORIRSMAPED_FACT_LIVE_STATUS = 175,
     TORIRSMAPED_FACT_LIVE_LINE = 176,
     TORIRSMAPED_FACT_LIVE_VARS = 177,
     TORIRSMAPED_FACT_LIVE_PLAY = 179,
+    /** The game server's CTL_FACT_DEBUG_STATE payload as it came (its layout
+     *  is torirs_server_control.h's), to every window when it changes and to
+     *  one that says HELLO: the Live panel's debugger line. */
+    TORIRSMAPED_FACT_LIVE_DEBUG = 182,
 
     TORIRSMAPED_STATE_LIVE_FOCUS = 40,
 };
@@ -166,7 +204,9 @@ ToriRSMapEd_LiveFocusName(
 enum
 {
     TORIRSMAPED_CTL_SELECT_BYTE = 0xED,
-    TORIRSMAPED_CTL_VERSION = 1,
+    /* 2: CTL_RELOAD names the pair's folders (above). 3: the debugger's
+     * frames below (docs/SCRIPT_DEBUGGER.md §10). */
+    TORIRSMAPED_CTL_VERSION = 3,
 
     TORIRSMAPED_CTL_HELLO = 1,
     TORIRSMAPED_CTL_STATUS = 2,
@@ -175,6 +215,19 @@ enum
     TORIRSMAPED_CTL_SUBSCRIBE = 5,
     TORIRSMAPED_CTL_BYE = 6,
     TORIRSMAPED_CTL_PLAYERS = 7,
+    /* 8 CTL_LOGOUT, 9 CTL_SNAPSHOT: the account site's (torirs_server_control.h). */
+    /** `string message`: say it to every player, save them all (the logout
+     *  every stop runs) and exit: the controlled restart's first step. */
+    TORIRSMAPED_CTL_RESTART = 10,
+    /** Version 3 (torirs_server_control.h has each layout): a Debug- row's
+     *  action from a window (pause or resume a zone or the world, a Debug
+     *  break on an npc, player or loc); Apply now on waiting changes; and the
+     *  answer to the server's CTL_FACT_REPACK_REQ. */
+    TORIRSMAPED_CTL_DEBUG_REQ = 11,
+    TORIRSMAPED_CTL_APPLY_PENDING = 12,
+    TORIRSMAPED_CTL_REPACK_DONE = 13,
+    /** CTL_DEBUG_REQ's scope break (Debug this): `string scope` follows. */
+    TORIRSMAPED_CTL_DEBUG_BREAK_SCOPE = 256,
 
     TORIRSMAPED_CTL_FACT_HELLO = 129,
     TORIRSMAPED_CTL_FACT_STATUS = 130,
@@ -182,6 +235,14 @@ enum
     TORIRSMAPED_CTL_FACT_RELOAD_DONE = 132,
     TORIRSMAPED_CTL_FACT_VARS = 133,
     TORIRSMAPED_CTL_FACT_PLAYERS = 134,
+    /** Version 3: the debug state (clients, generation, threads, halted
+     *  zones, waiting changes), on change; and a debugger's launch asking
+     *  for a Submit (`u32 request, u32 scope (0 everything, 1 scripts),
+     *  string why`), which the editor queues with origin debugger and
+     *  answers with CTL_REPACK_DONE (`u32 request, u32 outcome, u32
+     *  generation, string message, u32 rows, rows * string`). */
+    TORIRSMAPED_CTL_FACT_DEBUG_STATE = 135,
+    TORIRSMAPED_CTL_FACT_REPACK_REQ = 136,
 };
 
 enum ToriRSMapEdLiveState
@@ -200,10 +261,15 @@ ToriRSMapEd_LiveStateName(uint32_t state);
 /** What LIVE_ATTACH asks for. */
 struct ToriRSMapEdLiveTarget
 {
-    /** 1: start the lane's servers and dial the game port on loopback. */
+    /** 1: start the session's servers and dial the game port on loopback. */
     int launch;
     char host[256];
     int port;
+    /** A launch: the generation's server and client caches the game server
+     *  boots (TORIRSSERVER_SERVER_CACHE, TORIRSSERVER_CACHE); a launch that
+     *  names none is refused. */
+    char server_cache[TORIRSMAPED_SETUP_PATH_MAX + 64];
+    char client_cache[TORIRSMAPED_SETUP_PATH_MAX + 64];
 };
 
 /**
@@ -215,7 +281,7 @@ struct ToriRSMapEdLiveTarget
 struct ToriRSMapEdLiveLink
 {
     void* ctx;
-    /** Begin: launch the lane's servers (target->launch) or dial. OK, or why
+    /** Begin: launch the session's servers (target->launch) or dial. OK, or why
      *  not (`why` filled). The connection comes up in `poll`. */
     enum EditorHost_Status (*open)(
         void* ctx,
@@ -237,8 +303,8 @@ struct ToriRSMapEdLiveLink
 
 /**
  * Bind (or clear) the live link; sets TORIRSMAPED_CAP_LIVE. Owned as the
- * BuildRunner is. Attaching needs no lane; launching and RUN's reload do
- * (ToriRSMapEd_SetLane).
+ * BuildRunner is. Attaching needs no session; launching and RUN's reload do
+ * (ToriRSMapEd_BindSetup).
  */
 void
 ToriRSMapEd_SetLiveLink(
@@ -248,25 +314,58 @@ ToriRSMapEd_SetLiveLink(
 /**
  * The native link: TCP to the game port (non-blocking connect, retried every
  * 250 ms for up to 60 s while a launched server boots) and, for launch,
- * posix_spawn of the lane's binaries:
+ * posix_spawn of the session's binaries:
  *
  *   <server_bin> <game_port> --rev <rev>   env TORIRSSERVER_CONTENT=<content>,
- *       TORIRSSERVER_CACHE=<live>/cache, TORIRSSERVER_SCRIPTS=<live>/scripts,
- *       TORIRSSERVER_PACK_DIR=<live>/servpack
- *   <js5_bin> --cache <live>/cache --revision <rev number> --port <js5_port>
- *       --max-pending 65535
+ *       TORIRSSERVER_CACHE=<generation>/client,
+ *       TORIRSSERVER_SERVER_CACHE=<generation>/server,
+ *       TORIRSSERVER_SERVER_REVCONFIG=<content>/pack/<pair>/server_revconfig_<pair>.ini,
+ *       TORIRSSERVER_SCRIPTS_DIR=<live>/scripts (a generation names no
+ *       scripts dir: its server half holds them)
+ *   (<generation>: <live>/devstore/gen/<n>)
+ *   (<rev>: ToriRSMapEd_SetupLaunchRev, the pair's pack revconfig; a launch
+ *   it refuses starts nothing). No js5_server: the game server's own JS5
+ *   store serves the generation's client cache.
  *   <io_bin> --root <io_root> --port <io_port> --boot-root <live>/play/web
  *       (only when io_manifest is set: it switches io_server on; the page's
- *       manifest is the lane's web play tree's, ToriRSMapEd_LaneWebPlayUrl)
+ *       manifest is the session's web play tree's, ToriRSMapEd_SetupWebPlayUrl)
  *
  * Close sends SIGTERM to each, waits up to two seconds, then SIGKILL.
  * Returns 0 where processes and sockets are unavailable (web, Windows).
- * `lane` may be NULL for attach-only.
+ * `setup` may be NULL for attach-only.
  */
 int
 ToriRSMapEd_LiveLinkNative(
     struct ToriRSMapEdLiveLink* out,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
+
+/** What a launch tells the session's servers about its revision. */
+struct ToriRSMapEdLaunchRev
+{
+    /** The game server's --rev: the world's [sources] rev, else setup->rev. */
+    char rev[32];
+    /** js5_server's --revision: the world's [pack] revision, else the
+     *  number in setup->rev. */
+    char revision[16];
+    /** TORIRSSERVER_SERVER_REVCONFIG: the world's server revconfig (it
+     *  states the wire); "" off a world. */
+    char server_revconfig[TORIRSMAPED_SETUP_PATH_MAX + 128];
+};
+
+/**
+ * The revision a launch of `setup` states. On a world (Editor_AllocActiveWorld:
+ * RUN builds its pair) from <content>/pack/<name>/pack_revconfig_<name>.ini
+ * (<name> the pack revconfig the editor runs on), and its server revconfig
+ * beside it, which must exist: a server on a pair without it boots on its
+ * default wire. Otherwise from setup->rev. 0 with `why` when the revision is
+ * not known -- the session is then not launched, never launched on a guess.
+ */
+int
+ToriRSMapEd_SetupLaunchRev(
+    const struct ToriRSMapEdSessionSetup* setup,
+    struct ToriRSMapEdLaunchRev* out,
+    char* why,
+    size_t why_size);
 
 /** The pids a native link launched (0 for one it did not start), for a test
  *  to see the lifetime. `link` must be a native binding. */
@@ -278,7 +377,7 @@ ToriRSMapEd_LiveLinkNativePids(
 /**
  * Bind the native runner and link from the environment, for hosts with no
  * flags of their own (the embedded server): $TORIRSMAPED_LIVE_DIR names the
- * lane's live dir under `repo_root`/`content_dir`; unset binds nothing.
+ * session's live dir under `repo_root`/`content_dir`; unset binds nothing.
  * Returns 1 when bound. The daemon calls the same with its own flags.
  */
 int
@@ -287,19 +386,20 @@ ToriRSMapEd_BindLiveFromEnv(
     const char* repo_root,
     const char* content_dir);
 
-/** Under <content>/server/scripts: the procs an editor-made instance trigger
- *  calls (~map_instance_from_square_block, ~map_instance_release_here). */
-#define TORIRSMAPED_MAP_INSTANCE_PROCS "general/scripts/misc/map_instance_procs.rs2"
+/** The file name of the procs an editor-made instance trigger calls
+ *  (~map_instance_from_square_block, ~map_instance_release_here): a session's
+ *  world has them when its script list names a file of this name. */
+#define TORIRSMAPED_MAP_INSTANCE_PROCS "map_instance_procs.rs2"
 
 /**
- * 1 when a script in this lane can stamp a runtime map instance
- * (TORIRSMAPED_CAP_MAP_INSTANCE): the lane starts its own game server (this
- * tree's torirsserver, which has the map_instance_* commands) and its content
- * tree has TORIRSMAPED_MAP_INSTANCE_PROCS. ToriRSMapEd_BindLiveFromEnv sets
- * the capability from it.
+ * 1 when a script in this session can stamp a runtime map instance
+ * (TORIRSMAPED_CAP_MAP_INSTANCE): the session starts its own game server (this
+ * tree's torirsserver, which has the map_instance_* commands) and its
+ * world's script list names a TORIRSMAPED_MAP_INSTANCE_PROCS file.
+ * ToriRSMapEd_BindLiveFromEnv sets the capability from it.
  */
 int
-ToriRSMapEd_LaneTakesMapInstances(const struct ToriRSMapEdLane* lane);
+ToriRSMapEd_SetupTakesMapInstances(const struct ToriRSMapEdSessionSetup* setup);
 
 /**
  * Advance the build and the live link: poll the running build, read the
@@ -313,12 +413,12 @@ void
 ToriRSMapEd_Service(struct ToriRSMapEd* maped);
 
 /** 1 while a build, a RUN, a connecting link, the catalog's warm build or a
- *  lane walk wants servicing soon. */
+ *  session walk wants servicing soon. */
 int
 ToriRSMapEd_Busy(const struct ToriRSMapEd* maped);
 
 /**
- * The lane as it is, to one session that just said HELLO: FACT_LIVE_STATUS
+ * The session as it is, to one session that just said HELLO: FACT_LIVE_STATUS
  * and FACT_LIVE_PLAY, which are otherwise broadcast only when they change.
  * A window opened mid-session (a popped-out panel is a second process on
  * the desktop) showed "play: not started" beside a play client that was
@@ -331,12 +431,12 @@ ToriRSMapEd_LiveWelcome(
 
 /* ---- the play client --------------------------------------------------------
  *
- * Each lane has one PLAY CLIENT: a game client (the lane's play_bin, by
- * default src/torirs) logged into the lane's game server through the lane's
- * JS5, as a dev account the lane owns (ToriRSMapEd_LanePlayAccount; its first
- * save is the lane's play_fixture, so it does not start on Tutorial Island).
+ * Each session has one PLAY CLIENT: a game client (the session's play_bin, by
+ * default src/torirs) logged into the session's game server through the session's
+ * JS5, as a dev account the session owns (ToriRSMapEd_SetupPlayAccount; its first
+ * save is the session's play_fixture, so it does not start on Tutorial Island).
  * The editor server starts and tracks it the way it starts and tracks the
- * lane's servers, so a RUN from a window, the Live panel's Play and
+ * session's servers, so a RUN from a window, the Live panel's Play and
  * `torirsmapedctl play` all reach the same one, with or without a window.
  *
  * Liveness is two facts: the process (reaped by the service pass; EXITED with
@@ -350,16 +450,16 @@ ToriRSMapEd_LiveWelcome(
  *                                     running client"
  *   - exited, or logged out        -> start it again
  *   - still logging in             -> left alone; it boots on the new content
- * and when the lane is not up at the reload: a lane that can launch is
+ * and when the session is not up at the reload: a session that can launch is
  * launched (on the packs and cache the RUN just built, so no reload is owed)
- * and the play client started; its login builds the main torirsserver's world,
- * which is when the server first answers the control link and the link
- * attaches. A lane that cannot launch keeps the old failure, plus "Launch the
- * lane first".
+ * and the play client started. The server answers the control link as soon
+ * as it listens, before anyone logs in (maped-live-e2e's Restart world checks
+ * it), so the link attaches then. A session that cannot launch keeps the old
+ * failure, plus "Launch the session first".
  *
  * A browser window (LIVE_PLAY browser) plays in a tab of its own: the editor
  * server then never spawns a native client, and RUN's play step answers with
- * the lane's web play URL (FACT_LIVE_PLAY web_url) for the window to open
+ * the session's web play URL (FACT_LIVE_PLAY web_url) for the window to open
  * when the account is not on the server.
  */
 
@@ -380,7 +480,7 @@ enum ToriRSMapEdPlayState
 enum ToriRSMapEdPlayAction
 {
     /** Start it unless it runs and is on the server (a logged-out or exited
-     *  one is started again); launches the lane first when it is down. */
+     *  one is started again); launches the session first when it is down. */
     TORIRSMAPED_PLAY_START = 0,
     /** Stop it and start it again. */
     TORIRSMAPED_PLAY_RESTART = 1,
@@ -393,23 +493,23 @@ enum ToriRSMapEdPlayAction
 const char*
 ToriRSMapEd_PlayStateName(uint32_t state);
 
-/** The play account of `lane`: its play_user/play_pass, else "maped<game
+/** The play account of `setup`: its play_user/play_pass, else "maped<game
  *  port>" and "lane<game port>run" (names are 1..12 characters; passwords
  *  8..20 with a letter and a digit and not containing the name). */
 void
-ToriRSMapEd_LanePlayAccount(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupPlayAccount(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* out_user,
     size_t user_size,
     char* out_pass,
     size_t pass_size);
 
-/** The URL a browser plays the lane at ("" when the lane launches no
- *  io_server, i.e. has no io_manifest): io_server's page with the lane's game
+/** The URL a browser plays the session at ("" when the session launches no
+ *  io_server, i.e. has no io_manifest): io_server's page with the session's game
  *  port as both the connect target and the WebSocket, its JS5 as js5_url. */
 void
-ToriRSMapEd_LaneWebPlayUrl(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupWebPlayUrl(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* out,
     size_t out_size);
 
@@ -428,7 +528,7 @@ struct ToriRSMapEdPlaySpec
 struct ToriRSMapEdPlayLauncher
 {
     void* ctx;
-    /** 1 when the lane's game port (and JS5 port, when the lane has a JS5)
+    /** 1 when the session's game port (and JS5 port, when the session has a JS5)
      *  accept a connection: a client started before that fails its boot. */
     int (*ready)(void* ctx);
     /** Prepare (manifest, save, directories) and start. The pid in
@@ -455,10 +555,10 @@ ToriRSMapEd_SetPlayLauncher(
 
 /**
  * The native play launcher. `start` makes <live>/play, <live>/saves and
- * <live>/logs, writes <live>/play/manifest.ini from lane->play_manifest (the
- * [cache:boot] dir becomes <live>/play/cache, [net:boot] host/port the lane's
+ * <live>/logs, writes <live>/play/manifest.ini from setup->play_manifest (the
+ * [cache:boot] dir becomes <live>/play/cache, [net:boot] host/port the session's
  * game port on 127.0.0.1, every "../" or "./" value absolute against the
- * source manifest's directory), copies lane->play_fixture to
+ * source manifest's directory), copies setup->play_fixture to
  * <live>/saves/<account>.ini when that save does not exist yet (its `name =`
  * the account), and spawns
  *
@@ -473,12 +573,12 @@ ToriRSMapEd_SetPlayLauncher(
  * headless run gives the play client its own capture keys); and, in a
  * process driven through an agent port, `--agent-port 0 --agent-port-file
  * <file>` (ToriRSMapEd_PlayAgentFollow below). Returns 0 where processes
- * are unavailable (the web) or the lane has no play_bin.
+ * are unavailable (the web) or the session has no play_bin.
  */
 int
 ToriRSMapEd_PlayLauncherNative(
     struct ToriRSMapEdPlayLauncher* out,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
 
 /**
  * RUN's play client, drivable: when this process is itself driven through an
@@ -500,6 +600,15 @@ ToriRSMapEd_PlayLauncherNative(
 void
 ToriRSMapEd_PlayAgentFollow(const char* agent_port_file);
 
+/* What ToriRSMapEd_PlayAgentFollow was told, in the environment
+ * (TORIRSMAPED_PLAY_AGENT_FILE, unset when off): an editor server started as
+ * the window's child process (editor_server_child.h) starts the session's
+ * play clients, and calls ToriRSMapEd_PlayAgentFollow with it at start
+ * (torirs_maped_main.c), so a window driven by an agent gets play clients it
+ * can drive too. The play client's port is in the session's session.json
+ * ("play"). */
+#define TORIRSMAPED_PLAY_AGENT_ENV "TORIRSMAPED_PLAY_AGENT_FILE"
+
 /** The agent port file of the play client last started here ("" when it was
  *  started without one, or none was started). */
 const char*
@@ -510,9 +619,9 @@ ToriRSMapEd_PlayAgentPortFile(void);
 int
 ToriRSMapEd_PlayAgentPort(void);
 
-/** The bound lane's game, JS5 and io ports. 0 (all three 0) with no lane. */
+/** The bound session's game, JS5 and io ports. 0 (all three 0) with no session. */
 int
-ToriRSMapEd_LanePorts(
+ToriRSMapEd_BoundPorts(
     const struct ToriRSMapEd* maped,
     int out_ports[3]);
 
@@ -521,7 +630,7 @@ ToriRSMapEd_LanePorts(
  *  destination cannot be written). Exported for the tests. */
 int
 ToriRSMapEd_PlayManifestWrite(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const char* out_path,
     char* why,
     size_t why_size);

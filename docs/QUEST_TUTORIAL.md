@@ -1,5 +1,7 @@
 # Making a quest with the map editor: The Thistlewick Howl
 
+> Note: this tutorial predates editor sessions (2026-12-13): where it makes, names or promotes a lane, an editor today opens a revconfig as a session on your own content tree (docs/MAPED_SESSIONS.md), so `[editor:boot] lane=` becomes `start <manifest> --content <tree>`, saves land in that tree instead of `build/lanes/<name>/content`, RUN is Submit, Restart lane is Restart world, and promoting a lane is committing the content tree.
+
 This tutorial builds a small, complete custom quest with ToriRSEd, the map
 editor in this repository, from an empty patch of map to a promoted lane:
 
@@ -390,7 +392,7 @@ tile: *Placed npc thistle_elder at 4686,3659 L0*. The first spawn turns on
 
 ![Odo's patrol route](../res/quest_tutorial/07_patrol.png)
 
-The route is written to `server/scripts/edited/thistle_shepherd/configs/thistle_shepherd.npc`
+The route is written to `scripts/edited/thistle_shepherd/<world>/thistle_shepherd.npc`
 (`defaultmode=patrol`, `patrol1..4`, `maxrange`). Greyfang is not placed on
 the map: the quest spawns him in the den.
 
@@ -404,7 +406,7 @@ Open **View > Triggers** (Ctrl+E), type `thistlewick` in **Quest name**, press
 It makes, in the lane:
 
 ```
-server/scripts/osrs243/quests/quest_thistlewick/
+scripts/quests/quest_thistlewick/osrs243/
     configs/quest_thistlewick.varp       the quest's variable, with an id already
     configs/quest_thistlewick.constant   its stages
     scripts/quest_thistlewick.rs2        cheats, and a commented Talk-to to start from
@@ -648,7 +650,7 @@ the cell under the pointer).
    next entry.*
 6. **Create**, then Save all.
 
-It writes `server/scripts/edited/thistle_den/scripts/thistle_den.rs2`, a
+It writes `scripts/edited/thistle_den/<world>/thistle_den.rs2`, a
 working enter / spawn / exit script with a header that repeats where the
 template and the copies are.
 
@@ -735,7 +737,7 @@ counted from the template's south-west corner; `%varp_torirs_map_instance_handle
 is where the player's handle is kept; `~map_instance_release_here` frees the
 copy the player stands in (with its npcs); `npc_find(coord, <npc>, distance, 0)`
 makes the npc found the one the `npc_` commands that follow act on. Read
-`general/scripts/misc/map_instance_procs.rs2` and `docs/map_instances.md`.
+`general/osrs243/misc/map_instance_procs.rs2` and `docs/map_instances.md`.
 
 ## 12. The boss
 
@@ -948,6 +950,6 @@ removes a scratch lane you no longer need without touching the base tree.
 
 ## Appendix: the scripts
 
-`server/scripts/osrs243/quests/quest_thistlewick/scripts/quest_thistlewick.rs2` and
-`server/scripts/edited/thistle_den/scripts/thistle_den.rs2` in the
+`scripts/quests/quest_thistlewick/osrs243/quest_thistlewick.rs2` and
+`scripts/edited/thistle_den/<world>/thistle_den.rs2` in the
 `thistlewick` lane, in full: see [QUEST_TUTORIAL_SCRIPTS.md](QUEST_TUTORIAL_SCRIPTS.md).

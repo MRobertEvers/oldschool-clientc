@@ -1,4 +1,4 @@
--- spellbook_filter: the spellbook's Filters panel (skill_magic/scripts/spellbook_filter.rs2).
+-- spellbook_filter: the spellbook's Filters panel (skill_magic/osrs243/spellbook_filter.rs2).
 -- Each row is a cc_create child of magic_spellbook:filtermenu (subid 0..6) whose op1
 -- "Change" the server must arm on the spellbook's if_open and answer by flipping one
 -- varbit. Reads the CLIENT's copy, so a carrier left untransmitted fails here too.

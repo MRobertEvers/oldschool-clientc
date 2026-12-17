@@ -1,5 +1,5 @@
 -- Ghosts Ahoy, re-driven 2026-11-02 along RSProx index 4462 (rev 241), which plays the whole
--- quest: docs/rsprox-analysis/quests/ghosts_ahoy.md. Previously authored against OSRS-Content quest_ghostsahoy/scripts/
+-- quest: docs/rsprox-analysis/quests/ghosts_ahoy.md. Previously authored against OSRS-Content quest_ghostsahoy/osrs243/
 -- ahoy_hub.rs2, ahoy_book.rs2, ahoy_manual.rs2, ahoy_robes.rs2, ahoy_shared.rs2
 -- and configs/ghostsahoy.constant, read in full (2026-09-28). Guide:
 -- docs/quests/ghosts_ahoy.md (Gate D closed, lobster/dye/Rune-Draw all real).

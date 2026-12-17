@@ -11,7 +11,7 @@
  * Interface 679 (`OSRS-Content/.../interfaces/player_design.if`) is
  * server-driven end to end: every arrow is an ordinary component with `op1=*`,
  * a click is an IF_BUTTON like any other, and the state behind it is the
- * server's — see the header of `player/scripts/player_design.rs2`, which
+ * server's — see the header of `player/osrs243/player_design.rs2`, which
  * argues at length for keeping it that way.
  *
  * That is still where the design LIVES. What it costs is that the figure

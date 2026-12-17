@@ -151,8 +151,8 @@ struct RSCache_OpcodeCodec
      *
      * That is what lets a server record be a client record plus fields, in one
      * struct with the client's at offset zero, and it is why this is per-opcode
-     * rather than per-record. It also means an authored overlay can override a
-     * *client* field by writing that client opcode into the server stream — the
+     * rather than per-record. It also means a record's server stream can set a
+     * *client* field by writing that client opcode into it — the
      * delegation applies it to the embedded base with no extra mechanism.
      *
      * The width of an unknown opcode is unknowable, so returning false must stop

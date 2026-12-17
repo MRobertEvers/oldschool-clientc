@@ -1,7 +1,7 @@
 -- Scrambled!. Guide: Quest Helper scrambled (Scrambled.java); content:
--- quest_scrambled/scripts/scrambled.rs2 (lines from Transcript:Scrambled! oldid 15356404),
--- the Dragon Nest and the log balance in areas/area_tlati/scripts/tlati.rs2, the npcs and the
--- item spawns in quest_scrambled/configs/scrambled.spawn.
+-- quest_scrambled/osrs243/scrambled.rs2 (lines from Transcript:Scrambled! oldid 15356404),
+-- the Dragon Nest and the log balance in areas/area_tlati/osrs243/tlati.rs2, the npcs and the
+-- item spawns in quest_scrambled/osrs243/scrambled.spawn.
 -- Prerequisites staged by setup: Children of the Sun (::complete) and the three skill gates at
 -- exactly the quest's requirement (Construction 38, Cooking 36, Smithing 35;
 -- scrambled.constant ^sc_req_*; sc_qualify_fail_reason). No dialogue or script branches on

@@ -1,5 +1,16 @@
 # Chambers of Xeric — encounter-by-encounter Near-Reality port plan
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Companion to `COX_PLAN.md` (architecture, build order, §11 tick corpus, §13
 parity pass) and `COX_MECHANICS.md` (the tick-level reference). This document is
 narrower and more mechanical: **one pass per encounter, porting the
@@ -159,7 +170,7 @@ Two non-obvious entry points:
 
 ## 3. Target topology — this tree
 
-Root: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/`
+Root: `OSRS-Content/osrs-content/scripts/minigames/minigame_cox/osrs243/`
 
 ```
 configs/cox.constant   958  ids, tables, tick constants
@@ -190,8 +201,8 @@ scripts/
 ```
 
 Adjacent, outside the lane:
-`server/scripts/osrs243/player/scripts/consumption/cox_potion.rs2` (drinking raid
-potions), `server/scripts/osrs243/player/configs/consumption/cox_potion.varp`.
+`scripts/player/osrs243/consumption/cox_potion.rs2` (drinking raid
+potions), `scripts/player/osrs243/consumption/cox_potion.varp`.
 
 Tooling: `tools/cox_verify.sh` (39 checks), `tools/cox_sim.sh` (the tick loop),
 `tools/cox_check_timers.py`, `tools/cox_template_survey.py`,
@@ -1000,7 +1011,7 @@ damaging the live selftest player.
 `ToriRSServer --selftest` (not just a compile check). Getting there cost real
 time: `TORIRSSERVER_SCRIPTS`/`TORIRSSERVER_CONTENT` are not honored by the general
 selftest path (only one GWD-specific branch reads them) — mutations had to
-be recompiled into the live tree's actual `server/scripts/build`.
+be recompiled into the live tree's actual `build/scripts/osrs243`.
 
 **Still missing:** **GIT STATE WARNING** — a concurrent session's commit
 (`9dec26bb3a`, "quest content and raids") captured a broken intermediate
@@ -1109,7 +1120,7 @@ actively-editing sessions (`minigame_toa/toa_kephri.rs2` — unknown constant
 `^toa_kephri_phase_dead`; `quest_totem/totem_mansion.rs2` — `human_climbstairs`
 is not a command), and `cox_verify.sh`'s own isolated-tree fallback is
 separately blocked by a pre-existing, already-committed bug in
-`torirs_extras/curses/scripts/curses.rs2` (confirmed present at `HEAD`
+`skill_prayer/torirs_extras/curses/curses.rs2` (confirmed present at `HEAD`
 via `git show`, unrelated to this task). None of these three files were
 touched by this pass. Consequently gates #132–133 and #135–141 were
 design-reviewed by hand rather than mutated-and-restored live — lower

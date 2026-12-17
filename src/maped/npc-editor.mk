@@ -11,15 +11,15 @@
 NPC_EDITOR_SRCS = editor/editor_npc.c
 MAPED_CLIENT_SRCS += $(NPC_EDITOR_SRCS)
 # The host-bound half: an npc's record across its layers as the editor
-# writes it, the route and the ledger as one undo step
+# writes it, the route as one undo step in the record
 # (editor/panels/edpanel_npcdoc.c); builder_session.c binds it.
 MAPED_CLIENT_SRCS += editor/panels/edpanel_npcdoc.c
 
 # editor/test/editor_npc_test.c: the mode rule over the four shapes (patrol
 # / wander / none / nomove), Hans's dead wanderrange, the coord and waypoint
 # spellings both ways, the lap clock, the route rectangles, the sentence, the
-# route as CFG_FIELD commands over a two-layer record, the .move ledger's
-# line-preserving edit. No content tree, no chrome.
+# route as CFG_FIELD commands over a two-layer record. No content tree, no
+# chrome.
 .PHONY: test-editor-npc
 test-editor-npc:
 	mkdir -p $(OBJ_DIR)

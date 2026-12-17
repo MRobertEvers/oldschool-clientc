@@ -34,7 +34,7 @@ def locname(i):
     if _LOCNAME is None:
         import re
         _LOCNAME = {}
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "configs", "osrs243", "all.loc.compack")
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "pack", "osrs243", "loc.pack")
         for m in re.finditer(r"^(\d+)=(\S+)", open(root, errors="replace").read(), re.M):
             _LOCNAME[int(m.group(1))] = m.group(2)
     return _LOCNAME.get(i)
@@ -44,17 +44,20 @@ _VARBITS = None
 
 
 def varbits_of(varp):
-    """[(varbit id, startbit, endbit)] packed in our varp, from configs/osrs243/all.varbit."""
+    """[(varbit id, startbit, endbit)] packed in our varp, from osrs243's varbit records
+    (the files pack/osrs243/varbit.packsources names)."""
     global _VARBITS
     if _VARBITS is None:
         import re
         _VARBITS = {}
-        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "OSRS-Content", "osrs-content", "configs", "osrs243", "all.varbit")
-        txt = open(root, errors="replace").read()
+        tools = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+        content = os.path.join(tools, "..", "OSRS-Content", "osrs-content")
         import sys
-        sys.path.insert(0, os.path.join(os.path.dirname(root), "..", "..", "..", "tools"))
+        sys.path.insert(0, tools)
         from var_ids import var_ids  # noqa: E402
-        ids = var_ids(os.path.dirname(os.path.dirname(root)))
+        import home_blocks  # noqa: E402
+        txt = home_blocks.revision_text(content, "osrs243", "varbit")
+        ids = var_ids(content)
         for m in re.finditer(r"^\[(varbit_\w+)\]\nbasevar=(varp_\S+)\nstartbit=(\d+)\nendbit=(\d+)", txt, re.M):
             vb, vp = ids.get(("varbit", m.group(1))), ids.get(("varp", m.group(2)))
             if vb is not None and vp is not None:

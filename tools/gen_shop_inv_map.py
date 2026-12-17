@@ -66,7 +66,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OWNERS = os.path.join(CONTENT, "wiki", "shop_owners.csv")
-INV_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.inv.compack")
+INV_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "inv.pack")
 OUT = os.path.join(CONTENT, "wiki", "shop_inv_map.tsv")
 
 LOSTCITY = "/Users/matthewevers/Documents/git_repos/LostCity_Server/content"
@@ -159,7 +159,7 @@ MODE_VARIANT_RE = re.compile(r"(_(gim|uim|im|leagues|deadman)$)|^deadman_|^april
 
 def load_invs() -> dict[str, str]:
     """gameval name -> id, for every inv the cache or the tree names (ours:
-    pack/<rev>/inv.names and each lane's, with the build's ids: tools/name_ids.py)."""
+    pack/<rev>/inv.pack, with the build's ids: tools/name_ids.py)."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     out: dict[str, str] = {}

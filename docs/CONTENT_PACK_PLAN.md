@@ -1,5 +1,11 @@
 # Implementation plan — one pack file per namespace, two encoders
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 A step-by-step plan for the content pipeline described in
 [`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md), narrowed by four scoping
 decisions that remove most of that document's machinery.
@@ -286,7 +292,7 @@ That single property replaces what the directory split was buying.
   `max`.
 - Audit every writer for truncating opens. the cache's own gameval table is the
   known offender (it opened outputs with `"w"`, truncating `configs/osrs243/all.npc.compack` from
-  16,292 lines to 39); `docs/torirs_server_content.md:518-526` says it now merges —
+  16,292 lines to 39); `docs/torirs_server_content.md` §5 says it now merges —
   verify that, and add a test rather than trusting the doc.
 
 **Exit criteria**

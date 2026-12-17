@@ -57,6 +57,17 @@ Call Stack view, like threads in a native debugger:
   "see all active triggers in halted zones" means: they appear as threads,
   and the not-yet-started work (queue entries, timers) appears as variables
   of the zone (§4).
+- **Threads are the server's, not a client's.** With several debuggers
+  attached (§5) every one of them is sent each `stopped`, `thread` and
+  console line, whichever client's breakpoint stopped the script, and any of
+  them may read, step or continue any thread. A client that attaches while
+  scripts are held is sent a `stopped` for each at `configurationDone`.
+- **A thread on a previous build says so.** After a script reload (§3.1) a
+  held or parked script keeps running the table it started in. Its name ends
+  `· generation N (previous build)`, and each of its frames on that table is
+  named `[proc,x] (generation N, previous build)` with `presentationHint:
+  "subtle"`: its line is that build's, and the file on disk may say
+  something else now.
 
 ### 2.1 What can be held, and what cannot
 
@@ -109,6 +120,49 @@ in three steps:
 
 A line with no code moves to the next one that has some (`verified: true` with
 the real `line`). A line past the end is `verified: false`.
+
+**Several clients.** Each client's breakpoints are its own, and the set that
+halts is their union: the VM keeps one breakpoint per instruction, so when two
+clients' breakpoints land on one line every one of them has its say (each
+condition and hit count is asked, each logpoint prints to the client that set
+it) and the script stops if any says stop. A breakpoint keeps its id when a
+client sets the same file's breakpoints again with that line still in.
+
+**Only where the file matches the build.** `setBreakpoints` may carry
+`source.checksums` entries with `algorithm: "ssc64"`: the 16-hex-digit hash
+sscompile records for every file it compiles (`ssc_hash_bytes` with
+`SSC_HASH_SEED`, src/serverscript/ssc_hash.h; the `unit` lines of the pack's
+`pack.manifest`). The server loads those hashes with the scripts
+(`SSVM_ProviderLoadManifest`: from `<pack>/pack.manifest`, or from the copy a
+server cache stores in its `inputs` group). When the client sent a checksum
+and none of its checksums is the running build's hash for that file, every
+breakpoint in it is `verified: false` with the message *file changed since the
+running build; binds after the next repack*, and none is armed. With no
+checksum, or a pack that came without its manifest, a file binds as before.
+The extension sends the hash of the file's bytes and, when they differ, of the
+same bytes with CRLF made LF, so a Windows checkout matches a build made from
+an LF one.
+
+**After a script reload.** A reload (`ToriRSServer_ScriptsReload`, or the
+server cache's reload) swaps the script table while held and parked scripts
+go on running the old one; the same script id is another body there. So
+breakpoints are armed per table (`SSVM_Breakpoints`, ssvm_debug.h): the old
+table's set is kept as it was armed, for as long as any state runs that table,
+and a frame is checked only against the set of the table it runs. A
+breakpoint in an old set still stops only while a client holds its id. Every
+client's breakpoints are then bound afresh against the new table, and the
+server sends:
+
+| event | to | body |
+|---|---|---|
+| `breakpoint` | the client that set it | `reason: "changed"`, `breakpoint: {id, verified, line, message}`, for each breakpoint whose verified state, line or message moved |
+| `invalidated` | every client | `areas: ["stacks", "variables"]`, `threadId`, for each held or parked script thread |
+| `torirs/scriptsReloaded` | every client | `fromGeneration`, `toGeneration`, `changedCount`, `changedScripts: [names]` (the first 64), `heldOnOld: [thread ids]` |
+| `output` | every client | *scripts reloaded: generation 41 -> 42, 3 script(s) changed, 1 thread(s) still on generation 41; breakpoints re-bound* |
+
+A generation is the pack's own (`generation` in sscompile's `pack.manifest`).
+A server cache's stored manifest keeps none, so a table loaded from one is
+numbered by the server: the table at open is 1, and each swap one more.
 
 **Scopes.** A breakpoint can be limited to the scripts that run for one
 entity or in one place. A scope is one or more clauses, joined by `&` or a
@@ -307,13 +361,32 @@ the entity, which is what it saw.
   keeps out the other accounts on the same one. The extension passes
   `token` from `launch.json`, or from `TORIRSSERVER_DEBUG_TOKEN` in VS
   Code's environment.
-- **One client at a time.** VS Code's debug session is the one client. A
-  dropped link (closed, or a frame that makes no sense) lets every held
-  script run on and clears the client's breakpoints.
-- **Pumping.** The socket is pumped from the host loop every iteration, not
+- **Up to four clients at once** (two VS Code windows, VS Code and the
+  editor's web relay). Each passes the token on its own, and has its own
+  breakpoints, function breakpoints, exception filter, `localRoot` /
+  `remoteRoot` and message sequence; a fifth connection waits in the listen
+  backlog until one leaves. Threads, pauses and the game's breaks are the
+  server's: every client is told of every stop and may drive any thread
+  (§2).
+- **A client leaving takes only its own.** A `disconnect`, or a dropped link
+  (closed, or a frame that makes no sense), removes that client's
+  breakpoints and filter and re-arms the rest. Held scripts run on only when
+  it was the last attached client; while another is attached every thread
+  stays as it is, including one that only the leaving client's breakpoint
+  stopped (another client continues it). The game's Debug-break rows stay
+  either way.
+- **Pumping.** The sockets are pumped from the host loop every iteration, not
   once per tick, so a step answers in milliseconds. Requests are handled
-  between ticks, never inside one, so a step never runs in the middle of
-  another script's command.
+  between ticks, never inside one, each client's in turn on the one thread,
+  so a step never runs in the middle of another script's command or another
+  client's request.
+- **What the extension relays.** VS Code's `torirs` session goes through a
+  small relay in the extension (`TorirsAdapter`), which adds each file's
+  `ssc64` checksums to `setBreakpoints` and passes everything else through;
+  a `torirs/scriptsReloaded` event shows in the status bar as *scripts
+  reloaded: generation N, M changed, K threads still on the previous build*.
+  Not exercised in VS Code itself by the tests: `test-torirsserver-dap`
+  drives the server's side of the wire.
 
 ## 6. The game's Debug- rows
 
@@ -516,7 +589,13 @@ Tests:
   and line, two scripts halted and stepped independently, locals by name,
   halt on error, conditions, hit counts, logpoints, scoped function
   breakpoints, zone and world pauses, waiting hits, the game's Debug- rows,
-  the clock freeze, release on disconnect, and the token;
+  the clock freeze, release on disconnect, and the token; two clients at
+  once (both told of a stop, a thread kept held when one leaves, one
+  client's breakpoints gone with its link, the last one releasing), the
+  token asked of each client, checksums that match and that do not, and a
+  reload under a held thread (the three events, the generations, the old
+  frame labelled, stopping at its own breakpoint and not at one armed for
+  the new table);
 - the world self-test's halt stanza (`TORIRSSERVER_SELFTEST_DEBUG_HALT_ONLY=1
   torirsserver --selftest`, and in the full run): a real npc and player in
   a held zone, with a cache and server pack.
@@ -528,3 +607,168 @@ Known limits:
 - the Debug- rows are offered for the first three entities under the
   cursor, and in-game breaks are at most 32;
 - a client's halted-zone view covers 13 x 13 zones around the player.
+
+## 9. What a held or parked script names, across a free, a logout and a reload
+
+A script that waits keeps handles, not entities, and every handle is a slot
+something else can take while it waits. So (`torirs_server_scripts.c`,
+"The identity of what a suspended script holds"):
+
+- **Entities are checked when it runs again.** When a state suspends (a
+  delay, a dialogue, the world queue, or a halt) it stamps which life of each
+  entity it holds: the npc slot's `generation`, the player's
+  `login_generation`, and its loc by tile, level, shape and type, never by
+  scene slot. Before it runs again a handle whose slot now holds another life
+  names nothing, as an empty slot does, and a loc is looked up again by its
+  key (a square rebuilt under it answers the same loc or none). The debugger
+  reads a held state the same way: `ToriRSServer_ScriptStateNpcSlot`,
+  `ToriRSServer_ScriptStatePlayer`, `ToriRSServer_ScriptStateLoc`.
+- **Freeing an npc ends what runs on it.** `ToriRSServer_WorldNpcFree`
+  releases the npc's own parked script (`ToriRSServer_ScriptsNpcFreed`). A
+  thread the debugger holds on that npc is marked **subject removed**
+  (`ToriRSServer_ScriptsSubjectRemoved`, `SSVM_DebugState.subject_removed`):
+  its stack and variables stay readable, its name says so, a step is refused
+  with the reason, and Continue ends it with an abort carrying that reason,
+  delivered the way a held error is.
+- **A logout releases that login's held threads** in the world's own logout
+  path (`ToriRSServer_DebugPlayerGone`), with or without a DAP client: an
+  in-game Debug-break holds threads with no VS Code attached.
+- **A frame keeps its script table.** A state resolves every gosub and jump in
+  the table it started under (`SSVM_State.provider`), so a caller held across a
+  reload never calls a callee whose signature changed. A retired table lives
+  while any state started under it lives; the list of retired tables grows,
+  so a forgotten held thread never makes a reload fail
+  (`ToriRSServer_ScriptsRetiredCount`, `ToriRSServer_ScriptsRetiredPins`).
+
+`make -C src test-torirsserver-dap` covers each of these.
+
+## 10. The debugger and the map editor: repack on launch, debug state, frozen zones
+
+The design's step 4 ("Debugger integration"). The game server's control link
+(torirs_server_control.h) is at **version 3**: an editor whose HELLO says 3
+gets the frames below; an older one gets none of them, and is never asked a
+question it cannot answer.
+
+### 10.1 Repack on launch
+
+A debugger `launch` or `attach` brings the scripts up to date **before the
+session runs**. The debugger never compiles; the editor server does, through
+its Submit queue, so there is one build queue and one set of script ids.
+
+```
+VS Code (extension relay)      game server (DAP + control link)        editor server (torirsmaped)
+  save dirty .rs2 buffers
+  initialize ------------------> answered
+  attach/launch {repack} ------> `initialized` event at once (attach first)
+                                 CTL_FACT_REPACK_REQ {request, scope, why} --> Submit queued, origin debugger
+  setBreakpoints (+ssc64) -----> a file newer than the build: unverified,   (waits behind a running Submit,
+                                 "binds after the next repack"               joins a waiting one, is owed its
+  configurationDone -----------> answered                                    scripts if a full job absorbs it)
+                                                                             build, then CTL_RELOAD
+                                 swap at a tick boundary <------------------
+  <- breakpoint / invalidated /  (§3.1 events, to every client)
+     torirs/scriptsReloaded
+                                 CTL_REPACK_DONE {request, outcome, <------- the job that carries it ends
+                                   generation, message, rows}
+  <- attach/launch response, body.repack {outcome, generation, message, diagnostics | pending}
+```
+
+The server speaks first on this link only here: CTL_FACT_REPACK_REQ is a fact
+the editor answers with CTL_REPACK_DONE.
+
+**The direct route, as the design draws it** (since sessions, docs/MAPED_SESSIONS.md):
+when the attach configuration names no port, the extension finds the editor
+session whose `content_root` holds the workspace in `build/sessions/*/session.json`
+and takes the debugger's host, port and token from it. When that file also
+names an editor server that answers (`ports.maped`), the repack is asked of the
+editor server itself (tools/vscode-runescript/maped_client.js):
+
+```
+VS Code (extension)               game server (DAP)                editor server (torirsmaped, ports.maped)
+  save dirty .rs2 buffers
+  attach/launch {repack: false} -> attached, nothing relayed
+                                                                    <- HELLO, then SUBMIT {scripts (or everything),
+                                                                       origin debugger, nonce}: the same queue, the
+                                                                       same job a window's Submit would be
+  setBreakpoints ...  ---------->
+                                  <- CTL_RELOAD (the job's reload)
+  <- breakpoint / invalidated / torirs/scriptsReloaded
+                                                                    FACT_SUBMIT ... done {outcome, generation,
+                                                                    message, rows} -> the extension follows its job
+                                                                    (superseded_by; the scripts-only follow-up a
+                                                                    wider job owes it)
+  <- attach/launch response, held until then, with body.repack as the table below
+```
+
+The attach response is held until the job ends, and `body.repack` carries the
+outcome exactly as the relay's does (`applied`, `nothingToDo`, `failed` with
+`diagnostics` from the job's `file:line:` rows, `handedBack` with `pending`,
+`restartNeeded`, `cancelled`), so the same refusals and choices follow. An
+editor server that cannot be reached or closes first is `editorGone`. With no
+session file (or one whose editor server does not answer) the game server's
+relay below stays the route. The maped wire is loopback only and carries no
+token: the session's debug token guards the DAP port, which is what reaches
+scripts; an editor server port is no new way into them. `node
+tools/vscode-runescript/test_maped_client.js [<ports.maped>]` checks the client
+(and, given a port, a real Submit from the debugger on a running session).
+
+| `body.repack.outcome` | when | the launch |
+|---|---|---|
+| `applied` | the Submit applied live (or by a restart it was allowed) | starts on the new generation |
+| `nothingToDo` | no script differs from what runs | starts |
+| `failed` | a compile or build error; `diagnostics: [{file, line, message}]` | **refused**: the error response says why; each diagnostic is also a `stderr` output line. The extension puts them in the Problems panel and offers **Open file** (the first, at its line) and **Debug the previous build** (the same launch with `"repack": false`): the design's choice, never a silent start on stale scripts |
+| `handedBack` | other edits are saved but not submitted; `pending: [rows]` | **refused**, naming them; the extension offers **Submit everything** (`"repack": "everything"`) and **Debug without repacking** (`"repack": false`). The design's third choice, Scripts only, is not offered: a scripts-only build cannot leave the saved map and record edits out yet (it rebuilds the pair from the tree) |
+| `restartNeeded`, `cancelled` | a full Submit the world takes only at boot; cancelled in the editor | refused, with the sentence |
+| `noEditor` | no version-3 editor on the control link (a plain `torirsserver --debug-port`) | starts at once; the Debug Console says nothing was repacked |
+| `editorGone` | the editor's link closed before the answer | starts on the scripts as built, said so |
+| `off` | `"repack": false` in launch.json | starts at once, said so |
+
+A client that disconnects while its repack runs leaves the Submit to finish;
+its answer finds nobody waiting and is dropped. Every window hears the request
+("Scripts repack requested by the debugger") and its end in the Live log.
+
+### 10.2 What the editor knows: CTL_FACT_DEBUG_STATE
+
+Sent to every version-3 editor when it changes (checked once a tick) while a
+debugger listens: DAP clients attached, the generation scripts start in, the
+retired tables still run, every held or parked thread (id, flags parked / old
+generation / subject removed / pause, its generation, name, file, line, tile),
+the halted zones (`-1,-1,-1`: the whole world), and the waiting changes (what,
+tile, age in ticks). torirsmaped relays the payload to windows as
+FACT_LIVE_DEBUG (182) and narrates it in the Live log: *debugger: attached (1
+client(s)); scripts generation 7*, *debugger: 2 thread(s) held or paused, 1
+zone(s) halted*, *debugger: 1 change(s) waiting on the debugger (halted zones);
+they apply when it lets go, or with Apply now*.
+
+From a window, REQ_LIVE_DEBUG (63) goes on as **CTL_DEBUG_REQ** (the Debug-
+rows' actions with an npc by world slot, a player by pid; a loc's level in bits
+16..17 of `b`) or **CTL_APPLY_PENDING** (scope all, the zone of a tile, or a
+square). Pauses the editor makes belong to the game side and outlive the last
+DAP client, as the in-game rows' do.
+
+### 10.3 A reload while scripts are held
+
+| arrives while held | what happens |
+|---|---|
+| script table | swapped at the tick boundary; held and parked frames run the table they started in (it stays pinned, §9) and are labelled `(generation N, previous build)`; new runs use the new table; `invalidated` per held thread, `torirs/scriptsReloaded` to every client |
+| breakpoints | re-bound against the new table; a file whose checksum no longer matches is unverified until its client sends the new checksum, which the extension's relay does by itself on `torirs/scriptsReloaded`; an old frame stops only at its own table's set. Retired sets are kept for as long as a state runs their table: the list grows (no cap of 17 any more), so a pinned set is never dropped |
+| loc, npc and obj definitions | applied (one table for the world) |
+| a spawn removed, added or moved, a ground-obj spawn | **waits** when its tile (or, removed, its npc's tile) is in a halted zone; a removal and an addition of one npc type in one reload (a move) wait and apply together |
+| a map square | **waits** while any of its 64 zones on any level is halted; its clients' archives are invalidated at once, its REBUILD is sent when it applies |
+| the hold lets go | at the next tick boundary (first thing, after the control link's own requests) the waiting changes of zones nobody holds apply, read from the pair running then (the set names keys, so three Submits leave one entry) |
+| Apply now (CTL_APPLY_PENDING) | applies them under the halt; a removed npc a held thread works on marks it *subject removed* (§9): stack readable, step refused, Continue ends it |
+| a script file deleted | its script's id is retired; a thread paused in it runs on in its retired table to its end; a new run of it is refused |
+| a player logs out | its held threads are released (§9) |
+| the last DAP client leaves | held threads run on; in-game and editor pauses stay |
+
+The waiting set holds at most 512 changes; past that the oldest applies under
+the halt, with a log line, rather than being lost. Not covered yet: the
+older tree-lane reload (script packs, not a server cache) applies squares and
+spawns at once; a removal waiting while a later Submit brings the spawn back
+leaves both (the waiting npc and the new one) until the zone resumes.
+
+Tests: `make -C src test-torirsserver-dap` drives all of the above with a fake
+editor on the control link (repack applied, failed, handed back, everything,
+nothing to do, editor gone, no editor; the debug state; two clients told of
+the reload; a Submit while stepping; a spawn removed under a held npc, applied
+now and on resume; a script file deleted under a paused thread).

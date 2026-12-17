@@ -17,6 +17,7 @@
 #include "torirs_server_music_regions.gen.h"
 
 #include "torirs_server_bank.h"
+#include "torirs_server_boot.h"
 #include "torirs_server_container.h"
 #include "torirs_server_shop.h"
 #include "torirs_server_content.h"
@@ -68,8 +69,10 @@ static FILE* g_selftest_evidence;
 /*
  * The compiled script pack every section below loads.
  *
- * The repo-relative path is the default so a plain `--selftest` from the repo
- * root (or from `src/`, hence the second form) needs no environment at all.
+ * The default is the tree revision's own `[sources] scripts` (its pack
+ * revconfig, read from the repo-relative tree) so a plain `--selftest` from
+ * the repo root (or from `src/`, hence the second form) needs no environment
+ * at all.
  * `TORIRSSERVER_SCRIPTS=<dir>` names an ISOLATED pack instead -- a worker
  * validating its own `sscompile` output must be able to run the FULL suite
  * against it, and before this only the canoe section (which already read the
@@ -80,23 +83,40 @@ static FILE* g_selftest_evidence;
  * fail, not quietly test the checkout's pack under that name.
  */
 static const char*
+selftest_world_scripts(
+    const char* content,
+    char* out,
+    size_t cap)
+{
+    char revconfig[1200];
+
+    if( !ToriRSServer_BootWorldRevconfig(content, revconfig, sizeof(revconfig)) ||
+        !ToriRSServer_PackRevconfigSource(revconfig, "scripts", out, cap) )
+        snprintf(out, cap, "%s/(the tree revision's pack revconfig names no [sources] scripts)",
+                 content);
+    return out;
+}
+
+static const char*
 selftest_scripts_dir(void)
 {
+    static char dir[1400];
     const char* selected = getenv("TORIRSSERVER_SCRIPTS");
 
-    return selected && selected[0]
-               ? selected
-               : "OSRS-Content/osrs-content/server/scripts/build";
+    if( selected && selected[0] )
+        return selected;
+    return dir[0] ? dir : selftest_world_scripts("OSRS-Content/osrs-content", dir, sizeof(dir));
 }
 
 static const char*
 selftest_scripts_dir_from_src(void)
 {
+    static char dir[1400];
     const char* selected = getenv("TORIRSSERVER_SCRIPTS");
 
-    return selected && selected[0]
-               ? selected
-               : "../OSRS-Content/osrs-content/server/scripts/build";
+    if( selected && selected[0] )
+        return selected;
+    return dir[0] ? dir : selftest_world_scripts("../OSRS-Content/osrs-content", dir, sizeof(dir));
 }
 
 /*
@@ -134,7 +154,8 @@ selftest_evidence_field(FILE* out, const char* text)
  * The Thistlewick Howl's thistle_den_ladder, thistle_cellar_door) is a copy
  * that joins a category without being a cache member, so publishing a world's
  * quest must not move these numbers; that world's own tests pin its records.
- * Minted records live only in the overlay, so only that half is walked.
+ * Minted is the cache's gameval table not naming the id
+ * (ToriRSServer_ContentSymbolIsMinted).
  */
 static int
 selftest_cache_loc_category_members(int category)
@@ -230,7 +251,7 @@ selftest_check(
  * `mcannonmulti`, `dropcannon` and `rockthrower`, and 1 has twelve varbits
  * packed into it that a whole-varp write destroys. 6, 7 and 8 have no gameval
  * name and no varbit is based on them, which is the property that matters and
- * the one `configs/osrs243/all.varbit` is the authority for.
+ * the one the cache's varbit records is the authority for.
  *
  * The symbol-resolution check below pins these against the pack file, so the
  * two cannot drift apart silently.
@@ -725,7 +746,7 @@ selftest_content_damage(
 /*
  * Open the bank the way a script does: the mount (`if_openmain_side`, whose
  * engine half is `ToriRSServer_BankOpen`), then content's arming on the next
- * line (`~if_opened(bankmain)`, interface_bank/scripts/bank.rs2 `~openbank`).
+ * line (`~if_opened(bankmain)`, interface_bank/osrs243/bank.rs2 `~openbank`).
  * The arming is what paints the worn view's bonus rows and the wearable mask.
  */
 static void
@@ -1289,7 +1310,7 @@ selftest_reset_world(
  * Is a world's own content in the script pack this selftest loaded?
  *
  * Some stanzas exercise scripts only one world compiles (the torirs_extras
- * world's, pack/torirs_extras/scripts.sources). Against another world's pack
+ * world's, pack/torirs_extras/script.packsources). Against another world's pack
  * the script is absent, so the stanza skips -- LOUDLY, for the reason
  * `tools/check_selftest_registration.py` exists: a stanza that silently does
  * not run reads exactly like a passing one. The line names the world and the
@@ -2611,7 +2632,7 @@ selftest_charter_choose(
  * The line height is by rows on the page, as RSProx recorded it on rev 239:
  * chat_left/chat_right 16, 28, 20, 16 for one to four rows; messagebox 0, 31,
  * 24, 17 (0 = the font's own height). See [proc,chat_lineheight] and
- * [proc,mesbox_lineheight] in interface_chat/scripts/chat.rs2.
+ * [proc,mesbox_lineheight] in interface_chat/osrs243/chat.rs2.
  *
  * The cache ships `chat_left:text` and `messagebox:text` with no `valign`, so
  * both draw their body copy hard against the top of a box that is 67 and 80
@@ -2826,7 +2847,7 @@ selftest_find(
  *
  * The selftest drove wear/wield and drop through `equip_from_slot` as a C
  * symbol until 2026-08-02. There is no such symbol now — the behaviour is
- * `[opheld2,_]` and `[opheld5,_]` in player/scripts/{equip,drop}.rs2 — so the
+ * `[opheld2,_]` and `[opheld5,_]` in player/osrs243/{equip,drop}.rs2 — so the
  * only honest way to assert it is the packet the client actually sends, which
  * is also strictly better evidence: it exercises the dispatch, the trigger
  * lookup and the category rung as well as the rule.
@@ -3875,7 +3896,7 @@ selftest_useon(
      *
      * A skilling use-on does not produce anything on the click any more: it
      * opens interface 270 and parks on `p_pausebutton` waiting for a product
-     * and a quantity (see interface_skillmulti/scripts/skill_multi.rs2). A
+     * and a quantity (see interface_skillmulti/osrs243/skill_multi.rs2). A
      * probe that measures the product therefore has to click a cell, or every
      * converted recipe reads as an unbound rung — which is the same "nothing
      * happened" this stanza exists to tell apart from a real dispatch bug.
@@ -4440,7 +4461,7 @@ selftest_canoes(struct ToriRSServer* srv, struct ToriRSServerPlayer* player)
                     SELFTEST_CHECK(
                         def && def->transmit,
                         "%s carries a canoe varbit the client reads, so it must be declared "
-                        "transmit=yes (see canoes/configs/canoes.varp)",
+                        "transmit=yes (see canoes/osrs243/canoes.varp)",
                         carriers[ci]);
                 }
             }
@@ -6561,6 +6582,62 @@ selftest_capture_count_hpbar_show(
 }
 
 /*
+ * TzKal-Zuk never turns, on the cache's own record (turnspeed 32).
+ *
+ * RSProx index 110 and 1738 (rev 227) and 3281 (rev 234): Zuk carries 207
+ * SEQUENCE blocks and not one face block of any kind while he is hit through
+ * the whole fight; his healers in the same streams are faced. The client turns
+ * any npc with a face target at its turnspeed (deob client.java 5262-5285), so
+ * the official server never faces him: his own `[ai_queue1]` takes no target
+ * (LostCity's architecture: retaliation is the npc's `[ai_queue1]` script).
+ * Here `retaliate=no` on his server record keeps this engine's own latch off
+ * him (combat.c), where the content used to state turnspeed=0, a client key
+ * at a value the cache does not state.
+ */
+static void
+selftest_zuk_never_faces(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    int const zuk = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_NPC,
+                                               "inferno_tzkalzuk_placeholder");
+    int faced = 0;
+    int slot;
+
+    fprintf(stderr, "ToriRSServer selftest: TzKal-Zuk is hit and never faces\n");
+    selftest_reset_world(srv, player, 3222 >> 3, 3218 >> 3);
+    selftest_park_player(srv, 3222, 3214);
+    SELFTEST_CHECK(zuk >= 0, "zuk: inferno_tzkalzuk_placeholder resolves");
+    if( zuk < 0 )
+        return;
+    slot = ToriRSServer_WorldNpcSpawn(srv, zuk, 3219, 3220, 0);
+    SELFTEST_CHECK(slot >= 0, "zuk: TzKal-Zuk spawns");
+    if( slot < 0 )
+        return;
+    SELFTEST_CHECK(srv->npcs[slot].turnspeed == 32,
+                   "zuk: his turnspeed is the cache's 32, not a server value (got %d)",
+                   srv->npcs[slot].turnspeed);
+    for( int hit = 0; hit < 4; hit++ )
+    {
+        ToriRSServer_WorldSetActive(srv, player);
+        ToriRSServer_CombatHitNpc(srv, slot, 1, 1);
+        if( (srv->npcs[slot].masks & TORIRSSERVER_NMASK_FACE_ENTITY) ||
+            srv->npcs[slot].face_entity >= 0 )
+            faced++;
+        for( int t = 0; t < 3; t++ )
+        {
+            selftest_tick(srv);
+            if( srv->npcs[slot].face_entity >= 0 || srv->npcs[slot].combat_target >= 0 )
+                faced++;
+        }
+    }
+    SELFTEST_CHECK(faced == 0,
+                   "zuk: hit four times, he takes no target and no face (%d tick(s) faced)",
+                   faced);
+    ToriRSServer_WorldNpcFree(srv, slot);
+}
+
+/*
  * The boss bar after a fade, onto a new npc of the SAME type.
  *
  * A fade hides `hpbar_hud:hp` and leaves the panel open; 2376 alone shows it
@@ -7122,6 +7199,16 @@ ToriRSServer_WorldSelftest(void)
         fprintf(stderr, "ToriRSServer welcome selftest: %lu checks, %d failures\n",
                 g_selftest_checks, g_selftest_failures);
         selftest_evidence_end("welcome");
+        return g_selftest_failures;
+    }
+
+    /* TORIRSSERVER_SELFTEST_ZUK_ONLY=1 ./src/build_opt/torirsserver --selftest */
+    if( getenv("TORIRSSERVER_SELFTEST_ZUK_ONLY") )
+    {
+        selftest_zuk_never_faces(srv, player);
+        fprintf(stderr, "ToriRSServer zuk selftest: %lu checks, %d failures\n",
+                g_selftest_checks, g_selftest_failures);
+        selftest_evidence_end("zuk");
         return g_selftest_failures;
     }
 
@@ -10965,10 +11052,19 @@ ToriRSServer_WorldSelftest(void)
                             int projectile = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_SPOTANIM,
                                 "nex_ice_prison_proj");
+                            /* As recorded (RSProx index 805/806/807, 41
+                             * prisons): the cache's invisible_type8_blocking
+                             * on the prisoner's tile and nex_icicle_2 (its
+                             * Attack op) on up to 8 tiles around it, never
+                             * nex_icicle_1, which is "Contain this!"'s. */
                             int centre = ToriRSServer_ContentSymbol(
+                                TORIRSSERVER_PACK_LOC, "invisible_type8_blocking");
+                            int ring = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_LOC, "nex_icicle_2");
                             int outer = ToriRSServer_ContentSymbol(
                                 TORIRSSERVER_PACK_LOC, "nex_icicle_1");
+                            int rings = ToriRSServer_ZoneEventCount(
+                                srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE, ring);
 
                             SELFTEST_CHECK(
                                 ToriRSServer_ZoneEventCount(
@@ -10977,13 +11073,16 @@ ToriRSServer_WorldSelftest(void)
                                     ToriRSServer_ZoneEventCount(
                                         srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE,
                                         centre) == 1 &&
+                                    rings >= 3 && rings <= 8 &&
                                     ToriRSServer_ZoneEventCount(
                                         srv, TORIRSSERVER_ZONE_EV_LOC_ADD_CHANGE,
-                                        outer) == 4 &&
+                                        outer) == 0 &&
                                     selftest_player_queue_match(
                                         player, prison, 8, -1, 0) == 1,
-                                "Nex ice prison emits one warning, centre plus "
-                                "four walls, and one seven-tick landing queue");
+                                "Nex ice prison emits one warning, the recorded "
+                                "formation (a blocking centre, %d nex_icicle_2 "
+                                "around it, no nex_icicle_1), and one seven-tick "
+                                "landing queue", rings);
                         }
                         for( int q = 0; q < TORIRSSERVER_QUEUE_MAX; q++ )
                             player->queue[q].active = 0;
@@ -11529,9 +11628,9 @@ ToriRSServer_WorldSelftest(void)
                         int tar = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_OBJ, "salamander_tar_black");
                         int centre = ToriRSServer_ContentSymbol(
+                            TORIRSSERVER_PACK_LOC, "invisible_type8_blocking");
+                        int ring = ToriRSServer_ContentSymbol(
                             TORIRSSERVER_PACK_LOC, "nex_icicle_2");
-                        int outer = ToriRSServer_ContentSymbol(
-                            TORIRSSERVER_PACK_LOC, "nex_icicle_1");
                         int saved_weapon =
                             player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id;
                         int saved_weapon_count =
@@ -11541,7 +11640,10 @@ ToriRSServer_WorldSelftest(void)
                         int centre_slot = -1;
                         int prison_x = player->x;
                         int prison_z = player->z;
-                        int outer_slot;
+                        int ring_slot = -1;
+                        int ring_x = 0;
+                        int ring_z = 0;
+                        int placed = 0;
 
                         for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                             if( player->inv[i].obj_id == tar )
@@ -11551,7 +11653,7 @@ ToriRSServer_WorldSelftest(void)
                         land_args[0] = 1;
                         SELFTEST_CHECK(
                             salamander >= 0 && tar >= 0 && centre >= 0 &&
-                                outer >= 0 &&
+                                ring >= 0 &&
                                 ToriRSServer_ScriptsRunProcArgsOnNpc(
                                     srv, "[proc,nex_special_ice]", boss,
                                     land_args, 1),
@@ -11571,42 +11673,64 @@ ToriRSServer_WorldSelftest(void)
                                     break;
                                 }
                             }
-                        outer_slot = ToriRSServer_SceneFindLocId(
-                            prison_x + 1, prison_z, player->level, outer);
+                        for( int dx = -1; dx <= 1; dx++ )
+                            for( int dz = -1; dz <= 1; dz++ )
+                            {
+                                int candidate = (dx || dz)
+                                                    ? ToriRSServer_SceneFindLocId(
+                                                          prison_x + dx, prison_z + dz,
+                                                          player->level, ring)
+                                                    : -1;
+
+                                if( candidate < 0 )
+                                    continue;
+                                placed++;
+                                if( ring_slot < 0 )
+                                {
+                                    ring_slot = candidate;
+                                    ring_x = prison_x + dx;
+                                    ring_z = prison_z + dz;
+                                }
+                            }
                         SELFTEST_CHECK(
-                            centre_slot >= 0 && outer_slot >= 0,
-                            "Ice Prison exposes its east wall as an active loc "
-                            "(centre/wall %d/%d at %d,%d)", centre_slot,
-                            outer_slot, prison_x, prison_z);
+                            centre_slot >= 0 && ring_slot >= 0 && placed >= 3,
+                            "Ice Prison stands as recorded: a centre and %d "
+                            "attackable icicles around %d,%d", placed, prison_x,
+                            prison_z);
                         {
-                            int break_result = outer_slot < 0
+                            int break_result = ring_slot < 0
                                                    ? TORIRSSERVER_TRIGGER_NONE
                                                    : ToriRSServer_ScriptsRunTriggerOnLoc(
                                                          srv, SS_TRIGGER_OPLOC1,
-                                                         outer,
-                                                         ToriRSServer_LocCategory(outer),
-                                                         outer_slot);
+                                                         ring,
+                                                         ToriRSServer_LocCategory(ring),
+                                                         ring_slot);
 
                             SELFTEST_CHECK(
                                 break_result == TORIRSSERVER_TRIGGER_RAN,
-                                "a salamander always breaks an Ice Prison wall "
+                                "a salamander always breaks an Ice Prison icicle "
                                 "(trigger %d)", break_result);
                         }
                         for( int i = 0; i < TORIRSSERVER_INV_SLOTS; i++ )
                             if( player->inv[i].obj_id == tar )
                                 tar_after += player->inv[i].count;
+                        /* 807 [1614..1619]: only the broken icicle goes; the
+                         * centre and the rest stay until the prison's 8 ticks. */
                         SELFTEST_CHECK(
                             ToriRSServer_SceneFindLocId(
-                                prison_x, prison_z, player->level, centre) < 0 &&
+                                ring_x, ring_z, player->level, ring) < 0 &&
+                                ToriRSServer_SceneFindLocId(
+                                    prison_x, prison_z, player->level, centre) >= 0 &&
                                 tar_after == tar_before,
-                            "salamander break disarms the prison without tar");
+                            "salamander break takes that icicle only, without tar");
                         land_args[0] = ToriRSServer_CoordPack(
                             player->level, prison_x, prison_z);
                         land_args[1] = source;
+                        land_args[2] = placed;
                         SELFTEST_CHECK(
                             ToriRSServer_ScriptsRunProcArgsOnNpc(
                                 srv, "[queue,nex_ice_prison_land]", boss,
-                                land_args, 2) && player->hitmark_count == 0 &&
+                                land_args, 3) && player->hitmark_count == 0 &&
                                 player->hitpoints == 99,
                             "a broken Ice Prison cannot apply its delayed hit");
                         worn_set(player, TORIRSSERVER_WEAR_WEAPON, saved_weapon,
@@ -11622,10 +11746,20 @@ ToriRSServer_WorldSelftest(void)
                     land_args[0] = ToriRSServer_CoordPack(
                         player->level, player->x, player->z);
                     land_args[1] = source;
+                    /* The ring the re-armed prison stands with, whole. */
+                    land_args[2] = 0;
+                    for( int dx = -1; dx <= 1; dx++ )
+                        for( int dz = -1; dz <= 1; dz++ )
+                            if( (dx || dz) &&
+                                ToriRSServer_SceneFindLocId(
+                                    player->x + dx, player->z + dz, player->level,
+                                    ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC,
+                                                               "nex_icicle_2")) >= 0 )
+                                land_args[2]++;
                     SELFTEST_CHECK(
                         ToriRSServer_ScriptsRunProcArgsOnNpc(
                             srv, "[queue,nex_ice_prison_land]", boss,
-                            land_args, 2) && player->hitmark_count == 1 &&
+                            land_args, 3) && player->hitmark_count == 1 &&
                             player->hitpoints >= 24 && player->hitpoints <= 99,
                         "Nex Ice Prison hits every player still in the armed "
                         "3x3 for 0..75 (hp %d)", player->hitpoints);
@@ -16153,7 +16287,7 @@ ToriRSServer_WorldSelftest(void)
          * index into the 27 musicmulti words, not a varp id: clientscript 7305
          * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 18 to
          * %varp_musicmulti_18, and content's [proc,music_unlock]
-         * (interface_music/scripts/music.rs2) writes the same word. Ver
+         * (interface_music/osrs243/music.rs2) writes the same word. Ver
          * Sinhaza's square 14642 plays "Welcome to the Theatre" (song 556,
          * DBTable 44 music:variable 18,8). Writing the index as a varp id set
          * bit 8 of varp 18 (`musicplay`, which then read 256 in the lobby) and
@@ -16782,7 +16916,7 @@ ToriRSServer_WorldSelftest(void)
 
         /* Op 4, "Minimise Minimap" / "Restore Minimap", is not a map verb: it
          * swaps the orbs interface, which content does
-         * (interface_orbs/scripts/orbs.rs2). The map router must leave it to
+         * (interface_orbs/osrs243/orbs.rs2). The map router must leave it to
          * the triggers and not touch the map. */
         for( int i = 0; i < 4; i++ )
         {
@@ -17432,7 +17566,7 @@ ToriRSServer_WorldSelftest(void)
             /*
              * (4) The heart-crystal pieces' furnace bits. LostCity states them
              * as `param=crystal_bit,^legends_smelting_chunk` / `_hunk` / `_lump`
-             * (LostCity_Content2 quest_legends/configs/quest_legends.obj:464,
+             * (LostCity_Content2 quest_legends/osrs243/quest_legends.obj:464,
              * :476, :489). Without the param every piece read 0 and the furnace
              * answered "already placed" to the second one (seam30 s30_leg5).
              * Pinned against the constants rather than the numbers, so the
@@ -19367,7 +19501,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(ToriRSServer_ContentIdkBodypart(10) == 1 &&
                                    ToriRSServer_ContentIdkBodypart(18) == 2 &&
                                    ToriRSServer_ContentIdkBodypart(36) == 5,
-                               "configs/osrs243/all.idk should place jaw/torso/legs at body "
+                               "the cache's idk records should place jaw/torso/legs at body "
                                "parts 1/2/5, got %d/%d/%d",
                                ToriRSServer_ContentIdkBodypart(10),
                                ToriRSServer_ContentIdkBodypart(18),
@@ -20956,10 +21090,10 @@ ToriRSServer_WorldSelftest(void)
              * the fourth argument of each cell's onload in `interfaces/stats.if`
              * (and the same numbers in the cache's enum_681). Nothing
              * server-side parses an `.if`. Cache enums are loaded now
-             * (`configs/osrs243/all.enum` rank-0), but this selftest still leaves the
+             * (the cache's enum records rank-0), but this selftest still leaves the
              * index↔name check to the real client (docs/skill_guide.md §4).
              * The cache's skill_guide_subsections rows reach this server from
-             * the binary records (torirs_server_dbinfo.c); `configs/osrs243/all.dbtable`
+             * the binary records (torirs_server_dbinfo.c); the cache's dbtable records
              * only names their columns.
              */
             static const char* const k_cells[] = {
@@ -21522,7 +21656,7 @@ ToriRSServer_WorldSelftest(void)
             /* The journal is an overlay in the floater, not a main modal:
              * every recorded mount (1,718, rev 231..243; RSProx index 4685
              * [310]) is `floater (161:18) type=overlay`
-             * (interface_questjournal/scripts/quest_journal.rs2
+             * (interface_questjournal/osrs243/quest_journal.rs2
              * ~quest_journal_mount). */
             int slot = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_COMPONENT,
                                               "toplevel_osrs_stretch:floater");
@@ -21798,7 +21932,7 @@ ToriRSServer_WorldSelftest(void)
             }
 
             /*
-             * `::complete <quest>` — quests/scripts/quest_cheat.rs2.
+             * `::complete <quest>` — quests/osrs243/quest_cheat.rs2.
              *
              * Driven through `handle_cheat` with the CLIENT_CHEAT body rather
              * than through `ToriRSServer_ScriptsRunDebugproc`, because the half
@@ -22224,9 +22358,9 @@ ToriRSServer_WorldSelftest(void)
                 const struct ToriRSServerEnumDef* easy = ToriRSServer_ContentEnum("enum_3981");
 
                 SELFTEST_CHECK(popout && popout->count == 3,
-                               "configs/osrs243/all.enum should load enum_4067 with 3 values");
+                               "the cache's enum records should load enum_4067 with 3 values");
                 SELFTEST_CHECK(easy && easy->count > 0,
-                               "configs/osrs243/all.enum should load CA tier enum_3981");
+                               "the cache's enum records should load CA tier enum_3981");
             }
 
             /*
@@ -23639,7 +23773,7 @@ ToriRSServer_WorldSelftest(void)
              * the five namespaces whose ids are *ours*, and what is worth pinning
              * is the whole allocation chain rather than any one number:
              * `tools/ss_allocate.py` gave the table an id off layer 0's
-             * high-water mark, `configs/osrs243/all.dbtable.compack` records it,
+             * high-water mark, `pack/osrs243/dbtable.pack` records it,
              * `torirs_server_db.c` looks it up by that id, and the row's `npc` and
              * `namedobj` columns hold ids it resolved through the *packs* — not
              * ids copied from the reference, where the same names are npc 1379
@@ -24417,7 +24551,7 @@ ToriRSServer_WorldSelftest(void)
              * authored `.npc` block kept them because an authored block wins.
              *
              * The rig walk had the right answers the whole time
-             * (`tools/gen_npc_combat.py --fix-authored`, docs/DEATH_ATK_DEF_ANIMS.md
+             * (the retired `gen_npc_combat.py --fix-authored`, docs/DEATH_ATK_DEF_ANIMS.md
              * §6b): `slice_surface_goblin_*`, which is the family the goblin's own
              * `readyanim` — `slice_surface_goblin_squat_ready` — names. 39 rows
              * across the tree's authored files were wrong the same way.
@@ -24435,9 +24569,9 @@ ToriRSServer_WorldSelftest(void)
             /*
              * The combat sounds, and the whole chain behind them in one line.
              *
-             * A value here means `npc_combat/bat.combat` said `attack_sound =
-             * bat_attack`, `tools/gen_npc_combat.py` resolved that name through
-             * `pack/<rev>/4_soundeffects.pack` to 292, the compiled config carried the
+             * A value here means the bat's record says `attack_sound =
+             * bat_attack` (once a generated ledger, deleted 2026-12-17), the
+             * name resolved through `pack/<rev>/4_soundeffects.pack` to 292, the compiled config carried the
              * id, `npc_combat.param` declared the param, and the parser filed it
              * — five links, and nothing else in the tree would notice any of
              * them breaking, because a silent npc is the *correct* outcome for
@@ -24445,7 +24579,7 @@ ToriRSServer_WorldSelftest(void)
              * docs/DEATH_ATK_DEF_ANIMS.md and docs/NPC_SOUNDS_ANIMS.md).
              *
              * The bat rather than the goblin: the goblin has an authored block
-             * in `areas/lumbridge/configs/lumbridge.npc`, and an authored block
+             * in `areas/area_lumbridge/osrs243/lumbridge.npc`, and an authored block
              * always wins over the generated one, so its sounds are -1 by
              * design. Checking it would assert that the feature does nothing.
              */
@@ -24474,7 +24608,7 @@ ToriRSServer_WorldSelftest(void)
                  * The Inferno, which is the other half of the same statement.
                  *
                  * These come down the *authored* path — `minigames/
-                 * minigame_inferno/configs/inferno.npc` — and every id in them
+                 * minigame_inferno/osrs243/inferno.npc` — and every id in them
                  * was researched rather than generated, because no generator
                  * has a source for 2017 content (docs/INFERNO_SOUNDS.md). Two
                  * npcs, chosen because they fail differently:
@@ -24524,7 +24658,7 @@ ToriRSServer_WorldSelftest(void)
                  *
                  * The bat above is a generated block, so it only proves the
                  * generated path. Every npc a new player meets is in
-                 * `areas/lumbridge/configs/lumbridge.npc` — hand-written, and
+                 * `areas/area_lumbridge/osrs243/lumbridge.npc` — hand-written, and
                  * hand-written blocks stated no sound at all, so the whole
                  * Lumbridge roster swung, flinched and died in silence while the
                  * ledger held `goblin_attack` / `goblin_hit` / `goblin_death` the
@@ -24593,13 +24727,14 @@ ToriRSServer_WorldSelftest(void)
              * A floor rather than an exact count, because the generator is
              * expected to find *more* over time and a test that pins the number
              * would fail on every improvement. What it catches is the failure
-             * that has already happened once: `npc_anims.generated.npc` being
-             * reverted, half-written or emptied, which no other check notices —
-             * the tree still packs cleanly with zero blocks in it, and every npc
-             * silently falls back to the human unarmed set.
+             * that has already happened once: the animation fields (then a
+             * generated layer, now in each npc's record) reverted, half-written
+             * or emptied, which no other check notices — the tree still packs
+             * cleanly without them, and every npc silently falls back to the
+             * human unarmed set.
              *
              * Floors are set roughly 10% under what
-             * `tools/gen_npc_combat.py --write` currently produces (6,099 /
+             * the retired `gen_npc_combat.py --write` produced (6,099 /
              * 5,032 / 6,077 animations and 424 / 427 / 446 sounds), which is far
              * enough below to survive normal churn and nowhere near zero.
              */
@@ -25958,7 +26093,7 @@ ToriRSServer_WorldSelftest(void)
          * fine. That is why "and can fight again" is a separate assertion.
          *
          * Bounds rather than exact ticks: `^death_delay` and `^respawn_coord`
-         * live in player/configs/death.constant, and a test that restated them
+         * live in player/osrs243/death.constant, and a test that restated them
          * would be the same duplication the C constants were. The initial
          * LostCity `p_delay(1)` is different: it is the shape of the death
          * protocol itself, so pin its parked deadline before measuring the
@@ -26727,13 +26862,13 @@ ToriRSServer_WorldSelftest(void)
 
             /*
              * Sheep Herder's enclosure pen: herder_plaguesheep_*_enclosure
-             * (configs/osrs243/all.npc) is a multinpc shell keyed on
+             * (the cache's npc records) is a multinpc shell keyed on
              * `multivarbit=sheepherder_sheep_a..d`, and multinpc resolution
              * happens client-side off the client's own copy of the carrier
              * varp -- this mock never resolves it (see the multinpc-parent
              * notes elsewhere in this file). An undeclared/no-transmit
              * carrier is server-only (ToriRSServer_WorldMarkVarp early-returns
-             * on !transmit), so quest_sheepherder/scripts/diseased_sheep.rs2's
+             * on !transmit), so quest_sheepherder/osrs243/diseased_sheep.rs2's
              * `%sheepherdervar = setbit(...)` would track state correctly and
              * never reach the client: the pen would show no sheep once the
              * herding npc_add(...,150) temp copy expired. Same bug class and
@@ -27777,7 +27912,7 @@ ToriRSServer_WorldSelftest(void)
              * between two consecutive stamps is the attack speed as the running
              * server applies it, rather than as a param table states it. That
              * distinction is the whole point: `attackrate` DECLARES
-             * `default=4` in configs/osrs243/all.param, so a check that only read the
+             * `default=4` in the cache's param records, so a check that only read the
              * param would pass on a re-export that dropped it.
              */
             for( int i = 0; i < 9; i++ )
@@ -27984,7 +28119,7 @@ ToriRSServer_WorldSelftest(void)
          * The ids were reached by *looking at the sprite* and calling 2270
          * "blue" and 3521 "red", which is how a purple star and a red icon
          * passed. Asserting the ids here is the cheap half;
-         * OSRS-Content/osrs-content/configs/osrs243/all.hitsplat.compack records
+         * OSRS-Content/osrs-content/pack/osrs243/hitsplat.pack records
          * that the method is the cache's gameval name and never the colour,
          * which is the half that stops it recurring.
          */
@@ -28981,7 +29116,7 @@ ToriRSServer_WorldSelftest(void)
          *
          * OPOBJ**3**, and the op number is now the whole address: there is no
          * engine take any more, so this leg runs `[opobj3,_]`
-         * (player/scripts/pickup.rs2) or it runs nothing. It used to drive
+         * (player/osrs243/pickup.rs2) or it runs nothing. It used to drive
          * OPOBJ1, which measured `interaction_engine_obj` — a function that
          * ignored the op number and picked the pile up whatever the cache
          * called the verb. Mutation: delete the `[opobj3,_]` line from
@@ -29043,7 +29178,7 @@ ToriRSServer_WorldSelftest(void)
     fprintf(stderr, "ToriRSServer selftest: taking an obj is content's\n");
     {
         /*
-         * `[opobj3,_] @pickup_obj` — player/scripts/pickup.rs2 — over the four
+         * `[opobj3,_] @pickup_obj` — player/osrs243/pickup.rs2 — over the four
          * `obj_*` opcodes and the active obj the dispatch now binds.
          *
          * It is **op 3** on purpose and that is what makes this stanza mean
@@ -29082,7 +29217,7 @@ ToriRSServer_WorldSelftest(void)
         SELFTEST_CHECK(srv->scripts && SSVM_ProviderGetByTrigger(srv->scripts,
                                                                 SS_TRIGGER_OPOBJ3, -1,
                                                                 -1) != NULL,
-                       "content binds [opobj3,_] (player/scripts/pickup.rs2)");
+                       "content binds [opobj3,_] (player/osrs243/pickup.rs2)");
 
         selftest_park_player(srv, obj_x, obj_z);
         selftest_tick(srv);
@@ -29297,11 +29432,11 @@ ToriRSServer_WorldSelftest(void)
          *
          * `interaction_engine_obj` took no op number. It picked the pile up on
          * ops 1, 2, 4 and 5 as readily as on 3, so clicking a verb the cache
-         * really does state — measured across configs/osrs243/all.obj: 30 `op4=Light`
+         * really does state — measured across the cache's obj records: 30 `op4=Light`
          * (logs), 18 `op5=Remove`, 9 `op1=Study`, `op4=Lay` on three hunter
          * traps — vacuumed the item into the backpack instead. The reference
          * answers those in *content* (`[opobj4,_category_22]` is firemaking's
-         * Light, skill_firemaking/scripts/firemaking.rs2:2) and its engine
+         * Light, skill_firemaking/osrs243/firemaking.rs2:2) and its engine
          * answers an unbound one with `Player.defaultOp`: the message, and the
          * walk that already happened.
          *
@@ -29521,10 +29656,10 @@ ToriRSServer_WorldSelftest(void)
              * bones anyway for as long as the tree existed, and not through
              * any code that mentions them: `general/configs/npc_default.npc`'s
              * `[default]` authors `param=death_drop,bones`, every def is
-             * seeded from it, and neither `drop_tables/scripts/
+             * seeded from it, and neither `drop_tables/osrs243/
              * wiki_tzhaar_ket.rs2` nor `[ai_queue3,_]` can tell a considered
              * `bones` from a fallthrough one — both just restate the param.
-             * `tools/gen_npc_stats.py` now pins `null` for the 381 roster npcs
+             * The retired `gen_npc_stats.py` pinned `null` for the 381 roster npcs
              * whose own cited page states no Always bones line.
              *
              * Asserted on the *def* rather than by killing one, which is the
@@ -29548,9 +29683,9 @@ ToriRSServer_WorldSelftest(void)
              *     too-broad generator change reads as a fix here.
              *
              * Falsifiable, and checked that way: deleting the
-             * `param=death_drop,null` line from `[tzhaar_ket1]` in
-             * `combat_stats.generated.npc` and rebuilding the servpack turns
-             * this red.
+             * `server_param=death_drop,null` line from `[tzhaar_ket1]` in
+             * `scripts/drop_tables/osrs243/drop_tables.npc` and rebuilding the
+             * servpack turns this red.
              */
             {
                 static const struct
@@ -29759,7 +29894,7 @@ ToriRSServer_WorldSelftest(void)
     }
 
     /*
-     * Doors, which are `doors/scripts/doors.rs2` since 2026-08-02.
+     * Doors, which are `doors/osrs243/doors.rs2` since 2026-08-02.
      *
      * The section is the same click it always was; what it asserts changed,
      * because the behaviour did. `interaction_engine_loc` swapped a door **in
@@ -30197,7 +30332,7 @@ ToriRSServer_WorldSelftest(void)
      * What makes it swing is not a new record: it is LOC_ADD_CHANGE_V2's
      * per-PLACEMENT menu. The swung placement is the SAME loc id, one quarter
      * turn on and one tile over, carrying an op mask that hides op1 and a label
-     * that puts "Close" on op2 (`doors/scripts/doors_selfstage.rs2`). So the
+     * that puts "Close" on op2 (`doors/osrs243/doors_selfstage.rs2`). So the
      * assertions below are unusual in one specific way, and it is the point:
      * the loc id does not change, and the *menu* is what says which state the
      * door is in.
@@ -30438,7 +30573,7 @@ ToriRSServer_WorldSelftest(void)
 
     /*
      * And the other family: a long fence gate, whose two leaves swing to the
-     * SAME side (`general_use/scripts/gates.rs2`, `gate_main_*`/`gate_outer_*`)
+     * SAME side (`general_use/osrs243/gates.rs2`, `gate_main_*`/`gate_outer_*`)
      * rather than apart. `death_fencegate_l`/`r` on the Burthorpe side of Death
      * Plateau is one of the four this pass moved off `door_closed`; LostCity's
      * own `quest_death.loc` files it as `gate_main_closed`/`gate_outer_closed`,
@@ -30529,7 +30664,7 @@ ToriRSServer_WorldSelftest(void)
     }
 
     /*
-     * A ladder changes the level, and it is `ladders_stairs/scripts/ladders.rs2`
+     * A ladder changes the level, and it is `ladders_stairs/osrs243/ladders.rs2`
      * that does it (2026-08-02).
      *
      * There was no coverage of this at all before — the doors section was the
@@ -30591,8 +30726,8 @@ ToriRSServer_WorldSelftest(void)
          * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin.
          * 231 -> 206 on 2026-12-11: the 25 the cache files under a category
          * of its own (664, 733, 1758, 2221) keep it, bound by name or by that
-         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The
-         * server agrees with the cache"). */
+         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig").
+         * */
         SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 206,
                        "and 206 cache loc records share it, got %d",
                        climb_up > 0 ? selftest_cache_loc_category_members(climb_up) : -1);
@@ -31039,7 +31174,7 @@ ToriRSServer_WorldSelftest(void)
         int door_closed = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_closed");
         int door_opened = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_opened");
         /* `bankbooth` is one of the 58 records the cache files under one id, and
-         * it is the loc `interface_bank/scripts/bank.rs2` already binds — so a
+         * it is the loc `interface_bank/osrs243/bank.rs2` already binds — so a
          * category that stops resolving here is also the one that would silently
          * unbind a booth's Bank op. Resolved by name, like everything else. */
         int booth = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, "bankbooth");
@@ -31079,7 +31214,7 @@ ToriRSServer_WorldSelftest(void)
          * 297 -> 204 on 2026-12-11: the 93 the cache files under a category
          * of its own (167, 182, 206, 1760, ...) keep it, and are bound by name
          * or by that category beside `_door_closed` (docs/PACK_REVCONFIG.md,
-         * "The server agrees with the cache"). */
+         * "The live world is its own pack revconfig"). */
         SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 204,
                        "and doors.loc states door_closed 204 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));
@@ -31370,7 +31505,7 @@ ToriRSServer_WorldSelftest(void)
          * pairs a server-side positional read with a client-built list depends
          * on the two agreeing. transport_charter's map picker is exactly that.
          *
-         * Nothing enforced it. Rows are stored in `configs/osrs243/all.dbrow` parse
+         * Nothing enforced it. Rows are stored in the cache's dbrow records parse
          * order, which is ascending only because the exporter happens to emit
          * them sorted, and `ToriRSServer_DbRowInTableOrdered` exists to stop that
          * being load-bearing. This is the assertion that keeps it honest: if the
@@ -31684,7 +31819,7 @@ ToriRSServer_WorldSelftest(void)
          *   3. the OPLOC packet path refuses it, so a hand-rolled client cannot
          *      chop by naming an op no menu offers.
          *
-         * `tree` is the subject because `skill_woodcutting/configs/trees.loc`
+         * `tree` is the subject because `skill_woodcutting/osrs243/trees.loc`
          * authors it and `woodcut.rs2` resumes on it. Read through the pack, not
          * as a number: which id `tree` is belongs to the cache.
          */
@@ -31692,7 +31827,7 @@ ToriRSServer_WorldSelftest(void)
         const char* op3 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 3) : NULL;
         const char* op1 = tree >= 0 ? ToriRSServer_SceneLocOp(tree, 1) : NULL;
 
-        SELFTEST_CHECK(tree >= 0, "`tree` should be in configs/osrs243/all.loc.compack, got %d", tree);
+        SELFTEST_CHECK(tree >= 0, "`tree` should be in the loc id table (pack/<world>/loc.pack), got %d", tree);
         SELFTEST_CHECK(op3 && strcmp(op3, "hidden") == 0,
                        "trees.loc authors op3=hidden and the server reads it, got `%s`",
                        op3 ? op3 : "(none)");
@@ -31803,7 +31938,7 @@ ToriRSServer_WorldSelftest(void)
             int loc = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, k_ops[i].loc);
             const char* op = loc >= 0 ? ToriRSServer_SceneLocOp(loc, k_ops[i].op) : NULL;
 
-            SELFTEST_CHECK(loc >= 0, "`%s` should be in configs/osrs243/all.loc.compack", k_ops[i].loc);
+            SELFTEST_CHECK(loc >= 0, "`%s` should be in the loc id table (pack/<world>/loc.pack)", k_ops[i].loc);
             SELFTEST_CHECK(loc < 0 || (k_ops[i].want ? (op && strcmp(op, k_ops[i].want) == 0)
                                                      : op == NULL),
                            "`%s` op%d should read as the cache states it (`%s`), got `%s`",
@@ -33022,7 +33157,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * Tree Gnome Village audit (2026-08-20) via
-         * quests/quest_tree/scripts/khazard_warlord.rs2's [debugproc,treerun]
+         * quests/quest_tree/osrs243/khazard_warlord.rs2's [debugproc,treerun]
          * -- dialogue/queue/label branches mirrored where content is
          * ~p_choice*-gated or not independently callable cross-file, real
          * proc calls (~tree_journal, ~quest_complete_rewards) everywhere it
@@ -33055,7 +33190,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * Sheep Herder audit (2026-08-20) via
-         * quests/quest_sheepherder/scripts/quest_sheepherder.rs2's
+         * quests/quest_sheepherder/osrs243/quest_sheepherder.rs2's
          * [debugproc,sheepherderrun] -- the ~p_choice2-gated state writes
          * ([label,halgrive_i_can_do_that_for_you], [doctor_orbon_purchase_
          * plague_outfit]) and the non-`~`-callable `[label,...]` bit-writes
@@ -33353,7 +33488,7 @@ ToriRSServer_WorldSelftest(void)
          * %hazeelcultquest to hazeelcult_finished_side_task -- not mirrored.
          * The dialogue-gated side-selection/valve puzzle and both
          * completion queues are proven by ::hazeelcultrun
-         * (quests/quest_hazeelcult/scripts/hazeelcult_selftest.rs2), same
+         * (quests/quest_hazeelcult/osrs243/hazeelcult_selftest.rs2), same
          * precedent as every other dialogue-heavy quest this pass.
          */
         {
@@ -33417,7 +33552,7 @@ ToriRSServer_WorldSelftest(void)
 
             /* The dialogue-gated ladder and both real completion queues, via
              * ::hazeelcultrun1..4
-             * (quests/quest_hazeelcult/scripts/hazeelcult_selftest.rs2) --
+             * (quests/quest_hazeelcult/osrs243/hazeelcult_selftest.rs2) --
              * four stages, not one, because a player `queue(s, 0, 0)` does
              * not fire within the same script execution that armed it; each
              * stage boundary below is a real world tick, not a mirror.
@@ -34109,7 +34244,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * `::maxstats` and `::jas`, which share one skill list in
-         * general/scripts/misc/cheat_xp.rs2 and differ only in the boost.
+         * general/osrs243/misc/cheat_xp.rs2 and differ only in the boost.
          *
          * Asserted over every skill rather than a representative one, because
          * the failure this guards against is a skill *missing* from the list —
@@ -34883,8 +35018,8 @@ ToriRSServer_WorldSelftest(void)
      * evicts the shield` stood here. All three drove `equip_from_slot` /
      * `ToriRSServer_EquipmentMayWear` as C symbols and neither exists any more —
      * wear and wield are `[opheld2,_] ~equip(last_slot)` in
-     * player/scripts/equip.rs2, and the level gate is
-     * `~levelrequire_check` in skill_combat/scripts/levelrequire.rs2.
+     * player/osrs243/equip.rs2, and the level gate is
+     * `~levelrequire_check` in skill_combat/osrs243/levelrequire.rs2.
      *
      * Every claim they pinned is kept and is in "equipping is content's rule"
      * below, driven by a real OPHELD2 packet rather than by a function call:
@@ -34911,7 +35046,7 @@ ToriRSServer_WorldSelftest(void)
          * decision: the engine chose to refuse and handed
          * `[proc,equip_level_message]` a stat id and a level, and this checked
          * that `~stat_name` turned the id into a word. The engine no longer
-         * chooses. `~levelrequire_check` (skill_combat/scripts/levelrequire.rs2)
+         * chooses. `~levelrequire_check` (skill_combat/osrs243/levelrequire.rs2)
          * decides and speaks, so this is now the leg that proves the gate moved
          * with its wording intact rather than the leg that proves a hook was
          * wired.
@@ -35014,8 +35149,8 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * `[proc,equip]` / `[proc,try_equip]` / `[proc,wearpos_conflicts]` —
-         * player/scripts/equip.rs2 — and `[proc,dropslot]` —
-         * player/scripts/drop.rs2 — both ported from the reference files of the
+         * player/osrs243/equip.rs2 — and `[proc,dropslot]` —
+         * player/osrs243/drop.rs2 — both ported from the reference files of the
          * same name, over the five opcodes that landed with them:
          * `oc_wearpos`, `oc_wearpos2`, `oc_wearpos3` (torirs_server_ops_obj.c),
          * `inv_movefromslot` and `inv_dropslot` (torirs_server_ops_inv.c), plus
@@ -35030,7 +35165,7 @@ ToriRSServer_WorldSelftest(void)
          * way into these procs is `::equip` / `::dropslot`, which reach
          * `[debugproc,...]` and cannot reach `handle_opheld`'s verb ladder.
          * The mutation is deleting either debugproc from
-         * general/scripts/misc/cheat_equip.rs2 and rebuilding the pack.
+         * general/osrs243/misc/cheat_equip.rs2 and rebuilding the pack.
          *
          * The stanza above this one drives the same two items through
          * `equip_from_slot` and is left alone: it is the engine's answer, and
@@ -35073,7 +35208,7 @@ ToriRSServer_WorldSelftest(void)
          * summed nowhere still equips, a dragon arrow the bow refuses still
          * sits in the quiver, and a freeze that does nothing looks exactly like
          * a freeze that works. The script is the authority on what each one
-         * means (skill_combat/scripts/player/gear/gear_selftest.rs2); this
+         * means (skill_combat/osrs243/player/gear/gear_selftest.rs2); this
          * stanza only runs it and insists it got to the end.
          *
          * Asserting on the OK line rather than counting FAILs is deliberate:
@@ -35119,7 +35254,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * The Old School Tormented Demon contract (`::tdtest`,
-         * bosses/boss_tormented_demons/scripts/td_selftest.rs2).
+         * bosses/boss_tormented_demons/osrs243/td_selftest.rs2).
          *
          * Unlike ::gearrun this is default-on: the script spawns one demon
          * beside the player, drives its state machine by calling the procs
@@ -35157,7 +35292,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * Zulrah's rotation tables and damage cap (`::zulrahrun`,
-         * minigames/minigame_zulrah/scripts/zulrah_selftest.rs2).
+         * minigames/minigame_zulrah/osrs243/zulrah_selftest.rs2).
          *
          * Default-on for the same reason ::tdtest is: it reads the phase
          * table, spawns and deletes two npcs beside the player, and writes
@@ -35448,7 +35583,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * The Theatre of Blood's data tables (`::tobrun`,
-         * minigames/minigame_tob/scripts/tob_selftest.rs2).
+         * minigames/minigame_tob/osrs243/tob_selftest.rs2).
          *
          * Default-on and cheap: it spawns nothing and touches no player state
          * — every check reads `tob_nylo.dbrow` and the `^tob_*` constants and
@@ -35493,7 +35628,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * The Tombs of Amascut's tables and arithmetic (`::toarun`,
-         * minigames/minigame_toa/scripts/toa_selftest.rs2).
+         * minigames/minigame_toa/osrs243/toa_selftest.rs2).
          *
          * Default-on and cheap for the same reason ::tobrun is: it spawns
          * nothing and touches no player state. Every check reads either the
@@ -36602,7 +36737,7 @@ ToriRSServer_WorldSelftest(void)
              * She is the one boss in this raid whose reference implementation
              * refuses to move at all — Near-Reality's `Kephri.addWalkStep`
              * returns `false` unconditionally — and until 2026-08-20 nothing in
-             * this tree said so. `combat_stats.generated.npc` hands her
+             * this tree said so. The generated combat stats handed her
              * `huntmode=aggressive`, the engine latched a `combat_target` on the
              * first tick a player crossed the barrier, and `advance_npcs` treats
              * a combat target as "combat owns this npc's movement": she left her
@@ -40663,8 +40798,8 @@ ToriRSServer_WorldSelftest(void)
 
                 /*
                  * And a blood spawn plays nothing when hit. `defend_anim=null`
-                 * is what npc_combat/m/maiden_blood_slug.combat states ("nothing
-                 * on its rig names or implies one"); the flinch the player saw
+                 * is what maiden_blood_slug's record states (the deleted combat
+                 * ledger's "nothing on its rig names or implies one"); the flinch the player saw
                  * was the retaliation swing above, not a block seq, and this
                  * pins both halves so a regenerated anims file cannot hand it
                  * one.
@@ -41823,7 +41958,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * 3c. RSProx appearance blocks (2026-10-19): the ancient sceptre and the
-         * kodai wand stand on the staff set (skill_combat/configs/bas/
+         * kodai wand stand on the staff set (skill_combat/osrs243/bas/
          * sceptres_wands.obj), and a god staff does not -- guthix_staff is
          * recorded on human_ready, so "a staff-category weapon gets the staff
          * stance" is not the rule.
@@ -42933,12 +43068,10 @@ ToriRSServer_WorldSelftest(void)
              * in the cache says so, so before `npc_movement.generated.npc` he
              * inherited the default five-tile wander and drifted off his post.
              *
-             * Asserted here rather than trusted from the generator because the
-             * generated block only works if it *reaches* the def: the npc
-             * loader seeds a record once and overlays every later block onto
-             * it, and that overlay is the mechanism this file's 967 blocks
-             * depend on. A second def would leave the radius at 5 with the
-             * config still on disk, correct and inert.
+             * Asserted here rather than trusted from the record because a
+             * field only works if it *reaches* the def. A record that never
+             * reached it would leave the radius at 5 with the config still on
+             * disk, correct and inert.
              */
             int count_check = selftest_find_npc(srv, 7414);
 
@@ -42951,23 +43084,22 @@ ToriRSServer_WorldSelftest(void)
         }
         {
             /*
-             * And the overlay itself, on an npc two generated files both name.
-             * The Al Kharid banker (3091) carries a block in
-             * npc_anims.generated.npc *and* one in npc_movement.generated.npc,
-             * which only works because `load_npc_config` seeds a def once and
-             * applies every later block naming it to the same record. Under the
+             * And a record whose fields once came from two generated files.
+             * The Al Kharid banker (3091, `[kharidbanker2]` in
+             * scripts/interface_bank/osrs243/interface_bank.npc) states its
+             * animations and its `wanderrange=0` in one block now. Under the
              * older "a repeated header appends another def and the first one
-             * wins" behaviour the wander radius would come out 5 with the
-             * config sitting on disk, correct and inert — the exact failure
-             * that has no symptom anywhere else.
+             * wins" behaviour the wander radius came out 5 with the config
+             * sitting on disk, correct and inert — the exact failure that has
+             * no symptom anywhere else.
              */
             int overlaid = selftest_find_npc(srv, 3091);
 
             SELFTEST_CHECK(overlaid >= 0, "the roster should include a Banker (3091)");
             if( overlaid >= 0 )
                 SELFTEST_CHECK(srv->npcs[overlaid].wander_radius == 0,
-                               "a second .npc file overlays a def rather than shadowing "
-                               "it, got wander radius %d",
+                               "the banker's record reaches its def, got wander "
+                               "radius %d",
                                srv->npcs[overlaid].wander_radius);
         }
         {
@@ -42981,7 +43113,7 @@ ToriRSServer_WorldSelftest(void)
              * `farm_chicken_brown_outdoors`, and the naming holds for 13 of the
              * 14 such gamevals in the roster. His spawn tile carries
              * REMOVE_ROOF, which is the bit `apply_terrain_column` stamps
-             * COLL_FLAG_ROOF from and the bit `gen_npc_movement.py` reads out of
+             * COLL_FLAG_ROOF from and the bit the retired `gen_npc_movement.py` read out of
              * the `*.jm2` maps to decide the field. And nothing had ever written it
              * down: one npc in the whole tree stated `moverestrict` as anything
              * but `nomove` before this.
@@ -45093,7 +45225,7 @@ ToriRSServer_WorldSelftest(void)
      * Every check here is against something that reported *nothing* when it was
      * missing: the panel drew, the slots drew, the stat rows filled in, and the
      * only symptom was that clicking did nothing and every side-panel item was
-     * grey. See interface_bank/scripts/bank_worn.rs2.
+     * grey. See interface_bank/osrs243/bank_worn.rs2.
      */
     fprintf(stderr, "ToriRSServer selftest: bank worn view (equip / unequip / mask)\n");
     {
@@ -45201,7 +45333,7 @@ ToriRSServer_WorldSelftest(void)
 
     /*
      * Placeholders. The feature is one varbit, one write on withdraw and one
-     * op that means two things — see interface_bank/scripts/bank_placeholder.rs2.
+     * op that means two things — see interface_bank/osrs243/bank_placeholder.rs2.
      */
     fprintf(stderr, "ToriRSServer selftest: bank placeholders\n");
     {
@@ -50224,7 +50356,7 @@ ToriRSServer_WorldSelftest(void)
          * stack the param's *declared* type calls for. Both halves are new:
          * `ToriRSServer_ObjParam` keeps all 53,853 rows the cache states, and
          * `ToriRSServer_ContentParamType` reads the declarations out of
-         * `configs/osrs243/all.param` — which makes this the first runtime reader of
+         * the cache's param records — which makes this the first runtime reader of
          * anything in `configs/`, a directory CONTENT_ARCHITECTURE.md §3.5
          * describes as write-only.
          *
@@ -50259,7 +50391,7 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(row && row->ival == 69 && !row->sval,
                            "magic_longbow's rangeattack is the cache's 69, as an int");
             SELFTEST_CHECK(ToriRSServer_ContentParamType(rangeattack) == 'i',
-                           "and configs/osrs243/all.param declares it 'i', got '%c'",
+                           "and the cache's param records declares it 'i', got '%c'",
                            ToriRSServer_ContentParamType(rangeattack));
             row = ToriRSServer_ObjParam(glory, verb);
             SELFTEST_CHECK(row && row->sval && strcmp(row->sval, "Rub") == 0,
@@ -50506,7 +50638,7 @@ ToriRSServer_WorldSelftest(void)
          * The cannon's two rules that are easy to implement backwards:
          * ammunition types do not mix, and the barrel rotation IS the fire
          * clock rather than a separate attack speed. Both are the wiki's, both
-         * are quoted in `cannon/configs/cannon.constant`, and neither shows up
+         * are quoted in `cannon/osrs243/cannon.constant`, and neither shows up
          * as a crash when it is wrong — a cannon that mixed ammunition would
          * simply pay out the wrong max hit for the rest of its load.
          */
@@ -50912,7 +51044,7 @@ ToriRSServer_WorldSelftest(void)
                                strcmp(row->sval, "Dagannoth Kings (Echo)") == 0,
                            "dagcave_ranged_boss's param_510 is the string it says it is");
             SELFTEST_CHECK(ToriRSServer_ContentParamType(kings) == 's',
-                           "and configs/osrs243/all.param declares it 's', got '%c'",
+                           "and the cache's param records declares it 's', got '%c'",
                            ToriRSServer_ContentParamType(kings));
             /*
              * A declared type that is neither 'i' nor 's'. `param_46` is 'o',
@@ -51210,7 +51342,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The screen moved out of torirs_server_equipment.c and into
-         * interface_equipment/scripts/equipment.rs2, so what used to be
+         * interface_equipment/osrs243/equipment.rs2, so what used to be
          * unmissable — a wrong label showed up on screen — is now a script that
          * can silently not run. Three things are asserted, and each one is a way
          * the move could be wrong while everything still compiles:
@@ -51465,8 +51597,8 @@ ToriRSServer_WorldSelftest(void)
          * that runs either way. */
         /* Was 7, then 6, then 5, then 4. `ai_queue3` moved to `[ai_queue3,_]`
          * in skill_combat/npc_combat.rs2; `opobj` to `[opobj3,_]` in
-         * player/scripts/pickup.rs2; `opheld` to `[opheld2,_]` / `[opheld5,_]`
-         * in player/scripts/{equip,drop}.rs2; and `oploc` to doors.rs2,
+         * player/osrs243/pickup.rs2; `opheld` to `[opheld2,_]` / `[opheld5,_]`
+         * in player/osrs243/{equip,drop}.rs2; and `oploc` to doors.rs2,
          * ladders.rs2 and bank_booths.rs2. Each row went with its behaviour.
          * The number is the evidence, which is why the assertion is on the
          * number and not on the names. */
@@ -51577,7 +51709,7 @@ ToriRSServer_WorldSelftest(void)
                 SELFTEST_CHECK(
                     ToriRSServer_WorldEngineClaimedVerb(SS_TRIGGER_OPLOC2, booth) == NULL,
                     "a bank booth's op 2 says Bank and the engine no longer answers it — "
-                    "that is content's, in interface_bank/scripts/bank_booths.rs2");
+                    "that is content's, in interface_bank/osrs243/bank_booths.rs2");
                 SELFTEST_CHECK(
                     ToriRSServer_WorldEngineClaimedVerb(SS_TRIGGER_OPLOC3, booth) == NULL,
                     "and a booth's op 3 is Collect, which nothing ever answered");
@@ -51707,7 +51839,7 @@ ToriRSServer_WorldSelftest(void)
             selftest_handle(player, PKTOUT_NAME_OPHELD2, held, (int)held_w.wpos);
             SELFTEST_CHECK(player->worn[TORIRSSERVER_WEAR_WEAPON].obj_id == sword,
                            "with a pack loaded, an OPHELD2 wields — through [opheld2,_] in "
-                           "player/scripts/equip.rs2, which is the only thing that answers "
+                           "player/osrs243/equip.rs2, which is the only thing that answers "
                            "it now");
 
             ToriRSServer_ScriptsFree(srv);
@@ -52390,7 +52522,7 @@ ToriRSServer_WorldSelftest(void)
                     int rate;
                 } k_adds[] = {
                     /* OldSchool wiki `?action=raw` infobox lines, matched to the
-                     * monster the CACHE names for each id (`configs/osrs243/all.npc`
+                     * monster the CACHE names for each id (the cache's npc records
                      * `name=`). Jal-Nib's 10 hitpoints really is 10 and is the
                      * one value here that collides with the engine default, so
                      * it is exempted from the "must differ" check below.
@@ -53371,9 +53503,8 @@ ToriRSServer_WorldSelftest(void)
                                        j->def ? j->def->attackrate : -1);
                         SELFTEST_CHECK(j->def && j->def->attackrange == 15,
                                        "and its attack range is 15 tiles, got %d — an "
-                                       "authored .npc block that lost the directory-order "
-                                       "race against combat_stats.generated.npc reads the "
-                                       "default here",
+                                       "npc record whose attack range does not reach the "
+                                       "def reads the default here",
                                        j->def ? j->def->attackrange : -1);
                         SELFTEST_CHECK(j->max_hitpoints == 250,
                                        "and it has 250 hitpoints, got %d", j->max_hitpoints);
@@ -54745,7 +54876,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The item-charges slice, asserted through its own content
-         * (general/scripts/charges/charges_selftest.rs2), the same shape
+         * (general/osrs243/charges/charges_selftest.rs2), the same shape
          * `::gearrun` uses just above — asserting on the OK line rather than
          * counting FAILs, because `::chargesrun` stops at the first broken
          * assertion, so "no FAIL was printed" is also what a script that
@@ -54811,7 +54942,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The Hunllef encounter, asserted through its own content
-         * (minigames/minigame_gauntlet/scripts/gauntlet_selftest.rs2), the same
+         * (minigames/minigame_gauntlet/osrs243/gauntlet_selftest.rs2), the same
          * shape `::chargesrun` above uses — on the OK line rather than on the
          * absence of FAILs, because the debugproc stops at its first broken
          * check and a script that aborted on line one also prints no FAIL.
@@ -54932,7 +55063,7 @@ ToriRSServer_WorldSelftest(void)
          * points block on `last_slot`, which nothing here ever supplies, so
          * `cookrun` drives the %cookquest/item/reward state machine
          * directly rather than through dispatch -- see the debugproc's own
-         * header comment in quests/quest_cook/scripts/quest_cook.rs2 for
+         * header comment in quests/quest_cook/osrs243/quest_cook.rs2 for
          * exactly which pieces that does and does not exercise for real.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
@@ -55038,7 +55169,7 @@ ToriRSServer_WorldSelftest(void)
          * ~p_choice4/~p_choice2 (p_pausebutton -- a real client resume), so
          * `doricrun` mirrors those branches' own state lines directly
          * rather than through dispatch -- see the debugproc's own header
-         * comment in quests/quest_doric/scripts/quest_doric.rs2. The fix
+         * comment in quests/quest_doric/osrs243/quest_doric.rs2. The fix
          * this audit made (a missing bronze pickaxe handout on quest
          * accept) is exercised for real via inv_add/inv_total, and
          * completion goes through the real, shared ~quest_complete_rewards
@@ -55100,7 +55231,7 @@ ToriRSServer_WorldSelftest(void)
          * `[oplocu,cauldron_of_thunder]` is a raw trigger body, not a
          * `~`-callable proc, so `druidrun` mirrors those branches' own
          * state/item lines directly -- see the debugproc's own header
-         * comment in quests/quest_druid/scripts/quest_druid.rs2. Two real
+         * comment in quests/quest_druid/osrs243/quest_druid.rs2. Two real
          * fixes are exercised for real, not mirrored: the Herblore
          * quest-lock (`~attempt_clean_herb`/`~attempt_brew_potion`/
          * `~attempt_grind_ingredient`, the actual shared procs, called
@@ -55205,7 +55336,7 @@ ToriRSServer_WorldSelftest(void)
          * resume) or ~chatnpc_anim/~mesbox (which silently kill a
          * debugproc under --selftest), so `blackknightrun` mirrors those
          * branches' own state lines directly -- see the debugproc's own
-         * header comment in quests/quest_blackknight/scripts/
+         * header comment in quests/quest_blackknight/osrs243/
          * quest_blackknight.rs2. The fix this audit made (the disguise
          * check only ever recognised bronze med helm + iron chainbody,
          * never the wiki's alternate black full helm + platebody +
@@ -55267,7 +55398,7 @@ ToriRSServer_WorldSelftest(void)
          * (~demon_slayer_can_attack_delrith, ~demon_slayer_init_incantation,
          * ~demon_slayer_incantation_word, ~demon_slayer_correct_incantation,
          * ~demon_slayer_wrong_incantation) for genuine coverage -- see the
-         * debugproc's own header comment in quests/quest_demon/scripts/
+         * debugproc's own header comment in quests/quest_demon/osrs243/
          * demon_slayer.rs2 for exactly which pieces that does and does not
          * exercise for real.
          */
@@ -55319,7 +55450,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The Grand Tree (2026-08-20 audit). Every `[opnpc*]` handler under
-         * quests/quest_grandtree/scripts/ blocks on ~chatnpc_anim/
+         * quests/quest_grandtree/osrs243/ blocks on ~chatnpc_anim/
          * ~mesbox/~p_choice* (a real client resume) or a multi-tick npc-walk
          * `p_delay`, so the %grandtree ladder itself is mirrored the same
          * way every other quest audit in this loop mirrors a dialogue-gated
@@ -55353,7 +55484,7 @@ ToriRSServer_WorldSelftest(void)
          * ladder next to King Narnode Shareen, and re-enter Glough's
          * trapdoor"), and neither symbol
          * (grandtree_trapdoorunder/grandtree_trapdoorclosed) appears in
-         * ladders_stairs/configs/ladders.loc or maplink.dbrow's generic
+         * ladders_stairs/osrs243/ladders.loc or maplink.dbrow's generic
          * category system, which is where an un-authored generic ladder
          * would otherwise be covered.
          */
@@ -55512,10 +55643,10 @@ ToriRSServer_WorldSelftest(void)
              * it, so it was worth chasing: dumping every real loc within six
              * tiles of the static `grandtree_narnode` tunnel spawn
              * (m38_154.spawn: 2464,9897,0) turned up `ladder_from_cellar`
-             * (ladders_stairs/configs/ladders.loc, category=climb_up_ladder,
+             * (ladders_stairs/osrs243/ladders.loc, category=climb_up_ladder,
              * generic — used at hundreds of cellar exits across the whole
              * cache, none of them Grand-Tree-specific) standing right next
-             * to him at (2463,9897,0), and ladders_stairs/configs/
+             * to him at (2463,9897,0), and ladders_stairs/osrs243/
              * maplink.dbrow already carries its real destination:
              * `src=0_38_154_32_41 dest=0_38_54_32_41 dir=1` -- local (32,41)
              * in region 38,154 is exactly (2464,9897), and the destination
@@ -55646,7 +55777,7 @@ ToriRSServer_WorldSelftest(void)
             int obj_badge1 = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "paladinbadge1");
             int obj_meatpie = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_OBJ, "meat_pie");
             int varp_upass = ToriRSServer_WorldVarp("varp_upass");
-            /* upass_paladinbadge_1 is a named VARBIT (configs/osrs243/all.varbit), not a
+            /* upass_paladinbadge_1 is a named VARBIT (the cache's varbit records), not a
              * top-level varp -- ToriRSServer_WorldVarp resolves TORIRSSERVER_PACK_VARP
              * only, so this needs the varbit registry and the Varbit{Get,Set}
              * accessors instead of player->varps[]/WorldSetVarp directly. */
@@ -55938,7 +56069,7 @@ ToriRSServer_WorldSelftest(void)
          * client resume), so `drunkmonkrun` mirrors the state-transition
          * lines rather than dispatching through the trigger -- see the
          * debugproc's own header comment in
-         * quests/quest_drunkmonk/scripts/quest_drunkmonk.rs2. This audit's
+         * quests/quest_drunkmonk/osrs243/quest_drunkmonk.rs2. This audit's
          * item-check fix (`cedric_get_wood` silently rejected a regular
          * plank, wiki: "Regular logs or a regular plank") is exercised
          * there with the same logic the fixed trigger runs. The other fix
@@ -55990,9 +56121,9 @@ ToriRSServer_WorldSelftest(void)
             SELFTEST_CHECK(said_ok, "::drunkmonkrun should reach its OK line");
 
             /* C-side: the Head Thief combat-stats fix. headthief_blanket IS
-             * in the general roster (npc_stats/h/headthief_blanket.stats
-             * has a full `source = generated` ledger, wiki id 4248, combat
-             * level 26), but combat_stats.generated.npc's own compiled
+             * in the general roster (its wiki page, id 4248, says combat
+             * level 26; the stats ledger that once recorded it was deleted
+             * 2026-12-17), but combat_stats.generated.npc's own compiled
              * block for it was empty -- fought at the engine default
              * (hitpoints=10) instead of the wiki's level 26 guarding the
              * child's blanket. Spawn it fresh and read its def directly. */
@@ -56038,7 +56169,7 @@ ToriRSServer_WorldSelftest(void)
          * block on `last_slot` dialogue choices, so `romeojulietrun` drives
          * the %rjquest/item/reward state machine directly rather than
          * through dispatch -- see the debugproc's own header comment in
-         * quests/quest_romeojuliet/scripts/quest_romeojuliet.rs2 for
+         * quests/quest_romeojuliet/osrs243/quest_romeojuliet.rs2 for
          * exactly which pieces that does and does not exercise for real.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
@@ -56150,7 +56281,7 @@ ToriRSServer_WorldSelftest(void)
          * professor_oddenstein]` block on `last_slot` dialogue choices, so
          * `hauntedrun` drives the %haunted/item/reward state machine
          * directly rather than through dispatch -- see the debugproc's own
-         * header comment in quests/quest_haunted/scripts/quest_haunted.rs2
+         * header comment in quests/quest_haunted/osrs243/quest_haunted.rs2
          * for exactly which pieces that does and does not exercise for real
          * (notably the lever/door maze puzzle, left unverified rather than
          * pinning a guessed door-to-lever mapping this audit could not
@@ -56206,7 +56337,7 @@ ToriRSServer_WorldSelftest(void)
          * Imp Catcher (2026-08-19 audit). `[opnpc1,wizard_mizgog]` blocks on
          * `last_slot` dialogue choices, so `imprun` drives the %imp/item/
          * reward state machine directly rather than through dispatch -- see
-         * the debugproc's own header comment in quests/quest_imp/scripts/
+         * the debugproc's own header comment in quests/quest_imp/osrs243/
          * quest_imp.rs2. Exercises both completion paths: accept-then-hand-
          * in-later, and the "already holding all 4 beads" shortcut this
          * audit added (a real Transcript branch, not just Trivia).
@@ -56273,7 +56404,7 @@ ToriRSServer_WorldSelftest(void)
          * label's guards (already-made, no-bronze-bar) directly, then drives
          * the rest of the ladder through to completion via the real, shared
          * `~quest_complete_rewards` proc. See the debugproc's own header
-         * comment in quests/quest_prince/scripts/quest_prince.rs2 for detail.
+         * comment in quests/quest_prince/osrs243/quest_prince.rs2 for detail.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
@@ -56335,7 +56466,7 @@ ToriRSServer_WorldSelftest(void)
          * killing it dropped nothing at all: no bones, no raw meat, and no
          * rats_tail, silently soft-locking the quest for anyone following the
          * wiki's own directions. Fixed by adding `rat_indoors` to
-         * drop_tables/scripts/rat.rs2's trigger header. Proven for real here,
+         * drop_tables/osrs243/rat.rs2's trigger header. Proven for real here,
          * not mirrored, via `ToriRSServer_WorldNpcDied` on a spawned
          * `rat_indoors` -- the same mechanism "the death drop is content's"
          * above uses -- since drop tables dispatch off the engine's own npc
@@ -56402,7 +56533,7 @@ ToriRSServer_WorldSelftest(void)
                 if( npc_rat_indoors >= 0 && obj_rats_tail >= 0 && varp_hetty >= 0 )
                 {
                     /* rat_indoors' own world spawn is Rimmington
-                     * (areas/world/configs/m46_50.spawn), nowhere near the
+                     * (areas/world/osrs243/m46_50.spawn), nowhere near the
                      * default selftest scene, so it is never a "standing"
                      * roster member here -- spawned fresh near the player
                      * instead, same as ::vampirerun's Count Draynor. */
@@ -56485,7 +56616,7 @@ ToriRSServer_WorldSelftest(void)
          *
          * Two real bugs, both quest-blocking: (1) there was NO way to light
          * the black candle anywhere in the tree at all --
-         * skill_firemaking/scripts/firemaking.rs2's shared
+         * skill_firemaking/osrs243/firemaking.rs2's shared
          * `[opheldu,tinderbox]` never handled `unlit_black_candle`, so the
          * wiki's own "light your black candle with your tinderbox" step
          * hard-blocked every player; fixed with a splice there calling a
@@ -56663,7 +56794,7 @@ ToriRSServer_WorldSelftest(void)
          * were mostly missing too (ikov_luciendoor.rs2's own header said
          * "Ice-arrow chest randomize / staff take / lucien_attack
          * deferred"). Fixed all of it in
-         * quests/quest_ikov/scripts/ikov_dungeon.rs2 and ikov_lucien2.rs2.
+         * quests/quest_ikov/osrs243/ikov_dungeon.rs2 and ikov_lucien2.rs2.
          * `[opnpc1,ikov_lucien1]`/winelda/guardian dialogue all blocks on
          * ~p_choice*, so `ikovrun` mirrors those state transitions
          * (established precedent), but calls the real
@@ -56828,11 +56959,11 @@ ToriRSServer_WorldSelftest(void)
          * put a magic_whistle into a player's hands (grep-confirmed), so a
          * player could never leave ^grail_spoken_crone -- [opheld1,
          * magic_whistle] had nothing to ever be held. Draynor Manor's
-         * `whistledoor` (category=door_selfstage, doors/configs/
+         * `whistledoor` (category=door_selfstage, doors/osrs243/
          * doors_selfstage.loc) had no name-bound handler of its own, only
          * the shared swing.
          *
-         * Fixed in quests/quest_grail/scripts/quest_grail.rs2:
+         * Fixed in quests/quest_grail/osrs243/quest_grail.rs2:
          * `[oploc1,whistledoor]` now tops the player up to 2 magic_whistle
          * when opened with the holy_table_napkin (ported from LostCity's
          * own quest_grail.rs2 -- same coordinate 2_48_52_35_31, same
@@ -57070,7 +57201,7 @@ ToriRSServer_WorldSelftest(void)
                      * ~mesbox greeting -- `p_teleport(^grail_castle_entry_
                      * coord)` follows it in the same script, but ~mesbox
                      * parks on `p_pausebutton` until the continue button is
-                     * clicked (interface_chat/scripts/chat.rs2), so the
+                     * clicked (interface_chat/osrs243/chat.rs2), so the
                      * mount itself, not a same-tick teleport, is what a
                      * one-shot trigger call can observe here. */
                     ToriRSServer_WorldTeleport(srv, 0, 2762, 4694);
@@ -57094,7 +57225,7 @@ ToriRSServer_WorldSelftest(void)
 
                 /*
                  * --- merlinworkshop: the hard blocker (tier 2 audit,
-                 * 2026-09-27). `merlin2` (configs/osrs243/all.npc: vislevel=hide)
+                 * 2026-09-27). `merlin2` (the cache's npc records: vislevel=hide)
                  * had NOTHING anywhere in the tree that ever called
                  * npc_add on it (grep-confirmed) -- Quest Helper step 2
                  * ("go upstairs and talk to Merlin") was unreachable, so
@@ -57318,7 +57449,7 @@ ToriRSServer_WorldSelftest(void)
                 int carrier = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_VARP, "varp_itkeepgatelock");
 
                 SELFTEST_CHECK(carrier >= 0,
-                               "itkeepgatelock should resolve in configs/osrs243/all.varp.compack");
+                               "itkeepgatelock should resolve in the varp id table (pack/<world>/varp.pack)");
                 SELFTEST_CHECK(carrier >= 0 && ToriRSServer_ContentVarp(carrier) != NULL &&
                                    ToriRSServer_ContentVarp(carrier)->transmit,
                                "itkeepgatelock (observatory_starsign/scopelooked/cutscene_seen "
@@ -58157,7 +58288,7 @@ ToriRSServer_WorldSelftest(void)
          * `[biohazard]` varp block and `^biohazard_*` ladder are exactly
          * what the finished quest uses today, not a stub.
          *
-         * The one real bug found: `areas/varrock/scripts/east_gate.rs2`'s
+         * The one real bug found: `areas/area_varrock/osrs243/east_gate.rs2`'s
          * `[label,varrock_east_gate]` (the south-east Varrock members gate,
          * where a guard searches and confiscates the smuggled vials while
          * `%biohazard` is in [given_distillator, found_secret)) runs its own
@@ -59030,10 +59161,10 @@ ToriRSServer_WorldSelftest(void)
          * loc symbols this cache's own Fishing Platform map data never
          * places anywhere. Confirmed by a live C-side scene scan (every
          * placed loc near the platform dumped and cross-referenced against
-         * `configs/osrs243/all.loc`): the real placed objects are `seaslug_ladder`
+         * the cache's loc records): the real placed objects are `seaslug_ladder`
          * (Climb-up; its Climb-down counterpart `seaslug_ladder_top` is
          * already covered by the generic `climb_down_ladder` category in
-         * ladders_stairs/scripts/ladders.rs2, so only the up climb needs
+         * ladders_stairs/osrs243/ladders.rs2, so only the up climb needs
          * its own binding), `seaslug_crane`, and the multiloc SHELL
          * `slug_breakable_panel` (cache `multivarp=seaslugquest`,
          * multiloc1..9=seaslug_wall_closed, multiloc10..13=
@@ -60562,7 +60693,7 @@ ToriRSServer_WorldSelftest(void)
          * cross-quest splice only covered the narrow window while Giant
          * Dwarf's own axe subtask is active, not a Giant Dwarf finished
          * before Knight's Sword was ever started. See the debugproc's own
-         * header comment in quests/quest_squire/scripts/quest_squire.rs2.
+         * header comment in quests/quest_squire/osrs243/quest_squire.rs2.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
@@ -60623,7 +60754,7 @@ ToriRSServer_WorldSelftest(void)
          * 2006, "Royal Trouble") that this port never wired up -- digging
          * up the treasure granted 450 coins + a gold ring + an emerald
          * directly, the pre-2006 mechanic. See the debugproc's own header
-         * comment in quests/quest_hunt/scripts/dig.rs2.
+         * comment in quests/quest_hunt/osrs243/dig.rs2.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
 
@@ -60905,7 +61036,7 @@ ToriRSServer_WorldSelftest(void)
          * nothing ever spawns, so Search only ever printed flavour text and
          * the quest could never reach ^priest_obtained_skull). See the
          * debugproc's own header comment in
-         * quests/quest_priest/scripts/quest_priest.rs2 for exactly which
+         * quests/quest_priest/osrs243/quest_priest.rs2 for exactly which
          * pieces this does and does not exercise for real.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
@@ -60953,7 +61084,7 @@ ToriRSServer_WorldSelftest(void)
             /*
              * C-side check the RS2 layer cannot make on its own: after
              * ~restless_ghost_take_skull's npc_add, the spawned skull_skeleton
-             * (npc type 924, per configs/osrs243/all.npc.compack) must actually carry
+             * (npc type 924, per pack/osrs243/npc.pack) must actually carry
              * the huntmode/stats quest_priest.npc now authors. Before that
              * file existed, skull_skeleton had no authored `.npc` block
              * anywhere, so it silently got engine defaults (hitpoints=10,
@@ -60999,7 +61130,7 @@ ToriRSServer_WorldSelftest(void)
          * drives those hand-offs directly rather than through dispatch, same
          * limitation as ::priestrun/::blackarmgangrun before it. See the
          * debugproc's own header comment in
-         * quests/quest_vampire/scripts/quest_vampire.rs2 for exactly which
+         * quests/quest_vampire/osrs243/quest_vampire.rs2 for exactly which
          * pieces this does and does not exercise for real.
          *
          * The one thing genuinely C-only here: the soft-lock fix in
@@ -61275,7 +61406,7 @@ ToriRSServer_WorldSelftest(void)
     fprintf(stderr, "ToriRSServer selftest: a death handed to a player queue waits for it\n");
     {
         /*
-         * `[ai_queue3,black_knight_titan]` (quest_grail/scripts/
+         * `[ai_queue3,black_knight_titan]` (quest_grail/osrs243/
          * black_knight_titan.rs2) does not decide the death: it `queue`s
          * `queue_defeat_titan` on the hero with `npc_uid`, and that script
          * either heals him ("Maybe you need something more to beat the
@@ -61486,7 +61617,7 @@ ToriRSServer_WorldSelftest(void)
          * "An additional 50 experience if you make the balls of wool on a
          * spinning wheel instead of buying it" reward bonus, entirely
          * missing before this fix) is exercised via a byte-for-byte mirror
-         * of the guard+increment added to skill_crafting/scripts/spinning/
+         * of the guard+increment added to skill_crafting/osrs243/spinning/
          * spinning.rs2's `~do_spin` rather than the real proc: `do_spin`
          * ends every successful spin in `p_delay(2)`, and a proc reached
          * from a `[debugproc]` that hits `p_delay` parks forever under
@@ -61495,7 +61626,7 @@ ToriRSServer_WorldSelftest(void)
          * for real via ~quest_complete_rewards, with its own two state
          * lines mirrored the same way ::cookrun mirrors
          * `[queue,cooks_quest_complete]`. See the debugprocs' own header
-         * comments in quests/quest_sheep/scripts/quest_sheep.rs2 for
+         * comments in quests/quest_sheep/osrs243/quest_sheep.rs2 for
          * exactly which pieces this does and does not exercise for real.
          */
         int loaded = ToriRSServer_ScriptsLoad(srv, selftest_scripts_dir());
@@ -61603,7 +61734,7 @@ ToriRSServer_WorldSelftest(void)
          * The other half of `~stile_crossing`, which ::agilityrun checks as
          * arithmetic: that the op reaches a script at all. Nothing binds a
          * stile by name -- `[oploc1,_stile]` binds cache category 211, named
-         * `stile` in server/pack/category.pack -- so this is where a category
+         * `stile` in pack/torirs/category.pack -- so this is where a category
          * that stopped resolving, or a cache whose loc records stopped
          * carrying it, would show up. The arithmetic can be perfect and the
          * fence still impassable, and ::agilityrun would stay green.
@@ -61863,7 +61994,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The fishing_catch/fishing_equipment table refactor
-         * (skill_fishing/scripts/fishing_selftest.rs2), same shape as
+         * (skill_fishing/osrs243/fishing_selftest.rs2), same shape as
          * `::chargesrun` just above: asserted on the OK line, run
          * unconditionally, because `::fishingrun` only ever touches `inv` and
          * one stat's boosted level and restores both itself before its last
@@ -61922,7 +62053,7 @@ ToriRSServer_WorldSelftest(void)
          */
         /*
          * The fishing_catch/fishing_equipment table refactor
-         * (skill_fishing/scripts/fishing_selftest.rs2), same shape as
+         * (skill_fishing/osrs243/fishing_selftest.rs2), same shape as
          * `::chargesrun` just above: asserted on the OK line, run
          * unconditionally, because `::runecraftrun` only ever touches `inv` and
          * one stat's boosted level and restores both itself before its last
@@ -62005,7 +62136,7 @@ ToriRSServer_WorldSelftest(void)
          */
         /*
          * The fishing_catch/fishing_equipment table refactor
-         * (skill_fishing/scripts/fishing_selftest.rs2), same shape as
+         * (skill_fishing/osrs243/fishing_selftest.rs2), same shape as
          * `::chargesrun` just above: asserted on the OK line, run
          * unconditionally, because `::miningrun` only ever touches `inv` and
          * one stat's boosted level and restores both itself before its last
@@ -62167,7 +62298,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * Blackjacking's deterministic contracts
-         * (skill_thieving/scripts/blackjack_selftest.rs2): the multinpc-shell to
+         * (skill_thieving/osrs243/blackjack_selftest.rs2): the multinpc-shell to
          * pickpocket-row mapping with the wiki's level/xp/coins in it, the
          * target and display-name tables, the knocked-out tile key in each of
          * the four ways it must refuse, and the `feud_npc_multi` unlock either
@@ -62225,7 +62356,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The fletching_table/fletch_bow_table/crossbow_limb_table build
-         * (skill_fletching/scripts/fletching_selftest.rs2,
+         * (skill_fletching/osrs243/fletching_selftest.rs2,
          * docs/FLETCHING_COMPLETION_PLAN.md). Same shape as `::fishingrun`
          * just above: asserted on the OK line, run unconditionally, because
          * `::fletchingrun` only ever touches `inv` and one stat's boosted
@@ -62279,7 +62410,7 @@ ToriRSServer_WorldSelftest(void)
     {
         /*
          * The smithing dbtable `kind`-column refactor and gear-perk procs
-         * (skill_smithing/scripts/smithing_selftest.rs2,
+         * (skill_smithing/osrs243/smithing_selftest.rs2,
          * docs/SMITHING_COMPLETION_PLAN.md). Same shape as `::fishingrun`
          * above: asserted on the OK line, run unconditionally, because
          * `::smithingrun` only ever touches `inv`/`worn` and restores both
@@ -62566,7 +62697,7 @@ ToriRSServer_WorldSelftest(void)
                 loc_garvdoor, loc_pete_sidedoor, loc_pete_treasuredoor, loc_gripcbshut,
                 loc_gripcbopen, loc_herokitchendoor, loc_herokitchenpanel);
 
-        /* Garv's own npc spawn tile (areas/world/configs/m43_49.spawn):
+        /* Garv's own npc spawn tile (areas/world/osrs243/m43_49.spawn):
          * 2776,3186,0 -- dead centre of the mansion/restaurant cluster. */
         ToriRSServer_WorldTeleport(srv, 0, 2776, 3186);
         selftest_tick(srv);
@@ -62631,7 +62762,7 @@ ToriRSServer_WorldSelftest(void)
 
         /*
          * MUTATION TARGET, real (non-mirrored) assertion: `[oploc1,
-         * pete_sidedoor]` matches LostCity quests/quest_hero/scripts/locs/
+         * pete_sidedoor]` matches LostCity quests/quest_hero/osrs243/locs/
          * brimhaven_scarface_mansion.rs2:37-43 -- its only free path is the
          * directional `coordz(coord) = coordz(loc_coord)` check, FALSE from
          * the north neighbour (2781,3196). From there the only way through is
@@ -62786,7 +62917,7 @@ ToriRSServer_WorldSelftest(void)
                 /* Literal, not a symbol lookup -- TORIRSSERVER_PACK_CONSTANT has no
                  * other caller in this file to trust, and these four values
                  * are read directly off
-                 * quests/quest_hero/configs/quest_hero.constant:
+                 * quests/quest_hero/osrs243/quest_hero.constant:
                  * hero_phoenix_talked_charlie=4, hero_phoenix_killed_grip=5,
                  * hero_complete=15. Same idiom as ::ballrun's literal 5/6 for
                  * ball_read_diary_after_door/ball_defeated_experiment. */
@@ -63089,7 +63220,7 @@ ToriRSServer_WorldSelftest(void)
      * 2. Nothing bound `[oplocu]` on a growing crop, so watering could not fire
      *    anywhere in the tree — `~farming_apply_water` refuses a weedy or bare
      *    patch by design, and weedy and bare were the only states that
-     *    dispatched. `skill_farming/configs/farming_crop.loc` puts all 1,102
+     *    dispatched. `skill_farming/osrs243/farming_crop.loc` puts all 1,102
      *    crop morphs in one `farming_crop` category and
      *    `[oplocu,_farming_crop]` answers for them.
      *
@@ -63328,7 +63459,7 @@ ToriRSServer_WorldSelftest(void)
     /*
      * Lighting a fire: the step off the tile, and the fire after it.
      *
-     * `[label,light_logs_ground]` (skill_firemaking/scripts/firemaking.rs2)
+     * `[label,light_logs_ground]` (skill_firemaking/osrs243/firemaking.rs2)
      * ends a successful roll with two proc calls in a row, and each one used to
      * hit a different engine bug:
      *
@@ -63551,7 +63682,7 @@ ToriRSServer_WorldSelftest(void)
      * A multiloc hidden by a -1 rung comes back when its varbit returns.
      *
      * Recruitment Drive's Lady Table room is twelve placed wrappers,
-     * rd_statue_multi_1..12, on one varbit, rd_room_order (configs/osrs243/all.loc):
+     * rd_statue_multi_1..12, on one varbit, rd_room_order (the cache's loc records):
      * value 0 is the canonical twelve and each value 1..12 is a scrambled
      * eleven with exactly one slot -1 -- the statue you must name by touching
      * it once the room is back at 0. That hide-then-return round trip is the
@@ -65199,7 +65330,7 @@ ToriRSServer_WorldSelftest(void)
     /*
      * The world's `Pick` locs hand over the right obj.
      *
-     * `general_use/scripts/pickables.rs2` is a port of a 2004 tree that had one
+     * `general_use/osrs243/pickables.rs2` is a port of a 2004 tree that had one
      * loc per crop, and the transcription kept that shape: `[oploc2,wheat]`,
      * `[oploc2,cabbage]`, `[oploc2,onion]`. This cache has FIFTEEN wheat records
      * and one of them is called `wheat` — it has 24 placements against the other
@@ -66586,7 +66717,7 @@ ToriRSServer_WorldSelftest(void)
      * LOC_MERGE names a player too, and it is the same GPI index.
      *
      * `p_locmerge` is how an agility obstacle makes the loc ride with the
-     * player climbing it (skill_agility/scripts/agility.rs2). The event carries
+     * player climbing it (skill_agility/osrs243/agility.rs2). The event carries
      * the pool pid because that is what the script has; the packet has to carry
      * what the CLIENT calls that player, which at 239 is `pool pid + 1` and at
      * the classic revisions is the pid itself -- its low-resolution add writes
@@ -66987,7 +67118,7 @@ ToriRSServer_WorldSelftest(void)
              *
              * Row 163 always persisted, by luck: its carrier is declared for an
              * unrelated Controls-tab toggle. 184 and 275 needed
-             * `general/configs/settings_activities.varp`.
+             * `general/osrs243/settings_activities.varp`.
              *
              * The base varp comes back from a write of the value already there
              * -- there is no read-only accessor for it, and a no-op write is
@@ -67499,6 +67630,7 @@ ToriRSServer_WorldSelftest(void)
     }
     selftest_apmeng_engine(srv, player);
     selftest_hpbar_reshow(srv, player);
+    selftest_zuk_never_faces(srv, player);
     selftest_welcome_motw(srv, player);
     selftest_reset_world(srv, player, 402, 402);
 

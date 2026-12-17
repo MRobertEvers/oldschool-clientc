@@ -1,5 +1,5 @@
 -- Roving Elves. Rewritten by hand from quest_rovingelves's own scripts
--- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_rovingelves/) --
+-- (OSRS-Content/osrs-content/scripts/quests/quest_rovingelves/osrs243/) --
 -- the scaffold's Quest Helper guess (real-OSRS Waterfall Quest traversal:
 -- log raft, ropes, falls door, crate key) does not match this port at all.
 -- This pack's rovingelves_seed.rs2 plants the seed at a fixed zone/coord
@@ -71,17 +71,13 @@
 -- talk_to (unlike click_loc/use_on) does not step off on its own.
 --
 -- THE VARP SEAM (QUEST_AUTHORING.md section 8, same shape as
--- test/quests/pryingtimes.lua and makinghistory.lua): `rovingelves_quest`
--- (varp.alloc:549, id 6262) is declared `transmit=yes` in the quest's own
--- configs/quest_rovingelves.varp, but `OSRS-Content/osrs-content/
--- pack/varp.client` -- the membership file `cachepack pack` actually routes
--- on -- never lists it, and it is not part of the base cache either (it is
--- absent from all.varp.compack entirely, which tops out at id 5704). Per
--- pack/varp.client's own banner, a record "reaches the client cache only if
--- varp.client names it or the base cache already holds its id" -- neither
--- holds here, so this varp has no client half at all (api_drive.symbol
--- resolves the name to kind=varp, but every CLIENT-side read through it
--- answers not_found, at every stage, every time).
+-- test/quests/pryingtimes.lua and makinghistory.lua):
+-- `varp_torirs_rovingelves_quest` is declared `transmit=yes` in
+-- scripts/quests/quest_rovingelves/osrs243/quest_rovingelves.varp, but its
+-- line in pack/torirs/varp.pack is bare: a server-only id (0x01000000 and
+-- up) that no client cache holds. So this varp has no client half at all
+-- (api_drive.symbol resolves the name to kind=varp, but every CLIENT-side
+-- read through it answers not_found, at every stage, every time).
 --
 -- FIXED (2026-09-20, quest_driver/quest.lua): quest.stage/expect_stage/
 -- expect_complete's quest.varp_complete row no longer dead-end on that --
@@ -775,7 +771,7 @@ return {
         -- Out of Glarial's Tomb by its own ladder:
         -- ladder_from_cellar_directional at 2556,9844, maplink
         -- 0_39_153_61_52 -> 0_39_53_61_52 (2557,9844 -> 2557,3444,
-        -- ladders_stairs/configs/maplink.dbrow). The climb can answer
+        -- ladders_stairs/osrs243/maplink.dbrow). The climb can answer
         -- before it lands, so wait for the surface before grading it.
         local tomb_ladder_result, tomb_ladder_detail = t.player.click_loc("ladder_from_cellar_directional", 1)
         local tomb_out_result, tomb_out = await_tile(function(tt)

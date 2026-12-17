@@ -65,7 +65,6 @@
           ".dbi",
           ".if",
           ".constant",
-          ".alloc",
           ".pack",
           ".compack",
           ".spawn",
@@ -109,6 +108,11 @@
           },
           "default": [],
           "description": "Extra directories to index, for a content tree kept outside the open folder. Absolute paths, or paths relative to the first workspace folder."
+        },
+        "runescript.world": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "The world (revconfig) the language server indexes: the files `pack/<world>/script.packsources` and its pack revconfig name, so definitions, references, completion and diagnostics answer as that world compiles. `auto` is the tree's own revision's world (`meta.ini` `rev_name`); `all` indexes every file in the tree, as before worlds. Any other value names a folder under `pack/`: click the world in the status bar to pick one. Changing it re-indexes without a restart."
         },
         "runescript.trace.server": {
           "type": "string",
@@ -155,6 +159,10 @@
       {
         "command": "runescript.showOutput",
         "title": "RuneScript: Show Language Server Output"
+      },
+      {
+        "command": "runescript.selectWorld",
+        "title": "RuneScript: Select World"
       },
       {
         "command": "torirs.pauseZone",
@@ -240,8 +248,11 @@
               },
               "port": {
                 "type": "number",
-                "default": 43600,
-                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT)."
+                "description": "The server's --debug-port (or TORIRSSERVER_DEBUG_PORT). Leave it out to attach to the map editor session whose content root holds this folder (build/sessions/*/session.json gives its port and token); 43600 when there is none."
+              },
+              "session": {
+                "type": "string",
+                "description": "With no port: the editor session of this revconfig (world), when several run."
               },
               "localRoot": {
                 "type": "string",
@@ -257,6 +268,19 @@
                 "type": "string",
                 "default": "${env:TORIRSSERVER_DEBUG_TOKEN}",
                 "description": "The server's --debug-token (or TORIRSSERVER_DEBUG_TOKEN), when it was started with one."
+              },
+              "repack": {
+                "type": [
+                  "boolean",
+                  "string"
+                ],
+                "enum": [
+                  true,
+                  false,
+                  "everything"
+                ],
+                "default": true,
+                "description": "Bring the scripts up to date before the session runs: the server asks the map editor attached to it for a scripts-only Submit (true), a Submit of everything (\"everything\"), or nothing (false: debug the scripts as built). With no editor attached nothing is repacked, and the Debug Console says so."
               }
             }
           }
@@ -266,8 +290,6 @@
             "type": "torirs",
             "request": "attach",
             "name": "Attach to ToriRS server",
-            "host": "127.0.0.1",
-            "port": 43600,
             "localRoot": "${workspaceFolder}"
           }
         ],
@@ -279,8 +301,6 @@
               "type": "torirs",
               "request": "attach",
               "name": "Attach to ToriRS server",
-              "host": "127.0.0.1",
-              "port": 43600,
               "localRoot": "^\"\\${workspaceFolder}\""
             }
           }

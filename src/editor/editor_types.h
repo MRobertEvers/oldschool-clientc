@@ -98,6 +98,30 @@ struct Editor_Loc
     int z;
 };
 
+/** A `//` comment line of a square's file, kept so a save writes it back
+ *  (cachepack skips such a line anywhere in a .jm2 or .jl2: the editor reads
+ *  what the packer reads, and drops nothing of a file it did not change). */
+struct Editor_SquareNote
+{
+    /** 0: the .jm2, 1: the .jl2. */
+    int file;
+    /** Where it stood. EDITOR_NOTE_BEFORE_BANNER: above the banner;
+     *  EDITOR_NOTE_BEFORE_TRAILING: under the banner, above `trailing=`;
+     *  a .jm2 tile's emit order ((level * 64 + x) * 64 + z): above that tile's
+     *  line (or the next line emitted after it); EDITOR_NOTE_END: after the
+     *  last line. A .jl2 note in the body has `anchor` instead. */
+    int order;
+    /** A .jl2 body note stands above this loc; when it is gone, at the end. */
+    int has_anchor;
+    struct Editor_Loc anchor;
+    /** Owned, NUL-terminated: the line as it was, without its newline. */
+    char* text;
+};
+
+#define EDITOR_NOTE_BEFORE_BANNER (-2)
+#define EDITOR_NOTE_BEFORE_TRAILING (-1)
+#define EDITOR_NOTE_END 0x7fffffff
+
 /**
  * A loaded map square, authored form.
  *
@@ -110,7 +134,8 @@ struct Editor_Loc
  *     and a re-encode without it is short.
  *   - `foreign` is every `.jm2` section after `==== MAP ====` that the editor
  *     does not own, kept verbatim. Spawns are not among them: they live in
- *     `.spawn` files under `server/scripts/`, and cachepack refuses a square
+ *     `.spawn` files under `scripts/` (pack/<world>/spawn.packsources), and
+ *     cachepack refuses a square
  *     that still carries an `==== NPC ====` or `==== OBJ ====` section.
  */
 struct Editor_Square
@@ -133,6 +158,11 @@ struct Editor_Square
     /** Owned, NUL-terminated. The `.jm2` text from the first foreign section
      *  header to end of file, verbatim. NULL when the file had none. */
     char* foreign;
+
+    /** Owned: the files' `//` comment lines and where they stood. */
+    struct Editor_SquareNote* notes;
+    int note_count;
+    int note_capacity;
 
     /** Set by any edit, cleared by a successful save. Tracked separately
      *  because the two halves are two files: painting a tile must not rewrite

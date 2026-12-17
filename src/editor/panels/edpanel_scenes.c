@@ -1,18 +1,17 @@
 /*
- * Scenes (workbench 6.5, design #lanes "Scenes"; module "scenes", View >
- * Scenes): named snapshots of the session's state -- the open squares, the
- * World's camera, the pinned level and Above, the lane, the var preview and
- * the play account -- so a builder can leave an encounter half-tuned, fix a
+ * Scenes (workbench 6.5; module "scenes", View > Scenes): named snapshots
+ * of the session's state -- the open squares, the World's camera, the
+ * pinned level and Above, the var preview and the play account -- so a builder can leave an encounter half-tuned, fix a
  * door across the map and come back to exactly that. The SCENES document
  * (editor/editor_scenes.h, editor/scenes.txt) is shared by the Client like
  * the AREAS one: every window mirrors it from the start (editor.c), so a
  * scene saved in one window is in every window's list after a pump.
  *
  *   the list   "editor/scenes.txt | 5 scenes", a Find box (R3) and a VLIST of
- *              "name | m50_50 m50_51 | L1 above | working"; a click picks a
+ *              "name | m50_50 m50_51 | L1 above"; a click picks a
  *              row (its name goes to the Name box), a second activation of
  *              the picked row -- Enter, a double-click -- enters it;
- *   Holds      chips: squares, camera, level, var preview, account, lane --
+ *   Holds      chips: squares, camera, level, var preview, account --
  *              what Save scene and Update capture (lit: kept);
  *   Save scene (Ctrl+Shift+K) the state as a new scene named in Name (or
  *              "scene-<n>"); Update rewrites the picked one from the state,
@@ -24,9 +23,8 @@
  *   Enter      through the save guard (EDITOR_UI_GUARD_ENTER_SCENE: the
  *              squares replace the open set): opens the squares, pins the
  *              level and Above, publishes STATE_VAR_PREVIEW from its preview
- *              list, switches the lane when it names another (staged for
- *              the next boot: Editor_Lanes_Switch), teleports the account
- *              through the live link when the lane is up (Editor_Live_
+ *              list, teleports the account through the live link when the
+ *              game server is up (Editor_Live_
  *              Teleport, the Live panel's ::tele), and puts the World's
  *              camera at the scene's orbit pose once its squares have loaded
  *              (app_services.world_camera_set). One status sentence says
@@ -68,16 +66,15 @@ enum
     SCENES_HOLD_LEVEL,
     SCENES_HOLD_PREVIEW,
     SCENES_HOLD_ACCOUNT,
-    SCENES_HOLD_LANE,
     SCENES_HOLDS,
 };
 
 static const char* const k_hold_labels[SCENES_HOLDS] = {
-    "squares", "camera", "level", "var preview", "account", "lane",
+    "squares", "camera", "level", "var preview", "account",
 };
 static const unsigned k_hold_segments[SCENES_HOLDS] = {
     EDITOR_SCENE_SEG_SQUARES, EDITOR_SCENE_SEG_CAMERA,  EDITOR_SCENE_SEG_LEVEL,
-    EDITOR_SCENE_SEG_PREVIEW, EDITOR_SCENE_SEG_ACCOUNT, EDITOR_SCENE_SEG_LANE,
+    EDITOR_SCENE_SEG_PREVIEW, EDITOR_SCENE_SEG_ACCOUNT,
 };
 
 struct ScenesPanel
@@ -246,15 +243,24 @@ scenes_submit(
     const char* label)
 {
     int const own_stroke = !ui->tools.stroke_open;
-    int const applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    int applied_before;
     int applied = 0;
+
+    /* The history is read once the edits still pending have landed: until
+     * then the verb runs again when they have (nothing waits). */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", label);
+        return 0;
+    }
+    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
 
     assert(commands);
     assert(count > 0);
     if( own_stroke )
     {
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
     }
     /* Stop at the first refusal: the commands after it were planned against
      * the text it would have left. */
@@ -267,8 +273,8 @@ scenes_submit(
         /* Half a rename (the new row without the old one gone) is not a
          * scene edit: the step goes back whole, as the instance helper's
          * does. Inside someone else's stroke the edits stay in that step. */
-        if( own_stroke && Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        if( own_stroke )
+            Editor_AbandonStroke(ui->editor, applied_before);
         Editor_UiStatus(ui, "%s refused: the authority refused edit %d of %d%s", label, applied + 1, count,
             own_stroke ? "; nothing was applied" : "");
         return 0;
@@ -335,11 +341,6 @@ scenes_capture(
         out->level = ui->tools.edit_level;
         out->above = out->level >= 0 && edp_level_showing_above(ui);
         out->segments |= EDITOR_SCENE_SEG_LEVEL;
-    }
-    if( (mask & EDITOR_SCENE_SEG_LANE) && ui->lane.known )
-    {
-        snprintf(out->lane, sizeof(out->lane), "%s", ui->lane.name);
-        out->segments |= EDITOR_SCENE_SEG_LANE;
     }
     if( (mask & EDITOR_SCENE_SEG_PREVIEW) && self->preview_count > 0 )
     {
@@ -685,19 +686,10 @@ Editor_Scenes_EnterNow(
             at += snprintf(said + at, sizeof(said) - (size_t)at, " %d unknown (%s),", unknown,
                            first_unknown);
     }
-    if( (scene.segments & EDITOR_SCENE_SEG_LANE) && ui->lane.known && strcmp(scene.lane, ui->lane.name) != 0 )
-    {
-        if( strcmp(scene.lane, ui->lane.next_boot) == 0 )
-            at += snprintf(said + at, sizeof(said) - (size_t)at, " lane %s at the next boot,", scene.lane);
-        else if( Editor_Lanes_Switch(ui, scene.lane) )
-            at += snprintf(said + at, sizeof(said) - (size_t)at, " lane %s from the next boot,", scene.lane);
-        else
-            at += snprintf(said + at, sizeof(said) - (size_t)at, " lane %s not switched,", scene.lane);
-    }
     if( scene.segments & EDITOR_SCENE_SEG_ACCOUNT )
     {
         int const sent = Editor_Live_Teleport(ui, scene.account, scene.account_x, scene.account_z, scene.account_level);
-        at += snprintf(said + at, sizeof(said) - (size_t)at, sent > 0 ? " %s teleported," : " %s not moved (the live lane is down),",
+        at += snprintf(said + at, sizeof(said) - (size_t)at, sent > 0 ? " %s teleported," : " %s not moved (the game server is down),",
             scene.account);
     }
     if( scene.segments & EDITOR_SCENE_SEG_CAMERA )
@@ -1229,7 +1221,7 @@ scenes_on_state(
 }
 
 /** The editor opened or closed: the panel starts (and stays) hidden until
- *  View > Scenes opens it, like the Live and Lanes panels;
+ *  View > Scenes opens it, like the Live panel;
  *  TORIRS_EDITOR_SCENES=show (photographs) opens it with the editor. */
 static void
 scenes_set_visible(
@@ -1285,7 +1277,7 @@ Editor_Scenes_Register(struct EditorUi* ui)
     self->button_save = ToriRSChrome_Button(chrome, self->panel, "Save scene");
     ToriRSChrome_SetTooltip(chrome, self->button_save, "Keep what you look at as a new scene (the lit Holds)");
     self->button_enter = ToriRSChrome_Button(chrome, self->panel, "Enter");
-    ToriRSChrome_SetTooltip(chrome, self->button_enter, "Open its squares, camera, level, preview, lane, account");
+    ToriRSChrome_SetTooltip(chrome, self->button_enter, "Open its squares, camera, level, preview, account");
     self->button_update = ToriRSChrome_Button(chrome, self->panel, "Update");
     ToriRSChrome_SetTooltip(chrome, self->button_update, "Rewrite the picked scene from what you look at now");
     self->button_rename = ToriRSChrome_Button(chrome, self->panel, "Rename");

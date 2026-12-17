@@ -14,15 +14,19 @@ SSVM_DebugInit(struct SSVM_Debug* debug)
     memset(debug, 0, sizeof(*debug));
 }
 
+static void set_free(struct SSVM_Breakpoints* bps);
+
 void
 SSVM_DebugFree(struct SSVM_Debug* debug)
 {
     if( !debug )
         return;
-    SSVM_DebugClearBreakpoints(debug);
-    free(debug->breakpoints.by_script);
-    free(debug->breakpoints.op_counts);
-    memset(&debug->breakpoints, 0, sizeof(debug->breakpoints));
+    set_free(&debug->breakpoints);
+    while( debug->retired_count > 0 )
+        SSVM_DebugDropTable(debug, debug->retired_count - 1);
+    free(debug->retired);
+    debug->retired = NULL;
+    debug->retired_capacity = 0;
 }
 
 /* ------------------------------------------------------------------ */
@@ -84,6 +88,98 @@ SSVM_DebugClearBreakpoints(struct SSVM_Debug* debug)
     debug->breakpoints.armed_pcs = 0;
 }
 
+/* Every table of the set, and the set itself back to empty and unbound. */
+static void
+set_free(struct SSVM_Breakpoints* bps)
+{
+    for( int32_t i = 0; i < bps->capacity; i++ )
+        clear_script(bps, i);
+    free(bps->by_script);
+    free(bps->op_counts);
+    memset(bps, 0, sizeof(*bps));
+}
+
+static int
+set_holds(
+    const struct SSVM_Breakpoints* bps,
+    const struct SSVM_Script* script)
+{
+    return bps->base && script >= bps->base && script < bps->base + bps->base_count;
+}
+
+int
+SSVM_DebugBindTable(
+    struct SSVM_Debug* debug,
+    const struct SSVM_Script* base,
+    int32_t count,
+    uint32_t generation,
+    int keep_previous)
+{
+    int kept = 0;
+
+    assert(debug);
+    assert(base);
+    assert(count >= 0);
+    if( keep_previous && debug->breakpoints.base && debug->breakpoints.base != base )
+    {
+        if( debug->retired_count == debug->retired_capacity )
+        {
+            int32_t capacity = debug->retired_capacity ? debug->retired_capacity * 2 : 8;
+
+            debug->retired = (struct SSVM_Breakpoints*)realloc(debug->retired,
+                                                               (size_t)capacity * sizeof(*debug->retired));
+            assert(debug->retired);
+            memset(debug->retired + debug->retired_capacity, 0,
+                   (size_t)(capacity - debug->retired_capacity) * sizeof(*debug->retired));
+            debug->retired_capacity = capacity;
+        }
+        debug->retired[debug->retired_count++] = debug->breakpoints;
+        debug->retired_armed_pcs += debug->breakpoints.armed_pcs;
+        memset(&debug->breakpoints, 0, sizeof(debug->breakpoints));
+        kept = 1;
+    }
+    else
+    {
+        set_free(&debug->breakpoints);
+    }
+    debug->breakpoints.base = base;
+    debug->breakpoints.base_count = count;
+    debug->breakpoints.generation = generation;
+    return kept;
+}
+
+void
+SSVM_DebugDropTable(
+    struct SSVM_Debug* debug,
+    int32_t index)
+{
+    assert(debug);
+    assert(index >= 0);
+    assert(index < debug->retired_count);
+    debug->retired_armed_pcs -= debug->retired[index].armed_pcs;
+    assert(debug->retired_armed_pcs >= 0);
+    set_free(&debug->retired[index]);
+    memmove(&debug->retired[index], &debug->retired[index + 1],
+            (size_t)(debug->retired_count - index - 1) * sizeof(debug->retired[0]));
+    debug->retired_count--;
+    memset(&debug->retired[debug->retired_count], 0, sizeof(debug->retired[0]));
+}
+
+const struct SSVM_Breakpoints*
+SSVM_DebugTableOf(
+    const struct SSVM_Debug* debug,
+    const struct SSVM_Script* script)
+{
+    assert(debug);
+    assert(script);
+    if( !debug->breakpoints.base || set_holds(&debug->breakpoints, script) )
+        return &debug->breakpoints;
+    for( int32_t i = 0; i < debug->retired_count; i++ )
+        if( set_holds(&debug->retired[i], script) )
+            return &debug->retired[i];
+    return NULL;
+}
+
 /** The smallest line >= `line` that has a row in the line table, or 0. */
 static int32_t
 landing_line(
@@ -121,6 +217,9 @@ SSVM_DebugSetLineBreakpoints(
     assert(script);
     assert(script->id >= 0);
     bps = &debug->breakpoints;
+    /* Only the current table is armed by the host; a retired one keeps the
+     * set it had. */
+    assert(!bps->base || set_holds(bps, script));
 
     clear_script(bps, script->id);
     if( count == 0 )
@@ -289,6 +388,7 @@ SSVM_DebugCheck(
 {
     struct SSVM_Debug* debug;
     const struct SSVM_Script* script;
+    const struct SSVM_Breakpoints* bps;
     uint16_t breakpoint = 0;
     int statement;
 
@@ -301,7 +401,8 @@ SSVM_DebugCheck(
     state->dbg.at_start = !state->dbg.started;
     state->dbg.started = 1;
 
-    if( debug->breakpoints.armed_pcs == 0 && debug->steppers == 0 && !debug->host_armed )
+    if( debug->breakpoints.armed_pcs == 0 && debug->retired_armed_pcs == 0 && debug->steppers == 0 &&
+        !debug->host_armed )
         return 0;
     if( state->dbg.run_only )
         return 0;
@@ -314,10 +415,12 @@ SSVM_DebugCheck(
         return 0;
     }
 
-    if( script->id >= 0 && script->id < debug->breakpoints.capacity &&
-        debug->breakpoints.by_script[script->id] &&
-        next_pc < debug->breakpoints.op_counts[script->id] )
-        breakpoint = debug->breakpoints.by_script[script->id][next_pc];
+    /* The set of the table this frame runs, never another's: the same id in
+     * another table is another body. */
+    bps = SSVM_DebugTableOf(debug, script);
+    if( bps && script->id >= 0 && script->id < bps->capacity && bps->by_script[script->id] &&
+        next_pc < bps->op_counts[script->id] )
+        breakpoint = bps->by_script[script->id][next_pc];
 
     if( state->dbg.unhaltable )
     {

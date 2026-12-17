@@ -174,30 +174,6 @@ RSCache_RecordAddressFor(
     case RSCACHE_TYPE_DBTABLE:
         addr.group = RSCACHE_DAT2_CONFIG_KIND_DBTABLE;
         break;
-    /*
-     * OldSchool-only groups. An RS2 cache reaches this switch for any type its
-     * branch above does not map, and its groups 15/47/54/72 are other things.
-     * Group 15 is the ambient sound type only after rev 230: cache.osrs230 has
-     * no group 15, and OSRS rev 1's group 15 is 24 empty stub records of a type
-     * nothing identifies. The other three are simply absent from a cache that
-     * predates them, which every caller already treats as "no records".
-     */
-    case RSCACHE_TYPE_AMBIENTSOUND:
-        if( RSCache_IsOsrs(cache) && cache->revision > 230 )
-            addr.group = RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE;
-        break;
-    case RSCACHE_TYPE_VARCLAN:
-        if( RSCache_IsOsrs(cache) )
-            addr.group = RSCACHE_DAT2_CONFIG_KIND_VARCLAN;
-        break;
-    case RSCACHE_TYPE_VARCLANSETTING:
-        if( RSCache_IsOsrs(cache) )
-            addr.group = RSCACHE_DAT2_CONFIG_KIND_VARCLANSETTING;
-        break;
-    case RSCACHE_TYPE_WORLDENTITY:
-        if( RSCache_IsOsrs(cache) )
-            addr.group = RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY;
-        break;
     default:
         break;
     }

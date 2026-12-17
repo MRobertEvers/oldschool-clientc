@@ -1,0 +1,254 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	25263	brut_funeral_pyre1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25264	brut_funeral_pyre2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25265	brut_funeral_pyre3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25266	brut_funeral_pyre3_bones	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25267	brut_funeral_pyre3_fire	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25252	brut_fur_door_open	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+varp	5253	varp_music_playlist_1_15	interface_music	music.varp	high	name family interface_music
+loc	25253	brut_pier	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25254	brut_pier2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25255	brut_pier3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25259	brut_pier2_hillskew	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25260	brut_pier3_hillskew	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25257	brut_pier3_oppable	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	58023	brut_pier_broken	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25258	brut_pier_hillskew	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25256	brut_pier_oppable	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25261	brut_pier_rail	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25293	brut_pyre_boat_station_launched	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25292	brut_pyre_boat_station_on_fire	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25294	brut_pyre_boat_station_ready	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25295	brut_pyre_boat_station_sink	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25288	brut_pyre_boat_station_stage1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25289	brut_pyre_boat_station_stage2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25290	brut_pyre_boat_station_stage3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25291	brut_pyre_boat_station_stage3_bones	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25287	brut_pyre_boat_station_unused	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	28942	hidey_unbuilt_bush_elite	trail	trail_stash.loc	high	used by trail stash enums
+loc	25326	brut_rocks_lvl1a	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25327	brut_rocks_lvl1b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25328	brut_rocks_lvl1c	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25329	brut_rocks_lvl1d	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25330	brut_rocks_lvl1e	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25331	brut_rocks_lvl2a	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25332	brut_rocks_lvl2b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25333	brut_rocks_lvl2c	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25334	brut_rocks_lvl2d	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25335	brut_rocks_lvl2e	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	23103	brut_shadow_on_floor	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25346	brut_shadow_on_water	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25347	brut_shore_rocks1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25348	brut_shore_rocks2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25362	brut_skel_floor1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25342	brut_stal1	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25343	brut_stal2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25344	brut_stal3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25345	brut_stal_falloff	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25363	brut_stepping_stone	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25364	brut_stepping_stone2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25262	brut_thin_pier_support	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25250	brut_wall_short	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25249	brut_wall_window_short	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25229	brut_waterfall_overlay_2	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25233	brut_waterfall_overlay_3	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25230	brut_waterfall_overlay_2b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25231	brut_waterfall_overlay_2c	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25232	brut_waterfall_overlay_2d	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25235	brut_waterfall_overlay_3c	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25236	brut_waterfall_overlay_3d	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25238	brut_waterfall_overlay_4b	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25239	brut_waterfall_overlay_4c	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25241	brut_waterfall_overlay_e	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25242	brut_waterfall_overlay_eb	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25243	brut_waterfall_overlay_ec	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25217	brut_waterfall_overlay_q	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25218	brut_waterfall_overlay_qb	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25219	brut_waterfall_overlay_qc	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25225	brut_waterfall_overlay_r	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25226	brut_waterfall_overlay_rb	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25245	brut_waterfall_overlay_t	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25221	brut_waterfall_overlay_w	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25222	brut_waterfall_overlay_wb	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25223	brut_waterfall_overlay_wc	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25224	brut_waterfall_overlay_wd	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25274	brut_whirlpool	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	25275	brut_whirlpool_invis	areas/area_ancient_cavern	ancient_cavern.loc	medium	stem brut_; cave and whirlpool family
+loc	57184	bundle01_auburn01_logs01_leaning01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	57185	bundle01_auburn01_logs01_stack01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	57187	bundle01_auburn01_lumber01_pine01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	57189	bundle01_auburn01_lumber01_transport01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	57188	bundle01_auburn01_lumber02_pine01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	57190	bundle01_auburn01_planks01_stack01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+varp	2048	varp_collection_category_count	interface_collection	collection.varp	high	script folder interface_collection
+loc	57186	bundle01_auburn01_slices01_redwood01	areas/area_varlamore	varlamore.loc	medium	Auburn Valley, placed Varlamore
+loc	60461	buoy_dock_default01	general	buoy.loc	medium	placed in many areas
+loc	12821	burgh_abode_wall	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12823	burgh_abode_wall_crumbly_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12824	burgh_abode_wall_crumbly_right	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12825	burgh_abode_wall_crumbly2_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12826	burgh_abode_wall_crumbly2_right	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12917	burgh_abode_wall_crumbly2_left_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12918	burgh_abode_wall_crumbly2_right_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12827	burgh_abode_wall_crumbly2_right_mirrored	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12832	burgh_abode_wall_crumbly_damaged_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12833	burgh_abode_wall_crumbly_damaged_right	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12922	burgh_abode_wall_crumbly_damaged_left_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12915	burgh_abode_wall_crumbly_left_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12916	burgh_abode_wall_crumbly_right_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+obj	11469	brutal_2dose2attack	skill_herblore	herblore.obj	high	herblore mix dbrow; scripts player
+loc	12829	burgh_abode_wall_damaged	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12830	burgh_abode_wall_damaged2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12831	burgh_abode_wall_damaged3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12920	burgh_abode_wall_damaged2_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12913	burgh_abode_wall_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12923	burgh_abode_wall_rumbly_damaged_right_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12822	burgh_abode_wall_window	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12914	burgh_abode_wall_window_lv2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12759	burgh_bank_booth_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12760	burgh_bank_wall_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12798	burgh_bankbooth_repaired	quests/quest_inaidofthemyreque	myreque2.loc	medium	scripts inaidofthemyreque
+loc	12800	burgh_bankbooth_too_damaged	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12801	burgh_bankbooth_too_damaged2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61166	burgh_bar	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61171	burgh_bar_barrel	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61169	burgh_bar_chair	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61170	burgh_bar_chair_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12858	burgh_bar_damaged	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61164	burgh_bar_fixed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61165	burgh_bar_pumps	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12857	burgh_bar_pumps_damaged	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61163	burgh_bar_pumps_fixed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61168	burgh_bar_table_large	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61167	burgh_bar_table_small	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12891	burgh_barrel	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12890	burgh_barrel_tap	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61162	burgh_barrel_water	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12880	burgh_bed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12804	burgh_blood_barrel	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12803	burgh_blood_barrel_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12786	burgh_boared_up_wall	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12852	burgh_boared_up_windows	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12853	burgh_boared_up_windows_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12881	burgh_bookcase	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12882	burgh_bookcase2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12883	burgh_bookcase3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12885	burgh_chair1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12886	burgh_chair_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12887	burgh_chair_3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12888	burgh_chair_4	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12879	burgh_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12790	burgh_crate_axes	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12791	burgh_crate_snails	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12789	burgh_crate_tinderboxes	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12877	burgh_crates_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12876	burgh_crates_small	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12910	burgh_dugupsoil_1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12911	burgh_dugupsoil_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12912	burgh_dugupsoil_3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12845	burgh_dungeon	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12846	burgh_dungeon_exposed_plaster	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12788	burgh_empty_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12795	burgh_fires_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12898	burgh_floorboard	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12900	burgh_floorboard_corner_l	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12901	burgh_floorboard_corner_r	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12899	burgh_floorboard_edge	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12905	burgh_floorboard_hole	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12902	burgh_floorboard_joist	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12903	burgh_floorboard_joist2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12904	burgh_floorboard_joist3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12805	burgh_furnace_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12811	burgh_furnace_smoke	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12810	burgh_furnace_smoke_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12754	burgh_general_store_axes_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12757	burgh_general_store_axes_shelves	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12933	burgh_general_store_counter	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12751	burgh_general_store_roof_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12755	burgh_general_store_snails_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12753	burgh_general_store_tinderbox_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12756	burgh_general_store_tinderbox_shelves	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12758	burgh_general_store_tinderbox_snails	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+npc	3257	wizard	npc	wizard.npc	medium	generic wizard, real data
+loc	12752	burgh_general_store_wall_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12934	burgh_inn_basement_torch	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12935	burgh_inn_basement_torch_extinguished	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12737	burgh_inn_climb_over	quests/quest_inaidofthemyreque	myreque2.loc	medium	scripts inaidofthemyreque
+loc	12738	burgh_inn_colapsed_wall_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12741	burgh_inn_crumble_wall	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12743	burgh_inn_trapdoor_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12773	burgh_ivandis_boardedupdoor	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12772	burgh_ivandis_tombdoor_board_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12873	burgh_library_bookcase	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	61160	burgh_library_bookcase_myq6	quests/quest_bloodmoonrises	quest_bloodmoonrises.loc	low	myq6 token
+loc	12874	burgh_library_crate	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12872	burgh_library_ladder	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12860	burgh_mud_1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12861	burgh_mud_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12862	burgh_mud_3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12908	burgh_pages1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+obj	32754	cargo_crate_javelins_ruins_of_unkah	sailing	cargo_crates_bas.obj	high	sailing cargo crate family
+loc	12909	burgh_pages2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12940	burgh_pier_broken_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12936	burgh_pier_edge_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12937	burgh_pier_edge_3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12938	burgh_pier_edge_2_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12939	burgh_pier_edge_3_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12735	burgh_quest_food_chest_closed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12924	burgh_rock1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12925	burgh_rock2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12926	burgh_rock3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12927	burgh_rock4	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12930	burgh_rock_dugupsoil_1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12931	burgh_rock_dugupsoil_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12932	burgh_rock_dugupsoil_3	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12928	burgh_rockslide	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12929	burgh_rockslide2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12784	burgh_roof_leak_bucket_empty	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12785	burgh_roof_leak_bucket	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12893	burgh_shelves	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12793	burgh_shelves_stocked_axes	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12794	burgh_shelves_stocked_snails	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12792	burgh_shelves_stocked_tinderboxes	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12892	burgh_small_wooden_table_small	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12834	burgh_stone	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12836	burgh_stone_crumbly_right	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12837	burgh_stone_crumbly_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12838	burgh_stone_crumbly_half_right	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12839	burgh_stone_crumbly_half_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12850	burgh_stone_crumbly_half_left_lev2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12849	burgh_stone_crumbly_half_right_lev2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12848	burgh_stone_crumbly_left_lev2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12840	burgh_stone_crumbly_low_left	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	60844	burgh_stone_crumbly_low_left_end	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12847	burgh_stone_crumbly_right_lev2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12851	burgh_stone_lev2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12844	burgh_stone_pile_of_bicks	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12863	burgh_stone_roof_edge	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12865	burgh_stone_roof_edge_2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12866	burgh_stone_roof_edge_2_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12864	burgh_stone_roof_edge_mirror	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12867	burgh_stone_roof_mid_edge2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12835	burgh_stone_vari	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12859	burgh_stone_wall_broken	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12843	burgh_stone_window	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12783	burgh_store_roof_fixed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12854	burgh_store_roof_inactive	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12762	burgh_temple_trapdoor_multiloc	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12777	burgh_trapdoor_closed	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12778	burgh_trapdoor_open	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12895	burgh_tree_dead	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12896	burgh_tree_dead_smaller	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12796	burgh_village_fire	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12797	burgh_village_fire_base	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12875	burgh_wheel_barrow	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12868	burgh_wooden_roof1	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12869	burgh_wooden_roof2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12871	burgh_wooden_roof	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12870	burgh_wooden_roof_mid2	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12884	burgh_wooden_table	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	12855	burgh_wooden_table_broken	areas/area_burgh_de_rott	burgh_de_rott.loc	medium	stem burgh_; Burgh de Rott
+loc	1124	bush1	general	bush.loc	medium	placed in many areas
+loc	1125	bush2	general	bush.loc	medium	placed in many areas
+loc	44227	bush_desert_dead01	areas/area_desert	desert.loc	medium	stem desert; placement high desert
+loc	44228	bush_desert_dead02	areas/area_desert	desert.loc	medium	stem desert; placement high desert

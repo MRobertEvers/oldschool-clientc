@@ -1,5 +1,5 @@
 #!/bin/sh
-# A stand-in for the lane's play client (the game client the editor server
+# A stand-in for the session's play client (the game client the editor server
 # starts after a RUN): records its command line and the environment keys the
 # launcher sets or must strip beside the mock peer's log, then idles until it
 # is stopped. The editor server owns its lifetime; the test kills it to play

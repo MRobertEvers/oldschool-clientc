@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	20595	elderchaos_hood	skill_combat	combat.obj	medium	worn armour; scripts only drop tables
+obj	27119	elderchaos_hood_pretty	skill_combat	combat.obj	low	ornament variant of elder chaos hood
+obj	20517	elderchaos_top	skill_combat	combat.obj	medium	worn armour; scripts only drop tables
+obj	27115	elderchaos_top_pretty	skill_combat	combat.obj	low	ornament variant of elder chaos top
+obj	29560	elite_black_full_helm	skill_combat	combat.obj	low	worn armour; scripts spread over quests
+obj	29562	elite_black_platebody	skill_combat	combat.obj	low	worn armour; scripts spread over quests
+obj	29564	elite_black_platelegs	skill_combat	combat.obj	low	worn armour; scripts spread over quests
+obj	7400	enchanted_hat	trail	trail.obj	medium	used_by trail_reward_hard
+obj	7398	enchanted_robelegs	trail	trail.obj	medium	used_by trail_reward_hard
+obj	7399	enchanted_robetop	trail	trail.obj	medium	used_by trail_reward_hard
+obj	13235	eternal_boots	skill_combat	combat.obj	low	worn boots; no single owner
+obj	22981	ferocious_gloves	skill_combat	combat.obj	medium	worn gloves; combat gear
+obj	10828	fris_kingly_helm	quests/quest_thefremennikisles	fris.obj	high	stem fris; quest scripts; Neitiznot gift
+obj	29013	frost_moon_chestplate	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29058	frost_moon_chestplate_broken	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29037	frost_moon_chestplate_degraded	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29019	frost_moon_helm	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29064	frost_moon_helm_broken	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29041	frost_moon_helm_degraded	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29016	frost_moon_tassets	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29061	frost_moon_tassets_broken	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29039	frost_moon_tassets_degraded	skill_combat	combat.obj	medium	scripts skill_combat; moon armour
+obj	29889	glacial_temotli	skill_combat	combat.obj	medium	single script folder skill_combat
+obj	21736	granite_gloves	skill_combat	combat.obj	low	worn gloves; no owner evidence
+obj	11200	grim_wear_helmet	quests/quest_grimtales	grimtales.obj	high	stem grim_wear; script quest_grimtales
+obj	29305	hg_hunter_spear	skill_hunter	hunter.obj	high	hunter guild spear; scripts skill_hunter
+obj	30076	huey_body	skill_crafting	crafting.obj	medium	crafted armour; dbrow skill_crafting
+obj	30079	huey_chaps	skill_crafting	crafting.obj	medium	crafted armour; dbrow skill_crafting
+obj	30082	huey_vambraces	skill_crafting	crafting.obj	medium	crafted armour; dbrow skill_crafting
+obj	24420	inquisitors_body	skill_combat	combat.obj	medium	single script folder skill_combat
+obj	24419	inquisitors_helm	skill_combat	combat.obj	medium	single script folder skill_combat
+obj	24421	inquisitors_skirt	skill_combat	combat.obj	medium	single script folder skill_combat
+obj	31579	ironwood_blowpipe	skill_combat	combat.obj	medium	single script folder skill_combat
+obj	22327	justiciar_chestguard	minigames/minigame_tob	tob.obj	medium	tob unique dbrow; tob script
+obj	22326	justiciar_faceguard	minigames/minigame_tob	tob.obj	medium	tob unique dbrow; tob script
+obj	22328	justiciar_leg_guards	minigames/minigame_tob	tob.obj	medium	tob unique dbrow; tob script
+obj	30891	keris_partisan_amascut	minigames/minigame_toa	toa.obj	low	Amascut reward; script only construction
+obj	28773	league_executioner_weapon	seasonal	seasonal.obj	low	league stem; stem table seasonal
+obj	21793	ma2_guthix_cape	minigames/minigame_magearena2	magearena2.obj	high	stem ma2; magearena2 script
+obj	21791	ma2_saradomin_cape	minigames/minigame_magearena2	magearena2.obj	high	stem ma2; magearena2 script
+obj	21795	ma2_zamorak_cape	minigames/minigame_magearena2	magearena2.obj	high	stem ma2; magearena2 script
+loc	34742	chaostemple_ruined_old	skill_runecraft	runecraft.loc	high	LostCity runecraft; used by runecraft loc
+obj	6889	magictraining_bookofmagic	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	6920	magictraining_infinityboots	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	6924	magictraining_infinitybottom	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	6922	magictraining_infinitygloves	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	6918	magictraining_infinityhat	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	6916	magictraining_infinitytop	minigames/minigame_mta	mta.obj	medium	stem magictraining; Mage Training Arena
+obj	27229	masori_body	minigames/minigame_toa	toa.obj	high	toa unique dbrow; toa script
+obj	27238	masori_body_fortified	minigames/minigame_toa	toa.obj	medium	toa script; fortified masori
+obj	27232	masori_chaps	minigames/minigame_toa	toa.obj	high	toa unique dbrow; toa script
+obj	27241	masori_chaps_fortified	minigames/minigame_toa	toa.obj	medium	toa script; fortified masori
+obj	27226	masori_mask	minigames/minigame_toa	toa.obj	high	toa unique dbrow; toa script
+obj	27235	masori_mask_fortified	minigames/minigame_toa	toa.obj	medium	toa script; fortified masori
+obj	4089	mystic_hat	skill_combat	combat.obj	low	worn robe; no owner evidence
+obj	4093	mystic_robe_bottom	skill_combat	combat.obj	low	worn robe; stray cox script
+obj	4091	mystic_robe_top	skill_combat	combat.obj	low	worn robe; stray cox script
+obj	33639	necklace_of_rupture	skill_combat	combat.obj	low	worn necklace; general script only
+obj	21752	nzone_granite_ring	minigames/minigame_nightmarezone	nightmarezone.obj	medium	stem nzone
+obj	19710	nzone_zenyte_ring_enchanted	minigames/minigame_nightmarezone	nightmarezone.obj	medium	stem nzone
+obj	20657	nzone_zenyte_ring_enchanted_recoil	minigames/minigame_nightmarezone	nightmarezone.obj	medium	stem nzone
+obj	30753	oathplate_chest	minigames/minigame_chasm_of_fire	yama.obj	medium	yama unique dbrow; chasm script
+obj	30750	oathplate_helm	minigames/minigame_chasm_of_fire	yama.obj	medium	yama unique dbrow; chasm script
+obj	30756	oathplate_legs	minigames/minigame_chasm_of_fire	yama.obj	medium	yama unique dbrow; chasm script
+obj	21298	obsidian_helmet	skill_combat	combat.obj	low	worn armour; drop table script
+obj	21301	obsidian_platebody	skill_combat	combat.obj	low	worn armour; drop table script
+obj	21304	obsidian_platelegs	skill_combat	combat.obj	low	worn armour; drop table script
+obj	12002	occult_necklace	skill_combat	combat.obj	low	worn necklace; shared scripts
+obj	13239	primordial_boots	skill_combat	combat.obj	low	worn boots; no owner evidence
+obj	27112	pvpa_arena_wristbands_barrows	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	27110	pvpa_arena_wristbands_mithril	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	27111	pvpa_arena_wristbands_rune	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26755	pvpa_calamity_breeches	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26749	pvpa_calamity_chest	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26759	pvpa_elite_calamity_breeches	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26753	pvpa_elite_calamity_chest	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26741	pvpa_koriffs_coif	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26739	pvpa_koriffs_cowl	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26737	pvpa_koriffs_headband	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26745	pvpa_maomas_full_helm	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26747	pvpa_maomas_great_helm	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26743	pvpa_maomas_med_helm	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+loc	57790	yewtree_update2	skill_woodcutting	woodcutting.loc	high	yew tree; script and dbrow woodcutting
+obj	26731	pvpa_saikas_hood	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26735	pvpa_saikas_shroud	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26733	pvpa_saikas_veil	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26757	pvpa_superior_calamity_breeches	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26751	pvpa_superior_calamity_chest	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26761	pvpa_zenyte_ring_enchanted	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	26762	pvpa_zenyte_ring_enchanted_recoil	minigames/game_pvparena	pvparena.obj	high	stem pvpa; stem table
+obj	30779	radiant_oathplate_chest	minigames/minigame_chasm_of_fire	yama.obj	medium	oathplate family; yama unique
+obj	30777	radiant_oathplate_helm	minigames/minigame_chasm_of_fire	yama.obj	medium	oathplate family; yama unique
+obj	30781	radiant_oathplate_legs	minigames/minigame_chasm_of_fire	yama.obj	medium	oathplate family; yama unique
+obj	12596	ranger_tunic	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	4131	rune_armoured_boots	skill_combat	combat.obj	low	worn boots; clue outfit use only
+obj	33601	seeking_slayer_broad_arrows	skill_slayer	slayer.obj	medium	slayer broad ammo family
+obj	12929	serpentine_helm	minigames/minigame_zulrah	zulrah.obj	medium	Zulrah scales charge; combat scripts
+obj	12931	serpentine_helm_charged	minigames/minigame_zulrah	zulrah.obj	medium	Zulrah charge helm; combat scripts
+obj	13197	serpentine_helm_charged_cyan	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm variant
+obj	13199	serpentine_helm_charged_red	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm variant
+obj	13196	serpentine_helm_cyan	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm variant
+obj	13198	serpentine_helm_red	minigames/minigame_zulrah	zulrah.obj	medium	serpentine helm variant
+obj	4160	slayer_broad_arrows	skill_slayer	slayer.obj	medium	stem slayer; script skill_slayer
+obj	11875	slayer_broad_bolt	skill_slayer	slayer.obj	medium	stem slayer; script skill_slayer
+obj	21316	slayer_broad_bolt_amethyst	skill_slayer	slayer.obj	medium	slayer broad bolt family
+obj	11865	slayer_helm_i	skill_slayer	slayer.obj	high	stem slayer; scripts skill_slayer
+obj	6326	snakeskin_bandana	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	6322	snakeskin_body	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	6328	snakeskin_boots	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	6324	snakeskin_chaps	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	6330	snakeskin_vambraces	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	28936	sunfire_body	minigames/minigame_colosseum	colosseum.obj	high	name sunfire fanatic; colosseum script
+obj	28933	sunfire_helm	minigames/minigame_colosseum	colosseum.obj	high	name sunfire fanatic; colosseum script
+obj	28939	sunfire_legs	minigames/minigame_colosseum	colosseum.obj	high	name sunfire fanatic; colosseum script
+obj	25246	sw_zenyte_ring_enchanted	minigames/minigame_soul_wars	soul_wars.obj	medium	stem sw; soul wars reward
+obj	25248	sw_zenyte_ring_enchanted_recoil	minigames/minigame_soul_wars	soul_wars.obj	medium	stem sw; soul wars reward
+obj	25389	swampbark_body	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	25392	swampbark_gauntlets	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	25395	swampbark_greaves	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	25398	swampbark_helm	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	25401	swampbark_legs	skill_combat	combat.obj	low	worn armour; no owner evidence
+obj	30064	tome_of_earth	skill_magic	magic.obj	low	magic tome; dbrow skill_feature_magic
+obj	20714	tome_of_fire	skill_magic	magic.obj	low	magic tome; dbrow skill_feature_magic
+loc	58864	cotton_2	skill_farming	farming.loc	high	farming hops patch use; family farming
+obj	25574	tome_of_water	skill_magic	magic.obj	low	magic tome; dbrow skill_feature_magic
+obj	26384	torva_chest	areas/area_godwars	godwars.obj	medium	godwars unique dbrow; godwars script
+obj	28256	torva_chest_sanguine	areas/area_godwars	godwars.obj	medium	torva family; godwars unique
+obj	26382	torva_helm	areas/area_godwars	godwars.obj	medium	godwars unique dbrow; godwars script
+obj	28254	torva_helm_sanguine	areas/area_godwars	godwars.obj	medium	torva family; godwars unique
+obj	26386	torva_legs	areas/area_godwars	godwars.obj	medium	godwars unique dbrow; godwars script
+obj	28258	torva_legs_sanguine	areas/area_godwars	godwars.obj	medium	torva family; godwars unique
+obj	33322	tots_charged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33326	tots_i_charged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33328	tots_i_uncharged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33323	tots_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33434	tots_uncharged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	28687	toxic_blowpipe_ornament	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33036	toxic_sotd_charged_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman variant staff
+obj	33035	toxic_sotd_deadman	minigames/minigame_deadman	deadman.obj	medium	deadman variant staff
+obj	33314	toxic_tots_charged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33318	toxic_tots_i_charged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33320	toxic_tots_i_uncharged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	33316	toxic_tots_uncharged_orn	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	12492	trail_ancient_chest	trail	trail.obj	high	stem trail; trail_reward dbrow
+obj	12496	trail_ancient_coif	trail	trail.obj	high	stem trail; trail_reward dbrow
+obj	10350	trail_fighter_helm	trail	trail.obj	medium	stem trail; 3rd age
+obj	10454	trail_guthix_mitre	trail	trail.obj	medium	stem trail; clue outfit
+obj	10466	trail_guthix_robe_l	trail	trail.obj	medium	stem trail; clue outfit
+obj	10462	trail_guthix_robe_t	trail	trail.obj	medium	stem trail; clue outfit
+obj	10344	trail_mage_amulet	trail	trail.obj	medium	stem trail; 3rd age
+obj	10334	trail_ranger_coif	trail	trail.obj	medium	stem trail; 3rd age
+obj	10332	trail_ranger_legs	trail	trail.obj	medium	stem trail; 3rd age
+obj	10330	trail_ranger_torso	trail	trail.obj	medium	stem trail; 3rd age
+obj	10336	trail_ranger_vambraces	trail	trail.obj	medium	stem trail; 3rd age
+obj	10452	trail_saradomin_mitre	trail	trail.obj	medium	stem trail; clue outfit
+obj	10464	trail_saradomin_robe_l	trail	trail.obj	medium	stem trail; clue outfit
+obj	10458	trail_saradomin_robe_t	trail	trail.obj	medium	stem trail; clue outfit
+obj	10348	trail_silver_plate_chest	trail	trail.obj	medium	stem trail; 3rd age
+obj	10346	trail_silver_plate_legs	trail	trail.obj	medium	stem trail; 3rd age
+obj	23242	trail_silver_plate_skirt	trail	trail.obj	medium	stem trail; 3rd age
+obj	12437	trail_third_cape	trail	trail.obj	medium	stem trail; 3rd age
+obj	10456	trail_zamorak_mitre	trail	trail.obj	medium	stem trail; clue outfit
+obj	10468	trail_zamorak_robe_l	trail	trail.obj	medium	stem trail; clue outfit
+obj	10460	trail_zamorak_robe_t	trail	trail.obj	medium	stem trail; clue outfit
+loc	8527	yew_tree_dead_3	skill_farming	farming.loc	high	farming tree patch use; family farming
+obj	30436	venator_bow_ornament_uncharged	skill_combat	combat.obj	medium	weapon; script skill_combat
+obj	26245	virtus_legs	skill_combat	combat.obj	low	worn robe; no owner evidence
+obj	26241	virtus_mask	skill_combat	combat.obj	low	worn robe; no owner evidence
+obj	26243	virtus_top	skill_combat	combat.obj	low	worn robe; no owner evidence
+obj	28585	warped_sceptre	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	28583	warped_sceptre_uncharged	skill_combat	combat.obj	medium	weapon; scripts skill_combat
+obj	9143	xbows_crossbow_bolts_adamantite	general	bolts.obj	medium	ammo shared by drops, fletching, godwars
+obj	9243	xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted	general	bolts.obj	medium	enchanted ammo shared by magic, combat
+obj	9142	xbows_crossbow_bolts_mithril	general	bolts.obj	medium	ammo shared by drops, combat, fletching
+obj	9144	xbows_crossbow_bolts_runite	general	bolts.obj	medium	ammo shared by drops, fletching, godwars
+obj	9244	xbows_crossbow_bolts_runite_tipped_dragonstone_enchanted	general	bolts.obj	medium	enchanted ammo shared by magic, combat
+obj	9245	xbows_crossbow_bolts_runite_tipped_onyx_enchanted	general	bolts.obj	medium	enchanted ammo shared by magic, combat
+obj	13385	xeric_hat	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	13389	xeric_robe	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	13387	xeric_top	skill_crafting	crafting.obj	high	crafted armour; script skill_crafting
+obj	26235	zaryte_vambraces	areas/area_godwars	godwars.obj	medium	godwars unique dbrow; godwars script
+obj	19553	zenyte_amulet_enchanted	skill_magic	magic.obj	medium	enchant spell dbrow skill_magic
+obj	20366	zenyte_amulet_ornament	skill_magic	magic.obj	low	ornament of enchanted zenyte amulet
+obj	19544	zenyte_bracelet_enchanted	skill_magic	magic.obj	medium	enchant spell dbrow skill_magic
+obj	23444	zenyte_bracelet_enchanted_ornament	skill_magic	magic.obj	low	ornament of enchanted zenyte bracelet
+obj	19547	zenyte_necklace_enchanted	skill_magic	magic.obj	medium	enchant spell dbrow skill_magic
+obj	22249	zenyte_necklace_ornament	skill_magic	magic.obj	low	ornament of enchanted zenyte necklace
+obj	19550	zenyte_ring_enchanted	skill_magic	magic.obj	medium	enchant spell dbrow skill_magic
+obj	20655	zenyte_ring_enchanted_recoil	skill_magic	magic.obj	low	ring of suffering recoil variant
+obj	30321	zombie_helmet	skill_combat	combat.obj	low	worn helmet; no owner evidence
+loc	12530	100_coral_anchor_top	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12293	100_dave_grandfatherclock	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12279	100_dave_sink	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12281	100_dave_small_wooden_table	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12396	100_goblin_sack_empty	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12399	100_goblin_sack_empty_charred	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	15577	100_ilm_banana_tree_before	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	15576	100_ilm_banana_tree_super_before	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	15419	100_ilm_monkeybars_end	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	15417	100_ilm_monkeybars_start	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	15412	100_ilm_stepping_stone	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12561	100_jubbly_spitroast	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12562	100_jubbly_spitroast_cooked	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	12563	100_jubbly_spitroast_ruined	quests/quest_recipefordisaster	recipefordisaster.loc	high	stem 100_; ruling recipefordisaster
+loc	6404	4d_standing_torch	stay	-	high	no placement, refs or recognizable stem
+obj	31653	3dosearmadylbrew	skill_herblore	herblore.obj	medium	potion dose; no other evidence
+loc	6406	4d_standing_torch1_unlit	stay	-	high	no placement, refs or recognizable stem
+loc	6413	4d_standing_torch1_lit	stay	-	high	no placement, refs or recognizable stem
+loc	6408	4d_standing_torch2_unlit	stay	-	high	no placement, refs or recognizable stem
+loc	6414	4d_standing_torch2_lit	stay	-	high	no placement, refs or recognizable stem
+loc	6410	4d_standing_torch3_unlit	stay	-	high	no placement, refs or recognizable stem
+loc	6415	4d_standing_torch3_lit	stay	-	high	no placement, refs or recognizable stem
+loc	6412	4d_standing_torch4_unlit	stay	-	high	no placement, refs or recognizable stem
+loc	6416	4d_standing_torch4_lit	stay	-	high	no placement, refs or recognizable stem
+loc	10887	agility_pyramid_ledgebalance_end_south_hotspot	skill_agility	agility.loc	high	stem agility; agility enum use
+loc	10889	agility_pyramid_ledgebalance_end_west_hotspot	skill_agility	agility.loc	high	stem agility; agility enum use
+loc	10867	agility_pyramid_plank_end	skill_agility	agility.loc	high	stem agility; agility enum use
+loc	16643	ahoy_bankboothclosed	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed Port Phasmatys
+loc	5350	ahoy_bar	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed Port Phasmatys
+loc	5352	ahoy_cart	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy; Ghosts Ahoy scenery
+loc	5354	ahoy_foodtrough	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed 56_55
+loc	5397	ahoy_ghostshipfrontmast_support_bust	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; ghost ship
+loc	5404	ahoy_ghostshipmast1	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; ghost ship
+loc	5403	ahoy_ghostshipsteeringwheel	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; ghost ship
+loc	5430	ahoy_old_market	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed Port Phasmatys
+loc	5431	ahoy_old_market_2	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed Port Phasmatys
+loc	41423	ahoy_range_noop	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy; unplaced range copy
+loc	5348	ahoy_smashedchair	quests/quest_ghostsahoy	ghostsahoy.loc	high	stem ahoy; placed Port Phasmatys
+loc	15685	aide_cookingshelves	areas/lumbridge	lumbridge.loc	medium	placed Lumbridge high square
+loc	15686	aide_cookingshelves_empty	areas/lumbridge	lumbridge.loc	medium	twin of aide_cookingshelves; Lumbridge
+loc	41781	akd_hughes_cabinet_1_noop	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41780	akd_hughes_cabinet_1_op	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41783	akd_hughes_cabinet_2_noop	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41782	akd_hughes_cabinet_2_op	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41791	akd_hughes_dresser_1_noop	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41790	akd_hughes_dresser_1_op	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; A Kingdom Divided
+loc	41855	akd_rose_basement_boxes	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; placed Kourend
+loc	42183	akd_shayzien_tomb01	quests/quest_kingdomdivided	kingdomdivided.loc	high	stem akd; placed Shayzien
+loc	54779	aldarin_market_stall	areas/area_varlamore	varlamore.loc	medium	stem aldarin; Varlamore town
+loc	55058	aldarin_mirror_default01	areas/area_varlamore	varlamore.loc	high	stem aldarin; placed Varlamore
+loc	55062	aldarin_scarecrow	areas/area_varlamore	varlamore.loc	medium	stem aldarin; Varlamore town
+loc	55045	aldarin_telebox_cave	areas/area_varlamore	varlamore.loc	medium	stem aldarin; Varlamore town
+loc	55402	aldarin_windmill_levers	areas/area_varlamore	varlamore.loc	high	stem aldarin; placed Varlamore
+loc	54785	aldarin_winery_cave	areas/area_varlamore	varlamore.loc	medium	stem aldarin; placed Varlamore underground
+loc	1876	altar_slab	general	altar_slab.loc	medium	same scenery in several areas
+loc	58647	amenity_cooking_pot_built	skill_cooking	cooking_sources.loc	medium	cooking pot; cooking source
+obj	1239	iron_spear	skill_combat	combat.obj	high	LostCity skill_combat spears; combat script
+loc	58655	amenity_potteryoven_built	skill_crafting	crafting.loc	high	LostCity crafting pottery; pottery oven
+loc	58653	amenity_potterywheel_built	skill_crafting	crafting.loc	high	potter's wheel; crafting skill object
+loc	2703	anatracks2	stay	-	medium	unplaced; Ana tracks, no owner folder
+loc	271	anchor	general	anchor.loc	high	same scenery in many areas and scripts
+loc	12474	anchor_bottom	general	anchor.loc	medium	anchor variant
+loc	697	animalskull	general	animalskull.loc	high	same scenery in many areas
+loc	736	animalskull_burnt	general	animalskull.loc	high	same scenery in many areas
+loc	54149	araxxor_scoreboard	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; araxxor multi loc
+loc	27990	archeuus_runestone_shortcut_boulder	skill_agility	agility.loc	medium	shortcut boulder; agility enum use

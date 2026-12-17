@@ -1,9 +1,15 @@
 # Finishing Fishing
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Plan to take `skill_fishing/` from its current vertical slice to the complete
 [Fishing](https://oldschool.runescape.wiki/w/Fishing) skill. The wiki is the
 authority for content (fish, levels, XP, tools, bait, locations, gates); the
-cache (`OSRS-Content/osrs-content/configs/osrs243/all.obj`, `all.npc`, `all.loc`) is
+cache (the osrs243 `.obj`, `.npc`, `.loc` records) is
 the authority for names and for what is *expressible* at this revision.
 
 Queue items this closes: **#63–#68** in
@@ -18,7 +24,7 @@ flagged where it couples.
 
 **Done: S1 (table refactor), S2–S11, S13, S14 (cape + outfit only), S16, S17.**
 Verified: clean `make -C src torirsserver-scripts` + `make -C src ToriRSServer`, and
-`::fishingrun` (new selftest, `skill_fishing/scripts/fishing_selftest.rs2`)
+`::fishingrun` (new selftest, `skill_fishing/osrs243/fishing_selftest.rs2`)
 passes cleanly across repeated `./src/build_opt/torirsserver --selftest` runs, with
 the full suite's failure count unchanged from its pre-fishing baseline (6,
 all unrelated — a `prayer_curses` varp collision, `NPC_FINDOWNED`, `::maxstats`,
@@ -78,7 +84,7 @@ Two real bugs this pass found and fixed, not just new content:
 
 ## 0. Where fishing stands today — measured
 
-`OSRS-Content/osrs-content/server/scripts/osrs243/skill_fishing/` is **1,161 lines**
+`OSRS-Content/osrs-content/scripts/skill_fishing/osrs243/` is **1,161 lines**
 across 8 scripts plus a **1,426-line** `configs/fishing.npc`. It is a working
 vertical slice, not a stub: the four classic spot families, karambwan, slimy
 eels and lava eels all fish end to end, with the LostCity tick cadence
@@ -142,7 +148,7 @@ The last four rows are out of the `skill_fishing/` lane — see §5.
 
 ### 0.4 Every item and npc the remaining work needs is already named
 
-Checked against `configs/osrs243/all.obj` / `all.npc` — no new naming pass is required
+Checked against the osrs243 `.obj` records / `.npc` — no new naming pass is required
 for anything in §2:
 
 | thing | cache name | thing | cache name |
@@ -162,7 +168,7 @@ for anything in §2:
 
 ### 0.5 What has no coverage at all
 
-- **No selftest touches fishing.** `grep -rn fishing server/scripts/osrs243/selftest*.rs2`
+- **No selftest touches fishing.** `grep -rn fishing scripts/selftest/osrs243/selftest*.rs2`
   returns nothing. Every other slice below lands untested unless §3 lands too.
 - **Cooking stops at swordfish.** `cooking_generic.dbrow` has no shark,
   monkfish, karambwan, anglerfish, dark crab, cave eel or bass row — so most of
@@ -185,7 +191,7 @@ and one on the spot (`~fish_wrong_spot_message`). Its own header says why:
 > in `fishing.struct` / `fishing_equipment.struct` + `oc_param`; this tree has
 > no authored `.struct` overlays yet.
 
-**That premise is now stale.** `skill_cooking/configs/gnome_cooking/gnome_cooking.struct`
+**That premise is now stale.** `skill_cooking/osrs243/gnome_cooking/gnome_cooking.struct`
 is an authored struct overlay in this tree today. But structs are not the right
 target either — the established idiom here is the DB table, and cooking already
 demonstrates the exact shape this needs
@@ -440,7 +446,7 @@ left:
 ### S14 — Fishing cape, angler's outfit, barrel/sack, spirit flakes — queue #68
 
 - **Fishing cape**: add `skillcape_fishing` / `skillcape_fishing_trimmed` to
-  `~skillcape_boost` (`skill_combat/scripts/player/skillcape_boost.rs2`) for the
+  `~skillcape_boost` (`skill_combat/osrs243/player/skillcape_boost.rs2`) for the
   +1 Boost. One `if` block, matching the five capes already there.
   [Fishing cape](https://oldschool.runescape.wiki/w/Fishing_cape)
 - **Angler's outfit**: `trawler_reward_hat` / `_top` / `_legs` / `_boots` —
@@ -459,7 +465,7 @@ first — otherwise each is edited into eight spot scripts.
 
 ### S15 — Miscellania fishing intercept — queue #67
 
-`areas/area_miscellania/scripts/fisherman_frodi.rs2` exists with dialogue; its
+`areas/area_miscellania/osrs243/fisherman_frodi.rs2` exists with dialogue; its
 header records "Deferred: fishing". Wire Frodi's approval/resource intercept.
 [Managing Miscellania](https://oldschool.runescape.wiki/w/Managing_Miscellania)
 
@@ -487,7 +493,7 @@ casket path, and `mm_wearing_greegree`, both noted deferred in `memberfish.rs2`.
 
 ## 3. Selftests — land alongside S1, not at the end
 
-There is no fishing selftest today. `server/scripts/osrs243/selftest.rs2` is the
+There is no fishing selftest today. `scripts/selftest/osrs243/selftest.rs2` is the
 framework; `charges_selftest.rs2` and `gauntlet_selftest.rs2` are the per-system
 pattern to copy. Minimum set:
 

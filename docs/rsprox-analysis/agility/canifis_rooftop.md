@@ -5,7 +5,7 @@ laps, [1227]..[2473]. The recorder cast Enchant Level 3 between obstacles on
 every lap; those casts are not part of any frame below. Index 1131 (an older
 session) also passes the course.
 
-Ours: `skill_agility/scripts/rooftop_canifis.rs2`, test
+Ours: `skill_agility/osrs243/rooftop_canifis.rs2`, test
 `test/agility/canifis_rooftop.lua` (scriptrun, two laps, 21/21 PASS,
 2026-11-25). Offsets are from L, the player's last step before the obstacle.
 
@@ -39,7 +39,7 @@ vault's landing 6 ticks after the vault seq. All as recorded.
 ## Fixed beside it
 
 - varp 1180 `morytania_achievement_diary` was `temp, transmit=no` in the
-  generated block: now `perm`, sent (`interface_diaries/configs/diaries.varp`).
+  generated block: now `perm`, sent (`interface_diaries/osrs243/diaries.varp`).
 - Lap count: `varp_torirs_agility_canifis_laps`.
 - Marks of grace: both recorded spawns (3506,3495,2 and 3501,3505,2, first
   seen at despawn 971 and 988: spawned at the lap end, sent when the roof came

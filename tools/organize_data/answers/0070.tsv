@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	3993	cert_reinitialisation_21_inactive	stay	-	high	noted copy of unfiled base; no home
+obj	3995	cert_reinitialisation_22_inactive	stay	-	high	noted copy of unfiled base; no home
+obj	3997	cert_reinitialisation_23_inactive	stay	-	high	noted copy of unfiled base; no home
+obj	3999	cert_reinitialisation_24_inactive	stay	-	high	noted copy of unfiled base; no home
+obj	4843	cert_relicyms_balm4	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4845	cert_relicyms_balm3	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4847	cert_relicyms_balm2	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	4849	cert_relicyms_balm1	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	1593	cert_ring_mould	stay	-	high	noted copy of unfiled base; no home
+obj	23186	cert_ring_of_3rd_age	stay	-	high	noted copy of unfiled base; no home
+obj	20018	cert_ring_of_coins	stay	-	high	noted copy of unfiled base; no home
+obj	2553	cert_ring_of_dueling_8	stay	-	high	noted copy of unfiled base; no home
+obj	2555	cert_ring_of_dueling_7	stay	-	high	noted copy of unfiled base; no home
+obj	2557	cert_ring_of_dueling_6	stay	-	high	noted copy of unfiled base; no home
+obj	2559	cert_ring_of_dueling_5	stay	-	high	noted copy of unfiled base; no home
+obj	2561	cert_ring_of_dueling_4	stay	-	high	noted copy of unfiled base; no home
+obj	2563	cert_ring_of_dueling_3	stay	-	high	noted copy of unfiled base; no home
+obj	2565	cert_ring_of_dueling_2	stay	-	high	noted copy of unfiled base; no home
+obj	2567	cert_ring_of_dueling_1	stay	-	high	noted copy of unfiled base; no home
+obj	26816	cert_ring_of_elements	stay	-	high	noted copy of unfiled base; no home
+obj	24845	cert_ring_of_endurance_nocharges	stay	-	high	noted copy of unfiled base; no home
+obj	2569	cert_ring_of_forging	stay	-	high	noted copy of unfiled base; no home
+obj	2571	cert_ring_of_life	stay	-	high	noted copy of unfiled base; no home
+obj	20006	cert_ring_of_nature	stay	-	high	noted copy of unfiled base; no home
+obj	21127	cert_ring_of_pursuit	stay	-	high	noted copy of unfiled base; no home
+obj	2551	cert_ring_of_recoil	stay	-	high	noted copy of unfiled base; no home
+obj	21130	cert_ring_of_returning_5	stay	-	high	noted copy of unfiled base; no home
+obj	21133	cert_ring_of_returning_4	stay	-	high	noted copy of unfiled base; no home
+obj	21135	cert_ring_of_returning_3	stay	-	high	noted copy of unfiled base; no home
+obj	21137	cert_ring_of_returning_2	stay	-	high	noted copy of unfiled base; no home
+obj	21139	cert_ring_of_returning_1	stay	-	high	noted copy of unfiled base; no home
+obj	2573	cert_ring_of_wealth	stay	-	high	noted copy of unfiled base; no home
+obj	11981	cert_ring_of_wealth_5	stay	-	high	noted copy of unfiled base; no home
+obj	11983	cert_ring_of_wealth_4	stay	-	high	noted copy of unfiled base; no home
+obj	11985	cert_ring_of_wealth_3	stay	-	high	noted copy of unfiled base; no home
+obj	11987	cert_ring_of_wealth_2	stay	-	high	noted copy of unfiled base; no home
+obj	11989	cert_ring_of_wealth_1	stay	-	high	noted copy of unfiled base; no home
+obj	2582	cert_robinhoodhat	stay	-	high	noted copy of unfiled base; no home
+obj	969	cert_rock	stay	-	high	noted copy of unfiled base; no home
+obj	4841	cert_rogues_purse_sol	stay	-	high	noted copy of unfiled base; no home
+obj	5573	cert_roguesden_puzzle_rotation	minigames/minigame_roguesden	roguesden.obj	medium	stem roguesden
+obj	6423	cert_roguetrader_airrune	stay	-	high	noted copy of unfiled base; no home
+obj	6421	cert_roguetrader_bj_defend_maple	stay	-	high	noted copy of unfiled base; no home
+obj	6411	cert_roguetrader_bj_defend_oak	stay	-	high	noted copy of unfiled base; no home
+obj	6415	cert_roguetrader_bj_defend_willow	stay	-	high	noted copy of unfiled base; no home
+obj	6439	cert_roguetrader_bodyrune	stay	-	high	noted copy of unfiled base; no home
+obj	6387	cert_roguetrader_carpetsller_legs	stay	-	high	noted copy of unfiled base; no home
+obj	6391	cert_roguetrader_carpetsller_legs2	stay	-	high	noted copy of unfiled base; no home
+obj	6385	cert_roguetrader_carpetsller_top	stay	-	high	noted copy of unfiled base; no home
+obj	6389	cert_roguetrader_carpetsller_top2	stay	-	high	noted copy of unfiled base; no home
+obj	6431	cert_roguetrader_chaosrune	stay	-	high	noted copy of unfiled base; no home
+obj	6433	cert_roguetrader_deathrune	stay	-	high	noted copy of unfiled base; no home
+obj	6427	cert_roguetrader_earthrune	stay	-	high	noted copy of unfiled base; no home
+obj	6383	cert_roguetrader_fez_hat	stay	-	high	noted copy of unfiled base; no home
+obj	6429	cert_roguetrader_firerune	stay	-	high	noted copy of unfiled base; no home
+obj	6435	cert_roguetrader_lawrune	stay	-	high	noted copy of unfiled base; no home
+obj	6393	cert_roguetrader_menaphite_hat	stay	-	high	noted copy of unfiled base; no home
+obj	6401	cert_roguetrader_menaphite_hat_red	stay	-	high	noted copy of unfiled base; no home
+obj	6397	cert_roguetrader_menaphite_legs	stay	-	high	noted copy of unfiled base; no home
+obj	6399	cert_roguetrader_menaphite_legs2	stay	-	high	noted copy of unfiled base; no home
+obj	6405	cert_roguetrader_menaphite_legs_red	stay	-	high	noted copy of unfiled base; no home
+obj	6407	cert_roguetrader_menaphite_legs_red2	stay	-	high	noted copy of unfiled base; no home
+obj	6395	cert_roguetrader_menaphite_top	stay	-	high	noted copy of unfiled base; no home
+obj	6403	cert_roguetrader_menaphite_top_red	stay	-	high	noted copy of unfiled base; no home
+obj	6437	cert_roguetrader_mindrune	stay	-	high	noted copy of unfiled base; no home
+obj	6425	cert_roguetrader_waterrune	stay	-	high	noted copy of unfiled base; no home
+obj	6964	cert_roll	quests/quest_zombiequeen	quest_zombiequeen.obj	low	lostcity quest_zombiequeen
+obj	967	cert_rooftile	stay	-	high	noted copy of unfiled base; no home
+obj	955	cert_rope	stay	-	high	noted copy of unfiled base; no home
+obj	6015	cert_rosemary	stay	-	high	noted copy of unfiled base; no home
+obj	31586	cert_rosewood_blowpipe_empty	stay	-	high	noted copy of unfiled base; no home
+obj	12602	cert_rotg	stay	-	high	noted copy of unfiled base; no home
+obj	2960	cert_rotten_food	stay	-	high	noted copy of unfiled base; no home
+obj	2519	cert_rotten_tomato	stay	-	high	noted copy of unfiled base; no home
+obj	4210	cert_roving_cadarn_book	stay	-	high	noted copy of unfiled base; no home
+obj	4314	cert_roving_crystal_book	stay	-	high	noted copy of unfiled base; no home
+obj	4213	cert_roving_crystal_bow_new	quests/quest_rovingelves	quest_rovingelves.obj	medium	stem roving; crystal bow
+obj	4235	cert_roving_crystal_shield_new	quests/quest_rovingelves	quest_rovingelves.obj	medium	stem roving; crystal shield
+obj	12396	cert_royal_bottom	stay	-	high	noted copy of unfiled base; no home
+obj	12398	cert_royal_crown	stay	-	high	noted copy of unfiled base; no home
+obj	12440	cert_royal_sceptre	stay	-	high	noted copy of unfiled base; no home
+obj	12394	cert_royal_top	stay	-	high	noted copy of unfiled base; no home
+obj	1604	cert_ruby	stay	-	high	noted copy of unfiled base; no home
+obj	1661	cert_ruby_necklace	stay	-	high	noted copy of unfiled base; no home
+obj	1642	cert_ruby_ring	stay	-	high	noted copy of unfiled base; no home
+obj	2881	cert_ruined_chompy	stay	-	high	noted copy of unfiled base; no home
+obj	28897	cert_rum	stay	-	high	noted copy of unfiled base; no home
+obj	4132	cert_rune_armoured_boots	stay	-	high	noted copy of unfiled base; no home
+obj	12392	cert_rune_boots_gold	stay	-	high	noted copy of unfiled base; no home
+obj	1164	cert_rune_full_helm	stay	-	high	noted copy of unfiled base; no home
+obj	1276	cert_rune_pickaxe	skill_combat	combat.obj	low	follows base rune_pickaxe home
+obj	1128	cert_rune_platebody	stay	-	high	noted copy of unfiled base; no home
+obj	23210	cert_rune_platebody_h1	stay	-	high	noted copy of unfiled base; no home
+obj	23213	cert_rune_platebody_h2	stay	-	high	noted copy of unfiled base; no home
+obj	23216	cert_rune_platebody_h3	stay	-	high	noted copy of unfiled base; no home
+obj	23219	cert_rune_platebody_h4	stay	-	high	noted copy of unfiled base; no home
+obj	23222	cert_rune_platebody_h5	stay	-	high	noted copy of unfiled base; no home
+obj	1080	cert_rune_platelegs	stay	-	high	noted copy of unfiled base; no home
+obj	1094	cert_rune_plateskirt	stay	-	high	noted copy of unfiled base; no home
+obj	1334	cert_rune_scimitar	skill_combat	combat.obj	low	follows base rune_scimitar home
+obj	23322	cert_rune_scimitar_ornament_kit_guthix	stay	-	high	noted copy of unfiled base; no home
+obj	23325	cert_rune_scimitar_ornament_kit_saradomin	stay	-	high	noted copy of unfiled base; no home
+obj	23328	cert_rune_scimitar_ornament_kit_zamorak	stay	-	high	noted copy of unfiled base; no home
+obj	2364	cert_runite_bar	stay	-	high	noted copy of unfiled base; no home
+obj	452	cert_runite_ore	stay	-	high	noted copy of unfiled base; no home
+obj	5419	cert_sack_empty	stay	-	high	noted copy of unfiled base; no home
+obj	5461	cert_sack_cabbage_1	stay	-	high	noted copy of unfiled base; no home
+obj	5463	cert_sack_cabbage_2	stay	-	high	noted copy of unfiled base; no home
+obj	5465	cert_sack_cabbage_3	stay	-	high	noted copy of unfiled base; no home
+obj	5467	cert_sack_cabbage_4	stay	-	high	noted copy of unfiled base; no home
+obj	5469	cert_sack_cabbage_5	stay	-	high	noted copy of unfiled base; no home
+obj	5471	cert_sack_cabbage_6	stay	-	high	noted copy of unfiled base; no home
+obj	5473	cert_sack_cabbage_7	stay	-	high	noted copy of unfiled base; no home
+obj	5475	cert_sack_cabbage_8	stay	-	high	noted copy of unfiled base; no home
+obj	5477	cert_sack_cabbage_9	stay	-	high	noted copy of unfiled base; no home
+obj	5479	cert_sack_cabbage_10	stay	-	high	noted copy of unfiled base; no home
+obj	5441	cert_sack_onion_1	stay	-	high	noted copy of unfiled base; no home
+obj	5443	cert_sack_onion_2	stay	-	high	noted copy of unfiled base; no home
+obj	5445	cert_sack_onion_3	stay	-	high	noted copy of unfiled base; no home
+obj	5447	cert_sack_onion_4	stay	-	high	noted copy of unfiled base; no home
+obj	5449	cert_sack_onion_5	stay	-	high	noted copy of unfiled base; no home
+obj	5451	cert_sack_onion_6	stay	-	high	noted copy of unfiled base; no home
+obj	5453	cert_sack_onion_7	stay	-	high	noted copy of unfiled base; no home
+obj	5455	cert_sack_onion_8	stay	-	high	noted copy of unfiled base; no home
+obj	5457	cert_sack_onion_9	stay	-	high	noted copy of unfiled base; no home
+obj	5459	cert_sack_onion_10	stay	-	high	noted copy of unfiled base; no home
+obj	5421	cert_sack_potato_1	stay	-	high	noted copy of unfiled base; no home
+obj	5423	cert_sack_potato_2	stay	-	high	noted copy of unfiled base; no home
+obj	5425	cert_sack_potato_3	stay	-	high	noted copy of unfiled base; no home
+obj	5427	cert_sack_potato_4	stay	-	high	noted copy of unfiled base; no home
+obj	5429	cert_sack_potato_5	stay	-	high	noted copy of unfiled base; no home
+obj	5431	cert_sack_potato_6	stay	-	high	noted copy of unfiled base; no home
+obj	5433	cert_sack_potato_7	stay	-	high	noted copy of unfiled base; no home
+obj	5435	cert_sack_potato_8	stay	-	high	noted copy of unfiled base; no home
+obj	5437	cert_sack_potato_9	stay	-	high	noted copy of unfiled base; no home
+obj	5439	cert_sack_potato_10	stay	-	high	noted copy of unfiled base; no home
+obj	3431	cert_sacred_oil4	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3433	cert_sacred_oil3	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3435	cert_sacred_oil2	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	3437	cert_sacred_oil1	minigames/game_mortton	mortton.obj	medium	follows base sacred_oil home
+obj	31990	cert_sailing_boat_bottle_empty	stay	-	high	noted copy of unfiled base; no home
+obj	32054	cert_sailing_boat_hull_part_camphor	stay	-	high	noted copy of unfiled base; no home
+obj	32057	cert_sailing_boat_hull_part_ironwood	stay	-	high	noted copy of unfiled base; no home
+obj	32051	cert_sailing_boat_hull_part_mahogany	stay	-	high	noted copy of unfiled base; no home
+obj	32045	cert_sailing_boat_hull_part_oak	stay	-	high	noted copy of unfiled base; no home
+obj	32060	cert_sailing_boat_hull_part_rosewood	stay	-	high	noted copy of unfiled base; no home
+obj	32048	cert_sailing_boat_hull_part_teak	stay	-	high	noted copy of unfiled base; no home
+loc	20510	lotr_ruins_door_15b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	placed area_tarn_razorlor
+obj	32042	cert_sailing_boat_hull_part_wooden	stay	-	high	noted copy of unfiled base; no home
+obj	32012	cert_sailing_boat_keel_part_adamant	stay	-	high	noted copy of unfiled base; no home
+obj	32000	cert_sailing_boat_keel_part_bronze	stay	-	high	noted copy of unfiled base; no home
+obj	32018	cert_sailing_boat_keel_part_dragon	stay	-	high	noted copy of unfiled base; no home
+obj	32003	cert_sailing_boat_keel_part_iron	stay	-	high	noted copy of unfiled base; no home
+obj	32009	cert_sailing_boat_keel_part_mithril	stay	-	high	noted copy of unfiled base; no home
+obj	32015	cert_sailing_boat_keel_part_rune	stay	-	high	noted copy of unfiled base; no home
+obj	32006	cert_sailing_boat_keel_part_steel	stay	-	high	noted copy of unfiled base; no home
+obj	32075	cert_sailing_boat_large_hull_part_camphor	stay	-	high	noted copy of unfiled base; no home
+obj	32078	cert_sailing_boat_large_hull_part_ironwood	stay	-	high	noted copy of unfiled base; no home
+obj	32072	cert_sailing_boat_large_hull_part_mahogany	stay	-	high	noted copy of unfiled base; no home
+obj	32066	cert_sailing_boat_large_hull_part_oak	stay	-	high	noted copy of unfiled base; no home
+loc	34111	redwood_tree_9_0_1_dead	skill_farming	farming.loc	high	farming patch loc; name family
+obj	32081	cert_sailing_boat_large_hull_part_rosewood	stay	-	high	noted copy of unfiled base; no home
+obj	32069	cert_sailing_boat_large_hull_part_teak	stay	-	high	noted copy of unfiled base; no home
+obj	32063	cert_sailing_boat_large_hull_part_wooden	stay	-	high	noted copy of unfiled base; no home
+obj	32033	cert_sailing_boat_large_keel_part_adamant	stay	-	high	noted copy of unfiled base; no home
+obj	32021	cert_sailing_boat_large_keel_part_bronze	stay	-	high	noted copy of unfiled base; no home
+obj	32039	cert_sailing_boat_large_keel_part_dragon	stay	-	high	noted copy of unfiled base; no home
+obj	32024	cert_sailing_boat_large_keel_part_iron	stay	-	high	noted copy of unfiled base; no home
+obj	32030	cert_sailing_boat_large_keel_part_mithril	stay	-	high	noted copy of unfiled base; no home
+obj	32036	cert_sailing_boat_large_keel_part_rune	stay	-	high	noted copy of unfiled base; no home
+obj	32027	cert_sailing_boat_large_keel_part_steel	stay	-	high	noted copy of unfiled base; no home
+obj	31771	cert_sailing_chance_encounters_clam_pearl_500	stay	-	high	noted copy of unfiled base; no home
+obj	31774	cert_sailing_chance_encounters_clam_pearl_1000	stay	-	high	noted copy of unfiled base; no home
+obj	3448	magic_logs_pyre	minigames/game_mortton	mortton.obj	high	pyre logs; script game_mortton
+obj	31777	cert_sailing_chance_encounters_clam_pearl_5000	stay	-	high	noted copy of unfiled base; no home
+obj	31780	cert_sailing_chance_encounters_clam_pearl_10000	stay	-	high	noted copy of unfiled base; no home
+obj	31783	cert_sailing_chance_encounters_clam_pearl_25000	stay	-	high	noted copy of unfiled base; no home
+obj	31786	cert_sailing_chance_encounters_clam_pearl_50000	stay	-	high	noted copy of unfiled base; no home
+obj	31789	cert_sailing_chance_encounters_clam_pearl_100000	stay	-	high	noted copy of unfiled base; no home
+obj	31792	cert_sailing_chance_encounters_clam_pearl_250000	stay	-	high	noted copy of unfiled base; no home
+obj	31795	cert_sailing_chance_encounters_clam_pearl_500000	stay	-	high	noted copy of unfiled base; no home
+obj	31798	cert_sailing_chance_encounters_clam_pearl_1000000	stay	-	high	noted copy of unfiled base; no home
+obj	31801	cert_sailing_chance_encounters_clam_pearl_2500000	stay	-	high	noted copy of unfiled base; no home
+obj	33075	cert_sailing_facility_bottle_empty	stay	-	high	noted copy of unfiled base; no home
+obj	32097	cert_sailing_paint_anglers	stay	-	high	noted copy of unfiled base; no home
+obj	32088	cert_sailing_paint_barracuda	stay	-	high	noted copy of unfiled base; no home
+loc	15660	war_strength_door_m	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem war_strength; placed warriorsguild
+obj	32094	cert_sailing_paint_inky	stay	-	high	noted copy of unfiled base; no home
+obj	32111	cert_sailing_paint_merchants	stay	-	high	noted copy of unfiled base; no home
+obj	32100	cert_sailing_paint_salvors	stay	-	high	noted copy of unfiled base; no home
+obj	32091	cert_sailing_paint_shark	stay	-	high	noted copy of unfiled base; no home
+obj	31262	cert_sailors_mirage	stay	-	high	noted copy of unfiled base; no home
+obj	330	cert_salmon	stay	-	high	noted copy of unfiled base; no home
+obj	20048	cert_samurai_boots	stay	-	high	noted copy of unfiled base; no home
+obj	20042	cert_samurai_gloves	stay	-	high	noted copy of unfiled base; no home
+obj	20036	cert_samurai_hat	stay	-	high	noted copy of unfiled base; no home
+obj	20045	cert_samurai_legs	stay	-	high	noted copy of unfiled base; no home
+obj	20039	cert_samurai_top	stay	-	high	noted copy of unfiled base; no home
+obj	23319	cert_sandwich_lady_bottom	stay	-	high	noted copy of unfiled base; no home
+loc	10018	mourning_temple_stairs_top	quests/quest_mourningsendpartii	quest_mourningsendpartii.loc	high	stem mourning; script mourningsendpartii
+obj	23313	cert_sandwich_lady_hat	stay	-	high	noted copy of unfiled base; no home
+obj	23316	cert_sandwich_lady_top	stay	-	high	noted copy of unfiled base; no home
+obj	10932	cert_sanfew_salve_1_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10930	cert_sanfew_salve_2_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10928	cert_sanfew_salve_3_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	10926	cert_sanfew_salve_4_dose	skill_herblore	herblore.obj	medium	follows base herblore home
+obj	1051	cert_santa_hat	stay	-	high	noted copy of unfiled base; no home
+obj	1608	cert_sapphire	stay	-	high	noted copy of unfiled base; no home
+obj	1657	cert_sapphire_necklace	stay	-	high	noted copy of unfiled base; no home
+obj	1638	cert_sapphire_ring	stay	-	high	noted copy of unfiled base; no home
+obj	13257	cert_saradomin_light	stay	-	high	noted copy of unfiled base; no home
+obj	326	cert_sardine	stay	-	high	noted copy of unfiled base; no home
+loc	40756	yewtree_update	skill_woodcutting	woodcutting.loc	high	yew tree; skill_woodcutting script
+obj	27647	cert_saturated_heart	stay	-	high	noted copy of unfiled base; no home
+obj	27898	cert_scaly_bluehide	stay	-	high	noted copy of unfiled base; no home
+obj	9701	cert_seaslug_torch	stay	-	high	noted copy of unfiled base; no home
+obj	1553	cert_seasoned_sardine	stay	-	high	noted copy of unfiled base; no home
+obj	398	cert_seaturtle	stay	-	high	noted copy of unfiled base; no home
+obj	402	cert_seaweed	stay	-	high	noted copy of unfiled base; no home
+obj	6680	cert_seaweed_fishfood_box	stay	-	high	noted copy of unfiled base; no home
+obj	5330	cert_secateurs	stay	-	high	noted copy of unfiled base; no home
+obj	28305	cert_seer_icon	stay	-	high	noted copy of unfiled base; no home
+obj	6732	cert_seer_ring	stay	-	high	noted copy of unfiled base; no home
+obj	12930	cert_serpentine_helm	stay	-	high	noted copy of unfiled base; no home
+obj	12928	cert_serpentine_visage	stay	-	high	noted copy of unfiled base; no home
+obj	13013	cert_set_adamant_legs	stay	-	high	noted copy of unfiled base; no home
+obj	13021	cert_set_adamant_legs_gold	stay	-	high	noted copy of unfiled base; no home
+obj	13017	cert_set_adamant_legs_trim	stay	-	high	noted copy of unfiled base; no home
+obj	13015	cert_set_adamant_skirt	stay	-	high	noted copy of unfiled base; no home
+obj	13023	cert_set_adamant_skirt_gold	stay	-	high	noted copy of unfiled base; no home
+obj	13019	cert_set_adamant_skirt_trim	stay	-	high	noted copy of unfiled base; no home
+obj	21050	cert_set_ancestral_robes	stay	-	high	noted copy of unfiled base; no home
+obj	12882	cert_set_barrows_ahrim	stay	-	high	noted copy of unfiled base; no home
+obj	12878	cert_set_barrows_dharok	stay	-	high	noted copy of unfiled base; no home
+obj	12874	cert_set_barrows_guthan	stay	-	high	noted copy of unfiled base; no home
+obj	12884	cert_set_barrows_karil	stay	-	high	noted copy of unfiled base; no home
+obj	12880	cert_set_barrows_torag	stay	-	high	noted copy of unfiled base; no home
+obj	12876	cert_set_barrows_verac	stay	-	high	noted copy of unfiled base; no home
+obj	12989	cert_set_black_legs	stay	-	high	noted copy of unfiled base; no home
+obj	12997	cert_set_black_legs_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12993	cert_set_black_legs_trim	stay	-	high	noted copy of unfiled base; no home
+obj	12991	cert_set_black_skirt	stay	-	high	noted copy of unfiled base; no home
+obj	12999	cert_set_black_skirt_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12995	cert_set_black_skirt_trim	stay	-	high	noted copy of unfiled base; no home
+obj	31137	cert_set_blood_moon_armour	stay	-	high	noted copy of unfiled base; no home
+obj	31164	cert_set_bloodbark_armour	stay	-	high	noted copy of unfiled base; no home
+obj	31140	cert_set_blue_moon_armour	stay	-	high	noted copy of unfiled base; no home
+obj	13154	cert_set_book_balance	stay	-	high	noted copy of unfiled base; no home
+obj	13160	cert_set_book_darkness	stay	-	high	noted copy of unfiled base; no home
+obj	13158	cert_set_book_law	stay	-	high	noted copy of unfiled base; no home
+obj	13156	cert_set_book_war	stay	-	high	noted copy of unfiled base; no home
+obj	12961	cert_set_bronze_legs	stay	-	high	noted copy of unfiled base; no home
+obj	12969	cert_set_bronze_legs_gold	stay	-	high	noted copy of unfiled base; no home
+obj	12965	cert_set_bronze_legs_trim	stay	-	high	noted copy of unfiled base; no home
+obj	12963	cert_set_bronze_skirt	stay	-	high	noted copy of unfiled base; no home
+obj	12971	cert_set_bronze_skirt_gold	stay	-	high	noted copy of unfiled base; no home

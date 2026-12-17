@@ -1,0 +1,268 @@
+# The map editor / editor server test table: tools/check_maped.py
+# (`make -C src check-maped`, `check-maped-fast`, `check-maped-slow`).
+#
+#   <target> <tier> [ports] [timeout=<s>] [make arguments]
+#       tier  fast  needs no cache and no world build (the tree is read), and
+#                   takes seconds alone: the tier to run after every edit
+#             full  needs the dat2 cache or the tree's server pack, or takes
+#                   30 s or more alone (test-torirsmaped-daemon: a
+#                   multi-process harness; test-editor-cfg: round-trips every
+#                   config file in the tree)
+#             slow  builds a world (end to end): run on its own, rarely
+#       ports the driver hands it a block of 10 free ports, checked by binding
+#             (CHECK_MAPED_PORT_BASE: the web tests). Most targets need
+#             none: they bind port 0 and publish it (--port-file), or take
+#             theirs from tools/free_ports.py
+#       timeout=<s>  its own limit in seconds, instead of the run's --timeout
+#             (900): a world build end to end on a loaded machine needs more
+#   then, indented, what each platform (all | linux | windows) should see:
+#       pass              the default
+#       skip              rc 0 and the log says SKIPPED
+#       absent            not run on that platform
+#       fail <pattern>    a FAIL line that must appear (fnmatch: * and ?)
+#       flaky <pattern>   a FAIL line that may appear (alone: pass or these)
+#       log <text>        text the log must contain (a crash, a compile error)
+#   A known failure that changes shape, or passes, is UNEXPECTED: fix the test
+#   or this file in the same change. `check_maped.py --print-expect` prints the
+#   lines for what a run saw.
+#
+# Not rows of their own: test-accounts is a prerequisite of
+# test-torirsmaped-daemon (accounts.mk) and runs
+# inside that row; test-editor-records-all and test-editor-shop-quest are
+# aggregates of rows below, and test-editor (with test-editor-skip-tree,
+# -skip-cache) is the old aggregate of them all.
+#
+# Left out on purpose: the client, engine and game-server tests of
+# src/makefile (hundreds; not the editor's), and test-pack-revconfig-init (the
+# world-build tooling's python tests: tools/test_content_assets.py fails 12 of
+# 15 on Windows, a portability gap in that tool, not in the editor).
+
+# ---- the script compiler and the game server's debugger ----
+test-ssc fast
+test-ss-vm fast
+test-torirsserver-debug fast
+test-torirsserver-dap fast
+test-torirsserver-revconfig full
+
+# ---- the editor server, its catalog, sessions and daemon ----
+test-maped-session fast
+test-agent-content fast
+test-builder fast
+test-catalog fast
+test-catalog-finder fast
+test-catalog-perf fast
+test-catalog-persist fast
+test-torirsmaped-daemon full
+# The spawner the editor server starts its servers with: a SIGKILLed editor
+# server's game server, JS5/IO servers and play clients end with it
+# (PR_SET_PDEATHSIG; a job object on Windows). A POSIX-only harness.
+test-launch-sessions fast
+  windows absent
+test-torirsmaped-embed fast
+test-maped-script-check fast
+test-agent-json fast
+test-editor-views fast
+test-editor-views-web fast
+test-editor-server-child fast
+
+test-editor-host-async fast
+test-editor-files fast
+test-editor-links fast
+test-editor-launch-hold fast
+test-revconfig-new fast
+# New, New from, Open revconfig's states, Changes and Discard through the
+# editor server (python and git; the git fixtures are git -C calls, so it
+# runs on Windows too).
+test-revconfig-manage fast
+
+# ---- chrome and editor units ----
+test-chrome-panel-attach fast
+test-chrome-skin-tiers fast
+test-chrome-widgets fast
+test-convex-hull fast
+test-polygon-fill fast
+# The painter's index ceilings: a 4x4 window past 32,767 elements hung the
+# editor once spawn previews registered (2026-12-13).
+test-painters-index-ceiling fast
+# Which renderer each lane starts, its fallbacks, and which kinds draw the
+# editor's world overlay (the collision layers on the ground).
+test-renderer-launch fast
+test-edit-world-shell fast
+test-editor-alloc fast
+test-editor-areas fast
+test-editor-building fast
+test-editor-campath fast
+test-editor-campath-panel fast
+test-editor-catalog-finder fast
+test-editor-cfg full
+test-editor-chords fast
+test-editor-cmd fast
+test-editor-dropdown fast
+test-editor-encounter-panel fast
+test-editor-encounters fast
+test-editor-floornames fast
+test-editor-groups fast
+test-editor-hotkeys fast
+test-editor-if fast
+test-editor-instance fast
+test-editor-instance-ops fast
+test-editor-jm2 fast
+test-editor-npc fast
+test-editor-palette fast
+test-editor-pointer fast
+test-editor-panels fast
+test-editor-panels-accounts fast
+test-editor-panels-palette fast
+test-editor-path fast
+test-editor-picker fast
+test-editor-placement fast
+test-editor-quest fast
+test-editor-recdef fast
+test-editor-records fast
+test-editor-records-panels fast
+test-editor-region fast
+test-editor-region-ops fast
+test-editor-save fast
+test-editor-scenes fast
+test-editor-scenes-ops fast
+test-editor-script fast
+test-editor-shop fast
+test-editor-shop-quest-panels fast
+test-editor-snippets fast
+test-editor-stamps fast
+test-editor-stamps-ops fast
+test-editor-vars fast
+test-editor-workbench fast
+test-editor-workspaces fast
+test-editor-world-gesture fast
+test-editor-worldmap fast
+test-spawn-codec fast
+test-spawn-suppress fast
+test-ssc-blobs fast
+test-pack-inputs fast
+check-pt-switch fast
+check-tree-walks fast
+check-doc-citations fast
+
+test-editor-view-state fast
+test-editor-minimap fast
+test-minimap-edits fast
+test-maped-import fast
+test-import-edits fast
+test-editor-jm2-notes fast
+test-check-world-files fast
+test-editor-ghost fast
+test-loc-editor-selection fast
+test-map-editor-app fast
+test-web-script-panel fast
+test-websession fast
+
+# ---- live editing (session, panel, world choice) ----
+test-live-editor fast
+  windows skip
+test-live-panel fast
+test-maped-world fast
+# The Submit driver (torirspack submit): its stamp check and world arguments
+# held to their python twins.
+test-torirspack-submit fast
+
+# ---- the cache, the server pack ----
+# The server output's formats and refusals (a table name with no record, a
+# record no table names), on a revconfig it writes: no cache, no tree.
+test-torirspack-server fast
+test-edit-world full
+# The world builder the editing World is built on: the stepped build, abort,
+# and the hot swap's zone stream (render/torirs_render.h). Reads
+# ../cache.osrs243. Not on Windows: its heap checks read glibc's mallinfo.
+test-world-builder full
+  windows absent
+test-editor-derive full
+test-live-reload full
+# One case per edit kind, its builds from nothing side by side (Linux and
+# macOS: a hard-linked snapshot of the tree per case; on Windows they run one
+# after another, so the case set is the slow tier's alone there).
+test-torirspack-incremental-quick slow timeout=1800
+  windows absent
+# The play client's half of a live reload: what a CACHE_INVALIDATE drops
+# (loc/npc/obj, floors, map elements, squares).
+test-cache-provider-invalidate fast
+
+# ---- end to end: a world build each ----
+test-torirsserver-servcache-reload slow timeout=1800
+test-torirspack-incremental slow timeout=3600
+# A session's first generation and the repository's seed of its pair: each
+# case held to the from-nothing bytes (five builds, two from nothing).
+test-torirspack-seed slow timeout=1800
+  windows absent
+# Every editor-server request delayed 1.5 s, three Make copy rounds: 15 to 20
+# minutes on a loaded machine, past the 900 s default.
+test-verb-waits slow timeout=1800
+  windows absent
+maped-session-play slow
+  windows absent
+maped-live-e2e slow timeout=1800
+maped-live-e2e-extras slow timeout=1800
+maped-live-e2e-revision slow
+maped-live-e2e-play slow timeout=1200
+maped-live-e2e-accounts slow timeout=1200
+
+# ---- the web client in a browser ----
+# Needs the web build (emsdk), node with Playwright and its Chromium
+# (PLAYWRIGHT_DIR): SKIPPED where they are absent, as in this table's WSL and
+# Windows runs; run by hand on a machine that has them (src/makefile).
+test-web-gl-survive slow ports
+  all skip
+test-websession-browser slow ports
+  all skip
+
+# ---- the development store (src/devstore; package d1, append-only) ----
+test-devstore-codec fast
+test-devstore-store fast
+# The build service kept resident: edits, a kill between snapshots, the
+# journal, the verifier (package d3). Needs rsync for its private tree copy
+# (Windows: DEVSTORE_SERVE_TREE by hand).
+test-devstore-serve slow timeout=1800
+  windows skip
+test-devstore-serve-pipe slow timeout=5400
+test-devstore-serve-refused slow timeout=1800
+
+# ---- the script compiler kept resident (src/serverscript/ssc_service.h,
+# ---- src/devstore/devstore_scripts.c; append-only) ----
+test-ssc-service fast
+
+# ---- the development store's consumers: editor server, game server, clients (package d2, append-only) ----
+test-maped-changeset fast
+test-servcache-delta fast
+test-ss-derive fast
+# ---- a world's lists name every file (tools/revconfig_lists.py; package pl,
+# ---- append-only) ----
+test-revconfig-lists fast
+test-editor-lists fast
+test-editor-worldfile fast
+
+# ---- the _unpack process: cachepack unpack <rev> <cache> [<previous>] (package pu, append-only) ----
+test-unpack-dump fast
+
+# ---- the organize command: tools/organize_apply.py, cachepack organize (package pk3, append-only) ----
+test-organize-apply fast
+test-organize-folders fast
+test-organize fast
+test-organize-evidence fast
+
+# ---- the apply: a world's own records whole (tools/organize_worlds.py; package pk5, append-only) ----
+test-organize-worlds fast
+test-server-param fast
+
+
+# ---- a world's record files at any path, the labelled revision's refusals, the
+# ---- listed-file backstop (tools/test_world_files.py; package pk10, append-only) ----
+test-world-files fast
+
+# ---- the editor finds records through the lists (editor/editor_records.h; package er, append-only) ----
+test-editor-records-lookup fast
+
+# ---- the area-then-world move: tools/scripts_move.py (package pk12, append-only) ----
+test-scripts-move fast
+test-treehome fast
+test-old-paths fast
+test-engine-ids fast

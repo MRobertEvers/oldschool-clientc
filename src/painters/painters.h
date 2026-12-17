@@ -47,13 +47,49 @@ enum PaintersTileFlags
 #define PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_MASK (0x7u << PAINTERS_TILE_FLAG_UNDERPASS_LEVEL_SHIFT)
 
 /**
+ * How a tile's record (scenegrid.h struct GridContent) and a scenery node name
+ * a painter element or a pool node: -1 = none.
+ *
+ * Wide (int32) by default. A 4x4-square editor window around Lumbridge
+ * registers 45,243 elements, 16,519 scenery nodes and 42,504 tile records
+ * before a single spawn preview (an 8x8 window would be about four times
+ * that), and an int16 past 32,767 wrapped negative: the dynamic element could
+ * no longer be found to unlink, its node stayed linked above the high-water,
+ * the next frame's append handed that index out again and the chain was a
+ * cycle -- the editor hung in tile_unlink_scenery_element with "Show spawns in
+ * the world" on (2026-12-13).
+ *
+ * Narrow (int16) where the scene is bounded and memory is the budget: one
+ * Lumbridge square registers 4,534 elements, the phone's 104x104 scene is
+ * about 2.6 squares of ground, and the narrow record is half the size (18
+ * bytes against 36). Either way the
+ * painter refuses an element at its ceiling rather than wrap
+ * (painter_refused_count). -DPAINTER_INDEX_WIDE=0|1 overrides the default.
+ */
+#ifndef PAINTER_INDEX_WIDE
+#if defined(__ANDROID__)
+#define PAINTER_INDEX_WIDE 0
+#else
+#define PAINTER_INDEX_WIDE 1
+#endif
+#endif
+
+#if PAINTER_INDEX_WIDE
+typedef int32_t PainterIndex;
+#define PAINTER_INDEX_MAX INT32_MAX
+#else
+typedef int16_t PainterIndex;
+#define PAINTER_INDEX_MAX INT16_MAX
+#endif
+
+/**
  * Linked-list node in the painter's scenery pool (one node per tile footprint slot).
  * Tile grid position is implicit in the tile that heads the chain; element_idx indexes
  * painter->elements.
  */
 struct SceneryNode
 {
-    int16_t element_idx;
+    PainterIndex element_idx;
     uint8_t span;
     int32_t next; /* pool index, or -1 */
 };
@@ -783,6 +819,42 @@ painter_ground_decor_enabled(void);
 
 void
 painter_reset_to_static(struct Painter* painter);
+
+/** Which store refused an element (painter_refused_count). */
+enum PainterPool
+{
+    PAINTER_POOL_NONE = 0,
+    PAINTER_POOL_ELEMENTS,
+    PAINTER_POOL_SCENERY,
+    PAINTER_POOL_RECORDS,
+};
+
+/** The registrations the painter refused because a store was at its ceiling
+ *  (the static build's plus the last dynamic cycle's): those elements are not
+ *  drawn. 0 normally. `out_pool`, `out_used`, `out_limit` (each optional)
+ *  name the store that refused first, how full it is and its ceiling. An add
+ *  at a ceiling skips its element, counts it and links nothing; the client
+ *  log gets one "painter: ... full" line when the count changes. */
+int
+painter_refused_count(
+    struct Painter const* painter,
+    enum PainterPool* out_pool,
+    int* out_used,
+    int* out_limit);
+
+/** The store's name for a message: "element list", "scenery pool", "tile records". */
+const char*
+painter_pool_name(enum PainterPool pool);
+
+/** Lower the ceilings below the index type's (a test reaches the refusal
+ *  path with a few elements; 0 keeps a ceiling as it is). Never raises one
+ *  past what the index type can name. */
+void
+painter_set_limits(
+    struct Painter* painter,
+    int max_elements,
+    int max_scenery_nodes,
+    int max_records);
 
 #define WALL_A 0
 #define WALL_B 1

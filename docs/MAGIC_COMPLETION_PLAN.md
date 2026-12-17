@@ -1,12 +1,17 @@
 # Finishing Magic
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Plan to take Magic from its **standard-spellbook-only** state to the complete
 [Magic](https://oldschool.runescape.wiki/w/Magic) skill — every spell in all
 four spellbooks, plus the items, locs and NPCs each one needs.
 
 The wiki is the authority for content (levels, runes, XP, effects, unlock
-gates). The cache (`OSRS-Content/osrs-content/interfaces/magic_spellbook.compack`,
-`configs/osrs243/all.obj`, `all.loc`, `all.npc`, `all.spotanim`, `all.seq`) is the
+gates). The cache (the osrs243 `.obj`, `.loc`, `.npc`, `.spotanim`, `.seq` records; `OSRS-Content/osrs-content/interfaces/magic_spellbook.compack`) is the
 authority for **names** and for what is *expressible* at this revision.
 
 Companion docs:
@@ -93,10 +98,10 @@ fix (§1.4), not an engine gap.
 (`quests/quest_deserttreasure/scripts/deserttreasure.rs2:1351`).
 The client selects its book from **`%varbit4070`** — cache name **`spellbook`**,
 `basevar=alternate_spells`, `startbit=0 endbit=1`, so values 0–3 =
-standard/ancient/lunar/arceuus (`configs/osrs243/all.varbit:20353`, read by
+standard/ancient/lunar/arceuus (the osrs243 `.varbit` records, read by
 `scripts/script_2611.cs2` `[proc,magic_spellbook_redraw]`). Content already
 writes cache varbits by name (`%varbit_108 = ^true;` in
-`quests/quest_mm/scripts/mm_zooknock.rs2:99`), and `ToriRSServer_VarbitSet` on the
+`quests/quest_mm/osrs243/mm_zooknock.rs2:99`), and `ToriRSServer_VarbitSet` on the
 server side is the only write the client honours — the client's own `pop_varbit`
 is discarded (`torirs_server_world.c:17306`). **`%spellbook = 1` should be all a
 spellbook switch takes.** Verify before building on it (§1.1).
@@ -150,14 +155,14 @@ components can never be clicked no matter what is bound to them.
     [A Kingdom Divided](https://oldschool.runescape.wiki/w/A_Kingdom_Divided) /
     Arceuus favour.
   - Any book — [Altar of the Occult](https://oldschool.runescape.wiki/w/Altar_of_the_occult),
-    `poh_altar_occult*`, POH already exists (`skill_construction/scripts/poh_build.rs2`).
+    `poh_altar_occult*`, POH already exists (`skill_construction/osrs243/poh_build.rs2`).
 - **`%spellbook_sublist`** (`varbit9730`, `basevar=alternate_spells_2`,
   bits 23–25) drives the sub-book selector `script_2611` reads. Confirm what
   it selects at this revision before writing it.
 
 **Quest unlocks that must set it:** `quests/quest_deserttreasure/scripts/deserttreasure.rs2:1351`
 (the deferral is written in the file) and
-`quests/quest_lunardiplomacy/scripts/lunardip_shared.rs2:48` (the completion
+`quests/quest_lunardiplomacy/osrs243/lunardip_shared.rs2:48` (the completion
 reward text already promises the book).
 
 ### 1.2 P0 — Spell names never reach the client
@@ -580,7 +585,7 @@ Not spellbook components, but the difference between "the button works" and
 | IF3 `name=` dropped before the client | tooltips/minimenu on all 132 | **P0**, register from CS2 ([`if3-opbase-and-target-hooks-dropped`]) |
 | `~pvm_stat_change_effect` is an empty `return;` while `NPC_STATSUB` is live | 6 live spells + Shadow ×4 + corruption ×2 | **not an engine gap any more** — content fix (§1.4) |
 | Multiway not modelled (`~player_in_combat_check` returns `true`) | AoE burst/barrage should be single-target outside multi | documented in-file; decide whether to model or keep |
-| Poison system reachability from a spell | Smoke ×4 | check `skill_combat/configs/poison.varp` exposes an apply proc |
+| Poison system reachability from a spell | Smoke ×4 | check `skill_combat/osrs243/poison.varp` exposes an apply proc |
 | `%spellbook` write path | 115 components | **verify first** (§1.1); expected to work |
 | Wilderness/teleblock gate is per-script | every teleport | consolidate in §1.5 before adding 25 more teleports |
 

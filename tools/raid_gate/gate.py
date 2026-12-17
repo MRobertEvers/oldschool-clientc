@@ -3,7 +3,7 @@
 
 Same arguments, same output, same exit code: this sets TORIRS_QUEST_TESTS_DIR
 to test/raids and TORIRS_QUEST_PUBLISH_DIR to the raid publish root
-(selftest/minigames/<raid>/<room>/play/), then execs the quest gate's gate.py.
+(selftest/osrs243/minigames/<raid>/<room>/play/), then execs the quest gate's gate.py.
 """
 
 import os

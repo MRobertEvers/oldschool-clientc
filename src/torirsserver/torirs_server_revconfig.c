@@ -6,6 +6,9 @@
 #include "torirs_server_wire.h"
 
 #include "rscache_packrevconfig.h"
+#include "devstore/devstore.h"
+#include "torirs_server_servcache.h"
+#include "torirspack/torirspack_format.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -427,6 +430,39 @@ ToriRSServer_RevconfigBoot(void)
     memset(&options, 0, sizeof(options));
     memset(&layout, 0, sizeof(layout));
     memset(&perr, 0, sizeof(perr));
+    /* A development store's generation (src/devstore/devstore.h) holds
+     * everything the server reads, its scripts included; the pack revconfig
+     * it was built from is the store's to check (its verifier), and the
+     * layout is the generation's own stamp. The revconfig's scripts line
+     * names build output no generation keeps. */
+    {
+        const char* cache_dir = getenv(TORIRSSERVER_SERVCACHE_ENV);
+        if( cache_dir && cache_dir[0] && DevStore_DirGeneration(cache_dir) != DEVSTORE_GEN_NONE )
+        {
+            struct RSCache_PackStamp stamp;
+            char why[1024];
+
+            if( !TorirsPack_StampLoadServer(cache_dir, &stamp, why, sizeof(why)) )
+            {
+                fprintf(stderr, "torirsserver: REFUSING TO BOOT: the generation %s has no stamp: %s\n", cache_dir,
+                        why);
+                return 0;
+            }
+            rc.layout_hash = stamp.layout_hash;
+            g_revconfig = rc;
+            g_revconfig_loaded = 1;
+            fprintf(stderr,
+                    "torirsserver: server revconfig %s (%s): pack revconfig %s, layout_hash %016llx (generation "
+                    "%u's own)\n",
+                    path, TORIRSSERVER_REVCONFIG_ENV, rc.pack_revconfig, (unsigned long long)rc.layout_hash,
+                    (unsigned)DevStore_DirGeneration(cache_dir));
+            return 1;
+        }
+    }
+    /* An editor session's pair was built from scripts compiled into the
+     * session folder (torirspack build --scripts-dir): the layout is read
+     * the same way, or its hash is not the build's. */
+    options.scripts_dir = getenv(TORIRSSERVER_SCRIPTS_DIR_ENV);
     result = RSCache_PackRevLoad(rc.pack_revconfig, &options, &layout, &perr);
     if( result != RSCACHE_PACKREV_OK )
     {
@@ -487,6 +523,48 @@ ToriRSServer_RevconfigLayoutCheck(
             refusal, server_cache_dir, rc->path, (unsigned long long)layout_hash,
             rc->pack_revconfig, (unsigned long long)rc->layout_hash, rc->pack_revconfig);
     return 0;
+}
+
+int
+ToriRSServer_RevconfigLayoutCheckNow(
+    uint64_t layout_hash,
+    const char* server_cache_dir,
+    const char* refusal)
+{
+    struct RSCache_PackRevLoadOptions options;
+    struct RSCache_PackRevConfig layout;
+    struct RSCache_PackRevError perr;
+
+    assert(server_cache_dir);
+    assert(refusal);
+    if( !g_revconfig_loaded )
+        return 1;
+    /* The file as it is now: the editor's RUN regenerates it before it
+     * builds (a world's own copy of a square, a record made by Copy to new,
+     * is a new pack line), so the hash the boot read is not the build's. */
+    memset(&options, 0, sizeof(options));
+    memset(&layout, 0, sizeof(layout));
+    memset(&perr, 0, sizeof(perr));
+    options.scripts_dir = getenv(TORIRSSERVER_SCRIPTS_DIR_ENV);
+    if( RSCache_PackRevLoad(g_revconfig.pack_revconfig, &options, &layout, &perr) != RSCACHE_PACKREV_OK )
+    {
+        fprintf(stderr, "torirsserver: %s: the pack revconfig %s the server revconfig %s names does not load "
+                        "now: %s\n",
+                refusal, g_revconfig.pack_revconfig, g_revconfig.path, perr.message);
+        RSCache_PackRevFree(&layout);
+        return 0;
+    }
+    if( layout.hash != g_revconfig.layout_hash )
+    {
+        fprintf(stderr,
+                "torirsserver: the pack revconfig %s changed since it was read (layout_hash %016llx -> "
+                "%016llx): the rebuilt cache is held to it as it is now\n",
+                g_revconfig.pack_revconfig, (unsigned long long)g_revconfig.layout_hash,
+                (unsigned long long)layout.hash);
+        g_revconfig.layout_hash = layout.hash;
+    }
+    RSCache_PackRevFree(&layout);
+    return ToriRSServer_RevconfigLayoutCheck(layout_hash, server_cache_dir, refusal);
 }
 
 void

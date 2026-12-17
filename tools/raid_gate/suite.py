@@ -13,17 +13,19 @@ quest_list.py) and exec the quest gate script with the same argv.
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import content_layout  # noqa: E402  (tools/content_layout.py)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.dirname(os.path.dirname(HERE))
 QUEST_GATE_DIR = os.path.join(REPO_ROOT, "tools", "quest_gate")
 RAID_TESTS_DIR = os.path.join(REPO_ROOT, "test", "raids")
 QUEST_TESTS_DIR = os.path.join(REPO_ROOT, "test", "quests")
 QUEUE_TSV_PATH = os.path.join(QUEST_TESTS_DIR, "QUEUE.tsv")
-# A passing room's ledger and shots: selftest/minigames/<raid>/<room>/play/
+# A passing room's ledger and shots: selftest/osrs243/minigames/<raid>/<room>/play/
 # (quest_list.suite_publish_subdir: tob_maiden -> tob/maiden).
-RAID_PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
-                                "osrs243",
-                                "selftest", "minigames")
+RAID_PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", content_layout.EVIDENCE,
+                                "osrs243", "minigames")
 
 
 def raid_names():

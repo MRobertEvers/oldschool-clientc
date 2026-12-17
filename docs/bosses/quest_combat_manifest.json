@@ -2478,8 +2478,8 @@
         "troll_godric/troll_eadgar",
         "death_ig_commander/death_smithy",
         "troll_spectator1..7",
-        "troll_prison_guard1_awake: Twig (npc 4131) version 1 \"Awake\" (id 4131): 90 hitpoints, 40/90/25 attack/strength/defence, magic 0, ranged 0, crushattack 20, strengthbonus 20, crushdefence 10, magicdefence 200, rangedefence 200, crush, attack speed 6, not aggressive, max hit 13 from ~npc_melee_maxhit (configs/osrs243/all.npc:115295 agrees) (quests/quest_troll/configs/quest_troll.npc)",
-        "troll_prison_guard2_awake: Berry (npc 4132) version 1 \"Awake\" (id 4132): 90 hitpoints, 40/90/25 attack/strength/defence, magic 0, ranged 0, crushattack 20, strengthbonus 20, crushdefence 10, magicdefence 200, rangedefence 200, crush, attack speed 6, aggressive, max hit 13 from ~npc_melee_maxhit (configs/osrs243/all.npc:115337 agrees) (quests/quest_troll/configs/quest_troll.npc)"
+        "troll_prison_guard1_awake: Twig (npc 4131) version 1 \"Awake\" (id 4131): 90 hitpoints, 40/90/25 attack/strength/defence, magic 0, ranged 0, crushattack 20, strengthbonus 20, crushdefence 10, magicdefence 200, rangedefence 200, crush, attack speed 6, not aggressive, max hit 13 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_troll/osrs243/quest_troll.npc)",
+        "troll_prison_guard2_awake: Berry (npc 4132) version 1 \"Awake\" (id 4132): 90 hitpoints, 40/90/25 attack/strength/defence, magic 0, ranged 0, crushattack 20, strengthbonus 20, crushdefence 10, magicdefence 200, rangedefence 200, crush, attack speed 6, aggressive, max hit 13 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_troll/osrs243/quest_troll.npc)"
       ],
       "item_gamevals": [
         "death_climbingboots",
@@ -3750,7 +3750,7 @@
         }
       ],
       "npc_gamevals": [
-        "dwarf_rock_avatar_warrior_green: Arzinian Avatar of Strength level 125 (npc 1228), 100 hitpoints, 110/100/95 attack/strength/defence, crush, attack speed 4, aggressive, max hit 11 (falls out of 100 strength), defence 20/20/20 stab/slash/crush, 15 magic, 80 ranged (wiki infobox; cache all.npc stat1-6 110/95/100/100/0/0 agrees) (quest_betweenarock/configs/betweenarock.npc)",
+        "dwarf_rock_avatar_warrior_green: Arzinian Avatar of Strength level 125 (npc 1228), 100 hitpoints, 110/100/95 attack/strength/defence, crush, attack speed 4, aggressive, max hit 11 (falls out of 100 strength), defence 20/20/20 stab/slash/crush, 15 magic, 80 ranged (wiki infobox; cache all.npc stat1-6 110/95/100/100/0/0 agrees) (quest_betweenarock/osrs243/betweenarock.npc)",
         "dwarf_rock_avatar_warrior_yellow: Arzinian Avatar of Strength level 75 (npc 1229), 70 hitpoints, 70/65/50 attack/strength/defence, crush, speed 4, max hit 7, defence 15/15/15, 10 magic, 40 ranged (wiki; cache 70/50/65/70/0/0 agrees)",
         "dwarf_rock_avatar_warrior: Invincible version (npc 1227, never spawned), 200 hitpoints, 150/130/120, max hit 14, cache defences 20/20/20/20",
         "dwarf_rock_avatar_archer_green: Arzinian Avatar of Ranging level 125 (npc 1231), 100 hitpoints, attack 10, strength 100, defence 120, ranged 110, Ranged, speed 4, rangebonus_ammo 10, max hit 14 (~npc_ranged_maxhit), defence 15/15/15, 80 magic, 20 ranged (wiki; cache 10/120/100/100/110/0 agrees); [ai_opplayer2] ~npc_rangeattack",
@@ -3760,7 +3760,7 @@
         "dwarf_rock_avatar_mage_yellow: Arzinian Avatar of Magic level 75 (npc 1235), 70 hitpoints, 10/50/75 attack/strength/defence, magic 75, magic_maxhit 8, defence 40/40/40, 15 magic, 10 ranged (wiki; cache 10/75/50/70/0/75 agrees)",
         "dwarf_rock_avatar_mage: Invincible version (npc 1233, never spawned), 200 hitpoints, magic 150, magic_maxhit 15, cache defences 120/120/120 and 20 magic",
         "dwarf_rock_actual_demon: Arzinian Being of Bordanzan (npc 1236), Infobox NPC, Talk-to only, never fought (wiki: inaccessible in the centre of the flames) -- no combat block",
-        "scorpion: the page-1 scorpion (level 14) fights on npc/configs/combat_stats.generated.npc's block (17 hitpoints)"
+        "scorpion: the page-1 scorpion (level 14) fights on npc/osrs243/scorpion.npc's block (17 hitpoints)"
       ],
       "item_gamevals": [
         "gold_ore: 6-14 held at the central flame spawns the level-125 (_green) Avatar, 15+ the level-75 (_yellow) one (^dwarfrock_gold_ore_needed / ^dwarfrock_gold_ore_reduced)",
@@ -3811,8 +3811,8 @@
         }
       ],
       "npc_gamevals": [
-        "feud_menap_toughguy: Tough Guy (npc 3551): 75 hitpoints, 85/50/50 attack/strength/defence, magic 80, ranged 0, crushattack 9, strengthbonus 9, stabdefence 9, slashdefence 8, crushdefence 10, crush, attack speed 4, aggressive, max hit 7 from ~npc_melee_maxhit (configs/osrs243/all.npc:92908 agrees) (quests/quest_thefeud/configs/thefeud.npc)",
-        "feud_bandit_toughguy: Bandit champion (npc 738): 50 hitpoints, 59/80/50 attack/strength/defence, magic 0, ranged 0, slashattack 9, strengthbonus 9, stabdefence 9, slashdefence 8, crushdefence 10, slash, attack speed 4, aggressive, max hit 10 from ~npc_melee_maxhit (configs/osrs243/all.npc:19142 agrees) (quests/quest_thefeud/configs/thefeud.npc)"
+        "feud_menap_toughguy: Tough Guy (npc 3551): 75 hitpoints, 85/50/50 attack/strength/defence, magic 80, ranged 0, crushattack 9, strengthbonus 9, stabdefence 9, slashdefence 8, crushdefence 10, crush, attack speed 4, aggressive, max hit 7 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_thefeud/osrs243/thefeud.npc)",
+        "feud_bandit_toughguy: Bandit champion (npc 738): 50 hitpoints, 59/80/50 attack/strength/defence, magic 0, ranged 0, slashattack 9, strengthbonus 9, stabdefence 9, slashdefence 8, crushdefence 10, slash, attack speed 4, aggressive, max hit 10 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_thefeud/osrs243/thefeud.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -3874,7 +3874,7 @@
         }
       ],
       "npc_gamevals": [
-        "rd_combat_npc_room_3: Sir Leye (npc 4682): 20 hitpoints, 18/18/15 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 5, aggressive, max hit 3 from ~npc_melee_maxhit (configs/osrs243/all.npc:133412 agrees) (quests/quest_recruitmentdrive/configs/recruitmentdrive.npc)"
+        "rd_combat_npc_room_3: Sir Leye (npc 4682): 20 hitpoints, 18/18/15 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 5, aggressive, max hit 3 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_recruitmentdrive/osrs243/recruitmentdrive.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -3900,7 +3900,7 @@
         }
       ],
       "npc_gamevals": [
-        "mourning_overpass_mourner: Mourner (npc 9233) version 1 \"level 11\": 19 hitpoints, 8/8/8 attack/strength/defence, magic 1, ranged 1, crushattack 6, strengthbonus 2, stabdefence 6, slashdefence 6, crushdefence 9, crush, attack speed 4, not aggressive, max hit 2 from ~npc_melee_maxhit (configs/osrs243/all.npc:259448 agrees) (quests/quest_mourningsendparti/configs/mend1.npc)"
+        "mourning_overpass_mourner: Mourner (npc 9233) version 1 \"level 11\": 19 hitpoints, 8/8/8 attack/strength/defence, magic 1, ranged 1, crushattack 6, strengthbonus 2, stabdefence 6, slashdefence 6, crushdefence 9, crush, attack speed 4, not aggressive, max hit 2 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_mourningsendparti/osrs243/mend1.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -3936,8 +3936,8 @@
         }
       ],
       "npc_gamevals": [
-        "wanted_solus_attackable: Solus Dellagar (npc 4930/4933/4962, no combat level, size 1), 40 hitpoints, 25/25/25 attack/strength/defence, magic 1, ranged 1, strength bonus 16, defence 5/5/5 stab/slash/crush, 72 magic, Melee (crush, gen_npc_stats.py's 'melee' rule), attack speed 3, aggressive, max hit 4 (falls out of 25 strength + 16 bonus), no drops (wiki infobox; cache all.npc stat1-4 25/25/25/40 and its strengthbonus/attackrate/defence params agree) (quest_wanted/configs/wanted.npc)",
-        "wanted_summoned_black_knight: Black Knight (Wanted!) (npc 4934/4959/4960, level 32), 42 hitpoints, 25/25/25, slash, attbns 18, strbns 16, speed 5, max hit 4, defence 73/76/70, -11 magic, 72 ranged, aggressive, no drops (wiki infobox; the cache's stat4 is 40) (quest_wanted/configs/wanted.npc)"
+        "wanted_solus_attackable: Solus Dellagar (npc 4930/4933/4962, no combat level, size 1), 40 hitpoints, 25/25/25 attack/strength/defence, magic 1, ranged 1, strength bonus 16, defence 5/5/5 stab/slash/crush, 72 magic, Melee (crush, gen_npc_stats.py's 'melee' rule), attack speed 3, aggressive, max hit 4 (falls out of 25 strength + 16 bonus), no drops (wiki infobox; cache all.npc stat1-4 25/25/25/40 and its strengthbonus/attackrate/defence params agree) (quest_wanted/osrs243/wanted.npc)",
+        "wanted_summoned_black_knight: Black Knight (Wanted!) (npc 4934/4959/4960, level 32), 42 hitpoints, 25/25/25, slash, attbns 18, strbns 16, speed 5, max hit 4, defence 73/76/70, -11 magic, 72 ranged, aggressive, no drops (wiki infobox; the cache's stat4 is 40) (quest_wanted/osrs243/wanted.npc)"
       ],
       "item_gamevals": [
         "wanted_solus_trophy: Solus's hat, handed over by the Commorb Contact after the kill (wanted_commorb.rs2), not dropped",
@@ -3989,8 +3989,8 @@
         }
       ],
       "npc_gamevals": [
-        "deal_evil_spirit: Evil spirit (npc 625, level 150, size 2), 90 hitpoints, 170/146/100 attack/strength/defence, magic 1, ranged 1, every bonus and defence 0, crush, attack speed 4, aggressive, 30% Air weakness, drops Ashes always (wiki infobox; cache all.npc stat1-4 170/100/146/90 agrees) (quest_rumdeal/configs/rumdeal.npc); its swing rolls the page's max hit 28 (^deal_evil_spirit_melee_maxhit, rumdeal.constant) where ~npc_melee_maxhit would give 16; Protect from Melee negates it",
-        "deal_fever_spiders1: Fever spider (level 49), the basement mob, fights on npc/configs/combat_stats.generated.npc's block (40 hitpoints, death_drop null; the quest carcass is deal_combat.rs2's [ai_queue3] drop)"
+        "deal_evil_spirit: Evil spirit (npc 625, level 150, size 2), 90 hitpoints, 170/146/100 attack/strength/defence, magic 1, ranged 1, every bonus and defence 0, crush, attack speed 4, aggressive, 30% Air weakness, drops Ashes always (wiki infobox; cache all.npc stat1-4 170/100/146/90 agrees) (quest_rumdeal/osrs243/rumdeal.npc); its swing rolls the page's max hit 28 (^deal_evil_spirit_melee_maxhit, rumdeal.constant) where ~npc_melee_maxhit would give 16; Protect from Melee negates it",
+        "deal_fever_spiders1: Fever spider (level 49), the basement mob, fights on quest_rumdeal/osrs243/rumdeal.npc's block (40 hitpoints, death_drop null; the quest carcass is deal_combat.rs2's [ai_queue3] drop)"
       ],
       "item_gamevals": [
         "deal_wrench_blessed: Davey's blessing of deal_wrench (47 prayer points, none drained); used on the brewing control it summons the spirit",
@@ -4040,7 +4040,7 @@
         }
       ],
       "npc_gamevals": [
-        "agrith_naar: Agrith-Naar (npc 911, level 100, size 3), 95 hitpoints, 83/90/82/100/100 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, aggressive, 25% Water weakness, max hit 10 crush (falls out of 90 strength) and 10 Fire Blast (^sots_agrith_fireblast_max) (wiki infobox; cache all.npc stat1-6 83/82/90/95/100/100 agrees) (quest_shadowstorm/configs/shadowstorm.npc)"
+        "agrith_naar: Agrith-Naar (npc 911, level 100, size 3), 95 hitpoints, 83/90/82/100/100 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, aggressive, 25% Water weakness, max hit 10 crush (falls out of 90 strength) and 10 Fire Blast (^sots_agrith_fireblast_max) (wiki infobox; cache all.npc stat1-6 83/82/90/95/100/100 agrees) (quest_shadowstorm/osrs243/shadowstorm.npc)"
       ],
       "item_gamevals": [
         "agrith_silverlight_dyed: the finishing blow must land with it worn (or Darklight), else he heals to 12",
@@ -4112,9 +4112,9 @@
         }
       ],
       "npc_gamevals": [
-        "elid_golem_white: White golem (npc 4743): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 1, slashdefence 300, crushdefence 300, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (configs/osrs243/all.npc:134851 agrees) (quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc)",
-        "elid_golem_grey: Grey golem (npc 4744): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 300, slashdefence 1, crushdefence 300, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (configs/osrs243/all.npc:134886 agrees) (quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc)",
-        "elid_golem_black: Black golem (npc 4742): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 300, slashdefence 300, crushdefence 1, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (configs/osrs243/all.npc:134816 agrees) (quests/quest_spiritsoftheelid/configs/spiritsoftheelid.npc)"
+        "elid_golem_white: White golem (npc 4743): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 1, slashdefence 300, crushdefence 300, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_spiritsoftheelid/osrs243/spiritsoftheelid.npc)",
+        "elid_golem_grey: Grey golem (npc 4744): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 300, slashdefence 1, crushdefence 300, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_spiritsoftheelid/osrs243/spiritsoftheelid.npc)",
+        "elid_golem_black: Black golem (npc 4742): 80 hitpoints, 80/30/80 attack/strength/defence, magic 1, ranged 1, stabdefence 300, slashdefence 300, crushdefence 1, magicdefence 300, rangedefence 300, crush, attack speed 4, aggressive, max hit 4 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_spiritsoftheelid/osrs243/spiritsoftheelid.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -4250,16 +4250,16 @@
         }
       ],
       "npc_gamevals": [
-        "soulbane_anger_unicorn: Angry unicorn (npc 1061) version 1 \"Level 45\" (id 1061): 200 hitpoints, 37/38/38 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28647 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_fear_reaper: Fear reaper (npc 1066) version 1 \"Level 42\" (id 1066): 25 hitpoints, 39/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, slash, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28819 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_confu_creeper: Confusion beast (npc 1067) version 2 \"Level 43 (stab)\" (id 1067): 28 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28837 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_confu_creeper_fake1: Confusion beast (npc 1068) version 1 \"Level 43 (crush)\" (ids 1068-1071): 28 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28854 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_hope_monst3: Hopeless creature (npc 1072) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28922 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_hope_monst2: Hopeless creature (npc 1073) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28937 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_hope_monst1: Hopeless creature (npc 1074) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28954 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_final_tolna1: Tolna (npc 1075): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28971 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_final_tolna2: Tolna (npc 1076): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:28988 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)",
-        "soulbane_final_tolna3: Tolna (npc 1077): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (configs/osrs243/all.npc:29005 agrees) (quests/quest_soulsbane/configs/soulsbane.npc)"
+        "soulbane_anger_unicorn: Angry unicorn (npc 1061) version 1 \"Level 45\" (id 1061): 200 hitpoints, 37/38/38 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_fear_reaper: Fear reaper (npc 1066) version 1 \"Level 42\" (id 1066): 25 hitpoints, 39/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, slash, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_confu_creeper: Confusion beast (npc 1067) version 2 \"Level 43 (stab)\" (id 1067): 28 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_confu_creeper_fake1: Confusion beast (npc 1068) version 1 \"Level 43 (crush)\" (ids 1068-1071): 28 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_hope_monst3: Hopeless creature (npc 1072) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_hope_monst2: Hopeless creature (npc 1073) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_hope_monst1: Hopeless creature (npc 1074) version 1 \"Level 40\" (ids 1072-1074): 25 hitpoints, 38/36/39 attack/strength/defence, magic 1, ranged 1, every bonus 0, stab, attack speed 4, aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_final_tolna1: Tolna (npc 1075): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_final_tolna2: Tolna (npc 1076): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)",
+        "soulbane_final_tolna3: Tolna (npc 1077): 37 hitpoints, 42/41/40 attack/strength/defence, magic 1, ranged 1, magicdefence 50, rangedefence 50, slash, attack speed 'Varies' (the cache record's attackrate kept), aggressive, max hit 5 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_soulsbane/osrs243/soulsbane.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -4315,8 +4315,8 @@
         }
       ],
       "npc_gamevals": [
-        "swan_seatroll_queen: level-170 Sea Troll Queen (id 4315), 200 hitpoints, 100/70/100 attack/strength/defence, 150 magic, crush + Water Wave, max hit 16 melee / 37 magic, holds her spot in the water (wanderrange 0; configs/swansong.npc)",
-        "swan_troll_ambush: level-79 Sea troll (id 4308), 100 hitpoints, 60/60/60, crush, speed 3, max hit 7, Bones; the entrance ambush and the fishing-spot troll (configs/swansong.npc)"
+        "swan_seatroll_queen: level-170 Sea Troll Queen (id 4315), 200 hitpoints, 100/70/100 attack/strength/defence, 150 magic, crush + Water Wave, max hit 16 melee / 37 magic, holds her spot in the water (wanderrange 0; quest_swansong/osrs243/swansong.npc)",
+        "swan_troll_ambush: level-79 Sea troll (id 4308), 100 hitpoints, 60/60/60, crush, speed 3, max hit 7, Bones; the entrance ambush and the fishing-spot troll (quest_swansong/osrs243/swansong.npc)"
       ],
       "item_gamevals": [
         "bones: each level-79 sea troll drops Bones (wiki Sea_troll: Always)"
@@ -4446,7 +4446,7 @@
         }
       ],
       "npc_gamevals": [
-        "eyeglo_fluffie_1..6 (the multi-npc wrappers the quest spawns) and eyeglo_fluffie_evil_1..6 (their attackable leaves): Evil Creature, 1 hitpoint, 1/1/1/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, max hit 1 (strength=1 + strengthbonus 0 -> npc_melee_maxhit 1), not aggressive but fights back when attacked (wiki infobox max hit 1 + attack sound; cache seq eyeglo_fluffie_attack) (configs/eyeglo.npc)"
+        "eyeglo_fluffie_1..6 (the multi-npc wrappers the quest spawns) and eyeglo_fluffie_evil_1..6 (their attackable leaves): Evil Creature, 1 hitpoint, 1/1/1/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, max hit 1 (strength=1 + strengthbonus 0 -> npc_melee_maxhit 1), not aggressive but fights back when attacked (wiki infobox max hit 1 + attack sound; cache seq eyeglo_fluffie_attack) (quest_theeyesofglouphrie/osrs243/eyeglo.npc)"
       ],
       "item_gamevals": [
         "bones: the Evil Creature's only drop, always (npc_default_death's death_drop)"
@@ -4723,7 +4723,7 @@
         }
       ],
       "npc_gamevals": [
-        "contact_scarab_boss: owner-private level-191 Giant Scarab, 130 hitpoints, 169/190/169 attack/strength/defence, 190 ranged, stab + ranged, max hit 20, poison 9 (configs/contact.npc)",
+        "contact_scarab_boss: owner-private level-191 Giant Scarab, 130 hitpoints, 169/190/169 attack/strength/defence, 190 ranged, stab + ranged, max hit 20, poison 9 (quest_contact/osrs243/contact.npc)",
         "contact_insectoid_mage_b: level-66 Contact! Scarab Mage summon (wiki id 799)",
         "contact_locust_bow_b/contact_locust_lance_b: level-68 Contact! Locust rider summons (wiki ids 801/800)",
         "contact_osman_cave_instance: the post-kill Osman in the same instance"
@@ -4843,7 +4843,7 @@
         }
       ],
       "npc_gamevals": [
-        "olaf2_ulfric: Ulfric (npc 4500): 60 hitpoints, 100/100/82 attack/strength/defence, magic 1, ranged 1, every bonus 0, slash, attack speed 4, aggressive, max hit 11 from ~npc_melee_maxhit (configs/osrs243/all.npc:127731 agrees) (quests/quest_olafsquest/configs/olafsquest.npc)"
+        "olaf2_ulfric: Ulfric (npc 4500): 60 hitpoints, 100/100/82 attack/strength/defence, magic 1, ranged 1, every bonus 0, slash, attack speed 4, aggressive, max hit 11 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_olafsquest/osrs243/olafsquest.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -4879,9 +4879,9 @@
         }
       ],
       "npc_gamevals": [
-        "slice_ham_mage: level-30 H.A.M. Mage (id 5158), 35 hitpoints, 0/30/0 attack/defence/strength, 30 magic, Magic, speed 10, max hit 4 (configs/slice.npc)",
-        "slice_ham_archer: level-30 H.A.M. Archer (id 5157), 35 hitpoints, 0/30/0 attack/defence/strength, 30 ranged, Ranged, speed 10, max hit 4 (configs/slice.npc)",
-        "slice_sigmund_showdown/_melee/_ranged/_magic/_noprayer: level-64 Sigmund (ids 5139, 5142-5146), 70 hitpoints, 55/44/55 attack/defence/strength, Crush, speed 4, max hit 6; only _noprayer dies (configs/slice.npc)"
+        "slice_ham_mage: level-30 H.A.M. Mage (id 5158), 35 hitpoints, 0/30/0 attack/defence/strength, 30 magic, Magic, speed 10, max hit 4 (quest_anothersliceofham/osrs243/slice.npc)",
+        "slice_ham_archer: level-30 H.A.M. Archer (id 5157), 35 hitpoints, 0/30/0 attack/defence/strength, 30 ranged, Ranged, speed 10, max hit 4 (quest_anothersliceofham/osrs243/slice.npc)",
+        "slice_sigmund_showdown/_melee/_ranged/_magic/_noprayer: level-64 Sigmund (ids 5139, 5142-5146), 70 hitpoints, 55/44/55 attack/defence/strength, Crush, speed 4, max hit 6; only _noprayer dies (quest_anothersliceofham/osrs243/slice.npc)"
       ],
       "item_gamevals": [
         "ancient_goblin_mace: whose special attack strips Sigmund's protection prayer (pvm_ancient_goblin_mace.rs2)"
@@ -4955,11 +4955,11 @@
         }
       ],
       "npc_gamevals": [
-        "dream_inadequacy: level-343 The Inadequacy, 180 hitpoints, 564/170/240 attack/strength/defence, 170 ranged, crush + ranged, speed 4, aggressive (npc/configs/combat_stats.generated.npc, agrees with the page and cache stat1..5)",
-        "dream_everlasting: level-223 The Everlasting, 230 hitpoints, 187/231/120, crush, speed 6, aggressive, max hit 24 (configs/dreammentor.npc)",
-        "dream_untouchable: level-274 The Untouchable, 90 hitpoints, 187/255/434, crush, speed 6, NOT aggressive, max hit 26 (configs/dreammentor.npc)",
-        "dream_illusive: level-108 The Illusive, 144 hitpoints, 72/71/105, crush, speed 6, aggressive, max hit 8 (configs/dreammentor.npc)",
-        "dream_razorbeast: level-78 A Doubt, 59 hitpoints, 72/58/85, attack bonus 18, strength bonus 16, crush, speed 6, bones (configs/dreammentor.npc)"
+        "dream_inadequacy: level-343 The Inadequacy, 180 hitpoints, 564/170/240 attack/strength/defence, 170 ranged, crush + ranged, speed 4, aggressive (quest_dreammentor/osrs243/dreammentor.npc, agrees with the page and cache stat1..5)",
+        "dream_everlasting: level-223 The Everlasting, 230 hitpoints, 187/231/120, crush, speed 6, aggressive, max hit 24 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_untouchable: level-274 The Untouchable, 90 hitpoints, 187/255/434, crush, speed 6, NOT aggressive, max hit 26 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_illusive: level-108 The Illusive, 144 hitpoints, 72/71/105, crush, speed 6, aggressive, max hit 8 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_razorbeast: level-78 A Doubt, 59 hitpoints, 72/58/85, attack bonus 18, strength bonus 16, crush, speed 6, bones (quest_dreammentor/osrs243/dreammentor.npc)"
       ],
       "item_gamevals": [
         "bones: A Doubt's only drop (wiki 100%); the four bosses drop nothing",
@@ -5023,9 +5023,9 @@
         }
       ],
       "npc_gamevals": [
-        "zq_mainzombie1: Nazastarool (npc 5353) version 1 \"Zombie\" (id 5353): 70 hitpoints, 85/80/80 attack/strength/defence, magic 0, ranged 0, every bonus 0, slash, attack speed 4, aggressive, max hit 9 from ~npc_melee_maxhit (configs/osrs243/all.npc:150237 agrees) (quests/quest_zombiequeen/configs/zombiequeen.npc)",
-        "zq_mainzombie2: Nazastarool (npc 5354) version 2 \"Skeleton\" (id 5354): 70 hitpoints, 58/54/58 attack/strength/defence, magic 0, ranged 0, slashattack 15, strengthbonus 15, stabdefence 5, slashdefence 5, crushdefence 5, magicdefence 5, rangedefence 5, slash, attack speed 4, aggressive, max hit 8 from ~npc_melee_maxhit (configs/osrs243/all.npc:150261 agrees) (quests/quest_zombiequeen/configs/zombiequeen.npc)",
-        "zq_mainzombie3: Nazastarool (npc 5355) version 3 \"Ghost\" (id 5355): 80 hitpoints, 85/80/80 attack/strength/defence, magic 0, ranged 0, every bonus 0, slash, attack speed 4, aggressive, max hit 9 from ~npc_melee_maxhit (configs/osrs243/all.npc:150285 agrees) (quests/quest_zombiequeen/configs/zombiequeen.npc)"
+        "zq_mainzombie1: Nazastarool (npc 5353) version 1 \"Zombie\" (id 5353): 70 hitpoints, 85/80/80 attack/strength/defence, magic 0, ranged 0, every bonus 0, slash, attack speed 4, aggressive, max hit 9 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_zombiequeen/osrs243/zombiequeen.npc)",
+        "zq_mainzombie2: Nazastarool (npc 5354) version 2 \"Skeleton\" (id 5354): 70 hitpoints, 58/54/58 attack/strength/defence, magic 0, ranged 0, slashattack 15, strengthbonus 15, stabdefence 5, slashdefence 5, crushdefence 5, magicdefence 5, rangedefence 5, slash, attack speed 4, aggressive, max hit 8 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_zombiequeen/osrs243/zombiequeen.npc)",
+        "zq_mainzombie3: Nazastarool (npc 5355) version 3 \"Ghost\" (id 5355): 80 hitpoints, 85/80/80 attack/strength/defence, magic 0, ranged 0, every bonus 0, slash, attack speed 4, aggressive, max hit 9 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_zombiequeen/osrs243/zombiequeen.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5051,7 +5051,7 @@
         }
       ],
       "npc_gamevals": [
-        "mournerstew2: Mourner (boss) (npc 9230): 19 hitpoints, 10/10/10 attack/strength/defence, magic 1, ranged 1, stabdefence 3, slashdefence 2, crushdefence 4, crush, attack speed 4, not aggressive, max hit 2 from ~npc_melee_maxhit (configs/osrs243/all.npc:259272 agrees) (areas/area_ardougne_west/configs/mourner.npc)"
+        "mournerstew2: Mourner (boss) (npc 9230): 19 hitpoints, 10/10/10 attack/strength/defence, magic 1, ranged 1, stabdefence 3, slashdefence 2, crushdefence 4, crush, attack speed 4, not aggressive, max hit 2 from ~npc_melee_maxhit (the osrs243 cache record agrees) (areas/area_ardougne_west/osrs243/mourner.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5136,8 +5136,8 @@
         }
       ],
       "npc_gamevals": [
-        "zogre_human_brentle_vahn: the Zombie (npc 880, level 39), 50 hitpoints, 30/30/30/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 6, aggressive, undead, 50% fire weakness (wiki infobox; cache stat1-4 30/30/30/50) (quest_zogreflesheaters/configs/zogreflesheaters.npc)",
-        "zogre_slash_bash: Slash Bash (npc 882, level 111), 100 hitpoints, 100/120/60/1/100 attack/strength/defence/magic/ranged, dstab/dslash/dcrush 30, dmagic/drange 0, attack speed 6, undead (wiki infobox) (quest_zogreflesheaters/configs/zogreflesheaters.npc)"
+        "zogre_human_brentle_vahn: the Zombie (npc 880, level 39), 50 hitpoints, 30/30/30/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 6, aggressive, undead, 50% fire weakness (wiki infobox; cache stat1-4 30/30/30/50) (quest_zogreflesheaters/osrs243/zogreflesheaters.npc)",
+        "zogre_slash_bash: Slash Bash (npc 882, level 111), 100 hitpoints, 100/120/60/1/100 attack/strength/defence/magic/ranged, dstab/dslash/dcrush 30, dmagic/drange 0, attack speed 6, undead (wiki infobox) (quest_zogreflesheaters/osrs243/zogreflesheaters.npc)"
       ],
       "item_gamevals": [
         "zogre_brentle_vahn_backpack: the ruined backpack the zombie's death hands over",
@@ -5218,7 +5218,7 @@
         }
       ],
       "npc_gamevals": [
-        "hosidiusquest_snake: Sand Snake (npc 7903): 60 hitpoints, 30/20/20 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 3 from ~npc_melee_maxhit (configs/osrs243/all.npc:215648 agrees) (quests/quest_depthsofdespair/configs/depthsofdespair.npc)"
+        "hosidiusquest_snake: Sand Snake (npc 7903): 60 hitpoints, 30/20/20 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 3 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_depthsofdespair/osrs243/depthsofdespair.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5390,7 +5390,7 @@
         }
       ],
       "npc_gamevals": [
-        "shayzienquest_lizardman_boss: level-46 Corrupt Lizardman (id 8000), 50 hitpoints, 38/38/38 attack/strength/defence, ranged 38, +22 attack, +20 strength, crush, attack speed 4, aggressive, max hit 6, poisons (configs/taleoftherighteous.npc); called by the magic gate in the player's own copy of m18_155",
+        "shayzienquest_lizardman_boss: level-46 Corrupt Lizardman (id 8000), 50 hitpoints, 38/38/38 attack/strength/defence, ranged 38, +22 attack, +20 strength, crush, attack speed 4, aggressive, max hit 6, poisons (quest_taleoftherighteous/osrs243/taleoftherighteous.npc); called by the magic gate in the player's own copy of m18_155",
         "shayzienquest_puzzle_piece: the Strange Device, a pushable prop (ops Push and Attack) in the player's own copy of the Tower of Magic prison, m24_159; it has no hitpoints and takes no damage"
       ],
       "item_gamevals": [
@@ -5508,8 +5508,8 @@
         }
       ],
       "npc_gamevals": [
-        "arcquest_ghost1/arcquest_ghost2: level-16 Tormented Soul (ids 8512/8513), 20 hitpoints, 16/12/10 attack/strength/defence, crush, attack speed 4, aggressive, max hit 2, no drops (configs/ascentofarceuus.npc); five stand in the player's own copy of the tower floor",
-        "arcquest_soul: level-30 Trapped Soul (id 8514), 30 hitpoints, 25/29/20 attack/strength/defence, crush, attack speed 4, aggressive, max hit 4, Bones (configs/ascentofarceuus.npc); raised owner-private by the last trail plant"
+        "arcquest_ghost1/arcquest_ghost2: level-16 Tormented Soul (ids 8512/8513), 20 hitpoints, 16/12/10 attack/strength/defence, crush, attack speed 4, aggressive, max hit 2, no drops (quest_ascentofarceuus/osrs243/ascentofarceuus.npc); five stand in the player's own copy of the tower floor",
+        "arcquest_soul: level-30 Trapped Soul (id 8514), 30 hitpoints, 25/29/20 attack/strength/defence, crush, attack speed 4, aggressive, max hit 4, Bones (quest_ascentofarceuus/osrs243/ascentofarceuus.npc); raised owner-private by the last trail plant"
       ],
       "item_gamevals": [
         "bones: the Trapped Soul's only drop (wiki 100%)"
@@ -5642,7 +5642,7 @@
         }
       ],
       "npc_gamevals": [
-        "porcine_sourhog_second: Sourhog (npc 10436): 40 hitpoints, 35/30/25 attack/strength/defence, magic 25, ranged 35, rangebonus 20, slashdefence 30, crushdefence 10, magicdefence 30, crush, attack speed 5, aggressive, max hit 4 from ~npc_melee_maxhit (configs/osrs243/all.npc:350159 agrees) (quests/quest_porcineofinterest/configs/porcineofinterest.npc)"
+        "porcine_sourhog_second: Sourhog (npc 10436): 40 hitpoints, 35/30/25 attack/strength/defence, magic 25, ranged 35, rangebonus 20, slashdefence 30, crushdefence 10, magicdefence 30, crush, attack speed 5, aggressive, max hit 4 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_porcineofinterest/osrs243/porcineofinterest.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5688,7 +5688,7 @@
         }
       ],
       "npc_gamevals": [
-        "bim_golem_boss: Ancient Guardian (npc 10654) version 1 \"Golem\": 40 hitpoints, 25/33/25 attack/strength/defence, magic 1, ranged 1, crushattack 20, strengthbonus 50, stabdefence 40, slashdefence 40, magicdefence 5, rangedefence 30, crush, attack speed 5, aggressive, max hit 7 from ~npc_melee_maxhit (configs/osrs243/all.npc:355306 agrees) (quests/quest_belowicemountain/configs/belowicemountain.npc)"
+        "bim_golem_boss: Ancient Guardian (npc 10654) version 1 \"Golem\": 40 hitpoints, 25/33/25 attack/strength/defence, magic 1, ranged 1, crushattack 20, strengthbonus 50, stabdefence 40, slashdefence 40, magicdefence 5, rangedefence 30, crush, attack speed 5, aggressive, max hit 7 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_belowicemountain/osrs243/belowicemountain.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5824,7 +5824,7 @@
         }
       ],
       "npc_gamevals": [
-        "frog_quest_cuthbert_combat: Cuthbert (npc 12957): 1 hitpoints, 1/1/1 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 1 from ~npc_melee_maxhit (configs/osrs243/all.npc:418800 agrees) (quests/quest_ribbitingtale/configs/ribbitingtale.npc)"
+        "frog_quest_cuthbert_combat: Cuthbert (npc 12957): 1 hitpoints, 1/1/1 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 1 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_ribbitingtale/osrs243/ribbitingtale.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -5870,8 +5870,8 @@
         }
       ],
       "npc_gamevals": [
-        "vmq2_knight_6_combat: level-81 Knight of Varlamore (Mezan, id 12916), 100 hitpoints, 70/70/40 attack/strength/defence, 20 magic, no bonuses, slash, attack speed 5, aggressive, max hit 8, no drops (configs/twilightspromise.npc); fought in the player's own copy of m28_48",
-        "vmq2_cultist_m_1..3 / vmq2_cultist_f_1..3: level-34 Cultist (ids 12918..12923), 25 hitpoints, 30/35/30 attack/strength/defence, stab, attack speed 4, aggressive, max hit 4, drops nothing (configs/twilightspromise.npc); eight stand in the player's own copy of m22_49, one attacks, the rest retaliate",
+        "vmq2_knight_6_combat: level-81 Knight of Varlamore (Mezan, id 12916), 100 hitpoints, 70/70/40 attack/strength/defence, 20 magic, no bonuses, slash, attack speed 5, aggressive, max hit 8, no drops (quest_twilightspromise/osrs243/twilightspromise.npc); fought in the player's own copy of m28_48",
+        "vmq2_cultist_m_1..3 / vmq2_cultist_f_1..3: level-34 Cultist (ids 12918..12923), 25 hitpoints, 30/35/30 attack/strength/defence, stab, attack speed 4, aggressive, max hit 4, drops nothing (quest_twilightspromise/osrs243/twilightspromise.npc); eight stand in the player's own copy of m22_49, one attacks, the rest retaliate",
         "vmq2_guard_1..4: the Teomat guards beside the player in the battle (no ops, no fighting)"
       ],
       "item_gamevals": [
@@ -5879,7 +5879,7 @@
       ],
       "loc_gamevals": [
         "vmq2_knight_6_combat_leave: added inside the arena copy at its gate; Exit / Quick-exit walk the player back to the training room",
-        "colosseum_entrance_outside: the lobby arrival for stages 14..22 (quest_twilightspromise/scripts/twilightspromise_colosseum.rs2)"
+        "colosseum_entrance_outside: the lobby arrival for stages 14..22 (quest_twilightspromise/osrs243/twilightspromise_colosseum.rs2)"
       ],
       "trigger_handlers": [
         "opnpc2:vmq2_knight_6_combat and vmq2_cultist_m_1..f_3 (trap 31 @player_combat_start)",
@@ -5972,9 +5972,9 @@
         }
       ],
       "npc_gamevals": [
-        "mag_direwolf: level-113 Dire Wolf Alpha (id 13812), 100 hitpoints, 120/110/80 attack/strength/defence, stab, attack speed 4, aggressive, max hit 12, Wolf bones always (configs/meatandgreet.npc); fought in the player's own copy of m23_148 plane 1",
-        "mag_direwolf_minion: level-72 Dire Wolf pup (id 13813), 10 hitpoints, 75/75/70, ranged 20 with a 500 ranged bonus, ranged, speed 4, max hit 3, no drops (configs/meatandgreet.npc); called by the alpha, flees when it dies",
-        "mag_minotaur: level-193 Minotaur (id 13815), 240 hitpoints, 140/110/100 attack/strength/defence, 100 magic, +60 attack, +10 strength, +300 magic attack, crush and magic, speed 5, aggressive, max hit 14 (configs/meatandgreet.npc); fought in the player's own copy of m28_48",
+        "mag_direwolf: level-113 Dire Wolf Alpha (id 13812), 100 hitpoints, 120/110/80 attack/strength/defence, stab, attack speed 4, aggressive, max hit 12, Wolf bones always (quest_meatandgreet/osrs243/meatandgreet.npc); fought in the player's own copy of m23_148 plane 1",
+        "mag_direwolf_minion: level-72 Dire Wolf pup (id 13813), 10 hitpoints, 75/75/70, ranged 20 with a 500 ranged bonus, ranged, speed 4, max hit 3, no drops (quest_meatandgreet/osrs243/meatandgreet.npc); called by the alpha, flees when it dies",
+        "mag_minotaur: level-193 Minotaur (id 13815), 240 hitpoints, 140/110/100 attack/strength/defence, 100 magic, +60 attack, +10 strength, +300 magic attack, crush and magic, speed 5, aggressive, max hit 14 (quest_meatandgreet/osrs243/meatandgreet.npc); fought in the player's own copy of m28_48",
         "mag_minotaur_cutscene: the intro form (id 13814), size 3, no Attack, deleted when the fight starts"
       ],
       "item_gamevals": [
@@ -5984,7 +5984,7 @@
       "loc_gamevals": [
         "direwolf_cave_entrance: the Wolf Den, builds the player's copy of m23_148 only while Alba's wolf is outstanding (varbit_mag_meat = 2)",
         "direwolf_cave_exit_instance: added inside the copy at 1488,9502,1; Exit asks first, Quick-exit does not",
-        "colosseum_entrance_outside: the lobby arrival for stages 14..24 (quest_twilightspromise/scripts/twilightspromise.rs2)"
+        "colosseum_entrance_outside: the lobby arrival for stages 14..24 (quest_twilightspromise/osrs243/twilightspromise.rs2)"
       ],
       "trigger_handlers": [
         "opnpc2:mag_direwolf, mag_direwolf_minion and mag_minotaur (trap 31 @player_combat_start)",
@@ -6060,7 +6060,7 @@
         }
       ],
       "npc_gamevals": [
-        "sailing_charting_drink_crate_prying_times_effect_troll: Drink troll (npc 15164): 25 hitpoints, 9/9/9 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 2 from ~npc_melee_maxhit (configs/osrs243/all.npc:479224 agrees) (quests/quest_pryingtimes/configs/pryingtimes.npc)"
+        "sailing_charting_drink_crate_prying_times_effect_troll: Drink troll (npc 15164): 25 hitpoints, 9/9/9 attack/strength/defence, magic 1, ranged 1, every bonus 0, crush, attack speed 4, aggressive, max hit 2 from ~npc_melee_maxhit (the osrs243 cache record agrees) (quests/quest_pryingtimes/osrs243/pryingtimes.npc)"
       ],
       "item_gamevals": [],
       "loc_gamevals": [],
@@ -6101,8 +6101,8 @@
         }
       ],
       "npc_gamevals": [
-        "tt_conch_gryphon: level-95 Gryphon (id 15009), 110 hitpoints, 65/75/50 attack/strength/defence, 50 magic, crush, speed 5, max hit 8, aggressive, no drops (configs/troubledtortugans.npc)",
-        "tt_pearl_gryphon: level-235 Shellbane gryphon (id 15010), 400 hitpoints, 160/210/120 attack/strength/defence, 150 ranged, 100 magic, +20 ranged attack, melee and ranged, speed 5, max hit 22, aggressive, no drops (configs/troubledtortugans.npc)"
+        "tt_conch_gryphon: level-95 Gryphon (id 15009), 110 hitpoints, 65/75/50 attack/strength/defence, 50 magic, crush, speed 5, max hit 8, aggressive, no drops (quest_troubledtortugans/osrs243/troubledtortugans.npc)",
+        "tt_pearl_gryphon: level-235 Shellbane gryphon (id 15010), 400 hitpoints, 160/210/120 attack/strength/defence, 150 ranged, 100 magic, +20 ranged attack, melee and ranged, speed 5, max hit 22, aggressive, no drops (quest_troubledtortugans/osrs243/troubledtortugans.npc)"
       ],
       "item_gamevals": [
         "tortugan_shield: Blunn's free shield (varbit_tt_free_shield); worn it keeps protection prayers working against the Shellbane gryphon, unworn its hits ignore them"
@@ -6178,8 +6178,8 @@
         }
       ],
       "npc_gamevals": [
-        "soc_quest_juvenile: level-93 Strange creature, 100 hitpoints, 95/55/45 attack/strength/defence, 25 magic, crush, attack speed 4, big bones (configs/shadowsofcustodia.npc); three are spawned owned by the player at Antos",
-        "soc_antos: Antos in the eastern chamber of the Stalker Den (configs/shadowsofcustodia.spawn)"
+        "soc_quest_juvenile: level-93 Strange creature, 100 hitpoints, 95/55/45 attack/strength/defence, 25 magic, crush, attack speed 4, big bones (quest_shadowsofcustodia/osrs243/shadowsofcustodia.npc); three are spawned owned by the player at Antos",
+        "soc_antos: Antos in the eastern chamber of the Stalker Den (quest_shadowsofcustodia/osrs243/shadowsofcustodia.spawn)"
       ],
       "item_gamevals": [
         "big_bones: the only drop (wiki: Strange creatures drop the juvenile custodian stalker table; quest leg needs none)"

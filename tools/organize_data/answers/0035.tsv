@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	15479	port_task_master_port_roberts	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15483	port_task_master_port_tyras	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15487	port_task_master_prifddinas	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15480	port_task_master_red_rock	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15468	port_task_master_ruins_of_unkah	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15475	port_task_master_sunset_coast	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	15478	port_task_master_void_knights_outpost	sailing	port_tasks.npc	medium	stem port_task_master; sailing port tasks
+npc	13442	pride24_kit_glade	seasonal	seasonal.npc	medium	stem pride24; seasonal event
+npc	9241	prif_acorn_trader	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed area_prifddinas
+npc	9141	prif_acorn_trader_not_spoken	areas/area_prifddinas	prifddinas.npc	high	stem prif; used_by acorn trader
+npc	9142	prif_acorn_trader_spoken	areas/area_prifddinas	prifddinas.npc	high	stem prif; used_by acorn trader
+npc	9152	prif_agility	skill_agility	agility.npc	medium	Ystwyth agility course statistics
+npc	9105	prif_citizen_eldalote	areas/area_prifddinas	prifddinas.npc	medium	stem prif_citizen
+npc	9103	prif_citizen_finarfin	areas/area_prifddinas	prifddinas.npc	medium	stem prif_citizen
+npc	9104	prif_citizen_gwindor	areas/area_prifddinas	prifddinas.npc	medium	stem prif_citizen
+npc	9102	prif_citizen_maedhros	areas/area_prifddinas	prifddinas.npc	medium	stem prif_citizen
+npc	9101	prif_citizen_nimrodel	areas/area_prifddinas	prifddinas.npc	medium	stem prif_citizen
+npc	9191	prif_city_guard_evil	areas/area_prifddinas	prifddinas.npc	medium	stem prif_city_guard
+npc	9242	prif_city_guard_multi	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed area_prifddinas
+npc	9200	prif_ed	areas/area_prifddinas	prifddinas.npc	medium	stem prif
+npc	9138	prif_gardener	skill_farming	farming.npc	medium	Oswallt farming payment; farming scripts
+npc	9193	prif_lenny	areas/area_prifddinas	prifddinas.npc	medium	stem prif
+npc	9150	prif_librarian	areas/area_prifddinas	prifddinas.npc	medium	stem prif
+npc	9140	prif_sawmill_operator	areas/area_prifddinas	prifddinas.npc	high	stem prif; placed area_prifddinas
+npc	9162	prif_silk	skill_thieving	thieving.npc	medium	silk stall thieving dbrow
+npc	9197	prif_slippers	areas/area_prifddinas	prifddinas.npc	medium	stem prif
+npc	9202	prif_tide	areas/area_prifddinas	prifddinas.npc	medium	stem prif
+npc	11580	prince_ali_vis	quests/quest_prince	quest_prince.npc	high	prince scripts; stem prince_ali
+npc	11579	prince_ali_vis_blackeye	quests/quest_prince	quest_prince.npc	high	stem prince_ali; used_by prison npc
+npc	14024	proudspire_teoki_ralos	areas/area_varlamore	varlamore.npc	medium	Proudspire Teoki; Varlamore
+npc	14023	proudspire_teoki_ranul	areas/area_varlamore	varlamore.npc	medium	Proudspire Teoki; Varlamore
+npc	16381	pug_black	stay	-	medium	generic pet dog; no real data
+npc	16453	pug_black_puppy	stay	-	medium	generic pet dog; no real data
+npc	16380	pug_brown	stay	-	medium	generic pet dog; no real data
+npc	16452	pug_brown_puppy	stay	-	medium	generic pet dog; no real data
+npc	16379	pug_fawn	stay	-	medium	generic pet dog; no real data
+npc	16451	pug_fawn_puppy	stay	-	medium	generic pet dog; no real data
+npc	11672	pvpa_1v1_guide	minigames/game_pvparena	pvparena.npc	high	stem pvpa; PvP arena guide
+npc	11673	pvpa_duel_guide	minigames/game_pvparena	pvparena.npc	high	stem pvpa; PvP arena guide
+npc	11664	pvpa_guard_1	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena guard
+npc	11665	pvpa_guard_4	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena guard
+npc	11666	pvpa_guard_5	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena guard
+npc	11667	pvpa_guard_6	minigames/game_pvparena	pvparena.npc	high	stem pvpa; placed 51_50 alkharid
+npc	11668	pvpa_guard_7	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena guard
+npc	11669	pvpa_guard_8	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena guard
+npc	11670	pvpa_guard_2_model	minigames/game_pvparena	pvparena.npc	high	stem pvpa; used_by pvpa_guard_2
+npc	11671	pvpa_guard_3_model	minigames/game_pvparena	pvparena.npc	high	stem pvpa; used_by pvpa_guard_3
+npc	11674	pvpa_repairman	minigames/game_pvparena	pvparena.npc	high	stem pvpa; arena repairman
+npc	16587	pvptut_boss_tutor	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer tutorial
+npc	16598	pvptut_combo_eating_npc_agsmaul_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16605	pvptut_combo_eating_npc_dclaws_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16606	pvptut_combo_eating_npc_dharoks_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16600	pvptut_combo_eating_npc_dragon_dagger_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16599	pvptut_combo_eating_npc_elder_maul_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16602	pvptut_combo_eating_npc_harm_orb_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16603	pvptut_combo_eating_npc_ranged_dbow_spec_1	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16604	pvptut_combo_eating_npc_ranged_dbow_spec_2	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16601	pvptut_combo_eating_npc_wizard	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial sparring npc
+npc	16579	pvptut_expert_boss_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16586	pvptut_expert_boss_magic_mistake	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16581	pvptut_expert_boss_melee_halberd	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16584	pvptut_expert_boss_melee_mistake	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16580	pvptut_expert_boss_melee_voidwaker	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16582	pvptut_expert_boss_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16585	pvptut_expert_boss_ranged_mistake	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16583	pvptut_expert_boss_tank	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16607	pvptut_freeze_npc	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16610	pvptut_gear_switch_npc_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16608	pvptut_gear_switch_npc_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16609	pvptut_gear_switch_npc_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16588	pvptut_medium_boss_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16590	pvptut_medium_boss_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16591	pvptut_medium_boss_melee_special	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16592	pvptut_medium_boss_more_magic_than_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16597	pvptut_medium_boss_more_magic_than_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16593	pvptut_medium_boss_more_melee_than_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16595	pvptut_medium_boss_more_melee_than_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16596	pvptut_medium_boss_more_ranged_than_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16594	pvptut_medium_boss_more_ranged_than_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16589	pvptut_medium_boss_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer boss
+npc	16578	pvptut_npc_to_kill_1	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; tutorial target
+npc	16611	pvptut_prayer_npc_ags_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16615	pvptut_prayer_npc_crossbow	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16614	pvptut_prayer_npc_dclaws_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16613	pvptut_prayer_npc_gmaul_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16616	pvptut_prayer_npc_ranged_dbow_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16617	pvptut_prayer_npc_spell	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16612	pvptut_prayer_npc_voidwaker	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; sparring partner
+npc	16618	pvptut_sa_npc_partner_7	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16625	pvptut_sa_npc_partner_1	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16626	pvptut_sa_npc_partner_2	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16627	pvptut_sa_npc_partner_3	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16628	pvptut_sa_npc_partner_4	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16629	pvptut_sa_npc_partner_5	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16630	pvptut_sa_npc_partner_6	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16986	pvptut_sa_npc_partner_8	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16987	pvptut_sa_npc_partner_9	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16985	pvptut_sa_npc_partner_extra	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; special attack partner
+npc	16619	pvptut_sa_npc_showcase_1	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16620	pvptut_sa_npc_showcase_2	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16621	pvptut_sa_npc_showcase_3	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16622	pvptut_sa_npc_showcase_4	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16623	pvptut_sa_npc_showcase_5	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16624	pvptut_sa_npc_showcase_6	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; showcase npc
+npc	16576	pvptut_tutor	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer tutor
+npc	16577	pvptut_tutor_instance	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; Pete Kayer tutor
+npc	16988	pvptut_veng_npc_partner_1	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16989	pvptut_veng_npc_partner_2	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16990	pvptut_veng_npc_partner_3	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16991	pvptut_veng_npc_partner_4	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16992	pvptut_veng_npc_partner_5	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16993	pvptut_veng_npc_partner_6	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance partner
+npc	16994	pvptut_vengeance_extended_npc_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16996	pvptut_vengeance_extended_npc_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16998	pvptut_vengeance_extended_npc_more_magic_than_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	17003	pvptut_vengeance_extended_npc_more_magic_than_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16999	pvptut_vengeance_extended_npc_more_melee_than_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	17001	pvptut_vengeance_extended_npc_more_melee_than_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	17002	pvptut_vengeance_extended_npc_more_ranged_than_magic	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	17000	pvptut_vengeance_extended_npc_more_ranged_than_melee	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16995	pvptut_vengeance_extended_npc_ranged	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16997	pvptut_vengeance_extended_npc_special	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; vengeance extended npc
+npc	16984	pvptut_whip_maul_combo_spec	minigames/minigame_pvptutorial	pvptutorial.npc	high	stem pvptut; combo sparring npc
+npc	5090	qip_ds_dark_wizard_denath	stay	-	low	stem qip_ds unclear; no placement
+npc	1390	queen_ellamaria	quests/quest_gardenoftranquility	gardenoftranquility.npc	high	garden scripts; dbrow quest_gardenoftranquillity
+npc	14025	quetzacalli_dwarf_worker	areas/area_varlamore	varlamore.npc	medium	stem quetzacalli; placed varlamore
+npc	14529	quetzacalli_mountain_guide_auburnvale	areas/area_varlamore	varlamore.npc	medium	stem quetzacalli; placed varlamore
+npc	14022	quetzacalli_pilgrim	areas/area_varlamore	varlamore.npc	medium	stem quetzacalli; family placed varlamore
+npc	16944	raeun	stay	-	medium	raeun family unidentified; no area folder
+npc	16948	raeun_fremennik_sailor_1_chained	stay	-	medium	raeun family unidentified; no area folder
+npc	16964	raeun_fremennik_sailor_1_chained_overworld	stay	-	medium	raeun family unidentified; no area folder
+npc	16957	raeun_fremennik_sailor_1_chains_to_attack	stay	-	medium	raeun family unidentified; no area folder
+npc	16954	raeun_fremennik_sailor_1_combat	stay	-	medium	raeun family unidentified; no area folder
+npc	16951	raeun_fremennik_sailor_1_free_me	stay	-	medium	raeun family unidentified; no area folder
+npc	16949	raeun_fremennik_sailor_2_chained	stay	-	medium	raeun family unidentified; no area folder
+npc	16965	raeun_fremennik_sailor_2_chained_overworld	stay	-	medium	raeun family unidentified; no area folder
+npc	16958	raeun_fremennik_sailor_2_chains_to_attack	stay	-	medium	raeun family unidentified; no area folder
+npc	16955	raeun_fremennik_sailor_2_combat	stay	-	medium	raeun family unidentified; no area folder
+npc	16952	raeun_fremennik_sailor_2_free_me	stay	-	medium	raeun family unidentified; no area folder
+npc	16950	raeun_fremennik_sailor_3_chained	stay	-	medium	raeun family unidentified; no area folder
+npc	16966	raeun_fremennik_sailor_3_chained_overworld	stay	-	medium	raeun family unidentified; no area folder
+npc	16959	raeun_fremennik_sailor_3_chains_to_attack	stay	-	medium	raeun family unidentified; no area folder
+npc	16956	raeun_fremennik_sailor_3_combat	stay	-	medium	raeun family unidentified; no area folder
+npc	16953	raeun_fremennik_sailor_3_free_me	stay	-	medium	raeun family unidentified; no area folder
+npc	16919	rag3_banshee	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16923	rag3_crawling_hand	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16897	rag3_death	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16903	rag3_ghost	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16904	rag3_head_wizard	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16905	rag3_head_wizard_combat	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16921	rag3_hidden_ghost_vis	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; used_by hidden ghost
+npc	16922	rag3_horror_rift	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16902	rag3_king_roald	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16899	rag3_newbie_basics_instructor	quests/quest_ragandboneman	ragandboneman.npc	low	stem rag3; family stays together
+npc	16900	rag3_newbie_survival_instructor	quests/quest_ragandboneman	ragandboneman.npc	low	stem rag3; family stays together
+npc	16901	rag3_newbiefishing	quests/quest_ragandboneman	ragandboneman.npc	low	stem rag3; family stays together
+npc	16915	rag3_odd_old_man_cutscene	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; Odd Old Man
+npc	16916	rag3_odd_old_man_cutscene_trance	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; Odd Old Man
+npc	16898	rag3_romeo	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16917	rag3_shade	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16918	rag3_shadow	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16912	rag3_skeletal_horror	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+obj	1454	cosmic_talisman	skill_runecraft	runecraft.obj	high	LostCity runecraft.obj; runecraft dbrow
+npc	16913	rag3_skeletal_horror_cutscene	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16914	rag3_stalker	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; rag and bone cast
+npc	16909	rag3_tolna1	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16910	rag3_tolna2	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16911	rag3_tolna3	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16908	rag3_tolna_child	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16906	rag3_traiborn	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	16907	rag3_traiborn_camdozaal	quests/quest_ragandboneman	ragandboneman.npc	medium	stem rag3; family stays together
+npc	1259	rag_odd_old_man	quests/quest_ragandboneman	ragandboneman.npc	high	stem rag; ragandboneman scripts and dbrows
+npc	16896	rag_odd_old_man_nosack_vis	quests/quest_ragandboneman	ragandboneman.npc	high	stem rag; used_by rag_odd_old_man
+npc	16895	rag_odd_old_man_vis	quests/quest_ragandboneman	ragandboneman.npc	high	stem rag; used_by rag_odd_old_man
+npc	7611	raidquest_library_student	minigames/minigame_cox	cox.npc	low	stem raidquest; Kourend library student
+npc	7601	raids_xerician_priest	minigames/minigame_cox	cox.npc	medium	stem raids; Xerician priest
+npc	14737	rainforest_troupe_singer_1	areas/area_varlamore	varlamore.npc	medium	Varlamore rainforest bards
+npc	14738	rainforest_troupe_singer_2	areas/area_varlamore	varlamore.npc	medium	Varlamore rainforest bards
+varp	4835	varp_slayer_rewards_blocked_7	skill_slayer	slayer.varp	high	name family skill_slayer; blocked varbits
+npc	14739	rainforest_troupe_singer_3	areas/area_varlamore	varlamore.npc	medium	Varlamore rainforest bards
+npc	1583	ramble_starved_type_1_well	stay	-	low	stem ramble unidentified
+npc	1587	ramble_starved_type_2_well	stay	-	low	stem ramble unidentified
+npc	1591	ramble_starved_type_3_well	stay	-	low	stem ramble unidentified
+npc	1595	ramble_starved_type_4_well	stay	-	low	stem ramble unidentified
+npc	1599	ramble_starved_type_5_well	stay	-	low	stem ramble unidentified
+npc	7511	ranging_guild_shield_master	minigames/game_ranging	ranging.npc	high	stem ranging_guild; placed seers
+npc	7226	rat_boss_biologist_op1	stay	-	low	stem rat_boss unclear; no placement
+npc	7615	rat_boss_biologist_op2	stay	-	low	stem rat_boss unclear; no placement
+npc	7425	rc_zmi_chaosmonk	skill_runecraft	runecraft.npc	medium	stem rc_zmi; ZMI altar runecraft
+npc	2582	rcu_zammy_mage1_edgeb	skill_runecraft	runecraft.npc	medium	Mage of Zamorak abyss teleport; rcu stem
+npc	2581	rcu_zammy_mage1b	skill_runecraft	runecraft.npc	medium	Mage of Zamorak abyss teleport; rcu stem
+npc	5311	recruiter	areas/area_ardougne_west	recruiter.npc	high	LostCity recruiter.npc; placed ardougne west
+npc	15036	red_rock_captain	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15035	red_rock_head_engineer	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+loc	8401	magic_tree_5	skill_farming	farming_trees.loc	high	farming tree patch; name family
+npc	15041	red_rock_sailor_m_1	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15042	red_rock_sailor_m_2	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15043	red_rock_sailor_f_1	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15044	red_rock_sailor_f_2	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15037	red_rock_worker_m_1	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15038	red_rock_worker_m_2	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	15039	red_rock_worker_f_1	areas/area_red_rock	red_rock.npc	high	stem red_rock; placed 43_39
+npc	15040	red_rock_worker_f_2	areas/area_red_rock	red_rock.npc	medium	stem red_rock
+npc	3439	regicide_kings_messenger	quests/quest_regicide	quest_regicide.npc	high	stem regicide; LostCity quest_regicide
+npc	14813	reinforced_pirate_thieving_chest_gle	stay	-	low	chest npc; no placement or refs
+npc	3190	roguesden_guard1	minigames/minigame_roguesden	roguesden.npc	high	stem roguesden; placed 46_78
+npc	3191	roguesden_guard2	minigames/minigame_roguesden	roguesden.npc	high	stem roguesden; placed 46_78
+npc	3192	roguesden_guard3	minigames/minigame_roguesden	roguesden.npc	high	stem roguesden; placed 46_78
+npc	3189	roguesden_mazemaster	minigames/minigame_roguesden	roguesden.npc	high	stem roguesden; placed 47_77
+npc	3193	roguesden_trader	minigames/minigame_roguesden	roguesden.npc	high	stem roguesden; shop/rogues_den script
+npc	1443	mm_demon	quests/quest_mm	quest_mm.npc	high	real data; LostCity quest_mm
+npc	1116	roving_female_woodelf	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; rovingelves script
+npc	5304	roving_female_woodelf_temp_1	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; Eluned
+npc	8676	roving_ilfeen_1op	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; Ilfeen
+npc	8769	roving_ilfeen_2ops	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; Ilfeen
+npc	8770	roving_ilfeen_scout	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; Ilfeen scout
+npc	4003	roving_update_female_woodelf	quests/quest_rovingelves	rovingelves.npc	medium	stem roving; placed tirannwn prif
+npc	1083	royal_citizen_man2	areas/area_northern_ocean_underground	northern_ocean_underground.npc	low	placed northern ocean underground only
+npc	5313	rpdt_employee	quests/quest_totem	quest_totem.npc	medium	totem script; LostCity ardougne east
+npc	14152	rs_loc_attack_fire_hitbox	stay	-	low	hitbox helper; no refs
+npc	14153	rs_loc_attack_ice_hitbox	stay	-	low	hitbox helper; no refs
+npc	15385	rubium_miner	areas/area_cam_torum	cam_torum.npc	low	cam torum models; rubium mining
+npc	14811	rusty_pirate_thieving_chest_gle	stay	-	low	chest npc; no placement or refs
+npc	15238	sailing_assistant_limbo	sailing	sailing.npc	medium	stem sailing
+npc	15496	sailing_bank_boat_banker	sailing	sailing.npc	medium	stem sailing
+npc	15112	sailing_bt_gwenith_glide_resonance_crystal	sailing	sailing.npc	medium	stem sailing_bt; Barracuda trials
+varp	4396	varp_tapoyauik_perm	stay	-	low	pendant of ates varbits; unclear owner
+npc	15097	sailing_bt_trial_master_1_0op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	15095	sailing_bt_trial_master_1_1op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	15096	sailing_bt_trial_master_1_3op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	15104	sailing_bt_trial_master_2_assistant_0op	sailing	sailing.npc	medium	stem sailing_bt; trial assistant
+npc	15103	sailing_bt_trial_master_2_assistant_1op	sailing	sailing.npc	medium	stem sailing_bt; trial assistant
+npc	15108	sailing_bt_trial_master_3_0op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	15106	sailing_bt_trial_master_3_1op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	15107	sailing_bt_trial_master_3_3op	sailing	sailing.npc	medium	stem sailing_bt; trial master
+npc	14878	sailing_capn_anne01	sailing	sailing.npc	medium	stem sailing
+npc	15120	sailing_chance_encounters_clam_open	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15121	sailing_chance_encounters_clam_closed	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15122	sailing_chance_encounters_clam_pearl	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15116	sailing_chance_encounters_ocean_man	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15138	sailing_chance_encounters_rescue_man1_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15140	sailing_chance_encounters_rescue_man2_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+loc	7903	rosemary_fullygrown	skill_farming	farming_flowers.loc	high	farming flower patch; single script folder
+npc	15148	sailing_chance_encounters_rescue_wilson_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15142	sailing_chance_encounters_rescue_woman1_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15144	sailing_chance_encounters_rescue_woman2_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15146	sailing_chance_encounters_rescue_woman3_passenger	sailing	sailing.npc	medium	stem sailing_chance_encounters
+npc	15160	sailing_charting_drink_crate_banana_daiquiri_transmog	sailing	sailing.npc	medium	stem sailing_charting
+npc	15161	sailing_charting_drink_crate_mystery_fruit	sailing	sailing.npc	medium	stem sailing_charting
+npc	288	sailing_charting_tutor_1op	sailing	sailing.npc	medium	stem sailing_charting; tutor
+npc	1554	sailing_charting_tutor_2op	sailing	sailing.npc	medium	stem sailing_charting; tutor
+npc	15336	sailing_crew_captain_siad_cargo	sailing	sailing.npc	high	stem sailing_crew; dbrow sailing_crew_captain
+npc	15337	sailing_crew_captain_siad_cargo_2	sailing	sailing.npc	high	stem sailing_crew; dbrow sailing_crew_captain
+npc	15338	sailing_crew_captain_siad_cargo_3	sailing	sailing.npc	high	stem sailing_crew; dbrow sailing_crew_captain
+npc	15332	sailing_crew_captain_siad_dock	sailing	sailing.npc	high	stem sailing_crew; used_by crew on dock
+npc	15333	sailing_crew_captain_siad_ship	sailing	sailing.npc	high	stem sailing_crew; dbrow sailing_crew_captain

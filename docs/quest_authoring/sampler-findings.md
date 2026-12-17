@@ -1,5 +1,11 @@
 # Sampler findings (section 8)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## What `helper_coverage` and the gate still miss (sampler sonnet-b31)
 
 > CONFLICT (kept both): (c) below lists `t.await`'s `ok` and `t.ui.await_open` as verbs whose detail
@@ -59,14 +65,14 @@ branch to a second `expect_complete`. The b34 reviewer accepted this. The debugp
 first branch has already been graded complete. That is the one use of a reset: a debugproc that
 ADVANCES a stage, or a reset before the first completion, is still trap 16.
 
-(b) A `::spawn` DROP HUNT IS UNSOLVED (Imp Catcher, `imp`, gave up). `drop_tables/scripts/imp.rs2`
+(b) A `::spawn` DROP HUNT IS UNSOLVED (Imp Catcher, `imp`, gave up). `drop_tables/osrs243/imp.rs2`
 drops one `death_drop` plus one `random(128)` roll per death, with each bead at 5/128 on
 `npc_coord` for `^lootdrop_duration`. 250 spawned-imp attempts yielded black 1, red 1, white 1 and
 yellow 0 when roughly 10 of each were expected, and the cause was not found. The reviewer's shot
 showed several drops stacked on the kill tile, so a `click_obj` by bead name may face the wrong copy.
 Count only ZERO-BAR deaths as kills, and log `t.world.obj_near` for every colour right after each
 death, before any pickup. Content imps do not teleport when damaged
-(`areas/lumbridge/scripts/imp.rs2` has no panic teleport). They only teleport on their idle timer,
+(`areas/area_lumbridge/osrs243/imp.rs2` has no panic teleport). They only teleport on their idle timer,
 and never while in combat.
 
 ## Sample sonnet-b35 (2026-09-29)
@@ -287,7 +293,7 @@ back. All 34 and all 222 shots matched their names.*
 (a) A `goto_tile` INSIDE A DUNGEON CAN JUMP A GATE THAT THE GUIDE NAMES ONLY AS AN ITEM. Bear Your
 Soul went down the Taverley ladder (2884,9796) and then `goto_tile`d to the Cerberus cave mouth at
 2874,9846. That hop skips the dusty-key gate, `deepdungeondoor` at 2924,9803
-(`areas/taverly/dungeon/scripts/jail_doors.rs2`). QH lists the gate only as the required item
+(`areas/area_dungeon/osrs243/jail_doors.rs2`). QH lists the gate only as the required item
 "Dusty key, or another way to get into the deep Taverley Dungeon", and helper_coverage read FULL.
 The fix is cheap: put `dusty_key` in the setup (it is a required item, not one a guide step has you
 get), use it on the gate, and walk to `hellhound_cave_entrance_a_01`. Before each `goto_tile`, read
@@ -379,7 +385,7 @@ doorway has no `[oploc1,piscquest_tentdoor]` script, so clicking it does nothing
 content gap. Content must script the door (gated on Devan's go-ahead), and then the test must
 click through it both ways. To find such a wall before you goto: the map square is
 `maps/m<x>>6>_<z>>6>.jl2`. Each line is `level lx lz: id shape rot`, and
-`configs/osrs243/all.loc.compack` maps the id to a name. Shapes 0-3 and 9 are walls. A shape-0 loc with
+`pack/osrs243/loc.pack` maps the id to a name. Shapes 0-3 and 9 are walls. A shape-0 loc with
 an op (a door, a doorway, a gate) on the line between you and the step's tile is a step, so click
 it.
 
@@ -419,11 +425,11 @@ that stop short of the dash still match. Content should write `-` or rephrase th
 (c) A LINE THAT NAMES A DOOR THE MAP DOES NOT HAVE. (FIXED b53-seam3, OSRS-Content fd1bf2f29f:
 the line follows Transcript:The_Queen_of_Thieves oldid 14962997, which names no door or lock.) The Queen says "The door will need picking"
 (`queenofthieves.rs2:225`), but Councillor Hughes' house has no wall loc with an op. Its doors are
-`kr_bankdoor_l/r_inactive`, which have no ops in `configs/osrs243/all.loc`. The wiki Quick guide (oldid
+`kr_bankdoor_l/r_inactive`, which have no ops in the osrs243 `.loc` records. The wiki Quick guide (oldid
 15013569) says "enter the house ... and climb the stairs" and names no lock. So the
 `goto-goToKingstown` hop into the house is plain travel. To check a hop like this, list every
 shape 0-3/9 loc that has an `op` between the departure and the landing (`maps/m<x>_<z>.jl2`
-joined to `configs/osrs243/all.loc`). A door with no op is not a step.
+joined to the osrs243 `.loc` records). A door with no op is not a step.
 
 ## Sample matthew-mbp-m4-b53, round 3 (2026-10-02)
 
@@ -459,7 +465,7 @@ fae051f140, reverted by 1940a57b00). The round-4 rows are kept in
 block in any server `.npc` file. The only entry is `npc_anims.generated.npc`, which holds
 animations. They spawn at `init_defaults`' 10 hitpoints and attack/strength/defence 1
 (`torirs_server_content.c:4615`). The cache gives the Queen level 170 and 200 hitpoints
-(`configs/osrs243/all.npc` `stat4=200`), and the sea trolls 100. The run cast ONE Fire Blast at the Queen.
+(the osrs243 `.npc` records `stat4=200`), and the sea trolls 100. The run cast ONE Fire Blast at the Queen.
 The runes went 200/80/60 to 196/75/59, magic xp rose by 54, and she died inside the cast's
 10-tick settle (shot 215, ledger `the npc left the pool inside the settle`). The first ambush troll
 read `21/30` after a 3 hitsplat. This is the same finding that sent Contact! back (round 3 (a) above;
@@ -641,7 +647,7 @@ that proves it does not matter.
 (d) TWILIGHT'S PROMISE: A REWARD ROW THAT READS THE WRONG CARRIER. `reward.teleport` asserted
 `varbit_varlamore_visited == 1`. The first Regulus flight already sets that var
 (`twilightspromise.rs2:177`), so the row cannot fail. The spell is gated on `%varbit_vmq2 >=
-^tp_complete` instead (`skill_magic/scripts/spells/teleport.rs2:37-41`). Before you trust a
+^tp_complete` instead (`skill_magic/osrs243/spells/teleport.rs2:37-41`). Before you trust a
 "reward carrier" var, grep where the reward's own use reads it. A var that an earlier step wrote
 proves nothing about the reward.
 
@@ -654,7 +660,7 @@ name. Check every other branch's hop tile and entrance click against the map wit
 (f) SAMPLE TOOLS. `reports/sample_tools/reach.py` now finds `locs.pickle` itself: it uses a copy
 beside the script, else `build/orchestrator/sample_b56/locs.pickle`, and builds that file through
 `locs_near.py` when it is missing. `locs_near.py` prints `''` for a multiloc's base record, for
-example `lost_tribe_cellar_wall`. Read its `multiloc<N>` records in `configs/osrs243/all.loc` for the name
+example `lost_tribe_cellar_wall`. Read its `multiloc<N>` records in the osrs243 `.loc` records for the name
 and op a player sees.
 
 ## Sample matthew-mbp-m4-b56, round 3 (2026-10-03)
@@ -686,7 +692,7 @@ The Champions' Guild door (`championdoor`) closes behind you as well: walk out t
 
 (e) TWILIGHT'S PROMISE, A CONTENT NOTE. The Fortis Teleport reward is now proved by a real cast that
 gains magic xp and lands on the spell's `tele_coord`. That coordinate, 1735,2965, is marked as an
-ESTIMATE in `skill_magic/configs/magic_spells.dbrow:245-250`. Shot 412 shows a hut in grassland,
+ESTIMATE in `skill_magic/osrs243/magic_spells.dbrow:245-250`. Shot 412 shows a hut in grassland,
 not the Sunrise Palace. It is a skill_magic content gap, not a defect in the quest test.
 
 ## Sample matthew-mbp-m4-b56, round 4 (2026-10-03)

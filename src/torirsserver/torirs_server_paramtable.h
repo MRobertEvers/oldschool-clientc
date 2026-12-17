@@ -28,7 +28,7 @@ struct RSCache_Params;
  * `ToriRSServer_ParamTableFind` asserts nothing about construction order.
  *
  * `sval` is non-NULL exactly when the cache marked the entry a string, and that
- * is a different question from what `configs/osrs243/all.param` *declares* the param to
+ * is a different question from what the cache's param records *declares* the param to
  * be. Choose a stack by the declaration (`ToriRSServer_ContentParamType`); read
  * the value by this. When the two disagree the record is wrong and saying so
  * beats guessing which half to believe — see `ToriRSServer_PushTypedParam`.
@@ -87,7 +87,7 @@ ToriRSServer_ParamTableRead(
  * record in exactly the sense the cache's own param map is — and until
  * 2026-08-02 it was not: it landed in a private field of
  * `struct ToriRSServerLocDef` that only C could read, so `loc_param(next_loc_stage)`
- * — the reference's own line in `doors/scripts/doors.rs2` — answered the
+ * — the reference's own line in `doors/osrs243/doors.rs2` — answered the
  * declared default instead. An overlay param no script can read is not a param.
  */
 void

@@ -1,8 +1,14 @@
 # Clock Tower modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` (2026-09-09, gp-cog-t1) — P0 shipped-but-shit gaps
 are closed and 12 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/` (see §13
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_cog/scenes/` (see §13
 Gate D). Native 6/7 resume Kojo's finale; `%cogquest` low bits are derived
 from placed colour bits; lever/gate snapshot `loc_*` before `loc_del`; four
 coloured cogs/spindles/poison/trough/secret wall use real oploc/opheld;
@@ -169,9 +175,9 @@ The root contains 591 lines across three configs and seven scripts.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_cog/configs/quest_cog.constant` | States 0–5/8 and side-bit positions | Omits native states 6/7 and their ownership |
-| `server/scripts/osrs243/quests/quest_cog/configs/quest_cog.varp` | Native `%cogquest` overlay and authored `%cog_bits` | Correct persistence/transmission shape; composite invariant is unenforced |
-| `server/scripts/osrs243/quests/quest_cog/configs/quest_cog.npc` | Rat combat animation/sound params | Base rat gets sounds; all three variants get combat animations |
+| `scripts/quests/quest_cog/osrs243/quest_cog.constant` | States 0–5/8 and side-bit positions | Omits native states 6/7 and their ownership |
+| `scripts/quests/quest_cog/osrs243/quest_cog.varp` | Native `%cogquest` overlay and authored `%cog_bits` | Correct persistence/transmission shape; composite invariant is unenforced |
+| `scripts/quests/quest_cog/osrs243/quest_cog.npc` | Rat combat animation/sound params | Base rat gets sounds; all three variants get combat animations |
 | `scripts/brother_kojo.rs2` | Start, re-talks, finale, post-quest | Broad quest dialogue; old start menu, missing 6/7 and shared Kojo services |
 | `scripts/cogs.rs2` | Four pickups, black-cog cooling, one-cog limit | Broadly functional; missing Smiths gloves, disputed jug, water use requires a second click |
 | `scripts/quest_cog_spindles.rs2` | Correct and incorrect spindle use | Correct floor/colour mapping; writes state before deleting item and blindly increments progress |
@@ -197,13 +203,13 @@ transaction works.
 | `configs/osrs243/all.obj` | Four cogs, rat poison, water containers, gloves, trail tools | All core and confirmed alternate assets resolve |
 | `configs/osrs243/all.loc` | Spindles, levers, gates, trough, ladders, stairs, secret wall, well | Core map assets resolve; exact operation routing must remain coordinated with shared owners |
 | `maps/m40_50.jl2`, `maps/m40_150.jl2` | Surface tower and dungeon placement | Correct target/decoy spindles, gates, levers, trough, and traversal locs are placed |
-| `server/scripts/osrs243/areas/world/configs/m40_50.spawn` | Kojo and nearby bucket | Kojo at 2569,3249 and bucket at 2616,3255 are spawned |
-| `server/scripts/osrs243/areas/world/configs/m40_150.spawn` | Dungeon NPC/item spawns | Four cogs, rat poison, 11 poison-pen rats, ogres, and other monsters are spawned |
+| `scripts/areas/world/osrs243/m40_50.spawn` | Kojo and nearby bucket | Kojo at 2569,3249 and bucket at 2616,3255 are spawned |
+| `scripts/areas/world/osrs243/m40_150.spawn` | Dungeon NPC/item spawns | Four cogs, rat poison, 11 poison-pen rats, ogres, and other monsters are spawned |
 | `ladders_stairs` map-link system | Tower/dungeon entrances and floor traversal | Verified rows cover local origins around the relevant stairs/ladders; no quest hard-coded teleports are needed |
-| `general_use/scripts/door_walkthrough_fallback.rs2` | Blue-cell push wall and ordinary doors | `secretdoor2` is owned by the shared walkthrough path |
-| `general_use/scripts/water_sources.rs2` | Bucket/jug filling | Nearby well can produce the appropriate filled container |
+| `general_use/osrs243/door_walkthrough_fallback.rs2` | Blue-cell push wall and ordinary doors | `secretdoor2` is owned by the shared walkthrough path |
+| `general_use/osrs243/water_sources.rs2` | Bucket/jug filling | Nearby well can produce the appropriate filled container |
 | `minigame_warriorsguild/.../warriorsguild_doors.rs2` | Exact `spiralstairs` owner | Correctly falls through to `~climb(1)` outside Warriors' Guild, preserving Clock Tower map-link routing |
-| `quests/scripts/questpoints.rs2` | Points, completed count, scroll, jingle | Modern shared completion exists but assumes each caller invokes it exactly once |
+| `quests/osrs243/questpoints.rs2` | Points, completed count, scroll, jingle | Modern shared completion exists but assumes each caller invokes it exactly once |
 | Treasure Trails / navigation-tool content | Kojo watch and hard clue | Native rows/items/dialogue exist; production Kojo handler never delegates to them |
 | Ratcatchers | Extra rat poison reuse | Ground item remains independently obtainable; avoid quest cleanup that removes legitimate extras |
 
@@ -676,8 +682,8 @@ Selftest command (private scratch):
 
 ```sh
 make -C src sscompile PLATFORM_OBJ_BASE=/tmp/gp-cog-t1-obj
-/tmp/gp-cog-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/server/scripts \
-  --out $PWD/OSRS-Content/osrs-content/server/scripts/build \
+/tmp/gp-cog-t1-obj_opt/sscompile --src OSRS-Content/osrs-content/scripts \
+  --out $PWD/OSRS-Content/osrs-content/build/scripts/osrs243 \
   --content-root OSRS-Content/osrs-content
 make -C src torirsserver PLATFORM_OBJ_BASE=/tmp/gp-cog-t1-obj
 TORIRSSERVER_SAVES=$(mktemp -d) /tmp/gp-cog-t1-obj_opt/torirsserver --selftest
@@ -718,21 +724,21 @@ playthrough evidence. No required kill; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=cogbmp_*`). 12 BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_cog/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/01_talk_kojo.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/03_red_cog.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/04_red_spindle.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/05_blue_cog.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/06_black_cog.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/07_lever_cage.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/08_poison_trough.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/09_white_cog.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/10_handin.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/11_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/12_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/01_talk_kojo.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/03_red_cog.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/04_red_spindle.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/05_blue_cog.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/06_black_cog.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/07_lever_cage.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/08_poison_trough.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/09_white_cog.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/10_handin.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/11_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_cog/scenes/12_postquest.png`
 
 `ls` of that folder shows those 12 named files only (no `frame_NNNNN.bmp`).
 Unique MD5s; luma 72–106 (not black/login). Talk shows Brother Kojo; choice

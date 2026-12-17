@@ -159,6 +159,11 @@ quest_catalog_on(struct EditorUi* ui)
     return ui->editor && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG);
 }
 
+/** Set by the catalog callbacks while a board read found an answer still on
+ *  its way: that read is not the board, and the Open that asked runs again
+ *  when the answer is in. */
+static int g_quest_read_busy;
+
 static int
 quest_catalog_record(
     void* user,
@@ -174,19 +179,23 @@ quest_catalog_record(
     int source = -1;
 
     (void)summary_size;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &record) != EDITOR_HOST_OK )
+    enum EditorHost_Status status;
+
+    /* Still on its way: missing for now, and the Open that asked reads the
+     * board again when it is in (edp_ensure_record). */
+    status = edp_ensure_record(ui, kind, -1, name, &record);
+    g_quest_read_busy |= status == EDITOR_HOST_BUSY;
+    if( status != EDITOR_HOST_OK )
         return 0;
     out_where[0] = '\0';
     out_summary[0] = '\0';
-    /* Where the block is written: the cache's file or an overlay, before the
-     * member index that only names it. The points are the .constant's (the
+    /* Where the block is written: the one listed file that states it, before
+     * the member index that only names it. The points are the .constant's (the
      * board's title): a dbrow's `data=` columns repeat one key, which the
      * record's fields hold once, so no column is quoted from them. */
     for( int s = 0; s < record.source_count && source < 0; s++ )
     {
-        if( record.sources[s].provenance == TORIRSMAPED_PROV_CACHE
-            || record.sources[s].provenance == TORIRSMAPED_PROV_OVERLAY )
+        if( record.sources[s].provenance == TORIRSMAPED_PROV_CACHE )
             source = s;
     }
     if( source < 0 && record.source_count > 0 )
@@ -213,9 +222,13 @@ quest_catalog_triggers(
     for( ;; )
     {
         struct EditorHost_CatalogPage page;
+        enum EditorHost_Status status;
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page)
-            != EDITOR_HOST_OK )
+        /* Still on its way (not waited for): the rows so far; an action
+         * that read the board runs again once it is in. */
+        status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, 0, page_index, 0, &page);
+        g_quest_read_busy |= status == EDITOR_HOST_BUSY;
+        if( status != EDITOR_HOST_OK )
             return count;
         for( int i = 0; i < page.row_count && count < max; i++ )
         {
@@ -480,6 +493,7 @@ quest_open(
     int show)
 {
     struct Editor_QuestCatalog catalog;
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     if( !Editor_QuestIdValid(id) )
     {
@@ -491,12 +505,19 @@ quest_open(
         quest_say(ui, self, "Open refused: the board knows no repository or content tree (manifest repo_root)");
         return 0;
     }
+    /* The quest's files are the ones the world being edited lists. */
+    if( !Editor_HostServerRoot(self->content_root, root, sizeof(root)) )
+    {
+        quest_say(ui, self, "Open refused: no world is open (the tree names none), so no list names %s's files", id);
+        return 0;
+    }
     if( show )
         ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
     catalog.user = ui;
     catalog.record = quest_catalog_on(ui) ? quest_catalog_record : NULL;
     catalog.triggers = quest_catalog_on(ui) ? quest_catalog_triggers : NULL;
-    (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, id, &catalog);
+    g_quest_read_busy = 0;
+    (void)Editor_QuestRead(&self->board, self->repo_root, self->content_root, root, id, &catalog);
     self->open = 1;
     self->rows_dirty = 1;
     self->shot_row = -1;
@@ -504,7 +525,15 @@ quest_open(
     quest_title(ui, self);
     quest_fill_parts(ui, self);
     quest_fill_ledger(ui, self);
-    if( !self->board.queue_found )
+    if( g_quest_read_busy )
+    {
+        /* Said once, by the read that has every answer (the Open runs again
+         * then): on the label only meanwhile, not the status line. */
+        char text[EDITOR_UI_CONSOLE_LINE_MAX];
+        snprintf(text, sizeof(text), "Quest %s: reading (the editor server is answering)", id);
+        ToriRSChrome_SetText(ui->chrome, self->label_status, text);
+    }
+    else if( !self->board.queue_found )
         quest_say(ui, self, "Quest %s has no test/quests/QUEUE.tsv row", id);
     else
         quest_say(ui, self, "Quest %s: %d parts, the test %s", id, self->board.row_count,

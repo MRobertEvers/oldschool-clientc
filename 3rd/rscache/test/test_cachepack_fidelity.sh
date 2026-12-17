@@ -49,6 +49,8 @@ if [ -z "$REVISION" ]; then
 fi
 REV=osrs$REVISION
 CACHE="$ROOT/cache.$REV"
+# The world the bars read: the revision's pack revconfig, its lists beside it.
+REVCONFIG="$SRC/pack/$REV/pack_revconfig_$REV.ini"
 
 if [ ! -f "$CACHE/main_file_cache.dat2" ]; then
     echo "cachepack-fidelity: SKIPPED — no cache at $CACHE"
@@ -83,7 +85,7 @@ echo "   not covered here: maps (scratch size), scripts (semantic bar — see te
 # 20.42s with and without, so it is free.
 mkdir -p "$TMP.digests"
 if tools/cachepack/cachepack verify \
-        --cache "$CACHE" --rev "$REV" --src "$SRC" \
+        --cache "$CACHE" --rev "$REV" --revconfig "$REVCONFIG" \
         --assets="$ASSETS" --tmp "$TMP" --digests "$TMP.digests" >"$TMP.log" 2>&1; then
     status=0
 else
@@ -123,7 +125,7 @@ fi
 #                   gameval archive 14 names one this revision does not ship.
 echo "cachepack-fidelity: import — every indexed archive has a file"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --base "$CACHE" --rev "$REV" \
+        --revconfig "$REVCONFIG" --base "$CACHE" --rev "$REV" \
         --assets --check-only >"$TMP.import.log" 2>&1; then
     grep -E "missing, .* codec-declined" "$TMP.import.log" | sed 's/^/   /'
     grep -E "^Imported" "$TMP.import.log" | sed 's/^/   /'
@@ -145,13 +147,13 @@ rm -f "$TMP.import.log"
 # three smallest codec tables (24 archives all told) so the whole bar costs
 # seconds; growth is growth regardless of how many archives follow.
 # --server-out: a pack also writes the server pack, by default into the tree it
-# read (<src>/server/pack). This bar reads the REAL content tree, so without it
+# read (<src>/build/serverpack). This bar reads the REAL content tree, so without it
 # every `make test` replaced that tree's server pack with this run's stub, and a
 # server test running beside it booted on a pack with no npc or loc records.
 echo "cachepack-fidelity: grow — a tree-only pack creates its reference tables"
 rm -rf "$TMP.grow" "$TMP.grow.server"
 if tools/cachepack/cachepack pack \
-        --src "$SRC" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
+        --revconfig "$REVCONFIG" --rev "$REV" --out "$TMP.grow" --server-out "$TMP.grow.server" \
         --types hitsplat --assets=defaults,textures,fonts >"$TMP.grow.log" 2>&1; then
     if [ ! -f "$TMP.grow/main_file_cache.idx17" ]; then
         echo "cachepack-fidelity: FAILED — the tree-only pack wrote no idx17"
@@ -179,8 +181,8 @@ rm -rf "$TMP.grow" "$TMP.grow.server" "$TMP.grow.log"
 #
 # `test/digests/<type>.digests` is `<id>=<crc32>` over the bytes `pack` would
 # write, snapshotted while the packer's output is still a pure function of
-# `configs/osrs243/all.<type>`. Once a server overlay is merged in before encoding, the
-# only way to show an *unoverlaid* record did not move is a snapshot taken before
+# the revision's record text. Once server fields are merged in before encoding, the
+# only way to show a record without them did not move is a snapshot taken before
 # the merge existed — one captured afterwards proves nothing.
 #
 # Per record rather than a whole-cache hash, because the assertion this feeds is

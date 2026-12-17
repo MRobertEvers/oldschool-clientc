@@ -27,6 +27,69 @@
   if (on) { window.torirsCompatLeaving = true; window.location.replace('compat.html' + window.location.search); }
 })();
 </script>
+<!-- Before any stylesheet, which would hold this inline script until it
+     arrived. The boot's chain, asked for at once: these load only after the device
+     check and the boot files (torirs.js after the heap is made), and each
+     would otherwise start its download only then -- a round trip apiece. -->
+<link rel="preload" href="torirs_host.js" as="script">
+<link rel="preload" href="torirs_credentials.js" as="script">
+<link rel="preload" href="torirs.js" as="script">
+<link rel="modulepreload" href="maped_wire.mjs">
+<script>
+/* A file of this build by its versioned name: the session service writes
+ * window.torirsAssetVersion into this page (one tag per file of build-web/)
+ * and serves `name?v=<tag>` as immutable, so a repeat load takes the whole
+ * set from the browser's cache with no round trip, and a new build -- a new
+ * page, new tags -- never mixes with the old one. Without a map (another
+ * server) the plain name, revalidated as before. */
+window.torirsAsset = function (name) {
+  const v = window.torirsAssetVersion && window.torirsAssetVersion[name];
+  return v ? `${name}?v=${v}` : name;
+};
+/* What the boot asks before the module can start -- the boot files, the
+ * ETags of its script folders, the reads an earlier boot of this manifest
+ * made, whether the editor server answers -- in ONE request to the session
+ * service (/boot-start), made here, first (torirs_host.js takes it). */
+(function () {
+  const q = new URLSearchParams(window.location.search);
+  let argv = q.getAll('arg');
+  if (!argv.length && q.get('args')) { argv = q.get('args').split(','); }
+  const at = argv.indexOf('--manifest');
+  if (at < 0 || at + 1 >= argv.length || !window.torirsAssetVersion) { return; }
+  window.torirsBootStart = fetch(`boot-start?manifest=${encodeURIComponent(argv[at + 1])}&root=script/plugins`,
+    { credentials: 'same-origin', cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null)).catch(() => null);
+})();
+/* The module, downloaded and compiled while the page and the boot files load
+ * (torirs_host.js Module.instantiateWasm instantiates it). Streaming: the
+ * compile runs as the bytes arrive, off the main thread, and the browser
+ * keeps the compiled code for the next load. `tag` is the module's version
+ * (its ETag), which scopes what the client stores derived from it. Not on
+ * a page that is leaving for compat.html, nor without WebAssembly. */
+(function () {
+  if (typeof WebAssembly !== 'object' || typeof WebAssembly.compileStreaming !== 'function') { return; }
+  try { if (window.localStorage.getItem('torirs.compat') === '1') { return; } } catch (err) { /* private mode */ }
+  if (new URLSearchParams(window.location.search).get('compat') === '1') { return; }
+  const at = (window.performance && performance.mark) ? (n) => performance.mark(n) : () => {};
+  at('torirs:wasm_fetch');
+  const fetched = fetch(window.torirsAsset('torirs.wasm'), { credentials: 'same-origin' });
+  window.torirsWasm = {
+    tag: fetched.then(r => r.headers.get('ETag') || r.headers.get('Last-Modified') || '').catch(() => ''),
+    module: WebAssembly.compileStreaming(fetched).then(m => { at('torirs:wasm_compiled'); return m; }),
+  };
+  /* A refusal is the loader's to handle (it falls back to its own fetch);
+   * an unhandled rejection here would only be noise in the console. */
+  window.torirsWasm.module.catch(() => null);
+})();
+</script>
+<!-- The map editor's page on the session service (?shell=editor,
+     editor_shell.css / editor_shell.mjs): set before the body is laid out. -->
+<script>
+if (new URLSearchParams(window.location.search).get('shell') === 'editor') {
+  document.documentElement.classList.add('editor-shell');
+}
+</script>
+<link rel="stylesheet" href="editor_shell.css">
 <!-- The black box goes first: it has to see the first WebGL context and the
      first error, and it reports a tab the OS killed on the next load. -->
 <script src="torirs_telemetry.js"></script>
@@ -191,6 +254,14 @@
     width: 100%;
   }
   #stage { flex: 0 0 auto; min-width: 0; min-height: 0; }
+  /* The map editor's Script panel (script_panel.html), docked at the right of
+     the game region on an editor boot; the canvas keeps the rest. */
+  #script-mount {
+    display: flex; flex: 0 0 auto; width: clamp(420px, 42vw, 900px); min-height: 0;
+    border-left: 1px solid #000;
+  }
+  #script-mount[hidden] { display: none; }
+  #script-frame { flex: 1; border: 0; width: 100%; height: 100%; background: #2B2B2B; }
   /* The client renders at a fixed 765x503; scale it without smoothing so the
      software rasterizer's pixels stay the pixels it drew. */
   canvas#canvas {
@@ -476,6 +547,10 @@
             title="Open another view of this editor session in a new tab, looking where this one looks.">
       spawn view
     </button>
+    <button type="button" id="btn-script" aria-pressed="false" hidden
+            title="Show or hide the Script panel: rs2 and config text, edited on the editor server.">
+      script
+    </button>
   </span>
   <span id="viewctl">
     <button type="button" id="btn-fullcanvas" aria-pressed="false"
@@ -518,6 +593,7 @@
        plugin. Responsive layout either keeps it beside #game-region or
        replaces that region, never overlaps it. -->
   <aside id="plugin-chrome-mount" aria-label="Plugin tools" hidden></aside>
+  <aside id="script-mount" aria-label="Script" hidden></aside>
 </main>
 </div>
 
@@ -801,6 +877,127 @@ window.torirsOpenPanelTab = () => {
   return !!conn;
 };
 
+/*
+ * The Script panel (script_panel.html / script_panel.mjs): rs2 and config
+ * text in a docked iframe, on an editor boot that reached the daemon
+ * (torirs_host.js fires torirs-editor-daemon). The panel holds its own
+ * connection to the editor server; this page only shows it and hands it the
+ * files the editor's links open (window.torirsScriptOpenAt, called from C:
+ * editor/editor_host_local.c Editor_HostLocalOpenAt on the web).
+ */
+(() => {
+  const mount = document.getElementById('script-mount');
+  const button = document.getElementById('btn-script');
+  let frame = null;
+  /* The panel's own tab after Pop out (same session, same panel code). */
+  let popup = null;
+  let ready = false;
+  const queued = [];
+
+  function target() { return popup && !popup.closed ? popup : frame && frame.contentWindow; }
+
+  function show(on) {
+    if (popup && !popup.closed) { if (on) { popup.focus(); } return; }
+    mount.hidden = !on;
+    button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on && !frame) {
+      ready = false;
+      frame = document.createElement('iframe');
+      frame.id = 'script-frame';
+      frame.title = 'Script';
+      frame.src = './script_panel.html';
+      mount.appendChild(frame);
+    }
+    /* SDL re-reads the canvas box on a window resize only. */
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new CustomEvent('torirs-script-pane', { detail: { shown: on, popped: false } }));
+  }
+
+  /** The panel in its own tab: the docked frame goes (its documents are the
+   *  editor server's, so nothing is lost), the editor's links go there. */
+  function popOut() {
+    popup = window.open('./script_panel.html', `torirs-script-${window.location.pathname}`);
+    if (!popup) { return false; }
+    ready = false;
+    if (frame) { frame.remove(); frame = null; }
+    mount.hidden = true;
+    window.dispatchEvent(new Event('resize'));
+    window.dispatchEvent(new CustomEvent('torirs-script-pane', { detail: { shown: false, popped: true } }));
+    return true;
+  }
+
+  function post(msg) {
+    const t = target();
+    if (ready && t) {
+      t.postMessage(Object.assign({ type: 'torirs-script' }, msg), window.location.origin);
+    } else {
+      queued.push(msg);
+    }
+  }
+
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== window.location.origin || !ev.source || ev.source !== target()) return;
+    const data = ev.data;
+    if (!data || data.type !== 'torirs-script') return;
+    if (data.op === 'ready') {
+      ready = true;
+      while (queued.length) post(queued.shift());
+    } else if (data.op === 'state') {
+      button.textContent = data.dirty ? `script (${data.dirty} unsaved)` : 'script';
+    } else if (data.op === 'popout') {
+      popOut();
+      return;
+    }
+    window.dispatchEvent(new CustomEvent('torirs-script-message', { detail: data }));
+  });
+
+  /** Open content path `path` at `line`/`col` in the panel (1-based). */
+  window.torirsScriptOpenAt = (path, line, col) => {
+    if (!window.torirsEditorDaemon) return false;
+    show(true);
+    post({ op: 'open', path: String(path), line: line | 0, col: col | 0 });
+    return true;
+  };
+  /* For the editor page's bar (editor_shell.mjs). */
+  window.torirsScriptPane = {
+    show, popOut, post, shown: () => !mount.hidden || !!(popup && !popup.closed),
+    popped: () => !!(popup && !popup.closed)
+  };
+
+  function enable() {
+    document.getElementById('editorview').hidden = false;
+    button.hidden = false;
+  }
+  button.onclick = () => show(mount.hidden);
+  if (window.torirsEditorDaemon) enable();
+  else window.addEventListener('torirs-editor-daemon', enable, { once: true });
+})();
+
+/*
+ * File > Open revconfig on the web (app.c web_editor_open_revconfig): a page
+ * served by the session service (tools/websession/websession.py) at
+ * /s/<world>/ asks it to open or join the chosen revconfig's session, then
+ * loads that session's editor. The session left behind keeps running on the
+ * host until it is closed on the service's front page (or goes idle).
+ */
+window.torirsOpenRevconfig = async (world) => {
+  if (!/^\/s\/[^/]+\//.test(window.location.pathname) || !/^[a-z][a-z0-9_]{1,39}$/.test(world)) {
+    console.error(`map editor: cannot open revconfig ${world}: this page is not served by the session service`);
+    return;
+  }
+  console.log(`map editor: opening revconfig ${world} on the host...`);
+  /* `leaving`: the service stops this page's session once no page uses it
+   * (if it started it). */
+  const here = /^\/s\/([^/]+)\//.exec(window.location.pathname)[1];
+  const answer = await fetch(`/api/sessions/${world}/open?leaving=${encodeURIComponent(here)}`, { method: 'POST' });
+  const body = await answer.json().catch(() => ({}));
+  if (!answer.ok || !body.editor_url) {
+    console.error(`map editor: revconfig ${world} did not open: ${body.reason || answer.status}`);
+    return;
+  }
+  window.location.href = body.editor_url;
+};
+
 /** A second view of the world, in its own tab and its own wasm instance. */
 window.torirsOpenCanvasTab = () => !!window.torirsChannelHost.openCanvasTab('./index.html', 'torirs-canvas-2');
 
@@ -871,11 +1068,22 @@ window.torirsAnnounceReady = () => {
      form load in order (async = false keeps inserted scripts in order);
      torirs.js once the host's heap is made. The credentials form is the
      browser password manager's; it needs Module. -->
+<script type="module" src="editor_shell.mjs"></script>
 <script src="torirs_devicecheck.js"></script>
 <script>
 /* A check that throws is a check that did not happen: the game still loads,
  * as it did before there was one. */
-if (!window.torirsCompatLeaving) Promise.resolve().then(() => window.ToriRS_DeviceCheck.run()).catch(err => {
+/* A play tab of a map-editor session (the session service's play URL keeps
+ * its cache under idb=ws_<world>) asks the same question, but does not wait
+ * for the answer: the client boots meanwhile, on its defaults, and the pick
+ * is stored for the next boot. */
+const torirsDeviceCheckWaits = !/^ws_/.test(new URLSearchParams(window.location.search).get('idb') || '');
+if (!window.torirsCompatLeaving) Promise.resolve().then(() => {
+  const asked = window.ToriRS_DeviceCheck.run();
+  if (torirsDeviceCheckWaits) { return asked; }
+  asked.catch(() => null);
+  return null;
+}).catch(err => {
   console.error('[torirs] device check failed:', err);
   const panel = document.getElementById('device-check');
   if (panel) { panel.remove(); }
@@ -890,7 +1098,7 @@ if (!window.torirsCompatLeaving) Promise.resolve().then(() => window.ToriRS_Devi
   window.torirsDeviceChoice = choice;
   const add = (src, onload) => {
     const script = document.createElement('script');
-    script.src = src;
+    script.src = window.torirsAsset(src);
     script.async = false;
     if (onload) { script.onload = onload; }
     document.body.appendChild(script);

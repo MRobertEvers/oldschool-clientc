@@ -413,7 +413,7 @@ app_overlay_player_headicon_stack(
      * wire carries one index, here a one-bit mask; a classic lane's mask can
      * carry several, and each takes the next 25 up. The mask is walked to
      * 31, not to 8: the pack is 24 frames deep at rev 239 and 30 with the
-     * Ancient Curses lane's six overheads appended (24..29).
+     * Ancient Curses overheads (torirs_extras) appended (24..29).
      */
     for( int icon = 0; icon < 31; icon++ )
     {
@@ -2179,4 +2179,118 @@ app_overlay_watch_canvas_count(
         return count;
     g_watch_state.canvas_cuts++;
     return g_watch_state.canvas_base;
+}
+
+/* ---- in-scene tile markers as world geometry ---------------------------- */
+
+enum
+{
+    APP_WORLD_MARKS_MAX = 256,
+    /** Height units above the plane (negative is up), as the collision layers
+     *  lie (app_mapeditor_overlay.c APP_COLL_WORLD_LIFT). */
+    APP_WORLD_MARK_LIFT = 3,
+};
+static struct ToriRS_WorldOverlayVertex s_mark_fills[APP_WORLD_MARKS_MAX * 6];
+static struct ToriRS_WorldOverlayVertex s_mark_lines[APP_WORLD_MARKS_MAX * 6 * 4];
+static int s_mark_fill_count;
+static int s_mark_line_count;
+
+void
+app_world_overlay_marks_reset(void)
+{
+    s_mark_fill_count = 0;
+    s_mark_line_count = 0;
+}
+
+static void
+app_world_mark_quad(
+    struct ToriRS_WorldOverlayVertex* out,
+    float const* x,
+    float y,
+    float const* z,
+    uint32_t argb)
+{
+    static const int k_order[6] = { 0, 1, 2, 0, 2, 3 };
+    for( int i = 0; i < 6; i++ )
+    {
+        out[i].x = x[k_order[i]];
+        out[i].y = y;
+        out[i].z = z[k_order[i]];
+        out[i].argb = argb;
+    }
+}
+
+void
+app_world_overlay_mark_tile(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int plane_y,
+    uint32_t fill_argb,
+    uint32_t line_argb,
+    int line_width)
+{
+    float const x0 = (float)(scene_x * 128);
+    float const z0 = (float)(scene_z * 128);
+    float const x1 = x0 + 128.0f;
+    float const z1 = z0 + 128.0f;
+    float const y = (float)(plane_y - APP_WORLD_MARK_LIFT);
+
+    assert(app);
+    assert(line_width >= 0);
+    if( s_mark_fill_count + 6 > APP_WORLD_MARKS_MAX * 6 )
+        return;
+    if( (fill_argb >> 24) != 0u )
+    {
+        float const qx[4] = { x0, x1, x1, x0 };
+        float const qz[4] = { z0, z0, z1, z1 };
+        app_world_mark_quad(&s_mark_fills[s_mark_fill_count], qx, y, qz, fill_argb);
+        s_mark_fill_count += 6;
+    }
+    if( line_width > 0 )
+    {
+        /* The border's half width on the ground: about `line_width` pixels at
+         * the tile's distance from the eye, the collision lines' rule. */
+        double const dx = x0 + 64.0 - app->world_views.frame->world_camera_pos.x;
+        double const dz = z0 + 64.0 - app->world_views.frame->world_camera_pos.z;
+        double px = sqrt(dx * dx + dz * dz) / 760.0;
+        float hw;
+        if( px < 1.5 )
+            px = 1.5;
+        hw = (float)(px * line_width);
+        {
+            /* The four edges as ribbons centred on them, each running past
+             * the corners by its half width so the corners close. */
+            float const ex[4][4] = { { x0 - hw, x1 + hw, x1 + hw, x0 - hw },
+                                     { x1 - hw, x1 + hw, x1 + hw, x1 - hw },
+                                     { x0 - hw, x1 + hw, x1 + hw, x0 - hw },
+                                     { x0 - hw, x0 + hw, x0 + hw, x0 - hw } };
+            float const ez[4][4] = { { z0 - hw, z0 - hw, z0 + hw, z0 + hw },
+                                     { z0 - hw, z0 - hw, z1 + hw, z1 + hw },
+                                     { z1 - hw, z1 - hw, z1 + hw, z1 + hw },
+                                     { z0 - hw, z0 - hw, z1 + hw, z1 + hw } };
+            for( int e = 0; e < 4; e++ )
+            {
+                app_world_mark_quad(&s_mark_lines[s_mark_line_count], ex[e], y, ez[e], line_argb);
+                s_mark_line_count += 6;
+            }
+        }
+    }
+}
+
+void
+app_world_overlay_marks(
+    struct ToriRS_WorldOverlayVertex const** out_fills,
+    int* out_fill_count,
+    struct ToriRS_WorldOverlayVertex const** out_lines,
+    int* out_line_count)
+{
+    assert(out_fills);
+    assert(out_fill_count);
+    assert(out_lines);
+    assert(out_line_count);
+    *out_fills = s_mark_fills;
+    *out_fill_count = s_mark_fill_count;
+    *out_lines = s_mark_lines;
+    *out_line_count = s_mark_line_count;
 }

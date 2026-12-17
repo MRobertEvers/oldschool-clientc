@@ -21,6 +21,20 @@
 static void
 world_freeze_free(struct WorldEntityFreeze* f);
 
+/* THE SCENERY BY TILE (world.h), below World_SceneryFindAt. */
+static bool
+world_scenery_tiles_exact(struct World const* world);
+static void
+world_scenery_tiles_append(
+    struct World* world,
+    int idx);
+static void
+world_scenery_tiles_unlink(
+    struct World_SceneryTileIndex* index,
+    int idx);
+static void
+world_scenery_tiles_free(struct World_SceneryTileIndex* index);
+
 #define WORLD_PROJECTILE_ANGLE_TO_RAD 0.02454369
 #define WORLD_PROJECTILE_ANGLE_TO_RPI2048 325.949
 
@@ -213,6 +227,7 @@ World_Free(struct World* world)
     ToriMem_Free(ToriMem_Scene(), world->tile_last_occupied_cycle);
     ToriMem_Free(ToriMem_Scene(), world->mapscenes);
     ToriMem_Free(ToriMem_Scene(), world->area_sounds);
+    world_scenery_tiles_free(&world->scenery_tiles);
     /* What a live npc row owns goes before its pool (the removals' snapshots
      * went with World_EventsClear above). */
     for( int ni = World_EntityPoolHead(&world->entities.npc); ni != WORLD_ENTITY_NIL;
@@ -947,9 +962,18 @@ World_SwapScene(
                 ? live->entities.scenery.epoch
                 : staged->entities.scenery.epoch;
     WORLD_SWAP_FIELD(live, staged, entities.scenery);
-    /* A pass cached against the old pool's epoch must not match the new one
-     * by coincidence: a pool reset in place bumps it, and so does this. */
-    live->entities.scenery.epoch = epoch + 1;
+    /* The tile index goes with the pool it describes (exact for the staged
+     * pool when World_SceneryTilesPrepare made it so before the swap). */
+    WORLD_SWAP_FIELD(live, staged, scenery_tiles);
+    {
+        bool const tiles_exact = live->scenery_tiles.valid && live->scenery_tiles.epoch == live->entities.scenery.epoch;
+        /* A pass cached against the old pool's epoch must not match the new
+         * one by coincidence: a pool reset in place bumps it, and so does
+         * this. */
+        live->entities.scenery.epoch = epoch + 1;
+        if( tiles_exact )
+            live->scenery_tiles.epoch = live->entities.scenery.epoch;
+    }
     WORLD_SWAP_FIELD(live, staged, scenery_info);
     WORLD_SWAP_FIELD(live, staged, runtime_spawn_count);
     WORLD_SWAP_FIELD(live, staged, mapfuncs);
@@ -2402,6 +2426,13 @@ World_SceneryRegister(
     assert(slot >= 0);
     struct World_EntityPool* pool = &world->entities.scenery;
     int idx = slot;
+    /* The tile index follows the change when it is exact before it
+     * (THE SCENERY BY TILE, world.h). */
+    bool const tiles_exact = world_scenery_tiles_exact(world);
+    bool const was_live = idx < pool->count && pool->nodes[idx].active;
+    struct WorldEntityFacet_GridPosition old_tile = { 0 };
+    if( was_live )
+        old_tile = ((struct WorldEntity_Scenery const*)World_EntityPoolAt(pool, idx))->grid_position;
     (void)World_EntityPoolEnsureSlot(pool, idx);
 
     struct WorldEntity_Scenery* scenery = World_EntityPoolAt(pool, idx);
@@ -2429,6 +2460,17 @@ World_SceneryRegister(
     scenery->painter_wall_ab = -1;
     scenery->painter_ground_decor = 0;
     scenery->painter_wall_side = 0;
+    if( tiles_exact )
+    {
+        /* Activated: the pool's newest, last in its chain. Re-registered: in
+         * place in the pool, so in its chain if its tile is the same; a live
+         * loc moved to another tile (none does) has the index made again. */
+        if( !was_live )
+            world_scenery_tiles_append(world, idx);
+        else if( old_tile.x != scene_x || old_tile.z != scene_z || old_tile.level != level )
+            world->scenery_tiles.valid = false;
+        world->scenery_tiles.epoch = pool->epoch;
+    }
     world_scenery_journal_push(world, WORLD_SCENERY_PLACED, idx);
     return idx;
 }
@@ -5728,25 +5770,178 @@ World_LocShapeToLayer(int shape)
     return -1;
 }
 
+/* ---- THE SCENERY BY TILE (world.h) ------------------------------------------ */
+
+static int
+world_scenery_tile_bucket(
+    int scene_x,
+    int scene_z,
+    int level)
+{
+    uint32_t const key = ((uint32_t)scene_x & 0x3ffu) | (((uint32_t)scene_z & 0x3ffu) << 10) |
+                         (((uint32_t)level & 0xfu) << 20);
+    return (int)((key * 2654435761u) >> 18) & (WORLD_SCENERY_TILE_BUCKETS - 1);
+}
+
+/* The per-entity arrays hold pool index `idx`. */
+static void
+world_scenery_tiles_reserve(
+    struct World_SceneryTileIndex* index,
+    int idx)
+{
+    int cap;
+    int* next;
+    int* bucket;
+
+    if( idx < index->cap )
+        return;
+    cap = index->cap ? index->cap : 4096;
+    while( cap <= idx )
+        cap *= 2;
+    next = ToriMem_Realloc(ToriMem_Scene(), index->next, (size_t)cap * sizeof(*next));
+    assert(next);
+    bucket = ToriMem_Realloc(ToriMem_Scene(), index->bucket, (size_t)cap * sizeof(*bucket));
+    assert(bucket);
+    for( int i = index->cap; i < cap; i++ )
+    {
+        next[i] = -1;
+        bucket[i] = -1;
+    }
+    index->next = next;
+    index->bucket = bucket;
+    index->cap = cap;
+}
+
+/* Live entity `idx` at the end of its tile's bucket: the pool's newest, so
+ * the chain stays in pool order. */
+static void
+world_scenery_tiles_append(
+    struct World* world,
+    int idx)
+{
+    struct World_SceneryTileIndex* index = &world->scenery_tiles;
+    struct WorldEntity_Scenery const* scenery = World_EntityPoolAt(&world->entities.scenery, idx);
+    int const b =
+        world_scenery_tile_bucket(scenery->grid_position.x, scenery->grid_position.z, scenery->grid_position.level);
+    int* link;
+
+    world_scenery_tiles_reserve(index, idx);
+    assert(index->bucket[idx] < 0);
+    link = &index->head[b];
+    while( *link >= 0 )
+        link = &index->next[*link];
+    *link = idx;
+    index->next[idx] = -1;
+    index->bucket[idx] = b;
+}
+
+/* Entity `idx` out of its bucket (a chain of a few). */
+static void
+world_scenery_tiles_unlink(
+    struct World_SceneryTileIndex* index,
+    int idx)
+{
+    int* link;
+
+    if( idx >= index->cap || index->bucket[idx] < 0 )
+        return;
+    link = &index->head[index->bucket[idx]];
+    while( *link != idx )
+    {
+        assert(*link >= 0);
+        link = &index->next[*link];
+    }
+    *link = index->next[idx];
+    index->next[idx] = -1;
+    index->bucket[idx] = -1;
+}
+
+/* The index exact for the pool as it is: built again from it unless it is
+ * already (one walk, in pool order). */
+static struct World_SceneryTileIndex*
+world_scenery_tiles(struct World* world)
+{
+    struct World_SceneryTileIndex* index = &world->scenery_tiles;
+    struct World_EntityPool const* pool = &world->entities.scenery;
+
+    if( index->valid && index->epoch == pool->epoch )
+        return index;
+    if( !index->head )
+    {
+        index->head = ToriMem_Alloc(ToriMem_Scene(), WORLD_SCENERY_TILE_BUCKETS * sizeof(*index->head));
+        assert(index->head);
+    }
+    for( int b = 0; b < WORLD_SCENERY_TILE_BUCKETS; b++ )
+        index->head[b] = -1;
+    if( pool->count > 0 )
+        world_scenery_tiles_reserve(index, pool->count - 1);
+    for( int i = 0; i < index->cap; i++ )
+    {
+        index->next[i] = -1;
+        index->bucket[i] = -1;
+    }
+    /* Once per change of the pool the index did not see itself. */
+    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL; i = World_EntityPoolNext(pool, i) )
+        world_scenery_tiles_append(world, i);
+    index->epoch = pool->epoch;
+    index->valid = true;
+    return index;
+}
+
+/* Is the index exact for the pool now (a change about to be made may keep
+ * it so)? */
+static bool
+world_scenery_tiles_exact(struct World const* world)
+{
+    return world->scenery_tiles.valid && world->scenery_tiles.epoch == world->entities.scenery.epoch;
+}
+
+static void
+world_scenery_tiles_free(struct World_SceneryTileIndex* index)
+{
+    ToriMem_Free(ToriMem_Scene(), index->head);
+    ToriMem_Free(ToriMem_Scene(), index->next);
+    ToriMem_Free(ToriMem_Scene(), index->bucket);
+    memset(index, 0, sizeof(*index));
+}
+
+void
+World_SceneryTilesPrepare(struct World* world)
+{
+    assert(world);
+    (void)world_scenery_tiles(world);
+}
+
 int
-World_SceneryFindAt(
+World_SceneryFindAtAfter(
     struct World* world,
     int scene_x,
     int scene_z,
     int level,
-    int loc_shape)
+    int loc_shape,
+    int after)
 {
+    struct World_SceneryTileIndex const* index;
     struct World_EntityPool* pool;
-    int want_layer = World_LocShapeToLayer(loc_shape);
+    int const want_layer = World_LocShapeToLayer(loc_shape);
+    int i;
 
     assert(world);
     pool = &world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    index = world_scenery_tiles(world);
+    if( after < 0 )
+        i = index->head[world_scenery_tile_bucket(scene_x, scene_z, level)];
+    else
     {
-        struct WorldEntity_Scenery* scenery = World_EntityPoolGet(pool, i);
-        if( !scenery )
-            continue;
+        /* The previous answer of this walk: still indexed, as the pool has not
+         * changed. */
+        assert(after < index->cap);
+        assert(index->bucket[after] == world_scenery_tile_bucket(scene_x, scene_z, level));
+        i = index->next[after];
+    }
+    for( ; i >= 0; i = index->next[i] )
+    {
+        struct WorldEntity_Scenery const* scenery = World_EntityPoolAt(pool, i);
         if( scenery->grid_position.x != scene_x || scenery->grid_position.z != scene_z ||
             scenery->grid_position.level != level )
             continue;
@@ -5761,6 +5956,17 @@ World_SceneryFindAt(
     return -1;
 }
 
+int
+World_SceneryFindAt(
+    struct World* world,
+    int scene_x,
+    int scene_z,
+    int level,
+    int loc_shape)
+{
+    return World_SceneryFindAtAfter(world, scene_x, scene_z, level, loc_shape, -1);
+}
+
 struct WorldEntity_Scenery*
 World_SceneryFindByLocId(
     struct World* world,
@@ -5769,16 +5975,15 @@ World_SceneryFindByLocId(
     int level,
     int loc_id)
 {
+    struct World_SceneryTileIndex const* index;
     struct World_EntityPool* pool;
 
     assert(world);
     pool = &world->entities.scenery;
-    for( int i = World_EntityPoolHead(pool); i != WORLD_ENTITY_NIL;
-         i = World_EntityPoolNext(pool, i) )
+    index = world_scenery_tiles(world);
+    for( int i = index->head[world_scenery_tile_bucket(scene_x, scene_z, level)]; i >= 0; i = index->next[i] )
     {
-        struct WorldEntity_Scenery* scenery = World_EntityPoolGet(pool, i);
-        if( !scenery )
-            continue;
+        struct WorldEntity_Scenery* scenery = World_EntityPoolAt(pool, i);
         if( scenery->loc_id != loc_id )
             continue;
         if( scenery->grid_position.x != scene_x || scenery->grid_position.z != scene_z ||
@@ -5821,6 +6026,13 @@ World_SceneryRemove(
     {
         assert(world->runtime_spawn_count > 0);
         world->runtime_spawn_count--;
+    }
+    if( world_scenery_tiles_exact(world) )
+    {
+        world_scenery_tiles_unlink(&world->scenery_tiles, idx);
+        World_EntityPoolRelease(pool, idx);
+        world->scenery_tiles.epoch = pool->epoch;
+        return;
     }
     World_EntityPoolRelease(pool, idx);
 }

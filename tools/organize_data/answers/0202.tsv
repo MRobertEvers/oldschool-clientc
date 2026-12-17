@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	18721	elem2_wind_pin_left_multi	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	stem elem2
+loc	18689	elem_extractor_base	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18697	elem_extractor_exhausts	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18696	elem_extractor_guntop	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18691	elem_extractor_hat_spot_anim_model	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18692	elem_extractor_hattop	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18605	elem_gantry_floor	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18607	elem_gantry_floor_diag	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	12639	100_osman_door_autumn	stay	-	medium	unknown 100_ quest stem
+loc	18606	elem_gantry_floor_skew	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18739	elem_lever_pipes_across	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18740	elem_lever_pipes_corner	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18741	elem_lever_pipes_up	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	60048	elem_lighthouse_crate_3	quests/quest_horror	quest_horror.loc	low	lighthouse crate like dwarf_lighthouse
+loc	18644	elem_press_hammer	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18645	elem_press_hammer_no_cart	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18642	elem_press_support	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18643	elem_press_top	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18742	elem_presstop_pipes1	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18743	elem_presstop_pipes2	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18744	elem_presstop_pipes3	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18752	elem_rail_water	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18660	elem_watertank_water	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18661	elem_watertank_water_full	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18753	elem_waterwall_edge	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18754	elem_waterwall_edgel	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18755	elem_waterwall_mid	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18756	elem_waterwall_pump	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18757	elem_waterwall_pumpl	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18760	elem_windtunnel_dial_wall	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18723	elem_windtunnel_fanblade	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+varp	456	varp_disease	stay	-	medium	disease varp; no evidence
+loc	18687	elem_windtunnel_fanblade_reverse	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18724	elem_windtunnel_fanblade_sound	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18685	elem_windtunnel_fanblade_start	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18686	elem_windtunnel_fanblade_stop	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18759	elem_windtunnel_roof	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18758	elem_windtunnel_roofdrive	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18761	elem_windtunnel_wall	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18763	elem_windtunnel_wall_high_arrow	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	18762	elem_windtunnel_wall_low_arrow	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elem_ press, wind tunnel, water
+loc	3423	elemental_boiler_left	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3428	elemental_border	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26683	elemental_border_noblock	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26684	elemental_border_offset	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26685	elemental_border_offset2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26686	elemental_border_shorter	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18745	elemental_floorpipe_detailed1	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	3421	elemental_floorpipe_float	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3411	elemental_pipe_end	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3419	elemental_piping	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18735	elemental_piping_blue	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18736	elemental_piping_blue_corner	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18737	elemental_piping_blue_down	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18738	elemental_piping_blue_up	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	3420	elemental_piping_corner	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18727	elemental_piping_lightbrown	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18729	elemental_piping_lightbrown_corner	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18728	elemental_piping_lightbrown_float	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18730	elemental_piping_lightgrey	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18731	elemental_piping_lightgrey_corner	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18733	elemental_piping_lightgrey_down	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18732	elemental_piping_lightgrey_float	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18734	elemental_piping_lightgrey_up	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	3424	elemental_wallpipes1	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3425	elemental_wallpipes2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3426	elemental_wallpipes3	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3427	elemental_wallpipes1_left	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3418	elemental_wallsupport	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18657	elemental_waterdoor_closed_retracted_coldbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18654	elemental_waterdoor_closed_retracted_hotbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18651	elemental_waterdoor_closed_retracted_none	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18659	elemental_waterdoor_open_extended_coldbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18656	elemental_waterdoor_open_extended_hotbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18653	elemental_waterdoor_open_extended_none	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18658	elemental_waterdoor_open_retracted_coldbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18655	elemental_waterdoor_open_retracted_hotbar	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	18652	elemental_waterdoor_open_retracted_none	quests/quest_elementalworkshopii	quest_elementalworkshopii.loc	medium	elemental ids beside elem2 range
+loc	3410	elemental_workshop_furnace	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18517	elemental_workshop_furnace_door_left	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18518	elemental_workshop_furnace_door_right_mirror	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26178	elemental_workshop_furnace_glow	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18505	elemental_workshop_inviswall	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18590	elemental_workshop_lavapipes_right	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18591	elemental_workshop_lavapipes_left	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18592	elemental_workshop_lavapipes	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26117	elemental_workshop_oddwall_l_open	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	26116	elemental_workshop_oddwall_r_open	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3403	elemental_workshop_valve_1	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	3404	elemental_workshop_valve_2	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18513	elemental_workshop_waterfall_foam	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	18514	elemental_workshop_waterfall_foam_small	quests/quest_elemental_workshop	quest_elemental_workshop.loc	medium	elemental stem; first workshop
+loc	8772	elf_village_bench	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8770	elf_village_chair	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8777	elf_village_clothes_equip	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8778	elf_village_clothesmodel1	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8779	elf_village_clothesmodel2	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8751	elf_village_counter	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8774	elf_village_lamp	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8780	elf_village_museumbarriers	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8763	elf_village_outwall	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8765	elf_village_outwall2	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8764	elf_village_outwalll	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8771	elf_village_painting2_elf	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8756	elf_village_rail1	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8758	elf_village_rail2	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	35951	elf_village_rail1_blockwalk_only	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8781	elf_village_rail_end	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	35952	elf_village_rail_end_blockwalk_only	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8782	elf_village_rail_endl	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	35953	elf_village_rail_endl_blockwalk_only	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8767	elf_village_rail_lamp	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8768	elf_village_table	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8769	elf_village_table_large	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8755	elf_village_wall	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8759	elf_village_wall_window	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	8766	elf_village_well_top	areas/area_tirannwn	tirannwn.loc	medium	elf village placed tirannwn
+loc	1849	elfchurchwindow	general	elf.loc	medium	elf scenery in several areas
+loc	34930	elfdoor_noop	general	elf.loc	medium	elf scenery in several areas
+loc	1665	elfroof	general	elf.loc	medium	elf scenery in several areas
+loc	1668	elfroofbeam	general	elf.loc	medium	elf scenery in several areas
+loc	1667	elfroofedge	general	elf.loc	medium	elf scenery in several areas
+loc	1664	elfwall	general	elf.loc	medium	elf scenery in several areas
+loc	1850	elfwindow	areas/area_taverly	taverly.loc	medium	placed taverly high
+loc	5639	elfwindow_light	general	elf.loc	medium	elf scenery in several areas
+loc	57662	elfwindow_light_2	general	elf.loc	medium	elf scenery in several areas
+varp	4227	varp_wgs_primary_4	quests/quest_whileguthixsleeps	whileguthixsleeps.varp	high	family varp_wgs_primary
+loc	10489	elid_armour	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10519	elid_bank_door	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10520	elid_bank_door_mirror	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10511	elid_bed	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10510	elid_bookcase	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10415	elid_carpet_rolledup_pile	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10491	elid_chair1	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10492	elid_chair2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10485	elid_counter	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10486	elid_counter_darkside	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10382	elid_cupboard_closed	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10383	elid_cupboard_open	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10471	elid_dugupsoil_1	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10472	elid_dugupsoil_2	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10473	elid_dugupsoil_3	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10509	elid_elder_table	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10474	elid_falloff_1	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10475	elid_falloff_2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10476	elid_falloff_3	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10478	elid_falloff_5	areas/area_desert	desert.loc	high	stem elid; placed desert high
+obj	19912	zombie_head	minigames/game_trail	trail.obj	medium	used by trail_reward dbrow
+loc	10479	elid_falloff_6	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10480	elid_falloff_7	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10483	elid_falloff_10	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10436	elid_fountain	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10437	elid_fountain_empty	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10388	elid_fountain_multiloc	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10413	elid_genie_bed	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10414	elid_genie_wooden_table	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10513	elid_herb_shelves	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10514	elid_herb_shelves2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10412	elid_hole_for_water	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	46813	elid_incense_burner	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10376	elid_market_chocice	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10512	elid_mayors_bed	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10503	elid_pile_bicks	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10504	elid_potsandpans1	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10505	elid_potsandpans2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10499	elid_pottedfern	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10500	elid_pottedfern1	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10501	elid_pottedfern2	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10502	elid_pottedsmallfern	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10506	elid_shelf_cooking	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10488	elid_shelf_toolkit	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10507	elid_skew_steps	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	41925	akd_barbarian_ladder	stay	-	medium	unknown stem akd; no placement
+loc	10433	elid_spirit_fire	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10470	elid_spirit_fire_base	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10442	elid_stalagtites	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10446	elid_stalagtites_falloff	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10444	elid_stalagtites_larger	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10449	elid_stalagtites_larger_scaled	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10453	elid_stalagtites_larger_scaled_2	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10447	elid_stalagtites_scaled	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10443	elid_stalagtites_smaller	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10448	elid_stalagtites_smaller_scaled	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10452	elid_stalagtites_smaller_scaled_2	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10445	elid_stalagtites_twin	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10450	elid_stalagtites_twin_scaled	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10454	elid_stalagtites_twin_scaled_2	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10389	elid_statuette_multiloc	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10440	elid_stone_chair	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10508	elid_stone_pew	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10522	elid_tapestry	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10521	elid_temple_chalice	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10523	elid_temple_door_open	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10524	elid_temple_door_open_mirror	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10435	elid_temple_railing	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10418	elid_underground_door	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10455	elid_underground_door_wall	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10456	elid_underground_door_wall_mirror	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10441	elid_underground_skew_steps	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10465	elid_underground_top	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10467	elid_underground_top5_higher	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10468	elid_underground_top_shorter	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10464	elid_underground_wall_shorter	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10463	elid_underground_walls	areas/area_desert_underground	desert_underground.loc	medium	elid underground placed desert underground
+loc	10411	elid_underground_with_channel_water	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10515	elid_wallshield	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10402	elid_water_channel_empty	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10406	elid_water_channel_blocked_rocks_done	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10409	elid_water_channel_ranging	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10410	elid_water_channel_ranging_done	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10408	elid_water_channel_spiketrap_done	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10404	elid_water_channel_water	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10403	elid_water_pour	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10458	elid_waterbarrel	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10396	elid_waterchannel_mining_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10393	elid_waterchannel_ranged_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10394	elid_waterchannel_ranged_water_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10399	elid_waterchannel_thieving_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10400	elid_waterchannel_thieving_water_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10398	elid_waterpour_mining_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10395	elid_waterpour_ranged_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10401	elid_waterpour_thieving_multiloc	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	elid water channel puzzles; spirits quest
+loc	10462	elid_well_centre	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10460	elid_well_corner	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10461	elid_well_straight	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10516	elid_wheel_barrow	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	10490	elid_wooden_table	areas/area_desert	desert.loc	high	stem elid; placed desert high
+loc	16516	elves_overpass_sc_rocks_falloff	general	elf.loc	low	placed tirannwn and prifddinas
+loc	41731	embeded_arrow01_default01	stay	-	medium	no placement
+loc	26578	embers	skill_cooking	cooking_sources.loc	medium	fire used by cooking pots
+loc	26577	embers_with_pans	skill_cooking	cooking_sources.loc	medium	fire used by cooking pots
+loc	12319	empty_chair_ogre	stay	-	medium	unknown 100_ quest stem
+loc	11740	emptytrapchest	skill_thieving	chests/trapped_chest.loc	medium	trapped chest search for traps
+loc	11151	enakh_b+w_arm	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11147	enakh_b+w_cavewall_top	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11154	enakh_b+w_dugupsoil_1	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11155	enakh_b+w_dugupsoil_2	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11156	enakh_b+w_dugupsoil_3	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11148	enakh_b+w_heiro	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11149	enakh_b+w_heiro_big_l	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11150	enakh_b+w_heiro_big_r	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11152	enakh_b+w_leg	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11153	enakh_b+w_pedestal	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11143	enakh_b+w_torch_fire	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11142	enakh_b+w_wall	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+obj	13082	nzone_crystal_halberd_900	skill_combat	combat.obj	medium	family nzone_crystal_halberd skill_combat
+loc	11145	enakh_b+w_wall_top	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11146	enakh_b+w_wall_top5	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11144	enakh_b+w_wall_torch	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11039	enakh_big_wall_stage_1_l	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11038	enakh_big_wall_stage_1_r	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11037	enakh_big_wall_stage_2_l	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11036	enakh_big_wall_stage_2_r	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11035	enakh_big_wall_stage_3_l	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11034	enakh_big_wall_stage_3_r	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh
+loc	11033	enakh_big_wall_stage_4_l	quests/quest_enakhraslament	enakhraslament.loc	high	stem enakh

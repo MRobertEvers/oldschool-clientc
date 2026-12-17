@@ -1,4 +1,5 @@
-# The Camera path panel (docs/MAPED_STATUS.md "Camera paths"): a cutscene's
+# The Camera path panel (docs/MAPED_STATUS.md
+# "The quest tutorial and the friction it found", its Camera paths entry): a cutscene's
 # scripted camera authored in the World -- the document's codec, the eye <->
 # keyframe maths, the client's scripted camera as a stepped simulation and
 # the proc Copy script renders (editor/editor_campath.c).
@@ -48,9 +49,9 @@ test-editor: test-editor-campath
 .PHONY: test-editor-campath-panel
 test-editor-campath-panel:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_campath_panel_test editor/test/editor_campath_panel_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_campath_panel_test editor/test/editor_campath_panel_test.c \
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_campath
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_campath_panel_test $(OBJ_DIR)/tmp/editor_campath

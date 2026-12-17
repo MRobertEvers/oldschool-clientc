@@ -347,7 +347,7 @@ return {
         -- INTO MORYTANIA (fix_b66; owner ruling 2026-10-05: the run's first goto obeys the door
         -- rule). The fixture stands in Lumbridge (3206,3233); no flood from there crosses the
         -- Salve (reach 3206,3233 -> 3485,3282 UNREACHABLE at margin 600), and no spell this pack
-        -- implements lands in Morytania (skill_magic/scripts/spells/teleport.rs2: the standard
+        -- implements lands in Morytania (skill_magic/osrs243/spells/teleport.rs2: the standard
         -- book stops at Trollheim; Kharyrll is Desert Treasure's, the Ectophial Ghosts Ahoy's).
         -- So the way in is the one Priest in Peril opens, walked like makinghistory.lua's
         -- enterMorytania (checked with sample_tools/reach.py --root <worktree>, doors closed):

@@ -119,6 +119,25 @@ struct NewSquarePanel
      *  judged again when the atlas lands or changes. */
     uint32_t checked_atlas;
     int ok;
+
+    /** A Create on its way, one square at a time (edp_square_create_begin;
+     *  the window never waits on the server): the form, and for a block
+     *  the cells and what is made so far; for scratch the slot asked. */
+    int creating;
+    struct Editor_NewSquareForm create_form;
+    struct Editor_NewSquareBlock create_block;
+    int create_with_spawns;
+    int create_index;
+    int create_made;
+    int create_spawns;
+    int create_saved;
+    int create_read_only;
+    char create_message[EDITOR_NEWFORM_MESSAGE_MAX];
+    /** The block made, to open once its saves have landed (the tick): opened
+     *  at once, the save guard saw them still on their way and asked to
+     *  save squares that were being saved. */
+    int open_pending;
+    struct EditorUiGuard open_guard;
 };
 
 static struct NewSquarePanel*
@@ -601,15 +620,25 @@ newsquare_open_scratch(
 }
 
 /** New's Create: the first scratch slot the authority takes (a free one, or
- *  a blank scratch square a Place left), then open it. */
+ *  a blank scratch square a Place left), then open it. One slot asked at a
+ *  time, without waiting: a slot another window's work holds is refused,
+ *  and the next is asked from the answer (newsquare_scratch_created). */
 static void
-newsquare_create_scratch(
+newsquare_scratch_created(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx);
+
+static void
+newsquare_scratch_try(
     struct EditorUi* ui,
     struct NewSquarePanel* self,
-    const struct Editor_NewSquareForm* form)
+    int first_slot)
 {
+    const struct Editor_NewSquareForm* form = &self->create_form;
     struct EditorHost_DocCreate request;
-    int const with_spawns = ToriRSChrome_Checked(ui->chrome, self->check_spawns);
 
     memset(&request, 0, sizeof(request));
     request.kind = EDITOR_DOC_SQUARE;
@@ -620,13 +649,12 @@ newsquare_create_scratch(
     request.fill_height = form->fill_height;
     request.fill_underlay = form->fill_underlay;
 
-    for( int slot = 0; slot < EDITOR_DOC_SCRATCH_SLOTS; slot++ )
+    for( int slot = first_slot; slot < EDITOR_DOC_SCRATCH_SLOTS; slot++ )
     {
         int map_x;
         int map_z;
         struct Editor_Square* held;
         enum EditorHost_Status status;
-        int spawns = 0;
 
         Editor_DocScratchSlot(slot, &map_x, &map_z);
         /* This mirror's view first: a slot holding work is not asked for. */
@@ -635,36 +663,89 @@ newsquare_create_scratch(
             continue;
         Editor_SquareKey(request.key, map_x, map_z);
         /* A copy brings the source's spawns (the box), in the create's step. */
-        status = edp_square_create(ui, &request, with_spawns, &spawns);
-        if( status == EDITOR_HOST_REFUSED )
-            continue; /* another window's scratch work holds it */
+        status = edp_square_create_begin(ui, &request, self->create_with_spawns, newsquare_scratch_created, &slot,
+            (int)sizeof(slot));
         if( status != EDITOR_HOST_OK )
         {
+            self->creating = 0;
             ToriRSChrome_SetText(ui->chrome, self->row_check, "the server did not create it");
             Editor_UiLog(ui, "editor: DOC_CREATE scratch/%s failed (status %d)", request.key, (int)status);
             return;
         }
-        if( form->template_kind != EDITOR_DOC_TEMPLATE_COPY )
-            Editor_UiStatus(ui, "New scratch square: edit it, then Save places it on the Square map");
-        else if( with_spawns )
-            Editor_UiStatus(ui, "New scratch square, a copy of %s with its %d spawn%s: Save places it", form->source_key,
-                spawns, spawns == 1 ? "" : "s");
-        else
-            Editor_UiStatus(ui, "New scratch square, a copy of %s; its spawns stay behind (the box is off)",
-                form->source_key);
-        Editor_UiLog(ui, "editor: scratch square %s: edit it, then Save places it", request.key);
-        /* Underlay 0 paints void: on an Empty square the first stroke would
-         * change nothing. */
-        if( form->template_kind == EDITOR_DOC_TEMPLATE_EMPTY && ui->tools.underlay_id == 0 )
-            ui->tools.underlay_id = NEWSQUARE_FLAT_UNDERLAY_DEFAULT;
-        newsquare_close(ui, self);
-        Editor_SquarePicker_Refresh(ui);
-        newsquare_open_scratch(ui, map_x, map_z);
+        self->creating = 1;
+        ToriRSChrome_SetText(ui->chrome, self->row_check, "creating...");
         return;
     }
+    self->creating = 0;
     ToriRSChrome_SetText(ui->chrome, self->row_check, "every scratch slot holds work: Save to place one");
     ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
     Editor_UiLog(ui, "editor: all %d scratch slots hold unplaced work", EDITOR_DOC_SCRATCH_SLOTS);
+}
+
+static void
+newsquare_scratch_created(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx)
+{
+    struct NewSquarePanel* self = newsquare_self(ui);
+    const struct Editor_NewSquareForm* form;
+    int slot;
+    int map_x;
+    int map_z;
+
+    memcpy(&slot, ctx, sizeof(slot));
+    if( !self )
+        return;
+    form = &self->create_form;
+    if( status == EDITOR_HOST_REFUSED )
+    {
+        /* Another window's scratch work holds it: the next slot. */
+        newsquare_scratch_try(ui, self, slot + 1);
+        return;
+    }
+    self->creating = 0;
+    if( status != EDITOR_HOST_OK )
+    {
+        ToriRSChrome_SetText(ui->chrome, self->row_check, "the server did not create it");
+        Editor_UiLog(ui, "editor: DOC_CREATE scratch/%s failed (status %d)", request->key, (int)status);
+        return;
+    }
+    Editor_DocScratchSlot(slot, &map_x, &map_z);
+    if( form->template_kind != EDITOR_DOC_TEMPLATE_COPY )
+        Editor_UiStatus(ui, "New scratch square: edit it, then Save places it on the Square map");
+    else if( self->create_with_spawns )
+        Editor_UiStatus(ui, "New scratch square, a copy of %s with its %d spawn%s: Save places it", form->source_key,
+            spawns, spawns == 1 ? "" : "s");
+    else
+        Editor_UiStatus(ui, "New scratch square, a copy of %s; its spawns stay behind (the box is off)",
+            form->source_key);
+    Editor_UiLog(ui, "editor: scratch square %s: edit it, then Save places it", request->key);
+    /* Underlay 0 paints void: on an Empty square the first stroke would
+     * change nothing. */
+    if( form->template_kind == EDITOR_DOC_TEMPLATE_EMPTY && ui->tools.underlay_id == 0 )
+        ui->tools.underlay_id = NEWSQUARE_FLAT_UNDERLAY_DEFAULT;
+    newsquare_close(ui, self);
+    Editor_SquarePicker_Refresh(ui);
+    newsquare_open_scratch(ui, map_x, map_z);
+}
+
+static void
+newsquare_create_scratch(
+    struct EditorUi* ui,
+    struct NewSquarePanel* self,
+    const struct Editor_NewSquareForm* form)
+{
+    if( self->creating )
+    {
+        ToriRSChrome_SetText(ui->chrome, self->row_check, "creating... (the last Create is on its way)");
+        return;
+    }
+    self->create_form = *form;
+    self->create_with_spawns = ToriRSChrome_Checked(ui->chrome, self->check_spawns);
+    newsquare_scratch_try(ui, self, 0);
 }
 
 /**
@@ -677,72 +758,31 @@ newsquare_create_scratch(
  * and is named, with what was made before it.
  */
 static void
-newsquare_create_block(
+newsquare_block_created(
     struct EditorUi* ui,
-    struct NewSquarePanel* self,
-    const struct Editor_NewSquareForm* form)
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx);
+
+/** The run's end: what was made, said, and opened as the scene. */
+static void
+newsquare_block_finish(
+    struct EditorUi* ui,
+    struct NewSquarePanel* self)
 {
-    const struct Editor_Picker* picker = edp_squares_picker(ui);
-    struct Editor_NewSquareBlock block;
-    struct Editor_NewSquareForm cell;
     struct EditorUiGuard guard;
-    char message[EDITOR_NEWFORM_MESSAGE_MAX];
     char first[EDITOR_DOC_KEY_MAX];
     char last[EDITOR_DOC_KEY_MAX];
-    int const with_spawns =
-        form->template_kind == EDITOR_DOC_TEMPLATE_COPY && ToriRSChrome_Checked(ui->chrome, self->check_spawns);
-    int made = 0;
-    int spawns_total = 0;
-    int saved = 0;
-    int read_only = 0;
+    const struct Editor_NewSquareForm* form = &self->create_form;
+    const struct Editor_NewSquareBlock* blockp = &self->create_block;
+    int const made = self->create_made;
+    int const spawns_total = self->create_spawns;
+    int const saved = self->create_saved;
+    int const read_only = self->create_read_only;
+    const char* message = self->create_message;
 
-    if( !newsquare_check_place(ui, form, &block, message, sizeof(message)) )
-    {
-        newsquare_check(ui, self, 1);
-        return;
-    }
-    assert(picker); /* newsquare_check_place answered from it */
-    cell = *form;
-    cell.mode = EDITOR_NEW_SQUARE_NEW;
-    cell.storage = Editor_PickerStorageIndex(picker, "maps");
-    cell.new_world[0] = '\0';
-    for( int i = 0; i < block.count; i++ )
-    {
-        struct Editor_NewSquareCheck check;
-        struct EditorHost_DocCreate request;
-        enum EditorHost_Status status;
-        int spawns = 0;
-
-        cell.map_x = block.cells[i][0];
-        cell.map_z = block.cells[i][1];
-        if( !Editor_NewSquareValidate(picker, &cell, &check, &request) )
-        {
-            snprintf(message, sizeof(message), "%s", check.message);
-            break;
-        }
-        status = edp_square_create(ui, &request, with_spawns, &spawns);
-        if( status != EDITOR_HOST_OK )
-        {
-            snprintf(message, sizeof(message), "%s: %s", request.key,
-                status == EDITOR_HOST_REFUSED ? "refused: it exists there, or is open from another storage"
-                                              : "the server did not create it");
-            Editor_UiLog(ui, "editor: DOC_CREATE %s failed (status %d)", request.key, (int)status);
-            break;
-        }
-        made++;
-        spawns_total += spawns;
-        /* Saved now: a square made by name is on disk like the one a scratch
-         * square's Place makes. Its own documents only. */
-        {
-            int const wrote = Editor_SaveDoc(ui->editor, EDITOR_DOC_SQUARE, request.key);
-            if( wrote < 0 )
-                read_only = 1;
-            else
-                saved += wrote;
-            if( spawns > 0 && Editor_SaveDoc(ui->editor, EDITOR_DOC_SPAWN, request.key) < 0 )
-                read_only = 1;
-        }
-    }
+    self->creating = 0;
     Editor_SquarePicker_Refresh(ui);
     if( made == 0 )
     {
@@ -750,8 +790,8 @@ newsquare_create_block(
         ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
         return;
     }
-    Editor_SquareKey(first, block.cells[0][0], block.cells[0][1]);
-    Editor_SquareKey(last, block.cells[made - 1][0], block.cells[made - 1][1]);
+    Editor_SquareKey(first, blockp->cells[0][0], blockp->cells[0][1]);
+    Editor_SquareKey(last, blockp->cells[made - 1][0], blockp->cells[made - 1][1]);
     /* On a world the tree's maps/ is the world's own (the server's save
      * moves a square there: maps/<world>/, with its pack line). */
     char where[80];
@@ -759,8 +799,8 @@ newsquare_create_block(
         snprintf(where, sizeof(where), "maps/%.40s/", Editor_AllocActiveWorld());
     else
         snprintf(where, sizeof(where), "maps/");
-    if( made < block.count )
-        Editor_UiStatus(ui, "New square stopped after %d of %d (%s .. %s made): %s", made, block.count, first, last,
+    if( made < blockp->count )
+        Editor_UiStatus(ui, "New square stopped after %d of %d (%s .. %s made): %s", made, blockp->count, first, last,
             message);
     else if( read_only )
         Editor_UiStatus(ui, "Created %s%s%s (%d square%s) in %s; NOT saved: the session is read-only", first,
@@ -783,17 +823,17 @@ newsquare_create_block(
     memset(&guard, 0, sizeof(guard));
     guard.action = EDITOR_UI_GUARD_OPEN_SET;
     {
-        int const mid_x2 = 2 * block.map_x + block.w - 1;
-        int const mid_z2 = 2 * block.map_z + block.h - 1;
+        int const mid_x2 = 2 * blockp->map_x + blockp->w - 1;
+        int const mid_z2 = 2 * blockp->map_z + blockp->h - 1;
         int best = 0;
         int best_d = 1 << 30;
 
         _Static_assert(EDITOR_NEWFORM_BLOCK_MAX <= EDITOR_UI_OPEN_SET_MAX, "a block is one working set");
         for( int i = 0; i < made; i++ )
         {
-            int const d = abs(2 * block.cells[i][0] - mid_x2) + abs(2 * block.cells[i][1] - mid_z2);
-            guard.set[i].map_x = block.cells[i][0];
-            guard.set[i].map_z = block.cells[i][1];
+            int const d = abs(2 * blockp->cells[i][0] - mid_x2) + abs(2 * blockp->cells[i][1] - mid_z2);
+            guard.set[i].map_x = blockp->cells[i][0];
+            guard.set[i].map_z = blockp->cells[i][1];
             if( d < best_d )
             {
                 best = i;
@@ -810,7 +850,169 @@ newsquare_create_block(
     guard.set_count = made;
     guard.map_x = guard.set[0].map_x;
     guard.map_z = guard.set[0].map_z;
-    (void)Editor_UiGuarded(ui, &guard);
+    self->open_guard = guard;
+    self->open_pending = 1;
+}
+
+/** The next cell of the block, asked without waiting (its answer asks the
+ *  one after it); the end when there is none or a cell is refused. */
+static void
+newsquare_block_next(
+    struct EditorUi* ui,
+    struct NewSquarePanel* self)
+{
+    const struct Editor_Picker* picker = edp_squares_picker(ui);
+    struct Editor_NewSquareForm cell = self->create_form;
+    struct Editor_NewSquareCheck check;
+    struct EditorHost_DocCreate request;
+    enum EditorHost_Status status;
+    int const i = self->create_index;
+
+    if( i >= self->create_block.count || !picker )
+    {
+        newsquare_block_finish(ui, self);
+        return;
+    }
+    cell.mode = EDITOR_NEW_SQUARE_NEW;
+    cell.storage = Editor_PickerStorageIndex(picker, "maps");
+    cell.new_world[0] = '\0';
+    cell.map_x = self->create_block.cells[i][0];
+    cell.map_z = self->create_block.cells[i][1];
+    if( !Editor_NewSquareValidate(picker, &cell, &check, &request) )
+    {
+        snprintf(self->create_message, sizeof(self->create_message), "%s", check.message);
+        newsquare_block_finish(ui, self);
+        return;
+    }
+    status = edp_square_create_begin(ui, &request, self->create_with_spawns, newsquare_block_created, NULL, 0);
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(self->create_message, sizeof(self->create_message), "%s: the server did not create it", request.key);
+        Editor_UiLog(ui, "editor: DOC_CREATE %s failed (status %d)", request.key, (int)status);
+        newsquare_block_finish(ui, self);
+        return;
+    }
+    ToriRSChrome_SetText(ui->chrome, self->row_check, "creating...");
+}
+
+static void
+newsquare_block_created(
+    struct EditorUi* ui,
+    const struct EditorHost_DocCreate* request,
+    enum EditorHost_Status status,
+    int spawns,
+    void* ctx)
+{
+    struct NewSquarePanel* self = newsquare_self(ui);
+
+    (void)ctx;
+    if( !self )
+        return;
+    if( status != EDITOR_HOST_OK )
+    {
+        snprintf(self->create_message, sizeof(self->create_message), "%s: %s", request->key,
+            status == EDITOR_HOST_REFUSED ? "refused: it exists there, or is open from another storage"
+                                          : "the server did not create it");
+        Editor_UiLog(ui, "editor: DOC_CREATE %s failed (status %d)", request->key, (int)status);
+        newsquare_block_finish(ui, self);
+        return;
+    }
+    self->create_made++;
+    self->create_spawns += spawns;
+    /* Saved now: a square made by name is on disk like the one a scratch
+     * square's Place makes. Its own documents only (queued behind the
+     * create; not waited for). */
+    {
+        int const wrote = Editor_SaveDoc(ui->editor, EDITOR_DOC_SQUARE, request->key);
+        if( wrote < 0 )
+            self->create_read_only = 1;
+        else
+            self->create_saved += wrote;
+        if( spawns > 0 && Editor_SaveDoc(ui->editor, EDITOR_DOC_SPAWN, request->key) < 0 )
+            self->create_read_only = 1;
+    }
+    self->create_index++;
+    newsquare_block_next(ui, self);
+}
+
+static void
+newsquare_create_block(
+    struct EditorUi* ui,
+    struct NewSquarePanel* self,
+    const struct Editor_NewSquareForm* form)
+{
+    const struct Editor_Picker* picker = edp_squares_picker(ui);
+    char message[EDITOR_NEWFORM_MESSAGE_MAX];
+
+    if( self->creating )
+    {
+        ToriRSChrome_SetText(ui->chrome, self->row_check, "creating... (the last Create is on its way)");
+        return;
+    }
+    if( !newsquare_check_place(ui, form, &self->create_block, message, sizeof(message)) )
+    {
+        newsquare_check(ui, self, 1);
+        return;
+    }
+    assert(picker); /* newsquare_check_place answered from it */
+    (void)picker;
+    self->create_form = *form;
+    self->create_with_spawns =
+        form->template_kind == EDITOR_DOC_TEMPLATE_COPY && ToriRSChrome_Checked(ui->chrome, self->check_spawns);
+    self->create_index = 0;
+    self->create_made = 0;
+    self->create_spawns = 0;
+    self->create_saved = 0;
+    self->create_read_only = 0;
+    self->create_message[0] = '\0';
+    self->creating = 1;
+    newsquare_block_next(ui, self);
+}
+
+/** A New square on its way (Editor_CreateSquareBegin's bytes). */
+struct newsquare_pending
+{
+    struct EditorUi* ui;
+    int map_x;
+    int map_z;
+    char key[EDITOR_DOC_KEY_MAX];
+    char storage[EDITOR_DOC_STORAGE_MAX];
+    char message[160];
+};
+
+/** The server made the square (it is in the mirror) or refused it. */
+static void
+newsquare_created(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct newsquare_pending* pending = ctx;
+    struct EditorUi* ui = pending->ui;
+    struct NewSquarePanel* self = newsquare_self(ui);
+
+    (void)editor;
+    (void)id;
+    if( status != EDITOR_HOST_OK )
+    {
+        if( self )
+        {
+            ToriRSChrome_SetText(ui->chrome, self->row_check,
+                status == EDITOR_HOST_REFUSED ? "refused: it exists there, or is open from another storage"
+                                              : "the server did not create it");
+            ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
+        }
+        Editor_UiLog(ui, "editor: DOC_CREATE %s %s (status %d)", pending->key,
+            status == EDITOR_HOST_REFUSED ? "refused" : "failed", (int)status);
+        return;
+    }
+    Editor_UiLog(ui, "editor: %s (unsaved until Save)", pending->message);
+    if( self )
+        newsquare_close(ui, self);
+    Editor_SquarePicker_Refresh(ui);
+    if( ui->hooks.open_square )
+        ui->hooks.open_square(ui->hooks_user, pending->map_x, pending->map_z, pending->storage, 1);
 }
 
 static void
@@ -850,14 +1052,18 @@ newsquare_create(
         newsquare_check(ui, self, 1);
         return;
     }
-    status = Editor_CreateSquare(ui->editor, &request);
-    if( status == EDITOR_HOST_REFUSED )
     {
-        ToriRSChrome_SetText(
-            ui->chrome, self->row_check, "refused: it exists there, or is open from another storage");
-        ToriRSChrome_SetColor(ui->chrome, self->row_check, 0xff7f5f);
-        Editor_UiLog(ui, "editor: DOC_CREATE %s refused", request.key);
-        return;
+        /* Not waited for: newsquare_created finishes it when the server has
+         * made the square and it is in this mirror (a later frame). */
+        struct newsquare_pending pending;
+        memset(&pending, 0, sizeof(pending));
+        pending.ui = ui;
+        pending.map_x = form.map_x;
+        pending.map_z = form.map_z;
+        snprintf(pending.key, sizeof(pending.key), "%s", request.key);
+        snprintf(pending.storage, sizeof(pending.storage), "%s", request.storage);
+        snprintf(pending.message, sizeof(pending.message), "%s", check.message);
+        status = Editor_CreateSquareBegin(ui->editor, &request, newsquare_created, &pending, (int)sizeof(pending));
     }
     if( status != EDITOR_HOST_OK )
     {
@@ -865,11 +1071,7 @@ newsquare_create(
         Editor_UiLog(ui, "editor: DOC_CREATE %s failed (status %d)", request.key, (int)status);
         return;
     }
-    Editor_UiLog(ui, "editor: %s (unsaved until Save)", check.message);
-    newsquare_close(ui, self);
-    Editor_SquarePicker_Refresh(ui);
-    if( ui->hooks.open_square )
-        ui->hooks.open_square(ui->hooks_user, form.map_x, form.map_z, request.storage, 1);
+    ToriRSChrome_SetText(ui->chrome, self->row_check, "creating...");
 }
 
 static void
@@ -879,6 +1081,14 @@ newsquare_tick(
 {
     struct NewSquarePanel* self = opaque;
 
+    /* A made block opens once the saves it queued are answered (every
+     * request of the edit queue, saves included: Editor_EditsInFlight
+     * leaves saves out). */
+    if( self->open_pending && ui->editor && ui->editor->intent_count == 0 )
+    {
+        self->open_pending = 0;
+        (void)Editor_UiGuarded(ui, &self->open_guard);
+    }
     if( !self->shown )
         return;
     if( !ui->chrome->panels[self->panel].visible )

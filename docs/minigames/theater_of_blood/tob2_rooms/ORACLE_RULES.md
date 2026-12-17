@@ -1,5 +1,11 @@
 # Replay-oracle server model: rules established from tick logs (2026-10-12)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Tools (all scratchpad, read-only over runs/<tag>/r*/ticklog.tsv + stdout.txt):
 oracle.py (movement), budget.py (damage/heal per room per seat, by source),
 nylo_prayer_policy.py (prayer policy scorer), maiden_leaks.py, nylo_collapse.py.

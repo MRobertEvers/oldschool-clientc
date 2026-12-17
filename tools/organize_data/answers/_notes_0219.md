@@ -1,0 +1,11 @@
+Least sure decisions:
+- gim_* (Group Ironman, 12 locs): proposed minigames/minigame_group_ironman; alternative stay or a general folder. gim_anvil/gim_furnace went to skill_smithing.
+- ga_* family (about 25 locs, flour mill, cave bones, mounted head): stay; a few placed kebos/quidamortem but scattered.
+- goat_pit_* (8): stay; possibly a Trollheim quest.
+- Ranges (gauntlet_range) and furnaces/ovens went to skill folders; gh_altar to skill_prayer, against stem families.
+- Door records archeuus_door_double_left_red_open and slayertower_small_door followed owner to doors; alternative was area_arceuus / area_slayer_tower.
+- Used areas/varrock, areas/lumbridge, areas/monastery (the existing folders) for placed hints reading area_varrock etc.
+- fx_* effect locs filed by placement area (cam_torum, yamas_lair, neypotzli); weak, single medium placements.
+- golem_skeleton_* kept in quest_golem though placed in several areas.
+- fossil_dkl_trapdoor_open: area_fossil_island vs minigame_lithkren.
+- Obj files (herblore.obj, prayer.obj, rod_of_ivandis.obj) are guessed names.

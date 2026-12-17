@@ -128,7 +128,7 @@ Task_Dat2LocLoad_Run(
             Dat2Group_MemberSize(task->group, pos));
     if( !rscache_loc )
     {
-        /* Not a record of this cache. One the map editor's lane made since
+        /* Not a record of this cache. One the map editor's session made since
          * the cache was built is defined from its text instead. */
         if( CacheProvider_AbsentRecord(&task->bc->base, CACHEPROVIDER_CATALOG_LOC, task->loc_id) )
             PT_EXIT(&task->pt);

@@ -35,11 +35,64 @@ the client.
 
 | Lane | Build | Output | Host services | Renderer selection |
 |---|---|---|---|---|
-| macOS | `make -C src all` or `release` | `src/torirs` | SDL2 window/input/audio, stdio cache IO | Soft3D by default; `--opengl3` opts into desktop GL |
-| Linux | `make -C src all` or `release` | `src/torirs` | SDL2 window/input/audio, stdio cache IO | Soft3D by default; `--opengl3` opts into desktop GL |
-| Modern Windows | `make -C src win64` or `win64-debug`; normally use `build_windows.ps1` | `src/torirs_win64.exe`, staged as `dist/win64/torirs.exe` | raw Win32 window/input, stdio cache IO, null audio | fixed-function D3D9 by default; `--soft3d` opts into GDI presentation |
-| Windows XP | `make -C src winxp` or `winxp-debug`; normally use `build_winxp.ps1` | `src/torirs.exe`, staged as `dist/win32/torirs.exe` | raw Win32 window/input, stdio cache IO, null audio | fixed-function D3D9 by default; `--soft3d` opts into GDI presentation |
-| Web | `make -C src web` or `web-debug` | `build-web/torirs.js` plus Wasm and host assets | browser SDL2, HTTP cache IO, WebAudio | Soft3D by default; `--webgl1` (ES2 core) and `--webgl2` (ES3 core) opt into the two GPU renderers |
+| macOS | `make -C src all` or `release` | `src/torirs` | SDL2 window/input/audio, stdio cache IO | OpenGL 3 z-buffer (`--opengl3-zbuffer`) by default; `--soft3d`, `--opengl3` and the others opt out |
+| Linux | `make -C src all` or `release` | `src/torirs` | SDL2 window/input/audio, stdio cache IO | OpenGL 3 z-buffer (`--opengl3-zbuffer`) by default; `--soft3d`, `--opengl3` and the others opt out |
+| Modern Windows | `make -C src win64` or `win64-debug`; normally use `build_windows.ps1` | `src/torirs_win64.exe`, staged as `dist/win64/torirs.exe` | raw Win32 window/input, stdio cache IO, null audio | Direct3D 9 z-buffer (`--d3d9-zbuffer`) by default; `--soft3d` opts into GDI presentation, `--d3d9` into the D3D9 painter |
+| Windows XP | `make -C src winxp` or `winxp-debug`; normally use `build_winxp.ps1` | `src/torirs.exe`, staged as `dist/win32/torirs.exe` | raw Win32 window/input, stdio cache IO, null audio | Soft3D by default; `--d3d9` / `--d3d9-zbuffer` opt into fixed-function D3D9 |
+| Web | `make -C src web` or `web-debug` | `build-web/torirs.js` plus Wasm and host assets | browser SDL2, HTTP cache IO, WebAudio | WebGL 2 z-buffer (`--webgl2-zbuffer`) by default; `--soft3d`, `--webgl1` (ES2 core) and `--webgl2` (ES3 painter) opt out |
+
+### RENDER-DEFAULT-001 - The default renderer is the lane's depth-buffer renderer
+
+- **Rule (owner, 2026-12-13):** with no renderer flag, no manifest `arg=` naming
+  one and no saved pick, a launch starts "the most modern depth buffer renderer
+  appropriate for the platform": WebGL 2 z-buffer in a browser, OpenGL 3
+  z-buffer on macOS and Linux, Direct3D 9 z-buffer on Windows 10/11 (that lane
+  has no GL). Windows XP keeps Soft3D and Android keeps the GPU painter (ES 3,
+  else ES 2). A headless run (`SDL_VIDEODRIVER=dummy` or `offscreen`, or
+  `TORIRS_PRESENT_BMP`) keeps Soft3D: nothing is presented, and the headless
+  goldens are Soft3D's.
+- **Where:** `renderer_launch_lane_default` in `src/render/renderer_launch.c`,
+  the one function every launch path reaches (manifests, profiles, the
+  launcher, the web page, the editor's play client, tests); its test is
+  `make -C src test-renderer-launch`.
+- **Override:** any renderer flag on the command line or as a manifest/profile
+  `arg=` (`--soft3d` restores the old default), or a pick in Client Settings.
+- **Fallback:** a depth renderer that cannot start (no GL window, no context,
+  WebGL 2 refused, a driver failure) falls back to Soft3D, the previous
+  default -- in a browser first to WebGL 1 z-buffer, then Soft3D -- and the
+  client says so on one line per step:
+  `renderer: --webgl2-zbuffer would not start; falling back to --webgl1-zbuffer`.
+  Every launch also prints `renderer: 6 (--d3d9-zbuffer) first, from the lane
+  default ...` and `renderer: 6 (--d3d9-zbuffer) at launch ...`.
+- **The web page's note of a failure** (`src/web/torirs_host.js`
+  rendererMemory, localStorage `torirs.renderer_fallback`; THE RULE, owner
+  2026-11-16): a GPU renderer that lost its context, aborted, drew black, or
+  whose tab ended VISIBLE with no `pagehide` (a renderer-process crash or kill)
+  makes every later boot start Soft3D, until the player picks a renderer in
+  Client Settings or presses "Switch back" on the page's notice ("Using
+  software because webgl2-zbuffer failed in the last session (why)"). A clean
+  session on Soft3D does not clear it. A tab close, reload, navigation or
+  browser quit fires `pagehide` and does not count; a tab discarded in the
+  background ended hidden and does not count. The console says
+  `torirs: renderer software: webgl2-zbuffer failed (the tab was killed); until a renderer is picked ...`.
+  `RENDERER_FAILURE_ONE_STEP` in torirs_host.js (false; awaiting the owner)
+  switches to one step down with expiry. Not the same mechanism as the
+  start-up chain above, which only picks the next renderer when one cannot be
+  created at launch.
+- **The world overlay (the map editor's collision layers):** the three
+  defaults -- D3D9, OpenGL 3 and WebGL 2 z-buffer -- draw END_3D's world
+  overlay: translucent ground-hugging triangles after the whole world,
+  depth-tested but not written, pulled toward the eye by a small bias (D3D9's
+  DEPTHBIAS/SLOPESCALEDEPTHBIAS; on GL a constant 0.00002 of the depth range in
+  the vertex stage plus `glPolygonOffset(-1, -1)`), with lines drawn a second
+  time, faintly, where something covers them. So locs, wall tops and roofs in
+  front of a collision tint cover it. The two GL lanes share one
+  implementation, `src/platform/platform_gl_world_overlay.u.h`; the D3D9 one is
+  `d3d9_draw_world_overlay`. Which kinds draw it is
+  `ToriRS_RendererKindDrawsWorldOverlay` (render/renderer_launch.c, tested by
+  `test-renderer-launch`); every other kind -- WebGL 1 z-buffer (the web's
+  fallback), the painters, Soft3D, the OSRS kinds, Android -- gets the flat 2D
+  overlay over the scene, as does x-ray (View menu) on any renderer.
 
 Every `(PLATFORM, OPT, TORIDRAW_OPT, MEMTRACE, EMBED_SERVER)` flavor has a
 separate object directory. Never share or manually copy object files between
@@ -388,7 +441,7 @@ that layout. A lane on another format refuses the flag at parse time.
 - **Status:** Resolved guardrail
 - **Applies to:** Desktop `--opengl3` / `--opengl3-zbuffer` (core profile)
 - **Behavior:** `gl3_release_gpu_mesh_buffers` (fired by `BATCH3D_CLEAR`, i.e.
-  every world load) resets the mesh VBOs and the shared EBO with
+  every world load; since 2026-12-13 `WORLD_CLEAR`, the retained group only) resets the mesh VBOs and the shared EBO with
   `glBufferData(NULL)` on the *same* buffer objects. It must never
   `glDeleteBuffers` + `glGenBuffers` them: `GL_ELEMENT_ARRAY_BUFFER` binding is
   VAO state, and deleting a buffer detaches it only from the VAO bound at that
@@ -552,7 +605,9 @@ that layout. A lane on another format refuses the flag at parse time.
 
 - **Status:** Contract
 - **Applies to:** Win32 and Win64 build lanes
-- **Behavior:** The default is classic fixed-function D3D9. `--soft3d` selects
+- **Behavior:** Win64's default is the D3D9 z-buffer path (`--d3d9-zbuffer`);
+  XP's is Soft3D (RENDER-DEFAULT-001; until 2026-12-13 both lanes started
+  Soft3D in code, whatever this line said). `--soft3d` selects
   CPU rasterization and GDI presentation. A D3D9 initialization failure also
   falls back to Soft3D rather than leaving a partially initialized GPU path.
 - **Adapter and pacing constraints:** Initialization requires a 2048x2048
@@ -1503,7 +1558,8 @@ that layout. A lane on another format refuses the flag at parse time.
   the worker never writes a model; results and face orders are published
   with a release and read with an acquire; the worker is joined before
   `ToriRS_FrameEnd` (pending poses freed there) and before
-  `es3p_render_frame_prefill` (the world build's bake). `take` is asked for
+  `es3p_render_frame_bake` (the zones' bake; `_prefill`, the world build's,
+  until 2026-12-13). `take` is asked for
   every DRAW_MODEL in dispatch order, before any early return, so results
   pair with asks by count.
 - **Sharing the second core:** main tells the lane every frame whether the

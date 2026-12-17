@@ -1,11 +1,18 @@
 # Content architecture — unifying the cache tools and the server tree
 
+> **This is the design's history.** The content layout as built is described in one
+> place: docs/PACK_REVCONFIG.md, "The content layout as it is". Sections 1 to 7 record
+> how the model was argued and landed; where they name a `configs/<rev>/all.<type>`
+> export, a layer, an overlay, `server/pack/`, `server/scripts/` or an `.alloc` ledger,
+> those are gone: a record is one whole block in a file its world's lists name, and its
+> id is a line of `pack/<world>/<type>.pack`. Section 8 (who owns a rule) is current.
+
 Two lines of work landed in `OSRS-Content/osrs-content/` from opposite ends:
 
 - **`cachepack`** (`3rd/rscache/tools/cachepack/`) turns a cache into an editable
   tree and back. It owns `pack/`, `configs/`, and the asset directories.
 - **The mock server** (`src/torirsserver/`, `src/serverscript/`) reads a LostCity
-  content tree. It owns `server/pack/` and `server/scripts/`.
+  content tree. It owns `server/pack/` and `scripts/`.
 
 They now share one directory and one id namespace, and nothing states the
 contract between them. This document is that contract: what the split *should*
@@ -252,7 +259,7 @@ For npc 3028 there is:
    `torirs_server_npcinfo.c` decodes at boot for combat params and wear positions;
 2. `configs/osrs243/all.npc`'s `[goblin]` block — 8.6 MB of cachepack text that **no
    runtime reads**; its only consumer is `cachepack pack`;
-3. `server/scripts/osrs243/areas/lumbridge/configs/lumbridge.npc`'s `[goblin]` overlay —
+3. `scripts/areas/area_lumbridge/osrs243/lumbridge.npc`'s `[goblin]` overlay —
    a different key set in a different grammar, read by `torirs_server_content.c`.
 
 Two independent paths wrote a derived cache — `cachepack pack` (from 2) and
@@ -515,7 +522,7 @@ two repos, and a small ini parser is already vendored at `3rd/ini`.
   `EXCEPTIONS.md` A5 argument is unaffected by any of this.
 - **`configs/osrs243/all.<type>` stays one file per type.** Per-record files are right
   for authored content and wrong for 16,292 machine-written blocks.
-- **`server/scripts/` keeps LostCity's grammar exactly.** The value of matching
+- **`scripts/` keeps LostCity's grammar exactly.** The value of matching
   the reference is that a config pastes in either direction; a field register
   changes who *reads* a key, not how it is spelled.
 - **`cachepack` never reads `server/`.** "Server scripts do not get encoded into
@@ -843,7 +850,7 @@ and `pack/*.client` must be empty. It fails on the tree this section replaced.
 The pure server loop is now:
 
 ```sh
-$EDITOR server/scripts/...           # scripts, db tables, params, varps
+$EDITOR scripts/...           # scripts, db tables, params, varps
 make -C src torirsserver-scripts          # ss_allocate (writes pack/<ns>.alloc) + sscompile
 make -C src torirsserver-servpack         # the band; opens no cache
 src/build/torirsserver <port>             # boots from the pristine cache + tree + band
@@ -928,7 +935,7 @@ When a port hands something back to the engine, name it in a test the same day.
 
 **(e) Naming the constant you are duplicating does not stop it being a
 duplicate.** `TORIRSSERVER_LOOT_TICKS = 200` carried the comment "LostCity's
-`^lootdrop_duration`" while `drop_tables/configs/lootdrop.constant` stated
+`^lootdrop_duration`" while `drop_tables/osrs243/lootdrop.constant` stated
 `^lootdrop_duration = 200` three directories away. Content set the number for
 every script that dropped loot and the engine used its own copy for every drop it
 made itself, and the two agreed only because nobody had edited either. A comment
@@ -943,7 +950,7 @@ a comment explaining that only the *name* was needed and the ids still came from
 C, twenty-three of them, so no tree could rename or translate a skill without a
 compiler. The pack states the symbols (`0=attack`) but not the display form,
 which is a real gap — and the answer to a gap in content is to fill it, not to
-keep a copy in the engine (§8.2(c) again). `general/configs/stat.enum` states the
+keep a copy in the engine (§8.2(c) again). `general/osrs243/stat.enum` states the
 words, `[proc,stat_name]` reads them, and the engine passes the `stat` id, which
 is a first-class RuneScript type. The refusal reaching the player is now asserted
 off the wire in the selftest, because a chain like that is only as connected as
@@ -951,7 +958,12 @@ its last link.
 
 ### 8.3 Server-allocated ids, and the two traps in them
 
-A server-allocated id is a real id in the client's number space, so:
+> Today a server-only record is a bare line of `pack/<world>/<type>.pack`, and
+> its id is `0x01000000 + n`, past anything a client can hold
+> (docs/PACK_REVCONFIG.md, "How unpinned names get ids"). The two traps below
+> were written when server ids sat just above the cache's; the lessons stand.
+
+When this was written a server-allocated id was a real id in the client's number space, so:
 
 - **A server varp must be `transmit=no`.** A real rev-230 client has no varp of
   id 5705; transmitting one tells it about a variable it cannot have. Server
@@ -973,9 +985,10 @@ Five questions. Any "yes" means stop and write content instead.
 2. Am I about to write a game-facing **string** in C? → `[proc,*_message]`.
 3. Am I about to write a **config-shaped constant** in C — an anim, a rate, a
    multiplier, an id, a table row? → a param on the obj/npc, or a `.constant`.
-4. Did the compiler reject a name and am I about to work around it? → check
-   `content.ini` against `tools/ss_allocate.py`'s `SERVER_NAMESPACES`. If they
-   disagree, the register is the bug.
+4. Did the compiler reject a name and am I about to work around it? → the
+   name is missing from the world's id table: add it to
+   `pack/<world>/<type>.pack` (a bare line for a server-only record) and state
+   its record in a listed file. Never work around it in C.
 5. Am I about to spell a **script's name** in C? → dispatch a trigger instead,
    and if the reference really does call a named proc, resolve the name once at
    boot. See §8.6 — a literal at the call site is not a convention here.
@@ -986,6 +999,10 @@ the wire encoders, the collision map, and dispatch. Everything the reference
 writes in RuneScript is content's.
 
 ### 8.5 The allocator now reads the register
+
+> History: `tools/ss_allocate.py` is gone. A world's id table,
+> `pack/<world>/<type>.pack`, is the only place a name gets its id.
+
 
 Promoting `varp` to `ids = server` bought nothing on its own, and the reason is
 §8.2(c) a third time: `tools/ss_allocate.py` carried its **own** list of

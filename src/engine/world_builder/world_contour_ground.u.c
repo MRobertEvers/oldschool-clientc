@@ -69,6 +69,27 @@ world_contour_ground_range(
         if( vc <= 0 || !vxs || !vys || !vzs )
             continue;
 
+        /* The heights it reads: its model's box about it, for the zone
+         * reuse rules (world_zone_facts.u.c), contoured below or not. */
+        {
+            int min_x = vxs[0];
+            int max_x = vxs[0];
+            int min_z = vzs[0];
+            int max_z = vzs[0];
+            for( int v = 1; v < vc; v++ )
+            {
+                min_x = vxs[v] < min_x ? vxs[v] : min_x;
+                max_x = vxs[v] > max_x ? vxs[v] : max_x;
+                min_z = vzs[v] < min_z ? vzs[v] : min_z;
+                max_z = vzs[v] > max_z ? vzs[v] : max_z;
+            }
+            world_zone_facts_contour(builder,
+                (wx + min_x) >> 7,
+                (wz + min_z) >> 7,
+                (wx + max_x) >> 7,
+                (wz + max_z) >> 7);
+        }
+
         struct ContourGround cg;
         if( !contour_ground_init(
                 &cg,

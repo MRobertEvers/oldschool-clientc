@@ -308,7 +308,7 @@ catpal_submit(
     if( !ui->tools.stroke_open )
     {
         Editor_StrokeBegin(ui->editor);
-        Editor_HistoryBreak(&ui->editor->history, label);
+        Editor_HistoryLabel(ui->editor, label);
     }
     for( int i = 0; i < count; i++ )
         applied += Editor_Apply(ui->editor, &commands[i]) ? 1 : 0;
@@ -334,6 +334,7 @@ catpal_resolve(
 {
     struct EditorHost_CatalogRecord answer;
     struct CatPalId* slot;
+    enum EditorHost_Status status;
     int id = -1;
 
     if( self->ids_serial != self->serial )
@@ -352,9 +353,13 @@ catpal_resolve(
     if( !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return -1;
     memset(&answer, 0, sizeof(answer));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, (uint32_t)kind, -1, record, &answer) == EDITOR_HOST_OK )
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, (uint32_t)kind, -1, record, &answer);
+    if( status == EDITOR_HOST_OK )
         id = answer.id;
     Editor_HostCatalogRecordFree(&answer);
+    /* Still on its way is not a miss: not remembered, asked next frame. */
+    if( status == EDITOR_HOST_BUSY )
+        return -1;
     if( self->id_count == CATPAL_IDS_MAX )
     {
         memmove(&self->ids[0], &self->ids[1], sizeof(self->ids) - sizeof(self->ids[0]));
@@ -680,6 +685,7 @@ catpal_pick_symbol(
     size_t out_size)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     int ok = 0;
 
     if( ui->tools.pick_kind < EDITOR_PALETTE_LOC || ui->tools.pick_kind > EDITOR_PALETTE_OBJ || ui->tools.pick_id < 0 )
@@ -692,10 +698,11 @@ catpal_pick_symbol(
         Editor_UiLog(ui, "editor: the server has no catalog to name the pick");
         return 0;
     }
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record)
-            == EDITOR_HOST_OK
-        && record.name && Editor_PaletteRecordValid(record.name) )
+    status = edp_ask_record(ui, EDP_ASK_ACTION, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record);
+    /* On its way: the add runs again when it is in, so nothing is said. */
+    if( status == EDITOR_HOST_BUSY )
+        return 0;
+    if( status == EDITOR_HOST_OK && record.name && Editor_PaletteRecordValid(record.name) )
     {
         snprintf(out, out_size, "%s", record.name);
         ok = 1;

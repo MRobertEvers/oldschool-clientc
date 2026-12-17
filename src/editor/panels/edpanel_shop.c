@@ -2,13 +2,16 @@
  * The Shop builder (module "shop", View > Shop builder; workbench 6.7,
  * design section 11 "Shop builder"): one coin shop -- its owner npc, the op
  * that opens it, the three per-mille multipliers, the stock rows and the
- * prices they produce -- written as the one .rs2 and one .inv
- * tools/gen_shop_scripts.py would write (editor/editor_shop.h).
+ * prices they produce -- written as the one .rs2 and one .inv in the shape
+ * tools/gen_shop_scripts.py first wrote the tree's shops in
+ * (editor/editor_shop.h); those files are kept by hand, and this panel is
+ * one of the hands.
  *
  *   Shop        a key; Open reads the builder's own pair under
- *               server/scripts/osrs243/shop/edited/<key>/, else the generator's (the
- *               catalog's [label,<key>_open], read-only), else starts a new
- *               shop
+ *               scripts/shop/edited/<key>/<world>/ (the place of the world
+ *               being edited), else the tree's pair (the catalog's
+ *               [label,<key>_open] and the <key>.inv beside it), else
+ *               starts a new shop
  *   Owner npc   a name; Pick takes the Spawns panel's selected npc, else the
  *               Catalog's npc pick. op: op1..op5 with the owner's menu text
  *               ("op3 Trade", the default)
@@ -30,7 +33,14 @@
  *               owner's op trigger; each is a Problems row too (source
  *               "shop", a click comes back to the row here)
  *   Save        both TEXT documents through the authority as ONE stroke (one
- *               undo step), then saved; never a generated pair
+ *               undo step), then saved: over the pair it was read from when
+ *               that is in the world's place; else the world gets its own
+ *               pair in its place first (the server's Make copy of each
+ *               file, whose save puts the new files' list lines in place of
+ *               the others', the version note above; the save's one path
+ *               rule, editor_worldfile.h Editor_WorldFileInPlace). A save
+ *               over a pair changes only the lines whose value changed and
+ *               keeps the hand's (Editor_ShopSpliceRs2 / _SpliceInv)
  *
  * Every refusal says why (Editor_UiStatus). The panel reads its files only
  * on Open and after the documents change (an undo puts the old pair back and
@@ -43,12 +53,14 @@
 #include "edpanels.h"
 #include "editor/builder/builder_text.h"
 #include "editor/editor_host.h"
+#include "editor/editor_worldfile.h"
 #include "editor/editor_shop.h"
 #include "editor/live/live_client.h"
 #include "editor/live/live_panel.h"
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_build.h"
+#include "torirsmaped/torirs_maped_files.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "torirsmaped/torirs_maped_live.h"
 
@@ -115,7 +127,7 @@ struct ShopPanel
     /** The shop shown; `open` once a key was opened or begun. */
     struct Editor_Shop shop;
     int open;
-    /** Where its pair lives (the builder's own keys, or a generated pair's). */
+    /** Where its pair lives (the builder's own keys, or the tree's pair's). */
     char rs2_key[EDITOR_DOC_KEY_MAX];
     char inv_key[EDITOR_DOC_KEY_MAX];
     /** The documents' revisions the model was read at (an undo moves them). */
@@ -142,6 +154,9 @@ struct ShopPanel
 
     char content_root[SHOP_PATH_MAX];
     int wiki_present;
+    /** From wiki catalogue is reading the CSV through the editor server (no
+     *  local tree: the web): the tick runs it again until every slice is in. */
+    int wiki_pending;
 
     /** Test: RUN sent at this run serial; teleport there when it lands. */
     int test_pending;
@@ -150,6 +165,21 @@ struct ShopPanel
     int test_z;
     int test_level;
 
+    /** Save of a pair in another world's place: the server's Make copy of
+     *  the .rs2 [0] and the .inv [1] (Editor_Links_Ask), 0 when answered or
+     *  never asked; `copy_path` what each answered. */
+    uint32_t copy_ticket[2];
+    int copy_answered;
+    int copy_failed;
+    char copy_path[2][EDITOR_DOC_KEY_MAX];
+    /** The other world's pair the panel's was made from ("" none): its
+     *  trigger and stock are this shop's own until the save takes their list
+     *  lines, so Check does not count them; and the new pair is not "gone"
+     *  before its first save (`unwritten`). */
+    char from_rs2[EDITOR_DOC_KEY_MAX];
+    char from_inv[EDITOR_DOC_KEY_MAX];
+    int unwritten;
+
     uint32_t hint_serial;
 };
 
@@ -157,6 +187,17 @@ static struct ShopPanel*
 shop_self(struct EditorUi* ui)
 {
     return Editor_UiPanelSelf(ui, "shop");
+}
+
+/** The world a shop made here is made in (Editor_HostServerRoot): the world
+ *  being edited, whose lists name the files when it saves them. 0 when none
+ *  is known. */
+static int
+shop_root(
+    const struct ShopPanel* self,
+    char out[EDITOR_HOST_SERVER_ROOT_MAX])
+{
+    return Editor_HostServerRoot(self->content_root[0] ? self->content_root : NULL, out, EDITOR_HOST_SERVER_ROOT_MAX);
 }
 
 #if defined(__GNUC__) || defined(__clang__)
@@ -191,7 +232,8 @@ shop_record_field(
     const char* key)
 {
     const char* value = NULL;
-    /* The last source wins: a server overlay restates over the cache. */
+    /* A record is stated once: its block's statement of the key (the last
+     *  one, where the key is a list that repeats). */
     for( int i = 0; i < record->field_count; i++ )
     {
         if( record->fields[i].key && strcmp(record->fields[i].key, key) == 0 )
@@ -203,13 +245,17 @@ shop_record_field(
 /* ---- the documents ---------------------------------------------------------- */
 
 /** Document (TEXT, key)'s text in the mirror, opening it from the authority
- *  when it is not loaded; NULL with *out_length 0 when it has none. */
+ *  when it is not loaded; NULL with *out_length 0 when it has none. Never
+ *  waits: a document still on its way is NULL with `*out_coming` set (when
+ *  given), and the action that asked runs again when it is in
+ *  (edp_ensure_doc). */
 static const char*
 shop_doc_text(
     struct EditorUi* ui,
     const char* key,
     size_t* out_length,
-    uint32_t* out_revision)
+    uint32_t* out_revision,
+    int* out_coming)
 {
     struct Editor_DocHandle handle;
 
@@ -219,8 +265,12 @@ shop_doc_text(
         return NULL;
     if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) || !Editor_DocHandleLoaded(&handle) )
     {
-        if( !Editor_OpenDoc(ui->editor, EDITOR_DOC_TEXT, key) )
+        if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, key) )
+        {
+            if( out_coming && Editor_OpenDocAsync(ui->editor, EDITOR_DOC_TEXT, key) == 0 )
+                *out_coming = 1;
             return NULL;
+        }
         if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, key, &handle) )
             return NULL;
     }
@@ -282,7 +332,8 @@ shop_submit_current(
     (void)kind;
     if( ui->editor )
         Editor_PumpFacts(ui->editor);
-    return shop_doc_text(ui, key, out_length, &revision);
+    /* Save opened both documents before its stroke began. */
+    return shop_doc_text(ui, key, out_length, &revision, NULL);
 }
 
 /* ---- the widgets ------------------------------------------------------------- */
@@ -323,8 +374,6 @@ shop_title(
     char text[TORIRS_CHROME_INPUT_MAX];
     if( !self->open )
         snprintf(text, sizeof(text), "No shop: type a key, then Open");
-    else if( self->shop.origin == EDITOR_SHOP_ORIGIN_GENERATOR )
-        snprintf(text, sizeof(text), "Shop %s \xc2\xb7 generated by gen_shop_scripts.py (read-only)", self->shop.key);
     else
         snprintf(text, sizeof(text), "Shop %s \xc2\xb7 owner: %s", self->shop.key,
             self->shop.owner_count ? self->shop.owners[0].npc : "none yet");
@@ -380,7 +429,7 @@ shop_from_widgets(
     struct Editor_ShopOwner kept[EDITOR_SHOP_OWNERS_MAX];
     int const kept_count = shop->owner_count < EDITOR_SHOP_OWNERS_MAX ? shop->owner_count : EDITOR_SHOP_OWNERS_MAX;
 
-    if( !self->open || shop->origin == EDITOR_SHOP_ORIGIN_GENERATOR )
+    if( !self->open )
         return;
     if( sell != shop->sell || buy != shop->buy || delta != shop->delta )
         self->rows_dirty = 1;
@@ -431,20 +480,28 @@ shop_cost_slot(
 }
 
 /** Ask the catalog for `obj`'s record and remember its cost (1, the obj
- *  default, when the record states none). */
+ *  default, when the record states none). SHOP_COST_UNKNOWN, remembered as
+ *  nothing, while the record is on its way: `action` (Check) is then run
+ *  again when it is in (edp_ensure_record); a row drawn asks next frame. */
 static int
 shop_fetch_cost(
     struct EditorUi* ui,
-    struct shop_cost* slot)
+    struct shop_cost* slot,
+    int action)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     const char* cost;
 
     if( !shop_catalog(ui) )
         return SHOP_COST_UNKNOWN;
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj, &record)
-        != EDITOR_HOST_OK )
+    status = action ? edp_ensure_record(ui, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj, &record)
+                    : edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_OBJ, -1, slot->obj,
+                          &record);
+    if( status == EDITOR_HOST_BUSY )
+        return SHOP_COST_UNKNOWN;
+    if( status != EDITOR_HOST_OK )
     {
         slot->cost = SHOP_COST_ABSENT;
         return slot->cost;
@@ -578,9 +635,13 @@ shop_ops(
     if( owner[0] && shop_catalog(ui) )
     {
         struct EditorHost_CatalogRecord record;
+        enum EditorHost_Status status;
         memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, owner, &record)
-            == EDITOR_HOST_OK )
+        status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_NPC, -1, owner, &record);
+        /* Still on its way: the plain names for now, asked again next frame. */
+        if( status == EDITOR_HOST_BUSY )
+            self->ops_asked = 0;
+        if( status == EDITOR_HOST_OK )
         {
             for( int op = 0; op < 5; op++ )
             {
@@ -603,16 +664,18 @@ shop_ops(
 
 /* ---- open ------------------------------------------------------------------------- */
 
-/** The generator's pair of `key`, through the catalog's [label,<key>_open]:
- *  its .rs2 and the .inv beside it (<area>/scripts -> <area>/configs). */
+/** The tree's pair of `key`, through the catalog's [label,<key>_open]: its
+ *  .rs2 and <key>.inv beside it (scripts/shop/<area>/<world>/). -1 while
+ *  the catalog's answer is on its way. */
 static int
-shop_find_generated(
+shop_find_listed(
     struct EditorUi* ui,
     const char* key,
     char* out_rs2,
     char* out_inv)
 {
     struct EditorHost_CatalogPage page;
+    enum EditorHost_Status status;
     char filter[EDITOR_SHOP_KEY_MAX + 16];
     int found = 0;
 
@@ -620,9 +683,11 @@ shop_find_generated(
         return 0;
     snprintf(filter, sizeof(filter), "label,%s_open", key);
     memset(&page, 0, sizeof(page));
-    if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, filter, TORIRSMAPED_CATALOG_EXACT,
-            0, 0, &page)
-        != EDITOR_HOST_OK )
+    status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, filter, TORIRSMAPED_CATALOG_EXACT, 0, 0,
+        &page);
+    if( status == EDITOR_HOST_BUSY )
+        return -1; /* the action runs again when it is in */
+    if( status != EDITOR_HOST_OK )
         return 0;
     for( int i = 0; i < page.row_count && !found; i++ )
     {
@@ -632,18 +697,16 @@ shop_find_generated(
             if( strcmp(page.rows[i].fields[f].key, "file") == 0 )
                 file = page.rows[i].fields[f].value;
         }
-        if( file && strncmp(file, "server/scripts/", 15) == 0 )
+        if( file && Editor_WorldFileDocKey(file) )
         {
-            const char* scripts = strstr(file, "/scripts/");
-            const char* last = scripts;
-            /* The LAST "/scripts/": server/scripts/osrs243/shop/<area>/scripts/<k>.rs2. */
-            while( last && (scripts = strstr(last + 1, "/scripts/")) != NULL )
-                last = scripts;
-            if( last && last > file + 14 )
+            /* The file's folder, a path from the content root. */
+            const char* const slash = strrchr(file, '/');
+            int const folder = (int)(slash - file);
+            if( slash && strlen(file) + 4 < EDITOR_DOC_KEY_MAX
+                && (size_t)folder + strlen(key) + 10 < EDITOR_DOC_KEY_MAX )
             {
-                snprintf(out_rs2, EDITOR_DOC_KEY_MAX, "rs2:%s", file + 15);
-                snprintf(out_inv, EDITOR_DOC_KEY_MAX, "rs2:%.*s/configs/%s.inv", (int)(last - (file + 15)), file + 15,
-                    key);
+                snprintf(out_rs2, EDITOR_DOC_KEY_MAX, "rs2:%s", file);
+                snprintf(out_inv, EDITOR_DOC_KEY_MAX, "rs2:%.*s/%s.inv", folder, file, key);
                 found = 1;
             }
         }
@@ -652,7 +715,9 @@ shop_find_generated(
     return found;
 }
 
-/** Read the pair at the panel's keys into the model. 1 when it parsed. */
+/** Read the pair at the panel's keys into the model. 1 when it parsed, 0
+ *  when it is not the builder's pair, -1 absent, -2 a document still on its
+ *  way (nothing read). */
 static int
 shop_read_pair(
     struct EditorUi* ui,
@@ -664,10 +729,14 @@ shop_read_pair(
     size_t inv_length;
     uint32_t rs2_revision;
     uint32_t inv_revision;
-    const char* rs2 = shop_doc_text(ui, self->rs2_key, &rs2_length, &rs2_revision);
-    const char* inv = shop_doc_text(ui, self->inv_key, &inv_length, &inv_revision);
+    int coming = 0;
+    const char* rs2 = shop_doc_text(ui, self->rs2_key, &rs2_length, &rs2_revision, &coming);
+    const char* inv = shop_doc_text(ui, self->inv_key, &inv_length, &inv_revision, &coming);
     static struct Editor_Shop parsed;
 
+    /* Half a pair is not "absent": the action runs again when it is in. */
+    if( coming )
+        return -2;
     self->rs2_revision = rs2_revision;
     self->inv_revision = inv_revision;
     if( rs2_length == 0 && inv_length == 0 )
@@ -688,6 +757,11 @@ Editor_Shop_Open(
 {
     struct ShopPanel* self;
     char why[256];
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
+    char kept_rs2[EDITOR_DOC_KEY_MAX];
+    char kept_inv[EDITOR_DOC_KEY_MAX];
+    uint32_t kept_rs2_revision;
+    uint32_t kept_inv_revision;
     int read;
 
     assert(ui);
@@ -696,7 +770,8 @@ Editor_Shop_Open(
     assert(self);
     if( !Editor_ShopKeyValid(key) )
     {
-        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-47 of a-z, 0-9 and _)", key);
+        shop_say(ui, self, "Open refused: '%s' is not a shop key (1-%d of a-z, 0-9 and _)", key,
+            EDITOR_SHOP_KEY_MAX - 1);
         return 0;
     }
     if( !ui->editor )
@@ -704,11 +779,41 @@ Editor_Shop_Open(
         shop_say(ui, self, "Open refused: this window has no editor session");
         return 0;
     }
+    if( !shop_root(self, root) )
+    {
+        shop_say(ui, self, "Open refused: no world is named and the tree's meta.ini names no revision");
+        return 0;
+    }
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
-    Editor_ShopDocKeys(key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+    memcpy(kept_rs2, self->rs2_key, sizeof(kept_rs2));
+    memcpy(kept_inv, self->inv_key, sizeof(kept_inv));
+    kept_rs2_revision = self->rs2_revision;
+    kept_inv_revision = self->inv_revision;
+    Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
     read = shop_read_pair(ui, self, why, sizeof(why));
-    if( read < 0 && shop_find_generated(ui, key, self->rs2_key, self->inv_key) )
-        read = shop_read_pair(ui, self, why, sizeof(why));
+    if( read == -1 )
+    {
+        int const listed = shop_find_listed(ui, key, self->rs2_key, self->inv_key);
+        if( listed < 0 )
+            read = -2;
+        else if( listed > 0 )
+            read = shop_read_pair(ui, self, why, sizeof(why));
+    }
+    if( read == -2 )
+    {
+        /* A catalog answer or a document is on its way: not "no such shop".
+         * The shop that was open stays as it was, and Open runs again when
+         * it is in (edp_ensure_doc, edp_ask_query). */
+        memcpy(self->rs2_key, kept_rs2, sizeof(kept_rs2));
+        memcpy(self->inv_key, kept_inv, sizeof(kept_inv));
+        self->rs2_revision = kept_rs2_revision;
+        self->inv_revision = kept_inv_revision;
+        return 0;
+    }
+    /* Another shop, or this one read again: nothing was made from anything. */
+    self->from_rs2[0] = '\0';
+    self->from_inv[0] = '\0';
+    self->unwritten = 0;
     if( read == 0 )
     {
         self->open = 0;
@@ -719,7 +824,7 @@ Editor_Shop_Open(
     if( read < 0 )
     {
         /* A new shop authored here. */
-        Editor_ShopDocKeys(key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+        Editor_ShopDocKeys(root, key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
         Editor_ShopInit(&self->shop, key);
         self->open = 1;
         shop_to_widgets(ui, self);
@@ -730,10 +835,7 @@ Editor_Shop_Open(
     self->problem_count = 0;
     (void)Editor_Problems_Clear(ui, "shop");
     shop_to_widgets(ui, self);
-    if( self->shop.origin == EDITOR_SHOP_ORIGIN_GENERATOR )
-        shop_say(ui, self, "Opened %s read-only: %s", key, Editor_ShopSaveRefusal(&self->shop));
-    else
-        shop_say(ui, self, "Opened shop %s: %d stock rows", key, self->shop.stock_count);
+    shop_say(ui, self, "Opened shop %s: %d stock rows (%s)", key, self->shop.stock_count, self->rs2_key + 4);
     return 1;
 }
 
@@ -757,7 +859,10 @@ shop_problem(
     self->problem_count++;
 }
 
-/** The model's refusals and the catalog's. Returns the problem count. */
+/** The model's refusals and the catalog's. Returns the problem count, or -1
+ *  while an answer it needs is on its way: a check of half the answers would
+ *  call a record still coming "not defined". The action that asked runs
+ *  again when a record is in (edp_ensure_record). */
 static int
 shop_check(
     struct EditorUi* ui,
@@ -765,6 +870,7 @@ shop_check(
 {
     struct Editor_Shop* shop = &self->shop;
     const char* rs2_path = self->rs2_key + 4;
+    enum EditorHost_Status status;
 
     shop_from_widgets(ui, self);
     self->problem_count = Editor_ShopCheck(shop, self->problems, EDITOR_SHOP_ISSUES_MAX);
@@ -783,9 +889,15 @@ shop_check(
 
         if( !Editor_ShopNameValid(shop->owners[i].npc) )
             continue;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_NPC, -1, shop->owners[i].npc, &record)
-            != EDITOR_HOST_OK )
+        /* An owner the pair does not declare is opened by its own trigger
+         * elsewhere (the stub the patched note names): that file is meant
+         * to hold it. */
+        if( !shop->owners[i].declared )
+            continue;
+        status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, shop->owners[i].npc, &record);
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
         {
             shop_problem(self, "Owner %s is not an npc the tree defines.", shop->owners[i].npc);
             continue;
@@ -800,9 +912,11 @@ shop_check(
         /* Another file declaring the owner's op trigger is a compile error. */
         snprintf(header, sizeof(header), "opnpc%d,%s", shop->op, shop->owners[i].npc);
         memset(&page, 0, sizeof(page));
-        if( Editor_HostMapEdCatalogQuery(&ui->editor->host, TORIRSMAPED_CATALOG_TRIGGER, header,
-                TORIRSMAPED_CATALOG_EXACT, 0, 0, &page)
-            == EDITOR_HOST_OK )
+        status = edp_ask_query(ui, EDP_ASK_EITHER, TORIRSMAPED_CATALOG_TRIGGER, header, TORIRSMAPED_CATALOG_EXACT, 0,
+            0, &page);
+        if( status == EDITOR_HOST_BUSY )
+            return -1; /* the action runs again when it is in */
+        if( status == EDITOR_HOST_OK )
         {
             for( int r = 0; r < page.row_count; r++ )
             {
@@ -815,7 +929,7 @@ shop_check(
                     else if( strcmp(page.rows[r].fields[f].key, "line") == 0 )
                         line = page.rows[r].fields[f].value;
                 }
-                if( strncmp(file, "server/scripts/", 15) == 0 && strcmp(file + 15, rs2_path) == 0 )
+                if( strcmp(file, rs2_path) == 0 || (self->from_rs2[0] && strcmp(file, self->from_rs2 + 4) == 0) )
                     continue;
                 shop_problem(self, "[%s] is already declared in %s:%s; a second one will not compile.", header, file,
                     line);
@@ -826,17 +940,18 @@ shop_check(
     for( int i = 0; i < shop->stock_count; i++ )
     {
         struct shop_cost* slot = shop_cost_slot(self, shop->stock[i].obj);
-        if( slot && slot->cost == SHOP_COST_UNKNOWN )
-            (void)shop_fetch_cost(ui, slot);
+        if( slot && slot->cost == SHOP_COST_UNKNOWN && shop_fetch_cost(ui, slot, 1) == SHOP_COST_UNKNOWN )
+            return -1;
         if( slot && slot->cost == SHOP_COST_ABSENT )
             shop_problem(self, "stock%d: %s is not an obj the tree defines.", i + 1, shop->stock[i].obj);
     }
     if( Editor_ShopNameValid(shop->inv) )
     {
         struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_INV, -1, shop->inv, &record)
-            != EDITOR_HOST_OK )
+        status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_INV, -1, shop->inv, &record);
+        if( status == EDITOR_HOST_BUSY )
+            return -1;
+        if( status != EDITOR_HOST_OK )
             shop_problem(self, "inv %s is not the cache's: bind a cache inv (SHOPS_PLAN 2.3).", shop->inv);
         else
         {
@@ -848,9 +963,16 @@ shop_check(
             for( int s = 0; s < record.source_count; s++ )
             {
                 const char* path = record.sources[s].path;
-                if( record.sources[s].provenance != TORIRSMAPED_PROV_OVERLAY || strncmp(path, "server/scripts/", 15) != 0 )
+                /* Another shop's .inv (scripts/shop/) stocking the same
+                 * inv. The inv's own block (all.inv) is not one: the shop's
+                 * .inv states the stock beside it, as SHOPS_PLAN has it --
+                 * a second statement of the inv the owner has to rule on
+                 * (ruling 1: a record is stated once). */
+                if( record.sources[s].provenance != TORIRSMAPED_PROV_CACHE || !Editor_WorldFileDocKey(path) )
                     continue;
-                if( strcmp(path + 15, self->inv_key + 4) == 0 )
+                if( strncmp(path, "scripts/shop/", 13) != 0 )
+                    continue;
+                if( strcmp(path, self->inv_key + 4) == 0 || (self->from_inv[0] && strcmp(path, self->from_inv + 4) == 0) )
                     continue;
                 shop_problem(self, "inv %s is already stocked by %s.", shop->inv, path);
             }
@@ -876,6 +998,8 @@ Editor_Shop_Check(struct EditorUi* ui)
         return -1;
     }
     count = shop_check(ui, self);
+    if( count < 0 )
+        return -1; /* on its way: Check runs again when it is in, so nothing is said */
     shop_fill_problems(ui, self);
     shop_report_problems(ui, self);
     if( count == 0 )
@@ -887,18 +1011,129 @@ Editor_Shop_Check(struct EditorUi* ui)
 
 /* ---- save ------------------------------------------------------------------------ */
 
+/** Both files of the pair are in world `root`'s place (editor_worldfile.h
+ *  Editor_WorldFileInPlace, the save's one path rule): saved over, whoever
+ *  else's lists name them. */
+static int
+shop_in_place(
+    const struct ShopPanel* self,
+    const char* root)
+{
+    struct Editor_WorldFileWorlds worlds;
+    int known = 0;
+
+    edp_known_worlds(&worlds);
+    /* The panel's world is one of them, whatever the session adopted. */
+    for( int i = 0; i < worlds.count; i++ )
+        known |= strcmp(worlds.names[i], root) == 0;
+    if( !known && worlds.count < EDITOR_WORLDFILE_WORLDS_MAX && strlen(root) < sizeof(worlds.names[0]) )
+        snprintf(worlds.names[worlds.count++], sizeof(worlds.names[0]), "%s", root);
+    return Editor_WorldFileInPlace(self->rs2_key + 4, root, &worlds)
+           && Editor_WorldFileInPlace(self->inv_key + 4, root, &worlds);
+}
+
+/** The pair is another world's: ask the server to make world `root` its own
+ *  file of each (Make copy: the save that makes a file puts its line in the
+ *  world's list in place of the other's, the version note above it). The
+ *  tick takes the answers, moves the panel onto the new pair and presses
+ *  Save again. 0: nothing is saved yet. */
+static int
+shop_copy_begin(
+    struct EditorUi* ui,
+    struct ShopPanel* self,
+    const char* root)
+{
+    struct Editor_LinksRequest req;
+
+    memset(&req, 0, sizeof(req));
+    req.action = EDITOR_LINKS_MAKE_COPY;
+    req.row = -1;
+    for( int i = 0; i < 2; i++ )
+    {
+        req.file = (i ? self->inv_key : self->rs2_key) + 4;
+        self->copy_ticket[i] = Editor_Links_Ask(ui, &req);
+        self->copy_path[i][0] = '\0';
+    }
+    self->copy_answered = 0;
+    self->copy_failed = 0;
+    shop_say(ui, self, "Save: %s is another world's file; making %s's own pair first", self->rs2_key + 4, root);
+    return 0;
+}
+
+/** The Make copy answers: both in, the panel's pair is the world's own and
+ *  Save is pressed again (dispatched next frame, as a click is). */
+static void
+shop_copy_tick(
+    struct EditorUi* ui,
+    struct ShopPanel* self)
+{
+    for( int i = 0; i < 2; i++ )
+    {
+        struct Editor_LinksRequest req;
+        struct ToriRSMapEdLinksAnswer* answer;
+
+        if( !self->copy_ticket[i] )
+            continue;
+        memset(&req, 0, sizeof(req));
+        req.action = EDITOR_LINKS_MAKE_COPY;
+        req.row = -1;
+        answer = ToriMem_Calloc(ToriMem_Editor(), 1, sizeof(*answer));
+        assert(answer);
+        if( Editor_Links_AskTake(ui, self->copy_ticket[i], &req, answer) )
+        {
+            self->copy_ticket[i] = 0;
+            self->copy_answered++;
+            if( answer->status != EDITOR_HOST_OK )
+            {
+                self->copy_failed = 1;
+                shop_say(ui, self, "Save refused: the editor server did not make the world's own %s: %s",
+                    i ? "inv" : "rs2", answer->why);
+            }
+            else if( answer->copy.status == TORIRSMAPED_COPY_REFUSED || !answer->copy.copy[0]
+                     || !Editor_WorldFileDocKey(answer->copy.copy) )
+            {
+                self->copy_failed = 1;
+                shop_say(ui, self, "Save refused: %s", answer->copy.why);
+            }
+            else
+                snprintf(self->copy_path[i], sizeof(self->copy_path[i]), "rs2:%s", answer->copy.copy);
+        }
+        ToriRSMapEd_LinksAnswerFree(answer);
+        ToriMem_Free(ToriMem_Editor(), answer);
+    }
+    if( self->copy_answered < 2 || self->copy_ticket[0] || self->copy_ticket[1] )
+        return;
+    self->copy_answered = 0;
+    if( self->copy_failed )
+        return;
+    Editor_UiLog(ui, "editor: shop %s: the world's own pair is %s and %s", self->shop.key, self->copy_path[0] + 4,
+        self->copy_path[1] + 4);
+    snprintf(self->from_rs2, sizeof(self->from_rs2), "%s", self->rs2_key);
+    snprintf(self->from_inv, sizeof(self->from_inv), "%s", self->inv_key);
+    snprintf(self->rs2_key, sizeof(self->rs2_key), "%s", self->copy_path[0]);
+    snprintf(self->inv_key, sizeof(self->inv_key), "%s", self->copy_path[1]);
+    self->unwritten = 1;
+    self->rs2_revision = shop_doc_revision(ui, self->rs2_key);
+    self->inv_revision = shop_doc_revision(ui, self->inv_key);
+    ui->chrome->activated = self->button_save;
+}
+
 int
 Editor_Shop_Save(struct EditorUi* ui)
 {
     struct ShopPanel* self;
     struct Builder_Submit submit;
-    char* text;
+    char* rs2_text;
+    char* inv_text;
     enum Builder_SyncResult rs2_result;
     enum Builder_SyncResult inv_result = BUILDER_SYNC_UNCHANGED;
-    size_t length;
+    size_t rs2_length;
+    size_t inv_length;
+    char why[256];
     int saved = 0;
+    int checked;
     int applied_before;
-    const char* refusal;
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     assert(ui);
     self = shop_self(ui);
@@ -906,12 +1141,6 @@ Editor_Shop_Save(struct EditorUi* ui)
     if( !self->open )
     {
         shop_say(ui, self, "Save refused: no shop is open (type a key, then Open)");
-        return 0;
-    }
-    refusal = Editor_ShopSaveRefusal(&self->shop);
-    if( refusal )
-    {
-        shop_say(ui, self, "Save refused: %s %s", self->shop.key, refusal);
         return 0;
     }
     if( !ui->editor || !ui->editor->writable )
@@ -922,42 +1151,108 @@ Editor_Shop_Save(struct EditorUi* ui)
     /* Check first: a shop the model or the catalog refuses (a second
      * declaration of the owner's trigger is a compile error) is not
      * written. Without a catalog only the model's refusals count. */
-    if( shop_check(ui, self) > 0 && !(self->problem_count == 1 && !shop_catalog(ui)) )
+    checked = shop_check(ui, self);
+    if( checked < 0 )
+        return 0; /* on its way: Save runs again when it is in, so nothing is said */
+    if( checked > 0 && !(self->problem_count == 1 && !shop_catalog(ui)) )
     {
         shop_fill_problems(ui, self);
         shop_report_problems(ui, self);
         shop_say(ui, self, "Save refused: %s", self->problems[0]);
         return 0;
     }
-    Editor_ShopDocKeys(self->shop.key, self->rs2_key, sizeof(self->rs2_key), self->inv_key, sizeof(self->inv_key));
+    if( !shop_root(self, root) )
+    {
+        shop_say(ui, self, "Save refused: no world is named and the tree's meta.ini names no revision");
+        return 0;
+    }
+    /* Where it goes: the pair it was read from (or begun at), when that is
+     * in the world's place; else the world's own pair, made first. */
+    if( self->copy_ticket[0] || self->copy_ticket[1] )
+    {
+        shop_say(ui, self, "Save: %s's own pair of %s is being made; Save runs when it is", root, self->shop.key);
+        return 0;
+    }
+    if( !shop_in_place(self, root) )
+        return shop_copy_begin(ui, self, root);
+    {
+        /* Both documents in before the stroke: a splice against a document
+         * still on its way would read it as empty. */
+        int coming = 0;
+        size_t unused_length;
+        uint32_t unused_revision;
+        (void)shop_doc_text(ui, self->rs2_key, &unused_length, &unused_revision, &coming);
+        (void)shop_doc_text(ui, self->inv_key, &unused_length, &unused_revision, &coming);
+        if( self->from_rs2[0] )
+            (void)shop_doc_text(ui, self->from_rs2, &unused_length, &unused_revision, &coming);
+        if( self->from_inv[0] )
+            (void)shop_doc_text(ui, self->from_inv, &unused_length, &unused_revision, &coming);
+        if( coming )
+            return 0; /* Save runs again when they are in */
+    }
 
     submit.user_data = ui;
     submit.apply = shop_submit_apply;
     submit.stroke = shop_submit_stroke;
     submit.current = shop_submit_current;
-    text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
-    assert(text);
-    /* Both files in ONE stroke: one History row, one undo. */
+    /* Both files in ONE stroke: one History row, one undo. Planned against
+     * the mirror once the edits still on their way have landed (Save runs
+     * again then; nothing waits). */
+    if( !edp_ensure_settled(ui) )
+        return 0;
+    rs2_text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
+    assert(rs2_text);
+    inv_text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
+    assert(inv_text);
+    {
+        /* The files are kept by hand: the save changes the lines whose
+         * value changed and keeps every other (Editor_ShopSplice*); a pair
+         * never written is emitted whole. Both planned from the files as
+         * they are, before either changes. The world's own pair that Make
+         * copy has just named is empty until this save writes it: then the
+         * pair it is a version of is the text kept. */
+        size_t old_rs2_length;
+        size_t old_inv_length;
+        uint32_t unused_revision;
+        const char* old_rs2 = shop_doc_text(ui, self->rs2_key, &old_rs2_length, &unused_revision, NULL);
+        const char* old_inv = shop_doc_text(ui, self->inv_key, &old_inv_length, &unused_revision, NULL);
+        if( old_rs2_length == 0 && old_inv_length == 0 && self->from_rs2[0] && self->from_inv[0] )
+        {
+            old_rs2 = shop_doc_text(ui, self->from_rs2, &old_rs2_length, &unused_revision, NULL);
+            old_inv = shop_doc_text(ui, self->from_inv, &old_inv_length, &unused_revision, NULL);
+        }
+        why[0] = '\0';
+        rs2_length = Editor_ShopSpliceRs2(&self->shop, old_rs2_length ? old_rs2 : NULL, old_rs2_length,
+            old_inv_length ? old_inv : NULL, old_inv_length, rs2_text, SHOP_TEXT_MAX, why, sizeof(why));
+        inv_length = rs2_length ? Editor_ShopSpliceInv(&self->shop, old_rs2_length ? old_rs2 : NULL, old_rs2_length,
+                                      old_inv_length ? old_inv : NULL, old_inv_length, inv_text, SHOP_TEXT_MAX, why,
+                                      sizeof(why))
+                                : 0;
+    }
+    if( rs2_length == 0 || inv_length == 0 )
+    {
+        ToriMem_Free(ToriMem_Editor(), rs2_text);
+        ToriMem_Free(ToriMem_Editor(), inv_text);
+        shop_say(ui, self, "Save refused: %s no longer reads as a shop (%s); Open it again", self->rs2_key + 4,
+            why);
+        return 0;
+    }
+    assert(rs2_length < SHOP_TEXT_MAX);
+    assert(inv_length < SHOP_TEXT_MAX);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     submit.stroke(ui, 1);
-    length = Editor_ShopEmitRs2(&self->shop, EDITOR_SHOP_MARK, text, SHOP_TEXT_MAX);
-    assert(length < SHOP_TEXT_MAX);
-    rs2_result = Builder_TextSync(&submit, self->rs2_key, text, length, 1);
+    rs2_result = Builder_TextSync(&submit, self->rs2_key, rs2_text, rs2_length, 1);
     if( rs2_result != BUILDER_SYNC_REFUSED )
-    {
-        length = Editor_ShopEmitInv(&self->shop, EDITOR_SHOP_MARK, text, SHOP_TEXT_MAX);
-        assert(length < SHOP_TEXT_MAX);
-        inv_result = Builder_TextSync(&submit, self->inv_key, text, length, 1);
-    }
+        inv_result = Builder_TextSync(&submit, self->inv_key, inv_text, inv_length, 1);
     submit.stroke(ui, 0);
-    ToriMem_Free(ToriMem_Editor(), text);
+    ToriMem_Free(ToriMem_Editor(), rs2_text);
+    ToriMem_Free(ToriMem_Editor(), inv_text);
     if( rs2_result == BUILDER_SYNC_REFUSED || inv_result == BUILDER_SYNC_REFUSED )
     {
         /* Half a splice plan is not a shop (Save all would write it, and
          * Open cannot read it back as the pair): the step goes back whole,
          * as the instance helper's does. */
-        if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-            (void)Editor_Undo(ui->editor);
+        Editor_AbandonStroke(ui->editor, applied_before);
         shop_say(ui, self, "Save refused: another window changed %s first; nothing was applied; Open it again",
             self->shop.key);
         return 0;
@@ -969,6 +1264,7 @@ Editor_Shop_Save(struct EditorUi* ui)
         saved++;
     self->rs2_revision = shop_doc_revision(ui, self->rs2_key);
     self->inv_revision = shop_doc_revision(ui, self->inv_key);
+    self->unwritten = 0;
     self->problem_count = 0;
     shop_fill_problems(ui, self);
     (void)Editor_Problems_Clear(ui, "shop");
@@ -976,7 +1272,7 @@ Editor_Shop_Save(struct EditorUi* ui)
     if( rs2_result == BUILDER_SYNC_UNCHANGED && inv_result == BUILDER_SYNC_UNCHANGED && saved == 0 )
         shop_say(ui, self, "Save: shop %s is already what is on disk", self->shop.key);
     else
-        shop_say(ui, self, "Saved shop %s: server/scripts/%s and its .inv (one undo step)", self->shop.key,
+        shop_say(ui, self, "Saved shop %s: %s and its .inv (one undo step)", self->shop.key,
             self->rs2_key + 4);
     return 1;
 }
@@ -1055,7 +1351,7 @@ Editor_Shop_Test(struct EditorUi* ui)
             self->shop.owner_count ? self->shop.owners[0].npc : "the owner");
         return 0;
     }
-    if( self->shop.origin != EDITOR_SHOP_ORIGIN_GENERATOR && !Editor_Shop_Save(ui) )
+    if( !Editor_Shop_Save(ui) )
         return 0;
     run = Editor_Live_Run(ui);
     if( run <= 0 )
@@ -1089,17 +1385,17 @@ shop_test_landed(
     }
     if( !live->play_account[0] )
     {
-        shop_say(ui, self, "Test: RUN done, but the lane has no play account to send to %s", owner);
+        shop_say(ui, self, "Test: RUN done, but the session has no play account to send to %s", owner);
         return;
     }
     /* ::goto is the engine's own teleport (torirs_server_world.c); one tile
      * east of the spawn, so the owner is the npc in reach. */
     snprintf(line, sizeof(line), "goto %d %d %d", self->test_x + 1, self->test_z, self->test_level);
     /* Through the Live panel (its console logs the cheat, as its own); it
-     * sends one only to an attached lane. */
+     * sends one only to an attached session. */
     if( live->state != TORIRSMAPED_LIVE_ATTACHED )
     {
-        shop_say(ui, self, "Test: RUN done, but the live lane is not attached (Live: Attach); teleport %s by hand to %d,%d",
+        shop_say(ui, self, "Test: RUN done, but the live session is not attached (Live: Attach); teleport %s by hand to %d,%d",
             live->play_account, self->test_x, self->test_z);
         return;
     }
@@ -1152,11 +1448,6 @@ shop_editable(
         shop_say(ui, self, "%s refused: no shop is open (type a key, then Open)", what);
         return 0;
     }
-    if( self->shop.origin == EDITOR_SHOP_ORIGIN_GENERATOR )
-    {
-        shop_say(ui, self, "%s refused: %s %s", what, self->shop.key, Editor_ShopSaveRefusal(&self->shop));
-        return 0;
-    }
     return 1;
 }
 
@@ -1185,37 +1476,108 @@ shop_row_fields(
     return 1;
 }
 
+/** The wiki's stock CSV whole: read here when the tree is local, else
+ *  through the editor server a slice at a time (FILE_READ answers at most
+ *  TORIRSMAPED_FILES_READ_MAX bytes; the file is ~0.9 MB), every slice asked
+ *  at once once the first says how long it is. 1 with `*out` (the caller
+ *  frees it), 0 while slices are on their way, -1 when there is none. */
 static int
-shop_wiki(
+shop_wiki_csv(
     struct EditorUi* ui,
-    struct ShopPanel* self)
+    struct ShopPanel* self,
+    char** out,
+    long* out_size)
 {
     char path[SHOP_PATH_MAX + 64];
     FILE* f;
     long size;
     char* csv;
+    struct EditorHost* host;
+    const struct EditorHost_FileData* data = NULL;
+    enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+    uint32_t total;
+    int waiting = 0;
+
+    *out = NULL;
+    *out_size = 0;
+    snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, self->content_root);
+    f = self->content_root[0] ? fopen(path, "rb") : NULL;
+    if( f )
+    {
+        fseek(f, 0, SEEK_END);
+        size = ftell(f);
+        fseek(f, 0, SEEK_SET);
+        csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)(size > 0 ? size : 0) + 1);
+        assert(csv);
+        if( size < 0 || fread(csv, 1, (size_t)size, f) != (size_t)size )
+            size = 0;
+        csv[size] = '\0';
+        fclose(f);
+        *out = csv;
+        *out_size = size;
+        return 1;
+    }
+    host = ui->editor && ui->editor->host_open && Editor_HostIsMapEd(&ui->editor->host) ? &ui->editor->host : NULL;
+    if( !host || !Editor_HostMapEdAskFileReadAt(host, EDITOR_SHOP_WIKI_STOCK, 0, &status, &data) )
+        return host ? 0 : -1;
+    if( status != EDITOR_HOST_OK || !data )
+        return -1;
+    total = data->total;
+    csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)total + 1);
+    assert(csv);
+    for( uint32_t at = 0; at < total; at += TORIRSMAPED_FILES_READ_MAX )
+    {
+        const struct EditorHost_FileData* slice = NULL;
+        if( !Editor_HostMapEdAskFileReadAt(host, EDITOR_SHOP_WIKI_STOCK, at, &status, &slice) )
+        {
+            waiting++;
+            continue;
+        }
+        if( status != EDITOR_HOST_OK || !slice || slice->offset != at || at + slice->length > total
+            || (slice->length == 0 && at < total) )
+        {
+            ToriMem_Free(ToriMem_Editor(), csv);
+            return -1;
+        }
+        memcpy(csv + at, slice->data, slice->length);
+    }
+    if( waiting > 0 )
+    {
+        ToriMem_Free(ToriMem_Editor(), csv);
+        return 0;
+    }
+    csv[total] = '\0';
+    *out = csv;
+    *out_size = (long)total;
+    return 1;
+}
+
+static int
+shop_wiki(
+    struct EditorUi* ui,
+    struct ShopPanel* self)
+{
+    long size;
+    char* csv;
     struct Editor_ShopStock rows[EDITOR_SHOP_STOCK_MAX];
     int skipped;
     int count;
+    int got;
 
     if( !shop_editable(ui, self, "From wiki catalogue") )
         return 0;
-    snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, self->content_root);
-    f = self->content_root[0] ? fopen(path, "rb") : NULL;
-    if( !f )
+    got = shop_wiki_csv(ui, self, &csv, &size);
+    self->wiki_pending = got == 0;
+    if( got == 0 )
+    {
+        shop_say(ui, self, "From wiki catalogue: reading %s from the editor server...", EDITOR_SHOP_WIKI_STOCK);
+        return 0;
+    }
+    if( got < 0 )
     {
         shop_say(ui, self, "From wiki catalogue refused: the tree has no %s", EDITOR_SHOP_WIKI_STOCK);
         return 0;
     }
-    fseek(f, 0, SEEK_END);
-    size = ftell(f);
-    fseek(f, 0, SEEK_SET);
-    csv = ToriMem_Alloc(ToriMem_Editor(), (size_t)(size > 0 ? size : 0) + 1);
-    assert(csv);
-    if( size < 0 || fread(csv, 1, (size_t)size, f) != (size_t)size )
-        size = 0;
-    csv[size] = '\0';
-    fclose(f);
     count = Editor_ShopWikiStock(csv, (size_t)size, self->shop.key, rows, EDITOR_SHOP_STOCK_MAX, &skipped);
     ToriMem_Free(ToriMem_Editor(), csv);
     if( count < 0 )
@@ -1236,7 +1598,9 @@ shop_wiki(
     return count;
 }
 
-/** A name for the owner or an obj from the selection or the Catalog pick. */
+/** A name for the owner or an obj from the selection or the Catalog pick.
+ *  -1 while the pick's record is on its way (the Pick runs again when it is
+ *  in). */
 static int
 shop_pick(
     struct EditorUi* ui,
@@ -1245,6 +1609,7 @@ shop_pick(
     size_t out_size)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     if( want_kind == TORIRSMAPED_CATALOG_NPC )
     {
@@ -1257,9 +1622,10 @@ shop_pick(
     }
     if( ui->tools.pick_kind != (int)want_kind || !shop_catalog(ui) )
         return 0;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, (uint32_t)want_kind, ui->tools.pick_id, "", &record)
-        != EDITOR_HOST_OK )
+    status = edp_ask_record(ui, EDP_ASK_ACTION, (uint32_t)want_kind, ui->tools.pick_id, "", &record);
+    if( status == EDITOR_HOST_BUSY )
+        return -1;
+    if( status != EDITOR_HOST_OK )
         return 0;
     snprintf(out, out_size, "%s", record.name ? record.name : "");
     Editor_HostCatalogRecordFree(&record);
@@ -1292,6 +1658,10 @@ shop_tick(
         shop_hints(ui, self);
     if( !ui->chrome->panels[self->panel].visible )
         return;
+    /* Its slices come over a few frames: the action runs again until they
+     * are in. */
+    if( self->wiki_pending )
+        (void)shop_wiki(ui, self);
     ToriRSChrome_SetDisabled(ui->chrome, self->button_wiki, !self->wiki_present);
     if( !self->open )
         return;
@@ -1304,18 +1674,19 @@ shop_tick(
         int const read = shop_read_pair(ui, self, why, sizeof(why));
         if( read > 0 )
             shop_to_widgets(ui, self);
-        else if( read < 0 && self->shop.origin == EDITOR_SHOP_ORIGIN_EDITOR )
+        else if( read == -1 && !self->unwritten )
             shop_say(ui, self, "Shop %s's files are gone (undone?); Save writes them again", self->shop.key);
     }
     shop_from_widgets(ui, self);
     shop_ops(ui, self);
+    shop_copy_tick(ui, self);
 
     for( int i = 0; i < self->shop.stock_count && fetched < SHOP_COSTS_PER_TICK; i++ )
     {
         struct shop_cost* slot = shop_cost_slot(self, self->shop.stock[i].obj);
         if( slot && slot->cost == SHOP_COST_UNKNOWN && shop_catalog(ui) )
         {
-            (void)shop_fetch_cost(ui, slot);
+            (void)shop_fetch_cost(ui, slot, 0);
             fetched++;
             self->rows_dirty = 1;
         }
@@ -1360,21 +1731,38 @@ shop_activate(
         const char* key = ToriRSChrome_Text(ui->chrome, self->input_key);
         char rs2[EDITOR_DOC_KEY_MAX];
         char inv[EDITOR_DOC_KEY_MAX];
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         size_t length;
         uint32_t revision;
         if( !key || !Editor_ShopKeyValid(key) )
         {
-            shop_say(ui, self, "New refused: type a key first (1-47 of a-z, 0-9 and _)");
+            shop_say(ui, self, "New refused: type a key first (1-%d of a-z, 0-9 and _)", EDITOR_SHOP_KEY_MAX - 1);
             return 1;
         }
-        Editor_ShopDocKeys(key, rs2, sizeof(rs2), inv, sizeof(inv));
-        if( shop_doc_text(ui, rs2, &length, &revision) && length > 0 )
+        if( !shop_root(self, root) )
+        {
+            shop_say(ui, self, "New refused: no world is named and the tree's meta.ini names no revision");
+            return 1;
+        }
+        Editor_ShopDocKeys(root, key, rs2, sizeof(rs2), inv, sizeof(inv));
+        {
+            int coming = 0;
+            const char* text = shop_doc_text(ui, rs2, &length, &revision, &coming);
+            if( coming )
+                return 1; /* on its way: New runs again when it is in */
+            if( !text )
+                length = 0;
+        }
+        if( length > 0 )
         {
             shop_say(ui, self, "New refused: shop %s exists; Open it", key);
             return 1;
         }
         snprintf(self->rs2_key, sizeof(self->rs2_key), "%s", rs2);
         snprintf(self->inv_key, sizeof(self->inv_key), "%s", inv);
+        self->from_rs2[0] = '\0';
+        self->from_inv[0] = '\0';
+        self->unwritten = 0;
         self->rs2_revision = shop_doc_revision(ui, rs2);
         self->inv_revision = shop_doc_revision(ui, inv);
         Editor_ShopInit(&self->shop, key);
@@ -1387,9 +1775,13 @@ shop_activate(
     {
         int const owner = widget == self->button_pick_owner;
         char name[EDITOR_SHOP_NAME_MAX];
+        int picked;
         if( !shop_editable(ui, self, "Pick") )
             return 1;
-        if( !shop_pick(ui, owner ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_OBJ, name, sizeof(name)) )
+        picked = shop_pick(ui, owner ? TORIRSMAPED_CATALOG_NPC : TORIRSMAPED_CATALOG_OBJ, name, sizeof(name));
+        if( picked < 0 )
+            return 1; /* on its way: the Pick runs again when it is in */
+        if( !picked )
         {
             shop_say(ui, self, "Pick refused: select %s in the Catalog%s first", owner ? "an npc" : "an obj",
                 owner ? " or Spawns" : "");
@@ -1515,8 +1907,10 @@ Editor_Shop_SetPaths(
         return;
     snprintf(self->content_root, sizeof(self->content_root), "%s", content_root);
     snprintf(path, sizeof(path), "%s/" EDITOR_SHOP_WIKI_STOCK, content_root);
-    f = fopen(path, "rb");
-    self->wiki_present = f != NULL;
+    f = content_root[0] ? fopen(path, "rb") : NULL;
+    /* Without a local tree (the web) it is read through the editor server
+     * when asked: offered, and refused then if the tree has none. */
+    self->wiki_present = f != NULL || !content_root[0];
     if( f )
         fclose(f);
     ToriRSChrome_SetTooltip(ui->chrome, self->button_wiki,
@@ -1583,7 +1977,7 @@ Editor_Shop_Register(struct EditorUi* ui)
     self->button_open = ToriRSChrome_Button(chrome, self->panel, "Open");
     ToriRSChrome_SetTooltip(chrome, self->button_open, "read the shop's .rs2 and .inv");
     self->button_new = ToriRSChrome_Button(chrome, self->panel, "New");
-    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop under shop/edited/<key>/");
+    ToriRSChrome_SetTooltip(chrome, self->button_new, "begin a shop in the world's own tree");
     self->label_title = ToriRSChrome_Label(chrome, self->panel, "No shop: type a key, then Open");
     ToriRSChrome_Separator(chrome, self->panel);
     self->input_owner = ToriRSChrome_TextInput(chrome, self->panel, "Owner npc", "");

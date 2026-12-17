@@ -136,13 +136,42 @@ class Manifest:
         return self.resolve_path(raw) if raw else None
 
     @property
-    def editor_lane(self):
-        return self.ini.get("editor:boot", "lane")
-
-    @property
     def editor_repo_root(self):
         raw = self.ini.get("editor:boot", "repo_root")
         return self.resolve_path(raw) if raw else None
+
+    @property
+    def client_revconfig(self):
+        """`[ui:boot] client_revconfig=`, joined onto the manifest's directory
+        as bootmanifest.c joins it; None when the manifest names none.
+
+        The pre-phase-8 `revconfig_cache=` is refused, as the client refuses
+        it: the file it names no longer exists under that name, and reading
+        past it would quietly hand on no world at all."""
+        if self.ini.get("ui:boot", "revconfig_cache") is not None:
+            raise LaunchError(
+                "%s: [ui:boot] revconfig_cache= was renamed: write "
+                "client_revconfig=<.../client_revconfig_<rev>.ini> "
+                "(docs/PACK_REVCONFIG.md, phase 8)" % self.path)
+        raw = self.ini.get("ui:boot", "client_revconfig")
+        return self.resolve_path(raw) if raw else None
+
+    @property
+    def pack_revconfig(self):
+        """The `[pack] revconfig` of this manifest's client revconfig -- the
+        world the client edits and plays (`pack_revconfig_torirs.ini`) -- or
+        None when there is no such file or it has no `[pack]`.
+
+        Read as revconfig_profile.c's profile_read_pack reads it: a `;` or
+        `#` ends the value, and the last line stated wins."""
+        path = self.client_revconfig
+        if not path or not os.path.isfile(path):
+            return None
+        values = Ini.load(path).get_all("pack", "revconfig")
+        if not values:
+            return None
+        value = values[-1].split(";", 1)[0].split("#", 1)[0].strip()
+        return value or None
 
     @property
     def interface_id(self):
@@ -273,7 +302,7 @@ class Profile:
     def prebuild(self):
         """`[profile] build=`: make targets this profile's run needs beside
         the client (binaries it does not start itself but something it starts
-        will -- the map editor's lane server, for one). Made before the client
+        will -- the map editor's session server, for one). Made before the client
         on every run, skipped with --no-build."""
         raw = self.ini.get("profile", "build") or ""
         return [part.strip() for part in raw.split(",") if part.strip()]

@@ -31,8 +31,9 @@ In table 21, file 0 of a table's archive is the master index (every row id) and
 file N ≥ 1 is the inverted index for column N-1. `DB_FIND` reads a column file,
 `DB_FINDALL` the master. **It is a projection of the dbrows, not authored
 content** (`cp_decode.c:4352`). `tools/gen_dbindex.py` now re-derives all 147
-index archives from `all.dbrow`/`all.dbtable`, retaining only the existing
-binary entry order as an encoding hint. `--check` is wired into `test-port` and
+index archives from the `.dbrow`/`.dbtable` files the world's lists name
+(`pack/<world>/dbrow.packsources`, `dbtable.packsources`), retaining only the
+existing binary entry order as an encoding hint. `--check` is wired into `test-port` and
 rejects an omitted or misordered row; do not hand-edit a `.dbi` without running
 the generator.
 
@@ -87,137 +88,109 @@ The full per-table numbers are in §7.
 ## 3. Two populations, one id space
 
 ```
-dbtable   0..258      the cache's, 246 tables with gaps   |   2048+    the server's
-dbrow     0..16939    the cache's, 16,711 rows with gaps  |   65536+   the server's
+dbtable   0..258      the cache's, 246 tables with gaps   |   0x01000000+   the server's
+dbrow     0..16939    the cache's, 16,711 rows with gaps  |   0x01000000+   the server's
 ```
 
-They must not collide, because `table:column` compiles to
-`(table << 12) | (column << 4)` — one flat id space — and a server table landing
-on a cache table's number would make `db_getfield` read whichever the loader
-inserted last.
+They must not collide: a server table landing on a cache table's number would
+make `db_getfield` read whichever the loader inserted last.
 
-**Server ids come from fixed bases far above the cache** (2026-08-06; they used
-to sit at the high-water mark, 259+/16940+, which a manually patched future
-cache would land on — Jagex added 13 tables between rev 230 and 239 alone).
-The bases live in `content_register.c`; the allocator reads them, and the ids
-live in `pack/dbtable.alloc` / `pack/dbrow.alloc` — the server's allocation
-ledger, not the compack. Width caps verified before choosing: the VM's column
-unpack masks the table id to 0xffff, the client host allows 20 bits, and a
-dbrow id is only ever a plain int value. The old rule follows this paragraph
-for history. `content.ini` declares both namespaces `ids = server`, `names = cache` —
-the only two namespaces in the tree where those two axes disagree, and the
-disagreement is the point: the cache names its own tables and this tree must not
-rename them, while the ids above the mark are ours.
+**A server table or row has no client id.** The world's name tables,
+`pack/<world>/dbtable.pack` and `pack/<world>/dbrow.pack`, pin the cache's
+records (`113=slayer_task`: the id is the cache's) and list a server-only one as
+a bare name (`coord_pair_table`). The build numbers bare names from `0x01000000`
+in line order, so a new one goes at the end (docs/PACK_REVCONFIG.md, "How
+unpinned names get ids"). That band is above any id a client field can hold, so a
+future cache cannot land on a server id. The names are the cache's own (§4.2):
+this tree must not rename a cache table, while the ids in the band are ours.
 
-That declaration is new. It used to say `ids = cache`, in
-`content_register.c`, with the note *"neither has an encoder, so authored content
-cannot create one either way"*. Both halves were stale — the encoders exist
-(`RSCache_Dat2ConfigDbTableEncode`, held to byte-identity against every record in
-`cache.osrs239`), and a *cache* encoder was never what a server table needed:
-`torirs_server_db.c` parses the server's own text. `tools/ss_allocate.py` had both
-namespaces in `DEFAULT_SERVER_NAMESPACES` the whole time, so `coord_pair_table`
-(259) and `combat_style_table` (260) were allocated and worked while the register
-said they could not exist. `docs/CONTENT_ARCHITECTURE.md` §8.2(c), third
-occurrence.
+A client-range table compiles `table:column` to `(table << 12) | (column << 4)`.
+A server-only table's id has no room in that, so its columns compile to the
+server's column handle instead: bit 31 set, the band offset in bits 12..30
+(`ss_dbcolumn.h`; `torirs_server_ops_db.c`'s header).
 
-### What actually checks the boundary
+### What checks the boundary
 
-Less than the compack header claims, and this was checked by reading the code
-rather than the comments.
-
-- `validate_id_bases` (`src/torirsserver/torirs_server_pack.c:553`) checks that each
-  namespace's declared `server_base` is **above the cache's largest id**, and
-  reports ids that sit between the two. It is not a boot check — it lives in the
-  `ToriRSServer_Pack` validator binary, run by `make -C src test-content`. It reads
-  `ContentRegister_Defaults`, **not** the tree's `content.ini`, so it checks the
-  C table's base and nothing the ini says.
-- It checks the *base*, never an individual authored id. An authored block
-  landing on a cache id is not rejected — see §8.
-- `dbrow` declares no base at all (`server_base` 0), so `validate_id_bases`
-  skips it entirely and allocation runs purely off the high-water mark.
-- Nothing at all checks that `configs/osrs243/all.dbrow`'s `table=` lines agree with
-  `configs/osrs243/all.dbtable.compack`. See §6.
-
-The compack header's line *"`torirs_server_content.c` checks it on every boot"* is
-wrong on both the file and the "every authored id" scope. `torirs_server_content.c`
-checks name **collisions** (`validate_symbols`), not id bounds.
+- All of a type's names are one namespace. A name on two lines, or an id pinned
+  twice, is a build error (docs/PACK_REVCONFIG.md, "One id table per world and type").
+- A block no `.pack` line names, and a line no listed file states, are refused at
+  their file and line.
+- A server-only name is in the band by construction, so it cannot sit on a cache id.
+- A row's `table=` is resolved by the packer, which refuses a name it does not
+  know (§6).
 
 ---
 
 ## 4. The files and the pipeline
 
 ```
-cache.osrs239                  cachepack unpack            OSRS-Content/osrs-content
-  config group 39   ────────────────────────────────────►   configs/osrs243/all.dbtable       (schema text)
-  config group 38   ────────────────────────────────────►   configs/osrs243/all.dbrow         (row text)
-  gameval archive 10 ───────────────────────────────────►   configs/osrs243/all.dbtable.compack  (table names)
-  gameval archive 9  ───────────────────────────────────►   configs/osrs243/all.dbrow.compack    (row names)
-  cache table 21    ────────────────────────────────────►   dbindex/ + pack/21_dbtableindex.pack
-                    ◄────────────────────────────────────   cachepack pack
+cache.osrs243                  cachepack unpack + organize   OSRS-Content/osrs-content
+  config group 39   ────────────────────────────────────►   scripts/<feature>/<rev>/*.dbtable   (schema text)
+  config group 38   ────────────────────────────────────►   scripts/<feature>/<rev>/*.dbrow     (row text)
+  gameval archive 10 ───────────────────────────────────►   pack/<world>/dbtable.pack          (table names)
+  gameval archive 9  ───────────────────────────────────►   pack/<world>/dbrow.pack            (row names)
+  cache table 21    ────────────────────────────────────►   dbindex/ + pack/<world>/21_dbtableindex.pack
+                    ◄────────────────────────────────────   cachepack pack / torirspack build
 
-server/scripts/**/configs/*.dbtable ──┬─► ssc_symbols.c ──► `table:column` compiles to
-                                      │                     (table << 12) | (column << 4)
-server/scripts/**/configs/*.dbrow   ──┴─► torirs_server_db.c  ──► db_find / db_getfield at runtime
+files dbtable.packsources names ──┬─► ssc_symbols.c ──► `table:column` compiles to
+                                  │                     (table << 12) | (column << 4)
+files dbrow.packsources names   ──┴─► cachepack pack --server-only ──► build/serverpack
+                                        ──► torirs_server_dbinfo.c ──► db_find / db_getfield at runtime
 ```
 
-The two server readers want different halves. `ssc_symbols.c` reads only
+The cache's tables and rows and the server's are the same kind of file, in the
+same grammar, each in its home under `scripts/<feature>/<world>/`. A world's
+lists name every one it builds.
+
+The compiler and the packer want different halves. `ssc_symbols.c` reads only
 `.dbtable`, because a column *index* is all the compiler needs — it counts
 `column=` lines in order, which is the third trap in §4.1 stated a second way.
-`torirs_server_db.c` reads both, in two passes, because a `data=` line cannot be
-parsed without its column's declared tuple types: `data=coord_pair,A,B` is two
-coords or one string depending on the table.
+The packer reads both, tables first, because a `data=` line cannot be encoded
+without its column's declared tuple types: `data=coord_pair,A,B` is two coords or
+one string depending on the table (`cp_db.c`, "Rows need their table"). The
+server reads no db text: it loads the packed records (`ToriRSServer_DbLoadPack`).
 
-The two compacks are **member indexes**: `<record id>=<name>`, keyed by name in
-the data files. `configs/osrs243/all.dbtable`'s block header and every `table=` line in
-`configs/osrs243/all.dbrow` are that name, so the three files are keyed together and a
+The two `.pack` files are **name tables**: `<record id>=<name>` for a cache
+record, a bare `<name>` for a server-only one. A table's block header and every
+`table=` line in its rows are that name, so the three are keyed together and a
 rename in one is a rename in all three.
 
 ### 4.1 The text format's two traps
 
-Both already paid for once, both documented in `config/cp_db.c`'s header:
+Both documented in `config/cp_db.c`'s header:
 
-- **A comma can be inside a string value.** 1,245 of this cache's 96,439
-  `values=` lines hold one (`Graveyard of Heroes, Part 2`). They are escaped
-  `\,`, backslash `\\`. Never split a `values=` line on a bare comma.
-- **`columns=` is the allocation count, not the number of present columns.**
-  8,257 of 16,711 dbrows have `columns=` larger than their highest present
-  column. It is written explicitly and must never be re-derived.
+- **A comma can be inside a string value** (`Graveyard of Heroes, Part 2`). A
+  tuple's last field takes the rest of the line, commas and all; an earlier field
+  escapes its comma `\,` (and `\\`, a trailing blank `\ `, `/\/`, a leading
+  `\^`). Never split a `data=` line on a bare comma.
+- **A hole in the column numbering is a line.** A column's id is its position
+  among the block's `column=` lines. 27 of the cache's 246 tables skip ids
+  (`quest` has no column 20 or 32), and each hole is `column=<name>,ABSENT`. The
+  table's column-array size is the number of `column=` lines, holes included.
+  Delete a hole line and every later column moves down one.
 
 And a third, from the schema: **column order is the tuple order**, addressed by
 index. Reordering columns silently re-points every lookup in every consumer.
 
 ### 4.1a A column declaration, and the second type alphabet
 
-A column is one `columndef=` line — its index, the cache's name for it, and its
-tuple types:
+A column is one `column=` line — the cache's name for it, then its tuple types:
 
 ```
-columndef=13:startcoord,coord
-columndef=23:requirement_stats,stat,int
-columndef=9:releasedate,int,int,int
-defaults=9:0:-1,-1,-1
+column=startcoord,coord
+column=requirement_stats,stat,int
+column=releasedate,int,int,int
+default=releasedate,0,-1,-1
 ```
 
-Both halves used to be missing. The line was `defaulttypes=13:22` on a dbtable and
-`types=13:22` on a dbrow: no name, and the type as a bare number. Both old
-spellings are still parsed, so an un-regenerated tree still packs — dropping them
-would have turned a stale tree into a silent empty-record write rather than an
-error.
+`default=<column>,<v>...` is the tuple a row that does not state the column
+inherits, one line per tuple. Upper-case words (`LIST`, `INDEXED`, `REQUIRED`,
+`ABSENT`) are properties, never types.
 
-The name is documentation; the packer reads past it, so a tree whose gameval names
-have moved on is still a correct tree. It is emitted **empty rather than omitted**
-when unnamed (`columndef=7:,int`) — the field's position is what makes the line
-parseable.
-
-**`columndef` and not `column`, which it was called first.** The server's own
-`.dbtable` grammar is `column=<name>,<type>...`, and `ToriRSServer_DbLoad` walks the
-whole content tree for `*.dbtable`, which matches `configs/osrs243/all.dbtable`. So
-`column=13:startcoord,coord` reached the *server's* parser as a column named
-`13:startcoord` with one unrecognised type, and the mock refused to boot. Two
-grammars cannot share a key in one file namespace.
-
-The type codes are ScriptVarType **base codes**, and they are not the character
-codes `cp_param_type_char` uses — a param's coord is `'c'` (99), a dbtable's is 22.
+The record stores ScriptVarType **base codes**, and they are not the character
+codes a param uses — a param's coord is `'c'` (99), a dbtable's is 22. The words
+come from one table, `3rd/rscache/src/rscache_valuetype.c`, which params and enums
+read too.
 Twenty-five distinct codes occur across this cache. Each name required two signals
 to agree: the column names carrying it (from archive 10 — a column literally called
 `npc` or `stat` is the cache stating its own type), and the value range against
@@ -230,9 +203,10 @@ each namespace's highest id, which *excludes* candidates rather than choosing.
 | 6 | `seq` | 30 | `loc` | 59 | `mapelement` |
 | 9 | `component` | 31 | `model` | 73 | `struct` |
 | 10 | `idkit` | 32 | `npc` | 74 | `dbrow` |
-| 11 | `track` | 33 | `obj` | 209 | `varp` |
-| 13 | `namedobj` | 36 | `string` | | |
-| 14 | `synth` | 17 | `stat` | | |
+| 11 | `midi` | 33 | `obj` | 209 | `varp` |
+| 13 | `namedobj` | 36 | `string` | 8 | `locshape` |
+| 14 | `synth` | 17 | `stat` | 26 | `enum` |
+| | | | | 118 | `dbtable` |
 
 The interesting derivations: **74 = `dbrow`** because its highest value is 16939,
 exactly this cache's highest dbrow id and beyond every other namespace, and because
@@ -243,10 +217,11 @@ them, but the column *named* `namedobj` carries 13 while `item` and the eleven
 namespace at all — 9's values are `(interface << 16) | child`, 22's are packed
 coords reaching 855,167,577.
 
-Three codes are left as bare numbers, because one signal is not two: **8** (all 140
-of its values are literally `10`), **26** (`enum` and `struct` both fit), and
-**118** (one column, six values in 155..160). An unknown code round-trips as its
-own number, so a newer cache cannot lose a type this table has never seen.
+Three codes were left as bare numbers by that pass, because one signal is not
+two: **8** (all 140 of its values are literally `10`), **26** (`enum` and `struct`
+both fit), and **118** (one column, six values in 155..160). The value-type table
+now names them `locshape`, `enum` and `dbtable`. An unknown code still round-trips
+as its own number, so a newer cache cannot lose a type the table has never seen.
 
 ### 4.2 Gameval archive 10 is keyed, not flat — and this tree read it flat
 
@@ -296,7 +271,7 @@ unclaimed."* Archive 10 is the second one, and nothing knew.
    `highest present column + 1 ≤ columns= ≤ decoded column count`. No config
    record declares a column the gameval does not name; 118 tables have
    `columns=` exactly equal to the decoded count and 128 have it lower, which is
-   the alloc-count semantics of §4.1 and never the other way round.
+   the column-array size of §4.1 and never the other way round.
 4. **Consumer agreement.** No column index in the 422 clientscripts of §2 sits
    above the decoded count, for any of the 128 tables they read.
 
@@ -323,7 +298,7 @@ Both defects that follow from the flat read are now fixed in
 
 ## 5. How server content uses one — `combat_style_table` end to end
 
-The schema, `server/scripts/osrs243/skill_combat/configs/combat.dbtable`:
+The schema, `scripts/skill_combat/osrs243/combat.dbtable`:
 
 ```
 [combat_style_table]
@@ -365,11 +340,9 @@ heuristic that gets a scimitar right gets a spear wrong in every slot. The
 reference authors the table; so does this tree. `docs/CONTENT_ARCHITECTURE.md`
 §8.2(b) is the general form — port the proc, not the field it reads.
 
-Note what the server does **not** get: the cache's 16,711 rows *with their values*.
-It does, however, read the files — see the phantom-load finding in §8. An earlier
-draft of this document said `torirs_server_db.c` "loads only the server population",
-which is false; it loads whatever `*.dbtable`/`*.dbrow` it finds anywhere under
-the content directory, and `configs/osrs243/all.dbtable` matches.
+The server gets every table and row the world's lists name, the cache's and its
+own, with their values: `ToriRSServer_DbLoadPack` (`torirs_server_dbinfo.c`) loads
+them from the server pack. It walks no folder.
 
 ---
 
@@ -377,42 +350,29 @@ the content directory, and `configs/osrs243/all.dbtable` matches.
 
 | change | what to run |
 |---|---|
-| edit a `data=` in a server `.dbrow` | restart the server. No rebuild — the text is read at load. |
-| add a server table or row *name* | `make -C src torirsserver-scripts` (runs `ss_allocate.py`, then `sscompile`) |
+| edit a `data=` in a `.dbrow` | `make -C src torirsserver-servpack` (incremental), then restart the server |
+| add a server table or row | its bare name at the end of `pack/<world>/dbtable.pack` / `dbrow.pack`; a new file's line at the end of `dbtable.packsources` / `dbrow.packsources`; then `make -C src torirsserver-packs` |
 | add or reorder a **column** | see the trap in §4.1 — reordering re-points every consumer |
-| rename a cache table | below |
+| rename a table | below |
 
-### Renaming a cache table
+### Renaming a table
 
-Four steps, verified end to end on table 0 (`quest`):
+A cache table keeps the cache's name (gameval archive 10, §4.2); do not rename
+one. A server-only table is renamed in one change, everywhere its name is
+written:
 
-1. **The name line** in `configs/osrs243/all.dbtable.compack` — the compack is now
-   purely the cache's (server allocations live in `pack/dbtable.alloc`), so
-   there is no marker discipline left to respect; every line is a cache id.
-2. **Re-key the data files with the tool**, never by hand:
-
-   ```
-   cd 3rd/rscache && ./tools/cachepack/cachepack unpack \
-       --cache ../../cache.osrs239 --rev osrs239 \
-       --src ../../OSRS-Content/osrs-content --types dbtable,dbrow
-   ```
-
-   Measured on table 0: **exactly 215 lines changed** — one `[block]` header in
-   `all.dbtable` and 213 `table=` lines in `all.dbrow` — and both compacks came
-   back byte-identical, prose header and allocator marker intact. The re-unpack
-   is idempotent for everything it was not asked to change, which is *not* the
-   general warning `CONTENT_ARCHITECTURE.md` §6.4 gives for other types.
-3. **Round-trip.** `cachepack verify … --types dbtable,dbrow` → 246/246 and
-   16,711/16,711 exact, `lost-here` 0.
-4. **Gates.** `make -C src test-content`, `make -C src test-ToriRSServer`, and a
-   booted embed binary.
+1. its line in every `pack/<world>/dbtable.pack` that lists it;
+2. its block header in its home, and every `table=` line of its rows (grep
+   `^table=<name>$` in the files `dbrow.packsources` names);
+3. every `<name>:<column>` reference in scripts;
+4. then `make -C src torirsserver-packs` and `make -C src test-content`.
 
 ### What none of that proves — and the defect it found
 
 `cachepack verify` reads records **from the cache**, unpacks them to text in
-memory and packs them back. It never opens `configs/osrs243/all.dbtable` or
-`configs/osrs243/all.dbrow`. So a compack renamed with the data files left stale
-verifies **fully green**. Verify is not a check on step 2.
+memory and packs them back. It never opens the tree's `.dbtable` or `.dbrow`
+files. So a name table renamed with the data files left stale verifies **fully
+green**. Verify is not a check on a rename.
 
 `cachepack pack` is the only thing that reads them, and it used to be silent
 too. `cp_pack_dbrow` resolved `table=` with a bare `cp_name_find` — the one
@@ -423,20 +383,16 @@ table binding at all** and `DB_GETROWTABLE` answers -1.
 
 Measured as the negative control: staling one `table=` line took the dbrow group
 from 1,774,143 to 1,774,141 bytes, and the run reported `0 failed, 0 unknown
-keys, 0 unresolved names`. It is now `cp_resolve_ref`, which warns and accepts a
-bare number — the contract every other reference already had. The same control
-now prints
+keys, 0 unresolved names`. It now goes through `cp_resolve_ref` and refuses the
+row:
 
 ```
-cachepack: unknown dbtable reference '_quest__id__sortname__displayname'
-Done. 16957 records written, 0 failed, 0 unknown keys, 1 unresolved names.
+cachepack: dbrow [<row>]: unknown table `<name>`
 ```
 
-**Nothing else in the tree notices a stale `table=`.** `torirs_server_db.c` reads only
-the server population; `sscompile` reads the compack, not the data files; the
-client reads the cache. `make -C src test-ToriRSServer` stays green through it. That
-is a finding, not a failure: renames are validated by `cachepack pack` and by
-nothing else.
+**Nothing else notices a stale `table=`.** `sscompile` reads only the `.dbtable`
+files; the server and the client read what the packer wrote. Renames are
+validated by the packer and by nothing else.
 
 ---
 
@@ -450,26 +406,12 @@ independent checks of §4.2, and two independently written decoders agree on all
 as the rest — the cache names them whether or not this revision ships rows.
 
 **All 246 are shipped.** Table 0 went first, by hand and through the tool, as the
-one-before-many check; the other 245 followed as a single layer-0 regeneration —
-drop the machine-written half of `configs/osrs243/all.dbtable.compack` (every line
-matching `^\d+=_` above the allocator marker; the prose header, the marker and
-259/260 do not match and stay) and re-unpack:
+one-before-many check; the other 245 followed in one regeneration. 0 names are
+still flat-read, 242 distinct; round trip 246/246 and 16,711/16,711 exact,
+`lost-here` 0. The independent decoder of §4.2 agrees with the seeder on 246/246.
 
-```
-cd 3rd/rscache && ./tools/cachepack/cachepack unpack \
-    --cache ../../cache.osrs239 --rev osrs239 \
-    --src ../../OSRS-Content/osrs-content --types dbtable,dbrow
-```
-
-245 lines dropped, 246 names written, 0 still flat-read, 259 and 260 in place
-below an untouched marker. All 246 `[block]` headers in `all.dbtable` and all
-16,711 `table=` lines in `all.dbrow` re-keyed — 0 mangled, 242 distinct. Round
-trip 246/246 and 16,711/16,711 exact, `lost-here` 0. The independent decoder of
-§4.2 agrees with the seeder on 246/246.
-
-Columns are the decoded count (which is ≥ `columns=`); rows are from
-`all.dbrow`; CS2 is the §2 script count; the interface column is the closure,
-with §2's caveats.
+Columns are the decoded count; rows are counted over the cache's dbrows; CS2 is
+the §2 script count; the interface column is the closure, with §2's caveats.
 
 | id | name | cols | rows | CS2 | interface (closure) |
 |---:|---|---:|---:|---:|---|
@@ -729,18 +671,14 @@ with §2's caveats.
 key rank 0 never states (`data=`, `column=`) is multi-valued by observation
 (`key_seen_rank0`), so `.dbrow` trees merge. That immediately exposed the next
 layer — 1,004 authored dbrows and 48 dbtables hit the routing gate with no
-membership statement and failed the pack — and the answer is the allocation
-ledger: an id in `pack/dbrow.alloc` routes its record server-side with no
-roster (`routing_client_member`'s alloc clause). `cachepack pack` now exits 0
-against the full tree, with the authored db population attributed to the
-ledger in its report.
+membership statement and failed the pack. Membership is now the world's name
+table: a pinned line in `pack/<world>/dbrow.pack` puts a row in the client, a
+bare line keeps it server-side (`routing_client_member`). `cachepack pack` exits
+0 against the full tree.
 
-**Column names now live in `columndef=`** — this gap is closed. See §4.1a. The
-seeder keeps archive 10's column names in `CP_Names.dbtable_columns`, and both
-unpackers emit them beside the types they name, in `all.dbtable` and in every
-`all.dbrow` that fills the column. 99.4% of the ~93,000 tuple positions in the
-tree now read as words rather than numbers; the remainder are the three
-undetermined codes.
+**Column names now live in `column=`** — this gap is closed. See §4.1a. The
+seeder keeps archive 10's column names in `CP_Names.dbtable_columns`; every
+table's `column=` lines and every row's `data=` lines name the column.
 
 **Gameval archive 11 remains unclaimed, and now it is measured rather than
 assumed.** It is the only one of the cache's fourteen gameval archives that
@@ -761,64 +699,31 @@ music table by id or by position, and attributing them needs evidence the cache
 does not carry. Leaving it unclaimed is correct; what is new is that the cost is
 known — 1,196 names, and a decisive test to re-run against any future proposal.
 
-**The server ingests the cache's own db config files.** `ToriRSServer_DbLoad` walks
-the entire content directory for `*.dbtable` and `*.dbrow`, and
-`configs/osrs243/all.dbtable` / `configs/osrs243/all.dbrow` match. Proved rather than reasoned: a
-deliberately malformed line in `configs/osrs243/all.dbrow` is reported as
-``configs/osrs243/all.dbrow:4: `data=` before `table=` in dbrow `quest_animalmagnetism` ``.
+**~~The server ingests the cache's own db config files~~ — closed.** The server
+used to walk the whole content directory for `*.dbtable` and `*.dbrow` and read
+the cache's export with them. It now reads no db text at all: it loads the server
+pack (`ToriRSServer_DbLoadPack`), which holds exactly the tables and rows the
+world's lists name.
 
-Harmless so far, and only by accident — the cache files use `columndef=`/`values=`
-where the server grammar wants `column=`/`data=`, so the server registers all 246
-cache tables with **zero columns** and all 16,711 cache rows with **no data**, and
-nothing ever asks. It is worth fixing (the walk should skip `configs/`, which is
-cachepack's output rather than authored server content) and it was left alone
-here: it is a change to the server's load surface, not to naming. It is also the
-reason the key had to be `columndef` — see §4.1a.
+**Adopting a cache table from RuneScript is plain.** A cache table's block is in
+its home in the same grammar as a server table, and `ssc_symbols.c` reads every
+`.dbtable` the world's `dbtable.packsources` names, so `quest:displayname`
+compiles against it directly. A world that needs a changed table gets its own
+whole copy of that file at the same relative path in its own place
+(`scripts/<feature>/<world>/`), and its list names that file instead.
 
-**Adopting a cache table from RuneScript already works, and nothing checks it.**
-This was the open question, and it was answered by probe rather than by reading
-alone. A server `.dbtable` block whose header names a cache table:
-
-```
-[quest]
-column=id,int,INDEXED
-column=sortname,string
-column=displayname,string
-```
-
-resolves through `SSC_SymbolsFind(…, SSC_SYM_DBTABLE)`, which searches the
-*whole* namespace including the cache half. `quest:displayname` compiled, the db
-column count went 3 → 6, `ToriRSServer_Pack` reported 0 errors, `ss_allocate --check`
-exited 0 (no allocation — the name already has a line), and
-`make -C src test-ToriRSServer` passed. Probe reverted.
-
-So no mechanism needs inventing. What is missing is a *check*, and the
-recommendation is a narrow one: **`validate_id_bases` should also report
-authored blocks that land below the cache's high-water mark in a namespace whose
-`names` is `cache`.** Today it only compares the declared base. Adoption is a
-legitimate thing to want — declaring column names for a cache table is exactly
-what §8's first gap needs — but it should be visible in the validator's output
-rather than indistinguishable from a typo that happened to resolve.
-
-Two related notes for whoever writes that check:
-
-- It must read `ContentRegister_Load`, not `ContentRegister_Defaults`. Today
-  `validate_id_bases` reads the defaults, so the tree's `content.ini` has no
-  influence on it at all.
-- The packed id is the same number in both worlds — `quest:displayname` is
-  `(0 << 12) | (2 << 4)` for the server's VM and for CS2 alike. The two stores
-  are separate, so there is no runtime collision, but a reader comparing a
-  server trace with a CS2 trace will see the same integer mean two things.
+The packed id is the same number in both worlds — `quest:displayname` is
+`(0 << 12) | (2 << 4)` for the server's VM and for CS2 alike. The two stores are
+separate, so there is no runtime collision, but a reader comparing a server trace
+with a CS2 trace will see the same integer mean two things.
 
 **`dbcolumn` packing is unverified.** Carried over from the CS2 DB session; the
 `(table << 12) | (column << 4)` layout is confirmed by §2's zero-orphan result
 over 422 scripts, but the low nibble (a tuple index the corpus does not use) has
 no test behind it.
 
-**Stale prose in `config/cp_db.c`.** The block above `refuse()` still says
-*"Both packers refuse rather than approximate"* and gives the comma-escaping
-reason. Neither holds: `append_escaped`/`split_escaped` implement the escaping,
-both packers encode, and `refuse` is now only a parse-failure fallback.
+**~~Stale prose in `config/cp_db.c`~~ — closed.** Its header now describes the
+one grammar and its escapes; `refuse()` is gone.
 
 **~~`make -C src test-db` is broken, and was before this work.~~ Fixed
 2026-08-02** — see §9. Two independent breakages, both invisible because the
@@ -826,7 +731,7 @@ first one aborted before the first line of output: the test never called
 `CacheProvider_SetProfile`, so the profile assert in `CacheProvider_Profile`
 fired inside the very first load task; and its `DB_FIND_WITH_COUNT` call site
 still pushed two arguments after the find family grew its third (the type tag).
-It still hardcodes `cache.osrs230`.
+It still hardcodes a `cache.osrs230` path.
 
 ---
 

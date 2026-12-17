@@ -15,7 +15,7 @@ ones are two staircases up from the spawn tile.
 | file | contents |
 | --- | --- |
 | `src/torirsserver/torirs_server_bank.c` | the container, the settings, the arithmetic, the wire |
-| `OSRS-Content/osrs-content/server/scripts/osrs243/interface_bank/` | the ported LostCity content |
+| `OSRS-Content/osrs-content/scripts/interface_bank/osrs243/` | the ported LostCity content |
 | `OSRS-Content/osrs-content/pack/varbit.pack` | the bank's varbit ids (new namespace) |
 | `src/ui/uitree_obj_cell.c` | the one client-side change this needed (§6) |
 
@@ -80,7 +80,7 @@ bank_tab_1..9        4171+  varps 867, 1052, 1053, 1793, 3750
 
 The varbit **ids** are names too — `varbit.pack`, imported from OpenRune's
 `varbits` group — and the nine tab counters are a keyed table rather than
-`bank_tab_1 + i`: `interface_bank/configs/bank.enum` maps tab index to varbit,
+`bank_tab_1 + i`: `interface_bank/osrs243/bank.enum` maps tab index to varbit,
 because their being consecutive is a fact about one cache. The quantity modes
 the interface encodes into `bank_quantity_type` are `^bank_qty_*` in
 `bank.constant`, beside it.
@@ -165,8 +165,8 @@ op 10                   Examine
 ```
 
 Content binds `[if_button1..8,bankmain:items]` and the side-panel deposit map in
-[`bank.rs2`](../OSRS-Content/osrs-content/server/scripts/osrs243/interface_bank/scripts/bank.rs2) /
-[`bank_deposit.rs2`](../OSRS-Content/osrs-content/server/scripts/osrs243/interface_bank/scripts/bank_deposit.rs2).
+[`bank.rs2`](../OSRS-Content/osrs-content/scripts/interface_bank/osrs243/bank.rs2) /
+[`bank_deposit.rs2`](../OSRS-Content/osrs-content/scripts/interface_bank/osrs243/bank_deposit.rs2).
 Amounts come from `%bank_quantity_type` / `%bank_requestedquantity` and
 `^bank_qty_*`. Withdraw-X uses `p_countdialog` and writes last-X into
 `%bank_requestedquantity`. The engine keeps open/close, `IF_SETEVENTS`,
@@ -319,7 +319,7 @@ server state behind it, and the varbit that hides it is pushed on open.
 
 ### The equipment view (now wired)
 
-`interface_bank/scripts/bank_worn.rs2`. The panel behind `bankmain:wornitems_button`
+`interface_bank/osrs243/bank_worn.rs2`. The panel behind `bankmain:wornitems_button`
 drew from the start — the client owns all of it — but it did nothing, because the
 server owes it three facts and was sending none of them:
 
@@ -342,7 +342,7 @@ server owes it three facts and was sending none of them:
 
 ### Placeholders (now wired)
 
-`interface_bank/scripts/bank_placeholder.rs2`. A placeholder is the third slot
+`interface_bank/osrs243/bank_placeholder.rs2`. A placeholder is the third slot
 state — obj, empty, *remembered* — and the cache carries it exactly the way it
 carries bank notes: obj opcodes 148/149 against the note's 97/98, an item naming
 its placeholder and a placeholder naming the item back. New server commands

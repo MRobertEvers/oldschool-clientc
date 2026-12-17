@@ -28,40 +28,41 @@
  * format (RuneScript's own `%var` would be one).
  *
  * Where each idiom comes from, so a line here can be checked against a file
- * that builds (all under OSRS-Content/osrs-content/server/scripts):
+ * that builds (all osrs243's, under OSRS-Content/osrs-content/scripts/):
  *
- *   ~chatnpc_anim / ~chatplayer_anim, ^chat_<mood>   interface_chat/scripts/chat.rs2,
- *                                                    interface_chat/configs/chat.constant
- *   ~p_choice2 / ~p_choice3 / ~p_choice2_header      interface_chat/scripts/chat.rs2
- *   switch_int ... case 1 :                          quests/quest_cook/scripts/quest_cook.rs2
- *   case default :                                   areas/alkharid/scripts/tanner.rs2
- *   "Start the <Quest> quest?", @q_mes@...</col>,    areas/ardougne_east/scripts/brother_omad.rs2
+ *   ~chatnpc_anim / ~chatplayer_anim, ^chat_<mood>   interface_chat/osrs243/chat.rs2,
+ *                                                    interface_chat/osrs243/chat.constant
+ *   ~p_choice2 / ~p_choice3 / ~p_choice2_header      interface_chat/osrs243/chat.rs2
+ *   switch_int ... case 1 :                          quests/quest_cook/osrs243/quest_cook.rs2
+ *   case default :                                   areas/area_alkharid/osrs243/tanner.rs2
+ *   "Start the <Quest> quest?", @q_mes@...</col>,    areas/area_ardougne_east/osrs243/brother_omad.rs2
  *   ~objbox
- *   inv_freespace / inv_add / inv_total              quests/quest_animalmagnetism/scripts/anma.rs2
- *   loc_change(<loc>, <ticks>)                       areas/alkharid/scripts/misc_locs.rs2
- *   [opheld1,<obj>], ~mesbox                         areas/area_gnome/scripts/gnome_cocktail_guide.rs2
- *   [proc,<name>]()(boolean), return(true)           areas/area_gnome/scripts/gnome_restaurant.rs2
- *   [debugproc,<name>], p_telejump(<coord>)          quests/quest_cook/scripts/quest_cook.rs2,
- *                                                    areas/area_alkharid/scripts/shantay.rs2
- *   ^<name> = <value>                                quests/quest_cook/configs/quest_cook.constant
+ *   inv_freespace / inv_add / inv_total              quests/quest_animalmagnetism/osrs243/anma.rs2
+ *   loc_change(<loc>, <ticks>)                       areas/area_alkharid/osrs243/misc_locs.rs2
+ *   [opheld1,<obj>], ~mesbox                         areas/area_gnome/osrs243/gnome_cocktail_guide.rs2
+ *   [proc,<name>]()(boolean), return(true)           areas/area_gnome/osrs243/gnome_restaurant.rs2
+ *   [debugproc,<name>], p_telejump(<coord>)          quests/quest_cook/osrs243/quest_cook.rs2,
+ *                                                    areas/area_alkharid/osrs243/shantay.rs2
+ *   ^<name> = <value>                                quests/quest_cook/osrs243/quest_cook.constant
  *   the six lines of a varp block                    what a hand-written quest variable needed to
  *                                                    pass RUN's pack build on 2026-11-09 (every key
  *                                                    of the type stated)
- *   [ai_opplayer2,<npc>] restating the swing,        quests/quest_idesofmilk/scripts/idesofmilk_locs.rs2
+ *   [ai_opplayer2,<npc>] restating the swing,        quests/quest_idesofmilk/osrs243/idesofmilk_locs.rs2
  *   npc_bind / npc_queue / [ai_queue6,<npc>],        (Brutus: the stomp is said, bound, queued, and
  *   huntall + damage, [ai_queue3,<npc>] with         lands on whoever still stands in it; the death
  *   npc_findhero and ~npc_default_death              moves the quest on)
- *   ~map_instance_from_square_block,                 general/scripts/misc/map_instance_procs.rs2,
- *   map_instance_coord, map_instance_free,           quests/quest_idesofmilk/scripts/idesofmilk_locs.rs2
+ *   ~map_instance_from_square_block,                 general/osrs243/misc/map_instance_procs.rs2,
+ *   map_instance_coord, map_instance_free,           quests/quest_idesofmilk/osrs243/idesofmilk_locs.rs2
  *   %varp_torirs_map_instance_handle, npc_add           ([proc,iom_arena_enter], [proc,iom_arena_leave])
- *   ~fade_screen, ~cutscene_lock / _hud_lock /       general/scripts/fade_move.rs2,
- *   _unlock / _hud_unlock, cam_moveto, cam_lookat    general/scripts/cutscene_frame.rs2
- *   maxrange, defaultmode=patrol, patrol<N>          areas/lumbridge/configs/lumbridge.npc [hans]
- *   ^journal_todo / _highlight / _done,              quests/quest_cook/scripts/cook_journal.rs2,
- *   ~quest_journal                                   interface_questjournal/configs/questjournal.constant
+ *   ~fade_screen, ~cutscene_lock / _hud_lock /       general/osrs243/fade_move.rs2,
+ *   _unlock / _hud_unlock, cam_moveto, cam_lookat    general/osrs243/cutscene_frame.rs2
+ *   maxrange, defaultmode=patrol, patrol<N>          areas/area_lumbridge/osrs243/lumbridge.npc [hans]
+ *   ^journal_todo / _highlight / _done,              quests/quest_cook/osrs243/cook_journal.rs2,
+ *   ~quest_journal                                   interface_questjournal/osrs243/questjournal.constant
  */
 
 #include "editor/editor_snippets.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -199,8 +200,8 @@ static const struct snippet k_obj[] = {
 
 static const struct snippet k_any[] = {
     { "New quest variable (.varp)", EDITOR_SNIPPET_FILE_VARP,
-        "// Goes in a .varp file in the quest's configs folder.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.varp\n"
+        "// Goes in a .varp file in the quest's world folder.\n"
+        "// e.g. scripts/quests/quest_{q}/<world>/quest_{q}.varp\n"
         "// {Q}: 0 not started, 1 started, 2 complete.\n"
         "// A script reads and writes it as %{v}. Its name is its kind, `torirs_` and\n"
         "// its name: no id is written anywhere, the build numbers it, and saves keep it\n"
@@ -213,8 +214,8 @@ static const struct snippet k_any[] = {
         "wholewrite=deny\n"
         "wholeread=deny\n" },
     { "Quest stage list (.constant)", EDITOR_SNIPPET_FILE_CONSTANT,
-        "// Goes in a .constant file in the quest's configs folder.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.constant\n"
+        "// Goes in a .constant file in the quest's world folder.\n"
+        "// e.g. scripts/quests/quest_{q}/<world>/quest_{q}.constant\n"
         "// The values the quest variable takes, named so a script reads ^{q}_started and not 1.\n"
         "^{q}_not_started = 0\n"
         "^{q}_started = 1\n"
@@ -363,10 +364,10 @@ static const struct snippet k_any[] = {
         "[debugproc,{s}_scene]\n"
         "~{s}_scene;\n" },
     { "Npc: patrol route (.npc)", EDITOR_SNIPPET_FILE_NPC,
-        "// Goes in a .npc file in the quest's configs folder: a server overlay, these keys and no others.\n"
-        "// e.g. server/scripts/quests/quest_{q}/configs/quest_{q}.npc\n"
-        "// A key the npc's own record states already (hans has maxrange and a patrol) is stated twice\n"
-        "// and refuses the RUN: change those in its record (Record panel), or patrol the quest's own npc.\n"
+        "// Goes in a .npc file: these keys go in the npc's own record block (Record panel).\n"
+        "// A record is stated once, by one listed file: a second [{s}] block elsewhere refuses the RUN.\n"
+        "// For the quest's own patrolling npc, Copy to new on the npc first and give the copy these keys,\n"
+        "// e.g. in scripts/quests/quest_{q}/<world>/quest_{q}.npc\n"
         "// {T} walks the route and starts it again. Each patrol line is a tile and the ticks to wait on it;\n"
         "// a tile is level_mapx_mapz_tilex_tilez. maxrange must reach the farthest tile from where it spawns.\n"
         "// [{s}] is the npc: put its name there (Copy name on the npc) if it is not already.\n"
@@ -610,7 +611,7 @@ static const char k_quest_constant[] =
 
 static const char k_quest_script[] =
     "// {T}: the quest's scripts (ToriRSEd, Triggers > New quest).\n"
-    "// Its variable is ../configs/quest_{s}.varp, its stages ../configs/quest_{s}.constant.\n"
+    "// Its variable is quest_{s}.varp beside this file, its stages quest_{s}.constant.\n"
     "// Paste snippets from the Triggers panel below; RUN (Ctrl+Enter) builds them.\n"
     "\n"
     "// Cheats for testing, typed in the play client's chat box: ::{s} puts the quest\n"
@@ -673,44 +674,57 @@ Editor_QuestNameFrom(
     return 1;
 }
 
-void
-Editor_QuestFolder(
+/** Quest `name`'s file `ext` (NULL: its folder) in world `root`'s place
+ *  (editor_worldfile.h), from the content root. 0 when it does not fit. */
+static int
+quest_path(
     const char* name,
-    const char* world,
+    const char* root,
+    const char* ext,
     char* out,
     size_t out_size)
 {
-    int written;
+    return Editor_WorldFile(root, EDITOR_WORLDFILE_QUEST, name, ext, out, out_size);
+}
+
+void
+Editor_QuestFolder(
+    const char* name,
+    const char* root,
+    char* out,
+    size_t out_size)
+{
+    int done;
 
     assert(name);
     assert(out);
-    /* null-sentinel: no world is the tree's own server/scripts */
-    written = snprintf(out, out_size, "%s%squests/quest_%s", world ? world : "", world ? "/" : "", name);
-    assert(written > 0);
-    assert((size_t)written < out_size);
-    (void)written;
+    assert(root);
+    assert(root[0]);
+    done = quest_path(name, root, NULL, out, out_size);
+    assert(done);
+    (void)done;
 }
 
 void
 Editor_QuestFilePath(
     const char* name,
-    const char* world,
+    const char* root,
     enum Editor_SnippetFile file,
     char* out,
     size_t out_size)
 {
-    int written;
+    int done;
 
     assert(name);
     assert(out);
     assert(file == EDITOR_SNIPPET_FILE_SCRIPT || file == EDITOR_SNIPPET_FILE_VARP
            || file == EDITOR_SNIPPET_FILE_CONSTANT);
-    /* null-sentinel: no world is the tree's own server/scripts */
-    written = snprintf(out, out_size, "%s%squests/quest_%s/%s/quest_%s%s", world ? world : "", world ? "/" : "", name,
-        file == EDITOR_SNIPPET_FILE_SCRIPT ? "scripts" : "configs", name, Editor_SnippetFileExtension(file));
-    assert(written > 0);
-    assert((size_t)written < out_size);
-    (void)written;
+    assert(root);
+    assert(root[0]);
+    /* The extension without its dot: the QUEST kind's `ext`. */
+    done = quest_path(name, root, Editor_SnippetFileExtension(file) + 1, out, out_size);
+    assert(done);
+    (void)done;
 }
 
 size_t

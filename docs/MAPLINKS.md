@@ -1,8 +1,14 @@
 # Map links — ladders, stairs, trapdoors, dungeon entrances
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Every ladder, staircase and trapdoor in `OSRS-Content` answers the same way
 today: one plane up or down, **same tile**. That is `~climb` in
-`ladders_stairs/scripts/ladders.rs2`, bound to four generated categories that
+`ladders_stairs/osrs243/ladders.rs2`, bound to four generated categories that
 cover every one of the 1,445 climb-verbed records `tools/ladder_import.py`
 finds in `cache.osrs239`. It is a faithful port of what `climb` in
 `torirs_server_world.c` did, and `ladders_stairs/README.md` already declared the
@@ -104,11 +110,11 @@ id-identical between the wiki's rev and this cache's rev, which is the worst
 case there is — 5.3% of a copied id lands on a real, occupied, *wrong*
 record and says nothing:
 
-1. **Id.** The row's trailing object id exists in `configs/osrs243/all.loc.compack`
-   (falling back to `all.npc.compack` for the classes that key an npc — boats,
+1. **Id.** The row's trailing object id exists in `pack/osrs243/loc.pack`
+   (falling back to `pack/osrs243/npc.pack` for the classes that key an npc — boats,
    gnome gliders, quetzals, magic carpets; not needed for climb verbs, which
    are always locs).
-2. **Name.** That record's `name=` in `configs/osrs243/all.loc` equals the row's menu
+2. **Name.** That record's `name=` in the osrs243 `.loc` records equals the row's menu
    target.
 3. **Op.** One of that record's `opN=` fields equals the row's menu option —
    and which slot it is on is kept, since a spiral staircase can answer
@@ -128,7 +134,7 @@ is a later stage, §5.)
 | Check | Rows | Fraction of 5,168 |
 |---|---:|---:|
 | Total climb-verb rows | 5,168 | — |
-| Id resolves in `all.loc.compack` | 5,153 | 99.7% |
+| Id resolves in `pack/osrs243/loc.pack` | 5,153 | 99.7% |
 | Name matches | 4,857 | 94.0% |
 | Op matches | 4,873 | 94.3% |
 | **Placed within 2 tiles of Origin** | **4,479** | **86.7%** |
@@ -158,7 +164,7 @@ this step.
 
 ## 3. The binding: a coord-indexed dbtable, read inside `~climb`
 
-`server/scripts/**/configs/*.dbtable` is a **server-only** structure —
+`scripts/**/*.dbtable` is a **server-only** structure —
 `cachepack` never looks inside `server/`, so a new dbtable here allocates no
 cache id and enters no gameval table. `legends_gem_data.dbtable` and
 `hunter_pitfall.dbtable` already prove the shape: a `coord` column can be
@@ -234,7 +240,7 @@ a generated `scripts/maplink_shared.rs2`:
 [oploc3,<name>] p_teleport(<down-destination>);
 ```
 
-This is the same mechanism `ladders_stairs/scripts/climb_shared.rs2` already
+This is the same mechanism `ladders_stairs/osrs243/climb_shared.rs2` already
 uses for the 15 open trapdoors that are simultaneously a door and a ladder:
 the trigger table's *name* rung outranks its *category* rung, so a per-name
 block here wins over the generic `_climb_up`/`_climb_down` category binding
@@ -318,7 +324,7 @@ single-placement safety check.
 ## 3.3 Agility shortcuts: same shape, no unsafe fallback
 
 `agility_shortcuts.tsv` (572 rows) adds one requirement climb/transitions
-don't have — an Agility level — and one hazard: `skill_agility/scripts/
+don't have — an Agility level — and one hazard: `skill_agility/osrs243/
 agility_shortcuts_osrs.rs2` already hand-authors real content (animations,
 XP, a documented Kronos-parity policy) for some of these shortcuts. Both are
 handled before anything is bound:
@@ -353,7 +359,7 @@ handled before anything is bound:
 
 `pack/category.pack` gets a second hand-allocated entry the same way
 `maplink_transition` did — `8207=maplink_agility` — and
-`skill_agility/scripts/maplink_agility.rs2` binds the same three static
+`skill_agility/osrs243/maplink_agility.rs2` binds the same three static
 `[oploc<n>,_maplink_agility]` lines.
 
 **A second self-poisoning bug was caught here, distinct from §3.1's.**
@@ -410,19 +416,19 @@ python3 tools/maplink_import.py [--content <dir>] [--data <dir>]
 
 | Output | What |
 |---|---|
-| `ladders_stairs/configs/maplink.dbtable` | the schema (hand-authored, stable) |
-| `ladders_stairs/configs/maplink.dbrow` | **generated** — one row per verified, unambiguous origin tile, climb AND transition combined |
-| `ladders_stairs/scripts/maplink_shared.rs2` | **generated** — climb name+op bindings for single-placement-ambiguous records |
-| `ladders_stairs/configs/maplinks.loc` | **generated** — `category=maplink_transition` overlay for non-climb transitions |
-| `ladders_stairs/scripts/maplink_transitions_shared.rs2` | **generated** — transition name+op bindings (category conflicts + single-placement-ambiguous records) |
-| `ladders_stairs/scripts/maplink.rs2` | hand-authored — `~maplink_try`, `~maplink_transition`, the three category triggers |
-| `skill_agility/configs/maplink_agility.dbtable` | the schema (hand-authored, stable) — src/dest/loc/**level** |
-| `skill_agility/configs/maplink_agility.dbrow` | **generated** — category-eligible agility shortcuts only |
-| `skill_agility/configs/maplink_agility.loc` | **generated** — `category=maplink_agility` overlay |
-| `skill_agility/scripts/maplink_agility.rs2` | hand-authored — `~maplink_agility`, the three category triggers |
+| `ladders_stairs/osrs243/maplink.dbtable` | the schema (hand-authored, stable) |
+| `ladders_stairs/osrs243/maplink.dbrow` | **generated** — one row per verified, unambiguous origin tile, climb AND transition combined |
+| `ladders_stairs/osrs243/maplink_shared.rs2` | **generated** — climb name+op bindings for single-placement-ambiguous records |
+| `ladders_stairs/osrs243/maplinks.loc` | **generated** — `category=maplink_transition` overlay for non-climb transitions |
+| `ladders_stairs/osrs243/maplink_transitions_shared.rs2` | **generated** — transition name+op bindings (category conflicts + single-placement-ambiguous records) |
+| `ladders_stairs/osrs243/maplink.rs2` | hand-authored — `~maplink_try`, `~maplink_transition`, the three category triggers |
+| `skill_agility/osrs243/maplink_agility.dbtable` | the schema (hand-authored, stable) — src/dest/loc/**level** |
+| `skill_agility/osrs243/maplink_agility.dbrow` | **generated** — category-eligible agility shortcuts only |
+| `skill_agility/osrs243/maplink_agility.loc` | **generated** — `category=maplink_agility` overlay |
+| `skill_agility/osrs243/maplink_agility.rs2` | hand-authored — `~maplink_agility`, the three category triggers |
 | `docs/MAPLINKS_REJECTS.md` | **generated** — every dropped row from all three classes, grouped by reason |
 
-`ladders_stairs/configs/maplink_landings.dbrow` is hand-authored: landings a
+`ladders_stairs/osrs243/maplink_landings.dbrow` is hand-authored: landings a
 recording or a landing audit proves. A generated row on the same `(src, dir)` as
 an authored one is dropped, because `~maplink_try` takes whichever `db_find`
 returns first. An authored row that replaces a generated one keeps that row's
@@ -483,7 +489,7 @@ the standalone portal/lever files, and Agility shortcuts are now covered
 (§3.2, §3.3). What's still not touched, and why:
 
 - **Doors, gates.** Already answered generically by loc shape/angle in
-  `doors/scripts` and `general_use/scripts/gates.rs2`. Rebinding by name would
+  `doors/scripts` and `general_use/osrs243/gates.rs2`. Rebinding by name would
   silently take the "Close" op away from a door that also happens to verify.
   `maplink_import.py` reports disagreements; it does not rebind.
 - **Wilderness obelisks.** Deliberately excluded even though 54 rows verify
@@ -507,8 +513,8 @@ the standalone portal/lever files, and Agility shortcuts are now covered
   interface exists; until then they are out of scope rather than faked.
 - **Canoes, spirit trees, gnome gliders, magic carpets, hot air balloons.**
   Landed since this section was written; see `docs/CANOES.md` and the
-  `[opnpc]`/`[oploc]` destination menus in `server/scripts/`.
-- **Charter ships.** Landed 2026-08-17 as `server/scripts/osrs243/transport_charter/`,
+  `[opnpc]`/`[oploc]` destination menus in `scripts/`.
+- **Charter ships.** Landed 2026-08-17 as `scripts/transport_charter/osrs243/`,
   and it did *not* need a new picker — the cache already carries the whole one
   (interfaces 72 + 885, clientscripts 8940/8941/9104), which is the assumption
   this list got wrong. Sixteen ports, the wiki's fare matrix, and Trader Stan's
@@ -530,8 +536,8 @@ the standalone portal/lever files, and Agility shortcuts are now covered
 1. **The real compiler.** `sscompile` (`make -C src sscompile`), run via
    `make -C src torirsserver-scripts TORIRSSERVER_CONTENT_DIR=<content>` against every
    generated file across all three classes and the two hand-authored proc
-   files (`ladders_stairs/scripts/maplink.rs2`,
-   `skill_agility/scripts/maplink_agility.rs2`) plus the edited
+   files (`ladders_stairs/osrs243/maplink.rs2`,
+   `skill_agility/osrs243/maplink_agility.rs2`) plus the edited
    `ladders.rs2`. Result: **compiled 15,577 scripts, zero errors
    attributable to any of these files** (every remaining `note:`/`warning:`
    in the log is pre-existing, in files this change never touches —
@@ -578,15 +584,15 @@ entrance near Lumbridge swamp, and one near-miss staircase landing.
 | `tools/data/shortest_path/transports/*.tsv` | vendored upstream data, see `VENDORED.md` alongside them for the commit stamp |
 | `docs/MAPLINKS.md` | this document |
 | `docs/MAPLINKS_REJECTS.md` | generated — every dropped row and why, all three classes |
-| `ladders_stairs/configs/maplink.dbtable` | schema, shared by climb and transition rows |
-| `ladders_stairs/configs/maplink.dbrow` | generated rows, climb + transition combined |
-| `ladders_stairs/configs/maplinks.loc` | generated — `category=maplink_transition` overlay |
-| `ladders_stairs/scripts/maplink.rs2` | `~maplink_try`, `~maplink_transition`, the three category triggers |
-| `ladders_stairs/scripts/maplink_shared.rs2` | generated — climb name+op bindings |
-| `ladders_stairs/scripts/maplink_transitions_shared.rs2` | generated — transition name+op bindings |
-| `ladders_stairs/scripts/ladders.rs2` | edited — 3 lines at the top of `~climb` |
-| `skill_agility/configs/maplink_agility.dbtable` | schema — src/dest/loc/level |
-| `skill_agility/configs/maplink_agility.dbrow` | generated — category-eligible agility rows only |
-| `skill_agility/configs/maplink_agility.loc` | generated — `category=maplink_agility` overlay |
-| `skill_agility/scripts/maplink_agility.rs2` | `~maplink_agility`, the three category triggers |
+| `ladders_stairs/osrs243/maplink.dbtable` | schema, shared by climb and transition rows |
+| `ladders_stairs/osrs243/maplink.dbrow` | generated rows, climb + transition combined |
+| `ladders_stairs/osrs243/maplinks.loc` | generated — `category=maplink_transition` overlay |
+| `ladders_stairs/osrs243/maplink.rs2` | `~maplink_try`, `~maplink_transition`, the three category triggers |
+| `ladders_stairs/osrs243/maplink_shared.rs2` | generated — climb name+op bindings |
+| `ladders_stairs/osrs243/maplink_transitions_shared.rs2` | generated — transition name+op bindings |
+| `ladders_stairs/osrs243/ladders.rs2` | edited — 3 lines at the top of `~climb` |
+| `skill_agility/osrs243/maplink_agility.dbtable` | schema — src/dest/loc/level |
+| `skill_agility/osrs243/maplink_agility.dbrow` | generated — category-eligible agility rows only |
+| `skill_agility/osrs243/maplink_agility.loc` | generated — `category=maplink_agility` overlay |
+| `skill_agility/osrs243/maplink_agility.rs2` | `~maplink_agility`, the three category triggers |
 | `pack/category.pack` | edited — `8206=maplink_transition`, `8207=maplink_agility`, allocated by hand |

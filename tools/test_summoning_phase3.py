@@ -39,15 +39,14 @@ def main() -> int:
         if not condition:
             errors.append(message)
 
-    summoning_scripts = args.tree / "server/scripts/torirs_extras/summoning"
     scripts = script_dir(args.tree)
     paths = script_paths(scripts)
     source = read_all(scripts)
+    familiar_paths = [path for path in paths if path.name.startswith("summoning_familiar_")]
     expect(
-        {path.name for path in scripts.glob("*.rs2")} == EXPECTED_MODULES,
+        {path.name for path in paths if path not in familiar_paths} == EXPECTED_MODULES,
         "Summoning top-level server-script module layout drifted",
     )
-    familiar_paths = sorted((scripts / "familiars").glob("summoning_familiar_*.rs2"))
     expect(
         len(familiar_paths) == 78,
         f"Summoning familiar module layout has {len(familiar_paths)} files, expected 78",
@@ -154,14 +153,12 @@ def main() -> int:
     ):
         haystack = source
         if token == "~summoning_on_death;":
-            haystack = world.compiled_script(args.tree, "player/death.rs2").read_text(encoding="utf-8")
+            haystack = world.file(args.tree, "player/death.rs2").read_text(encoding="utf-8")
         expect(token in haystack, f"missing gameplay contract: {token}")
 
     # Every staged pouch exposes Summon through interface operation four; a
     # mismatched or absent server trigger falls through to the default message.
-    pouch_configs = sorted(
-        (args.tree / "configs/torirs_extras").glob("summoning_cohort_*.obj")
-    )
+    pouch_configs = world.listed(args.tree, "obj", "summoning_cohort_")
     summon_pouches = [
         header
         for path in pouch_configs
@@ -170,16 +167,18 @@ def main() -> int:
     unbound = [pouch for pouch in summon_pouches if f"[opheld4,{pouch}]" not in source]
     expect(not unbound, f"Summon has no opheld4 handler for: {', '.join(unbound)}")
 
-    # The world compiles its own copies of these (pack/torirs_extras/scripts.sources).
+    # The world compiles its own versions of these (its script.packsources names them).
     for rel, token in (
         ("player/login.rs2", "~summoning_login;"),
         ("player/logout.rs2", "~summoning_logout;"),
         ("player/death.rs2", "~summoning_on_death;"),
     ):
-        expect(token in world.compiled_script(args.tree, rel).read_text(encoding="utf-8"),
+        expect(token in world.file(args.tree, rel).read_text(encoding="utf-8"),
                f"missing lifecycle hook {token}")
 
-    varps = config_text.read_text(summoning_scripts / "configs/summoning.varp", encoding="utf-8")
+    varps = "".join(
+        config_text.read_text(path, encoding="utf-8")
+        for path in world.listed(args.tree, "varp", "summoning.varp"))
     persisted = set(
         re.findall(
             r"^\[(varp_(?:torirs_)?summoning_familiar_[^\]]+)\]\n(?:[^\n]*\n)*?scope=perm$",
@@ -222,28 +221,28 @@ def main() -> int:
     )
 
     client_obj = config_text.read_text(
-        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.obj",
+        world.file(args.tree, "summoning_cohort_spirit_wolf.obj"),
         encoding="utf-8"
     )
     # The world's obj name table: the charm is client-visible, so it is pinned.
-    wolf_obj_names = (args.tree / "configs/torirs_extras/obj.names").read_text(
+    wolf_obj_names = (args.tree / "pack/torirs_extras/obj.pack").read_text(
         encoding="utf-8"
     )
     client_npc = config_text.read_text(
-        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.npc",
+        world.file(args.tree, "summoning_cohort_spirit_wolf.npc"),
         encoding="utf-8"
     )
     dread_obj = config_text.read_text(
-        args.tree / "configs/torirs_extras/summoning_cohort_dreadfowl.obj",
+        world.file(args.tree, "summoning_cohort_dreadfowl.obj"),
         encoding="utf-8")
     dread_npc = config_text.read_text(
-        args.tree / "configs/torirs_extras/summoning_cohort_dreadfowl.npc",
+        world.file(args.tree, "summoning_cohort_dreadfowl.npc"),
         encoding="utf-8")
     familiar_cs2 = (
-        args.tree / "scripts/torirs_extras/summoning_familiar_init.cs2"
+        args.tree / "clientscripts/torirs_extras/summoning_familiar_init.cs2"
     ).read_text(encoding="utf-8")
     sidebar_cs2 = (
-        args.tree / "scripts/torirs_extras/summoning_sidebar_layout.cs2"
+        args.tree / "clientscripts/torirs_extras/summoning_sidebar_layout.cs2"
     ).read_text(encoding="utf-8")
     # The world restates wornitems whole; its own entry is the summoning_entry
     # block, and the native call_follower keeps its op1.
@@ -255,10 +254,10 @@ def main() -> int:
     familiar_if = (
         args.tree / "interfaces/torirs_extras/summoning_familiar.if"
     ).read_text(encoding="utf-8")
-    constants = (summoning_scripts / "configs/summoning.constant").read_text(encoding="utf-8")
+    constants = world.file(args.tree, "summoning.constant").read_text(encoding="utf-8")
     expect("ifop4=Summon" in client_obj, "Spirit wolf pouch does not expose its bound operation")
     obelisk = config_text.read_text(
-        args.tree / "configs/torirs_extras/summoning_cohort_spirit_wolf.loc",
+        world.file(args.tree, "summoning_cohort_spirit_wolf.loc"),
         encoding="utf-8"
     )
     expect(
@@ -336,7 +335,7 @@ def main() -> int:
         expect(token in constants or token in source, f"missing Dreadfowl timer contract: {token}")
 
     # The world's scripts still test the old flag; the world states it on.
-    extras_constant = (world.scripts(args.tree) / "torirs_extras.constant").read_text(encoding="utf-8")
+    extras_constant = world.file(args.tree, "torirs_extras.constant").read_text(encoding="utf-8")
     expect(
         re.search(r"^\^summoning_enabled = 1$", extras_constant, re.M) is not None,
         "the torirs_extras world does not declare ^summoning_enabled = 1",

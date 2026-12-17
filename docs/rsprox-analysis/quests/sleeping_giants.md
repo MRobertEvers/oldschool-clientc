@@ -210,7 +210,7 @@ XP by 16: the recorded per-action 72/51/52 are the wiki's 4.5/3.2/3.3.
   | chat_left / chat_right | 16 | 28 | 20 | 16 |
   | messagebox | 0 | 31 | 24 | 17 |
 
-  Both are now in `interface_chat/scripts/chat.rs2` for every quest.
+  Both are now in `interface_chat/osrs243/chat.rs2` for every quest.
 - **Chathead npc by phase:**
   - the Hill Giant pages and "Kovac." use `giants_foundry_kovac_multi_outside`;
   - the rest outside use `giants_foundry_kovac_fake_attack`;

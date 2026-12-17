@@ -17,8 +17,8 @@ Content: `quests/quest_mcannon/` (`mcannon_commander.rs2` Lawgof and Nulodion,
 the cave mouth and mud pile, `mcannon_crate_child.rs2` Lollk and the cave's
 crates, `mcannon_doors.rs2` the camp gates and the Black Guard door,
 `mcannon_breach.rs2` the goblin and guards at the breach, `mcannon_journal.rs2`,
-`configs/mcannon.npc`, `configs/quest_mcannon.varp`), `shop/misc/scripts/nulodion__1.rs2`
-(Trade), `interface_questjournal/scripts/quest_overview_start.rs2`.
+`configs/mcannon.npc`, `configs/quest_mcannon.varp`), `shop/misc/osrs243/nulodion__1.rs2`
+(Trade), `interface_questjournal/osrs243/quest_overview_start.rs2`.
 
 First ported from LostCity (2004), so per the rsprox-content skill §16 every
 page, mood, stage and shape was rebuilt from the recording. Branches the
@@ -65,7 +65,7 @@ remains: its name is misleading) and back to 0 at the completion.
 | 151, 622 | 11 | mcannon_dwarf_railing_gate(_mir) | this content: rebuilt as a walk-through (below) |
 | 163 | 3 | dwarf_keldagrim_door_poor | generic door (`doors.loc` pair) |
 | 173 | 1 | opobj3 hammer | generic take of the hut's `m40_54.spawn` hammer |
-| 177 | 1 | dwarf_keldagrim_wooden_boxes | generic, **was unbound**: "There is nothing interesting in these boxes." (`general/scripts/misc/mcannon_area_misc.rs2`) |
+| 177 | 1 | dwarf_keldagrim_wooden_boxes | generic, **was unbound**: "There is nothing interesting in these boxes." (`general/osrs243/misc/mcannon_area_misc.rs2`) |
 | 185 | 13 | opnpc1 lawgof2 | this content (rebuilt) |
 | 189 | 7 | mcannon_cannon_multiloc Inspect | this content (rebuilt) |
 | 238 | 3 | mcannon_dwarf_railing_fixed Inspect | this content: "This part of the railing seems fine." (**was unbound**) |

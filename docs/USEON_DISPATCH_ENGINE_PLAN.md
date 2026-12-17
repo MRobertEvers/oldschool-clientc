@@ -1,5 +1,11 @@
 # Use-on dispatch: the engine fix
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Companion to [`TOOL_TRIGGER_ORGANISATION.md`](TOOL_TRIGGER_ORGANISATION.md),
 which describes the content-side rules that today's engine forces on every
 `[opheldu]` author. This doc is the plan for changing the engine so most of
@@ -121,7 +127,7 @@ Implementation:
 
 Content contract for the op: **call it before doing anything** — it is the
 `case default` line and nothing else. The one file that has to change is
-`general/scripts/misc/displaymessage.rs2`:
+`general/osrs243/misc/displaymessage.rs2`:
 
 ```
 [proc,displaymessage](int $index)
@@ -273,7 +279,7 @@ namespace is found first; this one took the obj, and the guard compared category
 `pack/category.pack`'s own header documents this trap and calls the previous one
 "its fifth instance". This was the sixth, and it got past the check that note
 prescribes (`grep -rn "=<name>$" configs/*.compack pack/*`) because an obj name
-is never written `=bolts` — it is a `[bolts]` section header in `configs/osrs243/all.obj`.
+is never written `=bolts` — it is a `[bolts]` section header in the osrs243 `.obj` records.
 The header now says to grep the section headers too.
 
 Category 63 is renamed `bolt_ammo`, which fixed a second live consumer nobody was

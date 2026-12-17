@@ -11,7 +11,7 @@ below is a property the source content was allowed to have because the source
 renderer could absorb it.
 
 Related: [`docs/qbd_toridraw_streaks_debug.md`](docs/qbd_toridraw_streaks_debug.md)
-(the debug log this came out of), [`OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/PROVENANCE.md`](OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/PROVENANCE.md)
+(the debug log this came out of), [`OSRS-Content/osrs-content/scripts/bosses/boss_queen_black_dragon/torirs_extras/port/PROVENANCE.md`](OSRS-Content/osrs-content/scripts/bosses/boss_queen_black_dragon/torirs_extras/port/PROVENANCE.md)
 (what the import closure contains).
 
 ---

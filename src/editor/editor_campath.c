@@ -1549,7 +1549,7 @@ Editor_CamPathScript(
 
     if( path->frame )
     {
-        /* general/scripts/cutscene_frame.rs2's header: T the black, T+2 the
+        /* general/osrs243/cutscene_frame.rs2's header: T the black, T+2 the
          * lock and the HUD, then the camera and the black lifted. */
         put_text(out, out_capacity, &total,
             "~fade_screen(0, 255, 0, 0);\n"

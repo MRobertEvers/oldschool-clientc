@@ -1,5 +1,11 @@
 # Wanted! (wanted) -- content brief (wiki-sourced)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: pinned 2026-09-27 (seam pass seam21, `pin_wiki_briefs`). This brief
 records the port; it changes no content. PARITY.tsv: `partial` at
 340c190aae (parity2c).
@@ -53,9 +59,9 @@ keys 1 and 2 to the same step as 0 (talkToSirTiffy1); the port never writes
 | 7 -> 8 `wanted_investigation` | 7 goGetCommorb | Buy it (10,000 coins) or have it made (law rune + enchanted gem + molten glass) | `[proc,wanted_tiffy_talk]` |
 | 8 (`%wanted_commorb_intel` 1) | 8 investigation | Commorb Contact: Savant sends you to the Black Knights' Base and the Mage of Zamorak | `wanted_commorb.rs2 [opheld2,wanted_crystal_ball]` |
 | 8 (`%wanted_daquarius_hint` 1) | 8 investigation | Lord Daquarius (Taverley Dungeon, SW room) tells you nothing | `wanted_daquarius.rs2 [opnpc1,lord_daquarius]` |
-| 8 (`%wanted_daquarius_hint` 1 -> 2) | 8 investigation | Kill a level 32 Black Knight AFTER talking to Daquarius (the wiki: in his room, without leaving, conversation not interrupted) | `drop_tables/scripts/black_knight.rs2 [label,black_knight_drops]` (any `black_knight` / `aggressive_black_knight` kill anywhere counts; see section 7) |
+| 8 (`%wanted_daquarius_hint` 1 -> 2) | 8 investigation | Kill a level 32 Black Knight AFTER talking to Daquarius (the wiki: in his room, without leaving, conversation not interrupted) | `drop_tables/osrs243/black_knight.rs2 [label,black_knight_drops]` (any `black_knight` / `aggressive_black_knight` kill anywhere counts; see section 7) |
 | 8 (`%wanted_lord_d_exposition` 1) | 8 investigation | Daquarius gives in: Solus is somewhere with fur that is "not from a bear" | `[opnpc1,lord_daquarius]` |
-| 8 (`%wanted_zammy_mage_hint` 1) -> 9 `wanted_hunt` | 8 -> 9 goHuntForSolus | Mage of Zamorak, Varrock Zamorakian chapel: 20 un-noted essence for the tip "east" -> Canifis | `wanted_mage.rs2 [proc,wanted_zammy_mage_talk]` (spliced into `quest_templeoftheeye/scripts/templeoftheeye.rs2`'s `[opnpc1]`) |
+| 8 (`%wanted_zammy_mage_hint` 1) -> 9 `wanted_hunt` | 8 -> 9 goHuntForSolus | Mage of Zamorak, Varrock Zamorakian chapel: 20 un-noted essence for the tip "east" -> Canifis | `wanted_mage.rs2 [proc,wanted_zammy_mage_talk]` (spliced into `quest_templeoftheeye/osrs243/templeoftheeye.rs2`'s `[opnpc1]`) |
 | 9 (`%wanted_mission1..19`) | 9 goHuntForSolus | Commorb Scan at 7 stops: Canifis, random, Champions' Guild, random, Dorgesh-Kaan mine, random, Rune essence mine | `wanted_hunt.rs2 [proc,wanted_scan_commorb]` via `[opheld1,wanted_crystal_ball]` |
 | 9 -> 10 `wanted_final_battle` | 10 goTalkToSirAmikAfterFinalBattle | Kill Solus at the essence mine | `wanted_hunt.rs2 [ai_queue3,wanted_solus_attackable]` |
 | 10 (hat) | 10 | The port gives Solus's hat through Commorb Contact | `wanted_commorb.rs2 [opheld2,wanted_crystal_ball]` |
@@ -120,7 +126,7 @@ before the fix.
 
 ## 7. Found while pinning (NOT in PARITY.tsv; for the next parity pass)
 
-- **Any Black Knight counts, anywhere.** `drop_tables/scripts/black_knight.rs2`
+- **Any Black Knight counts, anywhere.** `drop_tables/osrs243/black_knight.rs2`
   writes `%wanted_daquarius_hint` = 2 on any `black_knight` or
   `aggressive_black_knight` kill once Daquarius has been talked to (hint 1).
   The Walkthrough: "The Black Knight kill won't count if you kill it before

@@ -41,17 +41,19 @@ resolves to a live binding and a test you have proven can fail says so.
      `Drink-from` at all (`WORLD_INTERACTIONS.md` §3.6) — a generic drink
      handler would have been fabricated mechanics.
 2. **Read the cache record before writing anything.** For every symbol in the
-   family, dump its block from `configs/osrs243/all.loc` / `all.npc` and confirm the
-   op NUMBER per record. Op numbers differ between records of the same concept
+   family, read its block in its home file and confirm the op NUMBER per
+   record. Find the block with `python tools/cache_find.py loc "<name>"` (or
+   `npc`), or grep `^\[<symbol>\]` in the files `pack/osrs243/loc.packsources`
+   / `npc.packsources` name. Op numbers differ between records of the same concept
    — `fat_cow` puts Milk on op1 while `fairy_fat_cow` puts it on op2. Never
    normalise; bind what each record declares.
-3. **Decide symbol vs category binding.** `pack/category.pack` is the
+3. **Decide symbol vs category binding.** `pack/osrs243/category.pack` is the
    compile-time authority for category ids — NOT `port/categories_loc.map`,
    which is porting triage and disagrees. Prefer a category binding when every
    member carries the id; fall back to explicit symbols for members that carry
    no category (that is exactly why the Keldagrim furnaces were dead).
 4. **Implement.** Minimal diffs, matching the surrounding file's idiom. Put
-   generic interactions in `server/scripts/osrs243/general_use/scripts/` or the owning
+   generic interactions in `scripts/general_use/osrs243/` or the owning
    `skill_*` dir; do not create a lane. Reuse existing labels and procs rather
    than duplicating a body across records.
 5. **Compile.** Rebuild sscompile first, absolute paths, private objdir, and

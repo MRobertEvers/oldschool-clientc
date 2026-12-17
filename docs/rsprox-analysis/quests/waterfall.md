@@ -16,7 +16,7 @@ Before this port the quest was LostCity's 2004 content: 2004 text on every page,
 bare teleports with no fade, the statue's `cam_shake` "deferred", Golrie's
 pebble on an invented varp bit, and the River's Swim an invented refusal.
 
-Files: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_waterfall/scripts/`
+Files: `OSRS-Content/osrs-content/scripts/quests/quest_waterfall/osrs243/`
 (`waterfall_frame.rs2` is new), test `test/quests/waterfall.lua`.
 
 ## 1. Action inventory (`rsprox_actions.py`)

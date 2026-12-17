@@ -6,9 +6,8 @@
  * sets of spawns -- a goblin camp, a guard post -- that the encounter builder
  * tunes together, draws as rings in the World and drops the play account
  * into. A set is not a new kind of content: its spawns are rows the .spawn
- * files already hold, its numbers are the npc records' fields and the stats
- * ledger. The document only says which spawns belong together and how to
- * colour them.
+ * files already hold, its numbers are the npc records' fields. The document
+ * only says which spawns belong together and how to colour them.
  *
  * WHERE IT LIVES: `<content_dir>/editor/encounters.txt` (TEXT document key
  * "editor:encounters.txt"), beside the AREAS, PALETTES and STAMPS documents
@@ -40,8 +39,14 @@
  *
  * Also here, because the encounter builder is their only reader and each is
  * pure text -> rows: the Drops tab's reader of an npc's death-drop script
- * (Editor_DropsRead) and the Combat tab's ai templates
- * (Editor_CombatTemplateBody).
+ * (Editor_DropsRead), the Combat tab's ai templates
+ * (Editor_CombatTemplateBody), and the Stats tab's keys and the read-only
+ * cells it shows beside them. The server's swing is content
+ * (torirs_server_combat.c says so: its formulas are
+ * `skill_combat/combat_stats.rs2`), so those cells restate that script's
+ * rules as the tree states them, with the formula named in the cell's
+ * tooltip. The stats themselves are the npc record's fields: its levels are
+ * keys of their own, its bonuses `param=<name>,<value>` lines.
  *
  * Pure: no document, no host. Malformed text is data (the parser reports the
  * line); NULL arguments assert.
@@ -282,10 +287,10 @@ Editor_EncountersTextWithout(
 /* ---- the Drops tab: an npc's death drops as the server's script states them --
  *
  * The tree has no drop-table document: an npc's drops are RuneScript, its
- * `[ai_queue3,<npc>]` death queue (docs/NPC_DROPTABLES_TODO.md; written by
- * tools/wiki_droptable.py or by hand), either inline or through a `~proc` /
- * `@label` it calls. The reader recognises the shape that tool writes and
- * every hand-ported table shares -- unconditional `obj_add(npc_coord, <obj>,
+ * `[ai_queue3,<npc>]` death queue (docs/NPC_DROPTABLES_TODO.md; first
+ * written by tools/wiki_droptable.py or by hand, kept by hand), either inline
+ * or through a `~proc` / `@label` it calls. The reader recognises the shape
+ * that tool first wrote and every hand-ported table shares -- unconditional `obj_add(npc_coord, <obj>,
  * <count>, ^lootdrop_duration);` lines (Always), one `def_int $dropint =
  * random(<den>);` and a cumulative `if ($dropint < <k>) { obj_add(...) } else
  * if ...` walk, the guarded `npc_param(death_drop)` restatement -- and counts
@@ -348,7 +353,7 @@ enum Editor_CombatTemplate
      *  bound explicitly so the step builder can grow it. */
     EDITOR_COMBAT_MELEE = 0,
     /** The tree's dark wizard's own `[ai_opplayer2]` body
-     *  (npc/scripts/dark_wizard.rs2), read from the content tree. */
+     *  (npc/osrs243/dark_wizard.rs2), read from the content tree. */
     EDITOR_COMBAT_CASTER,
     /** `~npc_rangeattack;` -- the generic, param-driven ranged swing
      *  (npc_combat_ranged.rs2; docs/NPC_WIKI_STATS_PLAN.md 0.4). */
@@ -359,8 +364,9 @@ enum Editor_CombatTemplate
     EDITOR_COMBAT_TEMPLATE_COUNT
 };
 
-/** Where the caster template is read from, under server/scripts. */
-#define EDITOR_COMBAT_CASTER_SOURCE "osrs243/npc/scripts/dark_wizard.rs2"
+/** Where the caster template is read from: osrs243's, a path from the content
+ *  root. */
+#define EDITOR_COMBAT_CASTER_SOURCE "scripts/npc/osrs243/dark_wizard.rs2"
 
 /** "melee", "caster", "ranger", "healer". */
 const char*
@@ -383,5 +389,57 @@ Editor_CombatTemplateBody(
     char out_trigger[32],
     char* out,
     size_t out_capacity);
+
+/* ---- the Stats tab's keys and its derived cells ---------------------------------- */
+
+/** The levels: `.npc` keys of their own (hitpoints=, attack=, ...). */
+#define EDITOR_NPCSTATS_LEVELS 6
+/** The bonuses: `param=<name>,<value>` on the npc record. */
+#define EDITOR_NPCSTATS_BONUSES 13
+
+/** "hitpoints", "attack", "strength", "defence", "magic", "ranged". */
+const char*
+Editor_NpcStatsLevelKey(int index);
+
+/** "stabattack", "slashattack", "crushattack", "stabdefence", "slashdefence",
+ *  "crushdefence", "strengthbonus", "rangeattack", "rangebonus",
+ *  "magicattack", "magicdefence", "rangedefence", "magic_maxhit". */
+const char*
+Editor_NpcStatsBonusKey(int index);
+
+/** What each derived cell's tooltip names (under 64 bytes: a tooltip's
+ *  room, so none is cut). */
+#define EDITOR_NPC_MELEE_MAXHIT_TIP "~npc_melee_maxhit: ((str + 9) * (bonus + 64) + 320) / 640"
+#define EDITOR_NPC_RANGED_MAXHIT_TIP "~npc_ranged_maxhit: ((rng + 9) * (bonus + 64) + 320) / 640"
+#define EDITOR_NPC_MAGIC_MAXHIT_TIP "~npc_generic_magicattack: the param magic_maxhit"
+#define EDITOR_NPC_COMBAT_TIP "vislevel: (def+hp)/4 + 0.325*max(att+str,1.5*rng,1.5*mag)"
+
+/**
+ * The npc swing's max hit: ((level + 9) * (bonus + 64) + 320) / 640, the
+ * effective level being the stat plus 9 (8 and the npc's +1 style) -- the
+ * rule `~npc_melee_maxhit` (strength, strengthbonus) and `~npc_ranged_maxhit`
+ * (ranged, rangebonus) apply (skill_combat/<world>/combat_stats.rs2 and
+ * npc_combat_ranged.rs2): strength 30 with no bonus hits 4, ranged 110 with
+ * +10 hits 14. Never below 0.
+ */
+int
+Editor_NpcMaxHit(
+    int level,
+    int bonus);
+
+/**
+ * The combat level the cache's vislevel states, computed from the stats the
+ * way ToriRSServer_CombatLevel (torirs_server_combat.c) computes a player's,
+ * with no prayer: floor(0.25 * (defence + hitpoints) + 0.325 * max(attack +
+ * strength, floor(1.5 * ranged), floor(1.5 * magic))), in integers.
+ */
+int
+Editor_NpcCombatLevel(
+    int attack,
+    int strength,
+    int defence,
+    int hitpoints,
+    int magic,
+    int ranged);
 
 #endif

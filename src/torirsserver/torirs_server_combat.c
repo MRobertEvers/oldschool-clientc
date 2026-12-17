@@ -83,8 +83,9 @@ tile_distance(int ax, int az, int bx, int bz)
  * `npc->def ? … : <constant>` this replaces was a branch that could not be
  * taken, and each of those constants was a rate stated in C beside a content
  * file already stating it. Going through here means a tick count has exactly one
- * source: the record, whose own last resort is the `[default]` block in
- * `general/configs/npc_default.npc`.
+ * source: the record, whose own last resort is the engine's built-in npc
+ * defaults (`npc_def_builtin` in torirs_server_content.c), with the server
+ * pack's npc `[default]` band over them (empty: no tree states one).
  */
 static const struct ToriRSServerNpcDef*
 npc_def(const struct ToriRSServerNpc* npc)
@@ -782,7 +783,7 @@ ToriRSServer_NpcLootRestrictedFor(
  *
  * They are the same record, id 1, and its sprite 3521 is `hitmark_blocked` in
  * the cache's own gameval table -- a red circle-with-a-slash, which
- * `configs/osrs243/all.hitsplat.compack` already documents from an earlier
+ * `pack/osrs243/hitsplat.pack` already documents from an earlier
  * identification made the approved way (read the gameval name, then look).
  *
  * That is four independent properties agreeing, three of them unique in the
@@ -3254,7 +3255,7 @@ npc_tolerance_ticks(const struct ToriRSServerNpc* npc)
  * The reference engine's `Player.isInWilderness()` (LostCity Player.ts), the
  * two boxes the hunt's "not too strong" check is waived in: the surface north
  * of the ditch and the dungeons under it. The same boxes as content's
- * `wilderness_zones` dbrow (area_wilderness/configs/wilderness_zones.dbrow).
+ * `wilderness_zones` dbrow (area_wilderness/osrs243/wilderness_zones.dbrow).
  */
 static bool
 player_in_wilderness(const struct ToriRSServerPlayer* player)

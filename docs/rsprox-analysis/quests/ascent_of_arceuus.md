@@ -11,7 +11,7 @@ wiki transcripts (Transcript:The_Ascent_of_Arceuus, Councillor_Andrews, Lord_Tro
 and are marked UNVERIFIED in the scripts.
 
 Files: `quests/quest_ascentofarceuus/` (scripts, `.npc`, `.constant`),
-`skill_hunter/scripts/bird_snare.rs2`, `general/scripts/enchanted_jewellry/kharedst_memoirs.rs2`;
+`skill_hunter/osrs243/bird_snare.rs2`, `general/osrs243/enchanted_jewellry/kharedst_memoirs.rs2`;
 tests `test/quests/ascentofarceuus.lua`, `test/magic/kharedst_memoirs.lua`,
 `test/hunter/bird_snare.lua` (new).
 

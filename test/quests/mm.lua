@@ -1735,7 +1735,7 @@ return {
                     .. ", prayer after " .. prayer_points() .. " (margin: lowest hp >= 25 AND lobsters left >= 1)")
             end
             t.ticks(1)
-            -- the zombie's death_drop (combat_stats.generated.npc:19206) lies on the floor: take it
+            -- the zombie's death_drop (its record in quest_mm.npc) lies on the floor: take it
             t.exec("killZombie-take", t.player.click_obj, "mm_small_zombie_monkey_bones", 3)
             t.exec("killZombie-bones", t.inv.await, "mm_small_zombie_monkey_bones", 1, 10)
             -- the rest of the leg is travel and talk: Protect from Melee off, the points are kept for the demon

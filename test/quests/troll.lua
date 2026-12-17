@@ -275,7 +275,7 @@ return {
         t.ticks(8) -- the scene the door teleport built settles before any npc slot is trusted
         -- Protect from Melee before the generals' hall (recipe: verbs-combat.md "Turning on a protection prayer"): the
         -- three generals are aggressive slash fighters (troll_general*: damagetype 1, attackrate 4, strength 140 +
-        -- strengthbonus 100, combat_stats.generated.npc), and a prayed npc melee hit is 0 (combat_stats.rs2 playerhit_n_melee_apply).
+        -- strengthbonus 100, quest_troll.npc), and a prayed npc melee hit is 0 (combat_stats.rs2 playerhit_n_melee_apply).
         do
             local tab_result = t.ui.tab("prayer")
             t.ticks(2)

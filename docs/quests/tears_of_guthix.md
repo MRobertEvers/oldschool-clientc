@@ -1,5 +1,11 @@
 # Tears of Guthix — wiki brief
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Pinned 2026-09-23 for the tearsofguthix content-parity pass
 (`docs/QUEST_HELPER_COVERAGE_2026-09-23.md`). Source: live
 https://oldschool.runescape.wiki/w/Tears_of_Guthix (Requirements,
@@ -75,7 +81,7 @@ of Guthix (a separate, repeatable, once-weekly minigame) from then on.
   (`tearsofguthix_lantern.rs2`'s `[opnpc1/opnpcu,tog_light_creature_op]` →
   `~tog_attract_light_creature`) with nothing to click it on: no
   `tog_light_creature*` npc was ever placed on the live map
-  (`areas/world/configs/m50_148.spawn` lists only `tog_juna_dummy`), so a
+  (`areas/world/osrs243/m50_148.spawn` lists only `tog_juna_dummy`), so a
   player who reached the chasm through parity1's own rope/`tog_cave_down`
   fix (rather than `::toglantern`'s debug `npc_add`) still had nothing to
   attract. Fixed: a lit sapphire lantern used ON the climbing rocks at
@@ -91,7 +97,7 @@ of Guthix (a separate, repeatable, once-weekly minigame) from then on.
   spawn, flagged in open_issues): the quest's own reverse-direction
   `[opheldu,tog_sapphire_lantern_unlit]` (armed lantern, clicked tinderbox)
   does not actually light the lantern in this harness —
-  `[opheldu,tinderbox]` (`skill_firemaking/scripts/firemaking.rs2:25`), the
+  `[opheldu,tinderbox]` (`skill_firemaking/osrs243/firemaking.rs2:25`), the
   shared "light X" dispatch table every other lightable item merges into
   (see that file's own Olaf comment), has no case for
   `tog_sapphire_lantern_unlit` and answers its dm_default first when armed
@@ -114,13 +120,13 @@ What was actually missing/broken differs per hazard:
 
 - **Wall beasts — FIXED.** `swamp_wallbeast` ("Hole in the wall") is a real
   roster npc already spawned at five real cache-extracted positions
-  (`areas/world/configs/m49_149.spawn`, `m50_149.spawn`; source: dennisdev/
+  (`areas/world/osrs243/m49_149.spawn`, `m50_149.spawn`; source: dennisdev/
   rs-map-viewer, same as every other `.spawn` row), squarely on the Option A
   route between the rope entrance and `tog_cave_down`. But it carried ZERO
   combat capability anywhere (no `combat_stats.generated.npc` entry, no
   `huntmode`) — a player could already walk straight through every one with
   no hazard at all. Fixed with a hand-authored combat overlay,
-  `quest_tearsofguthix/configs/quest_tearsofguthix.npc`, using the SAME
+  `quest_tearsofguthix/osrs243/quest_tearsofguthix.npc`, using the SAME
   idiom this pack already uses for this exact gap class
   (`quest_zanaris.npc`'s `tree_spirit`/`zombie_entranan`, `quest_ikov.npc`'s
   `ikov_lucien2`): the cache's own `stat1-4` fields already sitting on this
@@ -152,12 +158,12 @@ What was actually missing/broken differs per hazard:
 - **Agility obstacle — investigated, NOT fixed, a real pre-existing gap in
   shared content.** `swamp_cave_steppingstone_a`/`_b` and the
   `maplink_agility` table row for it
-  (`skill_agility/configs/maplink_agility.dbrow`
+  (`skill_agility/osrs243/maplink_agility.dbrow`
   `maplink_agility_0_50_149_4_36`, 30 Agility XP) are both real and already
   wired — but the obstacle cannot actually be clicked by any player. No
   quest anywhere in this pack has ever driven one through the real client
   before (checked: no `test/quests/*.lua` references any maplink_agility
-  loc). `~maplink_agility` (`skill_agility/scripts/maplink_agility.rs2`)
+  loc). `~maplink_agility` (`skill_agility/osrs243/maplink_agility.rs2`)
   keys its `db_find(maplink_agility:src, coord)` on the PLAYER'S OWN
   coordinate at click time — the player must stand exactly on the row's src
   tile (world 3204,9572, decoded from local(4,36) in region 50_149) — but
@@ -227,14 +233,14 @@ and use it for the disguised-name reveal.
   disguise unfixed on that basis; that was a miss, found by grepping the
   wrong name. `npc_changetype(type, duration)` is real and already
   load-bearing in this exact pack —
-  `quest_viking/scripts/horror_rockcrab.rs2` reveals its own disguised
+  `quest_viking/osrs243/horror_rockcrab.rs2` reveals its own disguised
   roster npc (`horror_rockcrab_inactive` -> `horror_rockcrab`) the identical
   way. `quest_tearsofguthix.npc` now splits the stat block onto
   `[swamp_wallbeast_combat]` (the disguised `[swamp_wallbeast]` carries no
   combat fields at all, matching `horror_rockcrab_inactive`'s own shape —
   it cannot be fought while disguised, it has no `op2=Attack` anywhere), and
   a new `tog_wallbeast_reveal.rs2` detects proximity with this pack's own
-  `[ai_timer]`+`huntall` idiom (`quest_eadgar/scripts/eadgar_troll_sguard.rs2`,
+  `[ai_timer]`+`huntall` idiom (`quest_eadgar/osrs243/eadgar_troll_sguard.rs2`,
   same tier-1 batch, already proven live) rather than rockcrab's
   retaliation rung, since a wall beast grabs you on approach rather than
   waiting to be attacked first. Found and fixed a second, genuinely new gap

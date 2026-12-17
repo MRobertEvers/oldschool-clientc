@@ -1876,10 +1876,10 @@ interaction_category(const struct ToriRSServerInteraction* interaction)
  * there, and for the reference's own scripts that is enough because they bind
  * the child. This content pack binds the WRAPPER: 420 loc triggers on 381
  * distinct multiloc bases, of which 274 have no child binding anywhere
- * (`[oplocu,golem_statuettea]` in quest_golem/scripts/golem_portal.rs2:67,
+ * (`[oplocu,golem_statuettea]` in quest_golem/osrs243/golem_portal.rs2:67,
  * `[oploc1,dt2_digsite_crevice]`, the Fremennik Isles rope bridges, Beneath
  * Cursed Sands' plaques and urns). The wrapper is the id an author reads off
- * `configs/osrs243/all.loc`; the children are generated art states, and the state test
+ * the cache's loc records; the children are generated art states, and the state test
  * the child id would have encoded is written inside the script instead.
  *
  * With the child lookup alone every one of those bindings is dead code, and the
@@ -2955,7 +2955,7 @@ ToriRSServer_WorldProcessInteraction(struct ToriRSServer* srv)
 
 /*
  * The graceful restore bonus the worn inv earns, in percent: each worn obj's
- * `graceful_energy_restore` param (player/configs/weight_reducing.obj), plus
+ * `graceful_energy_restore` param (player/osrs243/weight_reducing.obj), plus
  * the set's 10 when six slots answer.
  */
 static int
@@ -3115,7 +3115,7 @@ run_energy_tick(
         /*
          * Stamina potion: wiki says drain is cut 70% while `%stamina_active`
          * is armed. Content owns the duration countdown
-         * (player/scripts/consumption/inferno_potions.rs2's
+         * (player/osrs243/consumption/inferno_potions.rs2's
          * `[timer,stamina_expire]`) and only ever writes 0 or 1 here; this is
          * the one piece of the effect a script cannot express, since
          * run-energy drain itself has no content-facing op.
@@ -5090,6 +5090,10 @@ ToriRSServer_WorldNpcFree(
     /* No overflow branch: the queue is sized to TORIRSSERVER_NPC_MAX and at most
      * one command per currently-active npc can ever be pending between
      * reaps, so `npc_free_queue_count` can never reach it. */
+
+    /* What was running on it ends with it: its parked script, and a thread
+     * the debugger holds on it (marked "subject removed"). */
+    ToriRSServer_ScriptsNpcFreed(srv, slot);
 }
 
 /*
@@ -7669,7 +7673,7 @@ handle_opheld(
      * 2026-08-02 — a verb ladder matching the cache strings "Wear", "Wield" and
      * "Drop" and then `equip_from_slot` — and it is `[opheld2,_] ~equip(last_slot)`
      * and `[opheld5,_] ~dropslot(last_slot)` now, the reference's own two lines,
-     * in `player/scripts/equip.rs2` and `player/scripts/drop.rs2`.
+     * in `player/osrs243/equip.rs2` and `player/osrs243/drop.rs2`.
      *
      * A miss answers the way `[opobj<n>]`'s does and for the same reason: the
      * reference's engine says `Player.defaultOp` and nothing else. That is a
@@ -8237,7 +8241,7 @@ ToriRSServer_WorldPlayerLevelChanged(struct ToriRSServerPlayer* player)
 /*
  * `climb` was here — "move the player a level, which is all a staircase or a
  * ladder does". It is `[proc,climb]` in
- * `ladders_stairs/scripts/ladders.rs2` now, four lines of `p_teleport
+ * `ladders_stairs/osrs243/ladders.rs2` now, four lines of `p_teleport
  * (movecoord(coord, 0, $delta, 0))` behind a plane-range guard, which is where
  * LostCity puts it (`content/scripts/ladders+stairs/`, 607 lines, none of it in
  * that tree's engine). What stayed here is the half that is owed to every
@@ -8260,7 +8264,7 @@ ToriRSServer_WorldPlayerLevelChanged(struct ToriRSServerPlayer* player)
  *
  * There is no engine behaviour behind it any more. `interaction_engine_obj`
  * lived here and was ~39 lines that took the pile whatever op number arrived,
- * because it never read one; `player/scripts/pickup.rs2` binds `[opobj3,_]`
+ * because it never read one; `player/osrs243/pickup.rs2` binds `[opobj3,_]`
  * instead, which is the op the client synthesises Take on and the op the
  * reference binds (43 `[opobj3,*]` scripts in LostCity's content, plus
  * `[opobj1,yommiseeds]` and `[opobj4,_category_22]` — Light on a pile of logs —
@@ -8313,7 +8317,7 @@ handle_opobj(
  * `TORIRSSERVER_FALLBACK_OPLOC` row it was the whole of. It did two things and both
  * are content now, which is where LostCity has always had them:
  *
- * - **the door swap.** `doors/scripts/doors.rs2` — `[oploc1,_door_closed]`,
+ * - **the door swap.** `doors/osrs243/doors.rs2` — `[oploc1,_door_closed]`,
  *   `[oploc1,_door_opened]`, `[oploc2,_door_opened]`, keyed on the category and
  *   reading the pairing out of `loc_param(next_loc_stage)`, the reference's own
  *   file verbatim. The reference's door SWINGS (`loc_del` then `loc_add` on the
@@ -8323,7 +8327,7 @@ handle_opobj(
  *   the player a plane. Content cannot read a menu verb, so each verb became
  *   the list of records carrying it, derived from the cache and checked against
  *   it on every `test-port`: `tools/bank_import.py` -> 78 name bindings in
- *   `interface_bank/scripts/bank_booths.rs2`, `tools/ladder_import.py` -> four
+ *   `interface_bank/osrs243/bank_booths.rs2`, `tools/ladder_import.py` -> four
  *   allocated categories over 1,428 records plus 17 names.
  *   "Use-quickly" matched **zero** records in this cache and moved nowhere.
  *
@@ -9260,7 +9264,7 @@ cheat_symbol_exact(
  *
  *   1. a plain number — `::give 995 1000` still has to work, and `::item` is
  *      the only other way to name an id;
- *   2. the cache's own gameval (`configs/osrs243/all.obj.compack`): first the
+ *   2. the cache's own gameval (`pack/osrs243/obj.pack`): first the
  *      argument exactly as typed, then underscored — `scythe_of_vitur` is
  *      22325 there either way, but `dragon_dagger_p++` (5698) is a symbol the
  *      underscoring would turn into `dragon_dagger_p` (1231), a different and
@@ -10837,7 +10841,7 @@ ToriRSServer_RunCheatLadder(
     {
         /*
          * `::clockskip <minutes>` -- move this world's wall clock forward
-         * (docs/QUEST_SERVER_CHEATS.md, "Grind fast-forwards"). A real-time
+         * (docs/QUEST_SERVER_CHEATS.md, "Not in the C ladder"). A real-time
          * wait is a grind by another name: Forgettable Tale's kelda patch is
          * four stages of `^forget_kelda_stage_minutes` against `date_minutes`
          * (forget_farming.rs2 [proc,forget_kelda_catchup]), sixteen real
@@ -11340,7 +11344,7 @@ ToriRSServer_RunCheatLadder(
     }
 
     /* `::equip <slot>` was here and calling `equip_from_slot`. It is
-     * `[debugproc,equip]` in general/scripts/misc/cheat_equip.rs2 now — it went
+     * `[debugproc,equip]` in general/osrs243/misc/cheat_equip.rs2 now — it went
      * with `equip_from_slot`, being one of its four callers, and the cheat
      * handler was already offering the line to a debugproc first, so this
      * branch had been unreachable since that file landed. */
@@ -13344,7 +13348,7 @@ cheat_dispatch(
      * and it is the reference's own -- LostCity has no C-side cheat that a
      * debugproc could not replace, and everything it ships as content is one.
      * `::pray` used to be a branch here; it is
-     * skill_prayer/scripts/cheat_prayer.rs2 now, and it toggles a prayer
+     * skill_prayer/osrs243/cheat_prayer.rs2 now, and it toggles a prayer
      * through the same proc the prayer book's button does.
      */
     /*
@@ -13763,7 +13767,7 @@ handle_cheat_packet(
  * as MESSAGE_GAME 28 npc_examine / 29 loc_examine, as Jagex's does (RSProx
  * index 4563 [1374] `[opnpc6] id=mm_skeleton` -> `npc_examine "It looks just
  * a bit... underfed."`; 4558 [4366] `[oploc6_v2]` -> loc_examine). The text
- * is the record's (content's configs/osrs243/examine.{npc,loc}). A record with none
+ * is the record's (the cache's examine text). A record with none
  * answers "It's a <name>." -- [divergence] ours, what this repo's client used
  * to print locally, for the ~59,000 locs no import covers.
  */
@@ -14775,6 +14779,22 @@ handle_idle_logout(
     (void)payload;
     (void)len;
     assert(player);
+    if( srv->idle_logout_off )
+    {
+        /* request_idle_logout stays clear: it is what the logout phase acts
+         * on. The client asks again every 500 cycles while it stays away, so
+         * the first few are said, not every one. */
+        static int said;
+
+        if( said < 3 )
+        {
+            said++;
+            fprintf(stderr, "torirsserver: %s idle (the client's IDLE); a development world does "
+                            "not log it out (pid %d)\n",
+                    player->display_name, player->pid);
+        }
+        return;
+    }
     if( !player->request_idle_logout && !player->logging_out )
         fprintf(stderr, "torirsserver: %s idle (the client's IDLE); asking to log out (pid %d)\n",
                 player->display_name, player->pid);
@@ -16225,7 +16245,7 @@ ToriRSServer_WorldHandle(
  * Everything else about a death is still engine and stays here: hitpoints, the
  * death animation, the delay and the despawn (PORTING_GUIDE §2.3). That is why
  * all 76 ported drop tables dropped the reference's `gosub(npc_death)` —
- * `drop_tables/scripts/shared_droptables.rs2` note 1.
+ * `drop_tables/osrs243/shared_droptables.rs2` note 1.
  *
  * The reference binds 16 of `drop tables/`'s 94 `[ai_queue3]` triggers to an npc
  * *category* rather than to an npc, so this dispatch has to offer the category
@@ -16735,8 +16755,8 @@ ToriRSServer_WorldVarpDefault(int varp)
 
     assert(varp >= 0);
     (void)ToriRSServer_VarpSlotChecked(varp);
-    /* A content tree without the table (a lane of its own) starts every varp
-     * at 0, as the client does. */
+    /* A content tree without the table starts every varp at 0, as the
+     * client does. */
     if( !defaults )
         return 0;
     if( defaults != s_from || defaults->count != s_from_count ||
@@ -17151,6 +17171,11 @@ ToriRSServer_WorldRemovePlayer(
     /* A logout script may itself touch encounter state; the disconnected slot
      * still leaves unlocked regardless. */
     player->action_locked = 0;
+    /* Scripts the debugger holds for this login go now, whether or not a DAP
+     * client is attached: an in-game Debug-break holds threads with no VS
+     * Code at all, and the next login on this pid must not inherit one. */
+    if( srv->debug )
+        ToriRSServer_DebugPlayerGone(srv, player);
 
     /* A vessel owns its pinned deck and all riders. Handle that lifecycle
      * before generic instance teardown and before the reusable pid is freed. */
@@ -17691,7 +17716,7 @@ ToriRSServer_WorldPlayerInit(struct ToriRSServerPlayer* player)
     /*
      * -1 at every wear position, which is "no character has been designed yet"
      * and NOT "bald": idk 0 is a real kit, so a memset's 0 would freeze every
-     * new player's hair to `hair0` and make `player/configs/appearance.enum`
+     * new player's hair to `hair0` and make `player/osrs243/appearance.enum`
      * unreadable. The encoder falls through to that enum for any -1.
      *
      * The five design colours need no sentinel and get none — 0 is the first
@@ -18638,7 +18663,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
      * The welcome line and a "Did you know?" tip, next on tick 0, before the
      * local actor (index 4696 [0]; "Welcome to Old School RuneScape." as type
      * 108 in 1,211 of 1,215 cached transcripts, a type-117 tip after it in 264
-     * of the newest 300). The tips are content: player/configs/login_tips.enum,
+     * of the newest 300). The tips are content: player/osrs243/login_tips.enum,
      * every distinct one recorded, one picked at random.
      */
     ToriRSServer_SendMessageTyped(player, 108, "Welcome to Old School RuneScape.");
@@ -18729,7 +18754,7 @@ ToriRSServer_WorldLoginFinish(struct ToriRSServerPlayer* player)
         if( varp_client_mobile >= 0 )
             ToriRSServer_WorldSetVarpOn(srv, player, varp_client_mobile, mobile ? 1 : 0);
         /* A person's client starts on the welcome screen's root; its Play
-         * (`[if_button1,welcome_screen:play]`, player/scripts/welcome_screen.rs2)
+         * (`[if_button1,welcome_screen:play]`, player/osrs243/welcome_screen.rs2)
          * switches to `iface`, by the same rule from the same varps. */
         if( login_shows_welcome(player) )
         {
@@ -18980,7 +19005,6 @@ ToriRSServer_WorldDetachPlayer(
     assert(srv);
     assert(player);
     assert(player->world == srv);
-    (void)srv;
     assert(player->active);
     assert(player->session);
     /* Nothing sent from here reaches anyone; a re-attach continues the file. */
@@ -18997,6 +19021,15 @@ ToriRSServer_WorldDetachPlayer(
     {
         player->resume_burst = 0;
         player->login_scene_pending = 0;
+    }
+    if( srv->logout_on_disconnect )
+    {
+        /* A development world: the logout phase takes it this tick, unless
+         * a hold defers it (srv->logout_on_disconnect). */
+        player->request_idle_logout = 1;
+        fprintf(stderr, "torirsserver: %s lost its connection (pid %d); a development world logs it out\n",
+                player->display_name, player->pid);
+        return;
     }
     fprintf(stderr,
             "torirsserver: %s lost its connection (pid %d); stays in the world until it "
@@ -19481,6 +19514,8 @@ static int32_t g_settings_varbit_max1[SETTINGS_VARBITS];
 /* Indexed by varp slot (ToriRSServer_VarpSlot). */
 static int32_t g_settings_varp_max1[TORIRSSERVER_VARP_SLOTS];
 static const struct ToriRSServerEnumDef* g_settings_from[2];
+/* The enum generation the map was made at (a live enum reload). */
+static unsigned g_settings_generation[2];
 static int g_settings_count[2] = { -1, -1 };
 
 static void
@@ -19496,7 +19531,8 @@ settings_map_load(
 
     assert(symbol);
     assert(map);
-    if( def == g_settings_from[which] && count == g_settings_count[which] )
+    if( def == g_settings_from[which] && count == g_settings_count[which] &&
+        ToriRSServer_ContentEnumGeneration() == g_settings_generation[which] )
         return;
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
@@ -19514,6 +19550,7 @@ settings_map_load(
                         "refused (content's settings_player_vars.enum)\n", symbol);
     g_settings_from[which] = def;
     g_settings_count[which] = count;
+    g_settings_generation[which] = ToriRSServer_ContentEnumGeneration();
 }
 
 enum ToriRSServerSettingsVerdict
@@ -21988,7 +22025,7 @@ phase_info(struct ToriRSServer* srv)
      * level=1` in a single encode — the climb and the arrival on the new plane
      * in one PLAYER_INFO. Any "the entity did not do the thing" bug in a mask
      * (anim, spotanim, say, hits) is one env var from being answered the same
-     * way. See `~climb_ladder_anim` in ladders_stairs/scripts/ladders.rs2.
+     * way. See `~climb_ladder_anim` in ladders_stairs/osrs243/ladders.rs2.
      */
     {
         static int trace_on = -1;
@@ -22217,7 +22254,7 @@ ToriRSServer_AmbientEnterRegion(
  * 27 `musicmulti_N` words. The cache's own reader says so: clientscript 7305
  * (OSRS-Content scripts/torirs_music_varp_get.cs2) maps variable 1 to
  * %varp_musicmulti_1 ... 27 to %varp_musicmulti_27, and content's shared
- * writer `[proc,music_unlock]` (interface_music/scripts/music.rs2) has the same
+ * writer `[proc,music_unlock]` (interface_music/osrs243/music.rs2) has the same
  * switch. Writing the index as a varp id unlocked nothing and wrote bits into
  * whatever varp shared the number: "Welcome to the Theatre" (variable 18, bit
  * 8) set bit 8 of varp 18, `musicplay`, which the music tab read back as an
@@ -23994,9 +24031,9 @@ ground_spawn_remove(
 
 /*
  * The spawn half of a live reload. The contract lists spawns as boot-only;
- * the editor needs them most, so: the edited lane's changed files are read
- * again (ToriRSServer_ContentReloadSpawnFiles, which refuses the generated
- * lane), the new roster is paired with the old by (id, tile, level), an npc
+ * the editor needs them most, so: the changed spawn files are read
+ * again (ToriRSServer_ContentReloadSpawnFiles: every file alike, the
+ * generated ones too), the new roster is paired with the old by (id, tile, level), an npc
  * standing for a spawn that went is taken out the way the roster sync retires
  * one (the ordinary NPC_INFO remove, no death), the survivors are re-indexed,
  * and a spawn that is new stands up through world_static_npcs_sync like any
@@ -24054,13 +24091,372 @@ spawn_reload_old_free(struct SpawnReloadOld* old)
 
 static int spawn_reload_apply(struct ToriRSServer* srv, struct SpawnReloadOld* old);
 
+/* ------------------------------------------------------------------ */
+/* Frozen zones: changes a reload aimed at a halted zone wait          */
+/* ------------------------------------------------------------------ */
+
+/*
+ * The design's "Hot reload while zones are halted": a spawn added, removed or
+ * moved, and a map square, wait while a zone they touch is held by anything (a
+ * held thread, a zone, instance or world pause); script tables and config
+ * records apply at once. The waiting changes are a SET, not a copy: an entry
+ * names a square or a spawn row by its key, and when it applies it is read
+ * from the tables running at that moment, so three Submits during one halt
+ * leave one entry with the latest content. A moved spawn is a removal and an
+ * addition of one npc type in one reload: when either waits, both do, and
+ * they apply together (`group`), or the npc would stand in both places or in
+ * neither. ToriRSServer_WorldWaitingApply runs them at the tick boundary once
+ * nothing holds their zones, or under the halt when the editor says Apply now.
+ */
+enum
+{
+    WAIT_SQUARE = 1,
+    WAIT_NPC_REMOVE = 2,
+    WAIT_NPC_ADD = 3,
+    WAIT_OBJ_REMOVE = 4,
+    WAIT_OBJ_ADD = 5,
+    WAIT_MAX = 512,
+};
+
+struct WorldWaiting
+{
+    int kind;
+    /* SQUARE: map_x, map_z in x, z. The rest: the tile. */
+    int x, z, level;
+    int id;
+    int count;
+    /* NPC_REMOVE: the npc standing for the spawn that went. */
+    int slot;
+    uint16_t generation;
+    uint32_t group;
+    int since_tick;
+};
+
+static struct WorldWaiting g_waiting[WAIT_MAX];
+static int g_waiting_count;
+static uint32_t g_waiting_group_next = 1;
+
+static int
+waiting_tile_held(
+    struct ToriRSServer* srv,
+    int x,
+    int z,
+    int level)
+{
+    return TORIRSSERVER_DEBUG_HALTED(srv, x, z, level);
+}
+
+/* Any zone of map square (map_x, map_z), on any level, is held. */
+static int
+waiting_square_held(
+    struct ToriRSServer* srv,
+    int map_x,
+    int map_z)
+{
+    if( !srv->debug_halt || !srv->debug_halt->any )
+        return 0;
+    for( int level = 0; level < 4; level++ )
+        for( int zx = 0; zx < 8; zx++ )
+            for( int zz = 0; zz < 8; zz++ )
+                if( ToriRSServer_DebugHaltIs(srv->debug_halt, map_x * 64 + zx * 8, map_z * 64 + zz * 8, level) )
+                    return 1;
+    return 0;
+}
+
+static int
+waiting_entry_held(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* w)
+{
+    if( w->kind == WAIT_SQUARE )
+        return waiting_square_held(srv, w->x, w->z);
+    if( w->kind == WAIT_NPC_REMOVE )
+    {
+        const struct ToriRSServerNpc* npc = &srv->npcs[w->slot];
+
+        if( npc->active && npc->generation == w->generation &&
+            waiting_tile_held(srv, npc->x, npc->z, npc->level) )
+            return 1;
+    }
+    return waiting_tile_held(srv, w->x, w->z, w->level);
+}
+
+/* Add to the set; an entry with the same key is kept as it is (the set
+ * names keys, and the content is read when it applies). */
+static void
+waiting_add(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* entry)
+{
+    for( int i = 0; i < g_waiting_count; i++ )
+    {
+        struct WorldWaiting* w = &g_waiting[i];
+
+        if( w->kind == entry->kind && w->x == entry->x && w->z == entry->z && w->level == entry->level &&
+            w->id == entry->id && (entry->kind != WAIT_NPC_REMOVE || w->slot == entry->slot) )
+            return;
+    }
+    if( g_waiting_count == WAIT_MAX )
+    {
+        /* Never silent: the oldest goes, and the log says which. It applies
+         * now, under the halt, rather than being lost. */
+        fprintf(stderr, "torirsserver: reload: %d changes wait on halted zones already; the oldest applies "
+                        "now, under the halt\n",
+                WAIT_MAX);
+        (void)ToriRSServer_WorldWaitingApply(srv, TORIRSSERVER_APPLY_ALL, 0, 0, 0, -1);
+    }
+    g_waiting[g_waiting_count] = *entry;
+    g_waiting[g_waiting_count].since_tick = srv->tick;
+    g_waiting_count++;
+}
+
+int
+ToriRSServer_WorldReloadSquaresOrWait(
+    struct ToriRSServer* srv,
+    const int* map_x,
+    const int* map_z,
+    int count)
+{
+    int* xs;
+    int* zs;
+    int now = 0;
+    int reloaded;
+
+    assert(srv);
+    if( count <= 0 )
+        return 0;
+    assert(map_x);
+    assert(map_z);
+    xs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)count * sizeof(int));
+    zs = ToriMem_Alloc(ToriMem_ServerWorld(), (size_t)count * sizeof(int));
+    assert(xs);
+    assert(zs);
+    for( int i = 0; i < count; i++ )
+    {
+        if( waiting_square_held(srv, map_x[i], map_z[i]) )
+        {
+            struct WorldWaiting w;
+
+            memset(&w, 0, sizeof(w));
+            w.kind = WAIT_SQUARE;
+            w.x = map_x[i];
+            w.z = map_z[i];
+            waiting_add(srv, &w);
+            fprintf(stderr, "torirsserver: reload: square m%d_%d waits: a zone of it is halted\n", map_x[i],
+                    map_z[i]);
+            continue;
+        }
+        xs[now] = map_x[i];
+        zs[now] = map_z[i];
+        now++;
+    }
+    reloaded = now > 0 ? ToriRSServer_WorldReloadSquaresHeld(srv, xs, zs, now) : 0;
+    ToriMem_Free(ToriMem_ServerWorld(), xs);
+    ToriMem_Free(ToriMem_ServerWorld(), zs);
+    return reloaded;
+}
+
+/* The roster row of a waiting addition in the tables running now, or -1. */
+static int
+waiting_roster_index(const struct WorldWaiting* w)
+{
+    int count = 0;
+    const struct ToriRSServerMapNpcSpawn* npcs = ToriRSServer_ContentNpcSpawns(&count);
+
+    for( int j = 0; j < count; j++ )
+        if( npcs[j].npc_id == w->id && npcs[j].x == w->x && npcs[j].z == w->z && npcs[j].level == w->level )
+            return j;
+    return -1;
+}
+
+/* Apply one entry. 1 when it did something. */
+static int
+waiting_apply_one(
+    struct ToriRSServer* srv,
+    const struct WorldWaiting* w)
+{
+    if( w->kind == WAIT_SQUARE )
+    {
+        int x = w->x;
+        int z = w->z;
+
+        return ToriRSServer_WorldReloadSquaresHeld(srv, &x, &z, 1) > 0;
+    }
+    if( w->kind == WAIT_NPC_REMOVE )
+    {
+        struct ToriRSServerNpc* npc = &srv->npcs[w->slot];
+
+        /* A later reload that brought the spawn back re-adopted the npc
+         * (static_spawn set again): it stays. */
+        if( !npc->active || npc->generation != w->generation || npc->static_spawn >= 0 )
+            return 0;
+        npc_set_occupancy(npc, 0);
+        ToriRSServer_WorldNpcFree(srv, w->slot);
+        ToriRSServer_ZoneNpcRefile(srv, w->slot);
+        return 1;
+    }
+    if( w->kind == WAIT_NPC_ADD )
+    {
+        int j = waiting_roster_index(w);
+
+        /* Read from the tables running now: a later Submit removed it again. */
+        if( j < 0 || !g_static_realised || j >= g_static_realised_count )
+            return 0;
+        g_static_realised[j] = 0;
+        return 1;
+    }
+    if( w->kind == WAIT_OBJ_REMOVE )
+    {
+        struct ToriRSServerMapObjSpawn spawn;
+
+        memset(&spawn, 0, sizeof(spawn));
+        spawn.obj_id = w->id;
+        spawn.x = w->x;
+        spawn.z = w->z;
+        spawn.level = w->level;
+        ground_spawn_remove(srv, &spawn);
+        return 1;
+    }
+    if( w->kind == WAIT_OBJ_ADD )
+    {
+        ToriRSServer_WorldObjAdd(srv, w->id, w->count, w->x, w->z, w->level, -1);
+        return 1;
+    }
+    return 0;
+}
+
+int
+ToriRSServer_WorldWaitingApply(
+    struct ToriRSServer* srv,
+    int scope,
+    int a,
+    int b,
+    int c,
+    int force)
+{
+    int applied = 0;
+    int stood = 0;
+    uint8_t take[WAIT_MAX];
+
+    assert(srv);
+    if( g_waiting_count == 0 )
+        return 0;
+    memset(take, 0, sizeof(take));
+    /* force -1: the oldest entry alone (the set is full). */
+    if( force < 0 )
+        take[0] = 1;
+    for( int i = 0; i < g_waiting_count && force >= 0; i++ )
+    {
+        const struct WorldWaiting* w = &g_waiting[i];
+
+        if( force )
+        {
+            if( scope == TORIRSSERVER_APPLY_ALL )
+                take[i] = 1;
+            else if( scope == TORIRSSERVER_APPLY_SQUARE )
+                take[i] = w->kind == WAIT_SQUARE ? (w->x == a && w->z == b)
+                                                 : (w->x >> 6 == a && w->z >> 6 == b);
+            else
+                take[i] = w->kind == WAIT_SQUARE ? (w->x == a >> 6 && w->z == b >> 6)
+                                                 : (w->x >> 3 == a >> 3 && w->z >> 3 == b >> 3 &&
+                                                    w->level == (c & 3));
+        }
+        else
+            take[i] = !waiting_entry_held(srv, w);
+    }
+    /* A group (a moved spawn) goes whole or waits whole. */
+    for( int pass = 0; pass < 2; pass++ )
+        for( int i = 0; i < g_waiting_count; i++ )
+        {
+            if( !g_waiting[i].group )
+                continue;
+            for( int k = 0; k < g_waiting_count; k++ )
+            {
+                if( k == i || g_waiting[k].group != g_waiting[i].group || take[k] == take[i] )
+                    continue;
+                if( force )
+                    take[i] = take[k] = 1;
+                else
+                    take[i] = take[k] = 0;
+            }
+        }
+    /* Removals first, so an npc that moved never stands twice. */
+    for( int order = 0; order < 2; order++ )
+        for( int i = 0; i < g_waiting_count; i++ )
+        {
+            int removal = g_waiting[i].kind == WAIT_NPC_REMOVE || g_waiting[i].kind == WAIT_OBJ_REMOVE ||
+                          g_waiting[i].kind == WAIT_SQUARE;
+
+            if( !take[i] || removal != (order == 0) )
+                continue;
+            if( waiting_apply_one(srv, &g_waiting[i]) )
+            {
+                applied++;
+                stood += g_waiting[i].kind == WAIT_NPC_ADD;
+            }
+        }
+    {
+        int kept = 0;
+
+        for( int i = 0; i < g_waiting_count; i++ )
+            if( !take[i] )
+                g_waiting[kept++] = g_waiting[i];
+        if( g_waiting_count != kept )
+            fprintf(stderr, "torirsserver: reload: %d waiting change(s) applied%s; %d still wait\n",
+                    g_waiting_count - kept, force ? " under the halt (Apply now)" : " as their zones resumed",
+                    kept);
+        g_waiting_count = kept;
+    }
+    if( stood )
+        world_static_npcs_sync(srv);
+    return applied;
+}
+
+int
+ToriRSServer_WorldWaitingCount(void)
+{
+    return g_waiting_count;
+}
+
+int
+ToriRSServer_WorldWaitingRow(
+    const struct ToriRSServer* srv,
+    int index,
+    char* what,
+    size_t what_cap,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    int* out_age)
+{
+    const struct WorldWaiting* w;
+
+    if( index < 0 || index >= g_waiting_count )
+        return 0;
+    w = &g_waiting[index];
+    *out_age = srv->tick - w->since_tick;
+    if( w->kind == WAIT_SQUARE )
+    {
+        snprintf(what, what_cap, "square m%d_%d (reload)", w->x, w->z);
+        *out_x = w->x * 64;
+        *out_z = w->z * 64;
+        *out_level = 0;
+        return 1;
+    }
+    snprintf(what, what_cap, "%s %s %d", w->kind == WAIT_NPC_REMOVE || w->kind == WAIT_OBJ_REMOVE ? "remove" : "add",
+             w->kind == WAIT_NPC_REMOVE || w->kind == WAIT_NPC_ADD ? "npc" : "obj", w->id);
+    *out_x = w->x;
+    *out_z = w->z;
+    *out_level = w->level;
+    return 1;
+}
+
 int
 ToriRSServer_WorldReloadSpawns(
     struct ToriRSServer* srv,
-    const char* scripts_dir,
+    const char* content_dir,
     const char* const* files,
-    int file_count,
-    struct ToriRSServerReloadResult* result)
+    int file_count)
 {
     struct SpawnReloadOld old;
 
@@ -24069,7 +24465,7 @@ ToriRSServer_WorldReloadSpawns(
         return 0;
     /* The old tables, copied: the reload rebuilds the arrays in place. */
     spawn_reload_capture(&old);
-    if( !ToriRSServer_ContentReloadSpawnFiles(scripts_dir, files, file_count, result) )
+    if( !ToriRSServer_ContentReloadSpawnFiles(content_dir, files, file_count) )
     {
         spawn_reload_old_free(&old);
         return 0;
@@ -24145,6 +24541,50 @@ spawn_reload_apply(
         realised = ToriMem_Calloc(ToriMem_ServerWorld(), (size_t)new_npc_count, 1);
         assert(realised);
     }
+    /* Frozen zones: which removals and additions wait (the section above
+     * ToriRSServer_WorldReloadSquaresOrWait). Only asked while something is
+     * held; a moved spawn -- an npc type removed and added in this one reload
+     * -- waits whole when either side does. */
+    uint8_t* new_waits = NULL;
+    uint32_t* type_group = NULL;
+    int type_group_count = 0;
+    int held_any = srv->debug_halt && srv->debug_halt->any;
+
+    if( held_any && new_npc_count > 0 )
+    {
+        new_waits = ToriMem_Calloc(ToriMem_ServerWorld(), (size_t)new_npc_count, 1);
+        assert(new_waits);
+        for( int j = 0; j < new_npc_count; j++ )
+            if( !new_matched[j] && waiting_tile_held(srv, new_npcs[j].x, new_npcs[j].z, new_npcs[j].level) )
+                new_waits[j] = 1;
+    }
+    if( held_any )
+    {
+        /* npc types with a waiting side, (type, group) pairs. */
+        type_group = ToriMem_Calloc(ToriMem_ServerWorld(), 2 * 256, sizeof(uint32_t));
+        assert(type_group);
+        for( int slot = 0; slot < srv->npc_slot_max && type_group_count < 256; slot++ )
+        {
+            const struct ToriRSServerNpc* npc = &srv->npcs[slot];
+            int index = npc->static_spawn;
+
+            if( index < 0 || index >= old_npc_count || old_to_new[index] >= 0 || !npc->active )
+                continue;
+            if( waiting_tile_held(srv, npc->x, npc->z, npc->level) )
+            {
+                type_group[2 * type_group_count] = (uint32_t)npc->type + 1;
+                type_group[2 * type_group_count + 1] = g_waiting_group_next++;
+                type_group_count++;
+            }
+        }
+        for( int j = 0; j < new_npc_count && type_group_count < 256; j++ )
+            if( new_waits && new_waits[j] )
+            {
+                type_group[2 * type_group_count] = (uint32_t)new_npcs[j].npc_id + 1;
+                type_group[2 * type_group_count + 1] = g_waiting_group_next++;
+                type_group_count++;
+            }
+    }
     for( int slot = 0; slot < srv->npc_slot_max; slot++ )
     {
         struct ToriRSServerNpc* npc = &srv->npcs[slot];
@@ -24162,10 +24602,72 @@ spawn_reload_apply(
         npc->static_spawn = -1;
         if( !npc->active )
             continue;
+        if( held_any )
+        {
+            uint32_t group = 0;
+
+            for( int g = 0; g < type_group_count && !group; g++ )
+                if( type_group[2 * g] == (uint32_t)npc->type + 1 )
+                    group = type_group[2 * g + 1];
+            if( group )
+            {
+                struct WorldWaiting w;
+
+                /* It stands where it is, out of the roster, until its zone
+                 * resumes: a held script on it keeps its subject. */
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_NPC_REMOVE;
+                w.x = npc->x;
+                w.z = npc->z;
+                w.level = npc->level;
+                w.id = npc->type;
+                w.slot = slot;
+                w.generation = npc->generation;
+                w.group = group;
+                waiting_add(srv, &w);
+                fprintf(stderr, "torirsserver: reload: npc #%d's spawn was removed; it waits (halted zone)\n",
+                        slot);
+                continue;
+            }
+        }
         npc_set_occupancy(npc, 0);
         ToriRSServer_WorldNpcFree(srv, slot);
         ToriRSServer_ZoneNpcRefile(srv, slot);
     }
+    for( int j = 0; held_any && j < new_npc_count; j++ )
+    {
+        uint32_t group = 0;
+        struct WorldWaiting w;
+
+        if( new_matched[j] )
+            continue;
+        for( int g = 0; g < type_group_count && !group; g++ )
+            if( type_group[2 * g] == (uint32_t)new_npcs[j].npc_id + 1 )
+                group = type_group[2 * g + 1];
+        if( !group )
+            continue;
+        memset(&w, 0, sizeof(w));
+        w.kind = WAIT_NPC_ADD;
+        w.x = new_npcs[j].x;
+        w.z = new_npcs[j].z;
+        w.level = new_npcs[j].level;
+        w.id = new_npcs[j].npc_id;
+        w.group = group;
+        waiting_add(srv, &w);
+    }
+    /* Every addition still waiting (from this reload or an earlier one) is
+     * kept from standing up: its row is marked as if it stood. */
+    for( int i = 0; i < g_waiting_count; i++ )
+    {
+        if( g_waiting[i].kind != WAIT_NPC_ADD )
+            continue;
+        for( int j = 0; j < new_npc_count; j++ )
+            if( new_npcs[j].npc_id == g_waiting[i].id && new_npcs[j].x == g_waiting[i].x &&
+                new_npcs[j].z == g_waiting[i].z && new_npcs[j].level == g_waiting[i].level )
+                realised[j] = 1;
+    }
+    ToriMem_Free(ToriMem_ServerWorld(), new_waits);
+    ToriMem_Free(ToriMem_ServerWorld(), type_group);
     for( int i = 0; i < old_npc_count; i++ )
         removed_npcs += old_to_new[i] < 0;
     for( int j = 0; j < new_npc_count; j++ )
@@ -24220,16 +24722,43 @@ spawn_reload_apply(
         {
             if( o2n[i] >= 0 )
                 continue;
-            ground_spawn_remove(srv, &old_objs[i]);
             removed_objs++;
+            if( held_any && waiting_tile_held(srv, old_objs[i].x, old_objs[i].z, old_objs[i].level) )
+            {
+                struct WorldWaiting w;
+
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_OBJ_REMOVE;
+                w.x = old_objs[i].x;
+                w.z = old_objs[i].z;
+                w.level = old_objs[i].level;
+                w.id = old_objs[i].obj_id;
+                waiting_add(srv, &w);
+                continue;
+            }
+            ground_spawn_remove(srv, &old_objs[i]);
         }
         for( int j = 0; j < new_obj_count; j++ )
         {
             if( nm[j] )
                 continue;
+            added_objs++;
+            if( held_any && waiting_tile_held(srv, new_objs[j].x, new_objs[j].z, new_objs[j].level) )
+            {
+                struct WorldWaiting w;
+
+                memset(&w, 0, sizeof(w));
+                w.kind = WAIT_OBJ_ADD;
+                w.x = new_objs[j].x;
+                w.z = new_objs[j].z;
+                w.level = new_objs[j].level;
+                w.id = new_objs[j].obj_id;
+                w.count = new_objs[j].count;
+                waiting_add(srv, &w);
+                continue;
+            }
             ToriRSServer_WorldObjAdd(srv, new_objs[j].obj_id, new_objs[j].count, new_objs[j].x,
                                      new_objs[j].z, new_objs[j].level, -1);
-            added_objs++;
         }
         changed += removed_objs + added_objs;
         fprintf(stderr, "torirsserver: reload: spawns: npcs -%d +%d, objs -%d +%d\n", removed_npcs,

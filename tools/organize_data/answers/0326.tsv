@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	47125	wild_callisto_fog_3x3	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47128	wild_callisto_fog_3x3_dark	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47135	wild_callisto_rocks01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47136	wild_callisto_rocks02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47137	wild_callisto_rocks03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47138	wild_callisto_rocks04	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47139	wild_callisto_rocks05	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47142	wild_callisto_rocks02_dark	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47144	wild_callisto_rocks03_dark	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47143	wild_callisto_rocks04_dark	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47145	wild_callisto_sign01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47100	wild_callisto_skull01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47133	wild_callisto_stalagtite01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47134	wild_callisto_stalagtite02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47112	wild_callisto_twig01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47113	wild_callisto_twig02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47114	wild_callisto_twig03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47115	wild_callisto_twig04	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	31562	wild_cave_agility_falloff_edge_left	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31563	wild_cave_agility_falloff_edge_right	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31567	wild_cave_agility_falloff_straight	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31565	wild_cave_agility_jump_start_left	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31566	wild_cave_agility_jump_start_right	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31564	wild_cave_agility_jump_start_middle	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31568	wild_cave_agility_stand_tile	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31557	wild_cave_exit_surface	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31569	wild_cave_stalagmite_01	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31570	wild_cave_stalagmite_02	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31559	wild_cave_wall	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	31560	wild_cavetop	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	14773	wild_chest_closed	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14739	wild_crate	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14742	wild_crate_pile	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	26205	wild_doubledoor_open_l_inactive	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	47170	wild_escapecave_dugupsoil_1	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47171	wild_escapecave_dugupsoil_2	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47172	wild_escapecave_dugupsoil_3	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47159	wild_escapecave_floor_scratch_right	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47160	wild_escapecave_floor_scratch_left	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47161	wild_escapecave_rockslide1	general	rockslide.loc	medium	same rockslide in many areas
+loc	47162	wild_escapecave_rockslide2	general	rockslide.loc	medium	same rockslide in many areas
+loc	47163	wild_escapecave_rockslide3	general	rockslide.loc	medium	same rockslide in many areas
+loc	47164	wild_escapecave_rockslide4	general	rockslide.loc	medium	same rockslide in many areas
+loc	47157	wild_escapecave_stalagmite01	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	47158	wild_escapecave_stalagmite02	minigames/minigame_wildy_bosses	escape_caves.loc	medium	wildy boss escape cave; placed 52_160
+loc	14416	wild_falloff1	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14417	wild_falloff2	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14418	wild_falloff3	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14419	wild_falloff4	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14420	wild_falloff5	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14421	wild_falloff6	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14422	wild_falloff7	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14423	wild_falloff8	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14424	wild_falloff9	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14425	wild_falloff_10	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14426	wild_falloff_11	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14427	wild_falloff_12	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14432	wild_falloff_13	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14433	wild_falloff_14	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14429	wild_falloff_12a	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14430	wild_falloff_12b	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14431	wild_falloff_12c	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14441	wild_falloff_bridge_broken	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14442	wild_falloff_bridge_broken_mirror	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14440	wild_falloff_bridge_pier_hillskew	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14439	wild_falloff_bridge_railing	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14436	wild_falloff_caveentrance	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14437	wild_falloff_crater	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14438	wild_falloff_crater_small	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14435	wild_falloff_stepping_stone	general	wild_falloff.loc	medium	cliff falloff in many areas
+loc	14508	wild_fence1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14509	wild_fence2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14510	wild_fence3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14511	wild_fence4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14434	wild_gas	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14765	wild_gravestone1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14766	wild_gravestone2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14767	wild_gravestone3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14768	wild_gravestone4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14769	wild_gravestone5	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14474	wild_hang_cage	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14477	wild_hangman	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14478	wild_hangman_arrows	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14480	wild_jc_pose	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14748	wild_ladder_broken	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14816	wild_lava_rock_2x2_01	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14817	wild_lava_rock_2x2_02	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14815	wild_lava_rock_3x3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14814	wild_lava_rock_4x4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14775	wild_mud_grass_1	general	wild_mud_grass.loc	medium	grass in wilderness, hosidius, desert
+loc	14776	wild_mud_grass_2	general	wild_mud_grass.loc	medium	grass in wilderness, hosidius, desert
+loc	14777	wild_mud_grass_3	general	wild_mud_grass.loc	medium	grass in wilderness, hosidius, desert
+loc	14778	wild_mud_grass_4	general	wild_mud_grass.loc	medium	grass in wilderness, hosidius, desert
+loc	14473	wild_polecage	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14756	wild_rogues_banner	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14791	wild_ship_back	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14789	wild_ship_front	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14790	wild_ship_front_mirror	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14792	wild_ship_mast	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14786	wild_ship_plain_floor	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14787	wild_ship_plain_floor_damaged	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14795	wild_ship_plain_floor_wheel	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14782	wild_ship_side	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14793	wild_ship_side_cannon	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14780	wild_ship_side_d	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14781	wild_ship_side_d_m	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14784	wild_ship_steps	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14785	wild_ship_steps_m	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14783	wild_ship_window	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14794	wild_ship_window_barrel	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14779	wild_ship_window_d	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14503	wild_sign	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14504	wild_sign_civil1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14505	wild_sign_civil2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14506	wild_sign_civil3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14507	wild_sign_civil4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14475	wild_skewered	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14476	wild_skewered2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	40392	wild_slayer_cave_ledge	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	42818	wild_slayer_lightray	minigames/minigame_wildyslayer	wildyslayer.loc	medium	wilderness slayer cave pieces
+loc	14481	wild_slumped	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14741	wild_small_crates	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14764	wild_stool	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14762	wild_table	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	30171	wild_table_inactive	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14763	wild_table_small	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14770	wild_temple_walls	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	39646	wild_tower_lift	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	47028	wild_venanatis_anchor01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47029	wild_venanatis_anchor02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47030	wild_venanatis_anchor03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47031	wild_venanatis_anchor04	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47032	wild_venanatis_anchor05	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47033	wild_venanatis_anchor06	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47034	wild_venanatis_anchor07	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47035	wild_venanatis_anchor08	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47036	wild_venanatis_anchor09	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47037	wild_venanatis_anchor10	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47016	wild_venanatis_cavetop	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47017	wild_venanatis_cavetop_walltop01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47018	wild_venanatis_cavetop_walltop02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47019	wild_venanatis_cavetop_walltop03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47020	wild_venanatis_cavetop_walltop04	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47001	wild_venanatis_cavewalla	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47002	wild_venanatis_cavewallb	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47003	wild_venanatis_cavewallc	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47013	wild_venanatis_corner	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47012	wild_venanatis_corner_inner	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47024	wild_venanatis_dugupsoil_1	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47025	wild_venanatis_dugupsoil_2	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47079	wild_venanatis_dugupsoil_1_light	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47080	wild_venanatis_dugupsoil_2_light	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47081	wild_venanatis_dugupsoil_3_light	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47007	wild_venanatis_edge_full1	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46999	wild_venanatis_exit_noop	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47004	wild_venanatis_falloff	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47082	wild_venanatis_grass01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47014	wild_venanatis_plane	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47038	wild_venanatis_platform01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47039	wild_venanatis_platform02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47040	wild_venanatis_platform03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47041	wild_venanatis_platform04	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47042	wild_venanatis_platform05	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47043	wild_venanatis_platform06	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47044	wild_venanatis_platform07	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47045	wild_venanatis_platform08	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47046	wild_venanatis_platform09	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47047	wild_venanatis_platform10	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47048	wild_venanatis_platform11	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47049	wild_venanatis_platform12	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47050	wild_venanatis_platform13	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47051	wild_venanatis_platform14	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47052	wild_venanatis_platform15	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47053	wild_venanatis_platform16	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47054	wild_venanatis_platform17	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47055	wild_venanatis_platform18	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47056	wild_venanatis_platform19	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47057	wild_venanatis_platform20	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47058	wild_venanatis_platform21	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47059	wild_venanatis_platform22	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47060	wild_venanatis_platform23	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47061	wild_venanatis_platform24	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47062	wild_venanatis_platform25	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47063	wild_venanatis_platform26	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47064	wild_venanatis_platform27	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47065	wild_venanatis_platform28	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47066	wild_venanatis_platform29	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47067	wild_venanatis_platform30	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47083	wild_venanatis_sign01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47023	wild_venanatis_stalagmite_webbed_corner	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47021	wild_venanatis_stalagmite_webbed_large	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47022	wild_venanatis_stalagmite_webbed_small	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47027	wild_venanatis_web01_floor02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47072	wild_venanatis_web_ceiling01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47073	wild_venanatis_web_ceiling02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47074	wild_venanatis_web_floor01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47075	wild_venanatis_web_floor02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47076	wild_venanatis_web_floor07	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47070	wild_venanatis_websack_hanging01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47071	wild_venanatis_websack_hanging02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47068	wild_venanatis_websack_laying01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47069	wild_venanatis_websack_laying02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46997	wild_vetion_bricks01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46998	wild_vetion_bricks02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46993	wild_vetion_candles01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46994	wild_vetion_candles02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	43108	wild_vetion_coffin01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46910	wild_vetion_coffin02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46911	wild_vetion_coffin03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46944	wild_vetion_drip01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46991	wild_vetion_flag01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47462	wild_vetion_flag02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	47463	wild_vetion_flag03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46940	wild_vetion_grate01_corner01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46942	wild_vetion_grate01_corner02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46941	wild_vetion_grate01_corner01_mirror	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46943	wild_vetion_grate01_corner02_mirror	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46935	wild_vetion_grate01_default01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46936	wild_vetion_grate01_edge01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46938	wild_vetion_grate01_edge02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46937	wild_vetion_grate01_edge01_mirror	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46939	wild_vetion_grate01_edge02_mirror	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46945	wild_vetion_ripple01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46946	wild_vetion_ripple02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46947	wild_vetion_ripple03	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46912	wild_vetion_rocks01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46913	wild_vetion_rocks02	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46948	wild_vetion_rubble01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	46992	wild_vetion_sign01	bosses/boss_wilderness_singles	bosses.loc	medium	wildy boss decor; placed wilderness
+loc	14759	wild_water_root_1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14760	wild_water_root_2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14761	wild_water_root_3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	1118	wildbush1	general	wildbush.loc	medium	bush in many areas
+loc	1119	wildbush2	general	wildbush.loc	medium	bush in many areas
+loc	1120	wildbush3	general	wildbush.loc	medium	bush in many areas
+loc	1121	wildbush4	general	wildbush.loc	medium	bush in many areas
+loc	26759	wilderness_artifacts	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	30395	wilderness_chaoscave_well	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14808	wilderness_creeper_stage1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14809	wilderness_creeper_stage2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14810	wilderness_creeper_stage3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14811	wilderness_creeper_stage4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14812	wilderness_creeper_stage5	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14813	wilderness_creeper_stage6	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14802	wilderness_fruittree_stage1	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14803	wilderness_fruittree_stage2	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14804	wilderness_fruittree_stage3	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14805	wilderness_fruittree_stage4	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14806	wilderness_fruittree_stage5	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness
+loc	14807	wilderness_fruittree_stage6	areas/area_wilderness	wilderness.loc	medium	wild stem; placed wilderness

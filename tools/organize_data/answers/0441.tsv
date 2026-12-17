@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	17650	varbit_ent_totems_site_3_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17651	varbit_ent_totems_site_3_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17659	varbit_ent_totems_site_3_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17660	varbit_ent_totems_site_3_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17661	varbit_ent_totems_site_3_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17662	varbit_ent_totems_site_3_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17663	varbit_ent_totems_site_3_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17658	varbit_ent_totems_site_3_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17652	varbit_ent_totems_site_3_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17351	varbit_ent_totems_site_3_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17667	varbit_ent_totems_site_4_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17671	varbit_ent_totems_site_4_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17668	varbit_ent_totems_site_4_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17669	varbit_ent_totems_site_4_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17677	varbit_ent_totems_site_4_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17678	varbit_ent_totems_site_4_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17679	varbit_ent_totems_site_4_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17680	varbit_ent_totems_site_4_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17681	varbit_ent_totems_site_4_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17676	varbit_ent_totems_site_4_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17670	varbit_ent_totems_site_4_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17352	varbit_ent_totems_site_4_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17685	varbit_ent_totems_site_5_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17689	varbit_ent_totems_site_5_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17686	varbit_ent_totems_site_5_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17687	varbit_ent_totems_site_5_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17695	varbit_ent_totems_site_5_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17696	varbit_ent_totems_site_5_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17697	varbit_ent_totems_site_5_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17698	varbit_ent_totems_site_5_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17699	varbit_ent_totems_site_5_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17694	varbit_ent_totems_site_5_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17688	varbit_ent_totems_site_5_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17353	varbit_ent_totems_site_5_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17703	varbit_ent_totems_site_6_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17707	varbit_ent_totems_site_6_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17704	varbit_ent_totems_site_6_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17705	varbit_ent_totems_site_6_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17713	varbit_ent_totems_site_6_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17714	varbit_ent_totems_site_6_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17715	varbit_ent_totems_site_6_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17716	varbit_ent_totems_site_6_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17717	varbit_ent_totems_site_6_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17712	varbit_ent_totems_site_6_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17706	varbit_ent_totems_site_6_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17605	varbit_ent_totems_site_6_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17721	varbit_ent_totems_site_7_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17725	varbit_ent_totems_site_7_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17722	varbit_ent_totems_site_7_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17723	varbit_ent_totems_site_7_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17731	varbit_ent_totems_site_7_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17732	varbit_ent_totems_site_7_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17733	varbit_ent_totems_site_7_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17734	varbit_ent_totems_site_7_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17735	varbit_ent_totems_site_7_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17730	varbit_ent_totems_site_7_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17724	varbit_ent_totems_site_7_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17606	varbit_ent_totems_site_7_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17739	varbit_ent_totems_site_8_base_multiloc	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17743	varbit_ent_totems_site_8_decorations	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17740	varbit_ent_totems_site_8_low	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17741	varbit_ent_totems_site_8_mid	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17749	varbit_ent_totems_site_8_multianimal_a_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17750	varbit_ent_totems_site_8_multianimal_b_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17751	varbit_ent_totems_site_8_multianimal_c_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17752	varbit_ent_totems_site_8_multianimal_d_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17753	varbit_ent_totems_site_8_multianimal_e_1	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17748	varbit_ent_totems_site_8_points	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17742	varbit_ent_totems_site_8_top	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	17607	varbit_ent_totems_site_8_trail_buff_active	minigames/minigame_ent_totems	minigame_ent_totems.varbit	high	stem ent_totems
+varbit	277	varbit_entered_goblin_caves	quests/quest_anothersliceofham	quest_anothersliceofham.varbit	medium	single script folder
+varbit	16289	varbit_equipment_activity_locked_temp	stay	-	medium	only a woodcutting clickbox npc
+varbit	16778	varbit_ernest_chicken_lamp_used	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1794	varbit_ernestdoor_1to2	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1795	varbit_ernestdoor_2to3	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1799	varbit_ernestdoor_2to5	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1800	varbit_ernestdoor_3to6	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1796	varbit_ernestdoor_4to5	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1801	varbit_ernestdoor_4to7	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1797	varbit_ernestdoor_5to6	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1802	varbit_ernestdoor_5to8	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1798	varbit_ernestdoor_8to9	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	19655	varbit_ernesthandin_complete	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1793	varbit_ernestlever_f	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1788	varbit_ernestlever_a	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1789	varbit_ernestlever_b	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1790	varbit_ernestlever_c	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1791	varbit_ernestlever_d	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	1792	varbit_ernestlever_e	quests/quest_haunted	quest_haunted.varbit	high	Ernest the Chicken stem; haunted scripts
+varbit	2313	varbit_essencemine_portal	skill_runecraft	skill_runecraft.varbit	medium	rune essence mine portal
+varbit	18105	varbit_events_shop_owner_met	areas/varrock	varrock.varbit	high	varrock script; events shop npc
+varbit	13827	varbit_examine_price_alch_enabled	player	player.varbit	medium	player scripts
+varbit	13826	varbit_examine_price_ge_enabled	player	player.varbit	medium	player scripts
+varbit	2515	varbit_eyeglo_bowl_seen	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2510	varbit_eyeglo_coin_value_1	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2511	varbit_eyeglo_coin_value_2	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2512	varbit_eyeglo_coin_value_3	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2513	varbit_eyeglo_coin_value_4	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2503	varbit_eyeglo_crystal_bridge	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	9629	varbit_eyeglo_hand	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2504	varbit_eyeglo_killed_eye_1	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2505	varbit_eyeglo_killed_eye_2	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2506	varbit_eyeglo_killed_eye_3	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2507	varbit_eyeglo_killed_eye_4	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2508	varbit_eyeglo_killed_eye_5	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2509	varbit_eyeglo_killed_eye_6	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2502	varbit_eyeglo_machine_broken	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2516	varbit_eyeglo_machine_seen	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2540	varbit_eyeglo_operate1_val	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2541	varbit_eyeglo_operate2_val	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2542	varbit_eyeglo_operate3_val	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2497	varbit_eyeglo_quest	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2498	varbit_eyeglo_switch_1	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2539	varbit_eyeglo_unlock_val	quests/quest_theeyesofglouphrie	quest_theeyesofglouphrie.varbit	high	stem eyeglo; quest scripts
+varbit	2336	varbit_fairy2_certificute_examined	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2337	varbit_fairy2_chefchat	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2382	varbit_fairy2_gorak_killed	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2333	varbit_fairy2_martinchat	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2332	varbit_fairy2_nuffvisible	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2326	varbit_fairy2_queencure_quest	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2335	varbit_fairy2_rewardgiven	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2338	varbit_fairy2_sign_read	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	2339	varbit_fairy2_trashed_camera_pan	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	1803	varbit_fairy_farmers_quest	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1808	varbit_fairy_godfather_check	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1804	varbit_fairy_nature_item1	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1805	varbit_fairy_nature_item2	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1806	varbit_fairy_nature_item3	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1809	varbit_fairy_nuff_check	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	1807	varbit_fairy_queen_check	quests/quest_fairytale1	quest_fairytale1.varbit	high	stem fairy_; fairytale1 scripts
+varbit	2327	varbit_fairynuff_cert_taken	quests/quest_fairytale2	quest_fairytale2.varbit	high	stem fairy2; quest scripts
+varbit	3985	varbit_fairyring_1	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3986	varbit_fairyring_2	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3987	varbit_fairyring_3	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20240	varbit_fairyring_fave_1	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20241	varbit_fairyring_fave_2	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20242	varbit_fairyring_fave_3	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20243	varbit_fairyring_fave_4	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20244	varbit_fairyring_fave_5	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20245	varbit_fairyring_fave_6	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20246	varbit_fairyring_fave_7	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20247	varbit_fairyring_fave_8	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20248	varbit_fairyring_fave_9	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20249	varbit_fairyring_fave_10	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	2331	varbit_fairyring_gorack_plane	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	5374	varbit_fairyring_lastloc	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20251	varbit_fairyring_lastloc_opvis	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	20250	varbit_fairyring_lastloc_set	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	2329	varbit_fairyring_permission	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	2328	varbit_fairyring_use	quests/quest_fairytale2	quest_fairytale2.varbit	medium	fairytale2 script
+varbit	20239	varbit_fairyrings_favourite_opvis	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3990	varbit_fairyrings_log_aiq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3989	varbit_fairyrings_log_air	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	16660	varbit_fairyrings_log_ais	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	9818	varbit_fairyrings_log_ajp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3998	varbit_fairyrings_log_ajq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3997	varbit_fairyrings_log_ajr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3996	varbit_fairyrings_log_ajs	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	13840	varbit_fairyrings_log_akp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3995	varbit_fairyrings_log_akq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	9570	varbit_fairyrings_log_akr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3994	varbit_fairyrings_log_aks	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4968	varbit_fairyrings_log_alp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3993	varbit_fairyrings_log_alq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3992	varbit_fairyrings_log_alr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3991	varbit_fairyrings_log_als	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4017	varbit_fairyrings_log_bip	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4019	varbit_fairyrings_log_biq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4018	varbit_fairyrings_log_bis	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	9551	varbit_fairyrings_log_bjp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4025	varbit_fairyrings_log_bjr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4389	varbit_fairyrings_log_bjs	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4022	varbit_fairyrings_log_bkp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4024	varbit_fairyrings_log_bkq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4023	varbit_fairyrings_log_bkr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	5365	varbit_fairyrings_log_bks	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4020	varbit_fairyrings_log_blp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	13598	varbit_fairyrings_log_blq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4021	varbit_fairyrings_log_blr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	15255	varbit_fairyrings_log_bls	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4009	varbit_fairyrings_log_cip	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4010	varbit_fairyrings_log_ciq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	7855	varbit_fairyrings_log_cir	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4892	varbit_fairyrings_log_cis	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	18312	varbit_fairyrings_log_cjq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4016	varbit_fairyrings_log_cjr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4013	varbit_fairyrings_log_ckp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	11192	varbit_fairyrings_log_ckq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4015	varbit_fairyrings_log_ckr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4014	varbit_fairyrings_log_cks	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4011	varbit_fairyrings_log_clp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4620	varbit_fairyrings_log_clr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4012	varbit_fairyrings_log_cls	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3256	varbit_fairyrings_log_dip	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	5344	varbit_fairyrings_log_diq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4000	varbit_fairyrings_log_dir	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	3999	varbit_fairyrings_log_dis	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4007	varbit_fairyrings_log_djp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4008	varbit_fairyrings_log_djr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4004	varbit_fairyrings_log_dkp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4006	varbit_fairyrings_log_dkr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4005	varbit_fairyrings_log_dks	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	18313	varbit_fairyrings_log_dlp	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4003	varbit_fairyrings_log_dlq	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4002	varbit_fairyrings_log_dlr	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4001	varbit_fairyrings_log_dls	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4026	varbit_fairyrings_log_hideout	general	fairy_rings.varbit	high	fairy ring scripts in general
+varbit	4462	varbit_falador_diary_easy_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4465	varbit_falador_diary_elite_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4464	varbit_falador_diary_hard_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	4463	varbit_falador_diary_medium_complete	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6299	varbit_falador_easy_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6302	varbit_falador_elite_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6301	varbit_falador_hard_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	6300	varbit_falador_med_count	interface_diaries	interface_diaries.varbit	high	diary vars; interface_diaries scripts
+varbit	5347	varbit_family_quest_progress	stay	-	medium	only generic quests script
+varbit	7947	varbit_farmguild_contract_discussed	skill_farming	skill_farming.varbit	medium	farming guild master npc
+varbit	15917	varbit_farming_compost_varbit_belladonna_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15916	varbit_farming_compost_varbit_belladonna_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15918	varbit_farming_compost_varbit_bush_1_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15919	varbit_farming_compost_varbit_bush_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15920	varbit_farming_compost_varbit_bush_3_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15921	varbit_farming_compost_varbit_bush_4_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15922	varbit_farming_compost_varbit_bush_5_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15924	varbit_farming_compost_varbit_cactus_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15923	varbit_farming_compost_varbit_cactus_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15926	varbit_farming_compost_varbit_calquat_tree_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15927	varbit_farming_compost_varbit_calquat_tree_3_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15925	varbit_farming_compost_varbit_calquat_tree_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15930	varbit_farming_compost_varbit_flower_1_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15931	varbit_farming_compost_varbit_flower_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15932	varbit_farming_compost_varbit_flower_3_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15933	varbit_farming_compost_varbit_flower_4_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15934	varbit_farming_compost_varbit_flower_5_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15935	varbit_farming_compost_varbit_flower_6_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15936	varbit_farming_compost_varbit_flower_7_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15937	varbit_farming_compost_varbit_flower_8_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15938	varbit_farming_compost_varbit_flower_9_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15939	varbit_farming_compost_varbit_fruit_tree_1_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15940	varbit_farming_compost_varbit_fruit_tree_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15941	varbit_farming_compost_varbit_fruit_tree_3_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15942	varbit_farming_compost_varbit_fruit_tree_4_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15943	varbit_farming_compost_varbit_fruit_tree_5_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15944	varbit_farming_compost_varbit_fruit_tree_6_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15945	varbit_farming_compost_varbit_fruit_tree_7_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15966	varbit_farming_compost_varbit_herb_1_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15967	varbit_farming_compost_varbit_herb_2_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15968	varbit_farming_compost_varbit_herb_3_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15969	varbit_farming_compost_varbit_herb_4_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts
+varbit	15970	varbit_farming_compost_varbit_herb_5_transmit	skill_farming	skill_farming.varbit	high	stem farming; skill_farming scripts

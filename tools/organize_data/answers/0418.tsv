@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	1610	inferno_babysplitter_mage_biggest	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1379	inferno_babysplitter_range	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1382	inferno_harpie_proj	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1380	inferno_splitter_mage	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1378	inferno_splitter_range	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1377	inferno_xil_projectile	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1376	inferno_zek_projectile	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	1375	inferno_zuk_projectile	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	3294	inferno_zuk_projectile_gigantic	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	2381	inferno_zuk_projectile_mid	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	2382	inferno_zuk_projectile_mid_short	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	2261	inferno_zuk_projectile_small	minigames/minigame_inferno	inferno.spotanim	high	inferno stem; script minigame_inferno
+spotanim	18	iron_arrow_launch	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	9	iron_arrow_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	233	iron_dart_launch	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	227	iron_dart_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	201	iron_javelin_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	42	iron_taxe_launch	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	35	iron_taxe_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	220	iron_tknife_launch	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	213	iron_tknife_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	4210	jelly_spawning_idle	areas/area_guthixian_archive	guthixian_archive.spotanim	medium	script area_guthixian_archive
+spotanim	278	kalphite_glow	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	281	kalphite_glow_impact	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	280	kalphite_glow_travel	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	279	kalphite_queen_glow	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	289	kalphite_queen_spine	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	288	kalphite_spine	areas/area_kalphite	kalphite.spotanim	high	LostCity area_kalphite; script
+spotanim	1055	kalphite_update_flying_queen_emerge_spotanim	areas/area_kalphite	kalphite.spotanim	medium	kalphite stem; kalphite locs
+spotanim	2145	kephri_dung_drop	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2146	kephri_indicate_player_for_dung	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2147	kephri_kamikaze_scarab	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2148	kephri_kamikaze_scarab_explode	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2141	kephri_shield_alive	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2142	kephri_shield_dead	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2143	kephri_shield_death	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	2144	kephri_shield_reform	minigames/minigame_toa	toa.spotanim	high	kephri stem; script toa
+spotanim	1179	kr_broken_glass_spotanim	quests/quest_kingsransom	kingsransom.spotanim	medium	kr stem table
+spotanim	1180	kr_smoke_puff_player	quests/quest_kingsransom	kingsransom.spotanim	medium	kr stem table
+spotanim	69	lavasplash	stay	-	high	used by ikov and inferno
+spotanim	2031	league3_area_teleport_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2020	league_3_relic_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2022	league_3_unlock_spotanim_pvm	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2023	league_3_unlock_spotanim_quest	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2021	league_3_unlock_spotanim_skill	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2624	league_4_area_unlock_emote_spotanim_asgarnia	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2625	league_4_area_unlock_emote_spotanim_fremennik	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2626	league_4_area_unlock_emote_spotanim_kandarin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2627	league_4_area_unlock_emote_spotanim_karamja	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2628	league_4_area_unlock_emote_spotanim_kharidian_desert	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2633	league_4_area_unlock_emote_spotanim_kourend	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2629	league_4_area_unlock_emote_spotanim_misthalin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2630	league_4_area_unlock_emote_spotanim_morytania	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2631	league_4_area_unlock_emote_spotanim_tirannwn	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2632	league_4_area_unlock_emote_spotanim_wilderness	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2622	league_4_dinhs_bulwark_glow_block	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2623	league_4_dinhs_bulwark_glow_idle	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2619	league_4_home_teleport_spotanim_3	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2620	league_4_home_teleport_spotanim_4	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2621	league_4_home_teleport_spotanim_5	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	2603	league_4_relic_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3188	league_5_area_unlock_emote_spotanim_asgarnia	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3189	league_5_area_unlock_emote_spotanim_fremennik	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3190	league_5_area_unlock_emote_spotanim_kandarin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3191	league_5_area_unlock_emote_spotanim_karamja	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3192	league_5_area_unlock_emote_spotanim_kharidian_desert	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3197	league_5_area_unlock_emote_spotanim_kourend	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3193	league_5_area_unlock_emote_spotanim_misthalin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3194	league_5_area_unlock_emote_spotanim_morytania	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3195	league_5_area_unlock_emote_spotanim_tirannwn	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3198	league_5_area_unlock_emote_spotanim_varlamore	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3196	league_5_area_unlock_emote_spotanim_wilderness	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3124	league_5_cerberus_special_attack_flame	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3166	league_5_crystal_hunleff_crystals_hit	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3160	league_5_crystal_hunleff_magic_impact	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3159	league_5_crystal_hunleff_magic_travel	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3163	league_5_crystal_hunleff_prayer_impact	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3162	league_5_crystal_hunleff_prayer_travel	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3161	league_5_crystal_hunleff_range_travel	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3199	league_5_dodgy_deals	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3123	league_5_fire_liquid	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3059	league_5_godsword_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3121	league_5_hh_bone_ball_burst	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3122	league_5_hh_bone_ball_spin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3119	league_5_hh_hellfire_burst	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3120	league_5_hh_hellfire_hit	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3118	league_5_hh_hellfire_mage_absorb	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3165	league_5_hunleff_antiprayer_impact	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3164	league_5_hunleff_antiprayer_travel	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3127	league_5_lore_dust_devil_spawn_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3045	league_5_mastery_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3056	league_5_pocket_kingdom_open	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3058	league_5_pocket_kingdom_close	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3057	league_5_pocket_kingdom_idle	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3044	league_5_relic_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3083	league_5_shieldslam_dust_travel_east	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3082	league_5_shieldslam_dust_travel_north	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3087	league_5_shieldslam_dust_travel_northeast	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3086	league_5_shieldslam_dust_travel_northwest	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3080	league_5_shieldslam_dust_travel_south	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3084	league_5_shieldslam_dust_travel_southeast	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3085	league_5_shieldslam_dust_travel_southwest	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3081	league_5_shieldslam_dust_travel_west	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3079	league_5_shieldslam_special	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3126	league_5_smoke_devil_cloud_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3125	league_5_spectre_melee_proj	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3048	league_5_the_godsword_trail_1	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3049	league_5_the_godsword_trail_2	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3050	league_5_the_godsword_trail_3	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3051	league_5_the_godsword_trail_4	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3052	league_5_the_godsword_trail_5	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3201	league_5_ventator_proj	seasonal	seasonal.spotanim	medium	league stem; script skill_combat
+spotanim	3131	league_5_vfx_lore_dust_devil_attack_magic_impactanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3130	league_5_vfx_lore_dust_devil_attack_magic_projanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3129	league_5_vfx_lore_dust_devil_attack_ranged_impactanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3128	league_5_vfx_lore_dust_devil_attack_ranged_projanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3133	league_5_vfx_lore_dust_devil_attack_special_impactanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3134	league_5_vfx_lore_dust_devil_attack_special_player_death_01	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3132	league_5_vfx_lore_dust_devil_attack_special_projanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3138	league_5_vfx_smoke_devil_pool_despawn	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3136	league_5_vfx_smoke_devil_pool_idle_01	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3137	league_5_vfx_smoke_devil_pool_idle_02	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3135	league_5_vfx_smoke_devil_pool_spawn	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3782	league_6_area_unlock_emote_spotanim_asgarnia	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3783	league_6_area_unlock_emote_spotanim_fremennik	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3784	league_6_area_unlock_emote_spotanim_kandarin	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3785	league_6_area_unlock_emote_spotanim_karamja	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3786	league_6_area_unlock_emote_spotanim_kharidian_desert	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3790	league_6_area_unlock_emote_spotanim_kourend	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3787	league_6_area_unlock_emote_spotanim_morytania	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3788	league_6_area_unlock_emote_spotanim_tirannwn	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3791	league_6_area_unlock_emote_spotanim_varlamore	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3789	league_6_area_unlock_emote_spotanim_wilderness	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3576	league_6_relic_unlock	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3578	league_6_transmutation_downgrade	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3577	league_6_transmutation_upgrade	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3671	league_6_vfx_lore_dust_devil_attack_special_player_death_01	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1819	league_trailblazer_home_teleport_spotanim_2	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1820	league_trailblazer_home_teleport_spotanim_3	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1821	league_trailblazer_home_teleport_spotanim_4	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1822	league_trailblazer_home_teleport_spotanim_5	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1823	league_trailblazer_home_teleport_spotanim_6	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1835	league_trailblazer_relic_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1758	league_trophy_dragon_firebreath_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1757	league_trophy_glint_long_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1756	league_trophy_glint_spotanim	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3005	league_trophy_glint_spotanim_silent	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1750	league_twisted_chalk_circle	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1751	league_twisted_chalk_circle_static	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1752	league_twisted_player_book_get	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1753	league_twisted_player_book_portal	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1754	league_twisted_player_teleport	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	1749	league_twisted_relic_unlock_spot	seasonal	seasonal.spotanim	high	league stem; seasonal folder
+spotanim	3736	leagues_6_thrall_imp_melee_despawn_vfx_spotanim	seasonal	seasonal.spotanim	medium	leagues_6 stem; script archive
+spotanim	262	leaves_growing	quests/quest_druidspirit	druidspirit.spotanim	medium	loc branch_druidicspirit2 uses it
+spotanim	353	legends_lightbeam	quests/quest_legends	legends.spotanim	medium	legends stem; script deserttreasure
+spotanim	199	levelup_anim	levelup	levelup.spotanim	high	script levelup
+spotanim	1389	levelup_max	levelup	levelup.spotanim	high	script levelup
+spotanim	2298	leviathan_buff_spawn	bosses/boss_dt2	dt2.spotanim	medium	leviathan stem table
+spotanim	2507	leviathan_tornado_spotanim	bosses/boss_dt2	dt2.spotanim	medium	leviathan stem table
+spotanim	1291	lizardman_spit	stay	-	medium	lizardman spit used by cox and quest
+spotanim	1294	lizardshaman_acid_splash	minigames/minigame_cox	cox.spotanim	high	script minigame_cox
+spotanim	1295	lizardshaman_spawn_explode	minigames/minigame_cox	cox.spotanim	high	script minigame_cox
+spotanim	1293	lizardshaman_spit_acid	minigames/minigame_cox	cox.spotanim	high	script minigame_cox
+spotanim	2050	lotg_bone_shards_projectile	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2056	lotg_claw_out_of_ground_dust_spotanim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2051	lotg_double_coil_spotanim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2042	lotg_goblin_to_player_goblin_anim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2043	lotg_goblin_to_player_goblin_anim2	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2044	lotg_goblin_to_player_goblin_anim3	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2045	lotg_goblin_to_player_goblin_anim4	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2046	lotg_goblin_to_player_goblin_anim5	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2047	lotg_goblin_to_player_goblin_anim6	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2055	lotg_light_bow_projectile	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2054	lotg_light_bow_spotanim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2058	lotg_player_dust_walk	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2036	lotg_player_to_goblin_goblin_anim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2037	lotg_player_to_goblin_goblin_anim2	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2038	lotg_player_to_goblin_goblin_anim3	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2039	lotg_player_to_goblin_goblin_anim4	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2040	lotg_player_to_goblin_goblin_anim5	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2041	lotg_player_to_goblin_goblin_anim6	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2053	lotg_raise_undead_spotanim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2057	lotg_vials_spotanim	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2048	lotg_zanik_light_vortex_one	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	2049	lotg_zanik_light_vortex_two	quests/quest_landofthegoblins	landofthegoblins.spotanim	high	lotg stem table
+spotanim	1012	lotr_enchant_spell_spotanim	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1003	lotr_self_changing_spell_spot	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1000	lotr_tarn_casting_summon_proj	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1001	lotr_tarn_casting_summon_spell_impact_spot	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	999	lotr_tarn_casting_summon_spell_spot	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1004	lotr_tarn_razorlor_change_to_mutant_spot_part2_spotanim	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1013	lotr_tarn_razorlor_mutant_proj_anim	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1002	lotr_tarn_razorlor_mutant_summon_spell	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	1005	lotr_terror_dog_statue_burst_spotanim	areas/area_tarn_razorlor	tarn_razorlor.spotanim	medium	lotr stem table
+spotanim	112	lowlvlalchemy_casting	skill_magic	magic.spotanim	high	script skill_magic
+spotanim	2867	luc2_brick	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2872	luc2_chasm_cutscene_player_light_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2831	luc2_hazelmere_crystal_impact_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2824	luc2_hazelmere_crystal_map_spot_01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2825	luc2_hazelmere_crystal_map_spot_02	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2826	luc2_hazelmere_crystal_map_spot_03	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2827	luc2_hazelmere_crystal_proj_01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2828	luc2_hazelmere_crystal_proj_02	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2829	luc2_hazelmere_crystal_proj_03	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2832	luc2_hazelmere_incineration_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2896	luc2_hazelmere_telescope_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2845	luc2_ingrediants_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2839	luc2_jas_glow_player	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2861	luc2_lucien_lightning_impact	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2860	luc2_lucien_lightning_proj	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2864	luc2_lucien_lightning_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2859	luc2_lucien_raise_dead_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2862	luc2_lucien_raise_undead_proj	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2822	luc2_movario_dart_launch_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2857	luc2_rib_bone_shard_projectile	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2858	luc2_rib_bone_shard_spotanim	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2843	luc2_shattered_halberd_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2844	luc2_shattered_whip_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2815	luc2_to_ash_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2817	luc2_to_ash_spot_large	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	2816	luc2_to_ash_spot_small	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	luc2 stem; script quest
+spotanim	3013	luc2_undead_accuracy_debuff	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	luc2 undead demon; script TD
+spotanim	2848	luc2_undead_demon_death_spot	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2852	luc2_undead_demon_explosion_fire_spot	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2854	luc2_undead_demon_fireball_impact	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2856	luc2_undead_demon_fireball_large_impact	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2855	luc2_undead_demon_fireball_large_proj	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2853	luc2_undead_demon_fireball_proj	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	4034	luc2_undead_demon_fireball_proj_big	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2851	luc2_undead_demon_melee_spot	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2850	luc2_undead_demon_shield_restore_spot	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	2849	luc2_undead_demon_shield_spot	bosses/boss_tormented_demons	tormented_demons.spotanim	medium	scripts boss_tormented_demons
+spotanim	282	lunar_enchant_dragonstone	areas/area_lunar_isle	lunar_isle.spotanim	medium	lunar stem table
+spotanim	721	lunar_fighting_me_tele_spotanim	areas/area_lunar_isle	lunar_isle.spotanim	medium	lunar stem table
+spotanim	322	lunar_tan_leather	areas/area_lunar_isle	lunar_isle.spotanim	medium	lunar stem table
+spotanim	747	lunar_teleport_spotanim	areas/area_lunar_isle	lunar_isle.spotanim	medium	lunar stem table
+spotanim	3801	maggot_king_blood_ground_despawn	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	maggot king; sins of the father
+spotanim	1792	maggot_king_poison_projectile	quests/quest_sinsofthefather	sinsofthefather.spotanim	medium	script quest_sinsofthefather
+spotanim	520	magictraining_bone_drop1	minigames/minigame_mta	mta.spotanim	high	script minigame_mta
+spotanim	521	magictraining_bone_drop2	minigames/minigame_mta	mta.spotanim	high	script minigame_mta
+spotanim	522	magictraining_bone_drop3	minigames/minigame_mta	mta.spotanim	high	script minigame_mta
+spotanim	523	magictraining_bone_drop4	minigames/minigame_mta	mta.spotanim	high	script minigame_mta
+spotanim	1578	maiden_blood_proj	minigames/minigame_tob	tob.spotanim	high	script minigame_tob
+spotanim	1579	maiden_lingering_blood	minigames/minigame_tob	tob.spotanim	high	script minigame_tob
+spotanim	1577	maiden_shadow_proj	minigames/minigame_tob	tob.spotanim	high	script minigame_tob
+spotanim	1387	minnow_fishing_flyingfish	skill_fishing	fishing.spotanim	medium	minnow fishing activity
+spotanim	310	misty	sailing	sailing.spotanim	low	dbrow sailing boat names
+spotanim	21	mithril_arrow_launch	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat
+spotanim	12	mithril_arrow_travel	skill_combat	combat.spotanim	high	ranged_ammo dbrow in skill_combat

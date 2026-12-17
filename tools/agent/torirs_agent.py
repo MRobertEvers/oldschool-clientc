@@ -29,11 +29,25 @@ otherwise (`label=Catalog`). `mods=shift,ctrl` is a list of names.
 Conveniences:
 
     start <manifest> [--window WxH] [--port-file F] [--exe PATH] [--log FILE]
-          [--wait SECONDS] [-- extra client args]
+          [--wait SECONDS] [--content DIR] [--content-is-mine] [--read-only]
+          [-- extra client args]
         Start the client (src/torirs_win64.exe on Windows, src/torirs
         elsewhere) from the repository root with `--agent-port 0
         --agent-port-file F`, wait until it listens and has booted, and print
         its hello. Its stdout and stderr go to the log file (F + ".log").
+        An editor manifest opens an editor SESSION whose saves go straight to
+        its content tree (there are no lanes), so `start` refuses an editor
+        on a content tree that is not yours: give `--content DIR`, a private
+        tree `content` made (or any tree with --content-is-mine), or
+        `--read-only` (the session refuses every save and Submit).
+    content <DEST> [--from CONTENT_REPO] [--copy]
+        Make a private content tree for `start --content <tree>` (it prints
+        the tree: DEST/repo/osrs-content, or DEST/osrs-content with --copy):
+        a git worktree of the content repository (default: this
+        repository's OSRS-Content) at its HEAD, so `git status` there shows
+        what a run changed (about 90-200 s on Windows, a few seconds in WSL);
+        `--copy` copies the tree instead (cp -a --reflink=auto; no git).
+        DEST/AGENT_PRIVATE marks it, outside the tree, as an agent's own.
     click <label> [panel=...]      ui_click by caption
     set <label> <text> [panel=...] ui_set by caption
     shot <path> [rect=x,y,w,h]     the presented frame to a .png or .bmp
@@ -370,11 +384,163 @@ def client_executable():
     return os.path.join(REPO_ROOT, "src", "torirs_win64.exe" if os.name == "nt" else "torirs")
 
 
-def start(manifest, window=None, port_file=None, exe=None, log=None, wait=180.0, extra=()):
+PRIVATE_MARK = "AGENT_PRIVATE"
+
+
+def manifest_editor_content(manifest):
+    """The [editor:boot] content_dir an editor manifest names (absolute), or
+    None for a manifest that is not an editor's."""
+    section = None
+    base = os.path.dirname(os.path.abspath(manifest))
+    with open(manifest, encoding="utf-8", errors="replace") as text:
+        for line in text:
+            line = line.strip()
+            if line.startswith("["):
+                section = line
+            elif section == "[editor:boot]" and line.startswith("content_dir="):
+                return os.path.normpath(os.path.join(base, line.split("=", 1)[1].strip()))
+    return None
+
+
+def content_is_private(content):
+    """True when `content` was made by `content`: the folder it was made in
+    (the tree's parent for a copy, its grandparent for a worktree) holds the
+    mark."""
+    parent = os.path.dirname(os.path.abspath(content))
+    return any(os.path.exists(os.path.join(folder, PRIVATE_MARK)) for folder in (parent, os.path.dirname(parent)))
+
+
+def private_manifest(manifest, content, out_path):
+    """A copy of `manifest` whose relative paths are absolute (it is written
+    elsewhere) and whose [editor:boot] content_dir is `content`."""
+    base = os.path.dirname(os.path.abspath(manifest))
+    section = None
+    lines = []
+    with open(manifest, encoding="utf-8", errors="replace") as text:
+        for raw in text:
+            line = raw.rstrip("\r\n")
+            stripped = line.strip()
+            if stripped.startswith("["):
+                section = stripped
+            elif "=" in stripped and not stripped.startswith(";"):
+                key, value = stripped.split("=", 1)
+                key = key.strip()
+                value = value.strip()
+                if section == "[editor:boot]" and key == "content_dir":
+                    line = "content_dir=" + os.path.abspath(content).replace("\\", "/")
+                elif key in ("dir", "client_revconfig", "repo_root", "content_dir") and value.startswith("."):
+                    line = key + "=" + os.path.normpath(os.path.join(base, value)).replace("\\", "/")
+            lines.append(line)
+    with open(out_path, "w", encoding="utf-8", newline="\n") as out:
+        out.write("\n".join(lines) + "\n")
+    return out_path
+
+
+def _git(*args, **kw):
+    return subprocess.run(["git"] + list(args), capture_output=True, text=True, **kw)
+
+
+def content_git_dir(source=None, repo_root=REPO_ROOT):
+    """The git directory of the content repository to make a worktree of, and
+    the commit to check out, as (git_dir, commit). `source` names a content
+    checkout; without it, this repository's OSRS-Content -- its own checkout
+    when the submodule is checked out, else the module the main repository
+    keeps (`<git common dir>/modules/OSRS-Content`; a fresh package worktree
+    has an empty OSRS-Content folder, and git run in it would find the MAIN
+    repository instead). The commit is the one the main repository pins
+    (its OSRS-Content gitlink), else the content repository's HEAD.
+    RuntimeError when no content repository is found."""
+    def is_content(git_dir):
+        if not git_dir or not os.path.isdir(git_dir):
+            return False
+        probe = _git("--git-dir", git_dir, "cat-file", "-e", "HEAD:osrs-content/meta.ini")
+        return probe.returncode == 0
+    candidates = []
+    if source:
+        top = _git("-C", source, "rev-parse", "--show-toplevel")
+        if top.returncode == 0 and os.path.normcase(os.path.abspath(top.stdout.strip())) == os.path.normcase(
+                os.path.abspath(source)):
+            gd = _git("-C", source, "rev-parse", "--absolute-git-dir")
+            candidates.append(gd.stdout.strip() if gd.returncode == 0 else None)
+        if not any(is_content(c) for c in candidates):
+            raise RuntimeError("--from %s is not a checkout of the content repository (no osrs-content/meta.ini "
+                               "at its top)" % source)
+    else:
+        own = os.path.join(repo_root, "OSRS-Content")
+        top = _git("-C", own, "rev-parse", "--show-toplevel")
+        if top.returncode == 0 and os.path.normcase(os.path.abspath(top.stdout.strip())) == os.path.normcase(
+                os.path.abspath(own)):
+            gd = _git("-C", own, "rev-parse", "--absolute-git-dir")
+            if gd.returncode == 0:
+                candidates.append(gd.stdout.strip())
+        common = _git("-C", repo_root, "rev-parse", "--git-common-dir")
+        if common.returncode == 0:
+            path = common.stdout.strip()
+            if not os.path.isabs(path):
+                path = os.path.join(repo_root, path)
+            candidates.append(os.path.join(os.path.abspath(path), "modules", "OSRS-Content"))
+    git_dir = next((c for c in candidates if is_content(c)), None)
+    if not git_dir:
+        raise RuntimeError("no content repository found for %s: its OSRS-Content is not checked out and the "
+                           "main repository keeps no modules/OSRS-Content; give --from <a content checkout>"
+                           % repo_root)
+    commit = None
+    if not source:
+        pin = _git("-C", repo_root, "ls-tree", "HEAD", "OSRS-Content")
+        parts = pin.stdout.split()
+        if pin.returncode == 0 and len(parts) >= 3 and parts[1] == "commit":
+            have = _git("--git-dir", git_dir, "cat-file", "-e", parts[2] + "^{commit}")
+            commit = parts[2] if have.returncode == 0 else None
+    if not commit:
+        commit = _git("--git-dir", git_dir, "rev-parse", "HEAD").stdout.strip()
+    return git_dir, commit
+
+
+def make_content(dest, source_repo=None, copy=False):
+    """A private content tree under DEST (see the module's help). Returns its
+    path."""
+    dest = os.path.abspath(dest)
+    tree = os.path.join(dest, "osrs-content")
+    if os.path.exists(dest) and os.listdir(dest):
+        raise RuntimeError("%s exists and is not empty" % dest)
+    started = time.time()
+    if copy:
+        if os.name == "nt":
+            raise RuntimeError("--copy is for POSIX (cp --reflink); on Windows use the git worktree")
+        source_repo = os.path.abspath(source_repo or os.path.join(REPO_ROOT, "OSRS-Content"))
+        if not os.path.isfile(os.path.join(source_repo, "osrs-content", "meta.ini")):
+            raise RuntimeError("%s holds no osrs-content tree to copy" % source_repo)
+        os.makedirs(dest, exist_ok=True)
+        subprocess.check_call(["cp", "-a", "--reflink=auto", os.path.join(source_repo, "osrs-content"), tree])
+        origin = source_repo
+    else:
+        git_dir, commit = content_git_dir(source_repo)
+        os.makedirs(dest, exist_ok=True)
+        # The whole content repository's worktree: osrs-content is inside it.
+        checkout = os.path.join(dest, "repo")
+        subprocess.check_call(["git", "--git-dir", git_dir, "-c", "core.longpaths=true", "worktree", "add",
+                               "--detach", checkout, commit])
+        tree = os.path.join(checkout, "osrs-content")
+        origin = git_dir
+    with open(os.path.join(dest, PRIVATE_MARK), "w", encoding="utf-8") as mark:
+        mark.write("an agent's private content tree, made %s from %s; remove a worktree with "
+                   "`git --git-dir %s worktree remove --force %s`\n" % (time.ctime(), origin, origin,
+                                                                       os.path.join(dest, "repo")))
+    print(json.dumps({"content": tree, "seconds": round(time.time() - started, 1)}, indent=2))
+    return tree
+
+
+def start(manifest, window=None, port_file=None, exe=None, log=None, wait=180.0, extra=(), content=None,
+          content_is_mine=False, read_only=False):
     """Start a client that listens, wait for it to boot, return (Client, info).
 
     The client runs from the repository root and outlives this process; its
     stdout and stderr are in `info["log"]`. End it with Client.quit().
+
+    An editor manifest is an editor session on its content tree, and saves go
+    straight to that tree: it is refused unless the tree is the agent's own
+    (`content`, made by make_content, or content_is_mine) or the session is
+    read_only.
     """
     # Absolute, in the platform's own spelling: Windows does not find
     # "src/torirs_win64.exe" (a relative path with forward slashes) even from
@@ -389,6 +555,22 @@ def start(manifest, window=None, port_file=None, exe=None, log=None, wait=180.0,
     log = os.path.abspath(log or port_file + ".log")
     if os.path.exists(port_file):
         os.remove(port_file)
+
+    editor_content = manifest_editor_content(manifest)
+    if content:
+        if not editor_content:
+            raise RuntimeError("--content is for an editor manifest ([editor:boot] content_dir=)")
+        if not os.path.isdir(content):
+            raise FileNotFoundError("no content tree at %s" % content)
+        manifest = private_manifest(manifest, content, port_file + ".manifest.ini")
+        editor_content = os.path.abspath(content)
+    if editor_content and not read_only and not content_is_mine and not content_is_private(editor_content):
+        raise RuntimeError(
+            "refusing to start an editor that saves into %s: saves go straight to the content tree (no lanes). "
+            "Use a private tree (`torirs_agent.py content <dir>` then --content <dir>/repo/osrs-content), "
+            "--read-only to look without saving, or --content-is-mine if this tree really is yours" % editor_content)
+    if read_only:
+        extra = list(extra) + ["--editor-read-only"]
 
     command = [exe, "--manifest", manifest, "--agent-port", "0", "--agent-port-file", port_file]
     if window:
@@ -426,6 +608,37 @@ def start(manifest, window=None, port_file=None, exe=None, log=None, wait=180.0,
     info["hello"] = agent.hello()
     if not ready.get("ok"):
         info["error"] = "the client listens but had not booted after %.0f s: %s" % (wait, ready.get("error", ""))
+        return agent, info
+    # An editor opens when its editor server answers, a moment after the
+    # window boots: until then an editor verb (external_editor, the first call
+    # an agent makes) has no editor to answer. Wait for it, so the first call
+    # always lands.
+    if editor_content:
+        last = None
+        while True:
+            try:
+                last = agent.call("editor", timeout=30.0)
+            except AgentError as refusal:
+                last = refusal.reply
+            if last.get("ok") and last.get("revconfig") is not None:
+                info["revconfig"] = last.get("revconfig")
+                break
+            # A refused session (another editor holds the revconfig) says so
+            # in the log and never opens: no need to wait it out.
+            try:
+                with open(log, "rb") as text:
+                    refused = [line for line in text.read().decode("utf-8", "replace").splitlines()
+                               if "the editor did not open" in line or "map editor is disabled" in line]
+            except OSError:
+                refused = []
+            if refused:
+                info["error"] = refused[-1].strip()
+                break
+            if process.poll() is not None or time.time() > deadline:
+                info["error"] = ("the editor did not open within %.0f s (%s); its output is in %s"
+                                 % (wait, (last or {}).get("error", "no editor yet"), log))
+                break
+            time.sleep(0.25)
     return agent, info
 
 
@@ -452,7 +665,9 @@ TEXT_ARGS = {"label", "text", "panel", "path", "chord", "action", "button", "unt
 KNOWN_ARGS = TEXT_ARGS | {
     "x", "y", "z", "frames", "timeout_ms", "mods", "from", "to", "steps", "notches", "hold", "rect", "visible_only",
     "widget", "tab", "row", "option", "menu", "double", "enter", "since", "limit", "discard", "level", "force", "yaw",
-    "pitch", "zoom", "chat_lines", "npc_id", "slot", "height",
+    "pitch", "zoom", "chat_lines", "npc_id", "slot", "height", "dx", "dy", "percent",
+    # import_plan / import_apply: the rectangle and the offset (docs/AGENT_API.md "Import a chunk").
+    "x0", "z0", "x1", "z1", "dz",
 }
 
 
@@ -530,6 +745,27 @@ def main(argv):
         usage(2)
     verb = words.pop(0)
 
+    if verb == "content":
+        if not words:
+            usage(2)
+        dest = words.pop(0)
+        source = None
+        copy = False
+        while words:
+            word = words.pop(0)
+            if word == "--from" and words:
+                source = words.pop(0)
+            elif word == "--copy":
+                copy = True
+            else:
+                usage(2)
+        try:
+            make_content(dest, source, copy)
+        except (OSError, RuntimeError, subprocess.CalledProcessError) as problem:
+            sys.stderr.write("torirs_agent: %s\n" % problem)
+            raise SystemExit(2)
+        raise SystemExit(0)
+
     if verb == "start":
         options = {"port_file": port_file}
         extra = []
@@ -540,11 +776,13 @@ def main(argv):
         manifest = None
         while words:
             word = words.pop(0)
-            if word in ("--window", "--port-file", "--exe", "--log", "--wait"):
+            if word in ("--window", "--port-file", "--exe", "--log", "--wait", "--content"):
                 if not words:
                     usage(2)
                 value = words.pop(0)
                 options[word[2:].replace("-", "_")] = float(value) if word == "--wait" else value
+            elif word in ("--content-is-mine", "--read-only"):
+                options[word[2:].replace("-", "_")] = True
             elif manifest is None:
                 manifest = word
             else:

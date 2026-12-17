@@ -8,7 +8,7 @@
 # non-existent bug in the debugproc dispatcher. Never suppress these commands.
 #
 # There used to be two staging steps: ss_allocate.py, which assigned ids to new
-# records (gone: a new record's name goes in pack/<rev>/<ns>.names and the build
+# records (gone: a new record's name goes in pack/<rev>/<ns>.pack and the build
 # numbers it, tools/name_ids.py), and a staged COPY of the constant tree, so
 # that editing a .constant and forgetting to re-stage silently compiled the old
 # value. sscompile reads the tree's own constants directly now, so that trap
@@ -28,14 +28,17 @@ C=OSRS-Content/osrs-content
 # [cache] rev_name); there is no pack/ root.
 REV=$(sed -n 's/^rev_name *= *//p' "$C/meta.ini")
 [ -n "$REV" ] || { echo "$C/meta.ini names no [cache] rev_name" >&2; exit 2; }
+# The world's script pack: its pack revconfig's `[sources] scripts`.
+OUT=$(python3 tools/server_scripts_stale.py --tree "$C" --world "$REV" --print-out)
 
 [ -x src/build_opt/sscompile ] || make -C src sscompile >/dev/null
 [ -x src/build_opt/torirsserver ] || make -C src ToriRSServer >/dev/null
 
 echo "--- compile ---"
+mkdir -p "$OUT"
 src/build_opt/sscompile \
-    --src $C/server/scripts \
-    --out $C/server/scripts/build \
+    --sources $C/pack/$REV/script.packsources \
+    --out "$OUT" \
     --content-root $C 2>&1 | tee /tmp/cox_verify_compile.log | tail -3
 CONTENT_ROOT=""
 if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
@@ -61,20 +64,21 @@ if ! grep -q "^compiled " /tmp/cox_verify_compile.log; then
     # staged tree could be from an EARLIER run -- and then a mutation test
     # "passes" because it was never compiled. That happened: mutating the
     # vanguard heal threshold produced a green result off a stale copy.
-    rm -rf "$ISO/server/scripts/osrs243/minigames/minigame_cox"
-    cp -R "$C/server/scripts/osrs243/minigames/minigame_cox" \
-          "$ISO/server/scripts/osrs243/minigames/minigame_cox"
-    for d in configs maps npc_combat npc_stats dbindex fields; do
+    # The package is the files the world's lists name in minigame_cox.
+    cat $C/pack/$REV/*.packsources | grep 'minigame_cox/' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
+        > /tmp/cox_verify_package
+    (cd $C && tar cf - -T /tmp/cox_verify_package) | (cd "$ISO" && tar xf -)
+    for d in configs maps dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
-    mkdir -p "$ISO/server/scripts/build"
+    ISO_OUT=$(python3 tools/server_scripts_stale.py --tree "$ISO" --world "$REV" --print-out)
+    mkdir -p "$ISO_OUT"
     # --pack is stated here and only here: the isolated tree has its own
-    # `pack/<rev>/` (its allocations) but borrows the shared tree's `configs/`, which
-    # is not the two-directory default.
-    src/build_opt/sscompile --src "$ISO/server/scripts" \
-        --out "$ISO/server/scripts/build" \
+    # `pack/<rev>/` (its id tables).
+    src/build_opt/sscompile --sources "$ISO/pack/$REV/script.packsources" \
+        --out "$ISO_OUT" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
+        --pack "$ISO/pack/$REV" 2>&1 | tee /tmp/cox_verify_iso.log | tail -1
     # Same rule as the shared-tree compile: an unchecked compile leaves the
     # previous pack in place and the selftest then reports on THAT. This hole
     # cost a spurious green on a mutation test.
@@ -99,7 +103,7 @@ fi
 echo "--- selftest (CoX checks only) ---"
 if [ -n "$CONTENT_ROOT" ]; then
     out=$(TORIRSSERVER_CONTENT="$CONTENT_ROOT" \
-          TORIRSSERVER_SCRIPTS="$CONTENT_ROOT/server/scripts/build" \
+          TORIRSSERVER_SCRIPTS="$ISO_OUT" \
           ./src/build_opt/torirsserver --selftest 2>&1 || true)
 else
     out=$(./src/build_opt/torirsserver --selftest 2>&1 || true)

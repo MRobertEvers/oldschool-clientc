@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	54764	greybox_stairs_basic_2x3	stay	-	medium	placeholder geometry; no placement evidence
+loc	39071	greybox_statue	stay	-	medium	placeholder geometry; no placement evidence
+loc	39070	greybox_statue_2x2	stay	-	medium	placeholder geometry; no placement evidence
+loc	52914	greybox_statue_2x1	stay	-	medium	placeholder geometry; no placement evidence
+loc	44584	greybox_statue_lion01	stay	-	medium	placeholder geometry; no placement evidence
+loc	39072	greybox_statue_shield	stay	-	medium	placeholder geometry; no placement evidence
+loc	47387	greybox_storage_barrel01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47391	greybox_storage_books01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47382	greybox_storage_cupboard01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47383	greybox_storage_cupboard02	stay	-	medium	placeholder geometry; no placement evidence
+loc	47384	greybox_storage_shelves01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47390	greybox_storage_vial01	stay	-	medium	placeholder geometry; no placement evidence
+loc	39065	greybox_table_1x1	stay	-	medium	placeholder geometry; no placement evidence
+loc	39066	greybox_table_2x1	stay	-	medium	placeholder geometry; no placement evidence
+loc	39067	greybox_table_2x2	stay	-	medium	placeholder geometry; no placement evidence
+loc	44558	greybox_tomb_wall01	stay	-	medium	placeholder geometry; no placement evidence
+loc	44559	greybox_tomb_wall01_dark01	stay	-	medium	placeholder geometry; no placement evidence
+loc	44560	greybox_tomb_wall01_dark02	stay	-	medium	placeholder geometry; no placement evidence
+loc	47176	greybox_tomb_wall02_dark01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47177	greybox_tomb_wall02_dark02	stay	-	medium	placeholder geometry; no placement evidence
+loc	44553	greybox_torch_pillar01	stay	-	medium	placeholder geometry; no placement evidence
+loc	52916	greybox_torch_pillar01_2x1	stay	-	medium	placeholder geometry; no placement evidence
+loc	39075	greybox_urn	stay	-	medium	placeholder geometry; no placement evidence
+loc	47394	greybox_utility_hearth01	stay	-	medium	placeholder geometry; no placement evidence
+loc	47392	greybox_utility_stove01	stay	-	medium	placeholder geometry; no placement evidence
+loc	39054	greybox_wall	areas/area_varlamore	varlamore.loc	medium	greybox walls placed Varlamore squares
+loc	39056	greybox_wall_low	areas/area_varlamore	varlamore.loc	medium	greybox walls placed Varlamore squares
+loc	39055	greybox_wall_tall	areas/area_varlamore	varlamore.loc	medium	greybox walls placed Varlamore squares
+loc	9476	greyslate_doublelength_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9479	greyslate_tip_lowered	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9478	greyslate_tip_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9480	greyslateedge_doublelength_l_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9482	greyslateedge_doublelength_ll_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9481	greyslateedge_doublelength_r_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	9483	greyslateedge_doublelength_rr_offset	stay	-	medium	unnamed tiles; one low-confidence square
+loc	15915	grille	stay	-	medium	unnamed; unknown square
+loc	24709	grim_basement_barrel	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24690	grim_basement_crate_single	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24691	grim_basement_crate_stacked	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24665	grim_basement_crumbled_wall	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24810	grim_basement_drain_falloff	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24688	grim_basement_tube	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24689	grim_basement_tube_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24806	grim_basement_wall	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24809	grim_basement_wall_drain_plain	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24807	grim_basement_wall_exposed_plaster	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	20258	grim_basement_wall_top	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24664	grim_basement_wall_top5	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24737	grim_beanstalk_1x1_collapsed_static	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24732	grim_beanstalk_3x3_growing	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24734	grim_beanstalk_3x3_shrinking	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24738	grim_beanstalk_base	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24736	grim_beanstalk_collapsing	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24818	grim_beanstalk_top_base	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24817	grim_beanstalk_top_falloff	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24714	grim_bgsound_cloudbreeze	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24713	grim_bgsound_sewer_water	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	7261	grim_blankwall_with_blockwalk	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24887	grim_cage_empty	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24827	grim_cliff_1	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24828	grim_cliff_2	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24829	grim_cliff_3	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24830	grim_cliff_4	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24831	grim_cliff_5	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24832	grim_cliff_6	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24833	grim_cliff_7	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24834	grim_cliff_8	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24835	grim_cliff_9	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24836	grim_cliff_10	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24837	grim_cliff_11	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24838	grim_cliff_12	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24848	grim_cloud_kit_1	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24849	grim_cloud_kit_2	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24850	grim_cloud_kit_3	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24851	grim_cloud_kit_4	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24852	grim_cloud_kit_5	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24853	grim_cloud_kit_6	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24854	grim_cloud_kit_7	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24857	grim_cloud_kit_10	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	50511	mah3_zemouregal_fort_door2	doors	doors.loc	medium	door; name family doors; no quest folder
+loc	24858	grim_cloud_kit_11	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24859	grim_cloud_kit_12	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24860	grim_cloud_kit_13	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24870	grim_cloud_kit_10_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24871	grim_cloud_kit_11_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24872	grim_cloud_kit_12_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24873	grim_cloud_kit_13_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24861	grim_cloud_kit_1_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24862	grim_cloud_kit_2_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24863	grim_cloud_kit_3_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24864	grim_cloud_kit_4_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24866	grim_cloud_kit_6_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24867	grim_cloud_kit_7_hi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24702	grim_giant_bones1	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24703	grim_giant_bones2	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24704	grim_giant_bones3	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24705	grim_giant_bones4	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24693	grim_giant_rocks_1x1_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24694	grim_giant_rocks_1x1_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24695	grim_giant_rocks_1x1_03	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24696	grim_giant_rocks_1x3_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+obj	825	bronze_javelin	skill_combat	ranged/javelins.obj	high	LostCity ranged/javelins; combat scripts
+loc	24697	grim_giant_rocks_1x3_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24698	grim_giant_rocks_2x1_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24699	grim_giant_rocks_2x1_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24700	grim_giant_rocks_2x2_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24701	grim_giant_rocks_2x2_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24706	grim_giant_skeleton_1	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24707	grim_giant_skeleton_2	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24708	grim_giant_skeleton_3	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24727	grim_gramaphone_kicked	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24725	grim_gramaphone_ready	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24724	grim_gramaphone_static	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24726	grim_gramaphone_windup	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24882	grim_grammaphone	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24881	grim_grandpiano	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24839	grim_grimnash_sleeping	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24844	grim_magic_circle_corner_left	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24846	grim_magic_circle_corner_right	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24847	grim_magic_circle_corner_bottom_left	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24843	grim_magic_circle_straight_left	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24845	grim_magic_circle_straight_right	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24874	grim_mouse_drop_cheese	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24875	grim_mouse_drop_money	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15527	grim_mouse_floor_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15528	grim_mouse_floor_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15529	grim_mouse_floor_03	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	10833	willow_tree4	skill_woodcutting	woodcutting.loc	high	tree; script folder skill_woodcutting
+loc	15530	grim_mouse_floor_04	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	20257	grim_mouse_floor_05	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24805	grim_mouse_giant_charm	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24804	grim_mouse_giant_nails	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24800	grim_mouse_grate_left	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24801	grim_mouse_grate_right	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24802	grim_mouse_grate_mid	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24797	grim_mouse_hole_left	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24798	grim_mouse_hole_right	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24783	grim_mouse_hole_wall	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24785	grim_mouse_hole_wall_beam	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24786	grim_mouse_hole_wall_beam_var	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24784	grim_mouse_hole_wall_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24782	grim_mouse_hole_wall_nail	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15525	grim_mouse_hole_wall_top	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24787	grim_mouse_hole_wall_var	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24788	grim_mouse_hole_wall_var_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24789	grim_mouse_hole_wall_wooden_walkway_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24790	grim_mouse_hole_wall_wooden_walkway_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24791	grim_mouse_hole_wooden_walkway_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24792	grim_mouse_hole_wooden_walkway_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24793	grim_mouse_hole_wooden_walkway_03	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24794	grim_mouse_hole_wooden_walkway_04	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24803	grim_mouse_lock	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24728	grim_music_stand	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24883	grim_music_stand_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24729	grim_music_stand_no_sheet	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24886	grim_pendant_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24781	grim_pendant_rock	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24715	grim_randomsound_scared_gnomes	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15520	grim_randomsound_wolf	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24878	grim_shrinking_glyphe_hidden	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24879	grim_shrinking_glyphe_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24877	grim_shrinking_glyphe_visible	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15522	grim_signpost	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15523	grim_trapdoor_closed	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24750	grim_watchtower_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24752	grim_watchtower_03	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24754	grim_watchtower_04	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24755	grim_watchtower_05	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24756	grim_watchtower_06	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24757	grim_watchtower_07	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24751	grim_watchtower_02_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24753	grim_watchtower_03_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24758	grim_watchtower_07_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	15524	grim_watchtower_barrel	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24776	grim_watchtower_beard_bottom_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24885	grim_watchtower_beard_top_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24741	grim_watchtower_courtyard_wall_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24743	grim_watchtower_courtyard_wall_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24742	grim_watchtower_courtyard_wall_01_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24745	grim_watchtower_courtyard_wall_broken_01	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24747	grim_watchtower_courtyard_wall_broken_02	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24746	grim_watchtower_courtyard_wall_broken_01_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24748	grim_watchtower_courtyard_wall_broken_02_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24739	grim_watchtower_courtyard_wall_tower_connect	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24740	grim_watchtower_courtyard_wall_tower_connect_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24760	grim_watchtower_door_back	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24761	grim_watchtower_mid	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24775	grim_watchtower_mid_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24762	grim_watchtower_mid_pipe	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24763	grim_watchtower_mid_pipe_beard	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24773	grim_watchtower_north_window_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24779	grim_watchtower_pipe_beard_top	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24778	grim_watchtower_pipe_top	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24777	grim_watchtower_roof	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24774	grim_watchtower_south_window_multi	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24764	grim_watchtower_top_wall	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24765	grim_watchtower_top_wall_window	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24766	grim_watchtower_top_wall_window_empty	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	18991	poor_stairs	areas/rimmington	rimmington.loc	high	stairs placed Rimmington high
+loc	24770	grim_watchtower_top_wall_window_dwarf_beard_in	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24768	grim_watchtower_top_wall_window_pipe	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24769	grim_watchtower_top_wall_window_pipe_dwarf_beard_in	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24679	grim_witch_house_bed	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24683	grim_witch_house_chair	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24816	grim_witch_house_door_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24815	grim_witch_house_door_open_mirror	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24681	grim_witch_house_drawers	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24666	grim_witch_house_spookycandles	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24814	grim_witch_house_spookychair	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24672	grim_witch_house_spookystairs	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24673	grim_witch_house_spookystairstop	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24667	grim_witch_house_spookytable	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24670	grim_witch_house_spookywardrobe	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24668	grim_witch_house_spookywardrobe_cobweb	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24684	grim_witch_house_table	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24811	grim_witch_house_wall	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24813	grim_witch_house_wall_inside	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24812	grim_witch_house_wall_window	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+obj	2120	lime	skill_cooking	gnome_cooking/cocktails.obj	high	LostCity gnome cocktails; cooking scripts
+loc	24675	grim_witch_house_witchshelf2	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24676	grim_witch_house_witchshelf3	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	24678	grim_witch_house_woodenrailing	quests/quest_grimtales	grimtales.loc	high	stem grim_ Grim Tales; Taverley, Falador placements
+loc	60114	grimstone_ancient_mould	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60113	grimstone_cannonball_mould	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60117	grimstone_cave_entrance	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60118	grimstone_cave_exit	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60123	grimstone_cave_wall_upper	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60111	grimstone_furnace	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60122	grimstone_plinth	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60115	grimstone_shadow_hands	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60116	grimstone_shadow_hands_vis	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60121	grimstone_skeleton	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	60124	grimstone_spearwall	areas/area_grimstone	grimstone.loc	medium	stem grimstone_; placed 45_163 dungeon
+loc	26199	grinder_machine	areas/area_desert	desert.loc	high	placed Quarry, area_desert high
+loc	1050	grocersign	areas/port_sarim	port_sarim.loc	medium	placed Port Sarim high
+loc	42402	groundcover_plant1_rotten	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42398	groundcover_plant1_withered	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42403	groundcover_plant2_rotten	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42399	groundcover_plant2_withered	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42404	groundcover_plant3_rotten	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42400	groundcover_plant3_withered	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	42405	groundcover_plant4_rotten	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+obj	24219	swift_blade	stay	-	medium	no refs or placement
+loc	42401	groundcover_plant4_withered	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	47371	groundcover_plant5_rotten	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	47370	groundcover_plant5_withered	areas/area_varlamore	varlamore.loc	medium	withered plants placed Varlamore squares
+loc	48466	groundcover_strangler01_twigs03	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48467	groundcover_strangler01_twigs04	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48471	groundcover_strangler01_twigs08	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48472	groundcover_strangler01_twigs09	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	48473	groundcover_strangler01_twigs10	areas/area_stranglewood	stranglewood.loc	medium	stem strangler; placed stranglewood
+loc	43495	group_storage_ahoy	general	group_storage.loc	medium	same chest in many towns; no area
+loc	43490	group_storage_ardougne	general	group_storage.loc	medium	same chest in many towns; no area
+loc	43491	group_storage_catherby	general	group_storage.loc	medium	same chest in many towns; no area
+loc	43497	group_storage_contact	general	group_storage.loc	medium	same chest in many towns; no area
+loc	43489	group_storage_falador	general	group_storage.loc	medium	same chest in many towns; no area

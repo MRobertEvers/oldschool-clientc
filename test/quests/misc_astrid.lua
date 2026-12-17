@@ -1,9 +1,9 @@
 -- Throne of Miscellania, Astrid path (1 QP). Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_misc/scripts/
+-- OSRS-Content/osrs-content/scripts/quests/quest_misc/osrs243/
 --   misc_king_vargas.rs2, misc_princess_astrid.rs2, misc_prince_brand.rs2,
 --   misc_queen_sigrid.rs2, misc_advisor_ghrim.rs2, misc_giant_nib.rs2,
 --   misc_courting_emotes.rs2, misc_door_guard.rs2, misc_debug.rs2
--- and areas/area_miscellania/scripts/{flower_girl,derrik,lumberjack_leif}.rs2
+-- and areas/area_miscellania/osrs243/{flower_girl,derrik,lumberjack_leif}.rs2
 --
 -- Second Miscellania test (QUEUE.tsv last_failure): misc.lua already drives
 -- the whole quest courting Prince Brand and declares Astrid's eight-step
@@ -69,7 +69,7 @@
 -- makes: misc_king_vargas.rs2's [label,vargas_finish_quest] runs
 -- `%misc_coffers = add(%misc_coffers, 10000)` on the line directly above
 -- `queue(misc_quest_complete, 0, 0)`. That is the kingdom's coffer, not the
--- player's backpack -- but it is a DECLARED varbit (configs/osrs243/all.varbit's
+-- player's backpack -- but it is a DECLARED varbit (scripts/_unpack/osrs243/all.varbit's
 -- [misc_coffers], basevar misc_varbit_2, startbit 0 endbit 26;
 -- all.varbit.compack 74=misc_coffers), so t.var.server reads it like any
 -- other and the grant is asserted below. The other two scroll lines really

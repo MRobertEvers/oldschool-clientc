@@ -20,40 +20,15 @@ import sys
 
 import config_text
 import name_ids
+import world_lists
 
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTENT = ROOT / "OSRS-Content" / "osrs-content"
-STRONGHOLD_SCRIPT = (
-    CONTENT
-    / "server"
-    / "scripts"
-    / "osrs243"
-    / "areas"
-    / "area_stronghold"
-    / "scripts"
-    / "stronghold.rs2"
-)
-STRONGHOLD_MAPLINKS = (
-    CONTENT
-    / "server"
-    / "scripts"
-    / "osrs243"
-    / "areas"
-    / "area_stronghold"
-    / "configs"
-    / "stronghold_maplinks.dbrow"
-)
-GENERATED_MAPLINKS = (
-    CONTENT
-    / "server"
-    / "scripts"
-    / "osrs243"
-    / "ladders_stairs"
-    / "configs"
-    / "maplink.dbrow"
-)
-LOC_COMPACK = CONTENT / "configs" / "osrs243" / "all.loc.compack"
+STRONGHOLD_SCRIPT = Path(world_lists.path(CONTENT, "osrs243", "areas/area_stronghold/stronghold.rs2"))
+STRONGHOLD_MAPLINKS = Path(world_lists.path(CONTENT, "osrs243", "areas/area_stronghold/stronghold_maplinks.dbrow"))
+GENERATED_MAPLINKS = Path(world_lists.path(CONTENT, "osrs243", "ladders_stairs/maplink.dbrow"))
+LOC_COMPACK = CONTENT / "pack" / "osrs243" / "loc.pack"
 # The tree's squares: maps/<rev>/, the first cache they were in.
 MAPS = Path(name_ids.tree_asset_dir(str(CONTENT), "maps"))
 

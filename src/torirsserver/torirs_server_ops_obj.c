@@ -16,7 +16,7 @@
  * Where LostCity puts it: `engine/src/engine/script/handlers/ObjOps.ts`, one
  * handler per opcode, every value read straight off `state.activeObj`. Engine,
  * there and here — these are primitives, and the behaviour that uses them
- * (`[opobj3,_] @pickup_obj`, `player/scripts/pickup.rs2`) is content.
+ * (`[opobj3,_] @pickup_obj`, `player/osrs243/pickup.rs2`) is content.
  *
  * `obj_add` (3500) is *not* here. It takes a coord rather than an active obj,
  * has been implemented in torirs_server_scripts.c's switch since the drop tables

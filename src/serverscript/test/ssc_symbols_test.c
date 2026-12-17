@@ -2,7 +2,7 @@
  * The compiler's symbol table, against the register and against the real tree.
  *
  * This test exists because of a specific failure. `pack/npc.pack` moved to
- * `configs/osrs243/all.npc.compack` and three asset namespaces were renamed
+ * `pack/<world>/npc.pack` and three asset namespaces were renamed
  * (`interface` -> `3_interfaces`, `synth` -> `4_soundeffects`,
  * `script` -> `12_clientscripts`). `SSC_SymbolsLoadPackDir` filters on a `.pack`
  * suffix and `kind_for_namespace` keys on the old names, so the compiler stopped
@@ -59,6 +59,24 @@ write_file(const char* path, const char* text)
     fclose(f);
 }
 
+/** mkdir -p. */
+static void
+make_dirs(const char* path)
+{
+    char buf[700];
+
+    snprintf(buf, sizeof(buf), "%s", path);
+    for( char* p = buf + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        mkdir(buf, 0755);
+        *p = '/';
+    }
+    mkdir(buf, 0755);
+}
+
 /** The id bound to `name` under `kind`, or -1. */
 static int
 resolved(struct SSC_Symbols* symbols, const char* name, enum SSC_SymbolKind kind)
@@ -76,16 +94,17 @@ static void
 test_fixture(const char* build_dir)
 {
     struct SSC_Symbols symbols;
-    char root[512], pack[512], configs[512], interfaces[512], path[640];
+    char root[512], pack[512], dump[512], interfaces[512], path[640];
 
+    /* One world's folder, pack/t/, holds every table it names (since PK11);
+     * the cache's dbtable text is the unpack's dump, scripts/_unpack/t/. */
     snprintf(root, sizeof(root), "%s/ssc_symbols_fixture", build_dir);
-    snprintf(pack, sizeof(pack), "%s/pack", root);
-    snprintf(configs, sizeof(configs), "%s/configs", root);
+    snprintf(pack, sizeof(pack), "%s/pack/t", root);
+    snprintf(dump, sizeof(dump), "%s/scripts/_unpack/t", root);
     snprintf(interfaces, sizeof(interfaces), "%s/interfaces", root);
-    mkdir(root, 0755);
-    mkdir(pack, 0755);
-    mkdir(configs, 0755);
-    mkdir(interfaces, 0755);
+    make_dirs(pack);
+    make_dirs(dump);
+    make_dirs(interfaces);
 
     /* Archive-level packs, under their post-rename names. */
     snprintf(path, sizeof(path), "%s/3_interfaces.pack", pack);
@@ -97,18 +116,18 @@ test_fixture(const char* build_dir)
     snprintf(path, sizeof(path), "%s/stat.pack", pack);
     write_file(path, "1=defence\n");
 
-    /* Member-level indexes, which is where every config type now lives. */
-    snprintf(path, sizeof(path), "%s/all.npc.compack", configs);
+    /* The world's id tables, beside its archive-level packs. */
+    snprintf(path, sizeof(path), "%s/npc.pack", pack);
     write_file(path, "3028=goblin\n");
-    snprintf(path, sizeof(path), "%s/all.obj.compack", configs);
+    snprintf(path, sizeof(path), "%s/obj.pack", pack);
     write_file(path, "995=coins\n");
-    snprintf(path, sizeof(path), "%s/all.loc.compack", configs);
+    snprintf(path, sizeof(path), "%s/loc.pack", pack);
     write_file(path, "1530=poordoor\n");
-    snprintf(path, sizeof(path), "%s/all.param.compack", configs);
+    snprintf(path, sizeof(path), "%s/param.pack", pack);
     write_file(path, "14=attackrate\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable.compack", configs);
+    snprintf(path, sizeof(path), "%s/dbtable.pack", pack);
     write_file(path, "111=poh_room\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable", configs);
+    snprintf(path, sizeof(path), "%s/all.dbtable", dump);
     /* cachepack's rank-0 spelling: positional, with an ABSENT line per hole in
      * the cache's column numbering (1..4 here), `default=` beside the columns. */
     write_file(path,
@@ -123,14 +142,14 @@ test_fixture(const char* build_dir)
                "default=members,true\n"
                "default=source_offset,1,2\n");
 
-    /* One level down, which is why the walk has to recurse. */
+    /* The interface's children, read by the interface's name. */
     snprintf(path, sizeof(path), "%s/bankmain.compack", interfaces);
     write_file(path, "12=items\n");
 
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, pack);
-    SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
+    snprintf(path, sizeof(path), "%s/all.dbtable", dump);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
     /* After the packs: it needs the interface ids to compose against. */
     SSC_SymbolsLoadComponentDir(&symbols, root);
 
@@ -139,7 +158,7 @@ test_fixture(const char* build_dir)
      * name under SSC_SYM_UNKNOWN leaves the count untouched.
      */
     check(resolved(&symbols, "goblin", SSC_SYM_NPC) == 3028,
-          "a .compack under configs/ resolves, and as an npc");
+          "an id table (npc.pack) resolves, and as an npc");
     check(resolved(&symbols, "coins", SSC_SYM_OBJ) == 995, "and objs");
     check(resolved(&symbols, "poordoor", SSC_SYM_LOC) == 1530, "and locs");
     check(resolved(&symbols, "attackrate", SSC_SYM_PARAM) == 14, "and params");
@@ -183,10 +202,10 @@ test_fixture(const char* build_dir)
 }
 
 /* ------------------------------------------------------------------ */
-/* 1a. a pack revconfig's directory is not a symbol source             */
+/* 1a. a world's folder is read by name                                */
 /* ------------------------------------------------------------------ */
 
-/* What the walk reported to the incremental build: every file, and every
+/* What the loader reported to the incremental build: every file, and every
  * directory, by path. */
 struct Observed
 {
@@ -199,7 +218,13 @@ static void
 observe(void* context, const char* path, int is_dir)
 {
     struct Observed* observed = (struct Observed*)context;
+    int i;
 
+    for( i = 0; i < observed->count; i++ )
+    {
+        if( strcmp(observed->paths[i], path) == 0 )
+            return;
+    }
     if( observed->count < 16 )
     {
         snprintf(observed->paths[observed->count], sizeof(observed->paths[0]), "%s", path);
@@ -221,44 +246,36 @@ reported(const struct Observed* observed, const char* path)
 }
 
 /*
- * There is no pack/ root: the tree's tables are in its revision's folder,
- * `pack/<rev>/` (meta.ini's rev_name), and sscompile's `--pack` is that
- * folder. tools/pack_revconfig_init.py writes the revision's pack revconfig
- * beside those sources: the ini, the tables restated by side, the per-side
- * group lists (`2_configs.client.pack`, `2_configs.server.pack`) and the
- * generated indexes (`32_server.pack`). Reading those once resolved records
- * no compile asked for, and `inv` once resolved to a config group. Only
- * the sources are symbols; without its ini the folder is read like any other.
+ * There is no pack/ root: a world's tables are its folder's, `pack/<world>/`,
+ * and sscompile's `--pack` is that folder. The loader reads `<ns>.pack` for
+ * each namespace the register names and nothing else: no listing, no folder
+ * below it, no marker or ini deciding what counts. tools/pack_revconfig_init.py
+ * writes the world's pack revconfig beside its tables -- the ini, the per-side
+ * group lists (`2_configs.server.pack`) and the generated indexes
+ * (`32_server.pack`) -- and reading those once resolved records no compile
+ * asked for. A missing table is reported as the folder, so one that appears
+ * later is noticed.
  */
 static void
-test_revconfig_dir(const char* build_dir)
+test_world_folder(const char* build_dir)
 {
     struct SSC_Symbols symbols;
     struct Observed observed;
-    char root[512], pack[600], tables[640], plain[640], path[700];
+    char pack[600], tables[640], plain[640], path[700];
 
-    snprintf(root, sizeof(root), "%s/ssc_symbols_revconfig", build_dir);
-    snprintf(pack, sizeof(pack), "%s/pack", root);
-    mkdir(root, 0755);
-    mkdir(pack, 0755);
-    snprintf(pack, sizeof(pack), "%s/pack/t", root);
+    snprintf(pack, sizeof(pack), "%s/ssc_symbols_world/pack/t", build_dir);
     snprintf(tables, sizeof(tables), "%s/tables", pack);
     snprintf(plain, sizeof(plain), "%s/extra", pack);
-    mkdir(pack, 0755);
-    mkdir(tables, 0755);
-    mkdir(plain, 0755);
-    snprintf(path, sizeof(path), "%s/meta.ini", root);
-    write_file(path, "[cache]\nrev_name = t\n");
+    make_dirs(tables);
+    make_dirs(plain);
 
-    snprintf(path, sizeof(path), "%s/obj.names", pack);
+    snprintf(path, sizeof(path), "%s/obj.pack", pack);
     write_file(path, "60000=tree_obj\n");
-    /* The generator's files: the revconfig, a restated ledger and a table in
-     * a subfolder (tables/), which the compile must not see. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_t.ini", pack);
     write_file(path, "[pack]\nrevision = 243\nepoch = dat2\n[ids]\nwide = none\n");
-    snprintf(path, sizeof(path), "%s/obj.client.names", tables);
-    write_file(path, "60000=tree_obj\n");
-    snprintf(path, sizeof(path), "%s/sub.obj.compack", tables);
+    snprintf(path, sizeof(path), "%s/obj.client.pack", pack);
+    write_file(path, "60001=side_obj\n");
+    snprintf(path, sizeof(path), "%s/obj.pack", tables);
     write_file(path, "61000=subfolder_only_obj\n");
     /* The case that miscompiled: the server's index-2 pack file names config
      * groups, and its suffix kept it from being taken for an archive-level
@@ -267,100 +284,77 @@ test_revconfig_dir(const char* build_dir)
     write_file(path, "5=revconfig_group\n");
     snprintf(path, sizeof(path), "%s/32_server.pack", pack);
     write_file(path, "9 = server_group\n");
-    snprintf(path, sizeof(path), "%s/all.npc.compack", plain);
+    snprintf(path, sizeof(path), "%s/npc.pack", plain);
     write_file(path, "63000=nested_npc\n");
 
     memset(&observed, 0, sizeof(observed));
     SSC_SymbolsInit(&symbols);
     symbols.observe_input = observe;
     symbols.observe_context = &observed;
-    SSC_SymbolsLoadPackDir(&symbols, pack);
-
-    check(SSC_IsPackRevConfigDir(pack) == 1, "a dir with pack_revconfig_*.ini is one");
-    check(SSC_IsPackRevConfigDir(plain) == 0, "a dir without one is not");
-    check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "the tree's own table resolves");
+    check(SSC_SymbolsLoadPackDir(&symbols, pack) == 1, "world: one table, one name");
+    check(resolved(&symbols, "tree_obj", SSC_SYM_OBJ) == 60000, "world: its own table resolves");
+    check(SSC_SymbolsFind(&symbols, "side_obj", SSC_SYM_UNKNOWN) == NULL,
+          "world: a file no namespace is named for is not read (obj.client.pack)");
     check(SSC_SymbolsFind(&symbols, "subfolder_only_obj", SSC_SYM_UNKNOWN) == NULL,
-          "a revconfig's subfolder table does not reach the compile");
+          "world: nor a table in a folder below it");
     check(SSC_SymbolsFind(&symbols, "revconfig_group", SSC_SYM_UNKNOWN) == NULL,
-          "nor its 2_configs.server.pack");
+          "world: nor its 2_configs.server.pack");
     check(SSC_SymbolsFind(&symbols, "server_group", SSC_SYM_UNKNOWN) == NULL,
-          "nor an index pack no namespace registers (32_server)");
+          "world: nor an index pack no namespace registers (32_server)");
     check(SSC_SymbolsFind(&symbols, "nested_npc", SSC_SYM_UNKNOWN) == NULL,
-          "nor any folder of the revision's");
-    snprintf(path, sizeof(path), "%s/obj.names", pack);
-    check(reported(&observed, path) == 0, "the tree's table is a file input");
-    snprintf(path, sizeof(path), "%s/sub.obj.compack", tables);
-    check(reported(&observed, path) == -1, "and none of the generated files is");
+          "world: nor any folder of its own");
+    snprintf(path, sizeof(path), "%s/obj.pack", pack);
+    check(reported(&observed, path) == 0, "world: the table is a file input");
+    check(reported(&observed, pack) == 1, "world: a missing table reports the folder");
+    snprintf(path, sizeof(path), "%s/obj.pack", tables);
+    check(reported(&observed, path) == -1, "world: and nothing below the folder is an input");
     SSC_SymbolsFree(&symbols);
 
-    /* The ini gone, the folder is read like any other. */
+    /* No ini decides what counts: without it the folder reads the same. */
     snprintf(path, sizeof(path), "%s/pack_revconfig_t.ini", pack);
     remove(path);
     SSC_SymbolsInit(&symbols);
-    SSC_SymbolsLoadPackDir(&symbols, pack);
-    check(resolved(&symbols, "nested_npc", SSC_SYM_NPC) == 63000,
-          "without its ini the folder's subfolders are read");
+    check(SSC_SymbolsLoadPackDir(&symbols, pack) == 1, "world: without its ini, the same one name");
+    check(SSC_SymbolsFind(&symbols, "nested_npc", SSC_SYM_UNKNOWN) == NULL,
+          "world: and still nothing below the folder");
+    SSC_SymbolsFree(&symbols);
+
+    SSC_SymbolsInit(&symbols);
+    snprintf(path, sizeof(path), "%s/ssc_symbols_world/pack/none", build_dir);
+    check(SSC_SymbolsLoadPackDir(&symbols, path) == -1, "world: a folder that is not there is -1");
     SSC_SymbolsFree(&symbols);
 }
 
 /* ------------------------------------------------------------------ */
-/* 1a'. a revision's own folder is not a symbol source                  */
+/* 1a'. a config group's name is not a value                           */
 /* ------------------------------------------------------------------ */
 
 /*
- * `configs/osrs1/` (it holds `.revision`) is the OS1 world's, beside the
- * tree's own configs. The pack walk recursed into it, read its `groups.pack`
- * -- the config *group* names, `5=inv`, under no kind -- and every untyped
- * `inv` in a 243 compile resolved to 5 instead of the inv 93: inv_setvar
- * wrote container 5, which nothing reads (selftest charge vars, ::hunterrun).
- * The dbtable and `.varp` walks recursed the same way.
+ * `2_configs.pack` names the config *groups* (`5=inv`), under no kind. Read as
+ * a symbol source, every untyped `inv` in a 243 compile resolved to 5 instead
+ * of the inv 93: inv_setvar wrote container 5, which nothing reads (selftest
+ * charge vars, ::hunterrun).
  */
 static void
-test_revision_dir(const char* build_dir)
+test_group_names(const char* build_dir)
 {
     struct SSC_Symbols symbols;
     const struct SSC_Symbol* inv;
-    char root[512], configs[512], rev[600], scripts[512], rev_scripts[600], path[700];
+    char pack[600], path[700];
 
-    snprintf(root, sizeof(root), "%s/ssc_symbols_revision", build_dir);
-    snprintf(configs, sizeof(configs), "%s/configs", root);
-    snprintf(rev, sizeof(rev), "%s/osrs1", configs);
-    snprintf(scripts, sizeof(scripts), "%s/scripts", root);
-    snprintf(rev_scripts, sizeof(rev_scripts), "%s/osrs1", scripts);
-    mkdir(root, 0755);
-    mkdir(configs, 0755);
-    mkdir(rev, 0755);
-    mkdir(scripts, 0755);
-    mkdir(rev_scripts, 0755);
-
-    snprintf(path, sizeof(path), "%s/all.inv.compack", configs);
+    snprintf(pack, sizeof(pack), "%s/ssc_symbols_groups/pack/t", build_dir);
+    make_dirs(pack);
+    snprintf(path, sizeof(path), "%s/inv.pack", pack);
     write_file(path, "93=inv\n94=worn\n");
-    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
-    write_file(path, "8=osrs1_only_varp\n");
-    snprintf(path, sizeof(path), "%s/.revision", rev);
-    write_file(path, "osrs1\n");
-    snprintf(path, sizeof(path), "%s/groups.pack", rev);
+    snprintf(path, sizeof(path), "%s/2_configs.pack", pack);
     write_file(path, "1=underlay\n5=inv\n");
-    snprintf(path, sizeof(path), "%s/all.obj.compack", rev);
-    write_file(path, "70000=osrs1_only_obj\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable.compack", rev);
-    write_file(path, "900=osrs1_only_table\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable", rev);
-    write_file(path, "[osrs1_only_table]\ncolumn=name,string\n");
-    snprintf(path, sizeof(path), "%s/.revision", rev_scripts);
-    write_file(path, "osrs1\n");
-    snprintf(path, sizeof(path), "%s/rev.varp", rev_scripts);
-    write_file(path, "[osrs1_only_varp]\nwholewrite=allow\n");
 
     SSC_SymbolsInit(&symbols);
-    SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
-    check(SSC_SymbolsLoadVarpDecls(&symbols, scripts) == 0 && symbols.exempt_count == 0,
-          "revision: nor its `.varp` declarations");
+    SSC_SymbolsLoadPackDir(&symbols, pack);
 
     inv = SSC_SymbolsFindValue(&symbols, "inv");
     check(inv && inv->value == 93 && inv->kind == SSC_SYM_INV,
-          "revision: a bare `inv` is the inv 93, not a group 5");
+          "groups: a bare `inv` is the inv 93, not a group 5");
     {
         /* The compiler's own `inv` TYPE seed is not a second meaning of the
          * value `inv`: counting it made all 32 bare `inv`s warn, labelled
@@ -369,27 +363,14 @@ test_revision_dir(const char* build_dir)
 
         SSC_SymbolsSeedBuiltins(&symbols);
         check(SSC_SymbolsFind(&symbols, "inv", SSC_SYM_TYPE) != NULL,
-              "revision: the `inv` type is still seeded");
+              "groups: the `inv` type is still seeded");
         check(SSC_SymbolsValueKinds(&symbols, "inv", kinds, 4) == 1,
-              "revision: a bare `inv` has one value meaning, not a type too");
+              "groups: a bare `inv` has one value meaning, not a type too");
         check(strcmp(SSC_SymbolKindLabel(SSC_SYM_TYPE), "type") == 0,
               "a seeded kind is labelled by what it is, not `?`");
     }
     check(SSC_SymbolsFind(&symbols, "underlay", SSC_SYM_UNKNOWN) == NULL,
-          "revision: its groups.pack does not reach the compile");
-    check(SSC_SymbolsFind(&symbols, "osrs1_only_obj", SSC_SYM_UNKNOWN) == NULL,
-          "revision: nor its compacks");
-    check(SSC_SymbolsFind(&symbols, "osrs1_only_table:name", SSC_SYM_DBCOLUMN) == NULL,
-          "revision: nor its dbtables");
-    SSC_SymbolsFree(&symbols);
-
-    /* The marker gone, the folder is the tree's again. */
-    snprintf(path, sizeof(path), "%s/.revision", rev);
-    remove(path);
-    SSC_SymbolsInit(&symbols);
-    SSC_SymbolsLoadPackDir(&symbols, configs);
-    check(resolved(&symbols, "osrs1_only_obj", SSC_SYM_OBJ) == 70000,
-          "revision: without `.revision` the folder is read like any other");
+          "groups: 2_configs.pack does not reach the compile");
     SSC_SymbolsFree(&symbols);
 }
 
@@ -399,8 +380,9 @@ test_revision_dir(const char* build_dir)
 
 /*
  * `key=default` / `key=empty` (content/content_value.h) through the three
- * config-text readers the compiler has: the dbtable schema walk, the varbit
- * carrier walk over `all.varbit`, and the `.varp` declaration walk.
+ * config-text readers the compiler has: the dbtable schema reader, the varbit
+ * carrier reader over `all.varbit`, and the `.varp` declaration reader, each
+ * given the files by name as a world's lists name them.
  *
  * Each was a silent wrong answer before: `column=default` composed a
  * `table:default` column symbol a script could reference, `startbit=default`
@@ -412,19 +394,22 @@ static void
 test_markers(const char* build_dir)
 {
     struct SSC_Symbols symbols;
-    char root[512], configs[512], scripts[512], path[640];
+    char root[512], pack[512], dump[512], scripts[512], path[640];
     const struct SSC_VarpCarrier* carrier;
 
+    /* The world's tables (pack/t/), the unpack's dump (scripts/_unpack/t/)
+     * and a feature's files of the world (scripts/f/t/). */
     snprintf(root, sizeof(root), "%s/ssc_symbols_markers", build_dir);
-    snprintf(configs, sizeof(configs), "%s/configs", root);
-    snprintf(scripts, sizeof(scripts), "%s/scripts", root);
-    mkdir(root, 0755);
-    mkdir(configs, 0755);
-    mkdir(scripts, 0755);
+    snprintf(pack, sizeof(pack), "%s/pack/t", root);
+    snprintf(dump, sizeof(dump), "%s/scripts/_unpack/t", root);
+    snprintf(scripts, sizeof(scripts), "%s/scripts/f/t", root);
+    make_dirs(pack);
+    make_dirs(dump);
+    make_dirs(scripts);
 
-    snprintf(path, sizeof(path), "%s/all.dbtable.compack", configs);
+    snprintf(path, sizeof(path), "%s/dbtable.pack", pack);
     write_file(path, "111=poh_room\n112=t_markers\n113=t_auth\n114=t_retired\n");
-    snprintf(path, sizeof(path), "%s/all.dbtable", configs);
+    snprintf(path, sizeof(path), "%s/all.dbtable", dump);
     write_file(path,
                "[poh_room]\n"
                "column=name,string\n"
@@ -442,11 +427,11 @@ test_markers(const char* build_dir)
                "[t_auth]\n"
                "column=default\n");
 
-    snprintf(path, sizeof(path), "%s/all.varp.compack", configs);
+    snprintf(path, sizeof(path), "%s/varp.pack", pack);
     write_file(path, "5=carrier\n6=default\n");
-    snprintf(path, sizeof(path), "%s/all.varbit.compack", configs);
+    snprintf(path, sizeof(path), "%s/varbit.pack", pack);
     write_file(path, "0=vb_a\n1=vb_b\n");
-    snprintf(path, sizeof(path), "%s/all.varbit", configs);
+    snprintf(path, sizeof(path), "%s/all.varbit", dump);
     write_file(path,
                "[vb_a]\n"
                "basevar=carrier\n"
@@ -464,11 +449,15 @@ test_markers(const char* build_dir)
                "wholeread=default\n");
 
     SSC_SymbolsInit(&symbols);
-    SSC_SymbolsLoadPackDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, configs);
-    SSC_SymbolsLoadDbTableDir(&symbols, scripts);
-    SSC_SymbolsLoadVarbitBases(&symbols, configs);
-    SSC_SymbolsLoadVarpDecls(&symbols, scripts);
+    SSC_SymbolsLoadPackDir(&symbols, pack);
+    snprintf(path, sizeof(path), "%s/all.dbtable", dump);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/t.dbtable", scripts);
+    SSC_SymbolsLoadDbTableFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/all.varbit", dump);
+    SSC_SymbolsLoadVarbitFile(&symbols, path);
+    snprintf(path, sizeof(path), "%s/t.varp", scripts);
+    SSC_SymbolsLoadVarpDeclFile(&symbols, path);
 
     check(resolved(&symbols, "poh_room:name", SSC_SYM_DBCOLUMN) == ((111 << 12) | (0 << 4)),
           "markers: a plain column beside `default=empty` still composes");
@@ -577,7 +566,7 @@ static void
 test_live_tree(const char* content_dir)
 {
     struct SSC_Symbols symbols;
-    char pack[512], configs[512], interfaces[512];
+    char pack[512], interfaces[512];
 
     if( !directory_exists(content_dir) )
     {
@@ -590,12 +579,10 @@ test_live_tree(const char* content_dir)
      * pack/ root (docs/PACK_REVCONFIG.md, "No root: one folder per world"). */
     check(RSCache_TreePackDir(content_dir, pack, sizeof(pack)) != 0,
           "live tree: the tree names its revision's pack folder");
-    snprintf(configs, sizeof(configs), "%s/configs", content_dir);
     snprintf(interfaces, sizeof(interfaces), "%s/interfaces", content_dir);
 
     SSC_SymbolsInit(&symbols);
     SSC_SymbolsLoadPackDir(&symbols, pack);
-    SSC_SymbolsLoadPackDir(&symbols, configs);
 
     check(resolved(&symbols, "goblin", SSC_SYM_NPC) > 0, "live tree: goblin is an npc");
     check(resolved(&symbols, "bones", SSC_SYM_OBJ) > 0, "live tree: bones is an obj");
@@ -632,8 +619,8 @@ main(int argc, char** argv)
         argc > 2 ? argv[2] : "../OSRS-Content/osrs-content";
 
     test_fixture(build_dir);
-    test_revconfig_dir(build_dir);
-    test_revision_dir(build_dir);
+    test_world_folder(build_dir);
+    test_group_names(build_dir);
     test_markers(build_dir);
     test_completeness();
     test_live_tree(content_dir);

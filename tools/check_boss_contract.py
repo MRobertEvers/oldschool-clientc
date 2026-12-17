@@ -5,7 +5,7 @@ Why this is a script and not a selftest: an authored npc `param=` row lands in
 the server's own def, which only `npc_param` sees, and that needs a live npc —
 which the C-driven selftest has no scene to provide. Every param reads back 0
 there whether the config is right or wrong. See
-`minigame_dagannothkings/scripts/dks.rs2`'s verification note.
+`minigame_dagannothkings/osrs243/dks.rs2`'s verification note.
 
 Checks, per boss:
 
@@ -28,21 +28,11 @@ import re
 import sys
 
 import config_text
+import home_blocks
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 WIKI = os.path.join(ROOT, "docs", "bosses", "wiki")
-CONFIGS = [
-    os.path.join(CONTENT, "server", "scripts", "osrs243", "bosses", "boss_wilderness_singles",
-                 "configs", "bosses.npc"),
-    # The generated combat-stats table carries `attackrate` for 1,277 records,
-    # which is where most bosses outside boss_wilderness_singles get theirs.
-    # Reading only the hand-authored file meant every boss in it reported "no
-    # block in any boss config" -- indistinguishable from a boss with no stats
-    # at all.
-    os.path.join(CONTENT, "server", "scripts", "osrs243", "npc", "configs",
-                 "combat_stats.generated.npc"),
-]
 
 STYLE_IDS = {"stab": 0, "slash": 1, "crush": 2, "ranged": 3, "magic": 4}
 # A wiki style word that is not itself a damagetype, mapped to the one it
@@ -86,25 +76,18 @@ BOSSES = {
 
 
 def read_configs():
-    """Merge the config files, and REMEMBER where each value came from.
-
-    A record can be declared in more than one file -- `chaos_fanatic` is in both
-    the hand-authored `bosses.npc` and the generated `combat_stats.generated.npc`
-    -- and the two can disagree. Silently letting the last file win reproduces
-    whatever the packer does without ever saying that a choice was made, so a
-    contradiction between two sources reads as a single wrong value.
-    """
+    """{npc: {param: value}} of every npc record osrs243's npc list names: each
+    record whole in its one home (docs/ORGANIZE.md), so there is one statement of
+    each param to read (`server_param` read as the record's param)."""
     out = {}
-    seen = {}
-    for path in CONFIGS:
-        text = config_text.read_text(path, encoding="utf-8")
-        for block in re.split(r"\n(?=\[)", text):
-            head = re.match(r"\[([^\]]+)\]", block)
-            if not head:
-                continue
-            out[head.group(1)] = dict(
-                re.findall(r"^param=([A-Za-z_]+),(\S+)$", block, re.M)
-            )
+    text = config_text.filter_text(home_blocks.revision_text(CONTENT, "osrs243", "npc"))
+    for block in re.split(r"\n(?=\[)", text):
+        head = re.match(r"\[([^\]]+)\]", block)
+        if not head:
+            continue
+        out[head.group(1)] = dict(
+            re.findall(r"^(?:server_)?param=([A-Za-z_]+),(\S+?)(?:\s*//.*)?$", block, re.M)
+        )
     return out
 
 
@@ -135,9 +118,9 @@ def wiki_styles(page):
 
 @functools.lru_cache(maxsize=None)
 def all_npc_text():
-    """configs/osrs243/all.npc, filtered once: cache_hitpoints asks once per boss."""
-    return config_text.read_text(os.path.join(CONTENT, "configs", "osrs243", "all.npc"),
-                                 encoding="utf-8", errors="replace")
+    """osrs243's npc records (the files its npc list names), filtered once:
+    cache_hitpoints asks once per boss."""
+    return "\n" + config_text.filter_text(home_blocks.revision_text(CONTENT, "osrs243", "npc"))
 
 
 def cache_hitpoints(record):
@@ -179,9 +162,11 @@ def main():
                                        cache_hp))
             continue
 
+        # A speed the infobox does not state as a number ("Random": Skotizo
+        # swings on no fixed rate) holds no attackrate to.
         speed = wiki_field(page, "attack speed")
         rate = params.get("attackrate")
-        if speed and rate != speed.strip():
+        if speed and speed.strip().isdigit() and rate != speed.strip():
             problems.append("%s: wiki attack speed %s, config attackrate %s"
                             % (record, speed, rate))
 

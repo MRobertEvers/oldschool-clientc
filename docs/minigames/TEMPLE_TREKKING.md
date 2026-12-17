@@ -1,5 +1,11 @@
 # Temple Trekking / Burgh de Rott Ramble
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Written 2026-08-17; **implemented the same day** — see §12 for what shipped
 > and §13 for what is still unverified. The plan below is kept as written
 > because the measurements in it are the spec; §12 records where building it
@@ -44,12 +50,12 @@ minigames: 8 map squares of event terrain, 140 NPC records, 78 loc records,
 plan. Almost none of it is referenced by server content today.
 
 ```
-grep -rn "templetrek\|ttrek\|ramble_" OSRS-Content/osrs-content/server/scripts/
+grep -rn "templetrek\|ttrek\|ramble_" OSRS-Content/osrs-content/scripts/
 ```
 
 Two real hits, and **both are trigger hazards, not head starts**:
 
-- `quest_sinsofthefather/scripts/sinsofthefather.rs2:242-243` name-binds
+- `quest_sinsofthefather/osrs243/sinsofthefather.rs2:242-243` name-binds
   `[opnpc1,templetrek_zombie]` and `[oploc1,templetrek_bridge_broken]` into a
   shared soft-skip label. **A second name-bound trigger on either is a hard
   compile error** (`duplicate-triggers-error-use-categories`). The minigame
@@ -78,8 +84,8 @@ gaps (§5).
 
 | Gate | Constant in tree | Where |
 |---|---|---|
-| Temple Trekking | `%myreque_2_quest = ^myreque2_complete` | `server/scripts/osrs243/quests/quest_inaidofthemyreque/configs/myreque2.constant` |
-| Burgh de Rott Ramble | `%myq3_main_quest = ^doh_complete` (320) | `server/scripts/osrs243/quests/quest_darknessofhallowvale/configs/darknessofhallowvale.constant` |
+| Temple Trekking | `%myreque_2_quest = ^myreque2_complete` | `scripts/quests/quest_inaidofthemyreque/osrs243/myreque2.constant` |
+| Burgh de Rott Ramble | `%myq3_main_quest = ^doh_complete` (320) | `scripts/quests/quest_darknessofhallowvale/osrs243/darknessofhallowvale.constant` |
 
 Both quests exist in-tree. In Aid of the Myreque already contains a
 **miniature trek** (`myreque2_trek.rs2` — Ivan Strom escort, two juvinates,
@@ -352,7 +358,7 @@ EOF
 room. The engine ops exist and are proven by the Gauntlet:
 `map_instance_alloc` / `map_instance_setchunk` / `map_instance_build` /
 `map_instance_coord` / `map_instance_find` / `map_instance_free`
-(see `minigame_gauntlet/scripts/gauntlet.rs2:123` `~gauntlet_build_instance`).
+(see `minigame_gauntlet/osrs243/gauntlet.rs2:123` `~gauntlet_build_instance`).
 
 A trek room is far smaller than the Gauntlet's 14×14 zones — one room is
 ~2×2 zones. Allocate per room and free on exit; do **not** allocate the whole
@@ -391,7 +397,7 @@ Points and evasion per the wiki. "Monsters" = 3 (easy follower) / 4 (medium) /
 | Event | NPCs | Mechanic | Evade | Wiki |
 |---|---|---|---|---|
 | **Vampyre Juvinates** | `templetrek_vampire_1/2/3`, `trek_vampire_juve_held_*`, `_angry_*` | Silver weapon or Efaritay's aid required; up to 10 damage. `_held` form is grappling the follower — kill those first | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Vampyre_Juvinate) |
-| **Ghasts** | `templetrek_ghast_invis_1/2/3` → `templetrek_ghast_vis_1/2/3` | Invisible until a [druid pouch](https://oldschool.runescape.wiki/w/Druid_pouch) reveals them; 8-tick attack; rot food if unfought. Reuse `quest_druidspirit/scripts/ghast.rs2` — the pouch/reveal mechanic is already written there | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Ghast) |
+| **Ghasts** | `templetrek_ghast_invis_1/2/3` → `templetrek_ghast_vis_1/2/3` | Invisible until a [druid pouch](https://oldschool.runescape.wiki/w/Druid_pouch) reveals them; 8-tick attack; rot food if unfought. Reuse `quest_druidspirit/osrs243/ghast.rs2` — the pouch/reveal mechanic is already written there | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Ghast) |
 | **Shades** | `templetrek_shade_1/2/3` | Riyl / Asyn / Fiyr; fast to engage; drop remains feeding [Shades of Mort'ton](https://oldschool.runescape.wiki/w/Shades_of_Mort%27ton). `minigames/game_mortton/` already owns the remains system | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Shade) |
 | **Swamp snakes** | `templetrek_snake_1/2/3` → `_dead` corpses | Fast melee, up to 18 damage (route 3). Knife a corpse for 2–5 `templetrek_swamp_snake_hide` | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Swamp_snake) |
 | **Giant snails** | `templetrek_giantsnail_1/2/3` | Magic-ranged attack up to 17 damage; snelm or Protect from Missiles mitigates; drops snail shell | Routes 1–2 | [link](https://oldschool.runescape.wiki/w/Giant_snail) |
@@ -470,7 +476,7 @@ shade minigame next door uses `game_mortton/` — match the newer
 `minigame_` prefix.
 
 ```
-OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_templetrek/
+OSRS-Content/osrs-content/scripts/minigames/minigame_templetrek/osrs243/
   configs/
     templetrek.constant        # route ids, event ids, point values, coords
     templetrek.varp            # only if a server-side varp is genuinely needed
@@ -600,7 +606,7 @@ Names must be globally unique — the compiler rejects duplicates, and
 ## 12. As built (2026-08-17)
 
 Content lives in
-`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_templetrek/`.
+`OSRS-Content/osrs-content/scripts/minigames/minigame_templetrek/osrs243/`.
 The whole tree compiles with it in place, and `::trekrun` asserts its
 deterministic contracts from inside `ToriRSServer --selftest`.
 
@@ -622,7 +628,7 @@ scripts/events/ttrek_dispatch.rs2  begin / tick / despawn fan-out
 ```
 
 Shared files touched: `player/login.rs2`, `player/logout.rs2`,
-`player/death.rs2` (one hook each), `quests/quest_sinsofthefather/scripts/
+`player/death.rs2` (one hook each), `quests/quest_sinsofthefather/osrs243/
 sinsofthefather.rs2` (trigger split, §12.4), and `src/torirsserver/torirs_server_world.c`
 (the `::trekrun` selftest stanza).
 

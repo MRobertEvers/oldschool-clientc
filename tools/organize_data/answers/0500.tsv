@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	583	agilityarena_rewards_newshop	minigames/game_agilityarena	agilityarena.dbrow	high	agility arena store; names agilityarena
+dbrow	4095	alchemy_anim_toggle_list	general	toggle_list.dbrow	medium	animation toggle list; table home
+dbrow	17173	alternate_prayer_eagleeye	skill_prayer	prayers.dbrow	medium	table alternate_prayers; prayer columns
+dbrow	17174	alternate_prayer_mysticmight	skill_prayer	prayers.dbrow	medium	table alternate_prayers; prayer columns
+dbrow	17172	alternate_prayer_piety	skill_prayer	prayers.dbrow	medium	table alternate_prayers; prayer columns
+dbrow	7115	amenity_anvil	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7118	amenity_bankchest	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7145	amenity_bankchest_wyrmscraig	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow		maplink_0_47_49_1_14_down	areas/area_falador	falador_maplinks.dbrow	medium	loc fai_trapdoor; falador farm
+dbrow	7110	amenity_cooking_pot	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7117	amenity_furnace	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7113	amenity_loom	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7114	amenity_pottery_oven	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7112	amenity_pottery_wheel	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7116	amenity_rowboat	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7111	amenity_spinning_wheel	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	7109	amenity_water_pump	sailing	sailing.dbrow	low	port amenities; wyrmscraig variant; guess
+dbrow	17121	ascension_crossbows_anims	skill_combat	combat.dbrow	medium	combat dynamic anims; table home
+dbrow	17122	ascension_crossbows_ranged_anim	skill_combat	combat.dbrow	medium	combat dynamic anims; table home
+dbrow	9651	barbarian_teleport	seasonal	teleports.dbrow	low	league teleport list entry
+dbrow	2341	birthday_2023	seasonal	events.dbrow	medium	birthday event row
+dbrow	3288	birthday_2024	seasonal	events.dbrow	medium	birthday event row
+dbrow	4318	birthday_2025	seasonal	events.dbrow	medium	birthday event row
+dbrow	7033	birthday_2026	seasonal	events.dbrow	medium	birthday event row
+dbrow	7319	boat_selection_type_bankrun	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7311	boat_selection_type_boarding	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7320	boat_selection_type_bottle	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7310	boat_selection_type_customise	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7317	boat_selection_type_delete	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7309	boat_selection_type_no_selection	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7313	boat_selection_type_recovering	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7318	boat_selection_type_rename	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7312	boat_selection_type_repairing	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7315	boat_selection_type_teleport_boat	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7314	boat_selection_type_teleport_boat_with_focus	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	7316	boat_selection_type_teleport_player_to_boat	sailing	sailing.dbrow	high	boat selection; table home sailing
+dbrow	17040	bottom_point	areas/area_guthixian_archive	guthixian_archive.dbrow	high	tfa_ stem; table home
+dbrow	16919	bread_dough_recipe	skill_cooking	cooking_generic.dbrow	high	bread recipe; cooking
+dbrow	16917	bread_recipe	skill_cooking	cooking_generic.dbrow	high	bread recipe; cooking
+dbrow	9267	captains_log_tasks_layout	sailing	sailing.dbrow	high	captains log; table home sailing
+dbrow	6656	chaeldar_aberrantspectres	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6678	chaeldar_abyssaldemons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6669	chaeldar_aviansies	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6648	chaeldar_basilisks	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6666	chaeldar_blackdemons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6654	chaeldar_bloodveld	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6658	chaeldar_bluedragons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6650	chaeldar_brinerats	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6664	chaeldar_cavehorrors	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6676	chaeldar_cavekraken	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6641	chaeldar_crabs	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	4097	chaeldar_custodians	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6671	chaeldar_dagannoth	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6659	chaeldar_dustdevils	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6657	chaeldar_elves	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6649	chaeldar_feverspiders	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6674	chaeldar_firegiants	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6653	chaeldar_fossilwyverns	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6673	chaeldar_gargoyles	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6661	chaeldar_greaterdemons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	9406	chaeldar_gryphons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6660	chaeldar_hellhounds	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6663	chaeldar_jellies	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6418	slayer_rewards_longer_dustdevils	interface_slayer	slayer.dbrow	medium	slayer unlock; table and near interface
+dbrow	6667	chaeldar_junglehorrors	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6672	chaeldar_kalphite	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6675	chaeldar_kurask	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6642	chaeldar_lesser_nagua	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6662	chaeldar_lesserdemons	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6647	chaeldar_lizardmen	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6651	chaeldar_mutatedzygomites	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6677	chaeldar_nechryael	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6655	chaeldar_shadowwarriors	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6652	chaeldar_skeletalwyverns	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6670	chaeldar_spiritualgwd	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6668	chaeldar_trolls	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6665	chaeldar_turoth	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6646	chaeldar_tzhaar	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6644	chaeldar_vampyres	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6643	chaeldar_warpedcreatures	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	6645	chaeldar_wyrms	skill_slayer	slayer_master_task.dbrow	high	chaeldar task; slayer
+dbrow	9454	chartering_costs	transport_charter	charter_fare.dbrow	medium	chartering table; no home yet
+dbrow	4161	chartering_destination_aldarin	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9451	chartering_destination_barracuda_hq	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4148	chartering_destination_brimhaven	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4149	chartering_destination_catherby	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4156	chartering_destination_corsaircove	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4164	chartering_destination_crandor	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9452	chartering_destination_deepfin_point	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4160	chartering_destination_fortis	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4159	chartering_destination_landsend	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4150	chartering_destination_mosleharmless	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4151	chartering_destination_musapoint	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9448	chartering_destination_pandemonium	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4158	chartering_destination_piscarilius	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9453	chartering_destination_port_roberts	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4152	chartering_destination_portkhazard	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4153	chartering_destination_portphasmatys	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4147	chartering_destination_portsarim	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4155	chartering_destination_porttyras	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4157	chartering_destination_prifddinas	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9450	chartering_destination_red_rock	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4154	chartering_destination_shipyard	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	9449	chartering_destination_summer_shore	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4162	chartering_destination_sunsetcoast	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	4163	chartering_destination_tempestus	transport_charter	charter_port.dbrow	high	chartering destination; table home
+dbrow	16906	circle_radius_2	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16907	circle_radius_3	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16908	circle_radius_4	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16909	circle_radius_5	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16910	circle_radius_6	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16911	circle_radius_7	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16912	circle_radius_8	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	16913	circle_radius_9	general	coordinate_set.dbrow	low	generic circle radius sets
+dbrow	2261	cluehelper_map_mysterious_orb_0	minigames/game_trail	trail.dbrow	high	cluehelper clue map; table home
+dbrow	2260	cluehelper_map_treasure_scroll_0	minigames/game_trail	trail.dbrow	high	cluehelper clue map; table home
+dbrow	2340	combination_lock_dataset_alphabetic	macro_combilock_pirate	macro_combilock_pirate.dbrow	medium	combination lock dataset; table home
+dbrow	2339	combination_lock_dataset_numeric	macro_combilock_pirate	macro_combilock_pirate.dbrow	medium	combination lock dataset; table home
+dbrow	3413	combination_lock_dataset_numeric_4	macro_combilock_pirate	macro_combilock_pirate.dbrow	medium	combination lock dataset; table home
+dbrow	3414	combination_lock_dataset_symbolic	macro_combilock_pirate	macro_combilock_pirate.dbrow	medium	combination lock dataset; table home
+dbrow	5195	combination_lock_dataset_vmq4_janus_lock	quests/quest_finaldawn	finaldawn.dbrow	medium	vmq4 lock; used by finaldawn
+dbrow	17036	core_coords	areas/area_guthixian_archive	guthixian_archive.dbrow	high	tfa_ stem; table home
+dbrow	5155	cosmic_rune_alternatives	skill_magic	magic.dbrow	medium	rune alternatives; magic users
+dbrow	5170	cosmicsoul_from_cosmicaltar	skill_runecraft	runecraft_combo.dbrow	high	combo rune recipe; runecraft
+dbrow	8661	cowboss_scenerynpcs	sailing	sailing.dbrow	low	near ids sailing; no table home
+dbrow	4146	cr_module_misc	areas/area_clan_hall	clan_hall.dbrow	medium	cr clan room module; near clan_hall
+dbrow	4143	cr_module_quests	areas/area_clan_hall	clan_hall.dbrow	medium	cr clan room module; near clan_hall
+dbrow	4144	cr_module_skills	areas/area_clan_hall	clan_hall.dbrow	medium	cr clan room module; near clan_hall
+dbrow	4145	cr_module_utility	areas/area_clan_hall	clan_hall.dbrow	medium	cr clan room module; near clan_hall
+dbrow		maplink_0_53_52_49_9	quests/quest_druidspirit	druidspirit.dbrow	high	loc grotto_door_druidicspirit
+dbrow	672	dbg_dummy_row1	general	debug.dbrow	low	debug dummy rows
+dbrow	2199	dbg_dummy_row0	general	debug.dbrow	low	debug dummy rows
+dbrow	4092	death_anim_toggle_list	general	toggle_list.dbrow	medium	animation toggle list; table home
+dbrow	16042	agility_shortcut_teleport_chasm_of_fire_chain	seasonal	teleports.dbrow	medium	league teleport list entry
+dbrow	5108	didyouknow_bankhelp	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5142	didyouknow_bolt_pouch	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5140	didyouknow_boxtrap	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5109	didyouknow_certproduce	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5125	didyouknow_combine_jewellery	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5126	didyouknow_combine_potions	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17191	didyouknow_crossplatpromo_desktop_benefit1	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17192	didyouknow_crossplatpromo_desktop_benefit2	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17193	didyouknow_crossplatpromo_desktop_benefit3	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17180	didyouknow_crossplatpromo_general	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17181	didyouknow_crossplatpromo_mobile_benefit1	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17183	didyouknow_crossplatpromo_mobile_benefit3	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17184	didyouknow_crossplatpromo_mobile_benefit4	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17185	didyouknow_crossplatpromo_mobile_benefit5	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17186	didyouknow_crossplatpromo_mobile_benefit6	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17187	didyouknow_crossplatpromo_mobile_benefit7	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17188	didyouknow_crossplatpromo_mobile_benefit8	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17189	didyouknow_crossplatpromo_mobile_benefit9	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	17190	didyouknow_crossplatpromo_mobile_benefit10	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5136	didyouknow_dorgesh_kalphite	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5110	didyouknow_fairyring_desktop	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5111	didyouknow_fairyring_mobile	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5133	didyouknow_farminggear	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5131	didyouknow_glory_gems	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5146	didyouknow_hitsplat_threshold	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5145	didyouknow_house_viewer	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5127	didyouknow_humidify	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5141	didyouknow_hunter_fail	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5147	didyouknow_ii_strength_xp	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5120	didyouknow_kebabcompost	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5115	didyouknow_lockslot	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5151	didyouknow_makeover	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5134	didyouknow_minimap_hide	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5152	didyouknow_peek_desktop	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5153	didyouknow_peek_mobile	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5113	didyouknow_phials	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5112	didyouknow_phials_f2p	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5119	didyouknow_pizzahalves	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5123	didyouknow_poisoncure2_desktop	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5124	didyouknow_poisoncure2_mobile	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5114	didyouknow_roofs	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5144	didyouknow_runsetting	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	7098	didyouknow_sailing_boat_bottles	sailing	sailing.dbrow	medium	sailing tip
+dbrow	7099	didyouknow_sailing_boat_escaping	sailing	sailing.dbrow	medium	sailing tip
+dbrow	16104	agility_shortcut_teleport_lava_maze_stepping_stone	seasonal	teleports.dbrow	medium	league teleport list entry
+dbrow	7102	didyouknow_sailing_repair_kits	sailing	sailing.dbrow	medium	sailing tip
+dbrow	7100	didyouknow_sailing_shipwrights	sailing	sailing.dbrow	medium	sailing tip
+dbrow	7101	didyouknow_sailing_with_friends	sailing	sailing.dbrow	medium	sailing tip
+dbrow	5149	didyouknow_smash_pots	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5148	didyouknow_smash_vials	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5137	didyouknow_snelms	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5132	didyouknow_snowflake_basalt	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5138	didyouknow_strange_fruit	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5143	didyouknow_supercompost	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5128	didyouknow_tempoross_leave_desktop	minigames/minigame_tempoross	tempoross.dbrow	medium	tempoross tip
+dbrow		ranged_ammo_rune_arrow_p	skill_combat	combat.dbrow	medium	ranged ammo table; combat
+dbrow	5129	didyouknow_tempoross_leave_mobile	minigames/minigame_tempoross	tempoross.dbrow	medium	tempoross tip
+dbrow	5116	didyouknow_tickeat	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5139	didyouknow_twinflame_staff	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5135	didyouknow_unkahfire	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5118	didyouknow_virtual_levelling	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5117	didyouknow_viyeldi_cave_barrels	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	5150	didyouknow_zammy_grapes	general	didyouknow.dbrow	medium	loading tip; table home general
+dbrow	16661	dr_2jab_mixups	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16468	dr_a_blood_bolt	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16455	dr_a_dodge	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16457	dr_a_jab_absorb_right	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16458	dr_a_jab_absorb_left	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16463	dr_a_jab_absorb_left_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16462	dr_a_jab_absorb_right_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16459	dr_a_jab_flash_right	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16460	dr_a_jab_flash_left	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16456	dr_a_jab_wide	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16472	dr_a_prepare	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16467	dr_a_prepare_flash	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16461	dr_a_spin_absorb	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16464	dr_a_spin_absorb_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16465	dr_a_spin_flash	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16471	dr_a_underglow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16466	dr_a_wide_jab_afterimage	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16658	dr_advanced_pause_and_fast_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16659	dr_advanced_pause_jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16653	dr_advanced_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16660	dr_all_advanced	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16654	dr_all_basic_and_advanced_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16518	dr_barrage_1	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16612	dr_barrage2	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16613	dr_barrage3	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16614	dr_barrage4	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16615	dr_barrage5	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16616	dr_barrage6	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16433	dr_barrage_thin	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16682	dr_efaritay_advanced_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16681	dr_efaritay_basic_attacks	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16680	dr_efaritay_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16675	dr_efaritay_list_gielinor	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16637	dr_final_0_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16627	dr_final_100_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16636	dr_final_10_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16642	dr_final_1jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16635	dr_final_20_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16643	dr_final_2jabs	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16634	dr_final_30_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16646	dr_final_3jabs_slow_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16644	dr_final_3jabs_standard	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16645	dr_final_3jabs_standard_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16639	dr_final_3spins_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16633	dr_final_40_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16632	dr_final_50_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16631	dr_final_60_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16630	dr_final_70_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16629	dr_final_80_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16628	dr_final_90_list	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16650	dr_final_all_spins_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16647	dr_final_basic_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16641	dr_final_basics	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16648	dr_final_early_spins	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16651	dr_final_early_spins_slow	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16587	dr_final_jab_fast_llr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16590	dr_final_jab_fast_lrl	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16588	dr_final_jab_fast_lrr	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan
+dbrow	16594	dr_final_jab_fast_magic	areas/area_castle_drakan	castle_drakan.dbrow	high	dr_ stem; table home drakan

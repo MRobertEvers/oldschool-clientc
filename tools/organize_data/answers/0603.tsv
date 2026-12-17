@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	14475	varbit_collection_raids_toa_completed	interface_collection	collection.varbit	high	collection log; base collection varps
+varbit	11994	varbit_collection_raids_tob_completed	interface_collection	collection.varbit	high	collection log; base collection varps
+varbit	13682	varbit_colossal_essence_pouch	skill_runecraft	runecraft.varbit	high	essence pouch; base runecraft varps
+varbit	13684	varbit_colossal_essence_pouch_type	skill_runecraft	runecraft.varbit	high	essence pouch; base runecraft varps
+varbit	14806	varbit_combat_level_decimal_enabled	player	player.varbit	medium	combat level transmit; player varps
+varbit	14811	varbit_combatlevel_decimal_transmit	player	player.varbit	medium	combat level transmit; player varps
+varbit	13027	varbit_combatlevel_transmit	player	player.varbit	medium	combat level transmit; player varps
+varbit	15323	varbit_compass_reorientation_setheight	interface_settings_side	settings_side.varbit	low	compass setting; mixed base
+varbit	18166	varbit_content_restrict_sailing_serverside	sailing	sailing.varbit	medium	sailing content restriction
+varbit	13625	varbit_cooksassistant_speedrun_trophies	quests/quest_cook	cook.varbit	medium	quest speedrun trophy
+varbit	999	varbit_corp_beast_damage	bosses/boss_corp	corp.varbit	medium	corp beast damage
+varbit	12142	varbit_corruption_target_iterations	skill_magic	magic.varbit	low	arceuus corruption; prayer orb user
+varbit	6076	varbit_corsair_cove_resource_entry	quests/quest_corsaircurse	corsaircurse.varbit	medium	base corscurs varp; quest
+varbit	12347	varbit_cox_helper_disabled	minigames/minigame_cox	cox.varbit	high	stem cox; raids cs2 users
+varbit	12348	varbit_cox_helper_show_less	minigames/minigame_cox	cox.varbit	high	stem cox; raids cs2 users
+varbit	14163	varbit_cr_quests_cached_miniquests_completed	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	14157	varbit_cr_quests_cached_quests_completed	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	14158	varbit_cr_quests_cached_subquests_completed	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	14156	varbit_cr_quests_cached_total_level	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	5367	varbit_cr_quests_include_members	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	14153	varbit_cr_quests_update_cache	interface_questjournal	questjournal.varbit	medium	quest journal cache; cs2 users
+varbit	13893	varbit_crafting_silver_item_lasttype	skill_crafting	crafting.varbit	high	silver crafting; crafting users
+varbit	9597	varbit_crm_surprisepopup_blocked	general	general.varbit	low	popup block; many users
+varbit	14858	varbit_cruors_vow_unlocked	quests/quest_deserttreasureii	deserttreasureii.varbit	high	dt2 rewards varp
+varbit	10911	varbit_csat_5scale_temp	interface_logout	logout.varbit	low	survey; logout layout cs2
+varbit	6272	varbit_csat_hide	interface_logout	logout.varbit	low	survey; logout layout cs2
+varbit	6273	varbit_csat_type	interface_logout	logout.varbit	low	survey; logout layout cs2
+varbit	6274	varbit_csat_vote_temp	interface_logout	logout.varbit	low	survey; logout layout cs2
+varbit	13713	varbit_curseofzaros	quests/quest_viking	viking.varbit	low	base dagganoth project varp
+varbit	3851	varbit_cws_warning_1	general	general.varbit	low	warning varps across quests
+varbit	3852	varbit_cws_warning_2	general	general.varbit	low	warning varps across quests
+varbit	3853	varbit_cws_warning_3	general	general.varbit	low	warning varps across quests
+varbit	3855	varbit_cws_warning_5	general	general.varbit	low	warning varps across quests
+varbit	3856	varbit_cws_warning_6	general	general.varbit	low	warning varps across quests
+varbit	3857	varbit_cws_warning_7	general	general.varbit	low	warning varps across quests
+varbit	3858	varbit_cws_warning_8	general	general.varbit	low	warning varps across quests
+varbit	3863	varbit_cws_warning_13	general	general.varbit	low	warning varps across quests
+varbit	3864	varbit_cws_warning_14	general	general.varbit	low	warning varps across quests
+varbit	3865	varbit_cws_warning_15	general	general.varbit	low	warning varps across quests
+varbit	3866	varbit_cws_warning_16	general	general.varbit	low	warning varps across quests
+varbit	3867	varbit_cws_warning_17	general	general.varbit	low	warning varps across quests
+varbit	3868	varbit_cws_warning_18	general	general.varbit	low	warning varps across quests
+varbit	3869	varbit_cws_warning_19	general	general.varbit	low	warning varps across quests
+varbit	3871	varbit_cws_warning_23	general	general.varbit	low	warning varps across quests
+varbit	3964	varbit_cws_warning_25	general	general.varbit	low	warning varps across quests
+varbit	14802	varbit_cws_warning_26	general	general.varbit	low	warning varps across quests
+varbit	14801	varbit_cws_warning_id	general	general.varbit	low	warning varps across quests
+varbit	6284	varbit_dareeyak_teleport_warning	skill_magic	magic.varbit	medium	teleport warning spell
+varbit	10955	varbit_deadman_2024_teleport_unlocked	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19673	varbit_deadman_2026_teleport_unlocked	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	13025	varbit_deadman_bracket_transmit	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19657	varbit_deadman_finale_teleport_colosseum_complete	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	5954	varbit_deadman_inwilderness	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4842	varbit_deadman_loot_tab	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4843	varbit_deadman_loot_withdrawnotes	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	10954	varbit_deadman_overload_potion_effects	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4965	varbit_deadman_protection_left	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	15277	varbit_deadman_quest_lamp_tier_1	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	15278	varbit_deadman_quest_lamp_tier_2	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	15279	varbit_deadman_quest_lamp_tier_3	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	15280	varbit_deadman_quest_lamp_tier_4	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19660	varbit_deadman_quest_lamp_tier_5	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19661	varbit_deadman_quest_lamp_tier_6	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19662	varbit_deadman_quest_lamp_tier_7	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19663	varbit_deadman_quest_lamp_tier_8	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19664	varbit_deadman_quest_lamp_tier_9	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19665	varbit_deadman_quest_lamp_tier_10	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	10949	varbit_deadman_remove_prayer_def_req	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	13019	varbit_deadman_sigil_slot_0	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	13020	varbit_deadman_sigil_slot_1	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	13021	varbit_deadman_sigil_slot_2	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	19682	varbit_deadman_skull_tab	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4854	varbit_deadman_skullduration	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	1497	varbit_deadman_tournament_finalarea	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4991	varbit_deadman_tournament_forcefog	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	6462	varbit_deadman_tournament_paused_pl	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4167	varbit_deadman_tournament_playercount	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	4164	varbit_deadman_tournament_timer	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	6331	varbit_deadman_worldmap_enabled	minigames/minigame_deadman	deadman.varbit	high	stem; base deadman varps
+varbit	10987	varbit_death_waivecosmeticsprotection	player	player.varbit	medium	ironman varp; death settings
+varbit	14852	varbit_decimate_unlocked	quests/quest_deserttreasureii	deserttreasureii.varbit	high	dt2 rewards varp
+varbit	14514	varbit_demonslayer_speedrun_trophies	quests/quest_demon	demon.varbit	medium	quest speedrun trophy
+varbit	20095	varbit_depositbox_hidedepositworn	interface_bank	bank.varbit	high	deposit box; bank cs2
+varbit	4430	varbit_depositbox_mode	interface_bank	bank.varbit	high	deposit box; bank cs2
+varbit	4523	varbit_desert_easy_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4526	varbit_desert_elite_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4525	varbit_desert_hard_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4524	varbit_desert_medium_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	11556	varbit_desktop_shiftclickdrop_enabled	interface_settings_side	settings_side.varbit	medium	setting; many cs2 users
+varbit	10295	varbit_disable_last_searched	interface_settings_side	settings_side.varbit	low	setting; mixed base
+varbit	16836	varbit_displayname_showsubtitles	interface_settings_side	settings_side.varbit	low	setting; mixed base
+varbit	8429	varbit_divineattack_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	13664	varbit_divinebastion_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	13665	varbit_divinebattlemage_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	13663	varbit_divinecombat_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	8431	varbit_divinedefence_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	8433	varbit_divinemagic_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	8432	varbit_divinerange_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	8430	varbit_divinestrength_potion_time	skill_herblore	herblore.varbit	high	divine potion; base herblore varps
+varbit	17758	varbit_dom_missed_orbs	minigames/minigame_dom	dom.varbit	high	stem dom; base dom varp
+varbit	19736	varbit_dont_update_music_on_playlist_change	interface_music	music.varbit	high	music playlist setting
+varbit	6539	varbit_dragonfire_shield_recharge	skill_combat	combat.varbit	low	dragonfire shield recharge
+varbit	6540	varbit_dragonfire_ward_recharge	skill_combat	combat.varbit	low	dragonfire shield recharge
+varbit	14515	varbit_dragonslayer2_speedrun_trophies	quests/quest_dragonslayer2	dragonslayer2.varbit	medium	quest speedrun trophy
+varbit	642	varbit_duelwornoptions	minigames/game_duelarena	duelarena.varbit	high	base duel options varp
+varbit	12386	varbit_ehc_rating_dont_prompt	general	general.varbit	low	rating prompt; no users
+varbit	4269	varbit_elite_uri_progress	minigames/game_trail	trail.varbit	high	clue helper; base elite clues
+varbit	4802	varbit_emote_ash	interface_emote	emote.varbit	high	emote access varp
+varbit	2055	varbit_emote_bunny_hop	interface_emote	emote.varbit	high	emote access varp
+varbit	1369	varbit_emote_climbrope	interface_emote	emote.varbit	high	emote access varp
+varbit	10065	varbit_emote_crab	interface_emote	emote.varbit	high	emote access varp
+varbit	4732	varbit_emote_drilldemon	interface_emote	emote.varbit	high	emote access varp
+varbit	11832	varbit_emote_event_skillcapes	interface_emote	emote.varbit	high	emote access varp
+varbit	10115	varbit_emote_explore	interface_emote	emote.varbit	high	emote access varp
+varbit	5598	varbit_emote_gangnam	interface_emote	emote.varbit	high	emote access varp
+varbit	1368	varbit_emote_glassbox	interface_emote	emote.varbit	high	emote access varp
+varbit	1367	varbit_emote_glasswall	interface_emote	emote.varbit	high	emote access varp
+varbit	5597	varbit_emote_hotline_bling	interface_emote	emote.varbit	high	emote access varp
+varbit	1370	varbit_emote_lean	interface_emote	emote.varbit	high	emote access varp
+varbit	4797	varbit_emote_maxcape	interface_emote	emote.varbit	high	emote access varp
+varbit	4673	varbit_emote_musiccape	interface_emote	emote.varbit	high	emote access varp
+varbit	6550	varbit_emote_party	interface_emote	emote.varbit	high	emote access varp
+varbit	6041	varbit_emote_premier_club_2018	interface_emote	emote.varbit	high	emote access varp
+varbit	1371	varbit_emote_terrified	interface_emote	emote.varbit	high	emote access varp
+varbit	15322	varbit_emote_trick	interface_emote	emote.varbit	high	emote access varp
+varbit	5104	varbit_emote_uri_transform	interface_emote	emote.varbit	high	emote access varp
+varbit	1920	varbit_emote_zombie_dance	interface_emote	emote.varbit	high	emote access varp
+varbit	1000	varbit_emote_zombie_hand	interface_emote	emote.varbit	high	emote access varp
+varbit	1921	varbit_emote_zombie_walk	interface_emote	emote.varbit	high	emote access varp
+varbit	15313	varbit_emptyondeath_boltpouch	player	player.varbit	medium	ironman varp; death settings
+varbit	15315	varbit_emptyondeath_essencepouch	player	player.varbit	medium	ironman varp; death settings
+varbit	9833	varbit_vmq2_given_crest	quests/quest_twilightspromise	twilightspromise.varbit	high	stem vmq2; quest scripts
+varbit	15316	varbit_emptyondeath_herbsack	player	player.varbit	medium	ironman varp; death settings
+varbit	15311	varbit_emptyondeath_runepouch	player	player.varbit	medium	ironman varp; death settings
+varbit	15314	varbit_emptyondeath_seedbox	player	player.varbit	medium	ironman varp; death settings
+varbit	15312	varbit_emptyondeath_tacklebox	player	player.varbit	medium	ironman varp; death settings
+varbit	16289	varbit_equipment_activity_locked_temp	minigames/minigame_chasm_of_fire	chasm_of_fire.varbit	medium	base chasm varp
+varbit	14516	varbit_ernestthechicken_speedrun_trophies	quests	quests.varbit	low	speedrun trophy; no ernest folder
+varbit	18092	varbit_event_rewards_xp_shared_group_1_stat_1	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18093	varbit_event_rewards_xp_shared_group_1_stat_2	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18094	varbit_event_rewards_xp_shared_group_1_stat_3	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18095	varbit_event_rewards_xp_shared_group_2_stat_1	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18096	varbit_event_rewards_xp_shared_group_2_stat_2	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18097	varbit_event_rewards_xp_shared_group_2_stat_3	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18098	varbit_event_rewards_xp_shared_group_3_stat_1	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18099	varbit_event_rewards_xp_shared_group_3_stat_2	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18100	varbit_event_rewards_xp_shared_group_3_stat_3	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18089	varbit_event_rewards_xp_sharer_group_1_active	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18090	varbit_event_rewards_xp_sharer_group_2_active	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	18091	varbit_event_rewards_xp_sharer_group_3_active	seasonal	seasonal.varbit	low	event xp sharer; near seasonal
+varbit	4503	varbit_falador_easy_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4506	varbit_falador_elite_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4505	varbit_falador_hard_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4504	varbit_falador_medium_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	5347	varbit_family_quest_progress	quests/quest_crest	crest.varbit	high	base family quest varp
+varbit	7961	varbit_farmguild_contract_complete	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	7963	varbit_farmguild_contract_type	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	5557	varbit_farming_blockweeds	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15928	varbit_farming_celastrus_compost_1_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15929	varbit_farming_crystal_tree_compost_1_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15946	varbit_farming_grapevine_compost_01_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15947	varbit_farming_grapevine_compost_02_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15948	varbit_farming_grapevine_compost_03_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15949	varbit_farming_grapevine_compost_04_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15950	varbit_farming_grapevine_compost_05_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15951	varbit_farming_grapevine_compost_06_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15952	varbit_farming_grapevine_compost_07_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15953	varbit_farming_grapevine_compost_08_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15954	varbit_farming_grapevine_compost_09_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15955	varbit_farming_grapevine_compost_10_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	13184	varbit_nex_barrier	areas/area_godwars	godwars.varbit	medium	base nex varp godwars
+varbit	15956	varbit_farming_grapevine_compost_11_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15957	varbit_farming_grapevine_compost_12_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15913	varbit_farming_patch_overlay_enabled	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15982	varbit_farming_redwood_compost_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15994	varbit_farming_tree_compost_5_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15995	varbit_farming_tree_compost_6_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	15996	varbit_farming_tree_compost_7_transmit	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	4776	varbit_farming_view_tab	skill_farming	farming.varbit	high	farming stem; farming varps
+varbit	12350	varbit_fishing_spot_indicator_all_fish_disabled	skill_fishing	fishing.varbit	medium	fishing spot indicator setting
+varbit	12349	varbit_fishing_spot_indicator_disabled	skill_fishing	fishing.varbit	medium	fishing spot indicator setting
+varbit	12351	varbit_fishing_spot_indicator_more_info_disabled	skill_fishing	fishing.varbit	medium	fishing spot indicator setting
+varbit	16075	varbit_floater_chatbox_opened	interface_chat	chat.varbit	low	chatbox floater setting
+varbit	3433	varbit_follower_space_track	general	general.varbit	medium	follower food tracking; general varps
+varbit	5599	varbit_followerops_deprioritised	interface_settings_side	settings_side.varbit	low	setting; chrome base
+varbit	3414	varbit_food_type_1	general	general.varbit	medium	follower food tracking; general varps
+varbit	3415	varbit_food_type_2	general	general.varbit	medium	follower food tracking; general varps
+varbit	3416	varbit_food_type_3	general	general.varbit	medium	follower food tracking; general varps
+varbit	3417	varbit_food_type_4	general	general.varbit	medium	follower food tracking; general varps
+varbit	3418	varbit_food_type_5	general	general.varbit	medium	follower food tracking; general varps
+varbit	3419	varbit_food_type_6	general	general.varbit	medium	follower food tracking; general varps
+varbit	3420	varbit_food_type_7	general	general.varbit	medium	follower food tracking; general varps
+varbit	3421	varbit_food_type_8	general	general.varbit	medium	follower food tracking; general varps
+varbit	3422	varbit_food_type_9	general	general.varbit	medium	follower food tracking; general varps
+varbit	3423	varbit_food_type_10	general	general.varbit	medium	follower food tracking; general varps
+varbit	3424	varbit_food_type_11	general	general.varbit	medium	follower food tracking; general varps
+varbit	3425	varbit_food_type_12	general	general.varbit	medium	follower food tracking; general varps
+varbit	3426	varbit_food_type_13	general	general.varbit	medium	follower food tracking; general varps
+varbit	3427	varbit_food_type_14	general	general.varbit	medium	follower food tracking; general varps
+varbit	3428	varbit_food_type_15	general	general.varbit	medium	follower food tracking; general varps
+varbit	3429	varbit_food_type_16	general	general.varbit	medium	follower food tracking; general varps
+varbit	3430	varbit_food_type_17	general	general.varbit	medium	follower food tracking; general varps
+varbit	3431	varbit_food_type_18	general	general.varbit	medium	follower food tracking; general varps
+varbit	3432	varbit_food_type_19	general	general.varbit	medium	follower food tracking; general varps
+varbit	5606	varbit_fossil_driftnet_confirm_skip	skill_fishing	fishing.varbit	medium	driftnet fishing
+varbit	16877	varbit_rag_quest_3	quests/quest_ragandboneman	ragandboneman.varbit	high	rag stem; quest scripts
+varbit	5938	varbit_fossil_mine_current_stability	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5937	varbit_fossil_mine_numberplayers	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5941	varbit_fossil_mine_progress_status	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5935	varbit_fossil_mine_started_late	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5944	varbit_fossil_mine_time_remaining	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5959	varbit_fossil_mine_unlocked_morewater	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5960	varbit_fossil_mine_unlocked_ultrafertilesoil	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5939	varbit_fossil_mine_venta_status	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5940	varbit_fossil_mine_ventb_status	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5942	varbit_fossil_mine_ventc_status	minigames/minigame_volcanic_mine	volcanic_mine.varbit	high	volcanic mine cs2; fossil_mine stem
+varbit	5842	varbit_fossil_storage_large_1	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5843	varbit_fossil_storage_large_2	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5844	varbit_fossil_storage_large_3	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5845	varbit_fossil_storage_large_4	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5846	varbit_fossil_storage_large_5	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5830	varbit_fossil_storage_large_unid	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5837	varbit_fossil_storage_medium_1	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5838	varbit_fossil_storage_medium_2	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5839	varbit_fossil_storage_medium_3	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5840	varbit_fossil_storage_medium_4	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5841	varbit_fossil_storage_medium_5	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5829	varbit_fossil_storage_medium_unid	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5847	varbit_fossil_storage_plant_1	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	1033	varbit_twocats_chores_tidygarden	quests/quest_atailoftwocats	atailoftwocats.varbit	high	stem twocats
+varbit	5848	varbit_fossil_storage_plant_2	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5849	varbit_fossil_storage_plant_3	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5850	varbit_fossil_storage_plant_4	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5851	varbit_fossil_storage_plant_5	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5852	varbit_fossil_storage_rare_1	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5853	varbit_fossil_storage_rare_2	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5854	varbit_fossil_storage_rare_3	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5855	varbit_fossil_storage_rare_4	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5856	varbit_fossil_storage_rare_5	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5952	varbit_fossil_storage_rare_6	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5831	varbit_fossil_storage_rare_unid	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5832	varbit_fossil_storage_small_1	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	1028	varbit_twocats_quest	quests/quest_atailoftwocats	atailoftwocats.varbit	high	stem twocats
+varbit	5833	varbit_fossil_storage_small_2	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5834	varbit_fossil_storage_small_3	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	3130	varbit_watchtower_pillar_4	quests/quest_itwatchtower	itwatchtower.varbit	high	base watchtower varp
+varbit	5835	varbit_fossil_storage_small_4	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5836	varbit_fossil_storage_small_5	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5828	varbit_fossil_storage_small_unid	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5811	varbit_fossil_underwater_oxygen	areas/area_fossil_island	fossil_island.varbit	medium	fossil island storage; neighbours
+varbit	5799	varbit_fossilquest_sailing_arrowspeed	quests/quest_bonevoyage	bonevoyage.varbit	high	base fossilquest varp
+varbit	4145	varbit_fountain_of_rune_active	minigames/minigame_fountain_of_rune	fountain_of_rune.varbit	high	stem; fountain of rune
+varbit	4531	varbit_fremennik_easy_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4534	varbit_fremennik_elite_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4533	varbit_fremennik_hard_reward	interface_diaries	diaries.varbit	high	diary reward varp
+varbit	4532	varbit_fremennik_medium_reward	interface_diaries	diaries.varbit	high	diary reward varp

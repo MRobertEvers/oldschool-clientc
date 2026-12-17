@@ -74,7 +74,7 @@ enum Editor_InstanceEntry
     EDITOR_INSTANCE_ENTRY_TELEPORT = 0,
     /** The same trigger stamping a private copy of the destination first:
      *  ~map_instance_from_square_block (the content tree's
-     *  general/scripts/misc/map_instance_procs.rs2; docs/map_instances.md). */
+     *  general/osrs243/misc/map_instance_procs.rs2; docs/map_instances.md). */
     EDITOR_INSTANCE_ENTRY_RUNTIME,
     /** No script. */
     EDITOR_INSTANCE_ENTRY_NONE,
@@ -267,11 +267,14 @@ Editor_InstanceCopyCommands(
 enum Editor_DocTemplate
 Editor_InstanceTemplate(unsigned copy);
 
-/** "rs2:edited/<name>/scripts/<name>.rs2": the trigger's TEXT key (the file
- *  server/scripts/edited/<name>/scripts/<name>.rs2, a directory the helper
- *  owns). */
-void
+/** "rs2:scripts/edited/<name>/<root>/<name>.rs2": the trigger's TEXT key (the
+ *  file's path from the content root, editor_worldfile.h EDITED: a feature
+ *  the helper owns, in the place of the world being edited,
+ *  Editor_HostServerRoot). 0 when the key does not fit (a long name under a
+ *  long root). */
+int
 Editor_InstanceTriggerKey(
+    const char* root,
     const char* name,
     char out[EDITOR_DOC_KEY_MAX]);
 

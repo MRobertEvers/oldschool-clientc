@@ -45,17 +45,16 @@
 #include <toridraw_math.h>
 #include <toridraw_types.h>
 
-#include <arpa/inet.h>
+/* Sockets, a sleep and the daemon's process on POSIX and Windows alike. */
+#include "platform/test/test_posix.h"
+
 #include <errno.h>
 #include <pthread.h>
-#include <netinet/in.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/socket.h>
 #include <sys/stat.h>
-#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -155,6 +154,9 @@ on_state(
         watch->watch_last_count = count;
         watch->watch_last_value0 = count > 0 ? values[0] : 0;
     }
+    /* The client's dispatcher (app_editor_on_state) hands the view state to
+     * the session's link first. */
+    (void)EditorViewStateLink_OnFact(&watch->view->editor->view_state, key, values, count);
     EditorView_OnState(watch->view, key, values, count);
 }
 
@@ -571,6 +573,41 @@ test_three_connections(
             "no activation is no action");
     }
 
+    /* ---- the shared view state: one key, through the server's relay -------- */
+
+    {
+        struct EditorViewState next = g_ed[0].view_state.state;
+        uint32_t const a_adopted = g_ed[0].view_state.adopted;
+
+        next.layers |= EDITOR_VIEW_STATE_LAYER_COLLISION | EDITOR_VIEW_STATE_LAYER_COLL_SIGHT;
+        next.level_mode = EDITOR_VIEW_LEVEL_ACTIVE_ONLY;
+        next.active_level = 2;
+        next.focus_x = 3222;
+        next.focus_z = 3218;
+        check(EditorViewStateLink_Set(&g_ed[0].view_state, &next), "A's writer takes a new view state");
+        check(EditorViewStateLink_Tick(&g_ed[0].view_state, &g_ed[0], now_ms()), "and publishes it");
+        pump_all(3);
+        check(EditorViewState_Equal(&g_ed[1].view_state.state, &next)
+                  && EditorViewState_Equal(&g_ed[2].view_state.state, &next),
+            "B and C draw the level, roofs and layers A set (one key through the relay)");
+        check(g_ed[0].view_state.adopted == a_adopted, "A ignores its own echo");
+        check(EditorView_SyncFromViewState(&g_views[1]) && g_views[1].level_cap == 2 && g_views[1].level_solo
+                  && EditorView_LevelMask(&g_views[1]) == 0x4,
+            "B's toolbar mirrors it: level 2 alone");
+
+        /* C leaves the group: A's next change passes it by. */
+        EditorViewStateLink_SetGrouped(&g_ed[2].view_state, 0);
+        next.roof_mode = EDITOR_VIEW_ROOF_HIDDEN_ABOVE;
+        EditorViewStateLink_Set(&g_ed[0].view_state, &next);
+        (void)EditorViewStateLink_Tick(&g_ed[0].view_state, &g_ed[0], now_ms());
+        pump_all(3);
+        check(g_ed[1].view_state.state.roof_mode == EDITOR_VIEW_ROOF_HIDDEN_ABOVE
+                  && g_ed[2].view_state.state.roof_mode == EDITOR_VIEW_ROOF_SHOWN,
+            "a view out of the group keeps its own state");
+        EditorViewStateLink_SetGrouped(&g_ed[2].view_state, 1);
+        check(EditorViewState_Equal(&g_ed[2].view_state.state, &next), "and takes the group's on rejoining");
+    }
+
     /* ---- a connection that leaves takes its camera with it ---------------- */
 
     {
@@ -773,8 +810,11 @@ test_embed_listener(
     /* Closing the window retires its connection; closing the door is safe
      * with none left, and the session goes on. */
     Editor_Close(&popped_ed);
-    for( int frame = 0; frame < 50 && ToriRSMapEd_ListenerConnections(listener) > 0; frame++ )
-        (void)ToriRSMapEd_ListenerPoll(listener, 2);
+    /* Bounded by time, not by frames: fifty 2 ms polls were 100 ms, which a
+     * loaded machine did not always give the close (check-maped, 2026-12-13). */
+    for( int64_t const deadline = now_ms() + 10000;
+         ToriRSMapEd_ListenerConnections(listener) > 0 && now_ms() < deadline; )
+        (void)ToriRSMapEd_ListenerPoll(listener, 10);
     check(ToriRSMapEd_ListenerConnections(listener) == 0, "listener: a closed window leaves the door");
     ToriRSMapEd_ListenerClose(listener);
     Editor_Close(&main_ed);
@@ -893,7 +933,7 @@ hello(
         if( length == 16 )
             *out_caps = ToriRSMapEd_ReadU32(payload + 12);
     }
-    /* A v2 greeting is followed by the lane's state, FACT_LIVE_STATUS then
+    /* A v2 greeting is followed by the live state, FACT_LIVE_STATUS then
      * FACT_LIVE_PLAY (ToriRSMapEd_LiveWelcome); the views below read the
      * frames in order, so the two are taken here. */
     if( version >= TORIRSMAPED_PROTO_VERSION )
@@ -1188,7 +1228,7 @@ test_launch_view(char const* scratch)
     ToriMem_Free(ToriMem_Net(), answer);
     LaunchSessions_Free(table);
 
-    config.manifest_path = "manifests/manifest_osrs242_mapeditor.ini";
+    config.manifest_path = "manifests/manifest_torirs_mapeditor.ini";
     table = LaunchSessions_New(&config);
 
     length = EditorView_SpawnBody("tcp://127.0.0.1:43610", 3, &camera, NULL, body, (int)sizeof(body));
@@ -1198,7 +1238,7 @@ test_launch_view(char const* scratch)
     check(strncmp(answer, "ok\nview=1\npid=5001\n", 19) == 0, "the view verb starts a viewer");
     ToriMem_Free(ToriMem_Net(), answer);
     snprintf(expect, sizeof(expect),
-        "/opt/torirs/torirs --manifest manifests/manifest_osrs242_mapeditor.ini --editor-view "
+        "/opt/torirs/torirs --manifest manifests/manifest_torirs_mapeditor.ini --editor-view "
         "--maped tcp://127.0.0.1:43610 --maped-group 3 --camera 3222.5,3218.5,0,512,300,1200 ");
     check(strcmp(fake.argv_line, expect) == 0, "with exactly the viewer command line");
     if( strcmp(fake.argv_line, expect) != 0 )
@@ -1220,7 +1260,7 @@ test_launch_view(char const* scratch)
     check(strncmp(answer, "ok\nview=2\n", 10) == 0, "the view verb starts a panel window");
     ToriMem_Free(ToriMem_Net(), answer);
     snprintf(expect, sizeof(expect),
-        "/opt/torirs/torirs --manifest manifests/manifest_osrs242_mapeditor.ini --editor-view "
+        "/opt/torirs/torirs --manifest manifests/manifest_torirs_mapeditor.ini --editor-view "
         "--maped tcp://127.0.0.1:51129 --maped-group 3 --camera 3222.5,3218.5,0,512,300,1200 "
         "--editor-panel terrain ");
     check(strcmp(fake.argv_line, expect) == 0, "booted --editor-panel terrain");
@@ -1365,15 +1405,15 @@ tcp_connect(int port)
     for( int attempt = 0; attempt < 100; attempt++ )
     {
         struct sockaddr_in addr;
-        int fd = socket(AF_INET, SOCK_STREAM, 0);
+        int fd = (int)socket(AF_INET, SOCK_STREAM, 0);
         memset(&addr, 0, sizeof(addr));
         addr.sin_family = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
         addr.sin_port = htons((uint16_t)port);
         if( connect(fd, (struct sockaddr*)&addr, sizeof(addr)) == 0 )
             return fd;
-        close(fd);
-        usleep(50 * 1000);
+        sock_close(fd);
+        test_sleep_ms(50);
     }
     return -1;
 }
@@ -1388,9 +1428,9 @@ tcp_frame(
     uint8_t header[8];
     ToriRSMapEd_WriteU32(header, type);
     ToriRSMapEd_WriteU32(header + 4, length);
-    if( write(fd, header, 8) != 8 )
+    if( send(fd, (const char*)header, 8, 0) != 8 )
         return 0;
-    return length == 0 || write(fd, payload, length) == (ssize_t)length;
+    return length == 0 || send(fd, (const char*)payload, (int)length, 0) == (int)length;
 }
 
 static int
@@ -1404,7 +1444,7 @@ tcp_take(
     size_t got = 0;
     while( got < 8 )
     {
-        ssize_t n = read(fd, header + got, 8 - got);
+        int n = (int)recv(fd, (char*)header + got, (int)(8 - got), 0);
         if( n <= 0 )
             return 0;
         got += (size_t)n;
@@ -1419,8 +1459,8 @@ tcp_take(
          * still starts at a header. */
         uint8_t sink[256];
         size_t const room = *out_length - got;
-        ssize_t n = got < 256 ? read(fd, out_payload + got, room < 256 - got ? room : 256 - got)
-                              : read(fd, sink, room < sizeof(sink) ? room : sizeof(sink));
+        int n = got < 256 ? (int)recv(fd, (char*)out_payload + got, (int)(room < 256 - got ? room : 256 - got), 0)
+                          : (int)recv(fd, (char*)sink, (int)(room < sizeof(sink) ? room : sizeof(sink)), 0);
         if( n <= 0 )
             return 0;
         got += (size_t)n;
@@ -1428,21 +1468,25 @@ tcp_take(
     return *out_length <= 256;
 }
 
+/** `sh_exe` (Windows: platform/test/sh_script_exe.c's program, which runs
+ *  `sh <itself minus .exe>`) stands in for the client: there a #!/bin/sh
+ *  script is no program CreateProcess runs. NULL elsewhere. */
 static void
 test_daemon(
     char const* scratch,
     char const* daemon,
-    char const* manifest)
+    char const* manifest,
+    char const* sh_exe)
 {
     char script[1024];
     char argv_out[1024];
     char content[1024];
     char text[2048];
     char expect[1024];
-    char port_text[16];
-    char const* env_port = getenv("TORIRSMAPED_VIEWS_TEST_PORT");
-    int const port = env_port ? atoi(env_port) : 43619;
-    pid_t pid;
+    char port_file[1024];
+    char viewer[1100];
+    int port = 0;
+    TestProc pid;
     int fd;
     uint8_t payload[256];
     uint32_t type;
@@ -1454,29 +1498,58 @@ test_daemon(
                                                         1200 };
 
     snprintf(content, sizeof(content), "%s", scratch);
-    snprintf(script, sizeof(script), "%s/fake_viewer.sh", scratch);
+    snprintf(script, sizeof(script), "%s/fake_viewer", scratch);
     snprintf(argv_out, sizeof(argv_out), "%s/fake_viewer.argv", scratch);
     unlink(argv_out);
     snprintf(text, sizeof(text), "#!/bin/sh\necho \"$@\" > '%s'\nexit 0\n", argv_out);
+#ifdef _WIN32
+    {
+        size_t size;
+        char* exe = slurp(sh_exe, &size);
+        snprintf(viewer, sizeof(viewer), "%s.exe", script);
+        check(exe && write_file(script, text, strlen(text)) && write_file(viewer, exe, size),
+            "a script stands in for the client binary (beside sh_script_exe as its .exe)");
+        free(exe);
+    }
+#else
+    (void)sh_exe;
+    snprintf(viewer, sizeof(viewer), "%s", script);
     check(write_file(script, text, strlen(text)) && chmod(script, 0755) == 0,
         "a script stands in for the client binary");
-    snprintf(port_text, sizeof(port_text), "%d", port);
+#endif
+    /* Port 0 and the port it bound, from --port-file: a fixed port collided
+     * with other tests' ports when the table ran them all at once. */
+    snprintf(port_file, sizeof(port_file), "%s/daemon.port", scratch);
+    unlink(port_file);
 
-    pid = fork();
-    if( pid == 0 )
     {
-        if( chdir(scratch) != 0 )
-            _exit(126);
-        execl(daemon, daemon, port_text, "--content-dir", content, "--repo-root", "",
-            "--view-binary", script, "--view-manifest", manifest, (char*)NULL);
-        _exit(127);
+        /* Started in the scratch folder, as the editor starts its server. */
+        char here[1024];
+        char* daemon_argv[] = { (char*)daemon, (char*)"0", (char*)"--port-file", port_file,
+            (char*)"--content-dir", content, (char*)"--repo-root", (char*)"", (char*)"--view-binary", viewer,
+            (char*)"--view-manifest", (char*)manifest, NULL };
+        check(getcwd(here, sizeof(here)) != NULL && chdir(scratch) == 0, "into the scratch folder");
+        pid = test_proc_spawn(daemon_argv);
+        check(chdir(here) == 0, "and back");
+        check(pid != -1, "the daemon started");
     }
-    fd = tcp_connect(port);
+    /* Up to a minute: a loaded machine starts a process slowly. */
+    for( int64_t const deadline = now_ms() + 60000; port <= 0 && now_ms() < deadline; )
+    {
+        size_t size;
+        char* got = slurp(port_file, &size);
+        if( got && size > 0 )
+            port = atoi(got);
+        free(got);
+        if( port <= 0 )
+            test_sleep_ms(20);
+    }
+    check(port > 0, "the daemon says the port it bound (--port-file)");
+    fd = port > 0 ? tcp_connect(port) : -1;
     check(fd >= 0, "the daemon listens");
     if( fd < 0 )
     {
-        kill(pid, SIGTERM);
-        waitpid(pid, NULL, 0);
+        test_proc_stop(pid);
         return;
     }
     ToriRSMapEd_WriteU32(payload, TORIRSMAPED_PROTO_VERSION);
@@ -1488,7 +1561,7 @@ test_daemon(
         group = ToriRSMapEd_ReadU32(payload + 8);
         caps = ToriRSMapEd_ReadU32(payload + 12);
     }
-    /* The lane's state follows the greeting (ToriRSMapEd_LiveWelcome). */
+    /* The live state follows the greeting (ToriRSMapEd_LiveWelcome). */
     (void)tcp_take(fd, &type, payload, &length);
     (void)tcp_take(fd, &type, payload, &length);
     check(group != 0 && (caps & TORIRSMAPED_CAP_SPAWN_VIEW), "the daemon offers SPAWN_VIEW");
@@ -1501,7 +1574,7 @@ test_daemon(
     check(spawned_pid > 0, "SPAWN_VIEW starts a viewer process and says its pid");
 
     text[0] = '\0';
-    for( int waited = 0; waited < 100; waited++ )
+    for( int64_t const deadline = now_ms() + 60000; now_ms() < deadline; )
     {
         size_t size;
         char* got = slurp(argv_out, &size);
@@ -1512,7 +1585,7 @@ test_daemon(
             break;
         }
         free(got);
-        usleep(50 * 1000);
+        test_sleep_ms(50);
     }
     snprintf(expect, sizeof(expect),
         "--manifest %s --editor-view --maped tcp://127.0.0.1:%d --maped-group %u "
@@ -1522,9 +1595,8 @@ test_daemon(
     if( strcmp(text, expect) != 0 )
         fprintf(stderr, "  got:  %s  want: %s", text, expect);
 
-    close(fd);
-    kill(pid, SIGTERM);
-    waitpid(pid, NULL, 0);
+    sock_close(fd);
+    test_proc_stop(pid);
 }
 
 int
@@ -1548,10 +1620,11 @@ main(
     }
     content = argv[1];
     scratch = argv[2];
+    sock_startup();
 
     /* m50_50 into a tree of the test's own; the content tree is read only. */
     snprintf(path, sizeof(path), "%s/maps", scratch);
-    mkdir(path, 0755);
+    test_mkdir(path);
     for( int half = 0; half < 2; half++ )
     {
         char const* ext = half ? "jl2" : "jm2";
@@ -1565,9 +1638,9 @@ main(
         free(data);
     }
 
-    if( !RSCache_ProfileByName("osrs242", &profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &profile) )
     {
-        fprintf(stderr, "views_embed_test: no osrs242 cache profile\n");
+        fprintf(stderr, "views_embed_test: no %s cache profile\n", MAPED_TEST_REV);
         return 1;
     }
 
@@ -1581,7 +1654,7 @@ main(
     test_launch_view(scratch);
     test_manifest(scratch);
     if( argc >= 5 )
-        test_daemon(scratch, argv[3], argv[4]);
+        test_daemon(scratch, argv[3], argv[4], argc > 5 ? argv[5] : NULL);
     else
         printf("views_embed_test: no torirsmaped given -- the daemon's SPAWN_VIEW is not run\n");
 

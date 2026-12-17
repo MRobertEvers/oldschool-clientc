@@ -1,8 +1,6 @@
 # Workbench 6.5, part 1 (docs/MAPED_STATUS.md "Workbench step 6.5, part 1"):
 # the SCENES document's codec (editor/editor_scenes.c), its commands through
-# editor_cmd.c, the Scenes panel (editor/panels/edpanel_scenes.c), and the
-# Lanes panel's scratch lane and switch (editor/panels/edpanel_publish.c,
-# lanes.mk's).
+# editor_cmd.c and the Scenes panel (editor/panels/edpanel_scenes.c).
 #
 # Included from src/makefile right after platform_check.mk, i.e. BEFORE
 # OBJ_DIR, CFLAGS, OBJS and the content paths are defined: rule lines here name
@@ -40,28 +38,24 @@ test-editor-scenes:
 test-editor: test-editor-scenes
 
 # The panels, headless, against the real chrome model and an embedded
-# ToriRSMapEd on a lane of a SYNTHETIC tree the test writes under
-# $(OBJ_DIR)/tmp/editor_scenes (a repo root with build/lanes, one
-# hand-written square, an editor/areas.txt): Save scene from the window's
-# state (squares, the World's camera, the pinned level and Above, the var
-# preview, the lane, the account) as one undo step and saved at once; a
-# second window of the Client seeing it after a pump and entering it (its
-# squares opened, the camera put, the level pinned, STATE_VAR_PREVIEW
-# published, the teleport refused while the lane is down); Update rewriting
-# it in place; Rename and Delete as one step each; the editor restarted and
-# the scene entered again with the same squares, camera, level and preview;
-# the scratch lane's name rule and Ctrl+Shift+N making it from main and
-# staging the switch (build/lanes/lane.ini); the Lanes panel's list with
-# change counts; the status bar's lane chip ("work | 1 changed") and its
-# click opening the Lanes panel; the command palette's scene rows. Links the
+# ToriRSMapEd on a SYNTHETIC tree the test writes under
+# $(OBJ_DIR)/tmp/editor_scenes (a repo root, one hand-written square, an
+# editor/areas.txt): Save scene from the window's state (squares, the World's
+# camera, the pinned level and Above, the var preview, the account) as one
+# undo step and saved at once into the tree; a second window of the Client
+# seeing it after a pump and entering it (its squares opened, the camera put,
+# the level pinned, STATE_VAR_PREVIEW published, the teleport refused while
+# the game server is down); Update rewriting it in place; Rename and Delete as
+# one step each; the editor restarted and the scene entered again with the
+# same squares, camera, level and preview; the command palette's scene rows. Links the
 # client's objects minus main.o, as test-editor-panels does; no cache, no
 # OSRS-Content.
 .PHONY: test-editor-scenes-ops
 test-editor-scenes-ops:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_scenes_ops_test editor/test/editor_scenes_ops_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_scenes_ops_test editor/test/editor_scenes_ops_test.c \
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_scenes
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_scenes_ops_test $(abspath $(OBJ_DIR)/tmp/editor_scenes)

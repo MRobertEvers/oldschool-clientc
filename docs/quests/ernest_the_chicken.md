@@ -1,5 +1,11 @@
 # Ernest the Chicken modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` (2026-09-09, gp-ernest-t1) — shipped-but-shit
 repair of the audit-pending defects below. Fresh 0→3 is playable via real
 triggers; settlement is atomic; the shared chicken is not retyped; the
@@ -99,8 +105,8 @@ actor scripts add 170 lines.
 | `configs/quest_haunted.varp` | Primary, lever, door, and fountain declarations | Native carriers are correct; fountain is explicitly unresolved/server-authored |
 | `scripts/haunted_journal.rs2` | Dynamic dbrow journal for states 0–3 | Uses the modern journal API; partial item display is inventory-only |
 | `scripts/quest_haunted.rs2` | Manor entry, items, fountain, bookcase, maze, transform, and reward queue | Route-shaped but contains most gameplay, isolation, and settlement defects |
-| `areas/draynor/scripts/veronica.rs2` | Start, in-progress, and post-quest dialogue | State routing works; several current transcript strings/actions differ |
-| `areas/draynor/scripts/professor_oddenstein.rs2` | Discovery, item checks, machine scene, and side dialogue | Completes the state machine, but final ordering is unsafe and post-quest portal dialogue is absent |
+| `areas/area_draynor/osrs243/veronica.rs2` | Start, in-progress, and post-quest dialogue | State routing works; several current transcript strings/actions differ |
+| `areas/area_draynor/osrs243/professor_oddenstein.rs2` | Discovery, item checks, machine scene, and side dialogue | Completes the state machine, but final ordering is unsafe and post-quest portal dialogue is absent |
 
 Mandatory shared/cache surfaces:
 
@@ -108,15 +114,15 @@ Mandatory shared/cache surfaces:
 | --- | --- | --- |
 | `configs/osrs243/all.dbrow`, `all.varp`, `all.varbit` | Metadata and state schema | Correct row, end state, QP, six lever and nine door fields |
 | `configs/osrs243/all.loc` | Manor locs, multilocs, machine assets, portal, and ladders | Correct puzzle wrappers exist; updated machine animations and smoke effect are available but unused |
-| `configs/osrs243/all.npc` and `areas/world/configs/m48_52.spawn` | Veronica, Professor, chicken wrapper, skeleton | Actors and level-22 skeleton are correctly placed; the wrapper is corrupted by the completion retype |
-| `areas/world/configs/m48_52.spawn`, `m48_152.spawn` | Poison, fish food, spade, rubber tube, oil can | All item spawns are present at Quest Helper/Wiki coordinates |
+| `configs/osrs243/all.npc` and `areas/world/osrs243/m48_52.spawn` | Veronica, Professor, chicken wrapper, skeleton | Actors and level-22 skeleton are correctly placed; the wrapper is corrupted by the completion retype |
+| `areas/world/osrs243/m48_52.spawn`, `m48_152.spawn` | Poison, fish food, spade, rubber tube, oil can | All item spawns are present at Quest Helper/Wiki coordinates |
 | shared doors and ladders | Manor back door and ordinary floors | Back door and stairs use shared symbolic machinery; the front double door and closet bypass it |
-| `quests/scripts/questpoints.rs2` | QP/count/scroll/jingle settlement | Modern API exists but is called by an unguarded queue before the final conversation finishes |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatch | Correctly dispatches `quest_ernestthechicken` to `~haunted_journal` |
-| `quests/scripts/quest_cheat.rs2` | Administrative completion adapter | Writes state 3 only; it does not prove route, reward, portal, or scene behavior |
-| `quest_animalmagnetism/scripts/anma.rs2` | Direct prerequisite | Correctly requires `%haunted >= 3` |
+| `quests/osrs243/questpoints.rs2` | QP/count/scroll/jingle settlement | Modern API exists but is called by an unguarded queue before the final conversation finishes |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatch | Correctly dispatches `quest_ernestthechicken` to `~haunted_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Administrative completion adapter | Writes state 3 only; it does not prove route, reward, portal, or scene behavior |
+| `quest_animalmagnetism/osrs243/anma.rs2` | Direct prerequisite | Correctly requires `%haunted >= 3` |
 | Killerwatt portal/maplinks | Advertised unlock | Three return portal links exist; the Draynor-to-plane loc has no outbound maplink or op script |
-| `skill_slayer/scripts/slayer_masters.rs2` | Assignment selection | Checks combat/Slayer levels and blocks only; it has no quest-requirement predicate |
+| `skill_slayer/osrs243/slayer_masters.rs2` | Assignment selection | Checks combat/Slayer levels and blocks only; it has no quest-requirement predicate |
 | Killerwatt combat and gear scripts | Reward-area gameplay | Ball form never transforms on attack; insulated boots incorrectly zero player damage rather than reducing incoming ranged danger |
 | `src/torirsserver/torirs_server_scripts.c` | `npc_changetype` host opcode | Explicitly discards duration, so the supposed 100-tick Ernest form never reverts |
 
@@ -535,22 +541,22 @@ Mutation that proved a check: temporarily required `haunted == 99` on the atomic
 
 `::hauntedrun` / `::haunted` are reset/cheat adapters only. Not playthrough evidence. No boss; no `PASS ernestthechicken boss=… CHEAT-SKIP`. Rubber tube is a ground spawn.
 
-Headless BMPs (12) under `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/`
+Headless BMPs (12) under `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_haunted/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/01_talk_veronica.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/03_manor_door.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/04_compost.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/05_fountain.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/06_closet.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/07_levers.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/08_oil_can.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/09_oddenstein.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/10_handin.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/11_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/12_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/01_talk_veronica.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/03_manor_door.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/04_compost.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/05_fountain.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/06_closet.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/07_levers.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/08_oil_can.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/09_oddenstein.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/10_handin.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/11_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_haunted/scenes/12_postquest.png`
 
 Gate D: **verified-modern**.
 
-Leftovers (not this lane): Mazchna Killerwatt assignment still has no quest predicate (`skill_slayer/scripts/slayer_masters.rs2`); Killerwatt combat / insulated-boots incoming-ranged reduction; unused machine loc animation/smoke; bookcase still uses temporary `loc_change`; exhaustive 64-combination lever truth table not enumerated beyond live D→bit 3 and shell placement.
+Leftovers (not this lane): Mazchna Killerwatt assignment still has no quest predicate (`skill_slayer/osrs243/slayer_masters.rs2`); Killerwatt combat / insulated-boots incoming-ranged reduction; unused machine loc animation/smoke; bookcase still uses temporary `loc_change`; exhaustive 64-combination lever truth table not enumerated beyond live D→bit 3 and shell placement.

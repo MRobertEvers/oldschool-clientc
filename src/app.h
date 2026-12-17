@@ -471,10 +471,8 @@ struct AppRebuildWindow
     int commit_seq_lag;
     int holds;
     int loc_anim_count;
-    /* The pending job's swap: the latest it waits for the renderer, on the
-     * job's deadline clock (app_world_job_swap_now), and why it happened
-     * (enum AppWorldSwap, for the commit's report). */
-    uint64_t swap_by_us;
+    /* Why the pending job's swap happened (enum WorldRebuildSwap, for the
+     * commit's report; app_world_job_swap_now). */
     int swap;
     /* Packets the pump executed while the job was out, and the times it
      * stopped for a full window (App_WorldWindowFull): the commit's report. */
@@ -1677,9 +1675,9 @@ struct App
      * how a server REBUILD is done, and the job in progress, if any.
      *
      * The mode is the world's `[features:boot] world_rebuild` (background
-     * unless it says blocking), TORIRS_WORLD_REBUILD over that, and the
-     * deadline TORIRS_WORLD_JOB_DEADLINE_MS (default 600), resolved when the
-     * features are bound (App_WorldRebuildModeInit).
+     * unless it says blocking), TORIRS_WORLD_REBUILD over that, resolved when
+     * the features are bound (App_WorldRebuildModeInit). A job has no
+     * deadline in any run (app_world_job.c NO DEADLINE).
      *
      * Blocking, the default: the packet task awaits the whole load inline and
      * the scene is rebuilt in place inside that packet -- the least memory,
@@ -2450,6 +2448,14 @@ App_SetRendererAnimatesTextures(
     struct App* app,
     bool animates);
 
+/** The active renderer draws END_3D's world overlay depth-tested (see
+ *  ToriRS_RenderCommand_End3D). Called after App_SetWorldRenderMode, which
+ *  clears it. */
+void
+App_SetRendererWorldOverlay(
+    struct App* app,
+    bool draws);
+
 /**
  * The "Software (OSRS z-buffer)" renderer: Soft3D draws the world through the
  * rev-241 client's own depth buffer (ToriPlatform_Renderer_Soft3D_SetRsZBuffer).
@@ -3119,8 +3125,7 @@ App_WorldRebuildBegin(
     int force,
     int background);
 
-/** Resolve the rebuild mode and the job deadline (App::world_job), once,
- *  at init. */
+/** Resolve the rebuild mode (App::world_job), once, at init. */
 void
 App_WorldRebuildModeInit(struct App* app);
 
@@ -3249,13 +3254,6 @@ App_WorldJobPoll(struct App* app);
 void
 App_WorldJobSupersede(struct App* app);
 
-/* THE STUCK-WORLD WATCHDOG (app/app_world_stuck.h), once a frame from the
- * world hold: a world left pending behind the loading box for 10 s is
- * reported (black box world_stuck, stderr) and recovered -- the held picture
- * let go and the current zone built again, in place. */
-void
-App_WorldStuckFrame(struct App* app);
-
 /** The pending job's new scene once its staging build has ended (its
  *  collision maps in the tiles the server addresses), else NULL. */
 struct World const*
@@ -3263,8 +3261,9 @@ App_WorldJobBuiltScene(struct App const* app);
 
 /** Must the open rebuild window end now: at its bound (struct
  *  AppRebuildWindow), or the local player has walked off the old scene?
- *  Then the job is finished at the next poll, as one past its deadline is,
- *  and the pump pops nothing until it has committed. */
+ *  Then the pump pops nothing until the job has committed; a frame-locked
+ *  run's job is finished at the next poll, a real-time one's floor slice
+ *  boosted (app_world_job.c). */
 int
 App_WorldWindowFull(struct App const* app);
 
@@ -4127,7 +4126,7 @@ App_PluginPageOpen(
 /**
  * Send a `::` command as if it had been typed into the chatbox.
  *
- * The debug procs a content lane defines — `[debugproc,rs2012qbd]` and friends
+ * The debug procs content defines — `[debugproc,rs2012qbd]` and friends
  * — are the only way into an encounter that no walk or click can reach, and a
  * headless harness has no chatbox. `text` is the command WITHOUT the leading
  * `::`, matching the wire format.
@@ -4251,6 +4250,116 @@ App_MapEditorOpen(struct App const* app);
 /** The open documents with unsaved edits; 0 without an editor. */
 int
 App_MapEditorUnsavedCount(struct App const* app);
+
+/* The shared view state and the collision layers, for the agent API
+ * (app/app_mapeditor_overlay.c; editor/editor_view_state.h,
+ * editor/editor_collision_view.h). */
+struct EditorViewStateLink;
+struct EditorCollInspect;
+
+/** What the last frame's collision overlay drew. */
+struct AppCollOverlayStats
+{
+    int items;
+    int fills;
+    int strokes;
+    int rasters;
+    int truncated;
+    /** Items not pushed because they fall outside the World view's rect. */
+    int culled;
+    /** Pillar dots pushed. */
+    int dots;
+    /** World-overlay vertices built for a depth renderer (0 when the layers
+     *  went to the 2D overlay). */
+    int world_vertices;
+    /** Tiles from the camera past which the stage ran out and nothing more
+     *  was drawn (a ring, nearest kept), -1 when everything fit. */
+    int simplified_beyond;
+    int frame_us;
+    uint32_t builds;
+    /** The tile the inspector readout described, -1 none. */
+    int inspect_x;
+    int inspect_z;
+    int inspect_level;
+};
+
+/** This window's view-state link, NULL without an editor. */
+struct EditorViewStateLink*
+App_MapEditorViewLink(struct App const* app);
+
+/** The client's roof rule from the view's focus tile (0..3), and the level
+ *  mask the view state draws now. */
+int
+App_MapEditorViewRoofTop(struct App* app);
+unsigned
+App_MapEditorViewMask(struct App* app);
+
+/** "Why is this tile blocked" for absolute (x, z) on `level`; 0 not loaded. */
+int
+App_MapEditorCollisionInspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** An inspector action (APP_COLLISION_ACTION_*: 0 toggle Block, 1 select
+ *  loc `index`, 2 open its record); 1 when done, `message` says what. */
+int
+App_MapEditorCollisionAction(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
+const struct AppCollOverlayStats*
+App_MapEditorCollisionStats(void);
+
+/* The Minimap view's bake (app/app_editor_minimap.c), for the agent API. */
+struct AppMinimapStats
+{
+    int valid;
+    int level;
+    int base_x;
+    int base_z;
+    int size;
+    int blocks;
+    /** Whole-window bakes, tiles redrawn alone, block pictures composed. */
+    uint32_t full_bakes;
+    uint32_t tile_redraws;
+    uint32_t composes;
+    /** The last full bake's time, and the last minimap_blocks call's. */
+    int bake_us;
+    int frame_us;
+    /** FNV-1a of the kept bake (before collision), filled when asked. */
+    uint32_t bake_hash;
+};
+
+const struct AppMinimapStats*
+App_MapEditorMinimapStats(struct App* app);
+
+/** FNV-1a of a fresh bake of `level` as the game's minimap makes it: what
+ *  the view's kept, partly redrawn map must equal. 0 without a world. */
+uint32_t
+App_MapEditorMinimapClientHash(
+    struct App* app,
+    int level);
+
+/** A fresh client bake of `level` (the game's minimap, 4 px a tile, north
+ *  up, the whole loaded window) written 1:1 to the PNG `path`: the reference
+ *  the Minimap view's picture is compared against. 1 written; 0 without a
+ *  world or when the file cannot be written. */
+int
+App_MapEditorMinimapReferencePng(
+    struct App* app,
+    int level,
+    const char* path,
+    int* out_w,
+    int* out_h);
 
 /** The chrome's quarter scale under the editor's View > Chrome scale: `q`
  *  itself on Auto, without an editor, or before its panel is live. */

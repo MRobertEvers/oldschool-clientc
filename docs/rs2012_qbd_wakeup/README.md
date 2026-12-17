@@ -68,7 +68,7 @@ cp src/torirs_win64.exe dist/win64/torirs.exe
 
 `torirsserver-scripts`/`torirsserver-servpack` do **not** depend on `torirsserver-servcache-torirs_extras`
 (the client-facing asset cache) — they only need `sscompile` and the
-`server/pack` band. Rebuilding just those two is enough for a script/constant
+server pack (`build/serverpack/`). Rebuilding just those two is enough for a script/constant
 change to take effect; you do not need a full cache rebuild for that.
 
 ### A pre-existing, unrelated build break this hit along the way
@@ -84,7 +84,7 @@ symbol lives in the aggregate `configs/osrs243/all.varbit.compack`, not the stan
 whole `configs/` directory — that directory holds ~1600 text records for every
 summoning cohort creature that are known-stale against its own `pack/`,
 and pointing `sscompile` at all of it reintroduced that drift into the other
-builds' symbol tables. (History: Summoning and QBD are now one world, torirs_extras, compiled from one `scripts.sources`.) Confirmed the hard way: doing it the broad way was tried first
+builds' symbol tables. (History: Summoning and QBD are now one world, torirs_extras, compiled from one `script.packsources`.) Confirmed the hard way: doing it the broad way was tried first
 and it visibly corrupted QBD's own rendering (see below) — the scoped,
 single-file fix does not.
 

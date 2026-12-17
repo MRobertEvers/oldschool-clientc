@@ -43,7 +43,7 @@ the full run `<game>_full`) and run through `tools/waves_gate/run.py` and
 behave exactly as before). `gate.py` also runs `tools/waves_gate/waves_coverage.py`
 on every id it was given; FULL is required. The wrappers exit 2 when a wave id is
 also a quest id, or when it does not start with `inferno_` / `colosseum_`. A PASS
-publishes to `selftest/minigames/<game>/<unit>/play/`. Fixtures come from
+publishes to `selftest/osrs243/minigames/<game>/<unit>/play/`. Fixtures come from
 `test/waves/fixtures/`.
 
 ## t.tick -- the server's clock
@@ -191,7 +191,7 @@ other name every row after the relog runs on a fresh tutorial account.
 
 ## A drain read near the stat_restore timer
 
-`[timer,stat_restore]` (`player/scripts/stat_restore.rs2:34`) moves a drained or
+`[timer,stat_restore]` (`player/osrs243/stat_restore.rs2:34`) moves a drained or
 boosted stat one level every 100 ticks counted from login. A row that reads a drain
 must account for that window (`CONTENT_BUGS.md` ENG-2). It no longer restores
 drained prayer (ENG-10, landed in seam pass 4): prayer points never regenerate.

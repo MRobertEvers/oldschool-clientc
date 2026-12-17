@@ -1,5 +1,5 @@
--- The herb sack and the seed box (skill_herblore/scripts/herb_sack.rs2,
--- skill_farming/scripts/seed_box.rs2), RSProx lines cited there. Before
+-- The herb sack and the seed box (skill_herblore/osrs243/herb_sack.rs2,
+-- skill_farming/osrs243/seed_box.rs2), RSProx lines cited there. Before
 -- 2026-11-17 none of their ops did anything.
 local function count(t, name)
     local _, n = t.inv.count(name)

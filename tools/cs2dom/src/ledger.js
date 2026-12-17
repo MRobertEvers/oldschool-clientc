@@ -5,10 +5,14 @@
  * properties of the content tree, and other things point at them: the server sends
  * a component uid, a varc binding names a script, a saved layout remembers an
  * interface. So ids are allocated once, written down, and never reused. The pack
- * files are where they are written down, because they are already the tree's
- * authority: `pack/<rev>/3_interfaces.pack` and `pack/<rev>/12_clientscripts.pack` are what
- * cachepack reads to decide what an archive id means, and a name with no line in
- * them is an asset that does not get written at all.
+ * files are where they are written down, because they are already the world's
+ * authority: `pack/<world>/3_interfaces.pack` and `pack/<world>/12_clientscripts.pack`
+ * are what cachepack reads to decide what an archive id means and which file it
+ * packs, and a name with no line in them is an asset that does not get written at
+ * all. A new name's line names the world's new file, `file("<world>/<name>")`.
+ *
+ * A pack file is hand-kept source: a new name appends its one line, and no other
+ * line of the file changes.
  *
  * Allocation only ever appends past the highest id in the file. A name that
  * disappears from the sources keeps its line, and its id stays spent: recycling it
@@ -19,31 +23,33 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { splitPackName, treePackDir } from './pack.js';
+import { splitPackName } from './pack.js';
 
 export class PackFile {
-    constructor(path) {
+    /** `world`: a new name's line names its file, file("<world>/<name>"). */
+    constructor(path, world = null) {
         this.path = path;
+        this.world = world;
         this.byName = new Map();
         this.byId = new Map();
-        this.suffixById = new Map();
-        this.header = [];
-        this.dirty = false;
+        this.added = [];
+        this.text = '';
+        this.spaced = false;
 
         if( existsSync(path) ) {
-            const text = readFileSync(path, 'utf8');
-            for( const rawLine of text.split('\n') ) {
+            this.text = readFileSync(path, 'utf8');
+            for( const rawLine of this.text.split('\n') ) {
                 const line = rawLine.trim();
                 if( !line ) continue;
-                if( line.startsWith('//') || line.startsWith(';') ) { this.header.push(line); continue; }
+                if( line.startsWith('//') || line.startsWith(';') || line.startsWith('#') ) continue;
                 const split = line.indexOf('=');
                 if( split < 0 ) continue;
                 const id = Number.parseInt(line.slice(0, split), 10);
-                const { name, suffix } = splitPackName(line.slice(split + 1));
+                const { name } = splitPackName(line.slice(split + 1));
                 if( Number.isNaN(id) ) continue;
+                if( /\s=\s/.test(line) ) this.spaced = true;
                 this.byName.set(name, id);
                 this.byId.set(id, name);
-                if( suffix ) this.suffixById.set(id, suffix);
             }
         }
     }
@@ -59,7 +65,7 @@ export class PackFile {
 
         this.byName.set(name, id);
         this.byId.set(id, name);
-        this.dirty = true;
+        this.added.push(id);
         return id;
     }
 
@@ -67,20 +73,32 @@ export class PackFile {
         return this.byName.has(name);
     }
 
+    /** Append the new names' lines; every line already there stays as it is. */
     write() {
-        if( !this.dirty ) return false;
-        const ids = [...this.byId.keys()].sort((a, b) => a - b);
-        const body = ids.map((id) =>
-            `${id}=${this.byId.get(id)}${this.suffixById.get(id) || ''}`).join('\n');
-        writeFileSync(this.path, (this.header.length ? this.header.join('\n') + '\n' : '') + body + '\n');
+        if( !this.added.length ) return false;
+        const eol = this.text.includes('\r\n') ? '\r\n' : '\n';
+        const equals = this.spaced ? ' = ' : '=';
+        const lines = this.added.map((id) => {
+            const name = this.byId.get(id);
+            const file = this.world ? ` file("${this.world}/${name}")` : '';
+            return `${id}${equals}${name}${file}`;
+        });
+        const head = this.text && !this.text.endsWith('\n') ? this.text + eol : this.text;
+        writeFileSync(this.path, head + lines.join(eol) + eol);
+        this.text = head + lines.join(eol) + eol;
+        this.added = [];
         return true;
     }
 }
 
 export class Ledger {
-    constructor(contentDir) {
-        this.interfaces = new PackFile(join(treePackDir(contentDir), '3_interfaces.pack'));
-        this.scripts = new PackFile(join(treePackDir(contentDir), '12_clientscripts.pack'));
+    /** The world's ids: its pack/<world>/ index packs. */
+    constructor(contentDir, world) {
+        if( !world )
+            throw new Error('Ledger: a world is required (its pack/<world>/ holds the ids)');
+        const pack = join(contentDir, 'pack', world);
+        this.interfaces = new PackFile(join(pack, '3_interfaces.pack'), world);
+        this.scripts = new PackFile(join(pack, '12_clientscripts.pack'), world);
     }
 
     interfaceId(name) {

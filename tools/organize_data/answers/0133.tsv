@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	34279	port_task_lootsack_t1_brimhaven	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34079	port_task_lootsack_t1_cairn_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34299	port_task_lootsack_t1_catherby	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34309	port_task_lootsack_t1_civitas_illa_fortis	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34379	port_task_lootsack_t1_coins	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34179	port_task_lootsack_t1_corsair_cove	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34339	port_task_lootsack_t1_deepfin_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34089	port_task_lootsack_t1_entrana	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34149	port_task_lootsack_t1_etceteria	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34119	port_task_lootsack_t1_hosidius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34109	port_task_lootsack_t1_jatizso	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34199	port_task_lootsack_t1_lands_end	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34169	port_task_lootsack_t1_lunar_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34229	port_task_lootsack_t1_musa_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34099	port_task_lootsack_t1_neitiznot	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34139	port_task_lootsack_t1_piscatoris	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34329	port_task_lootsack_t1_port_khazard	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34359	port_task_lootsack_t1_port_piscarilius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34369	port_task_lootsack_t1_port_roberts	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34349	port_task_lootsack_t1_port_sarim	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34289	port_task_lootsack_t1_port_tyras	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34189	port_task_lootsack_t1_prifddinas	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34269	port_task_lootsack_t1_red_rock	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34239	port_task_lootsack_t1_rellekka	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34159	port_task_lootsack_t1_ruins_of_unkah	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34219	port_task_lootsack_t1_summer_shore	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34129	port_task_lootsack_t1_sunset_coast	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34259	port_task_lootsack_t1_the_pandemonium	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34249	port_task_lootsack_t1_void_knights_outpost	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34211	port_task_lootsack_t2_aldarin	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34321	port_task_lootsack_t2_ardougne	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34281	port_task_lootsack_t2_brimhaven	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34081	port_task_lootsack_t2_cairn_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34301	port_task_lootsack_t2_catherby	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	5706	iron_spear_p+	stay	-	high	no refs, scripts or placement
+obj	34311	port_task_lootsack_t2_civitas_illa_fortis	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34381	port_task_lootsack_t2_coins	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34181	port_task_lootsack_t2_corsair_cove	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34341	port_task_lootsack_t2_deepfin_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34091	port_task_lootsack_t2_entrana	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34151	port_task_lootsack_t2_etceteria	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34121	port_task_lootsack_t2_hosidius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34111	port_task_lootsack_t2_jatizso	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34201	port_task_lootsack_t2_lands_end	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34171	port_task_lootsack_t2_lunar_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34231	port_task_lootsack_t2_musa_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34101	port_task_lootsack_t2_neitiznot	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34141	port_task_lootsack_t2_piscatoris	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34331	port_task_lootsack_t2_port_khazard	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34361	port_task_lootsack_t2_port_piscarilius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34371	port_task_lootsack_t2_port_roberts	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34351	port_task_lootsack_t2_port_sarim	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34291	port_task_lootsack_t2_port_tyras	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34191	port_task_lootsack_t2_prifddinas	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34271	port_task_lootsack_t2_red_rock	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34241	port_task_lootsack_t2_rellekka	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34161	port_task_lootsack_t2_ruins_of_unkah	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34221	port_task_lootsack_t2_summer_shore	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34131	port_task_lootsack_t2_sunset_coast	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34261	port_task_lootsack_t2_the_pandemonium	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34251	port_task_lootsack_t2_void_knights_outpost	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34213	port_task_lootsack_t3_aldarin	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34323	port_task_lootsack_t3_ardougne	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34283	port_task_lootsack_t3_brimhaven	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34083	port_task_lootsack_t3_cairn_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34303	port_task_lootsack_t3_catherby	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34313	port_task_lootsack_t3_civitas_illa_fortis	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34383	port_task_lootsack_t3_coins	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34183	port_task_lootsack_t3_corsair_cove	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34343	port_task_lootsack_t3_deepfin_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34093	port_task_lootsack_t3_entrana	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34153	port_task_lootsack_t3_etceteria	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34123	port_task_lootsack_t3_hosidius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34113	port_task_lootsack_t3_jatizso	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34203	port_task_lootsack_t3_lands_end	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34173	port_task_lootsack_t3_lunar_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34233	port_task_lootsack_t3_musa_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34103	port_task_lootsack_t3_neitiznot	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34143	port_task_lootsack_t3_piscatoris	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34333	port_task_lootsack_t3_port_khazard	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34363	port_task_lootsack_t3_port_piscarilius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34373	port_task_lootsack_t3_port_roberts	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34353	port_task_lootsack_t3_port_sarim	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34293	port_task_lootsack_t3_port_tyras	sailing	port_tasks.obj	medium	port_task family; sailing stem
+loc	5803	mm_trapdoor_nw_open	quests/quest_mm	quest_mm.loc	medium	quest_mm scripts; beats doors
+obj	34193	port_task_lootsack_t3_prifddinas	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34273	port_task_lootsack_t3_red_rock	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34243	port_task_lootsack_t3_rellekka	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34163	port_task_lootsack_t3_ruins_of_unkah	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34223	port_task_lootsack_t3_summer_shore	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34133	port_task_lootsack_t3_sunset_coast	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34263	port_task_lootsack_t3_the_pandemonium	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34253	port_task_lootsack_t3_void_knights_outpost	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34215	port_task_lootsack_t4_aldarin	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	4990	barrows_verac_body_50	skill_combat	combat.obj	medium	family barrows_verac_body in combat
+obj	34325	port_task_lootsack_t4_ardougne	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34285	port_task_lootsack_t4_brimhaven	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34085	port_task_lootsack_t4_cairn_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34305	port_task_lootsack_t4_catherby	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34315	port_task_lootsack_t4_civitas_illa_fortis	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34385	port_task_lootsack_t4_coins	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34185	port_task_lootsack_t4_corsair_cove	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34345	port_task_lootsack_t4_deepfin_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34095	port_task_lootsack_t4_entrana	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34155	port_task_lootsack_t4_etceteria	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34125	port_task_lootsack_t4_hosidius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34115	port_task_lootsack_t4_jatizso	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34205	port_task_lootsack_t4_lands_end	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34175	port_task_lootsack_t4_lunar_isle	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34235	port_task_lootsack_t4_musa_point	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34105	port_task_lootsack_t4_neitiznot	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34145	port_task_lootsack_t4_piscatoris	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34335	port_task_lootsack_t4_port_khazard	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34365	port_task_lootsack_t4_port_piscarilius	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34375	port_task_lootsack_t4_port_roberts	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34355	port_task_lootsack_t4_port_sarim	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34295	port_task_lootsack_t4_port_tyras	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34195	port_task_lootsack_t4_prifddinas	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34275	port_task_lootsack_t4_red_rock	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34245	port_task_lootsack_t4_rellekka	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34165	port_task_lootsack_t4_ruins_of_unkah	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34225	port_task_lootsack_t4_summer_shore	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34135	port_task_lootsack_t4_sunset_coast	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34265	port_task_lootsack_t4_the_pandemonium	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	34255	port_task_lootsack_t4_void_knights_outpost	sailing	port_tasks.obj	medium	port_task family; sailing stem
+obj	7803	postie_pete_yin_yang	areas/area_falador	falador.obj	medium	falador script
+obj	4255	pot_bonemeal	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	30975	pot_bonemeal_alan	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4853	pot_bonemeal_ancestral_fayg	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4855	pot_bonemeal_ancestral_ourg	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4854	pot_bonemeal_ancestral_raurg	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4260	pot_bonemeal_babydragon	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	28984	pot_bonemeal_babywyrm	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4256	pot_bonemeal_bat	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4266	pot_bonemeal_bearded_gorilla_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	5615	pot_bonemeal_beast	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4257	pot_bonemeal_big	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4258	pot_bonemeal_burnt	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4259	pot_bonemeal_burnt_jogre	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	6728	pot_bonemeal_dagannoth	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4261	pot_bonemeal_dragon	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	22116	pot_bonemeal_dragon_superior	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	22756	pot_bonemeal_drake	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+loc	2787	ogreguardgate1right	quests/quest_itwatchtower	quest_itwatchtower.loc	high	lostcity name; quest script
+obj	31335	pot_bonemeal_frost_dragon	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	22758	pot_bonemeal_hydra	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4271	pot_bonemeal_jogre	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4269	pot_bonemeal_large_zombie_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	11922	pot_bonemeal_lavadragon	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4264	pot_bonemeal_medium_ninja_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4265	pot_bonemeal_normal_gorilla_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4267	pot_bonemeal_normal_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4270	pot_bonemeal_skeleton	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4263	pot_bonemeal_small_ninja_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4268	pot_bonemeal_small_zombie_monkey	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	31333	pot_bonemeal_strykewyrm	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4262	pot_bonemeal_wolf	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	22754	pot_bonemeal_wyrm	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	6810	pot_bonemeal_wyvern	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	4852	pot_bonemeal_zogre	skill_prayer	bonemeal.obj	medium	bonemeal family; prayer scripts
+obj	6697	pot_of_butter	skill_cooking	cooking.obj	medium	cooking dbrows
+obj	24788	pot_of_not_garlic_butter	skill_cooking	cooking.obj	medium	butter family; weak
+obj	6701	potato_baked	skill_cooking	cooking.obj	high	cooking dbrows; food_potato
+obj	6699	potato_burnt	skill_cooking	cooking.obj	medium	potato cooking family
+obj	6703	potato_butter	skill_cooking	cooking.obj	high	cooking dbrows; food_potato
+obj	22873	potato_cactus_seed	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	22897	potato_cactus_seed_2	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	22898	potato_cactus_seed_3	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	22899	potato_cactus_seed_4	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	22900	potato_cactus_seed_5	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	6705	potato_cheese	skill_cooking	cooking.obj	high	cooking dbrows; food_potato
+obj	7054	potato_chilli+carne	skill_cooking	cooking.obj	medium	potato topping recipe family
+obj	7056	potato_egg+tomato	skill_cooking	cooking.obj	medium	potato topping recipe family
+obj	7058	potato_mushroom+onion	skill_cooking	cooking.obj	medium	potato topping recipe family
+obj	30947	potato_sack_hat	stay	-	medium	no refs or scripts; name only
+obj	5163	potato_seed_2	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	5164	potato_seed_3	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	5165	potato_seed_4	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	5166	potato_seed_5	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	5318	potato_seed	skill_farming	farming.obj	medium	seed; farming allotment dbrow
+obj	7060	potato_tuna+sweetcorn	skill_cooking	cooking.obj	medium	potato topping recipe family
+obj	4440	potlid	skill_crafting	crafting.obj	medium	pottery dbrow; crafting script
+obj	4438	potlid_unfired	skill_crafting	crafting.obj	medium	pottery dbrow; crafting script
+obj	21312	pride17_blue_strand	seasonal	pride.obj	medium	pride event stem
+obj	21311	pride17_green_strand	seasonal	pride.obj	medium	pride event stem
+obj	21309	pride17_orange_strand	seasonal	pride.obj	medium	pride event stem
+obj	21313	pride17_purple_strand	seasonal	pride.obj	medium	pride event stem
+obj	21308	pride17_red_strand	seasonal	pride.obj	medium	pride event stem
+obj	21314	pride17_scarf	seasonal	pride.obj	medium	pride event stem
+obj	21310	pride17_yellow_strand	seasonal	pride.obj	medium	pride event stem
+obj	27035	pride22_flower_crown	seasonal	pride.obj	medium	pride event stem
+obj	27143	pride22_flower_crown_asexual	seasonal	pride.obj	medium	pride event stem
+obj	3040	4dose1magic	skill_herblore	brewing/potions.obj	high	LostCity herblore potions.obj
+obj	27141	pride22_flower_crown_bisexual	seasonal	pride.obj	medium	pride event stem
+obj	27155	pride22_flower_crown_gay	seasonal	pride.obj	medium	pride event stem
+obj	27151	pride22_flower_crown_genderqueer	seasonal	pride.obj	medium	pride event stem
+obj	27153	pride22_flower_crown_lesbian	seasonal	pride.obj	medium	pride event stem
+obj	27149	pride22_flower_crown_nonbinary	seasonal	pride.obj	medium	pride event stem
+obj	27147	pride22_flower_crown_pansexual	seasonal	pride.obj	medium	pride event stem
+obj	27145	pride22_flower_crown_transgender	seasonal	pride.obj	medium	pride event stem
+obj	27040	pride22_indigo_seed	seasonal	pride.obj	medium	pride event stem
+obj	27038	pride22_orange_seed	seasonal	pride.obj	medium	pride event stem
+obj	27037	pride22_red_seed	seasonal	pride.obj	medium	pride event stem
+obj	27041	pride22_violet_seed	seasonal	pride.obj	medium	pride event stem
+obj	27039	pride22_yellow_seed	seasonal	pride.obj	medium	pride event stem
+obj	28116	pride23_jumper	seasonal	pride.obj	medium	pride event stem
+obj	28119	pride23_jumper_asexual	seasonal	pride.obj	medium	pride event stem
+obj	28118	pride23_jumper_bisexual	seasonal	pride.obj	medium	pride event stem
+obj	28125	pride23_jumper_gay	seasonal	pride.obj	medium	pride event stem
+obj	28123	pride23_jumper_genderqueer	seasonal	pride.obj	medium	pride event stem
+obj	28124	pride23_jumper_lesbian	seasonal	pride.obj	medium	pride event stem
+obj	28122	pride23_jumper_nonbinary	seasonal	pride.obj	medium	pride event stem
+obj	28121	pride23_jumper_pansexual	seasonal	pride.obj	medium	pride event stem
+obj	28120	pride23_jumper_transgender	seasonal	pride.obj	medium	pride event stem
+obj	28126	pride23_poets_jacket	seasonal	pride.obj	medium	pride event stem
+obj	28109	pride23_scarf_asexual	seasonal	pride.obj	medium	pride event stem
+obj	28108	pride23_scarf_bisexual	seasonal	pride.obj	medium	pride event stem
+obj	28115	pride23_scarf_gay	seasonal	pride.obj	medium	pride event stem
+obj	28113	pride23_scarf_genderqueer	seasonal	pride.obj	medium	pride event stem
+obj	28114	pride23_scarf_lesbian	seasonal	pride.obj	medium	pride event stem
+obj	28112	pride23_scarf_nonbinary	seasonal	pride.obj	medium	pride event stem
+obj	28111	pride23_scarf_pansexual	seasonal	pride.obj	medium	pride event stem
+obj	28110	pride23_scarf_transgender	seasonal	pride.obj	medium	pride event stem
+obj	28102	pride23_scrollb	stay	-	high	unnamed Null scroll; no refs
+obj	28106	pride23_scrollbh	stay	-	high	unnamed Null scroll; no refs
+obj	28101	pride23_scrollg	stay	-	high	unnamed Null scroll; no refs
+obj	28105	pride23_scrollgh	stay	-	high	unnamed Null scroll; no refs
+obj	28100	pride23_scrollq	stay	-	high	unnamed Null scroll; no refs
+obj	28107	pride23_scrollqh	stay	-	high	unnamed Null scroll; no refs
+obj	28103	pride23_scrollt	stay	-	high	unnamed Null scroll; no refs
+obj	28104	pride23_scrollth	stay	-	high	unnamed Null scroll; no refs
+obj	29489	pride24_cape	seasonal	pride.obj	medium	pride event stem
+obj	29493	pride24_cape_asexual	seasonal	pride.obj	medium	pride event stem
+obj	29491	pride24_cape_bisexual	seasonal	pride.obj	medium	pride event stem
+obj	29505	pride24_cape_gay	seasonal	pride.obj	medium	pride event stem
+obj	29501	pride24_cape_genderqueer	seasonal	pride.obj	medium	pride event stem
+obj	29503	pride24_cape_lesbian	seasonal	pride.obj	medium	pride event stem
+obj	29499	pride24_cape_nonbinary	seasonal	pride.obj	medium	pride event stem
+obj	29497	pride24_cape_pansexual	seasonal	pride.obj	medium	pride event stem
+obj	29495	pride24_cape_transgender	seasonal	pride.obj	medium	pride event stem
+obj	29507	pride24_shirt	seasonal	pride.obj	medium	pride event stem
+npc	7545	raids_tekton_hammering	minigames/minigame_cox	cox.npc	high	cox scripts; raids stem
+obj	29510	pride24_shirt_asexual	seasonal	pride.obj	medium	pride event stem
+obj	29509	pride24_shirt_bisexual	seasonal	pride.obj	medium	pride event stem
+obj	29516	pride24_shirt_gay	seasonal	pride.obj	medium	pride event stem
+obj	29514	pride24_shirt_genderqueer	seasonal	pride.obj	medium	pride event stem
+obj	29515	pride24_shirt_lesbian	seasonal	pride.obj	medium	pride event stem
+obj	29513	pride24_shirt_nonbinary	seasonal	pride.obj	medium	pride event stem
+obj	29512	pride24_shirt_pansexual	seasonal	pride.obj	medium	pride event stem
+obj	29511	pride24_shirt_transgender	seasonal	pride.obj	medium	pride event stem
+obj	24051	prif_amlodd_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; clan crystal enum
+obj	24055	prif_arclight_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; clan crystal enum
+obj	23956	prif_armour_seed	minigames/minigame_gauntlet	gauntlet.obj	medium	gauntlet scripts
+obj	24069	prif_camorra_book	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; clan crystal enum
+obj	23941	prif_clan_crystal_amlodd	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; clan crystal enum
+obj	23933	prif_clan_crystal_cadarn	areas/area_prifddinas	prifddinas.obj	medium	prif_ stem; clan crystal enum

@@ -1,6 +1,6 @@
 # losttribe -- relay notes (parity3f, wiki source, driven leg by leg)
 
-Source: OSRS wiki + Quest Helper (LostCity has no Lost Tribe). Content: quest_losttribe/scripts/.
+Source: OSRS wiki + Quest Helper (LostCity has no Lost Tribe). Content: quest_losttribe/osrs243/.
 
 Stages: 1 started, 4 dug (contact 2 = Duke's leave), 5 brooch shown (^lt_book), 6 book read
 (^lt_symbol), 7 generals, 8 contact, 9 ham_hunt, 10 treaty, 11 complete. Sigmund spawns 3209,3219 f1.

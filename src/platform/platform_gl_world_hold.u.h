@@ -41,6 +41,7 @@ platform_gl_world_hold_release(struct PlatformGLWorldHold* hold)
     hold->w = 0;
     hold->h = 0;
     hold->valid = false;
+    hold->samples_known = false;
 }
 
 /* The context went with its objects: nothing to delete. */
@@ -53,6 +54,7 @@ platform_gl_world_hold_forget(struct PlatformGLWorldHold* hold)
     hold->w = 0;
     hold->h = 0;
     hold->valid = false;
+    hold->samples_known = false;
 }
 
 static inline void
@@ -100,7 +102,16 @@ platform_gl_world_hold_keep(
     if( w <= 0 || h <= 0 )
         return;
     glGetIntegerv(GL_DRAW_FRAMEBUFFER_BINDING, &target);
-    glGetIntegerv(GL_SAMPLE_BUFFERS, &samples);
+    if( !hold->samples_known || hold->samples_target != (int)target || hold->samples_w != w || hold->samples_h != h )
+    {
+        glGetIntegerv(GL_SAMPLE_BUFFERS, &samples);
+        hold->samples_target = (int)target;
+        hold->samples_w = w;
+        hold->samples_h = h;
+        hold->samples = (int)samples;
+        hold->samples_known = true;
+    }
+    samples = (GLint)hold->samples;
     if( samples > 0 )
     {
         hold->valid = false;

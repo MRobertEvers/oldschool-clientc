@@ -1,7 +1,7 @@
 # Friends chat (chat-channel tab 7, setup panel 94, side channels 707)
 
 Built 2026-11-20 from RSProx. Engine: `src/torirsserver/torirs_server_friendchat.{h,c}`.
-Content: `interface_friends/scripts/friendchat.rs2` and `configs/friendchat.{constant,varp}`.
+Content: `interface_friends/osrs243/friendchat.rs2` and `configs/friendchat.{constant,varp}`.
 Test: `TORIRSSERVER_SELFTEST_FRIENDCHAT_ONLY=1 TORIRSSERVER_REV=osrs242 torirsserver --selftest`
 (`src/torirsserver/test/friendchat_selftest.u.h`, 39 checks, two players, on 239/241/242).
 

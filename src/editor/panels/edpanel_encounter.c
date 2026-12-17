@@ -2,31 +2,29 @@
  * The encounter builder (workbench 6.7, design #encounter; module
  * "encounter", View > Encounters, the Spawns panel's Group... button): one
  * named set of spawns (editor/editor_encounters.h, the ENCOUNTERS document)
- * and the npc records, stats ledgers, combat script and drops behind it.
+ * and the npc records, combat script and drops behind it.
  *
  *   header      Set (the document's sets), Name + New set / Rename / Delete
- *               set, Save set (writes editor/encounters.txt and the ledgers
- *               this panel edited); the title says the set, its spawns and
- *               its records
+ *               set, Save set (writes editor/encounters.txt); the title
+ *               says the set, its spawns and its records
  *   Set         the set's spawns as rows (Find over them); Add spawn: a name
  *               placed at the latched tile and listed, one undo step; From
  *               Spawns selection; Remove from set; Colour. The selected row's
  *               npc: respawnrate, wanderrange, maxrange, huntmode, and the
- *               params huntrange, attackrate, damagetype, from its record's
- *               layers (editor_cfg.h, the Record panel's path), Apply fields
+ *               params huntrange, attackrate, damagetype, from its record
+ *               (editor_cfg.h, the Record panel's path), Apply fields
  *               (one undo step), Record... (the Record panel on it); Show
  *               rings draws each set's hunt and wander rings in its colour
  *               (app_overlay.c asks Editor_Encounter_Rings)
  *   Stats       hitpoints, attack, strength, defence, magic, ranged and the
- *               bonus params, from the record; the ledger
- *               (npc_stats/<shard>/<npc>.stats) named with its source; Apply
- *               stats writes the ledger (`source = authored`) and the record
- *               in ONE undo step. Read-only beside them: the max hit per
- *               style and the combat level, each tooltip naming its formula
- *               (editor_npcstats.h)
+ *               bonus params, from the record's block (its file named);
+ *               Apply stats writes them into the record, vislevel with
+ *               them, in ONE undo step. Read-only beside them: the max hit
+ *               per style and the combat level, each tooltip naming its
+ *               formula (editor_encounters.h)
  *   Combat      an ai_* template (melee, caster, ranger, healer) put into the
  *               npc's step builder as its `[ai_opplayer2]` trigger
- *               (server/scripts/edited/<npc>/scripts/<npc>.rs2), the NPC
+ *               (scripts/edited/<npc>/<world>/<npc>.rs2), the NPC
  *               builder opened on it
  *   Drops       the npc's death drops as its `[ai_queue3,<npc>]` script states
  *               them (Editor_DropsRead), READ-ONLY: the tree has no drop-table
@@ -37,11 +35,11 @@
  *               fight log: the live link's lines that name a hit or a hunt,
  *               else -- said so -- its lines that name the set's npcs
  *
- * Generated layers are never written: a field the generated overlay (rank 1)
- * wins is written into the record's authored overlay when it has one, and
- * refused with a sentence when it has none (the ledger still takes a stat,
- * gen_npc_stats.py carries it into its config). Every refusal says why
- * through Editor_UiStatus. Nothing here runs longer than a frame: RUN is the
+ * A record is stated once, whole, by the one file the world's lists name: a
+ * field is written into that block ("npc:<name>"), and a save on a world
+ * whose lists name another world's file gives the world a file of its own.
+ * A record two listed files state is refused, naming them. Every refusal says
+ * why through Editor_UiStatus. Nothing here runs longer than a frame: RUN is the
  * Live panel's BUILD job, the documents are the mirror's.
  */
 
@@ -52,9 +50,10 @@
 #include "editor/editor.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_encounters.h"
+#include "editor/editor_host.h"
 #include "editor/editor_hotkeys.h"
-#include "editor/editor_npcstats.h"
 #include "editor/editor_stamps.h"
+#include "editor/editor_worldfile.h"
 #include "editor/live/live_panel.h"
 #include "editor/map_editor_ghost.h"
 #include "mem/torirs_mem.h"
@@ -85,7 +84,7 @@ enum
 
 /** The Set tab's server combat fields: (key, param) as the record states
  *  them (torirs_server_content.h; huntrange, attackrate and damagetype are
- *  `param=` lines, as gen_npc_stats.py writes them). */
+ *  `param=` lines in the record). */
 static const struct
 {
     const char* key;
@@ -115,16 +114,25 @@ static const uint32_t k_ring_rgb[EDITOR_ENCOUNTER_COLOURS] = {
     0xFF5050u, 0xFF9A30u, 0xFFE040u, 0x50E070u, 0x40D8E8u, 0x5080FFu, 0xC070FFu, 0xF0F0F0u,
 };
 
-/** One npc's record, resolved over its layers (the Record panel's way). */
+/** One npc's record, resolved (the Record panel's way). */
 struct EncRecord
 {
     int used;
     char name[EDITOR_CMD_NAME_MAX];
-    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
-    int overlay_count;
+    /** The listed file that states it ("" for a new record), and whether it
+     *  is in another world's place (EdpRecordFile). */
+    char file[EDITOR_DOC_KEY_MAX];
+    int elsewhere;
+    /** Two or more listed files state it: the sentence that refuses its
+     *  edits (edp_record_file_conflict), "" otherwise. */
+    char conflict[EDITOR_DOC_KEY_MAX * 3];
     struct Editor_CfgRecord record;
     uint32_t built_seq;
     int built;
+    /** Its document ("npc:<name>"): 1 in, 0 on its way from the editor
+     *  server, -1 the server cannot open it. While 0 the record reads empty
+     *  and nothing is planned against it (enc_record_for_apply). */
+    int doc_state;
     /** The catalog knew it. */
     int found;
 };
@@ -160,7 +168,8 @@ struct EncounterPanel
     int row_hunts;
 
     /* Stats */
-    int row_ledger;
+    /** Where the stats are: the record's file. */
+    int row_stats_file;
     int input_levels[EDITOR_NPCSTATS_LEVELS];
     int input_bonuses[EDITOR_NPCSTATS_BONUSES];
     int button_apply_stats;
@@ -218,14 +227,11 @@ struct EncounterPanel
     uint32_t filled_seq;
     int filled;
     char filled_npc[EDITOR_CMD_NAME_MAX];
+    /** The fill read the npc's record while it was still loading: filled
+     *  again each frame until it is in. */
+    int filled_loading;
 
     struct EncRecord records[ENC_RECORDS_MAX];
-
-    /* The npc's ledger: its key, what this panel last read. */
-    char ledger_key[EDITOR_DOC_KEY_MAX];
-    /** Ledgers this panel edited, saved with the set. */
-    char edited_ledgers[16][EDITOR_DOC_KEY_MAX];
-    int edited_ledger_count;
 
     /* Combat: the npc the row was last worked out for, and when (a trigger
      * index query; the file can be written outside the editor, so it is
@@ -387,7 +393,7 @@ enc_stroke_end(
 
 /** A refusal partway through a step this panel opened (`was_open` 0): the
  *  step goes back whole, as the instance helper's does, since half a
- *  record edit (or a record without its ledger) is not what was applied.
+ *  record edit is not what was applied.
  *  Inside a stroke someone else opened the edits stay in that step. 1 when
  *  nothing of it is left applied. */
 static int
@@ -398,8 +404,8 @@ enc_stroke_abandon(
 {
     if( was_open )
         return 0;
-    if( Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor)) > applied_before )
-        (void)Editor_Undo(ui->editor);
+    /* Taken back once the stroke's answers are in: nothing waits here. */
+    Editor_AbandonStroke(ui->editor, applied_before);
     return 1;
 }
 
@@ -471,32 +477,25 @@ enc_record_resolve(
     struct EditorUi* ui,
     struct EncRecord* r)
 {
+    struct Editor_DocHandle handle;
+    const char* text = "";
+    size_t length = 0;
+
     Editor_CfgRecordFree(&r->record);
     Editor_CfgRecordInit(&r->record, "npc", r->name);
-    for( int i = -1; i < r->overlay_count; i++ )
+    if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, r->record.doc_key, &handle) && handle.text && handle.text->text )
     {
-        struct Editor_DocHandle handle;
-        char key[EDITOR_DOC_KEY_MAX];
-        const char* overlay = i < 0 ? NULL : r->overlays[i];
-        const char* text = "";
-        size_t length = 0;
-
-        if( !Editor_CfgOverlayKey(key, "npc", r->name, overlay) )
-            continue;
-        if( Editor_DocFind(&ui->editor->doc, EDITOR_DOC_CFG, key, &handle) && handle.text && handle.text->text )
-        {
-            text = handle.text->text;
-            length = handle.text->length;
-        }
-        (void)Editor_CfgRecordAddLayer(&r->record, overlay, text, length);
+        text = handle.text->text;
+        length = handle.text->length;
     }
+    Editor_CfgRecordSet(&r->record, r->file, text, length);
     Editor_CfgRecordResolve(&r->record, NULL, 0);
     r->built_seq = ui->editor->last_cmd_seq;
     r->built = 1;
 }
 
-/** The record of npc `name`, its layers opened (the catalog's sources) the
- *  first time it is asked for; resolved again when an edit landed. */
+/** The record of npc `name`, its document opened (the catalog says its file)
+ *  the first time it is asked for; resolved again when an edit landed. */
 static struct EncRecord*
 enc_record(
     struct EditorUi* ui,
@@ -513,8 +512,16 @@ enc_record(
             r = &self->records[i];
     if( r )
     {
-        if( !r->built || r->built_seq != ui->editor->last_cmd_seq )
+        /* Its document arriving is no edit (last_cmd_seq stays): read it
+         * again when it is in, or the record stays the empty one it read
+         * while loading and every Apply plans a new block over the real one. */
+        int const was = r->doc_state;
+        if( r->doc_state != 1 )
+            r->doc_state = edp_ensure_doc_async(ui, EDITOR_DOC_CFG, r->record.doc_key);
+        if( !r->built || r->built_seq != ui->editor->last_cmd_seq || r->doc_state != was )
             enc_record_resolve(ui, r);
+        if( r->doc_state != was )
+            r->found |= r->record.present;
         return r;
     }
     for( int i = 0; i < ENC_RECORDS_MAX && !r; i++ )
@@ -535,55 +542,39 @@ enc_record(
     if( host )
     {
         struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(host, TORIRSMAPED_CATALOG_NPC, -1, name, &record) == EDITOR_HOST_OK )
+        enum EditorHost_Status const status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_NPC, -1, name, &record);
+        /* On its way: no entry is kept, and an action that asked runs again
+         * when it is in. */
+        if( status == EDITOR_HOST_BUSY )
         {
+            r->used = 0;
+            return NULL;
+        }
+        if( status == EDITOR_HOST_OK )
+        {
+            struct EdpRecordFile file;
+
             r->found = 1;
-            for( int i = 0; i < record.source_count && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1; i++ )
-            {
-                const char* path = record.sources[i].path;
-                size_t const length = strlen(path);
-                if( strncmp(path, "server/scripts/", 15) != 0 || length < 19 || strcmp(path + length - 4, ".npc") != 0
-                    || strlen(path + 15) >= sizeof(r->overlays[0]) )
-                    continue;
-                snprintf(r->overlays[r->overlay_count++], sizeof(r->overlays[0]), "%s", path + 15);
-            }
+            edp_record_file(&record, "npc", &file);
+            snprintf(r->file, sizeof(r->file), "%s", file.path);
+            r->elsewhere = file.elsewhere;
+            (void)edp_record_file_conflict(&file, "npc", name, r->conflict, sizeof(r->conflict));
         }
         Editor_HostCatalogRecordFree(&record);
     }
-    /* No authored overlay (a Copy to new has none; most base npcs state
-     * their server fields in a generated file only): the editor's own, the
-     * file the NPC editor's Movement tab writes the same record into
-     * (edpanel_npcdoc.c). Without it Apply fields and Apply stats put a
-     * clone's hitpoints and huntmode in configs/osrs243/all.npc, a file of 1.9
-     * million lines, and said nothing of where. */
-    {
-        int authored = 0;
-        for( int i = 0; i < r->overlay_count; i++ )
-            authored += Editor_CfgLayerRank(r->overlays[i]) == 2;
-        if( !authored && r->overlay_count < EDITOR_CFG_RECORD_LAYERS_MAX - 1 )
-        {
-            int const n = snprintf(r->overlays[r->overlay_count], sizeof(r->overlays[0]), "edited/%s/configs/%s.npc",
-                name, name);
-            if( n > 0 && (size_t)n < sizeof(r->overlays[0]) )
-                r->overlay_count++;
-        }
-    }
-    for( int i = -1; i < r->overlay_count; i++ )
     {
         char key[EDITOR_DOC_KEY_MAX];
-        if( Editor_CfgOverlayKey(key, "npc", name, i < 0 ? NULL : r->overlays[i]) )
-            (void)edp_ensure_doc(ui, EDITOR_DOC_CFG, key);
+        snprintf(key, sizeof(key), "npc:%s", name);
+        r->doc_state = edp_ensure_doc(ui, EDITOR_DOC_CFG, key) ? 1 : edp_doc_on_its_way(ui, key) ? 0 : -1;
     }
     enc_record_resolve(ui, r);
     /* A Copy to new the catalog index does not list until Save is still an
      * npc: its block is in the session's documents. */
-    for( int l = 0; l < r->record.layer_count && !r->found; l++ )
-        r->found = r->record.layers[l].present;
+    r->found |= r->record.present;
     return r;
 }
 
-/** The value the record's winning layer states ("" when none). */
+/** The value the record states ("" when none). */
 static const char*
 enc_value(
     const struct EncRecord* r,
@@ -597,7 +588,7 @@ enc_value(
     row = Editor_CfgRecordFindRow(&r->record, key, sub, 0);
     /* `=default` is a cache block's spelling of "not stated" (Copy to new
      * writes one per field): an empty field, not the word in it. */
-    return row >= 0 && r->record.rows[row].layer >= 0 && strcmp(r->record.rows[row].value, "default") != 0
+    return row >= 0 && r->record.rows[row].stated && strcmp(r->record.rows[row].value, "default") != 0
                ? r->record.rows[row].value
                : "";
 }
@@ -618,40 +609,23 @@ enc_value_int(
     return end && *end == '\0' ? (int)n : fallback;
 }
 
-/**
- * The layer a write of (key, sub) goes to: the authored overlay that states
- * it, else the record's authored overlay (the editor's own
- * edited/<npc>/configs/<npc>.npc when it has no other: enc_record) -- the
- * rule the NPC editor writes by (Editor_CfgRecordWriteLayerFor), so one
- * npc's movement and combat fields land in one file. Only a record with no
- * overlay at all falls back to where the field is stated, never a GENERATED
- * layer. -1 when there is nowhere (the caller says why).
- */
-static int
-enc_write_layer(
+/** The file a save writes the record to: its file, or on a world whose lists
+ *  name another world's file the world's own new one (Editor_WorldFileNew);
+ *  "" for a new record (the host puts it in the world's place). */
+static void
+enc_write_file(
     const struct EncRecord* r,
-    const char* key,
-    const char* sub)
+    char* out,
+    size_t out_size)
 {
-    int const row = Editor_CfgRecordFindRow(&r->record, key, sub, 0);
-    int layer = Editor_CfgRecordWriteLayerFor(&r->record, row);
-
-    if( layer >= 0 )
-        return layer;
-    layer = row >= 0 && r->record.rows[row].layer >= 0 ? r->record.rows[row].layer
-                                                       : Editor_CfgRecordAddLayerFor(&r->record);
-    if( r->record.layers[layer].rank != 1 )
-        return layer;
-    for( int l = r->record.layer_count - 1; l >= 0; l-- )
-        if( r->record.layers[l].rank == 2 && r->record.layers[l].present )
-            return l;
-    return -1;
+    edp_record_write_file(r->file, r->elsewhere, out, out_size);
 }
 
 /**
  * Append the commands that set (key, sub) to `value` on the record to
- * `out`. Returns the commands added (0 nothing changes), -1 when the write
- * has nowhere to go but a generated file, -2 when the grammar refuses it.
+ * `out`. Returns the commands added (0 nothing changes), -1 when two listed
+ * files state the record (r->conflict says which), -2 when the grammar
+ * refuses it.
  */
 static int
 enc_field_commands(
@@ -662,15 +636,13 @@ enc_field_commands(
     struct Editor_Cmd* out,
     int max)
 {
-    int layer;
     int count;
 
     if( strcmp(enc_value(r, key, sub), value) == 0 )
         return 0;
-    layer = enc_write_layer(r, key, sub);
-    if( layer < 0 )
+    if( r->conflict[0] )
         return -1;
-    count = Editor_CfgRecordFieldCommands(&r->record, key, sub, 0, value, layer, out, max);
+    count = Editor_CfgRecordFieldCommands(&r->record, key, sub, 0, value, out, max);
     return count < 0 ? -2 : count;
 }
 
@@ -810,8 +782,8 @@ enc_set_input(
     ToriRSChrome_SetText(ui->chrome, widget, text);
 }
 
-/** Fill the Set and Stats inputs from the selected npc's record and ledger,
- *  when the npc changed or an edit landed. */
+/** Fill the Set and Stats inputs from the selected npc's record, when the
+ *  npc changed or an edit landed. */
 static void
 enc_fill(
     struct EditorUi* ui,
@@ -819,31 +791,41 @@ enc_fill(
 {
     struct EncRecord* r;
     const struct Editor_Encounter* set = enc_current(self);
-    struct Editor_NpcStatsFile ledger;
-    struct Editor_TextDoc* ledger_doc = NULL;
     char line[ENC_ROW_TEXT];
-    char source[32] = "";
     int same = 0;
 
     if( !ui->editor )
         return;
-    if( self->filled && self->filled_seq == ui->editor->last_cmd_seq && strcmp(self->filled_npc, self->npc) == 0 )
+    if( self->filled && !self->filled_loading && self->filled_seq == ui->editor->last_cmd_seq
+        && strcmp(self->filled_npc, self->npc) == 0 )
         return;
     self->filled = 1;
     self->filled_seq = ui->editor->last_cmd_seq;
     snprintf(self->filled_npc, sizeof(self->filled_npc), "%s", self->npc);
 
     r = self->npc[0] ? enc_record(ui, self, self->npc) : NULL;
+    /* The catalog's answer or the record's document still on its way: the
+     * fields read empty until it is in, and are filled again then. */
+    self->filled_loading = self->npc[0] && (!r || r->doc_state == 0);
     for( int i = 0; set && i < set->spawn_count; i++ )
         same += !set->spawns[i].is_obj && strcmp(set->spawns[i].name, self->npc) == 0;
     if( !self->npc[0] )
         snprintf(line, sizeof(line), "select a spawn row: its npc's fields show here");
+    else if( self->filled_loading )
+        snprintf(line, sizeof(line), "Selected %.24s | %d spawn%s | its record is loading", self->npc, same,
+            same == 1 ? "" : "s");
     else if( r && !r->found )
         snprintf(line, sizeof(line), "Selected %s | %d spawn%s | no npc has that name", self->npc, same,
             same == 1 ? "" : "s");
+    else if( r && r->conflict[0] )
+        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | stated by two listed files", self->npc, same,
+            same == 1 ? "" : "s");
     else
-        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | %d layer%s", self->npc, same, same == 1 ? "" : "s",
-            r ? r->record.layer_count : 0, r && r->record.layer_count == 1 ? "" : "s");
+    {
+        const char* file = r && r->file[0] ? strrchr(r->file, '/') : NULL;
+        snprintf(line, sizeof(line), "Selected %s | %d spawn%s | %s", self->npc, same, same == 1 ? "" : "s",
+            file ? file + 1 : "a new record");
+    }
     ToriRSChrome_SetText(ui->chrome, self->row_selected, line);
 
     for( int f = 0; f < ENC_SET_FIELDS; f++ )
@@ -881,35 +863,28 @@ enc_fill(
         ToriRSChrome_SetText(ui->chrome, self->row_hunts, self->npc[0] ? line : "");
     }
 
-    /* Stats: the record's values (what RUN builds), the ledger beside. */
-    Editor_NpcStatsInit(&ledger);
-    self->ledger_key[0] = '\0';
-    if( self->npc[0] && Editor_NpcStatsNameValid(self->npc) )
-    {
-        Editor_NpcStatsDocKey(self->ledger_key, self->npc);
-        ledger_doc = enc_text(ui, self->ledger_key);
-        if( ledger_doc )
-            Editor_NpcStatsParse(&ledger, ledger_doc->text, ledger_doc->length);
-    }
+    /* Stats: the record's values, what RUN builds. */
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         enc_set_input(ui, self->input_levels[i], enc_value(r, Editor_NpcStatsLevelKey(i), ""));
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )
         enc_set_input(ui, self->input_bonuses[i], enc_value(r, "param", Editor_NpcStatsBonusKey(i)));
     if( !self->npc[0] )
         snprintf(line, sizeof(line), "no npc selected (the Set tab's rows)");
-    else if( !ledger_doc )
-        snprintf(line, sizeof(line), "%s: no ledger document in this session", self->npc);
-    else if( ledger_doc->length == 0 )
-        snprintf(line, sizeof(line), "%s: no ledger yet; Apply stats writes npc_stats/%c/%s.stats", self->npc,
-            Editor_NpcStatsShard(self->npc), self->npc);
+    else if( self->filled_loading )
+        snprintf(line, sizeof(line), "stats: %.32s's record is loading", self->npc);
+    else if( !r || !r->found )
+        snprintf(line, sizeof(line), "%s: no record; Apply stats makes one", self->npc);
+    else if( r->conflict[0] )
+        snprintf(line, sizeof(line), "%s: stated by two listed files", self->npc);
     else
     {
-        (void)Editor_NpcStatsGet(&ledger, "source", source, sizeof(source));
-        snprintf(line, sizeof(line), "ledger npc_stats/%c/%s.stats (source %s)", Editor_NpcStatsShard(self->npc),
-            self->npc, source[0] ? source : "not stated");
+        char file[EDITOR_DOC_KEY_MAX];
+        const char* base;
+        enc_write_file(r, file, sizeof(file));
+        base = file[0] ? strrchr(file, '/') : NULL;
+        snprintf(line, sizeof(line), "stats: the record in %s", base ? base + 1 : file[0] ? file : "a new file");
     }
-    ToriRSChrome_SetText(ui->chrome, self->row_ledger, line);
-    Editor_NpcStatsFree(&ledger);
+    ToriRSChrome_SetText(ui->chrome, self->row_stats_file, line);
 }
 
 /** The combat level the Stats inputs give now (an empty input counts 1). */
@@ -1093,17 +1068,11 @@ enc_save(
     r = Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, EDITOR_ENCOUNTERS_DOC_KEY);
     saved += r > 0;
     failed += r < 0;
-    for( int i = 0; i < self->edited_ledger_count; i++ )
-    {
-        r = Editor_SaveDoc(ui->editor, EDITOR_DOC_TEXT, self->edited_ledgers[i]);
-        saved += r > 0;
-        failed += r < 0;
-    }
     if( failed )
         Editor_UiStatus(ui, "Save set refused for %d document(s): the server is read-only or the write failed", failed);
     else
-        Editor_UiStatus(ui, "Saved %d document(s): %s and the ledgers this panel edited (records save with File > Save)",
-            saved, EDITOR_ENCOUNTERS_FILE_PATH);
+        Editor_UiStatus(ui, "Saved %d document(s): %s (records save with File > Save)", saved,
+            EDITOR_ENCOUNTERS_FILE_PATH);
 }
 
 /** Spawns join the shown set (made first, named `fallback`, when none is
@@ -1126,6 +1095,13 @@ enc_add_spawns(
     int ok = 1;
     int is_new = 0;
 
+    /* Planned against the mirror once the edits still on their way have
+     * landed: until then the action runs again when they have. */
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "%s: waiting for the edits still on their way; it runs when they land", verb);
+        return 0;
+    }
     if( !enc_refresh(ui, self) && self->file_doc )
     {
         Editor_UiStatus(ui, "%s refused: %s line %d does not parse; fix it by hand first", verb,
@@ -1343,17 +1319,50 @@ enc_set_colour(
     ToriMem_Free(ToriMem_Editor(), set);
 }
 
-/** Say why a record write found no file to take it. */
+/** Say why a record write is refused: two listed files state the record. */
 static void
-enc_say_generated(
+enc_say_conflict(
     struct EditorUi* ui,
     const char* verb,
-    const char* npc,
-    const char* field)
+    const struct EncRecord* r)
 {
-    Editor_UiStatus(ui, "%s refused: %s's %s is stated only in a generated file, and %s has no authored overlay to "
-                        "write it into (open its Record to add one)",
-        verb, npc, field, npc);
+    Editor_UiStatus(ui, "%s refused: %s", verb, r->conflict);
+}
+
+/** The selected npc's record for Apply fields / Apply stats (`verb`) to plan
+ *  against, or NULL with the sentence that says why not. While the record
+ *  is still loading it reads empty and so do the inputs: planned then,
+ *  every stat would be written over the record as it arrives (or a new
+ *  block made beside it), which the editor server refuses partway. Nothing
+ *  is sent; the inputs fill when it is in, and the next press applies. */
+static struct EncRecord*
+enc_record_for_apply(
+    struct EditorUi* ui,
+    struct EncounterPanel* self,
+    const char* verb)
+{
+    struct EncRecord* r = enc_record(ui, self, self->npc);
+
+    /* The inputs are what is applied, and they are the record's only once
+     * the fill has read them from it: on the frame after it arrives (a
+     * click on the frame it lands would apply the empty inputs over it). */
+    if( r && r->doc_state != 0 && self->filled && !self->filled_loading && strcmp(self->filled_npc, self->npc) == 0 )
+        return r;
+    /* First asked for inside this click (the catalog's answer, or the
+     * document): the click runs again when it is in, and the next frame
+     * says so (edp_edits_tick). */
+    if( (ui->edits_wait.deferred_ask || ui->edits_wait.deferred_key[0])
+        && ((ui->edits_wait.deferred_widget_plus1
+                && ui->edits_wait.deferred_widget_plus1 == ui->edits_wait.activating_widget_plus1)
+            || (ui->edits_wait.deferred_action_plus1
+                && ui->edits_wait.deferred_action_plus1 == ui->edits_wait.running_action_plus1)) )
+        return NULL;
+    if( !r && !ui->editor )
+        Editor_UiStatus(ui, "%s refused: the session cannot open %s's record", verb, self->npc);
+    else
+        Editor_UiStatus(ui, "%s: %s's record is still loading; press %s again when it has (nothing was changed)",
+            verb, self->npc, verb);
+    return NULL;
 }
 
 /** One field (key, sub) of the selected npc's record to `value`, inside the
@@ -1419,7 +1428,12 @@ enc_apply_fields(
         Editor_UiStatus(ui, "Apply fields refused: select an npc spawn row first");
         return;
     }
-    r = enc_record(ui, self, self->npc);
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Apply fields: waiting for the edits still on their way; it runs when they land");
+        return;
+    }
+    r = enc_record_for_apply(ui, self, "Apply fields");
     if( !r )
         return;
     /* Every refusal before any edit: all of it lands, or none. */
@@ -1431,7 +1445,7 @@ enc_apply_fields(
         int const planned = enc_field_commands(r, key, sub, value, probe, 4);
         if( planned == -1 )
         {
-            enc_say_generated(ui, "Apply fields", self->npc, sub[0] ? sub : key);
+            enc_say_conflict(ui, "Apply fields", r);
             return;
         }
         if( planned == -2 )
@@ -1464,9 +1478,10 @@ enc_apply_fields(
     if( ok )
     {
         /* Where they went: the file a person opens to see them. */
-        int const layer = enc_write_layer(r, "huntmode", "");
-        Editor_UiStatus(ui, "%s: %d field%s set in server/scripts/%s (unsaved; Save writes it, RUN builds it)", self->npc,
-            applied, applied == 1 ? "" : "s", layer >= 0 ? r->record.layers[layer].label : "its record");
+        char file[EDITOR_DOC_KEY_MAX];
+        enc_write_file(r, file, sizeof(file));
+        Editor_UiStatus(ui, "%s: %d field%s set in %s (unsaved; Save writes it, RUN builds it)", self->npc,
+            applied, applied == 1 ? "" : "s", file[0] ? file : "a new record file of the world's");
     }
     else if( enc_stroke_abandon(ui, was_open, applied_before) )
         Editor_UiStatus(ui, "Apply fields refused: the authority did not take every edit; nothing was applied");
@@ -1476,42 +1491,51 @@ enc_apply_fields(
     self->filled = 0;
 }
 
-/** Stat `i` of the Stats tab: its ledger key and its record (key, sub). */
+/** Stat `i` of the Stats tab: its record field (key, sub). */
 static void
 enc_stat_key(
     int i,
-    const char** out_ledger_key,
     const char** out_key,
     const char** out_sub)
 {
     if( i < EDITOR_NPCSTATS_LEVELS )
     {
-        *out_ledger_key = Editor_NpcStatsLevelKey(i);
-        *out_key = *out_ledger_key;
+        *out_key = Editor_NpcStatsLevelKey(i);
         *out_sub = "";
     }
     else
     {
-        *out_ledger_key = Editor_NpcStatsBonusKey(i - EDITOR_NPCSTATS_LEVELS);
         *out_key = "param";
-        *out_sub = *out_ledger_key;
+        *out_sub = Editor_NpcStatsBonusKey(i - EDITOR_NPCSTATS_LEVELS);
     }
 }
 
+/** The Stats tab's input `i` as typed ("" when empty). */
+static const char*
+enc_stat_value(
+    struct EditorUi* ui,
+    struct EncounterPanel* self,
+    int i)
+{
+    int const widget =
+        i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
+    const char* value = ToriRSChrome_Text(ui->chrome, widget);
+    return value ? value : "";
+}
+
+/** The Stats tab into the npc's record: every changed level and bonus, and
+ *  vislevel when a level moved, in ONE undo step. The record is the only
+ *  place the stats are (no ledger beside it). */
 static void
 enc_apply_stats(
     struct EditorUi* ui,
     struct EncounterPanel* self)
 {
     struct EncRecord* r;
-    struct Editor_TextDoc* ledger;
     struct Editor_Cmd probe[4];
-    char* text;
-    size_t length;
     int changed = 0;
     int levels_changed = 0;
     int record_edits = 0;
-    int generated_only = 0;
     int was_open;
     int applied_before;
     int ok = 1;
@@ -1521,168 +1545,116 @@ enc_apply_stats(
     char vislevel_after[16] = "";
     int vislevel_written = 0;
 
-    if( !self->npc[0] || !Editor_NpcStatsNameValid(self->npc) )
+    if( !edp_ensure_settled(ui) )
+    {
+        Editor_UiStatus(ui, "Apply stats: waiting for the edits still on their way; it runs when they land");
+        return;
+    }
+    if( !self->npc[0] )
     {
         Editor_UiStatus(ui, "Apply stats refused: select an npc spawn row first");
         return;
     }
-    r = enc_record(ui, self, self->npc);
-    ledger = self->ledger_key[0] ? enc_text(ui, self->ledger_key) : NULL;
-    if( !r || !ledger )
-    {
-        Editor_UiStatus(ui, "Apply stats refused: the session cannot open %s's record or its ledger", self->npc);
+    r = enc_record_for_apply(ui, self, "Apply stats");
+    if( !r )
         return;
-    }
-    /* The ledger's new text with every changed stat; the refusals first. */
-    length = ledger->length;
-    text = ToriMem_Alloc(ToriMem_Editor(), length + 1);
-    assert(text);
-    if( length > 0 )
-        memcpy(text, ledger->text, length);
-    text[length] = '\0';
-    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
+    /* Every refusal before any edit: all of it lands, or none. */
+    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES; i++ )
     {
-        int const widget =
-            i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
-        const char* value = ToriRSChrome_Text(ui->chrome, widget);
-        const char* ledger_key;
         const char* key;
         const char* sub;
-        size_t next_length = 0;
-        char* next;
+        const char* value = enc_stat_value(ui, self, i);
         int planned;
 
-        enc_stat_key(i, &ledger_key, &key, &sub);
-        if( !value )
-            value = "";
-        if( strcmp(enc_value(r, key, sub), value) == 0 )
-            continue;
-        changed++;
-        levels_changed += i < EDITOR_NPCSTATS_LEVELS;
-        if( !Editor_NpcStatsTextSet(text, length, self->npc, ledger_key, value, NULL, 0, &next_length) )
-        {
-            Editor_UiStatus(ui, "Apply stats refused: %s = %s is not a line the ledger can hold", ledger_key, value);
-            ok = 0;
-            break;
-        }
-        next = ToriMem_Alloc(ToriMem_Editor(), next_length + 1);
-        assert(next);
-        Editor_NpcStatsTextSet(text, length, self->npc, ledger_key, value, next, next_length + 1, &next_length);
-        ToriMem_Free(ToriMem_Editor(), text);
-        text = next;
-        length = next_length;
+        enc_stat_key(i, &key, &sub);
         planned = enc_field_commands(r, key, sub, value, probe, 4);
+        if( planned == -1 )
+        {
+            enc_say_conflict(ui, "Apply stats", r);
+            return;
+        }
         if( planned == -2 )
         {
-            Editor_UiStatus(ui, "Apply stats refused: %s=%s is not a line a config can hold", ledger_key, value);
-            ok = 0;
+            Editor_UiStatus(ui, "Apply stats refused: %s=%s is not a line a config can hold", sub[0] ? sub : key, value);
+            return;
         }
-        /* -1: only a generated file states it; the ledger takes it and
-         * gen_npc_stats.py carries it into its config. */
-        generated_only += planned == -1;
+        changed += planned > 0;
+        levels_changed += planned > 0 && i < EDITOR_NPCSTATS_LEVELS;
     }
-    if( ok && levels_changed )
+    if( changed == 0 )
+    {
+        Editor_UiStatus(ui, "Apply stats: nothing changes for %s", self->npc);
+        return;
+    }
+    if( levels_changed )
     {
         snprintf(vislevel_before, sizeof(vislevel_before), "%s", enc_value(r, "vislevel", ""));
         snprintf(vislevel_after, sizeof(vislevel_after), "%d", enc_typed_combat_level(ui, self));
-        /* Only where the npc's own overlay can take it (a generated-only
-         * record keeps its level, as its stats wait for gen_npc_stats.py). */
         if( strcmp(vislevel_before, vislevel_after) == 0
             || enc_field_commands(r, "vislevel", "", vislevel_after, probe, 4) <= 0 )
             vislevel_after[0] = '\0';
     }
-    if( ok && changed == 0 )
+    /* ONE undo step, each field planned against the edit before it. */
+    applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
+    was_open = enc_stroke_begin(ui, "encounter stats");
+    for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
     {
-        Editor_UiStatus(ui, "Apply stats: nothing changes for %s", self->npc);
-        ok = 0;
+        const char* key;
+        const char* sub;
+        int n;
+
+        enc_stat_key(i, &key, &sub);
+        n = enc_apply_field(ui, self, key, sub, enc_stat_value(ui, self, i), "encounter stats");
+        if( n < 0 )
+            ok = 0;
+        else
+            record_edits += n > 0;
     }
+    if( ok && vislevel_after[0] )
+    {
+        int const n = enc_apply_field(ui, self, "vislevel", "", vislevel_after, "encounter stats");
+        if( n < 0 )
+            ok = 0;
+        else
+            vislevel_written = n > 0;
+    }
+    enc_stroke_end(ui, was_open);
     if( ok )
     {
-        /* The record and the ledger in ONE undo step. */
-        applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
-        was_open = enc_stroke_begin(ui, "encounter stats");
-        for( int i = 0; i < EDITOR_NPCSTATS_LEVELS + EDITOR_NPCSTATS_BONUSES && ok; i++ )
-        {
-            int const widget =
-                i < EDITOR_NPCSTATS_LEVELS ? self->input_levels[i] : self->input_bonuses[i - EDITOR_NPCSTATS_LEVELS];
-            const char* value = ToriRSChrome_Text(ui->chrome, widget);
-            const char* ledger_key;
-            const char* key;
-            const char* sub;
-            struct EncRecord* now = enc_record(ui, self, self->npc);
-            int n;
-
-            enc_stat_key(i, &ledger_key, &key, &sub);
-            if( !now || enc_write_layer(now, key, sub) < 0 )
-                continue;
-            n = enc_apply_field(ui, self, key, sub, value ? value : "", "encounter stats");
-            if( n < 0 )
-                ok = 0;
-            else
-                record_edits += n > 0;
-        }
-        if( ok && vislevel_after[0] )
-        {
-            struct EncRecord* now = enc_record(ui, self, self->npc);
-            if( now && enc_write_layer(now, "vislevel", "") >= 0 )
-            {
-                int const n = enc_apply_field(ui, self, "vislevel", "", vislevel_after, "encounter stats");
-                if( n < 0 )
-                    ok = 0;
-                else
-                {
-                    record_edits += n > 0;
-                    vislevel_written = n > 0;
-                }
-            }
-        }
-        if( ok && enc_write_text(ui, self->ledger_key, text, length, "encounter stats") < 0 )
-            ok = 0;
-        enc_stroke_end(ui, was_open);
-        if( ok )
-        {
-            int listed = 0;
-            for( int i = 0; i < self->edited_ledger_count; i++ )
-                listed |= strcmp(self->edited_ledgers[i], self->ledger_key) == 0;
-            if( !listed && self->edited_ledger_count < 16 )
-                snprintf(self->edited_ledgers[self->edited_ledger_count++], sizeof(self->edited_ledgers[0]), "%s",
-                    self->ledger_key);
-            {
-                /* The record's half, by file: the npc's own overlay. */
-                struct EncRecord* written = enc_record(ui, self, self->npc);
-                int const layer = written ? enc_write_layer(written, "hitpoints", "") : -1;
-                char level_note[64] = "";
-                if( vislevel_written )
-                    snprintf(level_note, sizeof(level_note), "; combat level (vislevel) %s -> %s",
-                        vislevel_before[0] ? vislevel_before : "unstated", vislevel_after);
-                Editor_UiStatus(ui, "%s: %d stat%s in the ledger (source = authored), %d in the record (%s)%s%s",
-                    self->npc, changed, changed == 1 ? "" : "s", record_edits,
-                    layer >= 0 ? written->record.layers[layer].label : "no authored file",
-                    generated_only ? "; generated-only ones wait for gen_npc_stats.py" : "", level_note);
-            }
-        }
-        else if( enc_stroke_abandon(ui, was_open, applied_before) )
-            Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit; nothing was applied");
-        else
-            Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit (the ones before it stay in "
-                                "the open step)");
+        struct EncRecord* written = enc_record(ui, self, self->npc);
+        char file[EDITOR_DOC_KEY_MAX];
+        char level_note[64] = "";
+        file[0] = '\0';
+        if( written )
+            enc_write_file(written, file, sizeof(file));
+        if( vislevel_written )
+            snprintf(level_note, sizeof(level_note), "; combat level (vislevel) %s -> %s",
+                vislevel_before[0] ? vislevel_before : "unstated", vislevel_after);
+        Editor_UiStatus(ui, "%s: %d stat%s set in %s (unsaved; Save writes it, RUN builds it)%s", self->npc,
+            record_edits, record_edits == 1 ? "" : "s", file[0] ? file : "a new record file of the world's", level_note);
     }
-    ToriMem_Free(ToriMem_Editor(), text);
+    else if( enc_stroke_abandon(ui, was_open, applied_before) )
+        Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit; nothing was applied");
+    else
+        Editor_UiStatus(ui, "Apply stats refused: the authority did not take every edit (the ones before it stay in "
+                            "the open step)");
     self->filled = 0;
 }
 
 /* ---- Combat ------------------------------------------------------------------------ */
 
-static void
+static int
 enc_trigger_file(
     struct EditorUi* ui,
     const char* trigger,
     char out[EDITOR_DOC_KEY_MAX]);
 
 /** The file that holds the npc's own [ai_opplayer2,<npc>] when it is NOT the
- *  step builder's (edited/<npc>/scripts/<npc>.rs2): a boss whose combat is
- *  written by hand. Its path under server/scripts into `out`; 0 when the
- *  tree has no such trigger outside the builder's file. */
+ *  step builder's (scripts/edited/<npc>/<world>/<npc>.rs2 in any world's
+ *  place): a boss whose combat is written by hand. Its path from the content
+ *  root into `out`; 0 when the
+ *  tree has no such trigger outside the builder's file, -1 while the
+ *  catalog's answer is on its way. */
 static int
 enc_combat_scripted(
     struct EditorUi* ui,
@@ -1692,14 +1664,15 @@ enc_combat_scripted(
 {
     char trigger[EDITOR_CMD_NAME_MAX * 2];
     char key[EDITOR_DOC_KEY_MAX];
-    char own[EDITOR_DOC_KEY_MAX];
 
     snprintf(trigger, sizeof(trigger), "ai_opplayer2,%s", npc);
-    enc_trigger_file(ui, trigger, key);
+    if( !enc_trigger_file(ui, trigger, key) )
+        return -1;
     if( !key[0] )
         return 0;
-    snprintf(own, sizeof(own), "rs2:edited/%s/scripts/%s.rs2", npc, npc);
-    if( strcmp(key, own) == 0 )
+    /* "rs2:<content path>": the builder's own file in any world's place is
+     * the template's, not a hand-written fight. */
+    if( Editor_WorldFileIsOf(key + 4, EDITOR_WORLDFILE_EDITED, npc, "rs2", NULL, 0) )
         return 0;
     snprintf(out, out_size, "%s", key + 4);
     return 1;
@@ -1712,14 +1685,22 @@ enc_combat_row(
 {
     char line[ENC_ROW_TEXT];
     char file[EDITOR_DOC_KEY_MAX];
-    int const scripted = self->npc[0] && enc_combat_scripted(ui, self->npc, file, sizeof(file));
+    /* While the answer is on its way the template's line shows; the row is
+     * drawn again within the second. */
+    int const scripted = self->npc[0] && enc_combat_scripted(ui, self->npc, file, sizeof(file)) > 0;
 
     if( scripted )
         snprintf(line, sizeof(line), "this npc's combat is scripted by hand, in:");
     else if( self->npc[0] )
     {
+        char root[EDITOR_HOST_SERVER_ROOT_MAX];
         snprintf(line, sizeof(line), "a template writes its [ai_opplayer2] trigger into:");
-        snprintf(file, sizeof(file), "edited/%s/scripts/%s.rs2", self->npc, self->npc);
+        char path[512];
+        if( Editor_HostServerRoot(NULL, root, sizeof(root))
+            && Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, self->npc, "rs2", path, sizeof(path)) )
+            snprintf(file, sizeof(file), "%s", path);
+        else
+            snprintf(file, sizeof(file), "%s", "(no world folder is known)");
     }
     else
     {
@@ -1769,9 +1750,13 @@ enc_open_builder(
      * beside it (two [ai_opplayer2,<npc>] do not compile) or over it. */
     {
         char file[EDITOR_DOC_KEY_MAX];
-        if( enc_combat_scripted(ui, self->npc, file, sizeof(file)) )
+        int const scripted = enc_combat_scripted(ui, self->npc, file, sizeof(file));
+        /* On its way: the open runs again when it is in, so nothing is said. */
+        if( scripted < 0 )
+            return;
+        if( scripted )
         {
-            Editor_UiStatus(ui, "Open in step builder refused: %s's combat is scripted in server/scripts/%s; edit it "
+            Editor_UiStatus(ui, "Open in step builder refused: %s's combat is scripted in %s; edit it "
                                 "there (the Triggers panel opens it)",
                 self->npc, file);
             return;
@@ -1789,7 +1774,7 @@ enc_open_builder(
     length = Editor_CombatTemplateBody(kind, source, source_length, trigger_name, body, sizeof(body));
     if( length < 0 )
     {
-        Editor_UiStatus(ui, "Caster refused: server/scripts/%s has no [ai_opplayer2] swing to copy",
+        Editor_UiStatus(ui, "Caster refused: %s has no [ai_opplayer2] swing to copy",
             EDITOR_COMBAT_CASTER_SOURCE);
         return;
     }
@@ -1876,8 +1861,9 @@ enc_open_builder(
 /* ---- Drops --------------------------------------------------------------------------- */
 
 /** The rs2 TEXT key of a catalog TRIGGER record's file ("" when the catalog
- *  has none). */
-static void
+ *  has none). 0 while the record is on its way (not "none": an action that
+ *  asked runs again when it is in, edp_ensure_record), else 1. */
+static int
 enc_trigger_file(
     struct EditorUi* ui,
     const char* trigger,
@@ -1885,16 +1871,19 @@ enc_trigger_file(
 {
     struct EditorHost* host = enc_host(ui);
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     out[0] = '\0';
     if( !host )
-        return;
-    memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(host, TORIRSMAPED_CATALOG_TRIGGER, -1, trigger, &record) == EDITOR_HOST_OK
-        && record.source_count > 0 && strncmp(record.sources[0].path, "server/scripts/", 15) == 0
-        && strlen(record.sources[0].path + 15) + 4 < EDITOR_DOC_KEY_MAX )
-        snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", record.sources[0].path + 15);
+        return 1;
+    status = edp_ensure_record(ui, TORIRSMAPED_CATALOG_TRIGGER, -1, trigger, &record);
+    if( status == EDITOR_HOST_BUSY )
+        return 0;
+    if( status == EDITOR_HOST_OK && record.source_count > 0 && Editor_WorldFileDocKey(record.sources[0].path)
+        && strlen(record.sources[0].path) + 4 < EDITOR_DOC_KEY_MAX )
+        snprintf(out, EDITOR_DOC_KEY_MAX, "rs2:%s", record.sources[0].path);
     Editor_HostCatalogRecordFree(&record);
+    return 1;
 }
 
 static void
@@ -1917,7 +1906,12 @@ enc_read_drops(
         return;
     }
     snprintf(header, sizeof(header), "ai_queue3,%s", self->npc);
-    enc_trigger_file(ui, header, key);
+    if( !enc_trigger_file(ui, header, key) )
+    {
+        /* On its way: read again next frame, not "has none". */
+        self->drops_npc[0] = '\x01';
+        return;
+    }
     doc = key[0] ? enc_text(ui, key) : NULL;
     if( !doc || !Editor_DropsRead(doc->text, doc->length, header, &self->drops) )
     {
@@ -1941,7 +1935,11 @@ enc_read_drops(
             {
                 struct Editor_TextDoc* other;
                 char other_key[EDITOR_DOC_KEY_MAX];
-                enc_trigger_file(ui, label, other_key);
+                if( !enc_trigger_file(ui, label, other_key) )
+                {
+                    self->drops_npc[0] = '\x01'; /* on its way: read again next frame */
+                    return;
+                }
                 other = other_key[0] ? enc_text(ui, other_key) : NULL;
                 if( other && Editor_DropsRead(other->text, other->length, label, &self->drops) )
                 {
@@ -1989,7 +1987,7 @@ enc_place_player(
     if( Editor_Accounts_PlacePlayer(ui, x, z, level) )
         Editor_UiStatus(ui, "Placing the play account at set %s's centre, %d,%d level %d", set->name, x, z, level);
     else
-        Editor_UiStatus(ui, "Place player refused: no Accounts panel, no lane, or the play account is not known yet");
+        Editor_UiStatus(ui, "Place player refused: no Accounts panel, no session, or the play account is not known yet");
 }
 
 int
@@ -2347,7 +2345,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
     self->button_delete = ToriRSChrome_Button(chrome, self->panel, "Delete set");
     enc_tip(ui, self->button_delete, "the set goes; its spawns stay");
     self->button_save = ToriRSChrome_Button(chrome, self->panel, "Save set");
-    enc_tip(ui, self->button_save, "write editor/encounters.txt and edited ledgers");
+    enc_tip(ui, self->button_save, "write editor/encounters.txt");
     self->tabs = ToriRSChrome_Tabs(chrome, self->panel, k_tabs, ENC_TAB_COUNT, 0);
 
     /* Set */
@@ -2387,13 +2385,13 @@ Editor_Encounter_Register(struct EditorUi* ui)
 
     /* Stats */
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ENC_TAB_STATS);
-    self->row_ledger = ToriRSChrome_Label(chrome, self->panel, "");
+    self->row_stats_file = ToriRSChrome_Label(chrome, self->panel, "");
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         self->input_levels[i] = ToriRSChrome_TextInput(chrome, self->panel, Editor_NpcStatsLevelKey(i), "");
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )
         self->input_bonuses[i] = ToriRSChrome_TextInput(chrome, self->panel, Editor_NpcStatsBonusKey(i), "");
     self->button_apply_stats = ToriRSChrome_Button(chrome, self->panel, "Apply stats");
-    enc_tip(ui, self->button_apply_stats, "the ledger (source = authored) and the record");
+    enc_tip(ui, self->button_apply_stats, "set them in the npc's record (one undo step)");
     self->row_melee = ToriRSChrome_Label(chrome, self->panel, "");
     enc_tip(ui, self->row_melee, EDITOR_NPC_MELEE_MAXHIT_TIP);
     self->row_ranged = ToriRSChrome_Label(chrome, self->panel, "");
@@ -2412,7 +2410,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
         self->dropdown_template =
             ToriRSChrome_Dropdown(chrome, self->panel, "Template", templates, EDITOR_COMBAT_TEMPLATE_COUNT, 0);
     }
-    enc_tip(ui, self->dropdown_template, "caster copies osrs243/npc/scripts/dark_wizard.rs2's swing");
+    enc_tip(ui, self->dropdown_template, "caster copies " EDITOR_COMBAT_CASTER_SOURCE "'s swing");
     self->row_combat = ToriRSChrome_Label(chrome, self->panel, "");
     self->row_combat_file = ToriRSChrome_Label(chrome, self->panel, "");
     self->button_open_builder = ToriRSChrome_Button(chrome, self->panel, "Open in step builder");
@@ -2431,7 +2429,7 @@ Editor_Encounter_Register(struct EditorUi* ui)
     /* Test */
     ToriRSChrome_PanelBeginTab(chrome, self->panel, ENC_TAB_TEST);
     self->button_run = ToriRSChrome_Button(chrome, self->panel, "RUN");
-    enc_tip(ui, self->button_run, "save all, build, reload the lane");
+    enc_tip(ui, self->button_run, "save all, build, reload the session");
     edp_button_chord(ui, self->button_run, EDITOR_HK_FILE_RUN);
     self->button_place = ToriRSChrome_Button(chrome, self->panel, "Place player at set");
     enc_tip(ui, self->button_place, "the play account to the set's centre");
@@ -2593,7 +2591,7 @@ Editor_Encounter_Widgets(
     out->button_apply_fields = self->button_apply_fields;
     out->row_rings = self->row_rings;
     out->row_hunts = self->row_hunts;
-    out->row_ledger = self->row_ledger;
+    out->row_stats_file = self->row_stats_file;
     for( int i = 0; i < EDITOR_NPCSTATS_LEVELS; i++ )
         out->input_levels[i] = self->input_levels[i];
     for( int i = 0; i < EDITOR_NPCSTATS_BONUSES; i++ )

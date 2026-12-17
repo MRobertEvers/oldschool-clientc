@@ -1,0 +1,87 @@
+type	id	name	home_folder	home_file	confidence	reason
+struct	6294	struct_6294	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	3449	struct_3449	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	6295	struct_6295	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6296	struct_6296	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6297	struct_6297	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6298	struct_6298	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6299	struct_6299	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	3329	struct_3329	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	6300	struct_6300	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6301	struct_6301	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6302	struct_6302	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6303	struct_6303	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6304	struct_6304	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6305	struct_6305	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6306	struct_6306	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6307	struct_6307	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6308	struct_6308	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6309	struct_6309	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6310	struct_6310	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6311	struct_6311	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6312	struct_6312	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6313	struct_6313	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6314	struct_6314	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6316	struct_6316	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	4477	struct_4477	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	6318	struct_6318	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	4145	struct_4145	interface_combat_achievements	ca.struct	high	combat achievement tier/boss; users there
+struct	6319	struct_6319	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6322	struct_6322	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6323	struct_6323	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6324	struct_6324	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6325	struct_6325	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6326	struct_6326	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6331	struct_6331	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6332	struct_6332	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6333	struct_6333	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6334	struct_6334	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6367	struct_6367	skill_fishing	fishing.struct	medium	fishing catch rod/product
+struct	6368	struct_6368	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	6369	struct_6369	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	6370	struct_6370	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	6371	struct_6371	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6374	struct_6374	general	dynamic_builders_demo.struct	low	dynamic builders demo parts
+struct	6392	struct_6392	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6399	struct_6399	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6400	struct_6400	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6401	struct_6401	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6402	struct_6402	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6403	struct_6403	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6404	struct_6404	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6426	struct_6426	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6427	struct_6427	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6433	struct_6433	interface_logout	logout.struct	low	world switcher filters
+struct	6434	struct_6434	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6435	struct_6435	interface_settings_side	settings_side.struct	medium	settings entry; many users
+struct	6442	struct_6442	seasonal	seasonal.struct	medium	league relic description
+struct	6444	struct_6444	seasonal	seasonal.struct	medium	league relic description
+struct	6449	struct_6449	seasonal	seasonal.struct	medium	league relic description
+struct	6451	struct_6451	seasonal	seasonal.struct	medium	league relic description
+struct	6452	struct_6452	seasonal	seasonal.struct	medium	league relic description
+struct	2934	struct_2934	minigames/minigame_toa	toa.struct	high	toa invocation; users toa
+struct	6453	struct_6453	seasonal	seasonal.struct	medium	league relic description
+struct	6455	struct_6455	seasonal	seasonal.struct	medium	league relic/perk status icon
+struct	6458	struct_6458	seasonal	seasonal.struct	medium	league first-completion list
+struct	6460	struct_6460	seasonal	seasonal.struct	medium	league first-completion list
+struct	6461	struct_6461	seasonal	seasonal.struct	medium	league first-completion list
+struct	842	struct_842	shop/hunter_guild	hunter_guild.struct	medium	hunter guild trade; user enum there
+struct	6462	struct_6462	seasonal	seasonal.struct	medium	league first-completion list
+struct	6464	struct_6464	seasonal	seasonal.struct	medium	league first-completion list
+struct	6465	struct_6465	seasonal	seasonal.struct	medium	league first-completion list
+struct	6466	struct_6466	seasonal	seasonal.struct	medium	league first-completion list
+struct	6469	struct_6469	seasonal	seasonal.struct	medium	league first-completion list
+struct	6470	struct_6470	seasonal	seasonal.struct	medium	league first-completion list
+struct	6471	struct_6471	seasonal	seasonal.struct	medium	league first-completion list
+struct	6474	struct_6474	seasonal	seasonal.struct	medium	league first-completion list
+struct	6475	struct_6475	seasonal	seasonal.struct	medium	league first-completion list
+struct	6479	struct_6479	seasonal	seasonal.struct	medium	league first-completion list
+struct	6480	struct_6480	seasonal	seasonal.struct	medium	league first-completion list
+struct	6481	struct_6481	seasonal	seasonal.struct	medium	league first-completion list
+struct	6489	struct_6489	seasonal	seasonal.struct	high	league ornament kit; name says Leagues
+struct	6490	struct_6490	seasonal	seasonal.struct	high	league ornament kit; name says Leagues
+struct	6492	struct_6492	seasonal	seasonal.struct	high	league ornament kit; name says Leagues
+struct	6494	struct_6494	seasonal	seasonal.struct	high	league ornament kit; name says Leagues
+struct	6496	struct_6496	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	6497	struct_6497	interface_chrome	chrome.struct	low	status effect timer icon; no folder
+struct	6498	struct_6498	interface_chrome	chrome.struct	low	status effect timer icon; no folder

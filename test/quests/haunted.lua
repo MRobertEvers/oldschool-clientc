@@ -41,7 +41,7 @@
 -- The front doors only open from the south (quest_haunted.rs2 "The
 -- doors won't open."), so the manor is LEFT through the kitchen and its back
 -- door, and re-entered through the front doors (the guide's enterManorWithKey).
--- Stairs land on their maplink rows (ladders_stairs/configs/maplink.dbrow:
+-- Stairs land on their maplink rows (ladders_stairs/osrs243/maplink.dbrow:
 -- 10228-10263, 10186): 3108,3361,0 <-> 3108,3366,1; 3106,3362,1 -> 3105,3364,2;
 -- 3105,3364,2 -> 3106,3363,1.
 --
@@ -528,7 +528,7 @@ return {
             string.format("coins %s -> %s (want 0 -> 500, haunted_commit inv_add(coins, 500); 300 before 3 November 2026), reads %s/%s",
                 tostring(reward_coins_before), tostring(reward_coins_after),
                 tostring(reward_coins_before_result), tostring(reward_coins_after_result)))
-        -- The scroll's "An Antique Lamp" (quests/scripts/quest_xp_lamps.rs2).
+        -- The scroll's "An Antique Lamp" (quests/osrs243/quest_xp_lamps.rs2).
         t.exec("reward.lamp", t.inv.expect_has, "ernest_chicken_lamp", 1)
 
         t.finish(0)

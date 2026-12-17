@@ -24,10 +24,10 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 WIKI = "docs/skills/thieving/sources/Stall_Thievable.wiki"
-ROWS = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/configs/"
-        "stalls/stealing.dbrow")
+ROWS = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_thieving/stalls/stealing.dbrow")
 
 # our block -> the wiki row's item name
 STALLS = {

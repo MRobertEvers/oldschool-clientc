@@ -6,14 +6,16 @@
  * (docs/MAPED_DESIGN.html #save, #run; MAPED_IMPLEMENTATION.md section 3,
  * owner live-editor).
  *
- * The editor server never assembles a tool's command line in C beyond naming
- * a make target and its variables: the makefile is the authority on how a
- * build is done (`make -C src torirsserver-packs`, `make -C src
- * maped-client-cache`, src/maped/live-editor.mk). A BuildRunner is the seam
- * between "build this" and a process that does it: the native binding spawns
- * make and streams what it prints; the test binding records the command it
- * would have run and answers from a script, so no test in a checkout whose
- * content tree is read-only ever writes a pack.
+ * A world's build (BUILD packs, BUILD client cache, RUN) is a request to the
+ * session's build service (`torirspack serve`, src/devstore/devstore.h),
+ * which publishes a generation into the session's development store. The
+ * other jobs (Check, the quest board's, Publish) are a command: a make target
+ * and its variables (the makefiles in src/maped), or one torirspack verb. A
+ * BuildRunner is the seam between "build this" and a process that does it:
+ * the native binding sends the request or spawns the command and streams
+ * what it prints; the test binding records the request or the command and
+ * answers from a script, so no test in a checkout whose content tree is
+ * read-only ever writes a pack.
  *
  * Nothing here blocks. A runner is started, then polled once per server
  * service pass (ToriRSMapEd_Service, torirs_maped_live.h) until it is done;
@@ -47,7 +49,12 @@
  *                                       u32 restart_count, restart_count * string
  *             and FACT_LIVE_STATUS (torirs_maped_live.h).
  *          Stops at the FIRST failure: a save that failed builds nothing, a
- *          failed build reloads nothing.
+ *          failed build reloads nothing. Three ends a client tells apart:
+ *          status OK (applied; restart rows, if any, name what an older
+ *          script-pack server could not take live), status REFUSED with step
+ *          RUN_STEP_RESTART (built, but NOTHING applied: the server must
+ *          restart on the build, the rows say why), any other non-OK status
+ *          (failed at `step`).
  *          While a RUN is in flight, broadcast FACT_RUN_PROGRESS (180):
  *             u32 step (enum ToriRSMapEdRunStep), u32 step_index (1-based),
  *             u32 step_count, u32 percent (0..100 of the whole RUN),
@@ -56,11 +63,11 @@
  *             string detail (the unit being built, the play client's state)
  *          at every step change and at most four times a second in between.
  *          The estimate weighs each step by its duration in the last RUN that
- *          finished on this lane (<live>/run_times.ini) and, for the build,
+ *          finished on this session (<live>/run_times.ini) and, for the build,
  *          by the units it has reported against that RUN's count.
  *
  * Build and live facts go to EVERY v2 connection (design #protocol): they
- * describe the shared tree and the shared live lane, so every window's Live
+ * describe the shared tree and the shared live session, so every window's Live
  * panel shows the same run.
  *
  * BUILD NOTE: torirs_maped_build.c is compiled INTO torirs_maped.c (an
@@ -85,6 +92,11 @@ enum
     /** Where the RUN in flight is (see the header comment). */
     TORIRSMAPED_FACT_RUN_PROGRESS = 180,
 
+    /* The Submit queue (below, "Submit"). */
+    TORIRSMAPED_REQ_SUBMIT = 60,
+    TORIRSMAPED_REQ_SUBMIT_CANCEL = 61,
+    TORIRSMAPED_FACT_SUBMIT = 181,
+
     /** The whole live-editor fact range: a client that does not interpret
      *  them still knows they are broadcasts (editor_host_remote.c). */
     TORIRSMAPED_FACT_LIVE_RANGE_FIRST = 173,
@@ -97,16 +109,17 @@ enum
  *  check). */
 enum ToriRSMapEdBuildWhat
 {
-    /** `make -C src torirsserver-packs`: allocation, both script packs and
-     *  the server pack, incremental. */
+    /** The session's world: a request to its build service, which publishes
+     *  the next generation (its scripts, its client and server halves)
+     *  following the current one. */
     TORIRSMAPED_BUILD_PACKS = 1,
-    /** `make -C src maped-client-cache`: the incremental client config pack
-     *  (cachepack pack --incremental) plus the changed map squares. */
+    /** The same build (a generation is built whole: its client and server
+     *  halves are one build). */
     TORIRSMAPED_BUILD_CLIENT_CACHE = 2,
     /** Workbench 6.6 (design section 9: Check runs on the server pump as a
      *  BUILD job): `make -C src maped-script-check
      *  MAPED_CHECK_DIR=<live>/check` (src/maped/records.mk) stages the
-     *  lane's server/scripts under <live>/check as the builders' compile
+     *  files the world's script list names under <live>/check as the builders' compile
      *  check does (editor/builder/builder_ssc.h), writes every script
      *  document the server holds UNSAVED over the stage (the server puts
      *  them in <live>/check/puts first), runs sscompile and prints one
@@ -116,12 +129,11 @@ enum ToriRSMapEdBuildWhat
      *  number no runner ever offered. */
     TORIRSMAPED_BUILD_CHECK = 3,
     /* 4: RESERVED, never reuse (the interface editor's CS2 compile until 2026-11-09; older windows still send it). */
-    /** `make -C src maped-run-build`: PACKS and CLIENT_CACHE together under
-     *  -j2 (src/maped/live-editor.mk), RUN's own build. One job, one
-     *  FACT_BUILD_* stream, both builds' units and archives. */
+    /** The same build, RUN's own. One job, one FACT_BUILD_* stream, its
+     *  units and the client archives it wrote. */
     TORIRSMAPED_BUILD_RUN = 5,
     /* 16..: the quest board's jobs (workbench 6.7; src/maped/shop-quest.mk).
-     * Each names one quest; neither touches the lane's packs or cache, and
+     * Each names one quest; neither touches the session's packs or cache, and
      * neither is a RUN step. */
     /** `make -C src maped-quest-scaffold MAPED_QUEST=<id>`:
      *  tools/quest_gate/new_quest.py <id> writes test/quests/<id>.lua. */
@@ -130,9 +142,165 @@ enum ToriRSMapEdBuildWhat
      *  --no-build, then gate.py <id>, whose verdict lands in
      *  build/maped_quest_board/<id>.gate (the board reads it). */
     TORIRSMAPED_BUILD_QUEST_GATE = 17,
+    /** Publish: `torirspack materialize
+     *  --session <live> --generation <the world's> --out
+     *  <live>/publish/<generation>`, the ordinary packed pair of the
+     *  generation the world runs -- byte for byte what a from-nothing build
+     *  of the same content writes (src/devstore/devstore.h). The one way a
+     *  full pair is made from a session. Takes no argument. */
+    TORIRSMAPED_BUILD_PUBLISH = 18,
     /** The last `what`; the test runner keeps a script per value. */
-    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_QUEST_GATE,
+    TORIRSMAPED_BUILD_WHAT_LAST = TORIRSMAPED_BUILD_PUBLISH,
 };
+
+/* ---- Submit -------------------------------------------------------------------
+ *
+ * Submit is the only way a change reaches the game server (design "Submit and
+ * hot reload"). The word on the wire and in older tools is RUN: REQ_RUN (54)
+ * is still taken, for one release, as a Submit of everything from an editor
+ * window, and FACT_RUN_DONE / FACT_RUN_PROGRESS still describe the job in
+ * flight step by step. What is new is the QUEUE around those steps:
+ *
+ *   SUBMIT  u32 scope (enum ToriRSMapEdSubmitScope), u32 origin (enum
+ *           ToriRSMapEdSubmitOrigin), u32 flags (TORIRSMAPED_SUBMIT_FLAG_*),
+ *           u32 nonce (the asker's own number, echoed: how it finds its job)
+ *           -> broadcast FACT_SUBMIT for the new job (queued), and for every
+ *              change of any job's state after that.
+ *   SUBMIT_CANCEL  u32 id (0: the newest job, waiting before running)
+ *           -> broadcast FACT_SUBMIT (cancelled), or FACT_LIVE_LINE saying why
+ *              not (a job past its build completes; an unknown id).
+ *
+ *   FACT_SUBMIT  u32 id, u32 nonce, u32 scope, u32 origin, u32 flags,
+ *                u32 state (enum ToriRSMapEdSubmitState),
+ *                u32 outcome (enum ToriRSMapEdSubmitOutcome; NONE until DONE),
+ *                u32 superseded_by (the job that took this one's place, else 0),
+ *                u32 generation (the pair generation the job built, else 0),
+ *                u32 elapsed_ms (since it was queued), u32 build_ms,
+ *                u32 waiting (jobs queued behind the running one: 0 or 1),
+ *                string message (the outcome's ONE sentence, or the state's),
+ *                u32 rows, rows * string (restart reasons, unsubmitted inputs,
+ *                the failure's lines)
+ *
+ * The rules (design "The queue"):
+ *   - Requests queue; none is refused and two never run at once.
+ *   - Waiting requests collapse into one: a request that arrives while one is
+ *     waiting takes its place (that one reads SUPERSEDED, superseded_by the
+ *     new id), with the wider scope of the two and every flag either asked
+ *     for. N presses while a job builds give exactly ONE further job, which
+ *     saves (snapshots) everything saved up to its own start.
+ *   - A job for everything that absorbed a scripts-only request still owes
+ *     it its scripts: when it ends in restart needed, or fails outside the
+ *     scripts, a scripts-only job is queued next for that request's origin.
+ *   - A job can be cancelled while it waits or until its generation is
+ *     published (the service stops before it publishes); after that it
+ *     completes.
+ *   - Every state goes to every window and to the asker.
+ *
+ * The scopes:
+ *   EVERYTHING  save every dirty document, build the world's next
+ *               generation, reload, play.
+ *   SCRIPTS     save the dirty rs2 documents only, then the same build and
+ *               reload as everything, the service asked for scripts only
+ *               (DEVSTORE_SCOPE_SCRIPTS: seconds). It never carries
+ *               a map, spawn, record or interface edit: when such an edit was
+ *               saved since the last Submit of everything (or one is built but
+ *               not running: a restart is owed), the job does not run -- for
+ *               a window or the debugger it is HANDED_BACK with the list (the
+ *               choice is Submit everything), for the command line or an
+ *               agent it FAILS with the list. Only on a world with a running
+ *               generation.
+ */
+
+enum ToriRSMapEdSubmitScope
+{
+    TORIRSMAPED_SUBMIT_EVERYTHING = 0,
+    TORIRSMAPED_SUBMIT_SCRIPTS = 1,
+};
+
+enum ToriRSMapEdSubmitOrigin
+{
+    TORIRSMAPED_SUBMIT_FROM_WINDOW = 0,
+    TORIRSMAPED_SUBMIT_FROM_DEBUGGER = 1,
+    TORIRSMAPED_SUBMIT_FROM_COMMAND_LINE = 2,
+    TORIRSMAPED_SUBMIT_FROM_AGENT = 3,
+    /** The editor server itself, once when a session with a development
+     *  store opens on a generation built before: what changed in the
+     *  content while no editor server ran (the store's catch-up). */
+    TORIRSMAPED_SUBMIT_FROM_OPEN = 4,
+    TORIRSMAPED_SUBMIT_ORIGIN_LAST = TORIRSMAPED_SUBMIT_FROM_OPEN,
+};
+
+/** When the outcome is restart needed, restart the session's game server on the
+ *  new build at once (the controlled restart, torirs_maped_live.h) instead of
+ *  leaving it to Restart world. */
+#define TORIRSMAPED_SUBMIT_FLAG_AUTO_RESTART 1u
+#define TORIRSMAPED_SUBMIT_FLAGS_KNOWN 1u
+
+enum ToriRSMapEdSubmitState
+{
+    TORIRSMAPED_SUBMIT_QUEUED = 1,
+    /** Saving and building (cancellable). */
+    TORIRSMAPED_SUBMIT_BUILDING = 2,
+    /** Built; reloading, restarting or seeing the play client (completes). */
+    TORIRSMAPED_SUBMIT_APPLYING = 3,
+    TORIRSMAPED_SUBMIT_DONE = 4,
+    /** A later request took its place in the queue (superseded_by). */
+    TORIRSMAPED_SUBMIT_SUPERSEDED = 5,
+    TORIRSMAPED_SUBMIT_CANCELLED = 6,
+};
+
+enum ToriRSMapEdSubmitOutcome
+{
+    TORIRSMAPED_SUBMIT_OUTCOME_NONE = 0,
+    /** The game server took the whole build live. */
+    TORIRSMAPED_SUBMIT_LIVE = 1,
+    /** Built, and NOTHING applied: the server reads something that changed at
+     *  boot only (the rows say what). It runs the generation it ran. */
+    TORIRSMAPED_SUBMIT_RESTART_NEEDED = 2,
+    /** A save, compile, pack or reload failed; the world runs what it ran. The
+     *  message carries the tool's first diagnostic. */
+    TORIRSMAPED_SUBMIT_FAILED = 3,
+    /** Nothing the server runs differs (a scripts-only job with no script
+     *  changed). */
+    TORIRSMAPED_SUBMIT_NO_CHANGE = 4,
+    /** Not run: a choice is the asker's (a scripts-only job while other edits
+     *  are unsubmitted; the rows list them). */
+    TORIRSMAPED_SUBMIT_HANDED_BACK = 5,
+    /** Restart needed, and the controlled restart (FLAG_AUTO_RESTART) booted
+     *  the server on the new build: it all runs now. */
+    TORIRSMAPED_SUBMIT_RESTARTED = 6,
+};
+
+/* Names, inline so a peer that links no server code (torirsmapedctl, the web)
+ * reads them alike. */
+static inline const char*
+ToriRSMapEd_SubmitStateName(uint32_t state)
+{
+    static const char* const names[] = { "?", "queued", "building", "applying", "done", "superseded", "cancelled" };
+    return state < sizeof(names) / sizeof(names[0]) ? names[state] : "?";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitOutcomeName(uint32_t outcome)
+{
+    static const char* const names[] = { "none", "applied live", "restart needed", "failed", "no change",
+        "handed back", "applied by a restart" };
+    return outcome < sizeof(names) / sizeof(names[0]) ? names[outcome] : "?";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitScopeName(uint32_t scope)
+{
+    return scope == TORIRSMAPED_SUBMIT_SCRIPTS ? "scripts only" : "everything";
+}
+
+static inline const char*
+ToriRSMapEd_SubmitOriginName(uint32_t origin)
+{
+    static const char* const names[] = { "an editor window", "the debugger", "the command line", "an agent",
+        "the open's catch-up" };
+    return origin < sizeof(names) / sizeof(names[0]) ? names[origin] : "?";
+}
 
 /** A quest kind's argument: 1..63 bytes of [a-z0-9_] (a QUEUE.tsv test_id),
  *  which is also all a make variable on the command line may hold here.
@@ -192,7 +360,7 @@ enum ToriRSMapEdRunStep
     TORIRSMAPED_RUN_STEP_RELOAD = 4,
     /** Every step succeeded. */
     TORIRSMAPED_RUN_STEP_DONE = 5,
-    /** After the reload: the lane's play client is checked (is it on the
+    /** After the reload: the session's play client is checked (is it on the
      *  server?) and started or restarted (torirs_maped_live.h "The play
      *  client"). Runs between RELOAD and DONE; numbered after DONE so DONE
      *  keeps the value every older peer compares against. */
@@ -202,6 +370,15 @@ enum ToriRSMapEdRunStep
      *  sequence (those two remain the manual BUILD buttons' steps and names);
      *  numbered after PLAY for the same reason PLAY is after DONE. */
     TORIRSMAPED_RUN_STEP_BUILD = 7,
+    /** Never a step a RUN is in: FACT_RUN_DONE's `step` (status
+     *  EDITOR_HOST_REFUSED) when the build is good but the reload applied
+     *  NOTHING because the game server must restart on the new build. A
+     *  world's server reloads its pair whole or not at all
+     *  (torirs_server_servcache_reload.c), so its RESTART_NEEDED takes
+     *  nothing live; the restart rows say why. The pending set is kept until
+     *  a launch boots on that build (Restart world). Distinct from DONE with
+     *  restart rows: there the reload took live what it could. */
+    TORIRSMAPED_RUN_STEP_RESTART = 8,
 };
 
 /** The step's name, for logs and the Live panel ("save", "packs", ...). */
@@ -213,7 +390,7 @@ ToriRSMapEd_BuildWhatName(uint32_t what);
 
 enum
 {
-    TORIRSMAPED_LANE_PATH_MAX = 1024,
+    TORIRSMAPED_SETUP_PATH_MAX = 1024,
     /** Squares one client build repacks by name. */
     TORIRSMAPED_BUILD_SQUARES_MAX = 512,
     /** A tool line longer than this is cut (the rest of it is dropped). */
@@ -221,69 +398,79 @@ enum
 };
 
 /**
- * The live LANE: where a build reads, where it writes, and what a launched
+ * The live SESSION: where a build reads, where it writes, and what a launched
  * live server runs. Everything a build writes lands under `live_dir`, which
- * must not be inside `content_dir` (ToriRSMapEd_LaneValid):
+ * must not be inside `content_dir` (ToriRSMapEd_SetupValid):
  *
- *   <live_dir>/scripts         the script pack (TORIRSSERVER_SCRIPT_OUT)
- *   <live_dir>/servpack        the server pack (SERVPACK_OUT)
- *   <live_dir>/cache           the client cache the live JS5 serves
- *   <live_dir>/map_archives.txt the squares the next client build repacks
+ *   <live_dir>/devstore        the world's builds, an editor session's and
+ *                              a bare tree's (--live-dir) alike: gen/<n>/
+ *                              {client,server} per Submit, published by the
+ *                              build service (src/devstore/devstore.h), its
+ *                              state and compiled scripts in state/
  *   <live_dir>/saves           the launched server's saves and accounts
  *                              (TORIRSSERVER_SAVES), the play account's too
  *   <live_dir>/play            the play client's manifest, cache and prefs
  *   <live_dir>/logs            server.log, js5.log, io.log, play.log
  *
- * The packs read the content tree's name tables (pack/<rev>/<ns>.names) and
+ * The packs read the content tree's name tables (pack/<rev>/<ns>.pack) and
  * number them as they build: nothing writes an id back into the tree.
  */
-struct ToriRSMapEdLane
+struct ToriRSMapEdSessionSetup
 {
     /** Repository root: builds run `make -C <repo_root>/src ...`. */
-    char repo_root[TORIRSMAPED_LANE_PATH_MAX];
+    char repo_root[TORIRSMAPED_SETUP_PATH_MAX];
     /** The content tree the builds read (TORIRSSERVER_CONTENT_DIR). */
-    char content_dir[TORIRSMAPED_LANE_PATH_MAX];
-    char live_dir[TORIRSMAPED_LANE_PATH_MAX];
+    char content_dir[TORIRSMAPED_SETUP_PATH_MAX];
+    char live_dir[TORIRSMAPED_SETUP_PATH_MAX];
     /** The client cache a first client build copies (--base); "" = none. */
-    char base_cache[TORIRSMAPED_LANE_PATH_MAX];
+    char base_cache[TORIRSMAPED_SETUP_PATH_MAX];
     /** "osrs243". */
     char rev[16];
     /** The `make` to run; "" = "make". */
-    char make[TORIRSMAPED_LANE_PATH_MAX];
+    char make[TORIRSMAPED_SETUP_PATH_MAX];
     /** Directories put in front of PATH for a build ("" = none): on Windows
      *  the repository's MinGW toolchain and the directory of the sh.exe that
      *  src/makefile's POSIX recipes run under, as build_windows.ps1 sets. */
-    char build_path[TORIRSMAPED_LANE_PATH_MAX * 2];
+    char build_path[TORIRSMAPED_SETUP_PATH_MAX * 2];
+    /** PLATFORM_OBJ_BASE the builds run with ("" = the makefile's own): an
+     *  editor session's, the object folder its own binaries came from, so a
+     *  build uses (and relinks) those tools and no others. */
+    char obj_base[64];
 
     /* What LIVE_ATTACH launch starts (torirs_maped_live.h). "" binaries are
      * not started; the game server is required. */
-    char server_bin[TORIRSMAPED_LANE_PATH_MAX];
-    char js5_bin[TORIRSMAPED_LANE_PATH_MAX];
-    char io_bin[TORIRSMAPED_LANE_PATH_MAX];
+    char server_bin[TORIRSMAPED_SETUP_PATH_MAX];
+    char js5_bin[TORIRSMAPED_SETUP_PATH_MAX];
+    char io_bin[TORIRSMAPED_SETUP_PATH_MAX];
     /** io_server's --manifest and --root; io_server is skipped without one. */
-    char io_manifest[TORIRSMAPED_LANE_PATH_MAX];
-    char io_root[TORIRSMAPED_LANE_PATH_MAX];
+    char io_manifest[TORIRSMAPED_SETUP_PATH_MAX];
+    char io_root[TORIRSMAPED_SETUP_PATH_MAX];
     int game_port;
     int js5_port;
     int io_port;
+    /** The game server's script debugger (--debug-port, --debug-token): an
+     *  editor session's allocated port and token (torirs_maped_session.h);
+     *  0 starts no debugger. A server with a debug port runs `--dev`. */
+    int debug_port;
+    char debug_token[72];
 
     /* The play client (torirs_maped_live.h "The play client"): a game client
-     * logged into the lane's server through its JS5. "" play_bin = none. */
-    char play_bin[TORIRSMAPED_LANE_PATH_MAX];
+     * logged into the session's server through its JS5. "" play_bin = none. */
+    char play_bin[TORIRSMAPED_SETUP_PATH_MAX];
     /** The client manifest the play manifest is written from (its cache dir,
      *  net host and port and relative paths rewritten). */
-    char play_manifest[TORIRSMAPED_LANE_PATH_MAX];
+    char play_manifest[TORIRSMAPED_SETUP_PATH_MAX];
     /** The save copied in as the play account's first save, so it does not
      *  start on Tutorial Island; "" = none (a fresh character). */
-    char play_fixture[TORIRSMAPED_LANE_PATH_MAX];
+    char play_fixture[TORIRSMAPED_SETUP_PATH_MAX];
     /** The play account; "" = derived from the game port
-     *  (ToriRSMapEd_LanePlayAccount). */
+     *  (ToriRSMapEd_SetupPlayAccount). */
     char play_user[16];
     char play_pass[24];
 };
 
 /**
- * Fill a lane from its roots with every derived path at its default: the
+ * Fill a session from its roots with every derived path at its default: the
  * pack outputs under `live_dir`, the binaries under `<repo_root>/src/
  * build_opt/` (io_server under build/), ports 43620 (game), 43621 (js5),
  * 43622 (io), base cache `<repo_root>/cache.<rev>`; the play client
@@ -291,19 +478,19 @@ struct ToriRSMapEdLane
  * the `test/quests/fixtures/fresh_lumbridge.ini` save.
  */
 void
-ToriRSMapEd_LaneDefaults(
-    struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupDefaults(
+    struct ToriRSMapEdSessionSetup* setup,
     const char* repo_root,
     const char* content_dir,
     const char* live_dir);
 
-/** 1 when the lane may be bound: every root set, and live_dir is not the
+/** 1 when the session may be bound: every root set, and live_dir is not the
  *  content tree or under it (compared after resolving both). 0 with the
- *  reason in `why`. A lane comes from a flag or an environment variable, so
+ *  reason in `why`. A session comes from a flag or an environment variable, so
  *  a bad one is an answer, not an assert. */
 int
-ToriRSMapEd_LaneValid(
-    const struct ToriRSMapEdLane* lane,
+ToriRSMapEd_SetupValid(
+    const struct ToriRSMapEdSessionSetup* setup,
     char* why,
     size_t why_size);
 
@@ -318,6 +505,18 @@ struct ToriRSMapEdBuildJob
     /** The argument: a quest kind's quest (ToriRSMapEd_BuildArgValid); ""
      *  for the other kinds. */
     char quest[64];
+    /** A world's build (packs, client cache or RUN): the generation the
+     *  session's build service is expected to publish,
+     *  `<live>/devstore/gen/<n>/` (torirs_maped_live.h). Publish: the
+     *  generation to materialize. 0 for every other build. */
+    uint32_t pair_generation;
+    /** The generation the build follows (the store's current); 0 none. */
+    uint32_t pair_previous;
+    /** A world's build: the content files changed since the current
+     *  generation (torirs_maped_watch_set.h), NULL on a read-only tree. */
+    const struct ToriRSMapEdChangeList* changes;
+    /** A Submit of scripts only (DEVSTORE_SCOPE_SCRIPTS). */
+    int scripts_only;
 };
 
 /** Where a running build reports. */
@@ -326,13 +525,11 @@ struct ToriRSMapEdBuildSink
     void* user;
     /** One line the tool printed, without its newline. */
     void (*line)(void* user, const char* line);
-    /** One unit the tool rebuilt ("compiled server/scripts/...", "repacked
+    /** One unit the tool rebuilt ("compiled scripts/...", "repacked
      *  varp"): what FACT_BUILD_DONE lists. */
     void (*unit)(void* user, const char* unit);
-    /** One archive the build wrote: what RUN's reload names. A client cache
-     *  build names (index, archive) of the client cache; a packs build names
-     *  (TORIRSMAPED_RELOAD_SERVPACK_INDEX, group) per server-pack group its
-     *  manifest diff found changed (ToriRSMapEd_BuildServPackDiff). */
+    /** One archive the build wrote: what RUN's reload names, (index,
+     *  archive) of the pair's client cache. */
     void (*archive)(void* user, uint32_t index, uint32_t archive);
 };
 
@@ -366,13 +563,13 @@ ToriRSMapEd_SetBuildRunner(
     struct ToriRSMapEd* maped,
     const struct ToriRSMapEdBuildRunner* runner);
 
-/** Bind the lane the build steps and RUN use (pack paths, the reload's
+/** Bind the session the build steps and RUN use (pack paths, the reload's
  *  script manifest, launch). Copied. Returns 0 (and binds nothing) for an
- *  invalid lane. */
+ *  invalid session. */
 int
-ToriRSMapEd_SetLane(
+ToriRSMapEd_BindSetup(
     struct ToriRSMapEd* maped,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
 
 /* ---- the commands ---------------------------------------------------------- */
 
@@ -384,18 +581,29 @@ enum
 /** One command: argv plus the files it reads that the runner writes first. */
 struct ToriRSMapEdBuildCommand
 {
-    char argv[TORIRSMAPED_BUILD_ARGV_MAX][TORIRSMAPED_LANE_PATH_MAX + 64];
+    char argv[TORIRSMAPED_BUILD_ARGV_MAX][TORIRSMAPED_SETUP_PATH_MAX + 64];
     int argc;
 };
 
 /**
- * The command a job runs on `lane` -- the ONE place the make line is spelled,
+ * The world a session builds and runs (`torirspack serve --world`): its pack
+ * revconfig's own name -- a world (torirs), a labelled revision (osrs243,
+ * osrs1) -- or, for a session that named no pack revconfig, the tree's
+ * revision (`setup->rev`, osrs243). Every session has one: there is no other
+ * way a session's client or server is built.
+ */
+const char*
+ToriRSMapEd_PairName(const struct ToriRSMapEdSessionSetup* setup);
+
+/**
+ * The command a job runs on `setup` -- the ONE place its line is spelled,
  * used by the native runner to spawn and by the test runner to record.
- * Returns 0 for a `what` no command exists for.
+ * Returns 0 for a world's build (a request to the build service, not a
+ * command) and for a `what` no command exists for.
  */
 int
 ToriRSMapEd_BuildCommand(
-    const struct ToriRSMapEdLane* lane,
+    const struct ToriRSMapEdSessionSetup* setup,
     const struct ToriRSMapEdBuildJob* job,
     struct ToriRSMapEdBuildCommand* out);
 
@@ -407,53 +615,15 @@ ToriRSMapEd_BuildCommandFormat(
     char* out,
     size_t out_size);
 
-/** Write `<live_dir>/map_archives.txt` for `job`'s squares, one
- *  `maps=<(x << 8) | z>` row each (cachepack --archive-list). 1 on success. */
+/** A world's build (job->pair_generation > 0) as one line, what the test
+ *  runner records: "build service: generation <n>[ following <p>],
+ *  everything|scripts[, catch-up], <k> changed[: <path> ...]". Returns its
+ *  length. */
 int
-ToriRSMapEd_BuildWriteMapList(
-    const struct ToriRSMapEdLane* lane,
-    const struct ToriRSMapEdBuildJob* job);
-
-/** Feed `<cache>/client.changed` text (cp_incremental.h) to sink->archive,
- *  one `archive <table> <archive> <type>` row each. Returns the row count, or
- *  -1 for text that is not that file. */
-int
-ToriRSMapEd_BuildParseChanged(
-    const char* text,
-    size_t length,
-    const struct ToriRSMapEdBuildSink* sink);
-
-/** The reload row index that names a SERVER-PACK group, as the game server
- *  reads it (TORIRSSERVER_RELOAD_SERVPACK_INDEX, torirs_server_control.h). */
-#define TORIRSMAPED_RELOAD_SERVPACK_INDEX 255u
-
-/** The server-pack group a reload row names for a changed manifest archive
- *  (index, archive): the index itself, except the per-kind defaults (192)
- *  and client-id (193) groups, whose archive is the config kind -- those name
- *  the kind (its band group), since the server replaces a kind whole. */
-uint32_t
-ToriRSMapEd_BuildServPackReloadGroup(
-    uint32_t index,
-    uint32_t archive);
-
-/**
- * Diff two `server/pack/pack.manifest` texts (docs/serverpack.md "The
- * manifests"): every `archive <index> <archive> <hash> ...` line whose hash
- * changed, appeared or went is a changed archive, and each distinct group
- * among them (ToriRSMapEd_BuildServPackReloadGroup) goes to sink->archive once
- * as (TORIRSMAPED_RELOAD_SERVPACK_INDEX, group) -- the rows RUN's reload sends
- * so the game server re-reads those groups (hot-reload contract section 1).
- * `*out_groups` gets the row count. Returns the changed-archive count, or -1
- * when either text is not a server-pack manifest.
- */
-int
-ToriRSMapEd_BuildServPackDiff(
-    const char* before,
-    size_t before_length,
-    const char* after,
-    size_t after_length,
-    const struct ToriRSMapEdBuildSink* sink,
-    int* out_groups);
+ToriRSMapEd_BuildRequestFormat(
+    const struct ToriRSMapEdBuildJob* job,
+    char* out,
+    size_t out_size);
 
 /**
  * The line of a failed build's output that says why, out of its last
@@ -483,7 +653,7 @@ ToriRSMapEd_BuildLineUnit(
 struct LaunchSessions_Spawner;
 
 /**
- * Who starts the editor server's children -- the builds, the lane's game
+ * Who starts the editor server's children -- the builds, the session's game
  * server, js5_server and io_server, the play client -- for every server in
  * this process: the host's LaunchSessions_SystemSpawner()
  * (platform/launch_sessions.h; posix_spawn on Linux and macOS, CreateProcess
@@ -495,17 +665,18 @@ void
 ToriRSMapEd_SetSpawner(const struct LaunchSessions_Spawner* spawner);
 
 /**
- * The native runner: starts ToriRSMapEd_BuildCommand's command through the
- * spawner with stdout and stderr in `<live_dir>/logs/build.log`, and reads
- * that log line by line as it grows. CLIENT_CACHE writes the map list first
- * and reports `<live_dir>/cache/client.changed`'s archives plus the squares'
- * map archives once make succeeds. Returns 0 with no spawner set (the web,
- * or a host that set none), binding nothing.
+ * The native runner: a world's build is one request to the session's build
+ * service (started at the first, kept between them; its answer said as the
+ * build's last lines); any other job starts ToriRSMapEd_BuildCommand's
+ * command through the spawner with stdout and stderr in
+ * `<live_dir>/logs/build.log`, and reads that log line by line as it grows.
+ * Returns 0 with no spawner set (the web, or a host that set none), binding
+ * nothing.
  */
 int
 ToriRSMapEd_BuildRunnerNative(
     struct ToriRSMapEdBuildRunner* out,
-    const struct ToriRSMapEdLane* lane);
+    const struct ToriRSMapEdSessionSetup* setup);
 
 /** The test runner's script for one `what`: what it prints and answers. */
 struct ToriRSMapEdBuildMockScript
@@ -527,14 +698,18 @@ enum
 };
 
 /**
- * The test runner. Never spawns anything: `start` formats the command the
- * native runner WOULD run (ToriRSMapEd_BuildCommand on `lane`) into
- * `commands`, and the job then answers from `scripts[what]`. Host-owned
- * (free_ NULL); it must outlive the server it is bound to.
+ * The test runner. Never spawns anything: `start` records what the native
+ * runner WOULD do into `commands` -- a world's build request
+ * (ToriRSMapEd_BuildRequestFormat), or the command (ToriRSMapEd_BuildCommand
+ * on `setup`) -- and the job then answers from `scripts[what]`. A world's
+ * build that answers OK publishes as the service does: `setup.live_dir`'s
+ * devstore/gen/<n>/{client,server} (empty) and devstore/current -- unless a
+ * script line says "maped-world-pair: no change". Host-owned (free_ NULL);
+ * it must outlive the server it is bound to.
  */
 struct ToriRSMapEdBuildMock
 {
-    struct ToriRSMapEdLane lane;
+    struct ToriRSMapEdSessionSetup setup;
     struct ToriRSMapEdBuildMockScript scripts[TORIRSMAPED_BUILD_WHAT_LAST + 1];
     char commands[TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX][4096];
     uint32_t command_whats[TORIRSMAPED_BUILD_MOCK_COMMANDS_MAX];
@@ -545,6 +720,8 @@ struct ToriRSMapEdBuildMock
     /* the job in flight */
     int running;
     uint32_t what;
+    /** A world's build: the generation it publishes when it answers OK. */
+    uint32_t generation;
     int polls;
     int cancelled;
 };

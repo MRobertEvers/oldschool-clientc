@@ -14,6 +14,22 @@
  * script holds the zones its entities stand in), and a zone runs again when
  * nothing holds it.
  *
+ * CLIENTS
+ *
+ * Up to DBG_CLIENTS_MAX DAP connections at once. Each has its own line and
+ * function breakpoints, exception filter, path roots, token check and message
+ * sequence; the threads are the server's, so a stop is told to every
+ * attached client and any of them may inspect, step or continue any thread.
+ * A client that leaves takes only its own breakpoints with it; held scripts
+ * run on only when the last attached client leaves.
+ *
+ * SCRIPT TABLES
+ *
+ * A reload swaps the script table while held and parked frames still run the
+ * previous one. The VM keeps a breakpoint set per table (ssvm_debug.h); the
+ * current one is bound from every client's breakpoints (bind_all), a retired
+ * one stays as it was armed until no state runs its table (prune_tables).
+ *
  * VARIABLE REFERENCES
  *
  * Encoded, not tabled: `kind << 20 | param`. Several threads are stopped at
@@ -27,6 +43,7 @@
 #include "torirs_server.h"
 #include "net/torirs_control.h"
 #include "torirs_server_content.h"
+#include "torirs_server_control.h"
 #include "torirs_server_boot.h"
 #include "torirs_server_debug_json.h"
 #include "torirs_server_mapinstance.h"
@@ -42,6 +59,7 @@
 #include <ctype.h>
 #include <errno.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -136,6 +154,13 @@ enum
     DBG_LOG_MAX = 256,
     DBG_PATH_MAX = 512,
     DBG_INBUF_MAX = 1 << 20,
+    /* DAP clients attached at once (two VS Code windows, VS Code and the
+     * editor's web relay). A further connection waits in the listen backlog
+     * until one leaves. */
+    DBG_CLIENTS_MAX = 4,
+    /* Names listed in a torirs/scriptsReloaded event; the count is always
+     * whole. */
+    DBG_RELOAD_NAMES_MAX = 64,
     /* Thread ids below this are never a script's; 1 is the world pause. */
     DBG_THREAD_WORLD_ID = 1,
     DBG_FIRST_SCRIPT_ID = 100,
@@ -162,6 +187,9 @@ struct DbgThread
     int area;
     int zones[DBG_THREAD_ZONES_MAX];
     int zone_count;
+    /* A pause made by the game's Debug- rows: it belongs to the game, and
+     * outlives the last DAP client (docs/SCRIPT_DEBUGGER.md §6). */
+    uint8_t from_game;
 };
 
 /**
@@ -185,6 +213,8 @@ struct DbgScope
 struct DbgBpExtra
 {
     uint16_t id; /* line breakpoints: the VM's id; 0 = free entry */
+    /* The client that set it: a logpoint prints to that client only. */
+    int client;
     struct DbgScope scope;
     /* hitCondition: '=' stop on the Nth hit, '>' after N, '%' every Nth.
      * 0 none. */
@@ -195,12 +225,67 @@ struct DbgBpExtra
     char log[DBG_LOG_MAX];
 };
 
+/** One client's line breakpoints in one file, as it named the file. */
 struct DbgSource
 {
     char local[DBG_PATH_MAX];
     int32_t lines[DBG_SOURCE_LINES_MAX];
     uint16_t ids[DBG_SOURCE_LINES_MAX];
     int count;
+    /* `source.checksums`' ssc64 entries: the build's hash of the file's
+     * bytes as the client has them (the extension sends a second with CRLF
+     * made LF). A file none of whose hashes is the running build's binds
+     * nothing (bind_all). */
+    int checksum_count;
+    uint64_t checksums[2];
+    /* The binding against the current table, redone by bind_all: the line
+     * each breakpoint landed on (0 none), why it is not verified (NULL when
+     * it is), and the file it bound in, as a hash of the scripts'
+     * source_path (0 none): breakpoints of two clients in one file meet by
+     * it. */
+    int32_t landed[DBG_SOURCE_LINES_MAX];
+    const char* why[DBG_SOURCE_LINES_MAX];
+    uint64_t file_key;
+    /* A condition the client gave that is not a scope (static text). */
+    const char* refused[DBG_SOURCE_LINES_MAX];
+    /* What the client was last told of each (line, reason), so a re-bind
+     * sends a `breakpoint` event only for those that changed. */
+    int32_t told_line[DBG_SOURCE_LINES_MAX];
+    const char* told_why[DBG_SOURCE_LINES_MAX];
+};
+
+/**
+ * One DAP connection. Each has its own breakpoints, exception filter, path
+ * roots and message sequence, and passes the token check on its own; the
+ * threads, pauses and in-game breaks belong to the server and every client
+ * sees and drives them all (docs/SCRIPT_DEBUGGER.md §5).
+ */
+struct DbgClient
+{
+    int fd; /* -1: a free place */
+    int attached;
+    int authorised;
+    int drop_after_send;
+    char* inbuf;
+    size_t inlen;
+    char* outbuf;
+    size_t outlen;
+    size_t outcap;
+    int seq;
+
+    struct DbgSource sources[DBG_SOURCES_MAX];
+    int source_count;
+
+    char function_bps[DBG_FUNCTION_BPS_MAX][128];
+    struct DbgBpExtra function_extra[DBG_FUNCTION_BPS_MAX];
+    int function_bp_count;
+
+    /* The "Script errors" exception filter. The VM holds on an error while
+     * any attached client has it on. */
+    int break_on_error;
+
+    char local_root[DBG_PATH_MAX];
+    char remote_root[DBG_PATH_MAX];
 };
 
 /* Variable reference kinds. */
@@ -229,21 +314,15 @@ struct ToriRSServerDebug
     struct ToriRSServerDebugHalt halt;
 
     int listen_fd;
-    int client_fd;
-    int attached;
     /* TORIRSSERVER_DEBUG_TOKEN / --debug-token: when set, a client must name
      * it in `attach` before any other request is answered. */
     char token[128];
-    int authorised;
-    int drop_after_send;
-    int initialized;
 
-    char* inbuf;
-    size_t inlen;
-    char* outbuf;
-    size_t outlen;
-    size_t outcap;
-    int seq;
+    struct DbgClient clients[DBG_CLIENTS_MAX];
+    /* The client whose request is being answered (responses go to it). */
+    int cur;
+    /* The client the message being built goes to. */
+    int target;
 
     struct ToriRSServerDJson doc;
     struct ToriRSServerDJsonOut msg;
@@ -252,17 +331,17 @@ struct ToriRSServerDebug
     uint32_t next_script_id;
     uint32_t next_pause_id;
 
-    struct DbgSource sources[DBG_SOURCES_MAX];
-    int source_count;
+    /* Breakpoint ids are the server's, unique over every client: the VM keeps
+     * one id per pc, and a hit is traced back to its owner by it. */
     uint16_t next_bp_id;
-
-    char function_bps[DBG_FUNCTION_BPS_MAX][128];
-    struct DbgBpExtra function_extra[DBG_FUNCTION_BPS_MAX];
     struct DbgBpExtra line_extra[DBG_LINE_EXTRAS_MAX];
-    int function_bp_count;
 
-    char local_root[DBG_PATH_MAX];
-    char remote_root[DBG_PATH_MAX];
+    /* Script tables seen: 1 for the one at open, one more per swap. A table
+     * whose pack states no generation (a server cache's) is named by it. */
+    uint32_t table_serial;
+    /* The tick the retired breakpoint sets were last checked for states
+     * still running their table (prune_tables). */
+    int32_t tables_checked_tick;
 
     uint32_t reported_unhaltable;
     uint32_t reported_unhaltable_errors;
@@ -303,7 +382,20 @@ struct ToriRSServerDebug
     int64_t state_name37[TORIRSSERVER_PLAYER_MAX];
     int32_t state_tick;
     int state_dirty;
+
+    /* A `launch` / `attach` waiting for the repack it asked the editor for
+     * (docs/SCRIPT_DEBUGGER.md §10), one per client: its response goes when
+     * the editor answers (ToriRSServer_DebugRepackDone). request 0: none. */
+    struct DbgRepackWait
+    {
+        uint32_t request;
+        int64_t seq;
+        char command[16];
+    } repack[DBG_CLIENTS_MAX];
 };
+
+static void client_leave(struct ToriRSServerDebug* dbg, int c, const char* why);
+static void client_flush(struct ToriRSServerDebug* dbg, int c);
 
 /* ------------------------------------------------------------------ */
 /* Small helpers                                                       */
@@ -346,36 +438,28 @@ player_named(
     return NULL;
 }
 
-/** A state's player slot as a pid, or -1. The VM stores the pointer the host
- *  gave it, which is always into srv->players. */
+/** A state's player slot as a pid, or -1: none, or (held or parked) the pid
+ *  now belongs to another login (ToriRSServer_ScriptStatePlayer). */
 static int
 state_player_pid(
     struct ToriRSServer* srv,
     struct SSVM_State* state,
     int which)
 {
-    struct ToriRSServerPlayer* p =
-        (struct ToriRSServerPlayer*)state->active[SSVM_ENT_PLAYER][which];
+    struct ToriRSServerPlayer* p = ToriRSServer_ScriptStatePlayer(srv, state, which);
 
-    if( !p || p < srv->players || p >= srv->players + TORIRSSERVER_PLAYER_MAX )
-        return -1;
-    return (int)(p - srv->players);
+    return p ? (int)(p - srv->players) : -1;
 }
 
+/** A state's npc slot, or -1: none, or (held or parked) the slot now holds
+ *  another npc than the one it held (ToriRSServer_ScriptStateNpcSlot). */
 static int
 state_npc_slot(
     struct ToriRSServer* srv,
     struct SSVM_State* state,
     int which)
 {
-    struct ToriRSServerNpc* n;
-
-    if( which == SSVM_PRIMARY && state->host_tag > 0 )
-        return (int)state->host_tag - 1;
-    n = (struct ToriRSServerNpc*)state->active[SSVM_ENT_NPC][which];
-    if( !n || n < srv->npcs || n >= srv->npcs + TORIRSSERVER_NPC_MAX )
-        return -1;
-    return (int)(n - srv->npcs);
+    return ToriRSServer_ScriptStateNpcSlot(srv, state, which);
 }
 
 static int
@@ -417,46 +501,66 @@ thread_alloc(struct ToriRSServerDebug* dbg)
 /* Output                                                              */
 /* ------------------------------------------------------------------ */
 
+/** A client that is attached: it is told of stops, threads and output. */
+static int
+client_attached(
+    const struct ToriRSServerDebug* dbg,
+    int c)
+{
+    return dbg->clients[c].fd >= 0 && dbg->clients[c].attached;
+}
+
+static int
+attached_count(const struct ToriRSServerDebug* dbg)
+{
+    int n = 0;
+
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        n += client_attached(dbg, c);
+    return n;
+}
+
 static void
 out_bytes(
-    struct ToriRSServerDebug* dbg,
+    struct DbgClient* client,
     const char* bytes,
     size_t n)
 {
-    if( dbg->outlen + n > dbg->outcap )
+    if( client->outlen + n > client->outcap )
     {
-        size_t cap = dbg->outcap ? dbg->outcap : 4096;
+        size_t cap = client->outcap ? client->outcap : 4096;
 
-        while( dbg->outlen + n > cap )
+        while( client->outlen + n > cap )
             cap *= 2;
-        dbg->outbuf = (char*)realloc(dbg->outbuf, cap);
-        assert(dbg->outbuf);
-        dbg->outcap = cap;
+        client->outbuf = (char*)realloc(client->outbuf, cap);
+        assert(client->outbuf);
+        client->outcap = cap;
     }
-    memcpy(dbg->outbuf + dbg->outlen, bytes, n);
-    dbg->outlen += n;
+    memcpy(client->outbuf + client->outlen, bytes, n);
+    client->outlen += n;
 }
 
-/** Frame and queue the message built in dbg->msg. */
+/** Frame and queue the message built in dbg->msg, to dbg->target. */
 static void
 send_msg(struct ToriRSServerDebug* dbg)
 {
+    struct DbgClient* client = &dbg->clients[dbg->target];
     char header[64];
     int n;
 
-    if( dbg->client_fd < 0 )
+    if( client->fd < 0 )
     {
         ToriRSServer_DJsonOutReset(&dbg->msg);
         return;
     }
     n = snprintf(header, sizeof(header), "Content-Length: %zu\r\n\r\n", dbg->msg.len);
-    out_bytes(dbg, header, (size_t)n);
-    out_bytes(dbg, dbg->msg.data, dbg->msg.len);
+    out_bytes(client, header, (size_t)n);
+    out_bytes(client, dbg->msg.data, dbg->msg.len);
     ToriRSServer_DJsonOutReset(&dbg->msg);
 }
 
 /** Opens `{seq, type:"response", request_seq, command, success, body:{` --
- *  the caller fills body and calls end_response. */
+ *  the caller fills body and calls end_response. To the client that asked. */
 static void
 begin_response(
     struct ToriRSServerDebug* dbg,
@@ -467,8 +571,9 @@ begin_response(
 {
     struct ToriRSServerDJsonOut* m = &dbg->msg;
 
+    dbg->target = dbg->cur;
     ToriRSServer_DJsonObjBegin(m, NULL);
-    ToriRSServer_DJsonNum(m, "seq", ++dbg->seq);
+    ToriRSServer_DJsonNum(m, "seq", ++dbg->clients[dbg->target].seq);
     ToriRSServer_DJsonStr(m, "type", "response");
     ToriRSServer_DJsonNum(m, "request_seq", request_seq);
     ToriRSServer_DJsonStr(m, "command", command);
@@ -498,18 +603,47 @@ simple_response(
     end_response(dbg);
 }
 
+/** Opens an event to client `c` (each client numbers its own messages); the
+ *  caller fills body and calls end_response. An event every client hears is
+ *  built once per attached client. */
 static void
 begin_event(
     struct ToriRSServerDebug* dbg,
+    int c,
     const char* event)
 {
     struct ToriRSServerDJsonOut* m = &dbg->msg;
 
+    dbg->target = c;
     ToriRSServer_DJsonObjBegin(m, NULL);
-    ToriRSServer_DJsonNum(m, "seq", ++dbg->seq);
+    ToriRSServer_DJsonNum(m, "seq", ++dbg->clients[c].seq);
     ToriRSServer_DJsonStr(m, "type", "event");
     ToriRSServer_DJsonStr(m, "event", event);
     ToriRSServer_DJsonObjBegin(m, "body");
+}
+
+/* A Debug Console line to client `only`, or to every attached client (-1). */
+static void
+console_v(
+    struct ToriRSServerDebug* dbg,
+    int only,
+    const char* fmt,
+    va_list args)
+{
+    char text[512];
+
+    vsnprintf(text, sizeof(text) - 1, fmt, args);
+    strcat(text, "\n");
+    fprintf(stderr, "torirsserver: debug: %s", text);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        if( !client_attached(dbg, c) || (only >= 0 && c != only) )
+            continue;
+        begin_event(dbg, c, "output");
+        ToriRSServer_DJsonStr(&dbg->msg, "category", "console");
+        ToriRSServer_DJsonStr(&dbg->msg, "output", text);
+        end_response(dbg);
+    }
 }
 
 static void
@@ -518,20 +652,25 @@ console(
     const char* fmt,
     ...)
 {
-    char text[512];
     va_list args;
 
     va_start(args, fmt);
-    vsnprintf(text, sizeof(text) - 1, fmt, args);
+    console_v(dbg, -1, fmt, args);
     va_end(args);
-    strcat(text, "\n");
-    fprintf(stderr, "torirsserver: debug: %s", text);
-    if( !dbg->attached )
-        return;
-    begin_event(dbg, "output");
-    ToriRSServer_DJsonStr(&dbg->msg, "category", "console");
-    ToriRSServer_DJsonStr(&dbg->msg, "output", text);
-    end_response(dbg);
+}
+
+static void
+console_to(
+    struct ToriRSServerDebug* dbg,
+    int c,
+    const char* fmt,
+    ...)
+{
+    va_list args;
+
+    va_start(args, fmt);
+    console_v(dbg, c, fmt, args);
+    va_end(args);
 }
 
 static void
@@ -540,38 +679,47 @@ thread_event(
     uint32_t id,
     const char* reason)
 {
-    if( !dbg->attached )
-        return;
-    begin_event(dbg, "thread");
-    ToriRSServer_DJsonStr(&dbg->msg, "reason", reason);
-    ToriRSServer_DJsonNum(&dbg->msg, "threadId", id);
-    end_response(dbg);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        if( !client_attached(dbg, c) )
+            continue;
+        begin_event(dbg, c, "thread");
+        ToriRSServer_DJsonStr(&dbg->msg, "reason", reason);
+        ToriRSServer_DJsonNum(&dbg->msg, "threadId", id);
+        end_response(dbg);
+    }
 }
 
+/* A stop, to client `only` or to every attached client (-1): whoever set
+ * the breakpoint, every client sees the thread stop and may drive it. */
 static void
 stopped_event(
     struct ToriRSServerDebug* dbg,
+    int only,
     uint32_t id,
     const char* reason,
     uint16_t breakpoint,
     const char* description)
 {
-    if( !dbg->attached )
-        return;
-    begin_event(dbg, "stopped");
-    ToriRSServer_DJsonStr(&dbg->msg, "reason", reason);
-    ToriRSServer_DJsonNum(&dbg->msg, "threadId", id);
-    ToriRSServer_DJsonBoolOut(&dbg->msg, "allThreadsStopped", 0);
-    ToriRSServer_DJsonBoolOut(&dbg->msg, "preserveFocusHint", 0);
-    if( description )
-        ToriRSServer_DJsonStr(&dbg->msg, "description", description);
-    if( breakpoint )
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
     {
-        ToriRSServer_DJsonArrBegin(&dbg->msg, "hitBreakpointIds");
-        ToriRSServer_DJsonNum(&dbg->msg, NULL, breakpoint);
-        ToriRSServer_DJsonArrEnd(&dbg->msg);
+        if( !client_attached(dbg, c) || (only >= 0 && c != only) )
+            continue;
+        begin_event(dbg, c, "stopped");
+        ToriRSServer_DJsonStr(&dbg->msg, "reason", reason);
+        ToriRSServer_DJsonNum(&dbg->msg, "threadId", id);
+        ToriRSServer_DJsonBoolOut(&dbg->msg, "allThreadsStopped", 0);
+        ToriRSServer_DJsonBoolOut(&dbg->msg, "preserveFocusHint", 0);
+        if( description )
+            ToriRSServer_DJsonStr(&dbg->msg, "description", description);
+        if( breakpoint )
+        {
+            ToriRSServer_DJsonArrBegin(&dbg->msg, "hitBreakpointIds");
+            ToriRSServer_DJsonNum(&dbg->msg, NULL, breakpoint);
+            ToriRSServer_DJsonArrEnd(&dbg->msg);
+        }
+        end_response(dbg);
     }
-    end_response(dbg);
 }
 
 /* ------------------------------------------------------------------ */
@@ -638,8 +786,9 @@ script_thread_rehold(
      * [oploc1,bank_booth] stops the booth's zone as well as the player's. */
     if( state->active[SSVM_ENT_LOC][SSVM_PRIMARY] )
     {
-        const struct ToriRSServerSceneLoc* loc =
-            ToriRSServer_ScriptLocResolve(srv, state->active[SSVM_ENT_LOC][SSVM_PRIMARY]);
+        /* By tile and type, not scene slot: a square rebuilt under the halt
+         * does not move the hold onto another loc. */
+        const struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptStateLoc(srv, state, SSVM_PRIMARY);
 
         if( loc )
             hold_tile(dbg, &fresh, loc->x, loc->z, loc->level);
@@ -1100,13 +1249,64 @@ extra_decides(
         char text[512];
 
         log_format(dbg, state, extra->log, text, sizeof(text));
-        console(dbg, "%s", text);
+        /* To the client that set it: a logpoint is that person's print. */
+        console_to(dbg, extra->client, "%s", text);
         return 0;
     }
     return 1;
 }
 
-/** VM callback: a line breakpoint was reached. */
+/* One line breakpoint's say: its extra decides, a plain one stops. */
+static int
+line_bp_decides(
+    struct ToriRSServerDebug* dbg,
+    struct SSVM_State* state,
+    uint16_t id)
+{
+    for( int i = 0; i < DBG_LINE_EXTRAS_MAX; i++ )
+        if( dbg->line_extra[i].id == id )
+            return extra_decides(dbg, state, &dbg->line_extra[i]);
+    return 1;
+}
+
+/* The client and file holding line breakpoint `id`, or 0 when no client
+ * holds it any more (cleared, or its client left). */
+static int
+line_bp_find(
+    struct ToriRSServerDebug* dbg,
+    uint16_t id,
+    struct DbgSource** out_src,
+    int* out_index)
+{
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+
+        if( client->fd < 0 )
+            continue;
+        for( int s = 0; s < client->source_count; s++ )
+            for( int k = 0; k < client->sources[s].count; k++ )
+                if( client->sources[s].ids[k] == id )
+                {
+                    *out_src = &client->sources[s];
+                    *out_index = k;
+                    return 1;
+                }
+    }
+    return 0;
+}
+
+/**
+ * VM callback: a line breakpoint was reached.
+ *
+ * The VM keeps one id per pc, but several clients may each have a breakpoint
+ * on that line, each with its own condition, count or log message: the
+ * effective set is their union. So in the current table every breakpoint
+ * bound to the same file and line has its say (each logpoint prints, each
+ * count counts) and the script stops if any says so. In a retired table
+ * (an old frame) only the id armed there is asked, and only while a client
+ * still holds it.
+ */
 static int
 host_accept_breakpoint(
     struct SSVM_State* state,
@@ -1114,11 +1314,34 @@ host_accept_breakpoint(
     void* user)
 {
     struct ToriRSServerDebug* dbg = (struct ToriRSServerDebug*)user;
+    struct DbgSource* hit_src = NULL;
+    int hit_k = 0;
+    int stop = 0;
 
-    for( int i = 0; i < DBG_LINE_EXTRAS_MAX; i++ )
-        if( dbg->line_extra[i].id == breakpoint )
-            return extra_decides(dbg, state, &dbg->line_extra[i]);
-    return 1;
+    if( !line_bp_find(dbg, breakpoint, &hit_src, &hit_k) )
+        return 0;
+    if( SSVM_DebugTableOf(&dbg->vm, state->script) != &dbg->vm.breakpoints || !hit_src->file_key ||
+        !hit_src->landed[hit_k] )
+        return line_bp_decides(dbg, state, breakpoint);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+
+        if( client->fd < 0 )
+            continue;
+        for( int s = 0; s < client->source_count; s++ )
+        {
+            struct DbgSource* src = &client->sources[s];
+
+            if( src->file_key != hit_src->file_key )
+                continue;
+            for( int k = 0; k < src->count; k++ )
+                if( src->landed[k] == hit_src->landed[hit_k] && !src->why[k] &&
+                    line_bp_decides(dbg, state, src->ids[k]) )
+                    stop = 1;
+        }
+    }
+    return stop;
 }
 
 /** Function breakpoints: halt at the entry (pc -1) of a script whose name
@@ -1143,10 +1366,24 @@ host_should_halt(
     n = strlen(bare);
     if( n && bare[n - 1] == ']' )
         bare[n - 1] = '\0';
-    for( int i = 0; i < dbg->function_bp_count; i++ )
-        if( glob_match(dbg->function_bps[i], bare) &&
-            extra_decides(dbg, state, &dbg->function_extra[i]) )
+    {
+        int stop = 0;
+
+        /* Every client's: each counts its hits and prints its logpoints. */
+        for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        {
+            struct DbgClient* client = &dbg->clients[c];
+
+            if( client->fd < 0 )
+                continue;
+            for( int i = 0; i < client->function_bp_count; i++ )
+                if( glob_match(client->function_bps[i], bare) &&
+                    extra_decides(dbg, state, &client->function_extra[i]) )
+                    stop = 1;
+        }
+        if( stop )
             return 1;
+    }
     /* An in-game "Debug-break": any script that STARTS for that npc, player
      * or loc. Not the procs it calls or the labels it jumps to: those are the
      * same script going on, and a break that stopped at each would stop again
@@ -1163,10 +1400,24 @@ host_should_halt(
     return 0;
 }
 
+/* The VM's switches from every client's settings: the host predicate runs
+ * while anyone has a function breakpoint (or the game a break), and errors
+ * hold while any attached client asks. */
 static void
 rearm(struct ToriRSServerDebug* dbg)
 {
-    dbg->vm.host_armed = dbg->function_bp_count > 0 || dbg->game_bp_count > 0;
+    int functions = 0;
+    int errors = 0;
+
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        if( dbg->clients[c].fd < 0 )
+            continue;
+        functions += dbg->clients[c].function_bp_count;
+        errors |= client_attached(dbg, c) && dbg->clients[c].break_on_error;
+    }
+    dbg->vm.host_armed = functions > 0 || dbg->game_bp_count > 0;
+    dbg->vm.break_on_error = errors;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1242,7 +1493,7 @@ source_absolute(
 /** Local (VS Code) path -> the path the scripts were compiled from. */
 static void
 local_to_remote(
-    struct ToriRSServerDebug* dbg,
+    const struct DbgClient* client,
     const char* local,
     char* out,
     size_t cap)
@@ -1250,15 +1501,15 @@ local_to_remote(
     char norm[DBG_PATH_MAX];
 
     normalise_path(local, norm, sizeof(norm));
-    if( has_prefix(norm, dbg->local_root) && dbg->remote_root[0] )
-        snprintf(out, cap, "%s%s", dbg->remote_root, norm + strlen(dbg->local_root));
+    if( has_prefix(norm, client->local_root) && client->remote_root[0] )
+        snprintf(out, cap, "%s%s", client->remote_root, norm + strlen(client->local_root));
     else
         snprintf(out, cap, "%s", norm);
 }
 
 static void
 remote_to_local(
-    struct ToriRSServerDebug* dbg,
+    const struct DbgClient* client,
     const char* remote,
     char* out,
     size_t cap)
@@ -1266,8 +1517,8 @@ remote_to_local(
     char norm[DBG_PATH_MAX];
 
     source_absolute(remote, norm, sizeof(norm));
-    if( has_prefix(norm, dbg->remote_root) && dbg->local_root[0] )
-        snprintf(out, cap, "%s%s", dbg->local_root, norm + strlen(dbg->remote_root));
+    if( has_prefix(norm, client->remote_root) && client->local_root[0] )
+        snprintf(out, cap, "%s%s", client->local_root, norm + strlen(client->remote_root));
     else
         snprintf(out, cap, "%s", norm);
 }
@@ -1363,42 +1614,104 @@ script_last_line(const struct SSVM_Script* s)
     return best;
 }
 
+#define DBG_WHY_FILE_CHANGED "file changed since the running build; binds after the next repack"
+#define DBG_WHY_NO_SCRIPT                                                                          \
+    "no loaded script was compiled from this line (check localRoot / remoteRoot, or recompile)"
+
+/* A file's name for meeting other clients' breakpoints in it: FNV-1a of the
+ * scripts' source_path, never 0. */
+static uint64_t
+file_key_of(const char* source_path)
+{
+    uint64_t h = 1469598103934665603ull;
+
+    for( const char* c = source_path; *c; c++ )
+        h = (h ^ (uint8_t)*c) * 1099511628211ull;
+    return h ? h : 1;
+}
+
+/* One breakpoint to arm in one script, gathered from every client before
+ * any script's table is written: the VM replaces a script's breakpoints
+ * whole, so all of a script's lines go in one call. */
+struct DbgPending
+{
+    int32_t script;
+    int32_t line;
+    uint16_t id;
+    int32_t* landed;
+};
+
+static int
+pending_cmp(
+    const void* a,
+    const void* b)
+{
+    const struct DbgPending* pa = (const struct DbgPending*)a;
+    const struct DbgPending* pb = (const struct DbgPending*)b;
+
+    return pa->script < pb->script ? -1 : pa->script > pb->script;
+}
+
 /**
- * Arm one source's lines against every script compiled from it. A line
- * belongs to the script whose code spans it, or failing that to the next
- * script below it in the file (a breakpoint on a header or a blank line before
- * the body). `out_lines` gets the line each request landed on, 0 for none.
+ * One source's lines against every script of the current table compiled from
+ * it, appended to `*pending`. A line belongs to the script whose code spans
+ * it, or failing that to the next script below it in the file (a breakpoint
+ * on a header or a blank line before the body). A file whose checksum (the
+ * client's) differs from the hash the running build recorded for it binds
+ * nothing: its lines would land on whatever the old text had there.
  */
 static void
-apply_source(
+source_gather(
     struct ToriRSServerDebug* dbg,
+    const struct DbgClient* client,
     struct DbgSource* src,
-    int32_t* out_lines)
+    struct DbgPending** pending,
+    int* count,
+    int* cap)
 {
     const struct SSVM_Provider* provider = dbg->srv->scripts;
     char remote[DBG_PATH_MAX];
     int best;
+    int changed = 0;
 
+    src->file_key = 0;
     for( int k = 0; k < src->count; k++ )
-        out_lines[k] = 0;
-    local_to_remote(dbg, src->local, remote, sizeof(remote));
+    {
+        src->landed[k] = 0;
+        src->why[k] = src->refused[k];
+    }
+    local_to_remote(client, src->local, remote, sizeof(remote));
     best = best_tail_for(dbg, remote);
+    if( best == (1 << 20) )
+        best = 0;
 
     for( int i = 0; i < provider->count; i++ )
     {
         const struct SSVM_Script* s = &provider->scripts[i];
-        int32_t lines[DBG_SOURCE_LINES_MAX];
-        uint16_t ids[DBG_SOURCE_LINES_MAX];
-        int32_t landed[DBG_SOURCE_LINES_MAX];
-        int index[DBG_SOURCE_LINES_MAX];
-        int n = 0;
         int32_t first;
         int32_t last;
 
         if( s->op_count == 0 || s->line_count == 0 )
             continue;
-        if( !script_is_file(s->source_path, remote, best == (1 << 20) ? 0 : best) )
+        if( !script_is_file(s->source_path, remote, best) )
             continue;
+        if( !src->file_key )
+        {
+            uint64_t built;
+
+            src->file_key = file_key_of(s->source_path);
+            /* No checksum from the client, or no hash in the build (a pack
+             * without its manifest): bound as it stands, as before. */
+            if( src->checksum_count > 0 && SSVM_ProviderUnitHash(provider, s->source_path, &built) )
+            {
+                changed = 1;
+                for( int k = 0; k < src->checksum_count; k++ )
+                    if( src->checksums[k] == built )
+                        changed = 0;
+            }
+        }
+        if( changed )
+            break;
         first = script_first_line(s);
         last = script_last_line(s);
         for( int k = 0; k < src->count; k++ )
@@ -1419,7 +1732,7 @@ apply_source(
                     int32_t of;
 
                     if( o == s || o->op_count == 0 || o->line_count == 0 ||
-                        !script_is_file(o->source_path, remote, best == (1 << 20) ? 0 : best) )
+                        !script_is_file(o->source_path, remote, best) )
                         continue;
                     of = script_first_line(o);
                     if( (want >= of && want <= script_last_line(o)) || (of > want && of < first) )
@@ -1428,28 +1741,251 @@ apply_source(
             }
             if( !mine )
                 continue;
-            lines[n] = want;
-            ids[n] = src->ids[k];
-            index[n] = k;
-            n++;
+            if( *count == *cap )
+            {
+                *cap = *cap ? *cap * 2 : 256;
+                *pending = (struct DbgPending*)realloc(*pending, (size_t)*cap * sizeof(**pending));
+                assert(*pending);
+            }
+            (*pending)[*count].script = i;
+            (*pending)[*count].line = want;
+            (*pending)[*count].id = src->ids[k];
+            (*pending)[*count].landed = &src->landed[k];
+            (*count)++;
         }
-        if( n == 0 )
+    }
+    if( changed )
+        for( int k = 0; k < src->count; k++ )
+            if( !src->why[k] )
+                src->why[k] = DBG_WHY_FILE_CHANGED;
+}
+
+/**
+ * Arm every client's line breakpoints against the current table, afresh:
+ * the effective set is their union. Each breakpoint's `landed` and `why` say
+ * what came of it; tell_changes reports the difference to its client.
+ */
+static void
+bind_all(struct ToriRSServerDebug* dbg)
+{
+    struct DbgPending* pending = NULL;
+    int count = 0;
+    int cap = 0;
+
+    SSVM_DebugClearBreakpoints(&dbg->vm);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+
+        if( client->fd < 0 )
             continue;
-        SSVM_DebugSetLineBreakpoints(&dbg->vm, s, lines, ids, n, landed);
+        for( int s = 0; s < client->source_count; s++ )
+            source_gather(dbg, client, &client->sources[s], &pending, &count, &cap);
+    }
+    if( count > 1 )
+        qsort(pending, (size_t)count, sizeof(*pending), pending_cmp);
+    for( int at = 0; at < count; )
+    {
+        int n = 1;
+        int32_t* lines;
+        uint16_t* ids;
+        int32_t* landed;
+
+        while( at + n < count && pending[at + n].script == pending[at].script )
+            n++;
+        lines = (int32_t*)malloc((size_t)n * sizeof(*lines));
+        ids = (uint16_t*)malloc((size_t)n * sizeof(*ids));
+        landed = (int32_t*)malloc((size_t)n * sizeof(*landed));
+        assert(lines);
+        assert(ids);
+        assert(landed);
+        for( int k = 0; k < n; k++ )
+        {
+            lines[k] = pending[at + k].line;
+            ids[k] = pending[at + k].id;
+        }
+        SSVM_DebugSetLineBreakpoints(&dbg->vm, &dbg->srv->scripts->scripts[pending[at].script], lines, ids,
+                                     n, landed);
+        /* Aliases share a body: a line that landed in any of them landed. */
         for( int k = 0; k < n; k++ )
             if( landed[k] )
-                out_lines[index[k]] = landed[k];
+                *pending[at + k].landed = landed[k];
+        free(lines);
+        free(ids);
+        free(landed);
+        at += n;
+    }
+    free(pending);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+
+        if( client->fd < 0 )
+            continue;
+        for( int s = 0; s < client->source_count; s++ )
+        {
+            struct DbgSource* src = &client->sources[s];
+
+            for( int k = 0; k < src->count; k++ )
+                if( !src->why[k] && !src->landed[k] )
+                    src->why[k] = DBG_WHY_NO_SCRIPT;
+        }
     }
 }
 
+/* One breakpoint as DAP has it: {id, verified, line, message}. */
 static void
-apply_all_sources(struct ToriRSServerDebug* dbg)
+breakpoint_json(
+    struct ToriRSServerDebug* dbg,
+    const struct DbgSource* src,
+    int k)
 {
-    int32_t landed[DBG_SOURCE_LINES_MAX];
+    struct ToriRSServerDJsonOut* m = &dbg->msg;
 
-    SSVM_DebugClearBreakpoints(&dbg->vm);
-    for( int i = 0; i < dbg->source_count; i++ )
-        apply_source(dbg, &dbg->sources[i], landed);
+    ToriRSServer_DJsonNum(m, "id", src->ids[k]);
+    ToriRSServer_DJsonBoolOut(m, "verified", src->why[k] == NULL);
+    ToriRSServer_DJsonNum(m, "line", src->landed[k] ? src->landed[k] : src->lines[k]);
+    if( src->why[k] )
+        ToriRSServer_DJsonStr(m, "message", src->why[k]);
+}
+
+static void
+breakpoint_told(
+    struct DbgSource* src,
+    int k)
+{
+    src->told_line[k] = src->landed[k] ? src->landed[k] : src->lines[k];
+    src->told_why[k] = src->why[k];
+}
+
+/**
+ * After a bind: a `breakpoint` event (reason `changed`) to its own client for
+ * every breakpoint whose verified state, line or message is not what that
+ * client was last told. `except` (a source whose answer is being sent as a
+ * response) is skipped.
+ */
+static int
+tell_changes(
+    struct ToriRSServerDebug* dbg,
+    const struct DbgSource* except)
+{
+    int sent = 0;
+
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+
+        if( !client_attached(dbg, c) )
+            continue;
+        for( int s = 0; s < client->source_count; s++ )
+        {
+            struct DbgSource* src = &client->sources[s];
+
+            if( src == except )
+                continue;
+            for( int k = 0; k < src->count; k++ )
+            {
+                int32_t line = src->landed[k] ? src->landed[k] : src->lines[k];
+
+                if( line == src->told_line[k] && src->why[k] == src->told_why[k] )
+                    continue;
+                begin_event(dbg, c, "breakpoint");
+                ToriRSServer_DJsonStr(&dbg->msg, "reason", "changed");
+                ToriRSServer_DJsonObjBegin(&dbg->msg, "breakpoint");
+                breakpoint_json(dbg, src, k);
+                ToriRSServer_DJsonObjEnd(&dbg->msg);
+                end_response(dbg);
+                breakpoint_told(src, k);
+                sent++;
+            }
+        }
+    }
+    return sent;
+}
+
+/* ------------------------------------------------------------------ */
+/* Script tables (generations)                                         */
+/* ------------------------------------------------------------------ */
+
+static int
+in_table(
+    const struct SSVM_Script* script,
+    const struct SSVM_Script* base,
+    int32_t count)
+{
+    return script && base && script >= base && script < base + count;
+}
+
+/**
+ * Whether any state still runs, or started under, a table: the script table's
+ * owner answers (ToriRSServer_ScriptsTablePins), from the same seats its
+ * retire sweep reads, so a set is kept exactly while its table is.
+ */
+static int
+table_has_states(
+    struct ToriRSServerDebug* dbg,
+    const struct SSVM_Script* base,
+    int32_t count)
+{
+    (void)count;
+    return base && ToriRSServer_ScriptsTablePins(dbg->srv, base) > 0;
+}
+
+/* Retired breakpoint sets no state can reach any more go. A table no state
+ * runs is never run again (scripts start in the current one), and the
+ * server frees it at its next sweep; one whose memory the current table now
+ * sits in is gone already. */
+static void
+prune_tables(struct ToriRSServerDebug* dbg)
+{
+    const struct SSVM_Breakpoints* now = &dbg->vm.breakpoints;
+
+    for( int i = dbg->vm.retired_count - 1; i >= 0; i-- )
+    {
+        const struct SSVM_Breakpoints* old = &dbg->vm.retired[i];
+        int overlaps = now->base && old->base < now->base + now->base_count &&
+                       now->base < old->base + old->base_count;
+
+        if( overlaps || !table_has_states(dbg, old->base, old->base_count) )
+            SSVM_DebugDropTable(&dbg->vm, i);
+    }
+}
+
+/* The current table is the server's: bound at open, rebound at each swap,
+ * and rebound here if the server replaced it some other way (a restart of
+ * the world's scripts), so nothing is armed against memory that went. */
+static void
+table_current(struct ToriRSServerDebug* dbg)
+{
+    const struct SSVM_Provider* provider = dbg->srv->scripts;
+
+    if( !provider || dbg->vm.breakpoints.base == provider->scripts || !provider->scripts )
+        return;
+    dbg->table_serial++;
+    SSVM_DebugBindTable(&dbg->vm, provider->scripts, provider->count,
+                        provider->generation ? provider->generation : dbg->table_serial, 0);
+}
+
+/* 1 when the state runs, or returns into, a table other than the current
+ * one; `*out_generation` is that table's (0 when its set is gone). */
+static int
+state_on_old_table(
+    struct ToriRSServerDebug* dbg,
+    const struct SSVM_State* state,
+    uint32_t* out_generation)
+{
+    const struct SSVM_Breakpoints* set;
+
+    *out_generation = 0;
+    /* A state runs, and calls into, the table it started under
+     * (SSVM_State.provider) and no other, so that table is the one to ask
+     * about -- the same one the retired-table pins count. */
+    if( !state->provider || state->provider == dbg->srv->scripts || !state->provider->scripts )
+        return 0;
+    set = SSVM_DebugTableOf(&dbg->vm, state->provider->scripts);
+    if( set && set != &dbg->vm.breakpoints )
+        *out_generation = set->generation;
+    return 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1474,16 +2010,24 @@ thread_name(
         struct ToriRSServerNpc* n = npc_at(srv, state_npc_slot(srv, s, SSVM_PRIMARY));
         const char* entry = s->frames[0].script && s->fp > 0 ? s->frames[0].script->name
                                                              : (s->script ? s->script->name : "?");
-        const char* parked = s->execution == SSVM_DEBUG_HALTED ? "" : " (parked)";
+        const char* parked = ToriRSServer_ScriptsSubjectRemoved(s) ? " (subject removed)"
+                             : s->execution == SSVM_DEBUG_HALTED ? ""
+                                                                 : " (parked)";
+        char old[64] = "";
+        uint32_t generation;
 
+        /* A thread still on a table a reload replaced says so, and which:
+         * its source file may no longer be what it runs. */
+        if( state_on_old_table(dbg, s, &generation) )
+            snprintf(old, sizeof(old), " · generation %u (previous build)", generation);
         if( n )
-            snprintf(out, cap, "%s · npc #%d @ %d,%d,%d%s", entry, (int)(n - srv->npcs), n->x, n->z,
-                     n->level, parked);
+            snprintf(out, cap, "%s · npc #%d @ %d,%d,%d%s%s", entry, (int)(n - srv->npcs), n->x, n->z,
+                     n->level, parked, old);
         else if( p )
-            snprintf(out, cap, "%s · %s @ %d,%d,%d%s", entry, p->display_name, p->x, p->z,
-                     p->level, parked);
+            snprintf(out, cap, "%s · %s @ %d,%d,%d%s%s", entry, p->display_name, p->x, p->z,
+                     p->level, parked, old);
         else
-            snprintf(out, cap, "%s · world%s", entry, parked);
+            snprintf(out, cap, "%s · world%s%s", entry, parked, old);
         return;
     }
     case DBG_THREAD_ZONE:
@@ -1567,7 +2111,7 @@ ToriRSServer_DebugHold(
     else
         snprintf(where, sizeof(where), "%s line %d", state->script ? state->script->name : "?",
                  state->script ? SSVM_ScriptLineNumber(state->script, state->pc + 1) : 0);
-    stopped_event(dbg, t->id, reason, state->dbg.breakpoint, where);
+    stopped_event(dbg, -1, t->id, reason, state->dbg.breakpoint, where);
     return 1;
 }
 
@@ -1590,13 +2134,145 @@ ToriRSServer_DebugHeldState(
     return srv->debug->threads[index].state;
 }
 
+/* Same compiled body: what a client is told changed. Source lines are not
+ * the body; a script that only moved in its file is unchanged. */
+static int
+script_body_same(
+    const struct SSVM_Script* a,
+    const struct SSVM_Script* b)
+{
+    if( a->op_count != b->op_count )
+        return 0;
+    if( a->op_count == 0 )
+        return 1;
+    if( (a->name == NULL) != (b->name == NULL) || (a->name && strcmp(a->name, b->name) != 0) )
+        return 0;
+    if( memcmp(a->opcodes, b->opcodes, (size_t)a->op_count * sizeof(*a->opcodes)) != 0 ||
+        memcmp(a->int_operands, b->int_operands, (size_t)a->op_count * sizeof(*a->int_operands)) != 0 )
+        return 0;
+    for( int op = 0; op < a->op_count; op++ )
+    {
+        const char* sa = a->string_operands ? a->string_operands[op] : NULL;
+        const char* sb = b->string_operands ? b->string_operands[op] : NULL;
+
+        if( (sa == NULL) != (sb == NULL) || (sa && strcmp(sa, sb) != 0) )
+            return 0;
+    }
+    return 1;
+}
+
+/**
+ * The script table was swapped (torirs_server_scripts.c, scripts_swap: the
+ * previous table is still alive, retired, when this runs).
+ *
+ * The previous table's breakpoint set is kept, as it was armed, while any
+ * state still runs that table: a held or parked frame on old code stops at
+ * its own statements and nowhere else. Every client's breakpoints are bound
+ * afresh against the new table; each client gets a `breakpoint` event for
+ * each of its breakpoints whose verified state, line or message moved, every
+ * client gets `invalidated` for the held threads (their stacks read the
+ * other table's lines now, or still read theirs), and `torirs/scriptsReloaded`
+ * with both generations, the scripts that changed and the threads still on
+ * the previous table, and the same in words on the Debug Console.
+ */
 void
 ToriRSServer_DebugScriptsChanged(struct ToriRSServer* srv)
 {
-    if( !srv->debug )
+    struct ToriRSServerDebug* dbg = srv->debug;
+    const struct SSVM_Provider* now;
+    const struct SSVM_Script* old_base;
+    int32_t old_count;
+    uint32_t from;
+    uint32_t to;
+    int changed = 0;
+    int listed = 0;
+    int32_t changed_ids[DBG_RELOAD_NAMES_MAX];
+    uint32_t held_old[DBG_THREADS_MAX];
+    int held_old_count = 0;
+
+    if( !dbg )
         return;
-    apply_all_sources(srv->debug);
-    console(srv->debug, "scripts reloaded: breakpoints re-armed");
+    now = srv->scripts;
+    assert(now);
+    old_base = dbg->vm.breakpoints.base;
+    old_count = dbg->vm.breakpoints.base_count;
+    from = dbg->vm.breakpoints.generation;
+    if( old_base == now->scripts )
+        return; /* nothing was swapped */
+
+    /* What changed, by id: an id names one script in both tables (the swap
+     * refuses a renumbered pack). */
+    for( int32_t id = 0; old_base && (id < old_count || id < now->count); id++ )
+    {
+        static const struct SSVM_Script none;
+        const struct SSVM_Script* before = id < old_count ? &old_base[id] : &none;
+        const struct SSVM_Script* after = id < now->count ? &now->scripts[id] : &none;
+
+        if( script_body_same(before, after) )
+            continue;
+        if( listed < DBG_RELOAD_NAMES_MAX )
+            changed_ids[listed++] = id;
+        changed++;
+    }
+
+    dbg->table_serial++;
+    to = now->generation ? now->generation : dbg->table_serial;
+    SSVM_DebugBindTable(&dbg->vm, now->scripts, now->count, to,
+                        old_base && table_has_states(dbg, old_base, old_count));
+    prune_tables(dbg);
+    bind_all(dbg);
+    tell_changes(dbg, NULL);
+
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        uint32_t generation;
+
+        if( dbg->threads[i].kind == DBG_THREAD_SCRIPT &&
+            state_on_old_table(dbg, dbg->threads[i].state, &generation) )
+            held_old[held_old_count++] = dbg->threads[i].id;
+    }
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        if( !client_attached(dbg, c) )
+            continue;
+        for( int i = 0; i < DBG_THREADS_MAX; i++ )
+        {
+            if( dbg->threads[i].kind != DBG_THREAD_SCRIPT )
+                continue;
+            begin_event(dbg, c, "invalidated");
+            ToriRSServer_DJsonArrBegin(&dbg->msg, "areas");
+            ToriRSServer_DJsonStr(&dbg->msg, NULL, "stacks");
+            ToriRSServer_DJsonStr(&dbg->msg, NULL, "variables");
+            ToriRSServer_DJsonArrEnd(&dbg->msg);
+            ToriRSServer_DJsonNum(&dbg->msg, "threadId", dbg->threads[i].id);
+            end_response(dbg);
+        }
+        begin_event(dbg, c, "torirs/scriptsReloaded");
+        ToriRSServer_DJsonNum(&dbg->msg, "fromGeneration", from);
+        ToriRSServer_DJsonNum(&dbg->msg, "toGeneration", to);
+        ToriRSServer_DJsonNum(&dbg->msg, "changedCount", changed);
+        ToriRSServer_DJsonArrBegin(&dbg->msg, "changedScripts");
+        for( int k = 0; k < listed; k++ )
+        {
+            const char* name = changed_ids[k] < now->count && now->scripts[changed_ids[k]].name
+                                   ? now->scripts[changed_ids[k]].name
+                                   : (changed_ids[k] < old_count && old_base[changed_ids[k]].name
+                                          ? old_base[changed_ids[k]].name
+                                          : "?");
+
+            ToriRSServer_DJsonStr(&dbg->msg, NULL, name);
+        }
+        ToriRSServer_DJsonArrEnd(&dbg->msg);
+        ToriRSServer_DJsonArrBegin(&dbg->msg, "heldOnOld");
+        for( int k = 0; k < held_old_count; k++ )
+            ToriRSServer_DJsonNum(&dbg->msg, NULL, held_old[k]);
+        ToriRSServer_DJsonArrEnd(&dbg->msg);
+        end_response(dbg);
+    }
+    console(dbg,
+            "scripts reloaded: generation %u -> %u, %d script(s) changed, %d thread(s) still on "
+            "generation %u; breakpoints re-bound",
+            from, to, changed, held_old_count, from);
 }
 
 /* ------------------------------------------------------------------ */
@@ -1646,7 +2322,9 @@ run_thread(
 }
 
 static void
-continue_all(struct ToriRSServerDebug* dbg)
+continue_all_but(
+    struct ToriRSServerDebug* dbg,
+    int keep_game_pauses)
 {
     /* Script threads first, oldest first, then the pauses. */
     for( ;; )
@@ -1677,8 +2355,26 @@ continue_all(struct ToriRSServerDebug* dbg)
         }
     }
     for( int i = 0; i < DBG_THREADS_MAX; i++ )
-        if( dbg->threads[i].kind >= DBG_THREAD_ZONE )
+        if( dbg->threads[i].kind >= DBG_THREAD_ZONE && !(keep_game_pauses && dbg->threads[i].from_game) )
             thread_free(dbg, i, "exited");
+}
+
+static void
+continue_all(struct ToriRSServerDebug* dbg)
+{
+    continue_all_but(dbg, 0);
+}
+
+/* Mark pause `id` (0: none was made) as the game's. */
+static void
+pause_from_game(
+    struct ToriRSServerDebug* dbg,
+    int id)
+{
+    int slot = id > 0 ? thread_slot_by_id(dbg, id) : -1;
+
+    if( slot >= 0 )
+        dbg->threads[slot].from_game = 1;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1706,7 +2402,7 @@ pause_zone(
     dbg->threads[slot].area = zone;
     hold_tile(dbg, &dbg->threads[slot], x, z, level);
     thread_event(dbg, dbg->threads[slot].id, "started");
-    stopped_event(dbg, dbg->threads[slot].id, "pause", 0, "zone paused");
+    stopped_event(dbg, -1, dbg->threads[slot].id, "pause", 0, "zone paused");
     return (int)dbg->threads[slot].id;
 }
 
@@ -1731,7 +2427,7 @@ pause_instance(
     dbg->threads[slot].id = dbg->next_pause_id++;
     dbg->threads[slot].area = handle;
     thread_event(dbg, dbg->threads[slot].id, "started");
-    stopped_event(dbg, dbg->threads[slot].id, "pause", 0, "instance paused");
+    stopped_event(dbg, -1, dbg->threads[slot].id, "pause", 0, "instance paused");
     return (int)dbg->threads[slot].id;
 }
 
@@ -1749,7 +2445,7 @@ pause_world(struct ToriRSServerDebug* dbg)
     dbg->threads[slot].id = DBG_THREAD_WORLD_ID;
     ToriRSServer_DebugHaltHoldWorld(&dbg->halt);
     thread_event(dbg, DBG_THREAD_WORLD_ID, "started");
-    stopped_event(dbg, DBG_THREAD_WORLD_ID, "pause", 0, "world paused");
+    stopped_event(dbg, -1, DBG_THREAD_WORLD_ID, "pause", 0, "world paused");
     return DBG_THREAD_WORLD_ID;
 }
 
@@ -2530,14 +3226,22 @@ handle_initialize(
     ToriRSServer_DJsonArrEnd(m);
     ToriRSServer_DJsonBoolOut(m, "supportsSingleThreadExecutionRequests", 1);
     ToriRSServer_DJsonBoolOut(m, "supportsTerminateRequest", 0);
+    /* A client may send each file's ssc64 hash with its breakpoints
+     * (`source.checksums`); a file that differs from the build binds
+     * nothing. */
+    ToriRSServer_DJsonArrBegin(m, "supportedChecksumAlgorithms");
+    ToriRSServer_DJsonStr(m, NULL, "ssc64");
+    ToriRSServer_DJsonArrEnd(m);
     end_response(dbg);
 }
 
 static void
 handle_attach(
     struct ToriRSServerDebug* dbg,
-    int64_t seq)
+    int64_t seq,
+    const char* command)
 {
+    struct DbgClient* client = &dbg->clients[dbg->cur];
     char root[DBG_PATH_MAX];
 
     if( dbg->token[0] )
@@ -2557,20 +3261,225 @@ handle_attach(
             simple_response(dbg, seq, "attach", 0,
                             "this server wants a token: set \"token\" in launch.json to its "
                             "TORIRSSERVER_DEBUG_TOKEN");
-            dbg->drop_after_send = 1;
+            client->drop_after_send = 1;
             return;
         }
-        dbg->authorised = 1;
+        client->authorised = 1;
     }
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "localRoot"), root, sizeof(root)) )
-        normalise_path(root, dbg->local_root, sizeof(dbg->local_root));
+        normalise_path(root, client->local_root, sizeof(client->local_root));
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "remoteRoot"), root, sizeof(root)) )
-        normalise_path(root, dbg->remote_root, sizeof(dbg->remote_root));
-    dbg->attached = 1;
-    simple_response(dbg, seq, "attach", 1, NULL);
-    begin_event(dbg, "initialized");
+        normalise_path(root, client->remote_root, sizeof(client->remote_root));
+    client->attached = 1;
+    /* Repack on launch (docs/SCRIPT_DEBUGGER.md §10): the scripts are brought
+     * up to date before the session runs. The debugger never compiles: it
+     * asks the editor attached on the control link for a Submit with origin
+     * debugger, and answers this request when that Submit ends. `initialized`
+     * goes first, so the client sends its breakpoints now (attach first):
+     * those in a file newer than the build wait for the reload, which binds
+     * them. `"repack": false` skips it; `"repack": "everything"` asks for a
+     * Submit of everything (the choice a handed-back repack offers). */
+    {
+        char mode[32] = "";
+        int node = arg_node(dbg, "repack");
+        int want = 1;
+        int everything = 0;
+        uint32_t request = 0;
+
+        if( ToriRSServer_DJsonString(&dbg->doc, node, mode, sizeof(mode)) )
+            everything = strcmp(mode, "everything") == 0;
+        else
+            want = ToriRSServer_DJsonBool(&dbg->doc, node, 1);
+        if( want )
+            request = ToriRSServer_ControlRepackAsk(everything, command);
+        begin_event(dbg, dbg->cur, "initialized");
+        end_response(dbg);
+        console_to(dbg, dbg->cur, "attached to tick %d; %d scripts loaded; %d debugger(s) attached",
+                   dbg->srv->tick, dbg->srv->scripts->loaded, attached_count(dbg));
+        if( request )
+        {
+            struct DbgRepackWait* wait = &dbg->repack[dbg->cur];
+
+            wait->request = request;
+            wait->seq = seq;
+            snprintf(wait->command, sizeof(wait->command), "%s", command);
+            console_to(dbg, dbg->cur,
+                       "repack: asked the editor for a %s Submit (request %u); the session starts when it ends",
+                       everything ? "full" : "scripts-only", request);
+            return;
+        }
+        begin_response(dbg, seq, command, 1, NULL);
+        ToriRSServer_DJsonObjBegin(&dbg->msg, "repack");
+        ToriRSServer_DJsonStr(&dbg->msg, "outcome", want ? "noEditor" : "off");
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+        end_response(dbg);
+        if( want )
+            console_to(dbg, dbg->cur,
+                       "repack: no editor is attached to this server, so nothing was repacked; debugging the "
+                       "scripts as built (generation %u)",
+                       dbg->vm.breakpoints.generation);
+        else
+            console_to(dbg, dbg->cur, "repack: off (\"repack\": false); debugging the scripts as built (generation %u)",
+                       dbg->vm.breakpoints.generation);
+    }
+}
+
+/* "path/to/file.rs2:12: message" -> file, line, message. 0 when the row has
+ * no `:<line>:` after a file name. A drive letter's colon is not a line. */
+static int
+diagnostic_split(
+    const char* row,
+    char* file,
+    size_t file_cap,
+    int* line,
+    const char** message)
+{
+    for( const char* p = strchr(row, ':'); p; p = strchr(p + 1, ':') )
+    {
+        const char* q = p + 1;
+        int n = 0;
+
+        if( *q < '0' || *q > '9' )
+            continue;
+        while( *q >= '0' && *q <= '9' )
+            n = n * 10 + (*q++ - '0');
+        if( *q != ':' )
+            continue;
+        snprintf(file, file_cap, "%.*s", (int)(p - row), row);
+        *line = n;
+        q++;
+        while( *q == ' ' )
+            q++;
+        *message = q;
+        return 1;
+    }
+    return 0;
+}
+
+void
+ToriRSServer_DebugRepackDone(
+    struct ToriRSServer* srv,
+    uint32_t request,
+    uint32_t outcome,
+    uint32_t generation,
+    const char* message,
+    const char* const* rows,
+    int row_count)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int c = -1;
+    int ok;
+    const char* word;
+    char text[640];
+
+    assert(message);
+    if( !dbg )
+        return;
+    for( int i = 0; i < DBG_CLIENTS_MAX && c < 0; i++ )
+        if( dbg->repack[i].request == request && dbg->clients[i].fd >= 0 )
+            c = i;
+    if( c < 0 )
+    {
+        fprintf(stderr, "torirsserver: debug: repack %u answered (%u); nobody waits for it any more\n", request,
+                outcome);
+        return;
+    }
+    word = outcome == TORIRSSERVER_REPACK_LIVE || outcome == TORIRSSERVER_REPACK_RESTARTED ? "applied"
+           : outcome == TORIRSSERVER_REPACK_NO_CHANGE                                       ? "nothingToDo"
+           : outcome == TORIRSSERVER_REPACK_FAILED                                          ? "failed"
+           : outcome == TORIRSSERVER_REPACK_HANDED_BACK                                     ? "handedBack"
+           : outcome == TORIRSSERVER_REPACK_RESTART_NEEDED                                  ? "restartNeeded"
+           : outcome == TORIRSSERVER_REPACK_CANCELLED                                       ? "cancelled"
+                                                                                            : "editorGone";
+    /* The session starts on a repack that applied or had nothing to do, and
+     * on one the editor could not finish because it went (the scripts as
+     * built, said so). Every other outcome refuses the launch: it does not
+     * start on stale scripts silently. The client offers the choices. */
+    ok = outcome == TORIRSSERVER_REPACK_LIVE || outcome == TORIRSSERVER_REPACK_RESTARTED ||
+         outcome == TORIRSSERVER_REPACK_NO_CHANGE || outcome == TORIRSSERVER_REPACK_LOST;
+    if( outcome == TORIRSSERVER_REPACK_FAILED )
+        snprintf(text, sizeof(text), "the scripts repack failed, so the session did not start: %s", message);
+    else if( outcome == TORIRSSERVER_REPACK_HANDED_BACK )
+        snprintf(text, sizeof(text),
+                 "other edits are saved but not submitted, so a scripts-only repack would leave them out (%s). "
+                 "Submit everything (\"repack\": \"everything\"), or debug without repacking (\"repack\": false)",
+                 row_count > 0 ? rows[0] : message);
+    else if( outcome == TORIRSSERVER_REPACK_RESTART_NEEDED )
+        snprintf(text, sizeof(text), "the repack built a pair the world takes only at boot: %s", message);
+    else if( outcome == TORIRSSERVER_REPACK_CANCELLED )
+        snprintf(text, sizeof(text), "the repack was cancelled in the editor: %s", message);
+    else
+        snprintf(text, sizeof(text), "%s", message);
+    dbg->repack[c].request = 0;
+    dbg->cur = c;
+    for( int i = 0; i < row_count; i++ )
+    {
+        begin_event(dbg, c, "output");
+        ToriRSServer_DJsonStr(&dbg->msg, "category", ok ? "console" : "stderr");
+        {
+            char line[300];
+
+            snprintf(line, sizeof(line), "%s\n", rows[i]);
+            ToriRSServer_DJsonStr(&dbg->msg, "output", line);
+        }
+        end_response(dbg);
+    }
+    console_to(dbg, c, "repack: %s: %s", word, text);
+    begin_response(dbg, dbg->repack[c].seq, dbg->repack[c].command, ok, ok ? NULL : text);
+    ToriRSServer_DJsonObjBegin(&dbg->msg, "repack");
+    ToriRSServer_DJsonStr(&dbg->msg, "outcome", word);
+    ToriRSServer_DJsonNum(&dbg->msg, "generation", generation);
+    ToriRSServer_DJsonStr(&dbg->msg, "message", message);
+    ToriRSServer_DJsonArrBegin(&dbg->msg, outcome == TORIRSSERVER_REPACK_HANDED_BACK ? "pending" : "diagnostics");
+    for( int i = 0; i < row_count; i++ )
+    {
+        char file[256];
+        int line = 0;
+        const char* said = rows[i];
+
+        if( outcome == TORIRSSERVER_REPACK_HANDED_BACK )
+        {
+            ToriRSServer_DJsonStr(&dbg->msg, NULL, rows[i]);
+            continue;
+        }
+        if( !diagnostic_split(rows[i], file, sizeof(file), &line, &said) )
+            continue;
+        ToriRSServer_DJsonObjBegin(&dbg->msg, NULL);
+        ToriRSServer_DJsonStr(&dbg->msg, "file", file);
+        ToriRSServer_DJsonNum(&dbg->msg, "line", line);
+        ToriRSServer_DJsonStr(&dbg->msg, "message", said);
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+    }
+    ToriRSServer_DJsonArrEnd(&dbg->msg);
+    ToriRSServer_DJsonObjEnd(&dbg->msg);
+    if( !ok )
+    {
+        /* DAP's error shape, so a client that knows no "repack" still shows it. */
+        ToriRSServer_DJsonObjBegin(&dbg->msg, "error");
+        ToriRSServer_DJsonNum(&dbg->msg, "id", 4100 + (int)outcome);
+        ToriRSServer_DJsonStr(&dbg->msg, "format", text);
+        ToriRSServer_DJsonBoolOut(&dbg->msg, "showUser", 1);
+        ToriRSServer_DJsonObjEnd(&dbg->msg);
+    }
     end_response(dbg);
-    console(dbg, "attached to tick %d; %d scripts loaded", dbg->srv->tick, dbg->srv->scripts->loaded);
+    client_flush(dbg, c);
+}
+
+/* `configurationDone`: a client that attaches while scripts are already
+ * held is told of each, so its Call Stack shows them stopped. */
+static void
+handle_configuration_done(
+    struct ToriRSServerDebug* dbg,
+    int64_t seq)
+{
+    simple_response(dbg, seq, "configurationDone", 1, NULL);
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        const struct DbgThread* t = &dbg->threads[i];
+
+        if( t->kind == DBG_THREAD_SCRIPT && t->state->execution == SSVM_DEBUG_HALTED )
+            stopped_event(dbg, dbg->cur, t->id, "pause", 0, "held before this debugger attached");
+    }
 }
 
 static void
@@ -2649,8 +3558,39 @@ breakpoint_extra_read(
     if( slot < 0 )
         return "too many conditional breakpoints";
     extra.id = id;
+    extra.client = dbg->cur;
     dbg->line_extra[slot] = extra;
     return refused;
+}
+
+/* `source.checksums`: its ssc64 entries (the build's own hash, 16 hex
+ * digits), at most two, into `src`. */
+static void
+source_checksums(
+    struct ToriRSServerDebug* dbg,
+    struct DbgSource* src)
+{
+    int list = arg_node(dbg, "source.checksums");
+
+    src->checksum_count = 0;
+    for( int i = 0; i < ToriRSServer_DJsonLength(&dbg->doc, list) && src->checksum_count < 2; i++ )
+    {
+        int entry = ToriRSServer_DJsonAt(&dbg->doc, list, i);
+        char algorithm[32];
+        char text[40];
+        char* end = NULL;
+        uint64_t value;
+
+        if( !ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, entry, "algorithm"), algorithm,
+                                      sizeof(algorithm)) ||
+            strcasecmp(algorithm, "ssc64") != 0 ||
+            !ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, entry, "checksum"), text,
+                                      sizeof(text)) )
+            continue;
+        value = (uint64_t)strtoull(text, &end, 16);
+        if( end != text && *end == '\0' )
+            src->checksums[src->checksum_count++] = value;
+    }
 }
 
 static void
@@ -2658,35 +3598,45 @@ handle_set_breakpoints(
     struct ToriRSServerDebug* dbg,
     int64_t seq)
 {
+    struct DbgClient* client = &dbg->clients[dbg->cur];
     struct ToriRSServerDJsonOut* m = &dbg->msg;
     char path[DBG_PATH_MAX];
     struct DbgSource* src = NULL;
     int bps = arg_node(dbg, "breakpoints");
     int count = ToriRSServer_DJsonLength(&dbg->doc, bps);
-    int32_t landed[DBG_SOURCE_LINES_MAX];
-    const char* refused[DBG_SOURCE_LINES_MAX];
+    int32_t old_lines[DBG_SOURCE_LINES_MAX];
+    uint16_t old_ids[DBG_SOURCE_LINES_MAX];
+    int old_count;
 
     if( !ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "source.path"), path, sizeof(path)) )
     {
         simple_response(dbg, seq, "setBreakpoints", 0, "no source path");
         return;
     }
-    for( int i = 0; i < dbg->source_count; i++ )
-        if( strcmp(dbg->sources[i].local, path) == 0 )
-            src = &dbg->sources[i];
+    for( int i = 0; i < client->source_count; i++ )
+        if( strcmp(client->sources[i].local, path) == 0 )
+            src = &client->sources[i];
     if( !src )
     {
-        if( dbg->source_count >= DBG_SOURCES_MAX )
+        if( client->source_count >= DBG_SOURCES_MAX )
         {
             simple_response(dbg, seq, "setBreakpoints", 0, "too many files with breakpoints");
             return;
         }
-        src = &dbg->sources[dbg->source_count++];
+        src = &client->sources[client->source_count++];
+        memset(src, 0, sizeof(*src));
         snprintf(src->local, sizeof(src->local), "%s", path);
     }
     if( count > DBG_SOURCE_LINES_MAX )
         count = DBG_SOURCE_LINES_MAX;
-    /* This file's previous breakpoints, and their counts, are gone. */
+    source_checksums(dbg, src);
+    /* This file's previous breakpoints, and their counts, are gone. A line
+     * that keeps its breakpoint keeps its id: a retired table armed with it
+     * still stops there (host_accept_breakpoint asks whether a client holds
+     * the id). */
+    old_count = src->count;
+    memcpy(old_lines, src->lines, sizeof(old_lines));
+    memcpy(old_ids, src->ids, sizeof(old_ids));
     for( int i = 0; i < src->count; i++ )
         line_extra_drop(dbg, src->ids[i]);
     src->count = count;
@@ -2695,34 +3645,36 @@ handle_set_breakpoints(
         int bp = ToriRSServer_DJsonAt(&dbg->doc, bps, i);
 
         src->lines[i] = (int32_t)ToriRSServer_DJsonInt(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "line"), 0);
-        if( ++dbg->next_bp_id == 0 )
-            dbg->next_bp_id = 1;
-        src->ids[i] = dbg->next_bp_id;
-        refused[i] = breakpoint_extra_read(dbg, bp, src->ids[i]);
+        src->ids[i] = 0;
+        for( int k = 0; k < old_count && !src->ids[i]; k++ )
+            if( old_lines[k] == src->lines[i] )
+                src->ids[i] = old_ids[k];
+        if( !src->ids[i] )
+        {
+            if( ++dbg->next_bp_id == 0 )
+                dbg->next_bp_id = 1;
+            src->ids[i] = dbg->next_bp_id;
+        }
+        src->refused[i] = breakpoint_extra_read(dbg, bp, src->ids[i]);
     }
-    /* Re-arm everything: this file's old ids must go, and a table that
-     * forgot one source's lines would silently drop them. */
-    apply_all_sources(dbg);
-    apply_source(dbg, src, landed);
+    /* Re-arm everything: this file's old ids must go, and the VM replaces a
+     * script's breakpoints whole, so every client's are armed together. */
+    table_current(dbg);
+    bind_all(dbg);
 
     begin_response(dbg, seq, "setBreakpoints", 1, NULL);
     ToriRSServer_DJsonArrBegin(m, "breakpoints");
     for( int i = 0; i < count; i++ )
     {
         ToriRSServer_DJsonObjBegin(m, NULL);
-        ToriRSServer_DJsonNum(m, "id", src->ids[i]);
-        ToriRSServer_DJsonBoolOut(m, "verified", landed[i] != 0 && !refused[i]);
-        ToriRSServer_DJsonNum(m, "line", landed[i] ? landed[i] : src->lines[i]);
-        if( refused[i] )
-            ToriRSServer_DJsonStr(m, "message", refused[i]);
-        else if( !landed[i] )
-            ToriRSServer_DJsonStr(m, "message",
-                                  "no loaded script was compiled from this line (check localRoot / "
-                                  "remoteRoot, or recompile)");
+        breakpoint_json(dbg, src, i);
         ToriRSServer_DJsonObjEnd(m);
+        breakpoint_told(src, i);
     }
     ToriRSServer_DJsonArrEnd(m);
     end_response(dbg);
+    /* Anything else that moved with the re-arm, said to whoever set it. */
+    tell_changes(dbg, src);
 }
 
 static void
@@ -2730,13 +3682,14 @@ handle_set_function_breakpoints(
     struct ToriRSServerDebug* dbg,
     int64_t seq)
 {
+    struct DbgClient* client = &dbg->clients[dbg->cur];
     struct ToriRSServerDJsonOut* m = &dbg->msg;
     int bps = arg_node(dbg, "breakpoints");
     int count = ToriRSServer_DJsonLength(&dbg->doc, bps);
 
     if( count > DBG_FUNCTION_BPS_MAX )
         count = DBG_FUNCTION_BPS_MAX;
-    dbg->function_bp_count = 0;
+    client->function_bp_count = 0;
     begin_response(dbg, seq, "setFunctionBreakpoints", 1, NULL);
     ToriRSServer_DJsonArrBegin(m, "breakpoints");
     for( int i = 0; i < count; i++ )
@@ -2745,12 +3698,13 @@ handle_set_function_breakpoints(
         char* name = raw;
         char* at;
         int bp = ToriRSServer_DJsonAt(&dbg->doc, bps, i);
-        struct DbgBpExtra* extra = &dbg->function_extra[dbg->function_bp_count];
+        struct DbgBpExtra* extra = &client->function_extra[client->function_bp_count];
         const char* refused = NULL;
         size_t n;
 
         ToriRSServer_DJsonString(&dbg->doc, ToriRSServer_DJsonGet(&dbg->doc, bp, "name"), raw, sizeof(raw));
         memset(extra, 0, sizeof(*extra));
+        extra->client = dbg->cur;
         scope_clear(&extra->scope);
         /* `opnpc1,*@npc:hans`: the scope after `@`, then the DAP condition
          * (also a scope), the hit count and the log message. */
@@ -2771,7 +3725,7 @@ handle_set_function_breakpoints(
         for( char* c = name; *c; c++ )
             if( *c == ':' )
                 *c = ',';
-        snprintf(dbg->function_bps[dbg->function_bp_count++], sizeof(dbg->function_bps[0]), "%s",
+        snprintf(client->function_bps[client->function_bp_count++], sizeof(client->function_bps[0]), "%s",
                  name);
         ToriRSServer_DJsonObjBegin(m, NULL);
         ToriRSServer_DJsonBoolOut(m, "verified", name[0] != '\0' && !refused);
@@ -2779,7 +3733,7 @@ handle_set_function_breakpoints(
             ToriRSServer_DJsonStr(m, "message", refused);
         ToriRSServer_DJsonObjEnd(m);
         if( refused )
-            dbg->function_bp_count--; /* reported, never armed */
+            client->function_bp_count--; /* reported, never armed */
     }
     ToriRSServer_DJsonArrEnd(m);
     end_response(dbg);
@@ -2843,15 +3797,30 @@ handle_stack_trace(
             int32_t* ints;
             char** strs;
 
+            const struct SSVM_Breakpoints* now = &dbg->vm.breakpoints;
+
             state_frame(s, f, &script, &pc, &ints, &strs);
             ToriRSServer_DJsonObjBegin(m, NULL);
             ToriRSServer_DJsonNum(m, "id", slot * 64 + f);
-            ToriRSServer_DJsonStr(m, "name", script->name ? script->name : "?");
+            /* A frame on a table a reload replaced runs the code that was
+             * compiled then: its line is that build's, and the file on disk
+             * may say something else now. */
+            if( now->base && !in_table(script, now->base, now->base_count) )
+            {
+                const struct SSVM_Breakpoints* set = SSVM_DebugTableOf(&dbg->vm, script);
+
+                snprintf(name, sizeof(name), "%s (generation %u, previous build)",
+                         script->name ? script->name : "?", set ? set->generation : 0u);
+                ToriRSServer_DJsonStr(m, "name", name);
+                ToriRSServer_DJsonStr(m, "presentationHint", "subtle");
+            }
+            else
+                ToriRSServer_DJsonStr(m, "name", script->name ? script->name : "?");
             ToriRSServer_DJsonNum(m, "line", SSVM_ScriptLineNumber(script, pc < 0 ? 0 : pc));
             ToriRSServer_DJsonNum(m, "column", 1);
             if( script->source_path )
             {
-                remote_to_local(dbg, script->source_path, path, sizeof(path));
+                remote_to_local(&dbg->clients[dbg->cur], script->source_path, path, sizeof(path));
                 ToriRSServer_DJsonObjBegin(m, "source");
                 ToriRSServer_DJsonStr(m, "name", SSVM_ScriptFileName(script));
                 ToriRSServer_DJsonStr(m, "path", path);
@@ -2974,7 +3943,8 @@ handle_set_exception_breakpoints(
             strcmp(name, "errors") == 0 )
             on = 1;
     }
-    dbg->vm.break_on_error = on;
+    dbg->clients[dbg->cur].break_on_error = on;
+    rearm(dbg);
     begin_response(dbg, seq, "setExceptionBreakpoints", 1, NULL);
     ToriRSServer_DJsonArrBegin(&dbg->msg, "breakpoints");
     if( on )
@@ -3119,6 +4089,17 @@ handle_run(
     {
         simple_response(dbg, seq, command, 0,
                         "this script is parked on a delay or a dialogue: it runs when its zone does");
+        return;
+    }
+    /* Its subject was freed under the halt: a step would run its next
+     * statement against nothing. Continue ends it with the reason. */
+    if( mode != SSVM_STEP_NONE && ToriRSServer_ScriptsSubjectRemoved(dbg->threads[slot].state) )
+    {
+        char why[320];
+
+        snprintf(why, sizeof(why), "%s: stepping is refused; Continue ends the script",
+                 ToriRSServer_ScriptsSubjectRemoved(dbg->threads[slot].state));
+        simple_response(dbg, seq, command, 0, why);
         return;
     }
     begin_response(dbg, seq, command, 1, NULL);
@@ -3278,7 +4259,7 @@ handle_candidates(
     static struct DbgCandidate found[TORIRSSERVER_GROUND_MAX + TORIRSSERVER_NPC_MAX];
     struct ToriRSServer* srv = dbg->srv;
     struct ToriRSServerDJsonOut* m = &dbg->msg;
-    struct ToriRSServerPlayer* near = NULL;
+    struct ToriRSServerPlayer* near_player = NULL;
     char kind[16] = "";
     char subject_text[96] = "";
     char near_name[64] = "";
@@ -3296,15 +4277,15 @@ handle_candidates(
     if( ToriRSServer_DJsonString(&dbg->doc, arg_node(dbg, "near"), near_name, sizeof(near_name)) &&
         near_name[0] )
     {
-        near = player_named(srv, near_name);
-        if( !near )
+        near_player = player_named(srv, near_name);
+        if( !near_player )
         {
             simple_response(dbg, seq, command, 0, "no player by that name is logged in");
             return;
         }
-        rx = near->x;
-        rz = near->z;
-        rlevel = near->level;
+        rx = near_player->x;
+        rz = near_player->z;
+        rlevel = near_player->level;
     }
     has_ref = rx >= 0 && rz >= 0;
     if( limit <= 0 || limit > DBG_CANDIDATES_MAX )
@@ -3362,7 +4343,7 @@ handle_candidates(
     {
         struct DbgSubject subject = subject_parse(TORIRSSERVER_PACK_OBJ, subject_text);
 
-        if( !near )
+        if( !near_player )
         {
             simple_response(dbg, seq, command, 0, "held items need `near`: whose backpack");
             return;
@@ -3371,10 +4352,10 @@ handle_candidates(
         {
             const struct ToriRSServerObjInfo* info;
 
-            if( near->inv[i].obj_id < 0 )
+            if( near_player->inv[i].obj_id < 0 )
                 continue;
-            info = ToriRSServer_ObjInfo(near->inv[i].obj_id);
-            if( !subject_matches(&subject, near->inv[i].obj_id, info ? info->category : -1) )
+            info = ToriRSServer_ObjInfo(near_player->inv[i].obj_id);
+            if( !subject_matches(&subject, near_player->inv[i].obj_id, info ? info->category : -1) )
                 continue;
             found[n].handle = i;
             found[n].distance = i;
@@ -3469,7 +4450,7 @@ handle_candidates(
         }
         else if( strcmp(kind, "held") == 0 )
         {
-            const struct ToriRSServerItem* item = &near->inv[h];
+            const struct ToriRSServerItem* item = &near_player->inv[h];
             const struct ToriRSServerObjInfo* info = ToriRSServer_ObjInfo(item->obj_id);
 
             snprintf(label, sizeof(label), "%s", info && info->name ? info->name : "obj");
@@ -3935,7 +4916,7 @@ handle_message(
                                   sizeof(command)) )
         return;
 
-    if( dbg->token[0] && !dbg->authorised && strcmp(command, "initialize") != 0 &&
+    if( dbg->token[0] && !dbg->clients[dbg->cur].authorised && strcmp(command, "initialize") != 0 &&
         strcmp(command, "attach") != 0 && strcmp(command, "launch") != 0 &&
         strcmp(command, "disconnect") != 0 )
     {
@@ -3945,9 +4926,9 @@ handle_message(
     if( strcmp(command, "initialize") == 0 )
         handle_initialize(dbg, seq);
     else if( strcmp(command, "attach") == 0 || strcmp(command, "launch") == 0 )
-        handle_attach(dbg, seq);
+        handle_attach(dbg, seq, command);
     else if( strcmp(command, "configurationDone") == 0 )
-        simple_response(dbg, seq, command, 1, NULL);
+        handle_configuration_done(dbg, seq);
     else if( strcmp(command, "setBreakpoints") == 0 )
         handle_set_breakpoints(dbg, seq);
     else if( strcmp(command, "setFunctionBreakpoints") == 0 )
@@ -3981,8 +4962,7 @@ handle_message(
     else if( strcmp(command, "disconnect") == 0 )
     {
         simple_response(dbg, seq, command, 1, NULL);
-        continue_all(dbg);
-        dbg->attached = 0;
+        client_leave(dbg, dbg->cur, "disconnected");
     }
     else if( strncmp(command, "torirs/", 7) == 0 )
         handle_custom(dbg, seq, command);
@@ -3994,32 +4974,82 @@ handle_message(
 /* Framing                                                             */
 /* ------------------------------------------------------------------ */
 
-/** The link is over: everything it held runs on, its breakpoints go. The
- *  in-game breaks are the game's, and stay. */
+/**
+ * Client `c` leaves (a `disconnect`, or its link dropped). Its own
+ * breakpoints, function breakpoints and exception filter go, and the rest
+ * are armed again without them. Held scripts run on only when it was the
+ * last attached client: while another debugger is attached, every thread
+ * stays as it is -- one that this client's breakpoint stopped included --
+ * and any client may continue it. The in-game breaks are the game's, and
+ * stay. Calling it again for the same client (a disconnect, then the
+ * close) changes nothing more.
+ */
+static void
+client_leave(
+    struct ToriRSServerDebug* dbg,
+    int c,
+    const char* why)
+{
+    struct DbgClient* client = &dbg->clients[c];
+    int was_attached = client->attached;
+
+    for( int s = 0; s < client->source_count; s++ )
+        for( int k = 0; k < client->sources[s].count; k++ )
+            line_extra_drop(dbg, client->sources[s].ids[k]);
+    client->source_count = 0;
+    client->function_bp_count = 0;
+    client->break_on_error = 0;
+    client->attached = 0;
+    table_current(dbg);
+    bind_all(dbg);
+    rearm(dbg);
+    if( !was_attached )
+        return;
+    if( attached_count(dbg) == 0 )
+    {
+        fprintf(stderr, "torirsserver: debug client %d %s, the last one; letting every held script go\n",
+                c, why);
+        /* Its own pauses go with it; the game's Debug- pauses stay. */
+        continue_all_but(dbg, 1);
+        return;
+    }
+    fprintf(stderr, "torirsserver: debug client %d %s; %d still attached, held scripts stay held\n", c,
+            why, attached_count(dbg));
+    console(dbg, "a debugger %s; its breakpoints are gone, held threads stay held", why);
+}
+
+/** The link is over: the client leaves (client_leave), and its place is
+ *  free for the next connection. */
 static void
 client_drop(
     struct ToriRSServerDebug* dbg,
+    int c,
     const char* why)
 {
-    fprintf(stderr, "torirsserver: %s; letting every held script go\n", why);
-    sock_close(dbg->client_fd);
-    dbg->client_fd = -1;
-    dbg->inlen = 0;
-    dbg->outlen = 0;
-    dbg->attached = 0;
-    dbg->authorised = 0;
-    continue_all(dbg);
-    SSVM_DebugClearBreakpoints(&dbg->vm);
-    dbg->source_count = 0;
-    dbg->function_bp_count = 0;
-    memset(dbg->line_extra, 0, sizeof(dbg->line_extra));
-    rearm(dbg);
+    struct DbgClient* client = &dbg->clients[c];
+
+    client_leave(dbg, c, why);
+    /* A repack it asked for still runs in the editor; its answer finds
+     * nobody waiting and is dropped (ToriRSServer_DebugRepackDone). */
+    dbg->repack[c].request = 0;
+    sock_close(client->fd);
+    client->fd = -1;
+    client->inlen = 0;
+    client->outlen = 0;
+    client->authorised = 0;
+    client->drop_after_send = 0;
+    client->local_root[0] = '\0';
+    client->remote_root[0] = '\0';
 }
 
-/** Take every complete `Content-Length` message off the input buffer. */
+/** Take every complete `Content-Length` message off client `c`'s input. */
 static void
-drain_input(struct ToriRSServerDebug* dbg)
+drain_input(
+    struct ToriRSServerDebug* dbg,
+    int c)
 {
+    struct DbgClient* client = &dbg->clients[c];
+
     for( ;; )
     {
         char* end;
@@ -4027,35 +5057,36 @@ drain_input(struct ToriRSServerDebug* dbg)
         size_t header_len;
         long body_len;
 
-        if( dbg->inlen == 0 )
+        if( client->inlen == 0 )
             return;
         end = NULL;
-        for( size_t i = 0; i + 3 < dbg->inlen; i++ )
-            if( memcmp(dbg->inbuf + i, "\r\n\r\n", 4) == 0 )
+        for( size_t i = 0; i + 3 < client->inlen; i++ )
+            if( memcmp(client->inbuf + i, "\r\n\r\n", 4) == 0 )
             {
-                end = dbg->inbuf + i;
+                end = client->inbuf + i;
                 break;
             }
         if( !end )
             return;
-        header_len = (size_t)(end - dbg->inbuf) + 4;
+        header_len = (size_t)(end - client->inbuf) + 4;
         *end = '\0';
-        cl = strstr(dbg->inbuf, "Content-Length:");
+        cl = strstr(client->inbuf, "Content-Length:");
         body_len = cl ? strtol(cl + 15, NULL, 10) : -1;
         *end = '\r';
         if( body_len < 0 || body_len > DBG_INBUF_MAX )
         {
-            console(dbg, "a message with no usable Content-Length; dropping the link");
-            client_drop(dbg, "debug client sent a frame with no usable Content-Length");
+            console_to(dbg, c, "a message with no usable Content-Length; dropping the link");
+            client_drop(dbg, c, "sent a frame with no usable Content-Length");
             return;
         }
-        if( dbg->inlen < header_len + (size_t)body_len )
+        if( client->inlen < header_len + (size_t)body_len )
             return;
-        handle_message(dbg, dbg->inbuf + header_len, (size_t)body_len);
-        memmove(dbg->inbuf, dbg->inbuf + header_len + body_len,
-                dbg->inlen - header_len - (size_t)body_len);
-        dbg->inlen -= header_len + (size_t)body_len;
-        if( dbg->client_fd < 0 )
+        dbg->cur = c;
+        handle_message(dbg, client->inbuf + header_len, (size_t)body_len);
+        memmove(client->inbuf, client->inbuf + header_len + body_len,
+                client->inlen - header_len - (size_t)body_len);
+        client->inlen -= header_len + (size_t)body_len;
+        if( client->fd < 0 )
             return;
     }
 }
@@ -4235,13 +5266,16 @@ game_apply(
             game_say(dbg, player, "Debug: they are gone.");
             return;
         }
-        pause_zone(dbg, n ? n->x : p->x, n ? n->z : p->z, (n ? n->level : p->level) & 3);
+        pause_from_game(dbg, pause_zone(dbg, n ? n->x : p->x, n ? n->z : p->z, (n ? n->level : p->level) & 3));
         game_say(dbg, player, "Debug: the zone at %d,%d is paused.", n ? n->x : p->x, n ? n->z : p->z);
         return;
     }
     if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_ZONE )
     {
-        if( pause_zone(dbg, req->a, req->b, level) )
+        int id = pause_zone(dbg, req->a, req->b, level);
+
+        pause_from_game(dbg, id);
+        if( id )
             game_say(dbg, player, "Debug: the zone at %d,%d is paused.", req->a, req->b);
         return;
     }
@@ -4262,13 +5296,19 @@ game_apply(
 
         if( handle <= 0 )
             game_say(dbg, player, "Debug: %d,%d is not in a map instance.", req->a, req->b);
-        else if( pause_instance(dbg, handle) )
-            game_say(dbg, player, "Debug: the instance at %d,%d is paused.", req->a, req->b);
+        else
+        {
+            int id = pause_instance(dbg, handle);
+
+            pause_from_game(dbg, id);
+            if( id )
+                game_say(dbg, player, "Debug: the instance at %d,%d is paused.", req->a, req->b);
+        }
         return;
     }
     if( req->action == TORIRS_CONTROL_DEBUG_PAUSE_WORLD )
     {
-        pause_world(dbg);
+        pause_from_game(dbg, pause_world(dbg));
         game_say(dbg, player, "Debug: the world is paused.");
         return;
     }
@@ -4335,7 +5375,7 @@ game_state_send(
 
     if( dbg->halt.world_holds > 0 )
         flags |= TORIRS_CONTROL_DEBUG_WORLD_HALTED;
-    if( dbg->client_fd >= 0 )
+    if( ToriRSServer_DebugClientConnected(dbg->srv) )
         flags |= TORIRS_CONTROL_DEBUG_ATTACHED;
     /* The world pause halts every zone: the flag says it once. */
     if( dbg->halt.any && !(flags & TORIRS_CONTROL_DEBUG_WORLD_HALTED) )
@@ -4446,7 +5486,7 @@ ToriRSServer_DebugOpen(
      * a remote server through an SSH tunnel (docs/SCRIPT_DEBUGGER.md §5). */
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port = htons((uint16_t)port);
-    if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0 || listen(fd, 1) < 0 )
+    if( bind(fd, (struct sockaddr*)&addr, sizeof(addr)) < 0 || listen(fd, DBG_CLIENTS_MAX) < 0 )
     {
         fprintf(stderr, "torirsserver: debug listener on 127.0.0.1:%d: %s\n", port, sock_error());
         sock_close(fd);
@@ -4458,7 +5498,8 @@ ToriRSServer_DebugOpen(
     assert(dbg);
     dbg->srv = srv;
     dbg->listen_fd = fd;
-    dbg->client_fd = -1;
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        dbg->clients[c].fd = -1;
     if( token && token[0] )
     {
         assert(strlen(token) < sizeof(dbg->token));
@@ -4466,8 +5507,7 @@ ToriRSServer_DebugOpen(
     }
     dbg->next_script_id = DBG_FIRST_SCRIPT_ID;
     dbg->next_pause_id = 2;
-    dbg->inbuf = (char*)malloc(DBG_INBUF_MAX + 4096);
-    assert(dbg->inbuf);
+    dbg->tables_checked_tick = -1;
     ToriRSServer_DJsonOutInit(&dbg->msg);
     SSVM_DebugInit(&dbg->vm);
     dbg->vm.host_should_halt = host_should_halt;
@@ -4480,9 +5520,102 @@ ToriRSServer_DebugOpen(
     srv->debug_halt = &dbg->halt;
     ToriRSServer_DebugHaltSetActive(&dbg->halt);
     srv->script_env->debug = &dbg->vm;
-    fprintf(stderr, "torirsserver: script debugger (DAP) on 127.0.0.1:%d%s\n", port,
-            dbg->token[0] ? ", token required" : "");
+    /* The table running now is generation 1 unless its pack names one. */
+    table_current(dbg);
+    fprintf(stderr, "torirsserver: script debugger (DAP) on 127.0.0.1:%d%s, up to %d clients\n", port,
+            dbg->token[0] ? ", token required" : "", DBG_CLIENTS_MAX);
     return 1;
+}
+
+/* A new connection into a free place, while there is one. */
+static void
+clients_accept(struct ToriRSServerDebug* dbg)
+{
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        struct DbgClient* client = &dbg->clients[c];
+        int one = 1;
+        int fd;
+
+        if( client->fd >= 0 )
+            continue;
+        fd = (int)accept(dbg->listen_fd, NULL, NULL);
+        if( fd < 0 )
+            return;
+        set_nonblocking(fd);
+        setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
+        if( !client->inbuf )
+        {
+            client->inbuf = (char*)malloc(DBG_INBUF_MAX + 4096);
+            assert(client->inbuf);
+        }
+        client->fd = fd;
+        client->inlen = 0;
+        client->outlen = 0;
+        client->seq = 0;
+        client->attached = 0;
+        client->authorised = 0;
+        client->drop_after_send = 0;
+        client->source_count = 0;
+        client->function_bp_count = 0;
+        client->break_on_error = 0;
+        client->local_root[0] = '\0';
+        client->remote_root[0] = '\0';
+        fprintf(stderr, "torirsserver: debug client %d connected\n", c);
+    }
+}
+
+/* Read what client `c` sent and answer it. 0 when its link went. */
+static int
+client_read(
+    struct ToriRSServerDebug* dbg,
+    int c)
+{
+    struct DbgClient* client = &dbg->clients[c];
+
+    for( ;; )
+    {
+        dbg_ssize got;
+
+        if( client->inlen >= DBG_INBUF_MAX + 4096 )
+            break;
+        got = recv(client->fd, client->inbuf + client->inlen,
+                   (int)(DBG_INBUF_MAX + 4096 - client->inlen), 0);
+        if( got > 0 )
+        {
+            client->inlen += (size_t)got;
+            continue;
+        }
+        if( got == 0 || !sock_would_block() )
+        {
+            client_drop(dbg, c, "gone");
+            return 0;
+        }
+        break;
+    }
+    drain_input(dbg, c);
+    return client->fd >= 0;
+}
+
+static void
+client_flush(
+    struct ToriRSServerDebug* dbg,
+    int c)
+{
+    struct DbgClient* client = &dbg->clients[c];
+
+    while( client->fd >= 0 && client->outlen > 0 )
+    {
+        dbg_ssize sent = send(client->fd, client->outbuf, (int)client->outlen, DBG_SEND_FLAGS);
+
+        if( sent <= 0 )
+            break;
+        memmove(client->outbuf, client->outbuf + sent, client->outlen - (size_t)sent);
+        client->outlen -= (size_t)sent;
+    }
+    /* A refused attach: its answer is out (or as out as it will get). */
+    if( client->drop_after_send && client->fd >= 0 )
+        client_drop(dbg, c, "gave the wrong token");
 }
 
 void
@@ -4493,46 +5626,23 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
     if( !dbg )
         return;
 
-    if( dbg->client_fd < 0 )
-    {
-        int fd = (int)accept(dbg->listen_fd, NULL, NULL);
-
-        if( fd >= 0 )
-        {
-            int one = 1;
-
-            set_nonblocking(fd);
-            setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, (char*)&one, sizeof(one));
-            dbg->client_fd = fd;
-            dbg->inlen = 0;
-            dbg->outlen = 0;
-            fprintf(stderr, "torirsserver: debug client connected\n");
-        }
-    }
+    clients_accept(dbg);
     game_pump(dbg);
-    if( dbg->client_fd < 0 )
+    /* Once a tick: the sets of retired tables nothing runs any more go. */
+    if( dbg->vm.retired_count > 0 && dbg->tables_checked_tick != srv->tick )
+    {
+        dbg->tables_checked_tick = srv->tick;
+        prune_tables(dbg);
+    }
+    if( !ToriRSServer_DebugClientConnected(srv) )
         return;
 
-    for( ;; )
-    {
-        dbg_ssize got;
-
-        if( dbg->inlen >= DBG_INBUF_MAX + 4096 )
-            break;
-        got = recv(dbg->client_fd, dbg->inbuf + dbg->inlen, (int)(DBG_INBUF_MAX + 4096 - dbg->inlen), 0);
-        if( got > 0 )
-        {
-            dbg->inlen += (size_t)got;
-            continue;
-        }
-        if( got == 0 || !sock_would_block() )
-        {
-            client_drop(dbg, "debug client gone");
-            return;
-        }
-        break;
-    }
-    drain_input(dbg);
+    /* Requests are answered between ticks, each client's in arrival order,
+     * one client after another: still one thread, so a step never runs in
+     * the middle of another client's request. */
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        if( dbg->clients[c].fd >= 0 )
+            client_read(dbg, c);
 
     /* Threads whose owner logged out cannot run on with them. */
     for( int i = 0; i < DBG_THREADS_MAX; i++ )
@@ -4569,27 +5679,82 @@ ToriRSServer_DebugPump(struct ToriRSServer* srv)
         dbg->reported_unhaltable_errors = dbg->vm.unhaltable_errors;
     }
 
-    while( dbg->client_fd >= 0 && dbg->outlen > 0 )
-    {
-        dbg_ssize sent = send(dbg->client_fd, dbg->outbuf, (int)dbg->outlen, DBG_SEND_FLAGS);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        client_flush(dbg, c);
+}
 
-        if( sent <= 0 )
-            break;
-        memmove(dbg->outbuf, dbg->outbuf + sent, dbg->outlen - (size_t)sent);
-        dbg->outlen -= (size_t)sent;
-    }
-    /* A refused attach: its answer is out (or as out as it will get). */
-    if( dbg->drop_after_send && dbg->client_fd >= 0 )
+void
+ToriRSServer_DebugTableFreed(
+    struct ToriRSServer* srv,
+    const struct SSVM_Script* base)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+
+    assert(base);
+    if( !dbg )
+        return;
+    for( int i = dbg->vm.retired_count - 1; i >= 0; i-- )
+        if( dbg->vm.retired[i].base == base )
+            SSVM_DebugDropTable(&dbg->vm, i);
+}
+
+void
+ToriRSServer_DebugSubjectRemoved(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int slot;
+
+    assert(state);
+    assert(state->dbg.subject_removed);
+    if( !dbg )
+        return;
+    slot = thread_slot_by_state(dbg, state);
+    if( slot < 0 )
+        return;
+    console(dbg, "thread %u (%s): %s; stepping is refused and Continue ends it", dbg->threads[slot].id,
+            state->script ? state->script->name : "?", ToriRSServer_ScriptsSubjectRemoved(state));
+    dbg->state_dirty = 1;
+}
+
+void
+ToriRSServer_DebugPlayerGone(
+    struct ToriRSServer* srv,
+    struct ToriRSServerPlayer* player)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    int pid;
+
+    assert(dbg);
+    assert(player);
+    pid = (int)(player - srv->players);
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
     {
-        dbg->drop_after_send = 0;
-        client_drop(dbg, "debug client gave the wrong token");
+        struct DbgThread* t = &dbg->threads[i];
+
+        if( t->kind != DBG_THREAD_SCRIPT || t->state->host_running )
+            continue;
+        if( !(t->owner_pid == pid && t->owner_gen == player->login_generation) &&
+            ToriRSServer_ScriptStatePlayer(srv, t->state, SSVM_PRIMARY) != player )
+            continue;
+        console(dbg, "%s: its player %s logged out; released",
+                t->state->script ? t->state->script->name : "?", player->display_name);
+        /* Out of every seat it may still be parked in (its npc's, the
+         * player's), then released: on_state_released frees the thread. */
+        ToriRSServer_ScriptsDiscardState(srv, t->state);
     }
 }
 
 int
 ToriRSServer_DebugClientConnected(const struct ToriRSServer* srv)
 {
-    return srv->debug && srv->debug->client_fd >= 0;
+    if( !srv->debug )
+        return 0;
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        if( srv->debug->clients[c].fd >= 0 )
+            return 1;
+    return 0;
 }
 
 void
@@ -4599,23 +5764,282 @@ ToriRSServer_DebugClose(struct ToriRSServer* srv)
 
     if( !dbg )
         return;
-    dbg->attached = 0;
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+        dbg->clients[c].attached = 0;
     continue_all(dbg);
     if( srv->script_env )
         srv->script_env->debug = NULL;
     srv->debug_halt = NULL;
     ToriRSServer_DebugHaltSetActive(NULL);
     srv->debug = NULL;
-    if( dbg->client_fd >= 0 )
-        sock_close(dbg->client_fd);
+    for( int c = 0; c < DBG_CLIENTS_MAX; c++ )
+    {
+        if( dbg->clients[c].fd >= 0 )
+            sock_close(dbg->clients[c].fd);
+        free(dbg->clients[c].inbuf);
+        free(dbg->clients[c].outbuf);
+    }
     if( dbg->listen_fd >= 0 )
         sock_close(dbg->listen_fd);
     SSVM_DebugFree(&dbg->vm);
     ToriRSServer_DebugHaltFree(&dbg->halt);
     ToriRSServer_DJsonOutFree(&dbg->msg);
-    free(dbg->inbuf);
-    free(dbg->outbuf);
     free(dbg);
+}
+
+/* ------------------------------------------------------------------ */
+/* The editor's side (docs/SCRIPT_DEBUGGER.md §10)                     */
+/* ------------------------------------------------------------------ */
+
+static uint32_t
+sig_mix(
+    uint32_t sig,
+    const void* bytes,
+    size_t n)
+{
+    const uint8_t* p = (const uint8_t*)bytes;
+
+    for( size_t i = 0; i < n; i++ )
+        sig = (sig ^ p[i]) * 16777619u;
+    return sig;
+}
+
+int
+ToriRSServer_DebugSummarize(
+    struct ToriRSServer* srv,
+    struct ToriRSServerDebugSummary* out,
+    uint32_t* out_signature)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    uint32_t sig = 2166136261u;
+
+    assert(out);
+    assert(out_signature);
+    memset(out, 0, sizeof(*out));
+    *out_signature = 0;
+    if( !dbg )
+        return 0;
+    out->clients = attached_count(dbg);
+    out->generation = dbg->vm.breakpoints.generation;
+    out->retired = ToriRSServer_ScriptsRetiredCount(srv);
+    for( int i = 0; i < DBG_THREADS_MAX; i++ )
+    {
+        const struct DbgThread* t = &dbg->threads[i];
+        struct ToriRSServerDebugThreadRow* row;
+        int maxrows = (int)(sizeof(out->threads) / sizeof(out->threads[0]));
+
+        if( t->kind == DBG_THREAD_FREE )
+            continue;
+        out->thread_count++;
+        if( out->thread_count > maxrows )
+            continue;
+        row = &out->threads[out->thread_count - 1];
+        row->id = t->id;
+        row->generation = out->generation;
+        row->x = row->z = row->level = -1;
+        thread_name(dbg, t, row->name, sizeof(row->name));
+        if( t->kind != DBG_THREAD_SCRIPT )
+        {
+            row->flags |= TORIRSSERVER_DEBUG_THREAD_PAUSE;
+            if( t->kind == DBG_THREAD_ZONE )
+            {
+                row->x = (t->area & 0x7ff) << 3;
+                row->z = ((t->area >> 11) & 0x7ff) << 3;
+                row->level = (t->area >> 22) & 3;
+            }
+        }
+        else
+        {
+            struct SSVM_State* s = t->state;
+            uint32_t old_generation = 0;
+            struct ToriRSServerPlayer* p = player_at(srv, state_player_pid(srv, s, SSVM_PRIMARY));
+            struct ToriRSServerNpc* n = npc_at(srv, state_npc_slot(srv, s, SSVM_PRIMARY));
+
+            if( s->execution != SSVM_DEBUG_HALTED )
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_PARKED;
+            if( ToriRSServer_ScriptsSubjectRemoved(s) )
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_SUBJECT_REMOVED;
+            if( state_on_old_table(dbg, s, &old_generation) )
+            {
+                row->flags |= TORIRSSERVER_DEBUG_THREAD_OLD_GENERATION;
+                row->generation = old_generation;
+            }
+            if( s->script )
+            {
+                snprintf(row->file, sizeof(row->file), "%s", s->script->source_path ? s->script->source_path : "");
+                row->line = SSVM_ScriptLineNumber(s->script, s->pc + 1);
+            }
+            if( n )
+            {
+                row->x = n->x;
+                row->z = n->z;
+                row->level = n->level;
+            }
+            else if( p )
+            {
+                row->x = p->x;
+                row->z = p->z;
+                row->level = p->level;
+            }
+        }
+        sig = sig_mix(sig, row, offsetof(struct ToriRSServerDebugThreadRow, name));
+        sig = sig_mix(sig, row->name, strlen(row->name));
+        sig = sig_mix(sig, &row->line, sizeof(row->line));
+    }
+    if( dbg->halt.world_holds > 0 )
+    {
+        out->zones[0][0] = out->zones[0][1] = out->zones[0][2] = -1;
+        out->zone_count = 1;
+    }
+    for( int i = 0; i < dbg->halt.capacity; i++ )
+    {
+        const struct ToriRSServerDebugHaltZone* z = &dbg->halt.zones[i];
+        int maxrows = (int)(sizeof(out->zones) / sizeof(out->zones[0]));
+        int idx;
+
+        if( z->key <= 0 || z->holds <= 0 )
+            continue;
+        out->zone_count++;
+        if( out->zone_count > maxrows )
+            continue;
+        idx = z->key - 1;
+        out->zones[out->zone_count - 1][0] = (idx & 0x7ff) << 3;
+        out->zones[out->zone_count - 1][1] = ((idx >> 11) & 0x7ff) << 3;
+        out->zones[out->zone_count - 1][2] = (idx >> 22) & 3;
+        sig = sig_mix(sig, out->zones[out->zone_count - 1], sizeof(out->zones[0]));
+    }
+    sig = sig_mix(sig, &out->clients, sizeof(out->clients));
+    sig = sig_mix(sig, &out->generation, sizeof(out->generation));
+    sig = sig_mix(sig, &out->retired, sizeof(out->retired));
+    sig = sig_mix(sig, &out->thread_count, sizeof(out->thread_count));
+    sig = sig_mix(sig, &out->zone_count, sizeof(out->zone_count));
+    {
+        int waiting = ToriRSServer_WorldWaitingCount();
+
+        sig = sig_mix(sig, &waiting, sizeof(waiting));
+    }
+    *out_signature = sig ? sig : 1;
+    return 1;
+}
+
+int
+ToriRSServer_DebugEditorRequest(
+    struct ToriRSServer* srv,
+    int action,
+    int a,
+    int b,
+    int c,
+    const char* scope_text,
+    char* reply,
+    size_t reply_cap)
+{
+    struct ToriRSServerDebug* dbg = srv->debug;
+    struct DbgScope scope;
+    char label[96];
+    int armed;
+
+    assert(dbg);
+    assert(scope_text);
+    assert(reply);
+    /* Pauses the editor makes belong to the game side, as the in-game rows'
+     * do: they outlive the last DAP client (docs/SCRIPT_DEBUGGER.md §6). */
+    if( action == TORIRS_CONTROL_DEBUG_PAUSE_ZONE )
+    {
+        int id = pause_zone(dbg, a, b, c & 3);
+
+        pause_from_game(dbg, id);
+        snprintf(reply, reply_cap, id ? "debug: the zone at %d,%d,%d is paused (thread %d)"
+                                      : "debug: the zone at %d,%d,%d could not be paused",
+                 a, b, c & 3, id);
+        return id != 0;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_RESUME_AT )
+    {
+        int released = resume_at(dbg, a, b, c & 3);
+
+        if( released )
+            snprintf(reply, reply_cap, "debug: %d pause(s) and script(s) at %d,%d,%d let go", released, a, b,
+                     c & 3);
+        else
+            snprintf(reply, reply_cap, "debug: nothing the debugger stopped is at %d,%d,%d", a, b, c & 3);
+        return released > 0;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_PAUSE_WORLD )
+    {
+        pause_from_game(dbg, pause_world(dbg));
+        snprintf(reply, reply_cap, "debug: the world is paused");
+        return 1;
+    }
+    if( action == TORIRS_CONTROL_DEBUG_RESUME_WORLD )
+    {
+        int slot = thread_slot_by_id(dbg, DBG_THREAD_WORLD_ID);
+
+        if( slot >= 0 )
+            thread_free(dbg, slot, "exited");
+        snprintf(reply, reply_cap, "debug: the world runs");
+        return 1;
+    }
+    scope_clear(&scope);
+    scope.any_clause = 1;
+    if( action == TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE )
+    {
+        const char* bad = scope_parse(scope_text, &scope);
+
+        if( bad )
+        {
+            snprintf(reply, reply_cap, "debug: Debug this on '%.80s' was refused: %s", scope_text, bad);
+            return 0;
+        }
+        snprintf(label, sizeof(label), "%.90s", scope_text);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_NPC )
+    {
+        const struct ToriRSServerNpc* n = npc_at(srv, a);
+
+        if( !n )
+        {
+            snprintf(reply, reply_cap, "debug: no npc stands in slot %d", a);
+            return 0;
+        }
+        scope.npc_slot = a;
+        snprintf(label, sizeof(label), "npc #%d (type %d)", a, n->type);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_PLAYER )
+    {
+        const struct ToriRSServerPlayer* p = player_at(srv, a);
+
+        if( !p )
+        {
+            snprintf(reply, reply_cap, "debug: no player has pid %d", a);
+            return 0;
+        }
+        snprintf(scope.player, sizeof(scope.player), "%s", p->display_name);
+        snprintf(label, sizeof(label), "player %s", p->display_name);
+    }
+    else if( action == TORIRS_CONTROL_DEBUG_BREAK_LOC )
+    {
+        /* b carries the level in bits 16..17 (the row has one value fewer
+         * than a loc needs). */
+        scope.loc_x = a;
+        scope.loc_z = b & 0xffff;
+        scope.loc_level = (b >> 16) & 3;
+        scope.loc_type = c;
+        snprintf(label, sizeof(label), "loc %d at %d,%d,%d", c, a, b & 0xffff, (b >> 16) & 3);
+    }
+    else
+    {
+        snprintf(reply, reply_cap, "debug: request %d is not one this server knows", action);
+        return 0;
+    }
+    armed = game_break_toggle(dbg, &scope, label);
+    if( armed < 0 )
+        snprintf(reply, reply_cap, "debug: %d Debug breaks are set already; clear one first", DBG_GAME_BPS_MAX);
+    else
+        snprintf(reply, reply_cap, armed ? "debug: the next script for %s stops at its first line"
+                                         : "debug: %s no longer stops",
+                 label);
+    console(dbg, "from the editor: %s", reply + 7);
+    return armed >= 0;
 }
 
 /* ------------------------------------------------------------------ */

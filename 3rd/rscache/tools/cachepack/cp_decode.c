@@ -1414,7 +1414,7 @@ const struct CP_AssetCodec cp_codec_interface = { "if", NULL, interface_write, i
  *
  * **A spawn is never in the jm2.** LostCity keeps a square's `==== NPC ====` and
  * `==== OBJ ====` spawns in the same file as its terrain; this tree does not. They
- * are server content and live in `.spawn` files under `server/scripts/`, and the
+ * are server content and live in `.spawn` files a world's spawn.packsources names, and the
  * server never opens a jm2. So a spawn banner here is a tree in the old format, and
  * packing refuses it by name (map_read) rather than skipping it: skipped, it would
  * be a spawn nothing loads, and the world would just be missing an npc.
@@ -1895,7 +1895,7 @@ map_read(
             {
                 fprintf(stderr,
                         "cachepack: %s: `%s` — spawns are not map data; move this "
-                        "section into a .spawn file under server/scripts/\n",
+                        "section into a .spawn file a world's spawn.packsources names\n",
                         path, line);
                 ok = 0;
                 break;
@@ -1967,7 +1967,7 @@ map_read(
         {
             /*
              * `<loc> <shape> [<angle>]`, the loc by id (Jagex's: an id of the
-             * cache is a fact of it) or by name (a lane's own loc: nothing on
+             * cache is a fact of it) or by name (a world's own loc: nothing on
              * disk holds an id the tree assigned, docs/PACK_REVCONFIG.md
              * "Names, not ids, on disk"). A name the tables do not bind is a
              * broken square, not a loc 0.
@@ -2505,7 +2505,8 @@ cs2_seed_pack_names(
  * Varc names, split by kind. A varc is int or string only by which opcodes the
  * scripts use on it — the cache's varc config has no field for it — so
  * `%chatout_readpos` cannot be compiled until the tree says which. It says so in
- * `configs/osrs243/all.varc` with `type=string` (the default is int), the way a
+ * the varc's record (a `.varc` file the world's varc.packsources names) with
+ * `type=string` (the default is int), the way a
  * RuneScript varc declaration does; cp_pack_varc accepts the key and encodes
  * nothing for it.
  */
@@ -2542,21 +2543,25 @@ cs2_seed_var_names(
 static void
 cs2_seed_varc_names(struct cp_cs2_state* state, const struct LC_Pack* pack)
 {
-    char path[1300];
-    char cfg_dir[1200];
-    cp_tree_dir(cfg_dir, sizeof(cfg_dir), state->ctx->srcdir, "configs");
-    snprintf(path, sizeof(path), "%s/all.varc", cfg_dir);
+    /* The varc records are the files the world's varc.packsources names
+     * (the walk), whole or layered: a block stating `type=string` or
+     * `type=long` in any of them says the varc's type. */
+    const char* found[CP_PACK_MAX_SOURCES];
+    int found_count = cp_walk_find(&state->ctx->walk, "varc", found, CP_PACK_MAX_SOURCES);
     struct RSCache_CS2_IntMap strings;
     RSCache_CS2_IntMapInit(&strings);
     /* `type=long`: a varc the tree states as long, for one only the tree's own
      * scripts read (the cache's uses are found by cs2_seed_long_vars). */
     struct RSCache_CS2_IntMap longs;
     RSCache_CS2_IntMapInit(&longs);
-    FILE* file = fopen(path, "rb");
-    if( file )
+    for( int f = 0; f < found_count; f++ )
     {
+        FILE* file = fopen(found[f], "rb");
         char line[512];
         char current[256] = { 0 };
+
+        if( !file )
+            continue;
         while( fgets(line, (int)sizeof(line), file) )
         {
             line[strcspn(line, "\r\n")] = '\0';
@@ -2761,7 +2766,7 @@ cs2_seed_record_names(struct cp_cs2_state* state)
     memset(&stats, 0, sizeof(stats));
     {
         char pack_dir[1200];
-        cp_tree_dir(pack_dir, sizeof(pack_dir), state->ctx->srcdir, "pack");
+        cp_world_names_dir(pack_dir, sizeof(pack_dir), state->ctx->srcdir);
         snprintf(path, sizeof(path), "%s/stat.pack", pack_dir);
     }
     if( lc_pack_load(&stats, path, "stat", 1) )
@@ -3310,7 +3315,7 @@ cp_scripts_long_vars_export(struct CP_Ctx* ctx)
     table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
     if( table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
         return 1;
-    snprintf(path, sizeof(path), "%s/scripts", ctx->srcdir);
+    snprintf(path, sizeof(path), "%s/%s", ctx->srcdir, cp_asset(CP_ASSET_SCRIPT)->dir);
     {
         struct stat st;
         if( stat(path, &st) != 0 || !S_ISDIR(st.st_mode) )
@@ -7183,3 +7188,99 @@ done:
  * carries the second so it is visible to the uniqueness check. */
 const struct CP_AssetCodec cp_codec_defaults = { "defaults", "colours", defaults_write,
                                                  defaults_read, 0 };
+
+int
+cp_cs2_config_table(int table)
+{
+    switch( table )
+    {
+    case RSCACHE_CS2_NAMES_INV:
+    case RSCACHE_CS2_NAMES_LOC:
+    case RSCACHE_CS2_NAMES_NPC:
+    case RSCACHE_CS2_NAMES_OBJ:
+    case RSCACHE_CS2_NAMES_PARAM:
+    case RSCACHE_CS2_NAMES_SEQ:
+    case RSCACHE_CS2_NAMES_STRUCT:
+    case RSCACHE_CS2_NAMES_VARP:
+    case RSCACHE_CS2_NAMES_VARBIT:
+    case RSCACHE_CS2_NAMES_VARCINT:
+    case RSCACHE_CS2_NAMES_VARCSTRING:
+    case RSCACHE_CS2_NAMES_VARCLONG:
+    case RSCACHE_CS2_NAMES_VARPLONG:
+        return 1;
+    default:
+        return 0;
+    }
+}
+
+/*
+ * The config names alone, as cs2_state_ready seeds them (the record tables,
+ * then the long vars that move varp and varc names): what a following build
+ * asks again of a script it may keep. Not the scripts' own names, whose
+ * seeding opens every script source (ten thousand files, seconds on Windows).
+ */
+static struct cp_cs2_state g_cs2_config_names;
+
+static void
+cs2_state_free(struct cp_cs2_state* state)
+{
+    for( int i = 0; state->scripts && i < state->capacity; i++ )
+        RSCache_ClientScriptFree(state->scripts[i]);
+    for( int i = 0; state->params && i < state->capacity; i++ )
+        free(state->params[i]);
+    free(state->scripts);
+    free(state->attempted);
+    free(state->params);
+    if( state->names_loaded )
+        RSCache_CS2_NamesFree(&state->names);
+    tool_db_columns_free(state->db_columns);
+    memset(state, 0, sizeof(*state));
+}
+
+void
+cp_cs2_states_drop(void)
+{
+    cs2_state_free(&g_cs2);
+    cs2_state_free(&g_cs2_config_names);
+}
+
+int64_t
+cp_cs2_lookup_now(
+    struct CP_Ctx* ctx,
+    int table,
+    const char* name)
+{
+    struct cp_cs2_state* state = &g_cs2_config_names;
+    int id = -1;
+
+    assert(ctx);
+    assert(name);
+    assert(cp_cs2_config_table(table));
+    if( state->ctx != ctx )
+    {
+        cs2_state_free(state);
+        state->ctx = ctx;
+        state->table = RSCache_Dat2DiskTableId(ctx->cache.disk, RSCACHE_DAT2_TABLE_CLIENTSCRIPT);
+        if( state->table == RSCACHE_DAT2_DISK_TABLE_ABSENT )
+            return -1;
+        {
+            struct RSCache_ReferenceTable* rt = ctx->cache.disk->tables[state->table];
+            const struct LC_Pack* spack = &ctx->names.asset_packs[CP_ASSET_SCRIPT];
+
+            state->capacity = rt ? rt->archive_count : 0;
+            if( spack->max > state->capacity )
+                state->capacity = spack->max;
+        }
+        if( state->capacity <= 0 )
+            return -1;
+        RSCache_CS2_NamesInit(&state->names);
+        cs2_seed_record_names(state);
+        cs2_seed_long_vars(state);
+        state->names_loaded = 1;
+    }
+    if( !state->names_loaded )
+        return -1;
+    if( !RSCache_CS2_NamesLookupId(&state->names, (enum RSCache_CS2_NameTable)table, name, &id) )
+        return 0;
+    return (int64_t)id + 1;
+}

@@ -7,6 +7,7 @@
 #include "../cache/cache_wide_ids.h"
 
 #include "dat2disk.h"
+#include "devstore/devstore.h"
 #include "reference_table.h"
 
 #include <assert.h>
@@ -83,9 +84,10 @@ ToriRSServer_ServCacheOpen(
         ToriRSServer_ServCacheClose(cache);
         return 0;
     }
+    cache->generation = DevStore_DirGeneration(dir);
     if( !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_FIELDS, &cache->fields) ||
         !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_CLIENT_IDS, &cache->client_ids) ||
-        !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_INPUTS, &cache->inputs) )
+        (!cache->generation && !named_group_load(cache->disk, dir, TORIRSPACK_GROUP_INPUTS, &cache->inputs)) )
     {
         ToriRSServer_ServCacheClose(cache);
         return 0;
@@ -190,25 +192,19 @@ ToriRSServer_ServCacheResolveClientDir(
     size_t cap)
 {
     char probe[1200];
-    FILE* f;
 
     assert(dir);
     assert(out);
-    snprintf(probe, sizeof(probe), "%s/main_file_cache.idx255", dir);
-    f = fopen(probe, "rb");
-    if( !f )
+    /* A packed cache or a generation's half (DevStore_IsCacheDir asks both). */
+    if( !DevStore_IsCacheDir(dir) )
     {
-        snprintf(probe, sizeof(probe), "../%s/main_file_cache.idx255", dir);
-        f = fopen(probe, "rb");
-        if( f )
+        snprintf(probe, sizeof(probe), "../%s", dir);
+        if( DevStore_IsCacheDir(probe) )
         {
-            fclose(f);
-            snprintf(out, cap, "../%s", dir);
+            snprintf(out, cap, "%s", probe);
             return;
         }
     }
-    else
-        fclose(f);
     snprintf(out, cap, "%s", dir);
 }
 

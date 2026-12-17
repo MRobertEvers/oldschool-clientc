@@ -15,10 +15,10 @@ Content: `quests/quest_childrenofthesun/` (`childrenofthesun.rs2` the talks,
 the marks, the roof, the journal; `cots_scenes.rs2` the three scenes and the
 tail; `childrenofthesun.constant`), `quests/quest_twilightspromise/`
 (Regulus Cento's first flight and the flight home), `areas/varrock/`
-(`nevet.rs2`, `varrock.spawn`), `general_use/scripts/bookcases.rs2` (the
-Varrock shelf), `skill_cooking/scripts/cooking.rs2` (a range with nothing to
-cook), `interface_questjournal/scripts/quest_overview_start.rs2`,
-`quests/scripts/questpoints.rs2` (the jingle), `player/logout.rs2`.
+(`nevet.rs2`, `varrock.spawn`), `general_use/osrs243/bookcases.rs2` (the
+Varrock shelf), `skill_cooking/osrs243/cooking.rs2` (a range with nothing to
+cook), `interface_questjournal/osrs243/quest_overview_start.rs2`,
+`quests/osrs243/questpoints.rs2` (the jingle), `player/logout.rs2`.
 
 The tree's earlier version was built from the wiki and Quest Helper with every
 scene "spec-pending" and played as chat: no copy, no camera, the tail in the
@@ -50,7 +50,7 @@ rebuilt from the recording.
 | [674] | 1 | fai_varrock_laddertop | generic |
 | [712]..[1163] | 10 | vmq1_guard_sergeant / _roof Talk-to | **this content** |
 | [719], [721] | 2 | vmq1_guard_8/10_noop op6 (Examine) | engine examine |
-| [722] | 1 | events_shop (Nevet) Talk-to | generic: **fixed**, had no binding and no spawn; the first meeting and the shop interface; she stands on 3209,3435 at every add, so `wanderrange=0` (`areas/varrock/configs/varrock.npc`; the generated block's `wanderrange=5` deleted) |
+| [722] | 1 | events_shop (Nevet) Talk-to | generic: **fixed**, had no binding and no spawn; the first meeting and the shop interface; she stands on 3209,3435 at every add, so `wanderrange=0` (`areas/area_varrock/osrs243/varrock.npc`; the generated block's `wanderrange=5` deleted) |
 | [766]..[886] | 14 | vmq1_guard_1..10 Mark / Unmark | **this content** |
 | [992] | 1 | questscroll close | the scroll |
 | [1048] | 1 | vmq2_quetzal_keeper_varrock Talk-to | **Travel to Varlamore**: the first flight |

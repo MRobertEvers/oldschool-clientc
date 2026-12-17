@@ -216,8 +216,11 @@ MainConfig_Settle(
 #if !defined(TORIRS_PLATFORM_WEB)
         /* The map editor's window comes back where it was: its layout file
          * (editor_layout.ini) keeps the box the last run ended with, over the
-         * manifest's `window=`; an explicit --window still wins. */
-        if( MapEditorConfig_StatesContentDir(&host->cfg.map_editor) && !host->editor_launch.window_from_cli
+         * manifest's `window=`; an explicit --window still wins -- except in
+         * the editor File > Open revconfig started again, which takes the box
+         * the window it replaces just left (TORIRS_EDITOR_SWAP_RESTORE). */
+        if( MapEditorConfig_StatesContentDir(&host->cfg.map_editor)
+            && (!host->editor_launch.window_from_cli || getenv("TORIRS_EDITOR_SWAP_RESTORE"))
             && MainEditorLaunch_LayoutWindow(&host->cfg.window_w, &host->cfg.window_h, &host->editor_launch.window_x, &host->editor_launch.window_y) )
             host->editor_launch.window_placed = 1;
 #endif

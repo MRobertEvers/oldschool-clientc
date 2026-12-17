@@ -3,13 +3,12 @@
  *
  *   editor_cfg_test <content-dir>
  *
- * The round trip is the contract: every `configs/osrs243/all.*` and every
- * `server/scripts/.../configs/<file>.{loc,npc,obj,varp,varbit,enum,struct,param,inv}`
- * indexes into contiguous blocks, and every block (and the preamble) parses
- * into lines and emits back from the parsed parts byte for byte. The files
- * of those types elsewhere under server/scripts and every typed record
- * file of a world's own `configs/<world>/` are held to the same rule and
- * counted apart, so the brief's number stays the brief's.
+ * The round trip is the contract: every record file of the tree,
+ * `scripts/<feature>/<world>/<file>.{loc,npc,obj,varp,varbit,enum,struct,param,inv}`,
+ * and the revision's dump `scripts/_unpack/<rev>/all.*` when a local unpack
+ * left one, indexes into contiguous blocks, and every block (and the
+ * preamble) parses into lines and emits back from the parsed parts byte for
+ * byte.
  *
  * On the real records, an edit and its inverse leave the block as it was and
  * a block put back into its file changes no byte outside the block. Then the
@@ -25,6 +24,7 @@
 #include "editor/editor_doc.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "rscache_treehome.h"
 
 #include <dirent.h>
 #include <stdio.h>
@@ -404,14 +404,14 @@ is_dir(const char* path)
     return stat(path, &st) == 0 && S_ISDIR(st.st_mode);
 }
 
-/** server/scripts: typed files under a `configs` directory (any depth below
- *  it) into `in_configs`, typed files anywhere else into `elsewhere`. */
+/** Every typed record file below `dir` into `totals`; at the top of the
+ *  scripts folder the revision's dump (_unpack/) is passed over, it is
+ *  counted apart. */
 static void
 walk_scripts(
     const char* dir,
-    int under_configs,
-    struct Totals* in_configs,
-    struct Totals* elsewhere)
+    int top,
+    struct Totals* totals)
 {
     int count;
     char** names = list_dir(dir, &count);
@@ -422,10 +422,12 @@ walk_scripts(
 
         snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
         if( is_dir(path) )
-            walk_scripts(
-                path, under_configs || strcmp(names[i], "configs") == 0, in_configs, elsewhere);
+        {
+            if( !(top && strcmp(names[i], RSCACHE_TREE_UNPACK) == 0) )
+                walk_scripts(path, 0, totals);
+        }
         else if( has_extension(names[i]) )
-            round_trip_file(under_configs ? in_configs : elsewhere, path);
+            round_trip_file(totals, path);
     }
     free_list(names, count);
 }
@@ -452,83 +454,47 @@ static void
 test_tree(const char* content_dir)
 {
     struct Totals cache = { 0 };
-    struct Totals server = { 0 };
-    struct Totals elsewhere = { 0 };
-    struct Totals worlds = { 0 };
+    struct Totals files = { 0 };
+    char rev[128];
+    char dump[256];
     char path[4096];
     int count;
     char** names;
     clock_t began = clock();
 
-    /* The tree's records, configs/<rev>/ (its meta.ini rev_name). */
-    check(RSCache_TreeConfigsDir(content_dir, path, sizeof(path)), "the content names its records folder");
+    /* The revision's dump of its cache, scripts/_unpack/<rev>/all.<type>
+     * (its meta.ini rev_name; docs/UNPACK.md), when a local unpack left one:
+     * the dump is not in git and no list names it, so it may be absent. */
+    check(RSCache_TreeRev(content_dir, rev, sizeof(rev)), "the content names its revision");
+    RSCache_TreeUnpackDir(rev, dump, sizeof(dump));
+    snprintf(path, sizeof(path), "%s/%s", content_dir, dump);
     names = list_dir(path, &count);
     for( int i = 0; i < count; i++ )
     {
-        char file[4096];
+        char file[4400];
 
-        if( strncmp(names[i], "all.", 4) != 0 )
+        if( strncmp(names[i], "all.", 4) != 0 || strchr(names[i] + 4, '.') )
             continue;
         snprintf(file, sizeof(file), "%s/%s", path, names[i]);
         round_trip_file(&cache, file);
     }
     free_list(names, count);
 
-    snprintf(path, sizeof(path), "%s/server/scripts", content_dir);
-    walk_scripts(path, 0, &server, &elsewhere);
-
-    /* A world's own records: configs/<world>/<name>.<type>, a folder a
-     * `.revision` file marks. */
-    snprintf(path, sizeof(path), "%s/configs", content_dir);
-    names = list_dir(path, &count);
-    for( int i = 0; i < count; i++ )
-    {
-        char world[4096];
-        char marker[4200];
-        struct stat st;
-        int world_count;
-        char** world_names;
-
-        snprintf(world, sizeof(world), "%s/%s", path, names[i]);
-        snprintf(marker, sizeof(marker), "%s/.revision", world);
-        if( !is_dir(world) || stat(marker, &st) != 0 )
-            continue;
-        world_names = list_dir(world, &world_count);
-        for( int j = 0; j < world_count; j++ )
-        {
-            char file[4400];
-
-            if( !has_extension(world_names[j]) )
-                continue;
-            snprintf(file, sizeof(file), "%s/%s", world, world_names[j]);
-            round_trip_file(&worlds, file);
-        }
-        free_list(world_names, world_count);
-    }
-    free_list(names, count);
+    /* Every world's record files: scripts/<feature>/<world>/. */
+    snprintf(path, sizeof(path), "%s/%s", content_dir, RSCACHE_TREE_SCRIPTS);
+    walk_scripts(path, 1, &files);
 
     printf("round trip (%.1f s):\n", (double)(clock() - began) / CLOCKS_PER_SEC);
-    report("configs/<rev>/all.*", &cache);
-    report("server/scripts/**/configs/*.<type>", &server);
-    report("server/scripts typed, not configs/", &elsewhere);
-    report("configs/<world>/*.<type>", &worlds);
-    printf(
-        "  brief set: %d files (%d configs/osrs243/all.* + %d server overlays), %d not byte-exact\n",
-        cache.files + server.files,
-        cache.files,
-        server.files,
-        cache.failed_files + server.failed_files);
+    report("scripts/_unpack/<rev>/all.*", &cache);
+    report("scripts/<feature>/<world>/*.<type>", &files);
+    printf("  brief set: %d files (%d of the dump + %d record files), %d not byte-exact\n", cache.files + files.files,
+        cache.files, files.files, cache.failed_files + files.failed_files);
 
-    check(cache.files >= 40, "every configs/osrs243/all.* file was read");
-    check(server.files >= 1000, "every server overlay was read");
-    check(cache.failed_files == 0, "configs/osrs243/all.* round-trip byte-exact");
-    check(server.failed_files == 0, "server overlays round-trip byte-exact");
-    check(elsewhere.failed_files == 0, "typed files outside configs/ round-trip byte-exact");
-    check(worlds.failed_files == 0, "a world's own records round-trip byte-exact");
-    check(
-        cache.failed_edits + server.failed_edits + elsewhere.failed_edits + worlds.failed_edits == 0,
-        "an edit and its undo leave every probed record byte-exact");
-    check(cache.edits > 1000, "the edit probe ran on real records");
+    check(files.files >= 1000, "every record file under scripts/ was read");
+    check(cache.failed_files == 0, "the dump round-trips byte-exact");
+    check(files.failed_files == 0, "the record files round-trip byte-exact");
+    check(cache.failed_edits + files.failed_edits == 0, "an edit and its undo leave every probed record byte-exact");
+    check(cache.edits + files.edits > 1000, "the edit probe ran on real records");
 }
 
 /* ---- the operations ------------------------------------------------------ */

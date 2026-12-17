@@ -9,12 +9,12 @@
 # nothing had a heartbeat at all (COX_PLAN.md S11.3 F0).
 #
 # Pipeline, in order, and every step is load-bearing:
-#   1. stage constants     - sscompile reads a STAGED copy, not the tree
-#   2. sscompile           - and its result is CHECKED; a failed compile leaves
+#   1. sscompile           - the world's list (pack/<rev>/script.packsources),
+#                            and its result is CHECKED; a failed compile leaves
 #                            the old script.dat in place and the harness then
 #                            happily reports on yesterday's raid
-#   3. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
-# (A new varp needs no id step: its name in pack/<rev>/varp.names is numbered by the
+#   2. ToriRSServer --selftest  - with TORIRSSERVER_COX_SIM=1
+# (A new varp needs no id step: its name in pack/<rev>/varp.pack is numbered by the
 # build, tools/name_ids.py.)
 #
 # Usage:
@@ -32,6 +32,8 @@ C=OSRS-Content/osrs-content
 # [cache] rev_name); there is no pack/ root.
 REV=$(sed -n 's/^rev_name *= *//p' "$C/meta.ini")
 [ -n "$REV" ] || { echo "$C/meta.ini names no [cache] rev_name" >&2; exit 2; }
+# The world's script pack: its pack revconfig's `[sources] scripts`.
+OUT=$(python3 tools/server_scripts_stale.py --tree "$C" --world "$REV" --print-out)
 TRACE=build/cox_sim/trace.txt
 
 TICKS=64
@@ -51,9 +53,10 @@ mkdir -p build/cox_sim
 make -C src ToriRSServer >/dev/null 2>&1 || make -C src ToriRSServer
 
 echo "--- compile ---"
+mkdir -p "$OUT"
 src/build_opt/sscompile \
-    --src $C/server/scripts \
-    --out $C/server/scripts/build \
+    --sources $C/pack/$REV/script.packsources \
+    --out "$OUT" \
     --content-root $C 2>&1 | tee build/cox_sim/compile.log | tail -2
 
 # An unchecked compile is how a harness comes to certify a build that does not
@@ -85,19 +88,21 @@ if ! grep -q "^compiled " build/cox_sim/compile.log; then
     # output suppressed, so a partial failure could otherwise leave an EARLIER
     # run's copy in place -- and then the harness passes against code that is
     # not the code on disk.
-    rm -rf "$ISO/server/scripts/osrs243/minigames/minigame_cox"
-    cp -R "$C/server/scripts/osrs243/minigames/minigame_cox" \
-          "$ISO/server/scripts/osrs243/minigames/minigame_cox"
-    for d in ported configs maps npc_combat npc_stats dbindex fields; do
+    # The package is the files the world's lists name in minigame_cox.
+    cat $C/pack/$REV/*.packsources | grep 'minigame_cox/' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//' \
+        > build/cox_sim/package
+    (cd $C && tar cf - -T "$ROOT/build/cox_sim/package") | (cd "$ISO" && tar xf -)
+    for d in ported configs maps dbindex fields; do
         [ -e "$ISO/$d" ] || [ ! -e "$C/$d" ] || ln -s "$(cd $C && pwd)/$d" "$ISO/$d"
     done
-    mkdir -p "$ISO/server/scripts/build"
-    # Own `pack/<rev>/`, shared `configs/`; lanes through the isolated tree's own
-    # `ported` symlink. Same shape as tools/cox_verify.sh's fallback.
-    src/build_opt/sscompile --src "$ISO/server/scripts" \
-        --out "$ISO/server/scripts/build" \
+    OUT=$(python3 tools/server_scripts_stale.py --tree "$ISO" --world "$REV" --print-out)
+    mkdir -p "$OUT"
+    # Own `pack/<rev>/` and lists; the isolated tree's own `ported` symlink.
+    # Same shape as tools/cox_verify.sh's fallback.
+    src/build_opt/sscompile --sources "$ISO/pack/$REV/script.packsources" \
+        --out "$OUT" \
         --content-root "$ISO" \
-        --pack "$ISO/pack/$REV" --pack $C/configs 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
+        --pack "$ISO/pack/$REV" 2>&1 | tee build/cox_sim/compile_iso.log | tail -1
     if ! grep -q "^compiled " build/cox_sim/compile_iso.log; then
         echo "ISOLATED COMPILE FAILED - refusing to report a harness result"
         exit 1
@@ -113,7 +118,7 @@ fi
 echo "--- tick harness (${TICKS} ticks/encounter, god mode) ---"
 run_harness() {
     if [ -n "$ISO" ]; then
-        TORIRSSERVER_CONTENT="$ISO" TORIRSSERVER_SCRIPTS="$ISO/server/scripts/build" \
+        TORIRSSERVER_CONTENT="$ISO" TORIRSSERVER_SCRIPTS="$OUT" \
         TORIRSSERVER_COX_SIM=1 TORIRSSERVER_COX_SIM_TICKS="$TICKS" TORIRSSERVER_COX_SIM_TRACE="$TRACE" \
             ./src/build_opt/torirsserver --selftest 2>&1 || true
     else
@@ -141,9 +146,12 @@ if [ "$SELFTEST" = "1" ]; then
     # regression this harness exists to catch -- and confirm it goes red.
     echo
     echo "--- selftest: with Olm's ai_timer disarmed ---"
-    SRC=$C/server/scripts
-    [ -n "$ISO" ] && SRC="$ISO/server/scripts"
-    OLM=$SRC/minigames/minigame_cox/scripts/cox_olm.rs2
+    ROOTDIR=$C
+    [ -n "$ISO" ] && ROOTDIR="$ISO"
+    # Olm's script is the file the world's script list names for it.
+    OLM=$ROOTDIR/$(sed 's/^[[:space:]]*//; s/[[:space:]]*$//' $ROOTDIR/pack/$REV/script.packsources \
+        | grep 'minigame_cox/.*/cox_olm\.rs2$' | head -1)
+    [ -f "$OLM" ] || { echo "FAIL: the $REV script list names no minigame_cox cox_olm.rs2"; exit 1; }
     cp "$OLM" build/cox_sim/cox_olm.bak
     # The SPAWNING form's block, not `[ai_spawn,olm_head]`. Olm is added as
     # `olm_head_spawning` and reaches `olm_head` by changetype, which does not
@@ -165,12 +173,10 @@ old = "[ai_spawn,olm_head_spawning]\nnpc_settimer(1);"
 assert old in s, "mutation target not found - cox_olm.rs2 moved"
 open(p, 'w').write(s.replace(old, "[ai_spawn,olm_head_spawning]\nnpc_settimer(0);", 1))
 PY
-    PACKDIR=$C/pack/$REV
-    ROOTDIR=$C
-    [ -n "$ISO" ] && PACKDIR="$ISO/pack/$REV" && ROOTDIR="$ISO"
-    src/build_opt/sscompile --src $SRC --out $SRC/build \
+    PACKDIR=$ROOTDIR/pack/$REV
+    src/build_opt/sscompile --sources $ROOTDIR/pack/$REV/script.packsources --out "$OUT" \
         --content-root $ROOTDIR \
-        --pack $PACKDIR --pack $C/configs > build/cox_sim/compile_mutation.log 2>&1
+        --pack $PACKDIR > build/cox_sim/compile_mutation.log 2>&1
     # CHECKED. An unchecked rebuild here leaves the previous script.dat in place,
     # so the "broken" run is really the good build measured twice -- it passes,
     # and the gate reports itself worthless. That is exactly what happened.

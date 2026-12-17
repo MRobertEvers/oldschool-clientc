@@ -695,7 +695,7 @@ QD.player._antipoison_doses = { "1doseantipoison", "2doseantipoison", "3doseanti
 -- cross_trap and climb grade the tile, and the tile lands BEFORE the content
 -- is done with the player: a clean zq_logbalance crossing is `p_teleport` onto
 -- the far end, then `p_delay(2)` and `~update_bas`
--- (skill_agility/scripts/shortcuts_karamja_river.rs2 [oploc1,zq_logbalance]).
+-- (skill_agility/osrs243/shortcuts_karamja_river.rs2 [oploc1,zq_logbalance]).
 -- While that delay runs the server REFUSES the held-item and inventory-button
 -- packets outright (torirs_server_world.c player_delayed_blocks_packet,
 -- LostCity's OpHeld*Handler), so the use or eat a test pressed on the very
@@ -1917,7 +1917,7 @@ end
 -- stages of ^forget_kelda_stage_minutes against date_minutes, forget_farming.rs2
 -- [proc,forget_kelda_catchup]; every farming crop; a brew) is a grind by
 -- another name, and this is its fast-forward (docs/QUEST_SERVER_CHEATS.md,
--- "Grind fast-forwards"): `::clockskip <minutes>` moves the embedded world's
+-- "Not in the C ladder"): `::clockskip <minutes>` moves the embedded world's
 -- wall clock forward (srv->clock_skip_minutes, added to every CLOCK_REALTIME
 -- read content can see: date_minutes, date_runeday). The quest's own
 -- catch-up still does the work -- its softtimer, or the next op that calls

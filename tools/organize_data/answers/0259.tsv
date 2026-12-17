@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	37732	nightmare_sleepwalker_idle01	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37733	nightmare_sleepwalker_idle02	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37734	nightmare_sleepwalker_idle03	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37735	nightmare_sleepwalker_idle04	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37736	nightmare_sleepwalker_idle05	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37737	nightmare_sleepwalker_idle06	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37739	nightmare_spores	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	37738	nightmare_spores_initial	bosses/boss_nightmare	nightmare.loc	high	stem nightmare_; boss folder
+loc	5246	normal_bed	general	bed.loc	medium	bed placed in several areas
+loc	14891	normal_bed_noblockrange	general	bed.loc	medium	bed placed in several areas
+loc	5564	normal_bunkbed	general	bed.loc	medium	bed placed in several areas
+loc	20947	ntk_golden_chest_open	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26616	ntk_golden_chest_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20976	ntk_pyramid_door_east_anim	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26623	ntk_pyramid_door_east_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20956	ntk_pyramid_door_north_anim	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26622	ntk_pyramid_door_north_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20979	ntk_pyramid_door_south_anim	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26624	ntk_pyramid_door_south_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21252	ntk_pyramid_door_west_anim	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26625	ntk_pyramid_door_west_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21257	ntk_sarcophagus_anim	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21260	ntk_sarcophagus_anim_decay	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21258	ntk_sarcophagus_decay	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26627	ntk_sarcophagus_decay_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26626	ntk_sarcophagus_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21259	ntk_sarcophagus_open_decay	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20950	ntk_skewsteps	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	7973	pineapple_tree_fruit_1	skill_farming	farming.loc	high	used by farming patch locs
+loc	20951	ntk_skewsteps_corner	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20953	ntk_stand_bust1	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20954	ntk_stand_bust2	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20933	ntk_tomb_wall	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20937	ntk_tomb_wall_damage	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20941	ntk_tomb_wall_eye	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+inv	602	myths_guild_armoury	shop/of_myths_guild	of_myths_guild.inv	high	single script folder
+loc	55775	ntk_tomb_wall_scoreboard	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20934	ntk_tomb_wall_tablet	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20939	ntk_tomb_wall_top	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20942	ntk_tomb_wall_torch	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20943	ntk_tomb_walltop_corner	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20945	ntk_tomb_walltop_inner_corner	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	20944	ntk_tomb_walltop_straight	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21264	ntk_urn_rough_closed	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21268	ntk_urn_rough_open	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26631	ntk_urn_rough_multi	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21275	ntk_urn_rough_snake	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	21279	ntk_urn_rough_snake_charmed	minigames/minigame_pyramidplunder	plunder.loc	medium	ntk_ pyramid tomb; urns sarcophagus
+loc	26286	nzone_airrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26281	nzone_antidragonshield	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26285	nzone_bloodrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26283	nzone_chaosrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26284	nzone_deathrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26288	nzone_earthrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26289	nzone_firerune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26292	nzone_lobby_moneypouch	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26270	nzone_lobby_vial_spectator	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26274	nzone_lobby_wallblock	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26290	nzone_pickaxe	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26267	nzone_plinth	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26265	nzone_powerup_damagemultiplier	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26266	nzone_powerup_nuke	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26264	nzone_powerup_specialattack	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26256	nzone_powerup_zapper	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26275	nzone_stonemarker	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	26287	nzone_waterrune	minigames/minigame_nightmarezone	nightmarezone.loc	high	stem nzone_
+loc	34708	oak_tree_3_narrowtop	skill_farming	farming.loc	high	used by farming patch locs
+loc	34710	oak_tree_3_narrowtop_diseased	skill_farming	farming.loc	high	used by farming patch locs
+loc	8469	oak_tree_3_top	skill_farming	farming.loc	high	used by farming patch locs
+loc	8471	oak_tree_3_top_diseased	skill_farming	farming.loc	high	used by farming patch locs
+loc	34709	oak_tree_fullygrown_narrowtop	skill_farming	farming.loc	high	used by farming patch locs
+loc	34711	oak_tree_fullygrown_narrowtop_diseased	skill_farming	farming.loc	high	used by farming patch locs
+loc	8470	oak_tree_fullygrown_top	skill_farming	farming.loc	high	used by farming patch locs
+loc	8472	oak_tree_fullygrown_top_diseased	skill_farming	farming.loc	high	used by farming patch locs
+loc	58539	oaktree_noop	skill_woodcutting	woodcutting.loc	medium	oak tree
+loc	46804	oasis_support_outdoors	areas/area_desert	desert.loc	high	stem oasis; placed desert
+loc	46802	oasis_wooden_table_tea	areas/area_desert	desert.loc	high	stem oasis; placed desert
+loc	755	obstacle_plank	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55166	obstacle_tightrope_avium01	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55168	obstacle_tightrope_avium01_connector01	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55169	obstacle_tightrope_avium01_diagonal01	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55172	obstacle_tightrope_avium01_diagonal03	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55170	obstacle_tightrope_avium01_diagonal02_filler01	skill_agility	agility.loc	medium	agility obstacle stem
+loc	55171	obstacle_tightrope_avium01_diagonal02_filler02	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23136	obstical_pipe1	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23126	obstical_rockswing_endl	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23127	obstical_rockswing_endr	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23130	obstical_ropeswing_bar	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23128	obstical_ropeswing_end	skill_agility	agility.loc	medium	agility obstacle stem
+loc	23129	obstical_ropeswing_end2	skill_agility	agility.loc	medium	agility obstacle stem
+loc	60455	ocean_bubbles	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60429	ocean_hazard_stormy_cloud01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60426	ocean_hazard_stormy_wave01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60427	ocean_hazard_stormy_wave02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60428	ocean_hazard_stormy_wave03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60430	ocean_hazard_stormy_whirl01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60445	ocean_outcrop_jagged01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60446	ocean_outcrop_jagged02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60447	ocean_outcrop_jagged03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60448	ocean_outcrop_jagged04	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60449	ocean_outcrop_jagged05	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60450	ocean_outcrop_jagged06	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60451	ocean_outcrop_jagged07	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60436	ocean_outcrop_rock01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60437	ocean_outcrop_rock02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60438	ocean_outcrop_rock03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60439	ocean_outcrop_rock04	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60440	ocean_outcrop_rock05	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60441	ocean_outcrop_rock06	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60442	ocean_outcrop_rock07	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60443	ocean_outcrop_rock08	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60444	ocean_outcrop_rock09	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60452	ocean_outcrop_seaweed01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60453	ocean_outcrop_seaweed02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+inv	944	port_roberts_general_store	shop/port_roberts	port_roberts.inv	high	single script folder
+loc	60454	ocean_outcrop_seaweed03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60676	ocean_outcrop_underwater01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+npc	15384	0_42_138_lavafish	skill_fishing	fishing.npc	high	fishing spot; lostcity fishing
+loc	60677	ocean_outcrop_underwater02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60678	ocean_outcrop_underwater03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60679	ocean_outcrop_underwater04	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60456	ocean_plant_kelp01	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60457	ocean_plant_kelp02	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60458	ocean_plant_kelp03	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60459	ocean_plant_kelp04	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	60460	ocean_plant_kelp05	sailing	sailing.loc	medium	ocean scenery, sailing seas
+loc	1723	oddwall1closed	stay	-	high	unplaced, no evidence
+loc	6856	ogre_barricade	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6880	ogre_barricade_blocking	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6857	ogre_barricadel	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6858	ogre_barricader	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6848	ogre_coffin	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6883	ogre_dark_coffin	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6867	ogre_drum	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6868	ogre_drum2	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6866	ogre_fire	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6869	ogre_skew_steps	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6870	ogre_skew_stepsl	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6859	ogre_skull_fade_off	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6860	ogre_skull_fade_off2	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6861	ogre_skull_fade_off3	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6862	ogre_skull_fade_off4	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6863	ogre_skull_pile	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6864	ogre_skull_pile_corner	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6865	ogre_standard2	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6850	ogre_wall_coffin	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6851	ogre_wall_coffin2	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6852	ogre_wall_coffin3	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6854	ogre_wall_coffin2l	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6855	ogre_wall_coffin3l	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	6853	ogre_wall_coffinl	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	859	ogrestandard	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	ogre stem; feldip zogre placement
+loc	23252	olaf2_bigwreck_2a_oar	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23255	olaf2_bigwreck_2c_oar	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23253	olaf2_bigwreck_3a_oar	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23254	olaf2_bigwreck_5a_oar	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23256	olaf2_bigwreck_6c_oar	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23250	olaf2_bigwreck_back_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23251	olaf2_bigwreck_back_upper	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23230	olaf2_bigwreck_front1	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23231	olaf2_bigwreck_front_mid1_large	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23232	olaf2_bigwreck_mid2a	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23233	olaf2_bigwreck_mid2b	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23234	olaf2_bigwreck_mid2c	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23235	olaf2_bigwreck_mid3a	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23236	olaf2_bigwreck_mid3b	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23237	olaf2_bigwreck_mid3c	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23238	olaf2_bigwreck_mid4a_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23240	olaf2_bigwreck_mid4ab_upper	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23239	olaf2_bigwreck_mid4b_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23241	olaf2_bigwreck_mid4b_sail	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23242	olaf2_bigwreck_mid5a_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23243	olaf2_bigwreck_mid5ab_upper	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23245	olaf2_bigwreck_mid6a_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23244	olaf2_bigwreck_mid6ab_upper	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23246	olaf2_bigwreck_mid6c_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23247	olaf2_bigwreck_mid7a_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23249	olaf2_bigwreck_mid7ab_upper	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23248	olaf2_bigwreck_mid7c_lower	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23218	olaf2_boulderwall_1	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23221	olaf2_boulderwall_2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23224	olaf2_boulderwall_3	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23227	olaf2_boulderwall_4	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23220	olaf2_boulderwall_1_end	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23219	olaf2_boulderwall_1_mid	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23223	olaf2_boulderwall_2_end	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23222	olaf2_boulderwall_2_mid	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23226	olaf2_boulderwall_3_end	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23225	olaf2_boulderwall_3_mid	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23229	olaf2_boulderwall_4_end	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23228	olaf2_boulderwall_4_mid	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23166	olaf2_cave_exit_left	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23167	olaf2_cave_exit_right	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23175	olaf2_cave_old_camp_fire	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23174	olaf2_cave_old_camping_equipment	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23176	olaf2_cave_old_sleeping_bag	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23163	olaf2_cave_rocks	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23164	olaf2_cave_rocks2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23200	olaf2_cavewall_top5_outer	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23201	olaf2_cavewall_top5_outer2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	9722	newbie_door7	tutorial	tutorial.loc	high	lostcity tutorial; tutorial scripts
+loc	23198	olaf2_cavewall_top_light	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23199	olaf2_cavewall_top_outer	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23204	olaf2_cliff_walkway_barrel2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23206	olaf2_cliff_walkway_barrel3	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23203	olaf2_cliff_walkway_barrel1_nobarrel	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23211	olaf2_cliff_walkway_complete	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23207	olaf2_cliff_walkway_rottenwood1	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23208	olaf2_cliff_walkway_rottenwood2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23210	olaf2_cliff_walkway_rottenwood4	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23212	olaf2_cliff_walkway_rottenwood_steps	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	30446	teak_tree_stump	skill_farming	farming.loc	high	used by farming patch locs
+loc	23190	olaf2_dugupsoil1_cavefloor	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23191	olaf2_dugupsoil2_cavefloor	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23192	olaf2_dugupsoil3_cavefloor	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23193	olaf2_dugupsoil4_cavefloor	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23194	olaf2_dugupsoil5_cavefloor	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23155	olaf2_fake_wall_corner	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23197	olaf2_grave_stone	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23189	olaf2_longboat_wreck1_back	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23185	olaf2_longboat_wreck1_front_back	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23186	olaf2_longboat_wreck1_mid1	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23187	olaf2_longboat_wreck1_mid2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23188	olaf2_longboat_wreck1_mid_side	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23160	olaf2_mine_stalagtite_01	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23161	olaf2_mine_stalagtite_02	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23162	olaf2_mine_stalagtite_small	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14199	olaf2_mine_wall	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23151	olaf2_mine_wall_corner	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23152	olaf2_mine_wall_gate_section	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23150	olaf2_mine_wall_lamp_notlit	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23153	olaf2_mine_wall_puzzle_wall	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23154	olaf2_mine_wall_puzzle_wall_left	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14200	olaf2_mine_wall_rocky	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23146	olaf2_mine_wall_support_left	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23147	olaf2_mine_wall_support_right	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23257	olaf2_multi_walkway_1	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23258	olaf2_multi_walkway_2	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23179	olaf2_old_broken_stool	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23177	olaf2_old_broken_table	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23178	olaf2_old_stool	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23165	olaf2_rock_pool_bits	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23181	olaf2_rotten_barrel	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23184	olaf2_rotten_barrel_broken	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23180	olaf2_rotten_barrel_half_burried	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23183	olaf2_rotten_barrel_half_burried_tilt	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23182	olaf2_rotten_barrel_half_burried_upright	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23172	olaf2_small_drip	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23173	olaf2_small_drips	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23215	olaf2_trap_barrel	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23195	olaf2_ulfric_grave_mid	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	23196	olaf2_ulfric_grave_top_bottom	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14174	olaf_boat_driftwood	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14173	olaf_boat_sunk	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14171	olaf_embers	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158
+loc	14169	olaf_fire	quests/quest_olafsquest	olafsquest.loc	high	stem olaf; square 42_158

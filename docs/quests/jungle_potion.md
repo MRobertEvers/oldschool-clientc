@@ -2,7 +2,7 @@
 
 Status: `verified-modern` (2026-09-09, gp-jungle-t1) — P0 shipped-but-shit
 gaps are closed and 11 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/`
 (see §14 Gate D). Native varp 175 / `%junglepotion` 0–13; snake-weed
 Herblore-scaled harvest roll; rogue's-purse wall depletes to
 `rogues_purse_cave_empty` for 100 ticks; post-quest herb sales pay
@@ -116,7 +116,7 @@ possible Fairytale I item request.
 | --- | --- |
 | Cache quest / dbrow | 40 / `quest_junglepotion` |
 | Quest root | `quest_junglepotion`, 3 files, 367 lines |
-| Shared dialogue owner | `areas/area_karamja/scripts/trufitus.rs2`, 270 lines |
+| Shared dialogue owner | `areas/area_karamja/osrs243/trufitus.rs2`, 270 lines |
 | Start actor | native `trufitus`, world spawn `(2809,3086,0)` |
 | Main carrier | cache varp 175 / `%junglepotion` |
 | Start / end / post-talk | 0 / 12 / 13 |
@@ -151,7 +151,7 @@ equality.
 | `quest_junglepotion_locs.rs2` | Five sources, cave travel, generic pickup, unguarded reward queue |
 | `junglepotion_journal.rs2` | Dynamic dbrow journal for all native states; inventory-only recovery text |
 | `quest_junglepotion.constant` | Correct 0–13 native state names and one-QP constant |
-| `area_karamja/scripts/trufitus.rs2` | Start, hand-ins, clues, completion, post-Jungle talk/sales; explicitly defers shared quest arms |
+| `area_karamja/osrs243/trufitus.rs2` | Start, hand-ins, clues, completion, post-Jungle talk/sales; explicitly defers shared quest arms |
 | generic `identify.rs2` + dbrows | Correct shared cleaning trigger; level 3, 2.5 XP for every jungle herb |
 | cache locs | All full/empty forms exist, including omitted `rogues_purse_cave_empty` |
 | world spawns | Trufitus, Harpie Bug Swarms, tribesmen, and many Pothole Jogres exist |
@@ -360,7 +360,7 @@ Downstream consumers found in the tree:
 | Shades of Mort'ton / Jogre / tribesman | alternate rogue/snake sources | Preserve drops, but do not let them satisfy an unproven Jungle stage |
 
 The `%junglepotion` carrier is oddly declared under
-`quest_zogreflesheaters/configs/zogreflesheaters.varp` even though it is native
+`quest_zogreflesheaters/osrs243/zogreflesheaters.varp` even though it is native
 cache varp 175 and owned by Jungle Potion. Move or document its declaration in
 a neutral/native quest-state location without changing its packed identity,
 and ensure pack order has a single declaration.
@@ -514,20 +514,20 @@ required kill; no boss cheat.
 Headless client captures (`SDL_VIDEODRIVER=dummy`,
 `TORIRSSERVER_SAVES=$(mktemp -d)`, `--soft3d`, `TORIRS_EXIT_BMP` /
 `TORIRS_NET_CHEAT=junglebmp_*`). 11 BMPs under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/`
 (paths relative to `OSRS-Content/`):
 
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/01_talk_trufitus.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/02_choice_accept.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/03_snake_vine.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/04_ardrigal_palm.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/05_sito_earth.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/06_volencia_rock.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/07_pothole_enter.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/08_rogues_purse.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/09_handin.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/10_reward_scroll.png`
-- `osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/11_postquest.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/01_talk_trufitus.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/02_choice_accept.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/03_snake_vine.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/04_ardrigal_palm.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/05_sito_earth.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/06_volencia_rock.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/07_pothole_enter.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/08_rogues_purse.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/09_handin.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/10_reward_scroll.png`
+- `osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/11_postquest.png`
 
 No `TORIRS_BMP_SERIES`, `frame_NNNNN.bmp`, or `exit.png`. Eleven unique
 MD5s; mean luma 60.7–99.0 (not black/login). `python3 tools/questhelper_extract.py

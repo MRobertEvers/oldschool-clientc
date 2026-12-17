@@ -6,19 +6,19 @@ ticks 0..1943). The bit map is pooled with 15 more sessions that write
 208, 213, 1694, 1827, 1828, 3281. The museum's basement (the natural history quiz) is
 `docs/rsprox-analysis/quests/natural_history_quiz.md` (4340); this covers the rest.
 
-Content (OSRS-Content/osrs-content/server/scripts):
-- `interface_diaries/scripts/diary_varrock.rs2` (new): the claim, the bit map, the tier frame,
+Content (OSRS-Content/osrs-content/scripts):
+- `interface_diaries/osrs243/diary_varrock.rs2` (new): the claim, the bit map, the tier frame,
   the journal, Toby's reward, the lamp picker; `configs/diary_varrock.varp` (new, varps 9842-9843).
-- `areas/varrock/scripts/vm_historian.rs2` (new; Minas moved out of `twocats.rs2`),
+- `areas/area_varrock/osrs243/vm_historian.rs2` (new; Minas moved out of `twocats.rs2`),
   `vm_kudos_overlay.rs2` (new), `vm_museum_map.rs2` (new), `vm_timeline.rs2` (rewritten:
   all 34 displays), `apothecary.rs2` (+ the Potions interface), `curator.rs2`, `gertrude.rs2`,
   `varrock_wiki_npcs.rs2` (Toby, Benny, the stray dog, Torrcs, Marfet), `aubury.rs2`.
-- Task hooks: `skill_thieving/scripts/thieving.rs2`, `skill_construction/scripts/poh_sawmill.rs2`,
-  `skill_woodcutting/` (the dying tree is now a tree), `skill_fishing/scripts/fishing.rs2`,
-  `skill_crafting/scripts/pottery/pottery.rs2`, `skill_agility/scripts/shortcut_varrock_fence.rs2`
-  (new), `skill_runecraft/scripts/runecraft.rs2`, `skill_mining/scripts/mining.rs2`,
-  `areas/area_stronghold/scripts/stronghold.rs2`, `shop/varrock/scripts/thessalias_fine_clothes.rs2`,
-  `skill_magic/scripts/spells/teleport.rs2`, `quests/quest_soulsbane/scripts/soulsbane.rs2`.
+- Task hooks: `skill_thieving/osrs243/thieving.rs2`, `skill_construction/osrs243/poh_sawmill.rs2`,
+  `skill_woodcutting/` (the dying tree is now a tree), `skill_fishing/osrs243/fishing.rs2`,
+  `skill_crafting/osrs243/pottery/pottery.rs2`, `skill_agility/osrs243/shortcut_varrock_fence.rs2`
+  (new), `skill_runecraft/osrs243/runecraft.rs2`, `skill_mining/osrs243/mining.rs2`,
+  `areas/area_stronghold/osrs243/stronghold.rs2`, `shop/varrock/osrs243/thessalias_fine_clothes.rs2`,
+  `skill_magic/osrs243/spells/teleport.rs2`, `quests/quest_soulsbane/osrs243/soulsbane.rs2`.
 
 Tests (scriptrun, 2026-11-22): `test/varrock/varrock_easy_diary.lua` 97/97,
 `test/varrock/varrock_museum.lua` 67/67.

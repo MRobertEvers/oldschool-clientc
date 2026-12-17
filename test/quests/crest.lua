@@ -3,7 +3,7 @@
 -- crest_caleb.rs2, crest_avan.rs2, crest_boot.rs2, crest_witchaven.rs2,
 -- crest_johnathon.rs2, crest_chronozon.rs2, crest_quest.rs2),
 -- areas/alkharid/scripts/gem_trader.rs2 (the Family Crest branch),
--- quests/quest_theslugmenace/scripts/slugmenace_witchaven.rs2 (the Witchaven
+-- quests/quest_theslugmenace/osrs243/slugmenace_witchaven.rs2 (the Witchaven
 -- ruin entrance, open to all since seam25), skill_smithing smelting.rs2 and
 -- skill_crafting jewellery.rs2 / jewellery_if.rs2 (perfect gold).
 --

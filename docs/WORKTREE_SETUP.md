@@ -2,7 +2,7 @@
 
 - OSRS-Content: real submodule checkout at the recorded commit (cloned with
   --reference to the main checkout's objects). The compiled script pack lives at
-  OSRS-Content/osrs-content/server/scripts/build/script.dat; rebuild with
+  OSRS-Content/osrs-content/build/scripts/osrs243/script.dat; rebuild with
   `make -C src torirsserver-scripts`.
 - cache.osrs239: a full COPY of the pristine rev-239 cache (218 MB), not a link,
   so nothing here can touch the main tree's copy.
@@ -23,7 +23,7 @@
   can click). A quest fixture save must set, under [varps] (scope=perm only):
   the `tutorial` varp (id 281) to its finished value (1000, the value the
   tutorial selftest leaves behind) and `newplayer_design_done`
-  (server/scripts/osrs243/tutorial/configs/tutorial.varp) to 1. Resolve both ids
+  (scripts/tutorial/osrs243/tutorial.varp) to 1. Resolve both ids
   through the content symbol table when writing the fixture generator; never
   hand-type them into a test.
 - Verified boot 2026-09-19: ./src/torirs_qd --manifest build/manifests/osrs239.ini

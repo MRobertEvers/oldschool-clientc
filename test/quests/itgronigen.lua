@@ -8,7 +8,7 @@
 -- docs/rsprox-analysis/quests/observatory_quest.md.
 --
 -- Content: quests/quest_itgronigen/scripts/*.rs2,
--- skill_crafting/scripts/glass/glass.rs2 (the lens).
+-- skill_crafting/osrs243/glass/glass.rs2 (the lens).
 
 return {
     id = "itgronigen",

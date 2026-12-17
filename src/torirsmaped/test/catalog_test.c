@@ -7,29 +7,32 @@
  * a ToriRSMapEd would take the tree's lock, which writes a file):
  *   - builds the index and prints how long it took, then refreshes with
  *     nothing changed and prints that;
- *   - every name in every pack/<rev>/<t>.pack, configs/osrs243/all.<type>.compack and
- *     interfaces/<name>.compack is found by exact search with its id, and
- *     every name in every pack/<rev>/<ns>.names with the id RSCache_NameIdsLoad
+ *   - every name in every pack/<rev>/<t>.pack and interfaces/<name>.compack
+ *     is found by exact search with its id, and every name of every id table
+ *     pack/<rev>/<type>.pack with the id RSCache_NameIdsLoad
  *     gives it;
  *   - the atlas holds every square on disk, the surface and a dungeon are
  *     claimed by the right world-map areas, the instance squares are not.
  *
- * Part B, a small tree written under <scratch-dir>, through the embedded
- * server and the client binding: CATALOG_QUERY paging and filters,
- * CATALOG_RECORD provenance (an overlay restating a cache field),
+ * Part B, a small tree written under <scratch-dir> in the content layout
+ * (scripts/<feature>/<world>/, the lists naming every file), through the
+ * embedded server and the client binding: CATALOG_QUERY paging and filters,
+ * CATALOG_RECORD provenance (a record stated once, whole, in its listed file),
  * CATALOG_SQUARES, and the atlas broadcast after DOC_CREATE and Save.
  *
- * Part C, the same tree through the API: an edited overlay, a new square and
- * a deleted one are each picked up by the mtime refresh, and only they are
- * re-parsed.
+ * Part C, the same tree through the API: an edited record file, a new square
+ * and a deleted one are each picked up by the mtime refresh, and only they
+ * are re-parsed.
  *
  * Part D, the same tree through the API: ToriRSMapEdCatalog_RefreshPaths, what
  * a save calls with the files it wrote -- a saved square's loc count (even at
- * the same size and mtime), a new square, a deleted one, a spawn file, an
- * overlay, a new world, and a sweep in flight -- each for one stat.
+ * the same size and mtime), a new square, a deleted one, a spawn file, a
+ * record file, a new world, and a sweep in flight -- each for one stat.
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_host.h"
+#include "editor/editor_records.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 #include "rscache_nameids.h"
@@ -43,6 +46,11 @@
 #include <utime.h>
 
 static void tree_path(const char* content, const char* rel, char* out, size_t out_size);
+
+/** The real tree's m50_50.spawn, the file its revision's spawn.packsources
+ *  names (build_scratch): copied into the scratch tree, and copied back by
+ *  part D. */
+static char g_tree_spawn[512];
 
 static int g_checks;
 static int g_failures;
@@ -119,6 +127,56 @@ copy_file(
     fclose(f);
     free(data);
     return 1;
+}
+
+/** Every records file `list` (a .packsources under `content`) names, in list
+ *  order, one after another into `to`: a revision's records of one type, as
+ *  one file. 0 when the list or a file it names does not read. */
+static int
+copy_listed(
+    const char* content,
+    const char* list,
+    const char* to)
+{
+    char path[1024];
+    size_t size;
+    char* text;
+    char* line;
+    FILE* f;
+    int ok = 1;
+
+    snprintf(path, sizeof(path), "%s/%s", content, list);
+    text = slurp(path, &size);
+    if( !text )
+        return 0;
+    f = fopen(to, "wb");
+    if( !f )
+    {
+        free(text);
+        return 0;
+    }
+    for( line = strtok(text, "\r\n"); line; line = strtok(NULL, "\r\n") )
+    {
+        size_t length;
+        char* records;
+
+        if( line[0] == '\0' || strncmp(line, "//", 2) == 0 )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content, line);
+        records = slurp(path, &length);
+        if( !records )
+        {
+            ok = 0;
+            continue;
+        }
+        fwrite(records, 1, length, f);
+        if( length > 0 && records[length - 1] != '\n' )
+            fputc('\n', f);
+        free(records);
+    }
+    fclose(f);
+    free(text);
+    return ok;
 }
 
 static void
@@ -264,7 +322,7 @@ check_names_in(
     free(text);
 }
 
-/** Exact-search every name of the tree's pack/<rev>/<ns>.names under `kind`,
+/** Exact-search every name of the tree's id table pack/<rev>/<ns>.pack under `kind`,
  *  with the id the one rule gives it (RSCache_NameIdsLoad). */
 static void
 check_table_names(
@@ -279,7 +337,7 @@ check_table_names(
     char line[1024];
     int records[64];
 
-    snprintf(line, sizeof(line), "%s.names loads", ns);
+    snprintf(line, sizeof(line), "%s.pack loads", ns);
     check(RSCache_NameIdsLoad(content, ns, &ids, err, (int)sizeof(err)), line);
     tally->files++;
     for( int r = 0; r < ids.count; r++ )
@@ -288,8 +346,6 @@ check_table_names(
         int found = 0;
         int count;
 
-        if( row->world || row->repeat )
-            continue;
         count = ToriRSMapEdCatalog_Query(catalog, kind, row->name, TORIRSMAPED_CATALOG_EXACT, records, 64);
         for( int i = 0; i < count && i < 64 && !found; i++ )
         {
@@ -301,7 +357,7 @@ check_table_names(
         if( !found )
         {
             if( tally->missing < 10 )
-                fprintf(stderr, "FAIL: %s.names: %s (id %u) not found by exact search\n", ns, row->name,
+                fprintf(stderr, "FAIL: %s.pack: %s (id %u) not found by exact search\n", ns, row->name,
                     row->id);
             tally->missing++;
         }
@@ -326,7 +382,6 @@ check_every_pack_name(
 {
     struct name_tally packs = { 0, 0, 0 };
     struct name_tally tables = { 0, 0, 0 };
-    struct name_tally compacks = { 0, 0, 0 };
     struct name_tally ifaces = { 0, 0, 0 };
     char dir_path[1024];
     DIR* dir;
@@ -350,38 +405,13 @@ check_every_pack_name(
             if( strchr(stem, '.') || strcmp(stem, "24_gamevals") == 0 || strcmp(stem, "32_server") == 0
                 || strcmp(stem, "33_scripts") == 0 || strcmp(stem, "34_mapspawns") == 0 )
                 continue;
-            check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
+            /* A config type's id table: every name, pinned and bare, with
+             * the id the one rule gives it. */
+            if( config_kind(stem) >= 0 )
+                check_table_names(catalog, content, stem, (uint32_t)config_kind(stem), &tables);
+            else
+                check_names_in(catalog, path, pack_table_kind(stem), "", &packs);
         }
-        else if( ends_with(entry->d_name, ".names") )
-        {
-            int kind;
-            snprintf(stem, sizeof(stem), "%.*s", (int)(strlen(entry->d_name) - 6), entry->d_name);
-            kind = config_kind(stem);
-            check(kind >= 0, "every pack/<rev>/<ns>.names names a config kind");
-            if( kind >= 0 )
-                check_table_names(catalog, content, stem, (uint32_t)kind, &tables);
-        }
-    }
-    if( dir )
-        closedir(dir);
-
-    /* The tree's records are its revision's, configs/<rev>/. */
-    check(RSCache_TreeConfigsDir(content, dir_path, sizeof(dir_path)), "the content names its records folder");
-    dir = opendir(dir_path);
-    check(dir != NULL, "configs/<rev>/ opens");
-    while( dir && (entry = readdir(dir)) != NULL )
-    {
-        char path[2048];
-        char type[256];
-        int kind;
-        if( strncmp(entry->d_name, "all.", 4) != 0 || !ends_with(entry->d_name, ".compack") )
-            continue;
-        snprintf(type, sizeof(type), "%.*s", (int)(strlen(entry->d_name) - 12), entry->d_name + 4);
-        kind = config_kind(type);
-        check(kind >= 0, "every configs/<rev>/all.<type>.compack names a config kind");
-        snprintf(path, sizeof(path), "%s/%s", dir_path, entry->d_name);
-        if( kind >= 0 )
-            check_names_in(catalog, path, (uint32_t)kind, "", &compacks);
     }
     if( dir )
         closedir(dir);
@@ -406,16 +436,14 @@ check_every_pack_name(
         closedir(dir);
 
     printf("catalog: exact search found %ld/%ld names in %ld pack/<rev>/*.pack, %ld/%ld in %ld "
-           ".names, %ld/%ld in %ld config compacks, %ld/%ld components in %ld interfaces\n",
+           "id tables, %ld/%ld components in %ld interfaces\n",
         packs.names - packs.missing, packs.names, packs.files, tables.names - tables.missing,
-        tables.names, tables.files, compacks.names - compacks.missing, compacks.names,
-        compacks.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
+        tables.names, tables.files, ifaces.names - ifaces.missing, ifaces.names, ifaces.files);
     snprintf(line, sizeof(line), "every name in pack/<rev>/*.pack is found (%ld missing)", packs.missing);
-    check(packs.missing == 0 && packs.names > 100000, line);
-    snprintf(line, sizeof(line), "every name in pack/<rev>/*.names is found with its id (%ld missing)", tables.missing);
-    check(tables.missing == 0 && tables.names > 1000, line);
-    snprintf(line, sizeof(line), "every compack name is found (%ld missing)", compacks.missing);
-    check(compacks.missing == 0 && compacks.names > 100000, line);
+    check(packs.missing == 0 && packs.names > 10000, line);
+    snprintf(line, sizeof(line), "every name of every id table pack/<rev>/<type>.pack is found with its id (%ld missing)",
+        tables.missing);
+    check(tables.missing == 0 && tables.names > 100000, line);
     snprintf(line, sizeof(line), "every interface component is found (%ld missing)", ifaces.missing);
     check(ifaces.missing == 0 && ifaces.names > 10000, line);
 }
@@ -446,6 +474,122 @@ first_record(
     int record = -1;
     int count = ToriRSMapEdCatalog_Query(catalog, kind, filter, flags, &record, 1);
     return count > 0 ? record : -1;
+}
+
+/** `key=` as npc `name`'s block in its one listed file states it ("" when it
+ *  does not): read from the file itself, not through the catalog. */
+static void
+block_value(
+    const char* content,
+    const char* name,
+    const char* key,
+    char* out,
+    size_t out_size)
+{
+    struct Editor_RecordsPlace home;
+    char path[1024];
+    char header[256];
+    size_t size;
+    size_t key_len = strlen(key);
+    char* text;
+    int inside = 0;
+
+    out[0] = '\0';
+    memset(&home, 0, sizeof(home));
+    if( !Editor_RecordsBase(content, Editor_RecordsType("npc", 3), name, &home) )
+        return;
+    snprintf(path, sizeof(path), "%s/%s", content, home.rel);
+    text = slurp(path, &size);
+    if( !text )
+        return;
+    snprintf(header, sizeof(header), "[%s]", name);
+    for( char* line = strtok(text, "\r\n"); line; line = strtok(NULL, "\r\n") )
+    {
+        if( line[0] == '[' )
+            inside = strcmp(line, header) == 0;
+        else if( inside && strncmp(line, key, key_len) == 0 && line[key_len] == '=' )
+            snprintf(out, out_size, "%s", line + key_len + 1);
+    }
+    free(text);
+}
+
+/** The record view of npc `name` is its block and nothing else: no source
+ *  is a stats or combat ledger (deleted 2026-12-17), and `key`
+ *  is the block's value, from the block. */
+static void
+check_view_is_block(
+    struct ToriRSMapEdCatalog* catalog,
+    const char* content,
+    const char* name,
+    const char* key)
+{
+    struct ToriRSMapEdBuf request;
+    struct ToriRSMapEdBuf answer;
+    struct ToriRSMapEdReader reader;
+    struct Editor_RecordsPlace home;
+    char text[512];
+    char want[512];
+    char got[4096] = "";
+    char got_source[512] = "";
+    char line[1024];
+    char paths[64][512];
+    uint32_t status;
+    uint32_t count;
+    int saw_ledger = 0;
+
+    memset(&home, 0, sizeof(home));
+    check(Editor_RecordsBase(content, Editor_RecordsType("npc", 3), name, &home), "the lists name the npc's home");
+    block_value(content, name, key, want, sizeof(want));
+    snprintf(line, sizeof(line), "%s's block states %s", name, key);
+    check(want[0] != '\0', line);
+    memset(&request, 0, sizeof(request));
+    memset(&answer, 0, sizeof(answer));
+    ToriRSMapEd_PutU32(&request, TORIRSMAPED_CATALOG_NPC);
+    ToriRSMapEd_PutU32(&request, (uint32_t)-1);
+    ToriRSMapEd_PutString(&request, name);
+    check(ToriRSMapEdCatalog_HandleRecord(catalog, ToriRSMapEd_BufPeek(&request),
+              (uint32_t)ToriRSMapEd_BufAvailable(&request), &answer),
+        "CATALOG_RECORD decodes its request");
+    ToriRSMapEd_ReaderInit(&reader, ToriRSMapEd_BufPeek(&answer), (uint32_t)ToriRSMapEd_BufAvailable(&answer));
+    status = ToriRSMapEd_GetU32(&reader);
+    ToriRSMapEd_GetU32(&reader); /* kind */
+    ToriRSMapEd_GetU32(&reader); /* id */
+    ToriRSMapEd_GetString(&reader, text, sizeof(text));
+    ToriRSMapEd_GetString(&reader, text, sizeof(text));
+    ToriRSMapEd_GetU32(&reader); /* provenance */
+    count = ToriRSMapEd_GetU32(&reader);
+    for( uint32_t i = 0; i < count && i < 64; i++ )
+    {
+        ToriRSMapEd_GetString(&reader, paths[i], sizeof(paths[i]));
+        ToriRSMapEd_GetU32(&reader);
+        ToriRSMapEd_GetU32(&reader);
+        /* The deleted ledgers' folders, in halves (tools/check_old_paths.py). */
+        saw_ledger |= strncmp(paths[i], "npc_" "stats/", 10) == 0 || strncmp(paths[i], "npc_" "combat/", 11) == 0;
+    }
+    count = ToriRSMapEd_GetU32(&reader);
+    for( uint32_t i = 0; i < count && !reader.bad; i++ )
+    {
+        char k[128];
+        char value[4096];
+        uint32_t source;
+        ToriRSMapEd_GetString(&reader, k, sizeof(k));
+        ToriRSMapEd_GetString(&reader, value, sizeof(value));
+        source = ToriRSMapEd_GetU32(&reader);
+        if( strcmp(k, key) == 0 && source < 64 )
+        {
+            snprintf(got, sizeof(got), "%s", value);
+            snprintf(got_source, sizeof(got_source), "%s", paths[source]);
+        }
+    }
+    check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
+    snprintf(line, sizeof(line), "%s: no stats or combat ledger is a source of its view", name);
+    check(!saw_ledger, line);
+    snprintf(line, sizeof(line), "%s: %s=%s, the block's (%s), from %s (its home %s)", name, key, got, want,
+        got_source, home.rel);
+    printf("catalog: %s\n", line);
+    check(strcmp(got, want) == 0 && strcmp(got_source, home.rel) == 0, line);
+    ToriRSMapEd_BufFree(&request);
+    ToriRSMapEd_BufFree(&answer);
 }
 
 static void
@@ -597,20 +741,24 @@ part_a(const char* content)
     total = ToriRSMapEdCatalog_Query(catalog, TORIRSMAPED_CATALOG_CS2, "kind=proc", 0, records, 8);
     check(total > 1000, "cs2 headers are found by kind");
 
-    /* the record view over the real 32 MB all.npc, by its indexed offset */
+    /* the record view over the real tree, by its indexed offset: the record
+     * is whole in the one listed file that states it */
     {
         struct ToriRSMapEdBuf request;
         struct ToriRSMapEdBuf answer;
         struct ToriRSMapEdReader reader;
+        struct Editor_RecordsPlace home;
         char text[512];
         char op1_source[512];
         uint32_t status;
         uint32_t count;
-        int saw_overlay = 0;
-        int saw_stats = 0;
+        int saw_home = 0;
         int op1_ok = 0;
         char paths[64][512];
 
+        memset(&home, 0, sizeof(home));
+        check(Editor_RecordsBase(content, Editor_RecordsType("npc", 3), "farming_tools_leprechaun", &home),
+            "the lists name the leprechaun's home");
         memset(&request, 0, sizeof(request));
         memset(&answer, 0, sizeof(answer));
         ToriRSMapEd_PutU32(&request, TORIRSMAPED_CATALOG_NPC);
@@ -634,37 +782,37 @@ part_a(const char* content)
             ToriRSMapEd_GetString(&reader, paths[i], sizeof(paths[i]));
             prov = ToriRSMapEd_GetU32(&reader);
             ToriRSMapEd_GetU32(&reader);
-            saw_overlay |= prov == TORIRSMAPED_PROV_OVERLAY
-                           && strcmp(paths[i], "server/scripts/osrs243/interface_farming/configs/farming_tools.npc") == 0;
-            saw_stats |= prov == TORIRSMAPED_PROV_STATS;
+            (void)prov;
+            saw_home |= strcmp(paths[i], home.rel) == 0;
         }
         count = ToriRSMapEd_GetU32(&reader);
         for( uint32_t i = 0; i < count && !reader.bad; i++ )
         {
             char key[128];
             char value[4096];
-            char old[4096];
             uint32_t source;
+            /* A field is (key, value, source): a record is stated once. */
             ToriRSMapEd_GetString(&reader, key, sizeof(key));
             ToriRSMapEd_GetString(&reader, value, sizeof(value));
             source = ToriRSMapEd_GetU32(&reader);
-            ToriRSMapEd_GetString(&reader, old, sizeof(old));
-            ToriRSMapEd_GetU32(&reader);
             if( strcmp(key, "op1") == 0 && source < 64 )
             {
                 snprintf(op1_source, sizeof(op1_source), "%s", paths[source]);
-                op1_ok = strcmp(value, "Talk-to") == 0 && strcmp(op1_source, "configs/osrs243/all.npc") == 0;
+                op1_ok = strcmp(value, "Talk-to") == 0 && strcmp(op1_source, home.rel) == 0;
             }
         }
         printf("catalog: record farming_tools_leprechaun: %u fields in %.1f ms\n", count,
             (double)(clock() - start) * 1000.0 / CLOCKS_PER_SEC);
         check(status == EDITOR_HOST_OK && ToriRSMapEd_ReaderDone(&reader), "the record answers whole");
-        check(op1_ok, "op1 is read back from all.npc at its offset, provenanced to it");
-        check(saw_overlay, "the npc's server overlay is one of its sources");
-        check(saw_stats, "and so is its npc_stats/npc_combat file");
+        check(op1_ok, "op1 is read back from the record's home at its offset, provenanced to it");
+        check(saw_home, "its home (the listed file stating it) is one of its sources");
         ToriRSMapEd_BufFree(&request);
         ToriRSMapEd_BufFree(&answer);
     }
+    /* The view is the block alone: the ToA boss's npc_stats ledger says
+     * hitpoints 400, its record 9702, and the record is what the build reads. */
+    check_view_is_block(catalog, content, "akkha_spawn", "hitpoints");
+    check_view_is_block(catalog, content, "farming_tools_leprechaun", "op1");
 
     ToriRSMapEdCatalog_Free(catalog);
 }
@@ -673,14 +821,14 @@ part_a(const char* content)
 /* Parts B and C                                                       */
 /* ------------------------------------------------------------------ */
 
-static const char* k_all_loc =
-    "// test cache\n"
-    "\n"
+/* The test feature's locs, whole: every field of a record in its one file. */
+static const char* k_test_loc =
+    "// test locs\n"
     "[test_door]\n"
     "name=Test door\n"
     "op1=Open\n"
     "op2=default\n"
-    "category=cache_cat\n"
+    "category=door_cat\n"
     "width=1\n"
     "\n"
     "[test_switch]\n"
@@ -688,12 +836,6 @@ static const char* k_all_loc =
     "multivarbit=varb9000_test_state\n"
     "multiloc1=test_door\n"
     "multiloc2=-1\n";
-
-static const char* k_overlay_loc =
-    "// a server overlay\n"
-    "[test_door]\n"
-    "category=overlay_cat\n"
-    "extra_overlay_field=yes\n";
 
 /** `<content>/<rel>` of the real tree, with a Jagex asset kind's folder
  *  (`maps/`, `worldmap/areas/`, `interfaces/`) replaced by the tree
@@ -734,15 +876,20 @@ build_scratch(
 {
     char path[1024];
     char from[1024];
+    /* The floors' records are every file pack/osrs243/underlay and
+     * overlay.packsources name, copied below as one
+     * scripts/floors/t/floors.<type>. */
+    static const char* const floors[] = { "underlay", "overlay" };
     static const char* const copies[] = {
-        "configs/osrs243/all.underlay", "configs/osrs243/all.underlay.compack", "configs/osrs243/all.overlay",
-        "configs/osrs243/all.overlay.compack", "maps/m50_50.jm2", "maps/m50_50.jl2",
+        "pack/osrs243/underlay.pack", "pack/osrs243/overlay.pack", "maps/m50_50.jm2",
+        "maps/m50_50.jl2",
         "worldmap/areas/details.wma", "worldmap/areas/compositemap.wmc",
-        "server/scripts/osrs243/areas/world/configs/m50_50.spawn",
     };
+    /* The revision t's own feature folders (the area, then the world): its
+     * generated spawns are scripts/areas/world/t/. */
     static const char* const dirs[] = {
-        "configs/t", "maps", "worldmap/areas", "pack/t", "server/scripts/osrs243/areas/world/configs",
-        "server/scripts/test_area/configs", "server/scripts/test_area/scripts", "maps/testworld",
+        "maps", "worldmap/areas", "pack/t", "scripts/floors/t", "scripts/areas/world/t", "scripts/test_area/t",
+        "maps/testworld",
     };
     int ok = 1;
 
@@ -754,12 +901,38 @@ build_scratch(
     for( size_t i = 0; i < sizeof(copies) / sizeof(copies[0]); i++ )
     {
         tree_path(content, copies[i], from, sizeof(from));
-        /* The tree's records are its revision's, configs/osrs243/; the
-         * scratch's are its own, configs/t/. */
-        if( strncmp(copies[i], "configs/osrs243/", 16) == 0 )
-            snprintf(path, sizeof(path), "%s/configs/t/%s", root, copies[i] + 16);
+        /* The tree's tables are its revision's; the scratch's are its own,
+         * pack/t/. */
+        if( strncmp(copies[i], "pack/osrs243/", 13) == 0 )
+            snprintf(path, sizeof(path), "%s/pack/t/%s", root, copies[i] + 13);
         else
             snprintf(path, sizeof(path), "%s/%s", root, copies[i]);
+        ok &= copy_file(from, path);
+    }
+    for( size_t i = 0; i < sizeof(floors) / sizeof(floors[0]); i++ )
+    {
+        snprintf(from, sizeof(from), "pack/osrs243/%s.packsources", floors[i]);
+        snprintf(path, sizeof(path), "%s/scripts/floors/t/floors.%s", root, floors[i]);
+        ok &= copy_listed(content, from, path);
+    }
+    /* The square's generated spawns: the file osrs243's spawn list names. */
+    {
+        size_t size;
+        char* text;
+
+        snprintf(path, sizeof(path), "%s/pack/osrs243/spawn.packsources", content);
+        text = slurp(path, &size);
+        g_tree_spawn[0] = '\0';
+        for( char* line = text ? strtok(text, "\r\n") : NULL; line; line = strtok(NULL, "\r\n") )
+        {
+            size_t const length = strlen(line);
+            if( length > 13 && strcmp(line + length - 13, "/m50_50.spawn") == 0 && line[0] != '/' )
+                snprintf(g_tree_spawn, sizeof(g_tree_spawn), "%s", line);
+        }
+        free(text);
+        check(g_tree_spawn[0] != '\0', "osrs243's spawn list names an m50_50.spawn");
+        snprintf(from, sizeof(from), "%s/%s", content, g_tree_spawn);
+        snprintf(path, sizeof(path), "%s/scripts/areas/world/t/m50_50.spawn", root);
         ok &= copy_file(from, path);
     }
     /* The scratch names its revision, t: its tables are in pack/t/. The stat
@@ -772,7 +945,7 @@ build_scratch(
         snprintf(path, sizeof(path), "%s/pack/t/stat.pack", root);
         ok &= copy_file(from, path);
         snprintf(path, sizeof(path), "%s/meta.ini", root);
-        ok &= write_text(path, "[cache]\nrev_name = t\n");
+        ok &= write_text(path, "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
     }
 #define WRITE(rel, text)                                                                           \
     do                                                                                             \
@@ -780,16 +953,21 @@ build_scratch(
         snprintf(path, sizeof(path), "%s/%s", root, rel);                                          \
         ok &= write_text(path, text);                                                              \
     } while( 0 )
-    WRITE("configs/t/all.loc", k_all_loc);
-    WRITE("configs/t/all.loc.compack", "0=test_door\n1=test_switch\n");
-    WRITE("configs/t/all.npc", "[test_guide]\nname=Guide\nop1=Talk-to\n");
-    WRITE("configs/t/all.npc.compack", "0=test_guide\n");
-    WRITE("configs/t/all.varbit", "[varb9000_test_state]\nbasevar=varp1_x\nstartbit=0\nendbit=1\n");
-    WRITE("configs/t/all.varbit.compack", "9000=varb9000_test_state\n");
-    WRITE("server/scripts/test_area/configs/test.loc", k_overlay_loc);
-    WRITE("server/scripts/test_area/scripts/test.rs2",
+    WRITE("scripts/test_area/t/test.loc", k_test_loc);
+    WRITE("pack/t/loc.pack", "0=test_door\n1=test_switch\n");
+    WRITE("scripts/test_area/t/test.npc", "[test_guide]\nname=Guide\nop1=Talk-to\n");
+    WRITE("pack/t/npc.pack", "0=test_guide\n");
+    WRITE("scripts/test_area/t/test.varbit", "[varb9000_test_state]\nbasevar=varp1_x\nstartbit=0\nendbit=1\n");
+    WRITE("pack/t/varbit.pack", "9000=varb9000_test_state\n");
+    WRITE("scripts/test_area/t/test.rs2",
         "[opnpc1,test_guide]\n~chatnpc(\"hi\");\n\n[oploc1,test_door]\n~open();\n");
+    /* Its lists name every file it holds: the catalog takes a record file,
+     * a script or a spawn file only when a list does (editor/editor_records.h,
+     * the scripts' and spawns' lists). */
+    WRITE("pack/t/script.packsources", "// t\nscripts/test_area/t/test.rs2\n");
+    WRITE("pack/t/spawn.packsources", "// t\nscripts/areas/world/t/m50_50.spawn\n");
 #undef WRITE
+    ok &= editor_test_lists_write(root, "t") > 0;
     return ok;
 }
 
@@ -875,21 +1053,20 @@ part_b(const char* root)
         "an unknown kind is refused");
     Editor_HostCatalogPageFree(&page);
 
-    /* exact, filters, overlay-over-cache summary */
+    /* exact, filters, the summary */
     check(Editor_HostMapEdCatalogQuery(&host, TORIRSMAPED_CATALOG_LOC, "test_door",
               TORIRSMAPED_CATALOG_EXACT, 0, 0, &page) == EDITOR_HOST_OK && page.row_count == 1,
         "exact search finds test_door");
     if( page.row_count == 1 )
     {
         const struct EditorHost_CatalogField* field = row_field(&page.rows[0], "category");
-        check(page.rows[0].id == 0, "test_door has its compack id");
+        check(page.rows[0].id == 0, "test_door has its table id");
         check(strcmp(page.rows[0].display, "Test door") == 0, "display is the name= field");
-        check(field && strcmp(field->value, "overlay_cat") == 0, "the overlay's category wins the summary");
+        check(field && strcmp(field->value, "door_cat") == 0, "the record's category is summarised");
         check(row_field(&page.rows[0], "op2") == NULL, "default fields are not summarised");
-        check((page.rows[0].provenance & (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY
-                                             | TORIRSMAPED_PROV_COMPACK))
-                  == (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_OVERLAY | TORIRSMAPED_PROV_COMPACK),
-            "provenance names cache, overlay and compack");
+        check((page.rows[0].provenance & (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_NAMES))
+                  == (TORIRSMAPED_PROV_CACHE | TORIRSMAPED_PROV_NAMES),
+            "provenance names the record's file and the id table");
     }
     Editor_HostCatalogPageFree(&page);
     check(Editor_HostMapEdCatalogQuery(&host, TORIRSMAPED_CATALOG_ANY, "multivar=varb9000", 0, 0, 0, &page)
@@ -941,24 +1118,17 @@ part_b(const char* root)
         const struct EditorHost_CatalogRecordField* category = record_field(&record, "category");
         const struct EditorHost_CatalogRecordField* op1 = record_field(&record, "op1");
         const struct EditorHost_CatalogRecordField* op2 = record_field(&record, "op2");
-        const struct EditorHost_CatalogRecordField* extra = record_field(&record, "extra_overlay_field");
-        check(record.source_count == 3, "three sources: compack, the cache block, the overlay");
-        check(category && strcmp(category->value, "overlay_cat") == 0, "the overlay's value is the record's");
+        check(record.source_count == 2, "two sources: the id table, the record's file");
+        check(category && strcmp(category->value, "door_cat") == 0, "the record's value");
         check(category && category->source >= 0
-                  && strcmp(record.sources[category->source].path, "server/scripts/test_area/configs/test.loc") == 0
-                  && record.sources[category->source].provenance == TORIRSMAPED_PROV_OVERLAY,
-            "category is provenanced to the overlay file");
-        check(category && category->overridden_value && strcmp(category->overridden_value, "cache_cat") == 0
-                  && category->overridden_source >= 0
-                  && strcmp(record.sources[category->overridden_source].path, "configs/t/all.loc") == 0,
-            "and carries the cache value it overrides");
-        check(op1 && op1->source >= 0 && strcmp(record.sources[op1->source].path, "configs/t/all.loc") == 0
-                  && !op1->overridden_value,
-            "op1 comes from the cache block, overriding nothing");
+                  && strcmp(record.sources[category->source].path, "scripts/test_area/t/test.loc") == 0
+                  && record.sources[category->source].provenance == TORIRSMAPED_PROV_CACHE,
+            "category is provenanced to the record's listed file");
+        check(op1 && op1->source >= 0
+                  && strcmp(record.sources[op1->source].path, "scripts/test_area/t/test.loc") == 0,
+            "op1 comes from the same block: one file states the record");
         check(op2 && strcmp(op2->value, "default") == 0, "the record view keeps default fields");
-        check(extra && strcmp(record.sources[extra->source].path, "server/scripts/test_area/configs/test.loc") == 0,
-            "an overlay-only field is the overlay's");
-        check(category && record.sources[category->source].line == 2, "the overlay block's line");
+        check(category && record.sources[category->source].line == 2, "the record block's line");
     }
     Editor_HostCatalogRecordFree(&record);
     check(Editor_HostMapEdCatalogRecord(&host, TORIRSMAPED_CATALOG_LOC, 1, "", &record) == EDITOR_HOST_OK
@@ -1037,10 +1207,10 @@ part_c(const char* root)
     ToriRSMapEdCatalog_Refresh(catalog, 1, &stats);
     check(stats.records > 0, "the scratch tree indexes");
 
-    snprintf(path, sizeof(path), "%s/server/scripts/test_area/configs/test.loc", root);
-    write_text(path, "[test_door]\ncategory=edited_category\n");
+    snprintf(path, sizeof(path), "%s/scripts/test_area/t/test.loc", root);
+    write_text(path, "[test_door]\nname=Test door\ncategory=edited_category\n");
     ToriRSMapEdCatalog_Refresh(catalog, 1, &stats);
-    check(stats.parsed == 1, "an edited overlay is the only file re-parsed");
+    check(stats.parsed == 1, "an edited record file is the only file re-parsed");
     record = first_record(catalog, TORIRSMAPED_CATALOG_LOC, "test_door", TORIRSMAPED_CATALOG_EXACT);
     check(record >= 0 && ToriRSMapEdCatalog_Field(catalog, record, "category", value, sizeof(value))
               && strcmp(value, "edited_category") == 0,
@@ -1178,35 +1348,37 @@ part_d(
      * RefreshMaps and the sweep after it would have said). */
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count > 0, "m50_50 has spawns");
     spawns = square.spawn_count;
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/areas/world/configs/m50_50.spawn", root);
+    snprintf(path, sizeof(path), "%s/scripts/areas/world/t/m50_50.spawn", root);
     remove(path);
     maps = ToriRSMapEdCatalog_MapsRevision(catalog);
-    (void)refresh_one(catalog, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "a removed spawn file");
+    (void)refresh_one(catalog, "scripts/areas/world/t/m50_50.spawn", "a removed spawn file");
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count == 0,
         "a removed spawn file takes its spawns off the square");
     check(ToriRSMapEdCatalog_MapsRevision(catalog) == maps, "a spawn file is not a maps change");
-    snprintf(from, sizeof(from), "%s/server/scripts/osrs243/areas/world/configs/m50_50.spawn", content);
+    snprintf(from, sizeof(from), "%s/%s", content, g_tree_spawn);
     check(copy_file(from, path), "the spawn file put back");
-    (void)refresh_one(catalog, "server/scripts/osrs243/areas/world/configs/m50_50.spawn", "a new spawn file");
+    (void)refresh_one(catalog, "scripts/areas/world/t/m50_50.spawn", "a new spawn file");
     check(ToriRSMapEdCatalog_Square(catalog, "m50_50", &square) && square.spawn_count == spawns,
         "and back again");
 
-    /* An overlay record's file. */
-    snprintf(path, sizeof(path), "%s/server/scripts/test_area/configs/test.loc", root);
-    check(write_text(path, "[test_door]\ncategory=saved_category\n"), "the overlay rewritten");
-    (void)refresh_one(catalog, "server/scripts/test_area/configs/test.loc", "a saved overlay");
+    /* A record file. */
+    snprintf(path, sizeof(path), "%s/scripts/test_area/t/test.loc", root);
+    check(write_text(path, "[test_door]\nname=Test door\ncategory=saved_category\n"), "the record file rewritten");
+    (void)refresh_one(catalog, "scripts/test_area/t/test.loc", "a saved record file");
     {
         char value[64];
         int record = first_record(catalog, TORIRSMAPED_CATALOG_LOC, "test_door", TORIRSMAPED_CATALOG_EXACT);
         check(record >= 0 && ToriRSMapEdCatalog_Field(catalog, record, "category", value, sizeof(value))
                   && strcmp(value, "saved_category") == 0,
-            "a saved overlay's field is in the index");
+            "a saved record's field is in the index");
     }
 
-    /* Paths no scan records: nothing stat'ed, nothing merged. */
+    /* Paths no scan records (a script no list names among them): nothing
+     * stat'ed, nothing merged. */
     {
         const char* rels[] = { "maps/m50_50.filepack", "editor/areas.txt", "pack/t/sub/x.pack",
-            "server/scripts/.hidden/x.rs2", "maps/m50_50/m50_50.jm2", "maps/x/y/m50_50.jm2", "maps/.w/m50_50.jm2" };
+            "scripts/test_area/t/unlisted.rs2", "maps/m50_50/m50_50.jm2", "maps/x/y/m50_50.jm2",
+            "maps/.w/m50_50.jm2" };
         long const merges = merges_of(catalog);
         before = stats_of(catalog);
         check(ToriRSMapEdCatalog_RefreshPaths(catalog, rels, (int)(sizeof(rels) / sizeof(rels[0]))) == 0,

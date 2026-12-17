@@ -1,0 +1,253 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	56481	vmq4_teumo_basement_secret_passage_inspect	quests/quest_finaldawn	finaldawn.loc	high	stem vmq4_; ruling finaldawn
+loc	56482	vmq4_teumo_basement_secret_passage_noop	quests/quest_finaldawn	finaldawn.loc	high	stem vmq4_; ruling finaldawn
+loc	56488	vmq4_teumo_basement_shelf_noop	quests/quest_finaldawn	finaldawn.loc	high	stem vmq4_; ruling finaldawn
+loc	56489	vmq4_teumo_basement_shelf_op	quests/quest_finaldawn	finaldawn.loc	high	stem vmq4_; ruling finaldawn
+loc	61143	voros_cave01_mountain01	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60918	voros_rockslide01	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60919	voros_rockslide02	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60927	voros_rockslide03	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60928	voros_rockslide04	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60920	voros_rockslide02_shortcut_down	areas/area_vampyrium	vampyrium.loc	high	stem voros_; placed Vampyrium squares
+loc	60923	voros_rockslide02_shortcut_up_noop	areas/area_vampyrium	vampyrium.loc	medium	stem voros_; unplaced shortcut variant
+loc	62053	wallkit_jovkai01_door02	stay	-	low	wallkit_jovkai door, no placement or refs
+loc	23950	warguild_catapult	minigames/minigame_warriorsguild	warriorsguild.loc	high	stem warguild_; placed guild; synth dbrow
+loc	23953	warguild_catapult_blunt	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem warguild_ catapult variants
+loc	23952	warguild_catapult_mage	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem warguild_ catapult variants
+loc	23954	warguild_catapult_slash	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem warguild_ catapult variants
+loc	23951	warguild_catapult_spike	minigames/minigame_warriorsguild	warriorsguild.loc	medium	stem warguild_ catapult variants
+loc	23942	warguild_statue_femalewarrior	minigames/minigame_warriorsguild	warriorsguild.loc	high	stem warguild_; placed guild; synth dbrow
+loc	23943	warguild_statue_malewarrior	minigames/minigame_warriorsguild	warriorsguild.loc	high	stem warguild_; placed guild; synth dbrow
+loc	2011	waterfall_ledge_door_left	quests/quest_waterfall	quest_waterfall.loc	high	stem waterfall_; quest ledge doors
+loc	2012	waterfall_ledge_door_right	quests/quest_waterfall	quest_waterfall.loc	high	stem waterfall_; quest ledge doors
+loc	5590	waterwheel_left	areas/lumbridge	lumbridge.loc	low	mill waterwheel on Lumbridge-side square
+loc	5591	waterwheel_right	areas/lumbridge	lumbridge.loc	low	mill waterwheel on Lumbridge-side square
+loc	5589	waterwheel_centre	areas/lumbridge	lumbridge.loc	low	mill waterwheel on Lumbridge-side square
+loc	5594	waterwheel_wallbase	areas/lumbridge	lumbridge.loc	low	mill waterwheel on Lumbridge-side square
+loc	5597	weathervain	areas/lumbridge	lumbridge.loc	low	mill waterwheel on Lumbridge-side square
+loc	48101	well_stone01_lassar01	areas/area_lassar_undercity	lassar_undercity.loc	high	stem lassar; placed Lassar Undercity
+loc	48102	well_stone01_lassar02	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; shadow and large variants
+loc	47866	well_stone01_lassar01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; shadow and large variants
+loc	47867	well_stone01_lassar02_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; shadow and large variants
+loc	53346	wgs_smoking_ash	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	high	stem wgs_; stem table
+loc	15518	wh_witchmousehole	quests/quest_ball	witches_house.loc	high	wh_ Witch's House; used by mousehole loc
+loc	4388	castlewars_zamorak_tele	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_; placed Castle Wars
+loc	313	wheat	general	wheat.loc	medium	wheat in many areas
+loc	5584	wheat_small	general	wheat.loc	medium	wheat in many areas
+loc	5585	wheat_smallest	general	wheat.loc	medium	wheat in many areas
+loc	5583	wheat_tall	general	wheat.loc	medium	wheat in many areas
+loc	1407	whippingplant	stay	-	low	whipping plant; LostCity display only
+loc	47580	whisperer_scoreboard_shadow_vis	bosses/boss_dt2	dt2.loc	high	stem whisperer_; stem table boss_dt2
+loc	47581	whisperer_scoreboard_shadow_vis_awakened	bosses/boss_dt2	dt2.loc	high	stem whisperer_; stem table boss_dt2
+loc	47582	whisperer_scoreboard_vis	bosses/boss_dt2	dt2.loc	high	stem whisperer_; stem table boss_dt2
+loc	47583	whisperer_scoreboard_vis_awakened	bosses/boss_dt2	dt2.loc	high	stem whisperer_; stem table boss_dt2
+loc	14516	wild0_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14531	wild1_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14532	wild1_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14533	wild1_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14534	wild1_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14535	wild1_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14536	wild1_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14537	wild1_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14526	wild1_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14527	wild1_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14528	wild1_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14529	wild1_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14530	wild1_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14517	wild1_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14581	wild2_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14582	wild2_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14583	wild2_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14584	wild2_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14585	wild2_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14586	wild2_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14587	wild2_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14576	wild2_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	10950	enakh_temple_sand_pile	quests/quest_enakhraslament	enakhraslament.loc	high	enakh stem; quest scripts operate it
+loc	14577	wild2_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14578	wild2_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14579	wild2_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14580	wild2_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14567	wild2_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14610	wild3_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14611	wild3_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14612	wild3_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14613	wild3_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14614	wild3_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14615	wild3_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14616	wild3_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14605	wild3_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14606	wild3_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14607	wild3_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14608	wild3_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14609	wild3_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14596	wild3_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14652	wild4_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14653	wild4_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14654	wild4_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14655	wild4_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14656	wild4_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14657	wild4_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14658	wild4_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14647	wild4_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14648	wild4_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14649	wild4_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14650	wild4_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14651	wild4_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14638	wild4_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	11366	coalrock1	skill_mining	mining.loc	high	coal rocks; LostCity rocks; mining dbrow
+loc	14681	wild5_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14682	wild5_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14683	wild5_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14684	wild5_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14685	wild5_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14686	wild5_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14687	wild5_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14676	wild5_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14677	wild5_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14678	wild5_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14679	wild5_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14680	wild5_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14667	wild5_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14711	wild6_bones_mid_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14712	wild6_bones_mid_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14713	wild6_bones_mid_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14714	wild6_bones_mid_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14715	wild6_bones_mid_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14716	wild6_bones_ribcage_l	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14717	wild6_bones_ribcage_r	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14706	wild6_bones_small_01	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14707	wild6_bones_small_02	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14708	wild6_bones_small_03	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14709	wild6_bones_small_04	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14710	wild6_bones_small_05	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	14697	wild6_tree_stump	areas/area_wilderness	wilderness.loc	medium	stem wild#_; Wilderness squares
+loc	43867	wild_cave_rubble	areas/area_wilderness	wilderness.loc	medium	stem wild_; placed Wilderness
+loc	14743	wild_sack	areas/area_wilderness	wilderness.loc	medium	stem wild_; placed Wilderness
+loc	14479	wild_thestocks	areas/area_wilderness	wilderness.loc	medium	stem wild_; placed Wilderness
+loc	47174	wild_vetion_enter_arena	minigames/minigame_wildy_bosses	wildy_bosses.loc	medium	Vet'ion arena entrance
+loc	14028	wilderness_bones_big_01	general	troll_bones.loc	medium	troll bones placed in many areas
+obj	23188	blessed_dhide_shield_guthix	skill_combat	trails.obj	medium	blessed d'hide shield; trail and ranged armour
+loc	14029	wilderness_bones_big_02	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14030	wilderness_bones_big_03	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14032	wilderness_bones_big_04	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14031	wilderness_bones_big_03_mirror	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14023	wilderness_bones_mid_01	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14024	wilderness_bones_mid_02	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14025	wilderness_bones_mid_03	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14026	wilderness_bones_mid_04	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14027	wilderness_bones_mid_05	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14018	wilderness_bones_small_01	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14019	wilderness_bones_small_02	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14020	wilderness_bones_small_03	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14021	wilderness_bones_small_04	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	14022	wilderness_bones_small_05	general	troll_bones.loc	medium	troll bones placed in many areas
+loc	53237	wilderness_chaos_temple_shortcut	areas/area_wilderness	wilderness.loc	medium	Chaos Temple shortcut; Wilderness square
+loc	26767	wilderness_gwd_crevice	areas/area_godwars	godwars.loc	medium	stem wilderness_gwd; placed godwars
+loc	26769	wilderness_gwd_crevice2	areas/area_godwars	godwars.loc	medium	stem wilderness_gwd; placed godwars
+loc	26766	wilderness_gwd_entrance	areas/area_godwars	godwars.loc	medium	stem wilderness_gwd; placed godwars
+loc	14826	wilderness_portal_stone_0	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14827	wilderness_portal_stone_1	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14828	wilderness_portal_stone_2	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14829	wilderness_portal_stone_3	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14830	wilderness_portal_stone_4	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14831	wilderness_portal_stone_5	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	14825	wilderness_portal_stone_glowing	areas/area_wilderness	wilderness.loc	medium	wilderness obelisks; placed Wilderness squares
+loc	53259	wilderness_slayer_cave_crevice	minigames/minigame_wildyslayer	wildyslayer.loc	medium	stem wilderness_slayer_cave; Wilderness squares
+loc	1172	wildernessfungus	general	fungus.loc	medium	fungus in several areas
+loc	9711	willow_tree_stump_new	skill_woodcutting	woodcutting.loc	high	tree stump; woodcutting resource
+loc	7092	wise_old_man_telescope	areas/draynor	draynor.loc	high	Wise Old Man telescope; placed Draynor
+loc	693	witchesbroom	general	broom.loc	medium	broom in several areas
+loc	907	witchescharms	general	charms.loc	medium	witches charms in several areas
+obj	23855	gauntlet_ranged_t1_hm	minigames/minigame_gauntlet	gauntlet.obj	high	corrupted gauntlet bow; gauntlet scripts
+loc	9156	wom_rich_narrow_studydesk	areas/draynor	draynor.loc	high	stem wom_; placed Draynor
+loc	40897	xmas20_boulder_undecorated_child	seasonal	xmas.loc	medium	stem xmas20_/xmas24_; holiday event scenery
+loc	40891	xmas20_fire_remains	seasonal	xmas.loc	medium	stem xmas20_/xmas24_; holiday event scenery
+loc	55955	xmas24_sunflowers01_default01	seasonal	xmas.loc	medium	stem xmas20_/xmas24_; holiday event scenery
+loc	55956	xmas24_sunflowers01_default02	seasonal	xmas.loc	medium	stem xmas20_/xmas24_; holiday event scenery
+loc	55959	xmas24_sunflowers01_petals01	seasonal	xmas.loc	medium	stem xmas20_/xmas24_; holiday event scenery
+loc	9714	yew_tree_stump_new	skill_woodcutting	woodcutting.loc	medium	yew stump; deadman yew loc
+loc	50131	zemo_varrock_sword_cabinet_broken	quests/quest_defenderofvarrock	quest_defenderofvarrock.loc	medium	stem zemo_; Varrock sword cabinet
+loc	19129	zep_basket	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	19156	zep_basket_crashed	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	19164	zep_basket_crashed2	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	19161	zep_basket_crashed_land	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	19128	zep_basket_entrana	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	19132	zep_basket_metal_frame	quests/quest_enlightenedjourney	enlightenedjourney.loc	high	stem zep_; placed quest squares
+loc	6847	zogre_outdoor_bell	quests/quest_zogreflesheaters	zogreflesheaters.loc	high	stem zogre_; quest scripts operate bell
+loc	6896	zogre_standing_torch	quests/quest_zogreflesheaters	zogreflesheaters.loc	medium	stem zogre_; torch placed 38_147
+obj	7580	100_ilm_snake_burnt	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7499	100_journal_head_dave	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7500	100_journal_head_dwarf	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7501	100_journal_head_goblin	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7502	100_journal_head_guide	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7503	100_journal_head_monkey	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7504	100_journal_head_osman	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7505	100_journal_head_pirate	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7506	100_journal_head_sir	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7507	100_journal_head_skrach	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7564	100_jubbly_balloon_toad_brown	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7565	100_jubbly_balloon_toad_white	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7570	100_jubbly_meat_burned	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7568	100_jubbly_meat_cooked	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7566	100_jubbly_meat_raw	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+loc	18610	elem_gantry_stairs	quests/quest_elementalworkshopii	elementalworkshopii.loc	high	stem elem_; script folder; placed quest square
+obj	10854	100_osman_autumn_icon	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	10853	100_osman_spring_icon	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	10852	100_osman_summer_icon	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	10855	100_osman_winter_icon	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7511	100goblin_compromise_mush	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100goblin_; same family as ruled
+obj	7514	100goblin_dyed_oranges	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100goblin_; same family as ruled
+obj	7512	100goblin_soggy_bread	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100goblin_; same family as ruled
+obj	7513	100goblin_spicey_maggots	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100goblin_; same family as ruled
+obj	7558	100guide_airrune_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7545	100guide_bucket_milk	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7560	100guide_chaosrune_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7547	100guide_druid_pouch_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7544	100guide_egg	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7554	100guide_firerune_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7542	100guide_guidecake	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7543	100guide_guidecake_uncooked	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7552	100guide_mithril_arrow_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7550	100guide_onion_seed_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7546	100guide_pot_flour	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7548	100guide_potato_seed_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7562	100guide_tomato_seed_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	7556	100guide_waterrune_dum	quests/quest_recipefordisaster	recipefordisaster.obj	high	stem 100_; ruling recipefordisaster
+obj	25328	20th_anniversary_boots	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25326	20th_anniversary_bottom	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25334	20th_anniversary_cape	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25330	20th_anniversary_gloves	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25322	20th_anniversary_hat	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25338	20th_anniversary_icon	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25336	20th_anniversary_mask	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25332	20th_anniversary_necklace	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25324	20th_anniversary_top	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	25321	20th_gnomechild_hat	seasonal	anniversary.obj	low	anniversary stem; Null placeholder name
+obj	25320	20th_gnomechild_plain	seasonal	anniversary.obj	low	anniversary stem; Null placeholder name
+obj	22779	23_teleport_battlefront	stay	-	low	Null teleport placeholder, no evidence
+obj	33086	25th_anniversary_hat	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	33080	25th_anniversary_helmet	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	33082	25th_anniversary_tabard_1	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	33084	25th_anniversary_tabard_2	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	33088	25th_host_follower	seasonal	anniversary.obj	low	anniversary stem; Null placeholder name
+obj	21211	4th_birthday_hat	seasonal	anniversary.obj	medium	anniversary event cosmetics
+obj	22039	ablenkian_escape	stay	-	low	Ablenkian book; only enums name it
+obj	25775	abyssal_ashes	skill_prayer	ashes.obj	medium	abyssal ashes; prayer and magic scripts
+obj	26809	abyssal_blue_dye	minigames/minigame_gotr	gotr.obj	medium	abyssal dyes share GOTR shop enum
+obj	26807	abyssal_green_dye	minigames/minigame_gotr	gotr.obj	medium	abyssal dyes share GOTR shop enum
+obj	26822	abyssal_lantern	minigames/minigame_gotr	gotr.obj	high	abyssal lantern and needle; GOTR shop rows
+obj	26844	abyssal_lantern_blisterwood	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26846	abyssal_lantern_magic	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26840	abyssal_lantern_maple	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26824	abyssal_lantern_normal	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26826	abyssal_lantern_normal_blue	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26834	abyssal_lantern_normal_green	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26832	abyssal_lantern_normal_purple	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26828	abyssal_lantern_normal_red	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26830	abyssal_lantern_normal_white	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26836	abyssal_lantern_oak	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26848	abyssal_lantern_redwood	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26838	abyssal_lantern_willow	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26842	abyssal_lantern_yew	minigames/minigame_gotr	gotr.obj	medium	lit abyssal lantern variants; family together
+obj	26813	abyssal_needle	minigames/minigame_gotr	gotr.obj	high	abyssal lantern and needle; GOTR shop rows

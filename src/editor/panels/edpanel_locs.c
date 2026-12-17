@@ -42,7 +42,7 @@
 static const char* const k_rotation_names[4] = { "0", "90", "180", "270" };
 static const char* const k_layer_names[4] = { "wall layer", "wall decor layer", "ground layer", "ground decor layer" };
 
-/* Type flags: fields of the subject's configs/osrs243/all.loc block. They belong to
+/* Type flags: fields of the subject's .loc block. They belong to
  * the loc type, so they are written to the record, never to a placement.
  * A flag is on when its key states `word` (cp_loc.c's spelling); off is the
  * block's `default`. */
@@ -601,7 +601,7 @@ locs_flags_value(
     const char* key)
 {
     int const row = Editor_CfgRecordFindRow(&self->flags_record, key, "", 0);
-    return row >= 0 && self->flags_record.rows[row].layer >= 0 ? self->flags_record.rows[row].value : "default";
+    return row >= 0 && self->flags_record.rows[row].stated ? self->flags_record.rows[row].value : "default";
 }
 
 /** A new subject: its record name, and its cache block open. */
@@ -612,6 +612,7 @@ locs_flags_subject(
     int loc_id)
 {
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     self->flags_loc_id = loc_id;
     self->flags_name[0] = '\0';
@@ -619,9 +620,13 @@ locs_flags_subject(
     if( loc_id < 0 || !ui->editor || !(ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
         return;
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record) == EDITOR_HOST_OK
-        && record.name && strlen(record.name) < sizeof(self->flags_name)
-        && Editor_CfgOverlayKey(self->flags_key, "loc", record.name, NULL)
+    status = edp_ask_record(ui, EDP_ASK_DISPLAY, TORIRSMAPED_CATALOG_LOC, loc_id, "", &record);
+    /* Still on its way: not this subject's answer yet, so the next frame
+     * asks again. */
+    if( status == EDITOR_HOST_BUSY )
+        self->flags_loc_id = -2;
+    if( status == EDITOR_HOST_OK && record.name && strlen(record.name) < sizeof(self->flags_name)
+        && snprintf(self->flags_key, sizeof(self->flags_key), "loc:%s", record.name) < (int)sizeof(self->flags_key)
         && edp_ensure_doc(ui, EDITOR_DOC_CFG, self->flags_key) )
         snprintf(self->flags_name, sizeof(self->flags_name), "%s", record.name);
     Editor_HostCatalogRecordFree(&record);
@@ -663,7 +668,7 @@ locs_flags_refresh(
 
     Editor_CfgRecordFree(&self->flags_record);
     Editor_CfgRecordInit(&self->flags_record, "loc", self->flags_name);
-    (void)Editor_CfgRecordAddLayer(&self->flags_record, NULL, handle.text->text, handle.text->length);
+    Editor_CfgRecordSet(&self->flags_record, "", handle.text->text, handle.text->length);
     Editor_CfgRecordResolve(&self->flags_record, NULL, 0);
 
     snprintf(line, sizeof(line), "Type flags: %s (every placement)", self->flags_name);
@@ -693,7 +698,7 @@ locs_flags_add(
     int* count)
 {
     int const made = Editor_CfgRecordFieldCommands(
-        &self->flags_record, key, "", 0, value, 0, self->flags_commands + *count, LOCS_FLAG_COMMANDS - *count);
+        &self->flags_record, key, "", 0, value, self->flags_commands + *count, LOCS_FLAG_COMMANDS - *count);
     if( made < 0 )
         return 0;
     *count += made;
@@ -873,7 +878,7 @@ Editor_Locs_PlaceSpawn(
     row.is_obj = ui->tools.pick_kind == 2;
     if( !Editor_Catalog_RecordName(ui, kind, ui->tools.pick_id, row.name, sizeof(row.name)) )
     {
-        Editor_UiStatus(ui, "Place refused: %s %d has no record in this lane (a Copy to new that was undone?)",
+        Editor_UiStatus(ui, "Place refused: %s %d has no record in this session (a Copy to new that was undone?)",
             ui->tools.pick_kind == 1 ? "npc" : "obj", ui->tools.pick_id);
         return 0;
     }

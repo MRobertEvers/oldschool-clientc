@@ -13,7 +13,7 @@ test/quests/README.md: `{ id, fixture, setup = {cheats}, run = function(t)
     PLATFORM_OBJ_BASE=build_questtest, PLATFORM_TARGET=torirs_questtest --
     never another build's objdir, several sessions build from this checkout
     at once) and rebuilds the server script pack and the server config pack
-    (<content>/server/pack) -- the embedded server refuses to boot on either
+    (<content>/build/serverpack) -- the embedded server refuses to boot on either
     when stale -- when their inputs changed (stat fingerprints,
     pack_fingerprint.py), under one lock every runner shares; each client
     then boots holding that lock shared until its first heartbeat, so no
@@ -64,7 +64,7 @@ Usage:
   TORIRS_QUEST_NO_PUBLISH=1 tools/quest_gate/run.py <quest> ...
       (as --no-publish on every run.py the environment reaches -- a seam
       pass or any private-binary run must never replace the evidence
-      published under OSRS-Content selftest/quests/<quest_dir>/play/)
+      published under OSRS-Content selftest/osrs243/quests/<quest_dir>/play/)
   tools/quest_gate/run.py <quest> --no-build --no-publish --detach   (then:)
   tools/quest_gate/run.py --wait <quest> [--timeout 540]
       (a run longer than a 10-minute shell call: --detach starts it in the
@@ -120,6 +120,7 @@ QUEST_REV = os.environ.get("QUEST_REV", "osrs243")
 import build_support  # noqa: E402
 import ledger  # noqa: E402
 import pack_fingerprint  # noqa: E402
+import world_files  # noqa: E402  (the world's evidence folder and script pack)
 import lint_quest  # noqa: E402  (legs_layout: where a relay file's legs are)
 import quest_list  # noqa: E402
 
@@ -175,17 +176,16 @@ DEFAULT_FIXTURE = "fresh_lumbridge.ini"
 # Where a PASSING quest's evidence is kept. build/quest_gate/<quest>/ is
 # deleted on every run, so a screenshot there lives exactly until the next
 # run; this directory is inside the OSRS-Content submodule, under
-# selftest/quests/<quest_dir>/play/, BESIDE selftest/quests/<quest_dir>/scenes/
+# selftest/osrs243/quests/<quest_dir>/play/, BESIDE selftest/osrs243/quests/<quest_dir>/scenes/
 # -- the per-quest Gate D BMP sets the content audits already commit
-# (server/scripts/osrs243/selftest/quests/quest_cook/scenes/01_talk_cook.png, ...) --
+# (selftest/osrs243/quests/quest_cook/scenes/01_talk_cook.png, ...) --
 # so the shots a quest test took are versioned with the content they
 # photograph, and everything about one quest's evidence sits under one
-# directory (2026-09-23, selftest/quests/README.md).
-PUBLISH_DIR = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts",
-                           "osrs243",
-                           "selftest", "quests")
+# directory (2026-09-23, selftest/osrs243/quests/README.md).
+PUBLISH_DIR = world_files.evidence("quests", content=os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content"),
+                                   world_name=QUEST_REV)
 # tools/raid_gate/run.py moves it (TORIRS_QUEST_PUBLISH_DIR, quest_list.py):
-# a raid room's evidence is kept under selftest/minigames/<raid>/<room>/play/.
+# a raid room's evidence is kept under selftest/osrs243/minigames/<raid>/<room>/play/.
 PUBLISH_DIR_OVERRIDDEN = quest_list.publish_dir_override(REPO_ROOT) is not None
 if PUBLISH_DIR_OVERRIDDEN:
     PUBLISH_DIR = quest_list.publish_dir_override(REPO_ROOT)
@@ -249,7 +249,7 @@ def ensure_scripts(force=False):
 
 
 def ensure_server_pack():
-    """The server config pack (<content>/server/pack) under the same lock as
+    """The server config pack (<content>/build/serverpack) under the same lock as
     the script pack: rebuilt into a staging directory and swapped in whole
     when its inputs changed (pack_fingerprint.ensure_server_pack). It used to
     be nobody's job here, and a run booting while another session's
@@ -559,12 +559,7 @@ CHECKPOINT_HEADER = "[checkpoint]"
 # The server script pack the embedded server boots on (ensure_scripts builds
 # it; a stale one is refused at boot). A checkpoint is only as good as the
 # scripts that wrote its varps.
-PACK_FILES = [
-    os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "build",
-                 "script.dat"),
-    os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "build",
-                 "script.idx"),
-]
+# Where the world's pack revconfig puts it (pack_fingerprint.pack_files).
 # The manifest keys compared for staleness, and what each one means when it
 # differs -- the refusal names the key in these words.
 STALE_KEYS = [
@@ -572,7 +567,7 @@ STALE_KEYS = [
     ("setup_hash", "the file's setup list changed"),
     ("bind_hash", "the file's bind field changed"),
     ("fixture", "the file's fixture changed"),
-    ("pack_hash", "the content pack (server/scripts/build/script.dat) changed"),
+    ("pack_hash", "the content pack (the world's script.dat) changed"),
     ("binary_id", "the engine binary changed"),
 ]
 CHECKPOINT_RUN_RE = re.compile(r"^(?P<id>.+)\.leg(?P<leg>\d+)$")
@@ -604,7 +599,7 @@ def text_sha256(text):
 
 def pack_hash():
     digest = hashlib.sha256()
-    for path in PACK_FILES:
+    for path in pack_fingerprint.pack_files():
         assert os.path.isfile(path), "no content pack at %s (make -C src torirsserver-scripts)" % path
         digest.update(os.path.basename(path).encode("utf-8"))
         digest.update(file_sha256(path).encode("utf-8"))
@@ -1009,7 +1004,7 @@ def launch_client(binary, manifest_path, user, directory, saves, script, log_pat
     # this client's first beat.
     if os.path.exists(heartbeat_path):
         os.unlink(heartbeat_path)
-    # The embedded server reads script.dat and server/pack at boot and never
+    # The embedded server reads script.dat and the server pack at boot and never
     # again: hold the pack lock shared (both packs current) from here to the
     # first heartbeat, so no rebuild rewrites either under this boot.
     hold = pack_fingerprint.boot_hold(run, label=user)
@@ -2398,7 +2393,7 @@ def main():
     # regression run) sets TORIRS_QUEST_NO_PUBLISH once instead of trusting
     # every command line it hands out to carry --no-publish: before this a
     # seam fixer's `run.py cooks_assistant --no-build` replaced the committed
-    # evidence under OSRS-Content selftest/quests/quest_cook/play/ with its
+    # evidence under OSRS-Content selftest/osrs243/quests/quest_cook/play/ with its
     # private-binary shots. Any value but empty or "0" means "never publish".
     no_publish_env = os.environ.get("TORIRS_QUEST_NO_PUBLISH", "")
     if no_publish_env not in ("", "0") and not arguments.no_publish:

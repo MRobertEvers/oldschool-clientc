@@ -1,5 +1,11 @@
 # Current Affairs modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `audit-pending` — the native quest metadata, progress carrier, form
 answer fields, Catherby office locs, items, modern dialogue helpers, journal
 dispatch, cheat arm, and shared completion call exist. The organic route is not
@@ -147,21 +153,21 @@ critical external surface is larger than the root.
 
 | Path / surface | Present responsibility | Audit result |
 | --- | --- | --- |
-| `quest_currentaffairs/configs/currentaffairs.constant` | Native state aliases, XP/count, and route coordinates | Ladder and coordinates match; stale comment says Sailing stat is absent |
-| `quest_currentaffairs/configs/currentaffairs.varp` | Three native permanent carriers | Correct carriers; mayor counter and many bits are not implemented |
-| `quest_currentaffairs/scripts/currentaffairs.rs2` | Journal, all quest actors/locs/items, completion, and debug | One-file skeleton with declared critical soft-skips |
+| `quest_currentaffairs/osrs243/currentaffairs.constant` | Native state aliases, XP/count, and route coordinates | Ladder and coordinates match; stale comment says Sailing stat is absent |
+| `quest_currentaffairs/osrs243/currentaffairs.varp` | Three native permanent carriers | Correct carriers; mayor counter and many bits are not implemented |
+| `quest_currentaffairs/osrs243/currentaffairs.rs2` | Journal, all quest actors/locs/items, completion, and debug | One-file skeleton with declared critical soft-skips |
 | `configs/osrs243/all.dbrow` | Quest ID 208 and metadata | Correct native identity, prerequisite, rewards, and end state |
 | `configs/osrs243/all.varbit` / `all.varp` | Main state, form fields, mayor count, Sailing/boat fields | Rich native persistence exists; much is ignored |
 | `configs/osrs243/all.npc` | Catherine, dock duck morph, and moving/stopped sea duck | Types exist; required world/dynamic spawns do not |
 | `configs/osrs243/all.loc` and `maps/m44_53.jl2` | Council desk/cabinet and both multi-tile aquariums | Cabinet at `(2827,3453)` and aquarium geometry are placed |
 | `configs/osrs243/all.obj` | Forms, fishbowl, Mayor, duck, and oak coupons | Correct symbolic items and menu ops exist; handlers are incomplete |
-| `areas/world/configs/m43_53.spawn` | Arhein and Catherby dock actors | Arhein exists; dock duck does not |
-| `areas/world/configs/m44_53.spawn` | Harry and east Catherby actors | Harry exists; Catherine does not |
-| `areas/area_catherby/scripts/arhein.rs2` | Shared Arhein Talk-to and One Small Favour routing | Delegates unconditionally to Current Affairs, leaving baseline trade/delivery dialogue dead |
-| `areas/area_catherby/scripts/harry.rs2` | Shared Harry Talk-to/shop routing | Delegates only during states 20–24, preserving ordinary behavior outside the window |
-| `interface_questjournal/scripts/quest_journal.rs2` | Dynamic dbrow journal dispatch | Correctly calls `~currentaffairs_journal` |
-| `quests/scripts/quest_cheat.rs2` | `::complete` state adapter | Sets only state 45; does not establish chart unlock or reward ownership |
-| `quests/scripts/questpoints.rs2` | Shared completion scroll, QP/count, and jingle | Correct API is called organically, but quest-side transaction is unsafe |
+| `areas/world/osrs243/m43_53.spawn` | Arhein and Catherby dock actors | Arhein exists; dock duck does not |
+| `areas/world/osrs243/m44_53.spawn` | Harry and east Catherby actors | Harry exists; Catherine does not |
+| `areas/area_catherby/osrs243/arhein.rs2` | Shared Arhein Talk-to and One Small Favour routing | Delegates unconditionally to Current Affairs, leaving baseline trade/delivery dialogue dead |
+| `areas/area_catherby/osrs243/harry.rs2` | Shared Harry Talk-to/shop routing | Delegates only during states 20–24, preserving ordinary behavior outside the window |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Dynamic dbrow journal dispatch | Correctly calls `~currentaffairs_journal` |
+| `quests/osrs243/quest_cheat.rs2` | `::complete` state adapter | Sets only state 45; does not establish chart unlock or reward ownership |
+| `quests/osrs243/questpoints.rs2` | Shared completion scroll, QP/count, and jingle | Correct API is called organically, but quest-side transaction is unsafe |
 | `quest_pandemonium` / Sailing state | Prerequisite, player boat, and Sailing introduction | Pandemonium itself contains boat/cargo/Sailing soft-skips; no general production Sailing or sea-charting subsystem was found |
 
 No raw numeric entity IDs or legacy `if_openmain`/`if_openoverlay` calls occur

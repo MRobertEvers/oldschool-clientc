@@ -2,10 +2,10 @@
 #define SRC_TORIRSMAPED_TORIRS_MAPED_ACCOUNTS_H
 
 /*
- * Accounts: the lane's player saves, managed from the editor
+ * Accounts: the session's player saves, managed from the editor
  * (docs/MAPED_STATUS.md "Accounts"; owner `accounts`).
  *
- * The lane's game server keeps its players under `<live_dir>/saves/`
+ * The session's game server keeps its players under `<live_dir>/saves/`
  * (torirs_maped_live.c sets TORIRSSERVER_SAVES there): one `<name>.ini` per
  * account (torirs_server_save.c's format), the password records under
  * `saves/accounts/`, the quest harness's checkpoints under
@@ -15,7 +15,7 @@
  * Two ways an edit is applied, chosen HERE from the server's player list
  * (CTL_FACT_PLAYERS, torirs_maped_live.c):
  *
- *   online   the account is logged in on the attached lane: the edit is a
+ *   online   the account is logged in on the attached session: the edit is a
  *            cheat through the control link (CTL_CHEAT: setlevel, setvar,
  *            item, wield, tele, complete, questmark, maxstats, ...), and a
  *            REFRESH asks the server for `::checkpoint <leg>`, whose file
@@ -28,17 +28,17 @@
  *            cheats are QUEUED per account in `<live_dir>/accounts.ini` and
  *            flushed a few seconds after the account logs in.
  *
- * `<live_dir>/accounts.ini` (this module's, the same codec): [lane]
+ * `<live_dir>/accounts.ini` (this module's, the same codec): [session]
  * play_user / play_pass -- the account RUN and Play log in as, surviving a
  * daemon restart; [passwords] <name> = <password> for accounts made here (a
- * dev lane: plain text, as the lane's default password is in the code);
+ * dev session: plain text, as the session's default password is in the code);
  * [queue] <name>.<n> = <cheat line>.
  *
  * Wire (protocol v2; strings `u32 len, bytes`; requests 65..80 and facts
  * 191..200 are this owner's, torirs_maped.h):
  *
  *   ACCOUNTS_LIST   (empty)
- *       -> FACT_ACCOUNTS  u32 status (UNSUPPORTED: no lane), string live_dir,
+ *       -> FACT_ACCOUNTS  u32 status (UNSUPPORTED: no session), string live_dir,
  *                         string play_account, u32 link_attached, u32 count,
  *                         count * (string name, u32 flags, i32 x, i32 z,
  *                         i32 level, u32 queued)
@@ -59,17 +59,17 @@
  *                         then the LOOK and the other containers:
  *                         u32 gender, u32 12, 12 * i32 kit (the save's
  *                         `kit<wearpos>`, else the content default
- *                         `player/configs/appearance.enum`, else -1 -- what
+ *                         `player/osrs243/appearance.enum`, else -1 -- what
  *                         the game server draws), u32 5, 5 * i32 colour,
  *                         u32 container_count, container_count * (u32 inv,
  *                         string inv name, u32 size, u32 item_count,
  *                         item_count * (u32 slot, i32 obj, i32 count)) --
  *                         every `[container.<inv>]` of the save, the inv's
- *                         size from configs/osrs243/all.inv (0 when unknown)
+ *                         size from its inv record (0 when unknown)
  *       Broadcast (every window shows the same account the same way); a
  *       status NOT_FOUND names a missing save.
  *   ACCOUNT_CREATE  string name, string password, string fixture ("" = the
- *                   lane's play fixture)            -> FACT_ACCOUNT_STATUS,
+ *                   session's play fixture)            -> FACT_ACCOUNT_STATUS,
  *                   then FACT_ACCOUNTS + FACT_ACCOUNT broadcast
  *   ACCOUNT_DELETE  string name                     -> FACT_ACCOUNT_STATUS,
  *                   FACT_ACCOUNTS (refused while online)
@@ -115,11 +115,11 @@
  *   ACCOUNT_PLACE   string name, i32 x, i32 z, i32 level
  *                                                   -> as SET player.pos
  *   LOADOUTS_LIST   (empty)
- *       -> FACT_LOADOUTS  u32 status (UNSUPPORTED: no lane), u32 count,
+ *       -> FACT_LOADOUTS  u32 status (UNSUPPORTED: no session), u32 count,
  *                         count * (string name, u32 item_count, item_count *
  *                         (u32 section (0 backpack, 1 worn), u32 slot, i32 obj,
  *                         i32 count))
- *       Loadouts are the lane's, in `<live_dir>/accounts.ini` sections
+ *       Loadouts are the session's, in `<live_dir>/accounts.ini` sections
  *       `[loadout.<name>]` (`worn.<slot>` / `inv.<slot>` = `<obj> <count>`);
  *       names are 1..32 of [a-z0-9_] (spaces and '-' become '_'). Broadcast
  *       whenever one is saved or deleted.
@@ -131,15 +131,15 @@
  *                   FACT_LOADOUTS broadcast
  *   ACCOUNTS_INVS   (empty)
  *       -> FACT_INVS      u32 count, count * (u32 inv, string name, u32 size)
- *                         -- every inv of configs/osrs243/all.inv: the containers an
+ *                         -- every inv record the world's lists name: the containers an
  *                         account may hold
  *   ACCOUNTS_QUESTS (empty)
  *       -> FACT_QUESTS    u32 count, count * (string dbrow, string display,
  *                         string var ("varp 29", "varbit 5078", "proc"),
  *                         i32 complete_value)
- *       The quest rows of the content's `quest` dbtable (configs/osrs243/all.dbrow)
+ *       The quest rows of the content's `quest` dbtable (the listed dbrow files)
  *       with the state each one's `::complete` arm writes
- *       (quests/scripts/quest_cheat.rs2 + the `^constant`s). A quest whose
+ *       (the listed quest_cheat.rs2 + the listed `^constant`s). A quest whose
  *       arm goes through a proc has var "proc": its state cannot be read
  *       from a save.
  *
@@ -197,11 +197,11 @@ enum
 /** FACT_ACCOUNTS / FACT_ACCOUNT flags. */
 enum
 {
-    /** The attached lane lists the account among its players. */
+    /** The attached session lists the account among its players. */
     TORIRSMAPED_ACCT_ONLINE = 1,
-    /** The lane's play account (RUN and Play log in as it). */
+    /** The session's play account (RUN and Play log in as it). */
     TORIRSMAPED_ACCT_PLAY = 2,
-    /** The editor knows its password (made here, or the lane's default). */
+    /** The editor knows its password (made here, or the session's default). */
     TORIRSMAPED_ACCT_PASSWORD = 4,
     /** The view's values are a server checkpoint, not the save. */
     TORIRSMAPED_ACCT_SNAPSHOT = 8,

@@ -87,7 +87,7 @@ read_combat_params(
  * `read_combat_params` above already walks this exact list and throws all but
  * fourteen keys away. That is the whole gap `docs/osrs230_mockserver.md` §3.13d
  * called "blocked on data": the data was being decoded and discarded one line
- * from here, and the type half it also wanted has been in `configs/osrs243/all.param`
+ * from here, and the type half it also wanted has been in the cache's param records
  * since cachepack first unpacked it.
  *
  * Flat and sorted, for the reasons `torirs_server_objinfo.c` records at length: one
@@ -343,11 +343,10 @@ npc_load_record(
  *
  * These are the bytes the client codec decodes — the same decoder a cache read
  * used, so every field means what it meant — but written by cachepack from the
- * merge of the whole tree (configs/ rank 0 and server/scripts overlays), not out
- * of whichever client cache happened to be on disk. The pack is the one source:
- * a record the tree changed reaches the server the moment the pack is rebuilt,
- * and a server-only record (`pack/npc.alloc`) has a body here though no client
- * cache holds it.
+ * records the world's lists name, not out of whichever client cache happened to
+ * be on disk. The pack is the one source: a record the tree changed reaches the
+ * server the moment the pack is rebuilt, and a server-only record (a bare line
+ * of `pack/<world>/npc.pack`) has a body here though no client cache holds it.
  */
 int
 ToriRSServer_NpcInfoLoad(struct RSCache_ServerPack* pack)

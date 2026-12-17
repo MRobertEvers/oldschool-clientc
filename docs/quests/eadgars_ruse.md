@@ -237,20 +237,20 @@ owners.
 
 | File | Lines | Current responsibility |
 | --- | ---: | --- |
-| `quest_eadgar/configs/eadgar_bits.constant` | 5 | Two delivered-item bit positions |
-| `quest_eadgar/configs/quest_eadgar.constant` | 22 | Native primary ladder plus unused Pete bit positions |
-| `quest_eadgar/configs/quest_eadgar.varp` | 23 | Primary, packed, grain, and chicken permanent carriers |
+| `quest_eadgar/osrs243/eadgar_bits.constant` | 5 | Two delivered-item bit positions |
+| `quest_eadgar/osrs243/quest_eadgar.constant` | 22 | Native primary ladder plus unused Pete bit positions |
+| `quest_eadgar/osrs243/quest_eadgar.varp` | 23 | Primary, packed, grain, and chicken permanent carriers |
 | `scripts/eadgar_druid_washing.rs2` | 35 | Simplified Tegid robe dialogue/grant |
 | `scripts/eadgar_journal.rs2` | 159 | Dynamic journal across every declared state |
 | `scripts/eadgar_troll_chief_cook.rs2` | 218 | Burntmeat dispatch, rack, drawers, door, simplified crate |
 | `scripts/eadgar_troll_thistle.rs2` | 79 | Moving thistle and dry/grind/mix hooks |
 | `scripts/eadgar_zoo_keeper_aviary.rs2` | 74 | Pete dialogue, alco-chunks, and hatch catch |
-| `quest_troll/scripts/troll_eadgar.rs2` | 297 | Eadgar route dialogue, partial delivery, potion/parrot/fake-man handling |
-| `areas/area_taverly/scripts/sanfew.rs2` | 194 | Shared Druidic Ritual/One Small Favour owner, quest start/finale/exchange |
+| `quest_troll/osrs243/troll_eadgar.rs2` | 297 | Eadgar route dialogue, partial delivery, potion/parrot/fake-man handling |
+| `areas/area_taverly/osrs243/sanfew.rs2` | 194 | Shared Druidic Ritual/One Small Favour owner, quest start/finale/exchange |
 | `skill_cooking/...` | shared | Vodka/chunks and fire-drying dispatch |
 | `skill_herblore/...` | shared | Thistle grinding and ranarr-vial dispatch |
-| `skill_magic/scripts/spells/teleport.rs2` | 141 | Unconditionally accepts Trollheim spell clicks |
-| `skill_construction/scripts/poh_portal_nexus.rs2` | shared | Correctly gates nexus destination 32 on state 110 |
+| `skill_magic/osrs243/spells/teleport.rs2` | 141 | Unconditionally accepts Trollheim spell clicks |
+| `skill_construction/osrs243/poh_portal_nexus.rs2` | shared | Correctly gates nexus destination 32 on state 110 |
 
 Gate A also owns or consumes:
 

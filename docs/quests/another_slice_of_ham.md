@@ -102,16 +102,16 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/configs/quest_anothersliceofham.constant` | State names, requirements, rewards, coordinates, guard constants, and long provenance commentary | Primary values are native, but release/provenance is false and the Zanik transform is documented backwards |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/configs/quest_anothersliceofham.varp` | Three authored permanent encounter flags | Mage, Archer, and Sigmund death are player state layered onto globally shared NPCs; reset and migration policy is absent |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_urtag.rs2` | Prerequisites, level gate, start offer, and Ur-tag re-talk | Correct base-level gate and prerequisites; missing the dbrow/Wiki-supported Ambassador start path |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_tegdak.rs2` | Tool handout, six digs, cleaning, hand-in, and mace discovery | Inventory transactions are unsafe, use-on interaction is absent, artefact mapping is simplified, and the Ancient mace is granted at the wrong story point |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_zanik.rs2` | Dig-site Zanik, follower, Scribe, Oldak, and teleport | Zanik's bit is inverted, Oldak is non-clickable, and follower ownership is global; state 3 cannot proceed legitimately |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_generals.rs2` | General dialogue, tower transition, Ancient mace removal/reward, and sergeant handoff | Meeting and kidnapping cutscenes are absent; item ownership ignores worn state/capacity; route teleports rather than instances |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_hammage.rs2` | Tower ladder, ranged/magic restrictions, two enemy deaths, and return | Static-map global NPC shell; no approach hazard, cover, item spawns, instance reset, death policy, or kidnapping scene |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_sergeants.rs2` | Swamp briefing, rope state, base entry, guards, sight, and stealth | Checks tinderbox instead of light, simplifies the authored command puzzle, and shares all actors between players |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_sigmund.rs2` | Final room, prayer forms, mace strip, Sigmund death, Zanik, and completion | Static global fight; special always strips prayer without a hit; opening/rescue/train finale is absent |
-| `server/scripts/osrs243/quests/quest_anothersliceofham/scripts/slice_journal.rs2` | Journal for states 0–11 | Broad state coverage exists but omits recoverable artefact/follower/encounter substates and repeats simplified behavior |
+| `scripts/quests/quest_anothersliceofham/osrs243/quest_anothersliceofham.constant` | State names, requirements, rewards, coordinates, guard constants, and long provenance commentary | Primary values are native, but release/provenance is false and the Zanik transform is documented backwards |
+| `scripts/quests/quest_anothersliceofham/osrs243/quest_anothersliceofham.varp` | Three authored permanent encounter flags | Mage, Archer, and Sigmund death are player state layered onto globally shared NPCs; reset and migration policy is absent |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_urtag.rs2` | Prerequisites, level gate, start offer, and Ur-tag re-talk | Correct base-level gate and prerequisites; missing the dbrow/Wiki-supported Ambassador start path |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_tegdak.rs2` | Tool handout, six digs, cleaning, hand-in, and mace discovery | Inventory transactions are unsafe, use-on interaction is absent, artefact mapping is simplified, and the Ancient mace is granted at the wrong story point |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_zanik.rs2` | Dig-site Zanik, follower, Scribe, Oldak, and teleport | Zanik's bit is inverted, Oldak is non-clickable, and follower ownership is global; state 3 cannot proceed legitimately |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_generals.rs2` | General dialogue, tower transition, Ancient mace removal/reward, and sergeant handoff | Meeting and kidnapping cutscenes are absent; item ownership ignores worn state/capacity; route teleports rather than instances |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_hammage.rs2` | Tower ladder, ranged/magic restrictions, two enemy deaths, and return | Static-map global NPC shell; no approach hazard, cover, item spawns, instance reset, death policy, or kidnapping scene |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_sergeants.rs2` | Swamp briefing, rope state, base entry, guards, sight, and stealth | Checks tinderbox instead of light, simplifies the authored command puzzle, and shares all actors between players |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_sigmund.rs2` | Final room, prayer forms, mace strip, Sigmund death, Zanik, and completion | Static global fight; special always strips prayer without a hit; opening/rescue/train finale is absent |
+| `scripts/quests/quest_anothersliceofham/osrs243/slice_journal.rs2` | Journal for states 0–11 | Broad state coverage exists but omits recoverable artefact/follower/encounter substates and repeats simplified behavior |
 
 These ten files total 1,191 lines including comments and config. This is a
 substantial implementation, not an empty scaffold, but its two state-3
@@ -127,19 +127,19 @@ mistaken for an engine entry point.
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `server/scripts/osrs243/interface_questjournal/scripts/quest_journal.rs2` | Dynamic quest-list dispatcher | Correctly calls `~slice_journal`; retain and expand the journal |
-| `server/scripts/osrs243/quests/scripts/quest_cheat.rs2` | `::complete` adapter | Writes only state 11; useful for registry checks, not reward/unlock evidence |
-| `server/scripts/osrs243/areas/world/configs/m42_83.spawn` | Ur-tag and both Alvijar carriers | Correct carriers exist; live `slice_dwarf_alvijar_there` has Talk-to but no quest trigger |
-| `server/scripts/osrs243/areas/world/configs/m39_86.spawn` | Tegdak and Zanik dig carrier | Correct world spawns expose the cache transform defect |
-| `server/scripts/osrs243/ladders_stairs/configs/maplinks.{loc,dbrow}` | Dorgesh-Kaan railway entrance | `slice_goblin_station_entrance`'s one maplink row (`[maplink_1_42_82_8_29]`, dest 2488,5536,0) is the finished station's platform, a room walled off from the dig; `[oploc1,slice_goblin_station_entrance]` (`slice_zanik.rs2`) lands at the dig exit (2520,5607,0) until state 11 and takes the maplink after |
+| `scripts/interface_questjournal/osrs243/quest_journal.rs2` | Dynamic quest-list dispatcher | Correctly calls `~slice_journal`; retain and expand the journal |
+| `scripts/quests/osrs243/quest_cheat.rs2` | `::complete` adapter | Writes only state 11; useful for registry checks, not reward/unlock evidence |
+| `scripts/areas/world/osrs243/m42_83.spawn` | Ur-tag and both Alvijar carriers | Correct carriers exist; live `slice_dwarf_alvijar_there` has Talk-to but no quest trigger |
+| `scripts/areas/world/osrs243/m39_86.spawn` | Tegdak and Zanik dig carrier | Correct world spawns expose the cache transform defect |
+| `scripts/ladders_stairs/osrs243/maplinks.{loc,dbrow}` | Dorgesh-Kaan railway entrance | `slice_goblin_station_entrance`'s one maplink row (`[maplink_1_42_82_8_29]`, dest 2488,5536,0) is the finished station's platform, a room walled off from the dig; `[oploc1,slice_goblin_station_entrance]` (`slice_zanik.rs2`) lands at the dig exit (2520,5607,0) until state 11 and takes the maplink after |
 | `slice_underground_wall_exit_goblin` | Railway return doorway | `[oploc1,slice_underground_wall_exit_goblin]` (`slice_zanik.rs2`) returns to the Dorgesh-Kaan station doorway; its reverse maplink row is `[maplink_0_39_87_25_39]` |
 | Oldak world/service dispatch | State-4 teleport and sphere construction | No ordinary Oldak spawn was found; login adds a cutscene-only type with no operations, while live `dorgesh_oldak_there` has Talk-to and Buy-sphere |
-| `server/scripts/osrs243/quests/quest_landofthegoblins/` | Shared Oldak and downstream prerequisite | Correctly refuses Land of the Goblins before state 11, but its own Oldak trigger will need a shared subject dispatcher |
-| `server/scripts/osrs243/skill_combat/scripts/player/specs/pvm_ancient_goblin_mace.rs2` | Favour of the War God | Quest branch bypasses accuracy/damage; generic branch omits prayer drain, prayer restoration/overboost, and protection bypass |
+| `scripts/quests/quest_landofthegoblins/osrs243/` | Shared Oldak and downstream prerequisite | Correctly refuses Land of the Goblins before state 11, but its own Oldak trigger will need a shared subject dispatcher |
+| `scripts/skill_combat/osrs243/player/specs/pvm_ancient_goblin_mace.rs2` | Favour of the War God | Quest branch bypasses accuracy/damage; generic branch omits prayer drain, prayer restoration/overboost, and protection bypass |
 | Goblin Village and H.A.M. static maps | Both quest combat chapters | Required actors are hand-added globally; no player-owned instance lifecycle exists |
 | Train NPCs, station locs, and ladders | Completion unlock and transport | Cache assets exist, but no ticket/travel implementation or completion gate was found |
 | Oldak sphere objects | Completion unlock and teleport | `slice_teleport_artifact` exists in cache; no Buy-sphere service or Break handler was found |
-| `server/scripts/osrs243/interface_diaries/` | Lumbridge & Draynor Hard Diary | Generic diary infrastructure exists; no train-use task hook was found |
+| `scripts/interface_diaries/osrs243/` | Lumbridge & Draynor Hard Diary | Generic diary infrastructure exists; no train-use task hook was found |
 | Music dbrows and jingle | Quest presentation | H.A.M. and Seek, H.A.M. Attack, Slice of Silent Movie, Slice of Station, and Grand Opening exist in cache; none is used by the quest |
 
 ### Cache-native content already available
@@ -713,7 +713,7 @@ evidence. Combat chapters use
 (`PASS anothersliceofham boss=<name> CHEAT-SKIP`). Production OPNPC2 Attack
 does not silently complete.
 
-Gate D BMPs (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_anothersliceofham/scenes/`, 16 unique MD5s):
+Gate D BMPs (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_anothersliceofham/scenes/`, 16 unique MD5s):
 
 - `01_talk_urtag.bmp`
 - `02_choice_accept.png`

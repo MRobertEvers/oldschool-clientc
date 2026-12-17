@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	12096	fairy_mushroom_ring_edge	general	fairy_rings.loc	medium	fairy ring enums
+loc	12006	fairy_mushroom_torch_blue	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12005	fairy_mushroom_torch_red	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12059	fairy_mushrooms_cold_top_blue	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12058	fairy_mushrooms_cold_top_red	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12057	fairy_mushrooms_long_blue	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12056	fairy_mushrooms_long_red	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12002	fairy_queen_sleeping_multi	quests/quest_fairytale2	fairytale2.loc	medium	sleeping queen; fairytale2 stretcher queen
+loc	12091	fairy_queens_throne	areas/area_lostcity	lostcity.loc	medium	fairy stem; Zanaris family
+loc	12102	fairy_range	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	43286	fairy_ring_portal_opening	quests/quest_landofthegoblins	landofthegoblins.loc	high	lotg portal multi uses it
+loc	16136	fairy_rock_pool_cave	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12115	fairy_sacks	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	17001	fairy_sc_speartrap	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12062	fairy_shelf	quests/quest_fairytale2	fairytale2.loc	high	used by fairytale2 shelf multi
+loc	12063	fairy_shelf_var	quests/quest_fairytale2	fairytale2.loc	high	used by fairytale2 shelf multi
+loc	12060	fairy_shelves	quests/quest_fairytale2	fairytale2.loc	high	used by fairytale2 shelf multi
+loc	12061	fairy_shelves_var	quests/quest_fairytale2	fairytale2.loc	high	used by fairytale2 shelf multi
+loc	12052	fairy_short_grass_1	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12053	fairy_short_grass_2	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12054	fairy_short_grass_3	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12055	fairy_short_grass_4	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12090	fairy_sleeping_queen	quests/quest_fairytale2	fairytale2.loc	medium	sleeping queen; fairytale2 stretcher queen
+loc	726	fairy_sparkle	areas/area_lostcity	lostcity.loc	medium	fairy stem; placement unknown
+loc	11998	fairy_throne_multi	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12123	fairy_timberwall	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12088	fairy_tree2	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12070	fairy_tree_1_spike	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12074	fairy_tree_2_lft	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12072	fairy_tree_2_ns1	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12073	fairy_tree_2_ns2	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	16015	hidey_rock_easy	minigames/game_trail	game_trail.loc	medium	STASH; enums stash_* in trail
+loc	12075	fairy_tree_2_rht	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+varp	43	varp_com_mode	skill_combat	combat.varp	medium	scripts skill_combat, interface_combat
+npc	979	horror_dagannoth_jr4	quests/quest_horror	quest_horror.npc	high	lostcity quest_horror; quest script
+loc	12076	fairy_tree_base	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12077	fairy_tree_base_fairyhouse	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12078	fairy_tree_ends_lft_rht	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12079	fairy_tree_ends_lft_rht_m	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12080	fairy_tree_ends_ns	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12081	fairy_tree_ends_ns_m	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12082	fairy_tree_lft_rht_top	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12083	fairy_tree_lft_rht_top_m	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12084	fairy_tree_ns_top	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12085	fairy_tree_ns_top_m	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12086	fairy_tree_top	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12122	fairy_trough	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12007	fairy_wall	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12026	fairy_wall_alcove	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12109	fairy_wall_disguised	areas/area_lostcity	lostcity.loc	medium	fairy stem; Zanaris family
+loc	12013	fairy_wall_lv2	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12029	fairy_wall_lv2_mid_fill	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12014	fairy_wall_lv2_mush_green	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12017	fairy_wall_lv2_mush_green_var	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12015	fairy_wall_lv2_mush_red	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12016	fairy_wall_lv2_mush_red_var	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12018	fairy_wall_lv2_tentacle	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12008	fairy_wall_lv2_tri	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12027	fairy_wall_mid_fill	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12009	fairy_wall_mush_green	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12011	fairy_wall_mush_green_var	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12010	fairy_wall_mush_red	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12012	fairy_wall_mush_red_var	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12041	fairy_wall_tangle_door_open	areas/area_lostcity	lostcity.loc	medium	fairy stem; Zanaris family
+loc	12043	fairy_wall_tangle_door_blend_lft	areas/area_lostcity	lostcity.loc	medium	fairy stem; Zanaris family
+loc	12042	fairy_wall_tangle_door_blend_rht	areas/area_lostcity	lostcity.loc	medium	fairy stem; Zanaris family
+loc	12020	fairy_wall_top_mush_green	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12019	fairy_wall_top_mush_red	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12021	fairy_wall_top_tentacle	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12001	fairy_walls_blending_lft_multi	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12000	fairy_walls_blending_rht_multi	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	16177	fairy_waterlily1	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	16178	fairy_waterlily2	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	16179	fairy_waterlily3	quests/quest_fairytale2	fairytale2.loc	medium	fairy stem; placed fairytale2 square 36_69
+loc	12106	fairy_wooden_table	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	12108	fairy_wooden_table_long	areas/area_lostcity	lostcity.loc	high	fairy stem; placed Zanaris
+loc	16213	fairytale2_bench_viles_broken_lft	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16215	fairytale2_bench_viles_broken_rht	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16229	fairytale2_blend_endcorner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16230	fairytale2_blend_endcorner2	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16228	fairytale2_blend_endside	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16232	fairytale2_blocker_endcorner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16233	fairytale2_blocker_endcorner2	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16231	fairytale2_blocker_endside	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16196	fairytale2_blocker_endside_ext_corner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16195	fairytale2_blocker_endside_ext_map	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16224	fairytale2_cert_large_broken_a	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16226	fairytale2_cloudfloor_endcorner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16227	fairytale2_cloudfloor_endcorner2	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16225	fairytale2_cloudfloor_endside	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	26873	fairytale2_enchanted_valley_rocks1	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	26874	fairytale2_enchanted_valley_rocks2	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16193	fairytale2_gorak_cavewall_top	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16201	fairytale2_gorak_dugupsoil_1	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16202	fairytale2_gorak_dugupsoil_2	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16203	fairytale2_gorak_dugupsoil_3	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16199	fairytale2_gorak_lifelessness	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16198	fairytale2_gorak_lifelessness_large	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16190	fairytale2_gorak_lightning	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16191	fairytale2_gorak_lightning_alt	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16200	fairytale2_gorak_skewsteps	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16197	fairytale2_gorak_stalagtites_twin	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16192	fairytale2_gorak_wall	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16194	fairytale2_gorak_wall_lv2	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16189	fairytale2_gorakcloudfloor_blocker	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16187	fairytale2_gorakcloudfloor_endside	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16210	fairytale2_lv2_cavewall_top	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16207	fairytale2_lv2_walltop_corner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16209	fairytale2_lv2_walltop_incorner	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16208	fairytale2_lv2_walltop_straight	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; quest instance square
+loc	16303	fairytale2_rock_pool_small	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16221	fairytale2_shelf_broken	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16223	fairytale2_shelf_var_broken	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16217	fairytale2_shelves_broken	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16219	fairytale2_shelves_var_broken	quests/quest_fairytale2	fairytale2.loc	high	fairytale2 stem; used by multi
+loc	16310	fairytale2_walltop_corner_btob	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16313	fairytale2_walltop_incorner_inv_btob	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16314	fairytale2_walltop_mid_fill	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	16311	fairytale2_walltop_straight_btob	quests/quest_fairytale2	fairytale2.loc	medium	fairytale2 stem; quest instance square
+loc	24230	falador_bathtable	areas/area_falador	falador.loc	high	falador stem; placed Falador
+loc	7376	falador_torch	general	torches.loc	medium	placed in several areas
+loc	62418	falador_wallclimb	areas/area_falador	falador.loc	high	falador stem; placed Falador
+loc	62419	falador_wallclimb2	areas/area_falador	falador.loc	high	falador stem; placed Falador
+loc	1296	fallentree	general	fallen_trees.loc	medium	fallen tree scenery family
+loc	9663	fallentree_light	general	fallen_trees.loc	medium	placed in several areas
+loc	8705	farm_barn_roof1	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8706	farm_barn_roof2	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8707	farm_barn_roof	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8708	farm_barn_roof_edge	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8709	farm_barn_roof_edge_2	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8710	farm_barn_roof_edge_2_mirror	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8711	farm_barn_roof_edge_mirror	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	14300	farm_barn_roof_mid2	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	14298	farm_barn_roof_mid_edge	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	14299	farm_barn_roof_mid_edge2	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8704	farm_barn_wall	general	farm_barns.loc	medium	farm barn pieces shared by areas
+loc	8697	farm_cookingshelf	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8698	farm_cookingutensils	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8712	farm_fireplace	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8687	farm_plant_box	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8694	farm_rockingchair	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8692	farm_shelf	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8693	farm_shelf_withbooks	general	shelves.loc	medium	placed in several areas
+loc	8721	farm_shop_icon	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8700	farm_table	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8701	farm_table_meat	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8702	farm_water_barrel1	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	8703	farm_water_barrel2	areas/area_falador	falador.loc	medium	farm_ stem; placed Falador farm 47_51
+loc	33998	farming_anima_patch_1	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	20791	farming_applebarrel_empty	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	20792	farming_applebarrel_mush	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	20793	farming_applebarrel_steps	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	20794	farming_applebarrel_tap	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7519	farming_border_corner	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7521	farming_border_corner_dark	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	30518	farming_border_corner_dark_nograss	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7523	farming_border_corner_light	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7525	farming_border_corner_north	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	17972	area_sanguine_sea_climb_rock_down	stay	-	medium	no placement or refs
+loc	7705	redberry_bush_3_diseased	skill_farming	farming.loc	high	farming bush patches use it
+loc	7518	farming_border_straight	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7520	farming_border_straight_dark	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	30517	farming_border_straight_dark_nograss	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	8875	farming_border_straight_keldagrim	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+varp	5101	varp_sailing_boat_5_customisation_1	sailing	boat_customisation.varp	medium	sailing boat varbits
+loc	7522	farming_border_straight_light	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7524	farming_border_straight_north	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7504	farming_chair	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7505	farming_chair_mory	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	34631	farming_compost_bigbin_guild	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	27112	farming_compost_bin_5	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	34920	farming_compost_bin_6	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	50694	farming_compost_bin_7	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	58710	farming_coral_patch_1	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	58711	farming_coral_patch_2	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7496	farming_counter	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7497	farming_counter_mory	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	29334	farming_counter_table	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7514	farming_crate	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7515	farming_crate_inactive	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10374	farming_crates	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7517	farming_dirtpatch	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	46420	farming_dirtpatch_dark	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	8876	farming_dirtpatch_keldagrim	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	1739	farming_fence_gate_perm_open_l	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	1740	farming_fence_gate_perm_open_r	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7055	farming_fencing	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7531	farming_fermenting_barrel	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7532	farming_fermenting_valve	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7528	farming_fermenting_vat	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7530	farming_fermenting_vat_beer	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7529	farming_fermenting_vat_liquid	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7553	farming_gardeningpatch_border	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7554	farming_gardeningpatch_border_dark	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7556	farming_gardeningpatch_border_light	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7555	farming_gardeningpatch_border_morytania	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7535	farming_gardeningpatch_fertilized_a	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7539	farming_gardeningpatch_fertilized_b	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7543	farming_gardeningpatch_fertilized_c	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7547	farming_gardeningpatch_fertilized_d	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7551	farming_gardeningpatch_fertilized_e	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7536	farming_gardeningpatch_superfertilised_a	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7540	farming_gardeningpatch_superfertilised_b	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7544	farming_gardeningpatch_superfertilised_c	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7548	farming_gardeningpatch_superfertilised_d	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7552	farming_gardeningpatch_superfertilised_e	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7533	farming_gardeningpatch_untreated_a	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7537	farming_gardeningpatch_untreated_b	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7541	farming_gardeningpatch_untreated_c	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7545	farming_gardeningpatch_untreated_d	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7549	farming_gardeningpatch_untreated_e	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7534	farming_gardeningpatch_weeded_a	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7538	farming_gardeningpatch_weeded_b	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7542	farming_gardeningpatch_weeded_c	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7546	farming_gardeningpatch_weeded_d	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7550	farming_gardeningpatch_weeded_e	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	31300	farming_hardwood_tree_patch_1_canopy	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	31301	farming_hardwood_tree_patch_2_canopy	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	31302	farming_hardwood_tree_patch_3_canopy	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	50691	farming_hardwood_tree_patch_4_canopy	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	58835	farming_hardwood_tree_patch_5_canopy	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	7503	farming_inactive_shop_door	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	8719	farming_patch_icon	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	34047	farming_patch_redwood_2x2_weeded	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34048	farming_patch_redwood_2x2_weeds_1	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34049	farming_patch_redwood_2x2_weeds_2	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34050	farming_patch_redwood_2x2_weeds_3	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34043	farming_patch_redwood_2x3_weeded	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34044	farming_patch_redwood_2x3_weeds_1	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34045	farming_patch_redwood_2x3_weeds_2	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34046	farming_patch_redwood_2x3_weeds_3	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34039	farming_patch_redwood_3x2_weeded	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34040	farming_patch_redwood_3x2_weeds_1	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34041	farming_patch_redwood_3x2_weeds_2	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	34042	farming_patch_redwood_3x2_weeds_3	skill_farming	farming.loc	high	farming stem; patch, border or shop piece
+loc	83	farming_patch_shadow	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10371	farming_shed_barrel	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	34447	farming_shed_poordoor_inactive	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10364	farming_shed_roof1	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10365	farming_shed_roof2	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10366	farming_shed_roof	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10367	farming_shed_roof_edge	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10368	farming_shed_roof_edge_2	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10369	farming_shed_roof_edge_2_mirror	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10370	farming_shed_roof_edge_mirror	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	15054	farming_shed_roof_mid2	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	15055	farming_shed_roof_mid_edge2	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10375	farming_shed_tools	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10372	farming_shed_wall	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	33611	farming_shed_wall_damaged_mid	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	33610	farming_shed_wall_damaged_side	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	10373	farming_shed_wall_window	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7506	farming_shelves_empty	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece
+loc	7498	farming_shelves_empty_mory	skill_farming	farming.loc	medium	farming stem; patch, border or shop piece

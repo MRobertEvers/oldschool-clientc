@@ -12,10 +12,9 @@ import torirs_extras_world as world  # noqa: E402
 
 
 CONTENT = world.content()
-COMPONENT = world.scripts(CONTENT) / "rs2012_qbd"
-CONSTANTS = COMPONENT / "configs/rs2012_grotworm_route.constant"
-ROUTES = COMPONENT / "scripts/rs2012_grotworm_route.rs2"
-QBD_SESSION = COMPONENT / "scripts/rs2012_qbd_session.rs2"
+CONSTANTS = world.file(CONTENT, "rs2012_grotworm_route.constant")
+ROUTES = world.file(CONTENT, "rs2012_grotworm_route.rs2")
+QBD_SESSION = world.file(CONTENT, "rs2012_qbd_session.rs2")
 # The world's map squares, the Grotworm Lair's and the surface square the
 # entrance is added to (m46_50: the tree's square plus that one loc).
 MAPS = world.assets(CONTENT, "maps")
@@ -132,7 +131,7 @@ def assert_source_placements() -> None:
     pins = world.pinned(CONTENT, "loc")
     for loc_id, (plane, x, z, _width, _length, angle) in SOURCE_LOCS.items():
         name = f"rs2012_loc_{loc_id}"
-        assert name in pins, f"loc {loc_id}: {name} is not pinned in the world's loc.names"
+        assert name in pins, f"loc {loc_id}: {name} is not pinned in the world's loc.pack"
         square = f"{x // 64}_{z // 64}"
         rows = (MAPS / f"m{square}.jl2").read_text().splitlines()
         expected = {f"{plane} {x % 64} {z % 64}: {token} 10 {angle}"

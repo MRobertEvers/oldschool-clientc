@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	10139	deal_palm_1	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10140	deal_palm_2	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10141	deal_palm_3	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10174	deal_pirate_sign	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10111	deal_roof1	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10112	deal_roof2	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10113	deal_roof3	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10114	deal_roof4	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10115	deal_roof1_mirror	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10116	deal_roof2_mirror	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10117	deal_roof3_mirror	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10118	deal_roof4_mirror	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10119	deal_roofedge1	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10120	deal_roofedge2	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10121	deal_roofedge3	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10122	deal_roofedge4	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10127	deal_roofedge5	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10128	deal_roofedge1_chimney	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10123	deal_roofedge1_mirr	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10124	deal_roofedge2_mirr	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10125	deal_roofedge3_mirr	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10126	deal_roofedge4_mirr	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10107	deal_support_ladder	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10106	deal_support_wall	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10169	deal_swamp_bubbles	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10109	deal_wall	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10108	deal_wall_window	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10130	deal_window_board1	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10131	deal_window_board2	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10132	deal_window_board3	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10133	deal_window_board4	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10134	deal_window_board5	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	10135	deal_window_board6	quests/quest_rumdeal	rumdeal.loc	high	stem deal_; placed braindeath island
+loc	3208	death_camp_roof	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	4374	death_cavewall_face1_nominimap	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	39550	death_coffer_access	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	3805	death_mountainrocks_2	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	3807	death_mountainrocks_3	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	8193	barley_1	skill_farming	hops.loc	high	used by hops patches; farming crop
+loc	3806	death_mountainrocks_2_large	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	3808	death_mountainrocks_3_large	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	39546	death_office_access_browngrave	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39547	death_office_access_coffin	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	38426	death_office_access_grave	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39535	death_office_access_prif	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39548	death_office_access_whitecoffin	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39583	death_office_bones	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39580	death_office_books_02	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39581	death_office_books_03	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39566	death_office_cavewall_top	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39568	death_office_cavewall_top_corner	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39569	death_office_cavewall_top_corner_inside	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39567	death_office_cavewall_top_straight	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39572	death_office_chair	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39573	death_office_chair_skulls	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39575	death_office_chest_closed	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39576	death_office_chest_open_gold	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39578	death_office_chest_open_runes_01	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39577	death_office_chest_open_weapons_01	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39584	death_office_coins_floor	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39570	death_office_desk_01	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39549	death_office_exitportal	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39619	death_office_icon	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39571	death_office_muncher	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39585	death_office_rug_01	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39586	death_office_rug_02	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39587	death_office_rug_03	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39588	death_office_rug_04	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39589	death_office_rug_05	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39590	death_office_rug_06	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39591	death_office_rug_07	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39592	death_office_rug_08	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39593	death_office_rug_09	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39594	death_office_rug_10	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39595	death_office_rug_11	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39596	death_office_rug_12	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39597	death_office_rug_13	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39598	death_office_rug_14	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39599	death_office_rug_15	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39600	death_office_rug_16	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39601	death_office_rug_17	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39602	death_office_rug_18	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39603	death_office_rug_19	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39604	death_office_rug_20	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39574	death_office_scythe	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39579	death_office_tob_weapons	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	20500	lotr_ruins_door_10b	areas/area_tarn_razorlor	tarn_razorlor.loc	medium	door placed tarn razorlor; maplink
+loc	39582	death_office_torch	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39552	death_office_wall_alcove	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	63331	death_office_wall_alcove03	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39553	death_office_wall_alcove_skull	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39551	death_office_wall_fire	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39562	death_office_wall_fire_left_1	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39563	death_office_wall_fire_left_2	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39564	death_office_wall_fire_right_1	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39565	death_office_wall_fire_right_2	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39555	death_office_wall_grate	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39560	death_office_wall_inside_corner_basic	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39561	death_office_wall_outside_corner_basic	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39556	death_office_wall_var_01	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+varp	505	varp_505	stay	-	medium	varbit-only use; family mixed farming/mm
+loc	39558	death_office_wall_var_03	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	39559	death_office_wall_var_04	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	4138	death_pub_counter	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7262	death_short_grass_1	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7263	death_short_grass_2	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7264	death_short_grass_3	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7265	death_short_grass_4	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7266	death_short_grass_3_wall_edge	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7267	death_short_grass_4_wall_edge	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	7269	death_short_grass_wall_edge_2	quests/quest_death	death.loc	medium	stem death_ plateau; placed burthorpe/trollheim
+loc	27090	deathly_poh_cross_beam	stay	-	medium	unnamed poh decor; no home evidence
+loc	27088	deathly_poh_roof	stay	-	medium	unnamed poh decor; no home evidence
+loc	27089	deathly_poh_roof_mirror	stay	-	medium	unnamed poh decor; no home evidence
+loc	27082	deathly_poh_wall	stay	-	medium	unnamed poh decor; no home evidence
+loc	50781	deaths_mirror	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	50782	deaths_mirror_invis	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	50783	deaths_mirror_vis	areas/area_deaths_office	deaths_office.loc	medium	Death's Office family; squares 49_89, 46_155
+loc	57191	debris01_auburn01_lumber01_bark01	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	57192	debris01_auburn01_lumber01_sawdust01	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	57193	debris01_auburn01_lumber02_sawdust01	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	45847	debris_tomb04_stone03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45848	debris_tomb04_stone04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45849	debris_tomb04_stone05	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45850	debris_tomb04_stone06	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45762	debris_tomb_monkey01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45763	debris_tomb_monkey02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45764	debris_tomb_monkey03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45767	debris_tomb_monkey04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45770	debris_tomb_monkey05	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45771	debris_tomb_monkey06	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45772	debris_tomb_monkey07	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45773	debris_tomb_monkey08	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45774	debris_tomb_monkey09	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45766	debris_tomb_monkey03_brown	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45765	debris_tomb_monkey03_green	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45768	debris_tomb_monkey04_brown	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45769	debris_tomb_monkey04_green	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45320	debris_tomb_stone01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45321	debris_tomb_stone02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	49473	debug_cube	stay	-	high	debug test record
+loc	54062	debug_man	stay	-	high	debug test record
+loc	57656	debug_wall	stay	-	high	debug test record
+obj	11731	nzone3doseoverloadpotion	minigames/minigame_nightmarezone	nightmarezone.obj	high	script nightmarezone; overload potion
+loc	62183	debug_wall_tall	stay	-	high	debug test record
+loc	54063	debug_woman	stay	-	high	debug test record
+loc	51592	decal_dirt01_cracks03	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	51594	decal_dirt01_cracks05	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	51596	decal_dirt01_cracks06	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	51593	decal_dirt01_cracks03_mirror	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	51595	decal_dirt01_cracks05_mirror	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	51597	decal_dirt01_cracks06_mirror	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	48932	decal_dirt04_edge01	stay	-	medium	unnamed single placement; no area evidence
+loc	45810	decal_feces01_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45793	decal_feces01_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45811	decal_feces02_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45794	decal_feces02_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45795	decal_feces02_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45812	decal_feces03_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45796	decal_feces03_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45797	decal_feces03_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45813	decal_feces04_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45798	decal_feces04_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45814	decal_feces05_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45800	decal_feces05_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45801	decal_feces05_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45815	decal_feces06_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45802	decal_feces06_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45803	decal_feces06_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45816	decal_feces07_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45804	decal_feces07_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45805	decal_feces07_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45817	decal_feces08_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45806	decal_feces08_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45818	decal_feces09_default	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45807	decal_feces09_tomb01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45808	decal_feces09_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45809	decal_feces10_tomb02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	52673	decal_feces_bird01	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	52674	decal_feces_bird02	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	52675	decal_feces_bird03	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	52676	decal_feces_bird04	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	52677	decal_feces_bird05	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; auburnvale debris
+loc	54665	decal_ice01_cracks01	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	54666	decal_ice01_cracks02	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	54667	decal_ice01_cracks03	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	54668	decal_ice01_cracks04	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	54669	decal_ice01_cracks05	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	54670	decal_ice01_cracks06	areas/area_cam_torum	cam_torum.loc	medium	placed cam_torum squares 20-23_148-149
+loc	10079	newbiecopperrock	tutorial	tutorial.loc	high	script tutorial; copper rock
+loc	46120	decal_sand01_cracks01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46122	decal_sand01_cracks02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46124	decal_sand01_cracks03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46126	decal_sand01_cracks04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46121	decal_sand01_cracks01_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46123	decal_sand01_cracks02_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46125	decal_sand01_cracks03_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	46127	decal_sand01_cracks04_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44246	decal_sand01_pile01	areas/area_desert	desert.loc	high	placed desert squares; placement high
+loc	44247	decal_sand01_pile02	areas/area_desert	desert.loc	high	placed desert squares; placement high
+loc	46048	decal_sand01_pile03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44961	decal_sand02_floor01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44962	decal_sand02_floor02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44963	decal_sand02_floor03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44964	decal_sand02_floor04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44965	decal_sand02_floor05	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44966	decal_sand02_floor06	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44967	decal_sand02_floor07	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44968	decal_sand02_floor08	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44969	decal_sand02_pile01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44970	decal_sand02_pile02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44972	decal_sand02_pile03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44974	decal_sand02_pile04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44971	decal_sand02_pile02_light	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44973	decal_sand02_pile03_light	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	44975	decal_sand02_pile04_light	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45861	decal_sand04_edge01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45862	decal_sand04_edge02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45863	decal_sand04_edge03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45864	decal_sand04_edge04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45865	decal_sand04_edge05	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45445	decal_sand05_floor01	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45446	decal_sand05_floor02	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45447	decal_sand05_floor03	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45449	decal_sand05_floor04	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45451	decal_sand05_floor05	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45452	decal_sand05_floor06	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45448	decal_sand05_floor03_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	45450	decal_sand05_floor04_mirror	minigames/minigame_toa	toa.loc	medium	tomb decals on ToA squares 55-61_80-84
+loc	51590	decal_scorch01_default01	general	decals.loc	medium	decor placed in several areas
+loc	51591	decal_scorch01_default02	general	decals.loc	medium	decor placed in several areas
+loc	57258	decal_scratch01_claws01	general	decals.loc	medium	decor placed in several areas
+loc	57259	decal_scratch01_claws02	general	decals.loc	medium	decor placed in several areas
+loc	57260	decal_scratch01_claws03	general	decals.loc	medium	decor placed in several areas
+loc	44235	decal_stone01_cracks01	general	decals.loc	medium	decor placed in several areas
+loc	44236	decal_stone01_cracks02	general	decals.loc	medium	decor placed in several areas
+loc	44237	decal_stone01_cracks03	general	decals.loc	medium	decor placed in several areas
+loc	44238	decal_stone01_cracks04	general	decals.loc	medium	decor placed in several areas
+loc	44239	decal_stone01_cracks05	general	decals.loc	medium	decor placed in several areas
+loc	44240	decal_stone01_cracks06	general	decals.loc	medium	decor placed in several areas
+loc	44241	decal_stone01_cracks07	general	decals.loc	medium	decor placed in several areas
+loc	44242	decal_stone01_striation01	areas/area_desert	desert.loc	high	placed desert squares; placement high
+loc	44243	decal_stone01_striation02	areas/area_desert	desert.loc	high	placed desert squares; placement high
+loc	169	decking_border	stay	-	medium	unnamed single placement; no area evidence
+loc	4033	decking_corner_b_chaos	stay	-	medium	unnamed single placement; no area evidence
+loc	2669	decking_corner_c_chaos	stay	-	medium	unnamed single placement; no area evidence
+loc	168	decking_twister	stay	-	medium	unnamed single placement; no area evidence
+loc	47446	deco_candles01_red	general	decals.loc	medium	decor placed in several areas
+npc	5821	0_37_59_tuna	skill_fishing	fishing.npc	high	fishing spot; real data
+loc	47447	deco_candles02_red	general	decals.loc	medium	decor placed in several areas
+loc	47448	deco_candles03_red	general	decals.loc	medium	decor placed in several areas
+loc	62535	deco_candles04_red	general	decals.loc	medium	decor placed in several areas
+loc	62536	deco_candles05_red	general	decals.loc	medium	decor placed in several areas
+loc	62537	deco_candles06_red	general	decals.loc	medium	decor placed in several areas

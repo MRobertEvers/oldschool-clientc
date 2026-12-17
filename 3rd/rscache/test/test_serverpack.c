@@ -1,8 +1,8 @@
 /*
  * The server pack container (rscache_serverpack.h): the framing every archive in
- * `server/pack` carries, the name tables, and the client-record archives the game
- * server reads its records from. Written by cachepack and read by the server
- * through this one implementation.
+ * the server pack (`build/serverpack`) carries, the name tables, and the
+ * client-record archives the game server reads its records from. Written by
+ * cachepack and read by the server through this one implementation.
  */
 
 #define _DEFAULT_SOURCE /* mkdtemp */

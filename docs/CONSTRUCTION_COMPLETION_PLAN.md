@@ -1,12 +1,18 @@
 # Construction backend completion plan
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > Status: active implementation plan; completed slices and remaining gates are tracked below.
 
 ## Goal and coverage contract
 
 Finish the server-side Player-owned House (POH) and Construction implementation behind instances: durable house state, room composition, hotspot construction, all relevant interfaces, functional furniture, lifecycle and estate systems, servants, visitors, and cross-world Construction activities.
 
-Complete means the revision-239 cache’s entire Construction skill guide is represented and every cache-backed entry has either working behavior or a documented external-system dependency. Appendix A is generated from configs/osrs243/all.dbrow and lists all **537 entries across all 15 Construction skill-guide subsections**. Every entry links to an Old School RuneScape Wiki search, and every section links to a canonical Wiki topic.
+Complete means the revision-239 cache’s entire Construction skill guide is represented and every cache-backed entry has either working behavior or a documented external-system dependency. Appendix A is generated from the osrs243 .dbrow records and lists all **537 entries across all 15 Construction skill-guide subsections**. Every entry links to an Old School RuneScape Wiki search, and every section links to a canonical Wiki topic.
 
 The Wiki is live while this repo is a revision-239 snapshot. Treat cache IDs, interfaces, scripts, models, and visible unlock rows as implementation authority; use the Wiki for rules, materials, XP, restrictions, and behavior. Record current-Wiki/cache mismatches in a versioned crosswalk. Core references are [Construction](https://oldschool.runescape.wiki/w/Construction), [Construction level-up table](https://oldschool.runescape.wiki/w/Construction/Level_up_table), [Constructed items](https://oldschool.runescape.wiki/w/Constructed_items), [Player-owned house](https://oldschool.runescape.wiki/w/Player-owned_house), and [Construction training](https://oldschool.runescape.wiki/w/Construction_training).
 
@@ -25,7 +31,7 @@ The Wiki is live while this repo is a revision-239 snapshot. Treat cache IDs, in
 | Social POHs | Name-based friend-house entry is live at all nine portals. Admission revalidates matching location, online status, the owner's private-chat/ignore visibility, lock and build mode; an owner away from home must have added the visitor. A live house is joined in place and an inactive unlocked house is composed from the online owner's durable state. Guests remain when an owner walks out; last-occupant, owner-logout, individual Kick, Expel Guests, furniture teleport, and ordinary exit paths preserve or release the shared instance correctly. Owners cannot enter/toggle Building Mode while guests remain. Ordinary Iron visitors are blocked. Tip jars and Costume storage use protected owner-context transactions/views through the reachable guest flow. | Add door-mode projection, advertisement board/parties, per-feature guest-owner state reads, and Group Iron group identity/direct travel. See [House portal](https://oldschool.runescape.wiki/w/House_portal), [guest access](https://oldschool.runescape.wiki/w/Player-owned_house#Guest_access), [House options](https://oldschool.runescape.wiki/w/Settings#House_options), [Tip jar](https://oldschool.runescape.wiki/w/Tip_jar), and [House Advertisement](https://oldschool.runescape.wiki/w/House_Advertisement). |
 | Engine constraint | Instance allocation/chunk APIs, shared session flags/integers, owner identity and flagged owner lookup, occupant counting, private-chat-aware online-player lookup, one-way friend checks, cross-player inventory transmission, final-tile `locstep` dispatch, and the previous-step coordinate are available without Construction-specific IDs in the engine. Collision remains one scene per world. | Move scene origin and collision/pathing to per-player/per-instance state before claiming robust simultaneous distant POHs; shared occupants of one house already use one reservation safely. |
 
-Live content is in OSRS-Content/osrs-content/server/scripts/osrs243/skill_construction/. Its DO_NOT_PARK.txt marks the directory as live and protected. The active scripts are poh_build.rs2, poh_construct.rs2, poh_enter_leave.rs2, poh_estate_agent.rs2, and poh_debug.rs2. Related repository sources are docs/map_instances.md, docs/SKILLS_CONTENT_PORT_QUEUE.md, docs/SCAPE2009_CONTENT_PORT_QUEUE.md, docs/SKILLING_SOUNDS.md, and docs/PORTING_GUIDE.md.
+Live content is in OSRS-Content/osrs-content/scripts/skill_construction/osrs243/. Its DO_NOT_PARK.txt marks the directory as live and protected. The active scripts are poh_build.rs2, poh_construct.rs2, poh_enter_leave.rs2, poh_estate_agent.rs2, and poh_debug.rs2. Related repository sources are docs/map_instances.md, docs/SKILLS_CONTENT_PORT_QUEUE.md, docs/SCAPE2009_CONTENT_PORT_QUEUE.md, docs/SKILLING_SOUNDS.md, and docs/PORTING_GUIDE.md.
 
 ## Source-of-truth map
 
@@ -1035,4 +1041,4 @@ Canonical reference: [Construction level-up table](https://oldschool.runescape.w
 - [Treasure room](https://oldschool.runescape.wiki/w/Treasure_Room)
 - [Achievement Gallery](https://oldschool.runescape.wiki/w/Achievement_Gallery)
 
-Inventory provenance: OSRS-Content/osrs-content/configs/osrs243/all.dbrow. Wiki links point to the live OSRS Wiki and therefore require the snapshot policy above.
+Inventory provenance: the osrs243 .dbrow records. Wiki links point to the live OSRS Wiki and therefore require the snapshot policy above.

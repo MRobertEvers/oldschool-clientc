@@ -56,8 +56,8 @@ This is the single load-bearing corpus gap, same class as loottools'
 - **"Run-mode default" is not part of this interface at all.** The actual
   run toggle lives on the minimap orb, a different feature, and is
   **already landed**: content varp `option_run`
-  (`server/scripts/osrs243/player/configs/player_controls.varp:39-41`, confirmed),
-  written from `interface_orbs/scripts/orbs.rs2`, wired server-side at
+  (`scripts/player/osrs243/player_controls.varp:39-41`, confirmed),
+  written from `interface_orbs/osrs243/orbs.rs2`, wired server-side at
   `src/torirsserver/torirs_server_world.c:966,1896,2711` (confirmed present). Nothing
   to do here.
 - **"Private/public chat filter mode" is also not part of this interface.**

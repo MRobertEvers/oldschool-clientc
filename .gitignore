@@ -235,7 +235,6 @@ deprecated/pokesprite/assets/*.db-shm
 /test/model_render/model_render_test
 /test/npc_skeletal_verify/npc_skeletal_verify
 /test/revconfig_load/revconfig_load_test
-/test/trspk_batch16/trspk_batch16_test
 /test/trspk_leak/trspk_leak_test
 /test/trspk_leak/trspk_leak_test.exe
 /test/ui_cross_cursor/ui_cross_cursor_test

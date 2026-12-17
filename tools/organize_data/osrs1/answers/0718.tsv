@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	10025	loc_10025	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10026	loc_10026	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10027	loc_10027	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10028	loc_10028	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10029	loc_10029	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10030	loc_10030	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10031	loc_10031	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10032	loc_10032	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10037	loc_10037	quests/quest_mourningsendpartii	mourningsendpartii.loc	low	rope used by MEPII-near loc
+loc	10039	loc_10039	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10040	loc_10040	quests/quest_mourningsendpartii	mourningsendpartii.loc	medium	near MEPII; placed 29_72
+loc	10042	loc_10042	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10043	loc_10043	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10044	loc_10044	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10045	loc_10045	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10046	loc_10046	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10047	loc_10047	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10048	loc_10048	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10049	loc_10049	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10050	loc_10050	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10051	loc_10051	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10052	loc_10052	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10053	loc_10053	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10058	loc_10058	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10059	loc_10059	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10060	loc_10060	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10061	loc_10061	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10062	loc_10062	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10063	loc_10063	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10064	loc_10064	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10065	loc_10065	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10066	loc_10066	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10067	loc_10067	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10068	loc_10068	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10069	loc_10069	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10070	loc_10070	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10071	loc_10071	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10072	loc_10072	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10073	loc_10073	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10074	loc_10074	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10075	loc_10075	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10081	loc_10081	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10082	loc_10082	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10083	loc_10083	macro_drill_demon	macro_drill_demon.loc	medium	placed 49_75; near macro_drill_demon
+loc	10092	loc_10092	areas/area_catherby	catherby.loc	medium	placed catherby high
+loc	10095	loc_10095	general_use	general_use.loc	low	scenery in several areas; near general_use
+loc	10096	loc_10096	quests/quest_rumdeal	rumdeal.loc	high	names rumdeal records; braindeath island
+loc	10104	loc_10104	quests/quest_rumdeal	rumdeal.loc	high	names rumdeal records; braindeath island
+loc	10106	loc_10106	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10107	loc_10107	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10108	loc_10108	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10109	loc_10109	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10110	loc_10110	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10111	loc_10111	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10112	loc_10112	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10113	loc_10113	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10114	loc_10114	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10115	loc_10115	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10119	loc_10119	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10120	loc_10120	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10121	loc_10121	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10122	loc_10122	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10123	loc_10123	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10124	loc_10124	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10125	loc_10125	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10126	loc_10126	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10127	loc_10127	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10128	loc_10128	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10130	loc_10130	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10131	loc_10131	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10132	loc_10132	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10133	loc_10133	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10134	loc_10134	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10135	loc_10135	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10149	loc_10149	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10150	loc_10150	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10151	loc_10151	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10152	loc_10152	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10153	loc_10153	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10154	loc_10154	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10155	loc_10155	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10156	loc_10156	quests/quest_rumdeal	rumdeal.loc	medium	near rumdeal; placed braindeath island
+loc	10164	loc_10164	quests/quest_rumdeal	rumdeal.loc	high	names rumdeal records; braindeath island
+loc	10169	loc_10169	quests/quest_rumdeal	rumdeal.loc	low	near rumdeal; weak placement
+loc	10176	loc_10176	quests/quest_rumdeal	rumdeal.loc	low	near rumdeal; weak placement
+loc	10180	loc_10180	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10181	loc_10181	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10182	loc_10182	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10183	loc_10183	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10184	loc_10184	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10185	loc_10185	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10186	loc_10186	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10187	loc_10187	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10188	loc_10188	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10189	loc_10189	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10190	loc_10190	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10191	loc_10191	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10192	loc_10192	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10229	loc_10229	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10230	loc_10230	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10231	loc_10231	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10232	loc_10232	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10233	loc_10233	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10234	loc_10234	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10235	loc_10235	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10236	loc_10236	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10237	loc_10237	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10238	loc_10238	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10239	loc_10239	areas/area_waterbirth_island	waterbirth_island.loc	medium	placed waterbirth island; near dks
+loc	10242	loc_10242	quests/quest_golem	golem.loc	high	placed desert; names golem records
+loc	10243	loc_10243	quests/quest_golem	golem.loc	high	placed desert; names golem records
+loc	10244	loc_10244	quests/quest_golem	golem.loc	high	placed desert; names golem records
+loc	10245	loc_10245	quests/quest_golem	golem.loc	high	placed desert; names golem records
+loc	10249	loc_10249	quests/quest_shadowstorm	shadowstorm.loc	medium	names shadowstorm; near shadowstorm
+loc	10250	loc_10250	quests/quest_shadowstorm	shadowstorm.loc	medium	names shadowstorm; near shadowstorm
+loc	10266	loc_10266	quests/quest_makinghistory	quest_makinghistory.loc	high	names makinghistory records; placed 38_52
+loc	10268	loc_10268	quests/quest_makinghistory	quest_makinghistory.loc	high	names makinghistory records; placed 38_52
+loc	10270	loc_10270	quests/quest_makinghistory	quest_makinghistory.loc	high	names makinghistory records; placed 38_52
+loc	10272	loc_10272	quests/quest_makinghistory	quest_makinghistory.loc	high	names makinghistory records; placed 38_52
+loc	10275	loc_10275	quests/quest_makinghistory	quest_makinghistory.loc	medium	near makinghistory; placed 38_52
+loc	10276	loc_10276	quests/quest_makinghistory	quest_makinghistory.loc	medium	near makinghistory; placed 38_52
+loc	10277	loc_10277	quests/quest_makinghistory	quest_makinghistory.loc	high	names makinghistory records; placed 38_52
+loc	10284	loc_10284	minigames/minigame_barrows	barrows.loc	high	names barrows records; square 55_151
+loc	10289	loc_10289	ladders_stairs	ladders.loc	low	near ladders_stairs; 51_52 unknown
+loc	10297	loc_10297	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10328	loc_10328	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10329	loc_10329	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10330	loc_10330	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10331	loc_10331	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10332	loc_10332	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10333	loc_10333	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10334	loc_10334	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10339	loc_10339	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10341	loc_10341	quests/quest_ratcatchers	ratcatchers.loc	low	near ratcatchers; underground placement
+loc	10351	loc_10351	quests/quest_ratcatchers	ratcatchers.loc	medium	near ratcatchers; placed ardougne
+loc	10352	loc_10352	quests/quest_ratcatchers	ratcatchers.loc	medium	near ratcatchers; placed ardougne
+loc	10353	loc_10353	quests/quest_ratcatchers	ratcatchers.loc	medium	near ratcatchers; placed ardougne
+loc	10355	loc_10355	quests/quest_ratcatchers	ratcatchers.loc	medium	near ratcatchers; placed ardougne
+loc	10364	loc_10364	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10365	loc_10365	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10366	loc_10366	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10367	loc_10367	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10368	loc_10368	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10369	loc_10369	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10370	loc_10370	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10372	loc_10372	areas/area_lumbridge	lumbridge.loc	medium	placed lumbridge high
+loc	10373	loc_10373	areas/area_lumbridge	lumbridge.loc	low	near farming/ratcatchers; 50_49
+loc	10388	loc_10388	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed desert; names desert
+loc	10389	loc_10389	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10393	loc_10393	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10394	loc_10394	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10395	loc_10395	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10396	loc_10396	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10397	loc_10397	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10398	loc_10398	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10399	loc_10399	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10400	loc_10400	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10401	loc_10401	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	high	names SOTE records; near SOTE
+loc	10403	loc_10403	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10411	loc_10411	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10435	loc_10435	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	low	near SOTE and ladders; desert
+loc	10441	loc_10441	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10442	loc_10442	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10443	loc_10443	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10444	loc_10444	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10445	loc_10445	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10446	loc_10446	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10447	loc_10447	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10448	loc_10448	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10449	loc_10449	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10450	loc_10450	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10452	loc_10452	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10453	loc_10453	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10454	loc_10454	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10455	loc_10455	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10456	loc_10456	quests/quest_spiritsoftheelid	spiritsoftheelid.loc	medium	near SOTE; placed 52_149
+loc	10459	loc_10459	areas/area_desert	desert.loc	low	near desert; two-area placement
+loc	10460	loc_10460	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10461	loc_10461	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10462	loc_10462	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10463	loc_10463	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10464	loc_10464	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10465	loc_10465	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10467	loc_10467	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10468	loc_10468	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10470	loc_10470	areas/area_desert_underground	desert_underground.loc	low	square 52_149; near desert
+loc	10471	loc_10471	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10472	loc_10472	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10473	loc_10473	areas/area_desert_underground	desert_underground.loc	medium	placed desert underground
+loc	10474	loc_10474	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10475	loc_10475	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10476	loc_10476	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10478	loc_10478	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10479	loc_10479	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10480	loc_10480	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10483	loc_10483	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10488	loc_10488	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10507	loc_10507	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10515	loc_10515	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10519	loc_10519	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10520	loc_10520	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10523	loc_10523	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10524	loc_10524	areas/area_desert	desert.loc	medium	placed desert high; near desert
+loc	10527	loc_10527	areas/area_slayer_tower	slayer_tower.loc	medium	Door; placed slayer tower
+loc	10529	loc_10529	areas/area_slayer_tower	slayer_tower.loc	medium	Door; placed slayer tower
+loc	10531	loc_10531	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10532	loc_10532	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10533	loc_10533	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10534	loc_10534	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10535	loc_10535	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10538	loc_10538	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10539	loc_10539	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10540	loc_10540	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10555	loc_10555	quests/quest_championschallenge	quest_championschallenge.loc	low	near ladders/doors; 49_152
+loc	10563	loc_10563	quests/quest_championschallenge	quest_championschallenge.loc	high	names CC records; placed 49_152
+loc	10565	loc_10565	quests/quest_championschallenge	quest_championschallenge.loc	high	names CC records; placed 49_152
+loc	10567	loc_10567	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10569	loc_10569	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10571	loc_10571	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10573	loc_10573	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10575	loc_10575	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10577	loc_10577	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10579	loc_10579	quests/quest_championschallenge	quest_championschallenge.loc	medium	near CC; placed 49_152
+loc	10581	loc_10581	quests/quest_championschallenge	quest_championschallenge.loc	high	names CC records; placed 49_152
+loc	10583	loc_10583	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10584	loc_10584	skill_mining	rocks.loc	high	Rocks Mine/Prospect
+loc	10588	loc_10588	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10589	loc_10589	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10590	loc_10590	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10591	loc_10591	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10592	loc_10592	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10593	loc_10593	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10594	loc_10594	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10597	loc_10597	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10599	loc_10599	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10600	loc_10600	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10602	loc_10602	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10603	loc_10603	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10604	loc_10604	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10606	loc_10606	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.loc	medium	placed ice cave; near ice cave
+loc	10627	loc_10627	general	scenery.loc	low	generic scenery in several areas
+loc	10628	loc_10628	general	scenery.loc	low	generic scenery in several areas
+loc	10629	loc_10629	general	scenery.loc	low	generic scenery in several areas
+loc	10630	loc_10630	areas/area_karamja	karamja.loc	low	placed karamja; weak
+loc	10631	loc_10631	areas/area_wilderness	wilderness.loc	low	placed wilderness; weak
+loc	10632	loc_10632	areas/area_miscellania	miscellania.loc	low	placed miscellania high; multi
+loc	10633	loc_10633	general	scenery.loc	low	generic scenery in several areas
+loc	10636	loc_10636	areas/area_karamja	karamja.loc	low	placed karamja; weak
+loc	10638	loc_10638	skill_prayer	prayer.loc	medium	placed entrana; names prayer records
+loc	10642	loc_10642	areas/area_mor_ul_rek	mor_ul_rek.loc	low	placed mor ul rek; near mixed

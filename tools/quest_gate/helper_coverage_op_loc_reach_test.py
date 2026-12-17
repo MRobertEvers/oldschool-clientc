@@ -62,24 +62,23 @@ TOOLS = os.path.join(helper_coverage.REPO_ROOT, "test", "quests", "orchestrator"
                      "sample_tools")
 sys.path.append(TOOLS)
 import goto_table  # noqa: E402
+import world_files  # noqa: E402
 import reach  # noqa: E402
 
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/%s/play/ledger.tsv"
 R1, R3 = "9f83f98e1b", "dafbe3c8e3"          # content commits of parent 4686b1706 / 80432596c
 MM_LUA, MM_LEDGER = "5e6acb314", "5bc8ef66ca"
 CHARGED = ("7", "16", "38", "44", "93")
 
 
-def content_file(commit, path):
-    return subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                           commit + ":" + path], capture_output=True, text=True, check=True).stdout
+def committed_ledger(commit, quest_dir):
+    return world_files.committed_evidence(commit, "quests", quest_dir, "play", "ledger.tsv")
 
 
 def ledger_rows(commit, quest_dir, allow_op_locs=False):
     with tempfile.TemporaryDirectory() as scratch:
         path = os.path.join(scratch, "ledger.tsv")
         with open(path, "w", encoding="utf-8") as handle:
-            handle.write(content_file(commit, LEDGER % quest_dir))
+            handle.write(committed_ledger(commit, quest_dir))
         return {row[0]: row for row in goto_table.rows(path, allow_op_locs)}
 
 
@@ -143,7 +142,7 @@ def mapwalls_pocket():
 def mm_grade():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show", MM_LUA + ":test/quests/mm.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger_text = content_file(MM_LEDGER, LEDGER % "quest_mm")
+    ledger_text = committed_ledger(MM_LEDGER, "quest_mm")
     got = []
     saved, original = helper_coverage.MapWalls.OP_LOCS_BLOCK, helper_coverage.ledger_path
     with tempfile.TemporaryDirectory() as scratch:

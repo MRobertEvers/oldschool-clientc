@@ -180,7 +180,7 @@ in place; repeated here because either could still shape a plan.
 
 ## 7. The consumer, and why it is that one
 
-`interface_farming/scripts/farming_view.rs2` — interface 179, the farming patch
+`interface_farming/osrs243/farming_view.rs2` — interface 179, the farming patch
 grid. `[clientscript,farming_view_setpanel]` (1119) takes
 `(int, obj, coord, int, string)`: four ints and a string, in one call, and it is
 server-driven only (the definition is the only hit for its name across all 9,725

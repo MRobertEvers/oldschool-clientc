@@ -25,8 +25,10 @@ export default function RunOrb() {
 }
 ```
 
-becomes `interfaces/run_orb.if` + `.compack` and one `scripts/*.cs2` per component
-that reads state:
+becomes `interfaces/<world>/run_orb.if` + `.compack` and one
+`clientscripts/<world>/*.cs2` per component that reads state, with a line for each
+new name in `pack/<world>/3_interfaces.pack` and `12_clientscripts.pack` naming
+those files:
 
 ```
 [readout]
@@ -116,8 +118,8 @@ it is stated rather than guessed.
 Then, when it looks right:
 
 ```sh
-npm run build        # write the content tree and allocate ids
-npm run bake         # make -C src torirsserver-cache
+npm run build        # write the world's files and allocate ids
+npm run bake         # make -C src torirsserver-servcache-torirs
 ```
 
 `npm run ship` does both.
@@ -178,11 +180,12 @@ component into a helper that computes when both sides are plain values and build
 an expression node when either is symbolic. `2 + 2` is 4 at build time and never
 reaches the emitter.
 
-**Ids are a ledger.** `pack/3_interfaces.pack` and `pack/12_clientscripts.pack`
-are already the content tree's id authority, so they are where ids live.
-Allocation only appends past the highest; a name that disappears keeps its line
-and its id stays spent, because recycling it would hand one script's id to a
-different script.
+**Ids are a ledger.** `pack/<world>/3_interfaces.pack` and `pack/<world>/12_clientscripts.pack`
+are already the world's id authority, so they are where ids live. A new name
+appends one line, naming its file (`file("<world>/<name>")`); no other line of the
+file changes. Allocation only appends past the highest; a name that disappears
+keeps its line and its id stays spent, because recycling it would hand one
+script's id to a different script.
 
 **Generated files are owned.** Every generated file carries a marker, and a build
 that finds a file without one stops rather than overwriting it.
@@ -198,7 +201,7 @@ reaches the screen:
 | varc (`useState`) | the handler that writes it also carries the updates of everything that reads it | cachepack's `.if` grammar has no varc-transmit key, so nothing can notice the write — but the writer already knows who cared |
 
 A varbit's trigger is its **varp**, not its own id; `cachegen` reads
-`configs/osrs243/all.varbit` to find it.
+osrs243's varbit records (the files `pack/osrs243/varbit.packsources` names) to find it.
 
 ## Host state
 
@@ -217,7 +220,7 @@ client's own host, so there is no second implementation of it to keep honest.
 
 ```
 cs2dom dev       [--project DIR] [--cache DIR --rev NAME] [--port N] [--no-open]
-cs2dom build     [--project DIR] [--dry-run] [--no-verify]
+cs2dom build     [--project DIR] [--world W] [--dry-run] [--no-verify]
 cs2dom cachegen  [--project DIR] [--out FILE]
 cs2dom check     [--project DIR]
 cs2dom ops
@@ -228,6 +231,7 @@ A project is a directory with `cs2dom.json`:
 ```json
 {
   "content": "../../../OSRS-Content/osrs-content",
+  "world": "torirs",
   "cache": "../../../cache.osrs239",
   "revision": "osrs239",
   "cs2Names": "../../../../cs2/src/main/resources/org/runestar/cs2",
@@ -236,6 +240,10 @@ A project is a directory with `cs2dom.json`:
   "cachegen": ["sprites", "fonts", "interfaces", "varps", "varbits", "varcs", "invs", "stats"]
 }
 ```
+
+`world` is the world `build` writes for (`--world` overrides it): its files go
+in `interfaces/<world>/` and `clientscripts/<world>/`, its ids in `pack/<world>/`.
+`build` refuses to run without one.
 
 For a read-only Dat2 project, replace `content` with the cache and its explicit
 profile:

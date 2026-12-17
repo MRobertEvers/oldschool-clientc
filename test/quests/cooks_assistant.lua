@@ -208,8 +208,8 @@ return {
                 -- field's fencegate_l (3163,3290, south edge), the mill's
                 -- castledoubledoorl (3166,3302, north edge) and the cow field's
                 -- rustic_fencegate_l (3176,3315, north edge). Both gate leaves swing
-                -- together (general_use/scripts/gates.rs2:105-106), as do both door
-                -- leaves (doors/configs/doubledoors.loc:206-220). The mill's three
+                -- together (general_use/osrs243/gates.rs2:105-106), as do both door
+                -- leaves (doors/osrs243/doubledoors.loc:206-220). The mill's three
                 -- floors are climbed by the ladders themselves -- climbLadderOne,
                 -- climbLadderTwoUp, climbLadderThree, climbLadderTwoDown -- never a
                 -- goto with a level argument.

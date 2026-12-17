@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	26792	abyssal_pearl	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26794	abyssal_pearl_2	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26795	abyssal_pearl_3	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26796	abyssal_pearl_4	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26797	abyssal_pearl_5	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26811	abyssal_red_dye	skill_fishing	fishing.obj	low	pearl models from aerial fishing
+obj	26901	abyssalpet	stay	-	high	no evidence points anywhere
+obj	13279	abyssalsire_book	bosses/boss_abyssal_sire	abyssal_sire.obj	high	stem abyssalsire; declared folder
+obj	13262	abyssalsire_pet	bosses/boss_abyssal_sire	abyssal_sire.obj	high	stem abyssalsire; declared folder
+obj	13273	abyssalsire_unsired	bosses/boss_abyssal_sire	abyssal_sire.obj	high	stem abyssalsire; declared folder
+obj	25624	abyssalsire_unsired_dummy	bosses/boss_abyssal_sire	abyssal_sire.obj	high	stem abyssalsire; declared folder
+obj	5312	acorn	skill_farming	farming.obj	medium	seed; farming sapling dbrow
+obj	5111	acorns_2	skill_farming	farming.obj	medium	seed; farming sapling dbrow
+obj	5112	acorns_3	skill_farming	farming.obj	medium	seed; farming sapling dbrow
+obj	5113	acorns_4	skill_farming	farming.obj	medium	seed; farming sapling dbrow
+obj	5114	acorns_5	skill_farming	farming.obj	medium	seed; farming sapling dbrow
+obj	5620	adamant_arrow_p+	skill_combat	combat.obj	medium	arrow ammo family
+obj	5626	adamant_arrow_p++	skill_combat	combat.obj	medium	arrow ammo family
+obj	31912	adamant_cannonball	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	33401	adamant_cannonball_sidepanel	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	31926	adamant_chainshot_cannonball	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	33410	adamant_chainshot_cannonball_sidepanel	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	1419	scythe	skill_combat	combat.obj	medium	weapon; combat and tob scripts
+obj	31940	adamant_incendiary_cannonball	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	33417	adamant_incendiary_cannonball_sidepanel	sailing	sailing.obj	medium	sailing ammunition dbrow
+obj	19578	adamant_javelin_head	skill_fletching	fletching.obj	medium	fletching and smithing dbrows
+obj	20459	adamant_parryingdagger_broken	stay	-	high	no evidence points anywhere
+obj	23392	adamant_platebody_h1	minigames/game_trail	trail.obj	high	trail reward dbrow, hunter lucky
+obj	23395	adamant_platebody_h2	minigames/game_trail	trail.obj	high	trail reward dbrow, hunter lucky
+obj	23398	adamant_platebody_h3	minigames/game_trail	trail.obj	high	trail reward dbrow, hunter lucky
+obj	23401	adamant_platebody_h4	minigames/game_trail	trail.obj	high	trail reward dbrow, hunter lucky
+obj	23404	adamant_platebody_h5	minigames/game_trail	trail.obj	high	trail reward dbrow, hunter lucky
+obj	29458	adamant_seed	stay	-	high	no evidence points anywhere
+obj	7198	admiral_pie	skill_cooking	cooking.obj	medium	cooking dbrow
+obj	24130	adventurepath_combat_kit	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	24131	adventurepath_combat_voucher	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	24528	adventurepath_gatherer_lamp	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	24861	adventurepath_ranger_kit	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	24859	adventurepath_warrior_kit	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	24860	adventurepath_wizard_kit	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27394	adventurers_boots_t1	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27402	adventurers_boots_t2	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27410	adventurers_boots_t3	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27442	adventurers_cape	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27392	adventurers_hood_t1	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27400	adventurers_hood_t2	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27408	adventurers_hood_t3	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27390	adventurers_legs_t1	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27398	adventurers_legs_t2	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27406	adventurers_legs_t3	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27388	adventurers_top_t1	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27396	adventurers_top_t2	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	27404	adventurers_top_t3	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+loc	1276	tree	skill_woodcutting	woodcutting.loc	high	lostcity woodcutting normal tree
+obj	27412	adventurers_vambraces	minigames/minigame_adventurepaths	adventurepaths.obj	medium	adventure path kits and outfit
+obj	30939	aec_mind_mender	stay	-	high	no evidence points anywhere
+obj	22826	aerial_fishing_bluegill	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22829	aerial_fishing_common_tench	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22817	aerial_fishing_gloves_bird	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22816	aerial_fishing_gloves_no_bird	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22835	aerial_fishing_greater_siren	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22832	aerial_fishing_mottled_eel	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	22820	aerial_fishing_pearl	skill_fishing	fishing.obj	high	aerial fishing stem; fishing scripts
+obj	30843	aetherrune	general	rune.obj	medium	rune used by many features
+obj	13188	af15_dragon_claws	seasonal	seasonal.obj	medium	april fools 2015 items
+obj	13187	af15_package	seasonal	seasonal.obj	medium	april fools 2015 items
+obj	28981	afl_fur	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	28982	afl_fur_prepped	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	28978	afl_leaf1	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	28979	afl_leaf2	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	28980	afl_poultice	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	28983	afl_report	quests/quest_atfirstlight	atfirstlight.obj	high	stem afl; single script folder
+obj	12430	afro	minigames/game_trail	trail.obj	medium	clue reward hairstyle
+obj	6515	agility_balance	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6519	agility_balance_area	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6517	agility_climb	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6521	agility_climb_area	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6516	agility_contortion	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6520	agility_contortion_area	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6514	agility_jump	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6518	agility_jump_area	skill_agility	agility.obj	high	agility dbrow icon items
+obj	6970	agility_pyramid_gold_pyramid	skill_agility	agility.obj	high	agility dbrow icon items
+obj	11793	agility_strength	skill_agility	agility.obj	high	agility dbrow icon items
+obj	31134	agility_swing	skill_agility	agility.obj	high	agility dbrow icon items
+obj	23820	gauntlet_sceptre_hm	minigames/minigame_gauntlet	gauntlet.obj	high	gauntlet script and stem
+obj	31135	agility_swing_area	skill_agility	agility.obj	high	agility dbrow icon items
+obj	29485	agilityarena_graceful_dummyitem	minigames/game_agilityarena	agilityarena.obj	high	agility arena stem and currency
+obj	29480	agilityarena_ticket_new	minigames/game_agilityarena	agilityarena.obj	high	agility arena stem and currency
+obj	29482	agilityarena_voucher	minigames/game_agilityarena	agilityarena.obj	high	agility arena stem and currency
+obj	29484	agilityarena_xp_dummyitem	minigames/game_agilityarena	agilityarena.obj	high	agility arena stem and currency
+obj	6749	agrith_book	quests/quest_shadowstorm	shadowstorm.obj	high	shadow of the storm scripts
+obj	6752	agrith_desert_robe_dyed	quests/quest_shadowstorm	shadowstorm.obj	high	shadow of the storm scripts
+obj	6750	agrith_desert_shirt_dyed	quests/quest_shadowstorm	shadowstorm.obj	high	shadow of the storm scripts
+obj	6748	agrith_sigil	quests/quest_shadowstorm	shadowstorm.obj	high	shadow of the storm scripts
+obj	6747	agrith_sigil_mould	quests/quest_shadowstorm	shadowstorm.obj	high	shadow of the storm scripts
+obj	20068	ags_ornament_kit	minigames/game_trail	trail.obj	medium	master clue reward
+obj	4284	ahoy_bedsheet	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4285	ahoy_bedsheetgreen	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4272	ahoy_bone_key	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4248	ahoy_book_of_haricanto	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4273	ahoy_chest_key	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4277	ahoy_map_complete	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4274	ahoy_map_scrap_1	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4275	ahoy_map_scrap_2	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4276	ahoy_map_scrap_3	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4283	ahoy_petition	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4247	ahoy_robes_of_necrovarus	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4253	ahoy_toy_boat	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4254	ahoy_toy_boat_repaired	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	4249	ahoy_translation_manual	quests/quest_ghostsahoy	ghostsahoy.obj	high	stem ahoy; ghostsahoy scripts
+obj	9706	aide_arrow	skill_combat	combat.obj	medium	training arrow ranged ammo dbrow
+obj	9707	aide_arrow_4	skill_combat	combat.obj	medium	training arrow ranged ammo dbrow
+obj	9708	aide_arrow_3	skill_combat	combat.obj	medium	training arrow ranged ammo dbrow
+obj	9709	aide_arrow_2	skill_combat	combat.obj	medium	training arrow ranged ammo dbrow
+obj	9710	aide_arrow_5	skill_combat	combat.obj	medium	training arrow ranged ammo dbrow
+varp	1236	varp_xpdrops_agility_start	stay	-	high	no evidence points anywhere
+obj	9702	aide_stick	stay	-	high	no evidence points anywhere
+obj	34404	air_diamond	stay	-	high	no evidence points anywhere
+obj	25817	akd_accord_dummy	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25811	akd_broken_redirector	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25814	akd_council_declaration	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25815	akd_dark_nullifier	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25794	akd_hughes_bone	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25798	akd_hughes_book	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25796	akd_hughes_confirmation	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25799	akd_hughes_knife	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25801	akd_hughes_map	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25797	akd_hughes_order	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25793	akd_hughes_receipt	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25800	akd_hughes_robe	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25795	akd_hughes_rose	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25820	akd_lamp	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25809	akd_lizardman_egg	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25810	akd_lizardman_key	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25822	akd_protest_banner	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25802	akd_rose_diary	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25803	akd_rose_key	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25805	akd_rose_riddle_1	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25806	akd_rose_riddle_2	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25807	akd_rose_riddle_3	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25808	akd_rose_riddle_4	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25821	akd_roses_dummy	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25804	akd_settlement_ruins_key	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25816	akd_shayzien_journal	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25813	akd_shielding_potion	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	25812	akd_sulphur_potion	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+npc	10702	camdozaal_ramarno_entrance_multi	areas/area_camdozaal	camdozaal.npc	medium	stem camdozaal; placed there
+obj	25824	akd_xamphur_note	quests/quest_kingdomdivided	kingdomdivided.obj	high	stem akd; table
+obj	30973	alan_bones	stay	-	high	no evidence points anywhere
+obj	31084	alchemist_ring	stay	-	high	no evidence points anywhere
+obj	30037	aldarin_grape_collection_barrel	areas/area_varlamore	varlamore.obj	medium	Aldarin is a Varlamore town
+obj	30035	aldarin_wine_book	areas/area_varlamore	varlamore.obj	medium	Aldarin is a Varlamore town
+obj	29993	aldarium	skill_herblore	herblore.obj	medium	herblore potion dbrows
+obj	20056	ale_gods	minigames/game_trail	trail.obj	medium	master clue reward
+obj	5767	ale_yeast	quests/quest_forgettabletale	forgettabletale.obj	medium	single script folder
+obj	9484	aluft_baked_cheese_tom_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9564	aluft_baked_choc_bomb	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9578	aluft_baked_choc_chip_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9479	aluft_baked_fruit_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9580	aluft_baked_spicy_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9582	aluft_baked_toad_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9562	aluft_baked_veg_ball	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9486	aluft_baked_veg_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9481	aluft_baked_worm_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9584	aluft_baked_worm_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9560	aluft_baked_worm_hole	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9526	aluft_batta_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9522	aluft_batta_tin	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9524	aluft_batta_tin_empty	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9520	aluft_blurberry_special	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9556	aluft_bottle_brandy_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9491	aluft_bottle_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9557	aluft_bottle_vodka_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9546	aluft_bowls_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9505	aluft_cabbage_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9535	aluft_cheese+tom_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9502	aluft_cheese_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9518	aluft_choc_saturday	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9544	aluft_chocchip_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9507	aluft_chocolate_bar_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9553	aluft_chocolate_bomb	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9487	aluft_coctail_glass_empty	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9489	aluft_coctail_glass_empty_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9537	aluft_crunchies_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9477	aluft_delivery_box	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9516	aluft_drunk_dragon	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9496	aluft_dwellberries_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9494	aluft_equa_leaves_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9474	aluft_free_delivery_token	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9527	aluft_fruit_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9514	aluft_fruit_blast	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9498	aluft_fruit_chunks_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9472	aluft_gnome_goggles	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9475	aluft_gnome_mint_cake	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9470	aluft_gnome_scarf	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9500	aluft_gnome_spice_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9563	aluft_half_baked_choc_bomb	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9577	aluft_half_baked_choc_chip_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9579	aluft_half_baked_spicy_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9558	aluft_half_baked_tangled_toads_legs	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9581	aluft_half_baked_toad_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9561	aluft_half_baked_veg_ball	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9583	aluft_half_baked_worm_crunchy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9559	aluft_half_baked_worm_hole	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9483	aluft_half_made_cheese_tom_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9478	aluft_half_made_fruit_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9482	aluft_half_made_toad_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9485	aluft_half_made_veg_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9480	aluft_half_made_worm_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9501	aluft_king_worm_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9492	aluft_lemon_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9555	aluft_lime_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9495	aluft_milk_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9504	aluft_onion_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9493	aluft_orange_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9497	aluft_pineapple_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9512	aluft_pineapple_punch	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9506	aluft_potato_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9469	aluft_seed_pod	quests/quest_aluftaloft	aluftaloft.obj	medium	aluft quest items
+obj	9510	aluft_sgg	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9570	aluft_shaker_blurberry_special	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9571	aluft_shaker_choc_saturday	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9573	aluft_shaker_choc_saturday_heated	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9572	aluft_shaker_choc_saturday_preheat	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9574	aluft_shaker_drunk_dragon	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9575	aluft_shaker_drunk_dragon_prefinish	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9576	aluft_shaker_drunk_dragon_preheat	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9568	aluft_shaker_fruit_blast	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9569	aluft_shaker_pineapple_punch	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9567	aluft_shaker_sgg	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9566	aluft_shaker_wizzard_blizzard	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9540	aluft_spicy_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9551	aluft_tangled_toads_legs	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9529	aluft_toad_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9538	aluft_toad_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9499	aluft_toads_legs_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9503	aluft_tomato_dummy	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9549	aluft_veg_ball	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9533	aluft_vegetable_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9508	aluft_wizard_blizzard	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9531	aluft_worm_batta	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9542	aluft_worm_crunchies	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	9547	aluft_worm_hole	skill_cooking	gnome_cooking/gnome_products.obj	medium	gnome cooking products
+obj	21347	amethyst	skill_mining	mining.obj	medium	mining rock table dbrow
+obj	21326	amethyst_arrow	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21332	amethyst_arrow_p	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21334	amethyst_arrow_p+	skill_combat	combat.obj	medium	ranged ammo dbrow
+loc	26825	herb_guam_leaf_1	skill_farming	farming.loc	high	farming patch loc stem
+obj	21336	amethyst_arrow_p++	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21350	amethyst_arrowheads	skill_fletching	fletching.obj	high	fletching dbrow and script
+obj	25853	amethyst_dart_tip	skill_fletching	fletching.obj	high	fletching dbrow and script
+obj	21318	amethyst_javelin	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21352	amethyst_javelin_head	skill_fletching	fletching.obj	high	fletching dbrow and script
+obj	21320	amethyst_javelin_p	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21322	amethyst_javelin_p+	skill_combat	combat.obj	medium	ranged ammo dbrow
+obj	21324	amethyst_javelin_p++	skill_combat	combat.obj	medium	ranged ammo dbrow

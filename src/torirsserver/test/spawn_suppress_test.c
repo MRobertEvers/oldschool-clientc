@@ -4,8 +4,8 @@
  *   spawn_suppress_test <scratch-dir>
  *
  * Writes a two-file spawn tree under the scratch directory — a "generated"
- * file and an "edited" one beside it, the way areas/world and areas/edited
- * sit — loads it with ToriRSServer_ContentLoadSpawns, and checks that each
+ * file and an "edited" one after it in the world's spawn.packsources — loads
+ * it with ToriRSServer_ContentLoadSpawns, and checks that each
  * `-name x z level` row removed exactly the spawns it names (whichever file
  * they came from), kept every other spawn in merge order, and that a tree
  * with no `-` rows loads unchanged. Rows use the `#<id>`
@@ -14,6 +14,7 @@
 
 #include "torirsserver/torirs_server.h"
 #include "torirsserver/torirs_server_content.h"
+#include "rscache_treehome.h"
 
 #include <errno.h>
 #include <stdio.h>
@@ -61,6 +62,28 @@ write_text(
     fclose(f);
 }
 
+/* `text` into `root`/`rel`, the folders of `rel` made first. */
+static void
+write_under(
+    const char* root,
+    const char* rel,
+    const char* text)
+{
+    char path[1400];
+    size_t root_length = strlen(root);
+
+    snprintf(path, sizeof(path), "%s/%s", root, rel);
+    for( char* p = path + root_length + 1; *p; p++ )
+    {
+        if( *p != '/' )
+            continue;
+        *p = '\0';
+        make_dir(path);
+        *p = '/';
+    }
+    write_text(path, text);
+}
+
 static int
 has_npc(
     int id,
@@ -99,7 +122,10 @@ main(
     char** argv)
 {
     char root[1024];
-    char path[1200];
+    char list[1200];
+    char generated[300];
+    char edited[300];
+    char lines[700];
     int removed;
     int npc_count = 0;
     int obj_count = 0;
@@ -114,11 +140,17 @@ main(
 
     /* ---- a tree with no suppression rows loads unchanged ------------------ */
 
+    /* Named from the content root, as a world's spawn.packsources does. */
+    RSCache_TreeHome("areas/world", "test", "m50_50.spawn", generated, sizeof(generated));
+    RSCache_TreeHome("areas/edited", "test", "m50_50.spawn", edited, sizeof(edited));
+
     snprintf(root, sizeof(root), "%s/plain", argv[1]);
     make_dir(root);
-    snprintf(path, sizeof(path), "%s/m50_50.spawn", root);
-    write_text(path, k_generated);
-    removed = ToriRSServer_ContentLoadSpawns(root);
+    write_under(root, generated, k_generated);
+    snprintf(lines, sizeof(lines), "// load order\n%s\n", generated);
+    write_under(root, "pack/test/spawn.packsources", lines);
+    snprintf(list, sizeof(list), "%s/pack/test/spawn.packsources", root);
+    removed = ToriRSServer_ContentLoadSpawns(root, list);
     npcs = ToriRSServer_ContentNpcSpawns(&npc_count);
     ToriRSServer_ContentObjSpawns(&obj_count);
     check(removed == 0, "no `-` rows: nothing suppressed");
@@ -132,14 +164,8 @@ main(
 
     snprintf(root, sizeof(root), "%s/lanes", argv[1]);
     make_dir(root);
-    snprintf(path, sizeof(path), "%s/world", root);
-    make_dir(path);
-    snprintf(path, sizeof(path), "%s/edited", root);
-    make_dir(path);
-    snprintf(path, sizeof(path), "%s/world/m50_50.spawn", root);
-    write_text(path, k_generated);
-    snprintf(path, sizeof(path), "%s/edited/m50_50.spawn", root);
-    write_text(path,
+    write_under(root, generated, k_generated);
+    write_under(root, edited,
         "==== NPC ====\n"
         "-#11                3200  3200 0      // both stacked copies go\n"
         "#13                 3210  3210 0\n"
@@ -147,8 +173,11 @@ main(
         "\n"
         "==== OBJ ====\n"
         "-#50                3205  3205 0\n");
+    snprintf(lines, sizeof(lines), "%s\n%s\n", generated, edited);
+    write_under(root, "pack/test/spawn.packsources", lines);
+    snprintf(list, sizeof(list), "%s/pack/test/spawn.packsources", root);
 
-    removed = ToriRSServer_ContentLoadSpawns(root);
+    removed = ToriRSServer_ContentLoadSpawns(root, list);
     npcs = ToriRSServer_ContentNpcSpawns(&npc_count);
     objs = ToriRSServer_ContentObjSpawns(&obj_count);
     check(removed == 3, "three spawns suppressed (two npcs on one tile, one obj)");

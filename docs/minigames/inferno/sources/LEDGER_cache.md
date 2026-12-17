@@ -1,5 +1,11 @@
 # Ledger: the Inferno's cache dumps (`sources/cache_*.txt`)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Pinned 2026-10-03 by the inventory agent of the waves loop. The dumps are produced by
 `tools/waves_gate/cache_dump.py`. Re-running the command below over the same content
 reproduces every file byte for byte.
@@ -33,7 +39,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
 
   The two boxes surround the two placements of `inferno_entrance` 30352: m38_80 at 61,4
   and m38_79 at 56,51. Our `^inferno_entrance_walk` is 0_38_79_56_51, and TzHaar-Ket-Keh
-  is spawned at 2494,5113 by `server/scripts/osrs243/areas/world/configs/m38_79.spawn:66`.
+  is spawned at 2494,5113 by `scripts/areas/world/osrs243/m38_79.spawn:66`.
 
 ## Selection rules (the cache decides; each record's `why=` line names the rule that chose it)
 
@@ -90,7 +96,7 @@ python3 tools/waves_gate/cache_dump.py --game inferno \
      (a Kronos id) although no script of ours names it.
 5. **By map.** These are every loc the map files above place in the selected area.
 6. **By reference.** A record is selected when a non-comment line of
-   `server/scripts/osrs243/minigames/minigame_inferno/` (scripts and configs) or of
+   `scripts/minigames/minigame_inferno/osrs243/` (scripts and configs) or of
    `npc_combat/i/inferno_*.combat` names its symbol.
    - Tokens behind `$`, `^`, `~` and `@` (locals, constants, procs, labels) are skipped.
    - When a token names records of more than one kind, the call it sits in decides

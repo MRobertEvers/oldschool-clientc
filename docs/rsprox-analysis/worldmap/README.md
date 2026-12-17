@@ -120,7 +120,7 @@ What changed:
 
 | behaviour | before | now |
 |---|---|---|
-| op 4 | the C orb router flipped the varbit only; the orbs stayed `orbs` and the minimap was never taken away | content (`interface_orbs/scripts/orbs.rs2`, `~orbs_minimap_set`): varbit, `orbs_nomap` / `orbs` in the frame's orbs slot (`[if_open]` arms triggers + 4717/4722), `minimap_toggle(5)` / `(0)` |
+| op 4 | the C orb router flipped the varbit only; the orbs stayed `orbs` and the minimap was never taken away | content (`interface_orbs/osrs243/orbs.rs2`, `~orbs_minimap_set`): varbit, `orbs_nomap` / `orbs` in the frame's orbs slot (`[if_open]` arms triggers + 4717/4722), `minimap_toggle(5)` / `(0)` |
 | `orbs_nomap:worldmap` ops 2/3 | unmatched: the map never opened from a minimised orb | opens like the other orbs |
 | desktop op 3 | the floating map | the recorded Fullscreen switch to `toplevel_display`, and back on close |
 | busy for displaymodal | never | 1 while a modal is in `toplevel_display:displaymodal` |

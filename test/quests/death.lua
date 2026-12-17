@@ -262,7 +262,7 @@ return {
         t.exec("takeAsgarnianAle", t.inv.await, "asgarnian_ale", 1, 12)
         -- A loaf on the inn's long table and back (RSProx index 4431 [758..759]:
         -- human_pickuptable, put_down, the loaf on the table's tile;
-        -- general_use/scripts/tables.rs2). Tenzing still needs all ten.
+        -- general_use/osrs243/tables.rs2). Tenzing still needs all ten.
         local table_r, table_loc = t.world.loc_near("bigtable", 12)
         t.expect("breadOnTable-loc", table_r, "bigtable near")
         ur, ud = t.player.use_on("bread", table_loc, { at = { 2909, 3541 } })

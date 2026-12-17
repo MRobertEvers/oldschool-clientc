@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "render/renderer_launch.h"
 #include "plugin/torirs_plugin_api.h"
 #if defined(TORIRS_HAVE_GL3)
 /* The OpenGL 3 back end: ToriPlatformSDL2_Renderer_GL3 on the client's frame. */
@@ -53,6 +54,9 @@ gl3_start(
          * that is what TORIRS_WORLD_DEPTH selects. Same contract as D3D9. */
         App_SetWorldRenderMode(&host->app, depth ? TORIRS_WORLD_DEPTH : TORIRS_WORLD_PAINTER);
         App_SetRendererAnimatesTextures(&host->app, true);
+        /* The depth kind draws the editor's collision layers as world
+         * geometry, depth-tested (gl3_ev_end_3d). */
+        App_SetRendererWorldOverlay(&host->app, ToriRS_RendererKindDrawsWorldOverlay(kind));
         return true;
 }
 
@@ -174,6 +178,29 @@ gl3_present_frame(
     App_DrawComplete(p->app, capture_from_gl3, gl3);
 }
 
+/*
+ * A held frame (a replay seek's): what the draw would have handed the
+ * renderer, without the draw. Without this the held frame's
+ * ToriDraw_SceneFrameEnd spent the scene's load events unread: the seek's
+ * keyframe world never reached this lane (no world until the next rebuild, at
+ * the commit before zones too), and with the static world sent as zones the
+ * scene's next ZONE_DROP named a zone the renderer was never sent
+ * (core/trspk_zone.h: an assert, a segfault without one). Only resource
+ * commands come out of the queue; every GL3 handle takes those through
+ * ToriPlatformSDL2_Renderer_GL3_Execute in its own vertex.
+ */
+static void
+gl3_learn_held_frame(struct MainHost* host)
+{
+    struct ToriRS_RenderCommand command;
+    int cursor = 0;
+
+    assert(host);
+    assert(host->renderer.gl3);
+    while( ToriRS_SceneNextResourceCommand(host->app.scene, &cursor, &command) )
+        ToriPlatformSDL2_Renderer_GL3_Execute(host->renderer.gl3, &command);
+}
+
 #if TORIRS_CLIENT_MONITOR
 static void
 gl3_monitor(
@@ -206,7 +233,7 @@ struct MainRendererBackend const MainRenderer_GL3 = {
     .set_viewport = gl3_set_viewport,
     .present_frame = gl3_present_frame,
     .present_retained = NULL,
-    .learn_held_frame = NULL,
+    .learn_held_frame = gl3_learn_held_frame,
     .monitor = MAIN_RENDERER_MONITOR(gl3_monitor),
 };
 

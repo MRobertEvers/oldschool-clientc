@@ -140,6 +140,7 @@
 #include <stdint.h>
 
 struct CP_Ctx;
+struct CP_ReadSet;
 
 /* The format's constants (TORIRSPACK_DEFAULT_RECORD, the group and file
  * names), the server section's codec, the record split, id lists, the register
@@ -194,6 +195,41 @@ TorirsPack_ServerNew(
 
 void
 TorirsPack_ServerFree(struct TorirsPack_Server* server);
+
+/**
+ * The build service keeps its server between builds: Reset drops what one
+ * build gave it (its groups, scripts, registers, the previous generation) and
+ * keeps the types' gathered lists and the files laid out from them. The next
+ * TorirsPack_ServerCollect takes those lists as the previous gathering (a type
+ * whose unit is the same keeps its lists and is laid out no more, and its
+ * records group is the previous generation's); a type it gathers again packs
+ * only the records that moved, and a failure leaves the lists as they were.
+ */
+void
+TorirsPack_ServerReset(struct TorirsPack_Server* server);
+
+/** The layout is loaded again: the server is freed and its gathered lists
+ *  kept by type name (NULL for a NULL server), for the next server to take
+ *  (TorirsPack_ServerTake) as its held previous gathering. */
+struct TorirsPack_Held*
+TorirsPack_ServerRelease(struct TorirsPack_Server* server);
+
+void
+TorirsPack_ServerTake(
+    struct TorirsPack_Server* server,
+    struct TorirsPack_Held* held);
+
+void
+TorirsPack_HeldFree(struct TorirsPack_Held* held);
+
+/** The script ids the compiler changed or removed in this build (the build
+ *  service's): every other script's group of the scripts index is the
+ *  previous generation's, inherited, not read. Copied. */
+void
+TorirsPack_ServerScriptsMoved(
+    struct TorirsPack_Server* server,
+    const int32_t* ids,
+    int count);
 
 /**
  * Say that `type`'s group holds two-section records (a config type): its
@@ -279,12 +315,105 @@ TorirsPack_ServerCollect(
     struct CP_Ctx* ctx);
 
 /**
+ * A following build (torirspack build --previous-*): the previous build's
+ * gathering, written by TorirsPack_ServerGatheredWrite, read back by
+ * TorirsPack_ServerCollect instead of gathering when it reads whole. The
+ * caller says so only when nothing the gathering read has moved
+ * (cachepack/cp_prevbuild.h). `path` is borrowed.
+ */
+void
+TorirsPack_ServerGathered(
+    struct TorirsPack_Server* server,
+    const char* path);
+
+/** 1 when TorirsPack_ServerCollect read the previous gathering back. */
+int
+TorirsPack_ServerGatheredReused(const struct TorirsPack_Server* server);
+
+/**
+ * A following build whose gathering moved (a record edited): the previous
+ * build's gathering at `path`, type by type. TorirsPack_ServerCollect takes a
+ * type's bodies, bands and default from it when the type's unit in
+ * `ctx->prevbuild` (CP_UNIT_GROUP of table -2: its own reads, walk, lookups
+ * and layout records, cp_incremental.h's CP_TypeRecord) is the same and
+ * `common` (the gathering's reads no type owns) is; every type it gathers is
+ * recorded, its unit kept and the reads no type owns added to `common_reads`,
+ * which the caller keeps as the gathering's (table -2) index unit. Returns
+ * the number of types taken (TorirsPack_ServerGatheredTaken). Borrowed.
+ */
+void
+TorirsPack_ServerGatheredTypes(
+    struct TorirsPack_Server* server,
+    const char* path,
+    int common,
+    struct CP_ReadSet* common_reads);
+
+/** How many types TorirsPack_ServerCollect took from the previous gathering. */
+int
+TorirsPack_ServerGatheredTaken(const struct TorirsPack_Server* server);
+
+struct TorirsPackInputs;
+
+/**
+ * A following build: a script whose blob `inputs` (this build's input
+ * manifest, TorirsPackInputs_SetPrevious) found as the previous build
+ * recorded it keeps its compressed group from the server cache in
+ * `previous_server` instead of being read and compressed again. Both are
+ * borrowed until TorirsPack_ServerBuild returns.
+ */
+void
+TorirsPack_ServerReuseScripts(
+    struct TorirsPack_Server* server,
+    const struct TorirsPackInputs* inputs,
+    const char* previous_server);
+
+/** What TorirsPack_ServerCollect gathered (every type's bodies, bands and
+ *  default), for the next build. 1, or 0 on an I/O failure. */
+int
+TorirsPack_ServerGatheredWrite(
+    const struct TorirsPack_Server* server,
+    const char* path);
+
+/** The bytes TorirsPack_ServerGatheredWrite writes, into memory (malloc'd):
+ *  the build service keeps its gathering there between builds. */
+void
+TorirsPack_ServerGatheredBytes(
+    const struct TorirsPack_Server* server,
+    uint8_t** out_data,
+    size_t* out_size);
+
+/** The previous gathering is these bytes (TorirsPack_ServerGatheredBytes'),
+ *  not the file TorirsPack_ServerGathered / _ServerGatheredTypes name (they
+ *  still say whether it is read whole or type by type). Borrowed until
+ *  TorirsPack_ServerCollect returns. */
+void
+TorirsPack_ServerGatheredFromBytes(
+    struct TorirsPack_Server* server,
+    const uint8_t* data,
+    size_t size);
+
+/**
  * Write the server output into the empty directory `out_dir` through
  * RSCache_PackBuild, stamped with `stamp`. Every gathered record is checked
  * against the layout: its name must be a record of its type that the output
  * lists, at the same id. `*out_master_crc` is the server cache's own. 1, or 0
  * with `err`.
  */
+/** The development store's partial build: the previous generation's server
+ *  half; a group it holds byte for byte (by CRC and version) is entered in the
+ *  reference table and not written. 1, or 0 when it does not open. */
+int
+TorirsPack_ServerPrevious(
+    struct TorirsPack_Server* server,
+    const char* previous_dir);
+
+/** The development store's partial build: the indexes in `mask` (one bit per
+ *  index id) are not written; the previous generation's stand. */
+void
+TorirsPack_ServerSkipIndexes(
+    struct TorirsPack_Server* server,
+    uint64_t mask);
+
 int
 TorirsPack_ServerBuild(
     struct TorirsPack_Server* server,

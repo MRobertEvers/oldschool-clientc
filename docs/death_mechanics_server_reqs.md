@@ -3,9 +3,9 @@
 > **LANDED 2026-08-03 (preview + on-death + gravestone/coffer).** Engine:
 > `oc_cost` / `oc_tradeable` / `oc_members`, `inv_dropall`, `obj_addall`;
 > container registry already reached the death invs. Content:
-> `interface_equipment/scripts/deathkeep.rs2` (worn-tab preview + scenario
+> `interface_equipment/osrs243/deathkeep.rs2` (worn-tab preview + scenario
 > pausebuttons), `player/death.rs2` (`~player_death_lose_items` → gravestone),
-> `player/scripts/gravestone.rs2` (timer, reclaim, coffer, office). Ranking and
+> `player/osrs243/gravestone.rs2` (timer, reclaim, coffer, office). Ranking and
 > fees use high alch (`oc_cost * 60 / 100`). Deferred: `findhero` PvP floor-drop,
 > full wildy PK-skull acquisition, incinerator drag-target, coffer quantity
 > radios (numeric component names), Death NPC dialogue entry points (use
@@ -132,7 +132,7 @@ collision class found throughout this series.
 |---|---|
 | Item-loss/retention computation on death (bucketing, priciest-item ranking) | **not implemented** — `death.rs2` states this is deliberate, not an omission |
 | `deathkeep_items`/`inv_468` populated and pushed at time of death | **not implemented**; containers exist in cache, unpopulated |
-| The actual `deathkeep_init` call site on death | **not implemented** — 0 hits anywhere in server/scripts |
+| The actual `deathkeep_init` call site on death | **not implemented** — 0 hits anywhere in scripts |
 | Gravestone-duration varbit, resynced < 90-unit window | **not declared** |
 | `gravestone_tli_hide` | **not declared** |
 | `inv_525` (`gravestone`) populated on death | **not implemented**; container exists, unpopulated |
@@ -160,7 +160,7 @@ healenergy(10000);
 ~player_combat_stat;
 ~respawn_message;
 ```
-(`server/scripts/osrs243/player/death.rs2:24-42`, verbatim, confirmed.) Its own
+(`scripts/player/osrs243/death.rs2:24-42`, verbatim, confirmed.) Its own
 header states the boundary directly: *"The reference's `[queue,player_death]`
 also drops items, checks for a duel, clears a PK skull and cures poison.
 None of those systems exist on this server, and `~player_death_lose_items`

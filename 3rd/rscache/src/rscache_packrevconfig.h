@@ -26,12 +26,22 @@
  *
  *   9 = npc @ npc.compack extra/npc.compack
  *
- * A name table's lines are `id=name` (pinned) or `name` (unpinned). A record is
- * in an output when a pack file of that output lists its table. All of a
- * type's tables are one namespace across every output; all of an index's
- * groups likewise. A name twice, or an id pinned twice, is an error.
+ * A name table's lines are `id=name` (pinned) or `name` (bare). A record is
+ * in an output when a pack file of that output lists its table, except that a
+ * type table's bare line is server-only by the table's own definition: it is
+ * in no client output (RSCache_PackRevOutputIsClient), so one table serves
+ * both lines:
  *
- * Ids: pinned names keep their id. Each unpinned name is put in an id class by
+ *   9 = npc @ npc.pack              ; the client's line and the server's
+ *
+ * All of a type's tables are one namespace across every output; all of an
+ * index's groups likewise. A name twice, or an id pinned twice, is an error.
+ *
+ * Ids: pinned names keep their id. A type table's bare line is numbered as
+ * every reader of a world's id table numbers it (rscache_nameids.h):
+ * RSCACHE_SERVER_ONLY_BAND + its rank among the type's bare lines, table order
+ * then line order; it is carried as pinned (`numbered` set), so no build state
+ * or policy moves it. Each unpinned group name is put in an id class by
  * the caller's policy (RSCache_PackRevPolicy); a class issues ids densely,
  * from its base or after the highest pinned id in its range, in table order
  * then line order, never past its limit. Build state keeps every issued id
@@ -121,11 +131,6 @@ struct RSCache_PackRevTable
     /** The first pack file line that listed it (a borrowed pack path). */
     const char* pack;
     int pack_line;
-    /** The names its pack line takes out of it with `except("<name>")`, so
-     * a later table of the type can state that record instead. Every listing
-     * of the table names the same set, and each must be a name it holds. */
-    int except_count;
-    char** excepts;
 };
 
 /** One record of a type. */
@@ -134,10 +139,13 @@ struct RSCache_PackRevRecord
     char* name;
     uint32_t id;
     uint8_t pinned;
+    /** 1: a bare line of its table, numbered by the band rule (and so carried
+     *  as `pinned`); 0: `id=name`. */
+    uint8_t numbered;
     /** The policy's class for an unpinned name (index into the type's
      *  `class_labels`); -1 when pinned. */
     int id_class;
-    /** Its table's `outputs`. */
+    /** Its table's `outputs`, less every client output for a bare line. */
     uint32_t outputs;
     /** Index into its type's `tables`, and the table's line. */
     int table;
@@ -302,6 +310,14 @@ struct RSCache_PackRevLoadOptions
      *  NULL for a clean build. */
     const char* state;
     size_t state_length;
+    /** NULL: `[sources] scripts` is read where the revconfig states it. Else
+     *  the directory sscompile actually wrote: that carried value becomes
+     *  this path, and every pack file the revconfig names under the stated
+     *  directory (the scripts index's `scripts.pack`) is read from here. An
+     *  editor session compiles into its own folder so the content tree never
+     *  holds build output, while the committed revconfig keeps naming the
+     *  tree's canonical place. */
+    const char* scripts_dir;
 };
 
 /**
@@ -322,6 +338,11 @@ RSCache_PackRevLoad(
  *  fine. */
 void
 RSCache_PackRevFree(struct RSCache_PackRevConfig* config);
+
+/** 1 when the output named `name` is a client's (`[dat2_pack:client]`): a
+ *  type table's bare (server-only) line is in none. */
+int
+RSCache_PackRevOutputIsClient(const char* name);
 
 /** The ordinal of the output named `name`, or -1. */
 int

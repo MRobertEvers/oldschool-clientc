@@ -76,7 +76,7 @@ step** drives it. The name is the step's variable (`talkToUnferth`), with a suff
 the target with an op other than the step's.
 
 The step's op is its text's first verb (`Talk to` -> Talk-to, `Kill` -> Attack, `Lure` -> Lure), and
-it is checked only when that verb is one of the target's menu ops in `configs/osrs243/all.npc` / `all.loc`.
+it is checked only when that verb is one of the target's menu ops in its npc / loc record (osrs243's lists name them).
 Using the item the step lists on its target is never a conflict. **A line or row that only names the
 target** drives the step only when (i) that line is not another guide step's own row, and (ii) it
 presses the step's own op.
@@ -272,7 +272,7 @@ Proof (`--ledger` grades another run's ledger):
 
 ```sh
 git show 2c35057c6:test/quests/regicide.lua > /tmp/r.lua
-git -C OSRS-Content show 5f4908df1:osrs-content/server/scripts/osrs243/selftest/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
+git -C OSRS-Content show 5f4908df1:osrs-content/selftest/osrs243/quests/quest_regicide/play/ledger.tsv > /tmp/r.tsv
 python3 tools/quest_gate/helper_coverage.py regicide --lua /tmp/r.lua --ledger /tmp/r.tsv
 ```
 
@@ -377,7 +377,7 @@ its published ledger, 208 grades, `PYTHONHASHSEED=0`):
 
 The one green that changes is a real cheat: mourningsendparti row 172 `goto-cookToxin` goes from
 Rimmington (2927,3211,0) into the Mourner HQ (2547,3323,0) to use its range. The HQ door
-`mournerstewdoor` is quest-gated: area_ardougne_west/scripts/doors.rs2:19 checks the full mourner
+`mournerstewdoor` is quest-gated: area_ardougne_west/osrs243/doors.rs2:19 checks the full mourner
 disguise (mend1_disguise.rs2:335). Re-author that hop: go to the door, wear the gear, and press it.
 Evidence: `build/seam_state/matthew-mbp-m4-b51-seam1/fix_guarded/` (`sweep_diff.txt`,
 `synthetic/`: a landing outside the door, a door press before an unstamped goto, a hop to the
@@ -580,7 +580,7 @@ Meat and Greet's `leaveColosseumToReturnToEmelio` names `colosseum_exit_lobby`. 
 with one `goto_tile` from 1819,9485 to Emelio and helper_coverage still read FULL. Two holes, both closed:
 
 - **A plain exit in another quest's file serves every quest.** The only `[oploc1,colosseum_exit_lobby]`
-  lives in `quest_twilightspromise/scripts/twilightspromise.rs2:367`, and `relevant_triggers` counted
+  lives in `quest_twilightspromise/osrs243/twilightspromise.rs2:367`, and `relevant_triggers` counted
   another quest's loc only when that quest is a prerequisite, so the step read CONTENT_GAP ("no trigger
   serves this quest (only ..., another quest's)") and then ALTERNATIVE. A trigger whose body reads no
   `%variable` (`trigger_is_unconditional`) does the same thing for everyone and now counts.
@@ -676,7 +676,7 @@ The b56 sampler sent Tale of the Righteous back for a goto past Phileas's house 
 `door_entries` graded DRIVEN: that rule needs a guide `ObjectStep` on the door, and the guide has
 none. `MapWalls` (helper_coverage.py) parses `maps/m<x>_<z>.jl2` walls and the `.jm2`
 blocked/bridge flags with the server's stamp rules (`torirs_server_scene.c`), `blockwalk` from
-`configs/osrs243/all.loc`. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
+the osrs243 `.loc` records. A door is a wall loc with an Open op or a door/gate name (an open leaf with only
 Close never closes a room). `Grader.enclosure_entries` floods the landing (at most 400 tiles,
 following the room's own climbs to their floors) and charges the goto's step CHEAT when the room has
 a closed door in its perimeter, the departure is outside it, and no PASS row pressed that door in

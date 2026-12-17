@@ -1,5 +1,11 @@
 # Verzik Vitur rig join (rig pass 1, 2026-10-03)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Source: out/osrs239_anims catalog via tools/gen_npc_combat.py loaders (read only), cache_npc_verzik.txt, all.seq, all.spotanim.
 Table: verzik.tsv (150 rows: 126 seq rows over 75 distinct sequences, 24 spotanims). Normal-mode npc ids get rows;
 Entry (_story) and Hard (_hard) records were checked and have identical ready/walk/size, so they share the rows

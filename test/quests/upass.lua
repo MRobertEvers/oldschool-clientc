@@ -1,5 +1,5 @@
 -- Underground Pass (upass). Relay file: one leg per author, legs table of docs/quest_authoring/relay.md.
--- Scaffolded by tools/quest_gate/new_quest.py, hand-corrected against quests/quest_upass/scripts/.
+-- Scaffolded by tools/quest_gate/new_quest.py, hand-corrected against quests/quest_upass/osrs243/.
 -- Tier (quest_inventory.tsv): 3.
 --
 -- Door rule (b69): every closed space is entered and left by its own door, gate, stair or op.
@@ -12,7 +12,7 @@
 --     z 3292-3294,1 behind elfdoor 2575,3293,1; down by maplink_1_40_51_11_30_down (stand 2571,3294,1).
 --     In and out on both visits (route as makinghistory.lua).
 --   * The West Ardougne city doors (ardougnedoor_l/_r, 2557-2558,3299-3300, maps/m39_51.jl2) forcemove
---     the player 2 tiles through (area_ardougne_west/scripts/doors.rs2:35-58): cross_gate both ways.
+--     the player 2 tiles through (area_ardougne_west/osrs243/doors.rs2:35-58): cross_gate both ways.
 --   * The plank is the guide's collectPlank (QH UndergroundPass.java:380, 2435,9726 "the north room",
 --     m38_151.spawn obj woodplank), picked up after the bridge on the way to the pit.
 
@@ -346,7 +346,7 @@ return {
             t.exec("goDownCastleStairs.castleDoorOut", t.player.pass_door, CASTLE_DOOR_OUT())
 
             t.exec("goto-enterWestArdougne", t.player.goto_tile, 2559, 3300, 0)
-            t.exec("enterWestArdougne", t.player.cross_gate, CITY_DOOR_WEST()) -- area_ardougne_west/scripts/doors.rs2:35
+            t.exec("enterWestArdougne", t.player.cross_gate, CITY_DOOR_WEST()) -- area_ardougne_west/osrs243/doors.rs2:35
             t.ticks(2)
 
             t.exec("goto-talkToKoftik", t.player.goto_tile, 2437, 3314, 0)
@@ -1135,7 +1135,7 @@ return {
             t.exec("searchUnicornCageAgain-dialog", t.chat.play, { "player:All that remains is a damaged horn" })
             t.ticks(3)
             t.check("searchUnicornCageAgain-horn", select(2, t.inv.count("cave_unicorn_horn")) == 1, "cave_unicorn_horn in the backpack: " .. tostring(select(2, t.inv.count("cave_unicorn_horn"))) .. " :: " .. last_lines(2))
-            -- the destroyed-cage room is full of skeletons (areas/world/configs/m37_150.spawn:2371-2383,9605-9611) that keep the
+            -- the destroyed-cage room is full of skeletons (areas/world/osrs243/m37_150.spawn:2371-2383,9605-9611) that keep the
             -- single-way combat claim alive; the leg ends only once they are dead, fought for real with food
             local fought = ""
             -- the skeletons (level 25) out-damage an unarmed account: the fighting levels are setup's; the weapon is carried,

@@ -20,10 +20,11 @@ local policy = require(arg[1] or "verzik")
 
 local function load_names(space)
     local t = {}
-    local f = io.open(ROOT .. "/OSRS-Content/osrs-content/configs/osrs243/all." .. space .. ".compack", "r")
-    assert(f, "run.lua: no all." .. space .. ".compack")
+    -- the world's id table (pack/osrs243/<space>.pack: `<id>=<name> ...`)
+    local f = io.open(ROOT .. "/OSRS-Content/osrs-content/pack/osrs243/" .. space .. ".pack", "r")
+    assert(f, "run.lua: no pack/osrs243/" .. space .. ".pack")
     for line in f:lines() do
-        local id, name = line:match("^(%d+)=(.+)$")
+        local id, name = line:match("^(%d+)=(%S+)")
         if id then t[tonumber(id)] = name end
     end
     f:close()

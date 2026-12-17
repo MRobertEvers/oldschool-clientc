@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	41998	roofkit_shayzien_tent_edge07_mr	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed area_shayzien
+loc	41996	roofkit_shayzien_tent_edge07_r	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed area_shayzien
+loc	41999	roofkit_shayzien_tent_middle01	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed area_shayzien
+loc	42003	roofkit_shayzien_tent_middle02	areas/area_shayzien	shayzien.loc	medium	stem shayzien; placed area_shayzien
+loc	57411	roofkit_talkasti01_roof01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	57412	roofkit_talkasti01_roof02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	57415	roofkit_talkasti01_roof03	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	57416	roofkit_talkasti01_roof04	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	57414	roofkit_talkasti01_roof01_corner02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52348	roofkit_teomat01_2x1	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52349	roofkit_teomat01_corner01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52350	roofkit_teomat01_corner02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52351	roofkit_teomat01_peak01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52352	roofkit_teomat01_peak02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52346	roofkit_teomat01_roof01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	52347	roofkit_teomat01_roof02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54390	roofkit_twilight04_tower01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54442	roofkit_twilight_2x1	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54444	roofkit_twilight_2x2c	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54440	roofkit_twilight_facade01_7x1	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54441	roofkit_twilight_facade01_7x1_m	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54434	roofkit_twilight_roof01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54435	roofkit_twilight_roof02	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54436	roofkit_twilight_roof03	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54437	roofkit_twilight_roof04	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54438	roofkit_twilight_roof05	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54439	roofkit_twilight_roof06	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54445	roofkit_twilight_roof06_end	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	54443	roofkit_twilight_top01	areas/area_varlamore	varlamore.loc	medium	roof kit; placed area_varlamore
+loc	1930	roofoutsidewall_thatched	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east high
+loc	1931	roofoutsidewalll_thatched	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east high
+loc	39631	rooftop_footprints_brown	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39632	rooftop_footprints_diagonal_brown	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39633	rooftop_footprints_diagonal_falloff_brown	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39630	rooftop_footprints_diagonal_falloff_l_sand	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39629	rooftop_footprints_diagonal_falloff_sand	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39628	rooftop_footprints_diagonal_sand	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39626	rooftop_footprints_diagonal_seers	skill_agility	agility.loc	high	rooftop agility course scenery
+obj	24422	nightmare_staff	skill_combat	combat.obj	high	weapon; combat script
+loc	39627	rooftop_footprints_sand	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	39522	rooftop_footprints_seers	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	28913	rooftops_ardy_leapdown	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	28909	rooftops_ardy_plank_middle	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	11402	rooftops_arrowsign	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14892	rooftops_canifis_tightrope	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	11429	rooftops_draynor_tightrope_end	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14902	rooftops_falador_handholds	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14900	rooftops_falador_tightrope_end	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14907	rooftops_falador_tightrope_end_fordiagonal	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14401	rooftops_kharid_rope_swing_support	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14406	rooftops_kharid_slide_center_nonactive	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14405	rooftops_kharid_slide_rope	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14408	rooftops_kharid_slide_side_mirror_nonactive	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14407	rooftops_kharid_slide_side_nonactive	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14400	rooftops_kharid_tightrope_end_1	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14410	rooftops_kharid_tightrope_end_4	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14411	rooftops_kharid_tree	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14943	rooftops_pollnivneach_monkeybars_legs	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14942	rooftops_pollnivneach_monkeybars_segment	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14993	rooftops_rellekka_fishingnet	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14989	rooftops_rellekka_tightrope_end	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	37431	rooftops_rellekka_wallclimb_noop	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14926	rooftops_seers_banksign	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14933	rooftops_seers_tightrope_end	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	11395	rooftops_tightrope_fordiagonal_3	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	11396	rooftops_tightrope_fordiagonal_4	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	11397	rooftops_tightrope_fordiagonal_6	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	14842	rooftops_varrock_smallrail	skill_agility	agility.loc	high	rooftop agility course scenery
+loc	1923	roofwallfiller	general	roof.loc	medium	wall filler placed in several areas
+loc	54132	roofwallfiller_church	areas/lumbridge	lumbridge.loc	medium	church filler; placed lumbridge high
+loc	57227	root_custodia01_open01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57228	root_custodia01_open02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57221	root_custodia01_large01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57222	root_custodia01_large02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57223	root_custodia01_medium01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57225	root_custodia01_medium02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57224	root_custodia01_medium01_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57226	root_custodia01_medium02_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57242	root_custodia01_spikes01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57243	root_custodia01_sprouts01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57244	root_custodia01_sprouts02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57229	root_custodia01_tree01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57230	root_custodia01_tree02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57231	root_custodia_small01	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57232	root_custodia_small02	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	57233	root_custodia_small03	areas/area_varlamore_underground	varlamore_underground.loc	medium	stem custodia; placed varlamore underground
+loc	58548	root_mangrove01_default01	stay	-	medium	mangrove roots, unknown square
+loc	58550	root_mangrove01_default02	stay	-	medium	mangrove roots, unknown square
+loc	58552	root_mangrove01_default03	stay	-	medium	mangrove roots, unknown square
+loc	58549	root_mangrove01_default01_2x2	stay	-	medium	mangrove roots, unknown square
+loc	58551	root_mangrove01_default02_2x2	stay	-	medium	mangrove roots, unknown square
+loc	58553	root_mangrove02_default01	stay	-	medium	mangrove roots, unknown square
+loc	58554	root_mangrove02_default02	stay	-	medium	mangrove roots, unknown square
+loc	1323	roots_1	general	roots.loc	medium	Roots scenery placed in many areas
+loc	1324	roots_2	general	roots.loc	medium	Roots scenery placed in many areas
+loc	1325	roots_3	general	roots.loc	medium	Roots scenery placed in many areas
+loc	9664	roots_1_light	general	roots.loc	medium	Roots scenery placed in many areas
+loc	9665	roots_2_light	general	roots.loc	medium	Roots scenery placed in many areas
+loc	9666	roots_3_light	general	roots.loc	medium	Roots scenery placed in many areas
+loc	42385	roots_pine_1	general	roots.loc	medium	Roots scenery placed in many areas
+loc	42386	roots_pine_2	general	roots.loc	medium	Roots scenery placed in many areas
+loc	42387	roots_pine_3	general	roots.loc	medium	Roots scenery placed in many areas
+loc	5065	rope_swing_support	areas/area_ardent_ocean_underground	ardent_ocean_underground.loc	low	single placement ardent ocean underground
+varp	5036	varp_sailing_log_general_temp	sailing	sailing_log.varp	medium	sailing log varbits
+loc	33174	rope_trader_icon	areas/draynor	draynor.loc	medium	placed draynor high
+loc	7377	ropebridge	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7382	ropebridge_broken	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7383	ropebridge_edge1	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	20669	barrows_stairs_guthan	minigames/minigame_barrows	barrows.loc	high	stem barrows; script barrows
+loc	7384	ropebridge_edge2	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7378	ropebridge_rail	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7379	ropebridge_rail2	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7380	ropebridge_rail3	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	7381	ropebridge_railend	general	ropebridge.loc	medium	rope bridge pieces, several areas
+loc	51398	ror_chain_prison01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51380	ror_gate_bloodmoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51381	ror_gate_bloodmoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51382	ror_gate_bluemoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51383	ror_gate_bluemoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51388	ror_gate_fullmoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51389	ror_gate_fullmoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51386	ror_gate_newmoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51387	ror_gate_newmoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51384	ror_gate_solareclipse_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51385	ror_gate_solareclipse_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51392	ror_gate_wanmoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51393	ror_gate_wanmoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51390	ror_gate_waxmoon_closed	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51391	ror_gate_waxmoon_open	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51468	ror_ivy01_large01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51469	ror_ivy01_large01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51470	ror_ivy01_medium01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51471	ror_ivy01_medium01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51472	ror_ivy01_small01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51473	ror_ivy01_small01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51394	ror_rubble01_large01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51395	ror_rubble01_medium01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51396	ror_rubble01_small01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51399	ror_shackles_prison01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51412	ror_temple01_low01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51413	ror_temple01_low01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51460	ror_temple_blood_short_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51457	ror_temple_blood_tall	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51458	ror_temple_blood_tall_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51459	ror_temple_blood_tall_dark02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51418	ror_temple_crumble01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51421	ror_temple_crumble02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51419	ror_temple_crumble01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51422	ror_temple_crumble02_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51415	ror_temple_low02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51404	ror_temple_pillar01_broken02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51408	ror_temple_short_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51402	ror_temple_tall	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51409	ror_temple_tall_arch01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51410	ror_temple_tall_arch01_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51411	ror_temple_tall_arch01_dark02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51452	ror_temple_tall_blue	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51455	ror_temple_tall_blue_arch01_dark02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51453	ror_temple_tall_blue_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51454	ror_temple_tall_blue_dark02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51456	ror_temple_tall_bluegrey	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51405	ror_temple_tall_dark01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51407	ror_temple_tall_dark02	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51446	ror_temple_tall_eclipse	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51462	ror_temple_tall_pillar	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51461	ror_temple_tall_top	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51464	ror_temple_tree01_canopy01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51465	ror_temple_tree01_trunk01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+varp	5274	varp_music_playlist_1_36	interface_music	music.varp	high	name family interface_music
+loc	51424	ror_temple_waterfall01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	16113	ahoy_trapdoor	quests/quest_ghostsahoy	ghostsahoy.loc	medium	stem ahoy; placed port phasmatys
+loc	51430	ror_temple_waterfall01_lava01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51431	ror_temple_waterfall01_lava01_odd01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51426	ror_temple_waterfall01_moonlight01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51427	ror_temple_waterfall01_moonlight01_odd01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51425	ror_temple_waterfall01_odd01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51428	ror_temple_waterfall01_prison01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51429	ror_temple_waterfall01_prison01_odd01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51466	ror_vine01_hanging01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	51467	ror_vine01_hanging01_prison01	areas/area_neypotzli	neypotzli.loc	medium	stem ror; placed neypotzli
+loc	58783	rosewood_tree_9	skill_farming	farming.loc	high	farming tree patch stage
+loc	58804	rosewood_tree_9_dead	skill_farming	farming.loc	high	farming tree patch stage
+loc	58795	rosewood_tree_9_diseased	skill_farming	farming.loc	high	farming tree patch stage
+loc	10064	rotten_roots_1	general	roots.loc	medium	Roots scenery placed in many areas
+loc	10065	rotten_roots_2	general	roots.loc	medium	Roots scenery placed in many areas
+loc	10066	rotten_roots_3	general	roots.loc	medium	Roots scenery placed in many areas
+loc	1847	roundchurchwindow	general	church_window.loc	medium	church window in many areas
+loc	40423	roundtable_wide	general	table.loc	low	round table scenery, no area
+loc	40424	roundtable_wide_light	general	table.loc	low	round table scenery, no area
+loc	5001	route_boardedupdoor	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	26729	route_bush	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	38093	route_cavewalltunnel_noop	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	5051	route_rowboat	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	5047	route_stalagmite_twin	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	5048	route_stalagtite_twin	quests/quest_routequest	routequest.loc	medium	stem route; stem table routequest
+loc	5249	roving_fire	quests/quest_rovingelves	rovingelves.loc	low	stem roving; quest rovingelves
+loc	2515	rowboat	general	rowboat.loc	medium	row boat shared by many scripts
+loc	58413	rowboat_2	general	rowboat.loc	medium	row boat shared by many scripts
+loc	2516	rowboatsinking	general	rowboat.loc	medium	row boat shared by many scripts
+loc	15104	royal_bar_no_pumps	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15093	royal_bar_stool	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15108	royal_barrel	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15105	royal_barrel_tap	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15097	royal_bed	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15117	royal_bookcase	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15118	royal_bookcase2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15119	royal_bookcase3	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15094	royal_bunkbed	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15095	royal_bunkbed2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15096	royal_bunkbed3	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15201	royal_cave_exit_hole	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15203	royal_cave_exit_hole_multiloc	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15169	royal_cavewall_concave_face	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15168	royal_cavewall_face	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15170	royal_cavewall_face_glow	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15171	royal_cavewall_face_glow_half	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15172	royal_cavewall_face_glow_half_mirror	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15178	royal_cavewall_face_plain	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15177	royal_cavewall_face_shorter	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15173	royal_cavewall_top	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15175	royal_cavewall_top_higher	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15179	royal_cavewall_top_shorter	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15160	royal_cavewall_torch_face1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15161	royal_cavewall_torch_flames	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15137	royal_clothesequip_table	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15142	royal_clothesmodel_man1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15143	royal_clothesmodel_man2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15140	royal_clothesmodel_woman1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15141	royal_clothesmodel_woman2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15107	royal_crate	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15244	royal_crate_planks+pulleys	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	7802	calquat_tree_4_dead	skill_farming	farming.loc	high	farming tree patch stage
+loc	15106	royal_crates	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15109	royal_crates2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15146	royal_dugupsoil_1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15147	royal_dugupsoil_2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15148	royal_dugupsoil_3	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15153	royal_dugupsoil_lighter_1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15154	royal_dugupsoil_lighter_2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15155	royal_dugupsoil_lighter_3	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15166	royal_dwarf_armour1	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15167	royal_dwarf_armour2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15163	royal_dwarf_clothes	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15164	royal_dwarf_clothes2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	14166	royal_dwarf_double_shelf	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	14167	royal_dwarf_double_shelf2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15130	royal_dwarf_pitprop	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15131	royal_dwarf_pitprop2	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15132	royal_dwarf_pitprop_l	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15133	royal_dwarf_pitprop_r	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15162	royal_dwarf_shelf_books	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	14165	royal_dwarf_shelf_tankards	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	14164	royal_dwarf_shelf_toolkit	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15138	royal_dye_pots	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15136	royal_dyedfabric_washing_line	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave
+loc	15134	royal_dyedfabric_washing_line_endl	quests/quest_royaltrouble	royaltrouble.loc	high	stem royal; royaltrouble script and cave

@@ -24,8 +24,10 @@
  *   add plan     "add trigger <kind> to <subject>": which field the record
  *                needs (when the menu entry is missing), which file the
  *                trigger goes into (the subject's edited script,
- *                server/scripts/edited/<s>/scripts/<s>.rs2, the builders'
- *                path), the text appended and the line its header lands on.
+ *                scripts/edited/<s>/<world>/<s>.rs2, in the place of the
+ *                world being edited, Editor_HostServerRoot; the builders'
+ *                path, editor_worldfile.h), the text appended and the line
+ *                its header lands on.
  *   diagnostics  sscompile's located errors (builder_ssc.h) mapped onto the
  *                lines of one document.
  *
@@ -33,6 +35,7 @@
  */
 
 #include "editor/builder/builder_ssc.h"
+#include "editor/editor_cmd.h"
 
 #include <stddef.h>
 
@@ -40,9 +43,9 @@
 #define EDITOR_SCRIPT_SUBJECT_MAX 128
 /** Every op / ap kind of the widest type (obj: 24). */
 #define EDITOR_SCRIPT_KINDS_MAX 32
-/** A relative script path ("edited/x/scripts/x.rs2"); the TEXT key is
- *  "rs2:" + it and must fit EDITOR_DOC_KEY_MAX (128). */
-#define EDITOR_SCRIPT_PATH_MAX 124
+/** A script path from the content root ("scripts/edited/x/torirs/x.rs2");
+ *  the TEXT key is "rs2:" + it and must fit EDITOR_DOC_KEY_MAX. */
+#define EDITOR_SCRIPT_PATH_MAX (EDITOR_DOC_KEY_MAX - 4)
 #define EDITOR_SCRIPT_INSERT_MAX 512
 
 struct Editor_ScriptTrigger
@@ -97,27 +100,33 @@ Editor_ScriptKindOpField(
 int
 Editor_ScriptOpStated(const char* value);
 
-/** "edited/<subject>/scripts/<subject>.rs2" (Builder_FilePath's script). 0
- *  when it does not fit. */
+/** "scripts/edited/<subject>/<root>/<subject>.rs2" (Builder_FilePath's
+ *  script, editor_worldfile.h EDITOR_WORLDFILE_EDITED, in the world `root`:
+ *  the world being edited, Editor_HostServerRoot's "torirs"). 0 when it does
+ *  not fit. */
 int
 Editor_ScriptEditedPath(
+    const char* root,
     const char* subject,
     char* out,
     size_t out_size);
 
-/** A relative `.rs2` path the TEXT document "rs2:<path>" can be: no
- *  leading '/', no "..", no backslash, ends ".rs2", fits. */
+/** A `.rs2` path from the content root the TEXT document "rs2:<path>" can
+ *  be: under scripts/, no leading '/', no "..", no backslash, ends ".rs2",
+ *  fits. */
 int
 Editor_ScriptPathValid(const char* rel_path);
 
-/** The same rule for ANY file or folder under server/scripts -- a quest's
- *  `.varp` and `.constant`, the folder they are in: what Open in editor and
- *  Show in Explorer are handed. No trailing '/'. */
+/** The same rule for ANY file or folder under scripts/ (and scripts itself)
+ *  -- a quest's `.varp` and `.constant`, the folder they are in: what Open in
+ *  editor and Show in Explorer are handed. From the content root, no
+ *  trailing '/'. */
 int
 Editor_ScriptFileValid(const char* rel_path);
 
-/** "server/scripts/<rel>.rs2" (a catalog source path) -> "<rel>.rs2".
- *  0 when it is not a script under server/scripts. */
+/** A catalog source path (from the content root) as a script path: the
+ *  same path, when it is a script under scripts/ (Editor_ScriptPathValid);
+ *  else 0 (out ""). */
 int
 Editor_ScriptRelFromContentPath(
     const char* content_path,
@@ -154,7 +163,7 @@ enum Editor_ScriptPlanStatus
 
 struct Editor_ScriptAddPlan
 {
-    /** "edited/<s>/scripts/<s>.rs2" and its TEXT key "rs2:" + that. */
+    /** "scripts/edited/<s>/<root>/<s>.rs2" and its TEXT key "rs2:" + that. */
     char rel_path[EDITOR_SCRIPT_PATH_MAX];
     char doc_key[EDITOR_SCRIPT_PATH_MAX + 8];
     /** The field to write ("op3", "ifop2"), "" when none is needed. */
@@ -169,7 +178,8 @@ struct Editor_ScriptAddPlan
 };
 
 /**
- * Plan "add trigger `kind` to `subject` (a `type` record)".
+ * Plan "add trigger `kind` to `subject` (a `type` record)", its script under
+ * the server root `root` (Editor_ScriptEditedPath).
  *   `op_value`   the record's resolved value of the kind's menu field (NULL
  *                when the record states it nowhere);
  *   `op_label`   the menu text to write when the entry is missing (may be
@@ -179,6 +189,7 @@ struct Editor_ScriptAddPlan
  */
 enum Editor_ScriptPlanStatus
 Editor_ScriptPlanAddTrigger(
+    const char* root,
     const char* type,
     const char* subject,
     const char* kind,

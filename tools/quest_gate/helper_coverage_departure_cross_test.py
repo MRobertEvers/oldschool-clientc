@@ -9,11 +9,11 @@ test left the Colosseum lobby with one goto_tile from 1819,9485 to Emelio and
 helper_coverage read FULL (the sampler reverted the run). Two rules catch it
 now: an unconditional trigger in another quest's file serves every quest
 (`trigger_is_unconditional`; the exit's only [oploc1] is
-quest_twilightspromise/scripts/twilightspromise.rs2), and the goto row's own
+quest_twilightspromise/osrs243/twilightspromise.rs2), and the goto row's own
 departure stamp is the "before" side in `teleported_across`.
 
 The fixture is that accepted-then-reverted run: the Lua at 171bc81b0 and its
-published ledger (OSRS-Content selftest/quests/quest_meatandgreet/play/
+published ledger (OSRS-Content selftest/osrs243/quests/quest_meatandgreet/play/
 ledger.tsv at 343f1b4163), both read from git, graded against the real guide
 and content. Each case edits the pair and checks the sub-step:
 
@@ -26,7 +26,7 @@ and content. Each case edits the pair and checks the sub-step:
 
 Hops with no on-foot route, and gotos read by what they did (seam
 matthew-mbp-m4-b65-seam1). Each case is a committed Lua and its published
-ledger read from git (OSRS-Content selftest/quests/<quest_dir>/play/), graded
+ledger read from git (OSRS-Content selftest/osrs243/quests/<quest_dir>/play/), graded
 with the new reading and, where the case proves a switch, with it off:
 
   pryingtimes_pre_b65   753ee4a3c / 74e86ee0d4: the ::pryingtimes placement
@@ -62,10 +62,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "171bc81b0"
 LEDGER_COMMIT = "343f1b4163"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_meatandgreet/play/ledger.tsv"
+LEDGER = ("quests", "quest_meatandgreet", "play", "ledger.tsv")
 STEP = "leaveColosseumToReturnToEmelio"
 GOTO_LINE = 't.exec("goto-emelio.end", t.player.goto_tile, 1753, 3074, 0)'
 CLICK_LINE = 't.exec("leaveColosseumToReturnToEmelio", t.player.click_loc, "colosseum_exit_lobby", 1)'
@@ -77,9 +78,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/meatandgreet.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     assert GOTO_LINE in lua, "the accepted Lua no longer carries %r" % GOTO_LINE
     assert "\tgoto-emelio.end\tPASS\t" in ledger and INSIDE in ledger
     return lua, ledger
@@ -137,16 +136,13 @@ def grade_case(lua, ledger_text):
     return step["class"], step["reason"]
 
 
-PLAY_LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_%s/play/ledger.tsv"
 NEUTRAL = ("DRIVEN", "TRAVEL", "ALTERNATIVE", "EQUIVALENT", "BRING_ALONG")
 
 
 def committed(test_id, lua_rev, ledger_rev, rename=None):
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show", "%s:test/quests/%s.lua" % (lua_rev, test_id)],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             ledger_rev + ":" + PLAY_LEDGER % test_id],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(ledger_rev, "quests", "quest_" + test_id, "play", "ledger.tsv")
     if rename:
         old, new = rename
         assert old in lua, "%s@%s no longer carries %r" % (test_id, lua_rev, old)

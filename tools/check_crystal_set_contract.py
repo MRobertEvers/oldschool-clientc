@@ -20,6 +20,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 
 # Two roots, not one. The C and the docs are always this repository's; the CS2
 # and the server scripts belong to whichever OSRS-Content tree is being built,
@@ -28,9 +31,9 @@ from pathlib import Path
 # a different tree entirely.
 # The content tree renamed every `script_<id>.cs2`; this is script 73, and it
 # still carries its id in a leading `// <id>` comment.
-CHAT_ENTER = Path("scripts/chatdefault_onkey.cs2")
-SCRIPTS = Path("server/scripts")
-CRYSTAL_PROC = SCRIPTS / "osrs243/skill_combat/scripts/player/crystal_set.rs2"
+CHAT_ENTER = Path("clientscripts/osrs243/chatdefault_onkey.cs2")
+# The one file osrs243's script list names for it (tools/world_lists.py find spec).
+CRYSTAL_PROC = "skill_combat/player/crystal_set.rs2"
 PACKET_TABLE = Path("src/torirsserver/wire/osrs239/osrs239_prots.h")
 RSPROT_TABLE = Path("3rd/rsprot/gen/osrs239_prot.h")
 # The cheat dispatch lives in the world, the ::~crystal_set assertions in the
@@ -43,13 +46,13 @@ INCIDENT_DOC = Path("docs/CRYSTAL_SET_COMMAND.md")
 DEFAULT_CONTENT = Path("OSRS-Content/osrs-content")
 
 
-def crystal_definition_errors(definitions: list[Path], text: str) -> list[str]:
+def crystal_definition_errors(definitions: list[Path], text: str, proc: Path) -> list[str]:
     errors: list[str] = []
-    if definitions != [CRYSTAL_PROC]:
+    if definitions != [proc]:
         rendered = ", ".join(str(path) for path in definitions) or "none"
         errors.append(
             "expected exactly one [debugproc,crystal_set] at "
-            f"{CRYSTAL_PROC}; found: {rendered}"
+            f"{proc}; found: {rendered}"
         )
     required = (
         "[proc,crystal_set_debug]",
@@ -80,9 +83,10 @@ def run_self_test() -> None:
             "~equipment_refresh;",
         )
     )
-    assert not crystal_definition_errors([CRYSTAL_PROC], good_proc)
+    proc = Path("scripts/skill_combat/osrs243/player/crystal_set.rs2")
+    assert not crystal_definition_errors([proc], good_proc, proc)
     assert crystal_definition_errors(
-        [CRYSTAL_PROC, Path("somewhere/obsolete.rs2")], good_proc
+        [proc, Path("somewhere/obsolete.rs2")], good_proc, proc
     ), "negative control: duplicate debugproc must fail"
 
 
@@ -102,11 +106,12 @@ def check(root: Path, content: Path) -> list[str]:
 
     definitions: list[Path] = []
     header = re.compile(r"^\s*\[debugproc,crystal_set\]\s*$", re.MULTILINE)
-    for path in sorted((content / SCRIPTS).rglob("*.rs2")):
-        if header.search(path.read_text(encoding="utf-8")):
-            definitions.append(path.relative_to(content))
-    proc_text = (content / CRYSTAL_PROC).read_text(encoding="utf-8")
-    errors.extend(crystal_definition_errors(definitions, proc_text))
+    for rel in sorted(world_lists.files(str(content), None, (".rs2",))):   # every world's scripts
+        if header.search((content / rel).read_text(encoding="utf-8")):
+            definitions.append(Path(rel))
+    proc = Path(world_lists.find(str(content), "osrs243", CRYSTAL_PROC))
+    proc_text = (content / proc).read_text(encoding="utf-8")
+    errors.extend(crystal_definition_errors(definitions, proc_text, proc))
 
     packet = (root / PACKET_TABLE).read_text(encoding="utf-8")
     if not re.search(r"RSPROT_OSRS239_CLIENT_CLIENT_CHEAT\s*,\s*PKTOUT_NAME_CLIENT_CHEAT\b", packet):

@@ -51,7 +51,7 @@
  * ── Which doors ──────────────────────────────────────────────────────
  *
  * Every `wall_straight` loc whose first menu op is "Open", swung exactly the
- * way `doors/scripts/doors.rs2` swings it: `loc_del` on its own tile, `loc_add`
+ * way `doors/osrs243/doors.rs2` swings it: `loc_del` on its own tile, `loc_add`
  * on the tile a quarter turn on, angle + 1. The open half is the same loc id
  * rather than `next_loc_stage` — this file has no content loaded and the
  * pairing lives there — which is a fair stand-in because collision reads the

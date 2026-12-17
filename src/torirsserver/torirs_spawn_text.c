@@ -4,12 +4,10 @@
 #include "torirs_spawn_text.h"
 
 #include <assert.h>
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 enum SpawnSection
 {
@@ -285,95 +283,6 @@ ToriRSSpawnText_ParseFile(
     }
     fclose(file);
     return 1;
-}
-
-/* ---- the walk ------------------------------------------------------------- */
-
-static int
-has_suffix(
-    const char* name,
-    const char* suffix)
-{
-    size_t name_length = strlen(name);
-    size_t suffix_length = strlen(suffix);
-
-    return name_length >= suffix_length &&
-           strcmp(name + name_length - suffix_length, suffix) == 0;
-}
-
-static int
-path_is_dir(const char* path)
-{
-    struct stat st;
-
-    return stat(path, &st) == 0 && (st.st_mode & S_IFDIR) != 0;
-}
-
-static int
-name_order(
-    const void* a,
-    const void* b)
-{
-    return strcmp(*(const char* const*)a, *(const char* const*)b);
-}
-
-void
-ToriRSSpawnText_Walk(
-    const char* dir,
-    void (*file)(
-        void* user,
-        const char* path),
-    void* user)
-{
-    DIR* handle;
-    struct dirent* entry;
-    char** names = NULL;
-    int count = 0;
-    int capacity = 0;
-    char path[1024];
-
-    assert(dir);
-    assert(file);
-    handle = opendir(dir);
-    if( !handle )
-        return;
-    while( (entry = readdir(handle)) != NULL )
-    {
-        if( count == capacity )
-        {
-            capacity = capacity ? capacity * 2 : 16;
-            names = realloc(names, (size_t)capacity * sizeof(*names));
-            assert(names);
-        }
-        names[count] = strdup(entry->d_name);
-        assert(names[count]);
-        count++;
-    }
-    closedir(handle);
-    if( count > 0 )
-        qsort(names, (size_t)count, sizeof(*names), name_order);
-    for( int i = 0; i < count; i++ )
-    {
-        if( names[i][0] != '.' )
-        {
-            snprintf(path, sizeof(path), "%s/%s", dir, names[i]);
-            char marker[sizeof(path) + 16];
-            struct stat st;
-
-            /* A revision's own folder holds that revision's spawns, named by
-             * its pack; a walk of the tree does not enter it. */
-            snprintf(marker, sizeof(marker), "%s/.revision", path);
-            if( path_is_dir(path) )
-            {
-                if( stat(marker, &st) != 0 )
-                    ToriRSSpawnText_Walk(path, file, user);
-            }
-            else if( has_suffix(names[i], ".spawn") )
-                file(user, path);
-        }
-        free(names[i]);
-    }
-    free(names);
 }
 
 /* ---- suppressions --------------------------------------------------------- */

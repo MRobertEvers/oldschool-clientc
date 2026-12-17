@@ -2,7 +2,8 @@
  * The skeletal walkmerge, on real data: Ocellus's phase-one volley
  * (npc_ocellus_phase1_basic_projectile_start, animaya 994, opcode-17 mask)
  * over his walk (npc_ocellus_phase1_walk, animaya 1004), from the content
- * tree's dumped files through the engine bake and
+ * tree's dumped files (the seq records: the files pack/osrs243/seq.packsources
+ * names) through the engine bake and
  * ToriDraw_ModelAnimateSkeletalMasked.
  *
  * Rev 241 (class394.method9194 -> class174.method5754/5752 ->
@@ -21,6 +22,7 @@
 #include "datatypes/dat2_animaya.h"
 #include "datatypes/dat2_framemap.h"
 #include "datatypes/dat2_skeletalbase.h"
+#include "rscache_packsources.h"
 #include "toridraw_animation.h"
 #include "toridraw_model.h"
 
@@ -70,28 +72,78 @@ read_file(
     return data;
 }
 
-/* The seq's mayamask= lines, as the config dumps them. */
+/* The world whose seq records the test reads: the files its seq list names. */
+#define WALKMERGE_WORLD "osrs243"
+
+/* The one file of the world's seq list that holds record `[seq]`, read whole;
+ * `*body` is set just past the record's header line. */
+static char*
+read_seq_record(
+    const char* content,
+    const char* seq,
+    char** body)
+{
+    static const char* const tails[] = { ".seq" };
+    struct RSCache_PackSources list;
+    char list_path[1024];
+    char path[1024];
+    char header[256];
+    char why[512];
+    char* found = NULL;
+
+    snprintf(list_path, sizeof(list_path), "%s/pack/%s/seq.packsources", content, WALKMERGE_WORLD);
+    if( !RSCache_PackSourcesRead(list_path, tails, 1, &list, why, sizeof(why)) )
+    {
+        fprintf(stderr, "%s\n", why);
+        exit(1);
+    }
+    snprintf(header, sizeof(header), "[%s]\n", seq);
+    for( int i = 0; i < list.count; i++ )
+    {
+        int size = 0;
+        snprintf(path, sizeof(path), "%s/%s", content, list.paths[i]);
+        char* text = read_file(path, &size);
+        char* at = strncmp(text, header, strlen(header)) == 0 ? text : NULL;
+        if( !at )
+        {
+            char nl_header[258];
+            snprintf(nl_header, sizeof(nl_header), "\n%s", header);
+            at = strstr(text, nl_header);
+            if( at )
+                at++;
+        }
+        if( !at )
+        {
+            free(text);
+            continue;
+        }
+        if( found )
+        {
+            fprintf(stderr, "[%s] is in two files of %s\n", seq, list_path);
+            exit(1);
+        }
+        found = text;
+        *body = at + strlen(header);
+    }
+    RSCache_PackSourcesFree(&list);
+    if( !found )
+    {
+        fprintf(stderr, "no [%s] in the files %s names\n", seq, list_path);
+        exit(1);
+    }
+    return found;
+}
+
+/* The seq's mayamask= lines, as its record states them. */
 static int
 read_masks(
     const char* content,
     const char* seq,
     bool* masks)
 {
-    char path[1024];
-    char header[256];
-    int size = 0;
     int count = 0;
-
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.seq", content);
-    char* text = read_file(path, &size);
-    snprintf(header, sizeof(header), "\n[%s]\n", seq);
-    char* at = strstr(text, header);
-    if( !at )
-    {
-        fprintf(stderr, "no [%s] in %s\n", seq, path);
-        exit(1);
-    }
-    at += strlen(header);
+    char* at = NULL;
+    char* text = read_seq_record(content, seq, &at);
     char* end = strstr(at, "\n[");
     if( end )
         *end = '\0';
@@ -108,6 +160,48 @@ read_masks(
     return count;
 }
 
+/* The file of archive `id` that the world's table pack/<world>/<table>.pack names
+ * (`<id>=<name> file("<path>")`), as cachepack's asset kind places it:
+ * `<content>/<kind dir>/<path>.<ext>`. */
+static void
+asset_path(
+    const char* content,
+    const char* table,
+    const char* kind_dir,
+    const char* ext,
+    int id,
+    char* out,
+    size_t cap)
+{
+    char table_path[1024];
+    char prefix[32];
+    int size = 0;
+
+    snprintf(table_path, sizeof(table_path), "%s/pack/%s/%s.pack", content, WALKMERGE_WORLD, table);
+    snprintf(prefix, sizeof(prefix), "%d=", id);
+    char* text = read_file(table_path, &size);
+    for( char* line = text; line && *line; )
+    {
+        char* next = strchr(line, '\n');
+        if( next )
+            *next++ = '\0';
+        char* file = strstr(line, "file(\"");
+        if( strncmp(line, prefix, strlen(prefix)) == 0 && file )
+        {
+            file += 6;
+            char* close = strchr(file, '"');
+            assert(close);
+            *close = '\0';
+            snprintf(out, cap, "%s/%s/%s.%s", content, kind_dir, file, ext);
+            free(text);
+            return;
+        }
+        line = next;
+    }
+    fprintf(stderr, "%s names no file for %d\n", table_path, id);
+    exit(1);
+}
+
 static struct ToriDraw_SkeletalAnim*
 bake(
     const char* content,
@@ -119,7 +213,7 @@ bake(
     char path[1024];
     int size = 0;
 
-    snprintf(path, sizeof(path), "%s/animayas/animaya_%d.animaya", content, maya_file);
+    asset_path(content, "22_animayas", "animayas", "animaya", maya_file, path, sizeof(path));
     char* data = read_file(path, &size);
     struct RSCache_Dat2AnimMaya* maya = RSCache_Dat2AnimMayaNewDecode(maya_file << 16, data, size);
     assert(maya);
@@ -127,7 +221,7 @@ bake(
 
     if( !*fm_out )
     {
-        snprintf(path, sizeof(path), "%s/framemaps/base_%d.base", content, maya->base_id);
+        asset_path(content, "1_skeletons", "framemaps", "base", maya->base_id, path, sizeof(path));
         data = read_file(path, &size);
         *fm_out = RSCache_Dat2FramemapNewDecode2(
             maya->base_id, data, size);

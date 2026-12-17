@@ -27,13 +27,13 @@ import argparse, collections, json, os, re, sys
 
 import config_text
 import name_ids
+import world_lists
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get(
     "TORIRSSERVER_CONTENT_DIR",
     os.path.join(os.path.dirname(HERE), "OSRS-Content", "osrs-content"))
 CFG = os.path.join(ROOT, "configs")
-SCRIPTS = os.path.join(ROOT, "server", "scripts")
 
 # Trigger kind -> (config table, config op prefix).  An obj's opN is its GROUND
 # option and its ifopN the inventory one, so opobj/opheld split here.
@@ -44,40 +44,40 @@ TRIG_NUM = re.compile(r"^\[(oploc|opnpc|opheld|opobj)(\d)\s*,\s*([A-Za-z0-9_]+)\
 TRIG_ANY = re.compile(r"^\[(oploc|opnpc|opheld|opobj)(\d|u|t)\s*,\s*([A-Za-z0-9_]+)\s*\]")
 
 
-def parse_config(path, opkeys):
-    """[symbol] blocks -> {symbol: {name, ops:{opkey:verb}, category}}."""
+def parse_config(kind, opkeys, categories):
+    """[symbol] blocks of every `kind` record osrs243's list names (each whole in
+    its home, docs/ORGANIZE.md) -> {symbol: {name, ops:{opkey:verb}, category}}.
+    A category is stated by id or by name (category.pack's)."""
     out, cur = {}, None
-    with open(path, encoding="utf-8", errors="replace") as f:
-        for line in config_text.filter_lines(f):
-            line = line.rstrip("\n")
-            if line.startswith("[") and line.endswith("]"):
-                cur = line[1:-1]
-                out[cur] = {"name": None, "ops": {}, "category": None}
-                continue
-            if cur is None or "=" not in line:
-                continue
-            k, _, v = line.partition("=")
-            k = k.strip()
-            if k == "name":
-                out[cur]["name"] = v.strip()
-            elif k == "category":
-                try:
-                    out[cur]["category"] = int(v.strip())
-                except ValueError:
-                    pass
-            else:
-                for p in opkeys:
-                    m = re.fullmatch(re.escape(p) + r"(\d)", k)
-                    if m:
-                        out[cur]["ops"][p + m.group(1)] = v.strip()
+    for line in config_text.revision_text(ROOT, "osrs243", kind).splitlines():
+        line = line.split(" //", 1)[0].rstrip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line[1:-1]
+            out[cur] = {"name": None, "ops": {}, "category": None}
+            continue
+        if cur is None or "=" not in line:
+            continue
+        k, _, v = line.partition("=")
+        k = k.strip()
+        if k == "name":
+            out[cur]["name"] = v.strip()
+        elif k == "category":
+            v = v.strip()
+            out[cur]["category"] = int(v) if v.lstrip("-").isdigit() else categories.get(v)
+        else:
+            for p in opkeys:
+                m = re.fullmatch(re.escape(p) + r"(\d)", k)
+                if m:
+                    out[cur]["ops"][p + m.group(1)] = v.strip()
     return out
 
 
 def load_cache():
+    categories = load_categories()
     return {
-        "loc": parse_config(os.path.join(CFG, "osrs243", "all.loc"), ["op"]),
-        "npc": parse_config(os.path.join(CFG, "osrs243", "all.npc"), ["op"]),
-        "obj": parse_config(os.path.join(CFG, "osrs243", "all.obj"), ["op", "iop", "ifop"]),
+        "loc": parse_config("loc", ["op"], categories),
+        "npc": parse_config("npc", ["op"], categories),
+        "obj": parse_config("obj", ["op", "iop", "ifop"], categories),
     }
 
 
@@ -106,25 +106,20 @@ def scan_scripts():
     live = collections.defaultdict(set)
     sites = {}
     reissue = collections.Counter()
-    for dirpath, _, files in os.walk(SCRIPTS):
-        if os.sep + "build" in dirpath:
-            continue
-        for fn in sorted(files):
-            if not fn.endswith(".rs2"):
-                continue
-            p = os.path.join(dirpath, fn)
-            rel = os.path.relpath(p, ROOT)
-            with open(p, encoding="utf-8", errors="replace") as f:
-                for i, line in enumerate(f, 1):
-                    s = line.strip()
-                    m = TRIG_ANY.match(s)
-                    if m:
-                        live[(m.group(1), m.group(3))].add(m.group(2))
-                        sites.setdefault((m.group(1) + m.group(2), m.group(3)),
-                                         f"{rel}:{i}")
-                    for mm in re.finditer(
-                            r"p_(oploc|opnpc|opobj|opheld)\s*\(\s*(\d)\s*\)", s):
-                        reissue[(mm.group(1), mm.group(2))] += 1
+    # Every script any world's lists name (tools/world_lists.py).
+    for rel in world_lists.files(ROOT, None, (".rs2",)):
+        p = os.path.join(ROOT, rel)
+        with open(p, encoding="utf-8", errors="replace") as f:
+            for i, line in enumerate(f, 1):
+                s = line.strip()
+                m = TRIG_ANY.match(s)
+                if m:
+                    live[(m.group(1), m.group(3))].add(m.group(2))
+                    sites.setdefault((m.group(1) + m.group(2), m.group(3)),
+                                     f"{rel}:{i}")
+                for mm in re.finditer(
+                        r"p_(oploc|opnpc|opobj|opheld)\s*\(\s*(\d)\s*\)", s):
+                    reissue[(mm.group(1), mm.group(2))] += 1
     return live, sites, reissue
 
 

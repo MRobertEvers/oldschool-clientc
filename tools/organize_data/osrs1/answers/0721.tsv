@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	11596	loc_11596	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11597	loc_11597	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11598	loc_11598	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11602	loc_11602	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11604	loc_11604	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11605	loc_11605	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11607	loc_11607	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11608	loc_11608	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11609	loc_11609	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11610	loc_11610	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11611	loc_11611	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11612	loc_11612	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11613	loc_11613	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11618	loc_11618	areas/barbarian_village	barbarian_village.loc	medium	placed 48_53; near barbarian_village
+loc	11628	loc_11628	areas/barbarian_village	barbarian_village.loc	low	placed 48_53 plus other squares; near village
+loc	11632	loc_11632	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11633	loc_11633	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11640	loc_11640	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11641	loc_11641	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11642	loc_11642	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11643	loc_11643	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11644	loc_11644	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11645	loc_11645	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11646	loc_11646	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11647	loc_11647	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11648	loc_11648	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11649	loc_11649	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11650	loc_11650	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11651	loc_11651	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11652	loc_11652	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11653	loc_11653	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11654	loc_11654	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11655	loc_11655	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11656	loc_11656	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11664	loc_11664	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11665	loc_11665	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11666	loc_11666	skill_smithing	skill_smithing.loc	high	Furnace Smelt
+loc	11667	loc_11667	skill_smithing	skill_smithing.loc	medium	furnace parts; used by furnace loc
+loc	11668	loc_11668	skill_smithing	skill_smithing.loc	medium	furnace parts; used by furnace loc
+loc	11669	loc_11669	skill_smithing	skill_smithing.loc	medium	furnace parts; used by furnace loc
+loc	11670	loc_11670	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11671	loc_11671	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11672	loc_11672	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11676	loc_11676	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11679	loc_11679	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11680	loc_11680	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11681	loc_11681	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11683	loc_11683	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11684	loc_11684	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11685	loc_11685	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11686	loc_11686	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11687	loc_11687	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11688	loc_11688	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11689	loc_11689	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11690	loc_11690	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11691	loc_11691	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11692	loc_11692	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11698	loc_11698	areas/area_desert	desert.loc	low	bookcase placed desert 51_47
+loc	11699	loc_11699	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11700	loc_11700	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11703	loc_11703	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11704	loc_11704	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11705	loc_11705	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11707	loc_11707	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11708	loc_11708	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11712	loc_11712	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11714	loc_11714	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11715	loc_11715	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11716	loc_11716	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11717	loc_11717	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11719	loc_11719	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11721	loc_11721	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11726	loc_11726	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11729	loc_11729	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11731	loc_11731	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11732	loc_11732	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11733	loc_11733	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11734	loc_11734	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11735	loc_11735	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11736	loc_11736	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11737	loc_11737	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11739	loc_11739	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11740	loc_11740	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11741	loc_11741	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11742	loc_11742	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11750	loc_11750	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11751	loc_11751	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11752	loc_11752	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11754	loc_11754	areas/area_seers	mcgrubors_wood.loc	low	placed seers squares; near ids falador
+loc	11755	loc_11755	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11756	loc_11756	general	notice_board.loc	medium	notice board in falador and varrock
+loc	11767	loc_11767	areas/area_desert	desert.loc	low	bookcase placed desert 51_47
+loc	11772	loc_11772	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11773	loc_11773	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11775	loc_11775	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11776	loc_11776	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11777	loc_11777	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11780	loc_11780	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11781	loc_11781	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11786	loc_11786	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11787	loc_11787	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11788	loc_11788	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11794	loc_11794	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11795	loc_11795	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11797	loc_11797	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11801	loc_11801	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11803	loc_11803	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11804	loc_11804	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11805	loc_11805	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11806	loc_11806	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11807	loc_11807	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11815	loc_11815	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11816	loc_11816	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11817	loc_11817	areas/area_falador	falador.loc	low	falador first; also other squares
+loc	11818	loc_11818	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11819	loc_11819	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11820	loc_11820	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11822	loc_11822	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11823	loc_11823	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11824	loc_11824	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11825	loc_11825	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11826	loc_11826	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11828	loc_11828	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11829	loc_11829	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11831	loc_11831	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11833	loc_11833	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11834	loc_11834	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11835	loc_11835	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11836	loc_11836	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11837	loc_11837	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11838	loc_11838	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11839	loc_11839	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11840	loc_11840	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11841	loc_11841	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11842	loc_11842	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11843	loc_11843	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11845	loc_11845	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11846	loc_11846	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11848	loc_11848	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11850	loc_11850	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11851	loc_11851	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11852	loc_11852	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11853	loc_11853	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11854	loc_11854	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11856	loc_11856	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11857	loc_11857	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11858	loc_11858	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11859	loc_11859	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11860	loc_11860	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11864	loc_11864	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11871	loc_11871	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11872	loc_11872	areas/barbarian_village	barbarian_village.loc	medium	placed 47_53 barbarian_village
+loc	11878	loc_11878	areas/area_white_wolf_mountain	white_wolf_mountain.loc	low	placed 44_54 white wolf mountain
+loc	11879	loc_11879	areas/area_white_wolf_mountain	white_wolf_mountain.loc	low	placed 44_54 white wolf mountain
+loc	11880	loc_11880	areas/area_white_wolf_mountain	white_wolf_mountain.loc	low	placed 44_54 white wolf mountain
+loc	11881	loc_11881	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11882	loc_11882	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11883	loc_11883	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11884	loc_11884	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11885	loc_11885	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11886	loc_11886	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11887	loc_11887	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11898	loc_11898	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11900	loc_11900	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11909	loc_11909	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11915	loc_11915	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11916	loc_11916	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11917	loc_11917	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11918	loc_11918	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11919	loc_11919	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11920	loc_11920	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11921	loc_11921	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11922	loc_11922	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11923	loc_11923	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11925	loc_11925	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11926	loc_11926	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11927	loc_11927	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11928	loc_11928	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11929	loc_11929	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11930	loc_11930	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11931	loc_11931	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11932	loc_11932	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11933	loc_11933	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11934	loc_11934	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11935	loc_11935	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11936	loc_11936	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11937	loc_11937	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11938	loc_11938	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11939	loc_11939	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11941	loc_11941	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11942	loc_11942	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11943	loc_11943	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11944	loc_11944	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11946	loc_11946	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11947	loc_11947	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11948	loc_11948	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11949	loc_11949	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11950	loc_11950	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11951	loc_11951	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11952	loc_11952	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11953	loc_11953	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11954	loc_11954	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11955	loc_11955	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11956	loc_11956	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11957	loc_11957	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11958	loc_11958	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11959	loc_11959	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11960	loc_11960	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11961	loc_11961	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11962	loc_11962	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11963	loc_11963	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11964	loc_11964	skill_mining	rocks.loc	medium	Rocks Mine/Prospect
+loc	11966	loc_11966	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11968	loc_11968	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11969	loc_11969	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11970	loc_11970	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11971	loc_11971	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11972	loc_11972	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11974	loc_11974	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11975	loc_11975	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11976	loc_11976	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11978	loc_11978	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11979	loc_11979	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11982	loc_11982	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11983	loc_11983	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11984	loc_11984	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11986	loc_11986	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11987	loc_11987	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11988	loc_11988	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11989	loc_11989	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11990	loc_11990	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11991	loc_11991	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11992	loc_11992	areas/area_lunar_isle	lunar_isle.loc	low	placed lunar isle; some falador
+loc	11993	loc_11993	areas/area_wizard_tower	wizard_tower.loc	medium	Door placed wizard tower
+loc	11994	loc_11994	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11995	loc_11995	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11996	loc_11996	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11997	loc_11997	areas/area_falador	falador.loc	medium	placed falador 46_52/47_52
+loc	11998	loc_11998	areas/area_lostcity	lostcity.loc	medium	placed lostcity Zanaris squares
+loc	11999	loc_11999	areas/area_lostcity	lostcity.loc	medium	placed lostcity Zanaris squares
+loc	12000	loc_12000	areas/area_lostcity	lostcity.loc	medium	placed lostcity Zanaris squares
+loc	12001	loc_12001	areas/area_lostcity	lostcity.loc	medium	placed lostcity Zanaris squares
+loc	12002	loc_12002	quests/quest_fairytale2	fairytale2.loc	medium	near fairytale2; placed Zanaris
+loc	12007	loc_12007	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12008	loc_12008	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12009	loc_12009	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12010	loc_12010	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12011	loc_12011	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12012	loc_12012	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity
+loc	12013	loc_12013	areas/area_lostcity	lostcity.loc	high	placed lostcity; near lostcity

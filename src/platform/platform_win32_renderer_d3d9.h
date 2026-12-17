@@ -79,7 +79,7 @@ ToriPlatformWin32_Renderer_D3D9_GetRetainedStats(
     struct ToriPlatformWin32_Renderer_D3D9 const* d3d9,
     struct ToriPlatformWin32_Renderer_D3D9_RetainedStats* out_stats);
 
-/** Query a retained pose's base in its owning VBO (page-local for Batch16). */
+/** Query a retained pose's base in the static group's VBO. */
 bool
 ToriPlatformWin32_Renderer_D3D9_GetPoseBase(
     struct ToriPlatformWin32_Renderer_D3D9 const* d3d9,
@@ -122,9 +122,10 @@ ToriPlatformWin32_Renderer_D3D9_SetClientScaling(
 void
 ToriPlatformWin32_Renderer_D3D9_SetPick(struct ToriPlatformWin32_Renderer_D3D9* d3d9, int mouse_x, int mouse_y);
 
-/** The host's work this frame before the render, in microseconds: the world
- *  build's prefill takes what the frame has left of its budget after it
- *  (core/trspk_world_build.h). Told once a frame, before RenderFrame. */
+/** The host's work this frame before the render, in microseconds: the
+ *  after-frame bake of the static world's zones takes what the frame has left
+ *  of its budget after it (core/trspk_prep.h). Told once a frame, before
+ *  RenderFrame. */
 void
 ToriPlatformWin32_Renderer_D3D9_SetFrameElapsed(struct ToriPlatformWin32_Renderer_D3D9* d3d9, uint64_t elapsed_us);
 

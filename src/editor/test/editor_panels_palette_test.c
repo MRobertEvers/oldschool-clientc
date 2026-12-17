@@ -99,19 +99,22 @@ static void
 write_fixture(const char* root)
 {
     make_dir(root, "");
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
     make_dir(root, "maps");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
     write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
     make_dir(root, "editor");
-    write_text(root, "configs/t/all.loc", "[test_crate]\nname=Crate\nmodels=15402\n\n[test_door]\nname=Door\n");
-    write_text(root, "configs/t/all.loc.compack", "0=test_crate\n1=test_door\n");
-    write_text(root, "configs/t/all.npc", "[test_guard]\nname=Guard\n");
-    write_text(root, "configs/t/all.npc.compack", "0=test_guard\n");
-    write_text(root, "configs/t/all.obj", "[test_knife]\nname=Knife\n");
-    write_text(root, "configs/t/all.obj.compack", "0=test_knife\n");
+    write_text(root, "scripts/general/t/test.loc", "[test_crate]\nname=Crate\nmodels=15402\n\n[test_door]\nname=Door\n");
+    write_text(root, "pack/t/loc.pack", "0=test_crate\n1=test_door\n");
+    write_text(root, "scripts/npc/t/test_guard.npc", "[test_guard]\nname=Guard\n");
+    write_text(root, "pack/t/npc.pack", "0=test_guard\n");
+    write_text(root, "scripts/general/t/test_knife.obj", "[test_knife]\nname=Knife\n");
+    write_text(root, "pack/t/obj.pack", "0=test_knife\n");
     write_text(root, "editor/palettes.txt", k_palettes);
 }
 
@@ -258,10 +261,12 @@ static void
 test_panel(const char* root)
 {
     struct Editor_PalettesFile file;
-    struct Editor peer;
-    struct EditorHost peer_host;
-    struct ToriRSChrome pv_chrome;
-    struct EditorUi pv_ui;
+    /* Static, as g_editor is: an Editor is about 12 MB, more than a Linux
+     * main thread's 8 MB stack (this test segfaulted on entry there). */
+    static struct Editor peer;
+    static struct EditorHost peer_host;
+    static struct ToriRSChrome pv_chrome;
+    static struct EditorUi pv_ui;
     char before[8192];
     int panel;
     int graph;
@@ -542,9 +547,9 @@ main(
     root = argv[1];
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);

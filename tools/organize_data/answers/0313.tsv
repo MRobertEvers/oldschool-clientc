@@ -1,0 +1,249 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	32662	tob_surface_castle_window_single	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32658	tob_surface_central_steps_corner	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32657	tob_surface_central_steps_straight	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32671	tob_surface_large_statue_with_plinth	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32672	tob_surface_teleport_pad_01	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32673	tob_surface_teleport_pad_02	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32674	tob_surface_teleport_pad_03	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32675	tob_surface_teleport_pad_04	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32676	tob_surface_teleport_pad_05	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32677	tob_surface_teleport_pad_06	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32678	tob_surface_teleport_pad_07	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32679	tob_surface_teleport_pad_08	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32680	tob_surface_teleport_pad_09	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32681	tob_surface_teleport_pad_10	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32682	tob_surface_teleport_pad_11	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32683	tob_surface_teleport_pad_12	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32993	tob_treasureroom_chest_mine_rare	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32992	tob_treasureroom_chest_mine_standard	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32991	tob_treasureroom_chest_notmine_rare	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	32990	tob_treasureroom_chest_notmine_standard	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	33026	tob_verzik_throne_barrier_connector_right	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	33027	tob_verzik_throne_barrier_connector_left	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	33028	tob_walkway_verzik_barrier	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	47336	tob_walkway_verzik_barrier_op	minigames/minigame_tob	tob.loc	high	stem tob_
+loc	42570	tobquest_crypt_altar_candles_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42571	tobquest_crypt_altar_candles_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42572	tobquest_crypt_altar_candles_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42582	tobquest_crypt_candles_1	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42583	tobquest_crypt_candles_2	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42584	tobquest_crypt_candles_3	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42585	tobquest_crypt_candles_4	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42586	tobquest_crypt_candles_5	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42587	tobquest_crypt_candles_6	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42533	tobquest_crypt_cavefalloff_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42534	tobquest_crypt_cavefalloff_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42535	tobquest_crypt_cavefalloff_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42536	tobquest_crypt_cavefalloff_04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42531	tobquest_crypt_coffin_noop	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42566	tobquest_crypt_corner_inner01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42567	tobquest_crypt_corner_inner02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42568	tobquest_crypt_corner_inner03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42537	tobquest_crypt_edge_half01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42538	tobquest_crypt_edge_half02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42539	tobquest_crypt_edge_half03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42581	tobquest_crypt_large_statue	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42573	tobquest_crypt_skewsteps01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42574	tobquest_crypt_skewsteps02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42575	tobquest_crypt_skewsteps03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42576	tobquest_crypt_skewsteps04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42577	tobquest_crypt_skewsteps_corner01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42578	tobquest_crypt_skewsteps_corner02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42579	tobquest_crypt_skewsteps_corner03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42580	tobquest_crypt_skewsteps_corner04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42525	tobquest_crypt_torch	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42527	tobquest_crypt_wal02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42526	tobquest_crypt_wall	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42528	tobquest_crypt_wall03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42604	tobquest_egg_sac_empty_noop	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42602	tobquest_egg_sac_full_noop	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42540	tobquest_floor_tile01_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42541	tobquest_floor_tile01_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42542	tobquest_floor_tile01_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42543	tobquest_floor_tile01_04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42544	tobquest_floor_tile01_05	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42545	tobquest_floor_tile01_06	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42546	tobquest_floor_tile02_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42547	tobquest_floor_tile02_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42548	tobquest_floor_tile02_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42549	tobquest_floor_tile02_04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42550	tobquest_floor_tile02_05	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42551	tobquest_floor_tile02_06	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42552	tobquest_floor_tile03_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42553	tobquest_floor_tile03_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42554	tobquest_floor_tile03_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42555	tobquest_floor_tile03_04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42556	tobquest_floor_tile03_05	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42557	tobquest_floor_tile03_06	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42558	tobquest_floor_tile04_01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42559	tobquest_floor_tile04_02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42560	tobquest_floor_tile04_03	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42561	tobquest_floor_tile04_04	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42562	tobquest_floor_tile04_05	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42563	tobquest_floor_tile04_06	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42564	tobquest_floor_tile_trans01	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42565	tobquest_floor_tile_trans02	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42593	tobquest_hespori_dead_noop	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42590	tobquest_hespori_growing	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	42606	tobquest_skeleton_noop	quests/quest_nightatthetheatre	nightatthetheatre.loc	high	stem tobquest_; crypt 57_150
+loc	6699	tog_cavewall_no_soil	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6700	tog_cavewall_outsidecorner_no_soil	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6701	tog_cavewallinsidecorner_no_soil	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6674	tog_falloff_1	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6675	tog_falloff2_1	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6678	tog_falloff_3	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6679	tog_falloff_4	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6680	tog_falloff_5	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6681	tog_falloff_6	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6684	tog_falloff_8	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6685	tog_falloff_9	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6677	tog_falloff_2l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6676	tog_falloff_2r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6683	tog_falloff_7l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6682	tog_falloff_7r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6687	tog_falloff_low_1	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6690	tog_falloff_low_3	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6691	tog_falloff_low_4	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6692	tog_falloff_low_5	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6693	tog_falloff_low_6	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6696	tog_falloff_low_8	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6697	tog_falloff_low_9	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6689	tog_falloff_low_2l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6688	tog_falloff_low_2r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6695	tog_falloff_low_7l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6694	tog_falloff_low_7r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	3193	tog_juna	minigames/game_tearsofguthix	tog.loc	medium	stem tog_; scripts tears quest and minigame
+loc	28928	tog_juna_1op	minigames/game_tearsofguthix	tog.loc	medium	stem tog_; scripts tears quest and minigame
+loc	28929	tog_juna_2ops	minigames/game_tearsofguthix	tog.loc	medium	stem tog_; scripts tears quest and minigame
+loc	6668	tog_weeping_wall_back_l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6664	tog_weeping_wall_back_r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6666	tog_weeping_wall_bad_l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6662	tog_weeping_wall_bad_r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6665	tog_weeping_wall_good_l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6661	tog_weeping_wall_good_r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6667	tog_weeping_wall_off_l	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6663	tog_weeping_wall_off_r	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	6660	tog_weepingwall	minigames/game_tearsofguthix	tog.loc	high	stem tog_; placed 50_148
+loc	21895	tol_alter_surround1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21896	tol_alter_surround2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21897	tol_alter_surround3	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21898	tol_alter_surround4	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21899	tol_alter_surround5	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21900	tol_alter_surround6	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21820	tol_battlements	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21821	tol_battlements_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21824	tol_battlements2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21825	tol_battlements_m2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21822	tol_battlements_end_left	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21823	tol_battlements_end_right	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21826	tol_battlements_pipe	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21850	tol_cage_surround1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21852	tol_cage_surround2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21854	tol_cage_surround3	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21856	tol_cage_surround4	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21858	tol_cage_surround5	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21860	tol_cage_surround6	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21862	tol_cage_surround7	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21864	tol_cage_surround8	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21851	tol_cage_surround1_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21853	tol_cage_surround2_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21855	tol_cage_surround3_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21857	tol_cage_surround4_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21859	tol_cage_surround5_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21861	tol_cage_surround6_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21863	tol_cage_surround7_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21865	tol_cage_surround8_off	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21866	tol_central_pillar_falloff	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21838	tol_central_support	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21839	tol_central_support_falloff	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21840	tol_central_surround1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21841	tol_central_surround2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21868	tol_cliff_edge_4	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21927	tol_corner_towerwall_nopipe	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21938	tol_crate	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21923	tol_dead_chicknewt01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21919	tol_disco_tile01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21891	tol_dungeoncage01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21892	tol_dungeoncage02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21884	tol_dungeonwall01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21885	tol_dungeonwall02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21886	tol_dungeonwall03	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21888	tol_dungeonwall_alter_left	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21889	tol_dungeonwall_alter_right	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21887	tol_dungeonwall_alter_middle	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21937	tol_exp_cabinet	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21932	tol_exp_tbl	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21934	tol_exp_tbl2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21935	tol_exp_tbl3a	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21936	tol_exp_tbl3b	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21901	tol_fontube01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21879	tol_furnace01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21942	tol_furnace_glow01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21842	tol_ground_pipe	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21843	tol_ground_pipe_end	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21929	tol_inviswall	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21939	tol_large_crates	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21847	tol_life_water_pipes_falloff_1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21848	tol_life_water_pipes_falloff_2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21893	tol_lifesymbol_alter	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21894	tol_lifesymbol_alter_active	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21920	tol_magic_pipe01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21918	tol_magic_table01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21902	tol_magicwell01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21903	tol_magicwell02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21904	tol_magicwell03	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21905	tol_magicwell_pipe01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21907	tol_operation_chair01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21906	tol_operation_table01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21875	tol_pipe01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21876	tol_pipe02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21925	tol_pipe_falloff	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21926	tol_pipe_falloff_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21882	tol_pipe_machine_connection01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21883	tol_pipe_machine_connection02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21877	tol_pipecorner01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21878	tol_pipecorner02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21867	tol_rail	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21933	tol_retorts	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21940	tol_small_crates	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21890	tol_support01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21930	tol_swinging_cage_small	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21931	tol_swinging_cage_small_newt	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21809	tol_tower_wall01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21811	tol_tower_wall02	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21810	tol_tower_wall01_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21812	tol_tower_wall02_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21813	tol_tower_wall_window	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21818	tol_towerwall_end	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21819	tol_towerwall_end_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21816	tol_towerwall_unfinished	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21817	tol_towerwall_unfinished_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21874	tol_vat01	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21928	tol_wall_top	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21844	tol_water_lifepipes1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21845	tol_water_lifepipes2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21846	tol_water_lifepipes3	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21827	tol_waterpipe1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21830	tol_waterpipe2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21831	tol_waterpipe3	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21832	tol_waterpipe4	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21833	tol_waterpipe5	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21828	tol_waterpipe1a	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21829	tol_waterpipe1a_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21834	tol_waterpipe5_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21835	tol_waterpipe_inside1	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21837	tol_waterpipe_inside2	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21836	tol_waterpipe_inside1_m	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	21849	tol_workers_baricade	quests/quest_toweroflife	toweroflife.loc	high	stem tol_; belonging beats area
+loc	11322	toms_fever_barrel_rack	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11315	toms_fever_cannon_fused	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11321	toms_fever_crate	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11316	toms_fever_fuse	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11323	toms_fever_plunder_storage_chest	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11320	toms_fever_search_barrel_rack	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11317	toms_fever_shiphull_leak	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11319	toms_fever_shiphull_swamp_paste	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11318	toms_fever_shiphull_twickle	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	11324	toms_fever_strange_rock	quests/quest_cabinfever	cabinfever.loc	medium	stem toms_fever_ (Cabin Fever)
+loc	56843	tonali_boss01_bones03	bosses/boss_hueycoatl	hueycoatl.loc	medium	stem tonali_; Hueycoatl lair

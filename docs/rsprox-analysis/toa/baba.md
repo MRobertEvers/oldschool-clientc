@@ -7,7 +7,7 @@ invocations are read from the party panel the server last sent before it
 (clientscript 6729's masks). Full inventory of the first 8 kills:
 [baba.out](baba.out). Common entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_baba.rs2`, compared below. Where no
+**Ours:** `minigame_toa/osrs243/toa_baba.rs2`, compared below. Where no
 recording shows a thing, the wiki or Near-Reality's server (NR,
 `BabaEncounter`/`Baba`/`RollingBoulder`) is used and named.
 

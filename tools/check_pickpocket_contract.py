@@ -22,10 +22,10 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 WIKI = "docs/skills/thieving/sources/Thieving.wiki"
-ROWS = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_thieving/configs/"
-        "pickpocking/pickpocket.dbrow")
+ROWS = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_thieving/pickpocking/pickpocket.dbrow")
 
 # our dbrow block -> the wiki's row label
 NPCS = {

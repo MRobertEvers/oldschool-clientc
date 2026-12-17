@@ -40,14 +40,11 @@ import torirs_extras_world as world  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 CONTENT = world.content()
-SUMMONING = world.scripts(CONTENT) / "summoning"
-TABLE = SUMMONING / "scripts/summoning_combat_table.rs2"
-CONFIGS = SUMMONING / "configs"
+TABLE = world.file(CONTENT, "summoning_combat_table.rs2")
 AUDIT = REPO / "docs/summoning_port/familiar_normal_combat_530.csv"
 BOUNDARY = REPO / "docs/summoning_port/roster_boundary_530.json"
-# The world's own copy of the combat script (pack/torirs_extras/scripts.sources).
-COMBAT = world.compiled_script(CONTENT, "skill_combat/combat.rs2")
-WORLD_CONFIGS = world.configs(CONTENT)
+# The combat script the world compiles (its own version where its list names one).
+COMBAT = world.file(CONTENT, "skill_combat/combat.rs2")
 # The preserved, unreviewed bulk import. A record inside it reaches the world
 # only by being named in the boundary's `admitted_review_references`.
 REVIEW_PREFIX = "summoning_roster_530"
@@ -104,8 +101,8 @@ def definition_from(text: str, proc: str) -> str:
 
 
 def npc_blocks() -> dict[str, str]:
-    """npc name -> every `[name]` body the world's summoning server configs
-    state for it, joined.
+    """npc name -> every `[name]` body the world's own npc record files (the
+    ones its npc.packsources names and torirs' does not) state for it, joined.
 
     cachepack merges a record's sections across files (cp_merge.c: one merged
     record per name, the client record plus every server section), and the
@@ -113,7 +110,7 @@ def npc_blocks() -> dict[str, str]:
     in any of the files is live.
     """
     out: dict[str, str] = {}
-    for path in sorted(CONFIGS.glob("*.npc")):
+    for path in world.own(CONTENT, "npc"):
         # `attack=default` is no attack line at all; the presence checks below
         # must not count it.
         text = config_text.read_text(path, encoding="utf-8")
@@ -413,7 +410,7 @@ def main() -> int:
         # skeleton, animates nothing.  The world's roster records are exactly
         # the admitted ones (each pinned in its seq.names), and every frame an
         # admitted sequence draws comes from an animation archive the world
-        # packs (configs/torirs_extras/0_animations.pack).
+        # packs (its 0_animations.pack).
         roster = {name for name in world_seqs if name.startswith(REVIEW_PREFIX)}
         expect(bool(roster), "the world holds no admitted roster sequence")
         expect(roster <= admitted,

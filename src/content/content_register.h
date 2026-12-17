@@ -12,14 +12,14 @@
  *   ssc_symbols.c       kind_for_pack()       21 filenames
  *   cachepack           cp_names_load         20 registered types
  *
- * `server/pack/category.pack` was loaded by the compiler and not by the runtime.
+ * The category table was loaded by the compiler and not by the runtime.
  * That was harmless — a category id is baked into bytecode at compile time, so
  * the runtime only needs the number off the obj record — but harmless by luck is
  * the problem: adding a namespace meant three edits in two languages, and
  * forgetting one produced a symbol that resolved in one tool and not the other.
  *
- * Three axes, which the old `server/pack/` split collapsed into one directory
- * name (docs/CONTENT_ARCHITECTURE.md §4):
+ * Three axes, which an old split into a server folder collapsed into one
+ * directory name (docs/CONTENT_ARCHITECTURE.md §4):
  *
  *   ids    who may choose the number   cache | server | protocol
  *   names  where layer 0 comes from    cache | authored | derived | imported
@@ -27,32 +27,17 @@
  * A tree with no `content.ini` gets the built-in defaults, so this is additive:
  * nothing has to ship the file before the loaders can use the register.
  *
- * ## One key this register deliberately does not carry
+ * ## No membership axis
  *
- * `content.ini` also states `membership = authored` on five namespaces — who
- * owns `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server`, the files saying which
- * *entities* have a half on each side (docs/PACK_ENTITY_SPLIT_PLAN.md) and which
- * `cachepack pack` now *routes* on rather than merely reporting. Neither
- * the runtime nor the compiler opens those files: both load symbols, and
- * membership is not a symbol. cachepack does, has its own reader of the same
- * `content.ini` (`cp_register.h`, and the reason it is a second reader), and both
- * stores and validates the key there — so a typo is caught, by the only tool with
- * a reason to care.
- *
- * The membership files themselves are gone: whether a record of ours has a
- * client half is whether its name table pins it (`pack/<rev>/<ns>.names`,
- * rscache_nameids.h), and the register states no id floor either -- ids of ours
- * are numbered from the tables.
- *
- * Carrying an unread copy here would be the `ids` mistake again: a fact stated
- * in two places, acted on in one. The field lands in `struct ContentNamespace`
- * when the runtime gains a reader for it, which the plan's §3.4 is where that
- * happens — not before.
+ * The register states no membership: whether a record of ours has a client half
+ * is whether its world's name table pins it (`pack/<world>/<ns>.pack`,
+ * rscache_nameids.h), and it states no id floor either -- ids of ours are
+ * numbered from the tables. A fact stated in two places is acted on in one.
  */
 
 #include <stddef.h>
 
-/** Where the *generated* names (`pack/<rev>/<ns>.pack`) come from. */
+/** Where the *generated* names (`pack/<world>/<ns>.pack`) come from. */
 enum ContentNameAuthority
 {
     /** The cache's own gameval table; cachepack regenerates the file wholesale. */
@@ -72,13 +57,13 @@ struct ContentNamespace
      * `varp`, `npc`, `stat`, `0_animations`.
      *
      * A namespace whose pack lists the *archives* of a cache index carries that
-     * index in its name and lives in `pack/<rev>/<name>.pack`, so `pack/` sorts into the
+     * index in its name and lives in `pack/<world>/<name>.pack`, so `pack/` sorts into the
      * shape the cache actually has and a reader never has to know that "animset"
      * means index 0 or that "base" means the framemaps.
      *
-     * A namespace that lists the *records inside* one archive is a member index and
-     * lives beside what it indexes, as `configs/osrs243/all.<name>.compack`. See
-     * `cache_index`.
+     * A namespace that lists the *records inside* one archive is a member index: one
+     * table per world too, `pack/<world>/<name>.pack` (an interface's children are the
+     * exception, `interfaces/<name>.compack`). See `cache_index`.
      */
     char name[48];
     enum ContentNameAuthority names;
@@ -93,7 +78,7 @@ struct ContentNamespace
      * Stated in the register because it is the *evidence* for the `names`
      * column, and keeping the two apart is what let three namespaces claim
      * `names = cache` while having no archive to be generated from — which told
-     * cachepack it could rewrite `configs/osrs243/all.param.compack`, and the save path then
+     * cachepack it could rewrite `pack/osrs243/param.pack`, and the save path then
      * deleted the 58-line header justifying every name in it.
      *
      * With both facts in one row the invariant is checkable without either side
@@ -105,8 +90,8 @@ struct ContentNamespace
      * The cache index whose *archives* this namespace's pack file lists, or -1.
      *
      * Two levels of pack file exist and they were previously told apart only by
-     * knowing which was which. `pack/<rev>/7_models.pack` names the archives of index 7;
-     * `configs/osrs243/all.npc.compack` names records *inside* archive 9 of index 2. Both are
+     * knowing which was which. `pack/<world>/7_models.pack` names the archives of index 7;
+     * `pack/osrs243/npc.pack` names records *inside* archive 9 of index 2. Both are
      * `id=name` and neither said which it was.
      *
      * Stating the index does three things: it puts the number in the file name, it
@@ -198,25 +183,12 @@ ContentRegister_Find(
  * compiler's filename table.
  *
  * Both levels of index resolve: `7_models.pack` -> `7_models`, the archive index of
- * cache index 7, and `all.varp.compack` -> `varp`, the member index of one config
+ * cache index 7, and `pack/<world>/varp.pack` -> `varp`, the member index of one config
  * archive.
  */
 const struct ContentNamespace*
 ContentRegister_ForPackFile(
     const struct ContentRegister* reg,
     const char* filename);
-
-/**
- * Is `dir` a revision's own folder -- does it hold a `.revision` marker?
- *
- * `configs/osrs1/`, `server/scripts/osrs1/`, `pack/osrs1/`, ... hold one
- * revision's files beside the tree's. Their names are that revision's and
- * collide with the tree's (`configs/osrs1/groups.pack` says `5=inv`), so no
- * walk of the tree enters one: a revision's pack names its folders as roots
- * instead (docs/PACK_REVCONFIG.md, "Nothing inherits"). Every walker of the
- * content tree asks this one function; the table of them is in that section.
- */
-int
-ContentRegister_IsRevisionDir(const char* dir);
 
 #endif

@@ -84,6 +84,20 @@ pb_write_container(
 }
 
 /* Frame `data` as a container: an allocation, its size in `*out_size`. */
+static uint8_t* (*g_encode_hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                                 uint32_t* out_size);
+static void* g_encode_user;
+
+void
+RSCache_PackBuildEncodeHook(
+    uint8_t* (*hook)(void* user, const uint8_t* data, uint32_t size, int compression,
+                     uint32_t* out_size),
+    void* user)
+{
+    g_encode_hook = hook;
+    g_encode_user = user;
+}
+
 static uint8_t*
 pb_encode_container(
     const uint8_t* data,
@@ -91,8 +105,13 @@ pb_encode_container(
     int compression,
     uint32_t* out_size)
 {
-    uint32_t bound = RSCache_ArchiveEncodeBound(size, compression);
-    uint8_t* container = RSCACHE_MALLOC((size_t)bound + 1);
+    uint32_t bound;
+    uint8_t* container;
+
+    if( g_encode_hook )
+        return g_encode_hook(g_encode_user, data, size, compression, out_size);
+    bound = RSCache_ArchiveEncodeBound(size, compression);
+    container = RSCACHE_MALLOC((size_t)bound + 1);
 
     assert(container);
     *out_size = RSCache_ArchiveEncode(container, bound, data, size, compression, NULL);
@@ -146,6 +165,7 @@ pb_build_group(
     const char* out_dir,
     int trailer,
     struct RSCache_ReferenceTable* table,
+    const struct RSCache_ReferenceTable* previous,
     struct RSCache_PackRevError* err)
 {
     const struct RSCache_PackRevGroup* group = ref->group;
@@ -296,11 +316,17 @@ pb_build_group(
     }
     if( ok && !whole.data && !container )
         ok = pb_fail(err, NULL, "%s: the container did not encode", what);
-    if( ok && whole.data &&
+    /* The previous build's bytes, by CRC and version: not written again. */
+    if( ok && previous && RSCache_ReferenceTableHasArchive(previous, (int)group->id) &&
+        RSCache_ReferenceTableVersion(previous, (int)group->id) == (int)format.version &&
+        RSCache_ReferenceTableCrc(previous, (int)group->id) ==
+            (int)RSCache_Crc32Buffer(whole.data ? whole.data : container, container_size) )
+        out_dir = NULL;
+    if( ok && out_dir && whole.data &&
         RSCache_Dat2DiskWriteArchive(out_dir, (int)ref->index->id, (int)group->id, whole.data,
                                      (int)whole.size) != 0 )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
-    if( ok && !whole.data &&
+    if( ok && out_dir && !whole.data &&
         !pb_write_container(out_dir, (int)ref->index->id, (int)group->id, container,
                             container_size, format.version, trailer) )
         ok = pb_fail(err, out_dir, "cannot write %s (%s)", what, strerror(errno));
@@ -355,6 +381,46 @@ pb_build_group(
     RSCACHE_FREE(sizes);
     RSCACHE_FREE(layout_ids);
     return ok;
+}
+
+/* Group `id`'s entry of `previous`, as it stands, into `table`
+ * (RSCache_PackSource.inherit). */
+static void
+pb_inherit_group(
+    struct RSCache_ReferenceTable* table,
+    const struct RSCache_PackIndexFormat* index_format,
+    const struct RSCache_ReferenceTable* previous,
+    int id)
+{
+    struct RSCache_ReferenceTableArchive* archive = &table->archives[id];
+    int count = RSCache_ReferenceTableChildCount(previous, id);
+
+    RSCache_ReferenceTableSetHasArchive(table, id, true);
+    archive->crc = RSCache_ReferenceTableCrc(previous, id);
+    archive->version = RSCache_ReferenceTableVersion(previous, id);
+    archive->children.count = count;
+    archive->children.files = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(*archive->children.files));
+    assert(archive->children.files);
+    for( int i = 0; i < count; i++ )
+        archive->children.files[i].id = RSCache_ReferenceTableChildId(previous, id, i);
+    if( index_format->named )
+    {
+        RSCache_ReferenceTableSetIdentifier(table, id, RSCache_ReferenceTableIdentifier(previous, id));
+        archive->children.name_hashes = RSCACHE_MALLOC((size_t)(count > 0 ? count : 1) * sizeof(int));
+        assert(archive->children.name_hashes);
+        for( int i = 0; i < count; i++ )
+            archive->children.name_hashes[i] = RSCache_ReferenceTableChildNameHash(previous, id, i);
+    }
+    if( index_format->sizes )
+        RSCache_ReferenceTableSetSizes(table, id, RSCache_ReferenceTableCompressed(previous, id),
+                                       RSCache_ReferenceTableUncompressed(previous, id));
+    if( index_format->whirlpool )
+    {
+        const uint8_t* digest = RSCache_ReferenceTableWhirlpool(previous, id);
+
+        assert(digest);
+        memcpy(RSCache_ReferenceTableWhirlpoolSlot(table, id), digest, RSCACHE_WHIRLPOOL_DIGEST_SIZE);
+    }
 }
 
 /* The reference table into 255/<index>, and the idxN file that says the index
@@ -421,6 +487,8 @@ pb_build_index(
     pb_index_defaults(&format);
     if( options->index_format )
         options->index_format(options->ctx, config, output, index, &format);
+    if( format.skip )
+        return 1;
     /* 5 is 6 without the table's version (OldSchool's launch caches). */
     if( format.protocol < 5 || format.protocol > 7 )
         return pb_fail(err, NULL, "index %u: reference-table protocol %d (want 5, 6 or 7)",
@@ -459,6 +527,9 @@ pb_build_index(
     assert(table->ids);
     assert(table->archives);
 
+    const struct RSCache_ReferenceTable* previous =
+        options->previous_table ? options->previous_table(options->ctx, index) : NULL;
+
     for( int i = 0; ok && i < index->group_count; i++ )
     {
         const struct RSCache_PackRevGroup* group = &index->groups[index->by_id[i]];
@@ -470,7 +541,11 @@ pb_build_index(
         ref.output = output;
         ref.index = index;
         ref.group = group;
-        ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, err);
+        if( source->inherit && previous && RSCache_ReferenceTableHasArchive(previous, (int)group->id) &&
+            source->inherit(source->ctx, &ref) )
+            pb_inherit_group(table, &format, previous, (int)group->id);
+        else
+            ok = pb_build_group(source, &ref, &format, out_dir, options->trailer, table, previous, err);
         if( ok )
             table->ids[table->id_count++] = (int)group->id;
     }
@@ -523,6 +598,9 @@ RSCache_PackBuild(
     /* The writer keeps handles by directory name; one left from an earlier
      * build of a directory since removed would write into a deleted file. */
     RSCache_Dat2DiskWriteFlush();
+    /* Nothing reads the folder until every index is written: no flush per
+     * archive (RSCache_Dat2DiskWriteBatch). */
+    RSCache_Dat2DiskWriteBatch(1);
     for( int i = 0; ok && i < config->index_count; i++ )
     {
         const struct RSCache_PackRevIndex* index = &config->indexes[i];
@@ -530,9 +608,15 @@ RSCache_PackBuild(
         if( index->outputs & (1u << output) )
             ok = pb_build_index(config, output, index, source, out_dir, options, err);
     }
+    RSCache_Dat2DiskWriteBatch(0);
     RSCache_Dat2DiskWriteFlush();
     if( !ok )
         return 0;
+    /* Every index skipped (RSCache_PackIndexFormat.skip): nothing was
+     * written, and there is no master index of this folder to state. */
+    snprintf(path, sizeof(path), "%s/main_file_cache.dat2", out_dir);
+    if( stat(path, &info) != 0 )
+        return 1;
 
     disk = RSCache_Dat2DiskNewReadOnlyFromDirectory(out_dir);
     if( !disk )

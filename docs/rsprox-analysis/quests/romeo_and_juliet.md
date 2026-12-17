@@ -1,5 +1,10 @@
 # Romeo & Juliet, from RSProx
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Written 2026-10-24. The quest was first ported from LostCity's 2004 scripts, and every page
 of it was the 2004 text. OSRS plays the 2007 rewrite ("Varrock's New Look", 29 May 2007): none
 of the 189 recorded pages matched ours, and both of its cutscenes, the quest's own berry bush,
@@ -28,8 +33,8 @@ it does not take use the OSRS wiki's text (`Transcript:Romeo & Juliet`, the npcs
 - the Apothecary's berry questions, his other states and his gossip;
 - the potion's Look-at and Drink.
 
-Files: `areas/varrock/scripts/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
-cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/scripts/{quest_romeojuliet,
+Files: `areas/area_varrock/osrs243/{romeo,juliet,phillipa,draul_leptoc,father_lawrence,apothecary,
+cadava_bush,romeo_juliet_pews}.rs2`, `quests/quest_romeojuliet/osrs243/{quest_romeojuliet,
 romeojuliet_items}.rs2` and its `configs/`; `test/quests/romeojuliet.lua`.
 
 ## The stage ladder (`%varp_rjquest`)

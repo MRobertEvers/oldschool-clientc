@@ -318,8 +318,11 @@ sort_band_first(struct RSCache_Register* reg)
         reg->band_count++;
 }
 
-int
-RSCache_RegisterParse(
+/* One text's sections into `reg` (not cleared, not sorted): a row stated
+ * twice within this text is refused; a row an earlier text stated is
+ * overridden (RSCache_RegisterParseOverlay). */
+static void
+register_parse_text(
     struct RSCache_Register* reg,
     const char* type,
     const char* text,
@@ -329,13 +332,18 @@ RSCache_RegisterParse(
     const char* end = text + size;
     struct RSCache_RegisterField* current = NULL;
     int in_type_section = 0;
+    int line_number = 0;
     size_t type_len;
+    /* Every row stated so far: (field, row key) -> its line. */
+    struct
+    {
+        int field;
+        char key[24];
+        int line;
+    }* stated = NULL;
+    int stated_count = 0;
+    int stated_capacity = 0;
 
-    assert(reg);
-    assert(type);
-    assert(text || size == 0);
-    memset(reg, 0, sizeof(*reg));
-    snprintf(reg->type, sizeof(reg->type), "%s", type);
     type_len = strlen(type);
 
     while( at < end )
@@ -348,6 +356,7 @@ RSCache_RegisterParse(
         while( line.end < end && *line.end != '\n' )
             line.end++;
         at = line.end < end ? line.end + 1 : end;
+        line_number++;
         trim(&line);
         if( line.begin == line.end || *line.begin == ';' || *line.begin == '#' )
             continue;
@@ -413,9 +422,75 @@ RSCache_RegisterParse(
             continue;
         }
         if( current )
+        {
+            int const field = (int)(current - reg->entries);
+            int again = 0;
+
+            for( int i = 0; i < stated_count && !again; i++ )
+            {
+                if( stated[i].field == field && strcmp(stated[i].key, key) == 0 )
+                {
+                    fprintf(stderr,
+                            "fields/%s.ini:%d: [%s.%s] states `%s` a second time (first at line %d): "
+                            "one statement per row\n",
+                            type, line_number, type, current->name, key, stated[i].line);
+                    reg->rejected++;
+                    again = 1;
+                }
+            }
+            if( again )
+                continue;
+            if( stated_count == stated_capacity )
+            {
+                stated_capacity = stated_capacity ? stated_capacity * 2 : 256;
+                stated = RSCACHE_REALLOC(stated, (size_t)stated_capacity * sizeof(*stated));
+                assert(stated);
+            }
+            stated[stated_count].field = field;
+            snprintf(stated[stated_count].key, sizeof(stated[stated_count].key), "%s", key);
+            stated[stated_count].line = line_number;
+            stated_count++;
             parse_row(reg, current, key, value);
+        }
     }
 
+    RSCACHE_FREE(stated);
+}
+
+int
+RSCache_RegisterParse(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* text,
+    size_t size)
+{
+    assert(reg);
+    assert(type);
+    assert(text || size == 0);
+    memset(reg, 0, sizeof(*reg));
+    snprintf(reg->type, sizeof(reg->type), "%s", type);
+    register_parse_text(reg, type, text, size);
+    sort_band_first(reg);
+    return reg->count;
+}
+
+int
+RSCache_RegisterParseOverlay(
+    struct RSCache_Register* reg,
+    const char* type,
+    const char* base,
+    size_t base_size,
+    const char* text,
+    size_t size)
+{
+    assert(reg);
+    assert(type);
+    assert(base || base_size == 0);
+    assert(text || size == 0);
+    memset(reg, 0, sizeof(*reg));
+    snprintf(reg->type, sizeof(reg->type), "%s", type);
+    register_parse_text(reg, type, base, base_size);
+    register_parse_text(reg, type, text, size);
     sort_band_first(reg);
     return reg->count;
 }

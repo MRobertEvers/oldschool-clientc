@@ -9,27 +9,23 @@ struct RSCache_ServerPack;
  * The mock's content tree: LostCity's pack files, config syntax and map format,
  * read straight off disk.
  *
- *   content/pack/<rev>/<namespace>.pack       `id=name`, one file per namespace
- *   content/scripts/<area>/configs/     .npc  `[symbol]` + `key=value` + `param=`
+ *   content/pack/<world>/<namespace>.pack   `id=name` pinned, `name` server-only
+ *   content/pack/<world>/<kind>.packsources  every file the world reads
+ *   content/scripts/<area or feature>/<world>/
+ *                                       .npc  `[symbol]` + `key=value` + `param=`
  *                                       .param  parameter declarations
- *                                       .loc  loc overlays (doors, stairs)
+ *                                       .loc  loc records (doors, stairs)
  *                                       .constant  `^name = value`
  *                                       .dbtable / .dbrow  (see torirs_server_db.h)
  *                                       .spawn  `==== NPC ====` / `==== OBJ ====`
- *   content/scripts/<area>/             .rs2  behaviour (see torirs_server_scripts.c)
+ *                                       .rs2  behaviour (see torirs_server_scripts.c)
  *
- * Why a reader rather than a packer: LostCity's own tooling compiles this tree
- * into the binary configs its cache serves, because its *client* has to see the
- * npcs and locs the content invents. Nothing here invents one — every npc, obj
- * and loc already exists in cache.osrs230 exactly as OldSchool ships it, so a
- * config block is an **overlay** carrying only what a cache cannot state:
- * hitpoints, combat levels, aggression and what a door opens into. Reading the
- * text at boot costs about a millisecond and removes a build step from the edit
- * loop. `ToriRSServer_Pack` is the validator, not a required build stage.
- *
- * The one thing that *is* packed is a derived cache — see torirs_server_pack.c
- * --cache-out — for the case where an overlay should be visible to the client
- * too.
+ * No folder is scanned: a file no list of the world names is not read. A record
+ * is one whole block, the cache's fields and the server's (hitpoints, combat
+ * levels, aggression, what a door opens into) together; a param only the
+ * server has is `server_param=`. `cachepack pack` builds the client cache and
+ * the server pack (`build/serverpack/`) from those records.
+ * `ToriRSServer_Pack` is the validator, not a required build stage.
  */
 
 #include "torirs_spawn_text.h"
@@ -143,6 +139,40 @@ ToriRSServer_ContentPackName(enum ToriRSServerPackKind kind);
 int64_t
 ToriRSServer_ContentServerOnlyBase(enum ToriRSServerPackKind kind);
 
+/**
+ * A live reload's enums and params (torirs_server_control.c,
+ * ToriRSServer_ReloadConfigKind): the kind loaded from `pack` into new tables
+ * and swapped in, the old freed; 1, or 0 with `why` and the running table
+ * kept. A new enum or param NAME is not reachable until a restart (names are
+ * read at boot): the reload's classification refuses that case first.
+ */
+struct RSCache_ServerPack;
+int
+ToriRSServer_ContentReloadEnums(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size);
+int
+ToriRSServer_ContentReloadParams(
+    struct RSCache_ServerPack* pack,
+    char* why,
+    size_t why_size);
+
+/** Moves at each live enum reload: a table derived from an enum and keyed on
+ *  its def pointer compares it too. */
+unsigned
+ToriRSServer_ContentEnumGeneration(void);
+
+/**
+ * Every namespace's first server-only id from `cache`'s client id lists, as a
+ * boot from it states them. A live reload calls it with the rebuilt pair it
+ * applies: a record the editor made since the boot (Copy to new) is in the
+ * new client cache, and its id must stop reading as server-only.
+ */
+struct ToriRSServerCache;
+void
+ToriRSServer_ContentServerOnlyBasesFromCache(const struct ToriRSServerCache* cache);
+
 /** State `kind`'s first server-only id (a cache boot, tests); a negative
  *  `base` forgets it, so the band applies again. */
 void
@@ -164,7 +194,7 @@ ToriRSServer_WireClientId(
 int
 ToriRSServer_WireLeakCount(void);
 
-/** The `default=` declared for a param in `configs/osrs243/all.param`, or 0 when it
+/** The `default=` declared for a param in the cache's param records, or 0 when it
  *  declares none — the cache decoder's own zeroed-record value. This is what
  *  answers `oc_param`/`nc_param` for a record that carries no row; 365 of the
  *  469 declared defaults are -1, so 0-for-absent and -1 are both real answers
@@ -663,7 +693,7 @@ struct ToriRSServerNpcDef
      * at her centre). 0 keeps the synths.
      *
      * NOT band fields: the npc params `defend_sound_range` /
-     * `death_sound_range` (skill_combat/configs/npc_combat.param, default 0),
+     * `death_sound_range` (skill_combat/osrs243/npc_combat.param, default 0),
      * read off the cache record when the def is seeded. A band field would
      * make every npc record restate it; a param is opt-in per npc.
      */
@@ -676,7 +706,7 @@ struct ToriRSServerNpcDef
      * (healthbar 38), which fills from 0 to full as raiders hit it and kneels
      * when it is full (RSProx 14: fill 10, 18, 27 ... 140 for hits of 10, 8,
      * 9 ... on a 140 pool; HUD varbit 6099 counting up the same way). The npc
-     * param `headbar_inverted` (skill_combat/configs/npc_combat.param,
+     * param `headbar_inverted` (skill_combat/osrs243/npc_combat.param,
      * default 0), opt-in per record like the sound ranges above.
      */
     int headbar_inverted;
@@ -883,7 +913,7 @@ struct ToriRSServerEnumDef
      *  reference, and the reason a missing key is not an error. */
     int default_int;
     const char* default_text;
-    /** Heap-owned. Growable: the cache's `configs/osrs243/all.enum` has enums with
+    /** Heap-owned. Growable: the cache's enum records has enums with
      *  more than a thousand values (max measured 1658), and a fixed 256-slot
      *  array was the reason ServerScript could not read those tables. */
     struct ToriRSServerEnumValue* values;
@@ -898,11 +928,20 @@ ToriRSServer_ContentSymbolCount(enum ToriRSServerPackKind kind);
 /**
  * Whether this id was minted by content rather than named by the cache.
  *
- * True for anything read out of `pack/<rev>/<ns>.alloc` or a world's own pack. The
- * distinction is invisible after load -- both files are one namespace on
- * purpose -- and is needed where a config block for a MINTED record
- * legitimately states the cache-side fields a bake will write, while the same
- * fields on an overlay of a cache record are a mistake worth reporting.
+ * Set per row as the name tables load. A record or var namespace's rows come
+ * from the world's id table (pack/<world>/<ns>.pack): a bare (server-only)
+ * row is minted; a pinned row is minted when the world states the cache's
+ * gameval table of the namespace (`gameval_<ns>.memberpack` in its pack
+ * revconfig's [statements]) and that table names no record of the id. That
+ * is Jagex's own list of the records its cache holds: for loc, npc, obj, inv,
+ * seq and spotanim it names every one. For varp, varbit and dbrow it names
+ * fewer than the cache holds and nothing else the world states lists the
+ * cache's ids, so the table is not read for them: their pinned rows read as
+ * the cache's, as every pinned row does in a world that states no gameval
+ * table (osrs1). An asset namespace's rows (interface, component, synth,
+ * ...) come from the world's own pack file, which states every group the
+ * world packs, cache or not: every row 0. Read by the world selftest's cache
+ * loc counts.
  */
 int
 ToriRSServer_ContentSymbolIsMinted(
@@ -1032,7 +1071,7 @@ const struct ToriRSServerMapNpcSpawn*
 ToriRSServer_ContentNpcSpawns(int* count);
 
 /**
- * What `configs/osrs243/all.param` declares param `param_id`'s value to be, as the
+ * What the cache's param records declares param `param_id`'s value to be, as the
  * cache's own one-character type code, or 0 when nothing declares it.
  *
  * Only `'s'` is a string. Every other letter is an integer of some flavour —
@@ -1152,8 +1191,10 @@ ToriRSServer_ContentReloadObjs(
 
 
 /**
- * Merge every `.spawn` under `scripts_dir` into the spawn tables, then apply
- * the edited lane's `-name x z level` suppression rows
+ * Merge every `.spawn` file the list `list` (a world's spawn.packsources)
+ * names, in its order, each relative to `content_dir`, into the spawn tables,
+ * then apply
+ * the files' `-name x z level` suppression rows
  * (docs/MAPED_DESIGN.html #placement): every spawn of that npc/obj on that
  * tile and level is removed, once, after the last file merged. A tree with no
  * `-` rows loads exactly as before. ToriRSServer_ContentLoad calls this after
@@ -1162,7 +1203,9 @@ ToriRSServer_ContentReloadObjs(
  * escape, which needs no pack. Returns the number of spawns suppressed.
  */
 int
-ToriRSServer_ContentLoadSpawns(const char* scripts_dir);
+ToriRSServer_ContentLoadSpawns(
+    const char* content_dir,
+    const char* list);
 
 /**
  * The spawn tables from the server cache's `mapspawns` index
@@ -1194,6 +1237,15 @@ struct ToriRSServerCache;
 int
 ToriRSServer_ContentLoadSpawnsFromCache(struct ToriRSServerCache* cache);
 
+/** The world `cache` was built for: its stamp's pack revconfig stem
+ *  (`pack_revconfig_<world>`), into `out`. Its lists and tables are
+ *  `<content>/pack/<world>/`. 0, `out` empty, when the stamp names none. */
+int
+ToriRSServer_ServCacheWorld(
+    const struct ToriRSServerCache* cache,
+    char* out,
+    size_t cap);
+
 /**
  * 1 when the last ToriRSServer_ContentLoad was over a server cache
  * (ToriRSServer_ServPackCache) whose mapspawns index it refused -- missing,
@@ -1206,7 +1258,7 @@ int
 ToriRSServer_ContentSpawnsRefused(void);
 
 /** 1 when the boot's server cache is a world's whose own name tables
- *  (configs/<world>/<ns>.names, as its server pack names them) this content
+ *  (pack/<world>/<ns>.pack, as its server pack names them) this content
  *  lacks: the boot stops rather than run world-less. */
 int
 ToriRSServer_ContentWorldTablesRefused(void);

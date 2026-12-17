@@ -94,7 +94,7 @@ Task_Dat2ObjLoad_Run(
     pos = Dat2Group_IndexOf(task->group, task->obj_id);
     if( pos < 0 )
     {
-        /* Not a record of this cache. One the map editor's lane made since
+        /* Not a record of this cache. One the map editor's session made since
          * the cache was built is defined from its text instead. */
         if( CacheProvider_AbsentRecord(&task->bc->base, CACHEPROVIDER_CATALOG_OBJ, task->obj_id) )
             PT_EXIT(&task->pt);

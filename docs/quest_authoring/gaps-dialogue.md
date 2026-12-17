@@ -45,7 +45,8 @@ Measured on Mort'ton's `shades_experimentshelf`: from the east at one tile the p
 south at one tile it answers covered, on the loc's own tile it answers covered from all five poses.
 So a `covered` that survives all of that means the STANDING TILE is wrong -- the row names the tile
 each press was made from, so move the goto, not the camera -- or the loc publishes no such op, and
-then the fix is NOT `configs/osrs243/all.loc`: that file and `configs/osrs243/all.npc` are cachepack EXPORTS, so an
+then the fix is NOT an `op1=` on the cache's own loc record: a labelled revision's client
+is Jagex's cache (docs/PACK_REVCONFIG.md, "The content layout as it is"), so an
 `op1=` added there reaches the SERVER only (`ToriRSServer_SceneLocOpOverlay`) while the client
 builds its minimenu from `cache.osrs239`, which this lane never re-bakes -- measured
 byte-identically on Mourning's End's apple press, `build/quest_gate/seam_mourning_probe_before`
@@ -409,7 +410,7 @@ A real em dash (U+2014) inside `~chatnpc`/`~chatplayer`/`~mesbox` text draws as 
 line read "see you now    tent at the end of the tunnels" (queenofthieves shot 048). `chat.play`
 fragments that stop short of the dash still match, so only a shot shows it. Content writes `' - '`
 for a dash, as LostCity dialogue does (LostCity_Content2 `quest_hero/scripts/npcs/grip.rs2:40`,
-`quest_grail/scripts/sir_percival.rs2:42`). OPEN: about 174 other port-authored chat lines in
+`quest_grail/osrs243/sir_percival.rs2:42`). OPEN: about 174 other port-authored chat lines in
 OSRS-Content still carry U+2014 (for example `quest_ethicallyacquiredantiquities`); a test whose
 `chat.play` entry spans one copies the dash byte for byte until the content is swept.
 
@@ -418,7 +419,7 @@ OSRS-Content still carry U+2014 (for example `quest_ethicallyacquiredantiquities
 Shades of Mort'ton's lines are written LostCity's way, `~chatnpc("<p,angry>Those disgusting ...")`,
 and the port's chat procs used to hand the tag to the client as text. The splitter measures a
 `<...>` tag as zero width, so the page also drew five rows over the name and "Click here to
-continue" (quest_mortton/play 053, 100). Now `~chat_mood` (interface_chat/scripts/chat.rs2) reads
+continue" (quest_mortton/play 053, 100). Now `~chat_mood` (interface_chat/osrs243/chat.rs2) reads
 ONE leading `<p,name>` the way LostCity's SPLIT_INIT does (LostCity_Server StringOps.ts:82-89):
 the tag picks the `^chat_*` head (chat.constant's table, `<p,short>` = neutral) for every page of
 the string and is not drawn. `~chatnpc`, `~chatnpc_specific`, `~chatplayer` and their `_anim` forms

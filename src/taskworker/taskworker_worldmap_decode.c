@@ -77,7 +77,7 @@ TaskWorker_WorldMapDecode_ClientOpen(
     size = (int)sizeof(*start) + (composite ? start_bytes_of(composite) : 0) + (texture ? start_bytes_of(texture) : 0);
     start = TaskWorker_Threaded_BlockNew(size);
     memset(start, 0, sizeof(*start));
-    start->profile = *profile;
+    start->profile = TaskWorker_WireProfile_Of(profile);
     start->composite_archive = composite_archive;
     start->texture_archive = texture_archive;
     start->composite_size = composite ? composite->data_size : 0;

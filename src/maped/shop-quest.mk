@@ -22,7 +22,7 @@ test-editor-shop:
 	python3 -I editor/test/editor_shop_oracle.py $(REPO_ROOT)/tools editor/test/shop_samples.tsv \
 		$(OBJ_DIR)/tmp/editor_shop_oracle
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_shop_test $(TORIMEM_SRCS) editor/editor_shop.c \
-		editor/test/editor_shop_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_shop_test.c $(RSCACHE_DIR)/src/rscache_treehome.c $(MAPED_TEST_LDFLAGS)
 	./$(OBJ_DIR)/editor_shop_test editor/test/shop_samples.tsv $(OBJ_DIR)/tmp/editor_shop_oracle
 
 test-editor: test-editor-shop
@@ -37,7 +37,7 @@ test-editor: test-editor-shop
 test-editor-quest:
 	mkdir -p $(OBJ_DIR)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_quest_test $(TORIMEM_SRCS) editor/editor_quest.c \
-		editor/test/editor_quest_test.c $(MAPED_TEST_LDFLAGS)
+		editor/test/editor_quest_test.c $(RSCACHE_DIR)/src/rscache_treehome.c $(RSCACHE_DIR)/src/rscache_nameids.c $(RSCACHE_DIR)/src/rscache_packsources.c $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_quest
 	mkdir -p $(OBJ_DIR)/tmp
 	./$(OBJ_DIR)/editor_quest_test $(OBJ_DIR)/tmp/editor_quest
@@ -48,7 +48,8 @@ test-editor: test-editor-quest
 # ToriRSMapEd whose catalog indexes a SYNTHETIC content tree and whose BUILD
 # runner is the test runner (no make, no python, no OSRS-Content): a shop
 # typed in, priced, checked, saved as one undo step byte for byte, undone and
-# redone; Check's catalog refusals; the generator's pair read-only; the wiki
+# redone; Check's catalog refusals; a tool-written pair kept
+# by hand, opened and saved over in place, its first line kept; the wiki
 # rows; Test refused then RUN sent; the keycaps; the quest board's rows, Open
 # part, Run gate's refusal and its make line, its verdict read back; Scaffold's
 # refusal; the ledger and its screenshot (png_publish, or the path); the two
@@ -57,9 +58,9 @@ test-editor: test-editor-quest
 .PHONY: test-editor-shop-quest-panels
 test-editor-shop-quest-panels:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/editor_shop_quest_panels_test editor/test/editor_shop_quest_panels_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+	$(MAKE) $(MAPED_TEST_CLIENT)
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/editor_shop_quest_panels_test editor/test/editor_shop_quest_panels_test.c \
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/editor_shop_quest
 	mkdir -p $(OBJ_DIR)/tmp/editor_shop_quest
 	./$(OBJ_DIR)/editor_shop_quest_panels_test $(abspath $(OBJ_DIR)/tmp/editor_shop_quest)

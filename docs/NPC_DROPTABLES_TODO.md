@@ -1,5 +1,11 @@
 # NPC drop tables — todo
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Full detail lives in `OSRS-Content/osrs-content/wiki/npc_droptable_status.csv`
 (one row per roster npc: `id, gameval, display_name, combat_level, size,
 category_id, category_name, status, wiki_group, join_state, wiki_title`). This
@@ -9,7 +15,7 @@ the how and why.
 Status as of 2026-08-13, against the 1,700-row spawned/attackable roster
 (`wiki/npc_roster.csv`), counted against **every** `[ai_queue3,...]` binding
 in the whole content tree (an earlier pass of this doc only scanned
-`drop_tables/scripts/` and overstated the gap by ~200 npcs already bound
+`drop_tables/osrs243/` and overstated the gap by ~200 npcs already bound
 elsewhere — quest/minigame/boss scripts bind their own; see plan §7):
 
 - [x] 790 npcs — exact `[ai_queue3,<gameval>]` binding exists (142 from the
@@ -23,7 +29,7 @@ elsewhere — quest/minigame/boss scripts bind their own; see plan §7):
 ## 0. Proof of pipeline, and the first real batch (done)
 
 - [x] `tools/wiki_droptable.py` — the extractor plan §4 called for. Parses
-      `{{DropsLine}}` tables, resolves items against `configs/osrs243/all.obj`'s own
+      `{{DropsLine}}` tables, resolves items against the osrs243 `.obj` records' own
       `name=` field (not a slug guess — see plan §7 for the bug that caught),
       converts to the existing threshold-walk RuneScript shape.
 - [x] **477 npcs, 147 new files, `wiki_<slug>.rs2`**, generated from the
@@ -34,7 +40,7 @@ elsewhere — quest/minigame/boss scripts bind their own; see plan §7):
 
 - [x] `regicide_rabbit` / `regicide_bunny1` / `regicide_bunny2` (npc ids
       3420/3421/3422) — exact-bound onto the existing `rabbit_drop` label in
-      `server/scripts/osrs243/drop_tables/scripts/rabbit.rs2`. Wiki-confirmed identical
+      `scripts/drop_tables/osrs243/rabbit.rs2`. Wiki-confirmed identical
       to `rabbit_1..3`'s existing table (Bones + Raw rabbit, both Always).
       Source cited in-file: OSRS Wiki 'Rabbit', revision 15290488, scraped
       2026-08-12. Verified with `tools/port_droptables_check.py --check`
@@ -61,7 +67,7 @@ name-matched wiki page for these is exactly the mistake plan §1 documents
 (`death_archer`, `death_guard`, `canafis_citizen` — this section's original
 examples — turned out to already be `covered_category` from bindings that
 exist elsewhere in the tree, caught when §0's batch widened the coverage scan
-to the whole tree instead of just `drop_tables/scripts/`. Left as a reminder
+to the whole tree instead of just `drop_tables/osrs243/`. Left as a reminder
 that "todo" in this doc is a live CSV column, not a fixed list — don't trust
 a name that appears in this file without checking `status` in the CSV first.)
 
@@ -77,7 +83,7 @@ skip reason worth a look before forcing:
       cumulative fractions that overflow their stated denominator) — these
       are real bosses/uniques with real tables; hand-author or extend
       `wiki_droptable.py` rather than silently dropping the line.
-- [ ] Skipped due to an unresolved item name against `configs/osrs243/all.obj`
+- [ ] Skipped due to an unresolved item name against the osrs243 `.obj` records
       (~13 instances in the first batch — mostly parenthetical wiki
       annotations like "Fang (Tombs of Amascut)" or items this cache may not
       have ported yet, e.g. "Goat horn"). Small enough to hand-triage.

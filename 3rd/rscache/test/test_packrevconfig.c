@@ -364,7 +364,7 @@ static const char k_base[] =
     "renames = renames.compack\n"
     "\n"
     "[sources]\n"
-    "configs = configs server/scripts\n"
+    "configs = scripts clientscripts\n"
     "\n"
     "[dat2_pack:client]\n"
     "master_index = 255\n"
@@ -394,8 +394,8 @@ write_base(void)
         "9  = npc  @ npc.compack qbd/npc.compack\n"
         "16 = varp @ varp.compack server/varp.compack\n");
     put("base/npc.compack", "0=hans\n1=man\n5=guard\n");
-    put("base/qbd/npc.compack", "queen_black_dragon\ntormented_demon\n");
-    put("base/client_only.compack", "zz_client_only\n");
+    put("base/qbd/npc.compack", "6=queen_black_dragon\n7=tormented_demon\n");
+    put("base/client_only.compack", "8=zz_client_only\n");
     put("base/varp.compack", "0=mcannon\n1672=blah\nshared_new\n");
     put("base/server/varp.compack",
         "// ours, server only\nbankpin_code\n100=pinned_server_low\nmock_zone_clock\n");
@@ -455,7 +455,7 @@ test_layout(void)
     RSCACHE_CHECK(v >= 0);
     if( v >= 0 )
     {
-        RSCACHE_CHECK_STR_EQ(config.values[v].value, "configs server/scripts");
+        RSCACHE_CHECK_STR_EQ(config.values[v].value, "scripts clientscripts");
         RSCACHE_CHECK_EQ(config.values[v].line, 8);
         snprintf(want, sizeof(want), "%s/base", g_dir);
         RSCACHE_CHECK_STR_EQ(config.values[v].dir, want);
@@ -493,12 +493,14 @@ test_layout(void)
     RSCACHE_CHECK_EQ(id_of(varp, "blah"), 1672);
     /* A table only one output lists may pin a low id. */
     RSCACHE_CHECK_EQ(id_of(varp, "pinned_server_low"), 100);
+    /* A bare line is server-only: in no client output, numbered by the band
+     * (carried as pinned: no build state moves it). */
     record = RSCache_PackRevRecordNamed(varp, "bankpin_code");
-    RSCACHE_CHECK(record && record->outputs == 2u && !record->pinned && record->id_class == 1);
+    RSCACHE_CHECK(record && record->outputs == 2u && record->pinned && record->numbered);
     RSCACHE_CHECK(record && ends_with(varp->tables[record->table].path, "/base/server/varp.compack"));
     RSCACHE_CHECK(record && record->line == 2);
     record = RSCache_PackRevRecordNamed(npc, "queen_black_dragon");
-    RSCACHE_CHECK(record && record->outputs == 3u && record->id_class == 0);
+    RSCACHE_CHECK(record && record->outputs == 3u && record->pinned && !record->numbered);
     record = RSCache_PackRevRecordNamed(npc, "hans");
     RSCACHE_CHECK(record && record->pinned && record->id_class == -1);
     /* A table only the first output lists: in that output only. */
@@ -512,15 +514,14 @@ test_layout(void)
     RSCACHE_CHECK_EQ(npc->class_count, 2);
     RSCACHE_CHECK(npc->class_count == 2 && strcmp(npc->class_labels[1], "server") == 0);
 
-    RSCACHE_TEST_GROUP("ids under the rules: client after the highest pin, server from 0x01000000");
-    /* Table order, then line order: qbd's two, then the one-output table. */
+    RSCACHE_TEST_GROUP("ids: pins as written, bare lines from 0x01000000 in table then line order");
     RSCACHE_CHECK_EQ(id_of(npc, "queen_black_dragon"), 6);
     RSCACHE_CHECK_EQ(id_of(npc, "tormented_demon"), 7);
     RSCACHE_CHECK_EQ(id_of(npc, "zz_client_only"), 8);
-    RSCACHE_CHECK_EQ(id_of(varp, "shared_new"), 1673);
-    RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), HIGH);
-    RSCACHE_CHECK_EQ(id_of(varp, "mock_zone_clock"), HIGH + 1);
-    RSCACHE_CHECK_STR_EQ(RSCache_PackRevRecordFind(varp, HIGH + 1)->name, "mock_zone_clock");
+    RSCACHE_CHECK_EQ(id_of(varp, "shared_new"), HIGH);
+    RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), HIGH + 1);
+    RSCACHE_CHECK_EQ(id_of(varp, "mock_zone_clock"), HIGH + 2);
+    RSCACHE_CHECK_STR_EQ(RSCache_PackRevRecordFind(varp, HIGH + 2)->name, "mock_zone_clock");
     RSCACHE_CHECK_STR_EQ(RSCache_PackRevRecordFind(npc, 7)->name, "tormented_demon");
     RSCACHE_CHECK(RSCache_PackRevRecordFind(npc, 4) == NULL);
     /* by_id and by_name walk the records in order. */
@@ -563,15 +564,15 @@ test_layout(void)
     RSCACHE_CHECK(rules_bad_pin(&k_rules, &config) == NULL);
     RSCache_PackRevFree(&config);
 
-    RSCACHE_TEST_GROUP("no policy: one class after the highest pin, table then line order");
+    RSCACHE_TEST_GROUP("no policy: a table's bare lines are numbered the same way");
     result = load("base/pack_revconfig.ini", NULL, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     if( result == RSCACHE_PACKREV_OK )
     {
         varp = RSCache_PackRevTypeNamed(&config, "varp");
-        RSCACHE_CHECK_EQ(id_of(varp, "shared_new"), 1673);
-        RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), 1674);
-        RSCACHE_CHECK_EQ(id_of(varp, "mock_zone_clock"), 1675);
+        RSCACHE_CHECK_EQ(id_of(varp, "shared_new"), HIGH);
+        RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), HIGH + 1);
+        RSCACHE_CHECK_EQ(id_of(varp, "mock_zone_clock"), HIGH + 2);
         RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/server_model"), 15);
         RSCACHE_CHECK(varp && varp->class_count == 1 && strcmp(varp->class_labels[0], "all") == 0);
     }
@@ -597,8 +598,8 @@ test_outputs(void)
     put("three/s.pack", "npc @ npc.compack\nmockthing @ mockthing.compack\n");
     put("three/t.pack", "npc @ npc.compack tools.compack\n");
     put("three/t5.pack", "only_tools\n");
-    put("three/npc.compack", "0=hans\nshared\n");
-    put("three/tools.compack", "tool_npc\n");
+    put("three/npc.compack", "0=hans\n1=shared\n");
+    put("three/tools.compack", "2=tool_npc\n");
     put("three/mockthing.compack", "a\nb\n");
     result = load("three/pack_revconfig.ini", &k_policy, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
@@ -616,7 +617,7 @@ test_outputs(void)
         record = npc ? RSCache_PackRevRecordNamed(npc, "shared") : NULL;
         RSCACHE_CHECK(record && record->outputs == 7u && record->id == 1);
         record = npc ? RSCache_PackRevRecordNamed(npc, "tool_npc") : NULL;
-        RSCACHE_CHECK(record && record->outputs == 4u && record->id == HIGH);
+        RSCACHE_CHECK(record && record->outputs == 4u && record->id == 2);
         /* A type only the server lists: its group after the highest pin, its
          * records in the high range. */
         RSCACHE_CHECK(thing && thing->group == 10);
@@ -677,86 +678,24 @@ test_trailing_comments(void)
     param = RSCache_PackRevTypeNamed(&config, "param");
     RSCACHE_CHECK(param && param->record_count == 3);
     RSCACHE_CHECK_EQ(id_of(param, "trail_item_group"), 388);
-    RSCACHE_CHECK_EQ(id_of(param, "unpinned_one"), 390);
+    RSCACHE_CHECK_EQ(id_of(param, "unpinned_one"), HIGH);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc//head"), 0);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/body"), 1);
     RSCache_PackRevFree(&config);
 }
 
 static void
-test_except_field(void)
+test_except_refused(void)
 {
-    struct RSCache_PackRevConfig config;
-    struct RSCache_PackRevError err;
-    enum RSCache_PackRevResult result;
-    const struct RSCache_PackRevType* npc;
-    const struct RSCache_PackRevRecord* guard;
-
-    RSCACHE_TEST_GROUP("except(\"<name>\"): a later table states the record instead");
-    write_base();
-    put("base/2_configs.pack",
-        "9  = npc  @ npc.compack except(\"guard\") except(\"man\") qbd/npc.compack "
-        "client_only.compack\n"
-        "16 = varp @ varp.compack\n");
-    put("base/2_configs.server.pack",
-        "9  = npc  @ npc.compack except(\"man\") except(\"guard\") qbd/npc.compack\n"
-        "16 = varp @ varp.compack server/varp.compack\n");
-    put("base/qbd/npc.compack", "queen_black_dragon\ntormented_demon\n5=guard\n");
-    result = load("base/pack_revconfig.ini", &k_policy, NULL, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    if( result != RSCACHE_PACKREV_OK )
-    {
-        printf("    %s\n", err.message);
-        RSCache_PackRevFree(&config);
-        return;
-    }
-    npc = RSCache_PackRevTypeNamed(&config, "npc");
-    guard = npc ? RSCache_PackRevRecordNamed(npc, "guard") : NULL;
-    RSCACHE_CHECK(guard != NULL);
-    if( guard )
-    {
-        RSCACHE_CHECK_EQ(guard->id, 5);
-        RSCACHE_CHECK(ends_with(npc->tables[guard->table].path, "/base/qbd/npc.compack"));
-    }
-    /* Taken out and stated nowhere else: gone from the type. */
-    RSCACHE_CHECK(npc && RSCache_PackRevRecordNamed(npc, "man") == NULL);
-    RSCACHE_CHECK_EQ(id_of(npc, "hans"), 0);
-    RSCache_PackRevFree(&config);
-
-    RSCACHE_TEST_GROUP("except(): errors");
-    /* Without it, the second table's line is the error, and it says how. */
-    write_base();
-    put("base/qbd/npc.compack", "queen_black_dragon\n5=guard\n");
-    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "except(\"guard\") after",
-                                "/base/qbd/npc.compack", 2));
-
-    write_base();
-    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"nobody\") qbd/npc.compack\n"
-                               "16 = varp @ varp.compack\n");
-    put("base/2_configs.server.pack", "9  = npc  @ npc.compack except(\"nobody\")\n"
-                                      "16 = varp @ varp.compack\n");
-    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "holds no record of that name",
-                                "/base/2_configs.pack", 1));
-
-    write_base();
-    put("base/2_configs.pack", "9  = npc  @ except(\"man\") npc.compack\n");
-    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "follows no table",
-                                "/base/2_configs.pack", 1));
-
-    write_base();
-    put("base/2_configs.pack", "9  = npc  @ npc.compack except(man)\n");
-    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "want except(\"<name>\")"));
-
-    write_base();
-    put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") except(\"man\")\n");
-    RSCACHE_CHECK(load_fails("base/pack_revconfig.ini", "named twice"));
-
-    /* One table, one set: the client and the server cannot disagree. */
+    RSCACHE_TEST_GROUP("except(\"<name>\") is gone: refused where it is written");
+    /* It took a name out of one table for a later table to state the record
+     * instead: the record-layer merge's, deleted with it. */
     write_base();
     put("base/2_configs.pack", "9  = npc  @ npc.compack except(\"man\") qbd/npc.compack\n"
                                "16 = varp @ varp.compack\n");
-    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "different except() names",
-                                "/base/2_configs.server.pack", 1));
+    put("base/qbd/npc.compack", "queen_black_dragon\n5=man\n");
+    RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "except() is gone",
+                                "/base/2_configs.pack", 1));
 }
 
 static void
@@ -764,7 +703,7 @@ test_namespace_errors(void)
 {
     RSCACHE_TEST_GROUP("errors: one namespace, nothing overrides anything");
     write_base();
-    put("base/qbd/npc.compack", "queen_black_dragon\nman\n");
+    put("base/qbd/npc.compack", "6=queen_black_dragon\n9=man\n");
     RSCACHE_CHECK(load_fails_at("base/pack_revconfig.ini", "one namespace", "/base/qbd/npc.compack",
                                 2));
 
@@ -928,8 +867,8 @@ test_includes(void)
         "2 = 2_configs.world.server.pack\n");
     put("world/2_configs.world.pack", "9 = npc @ npc.compack\n");
     put("world/2_configs.world.server.pack", "npc @ npc.server.compack\n");
-    put("world/npc.compack", "world_pet\n");
-    put("world/npc.server.compack", "world_boss\n");
+    put("world/npc.compack", "9=world_pet\n");
+    put("world/npc.server.compack", "10=world_boss\n");
     result = load("world/pack_revconfig_world.ini", &k_policy, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     if( result == RSCACHE_PACKREV_OK )
@@ -942,7 +881,7 @@ test_includes(void)
         RSCACHE_CHECK_EQ(id_of(npc, "queen_black_dragon"), 6);
         RSCACHE_CHECK_EQ(id_of(npc, "zz_client_only"), 8);
         RSCACHE_CHECK_EQ(id_of(npc, "world_pet"), 9);
-        RSCACHE_CHECK_EQ(id_of(npc, "world_boss"), HIGH);
+        RSCACHE_CHECK_EQ(id_of(npc, "world_boss"), 10);
         RSCACHE_CHECK(npc && npc->table_count == 5);
         /* The index line appended its pack files to the base's. */
         RSCACHE_CHECK(index && index->pack_count == 5);
@@ -969,13 +908,13 @@ test_includes(void)
     RSCache_PackRevFree(&config);
 
     RSCACHE_TEST_GROUP("include: a duplicate name across an include is still an error");
-    put("world/npc.server.compack", "hans\n");
+    put("world/npc.server.compack", "11=hans\n");
     RSCACHE_CHECK(load_fails_at("world/pack_revconfig_world.ini", "one namespace",
                                 "/world/npc.server.compack", 1));
-    put("world/npc.server.compack", "world_boss\n");
+    put("world/npc.server.compack", "10=world_boss\n");
     put("world/npc.compack", "0=world_pet\n");
     RSCACHE_CHECK(load_fails("world/pack_revconfig_world.ini", "pinned twice"));
-    put("world/npc.compack", "world_pet\n");
+    put("world/npc.compack", "9=world_pet\n");
     /* Including can only add: a second listing of a base pack file is an
      * error, not a replacement. */
     put("world/again.ini", "[pack]\nrevision = 243\ninclude = ../base/pack_revconfig.ini\n"
@@ -1027,23 +966,6 @@ test_policy_limits(void)
     struct RSCache_PackRevError err;
     enum RSCache_PackRevResult result;
 
-    RSCACHE_TEST_GROUP("classes: a full class is an error naming the type, class and count");
-    write_base();
-    /* npc's client ids reach 8; a 3-bit field holds 0..7. varp's server ids
-     * are far past and do not count. */
-    result = load("base/pack_revconfig.ini", &narrow_policy, NULL, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_ERROR);
-    RSCACHE_CHECK(strstr(err.message, "type npc is full in class client: 3 names need ids in 0..7, "
-                                      "and 'zz_client_only' has none left") != NULL);
-    RSCACHE_CHECK(ends_with(err.file, "/base/client_only.compack") && err.line == 1);
-    RSCache_PackRevFree(&config);
-
-    /* One fewer client record fits. */
-    put("base/client_only.compack", "");
-    result = load("base/pack_revconfig.ini", &narrow_policy, NULL, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    RSCache_PackRevFree(&config);
-
     RSCACHE_TEST_GROUP("classes: a caller reads [ids] wide and lifts its own limit");
     write_base();
     put("base/wide.ini",
@@ -1059,10 +981,6 @@ test_policy_limits(void)
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     RSCache_PackRevFree(&config);
 
-    RSCACHE_TEST_GROUP("classes: wide or not, the client range ends at 0x01000000");
-    put("base/varp.compack", "16777215=last_client\nover_the_top\n");
-    RSCACHE_CHECK(load_fails("base/wide.ini", "type varp is full in class client"));
-
     RSCACHE_TEST_GROUP("classes: pinned ids are the caller's to judge");
     write_base();
     put("base/npc.compack", "0=hans\n70000=big\n");
@@ -1073,8 +991,7 @@ test_policy_limits(void)
         const struct RSCache_PackRevRecord* bad = rules_bad_pin(&k_rules, &config);
 
         RSCACHE_CHECK(bad && strcmp(bad->name, "big") == 0);
-        /* A pin past the client class's range does not move its floor. */
-        RSCACHE_CHECK_EQ(id_of(RSCache_PackRevTypeNamed(&config, "npc"), "queen_black_dragon"), 1);
+        RSCACHE_CHECK_EQ(id_of(RSCache_PackRevTypeNamed(&config, "npc"), "queen_black_dragon"), 6);
     }
     RSCache_PackRevFree(&config);
     write_base();
@@ -1083,10 +1000,6 @@ test_policy_limits(void)
 static void
 test_build_state(void)
 {
-    static const struct rules_width narrow[] = { { "npc", 3 } };
-    static const struct rules narrow_rules = { "client", narrow, 1 };
-    static const struct RSCache_PackRevPolicy narrow_policy = { (void*)&narrow_rules, rules_classes,
-                                                                rules_classify };
     struct RSCache_PackRevConfig config;
     struct RSCache_PackRevError err;
     enum RSCache_PackRevResult result;
@@ -1095,31 +1008,25 @@ test_build_state(void)
     uint64_t clean_hash;
     char* state1;
     char* state2;
-    char* state3;
 
-    RSCACHE_TEST_GROUP("state: unpinned names only, with their class");
+    RSCACHE_TEST_GROUP("state: unpinned groups only, with their class");
     write_base();
     result = load("base/pack_revconfig.ini", &k_policy, NULL, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
     clean_hash = config.hash;
     state1 = state_of(&config);
     RSCache_PackRevFree(&config);
-    RSCACHE_CHECK(strstr(state1, "[type npc]\nqueen_black_dragon=6 client\ntormented_demon=7 client\n"
-                                 "zz_client_only=8 client\n") != NULL);
-    RSCACHE_CHECK(strstr(state1, "[type varp]\nshared_new=1673 client\nbankpin_code=16777216 server\n"
-                                 "mock_zone_clock=16777217 server\n") != NULL);
+    /* A type table's every line has its id (a pin, or a bare line's place in
+     * the band): no type is in the state. */
+    RSCACHE_CHECK(strstr(state1, "[type ") == NULL);
     RSCACHE_CHECK(strstr(state1, "[index 7]\nnpc/qbd_head=13 client\nnpc/td_head=14 client\n"
                                  "npc/server_model=15 server\n") != NULL);
     RSCACHE_CHECK(strstr(state1, "[index 2]") == NULL);
-    RSCACHE_CHECK(strstr(state1, "hans") == NULL);
     RSCACHE_CHECK(strstr(state1, "npc/fairy") == NULL);
 
-    RSCACHE_TEST_GROUP("state: ids stay across builds; a retired id is never reissued");
-    /* A new client name ahead of the others, one removed; a new server name
-     * ahead of the others; a model removed and one added. On a clean build
-     * every id after them would move. */
-    put("base/qbd/npc.compack", "new_first\nqueen_black_dragon\n");
-    put("base/server/varp.compack", "aaa_new\nbankpin_code\n100=pinned_server_low\nmock_zone_clock\n");
+    RSCACHE_TEST_GROUP("state: group ids stay across builds; a retired id is never reissued");
+    /* A model removed and one added: on a clean build every id after them
+     * would move. */
     put("base/7_models.pack", "11 = npc/fairy\n12 = npc/other\nnpc/new_head\nnpc/td_head\n");
     result = load("base/pack_revconfig.ini", &k_policy, state1, &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
@@ -1128,38 +1035,16 @@ test_build_state(void)
     npc = RSCache_PackRevTypeNamed(&config, "npc");
     varp = RSCache_PackRevTypeNamed(&config, "varp");
     RSCACHE_CHECK_EQ(id_of(npc, "queen_black_dragon"), 6);
-    RSCACHE_CHECK_EQ(id_of(npc, "zz_client_only"), 8);
-    RSCACHE_CHECK_EQ(id_of(npc, "new_first"), 9);
-    RSCACHE_CHECK(RSCache_PackRevRecordFind(npc, 7) == NULL);
-    RSCACHE_CHECK(npc && npc->retired_count == 1 && strcmp(npc->retired[0].name, "tormented_demon") == 0 &&
-                  npc->retired[0].id == 7 && strcmp(npc->retired[0].id_class, "client") == 0);
-    RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), HIGH);
-    RSCACHE_CHECK_EQ(id_of(varp, "mock_zone_clock"), HIGH + 1);
-    RSCACHE_CHECK_EQ(id_of(varp, "aaa_new"), HIGH + 2);
+    RSCACHE_CHECK_EQ(id_of(varp, "bankpin_code"), HIGH + 1);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/td_head"), 14);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/server_model"), 15);
     RSCACHE_CHECK_EQ(group_id_of(&config, 7, "npc/new_head"), 16);
     state2 = state_of(&config);
     RSCache_PackRevFree(&config);
-    RSCACHE_CHECK(strstr(state2, "tormented_demon=7 client\n") != NULL);
     RSCACHE_CHECK(strstr(state2, "npc/qbd_head=13 client\n") != NULL);
-
-    /* A third build: the retired id stays spent for a new name, and the name
-     * that held it gets it back when it returns. */
-    put("base/qbd/npc.compack", "new_first\nqueen_black_dragon\nanother\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state2, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    RSCACHE_CHECK_EQ(id_of(RSCache_PackRevTypeNamed(&config, "npc"), "another"), 10);
-    state3 = state_of(&config);
-    RSCache_PackRevFree(&config);
-    put("base/qbd/npc.compack", "new_first\nqueen_black_dragon\nanother\ntormented_demon\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state3, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    RSCACHE_CHECK_EQ(id_of(RSCache_PackRevTypeNamed(&config, "npc"), "tormented_demon"), 7);
-    RSCache_PackRevFree(&config);
     /* The state is not content: it does not enter the hash. */
     write_base();
-    result = load("base/pack_revconfig.ini", &k_policy, state3, &config, &err);
+    result = load("base/pack_revconfig.ini", &k_policy, state2, &config, &err);
     RSCACHE_CHECK(config.hash == clean_hash);
     RSCache_PackRevFree(&config);
 
@@ -1183,40 +1068,11 @@ test_build_state(void)
     }
 
     RSCACHE_TEST_GROUP("state: when it cannot be honoured, the build says restart");
-    write_base();
-    /* A name moved from a table the client lists to one only the server does. */
-    put("base/qbd/npc.compack", "tormented_demon\n");
-    put("base/2_configs.server.pack",
-        "9  = npc  @ npc.compack qbd/npc.compack server/npc.compack\n"
-        "16 = varp @ varp.compack server/varp.compack\n");
-    put("base/server/npc.compack", "queen_black_dragon\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state1, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_RESTART);
-    RSCACHE_CHECK(strstr(err.message, "restart needed") != NULL);
-    RSCACHE_CHECK(strstr(err.message, "type npc 'queen_black_dragon' moved from class client to "
-                                      "class server") != NULL);
-    RSCACHE_CHECK(ends_with(err.file, "/base/server/npc.compack") && err.line == 1);
-    RSCache_PackRevFree(&config);
-    /* A clean build of the same content is fine. */
-    result = load("base/pack_revconfig.ini", &k_policy, NULL, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    RSCACHE_CHECK_EQ(id_of(RSCache_PackRevTypeNamed(&config, "npc"), "queen_black_dragon"), HIGH);
-    RSCache_PackRevFree(&config);
-
-    /* A stored id now pinned to another name (a new revision grew into it). */
-    write_base();
-    put("base/npc.compack", "0=hans\n1=man\n5=guard\n6=jagex_new\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state1, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_RESTART);
-    RSCACHE_CHECK(strstr(err.message, "'jagex_new' is now pinned there") != NULL);
-    /* Only id 6 was taken, so only one name is reported. */
-    RSCACHE_CHECK(strstr(err.message, "more") == NULL);
-    RSCache_PackRevFree(&config);
-
-    /* A name now pinned at another id. */
+    /* A state an earlier build wrote for names the table now pins elsewhere. */
     write_base();
     put("base/qbd/npc.compack", "50=queen_black_dragon\n70=tormented_demon\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state1, &config, &err);
+    result = load("base/pack_revconfig.ini", &k_policy,
+                  "[type npc]\nqueen_black_dragon=6 client\ntormented_demon=7 client\n", &config, &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_RESTART);
     RSCACHE_CHECK(strstr(err.message, "was given id 6 by an earlier build and is now pinned at 50") !=
                   NULL);
@@ -1233,52 +1089,12 @@ test_build_state(void)
                                       "'npc/jagex' is now pinned there") != NULL);
     RSCache_PackRevFree(&config);
 
-    /* A class that narrowed under a stored id (a type stopped being wide). */
-    write_base();
-    /* A retired id past the narrowed range is only remembered. */
-    put("base/client_only.compack", "");
-    result = load("base/pack_revconfig.ini", &narrow_policy, state1, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    npc = RSCache_PackRevTypeNamed(&config, "npc");
-    RSCACHE_CHECK(npc && npc->retired_count == 1 && npc->retired[0].id == 8);
-    RSCache_PackRevFree(&config);
-    /* A wide build issues past a pin at the narrow field's top; the pin goes,
-     * the type is narrow again, and the content would fit a clean build. */
-    put("base/client_only.compack", "zz_client_only\n");
-    put("base/npc.compack", "0=hans\n7=seven\n");
-    put("base/qbd/npc.compack", "");
-    put("base/narrow.ini", "[pack]\nrevision = 243\ninclude = pack_revconfig.ini\n[ids]\nwide = npc\n");
-    result = load("base/narrow.ini", &narrow_policy, NULL, &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-    {
-        char* wide_state = state_of(&config);
-
-        RSCACHE_CHECK(strstr(wide_state, "zz_client_only=8 client\n") != NULL);
-        RSCache_PackRevFree(&config);
-        put("base/npc.compack", "0=hans\n");
-        result = load("base/pack_revconfig.ini", &narrow_policy, NULL, &config, &err);
-        RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_OK);
-        RSCache_PackRevFree(&config);
-        result = load("base/pack_revconfig.ini", &narrow_policy, wide_state, &config, &err);
-        RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_RESTART);
-        RSCACHE_CHECK(strstr(err.message, "type npc 'zz_client_only' had id 8 from an earlier "
-                                          "build, outside class client now (0..7)") != NULL);
-        RSCache_PackRevFree(&config);
-        free(wide_state);
-    }
-
-    /* A label the policy no longer has. */
-    write_base();
-    result = load("base/pack_revconfig.ini", &k_policy, "[type npc]\nqueen_black_dragon=6 bogus\n",
-                  &config, &err);
-    RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_RESTART);
-    RSCACHE_CHECK(strstr(err.message, "moved from class bogus to class client") != NULL);
-    RSCache_PackRevFree(&config);
-
     /* A content error outranks a restart. */
+    write_base();
     put("base/npc.compack", "0=hans\n0=man\n");
     put("base/qbd/npc.compack", "50=queen_black_dragon\n");
-    result = load("base/pack_revconfig.ini", &k_policy, state1, &config, &err);
+    result = load("base/pack_revconfig.ini", &k_policy, "[type npc]\nqueen_black_dragon=6 client\n", &config,
+                  &err);
     RSCACHE_CHECK_EQ(result, RSCACHE_PACKREV_ERROR);
     RSCache_PackRevFree(&config);
 
@@ -1311,7 +1127,6 @@ test_build_state(void)
 
     free(state1);
     free(state2);
-    free(state3);
 }
 
 static void
@@ -1907,7 +1722,7 @@ main(
     test_file_field();
     test_shared_line();
     test_namespace_errors();
-    test_except_field();
+    test_except_refused();
     test_revconfig_errors();
     test_includes();
     test_policy_limits();

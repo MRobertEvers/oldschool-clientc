@@ -9,20 +9,21 @@ batch makes 56-76 runs.
 
 This module keeps "never boot a stale pack" and drops the rebuild when nothing
 the pack is built from changed. The test is a STAT fingerprint (path, size,
-mtime_ns -- never file contents) over exactly what sscompile reads (INPUT_*
-below; derived from ssc_main.c and ssc_symbols.c: our names' ids come from
-`pack/<rev>/<ns>.names` and each world's `configs/<world>/<ns>.names`,
-rscache_nameids.h), plus the
+mtime_ns -- never file contents) over exactly what `sscompile --sources`
+reads: the world's lists (pack/<world>/script.packsources and the dbtable,
+varp and varbit lists beside it) and every file they name, and the world's
+own id tables, `pack/<world>/<ns>.pack` (tools/server_scripts_stale.py
+names both, for the launchers too), the interfaces' member indexes, plus the
 compiler's own
 sources, the Makefile rules that drive them, and -- recorded after the build --
 the sscompile binary and the pack files themselves, so a pack rewritten by
 anything other than this helper (a direct make into the same directory) is
 never taken as current.
 
-The fingerprint lives beside the pack, in
-<content>/server/scripts/build/pack.fingerprint: OSRS-Content's .gitignore
-ignores server/scripts/build/, and the server's own staleness scan skips
-`build`. It is written only after a successful build, and holds the INPUT
+The fingerprint lives beside the pack, in <pack>/pack.fingerprint, the pack
+being where the world's pack revconfig says (`[sources] scripts` of
+pack/<world>/pack_revconfig_<world>.ini; build output, never committed).
+It is written only after a successful build, and holds the INPUT
 digest computed BEFORE the build started, so an edit made while sscompile runs
 forces the next run to rebuild.
 
@@ -39,7 +40,7 @@ exclusive flock on build/quest_gate/.pack_build.lock; a check holds it
 shared, so a runner arriving mid-rebuild waits for it and then re-checks
 instead of compiling again.
 
-The SERVER pack (<content>/server/pack: every config record the embedded
+The SERVER pack (<content>/build/serverpack: every config record the embedded
 server boots from, `cachepack pack --server-only`, stamped with a content
 fingerprint in stamp.txt) is kept under the same lock (ensure_server_pack).
 It used to be nobody's job here: a fixer's `make -C src torirsserver-servpack`
@@ -71,12 +72,27 @@ import subprocess
 import sys
 import time
 
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import world_files  # noqa: E402  (the world's files, by its lists; the script pack's place)
+import content_layout  # noqa: E402  (the server pack's place, RSCache_TreeServerPack)
+
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 CONTENT = os.path.join(REPO_ROOT, "OSRS-Content", "osrs-content")
-SCRIPTS = os.path.join(CONTENT, "server", "scripts")
-PACK_DIR = os.path.join(SCRIPTS, "build")
-PACK_FILES = [os.path.join(PACK_DIR, "script.dat"), os.path.join(PACK_DIR, "script.idx")]
-FINGERPRINT_PATH = os.path.join(PACK_DIR, "pack.fingerprint")
+
+
+def pack_dir():
+    """The world's script pack: its pack revconfig's `[sources] scripts`."""
+    return world_files.script_pack(CONTENT)
+
+
+def pack_files():
+    return [os.path.join(pack_dir(), "script.dat"), os.path.join(pack_dir(), "script.idx")]
+
+
+def fingerprint_path():
+    return os.path.join(pack_dir(), "pack.fingerprint")
+
 LOCK_PATH = os.path.join(REPO_ROOT, "build", "quest_gate", ".pack_build.lock")
 # Writers queue here before taking LOCK_PATH exclusive; a boot hold passes
 # through it (shared, released at once) before taking LOCK_PATH shared.
@@ -89,22 +105,6 @@ ALWAYS_BUILD_ENV = "TORIRS_QUEST_ALWAYS_BUILD"
 MARKER = "STALE SCRIPT PACK"
 
 
-# What sscompile compiles/loads under --src (ssc_compile.c: .rs2;
-# ssc_symbols.c: .constant, .dbtable, .varp) and what the server's own stale
-# scan counts (.dbrow). A record block file (`.enum`, `.param`, ...) gives no
-# name an id any more: ids come from the name tables under INPUT_TREES.
-SCRIPT_EXTENSIONS = frozenset({".rs2", ".constant", ".dbtable", ".dbrow", ".varp"})
-
-
-def script_extensions():
-    return SCRIPT_EXTENSIONS
-
-
-# Whole trees, every file: sscompile's --pack defaults (<content>/pack, whose
-# <rev>/<ns>.names are our name tables and <world>/ the worlds' pack
-# revconfigs and scripts.sources, and <content>/configs, walked recursively,
-# the worlds' own configs/<world>/ included).
-INPUT_TREES = ["pack", "configs"]
 # Single files: the content register, the compiler's sources.
 INPUT_FILES = [
     os.path.join(CONTENT, "content.ini"),
@@ -159,6 +159,18 @@ def _walk(root, digest, accept=None, skip_top=None):
     return count
 
 
+def _stat_or_missing(path, digest):
+    """One named file's stat line (1), or a `missing` line (0): a list naming
+    a file that is not there is a different input from one that is."""
+    try:
+        st = os.stat(path)
+    except FileNotFoundError:
+        digest.update(("missing %s\n" % os.path.relpath(path, REPO_ROOT)).encode("utf-8"))
+        return 0
+    digest.update(_stat_line(path, st).encode("utf-8"))
+    return 1
+
+
 def _makefile_rules():
     """The text of the pack's rules and variables, not the Makefile's mtime."""
     with open(MAKEFILE, "r", encoding="utf-8", errors="replace") as handle:
@@ -190,13 +202,13 @@ def _makefile_rules():
 def input_fingerprint():
     """(hex digest, files counted) over everything the pack is built FROM."""
     digest = hashlib.sha256()
-    exts = script_extensions()
-    count = _walk(SCRIPTS, digest,
-                  accept=lambda name: os.path.splitext(name)[1] in exts,
-                  skip_top=lambda name: name == "build" or name.startswith("build_"))
-    for tree in INPUT_TREES:
-        digest.update(("tree %s\n" % tree).encode("utf-8"))
-        count += _walk(os.path.join(CONTENT, tree), digest)
+    count = 0
+    # What `sscompile --sources` reads: the world's lists, every file they
+    # name, and the world's id tables (server_scripts_stale names them).
+    world = world_files.world(CONTENT)
+    stale = world_files.server_scripts_stale
+    for path in [str(p) for p in stale.listed_files(CONTENT, world) + stale.world_tables(CONTENT, world)]:
+        count += _stat_or_missing(path, digest)
     # sscompile opens each interface symbol's .compack, where its pack line's
     # file() says: interfaces/<rev>/ (the first cache it was in), or the top.
     digest.update(b"interfaces\n")
@@ -222,7 +234,7 @@ def output_fingerprint():
     Makefile's sscompile is phony, so it is relinked on every build) and the
     pack. None when the pack is missing."""
     digest = hashlib.sha256()
-    for path in [SSCOMPILE] + PACK_FILES:
+    for path in [SSCOMPILE] + pack_files():
         if not os.path.isfile(path):
             return None
         digest.update(_stat_line(path, os.stat(path)).encode("utf-8"))
@@ -231,7 +243,7 @@ def output_fingerprint():
 
 def read_recorded():
     try:
-        with open(FINGERPRINT_PATH, "r", encoding="utf-8") as handle:
+        with open(fingerprint_path(), "r", encoding="utf-8") as handle:
             fields = dict(line.rstrip("\n").split("=", 1) for line in handle if "=" in line)
     except FileNotFoundError:
         return None
@@ -240,7 +252,7 @@ def read_recorded():
 
 def invalidate():
     try:
-        os.unlink(FINGERPRINT_PATH)
+        os.unlink(fingerprint_path())
     except FileNotFoundError:
         pass
 
@@ -250,7 +262,7 @@ def _current(inputs):
     pack/compiler on disk now; (False, why) otherwise."""
     recorded = read_recorded()
     if recorded is None:
-        return False, "no fingerprint at %s" % os.path.relpath(FINGERPRINT_PATH, REPO_ROOT)
+        return False, "no fingerprint at %s" % os.path.relpath(fingerprint_path(), REPO_ROOT)
     outputs = output_fingerprint()
     if outputs is None:
         return False, "no pack (or no sscompile) on disk"
@@ -318,11 +330,11 @@ def ensure_pack(run, label="scripts", force=False):
             if code != 0:
                 return code
             outputs = output_fingerprint()
-            assert outputs, "make torirsserver-scripts succeeded and left no pack in %s" % PACK_DIR
-            temporary = FINGERPRINT_PATH + ".tmp.%d" % os.getpid()
+            assert outputs, "make torirsserver-scripts succeeded and left no pack in %s" % pack_dir()
+            temporary = fingerprint_path() + ".tmp.%d" % os.getpid()
             with open(temporary, "w", encoding="utf-8") as out:
                 out.write("inputs=%s\noutputs=%s\nfiles=%d\n" % (inputs, outputs, count))
-            os.replace(temporary, FINGERPRINT_PATH)
+            os.replace(temporary, fingerprint_path())
             print("%s: pack rebuilt (fingerprint %s)"
                   % (label, hashlib.sha256((inputs + outputs).encode("utf-8")).hexdigest()[:8]),
                   flush=True)
@@ -352,29 +364,26 @@ def rebuild_after_refusal(run, label="scripts"):
 
 # ---------------------------------------------------------------- server pack
 #
-# <content>/server/pack, the config records the embedded server boots from
+# <content>/build/serverpack, the config records the embedded server boots from
 # (torirs_server_boot.c). The server checks its stamp.txt against
 # RSCache_ServerPackFingerprint (rscache_serverpack.c) -- a BYTE hash over the
-# tree -- and refuses a pack with no stamp or a stamp that does not match.
-# Here a STAT fingerprint over exactly the files that hash reads decides
-# whether to ask cachepack at all; cachepack's own stamp check (the same hash
-# the server runs) decides whether to write.
+# files the tree's lists and revconfig name -- and refuses a pack with no stamp
+# or a stamp that does not match. Here a STAT fingerprint over exactly the
+# files that hash reads decides whether to ask cachepack at all; cachepack's
+# own stamp check (the same hash the server runs) decides whether to write.
+# Which files those are is the C side's answer, never a copy of it here: the
+# live pack's pack.manifest names every one (`input` lines, written by
+# cachepack from RSCache_ServerPackInputs, plus meta.ini and content.ini).
 
-SERVPACK_DIR = os.path.join(CONTENT, "server", "pack")
+SERVPACK_DIR = os.path.join(CONTENT, content_layout.server_pack())
 SERVPACK_STAMP = "stamp.txt"
 SERVPACK_DAT2 = "main_file_cache.dat2"
+SERVPACK_MANIFEST = "pack.manifest"
 SERVPACK_FINGERPRINT_PATH = os.path.join(REPO_ROOT, "build", "quest_gate", ".servpack.fingerprint")
 # Siblings of the pack in <content>/server/: a rebuild's staging directory and,
 # where the filesystem has no atomic exchange, the pack it retires.
 SERVPACK_STAGING_PREFIX = ".pack.staging."
 SERVPACK_RETIRED_PREFIX = ".pack.retired."
-# fingerprint_config_file() in rscache_serverpack.c: the server/scripts files
-# the server pack's hash reads.
-SERVPACK_SCRIPT_CONFIG_EXTENSIONS = frozenset(
-    "." + ext for ext in (
-        "underlay", "overlay", "idk", "inv", "loc", "enum", "npc", "obj", "param", "seq",
-        "spotanim", "varbit", "varp", "varc", "hitsplat", "healthbar", "struct",
-        "mapelement", "dbrow", "dbtable", "constant", "compack"))
 # The refusals of torirs_server_servpack.c / torirs_server_boot.c.
 SERVPACK_MARKERS = ("torirsserver: no server pack at",
                     "torirsserver: the server pack at",
@@ -383,22 +392,34 @@ SERVPACK_MARKERS = ("torirsserver: no server pack at",
 SERVPACK_ALLOWED = "booting anyway"
 
 
+def servpack_inputs():
+    """The files the live server pack was built from, relative to the content
+    root, as its pack.manifest's `input` lines name them (cachepack writes
+    them: RSCache_ServerPackInputs, the set its fingerprint hashes). None when
+    there is no manifest: nothing says what the pack read, so it is never
+    current."""
+    try:
+        with open(os.path.join(SERVPACK_DIR, SERVPACK_MANIFEST), "r", encoding="utf-8",
+                  errors="replace") as handle:
+            # `input <size> <mtime_ns> <hash> <path>`
+            return [line.rstrip("\n").split(" ", 4)[4] for line in handle
+                    if line.startswith("input ") and line.count(" ") >= 4]
+    except FileNotFoundError:
+        return None
+
+
 def servpack_input_fingerprint():
-    """(hex digest, files counted) over the files RSCache_ServerPackFingerprint
-    reads for the default pack: configs/, fields/, pack/ whole;
-    interfaces/**.compack; server/scripts/** config files."""
+    """(hex digest, files counted): a stat line for each file the live pack's
+    manifest names (servpack_inputs). A new input is a changed one: it is
+    reached only through a list, table or revconfig the manifest names."""
     digest = hashlib.sha256()
+    inputs = servpack_inputs()
+    if inputs is None:
+        digest.update(("no manifest in %s\n" % SERVPACK_DIR).encode("utf-8"))
+        return digest.hexdigest(), 0
     count = 0
-    for tree in ("configs", "fields", "pack"):
-        digest.update(("tree %s\n" % tree).encode("utf-8"))
-        count += _walk(os.path.join(CONTENT, tree), digest)
-    digest.update(b"interfaces\n")
-    count += _walk(os.path.join(CONTENT, "interfaces"), digest,
-                   accept=lambda name: name.endswith(".compack"))
-    digest.update(b"server/scripts\n")
-    count += _walk(os.path.join(CONTENT, "server", "scripts"), digest,
-                   accept=lambda name: os.path.splitext(name)[1]
-                   in SERVPACK_SCRIPT_CONFIG_EXTENSIONS)
+    for rel in sorted(inputs):
+        count += _stat_or_missing(os.path.join(CONTENT, rel), digest)
     return digest.hexdigest(), count
 
 
@@ -502,9 +523,16 @@ def ensure_server_pack(run, label="servpack", force=False):
                           % (label, detail), flush=True)
                     return 0
             invalidate_server_pack()
+            named = servpack_inputs()
             code = _servpack_build(run, label)
             if code != 0:
                 return code
+            # The build's manifest names the inputs from now on; when it names
+            # other files than the one the digest above was taken over, take it
+            # again (an edit made during the build is the server's refusal to
+            # catch, as for any other pack written outside this helper).
+            if servpack_inputs() != named:
+                inputs, count = servpack_input_fingerprint()
             outputs = servpack_output_fingerprint()
             assert outputs, "the server pack build succeeded and left no stamped pack in %s" \
                 % SERVPACK_DIR
@@ -580,7 +608,7 @@ def _packs_not_current():
 
 
 def boot_hold(run, label="run", attempts=3):
-    """Take the pack lock SHARED with both packs (script.dat and server/pack)
+    """Take the pack lock SHARED with both packs (script.dat and the server pack)
     current, for the caller to hold across its client's boot -- the server
     reads both packs then and never again. A pack that is not current is
     rebuilt first (exclusive, so this waits for every other booting run) and

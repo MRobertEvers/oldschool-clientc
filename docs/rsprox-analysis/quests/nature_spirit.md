@@ -34,7 +34,7 @@ page checker that compares every recorded page's text, speaker and mood with our
 | 331, 338 | Paterdomus trapdoor, climb | Priest in Peril port (4459), unchanged |
 | 348, 369 | mausoleum gates | Priest in Peril port |
 | 376 | Drezel x4 | **this content**: the offer and start (§5) |
-| 505..514 | frog crier, frogs | generic random event (`macro_frog/scripts/macro_frog.rs2`); not diffed |
+| 505..514 | frog crier, frogs | generic random event (`macro_frog/osrs243/macro_frog.rs2`); not diffed |
 | 540 | logout | engine |
 
 ### index 4602

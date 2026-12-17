@@ -1,5 +1,10 @@
 # Fishing Contest vs RSProx index 4404
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recording: index 4404 (rev 241.1, world 611, 2026-10-29, "Fishing Contest"),
 the whole quest from Vestri's first page [241] to the scroll [1346] and the
 tunnel [1360], then logout [1368]. One playthrough, so the routes and the
@@ -8,10 +13,10 @@ stranger's walks are one roll each. Ours: `test/quests/fishingcompo.lua`
 cast-window row, below) and `test/quests/_journals.lua` (stages 2 and 4 row
 for row).
 
-Content: `areas/area_white_wolf_mountain/scripts/mountain_dwarf.rs2` (the
-dwarves, the start and the finish), `areas/area_seers/scripts/hemenster/`
+Content: `areas/area_white_wolf_mountain/osrs243/mountain_dwarf.rs2` (the
+dwarves, the start and the finish), `areas/area_seers/osrs243/hemenster/`
 (`bonzo.rs2`, `fishermen.rs2` Morris/Dave/Joshua, `grandpa_jack.rs2`,
-`sinister_stranger.rs2`), `areas/area_seers/scripts/mcgrubors_wood.rs2`,
+`sinister_stranger.rs2`), `areas/area_seers/osrs243/mcgrubors_wood.rs2`,
 `quests/quest_fishingcompo/` (`quest_fishingcompo_gate.rs2` the gate, the
 garlic pipe, the tunnel stairs; `hemenster_fishing.rs2` the spots;
 `fishingcompo_journal.rs2`). First ported from LostCity (2004), so per the
@@ -59,7 +64,7 @@ the dwarf.") are gone.
 | 949, 1085 | 3 | oploc1 mcgruborlooserailing | this content (rebuilt) |
 | 968 | 1 | opobj3 dwellberries | generic take; a guard dog attacks the recorder [970] (generic, `::passive guarddog` in the test) |
 | 985 | 1 | oploc1 crate2_old | generic: "You search the crate but find nothing." (OPEN: unbound in ours) |
-| 999, 1008 | 3 | fairyring_minorhub Zanaris, Configure | generic, **was unbound**: now `general/scripts/misc/fairy_rings.rs2` (no Fairytale II in this tree, so the recorded refusal for every player) |
+| 999, 1008 | 3 | fairyring_minorhub Zanaris, Configure | generic, **was unbound**: now `general/osrs243/misc/fairy_rings.rs2` (no Fairytale II in this tree, so the recorded refusal for every player) |
 | 1000 | 1 | oploc1 tree2 | generic woodcutting, superseded by the next click |
 | 1013 | 5 | oploc1 red_worm_* | this content (rebuilt) |
 | 1021, 1029 | 2 | spade Drop, take | generic (drop, take) |

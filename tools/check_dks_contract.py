@@ -19,12 +19,11 @@ import re
 import sys
 
 import config_text
+import world_lists
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONFIG = os.path.join(
-    ROOT, "OSRS-Content", "osrs-content", "server", "scripts", "osrs243", "minigames",
-    "minigame_dagannothkings", "configs", "dks.npc",
-)
+CONFIG = world_lists.path(os.path.join(ROOT, "OSRS-Content", "osrs-content"), "osrs243",
+                          "minigames/minigame_dagannothkings/dks.npc")
 SOURCES = os.path.join(ROOT, "docs", "bosses", "dagannoth_kings", "sources")
 
 # The cache record -> its wiki page and the attack style that page states.
@@ -45,7 +44,10 @@ def config_blocks():
         head = re.match(r"\[([^\]]+)\]", block)
         if not head:
             continue
-        params = dict(re.findall(r"^param=([A-Za-z_]+),(\S+)$", block, re.M))
+        # A param the client does not get is `server_param=` (the record's own
+        # param all the same); a line may carry a trailing comment.
+        params = dict(re.findall(r"^(?:server_)?param=([A-Za-z_]+),(\S+?)(?:\s*//.*)?$",
+                                 block, re.M))
         fields = dict(re.findall(r"^([a-z_]+)=(\S+)$", block, re.M))
         out[head.group(1)] = (params, fields)
     return out

@@ -1,5 +1,16 @@
 # Death Plateau and the Genie — RSProx index 4431
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recorded 2026-10-30, rev 241.1, world 369, one session end to end (1,790 ticks): the
 Grand Exchange and bank first [274..499], the start [500..535], Eohric [575..592],
 Harold and the dice [647..1021], the IOU [1029..1034], the stone balls [1067..1115],
@@ -15,8 +26,8 @@ box, a camp drill of three moves from seq names our cache does not have, no Deat
 warning and no genie.
 
 **Ours:** `quests/quest_death/` (all ten scripts), `macro_genie/` (new),
-`general_use/scripts/tables.rs2` (the sound), `interface_questjournal/scripts/quest_overview_start.rs2`,
-`quests/scripts/questpoints.rs2` (the jingle row), `quests/quest_atailoftwocats/scripts/twocats.rs2`
+`general_use/osrs243/tables.rs2` (the sound), `interface_questjournal/osrs243/quest_overview_start.rs2`,
+`quests/osrs243/questpoints.rs2` (the jingle row), `quests/quest_atailoftwocats/osrs243/twocats.rs2`
 (Unferth's moods), Dunstan's movement
 (`npc_movement/d/death_smithy.move`, `npc_movement.generated.npc`,
 `server_fields.generated.npc`).
@@ -257,7 +268,7 @@ it (as `::molly` for the Evil twin). In 4431 he stops following on the tick afte
 
 ## 16. Generic content fixed or added on the way
 
-- **Tables** (`general_use/scripts/tables.rs2`, LostCity's): an item used on a table goes
+- **Tables** (`general_use/osrs243/tables.rs2`, LostCity's): an item used on a table goes
   onto the table tile beside the player as a 1000-tick drop with `human_pickuptable`, on
   the op tick ([759], [1308]); the port had dropped `put_down` (2739), now **added**. Our
   run [219]: the same tile, anim, drop and sound.

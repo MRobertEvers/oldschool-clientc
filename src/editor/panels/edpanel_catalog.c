@@ -51,12 +51,10 @@
  *              result, the window asks for the page it is on and the next is
  *              prefetched as it nears the end (no Next page button).
  *   Record     the picked row's CATALOG_RECORD: its sources (file:line and
- *              provenance) and every field of its config block, a server
- *              overlay's restatement marked over the cache value it
- *              replaced.
+ *              provenance) and every field of its config block.
  *   Edit       "Edit record..." opens the selected loc / npc / obj in the
- *              RECORD panel (below, registered with this one): the record
- *              across every file that states it, every field editable.
+ *              RECORD panel (below, registered with this one): the record's
+ *              one block, every field editable.
  *   Copy       "Copy to new" copies the picked loc / npc / obj definition to
  *              the name typed in the New name field directly over it, with
  *              a fresh id (SAVE_AS: Editor_CopyRecord), one undo step; the
@@ -90,7 +88,7 @@
 #include "edpanels.h"
 #include "editor/editor_cfg.h"
 #include "editor/editor_favourites.h"
-#include "editor/editor_lanerecs.h"
+#include "editor/editor_sessionrecs.h"
 #include "editor/editor_palette.h"
 #include "engine/cache_provider.h"
 #include "engine/torirs_types.h"
@@ -217,6 +215,12 @@ struct CatalogPanel
      *  for it. */
     int selected;
     int record_built;
+    /** What the record list shows for record_built: whether a record was
+     *  there and its line count. A record asked of a server in its own
+     *  process lands frames after the pick (or is asked again later and
+     *  changes): catalog_record_rows refills the list when either differs. */
+    int record_shown_have;
+    int record_shown_lines;
     /** The list's tooltip: the hovered row and cell it was written for. */
     int tip_row;
     int tip_cell;
@@ -259,6 +263,9 @@ struct CatalogPanel
     struct Editor_CatalogLocalRow* local_build;
     int local_source;
     uint32_t local_serial;
+    /** ui->outside.serial the list last asked under (files changed outside
+     *  the editor: the page in view is asked again). */
+    uint32_t outside_serial;
     /** The pick's record name and category (the favourite star and "same
      *  category" read them), for (pick_kind, pick_id). */
     int sym_kind;
@@ -533,15 +540,13 @@ catalog_record_line(
     index -= record->source_count;
     {
         const struct EditorHost_CatalogRecordField* field = &record->fields[index];
-        if( field->overridden_value )
-            snprintf(out, out_size, "%s=%s   (overlay; cache: %s)", field->key, field->value,
-                field->overridden_value);
-        else
-            snprintf(out, out_size, "%s=%s", field->key, field->value);
+        snprintf(out, out_size, "%s=%s", field->key, field->value);
     }
 }
 
-/** The record list for the selected row: built once per selection. */
+/** The record list for the selected row: built when the selection
+ *  changes, and again when its record lands or changes
+ *  (catalog_record_rows). */
 static void
 catalog_record_show(
     struct EditorUi* ui,
@@ -562,7 +567,9 @@ catalog_record_show(
     else
         snprintf(line, sizeof(line), "pick a row for its record");
     ToriRSChrome_SetText(ui->chrome, self->row_record, line);
-    ToriRSChrome_VListSetCount(ui->chrome, self->record_list, catalog_record_lines(record));
+    self->record_shown_have = record != NULL;
+    self->record_shown_lines = catalog_record_lines(record);
+    ToriRSChrome_VListSetCount(ui->chrome, self->record_list, self->record_shown_lines);
     ToriRSChrome_VListSetScroll(ui->chrome, self->record_list, 0);
     /* A "from" row picked for the record before is not this one's. */
     ToriRSChrome_VListSetSelected(ui->chrome, self->record_list, -1);
@@ -580,10 +587,16 @@ catalog_record_rows(
 
     if( !host || self->selected < 0 || self->selected >= Editor_CatalogModelViewCount(&self->model) )
         return;
+    /* Held: the same row answers from the model, no round trip. Asked of a
+     * server in its own process, the first frames after the pick have no
+     * answer yet ("(no record)", an empty list): the list is built again
+     * once it lands, before the window is read (an empty list has none). */
+    record = Editor_CatalogModelRecordAt(&self->model, host, self->selected);
+    if( self->record_built == self->selected
+        && ((record != NULL) != self->record_shown_have || catalog_record_lines(record) != self->record_shown_lines) )
+        catalog_record_show(ui, self);
     if( !ToriRSChrome_VListWindow(ui->chrome, self->record_list, &first, &shown) )
         return;
-    /* Held: the same row answers from the model, no round trip. */
-    record = Editor_CatalogModelRecordAt(&self->model, host, self->selected);
     for( int r = first; r < first + shown && r < catalog_record_lines(record); r++ )
     {
         char text[TORIRS_CHROME_INPUT_MAX];
@@ -1118,8 +1131,11 @@ catalog_favourites_follow(
         return;
     if( !self->fav_opened )
     {
-        self->fav_opened = 1;
-        if( !edp_ensure_doc(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY) )
+        /* Asked each tick until it has answered (never waited for). */
+        int const opened = edp_ensure_doc_async(ui, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY);
+        if( opened != 0 )
+            self->fav_opened = 1;
+        if( opened < 0 )
             Editor_UiLog(ui, "editor: could not open %s; favourites are off", EDITOR_FAVOURITES_FILE_PATH);
     }
     if( !Editor_DocFind(&ui->editor->doc, EDITOR_DOC_TEXT, EDITOR_FAVOURITES_DOC_KEY, &handle) || !handle.text )
@@ -1210,22 +1226,29 @@ catalog_in_square_follow(
 }
 
 /** One local row from the catalog's record of (kind, id or name): its
- *  name, display name, category, shapes and size. 0 when the catalog has no
- *  such record (the row keeps what it had). */
-static int
+ *  name, display name, category, shapes and size. EDITOR_HOST_OK, or the
+ *  catalog's answer when it has no such record or it is still on its way
+ *  (EDITOR_HOST_BUSY); the row keeps what it had. `ui` is given by an action
+ *  that needs the row, so it runs again when the record is in
+ *  (edp_ensure_record); NULL for a row that is only drawn. */
+static enum EditorHost_Status
 catalog_resolve_local(
+    struct EditorUi* ui,
     struct EditorHost* host,
     struct Editor_CatalogLocalRow* row)
 {
     struct EditorHost_CatalogRecord record;
     struct EditorHost_CatalogField fields[64];
     struct EditorHost_CatalogRow as_row;
+    const char* const name = row->id >= 0 ? "" : row->name;
+    enum EditorHost_Status status;
     int count = 0;
     int ok;
 
     memset(&record, 0, sizeof(record));
-    ok = Editor_HostMapEdCatalogRecord(host, row->kind, row->id, row->id >= 0 ? "" : row->name, &record)
-         == EDITOR_HOST_OK;
+    status = ui ? edp_ensure_record(ui, row->kind, row->id, name, &record)
+                : Editor_HostMapEdCatalogRecordCached(host, row->kind, row->id, name, &record);
+    ok = status == EDITOR_HOST_OK;
     if( ok )
     {
         const char* category;
@@ -1255,7 +1278,7 @@ catalog_resolve_local(
             snprintf(row->category, sizeof(row->category), "%s", category);
     }
     Editor_HostCatalogRecordFree(&record);
-    return ok;
+    return status;
 }
 
 /** The shown local list, built again when what it lists moved: the
@@ -1270,6 +1293,7 @@ catalog_local_follow(
     int count = 0;
     int capacity = 0;
     int resolved = 0;
+    int busy = 0;
     uint32_t serial;
 
     switch( self->model.source )
@@ -1320,7 +1344,7 @@ catalog_local_follow(
             if( host && resolved < CATALOG_RESOLVE_MAX )
             {
                 resolved++;
-                (void)catalog_resolve_local(host, row);
+                busy |= catalog_resolve_local(NULL, host, row) == EDITOR_HOST_BUSY;
             }
         }
     }
@@ -1337,10 +1361,14 @@ catalog_local_follow(
             if( host && resolved < CATALOG_RESOLVE_MAX )
             {
                 resolved++;
-                (void)catalog_resolve_local(host, row);
+                busy |= catalog_resolve_local(NULL, host, row) == EDITOR_HOST_BUSY;
             }
         }
     }
+    /* A row whose record is still on its way is not "no such record": the
+     * list is built again next frame, until every answer is in. */
+    if( busy )
+        self->local_source = -1;
     Editor_CatalogModelSetLocal(&self->model, rows, count);
 }
 
@@ -1534,6 +1562,7 @@ catalog_symbol_follow(
 {
     struct EditorHost* host;
     struct Editor_CatalogLocalRow row;
+    enum EditorHost_Status status;
 
     if( self->sym_kind == ui->tools.pick_kind && self->sym_id == ui->tools.pick_id )
         return;
@@ -1549,7 +1578,11 @@ catalog_symbol_follow(
     memset(&row, 0, sizeof(row));
     row.kind = (uint32_t)ui->tools.pick_kind;
     row.id = ui->tools.pick_id;
-    if( !catalog_resolve_local(host, &row) )
+    status = catalog_resolve_local(NULL, host, &row);
+    /* Still on its way: asked again next frame, not kept as "none". */
+    if( status == EDITOR_HOST_BUSY )
+        self->sym_id = -1;
+    if( status != EDITOR_HOST_OK )
         return;
     snprintf(self->sym_name, sizeof(self->sym_name), "%s", row.name);
     snprintf(self->sym_category, sizeof(self->sym_category), "%s", row.category);
@@ -1686,6 +1719,11 @@ catalog_tick(
     else
         Editor_CatalogModelWantWindow(&self->model, first, catalog_list_window(ui, self));
     catalog_local_follow(ui, self);
+    if( self->outside_serial != ui->outside.serial )
+    {
+        self->outside_serial = ui->outside.serial;
+        Editor_CatalogModelReask(&self->model);
+    }
     if( host )
         /* Asks only when the kind, the settled text, the window's page or
          * a prefetch is due: at most one round trip. */
@@ -1777,14 +1815,17 @@ catalog_pick_name(
 {
     struct EditorHost* host = catalog_host(ui);
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
 
     self->pick_name_pending = 0;
     if( !host || ui->tools.pick_kind < 0 || ui->tools.pick_id < 0 )
         return;
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(host, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record)
-            == EDITOR_HOST_OK
-        && record.name && record.name[0] )
+    status = Editor_HostMapEdCatalogRecordCached(host, (uint32_t)ui->tools.pick_kind, ui->tools.pick_id, "", &record);
+    /* Still on its way: asked again on the next tick. */
+    if( status == EDITOR_HOST_BUSY )
+        self->pick_name_pending = 1;
+    if( status == EDITOR_HOST_OK && record.name && record.name[0] )
     {
         snprintf(ui->tools.pick_name, sizeof(ui->tools.pick_name), "%s (%d)", record.name, ui->tools.pick_id);
         catalog_picked_label(ui, self);
@@ -1937,60 +1978,57 @@ Editor_Catalog_RecordName(
         return 0;
     if( ui->editor && ui->editor->host_open && (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG) )
     {
-        struct EditorHost_CatalogRecord record;
-        memset(&record, 0, sizeof(record));
-        if( Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, id, "", &record) == EDITOR_HOST_OK && record.name
-            && record.name[0] && strlen(record.name) < name_size )
-            snprintf(name, name_size, "%s", record.name);
-        Editor_HostCatalogRecordFree(&record);
+        const struct EditorHost_CatalogRecord* record = NULL;
+        enum EditorHost_Status status = EDITOR_HOST_IO_ERROR;
+        /* Asked without waiting (Editor_HostMapEdAskRecord): while the answer
+         * is on its way, or the server is still reading its catalog, the name
+         * is not known yet and the status line says so; asked again, it is. */
+        if( !Editor_HostMapEdAskRecord(&ui->editor->host, kind, id, "", &status, &record) )
+            Editor_UiStatus(ui, "Asking the editor server for %s %d's name...", ToriRSMapEdCatalog_KindName(kind), id);
+        else if( status == EDITOR_HOST_OK && record->name && record->name[0] && strlen(record->name) < name_size )
+            snprintf(name, name_size, "%s", record->name);
+        else if( status == EDITOR_HOST_BUSY )
+            Editor_UiStatus(ui, "The editor server is still reading the catalog (%u%%): %s %d's name is not known yet",
+                record->progress_total ? (unsigned)((uint64_t)record->progress_done * 100u / record->progress_total)
+                                       : 0u,
+                ToriRSMapEdCatalog_KindName(kind), id);
     }
     if( name[0] )
         return 1;
-    return Editor_LaneRecords_Name((int)kind, id, name, name_size);
+    return Editor_SessionRecords_Name((int)kind, id, name, name_size);
 }
 
-int
-Editor_Catalog_CopyRecord(
-    struct EditorUi* ui,
-    uint32_t kind,
-    const char* name,
-    const char* new_name)
+/** A Copy to new on its way (Editor_CopyRecordBegin's bytes): what its
+ *  answer finishes. */
+struct catalog_copy_ctx
 {
-    enum EditorHost_Status status;
-    const char* type;
-    char source[EDITOR_CMD_NAME_MAX];
-    int id = -1;
+    struct EditorUi* ui;
+    uint32_t kind;
+    char name[EDITOR_CMD_NAME_MAX];
+    char new_name[EDITOR_CMD_NAME_MAX];
+    Editor_CatalogCopyThen then;
+    unsigned char then_ctx[EDITOR_CATALOG_COPY_THEN_CTX];
+};
 
-    assert(ui);
-    assert(name);
-    assert(new_name);
+/** The copy is answered and open in the mirror (or refused): the pick, the
+ *  list, the Record panel and the console, on that frame. */
+static void
+catalog_copy_done(
+    void* ctx,
+    struct Editor* editor,
+    enum EditorHost_Status status,
+    int id)
+{
+    struct catalog_copy_ctx* copy = ctx;
+    struct EditorUi* ui = copy->ui;
+    uint32_t const kind = copy->kind;
+    const char* name = copy->name;
+    const char* new_name = copy->new_name;
+    const char* type = ToriRSMapEdCatalog_KindName(kind);
 
-    if( kind > TORIRSMAPED_CATALOG_OBJ )
-    {
-        Editor_UiStatus(ui, "Copy refused: only a loc, npc or obj definition can be copied");
-        return 0;
-    }
-    /* The caller's name is often a row of the list or the Record panel's own
-     * field, and the copy below turns both to the new record: keep it. */
-    if( strlen(name) >= sizeof(source) )
-    {
-        Editor_UiStatus(ui, "Copy refused: %.40s... is not a record name", name);
-        return 0;
-    }
-    snprintf(source, sizeof(source), "%s", name);
-    name = source;
-    if( !catalog_name_ok(new_name) )
-    {
-        Editor_UiStatus(ui, "Copy refused: the new name must be [a-z0-9_], under %d bytes", EDITOR_CMD_NAME_MAX);
-        return 0;
-    }
-    if( !ui->editor || !ui->editor->host_open )
-    {
-        Editor_UiStatus(ui, "Copy refused: no editor server to copy on");
-        return 0;
-    }
-    type = ToriRSMapEdCatalog_KindName(kind);
-    status = Editor_CopyRecord(ui->editor, type, name, new_name, &id);
+    (void)editor;
+    if( status != EDITOR_HOST_OK && copy->then )
+        copy->then(ui, copy->then_ctx, 0);
     if( status == EDITOR_HOST_FROZEN )
     {
         /* Whole inside EDITOR_UI_CONSOLE_LINE_MAX: the sentence ends on where
@@ -1998,7 +2036,7 @@ Editor_Catalog_CopyRecord(
         Editor_UiStatus(ui, "Copy refused: %.20s matches its cache and takes no new records; make %.24s in the torirs "
                             "world (manifest_torirs_mapeditor.ini)",
             Editor_AllocPackRevconfigLabel(), new_name);
-        return 0;
+        return;
     }
     if( status != EDITOR_HOST_OK )
     {
@@ -2007,10 +2045,10 @@ Editor_Catalog_CopyRecord(
             : status == EDITOR_HOST_ABSENT ? "no such record"
             : status == EDITOR_HOST_BUSY   ? "the catalog index is still read; try when it is done"
                                            : "the server could not");
-        return 0;
+        return;
     }
     /* The copy is a record of no cache yet: this window's client is given it
-     * from its text now (editor/editor_lanerecs.h), so the pick below draws
+     * from its text now (editor/editor_sessionrecs.h), so the pick below draws
      * its ghost and places like the record it was copied from. A window with
      * no world (a harness) has nothing attached and nothing to give it to. */
     {
@@ -2019,13 +2057,14 @@ Editor_Catalog_CopyRecord(
         int source_id = -1;
 
         /* Its source's id, so the copy can be held against the cache's own
-         * record of the same lines. */
+         * record of the same lines. Not waited for: the copy is made, and a
+         * source still on its way only skips that comparison. */
         memset(&source, 0, sizeof(source));
         if( (ui->editor->capabilities & TORIRSMAPED_CAP_CATALOG)
-            && Editor_HostMapEdCatalogRecord(&ui->editor->host, kind, -1, name, &source) == EDITOR_HOST_OK )
+            && edp_ask_record(ui, EDP_ASK_DISPLAY, kind, -1, name, &source) == EDITOR_HOST_OK )
             source_id = source.id;
         Editor_HostCatalogRecordFree(&source);
-        if( Editor_LaneRecords_Define((int)kind, id, new_name, source_id, &report) )
+        if( Editor_SessionRecords_Define((int)kind, id, new_name, source_id, &report) )
         {
             if( report.bad > 0 )
                 Editor_UiLog(ui, "editor: %s:%s is drawn with %d field(s) this window could not read, first %s",
@@ -2064,7 +2103,86 @@ Editor_Catalog_CopyRecord(
     Editor_UiStatus(ui, "Copied: %s %.40s (%d) is picked; place it like any other. Scripts name it [%s,%.40s]", type,
         new_name, id, kind == TORIRSMAPED_CATALOG_LOC ? "oploc1" : kind == TORIRSMAPED_CATALOG_NPC ? "opnpc1" : "opheld1",
         new_name);
+    if( copy->then )
+        copy->then(ui, copy->then_ctx, 1);
+}
+
+int
+Editor_Catalog_CopyRecordThen(
+    struct EditorUi* ui,
+    uint32_t kind,
+    const char* name,
+    const char* new_name,
+    Editor_CatalogCopyThen then,
+    const void* then_ctx,
+    int then_ctx_size)
+{
+    struct catalog_copy_ctx copy;
+    enum EditorHost_Status status;
+    char source[EDITOR_CMD_NAME_MAX];
+
+    assert(ui);
+    assert(name);
+    assert(new_name);
+
+    if( kind > TORIRSMAPED_CATALOG_OBJ )
+    {
+        Editor_UiStatus(ui, "Copy refused: only a loc, npc or obj definition can be copied");
+        return 0;
+    }
+    /* The caller's name is often a row of the list or the Record panel's own
+     * field, and the copy below turns both to the new record: keep it. */
+    if( strlen(name) >= sizeof(source) )
+    {
+        Editor_UiStatus(ui, "Copy refused: %.40s... is not a record name", name);
+        return 0;
+    }
+    snprintf(source, sizeof(source), "%s", name);
+    name = source;
+    if( !catalog_name_ok(new_name) )
+    {
+        Editor_UiStatus(ui, "Copy refused: the new name must be [a-z0-9_], under %d bytes", EDITOR_CMD_NAME_MAX);
+        return 0;
+    }
+    if( !ui->editor || !ui->editor->host_open )
+    {
+        Editor_UiStatus(ui, "Copy refused: no editor server to copy on");
+        return 0;
+    }
+    /* Not waited for: queued behind the edits still pending, a second Copy
+     * behind the first; catalog_copy_done finishes it on the frame its
+     * answer (and the new record's document) is in. */
+    assert(then_ctx_size >= 0);
+    assert(then_ctx_size <= EDITOR_CATALOG_COPY_THEN_CTX);
+    memset(&copy, 0, sizeof(copy));
+    copy.ui = ui;
+    copy.kind = kind;
+    snprintf(copy.name, sizeof(copy.name), "%s", name);
+    snprintf(copy.new_name, sizeof(copy.new_name), "%s", new_name);
+    copy.then = then;
+    if( then_ctx_size > 0 )
+        memcpy(copy.then_ctx, then_ctx, (size_t)then_ctx_size);
+    status = Editor_CopyRecordBegin(
+        ui->editor, ToriRSMapEdCatalog_KindName(kind), name, new_name, catalog_copy_done, &copy, (int)sizeof(copy));
+    if( status != EDITOR_HOST_OK )
+    {
+        Editor_UiStatus(ui, "Copy refused: copying %s:%s to %s (%s)", ToriRSMapEdCatalog_KindName(kind), name,
+            new_name, status == EDITOR_HOST_REFUSED ? "not a record name" : "the editor server is behind or gone");
+        return 0;
+    }
+    if( ui->editor->after_count > 0 )
+        Editor_UiStatus(ui, "Copying %s:%s to %s...", ToriRSMapEdCatalog_KindName(kind), name, new_name);
     return 1;
+}
+
+int
+Editor_Catalog_CopyRecord(
+    struct EditorUi* ui,
+    uint32_t kind,
+    const char* name,
+    const char* new_name)
+{
+    return Editor_Catalog_CopyRecordThen(ui, kind, name, new_name, NULL, NULL, 0);
 }
 
 static void
@@ -2364,7 +2482,8 @@ catalog_destroy(
     void* opaque)
 {
     struct CatalogPanel* self = opaque;
-    (void)ui;
+    if( ui && ui->editor )
+        Editor_CatalogModelCancel(&self->model, &ui->editor->host);
     Editor_CatalogModelFree(&self->model);
     Editor_FavouritesFree(&self->favourites);
     ToriMem_Free(ToriMem_Editor(), self->in_square_ids);
@@ -2416,6 +2535,7 @@ Editor_Catalog_PickRecord(
     struct EditorHost* host;
     struct Editor_CatalogLocalRow row;
     struct Editor_CatalogView view;
+    enum EditorHost_Status status;
 
     assert(ui);
     assert(name);
@@ -2432,7 +2552,11 @@ Editor_Catalog_PickRecord(
     row.id = -1;
     row.shape = -1;
     snprintf(row.name, sizeof(row.name), "%s", name);
-    if( !catalog_resolve_local(host, &row) || row.id < 0 )
+    status = catalog_resolve_local(ui, host, &row);
+    /* On its way: the pick is made when the record is in, not refused. */
+    if( status == EDITOR_HOST_BUSY )
+        return 0;
+    if( status != EDITOR_HOST_OK || row.id < 0 )
     {
         Editor_UiStatus(ui, "Pick refused: the catalog has no %s %s with an id", ToriRSMapEdCatalog_KindName(kind),
             name);

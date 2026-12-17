@@ -29,15 +29,15 @@
 #include "core/trspk_atlas.h"
 #include "core/trspk_bake.h"
 #include "core/trspk_bake_profiling.h"
-#include "core/trspk_batch16.h"
+#include "core/trspk_zone_lane.h"
 #include "core/trspk_drawrangelist.h"
 #include "core/trspk_ibo.h"
+#include "core/trspk_anim_track.h"
 #include "core/trspk_modelarena.h"
-#include "core/trspk_element_mask.h"
 #include "core/trspk_pose.h"
+#include "core/trspk_prep.h"
 #include "core/trspk_triangles.h"
 #include "core/trspk_vbo.h"
-#include "core/trspk_world_build.h"
 #include "render/torirs_frame.h"
 #include "render/torirs_polygon.h"
 #include "render/trspk_pose_pool.h"
@@ -82,11 +82,26 @@
 #define D3D9_WIDGET_CONFIG_NONE (-2)
 #define D3D9_WIDGET_CONFIG_SKIP (-3)
 
-#define D3D9_STATIC_PAGE_BINDING_BASE TRSPK_VBO_GROUP_COUNT
-#define D3D9_BATCH_POSE_FLAG 0x80000000u
-#define D3D9_BATCH_POSE_PAGE_MASK 0x7fffu
-#define D3D9_BATCH_POSE_BASE_MASK 0xffffu
-#define D3D9_BATCH_PAGE_LIMIT 32768u
+/*
+ * A draw's binding: a TRSPK_VBO group (< TRSPK_VBO_GROUP_COUNT), or THE STATIC
+ * WORLD's zone slot z (core/trspk_zone.h), binding D3D9_ZONE_BINDING_BASE + z.
+ * A placement in a zone names the 64K page of the zone's buffer its record
+ * sits in (page_base, the DrawIndexedPrimitive base vertex) and its record's
+ * base in that page (a record never crosses a page of the zone's scratch),
+ * and the draw adds the zone's origin to every vertex (d3d9_draw_range: the
+ * world transform, and on a vertex-shader lane its view-projection constant).
+ * A binding is a full uint32_t everywhere on this lane (the IBO chain's and
+ * the draw ranges' group, the depth path's buckets, the OSRS runs): nothing
+ * packs it into fewer bits, and no array is sized by D3D9_BINDING_COUNT.
+ */
+#define D3D9_ZONE_BINDING_BASE TRSPK_VBO_GROUP_COUNT
+#define D3D9_BINDING_COUNT (D3D9_ZONE_BINDING_BASE + TRSPK_ZONE_CAP)
+
+static inline bool
+d3d9_binding_is_zone(uint32_t binding)
+{
+    return binding >= D3D9_ZONE_BINDING_BASE && binding < D3D9_BINDING_COUNT;
+}
 
 #define D3D9_WORLD_FVF (D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1)
 #define D3D9_OVERLAY_FVF (D3DFVF_XYZRHW | D3DFVF_DIFFUSE | D3DFVF_TEX1)
@@ -225,42 +240,6 @@ struct D3D9WidgetVertex
     float v;
 };
 
-/*
- * One SIDE of the world build: the drawn build's or the stage's
- * (core/trspk_world_build.h). There are exactly two, and they change roles at
- * a swap (::world_side) rather than contents.
- *
- *   cpu        the side's Batch16 pages: the core slot's (TRSPK_WorldSlot::
- *              pages), re-pointed whenever the core makes or swaps one
- *              (d3d9_world_sides_sync)
- *   page_ids   by chunk: the side's page (struct D3D9StaticPageRef). A side
- *              keeps its pages across builds, so a build's GPU home is fixed
- *              before it bakes and a swap moves no bytes.
- *   gpu_vbo    the side's own page buffer (DEFAULT pool), chunk c at
- *              c * D3D9_VBO_PAGE. One per side, not one shared: a Lock of a
- *              buffer a draw in flight reads waits for the GPU, and the
- *              stage's buffer is never drawn from while it is the stage.
- *   pages_claimed  chunks with a page: what gpu_vbo has to hold
- *   active     the drawn side, while its build is drawable
- */
-struct D3D9StaticBatch
-{
-    struct TRSPK_Batch16* cpu;
-    uint32_t* page_ids;
-    uint32_t page_id_capacity;
-    uint32_t pages_claimed;
-    IDirect3DVertexBuffer9* gpu_vbo;
-    uint32_t gpu_page_capacity;
-    bool active;
-};
-
-struct D3D9StaticPageRef
-{
-    uint32_t batch_slot;
-    uint32_t chunk_index;
-    bool valid;
-};
-
 struct D3D9ModelGroup
 {
     struct TRSPK_VBO* vbo_cpu;
@@ -286,6 +265,32 @@ enum D3D9WorldFacePass
 /* The vertex shader register d3d9_bind_world_config writes the bound
  * texture's scroll to (xy), for the win64 OSRS renderers' vertex shader. */
 #define D3D9_VS_TEXTURE_SCROLL_REGISTER 5u
+/* The win64 OSRS renderers' view-projection (c0..c3) and Post-TFA projector
+ * rows (c6..c9), which d3d9_draw_range sends again translated by a zone's
+ * origin (::vs_view_proj, ::vs_projector). */
+#define D3D9_VS_VIEW_PROJ_REGISTER 0u
+#define D3D9_VS_PROJECTOR_REGISTER 6u
+
+/*
+ * One GPU buffer of THE STATIC WORLD's zones (core/trspk_zone.h), named to the
+ * bake module by its index + 1 (backend.buffer_create). DEFAULT pool, as every
+ * world buffer here: released before a Reset (d3d9_release_default_pool),
+ * and the module, told once the Reset succeeds (trspk_bake_gpu_reset),
+ * forgets every name and bakes every zone again from its records.
+ *
+ *   triangles  each uploaded triangle's draw config (atlas or an animated
+ *              texture), copied from the zone's scratch at its upload: the
+ *              draw ranges pick a texture per triangle from the CPU side
+ *              (d3d9_build_draw_ranges16), and a zone keeps no vertices.
+ *   used       the vertices of the last upload
+ */
+struct D3D9ZoneBuffer
+{
+    IDirect3DVertexBuffer9* vbo;
+    uint32_t vertices;
+    uint32_t used;
+    struct TRSPK_Triangles triangles;
+};
 
 struct ToriPlatformWin32_Renderer_D3D9
 {
@@ -300,9 +305,9 @@ struct ToriPlatformWin32_Renderer_D3D9
     D3DCAPS9 caps;
     bool reset_pending;
     bool scene_active;
-    /* A world build's or the static group's DEFAULT-pool buffer was released
-     * for a Reset that has not succeeded yet: the bake module is told
-     * (TRSPK_BAKE_EV_GPU_RESET) when it does, and only then -- a Reset that
+    /* A zone's or the static group's DEFAULT-pool buffer was released for a
+     * Reset that has not succeeded yet: the bake module is told
+     * (trspk_bake_gpu_reset) when it does, and only then -- a Reset that
      * released no baked data loses nothing it must re-send. */
     bool baked_lost;
     /* A resize drag is in progress (the window's modal move/size loop) and the
@@ -403,46 +408,21 @@ struct ToriPlatformWin32_Renderer_D3D9
     IDirect3DIndexBuffer9* ibo;
     uint32_t gpu_ibo_capacity;
     struct TRSPK_PoseTable poses;
-    /* The drawn build's poses (D3D9_BATCH_POSE_FLAG | page | base), and the
-     * stage's, filled as each pose is baked; they change places at a swap. */
-    struct TRSPK_PoseTable batch_poses;
-    struct TRSPK_PoseTable stage_batch_poses;
-    /*
-     * The world build (core/trspk_world_build.h, paged): a BATCH3D add is a
-     * record, baked after a frame by the bake scheduler (core/trspk_bake.h),
-     * never inside a draw; a background rebuild stages the next
-     * build beside the drawn one and swaps the two. `world_side` says which
-     * of the two static_batches is the drawn build's.
-     */
-    struct TRSPK_WorldBuild build;
-    uint32_t world_side;
-    /* When the builds are baked and sent, and when a pose of the drawn one
-     * may be drawn: the policy every retained renderer shares
-     * (core/trspk_bake.h); this lane supplies the mechanism (d3d9_bake_*). */
+    /* The after-frame bake's budget (core/trspk_prep.h). */
+    struct TRSPK_PrepBudget prep;
+    /* When the static world's zones are baked and sent, and when a draw of
+     * one of their records may be drawn: the policy every retained renderer
+     * shares (core/trspk_bake.h); this lane supplies the mechanism
+     * (d3d9_bake_*). */
     struct TRSPK_Bake bake;
     /* ANIM_LOAD's announced tracks: each pose is baked when a draw first
      * asks for it (d3d9_bake_track_pose). */
     struct TRSPK_AnimTracks anim_tracks;
-    /* TORIRS_REBUILD_TIMING: the build's begin / end / stage / swap lines. */
+    /* TORIRS_REBUILD_TIMING: the zones' present / whole / stage-prepared
+     * lines. */
     bool rebuild_log;
-    bool stage_prepared_said;
-    uint32_t stage_prefill_frames;
     struct TRSPK_IBOChain* ibo_chain;
     struct TRSPK_DrawRangeList* draw_ranges;
-
-    /* Batch16 is retained build-time storage. Its logical pages (at most
-     * 65,535 live vertices in a 65,536-vertex stride) live in one managed D3D9
-     * VBO; a pose encodes a stable page id plus its page-local vertex base.
-     * Per-frame U16 indices select a page through
-     * DrawIndexedPrimitive(BaseVertexIndex), so page changes never rebind the
-     * vertex stream. */
-    struct D3D9StaticBatch* static_batches;
-    uint32_t static_batch_count;
-    struct D3D9StaticPageRef* static_pages;
-    uint32_t static_page_count;
-    uint32_t static_page_capacity;
-    /* The drawn build has bakes its buffer does not have yet. */
-    bool static_batch_upload_pending;
 
     /* Reused scratch makes each sorted model one U16-chain append. */
     uint16_t* model_indices;
@@ -500,16 +480,31 @@ struct ToriPlatformWin32_Renderer_D3D9
     /* Dynamic bakes kept by pose (render/trspk_pose_pool.h). Both world
      * paths bake a dynamic model in its own face order, so both use it. */
     struct TRSPK_PosePool pose_pool;
+
+    /* The zones' buffers (struct D3D9ZoneBuffer), named to the bake by their
+     * slot (core/trspk_zone_lane.h, TRSPK_Slots). */
+    struct TRSPK_Slots zone_buffers;
+    /* The zone origin the world transform (and the vertex-shader constants)
+     * hold now: 0, 0 outside a zone's ranges (d3d9_draw_range). */
+    int zone_origin_x;
+    int zone_origin_z;
+    /* A vertex-shader lane's constants as its pass set them for the origin
+     * (the win64 OSRS renderers): the view-projection for the whole pass, the
+     * projector rows while a projected run draws. d3d9_draw_range sends them
+     * translated for a zone's binding and back. Cleared by every BEGIN_3D. */
+    bool vs_zone_constants;
+    D3DMATRIX vs_view_proj;
+    bool vs_projector_bound;
+    D3DMATRIX vs_projector;
 };
 
 /**
  * Where the shared d3d9_draw_model preamble placed one model's baked vertices
  * before handing it to a world path for index emission.
  *
- * ::binding selects the vertex stream (a TRSPK_VBO group, or
- * D3D9_STATIC_PAGE_BINDING_BASE for Batch16's managed VBO) and ::page_base the
- * 64K page inside it, so ::local_base is already page-local and safe to widen
- * into a U16 index.
+ * ::binding selects the vertex stream (a TRSPK_VBO group, or a zone's buffer:
+ * D3D9_ZONE_BINDING_BASE + zone) and ::page_base the 64K page inside it, so
+ * ::local_base is already page-local and safe to widen into a U16 index.
  */
 struct D3D9ModelPlacement
 {
@@ -522,6 +517,9 @@ struct D3D9ModelPlacement
     int sorted_face_count;
     int anim_index;
     int pose_id;
+    /** A zone's record: its index in the zone table (what the depth path's
+     *  zone materials are keyed by), -1 when not a zone's record. */
+    int zone_record;
     bool dynamic;
     /** Whether the scene's bench holds THIS model's projection. Always on
      *  the painter path; on the depth path only when the pick needed it, so
@@ -647,22 +645,19 @@ d3d9_zbuffer_track_dropped(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
     int element_id,
     int anim_index);
-/* The world build's materials: one table per build (`slot` the drawn one or
- * the stage), changing places with the builds at a swap. */
+/* The static world's materials (core/trspk_zone.h): a zone's record
+ * classified as it is baked, into the zones' table (a zone binding reads it,
+ * d3d9_zbuffer_model_material), and the classes of a zone's records
+ * forgotten when it goes. No-ops for the painter. */
 void
-d3d9_zbuffer_batch_pose_baked(
+d3d9_zbuffer_zone_pose_baked(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
+    int record,
     struct ToriDraw_ModelHandle handle);
 void
-d3d9_zbuffer_batch_dropped(
+d3d9_zbuffer_zone_dropped(
     struct ToriPlatformWin32_Renderer_D3D9* renderer,
-    const struct TRSPK_WorldSlot* slot);
-void
-d3d9_zbuffer_batch_swapped(struct ToriPlatformWin32_Renderer_D3D9* renderer);
+    uint32_t zone);
 
 /*
  * Core services both implementations draw on.  These stay owned by

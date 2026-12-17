@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	2456	loc_2456	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2457	loc_2457	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2458	loc_2458	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2459	loc_2459	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2460	loc_2460	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2461	loc_2461	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2462	loc_2462	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2463	loc_2463	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2464	loc_2464	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2465	loc_2465	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2466	loc_2466	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2468	loc_2468	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2471	loc_2471	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2472	loc_2472	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2473	loc_2473	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2474	loc_2474	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2475	loc_2475	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2476	loc_2476	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2477	loc_2477	skill_runecraft	runecraft.loc	low	mysterious ruins or rune portal
+loc	2489	loc_2489	skill_runecraft	runecraft.loc	high	rune altar
+loc	2490	loc_2490	skill_runecraft	runecraft.loc	high	rune altar
+loc	2492	loc_2492	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2493	loc_2493	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2494	loc_2494	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2495	loc_2495	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2496	loc_2496	general	blankrunestone.loc	low	many areas; near ids only
+loc	2498	loc_2498	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2499	loc_2499	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2510	loc_2510	skill_runecraft	runecraft.loc	low	rune essence or temple scenery
+loc	2513	loc_2513	areas/area_seers	seers.loc	medium	placed area_seers
+loc	2532	loc_2532	quests/quest_elena	elena.loc	low	near ids; neighbours in quest_elena
+loc	2535	loc_2535	areas/area_ardougne_west	ardougne_west.loc	medium	placed area_ardougne_west
+loc	2550	loc_2550	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2551	loc_2551	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2552	loc_2552	areas/area_ardougne_underground	ardougne_underground.loc	medium	placed area_ardougne_undergroun
+loc	2553	loc_2553	areas/area_ardougne_underground	ardougne_underground.loc	medium	placed area_ardougne_undergroun
+loc	2554	loc_2554	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2555	loc_2555	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2556	loc_2556	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2557	loc_2557	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	2558	loc_2558	areas/area_wilderness	wilderness.loc	medium	placed area_wilderness
+loc	2559	loc_2559	areas/area_yanille	yanille.loc	medium	placed area_yanille
+loc	2560	loc_2560	skill_thieving	thieving.loc	high	stall Steal-from
+loc	2562	loc_2562	skill_thieving	thieving.loc	high	stall Steal-from
+loc	2564	loc_2564	skill_thieving	thieving.loc	high	stall Steal-from
+loc	2565	loc_2565	skill_thieving	thieving.loc	high	stall Steal-from
+loc	2566	loc_2566	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2567	loc_2567	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2568	loc_2568	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2569	loc_2569	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2570	loc_2570	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2573	loc_2573	skill_thieving	thieving.loc	medium	trapped chest Search for traps
+loc	2574	loc_2574	skill_thieving	thieving.loc	low	near ids; neighbours in skill_thieving
+loc	2586	loc_2586	skill_mining	rocks.loc	high	rocks Mine option
+loc	2607	loc_2607	skill_mining	rocks.loc	high	rocks Mine option
+loc	2608	loc_2608	skill_mining	rocks.loc	high	rocks Mine option
+loc	2609	loc_2609	skill_mining	rocks.loc	high	rocks Mine option
+loc	2610	loc_2610	skill_mining	rocks.loc	high	rocks Mine option
+loc	2611	loc_2611	skill_mining	rocks.loc	high	rocks Mine option
+loc	2630	loc_2630	skill_fishing	fishing.loc	high	fishing spot
+loc	2637	loc_2637	quests/quest_hero	hero.loc	low	near ids; neighbours in quest_hero
+loc	2642	loc_2642	skill_crafting	crafting.loc	medium	potter's wheel
+loc	2651	loc_2651	quests/quest_kingsransom	kingsransom.loc	low	near ids; neighbours in quest_kingsransom
+loc	2653	loc_2653	quests/quest_murder	murder.loc	low	near ids; neighbours in quest_murder
+loc	2662	loc_2662	quests/quest_murder	murder.loc	low	near ids; neighbours in quest_murder
+loc	2666	loc_2666	quests/quest_murder	murder.loc	low	near ids; neighbours in quest_murder
+loc	2669	loc_2669	quests/quest_desertrescue	desertrescue.loc	low	near ids; neighbours in quest_desertrescue
+loc	2679	loc_2679	quests/quest_desertrescue	desertrescue.loc	low	near ids; neighbours in quest_desertrescue
+loc	2682	loc_2682	quests/quest_desertrescue	desertrescue.loc	low	near ids; neighbours in quest_desertrescue
+loc	2693	loc_2693	areas/area_desert	desert.loc	medium	placed area_desert
+loc	2712	loc_2712	areas/area_varrock	varrock.loc	medium	placed area_varrock
+loc	2714	loc_2714	skill_cooking	cooking.loc	low	mill hopper run
+loc	2716	loc_2716	skill_cooking	cooking.loc	low	mill hopper run
+loc	2717	loc_2717	skill_cooking	cooking.loc	low	mill hopper run
+loc	2718	loc_2718	skill_cooking	cooking.loc	low	mill hopper run
+loc	2719	loc_2719	skill_cooking	cooking.loc	low	mill hopper run
+loc	2720	loc_2720	skill_cooking	cooking.loc	low	mill hopper run
+loc	2721	loc_2721	skill_cooking	cooking.loc	low	mill hopper run
+loc	2724	loc_2724	general	fireplace.loc	low	named scenery, many areas
+loc	2727	loc_2727	skill_cooking	cooking.loc	medium	range or cooking pot
+loc	2728	loc_2728	skill_cooking	cooking.loc	medium	range or cooking pot
+loc	2732	loc_2732	skill_firemaking	firemaking.loc	medium	fire
+loc	2733	loc_2733	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2734	loc_2734	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2735	loc_2735	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2736	loc_2736	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2737	loc_2737	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2738	loc_2738	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2739	loc_2739	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2740	loc_2740	areas/area_brimhaven	brimhaven.loc	low	placed area_brimhaven
+loc	2741	loc_2741	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2742	loc_2742	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2743	loc_2743	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2744	loc_2744	areas/area_varrock	varrock.loc	low	placed area_varrock
+loc	2745	loc_2745	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2746	loc_2746	areas/area_varrock	varrock.loc	low	placed area_varrock
+loc	2747	loc_2747	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2748	loc_2748	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2749	loc_2749	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2750	loc_2750	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2751	loc_2751	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2752	loc_2752	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2753	loc_2753	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2754	loc_2754	areas/area_port_sarim	port_sarim.loc	low	placed area_port_sarim
+loc	2755	loc_2755	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2756	loc_2756	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2757	loc_2757	areas/area_seers	seers.loc	low	placed area_seers
+loc	2758	loc_2758	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2759	loc_2759	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2760	loc_2760	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2761	loc_2761	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2762	loc_2762	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2763	loc_2763	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2764	loc_2764	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2765	loc_2765	areas/area_falador	falador.loc	low	placed area_falador
+loc	2766	loc_2766	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2767	loc_2767	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2768	loc_2768	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2769	loc_2769	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2770	loc_2770	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2771	loc_2771	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2772	loc_2772	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2773	loc_2773	areas/area_alkharid	alkharid.loc	low	placed area_alkharid
+loc	2774	loc_2774	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2775	loc_2775	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2776	loc_2776	general	grandfireplace_oldbrick.loc	low	many areas; near ids only
+loc	2777	loc_2777	doors	doors.loc	low	door near ids
+loc	2778	loc_2778	doors	doors.loc	low	door in many areas
+loc	2779	loc_2779	doors	doors.loc	low	door in many areas
+loc	2780	loc_2780	areas/area_ardougne_east	ardougne_east.loc	low	placed area_ardougne_east
+loc	2782	loc_2782	skill_smithing	smithing.loc	medium	anvil or furnace
+loc	2783	loc_2783	skill_smithing	smithing.loc	medium	anvil or furnace
+loc	2784	loc_2784	skill_smithing	smithing.loc	medium	anvil or furnace
+loc	2785	loc_2785	skill_smithing	smithing.loc	medium	anvil or furnace
+loc	2843	loc_2843	quests/quest_itwatchtower	itwatchtower.loc	low	near ids; neighbours in quest_itwatchtower
+loc	2854	loc_2854	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2856	loc_2856	areas/area_ardougne_east	ardougne_east.loc	medium	placed area_ardougne_east
+loc	2860	loc_2860	quests/quest_hazeelcult	hazeelcult.loc	low	near ids; neighbours in quest_hazeelcult
+loc	2870	loc_2870	quests/quest_ball	ball.loc	low	near ids; neighbours in quest_ball
+loc	2881	loc_2881	areas/draynor	draynor.loc	medium	placed draynor
+loc	2882	loc_2882	areas/area_alkharid	alkharid.loc	medium	placed area_alkharid
+loc	2883	loc_2883	areas/area_alkharid	alkharid.loc	medium	placed area_alkharid
+loc	2884	loc_2884	areas/area_gnome	gnome.loc	medium	placed area_gnome
+loc	2887	loc_2887	skill_woodcutting	trees.loc	high	tree Chop option
+loc	2889	loc_2889	skill_woodcutting	trees.loc	high	tree Chop option
+loc	2890	loc_2890	skill_woodcutting	trees.loc	high	tree Chop option
+loc	2916	loc_2916	skill_mining	rocks.loc	high	rocks Mine option
+loc	2917	loc_2917	quests/quest_legends	legends.loc	low	near ids; neighbours in quest_legends
+loc	2933	loc_2933	quests/quest_legends	legends.loc	low	near ids; neighbours in quest_legends
+loc	2977	loc_2977	quests/quest_legends	legends.loc	low	near ids; neighbours in quest_legends
+loc	2978	loc_2978	quests/quest_legends	legends.loc	medium	near ids; neighbours in quest_legends
+loc	2997	loc_2997	areas/area_ardougne_west	ardougne_west.loc	medium	placed area_ardougne_west
+loc	2999	loc_2999	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3001	loc_3001	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3002	loc_3002	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3003	loc_3003	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3004	loc_3004	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3005	loc_3005	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3006	loc_3006	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3007	loc_3007	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3008	loc_3008	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3009	loc_3009	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3011	loc_3011	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3012	loc_3012	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3013	loc_3013	areas/area_lumbridge	lumbridge.loc	low	placed area_lumbridge
+loc	3014	loc_3014	tutorial	tutorial.loc	medium	placed tutorial
+loc	3015	loc_3015	tutorial	tutorial.loc	medium	placed tutorial
+loc	3016	loc_3016	tutorial	tutorial.loc	medium	placed tutorial
+loc	3017	loc_3017	tutorial	tutorial.loc	medium	placed tutorial
+loc	3018	loc_3018	tutorial	tutorial.loc	medium	placed tutorial
+loc	3019	loc_3019	tutorial	tutorial.loc	medium	placed tutorial
+loc	3020	loc_3020	doors	doors.loc	medium	door near ids
+loc	3021	loc_3021	doors	doors.loc	medium	door near ids
+loc	3022	loc_3022	doors	doors.loc	medium	door near ids
+loc	3023	loc_3023	doors	doors.loc	medium	door near ids
+loc	3024	loc_3024	tutorial	tutorial.loc	medium	placed tutorial
+loc	3025	loc_3025	tutorial	tutorial.loc	medium	placed tutorial
+loc	3026	loc_3026	tutorial	tutorial.loc	medium	placed tutorial
+loc	3028	loc_3028	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	3029	loc_3029	tutorial	tutorial.loc	medium	placed tutorial
+loc	3030	loc_3030	ladders_stairs	ladders.loc	medium	ladder or stairs near ids
+loc	3031	loc_3031	tutorial	tutorial.loc	medium	placed tutorial
+loc	3033	loc_3033	skill_woodcutting	trees.loc	high	tree Chop option
+loc	3034	loc_3034	skill_woodcutting	trees.loc	high	tree Chop option
+loc	3037	loc_3037	skill_woodcutting	trees.loc	high	tree Chop option
+loc	3038	loc_3038	tutorial	tutorial.loc	medium	tutorial island range furnace bank fire
+loc	3039	loc_3039	tutorial	tutorial.loc	medium	tutorial island range furnace bank fire
+loc	3042	loc_3042	skill_mining	rocks.loc	high	rocks Mine option
+loc	3043	loc_3043	skill_mining	rocks.loc	high	rocks Mine option
+loc	3044	loc_3044	tutorial	tutorial.loc	medium	tutorial island range furnace bank fire
+loc	3045	loc_3045	tutorial	tutorial.loc	medium	tutorial island range furnace bank fire
+loc	3047	loc_3047	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3048	loc_3048	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3049	loc_3049	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3050	loc_3050	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3051	loc_3051	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3052	loc_3052	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3053	loc_3053	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3054	loc_3054	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3055	loc_3055	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3056	loc_3056	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3057	loc_3057	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3058	loc_3058	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3059	loc_3059	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3060	loc_3060	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3061	loc_3061	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3062	loc_3062	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3063	loc_3063	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3064	loc_3064	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3065	loc_3065	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3066	loc_3066	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3067	loc_3067	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3068	loc_3068	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3069	loc_3069	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3070	loc_3070	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3071	loc_3071	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3072	loc_3072	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3073	loc_3073	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3074	loc_3074	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3075	loc_3075	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3076	loc_3076	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3077	loc_3077	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3079	loc_3079	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3080	loc_3080	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3081	loc_3081	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3082	loc_3082	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3083	loc_3083	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3084	loc_3084	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3085	loc_3085	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3086	loc_3086	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3087	loc_3087	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3088	loc_3088	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3089	loc_3089	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3090	loc_3090	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3091	loc_3091	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3092	loc_3092	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3093	loc_3093	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3094	loc_3094	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3095	loc_3095	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3096	loc_3096	minigames/game_duelarena	duelarena.loc	low	adjoins duel arena run; Al Kharid squares
+loc	3097	loc_3097	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3098	loc_3098	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3099	loc_3099	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3100	loc_3100	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3101	loc_3101	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3102	loc_3102	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3103	loc_3103	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3104	loc_3104	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3105	loc_3105	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena
+loc	3106	loc_3106	minigames/game_duelarena	duelarena.loc	low	near ids; neighbours in game_duelarena

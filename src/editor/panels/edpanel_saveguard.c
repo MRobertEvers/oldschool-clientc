@@ -68,8 +68,10 @@ saveguard_tick(
         char line[TORIRS_CHROME_LABEL_MAX];
         int const unsaved = saveguard_unsaved_count(ui);
 
-        snprintf(line, sizeof(line), "%d document%s with unsaved edits", unsaved,
-            unsaved == 1 ? "" : "s");
+        if( unsaved == 0 && ui->editor && Editor_EditsInFlight(ui->editor) )
+            snprintf(line, sizeof(line), "an edit is still on its way to the editor server");
+        else
+            snprintf(line, sizeof(line), "%d document%s with unsaved edits", unsaved, unsaved == 1 ? "" : "s");
         ToriRSChrome_SetText(ui->chrome, self->row_message, line);
         if( ui->guard.action == EDITOR_UI_GUARD_OPEN_SQUARE )
             snprintf(line, sizeof(line), "before opening m%d_%d", ui->guard.map_x, ui->guard.map_z);
@@ -80,12 +82,46 @@ saveguard_tick(
                 ui->guard.set_count == 1 ? "" : "s", ui->guard.map_x, ui->guard.map_z);
         else if( ui->guard.action == EDITOR_UI_GUARD_ENTER_SCENE )
             snprintf(line, sizeof(line), "before entering scene %.48s", ui->guard.scene);
+        else if( ui->guard.action == EDITOR_UI_GUARD_OPEN_REVCONFIG )
+            snprintf(line, sizeof(line), "before opening revconfig %.40s", ui->guard.revconfig);
         else
             snprintf(line, sizeof(line), "before closing the editor");
         ToriRSChrome_SetText(ui->chrome, self->row_detail, line);
     }
     self->shown = 1;
     ToriRSChrome_PanelSetVisible(ui->chrome, self->panel, 1);
+}
+
+/** The Save the modal started, until its answer lands. */
+static struct
+{
+    struct SaveGuardPanel* self;
+    struct EditorUiGuard guard;
+    int waiting;
+} g_saveguard;
+
+/** edp_save_all's answer for the modal's Save: run the guarded action, or,
+ *  for a session that could not save, keep the modal up and say so. */
+static void
+saveguard_saved(
+    struct EditorUi* ui,
+    int saved)
+{
+    struct SaveGuardPanel* self = g_saveguard.self;
+    struct EditorUiGuard const guard = g_saveguard.guard;
+
+    if( !g_saveguard.waiting )
+        return;
+    g_saveguard.waiting = 0;
+    if( saved < 0 )
+    {
+        /* A read-only session cannot save; the modal stays up so the user
+         * can choose Don't save or Cancel knowingly. */
+        ToriRSChrome_SetText(ui->chrome, self->row_detail, "read-only: cannot save");
+        return;
+    }
+    saveguard_close(ui, self);
+    Editor_UiRunGuarded(ui, &guard);
 }
 
 static int
@@ -107,20 +143,22 @@ saveguard_activate(
     }
     if( widget == self->button_save )
     {
-        int const stale = edp_tables_dirty(ui);
-        int const saved = ui->editor ? Editor_SaveAll(ui->editor) : -1;
-        if( saved < 0 )
+        /* The save is not waited for (edp_save_all): the modal says
+         * "Saving..." and stays up, the window draws, and the guarded action
+         * runs when the save's answer lands (saveguard_saved). */
+        if( !ui->editor )
         {
-            /* A read-only session cannot save; the modal stays up so the user
-             * can choose Don't save or Cancel knowingly. */
-            Editor_UiLog(ui, "editor: this session is read-only; nothing was saved");
             ToriRSChrome_SetText(ui->chrome, self->row_detail, "read-only: cannot save");
             return 1;
         }
-        Editor_UiLog(ui, "editor: saved %d document(s)", saved);
-        edp_note_frozen_unsaved(ui);
-            if( stale && saved > 0 )
-                edp_note_tables_stale(ui);
+        if( ui->save.running )
+            return 1;
+        g_saveguard.self = self;
+        g_saveguard.guard = guard;
+        g_saveguard.waiting = 1;
+        ToriRSChrome_SetText(ui->chrome, self->row_detail, "Saving...");
+        edp_save_all(ui, saveguard_saved);
+        return 1;
     }
     else
         Editor_UiLog(ui, "editor: continuing; the edits stay unsaved (and undoable) in the session");

@@ -43,6 +43,11 @@ in vec4 a_proj_a;
 in vec4 a_proj_b;
 in vec2 a_proj_c;
 
+// Where a ZONE's vertices are placed (core/trspk_zone.h): its origin less the
+// presented window's base, set as a zone's buffer is bound and zero for every
+// other one (gl3_bind_draw_binding). An exact integer: a multiple of 1,024.
+uniform vec3 u_zone_origin;
+
 out vec4 v_color;
 out vec2 v_texcoord;
 // The atlas slot to sample, or -1: untextured, or its texture not landed.
@@ -71,7 +76,8 @@ void main() {
     vec3 a_proj_p = a_proj_a.xyz;
     vec3 a_proj_u = vec3(a_proj_a.w, a_proj_b.xy);
     vec3 a_proj_v = vec3(a_proj_b.zw, a_proj_c.x);
-    vec4 wp = vec4(a_position.xyz, 1.0);
+    vec3 position = a_position.xyz + u_zone_origin;
+    vec4 wp = vec4(position, 1.0);
     gl_Position = ubo.u_projectionMatrix * ubo.u_modelViewMatrix * wp;
     // uDepthBias 2: the OSRS pass ("OpenGL (Post-TFA OSRS)"). The client keys
     // each corner at 150.75377 / ((z - 2*bias - 75) * 1.0100503) + 1.0100503
@@ -112,7 +118,7 @@ void main() {
             v_cutout = (info >> 14) & 1;
         }
     }
-    vec3 r = a_position.xyz - ubo.uEye.xyz;
+    vec3 r = position - ubo.uEye.xyz;
     v_ray = vec3(dot(r, cross(a_proj_p, a_proj_v)),
                  dot(r, cross(a_proj_u, a_proj_p)),
                  dot(r, cross(a_proj_u, a_proj_v)));

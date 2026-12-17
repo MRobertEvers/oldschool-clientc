@@ -64,7 +64,19 @@ enum
     TORIRSMAPED_STATE_CAMERA_COUNT = TORIRSMAPED_SESSION_MAX,
     /** The question key (see the banner). */
     TORIRSMAPED_STATE_VIEW_SELF = 39,
+    /** The shared view state (editor/editor_view_state.h): focus and
+     *  footprint, active level, level and roof modes, layers, follow --
+     *  EDITOR_VIEW_STATE_VALUES values. An ordinary stored and relayed key:
+     *  the server never reads it. It absorbs the viewer's level cap, solo
+     *  and layer filters; STATE_EDIT_LEVEL and STATE_TOOLS' view level and
+     *  solo still carry the pinned edit plane and the Vis row as before. */
+    TORIRSMAPED_STATE_VIEW_STATE = 30,
 };
+
+_Static_assert(
+    TORIRSMAPED_STATE_VIEW_STATE >= TORIRSMAPED_STATE_CAMERA_BASE + TORIRSMAPED_STATE_CAMERA_COUNT
+        && TORIRSMAPED_STATE_VIEW_STATE < TORIRSMAPED_STATE_VIEW_SELF,
+    "the view state key sits in views' 10..39, clear of the camera keys");
 
 /** A camera's values, in order. x/z are ABSOLUTE world coordinates in fine
  *  units (128 per tile) of the point the camera looks at; level is the plane

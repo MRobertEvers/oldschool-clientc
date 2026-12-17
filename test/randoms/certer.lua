@@ -1,4 +1,4 @@
--- certer: the Certer random event (macro_certer/scripts/macro_certer.rs2):
+-- certer: the Certer random event (macro_certer/osrs243/macro_certer.rs2):
 -- answered right, answered wrong, left alone. To diff against RSProx index
 -- 4513 [3000..3010], 4498 [6500..6510] and 4437 [500..510].
 --

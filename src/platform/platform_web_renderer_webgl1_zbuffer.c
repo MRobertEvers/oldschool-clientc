@@ -24,6 +24,8 @@
 #include "log/torirs_log.h"
 #include "mem/torirs_mem.h"
 #include "platform/platform_window.h"
+#define PLATFORM_GL_WORLD_OVERLAY_ES2 1
+#include "platform/platform_gl_world_overlay.u.h"
 #include "toridraw.h"
 #include "toridraw_element_id.h"
 
@@ -37,7 +39,6 @@
 #include "core/trspk_order_sort.h"
 #include "engine/boot_bar.h"
 #include "painters/painters.h"
-#include "platform/platform_web_renderer_webgl1_placement.h"
 #include "render/trspk_pose_pool.h"
 #include "es2/es2_indices.h"
 #include "toridraw_element_id.h"
@@ -48,13 +49,6 @@ static void
 es2z_animation_load(
     struct TRSPK_Renderer_ES2* renderer,
     const struct ToriRS_RenderCommand_AnimLoad* command);
-
-/* ...and bakes a pose the drawn build has not baked yet through this. */
-static void
-es2z_world_record_bake(
-    struct TRSPK_Renderer_ES2* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record);
 
 enum ES2WorldFacePass
 {
@@ -138,11 +132,9 @@ struct ES2ZBufferWorld
     /* Dynamic bakes kept by pose (render/trspk_pose_pool.h). */
     struct TRSPK_PosePool pose_pool;
     struct ES2MaterialTable materials;
-    /* The drawn world build's poses, and the stage's: each pose is
-     * classified as it is baked into its build, and the two tables change
-     * places with the builds at the swap. */
-    struct ES2MaterialTable batch_materials;
-    struct ES2MaterialTable stage_materials;
+    /* The zones' records: each classified as it is baked into its zone
+     * (es2z_zone_record_bake), forgotten with its zone (es2z_zone_dropped). */
+    struct ES2MaterialTable zone_materials;
     struct ES2MaterialPose dynamic_material;
 
     uint16_t* alpha_indices;
@@ -607,19 +599,40 @@ es2_compare_opaque_bucket(const void* lhs, const void* rhs)
 /*
  * The array ranges' draw order: plain program before cutout, then binding,
  * then first vertex, so contiguous poses in one buffer become one draw. Sorted
- * as an order (core/trspk_order_sort.h) and never by moving the ranges: this
- * key in 36 bits above the range's index in 28.
+ * as an order (core/trspk_order_sort.h) and never by moving the ranges: one
+ * 64-bit word a range, this key in its top 39 bits above the range's index in
+ * the low 25 -- the program in one, the binding in 13 (ES2_BINDING_COUNT: a
+ * binding a zone slot, TRSPK_ZONE_CAP of them), the first vertex in 25 (no
+ * buffer holds 2^25 vertices: a zone a few hundred thousand; the static
+ * group's cache 32 pages; a frame's stream far under).
+ *
+ * The binding's three extra bits come off the index, not the first vertex:
+ * 2^25 ranges is 33.5M in one frame, whose ranges (16 bytes) and order words
+ * (16) alone would be a gigabyte -- a frame draws tens of thousands. The key
+ * is five radix digits at 39 bits as it was at 36.
  */
-#define ES2_ARRAY_ORDER_INDEX_BITS 28u
-#define ES2_ARRAY_ORDER_KEY_BITS 36u
+#define ES2_ARRAY_ORDER_INDEX_BITS 25u
+#define ES2_ARRAY_ORDER_KEY_BITS 39u
+#define ES2_ARRAY_ORDER_BINDING_BITS 13u
+#define ES2_ARRAY_ORDER_FIRST_BITS 25u
+_Static_assert(
+    1u + ES2_ARRAY_ORDER_BINDING_BITS + ES2_ARRAY_ORDER_FIRST_BITS == ES2_ARRAY_ORDER_KEY_BITS,
+    "the key is the program, the binding and the first vertex");
+_Static_assert(
+    ES2_ARRAY_ORDER_KEY_BITS + ES2_ARRAY_ORDER_INDEX_BITS == 64u,
+    "the key and the range's index fill one order word");
+_Static_assert(
+    ES2_BINDING_COUNT <= (1u << ES2_ARRAY_ORDER_BINDING_BITS),
+    "a binding fits the order key's binding bits");
 
 static uint64_t
 es2_array_order_key(const struct ES2ArrayRange* range)
 {
     assert(range);
     assert(range->binding < ES2_BINDING_COUNT);
-    return ((uint64_t)(range->cutout ? 1u : 0u) << 35) | ((uint64_t)range->binding << 32) |
-        (uint64_t)range->first;
+    assert(range->first < (1u << ES2_ARRAY_ORDER_FIRST_BITS));
+    return ((uint64_t)(range->cutout ? 1u : 0u) << (ES2_ARRAY_ORDER_KEY_BITS - 1u)) |
+        ((uint64_t)range->binding << ES2_ARRAY_ORDER_FIRST_BITS) | (uint64_t)range->first;
 }
 
 static int
@@ -690,8 +703,7 @@ es2_zbuffer_destroy(struct TRSPK_Renderer_ES2* renderer)
         return;
     world = renderer->zbuffer;
     es2_material_table_free(&world->materials);
-    es2_material_table_free(&world->batch_materials);
-    es2_material_table_free(&world->stage_materials);
+    es2_material_table_free(&world->zone_materials);
     es2_material_pose_clear(&world->dynamic_material);
     ToriMem_Free(ToriMem_Renderer(), world->alpha_indices);
     ToriMem_Free(ToriMem_Renderer(), world->alpha_submissions);
@@ -712,7 +724,7 @@ es2_zbuffer_report_memory(struct TRSPK_Renderer_ES2* renderer)
     struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
     uint64_t bucket_bytes = 0u;
     uint64_t material_bytes;
-    uint64_t batch_material_bytes;
+    uint64_t zone_material_bytes;
     uint32_t bucket_index;
     if( !world )
         return;
@@ -720,19 +732,18 @@ es2_zbuffer_report_memory(struct TRSPK_Renderer_ES2* renderer)
         bucket_bytes += sizeof(world->opaque_buckets[bucket_index]) +
             (uint64_t)world->opaque_buckets[bucket_index].index_capacity * sizeof(uint16_t);
     material_bytes = es2_material_table_bytes(&world->materials);
-    batch_material_bytes = es2_material_table_bytes(&world->batch_materials) +
-                           es2_material_table_bytes(&world->stage_materials);
+    zone_material_bytes = es2_material_table_bytes(&world->zone_materials);
     /* TORIRS_LOG compiles out of a release build; computed regardless so the
      * function producing the figure is not dead code there. */
     (void)material_bytes;
-    (void)batch_material_bytes;
+    (void)zone_material_bytes;
     TORIRS_LOG("es2_mem: zb_materials          %10.2f MB\n"
-               "es2_mem: zb_batch_materials    %10.2f MB\n"
+               "es2_mem: zb_zone_materials     %10.2f MB\n"
                "es2_mem: zb_alpha_arena        %10.2f MB\n"
                "es2_mem: zb_opaque_buckets     %10.2f MB\n"
                "es2_mem: zb_array_ranges       %10.2f MB\n",
         (double)material_bytes / 1048576.0,
-        (double)batch_material_bytes / 1048576.0,
+        (double)zone_material_bytes / 1048576.0,
         ((double)world->alpha_index_capacity * sizeof(uint16_t) +
             (double)world->alpha_submission_capacity * sizeof(struct ES2AlphaSubmission)) /
             1048576.0,
@@ -981,13 +992,13 @@ es2_zbuffer_emit_model(
         if( es2_material_pose_set(&world->dynamic_material, renderer, command->model) )
             material = &world->dynamic_material;
     }
+    else if( es2_binding_is_zone(placement->binding) )
+        /* A zone's record: classified by record, whoever its element is now
+         * (a kept zone's records are re-bound to the next scene's). */
+        material = es2_material_table_get(&world->zone_materials, placement->zone_record, 0, 0);
     else
         material = es2_material_table_get(
-            placement->binding >= ES2_STATIC_PAGE_BINDING ? &world->batch_materials
-                                                            : &world->materials,
-            command->element_id,
-            placement->anim_index,
-            placement->pose_id);
+            &world->materials, command->element_id, placement->anim_index, placement->pose_id);
     if( !material &&
         es2_material_pose_set(&world->dynamic_material, renderer, command->model) )
         material = &world->dynamic_material;
@@ -1163,76 +1174,42 @@ es2_zbuffer_track_dropped(
     es2_material_table_remove_track(&world->materials, element_id, anim_index);
 }
 
-/* The material table of `slot`: the drawn build's or the stage's. */
-static struct ES2MaterialTable*
-es2_zbuffer_slot_materials(
-    struct TRSPK_Renderer_ES2* renderer,
-    struct ES2ZBufferWorld* world,
-    const struct TRSPK_WorldSlot* slot)
-{
-    assert(slot == &renderer->build.world || slot == &renderer->build.stage);
-    return slot == &renderer->build.stage ? &world->stage_materials : &world->batch_materials;
-}
+/* ---- the static world (core/trspk_zone.h) --------------------------------------
+ *
+ * A zone's records are classified as they are baked, into zone_materials
+ * (es2_zbuffer_emit_model reads it for a zone's binding), keyed by RECORD
+ * (its index in the zone table, anim 0 pose 0), never by element: a kept
+ * zone's records are re-bound to the next scene's elements (trspk_zone_keep)
+ * and keep their classes. A zone that goes, or is baked again, takes its
+ * records' classes with it. */
 
-void
-es2_zbuffer_batch_pose_baked(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct TRSPK_WorldSlot* slot,
-    int element_id,
-    int anim_index,
-    int pose_id,
-    struct ToriDraw_ModelHandle handle)
-{
-    struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
-    assert(world);
-    (void)es2_material_table_set(
-        es2_zbuffer_slot_materials(renderer, world, slot), renderer, element_id, anim_index,
-        pose_id, handle);
-}
-
-void
-es2_zbuffer_batch_dropped(
-    struct TRSPK_Renderer_ES2* renderer,
-    const struct TRSPK_WorldSlot* slot)
-{
-    struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
-    struct ES2MaterialTable* table;
-    uint32_t entry_count;
-    uint32_t entry_index;
-    assert(world);
-    assert(slot);
-    assert(slot->pages);
-    table = es2_zbuffer_slot_materials(renderer, world, slot);
-    entry_count = trspk_batch16_entry_count(slot->pages);
-    for( entry_index = 0u; entry_index < entry_count; entry_index++ )
-        es2_material_table_remove_element(
-            table, trspk_batch16_get_entry(slot->pages, entry_index)->element_id);
-}
-
-void
-es2_zbuffer_batch_swapped(struct TRSPK_Renderer_ES2* renderer)
-{
-    struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
-    struct ES2MaterialTable table;
-    assert(world);
-    table = world->batch_materials;
-    world->batch_materials = world->stage_materials;
-    world->stage_materials = table;
-}
-
-/* The depth path's record bake: the pose is classified into its build's
- * material table as it is baked, as BATCH3D_*_ADD classified it on arrival
- * before the bake was deferred. */
+/* The depth path's zone record bake: the 16-byte vertex, then classified. */
 static void
-es2z_world_record_bake(
+es2z_zone_record_bake(
     struct TRSPK_Renderer_ES2* renderer,
-    struct TRSPK_WorldSlot* slot,
-    int record)
+    uint32_t zone,
+    int record,
+    struct TRSPK_VBO* vbo,
+    struct TRSPK_Triangles* triangles,
+    uint32_t vertex_base)
 {
-    struct TRSPK_WorldRecord const* baking = &slot->records[record];
-    if( es2_world_record_bake(renderer, slot, record) )
-        es2_zbuffer_batch_pose_baked(
-            renderer, slot, baking->element_id, baking->anim_index, baking->pose_id, baking->model);
+    struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
+    struct TRSPK_ZoneRecord const* baking = trspk_zone_record(renderer->bake.zones, record);
+    assert(world);
+    if( es2_zone_record_bake_v16(renderer, zone, record, vbo, triangles, vertex_base) )
+        (void)es2_material_table_set(&world->zone_materials, renderer, record, 0, 0, baking->model);
+}
+
+static void
+es2z_zone_dropped(
+    struct TRSPK_Renderer_ES2* renderer,
+    uint32_t zone)
+{
+    struct ES2ZBufferWorld* world = es2_zbuffer_state(renderer);
+    struct TRSPK_Zone const* z = trspk_zone_get(renderer->bake.zones, zone);
+    assert(world);
+    for( uint32_t i = 0u; i < z->record_count; i++ )
+        es2_material_table_remove_element(&world->zone_materials, z->records[i]);
 }
 
 void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base_bytes)
@@ -1266,7 +1243,7 @@ void es2z_sequence_issue(struct TRSPK_Renderer_ES2* renderer,uint32_t index_base
                 (const void*)(uintptr_t)(index_base_bytes + (size_t)item->first * sizeof(uint16_t)));
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
-        if( item->binding == ES2_STATIC_PAGE_BINDING )
+        if( es2_binding_is_zone(item->binding) )
             renderer->census.world++;
         else if( item->binding == ES2_FRAME_STREAM_BINDING )
             renderer->census.actor++;
@@ -1437,8 +1414,6 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     struct ToriDraw_Position projected_position;
     struct ES2ModelPlacement placement;
     struct ES2ModelStage stage;
-    struct ES2StaticPrimary static_placement;
-    int static_state;
     bool staged = false;
     const int* face_order;
     bool projected_in_scene;
@@ -1467,10 +1442,8 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
 #if defined(TORIRS_MODEL_CHAIN_CAPTURE)
     es2_chain_capture(renderer, command);
 #endif
-    placement.page_id = UINT32_MAX;
-    placement.batch_slot = UINT32_MAX;
-    placement.entry_index = UINT32_MAX;
-    placement.entry_vertex_count = 0u;
+    placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -1586,8 +1559,8 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
         pose_id = 0;
     group = dynamic ? TRSPK_VBO_GROUP_DYNAMIC : TRSPK_VBO_GROUP_STATIC;
     binding = group;
-    /* A pose the drawn build holds but has not baked and uploaded yet is not
-     * drawn this frame (core/trspk_bake.h). */
+    /* A record of a presented zone that is not up yet is not drawn this
+     * frame (core/trspk_bake.h). */
     if( !dynamic && trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
     if( dynamic )
@@ -1595,18 +1568,11 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
         vertex_base =
             es2z_bake_dynamic(renderer, &renderer->groups[group], command, anim_index, pose_id);
     }
-    else if( (static_state=es2_static_resolve_recorded(renderer,command->element_id,anim_index,pose_id,&static_placement))!=0 )
-    {
-        if( static_state<0 ) return;
-        binding=ES2_STATIC_PAGE_BINDING;
-        page_base=static_placement.page_base;
-        placement.page_id=static_placement.page_id;
-        placement.batch_slot=static_placement.batch_slot;
-        placement.entry_index=static_placement.entry_index;
-        placement.entry_vertex_count=static_placement.vertex_count;
-        vertex_base=static_placement.vertex_base;
-    }
-    else if( !trspk_pose_table_get(
+    /* A zone's record (core/trspk_zone.h): a page of its zone's buffer, the
+     * zone's origin added as it is bound; classified in zone_materials. */
+    else if( !es2_zone_place(renderer, command->element_id, anim_index, pose_id, &binding,
+                 &page_base, &vertex_base, &placement.record_vertex_count, &placement.zone_record) &&
+             !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
     {
         struct ToriDraw_Model* posed = NULL;
@@ -1656,7 +1622,7 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     if( vertex_base == UINT32_MAX )
         return;
 
-    if( binding < ES2_STATIC_PAGE_BINDING )
+    if( binding < TRSPK_VBO_GROUP_COUNT )
     {
         page_base = vertex_base & ~(ES2_VBO_PAGE - 1u);
         local_base = vertex_base - page_base;
@@ -1683,8 +1649,36 @@ es2z_draw_model(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderC
     es2_zbuffer_emit_model(renderer, command, &placement);
 }
 
+/*
+ * The world overlay (END_3D's payload) over the drawn world, depth-tested
+ * against it: platform_gl_world_overlay.u.h's ES 2 form (GLSL ES 1.00, no
+ * vertex array object), as the WebGL 2 z-buffer draws it. The state the
+ * shared draw sets goes through this renderer's cache first; what it leaves
+ * bound (the program, the array buffer, the attribute pointers) is
+ * forgotten after, so the next stream re-points them.
+ */
+static void
+es2z_draw_world_overlay(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
+{
+    assert(renderer);
+    assert(end);
+    es2_set_depth(renderer, true, false);
+    es2_set_blend(renderer, true);
+    es2_set_cull(renderer, false);
+    es2_blend_func_default();
+    platform_gl_world_overlay_draw(
+        &renderer->world_overlay, "#version 100\n", renderer->projection, renderer->view, end);
+    renderer->current_program = NULL;
+    renderer->bound_array_buffer = 0u;
+    renderer->stream_layout = 0; /* ES2_STREAM_NONE (platform_web_renderer_webgl1_core.c) */
+}
+
 void
-es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
+es2z_end_3d(
+    struct TRSPK_Renderer_ES2* renderer,
+    const struct ToriRS_RenderCommand_End3D* end)
 {
     assert(renderer);
     /* The prepared block describes a camera about to go out of scope;
@@ -1708,6 +1702,8 @@ es2z_end_3d(struct TRSPK_Renderer_ES2* renderer)
     }
     es2_zbuffer_end_pass(renderer);
     TRSPK_BAKE_PROF(TRSPK_BAKE_PROF_DRAW, 1u, 0u, es2z_sequence_draw(renderer));
+    if( end && end->overlay_vertex_count > 0 )
+        es2z_draw_world_overlay(renderer, end);
 
 done:
     renderer->has_3d = false;
@@ -1767,57 +1763,6 @@ es2z_animation_load(
     es2_animation_announce(renderer, command, anim_index);
 }
 
-/* ---- batch commands ----------------------------------------------------------------- */
-
-static void
-es2z_batch_begin(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCommand_Batch* command)
-{
-    assert(renderer);
-    assert(command);
-    if( command->batch_id < 0 )
-        return;
-    /* Before the build is rewritten: the materials are keyed by its poses. */
-    es2_zbuffer_batch_dropped(renderer, &renderer->build.world);
-    es2_world_begin(renderer, command->batch_id);
-}
-
-
-static void
-es2z_batch_clear(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCommand_Batch* command)
-{
-    assert(renderer);
-    assert(command);
-    if( trspk_world_build_clear_hits_stage(&renderer->build, command->batch_id, command->scene_reset) )
-        es2_zbuffer_batch_dropped(renderer, &renderer->build.stage);
-    if( trspk_world_build_clear_hits_world(&renderer->build, command->batch_id, command->clear_all) )
-        es2_zbuffer_batch_dropped(renderer, &renderer->build.world);
-    es2_world_clear(renderer, command->batch_id, command->clear_all, command->scene_reset);
-}
-
-
-static void
-es2z_batch_stage_begin(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCommand_Batch* command)
-{
-    assert(renderer);
-    assert(command);
-    /* A stage reused after a swap holds the retired build until dropped. */
-    if( renderer->build.stage.pages )
-        es2_zbuffer_batch_dropped(renderer, &renderer->build.stage);
-    es2_world_stage_begin(renderer, command->batch_id);
-}
-
-
-static void
-es2z_batch_swap(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCommand_Batch* command)
-{
-    assert(renderer);
-    assert(command);
-    es2_zbuffer_batch_dropped(renderer, &renderer->build.world);
-    es2_world_swap(renderer, command->batch_id);
-    es2_zbuffer_batch_swapped(renderer);
-}
-
-
 /* ---- dispatch ------------------------------------------------------------------------ */
 
 static void
@@ -1831,7 +1776,7 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
         es2z_begin_3d(renderer, &command->u.begin_3d);
         break;
     case TORIRSRC_END_3D:
-        es2z_end_3d(renderer);
+        es2z_end_3d(renderer, &command->u.end_3d);
         break;
     case TORIRSRC_WORLD_HOLD:
         es2_world_hold(renderer, command->u.world_hold.op);
@@ -1868,34 +1813,19 @@ es2z_dispatch(struct TRSPK_Renderer_ES2* renderer, const struct ToriRS_RenderCom
             es2_zbuffer_track_dropped(
                 renderer, command->u.anim_load.element_id, command->u.anim_load.anim_index);
         break;
-    case TORIRSRC_BATCH3D_BEGIN:
-        es2z_batch_begin(renderer, &command->u.batch);
-        break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        /* Classified when it is baked (es2z_world_record_bake). */
-        es2_world_add(renderer, &command->u.batch, false);
+        /* Classified when it is baked (es2z_zone_record_bake). */
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        es2_world_add(renderer, &command->u.batch, true);
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+        trspk_zone_command(&renderer->bake, command);
         break;
-    case TORIRSRC_BATCH3D_END:
-        es2_batch_end(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_STAGE_BEGIN:
-        es2z_batch_stage_begin(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_SWAP:
-        es2z_batch_swap(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_CLEAR:
-        es2z_batch_clear(renderer, &command->u.batch);
-        if( command->u.batch.clear_all )
-        {
-            /* A scene reset: the retained models went with it. */
-            trspk_pose_table_clear(&renderer->poses);
-            trspk_anim_track_forget_all(&renderer->anim_tracks);
-            es2_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
-        }
+    case TORIRSRC_WORLD_CLEAR:
+        es2_world_clear(renderer, command->u.world_clear.scene_reset);
         break;
     case TORIRSRC_DRAW_MODEL:
         es2z_draw_model(renderer, &command->u.model);
@@ -2041,10 +1971,7 @@ es2z_render_frame_commands(struct TRSPK_Renderer_ES2* renderer, struct ToriRS_Fr
     assert(renderer);
     assert(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
-    {
-        es2_prefetch_ahead(renderer, frame);
         es2z_dispatch(renderer, &command);
-    }
 }
 
 void
@@ -2054,11 +1981,8 @@ es2z_render_frame_end(struct TRSPK_Renderer_ES2* renderer)
 #if defined(TORIRS_ANIM_CHAIN_CAPTURE)
     ToriDraw_AnimCaptureEndPass();
 #endif
-#if defined(TORIRS_PLACEMENT_CAPTURE)
-    es2_placement_capture_end();
-#endif
     if( renderer->in3d )
-        es2z_end_3d(renderer);
+        es2z_end_3d(renderer, NULL);
     if( renderer->in2d )
         es2_end_2d(renderer);
     if( renderer->target_offscreen )
@@ -2072,11 +1996,11 @@ void
 es2z_render_frame_prefill(struct TRSPK_Renderer_ES2* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now, and the bake scheduler sends the stage's (a range per chunk)
-     * and, when due, the drawn build's. A stage is prepared once it is baked
-     * whole AND on the GPU: this path draws it from the page buffer. */
-    es2_world_prefill(renderer, render_start_us, es2z_world_record_bake);
+    /* The frame is drawn: the bake scheduler's after-frame step takes its
+     * slice now -- the zones' bakes and uploads (each record classified as it
+     * is baked), a stage's prepared once its zones are all on the GPU, the
+     * replace path's end (core/trspk_bake.h). */
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 void
@@ -2122,6 +2046,7 @@ TRSPK_Renderer_ES2_ZBufferInit(
     es2_zbuffer_destroy(renderer);
     if( !es2_zbuffer_create(renderer) )
         return false;
+    es2_zone_set_bake(renderer, es2z_zone_record_bake, es2z_zone_dropped);
     if( !es2_init_gl(renderer, window, scene, 16, "depth-buffered") )
     {
         es2_zbuffer_destroy(renderer);

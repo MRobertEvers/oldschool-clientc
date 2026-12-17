@@ -1,9 +1,15 @@
 # Level-ups (the fireworks, the lines, the box)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Owner report, 2026-10-27: level-up fireworks and messages never came through.
 
 **Cause.** Nothing sent them. The engine fired `[advancestat,<stat>]` on every
-level-up (`ToriRSServer_CombatAddXp`), but `levelup/scripts/levelup.rs2` was a
+level-up (`ToriRSServer_CombatAddXp`), but `levelup/osrs243/levelup.rs2` was a
 LostCity stub, "trimmed", whose one line pushed the account-summary card. A
 placeholder `mes("You feel yourself getting stronger.")` was deleted in
 806b37d552b and nothing replaced it. `levelup_display` (interface 233) had no
@@ -133,7 +139,7 @@ waits behind it, the reverse of index 4364 [241]/[245] (test/quests/imp.lua
 
 ## Ours
 
-`levelup/scripts/levelup.rs2`; the engine passes the base level before the drop
+`levelup/osrs243/levelup.rs2`; the engine passes the base level before the drop
 as `last_int` (`torirs_server_combat.c`). `[advancestat,*]` queues
 `[queue,levelup_display]` with the stat, the old level and the total-level
 milestone (decided at the drop, so a second drop queued behind it cannot move

@@ -60,9 +60,6 @@ Editor_HostBlobFree(struct EditorHost_Blob* blob)
     blob->size = 0;
 }
 
-/** Progress line from a bake, without its newline. */
-typedef void (*EditorHost_ProgressFn)(void* user_data, const char* line);
-
 enum EditorHost_Status
 {
     EDITOR_HOST_OK = 0,
@@ -72,7 +69,8 @@ enum EditorHost_Status
     EDITOR_HOST_IO_ERROR,
     /** Another editor session holds the content tree. */
     EDITOR_HOST_LOCKED,
-    /** The bake ran and exited non-zero. */
+    /** A build step the host ran (a RUN's or CHECK's script) exited
+     *  non-zero. The name is older than the jobs that use it. */
     EDITOR_HOST_BAKE_FAILED,
     /** The request is well-formed but not allowed: a DOC_CREATE whose key
      *  already exists in that storage, a key or storage that names nothing a
@@ -136,15 +134,16 @@ struct EditorHost_VTable
         size_t jl2_length);
 
     /**
-     * Write one square's EDITED spawn file -- the hand-authored lane beside
+     * Write one square's EDITED spawn file -- the hand-authored file beside
      * the generated one.
      *
-     * `server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`, never the
-     * generated `areas/world` file: that one opens with "do not hand-edit,
-     * the next run overwrites it", and writing into it would hand the next
-     * regeneration our edits to destroy. The server loader recurses the whole
-     * scripts tree and merges every .spawn it finds, so the second file needs
-     * no registration anywhere. Atomic like square_save. NULL text with zero
+     * `scripts/areas/edited/<root>/m<x>_<z>.spawn` (the world being edited's
+     * folder of the feature, Editor_HostServerRoot), never the generated
+     * `areas/world` file: that one opens with "do not hand-edit, the next run
+     * overwrites it", and writing into it would hand the next regeneration
+     * our edits to destroy. The world spawns from every file its
+     * spawn.packsources names, and the save that makes the file names it
+     * there. Atomic like square_save. NULL text with zero
      * length deletes the file (a square whose session spawns were all
      * removed).
      */
@@ -154,25 +153,6 @@ struct EditorHost_VTable
         int map_z,
         const char* text,
         size_t length);
-
-    /**
-     * Bake the content tree into the cache the game reads.
-     *
-     * **Only ever called from the editor's Bake action.** Saving writes text
-     * and stops there; the bake is a separate thing the user asks for, because
-     * it is slow, it rewrites a cache other processes may be reading, and the
-     * editor itself never needs it — the editor loads from the text sources,
-     * so it cannot go stale waiting for one.
-     *
-     * Runs the project's own bake target rather than assembling a cachepack
-     * command line here. The makefile is the authority on how a bake is done
-     * (base cache, asset flags, name tables), and a second copy of those flags
-     * in C would drift out of agreement with the one the project actually uses.
-     */
-    enum EditorHost_Status (*bake)(
-        void* user_data,
-        EditorHost_ProgressFn on_progress,
-        void* progress_user_data);
 
     /**
      * Take or release the single-writer lock on the content tree.
@@ -195,10 +175,10 @@ struct EditorHost_VTable
      *   SQUARE  part 0 `.jm2`, 1 `.jl2`, 2 `.filepack`; the key may carry
      *           its storage ("maps/torirs/m16_101").
      *   SPAWN   part 0, the edited `.spawn`.
-     *   CFG     part 0, the `[name]` block's text out of `configs/osrs243/all.<type>`
-     *           -- or, for an overlay key "<type>:<name>@<overlay>", out of
-     *           `server/scripts/<overlay>` (editor_cfg.h) -- from its header
-     *           to the next header; ABSENT when the record does not exist.
+     *   CFG     part 0, the `[name]` block's text out of the one file the
+     *           lists say states the record (editor_records.h), from its
+     *           header to the next header; ABSENT when the record does not
+     *           exist.
      *   IFACE   part 0, `interfaces/<name>.if`.
      *   TEXT    part 0, the script.
      *
@@ -215,9 +195,11 @@ struct EditorHost_VTable
     /**
      * Write one part of a document, atomically, creating directories the
      * path needs. NULL text deletes the file (a CFG record: removes the
-     * block). A CFG save replaces the record's block in `configs/osrs243/all.<type>`
-     * (or the overlay file an "@<overlay>" key names; appends it when new)
-     * and leaves every other byte alone. Local binding
+     * block, and an empty CFG text is the same; a file left with nothing
+     * goes, with its list line). A CFG save replaces the record's block in
+     * its file (editor_host_local.c cfg_base_files; appends it when new, in
+     * a new file the world's list then names) and leaves every other byte
+     * alone. Local binding
      * only: the remote one answers UNSUPPORTED, because a client never writes
      * — the authority saves its own documents (Editor_HostMapEdSave).
      */
@@ -235,7 +217,8 @@ struct EditorHost_VTable
  * the ONE place a document key becomes a file name (see doc_load for the
  * table). A "pack:" key is a file of the tree's own revision folder,
  * pack/<rev>/ (RSCache_TreePackDir: meta.ini's rev_name), so the tree is
- * read for it. Returns 0 when the key or part names nothing a document may
+ * read for it; a "table:<world>/<ns>" key is the world's id table,
+ * pack/<world>/<ns>.pack. Returns 0 when the key or part names nothing a document may
  * address, or the tree names no revision; keys arrive off the wire, so that
  * is an answer, not an assert.
  */
@@ -247,6 +230,113 @@ Editor_HostDocPath(
     int part,
     char* out,
     size_t out_size);
+
+/* ---- where what the editor makes for the server goes ---------------------- */
+
+/** Bytes of a server root, the terminator included: a world's name of up to
+ *  EDITOR_WORLD_NAME_LEN_MAX characters. EDITOR_DOC_KEY_MAX grows with it, so
+ *  "rs2:scripts/edited/<name>/<root>/<name>.interaction" fits for a builder
+ *  subject, a shop key or an instance name of its full length. */
+#define EDITOR_HOST_SERVER_ROOT_MAX (EDITOR_WORLD_NAME_LEN_MAX + 1)
+
+/**
+ * The world whose folders what the editor makes for the server goes in
+ * (editor_worldfile.h: scripts/<feature>/<root>/) -- a builder subject's
+ * script (feature `edited/<name>`), a new record (`npc` or `general`), a new quest (`quests/quest_<name>`),
+ * a shop (`shop/edited/<key>`), the edited spawns (`areas/edited`): files no
+ * world reads unless its lists name them (pack/<world>/script.packsources,
+ * spawn.packsources; a save that makes a file names it in the open
+ * revconfig's list).
+ *
+ *   a world (Editor_AllocActiveWorld)    its own folder, "torirs"
+ *   a labelled revision (a pack          that revision's folder, the pack
+ *   revconfig with no folder of its own) revconfig's name: "osrs243"
+ *   no pack revconfig (the tree itself)  the tree's revision, meta.ini's
+ *                                        rev_name (RSCache_TreeRev) of
+ *                                        `content_dir`, or with NULL of the
+ *                                        tree a local host was last opened on
+ *
+ * `content_dir` NULL: the caller has no content tree of its own (a panel; a
+ * window that edits through a server). Returns 1 with the name in `out`; 0
+ * (out "") when none can be said -- no pack revconfig and no tree with a
+ * meta.ini -- or the name does not fit EDITOR_HOST_SERVER_ROOT_MAX: the
+ * caller refuses to make the content and says why.
+ */
+int
+Editor_HostServerRoot(
+    const char* content_dir,
+    char* out,
+    size_t out_size);
+
+/** The tree's own revision (meta.ini's rev_name) of `content_dir`, or with
+ *  NULL of the tree a local host was last opened on: whose folder holds the
+ *  generated per-square spawns (`scripts/areas/world/<rev>/`), which a world
+ *  reads from the revision it is built on. 0 (out "") when none is known. */
+int
+Editor_HostTreeRevision(
+    const char* content_dir,
+    char* out,
+    size_t out_size);
+
+/* ---- a world's lists ------------------------------------------------------- */
+
+/** Which of a world's lists names a file the editor makes, by its path from
+ *  the content root: "script.packsources" (a .rs2 or .constant),
+ *  "spawn.packsources" (a .spawn), "<type>.packsources" (a
+ *  record file of a config type: `.npc` -> "npc.packsources"), or NULL. A local host's save adds
+ *  the file's line to the open revconfig's pack/<world>/<list> when it makes
+ *  the file and takes it out when it removes it. */
+const char*
+Editor_HostListFor(const char* rel);
+
+/** A list's text (one path per line; `//`, `;`, `#` comment lines kept) with
+ *  `add` put in its place (under `add_note`, a comment line, when given) and
+ *  `remove` taken out with the version note above it (editor_worldfile.h,
+ *  `// version of <path>`). Either may be
+ *  NULL; `add` already listed is not added twice. A sorted list (`ordered` 0)
+ *  puts `add` in its sorted place. An ORDERED list (`ordered` 1: spawn.packsources,
+ *  whose order is the load order) is never re-sorted: `add` takes the place of
+ *  `remove` when both are given (a world's version for the file it is a version
+ *  of, that file back for a removed version), else goes after the last line. 1 and a new buffer in `out`
+ *  (ToriMem_Editor) when the text changed, 0 when not. */
+int
+Editor_HostListTextEdit(
+    const char* text,
+    size_t length,
+    const char* add,
+    const char* add_note,
+    const char* remove,
+    int ordered,
+    char** out,
+    size_t* out_length);
+
+/** One problem Editor_HostListsCheck found: where it is said, `file` (from
+ *  the content root) and its 1-based `line` (0: the whole file); `subject`,
+ *  the content file it is about (the gone file a list line names, the file
+ *  no list names, or the missing list itself); an error or a warning. */
+typedef void (*Editor_HostListProblem)(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message);
+
+/** Revconfig `world`'s lists (pack/<world>/script.packsources,
+ *  spawn.packsources and every <type>.packsources) against the files in its
+ *  place (editor_worldfile.h Editor_WorldFileOwner: scripts/<feature>/<world>/,
+ *  the tree's worlds from meta.ini), before a build trips over them: an ERROR
+ *  for a list missing and for each line whose file is gone (the build stops
+ *  on it), a WARNING for each file a list takes that no
+ *  list names ("in no revconfig": nothing builds it; a list's
+ *  `// unlisted: <path> <why>` line says it is meant). The world Check and
+ *  the Changes panel both report what this finds. Returns the errors. */
+int
+Editor_HostListsCheck(
+    const char* content_dir,
+    const char* world,
+    Editor_HostListProblem problem,
+    void* context);
 
 struct EditorHost
 {
@@ -296,6 +386,75 @@ Editor_HostLocalOpenFolderInEditor(
     char* out_cmdline,
     size_t out_size);
 
+/**
+ * The user's chosen template (Triggers > External editor, saved in
+ * editor_prefs.ini): used when TORIRS_EDITOR_OPEN_CMD is not set, in place of
+ * the built-in default. NULL or "" forgets it. Copied.
+ */
+void
+Editor_HostLocalSetOpenTemplate(const char* tmpl);
+
+/**
+ * Agent sessions never start a program on the desktop by accident. A client
+ * started for the agent API (--agent-port, TORIRS_AGENT_PORT: the agent
+ * server calls Editor_HostLocalHoldLaunches) or with
+ * TORIRS_MAPED_NO_EXTERNAL_EDITOR=1 HOLDS every launch: Open in editor, the
+ * file manager and the diff tool build their command line, log it ("editor:
+ * not started (...): <command>") and hand it back as if started, and start
+ * nothing. A fresh settings folder defaults the external editor to VS Code,
+ * and an agent once drove Open config before setting its logger, so a real
+ * IDE opened on the owner's desktop.
+ *
+ * What arms a launch in such a session: Open in editor, only a command set
+ * through the agent API's `external_editor` verb in THIS session
+ * (Editor_HostLocalArmLaunches; a saved preference or the Triggers panel's
+ * dropdown does not); the file manager and the diff tool, only their own
+ * TORIRS_EDITOR_REVEAL_CMD / TORIRS_EDITOR_DIFF_CMD set explicitly. An
+ * interactive start (no agent port, no variable) is unchanged.
+ */
+void
+Editor_HostLocalHoldLaunches(void);
+
+void
+Editor_HostLocalArmLaunches(void);
+
+/** 1 when a launch of `kind` ('e' Open in editor, 'r' the file manager, 'd'
+ *  the diff tool) is held by the rule above. */
+int
+Editor_HostLocalLaunchHeld(char kind);
+
+/** 1 while one of this process's windows (the page, on the web) has the
+ *  focus, 0 while another program's has it, -1 where that cannot be told.
+ *  The editor asks its server to look over the tree when it comes back
+ *  (Editor_HostMapEdCatalogRevalidate). */
+int
+Editor_HostLocalWindowFocused(void);
+
+/** Where the template Open in editor runs comes from now: 'e' the
+ *  environment (TORIRS_EDITOR_OPEN_CMD), 'p' the preference, 'd' the
+ *  built-in default; the template itself in `out` (may be NULL). */
+char
+Editor_HostLocalOpenTemplateSource(
+    char* out,
+    size_t out_size);
+
+/**
+ * Editor_HostLocalOpenFolderInEditor at a column (`{col}`, 1-based), and
+ * with `dry_run` the command line only, started by nobody: what the agent
+ * API's dry runs and the Test button report. Under WSL a template that starts
+ * a Windows program (a `.exe`) is handed `path` (and `folder`) resolved
+ * through symlinks and converted by `wslpath -w` (editor_open_cmd.h).
+ */
+enum EditorHost_Status
+Editor_HostLocalOpenAt(
+    const char* folder,
+    const char* path,
+    int line,
+    int col,
+    int dry_run,
+    char* out_cmdline,
+    size_t out_size);
+
 /** What the two calls above start on this machine, in words for a status
  *  line ("VS Code", "your TORIRS_EDITOR_OPEN_CMD command", "the program
  *  Windows opens that file type with"; with `folder`, "Explorer" when there
@@ -339,8 +498,8 @@ Editor_HostLocalRevealInFileManager(
  *
  * @param content_dir  the revision's content root, the directory holding
  *                     `maps/` (e.g. `OSRS-Content/osrs-content`).
- * @param repo_root    where the bake runs from; NULL disables baking, which is
- *                     what a session that only wants to read should pass.
+ * @param repo_root    the repository root, or NULL. Nothing in this binding
+ *                     reads it since File > Bake was removed (2026-12-13).
  */
 int
 Editor_HostOpenLocal(
@@ -360,42 +519,8 @@ Editor_HostOpenLocal(
 const char*
 Editor_HostLocalLockHolder(const struct EditorHost* host);
 
-/**
- * A LOCAL binding's write guard: asked with the content-relative path
- * ('/'-separated, "maps/m50_50.jm2") of every file the binding is about to
- * create, replace or remove, before the mkdirs above it, the save's
- * temporary and its rename, or the delete. 1 lets the write go on; 0 fails it
- * -- `why` (one sentence) goes to the log and the save answers
- * EDITOR_HOST_IO_ERROR, as any failed write does.
- *
- * An editor lane's server sets ToriRSMapEdLanes_MakeWritable here
- * (ToriRSMapEd_OpenLane): a directory of a lane may still be a LINK to the
- * base tree, and a write that reaches one lands in the base. With a guard
- * set, the binding also checks, right before it opens a temporary or removes
- * a file, that no directory between the content root and the target is a
- * link: a write the guard missed stops there (an assert; a refused write in
- * a build without asserts) instead of landing in the base.
- *
- * No guard (the default: the main tree, a lane-less session) writes as
- * before. The session lockfile at the content root is not guarded: a lane's
- * root is always a real directory. `host` must be a local binding; `guard`
- * must not be NULL.
- */
-typedef int (*Editor_HostWriteGuardFn)(
-    void* ctx,
-    const char* rel,
-    char* why,
-    size_t why_size);
-
-void
-Editor_HostLocalSetWriteGuard(
-    struct EditorHost* host,
-    Editor_HostWriteGuardFn guard,
-    void* ctx);
-
 /** Write `length` bytes as `<content_dir>/<relative>` the way a save writes
- *  (parents made, the lane's write guard asked, an atomic replace that never
- *  writes through a lane's link). For files no document owns: a world
+ *  (parents made, an atomic replace). For files no document owns: a world
  *  square's member files and its pack line (torirs_maped.c). */
 enum EditorHost_Status
 Editor_HostLocalWriteFile(
@@ -403,6 +528,66 @@ Editor_HostLocalWriteFile(
     const char* relative,
     const void* data,
     size_t length);
+
+/** What the local binding itself did to the content tree, said as it does
+ *  it: a file written (said after its rename into place) or removed, the
+ *  temporary a write goes through (said before it is made), a folder made or
+ *  removed. The editor server's watcher (torirs_maped_watch.c) takes these
+ *  as its own, so its saves never show as changes made outside the editor. */
+enum Editor_HostLocalTouch
+{
+    EDITOR_HOST_TOUCH_FILE,
+    EDITOR_HOST_TOUCH_TEMP,
+    EDITOR_HOST_TOUCH_FOLDER,
+};
+
+typedef void (*Editor_HostLocalTouchFn)(
+    void* user,
+    const char* relative,
+    enum Editor_HostLocalTouch what);
+
+/** Who hears what the binding writes (one listener; NULL `fn`: nobody).
+ *  `relative` is from the content root, '/'-separated. `host` must be a
+ *  local binding. */
+void
+Editor_HostLocalOnTouch(
+    struct EditorHost* host,
+    Editor_HostLocalTouchFn fn,
+    void* user);
+
+/** `relative` (a path from the content root) joins (`present`) or leaves the
+ *  open revconfig's list (Editor_HostListFor), as the local host's own saves
+ *  do it: the one writer of a list line, for a file that went or came by
+ *  another way than a save (a Changes panel Discard that removed a file
+ *  HEAD lacks). A path no list takes, or no open revconfig: nothing. Only
+ *  pack/<open revconfig>/ is ever written. `host` must be a local binding. */
+void
+Editor_HostLocalListNote(
+    struct EditorHost* host,
+    const char* relative,
+    int present);
+
+/** The file `relative` that a later save makes is the open world's version
+ *  of `of` (Make copy's plan says so: torirs_maped_links_wire.c, PLAN_COPY):
+ *  that save's list line takes `of`'s, with the version note above it
+ *  (editor_worldfile.h). Said explicitly, never worked out from the path: a
+ *  new file may have another world's relative path and be no version of it.
+ *  Used by the first save that makes `relative`. `host` must be a local
+ *  binding. */
+void
+Editor_HostLocalVersionOf(
+    struct EditorHost* host,
+    const char* relative,
+    const char* of);
+
+/** The files (from the content root) the last document save of the local
+ *  binding wrote or removed, its lists included: a world's first edit of a
+ *  record in another world's file writes its own new file and its list. */
+int
+Editor_HostLocalSavedCount(void);
+
+const char*
+Editor_HostLocalSaved(int i);
 
 /** Calls the binding's free_ and clears the host. NULL-tolerant.
  *
@@ -436,15 +621,6 @@ Editor_HostOpenMapEdEmbed(
     const char* content_dir,
     const char* repo_root);
 
-/** Editor_HostOpenMapEdEmbed on an editor lane (torirsmaped/
- *  torirs_maped_lanes.h): `lane` NULL, "" or "main" is the tree itself. */
-int
-Editor_HostOpenMapEdEmbedLane(
-    struct EditorHost* host,
-    const char* content_dir,
-    const char* repo_root,
-    const char* lane);
-
 /**
  * The torirsmaped daemon over TCP. `port` <= 0 means the default
  * (TORIRSMAPED_DEFAULT_PORT). Returns 0 when the daemon cannot be reached —
@@ -463,6 +639,35 @@ Editor_HostOpenMapEdTcp(
     int port,
     int role,
     uint32_t join_group);
+
+/**
+ * Editor_HostOpenMapEdTcp without the wait: the link is made and HELLO sent,
+ * and the host is usable for nothing but Editor_HostMapEdConnectPoll until
+ * that answers 1 (as Editor_HostOpenMapEdTcpBegin). On the web the link is
+ * the page's socket to its session service (`server_host` is a label there);
+ * natively the connect to `server_host` is made here. 0 when nothing could be
+ * reached. The window's way in (app.c); Editor_HostOpenMapEdTcp, which waits
+ * for the answer, is the command-line tool's.
+ */
+int
+Editor_HostOpenMapEdDialBegin(
+    struct EditorHost* host,
+    const char* server_host,
+    int port,
+    int role,
+    uint32_t join_group);
+
+/**
+ * Says the process is an editor WINDOW (app.c, at boot): a request waited for
+ * inside a call (the synchronous shim) is then a fault, not a slow path --
+ * on the web it is refused at once (a page cannot receive while C waits:
+ * "editor: web-sync-wait: <REQUEST> ..."), and natively a wait for a server in
+ * another process is logged as an error once per request (and asserts in a
+ * debug build run with TORIRS_MAPED_WAIT_STRICT=1). Unit tests and
+ * torirsmapedctl never call it.
+ */
+void
+Editor_HostMapEdSetWindow(int window);
 
 /**
  * A second connection to the embedded server another MapEd host owns —
@@ -508,6 +713,39 @@ Editor_HostIsMapEd(const struct EditorHost* host);
 uint32_t
 Editor_HostMapEdCapabilities(const struct EditorHost* host);
 
+/* ---- the revconfigs the server's tree holds (File > Open revconfig) ----- */
+
+#define EDITOR_HOST_REVCONFIGS_MAX 64
+
+struct EditorHost_Revconfig
+{
+    char name[64];
+    /** editor_alloc.h's EDITOR_ALLOC_WORLD_OWN, or _FROZEN for a labelled
+     *  revision (its client side opens read-only). */
+    int kind;
+    char revision[64];
+};
+
+struct EditorHost_RevconfigList
+{
+    int count;
+    struct EditorHost_Revconfig rows[EDITOR_HOST_REVCONFIGS_MAX];
+};
+
+/** Ask for the list (REQ_REVCONFIG_LIST). Never waits: the answer is taken
+ *  by Editor_HostMapEdRevconfigsTake on a later frame. 1 sent; 0 when the
+ *  server does not offer it (no TORIRSMAPED_CAP_REVCONFIGS) or the link did
+ *  not take it. */
+int
+Editor_HostMapEdRevconfigsAsk(struct EditorHost* host);
+
+/** 1 with `out` filled when an answer landed since the last take; 0 while
+ *  none has (or a malformed one was dropped, said in the log). */
+int
+Editor_HostMapEdRevconfigsTake(
+    struct EditorHost* host,
+    struct EditorHost_RevconfigList* out);
+
 /** What FACT_HELLO reported: can the server save its tree? */
 int
 Editor_HostMapEdWritable(const struct EditorHost* host);
@@ -521,6 +759,48 @@ Editor_HostMapEdReadOnlyReason(const struct EditorHost* host);
 /** The Client (session group) this connection was granted or joined. */
 uint32_t
 Editor_HostMapEdClientId(const struct EditorHost* host);
+
+/** The world a server serves, as it said in FACT_WORLD (torirs_maped.h).
+ *  `kind` takes editor_alloc.h's enum Editor_AllocWorldKind values (TREE,
+ *  OWN, FROZEN, UNMADE). */
+struct EditorHost_World
+{
+    int kind;
+    /** The served world's own folder name ("torirs"); "" for the tree and
+     *  for a labelled revision without a folder (osrs243). */
+    char world[64];
+    /** The pack revconfig's name ("torirs", "osrs243"); "" for the tree. */
+    char label[64];
+    /** The tree's revision (its meta.ini): "osrs243". */
+    char tree_rev[64];
+    /** The server's content folder as the server sees it: a path on the
+     *  server's machine, never opened here. */
+    char content_root[1024];
+    /** The sentence the server printed at start. */
+    char line[1400];
+    /* The session, from a server that has one (trailing fields; an older
+     * server sends none and these stay zero): its folder, whether it was
+     * opened read-only, the ports it allocated, and the debugger's token. */
+    char session_dir[1024];
+    int read_only;
+    int game_port;
+    int js5_port;
+    int io_port;
+    int debug_port;
+    char debug_token[72];
+    /** The tree's worlds (meta.ini's `[worlds] list`), names separated by
+     *  spaces (a trailing field: "" from an older server). A window adopts
+     *  them (Editor_AllocAdoptWorlds) to read a path's world. */
+    char worlds[64 * 64];
+};
+
+/** 1 with `out` filled when the server said which world it serves (a server
+ *  with TORIRSMAPED_CAP_WORLD answers it before the connection is ready); 0
+ *  for an older server, which says nothing of its world. */
+int
+Editor_HostMapEdWorld(
+    const struct EditorHost* host,
+    struct EditorHost_World* out);
 
 /**
  * Open a square in the AUTHORITATIVE document and receive its current text —
@@ -574,6 +854,14 @@ Editor_HostMapEdDocOpen(
 /** This connection no longer looks at (kind, key). */
 enum EditorHost_Status
 Editor_HostMapEdDocClose(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** DOC_CLOSE without waiting for its answer (thrown away when it comes): a
+ *  close the window does not wait for. 0 when the link refused it. */
+int
+Editor_HostMapEdDocCloseSend(
     struct EditorHost* host,
     enum Editor_DocKind kind,
     const char* key);
@@ -634,9 +922,11 @@ Editor_HostMapEdDocCreate(
 /**
  * SAVE_AS: copy a document under a new key in the authority (design #save
  * "Save as new"). Today a CFG record of a loc, npc or obj type: "loc:<name>"
- * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.names (a
+ * to "loc:<new name>", with a fresh id pinned in pack/<rev>/<type>.pack (a
  * client cache holds the copy) and every field of the source, broadcast as
- * one undo step (editor_alloc.h Editor_AllocCopyPlan). `out_id` (may be
+ * one undo step (editor_alloc.h Editor_AllocCopyPlan): one whole record,
+ * whose save makes the world's new record file and its list line, and whose
+ * undo, saved, leaves neither. `out_id` (may be
  * NULL) gets the new id. REFUSED when the new name is taken or not a name,
  * ABSENT when the source record is not there, UNSUPPORTED for other kinds.
  * Nothing is written until Save.
@@ -648,6 +938,22 @@ Editor_HostMapEdSaveAs(
     const char* key,
     const char* new_key,
     int* out_id);
+
+/** DOC_CREATE and SAVE_AS without waiting: the ticket (0 when the link
+ *  refused), answered by FACT_STATUS (SAVE_AS's count field the new id), taken
+ *  with Editor_HostMapEdStatusTake. The editor's queue (Editor_CreateSquareBegin,
+ *  Editor_CopyRecordBegin) is their caller. */
+uint32_t
+Editor_HostMapEdDocCreateBegin(
+    struct EditorHost* host,
+    const struct EditorHost_DocCreate* request);
+
+uint32_t
+Editor_HostMapEdSaveAsBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key,
+    const char* new_key);
 
 /** Submit one edit. OK means the authority applied it and the echo is on
  *  its way; ABSENT means the square was never opened server-side. */
@@ -784,6 +1090,10 @@ struct EditorHost_CatalogSource
     uint32_t provenance;
     /** 1-based line of the record in that file (its block header). */
     uint32_t line;
+    /** Another revconfig's list names the file too (the lists alone say so):
+     *  a world's save of it writes a file of the world's own, and swaps its
+     *  list line to that (editor_host_local.c cfg_base_files). */
+    int shared;
 };
 
 struct EditorHost_CatalogRecordField
@@ -793,10 +1103,6 @@ struct EditorHost_CatalogRecordField
     /** Index into `sources`, or -1 for a field only the index derives
      *  (`dialogue`, `users`, a square's `area`). */
     int source;
-    /** When a later source (a server overlay) restated a field: the value
-     *  it replaced and where that came from; NULL / -1 otherwise. */
-    const char* overridden_value;
-    int overridden_source;
 };
 
 struct EditorHost_CatalogRecord
@@ -811,11 +1117,15 @@ struct EditorHost_CatalogRecord
     int field_count;
     struct EditorHost_CatalogRecordField* fields;
     void* storage;
+    /** The catalog's warm build, done of total (KiB), when the record was
+     *  asked with TORIRSMAPED_CATALOG_RECORD_NOWAIT; 0 of 0 otherwise. */
+    uint32_t progress_done;
+    uint32_t progress_total;
 };
 
 /**
- * CATALOG_RECORD: the merged record — the cache block, every server overlay
- * over it, ids, membership — with the provenance of each field. Addressed
+ * CATALOG_RECORD: the record — its one block (a record is stated once, whole,
+ * by one listed file), ids, membership — with the provenance of each field. Addressed
  * by `name` when non-empty, else by `id`. ABSENT when there is no such
  * record.
  */
@@ -830,6 +1140,38 @@ Editor_HostMapEdCatalogRecord(
 /** NULL-tolerant. */
 void
 Editor_HostCatalogRecordFree(struct EditorHost_CatalogRecord* record);
+
+/**
+ * CATALOG_RECORD that never waits for the server's catalog build: the answer
+ * is the merged record (OK, ABSENT), or, while the warm build still runs,
+ * EDITOR_HOST_BUSY with `progress_done` of `progress_total` -- not a record,
+ * the asker shows the catalog is being read and asks again. A server without
+ * TORIRSMAPED_CAP_CATALOG_RECORD_NOWAIT gets the plain request (which waits
+ * there for the build, as it always did).
+ */
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordNoWait(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+/** The same, begun: take with Editor_HostMapEdCatalogRecordTake (0 while
+ *  pending). The server must have TORIRSMAPED_CAP_CATALOG. */
+uint32_t
+Editor_HostMapEdCatalogRecordBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name);
+
+int
+Editor_HostMapEdCatalogRecordTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogRecord* out_record);
 
 /** One FACT_CATALOG_USES row (torirs_maped_catalog.h): TORIRSMAPED_USE_*. */
 struct EditorHost_CatalogUse
@@ -873,6 +1215,22 @@ Editor_HostMapEdCatalogUses(
 /** NULL-tolerant. */
 void
 Editor_HostCatalogUsesFree(struct EditorHost_CatalogUses* uses);
+
+/** CATALOG_USES, begun (the server must have TORIRSMAPED_CAP_CATALOG_USES);
+ *  Take answers as Editor_HostMapEdCatalogUses does, 0 while pending. */
+uint32_t
+Editor_HostMapEdCatalogUsesBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* name,
+    uint32_t cursor);
+
+int
+Editor_HostMapEdCatalogUsesTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogUses* out_uses);
 
 /** A world-map area: the surface, a dungeon map, an instance map. */
 struct EditorHost_CatalogArea
@@ -1005,57 +1363,6 @@ Editor_HostMapEdAccountsTake(
     uint8_t** out_body,
     uint32_t* out_length);
 
-/* ---- editor lanes (torirsmaped/torirs_maped_lanes.h) --------------------------
- *
- * Carried like the accounts frames: requests 81..90 fire and forget, facts
- * 201..210 kept for the Publish panel's poll. */
-
-int
-Editor_HostMapEdLanesSend(
-    struct EditorHost* host,
-    uint32_t type,
-    const uint8_t* payload,
-    uint32_t length);
-
-/** The oldest lanes fact DrainFacts kept; 0 when none. *out_body is
- *  ToriMem_Editor's (ToriMem_Free it). */
-int
-Editor_HostMapEdLanesTake(
-    struct EditorHost* host,
-    uint32_t* out_type,
-    uint8_t** out_body,
-    uint32_t* out_length);
-
-/**
- * LANE_HANDOUT (torirs_maped_lanes.h): `rel` -- a file, a directory or a
- * file yet to be made, relative to the content root -- is about to be given
- * to a program outside the editor (the user's text editor, the file manager,
- * the clipboard). The server makes it the lane's own first
- * (ToriRSMapEdLanes_HandOut: real directories above it, a real file in place
- * of a link to the base), so a save made in place out there stays in the
- * lane, and answers the path as its tree spells it: `out_path`, absolute
- * when the server's content root is. Waits for the answer.
- *
- * `folder_max` 0 hands out `rel` alone. Above 0, `rel` is a folder shown to
- * a program that shows its files too (a file manager, a workspace): every
- * file in it, every level down, is handed out with it, when there are at
- * most that many (ToriRSMapEdLanes_HandOutFolder); past that, OK with
- * `out_why` saying only the folder was.
- *
- * EDITOR_HOST_OK with the path; EDITOR_HOST_UNSUPPORTED (a server without
- * TORIRSMAPED_CAP_LANE_HANDOUT: nothing was sent, `out_path` is ""); any
- * other status with `out_why` saying why the path must NOT be handed out.
- */
-enum EditorHost_Status
-Editor_HostMapEdLaneHandOut(
-    struct EditorHost* host,
-    const char* rel,
-    int folder_max,
-    char* out_path,
-    size_t path_size,
-    char* out_why,
-    size_t why_size);
-
 /** Where broadcasts land. Any callback may be NULL to ignore that kind. */
 struct EditorHostMapEdFacts
 {
@@ -1090,5 +1397,521 @@ int
 Editor_HostMapEdDrainFacts(
     struct EditorHost* host,
     const struct EditorHostMapEdFacts* sink);
+
+/* ---- requests that do not wait ------------------------------------------
+ *
+ * The window never waits on its editor server (design: "Processes and
+ * channels", every request asynchronous). A request begun here is sent at
+ * once and answers a TICKET; its answer is filled in later by the per-frame
+ * pump -- Editor_HostMapEdDrainFacts, or Editor_HostMapEdPump where no sink
+ * is wanted -- and the caller POLLS its ticket from its own frame code.
+ *
+ * Polling, not callbacks: the pump runs no caller code, so nothing can
+ * re-enter it while it walks the bytes it read, and every poller is at a
+ * point where it may ask again. Beginning a request only queues bytes, so it
+ * is legal anywhere, a fact handler included; WAITING (the synchronous calls
+ * above) is not legal inside the drain and aborts there.
+ *
+ * The wire is unchanged: the server answers one connection's requests in the
+ * order it read them, one frame each, so the oldest request still waiting
+ * owns the next answer. A request that times out keeps its place until its
+ * late answer arrives and is thrown away. When the link fails, every request
+ * in flight completes FAILED at once. Releasing a ticket whose answer has not
+ * come lets it go (the answer is discarded); polling or releasing a ticket
+ * that was released, or never begun, asserts.
+ *
+ * The synchronous calls above are a shim over the same queue: each wait that
+ * holds the window longer than TORIRS_MAPED_BLOCK_WARN_MS (default 50; 0 off)
+ * prints "editor: maped <REQUEST> blocked the window for N ms" to the log.
+ */
+
+enum EditorHost_RequestState
+{
+    EDITOR_HOST_REQUEST_PENDING = 0,
+    /** The answer is in: Editor_HostMapEdRequestPoll hands out its body. */
+    EDITOR_HOST_REQUEST_DONE,
+    /** The link failed before the answer came. */
+    EDITOR_HOST_REQUEST_FAILED,
+    /** No answer within the request's timeout. */
+    EDITOR_HOST_REQUEST_TIMED_OUT,
+};
+
+/** Also hand each "blocked the window" line to `report` (the editor's Output
+ *  console); NULL stops. Process-wide: one editor window per process. */
+void
+Editor_HostMapEdSetBlockReport(
+    void (*report)(void* ctx, const char* line),
+    void* ctx);
+
+/** The protocol name of a request type ("SAVE_ALL"), for log lines. */
+const char*
+Editor_HostMapEdRequestName(uint32_t request);
+
+/**
+ * Send `request` (a TORIRSMAPED_REQ_* that has an answer frame) and return
+ * its ticket, or 0 when the link refused the bytes (a dead link). `timeout_ms`
+ * <= 0 is the default minute.
+ */
+uint32_t
+Editor_HostMapEdRequestBegin(
+    struct EditorHost* host,
+    uint32_t request,
+    const uint8_t* payload,
+    uint32_t length,
+    int timeout_ms);
+
+/** Where `ticket` stands. DONE hands out the answer frame's body (valid until
+ *  the ticket is released); the other states hand out NULL. Never waits. */
+enum EditorHost_RequestState
+Editor_HostMapEdRequestPoll(
+    struct EditorHost* host,
+    uint32_t ticket,
+    const uint8_t** out_body,
+    uint32_t* out_length);
+
+/** Let `ticket` go, answered or not. */
+void
+Editor_HostMapEdRequestRelease(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/** Read what the wire holds, without waiting, and complete the requests it
+ *  answers; broadcasts are kept for the next Editor_HostMapEdDrainFacts.
+ *  Returns how many requests completed. */
+int
+Editor_HostMapEdPump(struct EditorHost* host);
+
+/** Requests begun and not yet answered, failed or timed out. */
+int
+Editor_HostMapEdRequestsInFlight(const struct EditorHost* host);
+
+/** What the link still holds for the window, NULL when nothing: a request
+ *  unanswered, an answer its caller has not taken, or facts read off the wire
+ *  and not yet applied (stashed for the next Editor_PumpFacts). A catalog or
+ *  file lookup (Editor_HostMapEdAsk*) does not count: an action waiting on
+ *  one is counted by the panels (their deferred ask). The agent's
+ *  `wait until=settled` reads it. */
+const char*
+Editor_HostMapEdLinkBusy(const struct EditorHost* host);
+
+/**
+ * Take a FACT_STATUS answer (SAVE, SAVE_ALL, CMD, ...): 0 while it is
+ * pending; 1 when it is done, with `*out_status` (IO_ERROR for a failed link
+ * or a timeout) and `*out_extra` (optional: the status frame's count, the
+ * number of documents a save wrote) -- the ticket is then released. Ticket 0
+ * (a request the link refused) takes at once as IO_ERROR.
+ */
+int
+Editor_HostMapEdStatusTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    uint32_t* out_extra);
+
+/** SAVE_ALL / SAVE, begun: take with Editor_HostMapEdStatusTake. The count
+ *  is what Editor_HostMapEdSaveAll / Editor_HostMapEdSave return. */
+uint32_t
+Editor_HostMapEdSaveAllBegin(struct EditorHost* host);
+
+uint32_t
+Editor_HostMapEdSaveBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** DOC_OPEN, begun; Take answers as Editor_HostMapEdDocOpen does, 0 while
+ *  pending. */
+uint32_t
+Editor_HostMapEdDocOpenBegin(
+    struct EditorHost* host,
+    enum Editor_DocKind kind,
+    const char* key);
+
+int
+Editor_HostMapEdDocOpenTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_DocText* out_text);
+
+/** CATALOG_QUERY, begun (the server must have TORIRSMAPED_CAP_CATALOG);
+ *  Take answers as Editor_HostMapEdCatalogQuery does, 0 while pending. */
+uint32_t
+Editor_HostMapEdCatalogQueryBegin(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size);
+
+int
+Editor_HostMapEdCatalogQueryTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogPage* out_page);
+
+/** STROKE without waiting for its answer (which only ever says OK): the
+ *  editor's stroke brackets. 0 when the link refused it. */
+int
+Editor_HostMapEdStrokeSend(
+    struct EditorHost* host,
+    int begin);
+
+/** CATALOG_SQUARES, begun (the server must have TORIRSMAPED_CAP_CATALOG);
+ *  Take answers as Editor_HostMapEdCatalogSquaresFlags does, 0 while
+ *  pending. */
+uint32_t
+Editor_HostMapEdCatalogSquaresBegin(
+    struct EditorHost* host,
+    uint32_t flags);
+
+int
+Editor_HostMapEdCatalogSquaresTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    enum EditorHost_Status* out_status,
+    struct EditorHost_CatalogSquares* out_atlas);
+
+/* ---- edits that do not wait ----------------------------------------------
+ *
+ * CMD, UNDO and REDO as tickets whose answers the caller hears of IN STREAM
+ * ORDER, between the facts around them: the editor's history must know which
+ * echoes answer which of its own intents, and a poll after the drain is too
+ * late for that once two answers arrive in one pump. The hook runs inside the
+ * drain (Editor_HostMapEdDrainFacts), or, for an answer a pump without a sink
+ * read, at the same place of the stream in the next drain; like a fact
+ * handler it may take the ticket's status and begin requests, never wait.
+ * A request that fails or times out is heard of too.
+ *
+ * Ordering: the server answers one connection's requests in the order it
+ * read them, so edits apply in the order they were issued, whatever the
+ * caller polls; an Undo begun behind pending CMDs undoes after them.
+ */
+
+/** Hear of each notify request's end (CmdBegin, HistoryBegin); NULL stops. */
+void
+Editor_HostMapEdSetAnswerHook(
+    struct EditorHost* host,
+    void (*hook)(void* ctx, uint32_t ticket),
+    void* ctx);
+
+/**
+ * Send one CMD; its ticket's answer is a FACT_STATUS (Editor_HostMapEdStatusTake).
+ * `join` non-zero adds it to the run of CMDs the previous CmdBegin opened when
+ * that run is still the newest request and unanswered (the commands of one
+ * stroke): the run is one ticket, answered when its last command is, OK or
+ * the first refusal's status, with how many were refused as the extra. A
+ * 4096-tile fill is then one record, not 4096. 0 when the link is gone.
+ */
+uint32_t
+Editor_HostMapEdCmdBegin(
+    struct EditorHost* host,
+    const struct Editor_Cmd* command,
+    int join);
+
+/** Have the answer hook hear of `ticket` (any request begun and still
+ *  pending) in stream order, as CmdBegin's are: for an answer that must be
+ *  applied where it falls among the facts (a DOC_OPEN's text: echoes after it
+ *  apply to it, echoes before it are in it). */
+void
+Editor_HostMapEdRequestNotify(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/** UNDO (`redo` 0) or REDO, begun; the status's extra is the command count. */
+uint32_t
+Editor_HostMapEdHistoryBegin(
+    struct EditorHost* host,
+    int redo);
+
+/**
+ * The one deliberate wait: until `ticket` is answered, failed or timed out
+ * (1 when answered). For the few callers that must read a result in the same
+ * frame; reported like the shim's waits when it holds the window longer than
+ * TORIRS_MAPED_BLOCK_WARN_MS. Facts and answer marks that arrive meanwhile
+ * are kept, in order, for the next drain. The ticket stays the caller's.
+ */
+int
+Editor_HostMapEdWait(
+    struct EditorHost* host,
+    uint32_t ticket);
+
+/* ---- the content tree through the server (torirs_maped_files.h) ----------
+ *
+ * For a window with no tree of its own: list a folder or read a file under the
+ * session's content root, read only. Asked like the catalog's long tail
+ * (Editor_HostMapEdAskRecord): 1 with the answer from the link's cache, 0
+ * while the first answer is on its way (ask again next frame). UNSUPPORTED
+ * at once from a server without TORIRSMAPED_CAP_FILES.
+ */
+struct EditorHost_FileEntry
+{
+    const char* name;
+    int is_dir;
+    uint32_t size;
+};
+
+struct EditorHost_FileList
+{
+    int count;
+    int truncated;
+    struct EditorHost_FileEntry* entries;
+    void* storage;
+};
+
+struct EditorHost_FileData
+{
+    uint32_t total;
+    uint32_t offset;
+    uint32_t length;
+    /** `length` bytes, NUL-terminated (the NUL not counted). */
+    char* data;
+};
+
+void
+Editor_HostFileListFree(struct EditorHost_FileList* list);
+
+void
+Editor_HostFileDataFree(struct EditorHost_FileData* data);
+
+int
+Editor_HostMapEdAskFileList(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileList** out_list);
+
+/** The first TORIRSMAPED_FILES_READ_MAX bytes of `rel` (the whole of every
+ *  script and config the panels read). */
+int
+Editor_HostMapEdAskFileRead(
+    struct EditorHost* host,
+    const char* rel,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data);
+
+/** The TORIRSMAPED_FILES_READ_MAX bytes of `rel` from `offset`: a file
+ *  longer than one read is asked a slice at a time (each slice its own
+ *  answer; `total` says how long the file is). */
+int
+Editor_HostMapEdAskFileReadAt(
+    struct EditorHost* host,
+    const char* rel,
+    uint32_t offset,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_FileData** out_data);
+
+/* ---- actions that found their document still on its way ------------------
+ *
+ * edp_ensure_doc notes each time an action asked for a document still on its
+ * way (the action is then re-run when it arrives); the agent server reads the
+ * count around a verb, and asks the verb again until its document is in, so a
+ * verb never answers "done" for an action that did not happen.
+ * Process-wide: one editor window per process.
+ */
+void
+Editor_HostMapEdNoteActionWaited(void);
+
+unsigned
+Editor_HostMapEdActionWaits(void);
+
+/** Requests sent so far that change something on the server (an edit, a
+ *  save, a create, a build, an account change: everything but reads, opens,
+ *  closes and shared-state fields). A verb that sent one before it found its
+ *  document in flight is not asked again: it would do that part twice. */
+unsigned
+Editor_HostMapEdChangesSent(void);
+
+/** Set by the agent server around a verb: the verb is asked again by the
+ *  agent server when its document arrives, so the window's own re-run of an
+ *  action (edp_edits_tick) must not also take it -- it would run twice. */
+void
+Editor_HostMapEdAgentVerbRunning(int running);
+
+int
+Editor_HostMapEdAgentVerbIsRunning(void);
+
+/* ---- catalog lookups a panel asks again ----------------------------------
+ *
+ * The long tail of catalog lookups (a record's name for a row, a param's
+ * type, a trigger by name) is asked from panel code that runs every frame and
+ * reads the answer right away. These answer from a per-connection cache: 1
+ * with the answer (the record or page stays valid until a later Ask on this
+ * host may evict it: use it before asking again), or 0 while the first answer
+ * is on its way -- the panel shows a pending row ("...") and asks again next
+ * frame. An answer is asked again in the background once it is
+ * REMOTE_ASK_FRESH_MS old (the old one is shown meanwhile), a BUSY one (the
+ * catalog still being read) sooner. A server in this process answers inside
+ * the call (and as the synchronous calls do, so in-process tests see what
+ * they always saw). A server without a catalog answers UNSUPPORTED at once.
+ */
+int
+Editor_HostMapEdAskRecord(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogRecord** out_record);
+
+int
+Editor_HostMapEdAskQuery(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    enum EditorHost_Status* out_status,
+    const struct EditorHost_CatalogPage** out_page);
+
+/**
+ * The same cache, in the shape of the synchronous calls
+ * (Editor_HostMapEdCatalogRecord / Query): the caller gets its OWN decoded
+ * copy and frees it with Editor_HostCatalogRecordFree / PageFree as before,
+ * so a call site changes its function name and nothing else. While the first
+ * answer is on its way it answers EDITOR_HOST_BUSY (and an empty record):
+ * "ask again shortly", which is what a panel asking every frame does. A site
+ * whose ACTION needs the answer (not a row it draws) must not take BUSY as
+ * "not found": it asks first and acts on the frame the answer is in.
+ */
+enum EditorHost_Status
+Editor_HostMapEdCatalogRecordCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    int32_t id,
+    const char* name,
+    struct EditorHost_CatalogRecord* out_record);
+
+enum EditorHost_Status
+Editor_HostMapEdCatalogQueryCached(
+    struct EditorHost* host,
+    uint32_t kind,
+    const char* filter,
+    uint32_t flags,
+    uint32_t page,
+    uint32_t page_size,
+    struct EditorHost_CatalogPage* out_page);
+
+/* ---- files changed outside the editor ------------------------------------
+ *
+ * The editor server watches its content tree (torirs_maped_watch.c): a .rs2
+ * or a record file the owner writes in their own text editor is read again
+ * within a second and broadcast as FACT_CATALOG_CHANGED to every window that
+ * asked (Editor_HostMapEdCatalogWatch). On that fact the link forgets every
+ * catalog, record, file and query answer it kept (the next Ask asks again)
+ * and gathers what the fact named for the window: the files, and the open
+ * documents that changed on disk -- read again on the server when they held
+ * no unsaved edits, kept (with the file's text) when they did.
+ */
+
+/** One document FACT_CATALOG_CHANGED named. */
+struct EditorHost_OutsideDoc
+{
+    enum Editor_DocKind kind;
+    char key[EDITOR_DOC_KEY_MAX];
+    /** 0 read again on the server; 1 it holds unsaved edits and was kept;
+     *  2 saved but the undo history splices it, kept. */
+    uint32_t state;
+    /** States 1 and 2: the file's text now (NULL when it was too long to
+     *  send). Owned. */
+    char* disk;
+    size_t disk_length;
+};
+
+struct EditorHost_Outside
+{
+    /** FACT_CATALOG_CHANGED facts gathered (0: none since the last Take). */
+    int facts;
+    /** Content-relative files named, once each (owned strings), and how many
+     *  were named in all (more than are kept past EDITOR_HOST_OUTSIDE_PATHS). */
+    char** paths;
+    int path_count;
+    int path_total;
+    struct EditorHost_OutsideDoc* docs;
+    int doc_count;
+    uint32_t catalog_revision;
+    uint32_t links_revision;
+};
+
+#define EDITOR_HOST_OUTSIDE_PATHS 64
+
+void
+Editor_HostOutsideFree(struct EditorHost_Outside* outside);
+
+/** Ask the server for FACT_CATALOG_CHANGED (a CATALOG_QUERY with
+ *  TORIRSMAPED_CATALOG_WATCH), once per link; nothing for a server without
+ *  TORIRSMAPED_CAP_CATALOG_CHANGED. 1 when it was asked (now or before). */
+int
+Editor_HostMapEdCatalogWatch(struct EditorHost* host);
+
+/** The window regained focus: the server sweeps its tree now (a change its
+ *  watcher missed follows as FACT_CATALOG_CHANGED). Sent without waiting;
+ *  nothing for a server without the capability. 1 when sent. */
+int
+Editor_HostMapEdCatalogRevalidate(struct EditorHost* host);
+
+/** REQ_UNSAVED_LIST (torirs_maped.h): what the server holds unsaved, asked
+ *  right after HELLO by a window (one that joined a session saw none of the
+ *  edits before it). 0 for a server without TORIRSMAPED_CAP_UNSAVED_LIST. */
+uint32_t
+Editor_HostMapEdUnsavedListBegin(struct EditorHost* host);
+
+/** Its answer: 0 while on its way; 1 with `*out_rows` (owned by the caller,
+ *  ToriMem_Editor) and `*out_count` (0 and NULL when none, or the link
+ *  failed), the ticket let go. Legal inside the fact drain (takes, never
+ *  waits). */
+int
+Editor_HostMapEdUnsavedListTake(
+    struct EditorHost* host,
+    uint32_t ticket,
+    struct Editor_DocRef** out_rows,
+    int* out_count);
+
+/** Moves by one for every FACT_CATALOG_CHANGED this link took. A panel that
+ *  keeps what it asked compares it, and asks again when it moved. */
+uint32_t
+Editor_HostMapEdOutsideSerial(const struct EditorHost* host);
+
+/** What came since the last Take, into `out` (the caller frees it with
+ *  Editor_HostOutsideFree); 0 with `out` empty when nothing came. */
+int
+Editor_HostMapEdOutsideTake(
+    struct EditorHost* host,
+    struct EditorHost_Outside* out);
+
+/**
+ * Connect to a torirsmaped on 127.0.0.1:`port` without waiting for it: the
+ * socket is connected and HELLO sent, and the host is usable for nothing but
+ * Editor_HostMapEdConnectPoll until that answers 1. 0 when nothing listens on
+ * the port. Not on the web (its link is the io_server proxy).
+ */
+int
+Editor_HostOpenMapEdTcpBegin(
+    struct EditorHost* host,
+    int port,
+    int role,
+    uint32_t join_group);
+
+/** 1 once HELLO is answered (the host is then an ordinary MapEd host), 0
+ *  while it is not, -1 when the server refused, went away or never answered
+ *  (close the host). Never waits. */
+int
+Editor_HostMapEdConnectPoll(struct EditorHost* host);
+
+/**
+ * The single-writer lock a local host takes is `path` instead of the tree-wide
+ * `<content_dir>/.editor-session.lock`, and a refusal names `label` instead of
+ * the tree: an editor session locks its revconfig in its session folder
+ * (torirsmaped/torirs_maped_session.h), so two revconfigs of one tree are
+ * served at once. Before the host's session(1).
+ */
+void
+Editor_HostLocalSetLockPath(
+    struct EditorHost* host,
+    const char* path,
+    const char* label);
 
 #endif

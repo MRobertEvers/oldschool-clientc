@@ -189,7 +189,7 @@ ToriRSServer_HelperWantedFor(
      * many are left while you are killing them.
      *
      * Not "combat with the task's own creature", deliberately. That test lives
-     * in `skill_slayer/scripts/slayer_kill.rs2`, behind a dbtable lookup, and
+     * in `skill_slayer/osrs243/slayer_kill.rs2`, behind a dbtable lookup, and
      * re-deriving it here would give the server two answers to one question --
      * the failure `varp-two-writers` is named after. A player who breaks off to
      * kill something else keeps the panel for as long as the fight lasts, which

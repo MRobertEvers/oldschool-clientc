@@ -61,6 +61,7 @@
  * gen_jingle_lengths.py. */
 #include "torirs_server_jingle_lengths.gen.h"
 
+#include <limits.h>
 #include <stddef.h>
 #include <stdio.h>
 #include <sys/stat.h>
@@ -69,15 +70,6 @@
 #include <time.h>
 
 #include "rscache_nameids.h"
-
-/* How deep scripts_scan_newer goes. It follows links -- an editor lane's
- * content is mostly links to the base's directories (a symbolic link, or a
- * junction on Windows; torirsmaped/torirs_maped_lanes.c, "sparse lanes"), and
- * an lstat() walk stopped at every one, so a source edited under a linked
- * directory never named the pack stale. Following is what can loop on a link
- * back to an ancestor; no content tree has one, and this bound ends the walk
- * if one ever appears. server/scripts is under ten levels deep. */
-#define SCRIPTS_SCAN_DEPTH_MAX 32
 
 /*
  * ToriRSServer_SendSynthSound is defined in torirs_server_encode.c (WEAPON_FX.md §6).
@@ -201,185 +193,11 @@ coord_z(int32_t coord)
 /* Container                                                           */
 /* ------------------------------------------------------------------ */
 
-/* The source extensions the pack is compiled from. */
-static int
-scripts_is_source(const char* name)
-{
-    const char* dot = strrchr(name, '.');
-
-    if( !dot )
-        return 0;
-    return strcmp(dot, ".rs2") == 0 || strcmp(dot, ".constant") == 0 ||
-           strcmp(dot, ".dbrow") == 0 || strcmp(dot, ".dbtable") == 0 ||
-           strcmp(dot, ".varp") == 0;
-}
-
-/*
- * First source file newer than `pack_mtime`, depth-first, stopping at the first
- * hit. Returns 1 and fills `out_path` / `out_delta`, or 0.
- */
-static int
-scripts_scan_newer(
-    const char* dir,
-    int depth,
-    time_t pack_mtime,
-    char* out_path,
-    size_t out_len,
-    long* out_delta)
-{
-    DIR* dirp;
-    struct dirent* ent;
-    int stale = 0;
-
-    if( depth > SCRIPTS_SCAN_DEPTH_MAX )
-        return 0;
-    dirp = opendir(dir);
-    if( !dirp )
-        return 0;
-
-    while( !stale && (ent = readdir(dirp)) != NULL )
-    {
-        char child[1024];
-        struct stat sbuf;
-
-        if( ent->d_name[0] == '.' )
-            continue; /* `.`, `..`, and dotfiles the compiler does not read */
-        /* `build` holds the pack itself; comparing it to itself proves nothing. */
-        if( strcmp(ent->d_name, "build") == 0 )
-            continue;
-
-        snprintf(child, sizeof(child), "%s/%s", dir, ent->d_name);
-        /* stat, not lstat: a link is typed and dated by what it names. */
-        if( stat(child, &sbuf) != 0 )
-            continue;
-
-        if( S_ISDIR(sbuf.st_mode) )
-        {
-            /* A revision's own folder (`server/scripts/osrs1/`) is not a
-             * source of this pack: a newer file there says nothing about it. */
-            if( !ContentRegister_IsRevisionDir(child) )
-                stale = scripts_scan_newer(child, depth + 1, pack_mtime, out_path, out_len,
-                                           out_delta);
-        }
-        else if( S_ISREG(sbuf.st_mode) && scripts_is_source(ent->d_name) &&
-                 sbuf.st_mtime > pack_mtime )
-        {
-            snprintf(out_path, out_len, "%s", child);
-            *out_delta = (long)(sbuf.st_mtime - pack_mtime);
-            stale = 1;
-        }
-    }
-
-    closedir(dirp);
-    return stale;
-}
-
-/*
- * Is the compiled pack older than the content it was compiled from?
- *
- * This exists because a whole session was spent chasing a `[debugproc]` that
- * "did not work" and was correct the entire time: the pack is a separate build
- * from the binary, `run-live.sh` built only the binary, and the running server
- * loaded a script.dat from days earlier. Nothing anywhere said so. The C was
- * current, the scripts were stale, and every symptom pointed at the content.
- *
- * One source newer than `script.dat` is already proof the pack does not
- * describe the tree, so the walk stops at the first one and names it.
- *
- * **This used to be a shell pipeline** — `find | xargs stat | sort -rn | head -1`
- * through popen — which is how it came to hang a login. Three things were wrong
- * with it and all three mattered:
- *
- *   - `sort` cannot emit until its input closes, so `head -1` does not shorten
- *     anything: the pipeline walked the entire content tree and forked a `stat`
- *     per batch every single time, on a path a player is waiting on.
- *   - `head` exiting killed `sort` mid-write, which is the `sort: Broken pipe`
- *     that appeared in the server log with nothing to attribute it to.
- *   - `pclose` then blocks in `wait4` for every member of that pipeline. The
- *     login response has already gone out at this point, so the client sits on
- *     "Connecting to server..." with no error at either end — and the server
- *     looks idle at 0% CPU, because it is: it is waiting on `sort`.
- *
- * A directory walk that returns at the first hit has none of that, and it is a
- * diagnostic, so it must never be the most expensive thing in the function it
- * decorates.
- *
- * Deliberately a warning and not a refusal — a stale pack still runs, and
- * someone deliberately testing an old pack against new C should be able to.
- * The point is that they know they are doing it.
- */
-static int
-scripts_newer_than_pack(const char* dir, char* out_path, size_t out_len, long* out_delta)
-{
-    char pack[1024];
-    char tree[1024];
-    struct stat pack_st;
-    char* slash;
-
-    snprintf(pack, sizeof(pack), "%s/script.dat", dir);
-    if( stat(pack, &pack_st) != 0 )
-        return 0; /* no pack at all is the louder banner below */
-
-    /* `dir` is <tree>/build; the sources are its parent. */
-    snprintf(tree, sizeof(tree), "%s", dir);
-    slash = strrchr(tree, '/');
-    if( slash )
-        *slash = '\0';
-    else
-        snprintf(tree, sizeof(tree), "%s", ".");
-
-    if( scripts_scan_newer(tree, 0, pack_st.st_mtime, out_path, out_len, out_delta) )
-        return 1;
-
-    /*
-     * Our name tables, which live outside the script tree. Compiled bytecode
-     * carries resolved ids — `(table << 12) | column` constants, enum and
-     * varp numbers — and the build numbers a table's names
-     * (rscache_nameids.h), so an edited `pack/<rev>/<ns>.names` re-points them
-     * while the script sources' mtimes say nothing changed. The tree is
-     * `<content>/server/scripts`; the tables sit two levels up in the
-     * tree's revision folder, `<content>/pack/<rev>` (RSCache_TreePackDir).
-     */
-    {
-        char root[1024];
-        char packdir[1100];
-        DIR* dirp;
-        struct dirent* ent;
-        int stale = 0;
-
-        snprintf(root, sizeof(root), "%s/../..", tree);
-        if( !RSCache_TreePackDir(root, packdir, sizeof(packdir)) )
-            return 0;
-        dirp = opendir(packdir);
-        if( !dirp )
-            return 0;
-        while( !stale && (ent = readdir(dirp)) != NULL )
-        {
-            const char* dot = strrchr(ent->d_name, '.');
-            char child[1200];
-            struct stat sbuf;
-
-            if( !dot || strcmp(dot, ".names") != 0 )
-                continue;
-            snprintf(child, sizeof(child), "%s/%s", packdir, ent->d_name);
-            if( stat(child, &sbuf) != 0 )
-                continue;
-            if( sbuf.st_mtime > pack_st.st_mtime )
-            {
-                snprintf(out_path, out_len, "%s", child);
-                *out_delta = (long)(sbuf.st_mtime - pack_st.st_mtime);
-                stale = 1;
-            }
-        }
-        closedir(dirp);
-        return stale;
-    }
-}
-
 /*
  * Is this binary older than the compiler that built the pack?
  *
- * The other direction from `scripts_newer_than_pack`, and it cannot be told by
+ * The other direction from the pack's staleness check (its manifest against
+ * the world's lists, torirs_server_packcheck.c), and it cannot be told by
  * mtimes: the pack is current, the server is not. The compiler emits only
  * opcodes it has a signature for, so an opcode this binary has NO signature
  * for was added to the engine after this binary was linked. The VM can only
@@ -400,13 +218,15 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
     {
         k_report_max = 16
     };
-    /* Indexed by the u16 the bytecode stores, so any opcode fits. */
-    static uint8_t seen[UINT16_MAX + 1];
+    /* Indexed by the u16 the bytecode stores, so any opcode fits. On the
+     * heap, not static: a server-cache reload runs this on its worker thread
+     * (torirs_server_servcache_reload.c). */
+    uint8_t* seen = calloc((size_t)UINT16_MAX + 1, 1);
     int unknown[k_report_max];
     const char* first_user[k_report_max];
     int count = 0;
 
-    memset(seen, 0, sizeof(seen));
+    assert(seen);
     for( int i = 0; i < provider->count; i++ )
     {
         const struct SSVM_Script* script = &provider->scripts[i];
@@ -428,6 +248,7 @@ scripts_pack_newer_than_server(const struct SSVM_Provider* provider)
             count++;
         }
     }
+    free(seen);
     if( count == 0 )
         return 0;
 
@@ -480,20 +301,24 @@ scripts_reserved_queue_violations(const struct SSVM_Provider* provider);
  * since it reads the only places a parked state can live.
  *
  * A state started before the swap finishes on the old code -- the dialogue the
- * player was in plays to its end as it was written -- and a gosub it makes is
- * resolved by id through the env, i.e. in the new table. That is safe because
- * ids are stable across an incremental build and the build recompiled every
- * caller (contract points 2 and 4), and it is checked here: a reload whose
- * table names an id differently from the running one is a renumbered pack and
- * is refused.
+ * player was in plays to its end as it was written -- and so does every gosub
+ * and jump it makes: the state resolves calls in the table it started under
+ * (`SSVM_State.provider`), never in the env's. A caller compiled against the
+ * old table that called the new callee of the same id would push the old
+ * argument list at a new signature and skew or underflow the stack. So a
+ * retired table is held for as long as any state started under it lives, not
+ * only while one has a frame in it. A reload whose table names an id
+ * differently from the running one is still a renumbered pack and is refused:
+ * the debugger and the queues name scripts by id across the swap.
  *
  * File-static and keyed by server, not fields on `struct ToriRSServer`
  * (torirs_server.h is closed to this change): a process holds one world, or a
- * selftest's one world at a time, and the tables are sized well past that.
+ * selftest's one world at a time. The retired list grows: a forgotten held
+ * thread or an open dialogue pins its table for as long as it waits, and that
+ * must never make the next reload fail.
  */
 enum
 {
-    SCRIPTS_RETIRED_MAX = 16,
     SCRIPTS_STAMP_MAX = 8,
 };
 
@@ -514,7 +339,8 @@ struct ScriptsStamp
     long long idx_mtime;
 };
 
-static struct ScriptsRetired g_scripts_retired[SCRIPTS_RETIRED_MAX];
+static struct ScriptsRetired* g_scripts_retired;
+static int g_scripts_retired_cap;
 static struct ScriptsStamp g_scripts_stamps[SCRIPTS_STAMP_MAX];
 
 static int
@@ -636,13 +462,16 @@ script_in_provider(
            script < provider->scripts + provider->count;
 }
 
-/* Does this state still execute (or return into) code of `provider`? */
+/* Does this state still execute (or return into) code of `provider`, or
+ * resolve its calls there (it started under it)? */
 static int
 state_on_provider(
     const struct SSVM_State* state,
     const struct SSVM_Provider* provider)
 {
     assert(state);
+    if( state->provider == provider )
+        return 1;
     if( script_in_provider(state->script, provider) )
         return 1;
     for( int f = 0; f < state->fp && f < SSVM_MAX_FRAMES; f++ )
@@ -652,34 +481,48 @@ state_on_provider(
 }
 
 /* Every place a state outlives the call that started it, i.e. every holder
- * ToriRSServer_ScriptsFree has to clear (discard_parked_state). */
+ * ToriRSServer_ScriptsFree has to clear (discard_parked_state): how many
+ * states pin `provider`, stopping at `stop_at` (1 answers "is it held"). A
+ * state parked in two seats at once (a held thread still on its npc) counts
+ * once per seat: the number is for a person to read, not a refcount. */
+static int
+provider_pins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Provider* provider,
+    int stop_at)
+{
+    int pins = 0;
+
+    /* An empty slot (no command running, nobody parked, a free queue entry)
+     * holds nothing: tested here, where that is known, never passed on. */
+    if( srv->script_command_state && state_on_provider(srv->script_command_state, provider) )
+        pins++;
+    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX && pins < stop_at; i++ )
+        if( srv->players[i].active_script &&
+            state_on_provider(srv->players[i].active_script, provider) )
+            pins++;
+    for( int i = 0; i < TORIRSSERVER_NPC_MAX && pins < stop_at; i++ )
+        if( srv->npcs[i].active_script && state_on_provider(srv->npcs[i].active_script, provider) )
+            pins++;
+    for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX && pins < stop_at; i++ )
+        if( srv->world_queue[i].state && state_on_provider(srv->world_queue[i].state, provider) )
+            pins++;
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv) && pins < stop_at; i++ )
+    {
+        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
+
+        if( held && state_on_provider(held, provider) )
+            pins++;
+    }
+    return pins;
+}
+
 static int
 provider_held(
     const struct ToriRSServer* srv,
     const struct SSVM_Provider* provider)
 {
-    /* An empty slot (no command running, nobody parked, a free queue entry)
-     * holds nothing: tested here, where that is known, never passed on. */
-    if( srv->script_command_state && state_on_provider(srv->script_command_state, provider) )
-        return 1;
-    for( int i = 0; i < TORIRSSERVER_PLAYER_MAX; i++ )
-        if( srv->players[i].active_script &&
-            state_on_provider(srv->players[i].active_script, provider) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_NPC_MAX; i++ )
-        if( srv->npcs[i].active_script && state_on_provider(srv->npcs[i].active_script, provider) )
-            return 1;
-    for( int i = 0; i < TORIRSSERVER_WORLD_QUEUE_MAX; i++ )
-        if( srv->world_queue[i].state && state_on_provider(srv->world_queue[i].state, provider) )
-            return 1;
-    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
-    {
-        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
-
-        if( held && state_on_provider(held, provider) )
-            return 1;
-    }
-    return 0;
+    return provider_pins(srv, provider, 1) > 0;
 }
 
 static void
@@ -695,7 +538,7 @@ ToriRSServer_ScriptsRetireSweep(struct ToriRSServer* srv)
     int still = 0;
 
     assert(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
     {
         struct ScriptsRetired* retired = &g_scripts_retired[i];
 
@@ -708,6 +551,9 @@ ToriRSServer_ScriptsRetireSweep(struct ToriRSServer* srv)
         }
         fprintf(stderr, "torirsserver: script reload: the previous table is free (no instance "
                         "left on it)\n");
+        /* The debugger's breakpoint set for that table goes with it, at the
+         * same moment and for the same reason. */
+        ToriRSServer_DebugTableFreed(srv, retired->provider->scripts);
         scripts_provider_destroy(retired->provider);
         retired->provider = NULL;
         retired->srv = NULL;
@@ -721,20 +567,58 @@ ToriRSServer_ScriptsRetiredCount(const struct ToriRSServer* srv)
     int count = 0;
 
     assert(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
         if( g_scripts_retired[i].srv == srv && g_scripts_retired[i].provider )
             count++;
     return count;
 }
 
-/* The world is going: nothing can be parked on any generation any more. */
-static void
-scripts_retired_free_all(const struct ToriRSServer* srv)
+int
+ToriRSServer_ScriptsTablePins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Script* base)
 {
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    assert(srv);
+    assert(base);
+    if( srv->scripts && srv->scripts->scripts == base )
+        return provider_pins(srv, srv->scripts, INT_MAX);
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
+        if( g_scripts_retired[i].srv == srv && g_scripts_retired[i].provider &&
+            g_scripts_retired[i].provider->scripts == base )
+            return provider_pins(srv, g_scripts_retired[i].provider, INT_MAX);
+    /* Not a table this world holds: freed already, so nothing runs it. */
+    return 0;
+}
+
+int
+ToriRSServer_ScriptsRetiredPins(
+    const struct ToriRSServer* srv,
+    int index)
+{
+    int seen = 0;
+
+    assert(srv);
+    assert(index >= 0);
+    assert(index < ToriRSServer_ScriptsRetiredCount(srv));
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
     {
         if( g_scripts_retired[i].srv != srv || !g_scripts_retired[i].provider )
             continue;
+        if( seen++ == index )
+            return provider_pins(srv, g_scripts_retired[i].provider, INT_MAX);
+    }
+    return 0;
+}
+
+/* The world is going: nothing can be parked on any generation any more. */
+static void
+scripts_retired_free_all(struct ToriRSServer* srv)
+{
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
+    {
+        if( g_scripts_retired[i].srv != srv || !g_scripts_retired[i].provider )
+            continue;
+        ToriRSServer_DebugTableFreed(srv, g_scripts_retired[i].provider->scripts);
         scripts_provider_destroy(g_scripts_retired[i].provider);
         g_scripts_retired[i].provider = NULL;
         g_scripts_retired[i].srv = NULL;
@@ -791,28 +675,32 @@ script_same(
 }
 
 /* A free retired slot for the running table, after sweeping what is free
- * already (so a run of reloads with nobody parked does not walk into the
- * cap); -1 with `why` when every slot still has parked instances. */
+ * already; the list grows when every slot still has instances on it. */
 static int
-scripts_retired_slot(
-    struct ToriRSServer* srv,
-    char* why,
-    size_t why_cap)
+scripts_retired_slot(struct ToriRSServer* srv)
 {
+    int old_cap = g_scripts_retired_cap;
+
     ToriRSServer_ScriptsRetireSweep(srv);
-    for( int i = 0; i < SCRIPTS_RETIRED_MAX; i++ )
+    for( int i = 0; i < g_scripts_retired_cap; i++ )
         if( !g_scripts_retired[i].provider )
             return i;
-    if( why )
-        snprintf(why, why_cap,
-                 "%d earlier script tables still have parked instances on them; "
-                 "not loading another",
-                 (int)SCRIPTS_RETIRED_MAX);
-    return -1;
+    g_scripts_retired_cap = old_cap ? old_cap * 2 : 16;
+    g_scripts_retired = (struct ScriptsRetired*)realloc(
+        g_scripts_retired, (size_t)g_scripts_retired_cap * sizeof(*g_scripts_retired));
+    assert(g_scripts_retired);
+    memset(g_scripts_retired + old_cap, 0,
+           (size_t)(g_scripts_retired_cap - old_cap) * sizeof(*g_scripts_retired));
+    return old_cap;
 }
 
 /* A loaded shadow table against the running one: 1 with `*out_changed` when
  * it may be swapped in, 0 with `why` (the shadow is the caller's either way). */
+/* While a delta's shadow is checked (ToriRSServer_ScriptsReloadPrepareDelta):
+ * the only ids it can differ at. */
+static const int32_t* g_check_ids;
+static int g_check_count;
+
 static int
 scripts_shadow_check(
     struct ToriRSServer* srv,
@@ -843,11 +731,19 @@ scripts_shadow_check(
 
     /* Contract point 2, checked rather than trusted: an id both tables hold
      * names the same script, or a parked instance's gosub would land in some
-     * other script's body. */
-    for( int id = 0; id < old->count || id < shadow->count; id++ )
+     * other script's body. A delta's shadow (g_check_ids) differs from the
+     * running table only at the ids it lists: the rest are the running
+     * table's own bodies, shared. */
+    for( int at = 0, id = 0; g_check_ids ? at < g_check_count : (id < old->count || id < shadow->count);
+         at++, id++ )
     {
-        const struct SSVM_Script* before = id < old->count ? &old->scripts[id] : NULL;
-        const struct SSVM_Script* after = id < shadow->count ? &shadow->scripts[id] : NULL;
+        const struct SSVM_Script* before;
+        const struct SSVM_Script* after;
+
+        if( g_check_ids )
+            id = g_check_ids[at];
+        before = id < old->count ? &old->scripts[id] : NULL;
+        after = id < shadow->count ? &shadow->scripts[id] : NULL;
         int had = before && before->op_count > 0;
         int has = after && after->op_count > 0;
 
@@ -868,16 +764,43 @@ scripts_shadow_check(
     return 1;
 }
 
+/* While a delta's swap reports (ToriRSServer_ScriptsReloadCommitDelta): the
+ * script ids the boot reports walk instead of the whole table. A swap at the
+ * tick must not walk every opcode of every script (~100 ms) for one edit. */
+static const int32_t* g_report_ids;
+static int g_report_count;
+
+/* The i-th script the reports walk: every one, or the delta's. */
+static int
+report_count(const struct ToriRSServer* srv)
+{
+    return g_report_ids ? g_report_count : srv->scripts->count;
+}
+
+static const struct SSVM_Script*
+report_script(
+    const struct ToriRSServer* srv,
+    int i)
+{
+    static const struct SSVM_Script none;
+    const struct SSVM_Script* script;
+
+    if( !g_report_ids )
+        return &srv->scripts->scripts[i];
+    script = SSVM_ProviderGet(srv->scripts, g_report_ids[i]);
+    return script ? script : &none;
+}
+
 /* `shadow` becomes the running table; the old one is retired into `slot`. */
 static void
 scripts_swap(
     struct ToriRSServer* srv,
     struct SSVM_Provider* shadow,
-    int slot,
     int changed,
     const char* from)
 {
     struct SSVM_Provider* old = srv->scripts;
+    int slot = scripts_retired_slot(srv);
 
     srv->scripts = shadow;
     srv->script_env->provider = shadow;
@@ -887,7 +810,9 @@ scripts_swap(
             changed, shadow->loaded, from);
     /* Breakpoints are per script id and pc: the new bodies need them re-armed. */
     ToriRSServer_DebugScriptsChanged(srv);
-    /* The same reports a boot prints, about the table now running. */
+    /* The same reports a boot prints, about the table now running: over
+     * the scripts a delta lists when it named them (g_report_ids), the rest
+     * being the bodies those reports already passed. */
     ToriRSServer_ScriptsReportGaps(srv);
     ToriRSServer_ScriptsReportScriptIdArgs(srv);
     /* Free it at once when nothing is parked on it. */
@@ -906,7 +831,6 @@ ToriRSServer_ScriptsReload(
     struct SSVM_Error err;
     int loaded;
     int changed = 0;
-    int retired_slot;
 
     assert(srv);
     assert(dir);
@@ -945,10 +869,6 @@ ToriRSServer_ScriptsReload(
         return first > 0;
     }
 
-    retired_slot = scripts_retired_slot(srv, why, why_cap);
-    if( retired_slot < 0 )
-        return 0;
-
     shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
                                                    sizeof(struct SSVM_Provider));
     assert(shadow);
@@ -971,7 +891,7 @@ ToriRSServer_ScriptsReload(
         scripts_provider_destroy(shadow);
         return 0;
     }
-    scripts_swap(srv, shadow, retired_slot, changed, dir);
+    scripts_swap(srv, shadow, changed, dir);
     scripts_stamp_record(srv, dir);
     if( out_changed )
         *out_changed = changed;
@@ -1003,8 +923,6 @@ ToriRSServer_ScriptsReloadPrepare(
      * cache, which the reload is about to make this one. */
     if( !srv->scripts_ok )
         return 1;
-    if( scripts_retired_slot(srv, why, why_cap) < 0 )
-        return 0;
     shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
                                                    sizeof(struct SSVM_Provider));
     assert(shadow);
@@ -1032,6 +950,64 @@ ToriRSServer_ScriptsReloadPrepare(
     return 1;
 }
 
+int
+ToriRSServer_ScriptsReloadPrepareDelta(
+    struct ToriRSServer* srv,
+    const struct ToriRSServerCache* cache,
+    const int32_t* ids,
+    const char* removed,
+    int count,
+    struct SSVM_Provider** out_shadow,
+    int* out_changed,
+    char* why,
+    size_t why_cap)
+{
+    struct SSVM_Provider* shadow;
+    struct SSVM_Error err;
+    int changed = 0;
+
+    assert(srv);
+    assert(cache);
+    assert(out_shadow);
+    assert(out_changed);
+    assert(why);
+    *out_shadow = NULL;
+    *out_changed = 0;
+    why[0] = '\0';
+    if( !srv->scripts_ok )
+        return 1;
+    shadow = (struct SSVM_Provider*)ToriMem_Calloc(ToriMem_ServerScripts(), 1,
+                                                   sizeof(struct SSVM_Provider));
+    assert(shadow);
+    SSVM_ErrorClear(&err);
+    if( !ToriRSServer_ServCacheScriptsLoadDelta(cache, srv->scripts, ids, removed, count, shadow, &err) )
+    {
+        snprintf(why, why_cap, "the scripts the delta lists do not load from the server cache %s: %s",
+                 cache->dir, err.message);
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    g_check_ids = ids;
+    g_check_count = count;
+    if( !scripts_shadow_check(srv, shadow, cache->dir, &changed, why, why_cap) )
+    {
+        g_check_ids = NULL;
+        g_check_count = 0;
+        scripts_provider_destroy(shadow);
+        return 0;
+    }
+    g_check_ids = NULL;
+    g_check_count = 0;
+    if( changed == 0 )
+    {
+        scripts_provider_destroy(shadow);
+        return 1;
+    }
+    *out_shadow = shadow;
+    *out_changed = changed;
+    return 1;
+}
+
 void
 ToriRSServer_ScriptsReloadCommit(
     struct ToriRSServer* srv,
@@ -1039,17 +1015,32 @@ ToriRSServer_ScriptsReloadCommit(
     int changed,
     const char* from)
 {
-    int slot;
-
     assert(srv);
     assert(shadow);
     assert(from);
     assert(srv->scripts_ok);
-    slot = scripts_retired_slot(srv, NULL, 0);
-    /* Prepare found one free in this tick, and nothing retires a table
-     * between the two. */
-    assert(slot >= 0);
-    scripts_swap(srv, shadow, slot, changed, from);
+    scripts_swap(srv, shadow, changed, from);
+}
+
+void
+ToriRSServer_ScriptsReloadCommitDelta(
+    struct ToriRSServer* srv,
+    struct SSVM_Provider* shadow,
+    int changed,
+    const char* from,
+    const int32_t* ids,
+    int count)
+{
+    assert(srv);
+    assert(shadow);
+    assert(from);
+    assert(ids || count == 0);
+    assert(srv->scripts_ok);
+    g_report_ids = ids;
+    g_report_count = count;
+    scripts_swap(srv, shadow, changed, from);
+    g_report_ids = NULL;
+    g_report_count = 0;
 }
 
 void
@@ -1292,8 +1283,8 @@ ToriRSServer_ScriptsLoad(
      * (torirs_server_packcheck.c): every stale source is NAMED, and the pack
      * runs as built unless TORIRSSERVER_STALE=refuse. Another session's edit to
      * a file this run never touches is not a reason to refuse it; an edit of
-     * your own shows up in the list by name. A pack with no manifest is held to
-     * the old whole-tree mtime rule below.
+     * your own shows up in the list by name. A pack with no manifest is
+     * refused below.
      */
     if( ToriRSServer_ServCacheEnv() )
     {
@@ -1316,57 +1307,29 @@ ToriRSServer_ScriptsLoad(
         if( stale != TORIRSSERVER_PACKCHECK_NO_MANIFEST )
             goto checked;
     }
+    /*
+     * No manifest: what the pack was compiled from cannot be told, and there
+     * is no walk of the tree to guess it with (a world's files are the ones
+     * its lists name, and only the manifest says which the build read). A
+     * REFUSAL, not a warning: a banner in a wall of boot output was scrolled
+     * past for a whole session once while every symptom was blamed on content
+     * the pack did not hold. Testing an old pack on purpose is a deliberate
+     * act, and is spelled TORIRSSERVER_ALLOW_STALE_SCRIPTS=1.
+     */
+    fprintf(stderr,
+            "torirsserver: ============================================================\n"
+            "torirsserver: the script pack at %s has no pack.manifest: whether it is\n"
+            "torirsserver: the world's scripts as they are now cannot be told.\n"
+            "torirsserver: Rebuild it:  make -C src torirsserver-scripts\n"
+            "torirsserver: Deliberately running it anyway?  TORIRSSERVER_ALLOW_STALE_SCRIPTS=1\n"
+            "torirsserver: ============================================================\n",
+            dir);
+    if( !getenv("TORIRSSERVER_ALLOW_STALE_SCRIPTS") )
     {
-        char newer[1024] = { 0 };
-        long delta = 0;
-
-        if( scripts_newer_than_pack(dir, newer, sizeof(newer), &delta) )
-        {
-            fprintf(stderr,
-                    "torirsserver: ============================================================\n"
-                    "torirsserver: STALE SCRIPT PACK — the tree is newer than script.dat\n"
-                    "torirsserver:   %s\n"
-                    "torirsserver:   is %ld second(s) newer than the compiled pack.\n"
-                    "torirsserver:   pack: %s\n"
-                    "torirsserver: This server would be running content that does NOT match\n"
-                    "torirsserver: the tree. A script you just edited is not the one that\n"
-                    "torirsserver: would run.\n"
-                    "torirsserver: Rebuild it:  ./tools/tob_build_packs.sh\n"
-                    "torirsserver:          or: make -C src torirsserver-scripts\n"
-                    "torirsserver: Deliberately testing an old pack against new C?\n"
-                    "torirsserver:   TORIRSSERVER_ALLOW_STALE_SCRIPTS=1\n"
-                    "torirsserver: ============================================================\n",
-                    newer, delta, dir);
-            /*
-             * A REFUSAL, not a warning.
-             *
-             * This was a warning for exactly the reason the comment on
-             * `scripts_newer_than_pack` gives — someone testing an old pack
-             * against new C should be able to — and that reason is still
-             * honoured, by an env var, because it is a deliberate act and
-             * should have to be spelled.
-             *
-             * What it cannot be is the default. A banner in a wall of boot
-             * output is not a guarantee; it is something to scroll past, and it
-             * was scrolled past for an entire session while every symptom was
-             * blamed on the content it was announcing was not loaded. The whole
-             * cost of that mistake is paid at boot, once, by a `stat` walk that
-             * stops at the first hit.
-             *
-             * Every consumer is covered by putting it here rather than in the
-             * launchers: `ToriRSServer`, `ToriRSServer --selftest`, the embedded server
-             * inside the client, and anything else that ever loads a pack.
-             */
-            if( !getenv("TORIRSSERVER_ALLOW_STALE_SCRIPTS") )
-            {
-                fprintf(stderr,
-                        "torirsserver: refusing to run on a stale script pack.\n");
-                exit(1);
-            }
-            fprintf(stderr,
-                    "torirsserver: TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 — continuing anyway.\n");
-        }
+        fprintf(stderr, "torirsserver: refusing to run on a script pack with no manifest.\n");
+        exit(1);
     }
+    fprintf(stderr, "torirsserver: TORIRSSERVER_ALLOW_STALE_SCRIPTS=1 — continuing anyway.\n");
 checked:
     if( scripts_pack_newer_than_server(srv->scripts) > 0 )
     {
@@ -1516,9 +1479,9 @@ ToriRSServer_ScriptsReportGaps(struct ToriRSServer* srv)
     memset(seen, 0, sizeof(seen));
     memset(first_user, 0, sizeof(first_user));
 
-    for( int i = 0; i < srv->scripts->count; i++ )
+    for( int i = 0; i < report_count(srv); i++ )
     {
-        const struct SSVM_Script* script = &srv->scripts->scripts[i];
+        const struct SSVM_Script* script = report_script(srv, i);
 
         /* Absent slots are zeroed; op_count marks them. */
         if( script->op_count <= 0 || !script->opcodes )
@@ -1637,6 +1600,9 @@ discard_parked_state(
 void
 ToriRSServer_ScriptsFree(struct ToriRSServer* srv)
 {
+    /* A server-cache reload preparing off the tick reads the running table
+     * and the content tables freed after this: it finishes first. */
+    ToriRSServer_ReloadDrain();
     /*
      * The parked script points into the env that is about to be freed.
      *
@@ -1799,6 +1765,100 @@ ToriRSServer_ScriptsReleaseState(
 {
     if( state )
         release_parked(srv, state);
+}
+
+void
+ToriRSServer_ScriptsDiscardState(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    assert(srv);
+    assert(state);
+    /* Ended from outside while it is on the C stack would free it under
+     * SSVM_Execute. */
+    assert(!state->host_running);
+    discard_parked_state(srv, state);
+}
+
+static int debug_holds(const struct ToriRSServer* srv, const struct SSVM_State* state);
+static int script_npc_slot_raw(const struct ToriRSServer* srv, const struct SSVM_State* state, int which);
+
+/*
+ * The entity a held thread works on is gone: the thread stays held, readable,
+ * and ends on its next run with `why` -- delivered by SSVM_Execute the way an
+ * error the debugger held is (docs/SCRIPT_DEBUGGER.md "halt on error"). Not
+ * stepped: a step would run its next statement against nothing.
+ */
+static void
+script_subject_removed(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state,
+    const char* why)
+{
+    if( state->dbg.subject_removed )
+        return;
+    state->dbg.subject_removed = 1;
+    snprintf(state->err.message, sizeof(state->err.message), "subject removed: %s", why);
+    state->err.script_id = state->script ? state->script->id : -1;
+    /* Held before pc + 1: that is the statement it would have run. */
+    state->err.offset = state->pc + 1;
+    ToriRSServer_DebugSubjectRemoved(srv, state);
+}
+
+const char*
+ToriRSServer_ScriptsSubjectRemoved(const struct SSVM_State* state)
+{
+    assert(state);
+    return state->dbg.subject_removed ? state->err.message : NULL;
+}
+
+void
+ToriRSServer_ScriptsNpcFreed(
+    struct ToriRSServer* srv,
+    int slot)
+{
+    struct ToriRSServerNpc* npc;
+    struct SSVM_State* own;
+    char why[128];
+
+    assert(srv);
+    assert(slot >= 0);
+    assert(slot < TORIRSSERVER_NPC_MAX);
+    npc = &srv->npcs[slot];
+    snprintf(why, sizeof(why), "npc #%d (type %d) was removed", slot, npc->type);
+
+    /*
+     * Its own parked script goes with it. The seat used to be left holding the
+     * state, and the next spawn into the slot memset the pointer away: a leak,
+     * or -- for a static npc that respawns in place -- an `npc_delay` that
+     * woke up in the npc's next life. Except:
+     *   - the script running now (an `npc_del` of its own npc): it is on the C
+     *     stack, and run_or_park decides what becomes of it when it returns;
+     *   - a state the debugger holds: it stays a thread, marked below.
+     */
+    own = npc->active_script;
+    if( own )
+    {
+        npc->active_script = NULL;
+        if( !own->host_running && !debug_holds(srv, own) )
+            SSVM_StateRelease(own);
+    }
+
+    /* Every held thread whose subject this npc was, its own included. The
+     * rest -- a player's parked dialogue, a world_delay -- that only named it
+     * find nothing there when they run (script_handles_check). */
+    for( int i = 0; i < ToriRSServer_DebugHeldCount(srv); i++ )
+    {
+        struct SSVM_State* held = ToriRSServer_DebugHeldState(srv, i);
+
+        if( !held || held->host_running || held->execution != SSVM_DEBUG_HALTED )
+            continue;
+        if( script_npc_slot_raw(srv, held, SSVM_PRIMARY) != slot )
+            continue;
+        if( held->host_stamped && held->host_gen[SSVM_ENT_NPC][SSVM_PRIMARY] != npc->generation )
+            continue;
+        script_subject_removed(srv, held, why);
+    }
 }
 
 /*
@@ -2046,6 +2106,9 @@ say_deferred_flush(struct ToriRSServer* srv)
         ToriRSServer_WorldSetActive(srv, saved);
 }
 
+static void script_handles_stamp(struct ToriRSServer* srv, struct SSVM_State* state);
+static void script_handles_check(struct ToriRSServer* srv, struct SSVM_State* state);
+
 static enum SSVM_Exec
 script_execute(
     struct ToriRSServer* srv,
@@ -2066,6 +2129,10 @@ script_execute(
      */
     state->dbg.unhaltable = !haltable || srv->script_command_state != NULL;
 
+    /* A state that waited runs on the entities it held, or on nothing: never
+     * on whatever took their slots (script_handles_check). */
+    script_handles_check(srv, state);
+    state->host_running++;
     if( srv->script_random_pinned )
         status = SSVM_Execute(state);
     else
@@ -2081,6 +2148,9 @@ script_execute(
         if( outer )
             srv->script_env->rng = outer->script;
     }
+    state->host_running--;
+    if( status != SSVM_FINISHED && status != SSVM_ABORTED )
+        script_handles_stamp(srv, state);
     if( !srv->script_command_state && srv->say_deferred_count > 0 )
         say_deferred_flush(srv);
     return status;
@@ -2247,6 +2317,19 @@ run_or_park(struct ToriRSServer* srv, struct SSVM_State* state)
             fprintf(stderr, "torirsserver: npc_delay with no active npc\n");
             SSVM_StateRelease(state);
             return 0;
+        }
+        /* Its npc was removed while it ran (its own `npc_del`, or a removal
+         * it caused): the npc takes no more turns, so the wait would never
+         * end -- and an npc that respawns in place would wake it in its next
+         * life. The removal already gave up the seat
+         * (ToriRSServer_ScriptsNpcFreed). */
+        if( !srv->npcs[slot].active )
+        {
+            fprintf(stderr, "torirsserver: %s: npc_delay on npc %d, which was removed; the script "
+                            "ends\n",
+                    state->script ? state->script->name : "?", slot);
+            release_parked(srv, state);
+            return 1;
         }
         if( srv->npcs[slot].active_script && srv->npcs[slot].active_script != state )
         {
@@ -4945,7 +5028,7 @@ static const struct FallbackBlockingOp k_blocked_opnpc[] = {
  * found the thing every prose account of the data had wrong — the requirement
  * is a MERGE, `.obj` overlay plus the cache's own skillrequire/levelrequire
  * params, and the overlay is 59% of it. See
- * skill_combat/scripts/levelrequire.rs2.
+ * skill_combat/osrs243/levelrequire.rs2.
  */
 
 static const struct FallbackBlockingOp k_blocked_inv_button[] = {
@@ -4999,7 +5082,7 @@ static const struct
           "Bank item ops no longer arrive as INV_BUTTON — the client emits "
           "IF_BUTTON1..10 for IF_SETEVENTS-armed component rows, and content binds "
           "[if_button1..8,bankmain:items] / [if_button2..8,bankside:items] "
-          "(interface_bank/scripts/bank.rs2, bank_deposit.rs2). This row remains for "
+          "(interface_bank/osrs243/bank.rs2, bank_deposit.rs2). This row remains for "
           "any other unbound INV_BUTTON surface (worn tab, shops). The C bank "
           "quantity ladder is deleted; ToriRSServer_BankHandleButton is a no-op stub",
           k_blocked_inv_button },
@@ -5305,9 +5388,9 @@ ToriRSServer_ScriptsReportScriptIdArgs(struct ToriRSServer* srv)
     if( !srv->scripts_ok || !srv->scripts )
         return 0;
 
-    for( int i = 0; i < srv->scripts->count; i++ )
+    for( int i = 0; i < report_count(srv); i++ )
     {
-        const struct SSVM_Script* script = &srv->scripts->scripts[i];
+        const struct SSVM_Script* script = report_script(srv, i);
 
         if( script->op_count <= 0 || !script->opcodes )
             continue;
@@ -5810,7 +5893,7 @@ ToriRSServer_ScriptLocResolve(
  * `loc_del(2)` then `~legends_fire_wall_walk`, which reads loc_type,
  * loc_angle and loc_coord) and its skull-cave barrel (`loc_del(10000)`, then
  * `~legends_barrel_spawn_npc` reads loc_coord after `p_delay(0)`) --
- * quest_legends/scripts/{quest_legends,strange_barrel}.rs2 in
+ * quest_legends/osrs243/{quest_legends,strange_barrel}.rs2 in
  * LostCity_Content2. Here the removal marks the slot inactive (or the zone
  * record's id -1), `ToriRSServer_ScriptLocResolve` answers NULL, and the read
  * aborted "the active loc is gone". The same shape parity3a met in
@@ -5932,6 +6015,277 @@ ToriRSServer_ScriptLocReadable(struct SSVM_State* state)
 {
     assert(state);
     return script_active_loc_readable(state);
+}
+
+/* ------------------------------------------------------------------ */
+/* The identity of what a suspended script holds                       */
+/* ------------------------------------------------------------------ */
+
+/*
+ * A suspended state keeps handles, not entities: the primary npc as a slot
+ * (`host_tag`), the secondary npc and both players as pointers into their
+ * pools, a loc as a scene slot or a zone key. Every one of those is a slot
+ * that another entity can take while the script waits -- an npc freed and its
+ * slot handed to a new spawn, a pid reused by the next login, a square
+ * reloaded under a halted zone so its scene slots name other locs. Resumed on
+ * the bare handle, the script acts on the stranger: talks as it, teleports it,
+ * deletes it.
+ *
+ * So when a state suspends (parks, or is held by the debugger) it stamps
+ * which life of each entity it held -- the npc slot's `generation`, the
+ * player's `login_generation` -- and the loc it named by what the loc IS
+ * (tile, level, shape, type), never by its scene slot. Before it runs again
+ * the stamps are checked: a handle whose entity is a different life now
+ * resolves to nothing, exactly as a handle to an empty slot does, and a loc is
+ * looked up again by its key. The stamp is taken at the suspend, not at each
+ * bind, because a slot cannot change hands during one synchronous run: npc and
+ * player slots are reaped only in phase cleanup (`pending_free`), after every
+ * script of the tick has run.
+ */
+enum
+{
+    SCRIPT_LOC_KEY_NONE = 0,
+    SCRIPT_LOC_KEY_LIVE = 1,
+    SCRIPT_LOC_KEY_DELETED = 2,
+};
+
+enum
+{
+    SCRIPT_LOC_KEY_STATE = 0,
+    SCRIPT_LOC_KEY_X,
+    SCRIPT_LOC_KEY_Z,
+    SCRIPT_LOC_KEY_LEVEL,
+    SCRIPT_LOC_KEY_SHAPE,
+    SCRIPT_LOC_KEY_ANGLE,
+    SCRIPT_LOC_KEY_ID,
+    SCRIPT_LOC_KEY_SIZE_X,
+    SCRIPT_LOC_KEY_SIZE_Z,
+};
+
+/* The pool index of a player pointer the host gave the VM, or -1. */
+static int
+script_player_pid(
+    const struct ToriRSServer* srv,
+    const void* entity)
+{
+    const struct ToriRSServerPlayer* p = (const struct ToriRSServerPlayer*)entity;
+
+    if( !p || p < srv->players || p >= srv->players + TORIRSSERVER_PLAYER_MAX )
+        return -1;
+    return (int)(p - srv->players);
+}
+
+/* The npc slot a state names as `which`, by the same rule `active_npc_slot`
+ * reads it: the primary through `host_tag`, the secondary through its
+ * pointer. -1 when none. Not generation-checked. */
+static int
+script_npc_slot_raw(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    const struct ToriRSServerNpc* n;
+
+    if( which == SSVM_PRIMARY && state->host_tag > 0 )
+        return (int)state->host_tag - 1;
+    n = (const struct ToriRSServerNpc*)state->active[SSVM_ENT_NPC][which];
+    if( !n || n < srv->npcs || n >= srv->npcs + TORIRSSERVER_NPC_MAX )
+        return -1;
+    return (int)(n - srv->npcs);
+}
+
+static void
+script_handles_stamp(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    for( int which = 0; which < 2; which++ )
+    {
+        int pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+        int slot = script_npc_slot_raw(srv, state, which);
+        void* loc_handle = state->active[SSVM_ENT_LOC][which];
+        int32_t* key = state->host_loc[which];
+
+        state->host_gen[SSVM_ENT_PLAYER][which] =
+            pid >= 0 ? srv->players[pid].login_generation : 0;
+        state->host_gen[SSVM_ENT_NPC][which] =
+            slot >= 0 && slot < TORIRSSERVER_NPC_MAX ? srv->npcs[slot].generation : 0;
+
+        memset(state->host_loc[which], 0, sizeof(state->host_loc[which]));
+        if( loc_handle )
+        {
+            const struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptLocResolve(srv, loc_handle);
+
+            key[SCRIPT_LOC_KEY_STATE] = SCRIPT_LOC_KEY_LIVE;
+            if( !loc )
+            {
+                /* Removed by this script's own `loc_del`: reads still answer
+                 * from what it removed (script_active_loc_readable). */
+                loc = script_deleted_loc_recall(loc_handle);
+                key[SCRIPT_LOC_KEY_STATE] = loc ? SCRIPT_LOC_KEY_DELETED : SCRIPT_LOC_KEY_NONE;
+            }
+            if( loc )
+            {
+                key[SCRIPT_LOC_KEY_X] = loc->x;
+                key[SCRIPT_LOC_KEY_Z] = loc->z;
+                key[SCRIPT_LOC_KEY_LEVEL] = loc->level;
+                key[SCRIPT_LOC_KEY_SHAPE] = loc->shape;
+                key[SCRIPT_LOC_KEY_ANGLE] = loc->angle;
+                key[SCRIPT_LOC_KEY_ID] = loc->loc_id;
+                key[SCRIPT_LOC_KEY_SIZE_X] = loc->size_x;
+                key[SCRIPT_LOC_KEY_SIZE_Z] = loc->size_z;
+            }
+        }
+    }
+    state->host_stamped = 1;
+}
+
+/* The live loc a stamped key names now: the same tile, level and shape AND
+ * the same type, found again through a zone-key handle (which reaches the
+ * scene and the ZoneMap alike), or NULL. `out_handle` gets that handle. */
+static struct ToriRSServerSceneLoc*
+script_loc_key_resolve(
+    struct ToriRSServer* srv,
+    const int32_t* key,
+    void** out_handle)
+{
+    void* handle = ToriRSServer_ScriptZoneLocHandle(key[SCRIPT_LOC_KEY_X], key[SCRIPT_LOC_KEY_Z],
+                                                    key[SCRIPT_LOC_KEY_LEVEL],
+                                                    key[SCRIPT_LOC_KEY_SHAPE]);
+    struct ToriRSServerSceneLoc* loc = ToriRSServer_ScriptLocResolve(srv, handle);
+
+    *out_handle = handle;
+    if( loc && loc->loc_id != key[SCRIPT_LOC_KEY_ID] )
+        return NULL;
+    return loc;
+}
+
+/* Before a suspended state runs again: every handle whose entity is not the
+ * one it held at the suspend now names nothing. */
+static void
+script_handles_check(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state)
+{
+    static const uint32_t k_protected[2] = { SSVM_PTR_PROTECTED_PLAYER,
+                                              SSVM_PTR_PROTECTED_PLAYER2 };
+
+    if( !state->host_stamped )
+        return;
+    state->host_stamped = 0;
+    for( int which = 0; which < 2; which++ )
+    {
+        int pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+        int slot = script_npc_slot_raw(srv, state, which);
+        const int32_t* key = state->host_loc[which];
+
+        if( pid >= 0 && (!srv->players[pid].active ||
+                         srv->players[pid].login_generation != state->host_gen[SSVM_ENT_PLAYER][which]) )
+        {
+            SSVM_SetActive(state, SSVM_ENT_PLAYER, which, NULL);
+            SSVM_PointerRemove(state, k_protected[which]);
+        }
+        /* An empty slot of the same life keeps its handle: that is today's
+         * "the npc is gone" (`active_npc` answers NULL on an inactive slot)
+         * and what `active_npc_readable` reads inside the removal's tick. */
+        if( slot >= 0 && slot < TORIRSSERVER_NPC_MAX &&
+            srv->npcs[slot].generation != state->host_gen[SSVM_ENT_NPC][which] )
+        {
+            if( which == SSVM_PRIMARY )
+                state->host_tag = 0;
+            SSVM_SetActive(state, SSVM_ENT_NPC, which, NULL);
+        }
+        if( state->active[SSVM_ENT_LOC][which] )
+        {
+            void* handle = NULL;
+            struct ToriRSServerSceneLoc* live = NULL;
+
+            if( key[SCRIPT_LOC_KEY_STATE] != SCRIPT_LOC_KEY_NONE )
+                live = script_loc_key_resolve(srv, key, &handle);
+            if( live )
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, handle);
+            else if( key[SCRIPT_LOC_KEY_STATE] == SCRIPT_LOC_KEY_DELETED &&
+                     !ToriRSServer_ScriptLocResolve(srv, handle) )
+            {
+                /* Still removed, and nothing else stands there: the reads after
+                 * its `loc_del` answer from it under the new handle. */
+                struct ToriRSServerSceneLoc removed;
+
+                memset(&removed, 0, sizeof(removed));
+                removed.x = key[SCRIPT_LOC_KEY_X];
+                removed.z = key[SCRIPT_LOC_KEY_Z];
+                removed.level = key[SCRIPT_LOC_KEY_LEVEL];
+                removed.shape = key[SCRIPT_LOC_KEY_SHAPE];
+                removed.angle = key[SCRIPT_LOC_KEY_ANGLE];
+                removed.loc_id = key[SCRIPT_LOC_KEY_ID];
+                removed.size_x = key[SCRIPT_LOC_KEY_SIZE_X];
+                removed.size_z = key[SCRIPT_LOC_KEY_SIZE_Z];
+                script_deleted_loc_remember(handle, &removed);
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, handle);
+            }
+            else
+                SSVM_SetActive(state, SSVM_ENT_LOC, which, NULL);
+        }
+    }
+}
+
+int
+ToriRSServer_ScriptStateNpcSlot(
+    const struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    int slot;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    slot = script_npc_slot_raw(srv, state, which);
+    if( slot < 0 || slot >= TORIRSSERVER_NPC_MAX )
+        return -1;
+    if( state->host_stamped && srv->npcs[slot].generation != state->host_gen[SSVM_ENT_NPC][which] )
+        return -1;
+    return slot;
+}
+
+struct ToriRSServerPlayer*
+ToriRSServer_ScriptStatePlayer(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    int pid;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    pid = script_player_pid(srv, state->active[SSVM_ENT_PLAYER][which]);
+    if( pid < 0 || !srv->players[pid].active )
+        return NULL;
+    if( state->host_stamped &&
+        srv->players[pid].login_generation != state->host_gen[SSVM_ENT_PLAYER][which] )
+        return NULL;
+    return &srv->players[pid];
+}
+
+struct ToriRSServerSceneLoc*
+ToriRSServer_ScriptStateLoc(
+    struct ToriRSServer* srv,
+    const struct SSVM_State* state,
+    int which)
+{
+    void* handle;
+
+    assert(srv);
+    assert(state);
+    assert(which == SSVM_PRIMARY || which == SSVM_SECONDARY);
+    if( !state->active[SSVM_ENT_LOC][which] )
+        return NULL;
+    if( !state->host_stamped )
+        return ToriRSServer_ScriptLocResolve(srv, state->active[SSVM_ENT_LOC][which]);
+    if( state->host_loc[which][SCRIPT_LOC_KEY_STATE] != SCRIPT_LOC_KEY_LIVE )
+        return NULL;
+    return script_loc_key_resolve(srv, state->host_loc[which], &handle);
 }
 
 /*
@@ -6755,7 +7109,7 @@ container_dirty(
  * The tick log's SOUND row for one `sound_synth`, with its source.
  *
  * `sound_area` is not an opcode: it is a content proc
- * (general/scripts/misc/sound.rs2) that hunts every player within a distance
+ * (general/osrs243/misc/sound.rs2) that hunts every player within a distance
  * of a coord and calls `sound_synth` once per player. So the only place the
  * engine can tell an area sound from a plain one is here, by the proc the
  * opcode is running in, and the tile and radius are that proc's own
@@ -6857,7 +7211,7 @@ var_player_missing(
  * script inside the `%var =` of another one, where the debugger could not hold
  * it (docs/SCRIPT_DEBUGGER.md §2.1).
  *
- * Which vars are stages is content's table (quests/configs/quest_progress.enum,
+ * Which vars are stages is content's table (quests/osrs243/quest_progress.enum,
  * generated from the client's quest_progress_get), read once into two dense
  * maps, dbrow + 1 per var. Every %varp and %varbit write asks, so the miss is
  * one array read. Run now, nested, rather than queued: a queue would put the
@@ -6872,6 +7226,9 @@ enum
 static int32_t g_quest_progress_varp[TORIRSSERVER_VARP_SLOTS];
 static int32_t g_quest_progress_varbit[QUEST_PROGRESS_VARBITS];
 static const struct ToriRSServerEnumDef* g_quest_progress_from[2];
+/* The enum generation the map was made at: a live enum reload may put the new
+ * def at the old address. */
+static unsigned g_quest_progress_generation[2];
 static int g_quest_progress_count[2] = { -1, -1 };
 
 /* A client-range varbit keeps its own id as its index, exactly as before (the
@@ -6896,7 +7253,8 @@ quest_progress_map_load(
     const struct ToriRSServerEnumDef* def = ToriRSServer_ContentEnum(symbol);
     int count = def ? def->count : 0;
 
-    if( def == g_quest_progress_from[which] && count == g_quest_progress_count[which] )
+    if( def == g_quest_progress_from[which] && count == g_quest_progress_count[which] &&
+        ToriRSServer_ContentEnumGeneration() == g_quest_progress_generation[which] )
         return;
     memset(map, 0, sizeof(int32_t) * (size_t)capacity);
     for( int i = 0; i < count; i++ )
@@ -6909,6 +7267,7 @@ quest_progress_map_load(
     }
     g_quest_progress_from[which] = def;
     g_quest_progress_count[which] = count;
+    g_quest_progress_generation[which] = ToriRSServer_ContentEnumGeneration();
 }
 
 static void
@@ -7092,7 +7451,7 @@ script_command(
 
     /*
      * Friends chat: the active player's own channel, for the setup panel
-     * (interface_friends/scripts/friendchat.rs2). The service is
+     * (interface_friends/osrs243/friendchat.rs2). The service is
      * torirs_server_friendchat.c; these only ask and tell it. Every one needs
      * the player (the generator's require mask), so `player` is set here.
      */
@@ -8082,7 +8441,7 @@ script_command(
         return 1;
     }
 
-    /* Per-NPC variables. The operand is the id allocated in pack/varn.alloc;
+    /* Per-NPC variables. The operand is the varn's id (pack/<world>/varn.pack);
      * values live on the active runtime NPC and therefore survive changetype
      * while remaining isolated from every other NPC instance. */
     case SS_OP_PUSH_VARN:
@@ -10853,7 +11212,7 @@ script_command(
     /*
      * loc_lifetime(coord, shape)(int) -- the ticks left on the tile's timed
      * loc, 0 when none is timed. A Forester's Campfire keeps its burn in this
-     * timer (skill_firemaking/scripts/forestry_campfire.rs2).
+     * timer (skill_firemaking/osrs243/forestry_campfire.rs2).
      */
     case SS_OP_LOC_LIFETIME:
     {
@@ -11319,7 +11678,7 @@ script_command(
      * The three writers behind the rev-239 `player_design` panel (interface
      * 679). Nothing in this server could change what a character looked like
      * before these: `gender` was written nowhere, the body came from
-     * `player/configs/appearance.enum` for everybody, and the five design
+     * `player/osrs243/appearance.enum` for everybody, and the five design
      * colours went out as five zero bytes.
      *
      * The CLIENT needed nothing. `PlayerModel_BuildFromAppearance`
@@ -13576,7 +13935,7 @@ script_command(
      * `World.mapProjAnim` call; the coordinate form uses target 0.
      *
      * This is the arrow, the spell and the dragon's breath — every projectile in
-     * the game. `skill_combat/scripts/projectile.rs2` wraps both, and every
+     * the game. `skill_combat/osrs243/projectile.rs2` wraps both, and every
      * ranged and magic script in the reference goes through that wrapper, which
      * is why the two land together: hosting one would leave half the combat
      * scripts casting invisible spells.
@@ -13690,7 +14049,7 @@ script_command(
         /* TORIRSSERVER_PROJ_DEBUG=1: one line per send. A projectile that never
          * leaves and a projectile the client drops look identical from the
          * outside, and this is the line that separates them — it is how the
-         * commented-out `projanim_pl` in `skill_combat/scripts/projectile.rs2`
+         * commented-out `projanim_pl` in `skill_combat/osrs243/projectile.rs2`
          * was found (0 sends across a whole TzKal-Zuk fight). */
         if( getenv("TORIRSSERVER_PROJ_DEBUG") )
             fprintf(stderr,
@@ -15590,14 +15949,14 @@ script_command(
      * agree for a script that never switches player, and disagree for every
      * script that does, which is all of the social and crew content:
      *
-     *   sailing/scripts/boat_social.rs2   ~sailing_board_friend switches to the
+     *   sailing/osrs243/boat_social.rs2   ~sailing_board_friend switches to the
      *       captain with p_findvisibleplayer and then reads vessel_here /
      *       vessel_slot; its aboard-count loop switches to each uid in turn and
      *       reads vessel_here; ~sailing_player_names_all does the same.
-     *   sailing/scripts/boat_crew_actions.rs2  ~sailing_crew_worker switches to
+     *   sailing/osrs243/boat_crew_actions.rs2  ~sailing_crew_worker switches to
      *       the captain and then asks `vessel_here = $handle` to prove the
      *       captain is aboard.
-     *   sailing/scripts/boat_facility_utilities.rs2  ~sailing_utility_staffed
+     *   sailing/osrs243/boat_facility_utilities.rs2  ~sailing_utility_staffed
      *       switches to the registered operator and asks `vessel_here = $boat`.
      *
      * Read against `srv->active_player` those tests all answered for the
@@ -16789,7 +17148,7 @@ script_command(
         /* The inner `min(current + d, base + d)` is what stops a second dose of
          * the same potion stacking: one boost's worth above base is the ceiling,
          * however many times it is drunk. Without it every consume script in
-         * player/scripts/consumption compounds — four sips of an attack potion
+         * player/osrs243/consumption compounds — four sips of an attack potion
          * read as +12 instead of +3, and an overload's 25-tick re-apply climbs
          * for its whole five minutes. stat_add is the unclamped member of the
          * family for the callers that genuinely want to keep adding. */
@@ -17368,7 +17727,7 @@ script_command(
          * The cache is not the only place a type size can live, and answering
          * only the first source is what made this op lie.
          *
-         * A `pack/inv.alloc` id has no config group 5 record at all, so the
+         * A server-only inv has no config group 5 record at all, so the
          * lookup above answers 0 for it -- while the container the same inv
          * hands out is sized from the `size=` its `.inv` declared. That is the
          * two-source chain `ToriRSServer_ContainerResolve` already walks, and

@@ -1,5 +1,18 @@
 # Giving the spawned roster real stats
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record. The wiki
+> title join they recorded is `tools/wiki_npc_join.py`: the npc's pinned id in
+> `pack/osrs243/npc.pack` against each cached page's infobox ids.
+
 A plan to take the npcs that actually stand in the rev-239 world, read what the
 OSRS Wiki says about each one, and write that down as content the server reads —
 levels, bonuses, attack speed, aggression, and the per-npc behaviour the wiki
@@ -181,7 +194,7 @@ implemented and remains a real, separate, minor gap.
 
 | | count | how it was measured |
 |---|---|---|
-| distinct npc symbols spawned anywhere | **5,941** | first column of every `*.spawn` under `server/scripts` |
+| distinct npc symbols spawned anywhere | **5,941** | first column of every `*.spawn` under `scripts` |
 | …that resolve to a cache npc id | 5,502 | joined to `out/tmp5/npc_rigs.csv` (`gameval` → `npc_id`) |
 | …that are **attackable** (`op` = Attack **and** `combat_level` > 0) | **1,700** | joined to `dump_stats --rev osrs239 cache.osrs239` |
 | …of those, with `hitpoints=` authored anywhere | **80** | `[block]` scan of all 42 `*.npc` configs |
@@ -265,7 +278,7 @@ Rules the crawler follows:
   then a deliberate act with a visible diff, and the parse is reproducible
   offline — the same reason `gen_spawns.py` pins its source commit.
 - The crawl output is a *corpus*, not a decision. Nothing under
-  `server/scripts` is written by the fetch step.
+  `scripts` is written by the fetch step.
 
 Storage: `OSRS-Content/osrs-content/wiki/monsters/<page>.wikitext` plus a
 `manifest.tsv` of page → revid → fetch date. ~4 MB of text; it belongs in the
@@ -318,7 +331,7 @@ wiki_max_hit       = 1               // computed from str/strbns: 1, agrees
 behaviour     = none
 ```
 
-**Layer 2 — the config.** `server/scripts/osrs243/npc/configs/npc_stats.generated.npc`,
+**Layer 2 — the config.** `scripts/npc/osrs243/npc_stats.generated.npc`,
 compiled from the ledger, one `[gameval]` block per npc that has an answer. An
 npc with no wiki answer gets a ledger file saying so and **no block**, because a
 block it does not need would inherit `npc_default.npc`'s overlay.

@@ -39,7 +39,21 @@ App_SetWorldRenderMode(
     enum ToriRS_WorldRenderMode mode)
 {
     if( app )
+    {
         RenderMode_SetWorld(&app->render_mode, mode);
+        /* Every renderer start comes through here first: the overlay
+         * capability is the starting renderer's to claim again. */
+        app->render_mode.renderer_world_overlay = false;
+    }
+}
+
+void
+App_SetRendererWorldOverlay(
+    struct App* app,
+    bool draws)
+{
+    assert(app);
+    app->render_mode.renderer_world_overlay = draws;
 }
 
 void
@@ -146,6 +160,14 @@ App_BuildFrame(
          * written. Resolved here rather than where the marker was staged
          * because the staging happens during the overlay build, which is
          * a whole phase before this paint exists. */
+        /* The collision layers' world overlay, built in the overlay phase
+         * (app_mapeditor_overlay.c) for a renderer that depth-tests it. */
+        {
+            int count = 0;
+            int line_first = 0;
+            struct ToriRS_WorldOverlayVertex const* verts = app_map_editor_world_overlay(app, &count, &line_first);
+            ToriRS_FrameSetWorldOverlay(frame, verts, count, line_first);
+        }
         if( app->tile_marks )
         {
             app_world_tile_marks_place(app);
@@ -1325,9 +1347,6 @@ App_ViewSplitDrawRunner(
     struct App_WorldView* saved_view;
     struct PaintersBuffer* saved_buffer;
     struct ToriDraw_Scene* scene;
-    struct ToriDraw_ScenePendingPose* saved_poses;
-    int saved_pose_count;
-    int saved_pose_cap;
     int saved_event_count;
     int saved_in_viewport;
     int const width = UITREE_LAYOUT_ROOT_W;
@@ -1356,15 +1375,9 @@ App_ViewSplitDrawRunner(
     saved_view = app->world_views.frame;
     saved_buffer = app->painter_buffer;
     saved_in_viewport = runner->world_mouse_in_viewport;
-    /* What the presented frame owes its lane (held poses, queued load events)
-     * is set aside: the offscreen frame's ToriRS_FrameEnd must not spend it. */
-    saved_poses = scene->pending_poses;
-    saved_pose_count = scene->pending_pose_count;
-    saved_pose_cap = scene->pending_pose_cap;
+    /* What the presented frame owes its lane (queued load events) is set
+     * aside: the offscreen frame's ToriRS_FrameEnd must not spend it. */
     saved_event_count = scene->event_queue.count;
-    scene->pending_poses = NULL;
-    scene->pending_pose_count = 0;
-    scene->pending_pose_cap = 0;
 
     app->world_views.frame = runner;
     if( !pick )
@@ -1374,13 +1387,6 @@ App_ViewSplitDrawRunner(
     App_Render(app, target, width, height);
     split->offscreen = 0;
 
-    /* Its FrameEnd freed what it held itself; the array is ours to drop,
-     * and toridraw grew it (lib:toridraw). */
-    assert(scene->pending_pose_count == 0);
-    TORIDRAW_FREE(scene->pending_poses);
-    scene->pending_poses = saved_poses;
-    scene->pending_pose_count = saved_pose_count;
-    scene->pending_pose_cap = saved_pose_cap;
     scene->event_queue.count = saved_event_count;
     app->painter_buffer = saved_buffer;
     runner->world_mouse_in_viewport = saved_in_viewport;

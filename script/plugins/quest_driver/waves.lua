@@ -22,7 +22,7 @@
 -- arguments (`ticks`) are drive ticks, the clock t.ticks counts.
 --
 -- WHAT THE STATE IS.  The Inferno keeps its run in player varps
--- (minigame_inferno/configs/inferno.varp): all of them sit above the cache's
+-- (minigame_inferno/osrs243/inferno.varp): all of them sit above the cache's
 -- varp range (5725), so the client has no copy and QD.var.server answers off
 -- the embedded server's own (api_drive.var_content; state.lua's
 -- QD._var_server_varp).  `state` reads them every call; nothing is cached.
@@ -48,7 +48,7 @@
 -- request (`~inferno_request_pause`, inferno.rs2:189) only from the arena's
 -- Cave exit (`[oploc1,inferno_exit]` / `[oploc2,...]`, inferno.rs2:288,299)
 -- and the `::infernopause` cheat; its logout button is
--- `[if_button,logout:logout] p_logout;` (interface_logout/scripts/
+-- `[if_button,logout:logout] p_logout;` (interface_logout/osrs243/
 -- logout.rs2:21) with no Inferno check, and `[logout,_]` ->
 -- `~inferno_on_logout` (inferno.rs2:399) clears the run.  So `pause` presses
 -- what the caller names -- `opts.via = "logout"` (default, the real game's
@@ -77,7 +77,7 @@ QD.wave.UNSUPPORTED = {
 
 QD.wave.INFERNO = {
     wave_min = 1,
-    wave_zuk = 69,  -- ^inferno_wave_zuk (minigame_inferno/configs/inferno.constant:10)
+    wave_zuk = 69,  -- ^inferno_wave_zuk (minigame_inferno/osrs243/inferno.constant:10)
     cheat = "::inferno",
     vars = {
         active = "varp_torirs_inferno_active",
@@ -612,7 +612,7 @@ function QD.wave.pause(opts)
         return "unsupported", string.format(
             "wave.pause: %s inside %s wave %d (alive %d) on %s %d; the server ENDED THE SESSION on %s %d "
                 .. "instead of a pause request: the content's logout button is `[if_button,logout:logout] p_logout;` "
-                .. "(interface_logout/scripts/logout.rs2:21, no Inferno check) and [logout,_] -> ~inferno_on_logout "
+                .. "(interface_logout/osrs243/logout.rs2:21, no Inferno check) and [logout,_] -> ~inferno_on_logout "
                 .. "(inferno.rs2:399) clears the run; the content's pause is armed only by the Cave exit "
                 .. "(inferno.rs2:288; opts.via=\"exit\"). Screen now %s: t.session.login() next",
             how, before.practice and "PRACTICE" or "real", before.wave, before.alive,

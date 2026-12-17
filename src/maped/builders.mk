@@ -23,19 +23,19 @@ MAPED_CLIENT_SRCS += $(BUILDER_PANEL_SRCS)
 # shell in all.loc / all.npc (read-only), regenerate / save / undo / detach
 # through an embedded ToriRSMapEd on a temp tree, the panels over the real
 # chrome model, and a generated Talk-to compiled by sscompile against a stage
-# copy of server/scripts. Everything written lands under $(OBJ_DIR)/tmp/builder;
+# copy of the tree's server scripts. Everything written lands under $(OBJ_DIR)/tmp/builder;
 # OSRS-Content is only read. The authority is linked the way torirsmaped is:
 # with every fragment's MAPED_SERVER_SRCS (the config and interface codecs
 # editor_cmd.c calls, the view launcher torirs_maped.c calls).
 BUILDER_TEST_SRCS = $(BUILDER_CORE_SRCS) editor/builder/builder_panels.c editor/editor_npc.c \
 	editor/map_editor_ghost.c \
 	torirsmaped/torirs_maped.c torirsmaped/torirs_maped_buf.c torirsmaped/torirs_maped_cmdwire.c \
-	torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_host_remote.c \
+	torirsmaped/torirs_maped_embed.c editor/editor_host_local.c editor/editor_records.c editor/editor_host_remote.c \
 	editor/editor_doc.c editor/editor_cmd.c editor/editor_spawn.c \
 	editor/editor_jm2.c ui/uitree_debug_overlay.c ui/torirs_chrome_exec.c \
 	ui/torirs_chrome_exec_kind.c ui/torirs_chrome_rail.c engine/torirs_chrome_skin_baked.c engine/torirs_chrome_skin_tiers.c \
 	editor/editor_hotkeys.c input/torirs_keymap.c editor/panels/edpanel_common.c \
-	editor/test/builder_test.c
+	editor/test/builder_test.c $(RSCACHE_DIR)/src/rscache_packsources.c
 .PHONY: test-builder
 test-builder: sscompile
 	mkdir -p $(OBJ_DIR)

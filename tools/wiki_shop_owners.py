@@ -26,7 +26,7 @@ Two sources for the id, and they cover different halves of the catalogue:
 
 One row per (shop, owner npc id): a shop with a keeper *and* an assistant is
 two rows, because both need the trigger. `spawned` is the reachability column —
-whether that gameval appears in a `*.spawn` file under server/scripts, the same
+whether that gameval appears in a `*.spawn` file the worlds' lists name, the same
 test `wiki_npc_roster.py` uses. A shop whose owner is not spawned can still be
 authored; it just cannot be walked up to and tested yet, and it should not be
 counted as done.
@@ -37,7 +37,6 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime
-import glob
 import json
 import os
 import re
@@ -52,8 +51,9 @@ CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "owners")
 MANIFEST = os.path.join(CONTENT, "wiki", "owners_manifest.tsv")
 OWNERS_CSV = os.path.join(CONTENT, "wiki", "shop_owners.csv")
-NPC_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.npc.compack")
-SPAWN_GLOB = os.path.join(CONTENT, "server", "scripts", "**", "*.spawn")
+NPC_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "npc.pack")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402  (tools/world_lists.py)
 
 API = "https://oldschool.runescape.wiki/api.php"
 UA = "3draster-shops/1.0 (mrobertevers@gmail.com; docs/SHOPS_PLAN.md)"
@@ -187,7 +187,7 @@ def load_gamevals() -> dict[str, str]:
 
 def load_spawned() -> set[str]:
     spawned: set[str] = set()
-    for path in glob.glob(SPAWN_GLOB, recursive=True):
+    for path in [os.path.join(CONTENT, p) for p in world_lists.files(CONTENT, None, (".spawn",))]:
         in_npc = False
         for line in open(path, encoding="utf-8"):
             stripped = line.strip()

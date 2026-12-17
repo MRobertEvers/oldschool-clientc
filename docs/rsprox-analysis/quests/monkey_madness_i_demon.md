@@ -15,7 +15,7 @@ real map, not an instance copy. Our side: `test/quests/_mm_demon.lua`, run throu
 `tools/quest_gate/run.py --script ... --name mm_demon` (tick log
 `build/quest_gate/mm_demon/ticklog.tsv`).
 
-Script: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_mm/scripts/mm_demon.rs2`
+Script: `OSRS-Content/osrs-content/scripts/quests/quest_mm/osrs243/mm_demon.rs2`
 (rewritten; its header listed the battle as "this pack's owner-private design").
 Config: `quest_mm.npc` `[mm_demon]`.
 
@@ -199,7 +199,7 @@ recorder's knives (kit). No heal splat anywhere; the one silent heal is the squa
    dealer; ours: an npc-sourced area sound, range 12.
 5. **Music areas** (not this file): Bonzara's room re-sends Showdown (311) at O+9 ([1910]), ours
    plays 296; the landing outside (2705,2782,0) plays `monkey_madness` (303) at [1932], ours 306.
-6. **Bonzara's world spawn** (`areas/world/configs/m37_154.spawn`, generated): recorded
+6. **Bonzara's world spawn** (`areas/world/osrs243/m37_154.spawn`, generated): recorded
    (2414,9912,0) facing north-west; ours (2415,9910,0).
 7. **Single rolls:** the restore value 35 (fixed or rolled?), the demon's spawn box (2 samples),
    Lumdo staying with Garkor and Zooknock after the kill, Bonzara's and Zooknock's landing tiles,

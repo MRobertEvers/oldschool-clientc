@@ -10,7 +10,7 @@ as the public map squares, a kill-counting rage room, no scenes and wiki moods. 
 below is from the recording; lines no recording reaches are marked *unverified* in the
 scripts.
 
-Files: `quests/quest_soulsbane/scripts/soulsbane.rs2` (Launa, rope, re-entry, journal),
+Files: `quests/quest_soulsbane/osrs243/soulsbane.rs2` (Launa, rope, re-entry, journal),
 `soulsbane_scenes.rs2` (copies, the frame, eight scenes), `soulsbane_anger.rs2`,
 `_fear.rs2`, `_confu.rs2`, `_hope.rs2`, `_tolna.rs2`; hooks in
 `skill_combat/combat_stats.rs2` (rage/confusion/hopelessness swing) and

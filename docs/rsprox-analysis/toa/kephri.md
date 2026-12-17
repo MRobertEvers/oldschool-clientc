@@ -4,7 +4,7 @@ Read from 8 kills: 14 (solo, Entry) and 1852 (2, 2, 2, 3, 6, 6, 6 raiders,
 Expert). Ticks are relative to entry (E) or to the event named. Full
 inventory: [kephri.out](kephri.out). Common entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_kephri.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
+**Ours:** `minigame_toa/osrs243/toa_kephri.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
 
 Kephri's projectiles all start at **(3551,5408)**.
 

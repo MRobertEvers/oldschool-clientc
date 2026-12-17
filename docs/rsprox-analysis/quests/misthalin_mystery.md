@@ -1,6 +1,6 @@
 # Misthalin Mystery, from RSProx
 
-Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/
+Written 2026-10-23. The quest's content (`OSRS-Content/osrs-content/scripts/quests/osrs243/
 quest_misthalinmystery/`: `misthalinmystery.rs2`, `mist_cutscenes.rs2`, `mist_showdown.rs2`) was
 rebuilt from one recording:
 
@@ -127,9 +127,9 @@ at [543] still fires (its face is on the wire) and is swallowed: ours returns at
 | note | take: objbox, no anim; read: stage, then `letterscroll` (interface 70) filled line by line with `pagepos` counting to 100, opened by `toplevel_mainmodal_open` | [796], [811], [1121], [1369] |
 | boat | face L+1, fade L+2, `mes_spam` + teleport to 1637,4802 L+4, fade in L+5, overlay closed L+7 | [469..475] |
 | finale | the knife leaves with "You decide it's wise to leave the murder weapon behind." (carried [1908], worn [1998]) | |
-| wield the knife | `combat_weapon_category` 17 + `[bas] ready=elid_choc_ice_seller_ready (2911), walk=walkback=hween16_knife_walk (7327), run=human_toadcannon_running (2322)` (turn, walkleft/right `human_*`) + synth 2238; only in the `--bas` transcript. Ours: `quest_misthalinmystery/configs/misthalinmystery.obj` (`test/quests/_mm_knife_stance.lua`) | [1924] |
-| crate / crates (Search) | arrival tick: "You search the crate but find nothing.", no anim (`general_use/scripts/crates.rs2`) | [898], [900], [902] |
-| wardrobe (Open / Search) | arrive A, A+1 face, A+2 `human_openbigcupboard` + `wardrobe_open` (96), A+3 `draynor_wardrobe_open`; Search: "The wardrobe is empty." on the op tick; the leaf reverts 499 ticks on (`general_use/scripts/wardrobes.rs2`; Close not recorded) | [1502..1508], [1511..1516], [2006], [2014] |
+| wield the knife | `combat_weapon_category` 17 + `[bas] ready=elid_choc_ice_seller_ready (2911), walk=walkback=hween16_knife_walk (7327), run=human_toadcannon_running (2322)` (turn, walkleft/right `human_*`) + synth 2238; only in the `--bas` transcript. Ours: `quest_misthalinmystery/osrs243/misthalinmystery.obj` (`test/quests/_mm_knife_stance.lua`) | [1924] |
+| crate / crates (Search) | arrival tick: "You search the crate but find nothing.", no anim (`general_use/osrs243/crates.rs2`) | [898], [900], [902] |
+| wardrobe (Open / Search) | arrive A, A+1 face, A+2 `human_openbigcupboard` + `wardrobe_open` (96), A+3 `draynor_wardrobe_open`; Search: "The wardrobe is empty." on the op tick; the leaf reverts 499 ticks on (`general_use/osrs243/wardrobes.rs2`; Close not recorded) | [1502..1508], [1511..1516], [2006], [2014] |
 
 ## The piano and the gem panel
 

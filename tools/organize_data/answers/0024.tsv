@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	14692	varlamore_border_guard_m_1	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14693	varlamore_border_guard_m_2	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14694	varlamore_border_guard_m_3	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14695	varlamore_border_guard_m_4	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14696	varlamore_border_guard_m_5	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14697	varlamore_border_guard_f_1	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14698	varlamore_border_guard_f_2	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14699	varlamore_border_guard_f_3	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14700	varlamore_border_guard_f_4	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	14701	varlamore_border_guard_f_5	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; border guard
+npc	13004	varlamore_buffalo	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13425	varlamore_buffalo_gear_unattackable	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13005	varlamore_buffalo_unattackable	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12961	varlamore_capybara	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13957	varlamore_capybara_grape	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12962	varlamore_capybara_orange	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14533	varlamore_capybara_orange_picnic	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12963	varlamore_capybara_pup	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+obj	20784	br_dragon_claws	stay	-	medium	unknown stem br_; no placement
+npc	12966	varlamore_capybara_submerged_east	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12964	varlamore_capybara_submerged_north	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12970	varlamore_capybara_submerged_orange_east	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12968	varlamore_capybara_submerged_orange_north	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12969	varlamore_capybara_submerged_orange_south	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12971	varlamore_capybara_submerged_orange_west	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12965	varlamore_capybara_submerged_south	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12967	varlamore_capybara_submerged_west	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13188	varlamore_child_normal_m_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13189	varlamore_child_normal_m_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13190	varlamore_child_normal_f_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13191	varlamore_child_normal_f_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13174	varlamore_child_poor_m_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13175	varlamore_child_poor_m_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13176	varlamore_child_poor_f_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13177	varlamore_child_poor_f_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13030	varlamore_cockatrice_moon01	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12978	varlamore_dark_jaguar	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; varlamore squares
+npc	13965	varlamore_dog_bloodhound_cabbage	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	13961	varlamore_dog_chiribaya_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13962	varlamore_dog_chiribaya_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13963	varlamore_dog_chiribaya_1_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13964	varlamore_dog_chiribaya_2_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13966	varlamore_dog_chiribaya_cabbage	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	14538	varlamore_dog_chiribaya_corn	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+obj	32547	cargo_crate_bananas_entrana	sailing	cargo_crates_bas.obj	medium	name family cargo_crate; sailing crates
+npc	12998	varlamore_dog_lola	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12992	varlamore_dog_molossus_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12993	varlamore_dog_molossus_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12994	varlamore_dog_molossus_1_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12995	varlamore_dog_molossus_2_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12999	varlamore_dog_molossus_cabbage	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	13958	varlamore_dog_techichi	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13960	varlamore_dog_techichi_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14536	varlamore_dog_techichi_aldarin_villa	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	13959	varlamore_dog_techichi_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14537	varlamore_dog_techichi_kastori	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12996	varlamore_dog_xolo	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13000	varlamore_dog_xolo_cabbage	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12997	varlamore_dog_xolo_indoors	areas/area_varlamore	varlamore.npc	high	stem varlamore_; varlamore squares
+npc	14539	varlamore_dog_ziggy_broccoli	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12980	varlamore_fennecfox	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12981	varlamore_fennecfox_cub	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12972	varlamore_green_skink	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12973	varlamore_green_skink_small	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13003	varlamore_harpy_eagle	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14550	varlamore_hippo_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14551	varlamore_hippo_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; varlamore squares
+npc	14552	varlamore_hippo_calf	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14561	varlamore_hippo_calf_picnic	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14559	varlamore_hippo_calf_submerged_east	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+obj	23360	joint_of_ham	stay	-	medium	generic food obj; no evidence
+npc	14557	varlamore_hippo_calf_submerged_north	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14558	varlamore_hippo_calf_submerged_south	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14560	varlamore_hippo_calf_submerged_west	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14555	varlamore_hippo_submerged_east	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14553	varlamore_hippo_submerged_north	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14554	varlamore_hippo_submerged_south	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14556	varlamore_hippo_submerged_west	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	12976	varlamore_jaguar	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; placed near tlati
+npc	12977	varlamore_jaguar_cub	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; placed near tlati
+npc	12982	varlamore_jerboa	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12984	varlamore_jungle_toucan	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; placed near tlati
+npc	14783	varlamore_knight_f_2_noop	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	14784	varlamore_knight_m_3_noop	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	12985	varlamore_mountain_toucan	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; varlamore squares
+npc	13282	varlamore_mugger	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14545	varlamore_ocelot_1	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; placed near tlati
+npc	14546	varlamore_ocelot_2	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; placed near tlati
+npc	14547	varlamore_ocelot_3	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	14548	varlamore_ocelot_kitten_1	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	14549	varlamore_ocelot_kitten_2	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	13006	varlamore_oryx	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14568	varlamore_parrot_caique	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14571	varlamore_parrot_caique_rock_east	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14569	varlamore_parrot_caique_rock_north	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14570	varlamore_parrot_caique_rock_south	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+varp	5366	varp_music_playlist_3_28	interface_music	music.varp	high	name family music playlist
+npc	14572	varlamore_parrot_caique_rock_west	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14567	varlamore_parrot_macaw	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14573	varlamore_parrot_ulama01	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14574	varlamore_parrot_ulama02	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14575	varlamore_parrot_ulama03	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	15454	varlamore_pirate_mage	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	15452	varlamore_pirate_melee	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	15453	varlamore_pirate_ranged	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	13968	varlamore_porcupine	areas/area_varlamore	varlamore.npc	high	stem varlamore_; varlamore squares
+npc	13427	varlamore_red_skink	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13428	varlamore_red_skink_small	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13001	varlamore_scorpion_savannah	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14916	varlamore_snake_rainforest	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; odd placement
+npc	13002	varlamore_snake_savannah	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14542	varlamore_squirrel_flying_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14543	varlamore_squirrel_flying_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14544	varlamore_squirrel_flying_3	areas/area_varlamore	varlamore.npc	high	stem varlamore_; varlamore squares
+npc	14566	varlamore_squirrel_monkey	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12974	varlamore_sunbeam_skink	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12975	varlamore_sunbeam_skink_small	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	14562	varlamore_tapir_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14563	varlamore_tapir_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	14564	varlamore_tapir_calf	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13291	varlamore_thief_m_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13292	varlamore_thief_m_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13293	varlamore_thief_m_3	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13294	varlamore_thief_f_1	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13295	varlamore_thief_f_2	areas/area_varlamore	varlamore.npc	high	stem varlamore_; sibling placed varlamore
+npc	13296	varlamore_thief_f_3	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	13315	varlamore_thieving_house_urchin_a	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; thieving house npc
+npc	12983	varlamore_toucan	areas/area_varlamore	varlamore.npc	high	stem varlamore_; placed varlamore
+npc	12979	varlamore_white_jaguar	areas/area_varlamore	varlamore.npc	medium	stem varlamore_; no placement
+npc	14100	varlamore_wyrm_agility_guide	skill_agility	agility.npc	medium	wyrm agility course guide
+npc	13981	varlamore_wyrm_agility_guide_1op	skill_agility	agility.npc	medium	wyrm agility course guide
+npc	13982	varlamore_wyrm_agility_guide_3op	skill_agility	agility.npc	medium	wyrm agility course guide
+npc	13031	varlamore_wyrm_dark01	areas/area_neypotzli	neypotzli.npc	medium	placed neypotzli
+npc	13032	varlamore_wyrm_light01	areas/area_neypotzli	neypotzli.npc	medium	sibling wyrm_dark01 placed neypotzli
+npc	8666	varrock_bank_doorguard	areas/varrock	varrock.npc	high	stem varrock_; placed varrock
+npc	3015	varrock_woman1	areas/varrock	varrock.npc	high	stem varrock_; placed varrock
+npc	8204	vasa_pet	minigames/minigame_cox	cox.npc	medium	Vasa pet; CoX boss
+npc	15395	vatrachos_raccoon	areas/area_varlamore	varlamore.npc	low	square 29_46 near varlamore
+npc	4599	vc_captaintom	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4602	vc_debussi	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4606	vc_dwarf_poor1	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4607	vc_dwarf_poor2	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4608	vc_dwarf_poor3	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4609	vc_dwarf_poor4	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4604	vc_dwarf_rich1	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4605	vc_dwarf_rich2	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	1010	vc_gertrudescat	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4598	vc_loki	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4601	vc_mittens	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4593	vc_party_rat	quests/quest_ratcatchers	ratcatchers.npc	medium	stem vc_party; rat; ratcatchers refs
+npc	4583	vc_partyguests_silk_merchant	quests/quest_ratcatchers	ratcatchers.npc	medium	stem vc_partyguests; ratcatchers refs
+npc	4582	vc_partyguests_silver_merchant	quests/quest_ratcatchers	ratcatchers.npc	medium	stem vc_partyguests; ratcatchers refs
+npc	12101	vc_partyguests_sir_ceril_carnillean_alt	quests/quest_ratcatchers	ratcatchers.npc	medium	follows ratcatchers owner
+npc	12100	vc_partyguests_sir_ceril_carnillean_vis	quests/quest_ratcatchers	ratcatchers.npc	medium	follows ratcatchers owner
+npc	4603	vc_pizz	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4597	vc_pusskins	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4600	vc_treacle	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4596	vc_turbogroomer	quests/quest_ratcatchers	ratcatchers.npc	low	stem vc_; cat cast with ratcatchers refs
+npc	4925	velrak_the_explorer	areas/taverly/dungeon	taverly_dungeon.npc	high	lostcity dungeon; placed taverly
+npc	15765	venator	areas/area_castle_drakan	castle_drakan.npc	medium	declared folder lists venators
+npc	15766	venator_2	areas/area_castle_drakan	castle_drakan.npc	medium	declared folder lists venators
+npc	15767	venator_3	areas/area_castle_drakan	castle_drakan.npc	medium	declared folder lists venators
+npc	15768	venator_4	areas/area_castle_drakan	castle_drakan.npc	medium	declared folder lists venators
+npc	12000	venenatis_spiderling	bosses/boss_wilderness_singles	bosses.npc	medium	Venenatis wilderness boss spawn
+npc	5557	venenatispet	bosses/boss_wilderness_singles	bosses.npc	medium	Venenatis pet
+npc	11985	venenatispet_legacy	bosses/boss_wilderness_singles	bosses.npc	medium	Venenatis pet
+npc	3561	veronica	areas/draynor	draynor_manor.npc	high	lostcity draynor; placed draynor
+npc	10855	verzik_hard_collapsing_pillar_npc	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	10856	verzik_hard_fading_rubble_npc	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	10857	verzik_hard_pillar_npc	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	8337	verzik_pet	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10871	verzik_pet_bloat	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10870	verzik_pet_maiden	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10872	verzik_pet_nylocas	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10873	verzik_pet_sotetseg	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10874	verzik_pet_xarpus	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB pet
+npc	10838	verzik_story_collapsing_pillar_npc	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	10839	verzik_story_fading_rubble_npc	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	10837	verzik_web_npc_story	minigames/minigame_tob	tob_verzik.npc	high	stem verzik_; ToB file
+npc	9514	vespula_flying_pet	minigames/minigame_cox	cox.npc	medium	Vespula pet; CoX boss
+npc	8205	vespula_pet	minigames/minigame_cox	cox.npc	medium	Vespula pet; CoX boss
+npc	11994	vetion_2_single	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	6613	vetion_hellhound_jnr	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	12107	vetion_hellhound_jnr_singles	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	6614	vetion_hellhound_snr	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	12108	vetion_hellhound_snr_singles	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	5861	vetion_herohandler	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; placed wilderness
+npc	11997	vetion_herohandler_single	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	12002	vetion_trans	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	12106	vetion_trans_2	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	11996	vetion_trans_2_single	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	11995	vetion_trans_single	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion_; wilderness boss
+npc	5559	vetionpet	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion; wilderness boss pet
+npc	5560	vetionpet_2	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion; wilderness boss pet
+npc	11988	vetionpet_2_legacy	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion; wilderness boss pet
+npc	11987	vetionpet_legacy	bosses/boss_wilderness_singles	bosses.npc	high	stem vetion; wilderness boss pet
+npc	3926	viking_brundt	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3933	viking_clothing_shopkeeper	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	10407	viking_dagganoth_cave_waterbirth_island	quests/quest_viking	quest_viking.npc	medium	stem viking_; Jarvald; waterbirth placement
+npc	3901	viking_fox	quests/quest_viking	quest_viking.npc	medium	stem viking_; generic fox
+npc	3948	viking_fur_monger	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	804	viking_golden_sheepsheered	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	805	viking_golden_sheepsheered2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	806	viking_golden_sheepunsheered	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	807	viking_golden_sheepunsheered2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3932	viking_longhall_barkeep	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3928	viking_longhall_guard1	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3929	viking_longhall_guard2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3937	viking_man	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3938	viking_man2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3939	viking_man3	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3940	viking_man4	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3941	viking_man5	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3916	viking_reveller	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3936	viking_sailor	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3896	viking_thorvald	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3930	viking_town_entrance_guard1	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3931	viking_town_entrance_guard2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3935	viking_weapons_salesman	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3912	viking_wolf	quests/quest_viking	quest_viking.npc	medium	stem viking_; generic wolf
+npc	3942	viking_woman	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+varp	710	varp_soulbane2	quests/quest_soulsbane	soulsbane.varp	high	name soulbane; quest varp file
+npc	3943	viking_woman2	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3944	viking_woman3	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3945	viking_woman4	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	3946	viking_woman_indoors	quests/quest_viking	quest_viking.npc	high	stem viking_; lostcity quest_viking
+npc	9278	vikingexile_brundt_battle	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9279	vikingexile_brundt_boss	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9281	vikingexile_koschei_battle	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9280	vikingexile_thorvald_battle	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9276	vikingexile_warrior	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9277	vikingexile_warrior_alt	quests/quest_fremennikexiles	fremennikexiles.npc	high	stem vikingexile_; Fremennik Exiles
+npc	9701	violetta_sanguine	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble
+npc	9687	vlad_bechstein	areas/area_darkmeyer	darkmeyer.npc	high	placed darkmeyer; vyre noble
+npc	9694	vlad_diaemus	areas/area_darkmeyer	darkmeyer.npc	medium	vyre noble; placed beside darkmeyer
+npc	1934	vm_canal_barge_workman_hammering	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	1935	vm_canal_barge_workman_sawing	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	1936	vm_canal_barge_workman_sledgehammering	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	7818	vm_fossil_expert	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	1932	vm_patrol_route_wheelbarrow_empty_var	areas/varrock	varrock.npc	medium	stem vm_patrol; Varrock museum
+npc	1931	vm_patrol_route_wheelbarrow_var	areas/varrock	varrock.npc	medium	stem vm_patrol; Varrock museum
+npc	1916	vm_school_girl_brunette_var2	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	1917	vm_school_girl_brunette_var3	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	1918	vm_school_girl_brunette_var4	areas/varrock	varrock.npc	medium	stem vm_; Varrock museum
+npc	12889	vmq2_quetzal_fortis	quests/quest_twilightspromise	twilightspromise.npc	medium	stem vmq2_; Varlamore quest 2
+npc	12886	vmq2_quetzal_noname	quests/quest_twilightspromise	twilightspromise.npc	medium	stem vmq2_; Varlamore quest 2
+npc	12887	vmq2_quetzal_noop	quests/quest_twilightspromise	twilightspromise.npc	medium	stem vmq2_; Varlamore quest 2
+npc	12888	vmq2_quetzal_op	quests/quest_twilightspromise	twilightspromise.npc	medium	stem vmq2_; Varlamore quest 2
+loc	4429	castlewars_zamorak_maindoorr_open	minigames/minigame_castlewars	castlewars.loc	high	stem castlewars_; minigame door
+npc	13371	vmq2_quetzal_varrock	quests/quest_twilightspromise	twilightspromise.npc	medium	stem vmq2_; Varlamore quest 2
+npc	13729	vmq3_cultist_1_cutscene	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3
+npc	13730	vmq3_cultist_2_cutscene	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3
+npc	13786	vmq3_itzla_ruins	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3
+npc	13772	vmq3_itzla_tower_trials_combat_ready	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3
+npc	13720	vmq3_ruin_guard_1	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3
+npc	13721	vmq3_ruin_guard_2	quests/quest_finaldawn	finaldawn.npc	medium	stem vmq3_; Varlamore quest 3

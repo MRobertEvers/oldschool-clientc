@@ -5,7 +5,7 @@ Expert). Ticks are relative to entry (E) unless marked. Full inventory:
 [crondis.out](crondis.out). The parts shared by every room (entry, HUD, song,
 leaving) are in the [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_crondis.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
+**Ours:** `minigame_toa/osrs243/toa_crondis.rs2`, rebuilt to these recordings 2026-10-18; see [Ours vs recorded](#ours-vs-recorded) at the end.
 
 ## Layout at entry (E+0)
 

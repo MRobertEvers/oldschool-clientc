@@ -1,5 +1,16 @@
 # Npc aggression: Lumbridge and the Stronghold of Security
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 How far an aggressive npc lets a player come before it starts a fight
 (`huntrange`), and which of these npcs hunt at all (`huntmode`), from RSProx
 recordings. Tool: `tools/rsprox/rsprox_aggro.py <area> <transcript>...`.
@@ -66,7 +77,7 @@ account standing still beside each would settle them.
 - The rest: `npc/configs/combat_stats.generated.npc`, pinned by their ledgers
   (`npc_stats/<shard>/<type>.stats`, `source = authored`) so a
   `tools/gen_npc_stats.py --write` keeps them; `sos_pest_giantspider1` in
-  `areas/lumbridge/configs/lumbridge.npc`.
+  `areas/area_lumbridge/osrs243/lumbridge.npc`.
 - `tools/wiki_fetch.py` `VARIANT_PAGES` names the Stronghold pages and
   `tools/gen_npc_stats.py` resolves an id there when the name's own page does
   not list it.

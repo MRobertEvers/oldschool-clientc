@@ -101,14 +101,6 @@ enum RSCache_Type
     RSCACHE_TYPE_HITSPLAT,
     RSCACHE_TYPE_HEALTHBAR,
     RSCACHE_TYPE_COMPONENT,
-    /** OldSchool config group 15 after rev 230 (deob class410); see
-     *  datatypes/dat2_config_soundscape.h. */
-    RSCACHE_TYPE_AMBIENTSOUND,
-    /** OldSchool config groups 47 and 54: VarType records (deob class517). */
-    RSCACHE_TYPE_VARCLAN,
-    RSCACHE_TYPE_VARCLANSETTING,
-    /** OldSchool config group 72 (deob class387, WorldEntityConfig). */
-    RSCACHE_TYPE_WORLDENTITY,
 };
 
 /** Quirks that are client-build specific rather than revision ordered, so no

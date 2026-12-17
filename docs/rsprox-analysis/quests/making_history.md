@@ -14,16 +14,16 @@ and the scroll (no Read binding), Blanin (two `mes` summaries), Dron (invented q
 answers), one hand-in of all three leads at once, King Lathas, the finish (a key added that
 Jagex never gives), the museum (paraphrased `mes` lines) and every journal stage past 1.
 
-**Ours:** `quests/quest_makinghistory/scripts/makinghistory_jorral.rs2` (the start, the tour,
+**Ours:** `quests/quest_makinghistory/osrs243/makinghistory_jorral.rs2` (the start, the tour,
 the hand-ins, the menus, the letters, the finish; King Lathas's `~makinghistory_lathas_talk`),
 `makinghistory_ghost.rs2` (Droalak, Melina), `makinghistory_trader.rs2` (Erin, the key, the
 dig, the chest, the journal and scroll reads), `makinghistory_frem.rs2` (Blanin, Dron),
 `makinghistory_museum.rs2`, `makinghistory_journal.rs2`, `configs/quest_makinghistory.constant`
 (every lead's values, the key's bands), `configs/quest_makinghistory.varp`
-(`varp_torirs_makinghistory_key_last`). Outside the quest: `areas/area_ardougne_east/scripts/
+(`varp_torirs_makinghistory_key_last`). Outside the quest: `areas/area_ardougne_east/osrs243/
 king_lathas.rs2` (the menu hook, the Underground Pass "Good day"), `ardougne_east_shops.rs2`
-(Erin's greeting as one page), `quests/quest_ghostsahoy/scripts/ahoy_robes.rs2` (Sarah after
-Ghosts Ahoy), `quests/quest_olafsquest/scripts/olaf_family.rs2` (Volf Olafson to an
+(Erin's greeting as one page), `quests/quest_ghostsahoy/osrs243/ahoy_robes.rs2` (Sarah after
+Ghosts Ahoy), `quests/quest_olafsquest/osrs243/olaf_family.rs2` (Volf Olafson to an
 outerlander). Test: `test/quests/makinghistory.lua`.
 
 Wiki-only branches (Transcript:Making_History) are marked UNVERIFIED in the scripts: the
@@ -120,13 +120,13 @@ Captions are the fade overlay's text, re-sent with a held-clear fade (0,255,0,25
 | 610, 781, 1099, 1598 | stamina potions | generic drinking |
 | 624 | key Destroy | generic Destroy; Erin re-gives it |
 | 669, 899 | worn ring of dueling > Castle Wars | generic jewellery, audited |
-| 868 | Aemad Trade | generic shop (`shop/east_ardougne/scripts/aemads_adventuring_supplies__1.rs2`) |
+| 868 | Aemad Trade | generic shop (`shop/east_ardougne/osrs243/aemads_adventuring_supplies__1.rs2`) |
 | 941 | spade Dig | **this content** |
 | 948 | chest used on the key | **this content** |
 | 952 | journal Read | **this content** (had no binding) |
 | 1048..1055 | glory / ghostspeak swap, worn glory > Edgeville | generic equip, jewellery audited |
 | 1062..1068 | Edgeville bank, dye withdrawals | generic bank |
-| 1180 | council workman | matched greeting and menu (`area_vt/scripts/vt_council_workman.rs2`); the recorder walked off the menu |
+| 1180 | council workman | matched greeting and menu (`area_vt/osrs243/vt_council_workman.rs2`); the recorder walked off the menu |
 | 1217, 1358 | viking_fur_door | generic door (`viking_door.rs2`) |
 | 1222..1525 | Blanin, Dron | **this content** |
 | 1311 | Volf Olafson | **fixed**: "Sorry, outlander, but I have things to be doing." [1314] (ours: "Just polishing my helmet collection...", invented) |

@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	53978	luc2_mov_ticker_3	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53979	luc2_mov_ticker_2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53980	luc2_mov_ticker_1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53981	luc2_mov_ticker_0	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53990	luc2_mov_wall_top_black	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54092	luc2_movario_base_floor_wire_multi_1_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54090	luc2_movario_base_floor_wire_multi_1_straight	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54091	luc2_movario_base_floor_wire_multi_1_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54095	luc2_movario_base_floor_wire_multi_2_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54093	luc2_movario_base_floor_wire_multi_2_straight	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54094	luc2_movario_base_floor_wire_multi_2_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54097	luc2_movario_base_floor_wire_multi_3_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54096	luc2_movario_base_floor_wire_multi_3_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54100	luc2_movario_base_floor_wire_multi_4_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54098	luc2_movario_base_floor_wire_multi_4_straight	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54099	luc2_movario_base_floor_wire_multi_4_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54102	luc2_movario_base_floor_wire_multi_5_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54101	luc2_movario_base_floor_wire_multi_5_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54105	luc2_movario_base_floor_wire_multi_6_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54103	luc2_movario_base_floor_wire_multi_6_straight	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54104	luc2_movario_base_floor_wire_multi_6_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54107	luc2_movario_base_floor_wire_multi_7_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54106	luc2_movario_base_floor_wire_multi_7_straight2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54110	luc2_movario_base_jailbars_wire_multi_1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54111	luc2_movario_base_jailbars_wire_multi_2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53883	luc2_movario_base_painting_wall_noclick	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53953	luc2_movario_bed_chest_open_looted	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54109	luc2_movario_door_ticker_multi	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53945	luc2_movario_stairs_down	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53580	luc2_outpost_cover_01	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53585	luc2_outpost_outdoor_barrel	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53586	luc2_outpost_outdoor_barrel_broken	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53584	luc2_outpost_outdoor_cratel_open	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53587	luc2_outpost_rock_floor_01	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53588	luc2_outpost_rock_floor_02	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53589	luc2_outpost_rock_floor_03	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53590	luc2_outpost_rock_floor_04	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53591	luc2_outpost_rock_floor_05	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53592	luc2_outpost_rock_floor_06	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53593	luc2_outpost_rock_floor_07	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53594	luc2_outpost_rock_floor_08	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53595	luc2_outpost_rock_floor_09	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53544	luc2_outpost_snow_fadeoff_01	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53545	luc2_outpost_snow_fadeoff_02	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53546	luc2_outpost_snow_fadeoff_03	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53547	luc2_outpost_snow_fadeoff_04	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53568	luc2_outpost_snow_floor_02	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53548	luc2_outpost_tile1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53549	luc2_outpost_tile2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53550	luc2_outpost_tile3	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53551	luc2_outpost_tile4	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53552	luc2_outpost_tile5	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53553	luc2_outpost_tile6	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53554	luc2_outpost_tile7	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53555	luc2_outpost_tile8	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53556	luc2_outpost_tile9	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+obj	12480	rune_platebody_bandos	skill_combat	combat.obj	medium	armour; levelrequire_defence combat dbrow
+loc	53557	luc2_outpost_tile10	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53558	luc2_outpost_tile11	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53559	luc2_outpost_tile12	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53560	luc2_outpost_tile13	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53561	luc2_outpost_tile14	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53562	luc2_outpost_tile15	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53563	luc2_outpost_tile16	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53566	luc2_outpost_tile_corner	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53564	luc2_outpost_tile_edge1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53565	luc2_outpost_tile_edge2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53538	luc2_outpost_wall_01	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53539	luc2_outpost_wall_02	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53540	luc2_outpost_wall_05	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53541	luc2_outpost_wall_01_custom	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53542	luc2_outpost_wall_02_custom	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53543	luc2_outpost_wall_05_custom	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53638	luc2_raid_entry	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54113	luc2_raid_entry2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	62543	luc2_raid_entry_open	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53305	luc2_rock_rope_middle	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53304	luc2_rock_top	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53303	luc2_rock_top_rope_down	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53344	luc2_rocks_small_soft_01	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53345	luc2_rocks_small_soft_02	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	22435	brain_mill_doubledoorl	areas/area_harmony_island	harmony_island.loc	medium	placed harmony island; door
+loc	53515	luc2_rope_bridge_floor_1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53517	luc2_rope_bridge_floor_2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53519	luc2_rope_bridge_floor_3	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53521	luc2_rope_bridge_floor_4	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53523	luc2_rope_bridge_floor_6	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53516	luc2_rope_bridge_floor_1_mirror	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53518	luc2_rope_bridge_floor_2_mirror	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53520	luc2_rope_bridge_floor_3_mirror	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53522	luc2_rope_bridge_floor_4_mirror	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53524	luc2_rope_bridge_floor_6_mirror	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54075	luc2_rope_middle_multi	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	54074	luc2_rope_rock_top_multi	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53815	luc2_skeletal_druid_corpse_noop	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53375	luc2_surok_tile1	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53376	luc2_surok_tile2	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53377	luc2_surok_tile3	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53378	luc2_surok_tile4	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53379	luc2_surok_tile5	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53380	luc2_surok_tile6	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53381	luc2_surok_tile7	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53382	luc2_surok_tile8	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53383	luc2_surok_tile9	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53384	luc2_surok_tile10	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53385	luc2_surok_tile11	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53386	luc2_surok_tile12	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53387	luc2_surok_tile13	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53388	luc2_surok_tile14	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53389	luc2_surok_tile15	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53390	luc2_surok_tile16	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	53882	luc2_wall_black_tall	quests/quest_whileguthixsleeps	whileguthixsleeps.loc	medium	stem luc2; Movario Surok WGS squares
+loc	2999	lum_bridge_a	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3001	lum_bridge_b	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3002	lum_bridge_b_mirror	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3003	lum_bridge_c	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3004	lum_bridge_c_mirror	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3005	lum_bridge_d	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3013	lum_bridge_d_low	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3006	lum_bridge_d_mirror	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	1619	lum_bridge_e	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3008	lum_bridge_e_l	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3009	lum_bridge_e_l_high	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3007	lum_bridge_edge	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3011	lum_bridge_f_low	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	3012	lum_bridge_f_low_b	areas/lumbridge	lumbridge.loc	high	stem lum_bridge; placed Lumbridge high
+loc	39620	lumbridge_anvil	areas/lumbridge	lumbridge.loc	medium	unique rusted anvil placed Lumbridge
+loc	15453	lumbridge_poh_roof_1_01	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15454	lumbridge_poh_roof_1_02	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15455	lumbridge_poh_roof_1_03	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15456	lumbridge_poh_roof_1_04	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15457	lumbridge_poh_roof_2_01	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15458	lumbridge_poh_roof_2_02	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15459	lumbridge_poh_roof_2_03	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	15460	lumbridge_poh_roof_2_04	skill_construction	construction.loc	medium	player-owned house roof pieces
+loc	16517	lumbridge_sc_railing	areas/lumbridge	lumbridge.loc	medium	stem lumbridge
+loc	16697	lunar_basic_chest	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16823	lunar_brown_grass_1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16824	lunar_brown_grass_2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16825	lunar_brown_grass_3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16826	lunar_brown_grass_4	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16629	lunar_dream_dice_1	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16630	lunar_dream_dice_2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16631	lunar_dream_dice_3	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16599	lunar_dream_dream_plinth	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16604	lunar_dream_dream_tree	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16605	lunar_dream_dream_tree_stump	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16606	lunar_dream_falloff_1	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+obj	6472	supercompost_potion_3	skill_herblore	herblore.obj	medium	herblore compost potion dbrow and enum
+loc	16609	lunar_dream_falloff_3	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16610	lunar_dream_falloff_4	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16611	lunar_dream_falloff_5	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16612	lunar_dream_falloff_6	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16615	lunar_dream_falloff_8	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16616	lunar_dream_falloff_9	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16617	lunar_dream_falloff_10	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16618	lunar_dream_falloff_11	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16608	lunar_dream_falloff_2l	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16607	lunar_dream_falloff_2r	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16614	lunar_dream_falloff_7l	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16613	lunar_dream_falloff_7r	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16595	lunar_dream_ground_decor1	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16596	lunar_dream_ground_decor2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16597	lunar_dream_ground_decor3	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16600	lunar_dream_hurdles	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16603	lunar_dream_light_beams_vertical	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	15585	lunar_dream_lognpc_multi	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	15586	lunar_dream_logplay_multi	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16601	lunar_dream_note	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16602	lunar_dream_note2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16619	lunar_dream_number_0	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16620	lunar_dream_number_1	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16621	lunar_dream_number_2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16622	lunar_dream_number_3	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16623	lunar_dream_number_4	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16624	lunar_dream_number_5	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16625	lunar_dream_number_6	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+obj	32576	cargo_crate_vegetables_lands_end	sailing	cargo_crates_bas.obj	high	cargo crate family; port task
+loc	16626	lunar_dream_number_7	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16627	lunar_dream_number_8	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16628	lunar_dream_number_9	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	12701	lunar_dream_point_light1	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	12702	lunar_dream_point_light2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	12703	lunar_dream_point_light3	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	12704	lunar_dream_point_light2x2	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16598	lunar_dream_puff	quests/quest_dreammentor	dreammentor.loc	medium	stem lunar_dream; Dream Mentor dreamscape
+loc	16889	lunar_fix_woodenchest_open	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16997	lunar_invisible_pier	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	60050	lunar_lighthouse_low_table	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	60051	lunar_lighthouse_low_table_no_offset	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16819	lunar_little_flowers_1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16820	lunar_little_flowers_2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16821	lunar_little_flowers_3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16822	lunar_little_flowers_4	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15017	lunar_mine_animated_water	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15005	lunar_mine_animated_water_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15253	lunar_mine_cave_torch	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15022	lunar_mine_cavewall_top	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15023	lunar_mine_cavewall_top5	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15020	lunar_mine_concave_face1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15021	lunar_mine_concave_face1_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15009	lunar_mine_concave_face1_glow_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15008	lunar_mine_concave_face1_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15247	lunar_mine_dugupsoil_1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15248	lunar_mine_dugupsoil_2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15249	lunar_mine_dugupsoil_3	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15010	lunar_mine_face1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15019	lunar_mine_face1_falloff	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15007	lunar_mine_face1_falloff_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15018	lunar_mine_face1_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15006	lunar_mine_face1_glow_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	14999	lunar_mine_face1_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15026	lunar_mine_face1_shorter	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15027	lunar_mine_face1_shorter_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15011	lunar_mine_pitted_face1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15012	lunar_mine_pitted_face1_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15001	lunar_mine_pitted_face1_glow_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15000	lunar_mine_pitted_face1_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15250	lunar_mine_stalagmite_twin	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15029	lunar_mine_top5_shorter	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15024	lunar_mine_top_higher	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+npc	13912	aldarin_special_fishing	skill_fishing	fishing.npc	medium	fishing spot npc real data
+loc	15246	lunar_mine_top_higher_shorter	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15025	lunar_mine_top_lower	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15028	lunar_mine_top_shorter	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15014	lunar_mine_torch_face1	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15015	lunar_mine_torch_face1_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15004	lunar_mine_torch_face1_glow_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15003	lunar_mine_torch_face1_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15016	lunar_mine_torch_flames	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15013	lunar_mine_watery_face1_glow	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	15002	lunar_mine_watery_face1_glow_l2	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16689	lunar_moon_tanning_barrel	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16812	lunar_moonclan_anim_loc_kettle	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16816	lunar_moonclan_anim_loc_shelf_spoons	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16814	lunar_moonclan_anim_loc_stool	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16815	lunar_moonclan_anim_loc_table_round	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16756	lunar_moonclan_balcony_meetswall_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16755	lunar_moonclan_balcony_mid	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16757	lunar_moonclan_balcony_raised_meetswall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16758	lunar_moonclan_balcony_raised_meetswall_mirror	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16696	lunar_moonclan_bank_chest	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	7867	marigold_seed	skill_farming	farming.loc	high	farming patch loc; farming dbrows
+loc	16698	lunar_moonclan_bank_vault	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16700	lunar_moonclan_bankbooth	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16746	lunar_moonclan_basic_wall	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16720	lunar_moonclan_bed	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16719	lunar_moonclan_bed_blue	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16706	lunar_moonclan_bench	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	32439	lunar_moonclan_bench_chest	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16707	lunar_moonclan_bookcase	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16810	lunar_moonclan_brazier	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16811	lunar_moonclan_brazier_lit	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16807	lunar_moonclan_bridge	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares
+loc	16727	lunar_moonclan_cash_painting	areas/area_lunar_isle	lunar_isle.loc	medium	stem lunar; placed Lunar Isle squares

@@ -209,7 +209,7 @@ somewhere the name does not suggest:
 | Manifest | `[cache:boot] dir=` |
 |---|---|
 | `manifests/manifest_osrs239.ini` | `cache.osrs239` |
-| `manifests/manifest_osrs230.ini` | `cache.osrs239.baked` ← the **baked** cache, not `cache.osrs230` |
+| `manifests/manifest_osrs243.ini` | `cache.osrs243.sparse` ← hydrated over JS5, not `cache.osrs243` |
 | `manifests/manifest_osrs239_packed.ini` | `cache.osrs239_packed` (built by the content pipeline) |
 | `manifests/manifest_rs254lc.ini` | `cache.rs254_zuk` |
 | `manifests/manifest_rs377lc.ini` | `cache.rs377` |
@@ -492,9 +492,9 @@ flag on top of it.
 src/torirs --manifest manifests/manifest_osrs239.ini --offline
 ```
 
-Manifests in the repo root: `manifest_osrs230*.ini`, `manifest_osrs239*.ini`,
-`manifests/manifest_rs254lc.ini`, `manifests/manifest_rs377lc.ini`, `manifests/manifest_rs634void.ini`,
-`manifests/manifest_osrs233xrsps.ini`.
+Manifests are in `manifests/`: `manifest_osrs243*.ini`, `manifest_osrs242*.ini`,
+`manifest_osrs239*.ini`, `manifest_osrs1*.ini`, `manifest_rs254lc.ini`, `manifest_rs377lc.ini`,
+`manifest_rs634void.ini`.
 
 ### Command line
 
@@ -552,7 +552,7 @@ arg=Jane Doe
 ./run-live.sh web manifests/manifest_osrs239.ini asdf a --offline
 ```
 
-For fast client-code iteration, `--skip-checks` skips the cache-overlay and
+For fast client-code iteration, `--skip-checks` skips the cache-bake and
 server-script freshness checks and uses both artifacts exactly as they stand.
 The incremental client build still runs, so C changes are included. The tradeoff
 is explicit: content or server-script edits will not appear until a normal run.
@@ -683,10 +683,10 @@ from under anything else reading it (a second client, an osrsify search wave).
 while iterating on C or on scripts, and the wrong one the moment the content
 tree changed.
 
-Those bakes read the OSRS-Content tree and need the world's own folders
-(`pack/<world>/`, `configs/<world>/`, `server/scripts/<world>/`); a checkout
-without them fails on a missing name table, which names nothing about the real
-problem. `torirsserver-scripts` compiles only osrs243's official scripts, so the
+Those bakes read the OSRS-Content tree: the world's tables and lists in
+`pack/<world>/` and every file those lists name (`scripts/<area or feature>/<world>/`,
+`clientscripts/<world>/`, `<asset>/<world>/`); a checkout without them fails on a
+missing name table, which names nothing about the real problem. `torirsserver-scripts` compiles only osrs243's official scripts, so the
 bare pack is pristine rev 243 — no royal dragonhide in the tanner, no dragonbone
 sets in the equipment tables, no 2012 Dragon claws. A profile that wants them
 selects the torirs_extras world, which keeps its cache and its script pack on
@@ -730,18 +730,20 @@ src/build_opt/torirsserver [port]
 Then point a TCP manifest at it:
 
 ```sh
-src/torirs --manifest manifests/manifest_osrs230.ini --user test --pass test
+src/torirs --manifest manifests/manifest_osrs243_localnet.ini --user test --pass test
 ```
 
 Parallel-session variants exist so two people (or two agents) can each hold a
 live session without fighting over the port or the output file:
 
-| Target | Binary | Port | Manifest |
-|---|---|---|---|
-| `ToriRSServer` | `src/build_opt/torirsserver` | 43595 | `manifests/manifest_osrs230.ini` |
-| `torirsserver-dev` | `src/build/dev_torirsserver` | 43597 | `manifests/manifest_osrs230_dev.ini` |
-| `torirsserver-alt` | `src/build/alt_torirsserver` | 43599 | `manifests/manifest_osrs230_alt.ini` |
-| `torirsserver-bank` | `src/build/bank_torirsserver` | 43601 | `manifests/manifest_osrs230_bank.ini` |
+| Target | Binary | Port |
+|---|---|---|
+| `ToriRSServer` | `src/build_opt/torirsserver` | 43595 (`manifests/manifest_osrs243_localnet.ini`) |
+| `torirsserver-dev` | `src/build/dev_torirsserver` | 43597 |
+| `torirsserver-alt` | `src/build/alt_torirsserver` | 43599 |
+| `torirsserver-bank` | `src/build/bank_torirsserver` | 43601 |
+
+A client reaches a variant with a manifest whose `[net:boot] port=` is its port.
 
 > The dev binary is named `dev_torirsserver`, not `ToriRSServer_Dev`, on purpose: the usual
 > way to stop a stray server is `pkill -f build/torirsserver`, which is a prefix match
@@ -844,7 +846,7 @@ pristine dump. Four steps, in order:
 
 | Step | Command | Output |
 |---|---|---|
-| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/server/scripts/build/script.dat` |
+| ServerScript pack | `make -C src torirsserver-scripts` | `OSRS-Content/osrs-content/build/scripts/osrs243/script.dat` |
 | Server bands | `make -C src torirsserver-servpack` | `OSRS-Content/osrs-content/server/pack/` (no cache opened) |
 | Cache bake | `make -C src torirsserver-cache` | `cache.osrs239.baked` |
 | Table check | `make -C src torirsserver-cache-check` | asserts all 23 dat2 tables landed |
@@ -1061,22 +1063,27 @@ Turns an OldSchool cache into an editable tree and back. The bake step of the
 [content pipeline](#7-content-pipeline) is a `cachepack pack`.
 
 ```sh
-cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]
-                 [--compare DIR] [--compare-rev NAME]
-                 [--assets[=models,songs]] [--binary[=1,2]]
-cachepack pack   --src DIR --out DIR [--base DIR] [--rev NAME] [--types a,b]
-                 [--assets] [--binary] [--gamevals]
-cachepack pack   --src DIR --server-only
-cachepack verify --cache DIR --rev NAME --src DIR [--types a,b] [--assets] [--tmp DIR]
-cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]
+cachepack unpack REV CACHE [PREVIOUS_CACHE --previous-revconfig FILE] --src DIR
+                 [--types a,b] [--organized PACKSOURCES]... [--redump]
+cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep|effective
+cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b]
+                 [--assets] [--gamevals]
+cachepack pack   --revconfig FILE --output NAME --out DIR --exact [--rev NAME]
+cachepack pack   --revconfig FILE --server-only [--server-out DIR]
+cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b] [--assets] [--tmp DIR]
+cachepack exact  --cache DIR --revconfig FILE [--rev NAME]
 ```
 
+`--revconfig` is always a world's `pack/<world>/pack_revconfig_<world>.ini`. The
+packer reads exactly the files that world's `pack/<world>/*.packsources` lists
+name. `unpack` writes a raw dump to `scripts/_unpack/<rev>/` (untracked) and
+`organize` writes each record whole to its home (docs/UNPACK.md, docs/ORGANIZE.md).
+
 ```sh
-3rd/rscache/tools/cachepack/cachepack unpack \
-    --cache cache.osrs239 --rev osrs239 --src OSRS-Content/osrs-content --assets
-3rd/rscache/tools/cachepack/cachepack pack \
-    --src OSRS-Content/osrs-content --out cache.mine --base cache.osrs239 \
-    --rev osrs239 --assets --binary --gamevals
+3rd/rscache/tools/cachepack/cachepack exact --cache cache.osrs243 \
+    --revconfig OSRS-Content/osrs-content/pack/osrs243/pack_revconfig_osrs243.ini
+3rd/rscache/tools/cachepack/cachepack pack --server-only \
+    --revconfig OSRS-Content/osrs-content/pack/osrs243/pack_revconfig_osrs243.ini
 ```
 
 `verify` is the real gate: **byte-exact round-trip** is the validation, and the
@@ -1191,20 +1198,21 @@ Also: [`3rd/rscache/tools/README.md`](3rd/rscache/tools/README.md).
 ```sh
 make -C src sscompile          # -> src/build/sscompile
 
-sscompile --src DIR --out DIR [--pack DIR]... [--constants DIR]
+sscompile --sources FILE --content-root DIR --out DIR [--pack DIR]...
 ```
 
 ```sh
 src/build/sscompile \
-    --src OSRS-Content/osrs-content/server/scripts \
-    --out OSRS-Content/osrs-content/server/scripts/build \
-    --pack OSRS-Content/osrs-content/pack \
-    --pack OSRS-Content/osrs-content/configs
+    --sources OSRS-Content/osrs-content/pack/osrs243/script.packsources \
+    --content-root OSRS-Content/osrs-content \
+    --out OSRS-Content/osrs-content/build/scripts/osrs243
 ```
 
-In practice you never call it directly — `make -C src torirsserver-scripts` runs
-`tools/ss_allocate.py` first (a `.enum`/`.dbtable` block declares a record by
-name and the compiler needs a number), then the compiler, then the contract gate.
+`--sources` is a world's `script.packsources`: the compiler reads exactly the
+`.rs2` and `.constant` files it names (and the files of the world's
+`dbtable`, `varp` and `varbit` lists). In practice you never call it directly —
+`make -C src torirsserver-scripts` runs it, after the staleness checks. A
+`.enum` or `.dbtable` block's id is its line in `pack/<world>/<ns>.pack`.
 
 The subsystem depends on libc plus `3rd/rsareabuf` and nothing else — no SDL, no
 task queue, no UI tree — so it links into the standalone `ToriRSServer` binary and
@@ -1296,7 +1304,6 @@ All are `python3 tools/<name>.py`, run from the repository root.
 
 | Script | What it does |
 |---|---|
-| `ss_allocate.py --tree <content>` | allocates ids for named `.enum`/`.dbtable` records; idempotent, appends below its marker; run before every compile |
 | `ss_unresolved.py` | reports script symbols nothing resolves |
 | `check_crystal_set_contract.py --self-test` | the client/server `::~command` contract gate; its negative controls prove it can fail |
 | `port_config_diff.py`, `port_name_diff.py`, `port_names_diff.py`, `port_vars_diff.py`, `port_constant_diff.py` | diff configs / names / vars / constants against a reference server |

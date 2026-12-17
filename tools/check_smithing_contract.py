@@ -30,9 +30,9 @@ import sys
 import collections
 
 import config_text
+import world_lists
 
-ROWS = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_smithing/configs/"
-        "smithing.dbrow")
+ROWS = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_smithing/smithing.dbrow")
 
 # The wiki names cannonballs as an exception to the per-bar rule.
 EXCEPTIONS = ("cannonball",)

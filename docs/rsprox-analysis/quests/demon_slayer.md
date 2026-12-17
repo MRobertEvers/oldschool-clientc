@@ -14,9 +14,9 @@ Branches it does not take use the OSRS wiki (`Transcript:Demon_Slayer`, `Transcr
 
 Files: `quests/quest_demon/{scripts/demon_slayer.rs2, scripts/demon_cutscenes.rs2 (new),
 scripts/delrith.rs2, configs/quest_demon.constant, configs/quest_demon.npc}`,
-`areas/varrock/scripts/{aris,sir_prysin,captain_rovin}.rs2`, `areas/draynor/scripts/traiborn.rs2`,
-`npc/scripts/dark_wizard.rs2` + `npc/configs/dark_wizard.npc` (the circle's wizards),
-`quests/scripts/questpoints.rs2` (the jingle), engine `npc_setpassthru` (below);
+`areas/area_varrock/osrs243/{aris,sir_prysin,captain_rovin}.rs2`, `areas/area_draynor/osrs243/traiborn.rs2`,
+`npc/osrs243/dark_wizard.rs2` + `npc/osrs243/dark_wizard.npc` (the circle's wizards),
+`quests/osrs243/questpoints.rs2` (the jingle), engine `npc_setpassthru` (below);
 test `test/quests/demon.lua`; `docs/quests/CUTSCENES.tsv` row `demon`.
 
 ## The stage ladder (`%varbit_demonslayer_main`) and the side varbits

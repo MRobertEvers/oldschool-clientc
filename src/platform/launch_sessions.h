@@ -170,6 +170,18 @@ int LaunchSessions_Reap(struct LaunchSessions* table);
 /* The real spawner for this platform, or NULL where there is none. */
 struct LaunchSessions_Spawner const* LaunchSessions_SystemSpawner(void);
 
+/* Let the system spawner's child `pid` outlive this process: on Windows its
+ * job stops killing its members when this process's handle closes; elsewhere
+ * nothing ends a child with its parent anyway. 1 when done (or not needed). */
+int LaunchSessions_DetachChild(int pid);
+
+/* Children the system spawner starts from now on end when this process ends,
+ * however it ends (SIGKILL included): on Linux through PR_SET_PDEATHSIG
+ * (SIGTERM); on Windows every child's job object already ends it; macOS has
+ * no such call and is unchanged. The editor server turns it on, so a game
+ * server, its JS5 and IO servers and the play clients never outlive it. */
+void LaunchSessions_EndChildrenWithParent(int on);
+
 /* A monotonic clock in milliseconds (context unused). */
 int64_t LaunchSessions_MonotonicMs(void* context);
 

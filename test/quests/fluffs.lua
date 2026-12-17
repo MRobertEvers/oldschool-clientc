@@ -12,7 +12,7 @@
 -- Gertrude's house or the fenced lumber yard, and every level change is the
 -- ladder itself.
 --
--- Flow (areas/varrock/scripts/gertrude.rs2, quests/quest_fluffs/scripts/
+-- Flow (areas/varrock/scripts/gertrude.rs2, quests/quest_fluffs/osrs243/
 -- quest_fluffs.rs2): talk to Gertrude and accept -> talk to Shilop, pay 100
 -- coins for the lumber-mill tip -> find Fluffs (gertrudescat, a public map
 -- npc, always spawned) and give her the milk -> pick doogle leaves, rub them

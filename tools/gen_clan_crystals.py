@@ -6,7 +6,7 @@ Plan: docs/NEAR_REALITY_CONTENT_QUEUE.md slice C7.
 Wearing a clan's crystal recolours crystal equipment into that clan's livery.
 The cache ships every variant as its own obj, named `<base>_<clan>`, so the
 table is a fact of the cache and not something to type: this walks
-`configs/osrs243/all.obj.compack` and emits `clan_crystal.enum`.
+`pack/osrs243/obj.pack` (the revision's obj id table) and emits `clan_crystal.enum`.
 
 The asymmetry is the point. Eight clans have a crown and a clan crystal, but
 **seven** have armour recolours and **seven** have weapon recolours, and they
@@ -20,6 +20,8 @@ import io
 import os
 import re
 import sys
+
+import home_blocks
 
 CLANS = ["amlodd", "cadarn", "crwys", "hefin", "iorwerth", "ithell", "meilyr",
          "trahaearn"]
@@ -38,10 +40,10 @@ BASES = [
     "bow_of_faerdhinen_infinite",
 ]
 
-HEADER = """// Prifddinas clan-crystal recolours -- GENERATED, do not hand-edit.
+HEADER = """// Prifddinas clan-crystal recolours.
 //
-// Written by tools/gen_clan_crystals.py from configs/osrs243/all.obj.compack. Hand
-// edits belong in the manifest's [extra:] section, not here.
+// First written by tools/gen_clan_crystals.py (2026-08-20) from `pack/osrs243/obj.pack`;
+// kept by hand. On a new cache the tool still lists the variants it finds.
 //
 // Each row keys a (base obj, clan) pair to the clan's variant. A pair the cache
 // does not ship is simply absent -- see the generator's docstring for which,
@@ -50,7 +52,7 @@ HEADER = """// Prifddinas clan-crystal recolours -- GENERATED, do not hand-edit.
 
 
 def read_names(content_dir):
-    path = os.path.join(content_dir, "configs", "osrs243", "all.obj.compack")
+    path = os.path.join(content_dir, "pack", "osrs243", "obj.pack")
     names = set()
     with io.open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -101,12 +103,6 @@ def render(rows, crowns, keys):
 
 
 
-def from_cwd(path):
-    """`path` relative to the working directory when it is under it, so a
-    --content naming the default tree absolutely prints what it always did."""
-    rel = os.path.relpath(path)
-    return path if rel == ".." or rel.startswith(".." + os.sep) else rel
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--content", default="OSRS-Content/osrs-content")
@@ -138,26 +134,17 @@ def main():
               "crystal; the cache disagrees", file=sys.stderr)
         return 1
 
-    dest = os.path.join(args.content, "server", "scripts", "osrs243", "areas",
-                        "area_prifddinas", "configs", "clan_crystal.enum")
-    dest = from_cwd(dest)
     text = render(rows, crowns, keys)
-    if args.check:
-        if not os.path.exists(dest):
-            print("gen_clan_crystals: %s is missing" % dest, file=sys.stderr)
-            return 1
-        with io.open(dest, encoding="utf-8") as fh:
-            if fh.read() != text:
-                print("gen_clan_crystals: %s is stale -- re-run without --check"
-                      % dest, file=sys.stderr)
-                return 1
-        print("gen_clan_crystals: %s is up to date" % dest)
-        return 0
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    with io.open(dest, "w", encoding="utf-8") as fh:
-        fh.write(text)
-    print("gen_clan_crystals: wrote %s (%d row(s))"
-          % (dest, len(rows) + len(crowns) + len(keys)))
+    # The records live in their homes (docs/ORGANIZE.md): this generator owns
+    # the keys its rendered blocks state and updates exactly those, in place
+    # (tools/home_blocks.py), wherever pack/osrs243/enum.packsources says the
+    # record is.
+    problems = home_blocks.sync(args.content, "osrs243", "enum", text, args.check, "gen_clan_crystals")
+    if problems:
+        print("gen_clan_crystals: %d record(s) %s" % (problems, "stale -- re-run without --check"
+                                         if args.check else "not written"), file=sys.stderr)
+        return 1
+    print("gen_clan_crystals: %s" % ("up to date" if args.check else "its records are current in their homes"))
     return 0
 
 

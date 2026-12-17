@@ -31,6 +31,6 @@ Wandering: none.
 Fights: none.
 
 Deviation from the guide
-- Gnome ladder: shared table dropped it as ambiguous (ladders_stairs/scripts/maplink_shared.rs2:20). Added quest_waterfall_locs.rs2:25-30, +6400 z as LostCity loc_1754.
+- Gnome ladder: shared table dropped it as ambiguous (ladders_stairs/osrs243/maplink_shared.rs2:20). Added quest_waterfall_locs.rs2:25-30, +6400 z as LostCity loc_1754.
 - Rune loadout restriction is the OSRS wiki form, quest_waterfall_locs.rs2:132.
 - Hudon dialogue lives in the raft loc script, quest_waterfall_locs.rs2:207.

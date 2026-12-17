@@ -48,8 +48,6 @@ enum RSCache_Dat2ConfigKind
     RSCACHE_DAT2_CONFIG_KIND_DBROW = 38,
     RSCACHE_DAT2_CONFIG_KIND_DBTABLE = 39,
     RSCACHE_DAT2_CONFIG_KIND_VARCLAN = 47,
-    /** The second VarType group (deob: `new class579(..., 54, ...)` beside 47). */
-    RSCACHE_DAT2_CONFIG_KIND_VARCLANSETTING = 54,
     RSCACHE_DAT2_CONFIG_KIND_GROUP = 75,
     /** WorldEntityConfig (sailing boats, deob class387). OldSchool 239+;
      * absent from earlier caches, which is a normal state, not an error. */

@@ -559,7 +559,7 @@ enum
     /*
      * Room above the cache for the tree's own varps, and it is a MEASUREMENT.
      *
-     * 512 was a guess and the tree outgrew it: `configs/osrs243/all.varp.compack` now
+     * 512 was a guess and the tree outgrew it: `pack/osrs243/varp.pack` now
      * reaches 6223 where the array reached 6216, and the seven ids over the end
      * were the `%com_*` block the combat stats are computed into. The symptom
      * was not "combat is slightly wrong" — `[proc,player_combat_stat]` aborted
@@ -583,20 +583,20 @@ enum
      * and the then-lanes' own varps that 241 reached were re-minted from 9000
      * (tools/alloc_rebase.py --lane-floor), clear of the main block's growth.
      *
-     * Raised 3072 -> 3200 when the world grave (player/configs/gravestone.varp,
+     * Raised 3072 -> 3200 when the world grave (player/osrs243/gravestone.varp,
      * 9472..9474) followed the Colosseum's 9454..9471 to the old ceiling.
      *
      * Raised 3200 -> 3328 when Forestry's tree timer
-     * (skill_woodcutting/configs/tree_timer.varp, 9599..9601) reached it.
+     * (skill_woodcutting/osrs243/tree_timer.varp, 9599..9601) reached it.
      *
      * Raised 3328 -> 3456 when the farming patches' flags words
-     * (skill_farming/configs/farming_state.varp, 9720..9752) passed 9728: the
+     * (skill_farming/osrs243/farming_state.varp, 9720..9752) passed 9728: the
      * special trees' disease rolls and the cactus, mushroom and belladonna
      * patches aborted on PUSH_VARP ("varp 9742 is outside the mock's range").
      *
      * Raised 3456 -> 3584 when the quest-XP ledger took 9855, the last id
      * below the old ceiling, and the thieving stun's movement clock
-     * (skill_thieving/configs/thieving_stunned.varp) was allocated 9856.
+     * (skill_thieving/osrs243/thieving_stunned.varp) was allocated 9856.
      */
     TORIRSSERVER_VARP_SERVER_HEADROOM = 3584,
     TORIRSSERVER_VARP_COUNT = TORIRSSERVER_VARP_CACHE_MAX + TORIRSSERVER_VARP_SERVER_HEADROOM,
@@ -617,11 +617,11 @@ enum
      * World-shared variables — `%name` resolving to SSC_SYM_VARS, one value per
      * world rather than one per player.
      *
-     * The cache names none of these: `vars` is an authored namespace allocated
-     * from 0 by tools/ss_allocate.py into `pack/vars.alloc`, so this is a pure
-     * server-side id space and 256 is a ceiling on how many facts a world can
-     * hold, not an echo of anything in the cache. It is checked at boot the way
-     * TORIRSSERVER_VARP_COUNT is, rather than trusted: a `vars` id past the end would
+     * The cache names none of these: `vars` is an authored namespace, every
+     * line of `pack/<world>/vars.pack` bare (server-only), and each id is given
+     * a slot at boot (torirs_server_idslot.h). So 256 is a ceiling on how many
+     * facts a world can hold, not an echo of anything in the cache. It is
+     * checked at boot rather than trusted: a `vars` with no slot would
      * otherwise abort the first script that touched it.
      *
      * What wants this is state that is the *world's* and not a player's, which
@@ -669,7 +669,7 @@ enum
     /* Slots 0..15 are established runtime state; slot 16 is the
      * GiantChinchompa post-special dismissal latch, slot 17 retains the Spirit
      * Graahk's generation-safe normal-combat target, and 62 is npc-side poison
-     * severity (`^npc_poison_var_slot`, skill_combat/configs/combat.constant).
+     * severity (`^npc_poison_var_slot`, skill_combat/osrs243/combat.constant).
      *
      * 64 rather than one past the highest slot in use, because content picks
      * these numbers and nothing checks them at compile time: `npc_var_get`
@@ -686,7 +686,7 @@ enum
      * this further without checking segfaults the suite before its first
      * check.
      *
-     * Raised 64 -> 96 (owner, 2026-11-16) when pack/varn.alloc had handed out
+     * Raised 64 -> 96 (owner, 2026-11-16) when the varn ledger had handed out
      * every id under 64 and new content (Forestry) needed more. Every `srv`
      * now lives in static storage (main's) or inside ToriRSServerEmbed, so
      * no stack frame holds the array. */
@@ -1645,7 +1645,7 @@ ToriRSServer_ObjInfoFree(void);
  * One param off an obj record, as the cache stored it.
  *
  * `sval` is non-NULL exactly when the cache marked the entry a string, and that
- * is not the same question as what `configs/osrs243/all.param` *declares* the param's
+ * is not the same question as what the cache's param records *declares* the param's
  * type to be. A caller pushing onto a typed stack must go by the declaration
  * (`ToriRSServer_ContentParamType`), because that is what the script was compiled
  * against; this struct says what is actually there. When they disagree the
@@ -1732,7 +1732,7 @@ ToriRSServer_ObjCategoryMembers(int category);
  *     Room for exactly two, and only trustworthy for a *combat* skill: the same
  *     pair states the requirement to *make* a record, so a fire battlestaff
  *     reads Crafting 62 and a wearable obj is not enough to tell the two apart.
- *   - `skill_combat/configs/equipment.obj`, which fills in the ~790 the cache is
+ *   - `skill_combat/osrs243/equipment.obj`, which fills in the ~790 the cache is
  *     silent about and can state more than two.
  */
 enum
@@ -1787,7 +1787,7 @@ struct ToriRSServerNpcInfo
 {
     /** Never NULL from ToriRSServer_NpcInfo(); unknown ids report a placeholder. */
     const char* name;
-    /** Examine text (config opcode 3, content's configs/osrs243/examine.npc baked into
+    /** Examine text (config opcode 3, the cache's npc examine text baked into
      *  the record), or NULL: Jagex answers OPNPC6 with it (MESSAGE_GAME 28). */
     const char* desc;
     int combat_level;
@@ -1934,7 +1934,7 @@ ToriRSServer_NpcCategoryMembers(int category);
  *
  * Same shape and same rule as `struct ToriRSServerObjParam`: `sval` is non-NULL
  * exactly when the cache marked the entry a string, and that is a different
- * question from what `configs/osrs243/all.param` *declares* the param to be. Go by the
+ * question from what the cache's param records *declares* the param to be. Go by the
  * declaration when choosing a stack, by this when reading the value.
  */
 struct ToriRSServerNpcParam
@@ -2059,7 +2059,7 @@ const char*
 ToriRSServer_LocName(int loc_id);
 
 /**
- * The loc's examine text (config opcode 3: content's configs/osrs243/examine.loc,
+ * The loc's examine text (config opcode 3: the cache's loc examine text,
  * baked into the record), or NULL when it has none. Jagex answers OPLOC6 with
  * it (MESSAGE_GAME 29). Borrowed, valid until `ToriRSServer_LocInfoFree`.
  */
@@ -2082,8 +2082,8 @@ ToriRSServer_LocFootprint(int loc_id, int* out_width, int* out_length);
  *
  * One field, two sources, one accessor, in this order:
  *
- *   1. the authored overlay — a `.loc` block's `category=` under server/scripts,
- *      resolved through `pack/<rev>/category.pack` (see `ToriRSServerLocDef.category`);
+ *   1. the record — a `.loc` block's `category=`, resolved through
+ *      `pack/<world>/category.pack` (see `ToriRSServerLocDef.category`);
  *   2. the cache's own config opcode 61, on 8,407 of cache.osrs239's 62,194
  *      records;
  *   3. -1.
@@ -2139,10 +2139,11 @@ const struct ToriRSServerParamRow*
 ToriRSServer_StructParam(int struct_id, int param_id);
 
 /**
- * The param a `server/scripts` `.struct` block states for this struct, or NULL.
+ * The param a `scripts/` `.struct` block states for this struct, or NULL.
  * Owned by torirs_server_content.c (filled by ToriRSServer_ContentLoad, freed by
- * ToriRSServer_ContentFree). Content-allocated struct ids (`pack/struct.alloc`,
- * 8000 and up) have no cache record, so this is the ONLY place they exist.
+ * ToriRSServer_ContentFree). Server-only struct ids (bare lines of
+ * `pack/<world>/struct.pack`) have no cache record, so this is the ONLY place
+ * they exist.
  */
 const struct ToriRSServerParamRow*
 ToriRSServer_ContentStructParam(int struct_id, int param_id);
@@ -2254,7 +2255,7 @@ ToriRSServer_FlagDefaultOn(const char* name);
 /*
  * World events (`srv->world_events`): holiday content switched on and off at
  * run time. Whether a holiday is in the build at all is its world's business
- * (a world's scripts.sources lists the event's folder; a retired event is a
+ * (a world's script.packsources lists the event's folder; a retired event is a
  * folder left out); this switch is whether an event that is in the build is
  * running. `FromEnv` reads TORIRSSERVER_EVENTS ("halloween2026,
  * xmas2026") into a freshly built server; every construction site calls it
@@ -3846,8 +3847,8 @@ struct ToriRSServerNpc
      *
      * Sound rides animation: an npc's flinch noise and its flinch animation are
      * one event, so they are one field pair set from one record and played on
-     * one line. Identified per npc by `tools/gen_npc_combat.py` and documented
-     * in docs/DEATH_ATK_DEF_ANIMS.md.
+     * one line. Stated in each npc's record (first identified by the retired
+     * gen_npc_combat.py; the method is docs/DEATH_ATK_DEF_ANIMS.md).
      *
      * -1 and not 0. Sound effect 0 is a real clip, so silence cannot be spelled
      * as zero — the mistake that made all 1,083 weapons play the same noise on
@@ -5600,7 +5601,7 @@ struct ToriRSServerPlayer
 
     /**
      * The character's own body, one identity kit per wear position, or -1 for
-     * "whatever `player/configs/appearance.enum` deals".
+     * "whatever `player/osrs243/appearance.enum` deals".
      *
      * -1 rather than the default copied in at init, and that is the whole
      * point: idk 0 is a real kit (`hair0`), so a zero could not mean "unset",
@@ -6266,6 +6267,28 @@ struct ToriRSServer
     int check_passwords;
 
     /**
+     * 1: the client's IDLE is not answered with a logout. A development
+     * socket server (`--dev`: an editor session's world among them) sets it,
+     * because a play client waiting on a Submit's build for minutes is not
+     * away: the idle logout dropped it before the reload it was waiting for.
+     * The six-hour limit still applies. Zero at construction (the selftest
+     * and the bot runs keep the reference's rule).
+     */
+    int idle_logout_off;
+
+    /**
+     * 1: a player whose connection closes asks to log out at once (an idle
+     * logout: a hold such as combat still defers it), instead of staying in
+     * the world for the no-connection ticks waiting for a reconnect. A
+     * development socket server sets it: an editor session's play client
+     * that was stopped or killed must read as offline (the Accounts panel's
+     * edits go offline, the next Submit starts the client again), not as a
+     * player online for another 30 s. Zero at construction (the reference's
+     * rule).
+     */
+    int logout_on_disconnect;
+
+    /**
      * The name this world gives the account server
      * (accountserver/account_server.h) when it asks for a character's lease:
      * TORIRSSERVER_WORLD, or "<host>:<port>". Set by torirs_server_main.c for
@@ -6676,7 +6699,7 @@ ToriRSServer_CacheReopen(struct ToriRSServer* srv);
  * relabelled to match — which is the mistake this comment is really about. A
  * varp holding a varbit is not that varbit's variable: 1105 also carries
  * `kd_toggle`, `sailing_xp` and `inside_wilderness`. Look the spelling up in
- * `configs/osrs243/all.varbit` rather than deriving it from what the bit is for.
+ * the cache's varbit records rather than deriving it from what the bit is for.
  *
  * The bit ranges are NOT authored anywhere here. Restating them in a config
  * would be a second source of truth that could disagree with the cache the
@@ -6853,7 +6876,7 @@ ToriRSServer_WorldSetVarpOn(
  * How many varbits are based on this varp — 0 means writing it whole is safe.
  *
  * The runtime half of docs/LOSTCITY_PORT_TRIAGE.md §7.5. sscompile refuses a
- * whole-varp write to a carrier off `configs/osrs243/all.varbit`; this is the same fact
+ * whole-varp write to a carrier off the cache's varbit records; this is the same fact
  * read out of the cache, for the writers a compiler cannot see — a `::` cheat, a
  * packet handler, C. The two must agree, and they do because both read the
  * `basevar=` key and neither derives anything.
@@ -7497,7 +7520,7 @@ enum ToriRSServerTicklogSoundSource
     /* A plain `sound_synth` to the active player. e/f = -1. */
     TORIRSSERVER_TICKLOG_SOUND_SYNTH = 0,
     /* `sound_synth` inside `[proc,sound_area]` / `[proc,.sound_area]`
-     * (general/scripts/misc/sound.rs2: huntall + sound_synth per player):
+     * (general/osrs243/misc/sound.rs2: huntall + sound_synth per player):
      * e = the proc's coord, f = its distance. */
     TORIRSSERVER_TICKLOG_SOUND_AREA,
     /* `sound_synth` inside `[proc,sound_within_distance]`: e/f as AREA. */
@@ -9364,6 +9387,43 @@ ToriRSServer_ScriptsReleaseState(
     struct ToriRSServer* srv,
     struct SSVM_State* state);
 
+/** End a suspended state from outside it: every seat that holds it (a
+ *  player's, an npc's, the world queue) lets go, then it is released. Not for
+ *  a state that is running now. */
+void
+ToriRSServer_ScriptsDiscardState(
+    struct ToriRSServer* srv,
+    struct SSVM_State* state);
+
+/**
+ * Npc `slot` has just been freed (ToriRSServer_WorldNpcFree): its own parked
+ * script is released with it, and a script the debugger holds on it is
+ * marked "subject removed" (ToriRSServer_ScriptsSubjectRemoved). Any other
+ * state that names the npc finds nothing there when it next runs.
+ */
+void
+ToriRSServer_ScriptsNpcFreed(
+    struct ToriRSServer* srv,
+    int slot);
+
+/** How many states pin the retired script table `index` (0 ..
+ *  ToriRSServer_ScriptsRetiredCount - 1): parked, queued or held states
+ *  that started under it or still run its code. For the Live panel and the
+ *  Debug Console; scans every seat, so ask on demand, not per tick. */
+int
+ToriRSServer_ScriptsRetiredPins(
+    const struct ToriRSServer* srv,
+    int index);
+
+/** How many states pin the script table whose scripts start at `base` (the
+ *  running one or a retired one): 0 when none does, or when this world holds
+ *  no such table any more. The one answer to "does this table still have
+ *  states", for the debugger's per-table breakpoint sets. */
+int
+ToriRSServer_ScriptsTablePins(
+    const struct ToriRSServer* srv,
+    const struct SSVM_Script* base);
+
 /**
  * Run a script by id on the active player. The walktrigger's firing path; see
  * the definition for why it is not a general script-call hook.
@@ -10659,7 +10719,7 @@ ToriRSServer_NoteModalMount(
     int uid,
     int group);
 /** Cache clientscript `messagebox_bind_actions` (content's
- *  ^clientscript_messagebox_bind_actions, interface_chat/configs/chat.constant). */
+ *  ^clientscript_messagebox_bind_actions, interface_chat/osrs243/chat.constant). */
 #define TORIRSSERVER_CLIENTSCRIPT_MESSAGEBOX_BIND_ACTIONS 1508
 
 /** A messagebox leaving the chat modal: clientscript 1508

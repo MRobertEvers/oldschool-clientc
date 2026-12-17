@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build every server pack: `make -C src torirsserver-packs` runs this.
 
-    build_packs.py --sscompile BIN --cachepack BIN --content DIR --out DIR
+    build_packs.py --sscompile BIN --cachepack BIN --content DIR --revconfig FILE --out DIR
                    [--servpack-out DIR]
                    [--full] [--verbose] [--explain FILE]
 
 In parallel: the script pack and the server pack.
 There is no id-allocation step: our names' ids are computed from
-`pack/<rev>/<ns>.names` by every reader (rscache_nameids.h). Each pack is
+`pack/<world>/<ns>.pack` by every reader (rscache_nameids.h). Each pack is
 incremental (docs/serverpack.md), so a build with nothing to do costs a
 fraction of a second and there is no separate freshness check to run first.
 
@@ -27,6 +27,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402  (tools/content_layout.py)
+
 
 def run(name, command):
     started = time.monotonic()
@@ -45,8 +48,11 @@ def main():
     ap.add_argument("--sscompile", required=True)
     ap.add_argument("--cachepack", required=True)
     ap.add_argument("--content", required=True)
+    ap.add_argument("--revconfig", required=True,
+                    help="the world's pack revconfig (pack/<world>/pack_revconfig_<world>.ini): "
+                         "its script.packsources and the world the server pack packs")
     ap.add_argument("--out", required=True, help="the script pack's directory")
-    ap.add_argument("--servpack-out", help="the server pack (default <content>/server/pack)")
+    ap.add_argument("--servpack-out", help="the server pack (default <content>/build/serverpack)")
     ap.add_argument("--defaults", choices=("warn", "error"), default="warn",
                     help="a record leaving a server field to a default: warn, or refuse the pack")
     ap.add_argument("--full", action="store_true", help="recompile and repack every unit")
@@ -59,10 +65,17 @@ def main():
     args.sscompile = os.path.abspath(args.sscompile)
     args.cachepack = os.path.abspath(args.cachepack)
 
-    scripts = os.path.join(args.content, "server", "scripts")
+    # What the world compiles is what its list names (script.packsources
+    # beside its pack revconfig): nothing is walked, and no folder is found by
+    # a revision's name.
+    args.revconfig = os.path.abspath(args.revconfig)
+    if not os.path.isfile(args.revconfig):
+        print("build_packs: %s: no pack revconfig" % args.revconfig, file=sys.stderr)
+        return 1
+    sources = os.path.join(os.path.dirname(args.revconfig), "script.packsources")
 
     def sscompile(*extra):
-        return [args.sscompile, "--src", scripts, "--out", args.out,
+        return [args.sscompile, "--sources", sources, "--out", args.out,
                 "--content-root", args.content] + list(extra)
 
     if args.explain:
@@ -74,14 +87,15 @@ def main():
     extra = (["--full"] if args.full else []) + (["--verbose"] if args.verbose else [])
     os.makedirs(args.out, exist_ok=True)
     jobs = [run("script pack -> %s" % args.out, sscompile(*extra))]
-    servpack = [args.cachepack, "pack", "--src", args.content, "--server-only",
+    servpack = [args.cachepack, "pack", "--revconfig", args.revconfig, "--server-only",
                 "--defaults=" + args.defaults]
     if args.servpack_out:
         servpack += ["--server-out", args.servpack_out]
     if args.full:
         servpack += ["--force"]
+    # Without --servpack-out cachepack writes the tree's own place for it.
     jobs.append(run("server pack -> %s" % (args.servpack_out or
-                                           os.path.join(args.content, "server", "pack")),
+                                           os.path.join(args.content, content_layout.server_pack())),
                     servpack))
 
     failed = []

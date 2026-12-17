@@ -59,7 +59,6 @@
 #include "log/torirs_log.h"
 #include "painters/painters.h"
 #include "platform/platform_window.h"
-#include "platform/platform_androidarmv7_renderer_opengles3_placement.h"
 #include "es3/es3_indices.h"
 #include "impl/projection/projection.scalar_reference.h"
 #include "toridraw.h"
@@ -182,29 +181,27 @@ es3p_emit_model(
     assert(face_order);
 
     /*
-     * A batch entry knows its own baked vertex count, which is the bound on
+     * A zone's record knows its own baked vertex count, which is the bound on
      * the faces the order may name; that is the whole per-model cost here,
      * with no CPU source to resolve. The GLES2 painter has to reach the
      * chunk's CPU vertices for every model it places, because placing means
      * copying them.
      */
-    if( es3_binding_is_world(placement->binding) &&
-        placement->entry_index != UINT32_MAX && placement->entry_vertex_count > 0u )
+    if( es3_binding_is_zone(placement->binding) && placement->record_vertex_count > 0u )
     {
         es3p_push_indexed(
             renderer,
             placement->binding,
             placement->absolute_base,
-            placement->entry_vertex_count / 3u,
+            placement->record_vertex_count / 3u,
             face_order,
             face_count);
         return;
     }
 
     /*
-     * Anything else retained -- an arena pose, or a world pose whose entry is
-     * not known -- still needs its bake's extent, and only the CPU
-     * copy knows it. The order names faces by their index in the MODEL, which
+     * Anything else retained -- an arena pose -- still needs its bake's
+     * extent, and only the CPU copy knows it. The order names faces by their index in the MODEL, which
      * runs past the sorted count, so placement->face_count is NOT a bound on
      * face indices; the bake is.
      */
@@ -287,12 +284,7 @@ es3p_sequence_issue(
         else
             glDrawArrays(GL_TRIANGLES, (GLint)item->first, (GLsizei)item->count);
         draw_calls++;
-        if( es3_binding_is_world(item->binding) )
-            renderer->census.world++;
-        else if( item->binding == ES3_FRAME_STREAM_BINDING )
-            renderer->census.actor++;
-        else
-            renderer->census.arena++;
+        es3_census_draw(renderer, item->binding);
     }
     if( renderer->draw_audit )
     {
@@ -301,7 +293,7 @@ es3p_sequence_issue(
             TORIRS_ERR(
                 "%s: draw audit -- items %u, drawn %u, SKIPPED %u (first binding %u, %u "
                 "indices), glGetError 0x%x | group0 gpu %u cpu_verts %u dirty %d cap %u | "
-                "group1 gpu %u | world_vbo %u\n",
+                "group1 gpu %u\n",
                 es3_log_name(),
                 (unsigned)renderer->draw_item_count,
                 (unsigned)draw_calls,
@@ -317,8 +309,7 @@ es3p_sequence_issue(
                     ? (int)trspk_vbo_is_dirty(renderer->groups[TRSPK_VBO_GROUP_STATIC].vbo_cpu)
                     : -1,
                 (unsigned)(renderer->bake.pool.page_count * TRSPK_PAGE_VERTICES),
-                (unsigned)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].vbo_gpu,
-                (unsigned)trspk_bake_arena_buffer(&renderer->bake, TRSPK_BAKE_SIDE_WORLD, 0u));
+                (unsigned)renderer->groups[TRSPK_VBO_GROUP_DYNAMIC].vbo_gpu);
     }
 }
 
@@ -454,8 +445,6 @@ es3p_draw_model(
     struct ToriDraw_Position projected_position;
     struct ES3ModelPlacement placement;
     struct ES3ModelStage stage;
-    struct ES3StaticPrimary static_placement;
-    int static_state;
     bool staged = false;
     const int* face_order;
     bool projected_in_scene;
@@ -487,8 +476,8 @@ es3p_draw_model(
 #if defined(TORIRS_MODEL_CHAIN_CAPTURE)
     es3_chain_capture(renderer, command);
 #endif
-    placement.entry_index = UINT32_MAX;
-    placement.entry_vertex_count = 0u;
+    placement.record_vertex_count = 0u;
+    placement.zone_record = -1;
     if( staged )
     {
         /* Pose, cull, projection, pick test and sort were done by the source
@@ -623,23 +612,18 @@ es3p_draw_model(
         es3p_emit_model(renderer, &placement);
         return;
     }
-    /* A pose the drawn build holds but has not baked and uploaded yet is not
-     * drawn this frame (core/trspk_bake.h). */
+    /* A record of a zone that is not up yet is not drawn this frame
+     * (core/trspk_bake.h). */
     if( trspk_bake_hold(&renderer->bake, command->element_id, anim_index, pose_id) )
         return;
-    if( (static_state = es3_static_resolve_recorded(
-             renderer, command->element_id, anim_index, pose_id, &static_placement)) != 0 )
+    /* A zone's record (core/trspk_zone.h): drawn from its zone's buffer, the
+     * zone's origin added by the binding (es3_bind_stream_os1). */
+    if( es3_zone_place(renderer, command->element_id, anim_index, pose_id, &binding, &vertex_base,
+            &placement.record_vertex_count, &placement.zone_record) )
     {
-        if( static_state < 0 )
-            return;
         renderer->stat_static_page += 1.0;
-        /* The record's arena is its binding (core/trspk_bake.h). */
-        binding = ES3_WORLD_BINDING + trspk_bake_arena_of(&renderer->bake, static_placement.vertex_base);
-        placement.entry_index = static_placement.entry_index;
-        placement.entry_vertex_count = static_placement.vertex_count;
-        vertex_base = static_placement.vertex_base;
-        chunk_base = static_placement.vertex_base;
-        absolute_base = trspk_bake_arena_offset(&renderer->bake, static_placement.vertex_base);
+        chunk_base = vertex_base;
+        absolute_base = vertex_base;
     }
     else if( !trspk_pose_table_get(
                  &renderer->poses, command->element_id, anim_index, pose_id, &vertex_base) )
@@ -679,13 +663,13 @@ es3p_draw_model(
     }
     if( vertex_base == UINT32_MAX )
         return;
-    if( !dynamic && binding < ES3_WORLD_BINDING )
+    if( !dynamic && binding < ES3_FRAME_STREAM_BINDING )
         renderer->stat_static_pose_table += 1.0;
 
     /*
-     * An arena's CPU copy IS its GPU buffer's contents, and so is the world
-     * build's, so the two bases are the same number -- the static branch
-     * above has already set them.
+     * An arena's CPU copy IS its GPU buffer's contents, so the two bases are
+     * the same number -- and a zone's record has its zone's buffer from 0,
+     * which the zone branch above has already set.
      *
      * Neither is split against a 64K page. The GLES2 renderer splits both,
      * because that is the only way a U16 index can name a vertex; here an
@@ -700,7 +684,7 @@ es3p_draw_model(
         chunk_base = vertex_base;
         absolute_base = vertex_base & (TRSPK_PAGE_VERTICES - 1u);
     }
-    else if( binding < ES3_WORLD_BINDING )
+    else if( binding < ES3_FRAME_STREAM_BINDING )
     {
         chunk_base = vertex_base;
         absolute_base = vertex_base;
@@ -740,8 +724,8 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
      *
      * This used to say "the frame stream is the only thing that has to go
      * up here", which was wrong in the one way that is invisible: a
-     * static element whose pose is in the world build draws from
-     * ES3_WORLD_BINDING, but one that falls back to the model ARENA
+     * static element whose pose is in a zone draws from its zone's
+     * buffer, but one that falls back to the model ARENA
      * draws from TRSPK_VBO_GROUP_STATIC -- and nothing on this path ever
      * uploaded that arena. es3_bind_stream then found no buffer for the
      * binding and RETURNED FALSE, which the draw loop answered with
@@ -769,13 +753,11 @@ es3p_end_3d(struct TRSPK_Renderer_ES3* renderer)
     {
         es3_report_line(
             "opengles3 painter/frame: faces indexed %.0f actor %.0f; "
-            "draws %.1f; world build %u poses %u vertices; static models: world %.1f "
+            "draws %.1f; static models: world %.1f "
             "pose_table %.1f REBAKED %.1f",
             renderer->painter_stat_faces_indexed / 300.0,
             renderer->painter_stat_faces_actor / 300.0,
             renderer->painter_stat_draws / 300.0,
-            trspk_batch32_entry_count(renderer->build.world.batch),
-            trspk_batch32_vbo(renderer->build.world.batch)->vertex_count,
             renderer->stat_static_page / 300.0,
             renderer->stat_static_pose_table / 300.0,
             renderer->stat_static_rebake / 300.0);
@@ -925,37 +907,6 @@ es3p_animation_load(
     es3_animation_announce(renderer, command, anim_index);
 }
 
-/* ---- batch commands ----------------------------------------------------------------- */
-
-static void
-es3p_batch_begin(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    assert(command);
-    es3_world_begin(renderer, command->batch_id);
-}
-
-
-static void
-es3p_batch_add(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command,
-    bool animated)
-{
-    es3_world_add(renderer, command, animated);
-}
-
-
-static void
-es3p_batch_clear(
-    struct TRSPK_Renderer_ES3* renderer,
-    const struct ToriRS_RenderCommand_Batch* command)
-{
-    es3_world_clear(renderer, command->batch_id, command->clear_all, command->scene_reset);
-}
-
-
 /* ---- dispatch ------------------------------------------------------------------------ */
 
 static void
@@ -1003,33 +954,19 @@ es3p_dispatch(
         (void)es3_animation_track_unload(
             renderer, command->u.anim_load.element_id, command->u.anim_load.anim_index);
         break;
-    case TORIRSRC_BATCH3D_BEGIN:
-        es3p_batch_begin(renderer, &command->u.batch);
-        break;
     case TORIRSRC_BATCH3D_MODEL_ADD:
-        es3p_batch_add(renderer, &command->u.batch, false);
+        /* A record of the open zone (core/trspk_zone.h). */
+        trspk_zone_add_batch(&renderer->bake, &command->u.batch, trspk_toridraw_face_count(command->u.batch.model));
         break;
-    case TORIRSRC_BATCH3D_ANIM_ADD:
-        es3p_batch_add(renderer, &command->u.batch, true);
+    case TORIRSRC_ZONE_BEGIN:
+    case TORIRSRC_ZONE_END:
+    case TORIRSRC_ZONE_DROP:
+    case TORIRSRC_ZONE_KEEP:
+    case TORIRSRC_WORLD_PRESENT:
+        trspk_zone_command(&renderer->bake, command);
         break;
-    case TORIRSRC_BATCH3D_END:
-        es3_batch_end(renderer, &command->u.batch);
-        break;
-    case TORIRSRC_BATCH3D_STAGE_BEGIN:
-        es3_world_stage_begin(renderer, command->u.batch.batch_id);
-        break;
-    case TORIRSRC_BATCH3D_SWAP:
-        es3_world_swap(renderer, command->u.batch.batch_id);
-        break;
-    case TORIRSRC_BATCH3D_CLEAR:
-        es3p_batch_clear(renderer, &command->u.batch);
-        if( command->u.batch.clear_all )
-        {
-            /* A scene reset: the retained models went with it. */
-            trspk_pose_table_clear(&renderer->poses);
-            trspk_anim_track_forget_all(&renderer->anim_tracks);
-            es3_release_group(renderer, &renderer->groups[TRSPK_VBO_GROUP_STATIC]);
-        }
+    case TORIRSRC_WORLD_CLEAR:
+        es3_world_clear(renderer, command->u.world_clear.scene_reset);
         break;
     case TORIRSRC_DRAW_MODEL:
         es3p_draw_model(renderer, &command->u.model);
@@ -1179,10 +1116,7 @@ es3p_render_frame_commands(
     assert(renderer);
     assert(frame);
     while( ToriRS_FrameNextCommand(frame, &command) )
-    {
-        es3_prefetch_ahead(renderer, frame);
         es3p_dispatch(renderer, &command);
-    }
 }
 
 void
@@ -1191,9 +1125,6 @@ es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
     assert(renderer);
 #if defined(TORIRS_ANIM_CHAIN_CAPTURE)
     ToriDraw_AnimCaptureEndPass();
-#endif
-#if defined(TORIRS_PLACEMENT_CAPTURE)
-    es3_placement_capture_end();
 #endif
     if( renderer->in3d )
         es3p_end_3d(renderer);
@@ -1207,12 +1138,12 @@ es3p_render_frame_end(struct TRSPK_Renderer_ES3* renderer)
 }
 
 void
-es3p_render_frame_prefill(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us)
+es3p_render_frame_bake(struct TRSPK_Renderer_ES3* renderer, uint64_t render_start_us)
 {
     assert(renderer);
-    /* The frame is drawn: what is left of the world builds' bake takes its
-     * slice now, and goes to the GPU with the next frame's upload. */
-    es3_world_prefill(renderer, render_start_us, es3_world_record_bake_os1);
+    /* The frame is drawn: what is left of the zones' bake takes its slice
+     * now (core/trspk_bake.h). */
+    trspk_bake_frame(&renderer->bake, render_start_us);
 }
 
 void
@@ -1238,7 +1169,7 @@ TRSPK_Renderer_ES3_PainterRenderFrame(
     es3p_render_frame_commands(renderer, frame);
     ToriRS_FrameEnd(frame);
     es3p_render_frame_end(renderer);
-    es3p_render_frame_prefill(renderer, render_start_us);
+    es3p_render_frame_bake(renderer, render_start_us);
 }
 
 
@@ -1258,8 +1189,8 @@ TRSPK_Renderer_ES3_PainterInit(
     assert(window);
     assert(scene);
     es3_set_world_shaders(renderer, &es3_world_shaders_os1);
-    /* The painter draws a build where it was baked (32-bit indices, no
-     * copy) and reads nothing of its CPU pages but their count: they go
-     * once uploaded, as the depth pass's do. */
-    return es3_init_gl(renderer, window, scene, 0, "painter", ES3_WORLD_COPY_RELEASED);
+    /* Its zones' records in the os1 vertex; nothing keyed by them. The
+     * painter draws a zone where it was baked (32-bit indices, no copy). */
+    es3_zone_set_bake(renderer, es3_zone_record_bake_os1, NULL);
+    return es3_init_gl(renderer, window, scene, 0, "painter");
 }

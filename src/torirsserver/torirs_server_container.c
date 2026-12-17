@@ -234,9 +234,9 @@ ToriRSServer_ContainerResolve(
 
     /* Create on first use, the way `Player.getInventory` does. The size comes
      * from the cache; an inv it does not size falls back to a shop's own
-     * declared `size=` (docs/SHOPS_PLAN.md §8.5 — a `pack/inv.alloc` id for a
-     * region this cache snapshot never packed a real inv for). Still not a
-     * container if neither names one. */
+     * declared `size=` (docs/SHOPS_PLAN.md §8.5 — a server-only inv, a bare
+     * line of `pack/<world>/inv.pack`). Still not a container if neither
+     * names one. */
     slots = ToriRSServer_BankInvSize((int)inv_id);
     if( slots <= 0 )
         slots = ToriRSServer_ShopContentSize(inv_id);
@@ -447,7 +447,7 @@ ToriRSServer_ContainerMarkAll(struct ToriRSServerContainer* container)
  *     one (torirs_server.h's table: 14730 has template 14401 and stands for 1277),
  *     and it exists only to hold a slot at zero. Content creates it through
  *     `inv_setslot(bank, $slot, $placeholder, 0)` — `~bank_leave_placeholder`,
- *     interface_bank/scripts/bank_placeholder.rs2:77.
+ *     interface_bank/osrs243/bank_placeholder.rs2:77.
  *   - A **shop's baseline line**, kept in place at zero rather than deleted so
  *     it still draws, still prices and can still restock. See
  *     ToriRSServer_ContainerClearSlot for the three bugs deleting it caused, and

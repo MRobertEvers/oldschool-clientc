@@ -14,6 +14,7 @@
 #include "src/reference_table.c"
 #include "src/xtea_config.c"
 #include "src/dat2disk.c"
+#include "src/dat2overlay.c"
 #include "src/cache_edit.c"
 #include "src/dat1disk.c"
 #include "src/filelist.c"
@@ -103,6 +104,8 @@
 #include "src/rscache_packrevconfig.c"
 #include "src/rscache_packbuild.c"
 #include "src/rscache_nameids.c"
+#include "src/rscache_packsources.c"
+#include "src/rscache_treehome.c"
 /* Revision tables last: they name the forms above, so they must see every
  * form header. Then their registry, and the profiles built from them. */
 #include "src/revisions/tables/lc225.c"

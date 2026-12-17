@@ -5,7 +5,7 @@ outlives one, every attack and what it sends, the clouds, the snakelings, the da
 every npc-info block, the death. Everything around it (Zul-Andra, the boat, the
 arrival and the exit, the kill's lines, the loot, the music) is [README.md](README.md).
 
-Scripts: `minigame_zulrah/scripts/zulrah_phases.rs2` (the runner), `zulrah_combat.rs2`
+Scripts: `minigame_zulrah/osrs243/zulrah_phases.rs2` (the runner), `zulrah_combat.rs2`
 (spits, tail, hits taken, death), `zulrah_adds.rs2` (clouds, eggs, snakelings),
 `zulrah_fight_api.rs2` (what the session calls), `zulrah_selftest.rs2` (`::zulrahrun`);
 data `configs/zulrah_phase.dbtable/.dbrow` (written by [gen_dbrow.py](gen_dbrow.py)),

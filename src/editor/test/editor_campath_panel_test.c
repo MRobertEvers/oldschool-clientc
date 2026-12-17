@@ -176,14 +176,15 @@ read_file(
 static void
 write_fixture(const char* root)
 {
-    static const char* const dirs[] = { "", "configs", "configs/t", "maps", "pack", "pack/t", "editor", "server", "server/scripts",
-        "server/scripts/osrs243",
-        "server/scripts/osrs243/areas", "server/scripts/osrs243/areas/edited", "server/scripts/osrs243/areas/edited/configs" };
+    static const char* const dirs[] = { "", "maps", "pack", "pack/t", "editor", "scripts", "scripts/general",
+        "scripts/general/t", "scripts/areas", "scripts/areas/edited", "scripts/areas/edited/t" };
     for( size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++ )
         make_dir(root, dirs[i]);
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
-    write_text(root, "configs/t/all.loc", "[test_wall]\nname=Wall\n");
-    write_text(root, "configs/t/all.loc.compack", "1902=test_wall\n");
+    /* Its tables: pack/t/; its one world, t; its records where its list names them. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+    write_text(root, "scripts/general/t/all.loc", "[test_wall]\nname=Wall\n");
+    write_text(root, "pack/t/loc.packsources", "// t\nscripts/general/t/all.loc\n");
+    write_text(root, "pack/t/loc.pack", "1902=test_wall\n");
     write_text(root, "maps/m50_50.jm2", "==== MAP ====\n0 10 10: h5 u2\n");
     write_text(root, "maps/m50_50.jl2", "==== LOC ====\n0 10 10: 1902 0 1\n");
 }
@@ -489,11 +490,11 @@ test_header_and_script(void)
         "the proc the panel shows:\n%s", script);
     activate(g_w.button_copy);
     CHECK(said("Copied [proc,intro_camera]") || said("the system clipboard did not take it"), "Copy script says what it did");
-    /* No lane attached: refused before the first cheat, with the reason. */
+    /* No session attached: refused before the first cheat, with the reason. */
     activate(g_w.button_send);
-    CHECK(said("Send to play client refused: no lane is live"), "Send to play client with no live lane says why, up front");
+    CHECK(said("Send to play client refused: no session is live"), "Send to play client with no live session says why, up front");
     Editor_CamPath_Hotkey(&g_ui, EDITOR_HK_CAMPATH_SEND);
-    CHECK(said("Send to play client refused: no lane is live"), "and so does campath.send_to_play");
+    CHECK(said("Send to play client refused: no session is live"), "and so does campath.send_to_play");
 
     ToriRSChrome_SetChecked(&g_chrome, g_w.check_frame, 1);
     activate(g_w.check_frame);
@@ -724,9 +725,9 @@ main(
     root = argv[1];
     setvbuf(stdout, NULL, _IONBF, 0);
     ToriMem_Init();
-    if( !RSCache_ProfileByName("osrs242", &g_profile) )
+    if( !RSCache_ProfileByName(MAPED_TEST_REV, &g_profile) )
     {
-        printf("FAIL: no osrs242 profile\n");
+        printf("FAIL: no %s profile\n", MAPED_TEST_REV);
         return 1;
     }
     write_fixture(root);

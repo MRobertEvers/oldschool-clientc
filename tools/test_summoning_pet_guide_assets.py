@@ -57,7 +57,6 @@ def main() -> int:
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
     tree = world.content(args.tree)
-    configs = world.configs(tree)
     models = world.assets(tree, "models")
 
     try:
@@ -68,7 +67,7 @@ def main() -> int:
         expect("material_mode=average_hsl\n" in manifest_text,
                "cross-revision pet materials are not flattened to source average HSL")
 
-        object_records = records(configs / "summoning_guide_pet.obj")
+        object_records = records(world.file(tree, "summoning_guide_pet.obj"))
         expected_names = {PREFIX + name for name in exports.values()}
         expect(set(object_records) == expected_names,
                "packed pet objects differ from the rev-727 guide manifest")
@@ -76,7 +75,7 @@ def main() -> int:
         expect(all(f"resize{axis}=16\n" in tzrek for axis in "xyz"),
                "TzRek-Jad icon model is not scaled to the target icon projection")
 
-        guide_records = records(configs / "summoning_guide.dbrow")
+        guide_records = records(world.file(tree, "summoning_guide.dbrow"))
         for name in exports.values():
             row_name = "summoning_skill_guide_feature_pet_" + name
             row = guide_records.get(row_name, "")
@@ -85,13 +84,13 @@ def main() -> int:
             expect(f"data=icon,{PREFIX}{name}\n" in row,
                    f"skill-guide row {row_name} is not bound to {PREFIX}{name}")
 
-        # Client-visible: pinned (`id=name`) in the world's obj.names.
+        # Client-visible: pinned (`id=name`) in the world's obj.pack.
         obj_pinned = {ident: name for name, ident in world.pinned(tree, "obj").items()}
         allocated = {key: value for key, value in obj_pinned.items() if value in expected_names}
         expect(set(allocated) == set(range(47468, 47501)),
                "pet guide objects are not pinned at their reserved id range")
         expect(expected_names <= set(obj_pinned.values()),
-               "one or more pet objects are not pinned in the world's obj.names")
+               "one or more pet objects are not pinned in the world's obj.pack")
 
         model_pack = world.pack_files(tree, "7_models.pack")
         model_ids = {

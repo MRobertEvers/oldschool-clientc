@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	62223	cave_outcrop_jagged01	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	62224	cave_outcrop_jagged02	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	62225	cave_outcrop_jagged03	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	62226	cave_outcrop_jagged04	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	51875	cave_rock01_entrance01_wolfden01	stay	-	medium	no placement; Wolf Den unknown owner
+loc	51660	cave_rock02_entrance01_colossal_wyrm	areas/area_varlamore	varlamore.loc	medium	placed varlamore squares; wyrm cave
+loc	41562	cave_rockpool_imcando01	areas/area_camdozaal	camdozaal.loc	medium	stem imcando; camdozaal
+loc	41563	cave_rockpool_imcando02	areas/area_camdozaal	camdozaal.loc	medium	stem imcando; camdozaal
+loc	41564	cave_rockpool_imcando03	areas/area_camdozaal	camdozaal.loc	medium	stem imcando; camdozaal
+loc	198	cave_torch	general	cave.loc	medium	cave scenery in many areas
+loc	8477	oak_tree_dead_1	skill_farming	farming.loc	high	farming patch states; used by patches
+loc	1458	cave_twig1	general	cave.loc	medium	cave scenery in many areas
+loc	719	caveentrance4	general	cave_entrance.loc	medium	generic cave entrance family
+loc	720	caveentrance3	general	cave_entrance.loc	medium	generic cave entrance family
+loc	748	caveentrance5	general	cave_entrance.loc	medium	generic cave entrance family
+loc	558	caveentrance_ice	general	cave_entrance.loc	medium	generic cave entrance family
+loc	54186	cavekit_araxxor_cavetop	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54196	cavekit_araxxor_cavetop03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54198	cavekit_araxxor_cavetop03_walltop02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54199	cavekit_araxxor_cavetop03_walltop03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54200	cavekit_araxxor_cavetop03_walltop04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54189	cavekit_araxxor_cavetop_walltop02	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54190	cavekit_araxxor_cavetop_walltop03	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	54191	cavekit_araxxor_cavetop_walltop04	bosses/boss_araxxor	araxxor.loc	high	stem araxxor; morytania underground
+loc	41591	cavekit_falloff_imcando01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41566	cavekit_imcando_bridge	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41552	cavekit_imcando_default01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41553	cavekit_imcando_default02	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41554	cavekit_imcando_default03	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	58780	rosewood_tree_6	skill_farming	farming.loc	high	farming patch states; used by patches
+loc	41555	cavekit_imcando_default04	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41568	cavekit_imcando_floor	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41556	cavekit_imcando_join01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41557	cavekit_imcando_join02	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41579	cavekit_imcando_metal	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41577	cavekit_imcando_rail01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41578	cavekit_imcando_rail02	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41580	cavekit_imcando_scaffolding	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41567	cavekit_imcando_skewsteps	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	41565	cavekit_imcando_stalagmite01	areas/area_camdozaal	camdozaal.loc	high	stem imcando; placed camdozaal
+loc	47741	cavekit_lassar_shadow01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; square near lassar
+loc	47742	cavekit_lassar_shadow02	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; square near lassar
+loc	47743	cavekit_lassar_shadow03	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; square near lassar
+loc	51857	cavekit_mud01_falloff01_ledge01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50911	cavekit_rock01_background01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50916	cavekit_rock01_chasm01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50919	cavekit_rock01_chasm01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50920	cavekit_rock01_chasm01_dark02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50921	cavekit_rock01_chasm01_dark03	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50917	cavekit_rock01_chasm01_light01	areas/area_cam_torum	cam_torum.loc	medium	placed cam torum only
+loc	50918	cavekit_rock01_chasm01_light02	areas/area_cam_torum	cam_torum.loc	medium	placed cam torum only
+loc	42251	cavekit_rock01_default01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	60077	cavekit_rock01_default05	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	50912	cavekit_rock01_default01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50913	cavekit_rock01_default01_dark02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50914	cavekit_rock01_default01_dark03	general	cavekit.loc	medium	cave kit piece in many areas
+loc	60079	cavekit_rock01_default05_stalagmites	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60080	cavekit_rock01_default05_stalagmites_large	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60087	cavekit_rock01_default05_stalagmites_large_big	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60084	cavekit_rock01_default05_stalagmites_large_tall	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60083	cavekit_rock01_default05_stalagmites_tall	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60081	cavekit_rock01_default05_stalagmites_twin	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60088	cavekit_rock01_default05_stalagmites_twin_big	areas/area_unquiet_ocean_underground	unquiet_ocean_underground.loc	medium	placed unquiet ocean underground only
+loc	60078	cavekit_rock01_default05_walltop	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50908	cavekit_rock01_double01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	43873	cavekit_rock01_entrance01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	57634	cavekit_rock01_entrance02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42261	cavekit_rock01_falloff01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50922	cavekit_rock01_falloff01_ledge01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50927	cavekit_rock01_falloff01_ledge02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	50923	cavekit_rock01_falloff01_ledge01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50924	cavekit_rock01_falloff01_ledge01_dark02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50925	cavekit_rock01_falloff01_ledge01_dark03	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50926	cavekit_rock01_falloff01_ledge01_pillar01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	53035	cavekit_rock01_floor_edge	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	53033	cavekit_rock01_floor_end	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	53034	cavekit_rock01_floor_end_mirror	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	42255	cavekit_rock01_low01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50915	cavekit_rock01_low03	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli only
+loc	57267	cavekit_rock01_plant01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	57262	cavekit_rock01_scratches01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	57263	cavekit_rock01_scratches02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	50909	cavekit_rock01_transition01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50910	cavekit_rock01_transition02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50906	cavekit_rock01_variant01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	50907	cavekit_rock01_variant02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42256	cavekit_rock01_walltop01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42257	cavekit_rock01_walltop02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42258	cavekit_rock01_walltop03	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42259	cavekit_rock01_walltop04	general	cavekit.loc	medium	cave kit piece in many areas
+loc	42260	cavekit_rock01_walltop05	general	cavekit.loc	medium	cave kit piece in many areas
+loc	57635	cavekit_rock01_walltop06	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	57724	cavekit_rock01_walltop02_nofill	areas/area_kourend_underground	kourend_underground.loc	medium	placed kourend underground only
+loc	57636	cavekit_rock01_walltop06_dark02	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground only
+loc	47116	cavekit_rock02_low01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	47117	cavekit_rock02_low02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	47118	cavekit_rock02_low03	general	cavekit.loc	medium	cave kit piece in many areas
+loc	47119	cavekit_rock02_low04	general	cavekit.loc	medium	cave kit piece in many areas
+loc	47120	cavekit_rock02_low05	general	cavekit.loc	medium	cave kit piece in many areas
+loc	47121	cavekit_rock02_low06	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46921	cavekit_rock03_arch01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	12764	burgh_temple_library_ladder_up	quests/quest_inaidofthemyreque	quest_inaidofthemyreque.loc	high	quest script; burgh temple ladder
+loc	46923	cavekit_rock03_arch02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46922	cavekit_rock03_arch01_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46924	cavekit_rock03_arch02_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46933	cavekit_rock03_flag01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46934	cavekit_rock03_flag01_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46914	cavekit_rock03_high01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46916	cavekit_rock03_high02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46917	cavekit_rock03_high01_dark	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46915	cavekit_rock03_high01_noshadow	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46918	cavekit_rock03_high02_dark	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46919	cavekit_rock03_low01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46920	cavekit_rock03_low02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46926	cavekit_rock03_pillar01_lower01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46929	cavekit_rock03_pillar01_lower02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46928	cavekit_rock03_pillar01_lower01_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46930	cavekit_rock03_pillar01_lower02_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46927	cavekit_rock03_pillar01_upper01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46931	cavekit_rock03_pillar01_upper02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	46932	cavekit_rock03_pillar01_upper02_mirror	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54592	cavekit_snow01_chasm01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	3939	regicide_cross_over3	quests/quest_regicide	quest_regicide.loc	high	stem regicide; quest script
+loc	54584	cavekit_snow01_default01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54585	cavekit_snow01_default01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54586	cavekit_snow01_default01_dark02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54597	cavekit_snow01_edge01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54598	cavekit_snow01_edge01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54599	cavekit_snow01_edgeledge01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54601	cavekit_snow01_edgeledge02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54600	cavekit_snow01_edgeledge01_m	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54602	cavekit_snow01_edgeledge02_m	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54587	cavekit_snow01_ice01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54588	cavekit_snow01_ice01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54589	cavekit_snow01_ice01_dark02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54590	cavekit_snow01_join01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54591	cavekit_snow01_join01_m	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54603	cavekit_snow01_ledge01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54604	cavekit_snow01_ledge02	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54595	cavekit_snow03_default01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	54596	cavekit_snow03_default01_dark01	general	cavekit.loc	medium	cave kit piece in many areas
+loc	58523	cavekit_snow03_default01_dark02	areas/area_northern_ocean_underground	northern_ocean_underground.loc	medium	placed northern ocean underground
+loc	58524	cavekit_snow03_default01_dark02_walltop	areas/area_northern_ocean_underground	northern_ocean_underground.loc	medium	placed northern ocean underground
+loc	62003	cavekit_sotfa_stalagmites01	quests/quest_sinsofthefather	quest_sinsofthefather.loc	medium	stem sotfa
+loc	62005	cavekit_sotfa_stalagmites_falloff	quests/quest_sinsofthefather	quest_sinsofthefather.loc	medium	stem sotfa
+loc	62006	cavekit_sotfa_stalagmites_large	quests/quest_sinsofthefather	quest_sinsofthefather.loc	medium	stem sotfa
+loc	62007	cavekit_sotfa_stalagmites_large_big	quests/quest_sinsofthefather	quest_sinsofthefather.loc	medium	stem sotfa
+loc	62004	cavekit_sotfa_stalagmites_twin	quests/quest_sinsofthefather	quest_sinsofthefather.loc	medium	stem sotfa
+loc	56904	cavekit_tonali01_rock01_falloff01_ledge01	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	56906	cavekit_tonali01_rock01_falloff01_ledge01_noblock	areas/area_varlamore_underground	varlamore_underground.loc	medium	placed varlamore underground
+loc	51270	cavekit_waterfall_blood01	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	51271	cavekit_waterfall_blood02	areas/area_neypotzli	neypotzli.loc	medium	placed neypotzli
+loc	42611	cavekit_web01_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42610	cavekit_web01_default01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42621	cavekit_web01_floor01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42622	cavekit_web01_floor02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42623	cavekit_web01_floor03	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42624	cavekit_web01_floor04	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42625	cavekit_web01_floor05	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42626	cavekit_web01_floor06	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42627	cavekit_web01_floor07	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	47503	cavekit_web01_floor02_low	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42612	cavekit_web01_strand01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	42613	cavekit_web01_strand02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54201	cavekit_web02_floor01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54202	cavekit_web02_floor02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54203	cavekit_web02_floor03	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54204	cavekit_web02_floor04	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54205	cavekit_web02_floor07	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54206	cavekit_web02_floor08	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54174	cavekit_web02_strand01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54175	cavekit_web02_strand02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54177	cavekit_web02_strand01_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54178	cavekit_web02_strand02_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54165	cavekit_web03_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54164	cavekit_web03_default01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	8570	potato_1_dead	skill_farming	farming.loc	high	farming patch states; used by patches
+loc	54207	cavekit_web03_floor01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54208	cavekit_web03_floor02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54180	cavekit_web03_strand01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54181	cavekit_web03_strand02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54183	cavekit_web03_strand01_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54184	cavekit_web03_strand02_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54167	cavekit_web04_blood01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54166	cavekit_web04_default01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54168	cavekit_web04_default01a	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54172	cavekit_web04_venom01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54173	cavekit_web04_venom02	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	54170	cavekit_web05_default01	bosses/boss_araxxor	araxxor.loc	medium	web kit placed in araxxor lair
+loc	37324	caveorb2	quests/quest_upass	quest_upass.loc	medium	upass scripts; placed 37_151
+loc	37325	caveorb3	quests/quest_upass	quest_upass.loc	medium	upass scripts; placed 37_151
+loc	37326	caveorb4	quests/quest_upass	quest_upass.loc	medium	upass scripts; placed 37_151
+loc	1438	cavernwall_top2	areas/area_ape_atoll	ape_atoll.loc	medium	placed ape atoll only
+npc	7575	raids_lizardshaman_blocker	minigames/minigame_cox	cox.npc	high	cox script; real data
+loc	1439	cavernwall_top	areas/area_ape_atoll	ape_atoll.loc	medium	placed ape atoll only
+loc	1424	cavewall_door1l	general	cave.loc	medium	cave wall piece in many areas
+loc	1423	cavewall_door1r	general	cave.loc	medium	cave wall piece in many areas
+loc	1417	cavewall_face1	general	cave.loc	medium	cave wall piece in many areas
+loc	1502	cavewall_face1_black	general	cave.loc	medium	cave wall piece in many areas
+loc	1479	cavewall_face1_body	general	cave.loc	medium	cave wall piece in many areas
+loc	1459	cavewall_face1_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	6628	cavewall_face1_for_lever	general	cave.loc	medium	cave wall piece in many areas
+loc	5962	cavewall_face1_for_lever_grey	areas/area_mage_arena	mage_arena.loc	medium	placed mage arena only
+loc	1489	cavewall_face1_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	6417	cavewall_face1_grey_crackedwithlava_	general	cave.loc	medium	cave wall piece in many areas
+loc	1428	cavewall_face1_lev2	general	cave.loc	medium	cave wall piece in many areas
+loc	1469	cavewall_face1_lev2_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1491	cavewall_face1_lev2_dark_grey	areas/area_mage_arena	mage_arena.loc	medium	placed mage arena only
+loc	6389	cavewall_face1_vdarkbrown	general	cave.loc	medium	cave wall piece in many areas
+loc	1440	cavewall_face1_white	general	cave.loc	medium	cave wall piece in many areas
+loc	42490	cavewall_face2_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	42493	cavewall_face2_grey_lava	general	cave.loc	medium	cave wall piece in many areas
+loc	1426	cavewall_facefordoorl	general	cave.loc	medium	cave wall piece in many areas
+loc	1495	cavewall_facefordoorl_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	1425	cavewall_facefordoorr	general	cave.loc	medium	cave wall piece in many areas
+loc	1494	cavewall_facefordoorr_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	1422	cavewall_facefortorch1	areas/area_dwarven_mines	dwarven_mines.loc	medium	placed dwarven mines only
+loc	4946	cavewall_hole	general	cave.loc	medium	cave wall piece in many areas
+loc	4947	cavewall_hole_bridge	general	cave.loc	medium	cave wall piece in many areas
+loc	4948	cavewall_hole_corner	general	cave.loc	medium	cave wall piece in many areas
+loc	42491	cavewall_join_grey_lava	general	cave.loc	medium	cave wall piece in many areas
+loc	42492	cavewall_join_grey_lava_m	general	cave.loc	medium	cave wall piece in many areas
+loc	1430	cavewall_slope2_lev2	general	cave.loc	medium	cave wall piece in many areas
+loc	1471	cavewall_slope2_lev2_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1429	cavewall_slope_lev2	general	cave.loc	medium	cave wall piece in many areas
+loc	1470	cavewall_slope_lev2_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1431	cavewall_slopefill	general	cave.loc	medium	cave wall piece in many areas
+loc	1472	cavewall_slopefill_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1432	cavewall_small_face1	general	cave.loc	medium	cave wall piece in many areas
+loc	1435	cavewall_top5	general	cave.loc	medium	cave wall piece in many areas
+loc	1467	cavewall_top5_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1492	cavewall_top5_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	1442	cavewall_top5_white	general	cave.loc	medium	cave wall piece in many areas
+loc	1503	cavewall_top_black	general	cave.loc	medium	cave wall piece in many areas
+loc	1484	cavewall_top_body	general	cave.loc	medium	cave wall piece in many areas
+loc	1460	cavewall_top_dark	general	cave.loc	medium	cave wall piece in many areas
+loc	1490	cavewall_top_grey	general	cave.loc	medium	cave wall piece in many areas
+loc	1436	cavewall_top_higher	general	cave.loc	medium	cave wall piece in many areas
+loc	1437	cavewall_top_higherblack	general	cave.loc	medium	cave wall piece in many areas
+loc	1468	cavewall_top_higherdark	general	cave.loc	medium	cave wall piece in many areas
+loc	1461	cavewall_top_lightdark	general	cave.loc	medium	cave wall piece in many areas
+loc	1464	cavewall_top_lightdark2	general	cave.loc	medium	cave wall piece in many areas
+loc	1465	cavewall_top_lightdark5	general	cave.loc	medium	cave wall piece in many areas
+loc	1466	cavewall_top_lightdark52	general	cave.loc	medium	cave wall piece in many areas
+loc	1462	cavewall_top_lightdark_endl	general	cave.loc	medium	cave wall piece in many areas
+loc	1463	cavewall_top_lightdark_endr	general	cave.loc	medium	cave wall piece in many areas
+loc	1496	cavewall_top_lighttomud	general	cave.loc	medium	cave wall piece in many areas
+loc	1499	cavewall_top_lighttomud2	general	cave.loc	medium	cave wall piece in many areas
+loc	1500	cavewall_top_lighttomud5	general	cave.loc	medium	cave wall piece in many areas
+loc	1501	cavewall_top_lighttomud52	general	cave.loc	medium	cave wall piece in many areas
+loc	1497	cavewall_top_lighttomud_endl	general	cave.loc	medium	cave wall piece in many areas
+loc	1498	cavewall_top_lighttomud_endr	general	cave.loc	medium	cave wall piece in many areas
+loc	3384	cavewall_top_mudtogrey	general	cave.loc	medium	cave wall piece in many areas
+loc	3386	cavewall_top_mudtogrey_endr	general	cave.loc	medium	cave wall piece in many areas
+loc	37491	cavewall_top_superblack	general	cave.loc	medium	cave wall piece in many areas
+loc	6390	cavewall_top_vdarkbrown	general	cave.loc	medium	cave wall piece in many areas

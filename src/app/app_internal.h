@@ -505,6 +505,9 @@ struct Task_AppBoot
     struct CfgStore_Containers cfgstore_containers;
     struct CfgStore_Staged* cfgstore_staged;
     uint64_t cfgstore_slice_t0;
+    /** The built store kept as a derived record (app_boot_cfgstore_cache_name):
+     *  its name for this gather, "" when the boot keeps none. */
+    char cfgstore_cache_name[48];
     /** The "Loading config" step: the login's config groups
      *  (app_login_warm_wanted): the one being read, its join, how many were
      *  split, when the step began. */
@@ -768,7 +771,7 @@ app_camera_unity_gate(
     struct LibToriRS_Input* input);
 
 /**
- * The grab pan's press (docs/MAPED_HOTKEYS.md "Pan (Space)"): with the
+ * The grab pan's press (docs/MAPED_HOTKEYS.md "Camera", Pan (Space)): with the
  * camera.pan action held (Space) a left press over the world latches the pan
  * under either scheme and consumes the frame, so the editor's click never
  * sees it. Runs after Editor_HotkeysResolve, which says whether the action is
@@ -985,6 +988,20 @@ app_client_triggers_world_loaded(
     struct App* app,
     struct World* world);
 
+/* The LOC_ADD pass of a staged scene, resolved a slice a call while its swap
+ * waits (APP_TRIGGER_PREPARE_LOCS locs a call): the commit's pass then fires
+ * only the locs with a script. */
+void
+App_ClientTriggersPrepare(
+    struct App* app,
+    struct World* staged,
+    uint64_t job);
+
+/* Job `job`'s staged scene was swapped in whole (WorldBuilder_HotSwap): the
+ * commit's LOC_ADD pass may use what was prepared for it, if all of it was. */
+void
+App_ClientTriggersSwapped(uint64_t job);
+
 void
 app_client_triggers_refire(struct App* app);
 
@@ -1046,7 +1063,7 @@ app_background_runner_init(struct App* app);
 void
 app_background_runner_free(struct App* app);
 
-/* Finish a job of the deferred queue now, past its deadline: only its own
+/* Finish a job of the deferred queue now, unsliced: only its own
  * tree of tasks (the job's root and what it awaits, selected by parent
  * links), pumping the parallel queue for the table loads they wait on; the
  * rest of the deferred queue is left alone (app_continuation.c). */
@@ -2237,6 +2254,38 @@ app_world_tile_mark_end(struct App* app);
 void
 app_world_tile_marks_place(struct App* app);
 
+/* The in-scene tile markers under a renderer that draws END_3D's world
+ * overlay (App_SetRendererWorldOverlay): staged as world geometry -- a wash on
+ * the tile's plane and its border as ribbons -- instead of 2D polygons, which
+ * a GPU renderer cannot place between the ground and what stands on it (it
+ * skips 2D draws inside the 3D pass). Emptied with the overlay list
+ * (app_build_entity_overlays) and merged into the payload every frame by
+ * app_map_editor_world_overlay. `fill_argb`'s alpha is the wash's; a
+ * `line_width` of 0 draws no border. */
+void
+app_world_overlay_marks_reset(void);
+void
+app_world_overlay_mark_tile(
+    struct App* app,
+    int scene_x,
+    int scene_z,
+    int plane_y,
+    uint32_t fill_argb,
+    uint32_t line_argb,
+    int line_width);
+void
+app_world_overlay_marks(
+    struct ToriRS_WorldOverlayVertex const** out_fills,
+    int* out_fill_count,
+    struct ToriRS_WorldOverlayVertex const** out_lines,
+    int* out_line_count);
+/* TORIRS_TEST_TILE_MARK=<x>,<z>[,<level>]: stage one in-scene marker on that
+ * absolute tile every frame through the plugins' draw_tile, for a photograph
+ * of the path no offline session triggers (a cache highlight group without
+ * always-on-top). app_plugin_bridge.c. */
+void
+app_plugin_test_tile_mark(struct App* app);
+
 /* Whether an actor's overhead chat line is up (what app_overlay_build_chat
  * draws, and what lifts the overhead stack above it). */
 bool
@@ -3124,6 +3173,19 @@ app_map_editor_app_close(struct App* app);
 void
 app_map_editor_side_app_register(struct App* app);
 
+/** An editor boot whose server starts as its own process (app.c, editor/
+ *  editor_server_child.h): once a frame until the server answers, then the
+ *  rest of the boot. Never waits. */
+void
+app_editor_child_poll(struct App* app);
+/* app.c: File > Open revconfig's swap, once a frame (editor_server_child.h). */
+void
+app_editor_swap_poll(struct App* app);
+
+/** 1 while the editor server process is starting (the editor not open yet). */
+int
+app_editor_child_starting(void);
+
 /** The map editor's record; asserts there is one. For the editor code still
  *  in shared units (app_overlay.c, app_camera.c), past a query that said
  *  yes. */
@@ -3150,6 +3212,159 @@ app_map_editor_vis_level_mask(struct App const* app);
  *  mask after the Vis row; 0 without an editor, or for every level. */
 unsigned
 app_map_editor_view_level_mask(struct App const* app);
+
+/* ---- the shared view state and the collision layers (app_mapeditor_overlay.c;
+ * editor/editor_view_state.h, editor/editor_collision_view.h) ------------- */
+
+struct EditorViewStateLink;
+struct EditorCollInspect;
+struct PaintersBuffer;
+
+/** This window's view-state link (its session's), NULL without an editor. */
+struct EditorViewStateLink*
+app_map_editor_view_link(struct App const* app);
+
+/** The client's roof rule (app_world_paint.c app_world_roof_check) with the
+ *  view's focus tile standing in for the player and this window's camera:
+ *  the top plane drawn, 0..3. 3 without an editor or a world. */
+int
+app_map_editor_view_roof_top(struct App* app);
+
+/** The painter level mask the view state draws (0 = no editor: leave the
+ *  game's own). Replaces the Vis row's and a viewer's cap, which now write
+ *  the state. */
+unsigned
+app_map_editor_view_state_mask(struct App* app);
+
+/** Drop what the view state's layers hide from the frame's paint (locs,
+ *  npcs, objs as commands; terrain to pick-only, so picking still works). */
+void
+app_map_editor_view_filter_paint(
+    struct App* app,
+    struct PaintersBuffer* buffer);
+
+/** Per frame (editor boots): the World view writes focus, footprint and the
+ *  active level; the Vis row and the tile grid stay in step; the link
+ *  publishes; stale collision rasters are marked. */
+void
+app_map_editor_view_frame(struct App* app);
+
+/** The view layers over the world: collision rasters, the chunk grid, the
+ *  legend and the inspector's readout. Every editor window, panels or not. */
+void
+app_overlay_build_editor_view_layers(struct App* app);
+
+/* The Minimap view's services (app_editor_minimap.c; editor_ui.h
+ * minimap_blocks and mapelement_icon). */
+struct EditorUiMinimapBlock;
+int
+EditorMinimap_AppBlocks(
+    void* user_data,
+    int level,
+    uint32_t layers,
+    struct EditorUiMinimapBlock* out,
+    int capacity,
+    int* out_base_x,
+    int* out_base_z,
+    int* out_size);
+int
+EditorMinimap_AppElementIcon(
+    void* user_data,
+    int element,
+    int* out_w,
+    int* out_h);
+
+/* The Tile panel's services (app_mapeditor_overlay.c; editor_ui.h
+ * tile_inspect, tile_inspect_at and tile_action), `user_data` the App. */
+struct EditorCollInspect;
+int
+app_tile_inspect_service(
+    void* user_data,
+    int* out_x,
+    int* out_z,
+    int* out_level,
+    struct EditorCollInspect* out);
+int
+app_tile_inspect_at_service(
+    void* user_data,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+int
+app_tile_action_service(
+    void* user_data,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
+
+/** EditorCollTileFn over the App's world (`user` the App): the collision
+ *  rasters' reader, the World's overlay's and the Minimap view's. */
+int
+app_coll_tile(
+    void* user,
+    int abs_x,
+    int abs_z,
+    int level,
+    int* out_flags,
+    int* out_settings);
+
+/** An edit changed square (map_x, map_z): its collision rasters go stale. */
+void
+app_map_editor_collision_mark_square(
+    int map_x,
+    int map_z);
+
+/** "Why is this tile blocked": absolute (x, z) on `level`. 0 when the tile
+ *  is not loaded. */
+int
+app_map_editor_collision_inspect(
+    struct App* app,
+    int x,
+    int z,
+    int level,
+    struct EditorCollInspect* out);
+
+/** What the last frame's collision overlay drew (struct in app.h). */
+const struct AppCollOverlayStats*
+app_map_editor_collision_stats(void);
+
+/** This frame's world overlay (the collision layers as world geometry, for
+ *  a renderer that depth-tests it), `*out_count` vertices; NULL / 0 for none. */
+struct ToriRS_WorldOverlayVertex const*
+app_map_editor_world_overlay(
+    struct App* app,
+    int* out_count,
+    int* out_line_first);
+
+/** The inspector's actions (the hotkeys' and the agent's `collision`). */
+enum
+{
+    /** The tile's Block setting on the cache level drawn on `level`: one
+     *  undoable tile edit through the command path. */
+    APP_COLLISION_ACTION_TOGGLE_BLOCK = 0,
+    /** Select contributing loc `index`. */
+    APP_COLLISION_ACTION_SELECT_LOC,
+    /** Open contributing loc `index`'s record in the Record panel. */
+    APP_COLLISION_ACTION_OPEN_RECORD,
+};
+
+/** Run an inspector action on absolute (x, z) on `level`; 1 when done, with
+ *  what happened (or why not) in `message`. */
+int
+app_map_editor_collision_action(
+    struct App* app,
+    int action,
+    int x,
+    int z,
+    int level,
+    int index,
+    char* message,
+    size_t message_size);
 
 /** The loc editor's move or rotate, recorded into the map editor document
  *  (Editor_PanelRecordLocEdit); 0 when there is no editor or the document
@@ -3290,9 +3505,9 @@ app_world_hold_op(struct App* app);
 struct UITreeEmitBuffer const*
 app_emit_with_loading_box(struct App* app);
 
-/* The clock the held world picture's box and deadline are counted on: the
- * world job's deadline clock (frames, 20 ms each, when App_FrameLocked; the
- * background queue's otherwise). app_world_job.c. */
+/* The clock the held world picture's box and its limit are counted on: the
+ * frames App_RunOnce has run, 20 ms each, when App_FrameLocked; the
+ * background queue's clock otherwise. app_world_job.c. */
 uint64_t
 App_WorldHoldClockUs(struct App* app);
 
@@ -3550,6 +3765,40 @@ app_minimap_level(
 
 void
 app_world_map_poll(struct App* app);
+
+/** The loaded window's minimap for `level`, without a player: the tile and
+ *  wall bake, then the mapscene icons. The game's minimap and the editor's
+ *  Minimap view both bake through this. TORIDRAW_MALLOC'd, the caller owns
+ *  it; the dirty list is left alone. */
+uint32_t*
+app_minimap_bake_level(
+    struct App* app,
+    int level,
+    int* out_w,
+    int* out_h);
+
+/** Redraw scene tile (sx, sz) of a map app_minimap_bake_level drew for
+ *  `level`, exactly as a full bake would. */
+void
+app_minimap_redraw_tile(
+    struct App* app,
+    uint32_t* argb,
+    int pw,
+    int ph,
+    int level,
+    int sx,
+    int sz);
+
+/* A background rebuild's staged World is whole: bake its minimap now, for the
+ * commit to publish (app_world_load.c, THE PREBAKE). Once per World. */
+void
+App_WorldMapPrebake(
+    struct App* app,
+    struct World* world);
+
+/* Forget a prebaked minimap (a cancelled job; the commit's own use). */
+void
+App_WorldMapPrebakeDrop(void);
 
 void
 app_world_load_begin(
@@ -3884,6 +4133,12 @@ app_world_tick_animations(struct App* app);
 
 
 /* ---- app_worldmap.c ---- */
+/* A live reload rebuilt the floors or the map elements: drop every region the
+ * world map has baked, so the visible ones are baked again from the rebuilt
+ * records. Nothing to do while the map holds no bakes. */
+void
+App_WorldMapForgetBakes(struct App* app);
+
 int
 app_mapfunction_scene_id(
     struct App* app,

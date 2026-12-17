@@ -507,11 +507,7 @@ sym_load_kind(char const* dir, char const* pack_dir, int kind)
     }
     if( kind == SK_COMPONENT )
         return; /* composed from the interface table, below */
-    snprintf(path, sizeof(path), "%s/configs/osrs243/all.%s.compack", dir, k);
-    sym_load(&g_syms[kind], path, NULL);
     snprintf(path, sizeof(path), "%s/%s.pack", pack_dir, k);
-    sym_load(&g_syms[kind], path, NULL);
-    snprintf(path, sizeof(path), "%s/%s.alloc", pack_dir, k);
     sym_load(&g_syms[kind], path, NULL);
 }
 
@@ -549,39 +545,14 @@ sym_load_components(char const* dir)
 static void
 sym_load_all(void)
 {
-    char ported[2048];
     char pack_dir[2048];
-    DIR* d;
-    struct dirent* e;
     int kind;
 
+    /* One world's id tables, pack/<world>/<ns>.pack: every name the world
+     * packs, pinned or not, is a line there. */
     tree_pack_dir(g_content, pack_dir, sizeof(pack_dir));
     for( kind = 0; kind < SK_COUNT; kind++ )
         sym_load_kind(g_content, pack_dir, kind);
-    /* `<content>/ported/` held the old lanes' packs (summoning, RS2012 ...).
-     * There are no lanes now and no such folder, so this finds nothing: a
-     * world's own names are configs/<world>/<ns>.names, which this tool does
-     * not read yet. */
-    snprintf(ported, sizeof(ported), "%s/ported", g_content);
-    d = opendir(ported);
-    while( d && (e = readdir(d)) != NULL )
-    {
-        char lane[2400];
-        if( e->d_name[0] == '.' )
-            continue;
-        snprintf(lane, sizeof(lane), "%s/%s", ported, e->d_name);
-        for( kind = 0; kind < SK_COUNT; kind++ )
-            if( kind != SK_INTERFACE && kind != SK_STAT && kind != SK_COMPONENT )
-            {
-                char path[2600];
-                snprintf(path, sizeof(path), "%s/pack/%s.pack", lane, SK_NAMES[kind]);
-                sym_load(&g_syms[kind], path, NULL);
-                snprintf(path, sizeof(path), "%s/pack/%s.alloc", lane, SK_NAMES[kind]);
-                sym_load(&g_syms[kind], path, NULL);
-            }
-    }
-    if( d )
-        closedir(d);
     sym_load_components(g_content);
     for( kind = 0; kind < SK_COUNT; kind++ )
         if( g_trace )

@@ -129,12 +129,12 @@ Mandatory shared owners:
 
 | Path / subsystem | Relationship | Audit result / required ownership |
 | --- | --- | --- |
-| `quest_giantdwarf/scripts/gdwarf_start.rs2` | Sole Veldaban trigger | State-0 Forgettable routing returns before Giant Dwarf; it deadlocks the prerequisite and makes this start unreachable without admin state |
-| `quest_giantdwarf/scripts/gdwarf_consortium.rs2` | Shared company director proc | Only Blue Opal is bound and The Giant Dwarf forces Blue Opal; all other valid/imported company memberships are stranded |
-| `quest_betweenarock/scripts/betweenarock_schematics.rs2` | Shared Khorvak trigger | Forgettable branches permanently steal Between a Rock dialogue and force a stout despite a canonical free-borrow route |
-| `player/scripts/consumption/kebab.rs2` | Shared Kebab Eat | Completes from any location, consumes the beer automatically, omits the pub cutscene, and calls an unguarded reward proc |
-| `interface_questjournal/scripts/quest_journal.rs2` | Dynamic journal dispatch | Correctly dispatches row 88 to `~forget_journal` |
-| `quests/scripts/quest_cheat.rs2` | Administrative completion | Correct idempotent adapter shape: writes 140 and lets the common cheat layer award QP/count without route XP/items |
+| `quest_giantdwarf/osrs243/gdwarf_start.rs2` | Sole Veldaban trigger | State-0 Forgettable routing returns before Giant Dwarf; it deadlocks the prerequisite and makes this start unreachable without admin state |
+| `quest_giantdwarf/osrs243/gdwarf_consortium.rs2` | Shared company director proc | Only Blue Opal is bound and The Giant Dwarf forces Blue Opal; all other valid/imported company memberships are stranded |
+| `quest_betweenarock/osrs243/betweenarock_schematics.rs2` | Shared Khorvak trigger | Forgettable branches permanently steal Between a Rock dialogue and force a stout despite a canonical free-borrow route |
+| `player/osrs243/consumption/kebab.rs2` | Shared Kebab Eat | Completes from any location, consumes the beer automatically, omits the pub cutscene, and calls an unguarded reward proc |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Dynamic journal dispatch | Correctly dispatches row 88 to `~forget_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Administrative completion | Correct idempotent adapter shape: writes 140 and lets the common cheat layer award QP/count without route XP/items |
 | shared Farming/brewing/map/world configs | Native mechanics and presentation | Assets are present but almost entirely unused; modernization belongs in shared systems where their semantics are general |
 
 There is no legacy `if_openmain`/`if_openoverlay`, raw numeric entity ID, or

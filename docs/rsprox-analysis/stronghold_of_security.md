@@ -1,6 +1,6 @@
 # Stronghold of Security, and Count Check's teleport, from RSProx
 
-Content: `OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_stronghold/`
+Content: `OSRS-Content/osrs-content/scripts/areas/area_stronghold/osrs243/`
 (`stronghold.rs2`, `stronghold_npcs.rs2`, `stronghold_questions.rs2`, the
 generated question table). Test: `test/quests/strongholdofsecurity.lua`.
 

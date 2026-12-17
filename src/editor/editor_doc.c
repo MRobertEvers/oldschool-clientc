@@ -3,6 +3,7 @@
 #include "editor_if.h"
 #include "mem/torirs_mem.h"
 #include "rscache_nameids.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <ctype.h>
@@ -35,6 +36,9 @@ Editor_SquareFree(struct Editor_Square* square)
     ToriMem_Free(ToriMem_Editor(), square->locs);
     ToriMem_Free(ToriMem_Editor(), square->trailing);
     ToriMem_Free(ToriMem_Editor(), square->foreign);
+    for( int i = 0; i < square->note_count; i++ )
+        ToriMem_Free(ToriMem_Editor(), square->notes[i].text);
+    ToriMem_Free(ToriMem_Editor(), square->notes);
     memset(square, 0, sizeof(*square));
 }
 
@@ -224,11 +228,11 @@ config_type_valid(
     return 1;
 }
 
-/** "<ns>.names" (a name table) or "<ns>.pack". */
+/** "<ns>.pack": an index pack of the tree's revision folder. */
 static int
 pack_file_valid(const char* file)
 {
-    static const char* const suffixes[] = { ".names", ".pack" };
+    static const char* const suffixes[] = { ".pack" };
     size_t length = strlen(file);
 
     for( size_t i = 0; i < sizeof(suffixes) / sizeof(suffixes[0]); i++ )
@@ -279,40 +283,10 @@ Editor_DocKeyValid(
                 && type[i] != '_' )
                 return 0;
         }
-        /* "<type>:<name>@<overlay>": the record's block in a SERVER OVERLAY,
-         * a path under server/scripts whose extension is the type
-         * ("npc:goblin@areas/lumbridge/configs/lumbridge.npc"). Without the
-         * suffix the key means the block of configs/osrs243/all.<type>, as before. */
-        {
-            const char* at = strchr(colon + 1, '@');
-            char name[EDITOR_DOC_KEY_MAX];
-            const char* overlay;
-            size_t overlay_length;
-
-            if( !at )
-                return name_valid(colon + 1);
-            if( (size_t)(at - (colon + 1)) >= sizeof(name) )
-                return 0;
-            memcpy(name, colon + 1, (size_t)(at - (colon + 1)));
-            name[at - (colon + 1)] = '\0';
-            overlay = at + 1;
-            /* "world:<world>/<file>": the record's block in a world's own
-             * folder, configs/<world>/<file> (editor_alloc.h, the active
-             * world), not a server overlay. */
-            if( strncmp(overlay, "world:", 6) == 0 )
-            {
-                overlay += 6;
-                if( !strchr(overlay, '/') )
-                    return 0;
-            }
-            overlay_length = strlen(overlay);
-            if( !name_valid(name) || !relative_path_valid(overlay) )
-                return 0;
-            if( overlay_length < type_length + 2 || overlay[overlay_length - type_length - 1] != '.'
-                || memcmp(overlay + overlay_length - type_length, type, type_length) != 0 )
-                return 0;
-            return 1;
-        }
+        /* "<type>:<name>" only: a record is stated once, whole, by one file a
+         * world's lists name, and the host finds it (editor_records.h); no
+         * key names a file ('@' is not a name's character). */
+        return name_valid(colon + 1);
     }
     case EDITOR_DOC_IFACE:
         return strncmp(key, "if:", 3) == 0 && name_valid(key + 3);
@@ -326,27 +300,33 @@ Editor_DocKeyValid(
         /* One per content tree (editor_scenes.h). */
         return strcmp(key, "scenes") == 0;
     case EDITOR_DOC_TEXT:
+        /* A script-tree file by its path from the content root: under the
+         * scripts folder (editor_worldfile.h Editor_WorldFileDocKey). */
         if( strncmp(key, "rs2:", 4) == 0 )
-            return relative_path_valid(key + 4);
+            return strncmp(key + 4, RSCACHE_TREE_SCRIPTS "/", sizeof(RSCACHE_TREE_SCRIPTS)) == 0
+                   && relative_path_valid(key + 4);
         if( strncmp(key, "cs2:", 4) == 0 )
             return name_valid(key + 4);
-        /* The name tables a new record appends to (editor_alloc.h) and the
-         * non-config member indexes: pack/<rev>/<ns>.{names,pack}. */
+        /* An index pack of a namespace with no id table: pack/<rev>/<ns>.pack. */
         if( strncmp(key, "pack:", 5) == 0 )
             return pack_file_valid(key + 5);
-        /* A world's own name table, configs/<world>/<ns>.names (editor_alloc.h,
-         * the active world). */
-        if( strncmp(key, "configs:", 8) == 0 )
+        /* A world's id table of a namespace, pack/<world>/<ns>.pack, the one a
+         * new record's line is appended to (editor_alloc.h). */
+        if( strncmp(key, "table:", 6) == 0 )
         {
-            const char* slash = strchr(key + 8, '/');
-            size_t const length = strlen(key + 8);
+            const char* slash = strchr(key + 6, '/');
+            char world[EDITOR_DOC_KEY_MAX];
 
-            return slash && !strchr(slash + 1, '/') && length > 6
-                   && strcmp(key + 8 + length - 6, ".names") == 0 && relative_path_valid(key + 8);
+            if( !slash || slash == key + 6 || (size_t)(slash - (key + 6)) >= sizeof(world) )
+                return 0;
+            snprintf(world, sizeof(world), "%.*s", (int)(slash - (key + 6)), key + 6);
+            return name_valid(world) && config_type_valid(slash + 1, strlen(slash + 1));
         }
-        /* A config type's member index, configs/osrs243/all.<type>.compack. */
-        if( strncmp(key, "compack:", 8) == 0 )
-            return config_type_valid(key + 8, strlen(key + 8));
+        /* A world's script list, pack/<world>/script.packsources: a save of
+         * a world's version of a file puts its line and version note there
+         * (editor_host_local.c, editor_worldfile.h). */
+        if( strncmp(key, "sources:", 8) == 0 )
+            return name_valid(key + 8);
         /* A type's field register, fields/<type>.ini (what the record
          * editor offers to add); read, never edited. */
         if( strncmp(key, "fields:", 7) == 0 )
@@ -373,35 +353,6 @@ Editor_DocKeyValid(
             int map_z;
             char tail;
             return sscanf(key + 7, "m%d_%d%c", &map_x, &map_z, &tail) == 2 && map_x >= 0 && map_z >= 0;
-        }
-        /* An npc's stats ledger, npc_stats/<shard>/<gameval>.stats
-         * (editor_npcstats.h): one shard byte, a slash, a gameval. */
-        if( strncmp(key, "stats:", 6) == 0 )
-        {
-            const char* name = key + 8;
-            size_t const length = strlen(key + 6);
-            if( length < 3 || key[7] != '/' )
-                return 0;
-            for( const char* at = name; *at; at++ )
-                if( !isalnum((unsigned char)*at) && *at != '_' )
-                    return 0;
-            /* The shard is the name's: gen_npc_stats.py's shard_of. */
-            return strlen(name) < 64
-                   && key[6] == (isalnum((unsigned char)name[0]) ? (char)tolower((unsigned char)name[0]) : '_');
-        }
-        /* An npc's movement ledger, npc_movement/<shard>/<name>.move
-         * (editor_npc.h), shaped as the stats one. */
-        if( strncmp(key, "move:", 5) == 0 )
-        {
-            const char* name = key + 7;
-            size_t const length = strlen(key + 5);
-            if( length < 3 || key[6] != '/' )
-                return 0;
-            for( const char* at = name; *at; at++ )
-                if( !isalnum((unsigned char)*at) && *at != '_' )
-                    return 0;
-            return strlen(name) < 64
-                   && key[5] == (isalnum((unsigned char)name[0]) ? (char)tolower((unsigned char)name[0]) : '_');
         }
         /* A stamp and the stamps' list (editor_stamps.h): editor/stamps/
          * <name>.stamp and editor/stamps/index.txt. Names are [A-Za-z0-9_-]
@@ -589,12 +540,11 @@ Editor_DocTreeAssetDir(
     return cache[slot].dir;
 }
 
-/** The pack file stem (`3_interfaces`) of an asset folder, or NULL. */
-static const char*
-tree_asset_pack(const char* kind)
+const char*
+Editor_DocTreeAssetPack(const char* kind) /* editor_doc.h */
 {
     static const char* const k_packs[][2] = {
-        { "interfaces", "3_interfaces" },     { "scripts", "12_clientscripts" },
+        { "interfaces", "3_interfaces" },     { RSCACHE_TREE_CLIENTSCRIPTS, "12_clientscripts" },
         { "worldmap/areas", "19_worldmap" },  { "maps", "5_maps" },
         { "models", "7_models" },             { "sprites", "8_sprites" },
         { "fonts", "13_fonts" },              { "synth", "4_soundeffects" },
@@ -617,7 +567,7 @@ Editor_DocTreeAssetPath(
     char* out,
     size_t out_size)
 {
-    const char* stem = tree_asset_pack(kind);
+    const char* stem = Editor_DocTreeAssetPack(kind);
     char pack_dir[1200];
     char path[1400];
     char line[1024];
@@ -730,6 +680,11 @@ Editor_DocFree(struct Editor_Doc* doc)
     doc->texts = NULL;
     doc->text_count = 0;
     doc->text_capacity = 0;
+
+    ToriMem_Free(ToriMem_Editor(), doc->unheld);
+    doc->unheld = NULL;
+    doc->unheld_count = 0;
+    doc->unheld_capacity = 0;
 }
 
 struct Editor_Square*
@@ -1133,7 +1088,7 @@ Editor_DocHasUnsaved(const struct Editor_Doc* doc)
         if( doc->texts[i]->dirty )
             return 1;
     }
-    return 0;
+    return doc->unheld_count > 0;
 }
 
 int
@@ -1151,7 +1106,106 @@ Editor_DocUnsavedCount(const struct Editor_Doc* doc)
     for( int i = 0; i < doc->text_count; i++ )
         if( doc->texts[i]->dirty )
             count++;
-    return count;
+    return count + doc->unheld_count;
+}
+
+static int
+doc_unheld_find(
+    const struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    for( int i = 0; i < doc->unheld_count; i++ )
+        if( doc->unheld[i].kind == kind && strcmp(doc->unheld[i].key, key) == 0 )
+            return i;
+    return -1;
+}
+
+void
+Editor_DocNoteUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    assert(doc);
+    assert(key);
+    if( doc_unheld_find(doc, kind, key) >= 0 )
+        return;
+    if( doc->unheld_count == doc->unheld_capacity )
+    {
+        doc->unheld_capacity = doc->unheld_capacity ? doc->unheld_capacity * 2 : 8;
+        doc->unheld = ToriMem_Realloc(ToriMem_Editor(), doc->unheld, (size_t)doc->unheld_capacity * sizeof(*doc->unheld));
+        assert(doc->unheld);
+    }
+    doc->unheld[doc->unheld_count].kind = kind;
+    snprintf(doc->unheld[doc->unheld_count].key, sizeof(doc->unheld[0].key), "%s", key);
+    doc->unheld_count++;
+}
+
+int
+Editor_DocForgetUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key)
+{
+    int at;
+
+    assert(doc);
+    assert(key);
+    at = doc_unheld_find(doc, kind, key);
+    if( at < 0 )
+        return 0;
+    doc->unheld[at] = doc->unheld[--doc->unheld_count];
+    return 1;
+}
+
+int
+Editor_DocUnsavedList(
+    const struct Editor_Doc* doc,
+    struct Editor_DocRef* out,
+    int max)
+{
+    int n = 0;
+
+    assert(doc);
+    assert(out || max == 0);
+    for( int i = 0; i < doc->square_count; i++ )
+        if( doc_square_unsaved(doc, i) )
+        {
+            if( n < max )
+            {
+                out[n].kind = EDITOR_DOC_SQUARE;
+                Editor_SquareKey(out[n].key, doc->squares[i].map_x, doc->squares[i].map_z);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->spawn_count; i++ )
+        if( doc->spawns[i]->dirty )
+        {
+            if( n < max )
+            {
+                out[n].kind = EDITOR_DOC_SPAWN;
+                snprintf(out[n].key, sizeof(out[n].key), "%s", doc->spawns[i]->key);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->text_count; i++ )
+        if( doc->texts[i]->dirty )
+        {
+            if( n < max )
+            {
+                out[n].kind = doc->texts[i]->kind;
+                snprintf(out[n].key, sizeof(out[n].key), "%s", doc->texts[i]->key);
+            }
+            n++;
+        }
+    for( int i = 0; i < doc->unheld_count; i++ )
+    {
+        if( n < max )
+            out[n] = doc->unheld[i];
+        n++;
+    }
+    return n;
 }
 
 /* ---- text documents ----------------------------------------------------- */
@@ -1387,41 +1441,3 @@ Editor_IfApply(
     return Editor_IfDocApply(doc, command, direction);
 }
 
-int
-Editor_DocRecordKey(
-    struct Editor_Doc* doc,
-    const char* type,
-    const char* name,
-    char* out,
-    size_t out_size)
-{
-    char plain[EDITOR_DOC_KEY_MAX];
-    char world[EDITOR_DOC_KEY_MAX];
-    struct Editor_DocHandle handle;
-    size_t world_length;
-
-    assert(doc);
-    assert(type);
-    assert(name);
-    assert(out);
-    snprintf(plain, sizeof(plain), "%s:%s", type, name);
-    if( Editor_DocFind(doc, EDITOR_DOC_CFG, plain, &handle) && handle.text && handle.text->loaded
-        && handle.text->length > 0 )
-    {
-        snprintf(out, out_size, "%s", plain);
-        return 1;
-    }
-    snprintf(world, sizeof(world), "%s:%s@world:", type, name);
-    world_length = strlen(world);
-    for( int i = 0; i < doc->text_count; i++ )
-    {
-        const struct Editor_TextDoc* text = doc->texts[i];
-
-        if( text->kind == EDITOR_DOC_CFG && strncmp(text->key, world, world_length) == 0 && text->loaded )
-        {
-            snprintf(out, out_size, "%s", text->key);
-            return 1;
-        }
-    }
-    return 0;
-}

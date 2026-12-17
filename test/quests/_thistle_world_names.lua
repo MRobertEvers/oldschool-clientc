@@ -1,6 +1,6 @@
 -- The torirs world names its own records (2026-12-12): on a boot from the
--- torirs pair, the cheat resolves thistle_pelt (obj 49002, configs/torirs/obj.names)
--- and varp_torirs_thistlewick_quest (an unpinned line of configs/torirs/varp.names),
+-- torirs pair, the cheat resolves thistle_pelt (obj 49002, pack/torirs/obj.pack)
+-- and varp_torirs_thistlewick_quest (an unpinned line of pack/torirs/varp.pack),
 -- and the Thistlewick scripts -- compiled against the same names -- read the value
 -- the cheat set: Elder Bramwen at ^thistlewick_complete (5) says the completed line
 -- (quest_thistlewick.rs2 [opnpc1,thistle_elder]). Run it on a torirs server cache;

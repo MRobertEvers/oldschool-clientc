@@ -584,6 +584,42 @@ ToriRSMapEd_AcctSaveRemove(
 }
 
 int
+ToriRSMapEd_AcctSaveRenameSection(
+    struct ToriRSMapEdAcctSave* save,
+    const char* from,
+    const char* to)
+{
+    int changed = 0;
+    int header;
+    int start;
+    int end;
+
+    assert(save);
+    assert(from);
+    assert(to);
+    if( acct_save_section(save, to, &start, &end) >= 0 )
+    {
+        /* `to` is already stated: the old blocks are dropped whole. */
+        while( (header = acct_save_section_from(save, from, 0, &start, &end)) >= 0 )
+        {
+            for( int i = end - 1; i >= header; i-- )
+                acct_save_delete(save, i);
+            changed = 1;
+        }
+        return changed;
+    }
+    while( (header = acct_save_section_from(save, from, 0, &start, &end)) >= 0 )
+    {
+        char head[136];
+        snprintf(head, sizeof(head), "[%s]", to);
+        free(save->lines[header]);
+        save->lines[header] = acct_strdup_n(head, strlen(head));
+        changed = 1;
+    }
+    return changed;
+}
+
+int
 ToriRSMapEd_AcctSaveNth(
     const struct ToriRSMapEdAcctSave* save,
     const char* section,

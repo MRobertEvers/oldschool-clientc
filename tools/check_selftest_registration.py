@@ -44,8 +44,11 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import world_lists  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content", "server", "scripts")
+CONTENT = os.path.join(ROOT, "OSRS-Content", "osrs-content")
 # The C server tree was renamed from src/net/mock to src/torirsserver on
 # 2026-08-20. Both are checked so the tool works either side of the rename and
 # in a worktree that predates it.
@@ -70,12 +73,9 @@ KNOWN_DEAD = {
 
 
 def rs2_files():
-    for base, _dirs, files in os.walk(CONTENT):
-        if os.path.basename(base) == "build":
-            continue
-        for name in files:
-            if name.endswith(".rs2"):
-                yield os.path.join(base, name)
+    """Every .rs2 file a world's script list names."""
+    for rel in world_lists.files(CONTENT, None, (".rs2",)):
+        yield os.path.join(CONTENT, rel)
 
 
 def read_or_none(path):

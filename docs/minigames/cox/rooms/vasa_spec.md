@@ -1,6 +1,12 @@
 # Vasa Nistirio -- tick spec and content audit (2026-10-18)
 
-Unit: vasa. Content: `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_vasa.rs2`,
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
+Unit: vasa. Content: `OSRS-Content/osrs-content/scripts/minigames/minigame_cox/osrs243/cox_vasa.rs2`,
 the Vasa block of `configs/cox.constant` (`^cox_vasa_*`, `^cox_npcvar_vasa_*`) and the four
 `raids_vasanistirio_*` records of `configs/cox.npc`. Solver plan: `vasa_solver.md` (this folder).
 

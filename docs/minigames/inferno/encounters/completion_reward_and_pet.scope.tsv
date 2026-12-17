@@ -26,7 +26,7 @@ reward.pet_follower_walk_anim	all	presentation, static: same
 reward.pet_zuk_follower_model	all	presentation, static: same
 reward.pet_zuk_follower_ready_anim	all	presentation, static: same
 reward.pet_zuk_follower_walk_anim	all	presentation, static: same
-reward.pet_metamorphosis_offered	all	static: no op4 handler for infernopet or inferno_pet in minigame_inferno or any skill/npc script I searched (rs2 name search over server/scripts, 3 files named: inferno.rs2, poh_menagerie.rs2, constant); with no follower the option cannot appear: REWARD-3
+reward.pet_metamorphosis_offered	all	static: no op4 handler for infernopet or inferno_pet in minigame_inferno or any skill/npc script I searched (rs2 name search over scripts, 3 files named: inferno.rs2, poh_menagerie.rs2, constant); with no follower the option cannot appear: REWARD-3
 reward.pet_zuk_helm_no_boost	all	static: the content has no Zuk helm showing at all
 reward.pet_roll_denominator_zuk_kill	stat	statistical: settled by the recorder tool or a long run, not by one test. Static: random(^inferno_pet_rate) = 0 with the constant 100 (inferno.rs2:147, inferno.constant:431) is one in 100. Measured: 0 pets in 8 wins (expect 0.08), so the sample says nothing about the rate
 reward.pet_roll_denominator_on_task	stat	RULING D27: wiki 1/75 (three pages, one source); Gnomonkey says 1/50 on task but also 1/43 for task plus cape, and 1/43 follows only from 1/75 with 1/100 (1-(74/75)(99/100)=0.0232); with 1/50 it would be 1/33.5; the 1/50 is a slip, the 1/43 agrees with the wiki. Overturned by a Jagex statement of the number or recorder drop data. Ours: no on-task roll exists (no Zuk Slayer task, DEATH-3): CONTENT BUG REWARD-2

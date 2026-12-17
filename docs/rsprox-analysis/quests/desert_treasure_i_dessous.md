@@ -2,7 +2,7 @@
 
 Rebuilt from RSProx index 4629 (rev 242, w442, 2026-11-20, normal world), the only session on the
 index holding either form (`search npc 3459` / `3460`: 1 session each). Files:
-`quest_deserttreasure/scripts/dt_dessous.rs2`, `configs/dt_dessous.varn` (new),
+`quest_deserttreasure/osrs243/dt_dessous.rs2`, `configs/dt_dessous.varn` (new),
 the two Dessous blocks in `configs/deserttreasure.npc`, `test/quests/_dt_dessous.lua`.
 Our side is run 4 of `_dt_dessous.lua` (private packs, 21/21 PASS, tick log
 `$DT/dessous/run4/ticklog.tsv`). M = the pour's message tick, K = the killing splat.

@@ -21,6 +21,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+import world_lists
+
 
 SEARCHES_PER_LEVEL = 100_000
 SEED = 0x57_49_4E_54
@@ -315,12 +317,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--tree", default="OSRS-Content/osrs-content")
     args = parser.parse_args()
-    path = (
-        Path(args.tree)
-        / "server/scripts/osrs243/minigames/minigame_wintertodt/scripts/wintertodt_rewards.rs2"
-    )
-    if not path.exists():
-        print(f"wintertodt_reward_audit: missing {path}", file=sys.stderr)
+    try:
+        path = Path(world_lists.path(
+            args.tree, "osrs243", "minigames/minigame_wintertodt/wintertodt_rewards.rs2"))
+    except LookupError as error:
+        print(f"wintertodt_reward_audit: {error}", file=sys.stderr)
         return 1
     try:
         text = path.read_text(encoding="utf-8")

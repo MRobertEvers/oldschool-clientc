@@ -2,7 +2,7 @@
 -- with the run orb on. RSProx index 4503 [5852] (a potato): the WALK opcode,
 -- human_pickupfloor, move_speed=run and temp_move_speed=walk on the same
 -- tick. Ours moves the player with a one-tile `p_teleport`
--- (player/scripts/pickup.rs2 ~pickup_loc_floor), a glide; before the encoder
+-- (player/osrs243/pickup.rs2 ~pickup_loc_floor), a glide; before the encoder
 -- gave a WALK glide its temp, the client ran the tile.
 --
 -- The bot cannot see extended info, so this run is the fixture for the wire

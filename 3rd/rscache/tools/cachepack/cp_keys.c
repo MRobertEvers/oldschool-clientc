@@ -1,4 +1,5 @@
 #include "cachepack.h"
+#include "cp_unpack.h"
 #include "rscache_register.h"
 
 #include <assert.h>
@@ -6,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 
 /*
  * The key tables, enforced.
@@ -14,7 +16,7 @@
  * against the July 2026 loss, so it is checked at both ends: the unpacker's
  * output before it is written (an emitter that forgot a key fails the unpack,
  * not a woodcutting animation three months later), and every client record the
- * packer is about to encode (a hand-written new record, or a rank-0 file someone
+ * packer is about to encode (a hand-written new record, or a dumped file someone
  * truncated, fails the pack).
  *
  * An INDEXED key is a family spelled with a number after the stem -- spotanim's
@@ -526,6 +528,59 @@ cp_ctx_fields(
     return ctx->register_fields[type];
 }
 
+/* The statement names an unpack asked for (cp_state_path in statedir mode)
+ * or wrote elsewhere (cp_unpack_state_at): what cp_unpack_statements_state
+ * states. `at` is the file's path from the world folder, "" for one in
+ * statedir. */
+struct state_asked_entry
+{
+    char name[128];
+    char at[400];
+};
+static struct state_asked_entry* g_state_asked;
+static int g_state_asked_count;
+
+static void
+state_asked_at(
+    const char* file,
+    const char* at)
+{
+    struct state_asked_entry* grown;
+
+    if( !file[0] || strchr(file, '*') || strchr(file, '/') )
+        return; /* the folder itself, a pattern for a message */
+    for( int i = 0; i < g_state_asked_count; i++ )
+        if( strcmp(g_state_asked[i].name, file) == 0 )
+            return;
+    grown = realloc(g_state_asked, (size_t)(g_state_asked_count + 1) * sizeof(g_state_asked[0]));
+    assert(grown);
+    g_state_asked = grown;
+    snprintf(g_state_asked[g_state_asked_count].name, sizeof(g_state_asked[0].name), "%s", file);
+    snprintf(g_state_asked[g_state_asked_count].at, sizeof(g_state_asked[0].at), "%s", at);
+    g_state_asked_count++;
+}
+
+static void
+state_asked(const char* file)
+{
+    state_asked_at(file, "");
+}
+
+void
+cp_unpack_state_at(
+    const struct CP_Ctx* ctx,
+    const char* name,
+    const char* relative)
+{
+    assert(ctx);
+    assert(name);
+    assert(relative);
+    assert(!ctx->statements_stated);
+    assert(strchr(name, '/') == NULL);
+    assert(relative[0] != '/');
+    state_asked_at(name, relative);
+}
+
 void
 cp_state_path(
     const struct CP_Ctx* ctx,
@@ -536,14 +591,207 @@ cp_state_path(
     assert(ctx);
     assert(file);
     assert(out);
-    if( ctx->statedir[0] )
-        snprintf(out, cap, "%s/%s", ctx->statedir, file);
+    if( ctx->statements_stated )
+    {
+        /* A revconfig's build: it names each statement file it reads
+         * (`[statements]`, required); one it does not name is no file,
+         * wherever it would sit. */
+        out[0] = '\0';
+        for( int i = 0; i < ctx->statement_count; i++ )
+        {
+            if( strcmp(ctx->statement_names[i], file) == 0 )
+            {
+                snprintf(out, cap, "%s", ctx->statement_paths[i]);
+                return;
+            }
+        }
+        return;
+    }
+    /* An unpack: the folder it was told to write its statements into (the
+     * world folder it writes; a verify's own scratch round trip). Every other
+     * command is given a revconfig and reads only what it states. */
+    assert(ctx->statedir[0]);
+    snprintf(out, cap, "%s/%s", ctx->statedir, file);
+    state_asked(file);
+}
+
+/* `text` holds a `[statements]` line naming `name`. */
+static int
+statements_names(
+    const char* text,
+    const char* name)
+{
+    int in_section = 0;
+    const char* line = text;
+
+    while( *line )
+    {
+        const char* end = strchr(line, '\n');
+        size_t length = end ? (size_t)(end - line) : strlen(line);
+        const char* s = line;
+
+        while( s < line + length && (*s == ' ' || *s == '\t') )
+            s++;
+        if( *s == '[' )
+            in_section = strncmp(s, "[statements]", 12) == 0;
+        else if( in_section && strncmp(s, name, strlen(name)) == 0 )
+        {
+            const char* after = s + strlen(name);
+
+            while( after < line + length && (*after == ' ' || *after == '\t') )
+                after++;
+            if( after < line + length && *after == '=' )
+                return 1;
+        }
+        line = end ? end + 1 : line + length;
+    }
+    return 0;
+}
+
+int
+cp_unpack_statements_state(const struct CP_Ctx* ctx)
+{
+    char path[1300];
+    char lines[65536];
+    const char* world;
+    char* text = NULL;
+    size_t length = 0;
+    size_t used = 0;
+    FILE* in;
+    FILE* out;
+    struct stat st;
+
+    assert(ctx);
+    assert(ctx->world_dir[0]);
+    assert(ctx->statedir[0]);
+    world = strrchr(ctx->world_dir, '/');
+    world = world ? world + 1 : ctx->world_dir;
+    snprintf(path, sizeof(path), "%s/pack_revconfig_%s.ini", ctx->world_dir, world);
+    in = fopen(path, "rb");
+    if( in )
+    {
+        fseek(in, 0, SEEK_END);
+        length = (size_t)ftell(in);
+        fseek(in, 0, SEEK_SET);
+        text = malloc(length + 1);
+        assert(text);
+        if( fread(text, 1, length, in) != length )
+            length = 0;
+        text[length] = '\0';
+        fclose(in);
+    }
+    lines[0] = '\0';
+    for( int i = 0; i < g_state_asked_count; i++ )
+    {
+        char file[1300];
+
+        const char* name = g_state_asked[i].name;
+        const char* at = g_state_asked[i].at[0] ? g_state_asked[i].at : name;
+
+        if( g_state_asked[i].at[0] )
+            snprintf(file, sizeof(file), "%s/%s", ctx->world_dir, at);
+        else
+            snprintf(file, sizeof(file), "%s/%s", ctx->statedir, name);
+        if( stat(file, &st) != 0 )
+            continue; /* asked for, not written */
+        if( text && statements_names(text, name) )
+            continue;
+        used += (size_t)snprintf(lines + used, sizeof(lines) - used, "%s = %s\n", name, at);
+        assert(used < sizeof(lines));
+    }
+    if( text && !lines[0] )
+    {
+        free(text);
+        return 1;
+    }
+    out = fopen(path, "wb");
+    if( !out )
+    {
+        fprintf(stderr, "cachepack: unpack: cannot write %s\n", path);
+        free(text);
+        return 0;
+    }
+    if( !text )
+        /* A new world folder: its two folders up are the content root. */
+        fprintf(out,
+                "; The %s tree cachepack unpack wrote: its content root and profile, and the\n"
+                "; statement files the unpack wrote, each named (a command given this\n"
+                "; revconfig reads those and no other).\n"
+                "[sources]\ncontent = ../..\nrev = %s\n\n[statements]\n%s",
+                world, ctx->rev_name, lines);
     else
     {
-        /* One place, both modes: beside pack_revconfig_<rev>.ini. */
-        assert(ctx->rev_name[0]);
-        snprintf(out, cap, "%s/pack/%s/%s", ctx->srcdir, ctx->rev_name, file);
+        char* section = strstr(text, "[statements]");
+
+        if( !section )
+            fprintf(out, "%s%s[statements]\n%s", text,
+                    length && text[length - 1] != '\n' ? "\n\n" : "\n", lines);
+        else
+        {
+            /* The section's end: the next section, or the end of the file. */
+            char* end = strchr(section, '\n');
+            char* next = end ? strstr(end, "\n[") : NULL;
+            size_t cut = next ? (size_t)(next + 1 - text) : length;
+
+            fwrite(text, 1, cut, out);
+            if( cut > 0 && text[cut - 1] != '\n' )
+                fputc('\n', out);
+            fputs(lines, out);
+            if( next )
+                fputs("\n", out);
+            fwrite(text + cut, 1, length - cut, out);
+        }
     }
+    fclose(out);
+    free(text);
+    printf("Stated %s's statements in %s\n", world, path);
+    return 1;
+}
+
+int
+cp_unpack_lists_state(const struct CP_Ctx* ctx)
+{
+    char path[1300];
+    char records[1300];
+    char relative[256];
+    struct stat st;
+    FILE* out;
+    int written = 0;
+
+    assert(ctx);
+    assert(ctx->world_dir[0]);
+    assert(ctx->srcdir[0]);
+    assert(ctx->rev_name[0]);
+    for( int t = 0; t <= CP_TYPE_COUNT; t++ )
+    {
+        /* CP_TYPE_COUNT stands for the constants list, script.packsources. */
+        const char* name = t < CP_TYPE_COUNT ? cp_type((enum CP_TypeId)t)->name : "script";
+
+        snprintf(path, sizeof(path), "%s/%s.packsources", ctx->world_dir, name);
+        if( stat(path, &st) == 0 )
+            continue; /* a list the tree already holds is its own */
+        out = fopen(path, "wb");
+        if( !out )
+        {
+            fprintf(stderr, "cachepack: unpack: cannot write %s\n", path);
+            return 0;
+        }
+        /* The unpack's records are its dump, scripts/_unpack/<rev>/all.<type>
+         * (cp_layout_dump_file): this world is nothing but the unpack. */
+        cp_layout_dump_file(relative, sizeof(relative), ctx->rev_name, name);
+        snprintf(records, sizeof(records), "%s/%s", ctx->srcdir, relative);
+        if( t == CP_TYPE_COUNT )
+            fprintf(out, "// no constant files: the unpack writes none\n");
+        else if( stat(records, &st) == 0 )
+            fprintf(out, "%s\n", relative);
+        else
+            fprintf(out, "// no %s records: the cache held none\n", name);
+        fclose(out);
+        written++;
+    }
+    if( written )
+        printf("Listed %d of %s's lists in %s\n", written, ctx->rev_name, ctx->world_dir);
+    return 1;
 }
 
 void

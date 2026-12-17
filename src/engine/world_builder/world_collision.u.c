@@ -80,9 +80,12 @@ world_collision_apply_loc_into(
     switch( shape )
     {
     case RSCACHE_LOC_SHAPE_FLOOR_DECORATION:
-        /* Reference gates ground decor on blockwalk && active (ClientBuild.ts
-         * addLoc / locChangeUnchecked del path): inactive decor never blocks. */
-        if( config_loc->blocks_walk == 1 && config_loc->is_interactive )
+        /* Interact type 1 (opcode 27). The 2004 client also asks for active
+         * (ClientBuild.ts addLoc / locChangeUnchecked del path); the Old
+         * School one does not (deob class85.method6698): the era's
+         * ground_decor_blocks_inactive says which (features.h). */
+        if( config_loc->blocks_walk == 1 &&
+            (config_loc->is_interactive || builder->ground_decor_blocks_inactive) )
         {
             if( add )
                 collision_map_add_floor(cm, scene_x, scene_z);

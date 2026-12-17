@@ -13,11 +13,17 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL = os.path.join(HERE, "content_assets.py")
+sys.path.insert(0, HERE)
+import content_layout  # noqa: E402
+
+# Where osrs1's config records go: its dump, named by no list.
+OSRS1_NPC_NAMES = content_layout.unpack_dir("osrs1") + "/all.npc"
 
 # A dat2 cache, small: `groups` is {index: {group: (payload, file ids)}}.
 # Containers are stored uncompressed (or as `encrypt` asks), the reference
-# tables protocol 6, unnamed (3rd/rscache/src/reference_table.c).
-def write_cache(path, groups, encrypt=None):
+# tables protocol 6, unnamed unless `names` ({index: {group: identifier}})
+# names an index (3rd/rscache/src/reference_table.c).
+def write_cache(path, groups, encrypt=None, names=None):
     os.makedirs(path)
     sectors = [b"\0" * 520]
     idx = {}
@@ -39,11 +45,16 @@ def write_cache(path, groups, encrypt=None):
 
     for index, table in sorted(groups.items()):
         ids = sorted(table)
-        ref = bytearray([6]) + (1).to_bytes(4, "big") + bytes([0]) + len(ids).to_bytes(2, "big")
+        named = (names or {}).get(index)
+        ref = bytearray([6]) + (1).to_bytes(4, "big") + bytes([1 if named else 0]) \
+            + len(ids).to_bytes(2, "big")
         last = 0
         for g in ids:
             ref += (g - last).to_bytes(2, "big")
             last = g
+        if named:
+            for g in ids:
+                ref += (named.get(g, 0) & 0xFFFFFFFF).to_bytes(4, "big")
         ref += b"\0\0\0\0" * len(ids) * 2                     # crcs, versions
         for g in ids:
             ref += len(table[g][1]).to_bytes(2, "big")
@@ -98,13 +109,14 @@ def xtea_encrypt(raw, key):
 #     another id) and 4 "boom" with other file ids (not the same group).
 #   maps (5): osrs1's 0 is encrypted; osrs243's 0 unpacks to the same file.
 #   scripts (12): 25 decompiles to the same text in both (243 stores it in
-#     other bytes); the tree may curate it (CURATED_25).
+#     other bytes); the tree may curate it (CURATED_25). osrs1's 26 calls 25
+#     by its unpack name.
 KEY = [1, 2, 3, 4]
 REVISION_GROUPS = {
     "osrs1": {8: {0: (b"red", (0,)), 1: (b"blue", (0,)), 2: (b"red", (0,))},
               4: {0: (b"boom", (0, 1))},
               5: {0: (b"terrain-and-locs", (0,))},
-              12: {25: (b"cs-25", (0,))}},
+              12: {25: (b"cs-25", (0,)), 26: (b"cs-26", (0,))}},
     "osrs243": {8: {0: (b"red, stored anew", (0,)), 2: (b"red", (0,)), 5: (b"green", (0,)),
                     6: (b"green", (0,)), 7: (b"blue", (0,)), 8: (b"blue", (0,))},
                 4: {3: (b"boom", (0, 1)), 4: (b"boom", (0, 2))},
@@ -117,23 +129,34 @@ CURATED_25 = ("// 25\n[clientscript,closebutton](int $parent_int0)\n"
               "~closebutton_action($parent_int0);\n")
 
 # Writes what `cachepack unpack --rev <rev> --assets` would: each group's files
-# under the name the cache gives it, the same bytes every run.
+# under the name the cache gives it, the same bytes every run; the world it
+# writes, pack/<rev>/, its index lists naming each raw group's bytes
+# (`file("...")`) and its revconfig stating what else it wrote.
 FAKE_CACHEPACK = """#!/bin/sh
 while [ $# -gt 0 ]; do
   case "$1" in --src) shift; SRC="$1";; --rev) shift; REV="$1";; esac
   shift
 done
 P="$SRC/pack/$REV"
-mkdir -p "$SRC/configs" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts"
-printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/scripts/script_25.cs2"
+mkdir -p "$SRC/configs/$REV" "$P" "$SRC/sprites" "$SRC/synth" "$SRC/maps" "$SRC/scripts/_unpack/$REV" \\
+  "$SRC/clientscripts"
+printf '// 25\\n[clientscript,script25](int $int0)\\n~script26($int0);\\n' > "$SRC/clientscripts/script_25.cs2"
 printf '25=script_25\\n' > "$P/12_clientscripts.pack"
 printf '[cache]\\nrevision = 1\\n' > "$SRC/meta.ini"
-printf '0=npc_0\\n' > "$SRC/configs/all.npc.compack"
-printf '9=npc\\n' > "$P/2_configs.pack"
+printf '[npc_0]\\nname=npc\\n\\n' > "$SRC/scripts/_unpack/$REV/all.npc"
+printf '0=npc_0\\n' > "$P/npc.pack"
+printf '// order\\n' > "$SRC/configs/$REV/all.npc.order"
+printf 'raw' > "$SRC/configs/$REV/config_2.bin"
+printf '0=record_0\\n1=record_1\\n' > "$SRC/configs/$REV/config_2.memberpack"
+printf '2=config_2 file("%s/config_2")\\n9=npc\\n' "$REV" > "$P/2_configs.pack"
+printf '// npc\\nscripts/_unpack/%s/all.npc\\n' "$REV" > "$P/npc.packsources"
+printf '; The %s tree cachepack unpack wrote.\\n[sources]\\ncontent = ../..\\nrev = %s\\n\\n[statements]\\n8_sprites.groups = 8_sprites.groups\\nconfig_2.memberpack = ../../configs/%s/config_2.memberpack\\nall.npc.order = ../../configs/%s/all.npc.order\\n' "$REV" "$REV" "$REV" "$REV" > "$P/pack_revconfig_$REV.ini"
 printf 'protocol=6\\n' > "$P/8_sprites.groups"
 printf 'm' > "$SRC/maps/m50_50.map"
 printf '0=m50_50\\n' > "$P/5_maps.pack"
 if [ "$REV" = osrs1 ]; then
+  printf '// 26\\n[clientscript,script26]()\\n~script_25(1);\\n' > "$SRC/clientscripts/script_26.cs2"
+  printf '26=script_26\\n' >> "$P/12_clientscripts.pack"
   mkdir -p "$SRC/sprites/sprite_0" && printf 'red' > "$SRC/sprites/sprite_0/0.bmp"
   mkdir -p "$SRC/sprites/sprite_1" && printf 'blue' > "$SRC/sprites/sprite_1/0.bmp"
   printf '// Sprite pack 1\\ncount=1\\n' > "$SRC/sprites/sprite_1/pack.meta"
@@ -158,6 +181,11 @@ else
   printf '0=red_icon\\n2=red_icon_2\\n5=flower_0\\n6=flower_1\\n7=blue_7\\n8=blue_8\\n' > "$P/8_sprites.pack"
   printf '3=thunder\\n4=thunder_2\\n' > "$P/4_soundeffects.pack"
 fi
+mkdir -p "$SRC/gamevals/$REV"
+printf 'gv' > "$SRC/gamevals/$REV/gameval_10.bin"
+printf '0=record_0\\n' > "$SRC/gamevals/$REV/gameval_10.memberpack"
+printf '10 = gameval_10 file("%s/gameval_10")\\n' "$REV" > "$P/24_gamevals.pack"
+printf 'gameval_10.memberpack = ../../gamevals/%s/gameval_10.memberpack\\n' "$REV" >> "$P/pack_revconfig_$REV.ini"
 """
 
 
@@ -221,12 +249,31 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
         self.assertEqual(self.read("pack/osrs1/5_maps.pack"),
                          '// files: maps/\n0=m50_50 file("osrs1/m50_50")\n')
-        for rel in ("configs/osrs1/all.npc.compack", "configs/osrs1/groups.pack",
+        for rel in (OSRS1_NPC_NAMES, "configs/osrs1/all.npc.order", "configs/osrs1/config_2.bin",
+                    "configs/osrs1/config_2.memberpack", "gamevals/osrs1/gameval_10.bin",
+                    "gamevals/osrs1/gameval_10.memberpack", "pack/osrs1/24_gamevals.pack",
                     "maps/osrs1/m50_50.map", "pack/osrs1/5_maps.xteas.json", "pack/osrs1/meta.ini",
-                    "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest",
-                    "sprites/osrs1/.revision", "pack/osrs1/.revision"):
+                    "pack/osrs1/8_sprites.groups", "pack/osrs1/assets.manifest"):
             self.assertTrue(self.exists(rel), rel)
-        self.assertFalse(self.exists("pack/osrs1/2_configs.pack"))
+        # Only the files the unpack's world states, where it wrote them: no
+        # group list under the revision's name.
+        self.assertFalse(self.exists("configs/osrs1/groups.pack"))
+        # The world's own files, the unpack's until the world is made: its
+        # config group list (each raw line naming its bytes), its revconfig's
+        # statements, its lists. In no manifest.
+        self.assertEqual(self.read("pack/osrs1/2_configs.pack"),
+                         '2=config_2 file("osrs1/config_2")\n9=npc\n')
+        self.assertIn("config_2.memberpack = ../../configs/osrs1/config_2.memberpack",
+                      self.read("pack/osrs1/pack_revconfig_osrs1.ini"))
+        self.assertTrue(self.exists("pack/osrs1/npc.packsources"))
+        manifest = self.read("pack/osrs1/assets.manifest")
+        for rel in ("pack/osrs1/2_configs.pack", "pack/osrs1/pack_revconfig_osrs1.ini",
+                    "pack/osrs1/npc.packsources"):
+            self.assertNotIn("  " + rel + "\n", manifest)
+        self.assertIn("  configs/osrs1/config_2.memberpack\n", manifest)
+        # No folder is marked: a world's revision is its inis'.
+        marked = [d for d, _, files in os.walk(self.content) if ".revision" in files]
+        self.assertEqual(marked, [])
 
     def test_dedupe_against_the_earlier_revision(self):
         self.assertEqual(self.run_tool().returncode, 0)
@@ -252,11 +299,44 @@ class ContentAssets(unittest.TestCase):
         self.assertEqual(self.read("sprites/osrs243/flower_0/0.bmp"), "green")
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=script_25 file("osrs1/script_25")\n')
-        # The tree's own revision: no `.revision`, no configs, no manifest,
+        # The tree's own revision: no dump, no configs, no manifest,
         # and nothing written at the top of <kind>/.
-        for rel in ("sprites/osrs243/.revision", "configs/osrs243", "pack/osrs243/assets.manifest",
-                    "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth"):
+        for rel in (content_layout.unpack_dir("osrs243"), "configs/osrs243", "pack/osrs243/assets.manifest",
+                    "pack/osrs243/meta.ini", "sprites/flower_0", "synth/thunder_2.synth",
+                    "gamevals/osrs243", "pack/osrs243/24_gamevals.pack", "pack/osrs243/2_configs.pack",
+                    "pack/osrs243/pack_revconfig_osrs243.ini", "pack/osrs243/npc.packsources"):
             self.assertFalse(self.exists(rel), rel)
+
+    def test_made_world_keeps_its_own_files(self):
+        """Once the generator has made the world, its own files are hand-kept:
+        a re-unpack writes none of them, and stops when the world's revconfig
+        does not state a file the unpack states."""
+        self.assertEqual(self.run_tool().returncode, 0)
+        made = ("; made\n[sources]\nrev = osrs1\n[statements]\n8_sprites.groups = 8_sprites.groups\n"
+                "config_2.memberpack = ../../configs/osrs1/config_2.memberpack\n"
+                "all.npc.order = ../../configs/osrs1/all.npc.order\n"
+                "gameval_10.memberpack = ../../gamevals/osrs1/gameval_10.memberpack\n"
+                "[dat2_pack:client]\n2 = 2_configs.client.pack\n")
+        own = {"pack/osrs1/pack_revconfig_osrs1.ini": made,
+               "pack/osrs1/2_configs.pack": "2 = config_2 file(\"osrs1/config_2\") // mine\n",
+               "pack/osrs1/npc.packsources": "// mine\n",
+               # Its id table (each world's own) and its records' stated orders.
+               "pack/osrs1/npc.pack": "0=hans\n",
+               "configs/osrs1/all.npc.order": "// mine\n0=2 1\n"}
+        for rel, text in own.items():
+            with open(os.path.join(self.content, rel), "w") as f:
+                f.write(text)
+        again = self.run_tool()
+        self.assertEqual(again.returncode, 0, again.stdout)
+        for rel, text in own.items():
+            self.assertEqual(self.read(rel), text)
+        # A statement moved elsewhere: not the file this files.
+        with open(os.path.join(self.content, "pack/osrs1/pack_revconfig_osrs1.ini"), "w") as f:
+            f.write(made.replace("../../configs/osrs1/all.npc.order", "../../orders/npc.order"))
+        refused = self.run_tool()
+        self.assertNotEqual(refused.returncode, 0)
+        self.assertIn("does not state 1 file(s) the unpack states, first: "
+                      "all.npc.order = ../../configs/osrs1/all.npc.order", refused.stdout)
 
     def test_earlier_files_are_its_unpack(self):
         self.assertEqual(self.run_tool().returncode, 0)
@@ -293,8 +373,8 @@ class ContentAssets(unittest.TestCase):
     def curate_243_script(self, text=CURATED_25):
         """243's tree as a refile left it before the rule kept curated text:
         its own copy of script 25, de-obfuscated, named by its own line."""
-        os.makedirs(os.path.join(self.content, "scripts/osrs243"), exist_ok=True)
-        with open(os.path.join(self.content, "scripts/osrs243/closebutton.cs2"), "w") as f:
+        os.makedirs(os.path.join(self.content, "clientscripts/osrs243"), exist_ok=True)
+        with open(os.path.join(self.content, "clientscripts/osrs243/closebutton.cs2"), "w") as f:
             f.write(text)
         names = os.path.join(self.root, "names243")
         shutil.rmtree(names, ignore_errors=True)
@@ -315,15 +395,15 @@ class ContentAssets(unittest.TestCase):
         names = self.curate_243_script()
         run = self.run_tool("osrs243", "--names", names)
         self.assertEqual(run.returncode, 0, run.stdout)
-        self.assertIn("its curated text goes to scripts/osrs1/script_25", run.stdout)
-        self.assertEqual(self.read("scripts/osrs1/script_25.cs2"), CURATED_25)
-        self.assertFalse(self.exists("scripts/osrs243/closebutton.cs2"))
+        self.assertIn("its curated text goes to clientscripts/osrs1/script_25", run.stdout)
+        self.assertEqual(self.read("clientscripts/osrs1/script_25.cs2"), CURATED_25)
+        self.assertFalse(self.exists("clientscripts/osrs243/closebutton.cs2"))
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=closebutton file("osrs1/script_25")\n')
         self.assertEqual(self.read("pack/osrs1/12_clientscripts.pack"), osrs1_lines)
         self.assertEqual(self.read("pack/osrs1/assets.manifest"), manifest)
         import hashlib
-        self.assertIn("%s  scripts/osrs1/script_25.cs2" % hashlib.sha256(
+        self.assertIn("%s  clientscripts/osrs1/script_25.cs2" % hashlib.sha256(
             CURATED_25.encode()).hexdigest(), self.read("pack/osrs1/assets.curated"))
         # Reproduced: osrs1 checks and re-unpacks to the same tree (its
         # curated text kept), and so does 243 against it.
@@ -339,27 +419,27 @@ class ContentAssets(unittest.TestCase):
         self.assertIn("unchanged", again.stdout)
         self.assertEqual(before, self.snapshot())
         # A hand edit that is not recorded still stops the run.
-        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "a") as f:
+        with open(os.path.join(self.content, "clientscripts/osrs1/script_25.cs2"), "a") as f:
             f.write("// more\n")
         self.assertNotEqual(self.run_tool("osrs243", "--names", names).returncode, 0)
 
     def test_curated_both_sides_differently_kept_apart(self):
         self.assertEqual(self.run_tool().returncode, 0)
         self.assertEqual(self.run_tool("osrs243").returncode, 0)
-        with open(os.path.join(self.content, "scripts/osrs1/script_25.cs2"), "w") as f:
+        with open(os.path.join(self.content, "clientscripts/osrs1/script_25.cs2"), "w") as f:
             f.write(UNPACKED_25.replace("$int0", "$button_int0"))
         refused = self.run_tool()
         self.assertNotEqual(refused.returncode, 0)
         recorded = self.run_tool("osrs1", "--curate")
         self.assertEqual(recorded.returncode, 0, recorded.stdout)
-        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertIn("button_int0", self.read("clientscripts/osrs1/script_25.cs2"))
         self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
         names = self.curate_243_script()
         run = self.run_tool("osrs243", "--names", names)
         self.assertEqual(run.returncode, 0, run.stdout)
         self.assertIn("kept apart", run.stdout)
-        self.assertEqual(self.read("scripts/osrs243/closebutton.cs2"), CURATED_25)
-        self.assertIn("button_int0", self.read("scripts/osrs1/script_25.cs2"))
+        self.assertEqual(self.read("clientscripts/osrs243/closebutton.cs2"), CURATED_25)
+        self.assertIn("button_int0", self.read("clientscripts/osrs1/script_25.cs2"))
         self.assertEqual(self.read("pack/osrs243/12_clientscripts.pack"),
                          '25=closebutton file("osrs243/closebutton")\n')
 
@@ -439,15 +519,126 @@ class ContentAssets(unittest.TestCase):
 
     def test_refuses_edited(self):
         self.assertEqual(self.run_tool().returncode, 0)
-        with open(os.path.join(self.content, "configs/osrs1/all.npc.compack"), "a") as f:
-            f.write("1=edited\n")
+        member = "configs/osrs1/config_2.memberpack"
+        with open(os.path.join(self.content, member), "a") as f:
+            f.write("2=edited\n")
         refused = self.run_tool()
         self.assertNotEqual(refused.returncode, 0)
-        self.assertIn("edited   configs/osrs1/all.npc.compack", refused.stdout)
+        self.assertIn("edited   " + member, refused.stdout)
         self.assertNotEqual(self.run_tool("osrs1", "--check").returncode, 0)
         forced = self.run_tool("osrs1", "--force")
         self.assertEqual(forced.returncode, 0, forced.stdout)
-        self.assertEqual(self.read("configs/osrs1/all.npc.compack"), "0=npc_0\n")
+        self.assertEqual(self.read(member), "0=record_0\n1=record_1\n")
+
+    def test_unrecorded_files(self):
+        """The dump (never committed) and the world's own files (its id tables,
+        its stated orders) are written but in no manifest: a clean clone has
+        no dump, and --check passes there. An older manifest that listed them
+        is not read: the run neither refuses an edit of one nor removes it."""
+        self.assertEqual(self.run_tool().returncode, 0)
+        manifest = self.read("pack/osrs1/assets.manifest")
+        for rel in (OSRS1_NPC_NAMES, "pack/osrs1/npc.pack", "configs/osrs1/all.npc.order"):
+            self.assertTrue(self.exists(rel), rel)
+            self.assertNotIn("  " + rel + "\n", manifest)
+        shutil.rmtree(os.path.join(self.content, content_layout.unpack_dir("osrs1")))
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+        import hashlib
+        with open(os.path.join(self.content, "pack/osrs1/assets.manifest"), "a") as f:
+            f.write("%s  %s\n" % (hashlib.sha256(b"old dump").hexdigest(), OSRS1_NPC_NAMES))
+        again = self.run_tool()
+        self.assertEqual(again.returncode, 0, again.stdout)
+        self.assertEqual(self.read(OSRS1_NPC_NAMES), "[npc_0]\nname=npc\n\n")
+        self.assertEqual(self.read("pack/osrs1/assets.manifest"), manifest)
+
+    def test_clientscripts_take_the_tree_names(self):
+        """A clientscript whose cache name hash the tree's line for the same id
+        carries takes the tree's name, and the revision's clientscripts that
+        call it by its unpack name call it by that name (the asset kind is
+        clientscripts/, not scripts/)."""
+        shutil.rmtree(self.caches["osrs1"])
+        write_cache(self.caches["osrs1"], REVISION_GROUPS["osrs1"],
+                    {(5, 0): lambda d: xtea_encrypt(d, KEY)},
+                    {12: {25: ca_djb2("[clientscript,closebutton]")}})
+        os.makedirs(os.path.join(self.content, "pack/osrs243"))
+        with open(os.path.join(self.content, "pack/osrs243/12_clientscripts.pack"), "w") as f:
+            f.write('25=closebutton hashname("[clientscript,closebutton]")\n')
+        run = self.run_tool()
+        self.assertEqual(run.returncode, 0, run.stdout)
+        self.assertEqual(self.read("pack/osrs1/12_clientscripts.pack"),
+                         '// files: clientscripts/\n'
+                         '25=closebutton hashname("[clientscript,closebutton]") '
+                         'file("osrs1/script_25")\n26=script_26 file("osrs1/script_26")\n')
+        self.assertIn("~closebutton(1);", self.read("clientscripts/osrs1/script_26.cs2"))
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+
+    def test_reunpack_of_a_revision_of_its_own_reproduces(self):
+        """A revision of its own re-unpacks to its committed tree with no seed,
+        with --names of its pack folder (--force too) and with --stems: its
+        lines' names are derived from its unpack and never fed back into it,
+        and with no seed its pack folder keeps where each group is filed."""
+        shutil.rmtree(self.caches["osrs1"])
+        write_cache(self.caches["osrs1"], REVISION_GROUPS["osrs1"],
+                    {(5, 0): lambda d: xtea_encrypt(d, KEY)},
+                    {12: {25: ca_djb2("[clientscript,closebutton]")}})
+        os.makedirs(os.path.join(self.content, "pack/osrs243"))
+        with open(os.path.join(self.content, "pack/osrs243/12_clientscripts.pack"), "w") as f:
+            f.write('25=closebutton hashname("[clientscript,closebutton]")\n')
+        self.assertEqual(self.run_tool().returncode, 0)
+        # An older run filed sprite 1 under another stem; the tree keeps it.
+        os.rename(os.path.join(self.content, "sprites/osrs1/sprite_1"),
+                  os.path.join(self.content, "sprites/osrs1/blue_icon"))
+        import hashlib
+        pack = self.read("pack/osrs1/8_sprites.pack").replace('file("osrs1/sprite_1")',
+                                                             'file("osrs1/blue_icon")')
+        with open(os.path.join(self.content, "pack/osrs1/8_sprites.pack"), "w") as f:
+            f.write(pack)
+        manifest = self.read("pack/osrs1/assets.manifest").replace(
+            "sprites/osrs1/sprite_1/", "sprites/osrs1/blue_icon/")
+        lines = [l for l in manifest.splitlines(True) if not l.endswith("  pack/osrs1/8_sprites.pack\n")]
+        lines.append("%s  pack/osrs1/8_sprites.pack\n" % hashlib.sha256(pack.encode()).hexdigest())
+        with open(os.path.join(self.content, "pack/osrs1/assets.manifest"), "w") as f:
+            f.write(lines[0] + "".join(sorted(lines[1:], key=lambda l: l.split("  ", 1)[1])))
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+        before = self.snapshot()
+        names = os.path.join(self.root, "names1")
+        shutil.copytree(os.path.join(self.content, "pack", "osrs1"), names)
+        for extra in ((), ("--names", names), ("--names", names, "--force"),
+                      ("--stems", names)):
+            again = self.run_tool("osrs1", *extra)
+            self.assertEqual(again.returncode, 0, again.stdout)
+            self.assertIn("osrs1 unchanged", again.stdout, extra)
+            self.assertNotIn("name their group otherwise", again.stdout, extra)
+            self.assertEqual(before, self.snapshot(), extra)
+        # A --names line the unpack does not give is listed.
+        with open(os.path.join(names, "12_clientscripts.pack"), "w") as f:
+            f.write("25=my_button\n")
+        listed = self.run_tool("osrs1", "--names", names)
+        self.assertEqual(listed.returncode, 0, listed.stdout)
+        self.assertIn("12_clientscripts.pack 25: closebutton, not my_button", listed.stdout)
+
+    def test_force_keeps_recorded_curated_text(self):
+        """--force rewrites a file that is neither the unpack's nor recorded;
+        text pack/<rev>/assets.curated records stays, and so does its record."""
+        self.assertEqual(self.run_tool().returncode, 0)
+        script = "clientscripts/osrs1/script_25.cs2"
+        with open(os.path.join(self.content, script), "w") as f:
+            f.write(CURATED_25)
+        self.assertEqual(self.run_tool("osrs1", "--curate").returncode, 0)
+        curated = self.read("pack/osrs1/assets.curated")
+        with open(os.path.join(self.content, "sprites/osrs1/sprite_0/0.bmp"), "w") as f:
+            f.write("edited")
+        forced = self.run_tool("osrs1", "--force")
+        self.assertEqual(forced.returncode, 0, forced.stdout)
+        self.assertEqual(self.read("sprites/osrs1/sprite_0/0.bmp"), "red")
+        self.assertEqual(self.read(script), CURATED_25)
+        self.assertEqual(self.read("pack/osrs1/assets.curated"), curated)
+        self.assertEqual(self.run_tool("osrs1", "--check").returncode, 0)
+
+
+def ca_djb2(name):
+    sys.path.insert(0, os.path.dirname(TOOL))
+    import content_assets
+    return content_assets.djb2(name)
 
 
 class GroupKeys(unittest.TestCase):

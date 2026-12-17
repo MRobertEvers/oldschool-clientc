@@ -1,5 +1,10 @@
 # Near-Reality content port — the remaining-content plan and queue
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 **Brief.** Go through everything `RSPS-NEAR-REALITY` implements, find what this
 tree does not implement (or implements shallowly), and port the difference —
 all of it, no shortcuts, no quitting. This document is both the *plan* (how a
@@ -8,7 +13,7 @@ its measured size on both sides).
 
 Written 2026-08-19 from a full audit of
 `~/Documents/git_repos/RSPS-NEAR-REALITY/near-reality-server-main` against
-`OSRS-Content/osrs-content/server/scripts`.
+`OSRS-Content/osrs-content/scripts`.
 
 Companion documents — read them, do not restate them:
 
@@ -66,7 +71,7 @@ Each has already cost a pass in this tree.
 ### 0.3 Additional traps specific to this queue
 
 5. **A grep hit is not an implementation.** The audit below distinguishes
-   *mentioned* (a name in `tele_names.enum`, a spawn row in `areas/world/configs/`,
+   *mentioned* (a name in `tele_names.enum`, a spawn row in `areas/world/osrs243/`,
    a drop table entry) from *implemented* (scripts that run the content). Twelve
    of the "we have this" first impressions were spawns and teleport rows only —
    Zalcano, Vardorvis, the Whisperer, Leviathan, Duke Sucellus, the Nightmare,
@@ -114,7 +119,7 @@ Reproducible; re-run it after any large wave to re-measure the deltas.
 
 ```sh
 NR=~/Documents/git_repos/RSPS-NEAR-REALITY/near-reality-server-main
-OURS=OSRS-Content/osrs-content/server/scripts
+OURS=OSRS-Content/osrs-content/scripts
 
 # NR content surface: every package under game/content, aggregated across
 # core/, core-restricted/, plugins/excluded/ (a package is split across modules).
@@ -157,7 +162,7 @@ Measured and confirmed already covered, so the waves below skip them:
 | Hunter | 7506 | 8689 | covered |
 | Crafting | 1812 | 2672 | covered |
 | Runecrafting | 998 | 1327 | covered |
-| Food / consumables core | 3976 | `general/food.*` + `player/consumption/` | covered — audit only (D9) |
+| Food / consumables core | 3976 | `general/osrs243/food.*` + `player/osrs243/consumption/` | covered — audit only (D9) |
 
 ---
 
@@ -222,9 +227,10 @@ Same as PORTING_GUIDE §4.1, with the NR-specific steps made explicit.
    not resolve, and decide: era-translate, substitute, or defer with a reason.
 5. **Opcode gap.** Run the server-VM gap report. A missing opcode is an engine
    slice — file it, do not fake it in content.
-6. **Symbols → configs → scripts.** In that order. New `pack/` names go in the
-   server pack, never hand-edited into the machine-owned cache pack
-   (`exporter-owns-generated-configs`).
+6. **Symbols → configs → scripts.** In that order. A new name goes in
+   `pack/<world>/<type>.pack` as a bare `name` line (server-only); a pinned
+   `id=name` line is a client id from the cache; do not invent one. A new file
+   is added by its line in `pack/<world>/<kind>.packsources` (at the end).
 7. **State the combat triggers** if the slice owns attacks (§0.4).
 8. **Verify** per §0.4. Run the suite with and without, back to back.
 9. **Record.** Update the slice row and append a dated note to §6.
@@ -243,7 +249,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | --- | --- | --- | --- | --- | --- |
 | A1 | **Treasure Trails — core** (tiers, step model, casket chain, Read/Check steps) | 760 | 660 | **done** | The cache IS the clue database — 26 `cluehelper_*` dbtables, ~2,000 rows, reached by `param=trail_clue_row` on 724 objs. NR's 13k lines of transcribed clue tables deliberately NOT ported. See [`treasure_trails/TREASURE_TRAILS.md`](treasure_trails/TREASURE_TRAILS.md). |
 | A2 | Treasure Trails — **Emote clues** | 1699 | 560 | **done** | The 126 emote rows drive it; `param_258` decoded as `trail_item_group` (55 groups, 400 objs) is how the cache says "any rune heraldic shield". Uri + double agents wired. |
-| A3a | Treasure Trails — **the shared target layer + digging** | — | 300 | **done** | Five target kinds (coord 535 / npc 222 / loc 105 / kill 14 / key 12) behind one dispatch; the dig path solves all 535 coord-targeted clues. Hooked into `general_use/spade.rs2`'s chain. |
+| A3a | Treasure Trails — **the shared target layer + digging** | — | 300 | **done** | Five target kinds (coord 535 / npc 222 / loc 105 / kill 14 / key 12) behind one dispatch; the dig path solves all 535 coord-targeted clues. Hooked into `general_use/osrs243/spade.rs2`'s chain. |
 | A3b | Treasure Trails — **talk and search targets** (327 clues) | 1140 | 180 | **done** | Rides a new engine seam: `[proc,interact_npc_claim]` / `[proc,interact_loc_claim]` are asked before any `[opnpc/oploc]` dispatch. Unblocks Slayer and diary task hooks too. |
 | A3c | Treasure Trails — **challenges, kill targets, and the clue DROPS** | — | 200 | **done** | Challenge questions answered via `p_countdialog`; 14 kill targets; and 807 (npc, tier) clue drops generated from this repo's own pinned wiki corpus — the 21 sites `shared_droptables.rs2` §2 deleted, restored from a better source. |
 | A3d | Treasure Trails — **key targets** | — | 110 | **done** | The 12 two-action clues: kill for a key, then unlock a loc with it. |
@@ -285,7 +291,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | B16 | **Skotizo** | 829 | 44 | **partial** | Altar damage reduction was already in. **Minion spawning** now under contract (`skotizo_minions.rs2`, 7-step): the ankou/demon else-if coupling, one ankou at a time, the three-at-once demon top-up. The instance (DynamicMap) and loot remain. |
 | B17 | **Corporeal Beast** | 766 | — | **partial** | Damage reduction was already in `corp_damage.rs2`. The **dark energy core** is now under contract (`corp_core.rs2`, 10-step): spawn gates, the mirrored heal, the single-use poison stun, flight time, mid-air removal. The cavern instance and drop processor remain. |
 | B18 | **Kraken** | 644 | config | **done (combat)** | Magic, speed 4. Single-style, fully described by the contract. |
-| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/wilderness/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
+| B19 | **King Black Dragon** | 471 | already owned | **done** | `areas/area_wilderness/osrs243/king_black_dragon.rs2` already has a three-way rotation incl. dragonfire — MORE than the infobox's two styles. This slice added its `damagetype`; a second rung would have been a duplicate. |
 | B20 | **Sarachnis** | 469 | 140 shared | **done** | Melee primary + ranged secondary, both rungs. |
 | B21 | **Obor** + **Bryophyta** | 774 | 140 shared | **done** | Obor melee+ranged, Bryophyta melee+magic, both rungs. |
 | B22 | **Thermonuclear Smoke Devil** | 391 | config | **done (combat)** | Magic, speed 2. Single-style. |
@@ -324,7 +330,7 @@ Status: `pending` | `in_progress` | `done` | `blocked` | `deferred`.
 | D1 | **Agility — rooftop courses** (Draynor→Prifddinas, 9 courses) | 5529 | 9 courses, xp verified | **done** | All nine were already implemented; `check-agility-courses` now holds each one's per-obstacle experience to the pinned wiki. The one real gap is the two diary bonuses — see the log. |
 | D2 | Agility — **shortcuts** | 8242 | table generated | **data done, scripts pending** | All 162 shortcuts generated from the wiki with their levels, alternative routes and fractional xp; `check-agility-shortcuts` green. The per-obstacle bindings remain. |
 | D3 | Agility — **Gnome/Barbarian/Wilderness/Pyramid/Pollnivneach courses** | 2995 | 9 courses verified | **done** | Sixteen of seventeen courses now agree exactly with the pinned wiki, including every non-rooftop one this tree implements. Werewolf alone remains unreadable from source. |
-| D4 | **Magic — teleports** (all books + structures) | 3403 | in the 220-spell table | **data done, scripts pending** | Every teleport across all four books carries its level, xp and rune set in `spellbooks.generated.enum`. |
+| D4 | **Magic — teleports** (all books + structures) | 3403 | in the 220-spell table | **data done, scripts pending** | Every teleport across all four books carries its level, xp and rune set in `skill_magic/osrs243/spellbooks.enum`. |
 | D5 | Magic — **Lunar spellbook** | 2598 | 44 spells generated | **data done, scripts pending** | All 44 Lunar spells with levels, xp and rune sets, from pinned per-spell pages. |
 | D6 | Magic — **Arceuus spellbook** | 1542 | 67 spells generated | **data done, scripts pending** | All 67 Arceuus spells, same source and generator as D5. |
 | D7 | Magic — **regular spellbook remainder + lecterns + resources + actions** | 2701 | 84 spells generated | **data partly done** | The standard book's 84 spells are in the generated table. Lecterns, tablets and the non-spell actions remain. |
@@ -382,6 +388,12 @@ Append one dated entry per slice, in the CONTENT_PORT_QUEUE style: what landed,
 the final script count, `ToriRSServer_Pack` error count, the suite delta measured
 with and without, and what was explicitly deferred with its reason.
 
+Entries are dated history and keep the paths of their day. To map one:
+`server/scripts/<rev>/<feature>/` is now `scripts/<feature>/<rev>/`; the
+`configs/<rev>/all.<type>` exports, their `.compack` tables and the
+`*.generated.<type>` layers are gone, so read the record in its home and its id in
+`pack/<world>/<type>.pack`.
+
 - 2026-08-19 — queue created. Audit measured 82 NR content packages
   (~250k LOC), 95 slices after removing the 16 already-covered areas in §1.1.
   No slice started.
@@ -430,8 +442,8 @@ with and without, and what was explicitly deferred with its reason.
 
 ---
 
-- 2026-08-19 — **A2 done.** `trail/scripts/trail_emote.rs2` (+ constants, varps,
-  two selftests), one hook line in `interface_emote/scripts/emote.rs2`.
+- 2026-08-19 — **A2 done.** `minigames/game_trail/osrs243/trail_emote.rs2` (+ constants, varps,
+  two selftests), one hook line in `interface_emote/osrs243/emote.rs2`.
 
   Near-Reality's `EmoteClue.java` is 1,699 lines — the largest single file in
   its content tree — and all of it is the clue table: 126 clues × location
@@ -468,9 +480,9 @@ with and without, and what was explicitly deferred with its reason.
   Not in A2, by design: hidey-holes/STASH (119 emote rows carry one) are A6, and
   the two emote rows with a `requirements` column are A3's requirement model.
 
-- 2026-08-19 — **A3a done.** `trail/scripts/trail_target.rs2` +
+- 2026-08-19 — **A3a done.** `minigames/game_trail/osrs243/trail_target.rs2` +
   `trail_dig.rs2`, two more selftests, one link added to
-  `general_use/scripts/spade.rs2`'s `~*_try_dig` chain.
+  `general_use/osrs243/spade.rs2`'s `~*_try_dig` chain.
 
   The finding that set the shape: organising by *clue type* is the wrong axis.
   Every one of the 967 clue rows ends in a `target` pointing at one of five
@@ -527,7 +539,7 @@ with and without, and what was explicitly deferred with its reason.
   the 218 npcs a clue can point at already own an `[opnpc1,…]`. The same seam is
   what a Slayer-task hook and an achievement-diary task hook (A7) will want.
 
-  Content: `trail/scripts/trail_solve.rs2` — 222 npc targets and 105 loc
+  Content: `minigames/game_trail/osrs243/trail_solve.rs2` — 222 npc targets and 105 loc
   targets, with `fallback_npc`/`fallback_loc` honoured, and the anagram/cipher
   challenge posed (83 + 17 rows carry one). Claims only op 1, so a clue in the
   backpack cannot change what Attack or Pickpocket do on the same npc.
@@ -544,8 +556,8 @@ with and without, and what was explicitly deferred with its reason.
   from the lane running alongside this one.
 
 - 2026-08-19 — **A5 done.** `tools/gen_trail_rewards.py` +
-  `trail_reward_aliases.tsv` + `trail/configs/trail_rewards.dbrow` (1,083
-  entries over six tiers) + `trail/scripts/trail_casket.rs2`.
+  `trail_reward_aliases.tsv` + `minigames/game_trail/osrs243/trail_rewards.dbrow` (1,083
+  entries over six tiers) + `minigames/game_trail/osrs243/trail_casket.rs2`.
 
   Near-Reality's five reward tables are 1,347 lines of hand-typed Java. The
   wiki carries the same tables as 1,238 structured `{{DropsLineReward}}`
@@ -621,7 +633,7 @@ with and without, and what was explicitly deferred with its reason.
   selftests green; all three generators `--check` clean; 9 unique suite
   failures, all CoX/ToB/pathing from the neighbouring lane.
 
-- 2026-08-19 — **A4a done.** `trail/scripts/trail_hotcold.rs2`.
+- 2026-08-19 — **A4a done.** `minigames/game_trail/osrs243/trail_hotcold.rs2`.
 
   All 142 `cluehelper_clue_hotcold` rows carry a coord target, so the dig that
   *ends* a hot/cold clue was already the ordinary dig path from A3a. What was
@@ -640,7 +652,7 @@ with and without, and what was explicitly deferred with its reason.
   Suite: **0 unique failures** — the neighbouring lane's CoX/ToB reds cleared —
   and all twelve trail selftests green. `ToriRSServer_Pack` 0 errors.
 
-- 2026-08-19 — **A6a done.** `trail/scripts/trail_milestone.rs2`.
+- 2026-08-19 — **A6a done.** `minigames/game_trail/osrs243/trail_milestone.rs2`.
 
   Milestone rewards fire from `~trail_reward`, on the tick a casket is counted —
   the wiki's own trigger, and what `%trail_done_<tier>` has been counting since
@@ -666,7 +678,7 @@ with and without, and what was explicitly deferred with its reason.
   three generators, and a 36-page pinned wiki corpus. `ToriRSServer_Pack` 0 errors,
   all generators `--check` clean, no trail failures in the suite.
 
-- 2026-08-19 — **A9 done.** `server/scripts/osrs243/cannon/`, a pinned 10-page wiki
+- 2026-08-19 — **A9 done.** `scripts/cannon/osrs243/`, a pinned 10-page wiki
   corpus in `docs/cannon/sources/`, and two selftests.
 
   The cache ships the entire build chain and needed no authoring:
@@ -781,7 +793,7 @@ with and without, and what was explicitly deferred with its reason.
   clean; 23 owned assertions green.
 
 - 2026-08-20 — **A7a done.** `tools/gen_diary_tasks.py`,
-  `interface_diaries/configs/diary_task{,s}.dbrow|dbtable`, a twelve-page pinned
+  `interface_diaries/osrs243/diary_task{,s}.dbrow|dbtable`, a twelve-page pinned
   corpus, one selftest.
 
   Established first, by checking rather than assuming: **the diary task list is
@@ -848,7 +860,7 @@ with and without, and what was explicitly deferred with its reason.
 
   Audited all eight systems against the cache by name across obj, loc and npc:
 
-  * **muddy chest** — already implemented (`areas/wilderness/lava_maze.rs2`).
+  * **muddy chest** — already implemented (`areas/area_wilderness/lava_maze.rs2`).
   * **Zahur** — already implemented (`areas/area_desert/zahur_services.rs2`);
     the npc is `elid_herbalist`, which is why a name search for "zahur" missed
     it.
@@ -947,14 +959,14 @@ with and without, and what was explicitly deferred with its reason.
   one, so the second style is a rung. Writing them found that half of the six
   were already handled:
 
-  * **The King Black Dragon** — `areas/wilderness/king_black_dragon.rs2` owns
+  * **The King Black Dragon** — `areas/area_wilderness/king_black_dragon.rs2` owns
     `[ai_opplayer2,king_dragon]` with a three-way rotation including dragonfire
     and the special breaths, which is *more* than the infobox's two styles. My
     rung would have been a duplicate-script error, and the near miss is worse:
     whichever bound first would win and the other would silently never run. B19
     is done, and what this slice actually contributed to it was the
     `damagetype` its melee bite rolls against.
-  * **Both archaeologists** — `npc/scripts/npc_stats_attackstyle.generated.rs2`
+  * **Both archaeologists** — `npc/osrs243/npc_stats_attackstyle.generated.rs2`
     already routes them to `~npc_rangeattack`. That file is machine-owned and
     exists for a reason its header states: a Ranged- or Magic-style npc left on
     the melee default rolls accuracy off Attack and damage off Strength whatever
@@ -1079,7 +1091,7 @@ with and without, and what was explicitly deferred with its reason.
   and the spawns need a live scene. Their numbers are in the config and cited.
 
   Noted in passing: `ToriRSServer_Pack` went to 4 errors during this slice, all of
-  them `minigame_cox/configs/cox.varp` from the lane running alongside — a
+  them `minigame_cox/osrs243/cox.varp` from the lane running alongside — a
   varbit name not in `all.varp.compack` and a malformed line. Not this lane's,
   and recorded so the next reader of that count knows whose it was.
 
@@ -1581,7 +1593,7 @@ with and without, and what was explicitly deferred with its reason.
   in front of the Void Knight; splitting them is what let the exchange be
   asserted at all. The selftest first failed at 16 of 18 for exactly that reason.
 
-  A shared `%combat_achievement_tier` varp now lives in `player/configs/` rather
+  A shared `%combat_achievement_tier` varp now lives in `player/osrs243/` rather
   than each reward table inventing a private one — Pest Control and the
   Warriors' Guild both read it. This tree still has no Combat Achievement system
   to write it; the seam exists so that the day one lands, every table that
@@ -2008,7 +2020,7 @@ with and without, and what was explicitly deferred with its reason.
   **Status is "written, unverified", deliberately.** The code compiles — it
   built clean at 28,426 scripts — but the runtime selftest has never run against
   it. The shared tree has been broken by another lane throughout
-  (`quest_arthur/scripts/thrantax_altar.rs2:85`, an unknown type subject on an
+  (`quest_arthur/osrs243/thrantax_altar.rs2:85`, an unknown type subject on an
   `ai_queue1` trigger), and `ToriRSServer` refuses to run on a stale script pack, so
   every attempt aborted before reaching the stanza. I polled for about twenty
   minutes across three waits. The assertion is wired into
@@ -2709,6 +2721,8 @@ with and without, and what was explicitly deferred with its reason.
   a damagetype" and "crush" are different answers and the generator gives the
   second, so the list needs a design decision rather than a lookup-table row —
   which is why it is *reported* and not *failed*. It is now impossible to miss.
+  (Retired 2026-12-17 with the ledgers it read: the generator is gone and each
+  npc's `damagetype` is its record's, stated by hand.)
 
 - 2026-08-20 — **D11 pickpocketing — three stale experience awards, inherited and never questioned.**
 
@@ -2944,8 +2958,8 @@ with and without, and what was explicitly deferred with its reason.
   * **Task tables are cache-backed** (dbtable 114, 21,912 rows load at boot) —
     the near-miss recorded earlier.
   * **Unlock costs are transcribed from cache dbtable 117** by
-    `gen_slayer_unlock.py`, whose own header says "if the two disagree, the
-    cache is right". 201 rows.
+    a generator then (the enum is kept by hand now): if the two disagree,
+    the cache is right. 201 rows.
   * Superior rolling, Konar's location lock and brimstone curve, Krystilia's
     37-task table — all landed earlier today.
 
@@ -3995,7 +4009,7 @@ with and without, and what was explicitly deferred with its reason.
 
   Two stanzas are legitimately unreachable and the tool knows why:
   `selftest_curses_sa_energy_scale` lives in the Ancient Curses scripts
-  (`server/scripts/torirs_extras/curses/`), which only the torirs_extras world compiles.
+  (`scripts/skill_prayer/torirs_extras/curses/`), which only the torirs_extras world compiles.
 
 - 2026-08-20 — **B13 Mage Arena II — the base class that decides which attack happens.**
   The three bosses' own specials were already here; `MageArenaBossBase` is what
@@ -4758,7 +4772,7 @@ with and without, and what was explicitly deferred with its reason.
   cheapest correct hooks available.
 
   **Morytania easy 7, "Kill a Ghoul".** The ghoul had no death script at all, so
-  the trigger is created in `interface_diaries/scripts/diary_kill_hooks.rs2`
+  the trigger is created in `interface_diaries/osrs243/diary_kill_hooks.rs2`
   rather than adding a bare file to a drop-table directory that would then hold
   no drop table. Bound to `ghoul` by symbol: `champions_ghoul` is the Champion's
   Challenge monster and a different fight, and binding by symbol rather than by

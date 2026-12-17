@@ -1,12 +1,12 @@
 -- Sea Slug (1 QP). Content:
--- OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_seaslug/
--- OSRS-Content/osrs-content/server/scripts/osrs243/areas/ardougne_east/scripts/caroline.rs2
--- OSRS-Content/osrs-content/server/scripts/osrs243/areas/area_fishing_platform/scripts/
+-- OSRS-Content/osrs-content/scripts/quests/quest_seaslug/osrs243/
+-- OSRS-Content/osrs-content/scripts/areas/ardougne_east/osrs243/caroline.rs2
+-- OSRS-Content/osrs-content/scripts/areas/area_fishing_platform/osrs243/
 --     holgart.rs2, kennith.rs2, kent.rs2, bailey.rs2
--- OSRS-Content/osrs-content/server/scripts/osrs243/skill_cooking/scripts/dough.rs2
+-- OSRS-Content/osrs-content/scripts/skill_cooking/osrs243/dough.rs2
 --
 -- RETRY after b44ce7a2d (queue.py show seaslug): both prior blockers are
--- gone. The cook fix (033d83f61f) added skill_cooking/configs/
+-- gone. The cook fix (033d83f61f) added skill_cooking/osrs243/
 -- cooking_generic.dbrow's cooking_generic_swamp_paste row (uncooked=
 -- rawswamppaste, cooked=swamppaste, fire only, always succeeds), so this
 -- file now asserts the FIXED cook instead of "You can't cook that.", and the
@@ -164,7 +164,7 @@ return {
         t.expect("quest.stage.started", t.quest.expect_stage("started"))
 
         -- ---------------------------------------------------- gather swamp tar
-        -- Swamp tar ground spawns south of Lumbridge (areas/world/configs/
+        -- Swamp tar ground spawns south of Lumbridge (areas/world/osrs243/
         -- m49_49.spawn:71-87), NOT the m53_5x squares (those are Mort'ton's
         -- ghast swamp -- same obj symbol reused on a different map square,
         -- confirmed by the ghast_invis/willothewisp/mmsnail neighbours there).
@@ -233,7 +233,7 @@ return {
             "by_symbol(loc, fire) -> " .. tostring(fire_sym_result))
 
         -- ----------------------------------------- heat rawswamppaste: FIXED
-        -- 033d83f61f added skill_cooking/configs/cooking_generic.dbrow's
+        -- 033d83f61f added skill_cooking/osrs243/cooking_generic.dbrow's
         -- cooking_generic_swamp_paste row (rawswamppaste -> swamppaste, fire
         -- only, levelrequired=1, successchance always-passes idiom), so
         -- use_on now settles on the BACKPACK DIFF (trap 24: use_on is the one
@@ -251,7 +251,7 @@ return {
             paste_after_result == "ok" and paste_count >= 1 and raw_after_count == 0,
             string.format(
                 "inv.await(swamppaste, 1, 10) -> %s; rawswamppaste %s->%s(%s), swamppaste=%s(%s) -- " ..
-                "skill_cooking/configs/cooking_generic.dbrow cooking_generic_swamp_paste",
+                "skill_cooking/osrs243/cooking_generic.dbrow cooking_generic_swamp_paste",
                 tostring(paste_after_result),
                 tostring(raw_count), tostring(raw_after_read), tostring(raw_after_count),
                 tostring(paste_read), tostring(paste_count)))
@@ -274,7 +274,7 @@ return {
 
         -- Cross one platform door on foot (the b56 pass_door pattern). Every
         -- door here is slug2_village_poordoor, a SELFSTAGE door
-        -- (doors/configs/doors_selfstage.loc:50): opened, it stands as the
+        -- (doors/osrs243/doors_selfstage.loc:50): opened, it stands as the
         -- SAME symbol one tile over. Walk to the near tile; if the closed
         -- leaf is on the exact door tile at this floor's placed level, click
         -- that copy; otherwise an earlier press left it open, so assert the
@@ -314,7 +314,7 @@ return {
         -- Climb the platform ladder by its own op. Both halves stand on
         -- 2784,3286 (seaslug_ladder below, seaslug_ladder_top above) with
         -- forceapproach=30 (all.loc): approached from the north, 2784,3287.
-        -- ~climb_ladder (ladders_stairs/scripts/ladders.rs2:137) moves the
+        -- ~climb_ladder (ladders_stairs/osrs243/ladders.rs2:137) moves the
         -- player one plane on its own tile, and the click can answer before
         -- the climb lands, so wait for the level, then check the tile.
         local function climb(name, sym, from_level, to_level)

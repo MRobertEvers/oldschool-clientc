@@ -79,7 +79,52 @@ struct SSVM_Provider
     /** Scripts whose key was already taken. Non-zero means content declared the
      *  same trigger+subject twice; the first one wins. */
     int32_t duplicate_keys;
+
+    /** From the pack's manifest, when it came with one
+     *  (SSVM_ProviderLoadManifest): sscompile's `generation` (0 when the
+     *  manifest states none, as the server cache's stored copy does not), and
+     *  the content hash of every source file the build compiled, by the path
+     *  a script's `source_path` spells. Only the debugger reads them. */
+    uint32_t generation;
+    struct SSVM_UnitHash* units;
+    int32_t unit_count;
+
+    /** Bodies shared with other providers (SSVM_ProviderDerive): per slot,
+     *  NULL when this provider owns the body alone, else the body's shared
+     *  count -- the providers holding it, changed atomically (a reload
+     *  derives on its worker while the tick may free a retired table). The
+     *  last provider freed frees the body. NULL when nothing is shared. */
+    int32_t** shares;
 };
+
+/** One `unit` line of a script pack manifest. */
+struct SSVM_UnitHash
+{
+    /** Relative to the content root, as SSVM_Script.source_path. Owned. */
+    char* path;
+    /** ssc_hash_bytes(file, SSC_HASH_SEED) of the file as compiled. */
+    uint64_t hash;
+};
+
+/**
+ * Attach a script pack manifest's `generation` and `unit` lines: sscompile's
+ * pack.manifest (`unit <size> <mtime> <hash> <rev> <path>`) or the copy a
+ * server cache stores (`unit <size> <hash> <path>`). Other lines are skipped.
+ * Returns the number of units read.
+ */
+int
+SSVM_ProviderLoadManifest(
+    struct SSVM_Provider* provider,
+    const char* text,
+    size_t length);
+
+/** 1 with `*out_hash` when the manifest named `source_path`; 0 when the
+ *  pack came with no manifest or the file is not in it. */
+int
+SSVM_ProviderUnitHash(
+    const struct SSVM_Provider* provider,
+    const char* source_path,
+    uint64_t* out_hash);
 
 /**
  * Attach local names from a `script.dbg` sidecar's text:
@@ -97,7 +142,8 @@ SSVM_ProviderLoadLocalNames(
     size_t length);
 
 /** Loads `<dir>/script.dat` and `<dir>/script.idx`, and `<dir>/script.dbg`
- *  (local names, for the debugger) when there is one. */
+ *  (local names, for the debugger) and `<dir>/pack.manifest` (generation and
+ *  source hashes, for the debugger) when they are there. */
 int
 SSVM_ProviderLoadDir(
     struct SSVM_Provider* provider,
@@ -139,6 +185,31 @@ SSVM_ProviderLoadBlobs(
     struct SSVM_Provider* provider,
     int32_t entry_count,
     int32_t compiler_version,
+    SSVM_ProviderBlobFn blob,
+    void* context,
+    struct SSVM_Error* err);
+
+/**
+ * A provider that is `from` except at the ids `ids` lists (ascending; with
+ * `removed[i]` 1 the id has no script any more, else its body is read through
+ * `blob`, as SSVM_ProviderLoadBlobs reads them): every other script is
+ * `from`'s own body, SHARED, not copied or decoded again -- the live reload of
+ * one edited script costs that script, not the table. `entry_count` and
+ * `compiler_version` are the new container's header; another compiler
+ * version than `from`'s is refused (every body would be read again). A
+ * shared body is freed by whichever of the providers holding it is freed
+ * last. Local names (SSVM_ProviderLoadLocalNames) attach only to the bodies
+ * this provider read itself. Returns 1, or 0 through `err` (`out` is empty).
+ */
+int
+SSVM_ProviderDerive(
+    struct SSVM_Provider* out,
+    struct SSVM_Provider* from,
+    int32_t entry_count,
+    int32_t compiler_version,
+    const int32_t* ids,
+    const char* removed,
+    int count,
     SSVM_ProviderBlobFn blob,
     void* context,
     struct SSVM_Error* err);

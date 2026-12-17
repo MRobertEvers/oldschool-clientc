@@ -45,6 +45,10 @@
 #include <stdint.h>
 
 #define TORIRSSERVER_REVCONFIG_ENV "TORIRSSERVER_SERVER_REVCONFIG"
+/* Where the pair's compiled scripts were read from when the build was told
+ * (torirspack build --scripts-dir): the layout's `[sources] scripts` is read
+ * from there too, so the layout hash is the build's. Unset: as stated. */
+#define TORIRSSERVER_SCRIPTS_DIR_ENV "TORIRSSERVER_SCRIPTS_DIR"
 /** The file's name is this prefix, the revision, and `.ini`. It sits in
  *  `<content>/pack/<rev>/` beside the pack revconfig, but no cache is built
  *  from it: the server cache's inputs leave it out (torirs_pack_inputs.c,
@@ -117,6 +121,22 @@ ToriRSServer_RevconfigName(const struct ToriRSServerRevconfig* rc);
  */
 int
 ToriRSServer_RevconfigLayoutCheck(
+    uint64_t layout_hash,
+    const char* server_cache_dir,
+    const char* refusal);
+
+/**
+ * A reload's form of ToriRSServer_RevconfigLayoutCheck: the pack revconfig
+ * the server revconfig names is read AGAIN and the rebuilt cache is held to
+ * it as it is now. An editor's RUN on a world regenerates that file before it
+ * builds (a world's own square or record is a new pack line), so the hash the
+ * boot read refused every pair such a RUN built. When the file moved, the
+ * process takes its new hash (and says so). 0 after a line that starts with
+ * `refusal` when the file does not load now or the cache was built from
+ * another layout. 1 with no server revconfig.
+ */
+int
+ToriRSServer_RevconfigLayoutCheckNow(
     uint64_t layout_hash,
     const char* server_cache_dir,
     const char* refusal);

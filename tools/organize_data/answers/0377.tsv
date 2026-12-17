@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	2452	blast_furnace_temp_gauge1	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2453	blast_furnace_temp_gauge2	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2454	blast_furnace_temp_gauge3	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2455	blast_furnace_temp_gauge4	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2456	blast_furnace_temp_gauge5	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2457	blast_furnace_temp_gauge6	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2458	blast_furnace_temp_gauge7	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2459	blast_furnace_temp_gauge8	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2460	blast_furnace_temp_gauge9	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2461	blast_furnace_temp_gauge10	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2462	blast_furnace_temp_gauge11	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2463	blast_furnace_temp_gauge12	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2464	blast_furnace_temp_gauge13	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2465	blast_furnace_temp_gauge14	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2466	blast_furnace_temp_gauge15	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2467	blast_furnace_temp_gauge16	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2468	blast_furnace_temp_gauge17	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2469	blast_furnace_temp_gauge18	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2470	blast_furnace_temp_gauge19	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2471	blast_furnace_temp_gauge20	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2472	blast_furnace_temp_gauge21	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2473	blast_furnace_temp_gauge22	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2474	blast_furnace_temp_gauge23	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2475	blast_furnace_temp_gauge24	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2476	blast_furnace_temp_gauge25	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2477	blast_furnace_temp_gauge26	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2478	blast_furnace_temp_gauge27	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2479	blast_furnace_temp_gauge28	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2480	blast_furnace_temp_gauge29	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2481	blast_furnace_temp_gauge30	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2482	blast_furnace_temp_gauge31	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2483	blast_furnace_temp_gauge32	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2484	blast_furnace_temp_gauge33	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2485	blast_furnace_temp_gauge34	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2486	blast_furnace_temp_gauge35	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2487	blast_furnace_temp_gauge36	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2488	blast_furnace_temp_gauge37	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2489	blast_furnace_temp_gauge38	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2490	blast_furnace_temp_gauge39	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2491	blast_furnace_temp_gauge40	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2492	blast_furnace_temp_gauge41	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2493	blast_furnace_temp_gauge42	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2494	blast_furnace_temp_gauge43	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2495	blast_furnace_temp_gauge44	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2496	blast_furnace_temp_gauge45	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2497	blast_furnace_temp_gauge46	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2498	blast_furnace_temp_gauge47	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2499	blast_furnace_temp_gauge48	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2500	blast_furnace_temp_gauge49	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2501	blast_furnace_temp_gauge50	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2502	blast_furnace_temp_gauge51	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2503	blast_furnace_temp_gauge52	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2504	blast_furnace_temp_gauge53	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2505	blast_furnace_temp_gauge54	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2506	blast_furnace_temp_gauge55	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2507	blast_furnace_temp_gauge56	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2508	blast_furnace_temp_gauge57	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2509	blast_furnace_temp_gauge58	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2510	blast_furnace_temp_gauge59	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2511	blast_furnace_temp_gauge60	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2512	blast_furnace_temp_gauge61	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2513	blast_furnace_temp_gauge62	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2514	blast_furnace_temp_gauge63	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2515	blast_furnace_temp_gauge64	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2516	blast_furnace_temp_gauge65	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2517	blast_furnace_temp_gauge66	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2518	blast_furnace_temp_gauge67	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2519	blast_furnace_temp_gauge68	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2520	blast_furnace_temp_gauge69	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2521	blast_furnace_temp_gauge70	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2522	blast_furnace_temp_gauge71	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2523	blast_furnace_temp_gauge72	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2524	blast_furnace_temp_gauge73	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2525	blast_furnace_temp_gauge74	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2526	blast_furnace_temp_gauge75	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2527	blast_furnace_temp_gauge76	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2528	blast_furnace_temp_gauge77	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2529	blast_furnace_temp_gauge78	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2530	blast_furnace_temp_gauge79	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2531	blast_furnace_temp_gauge80	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2532	blast_furnace_temp_gauge81	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2533	blast_furnace_temp_gauge82	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2534	blast_furnace_temp_gauge83	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2535	blast_furnace_temp_gauge84	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2536	blast_furnace_temp_gauge85	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2537	blast_furnace_temp_gauge86	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2538	blast_furnace_temp_gauge87	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2539	blast_furnace_temp_gauge88	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2540	blast_furnace_temp_gauge89	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2541	blast_furnace_temp_gauge90	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2542	blast_furnace_temp_gauge91	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2543	blast_furnace_temp_gauge92	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2544	blast_furnace_temp_gauge93	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2545	blast_furnace_temp_gauge94	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2546	blast_furnace_temp_gauge95	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2547	blast_furnace_temp_gauge96	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2548	blast_furnace_temp_gauge97	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2549	blast_furnace_temp_gauge98	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2550	blast_furnace_temp_gauge99	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2551	blast_furnace_temp_gauge100	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	2552	blast_furnace_temp_gauge101	minigames/minigame_blastfurnace	blastfurnace.seq	high	stem blast_furnace
+seq	664	blast_impact	stay	-	high	no single owner; generic
+seq	14420	blast_impact_quick	stay	-	high	no single owner; generic
+seq	14421	blast_impact_quickest	stay	-	high	no single owner; generic
+seq	7204	blast_mining_dynamite	skill_mining	mining.seq	medium	blast mining loc walls
+seq	663	blast_travel	stay	-	high	no single owner; generic
+seq	1020	bloated_toad_stay	stay	-	high	no single owner; generic
+seq	7276	blocking_casket	seasonal	seasonal.seq	low	seasonal casket objs; pairs attacking_casket
+seq	1972	blood_barrage_impact	skill_magic	magic.seq	medium	blood spell dbrows skill_magic
+seq	1971	blood_blitz_impact	skill_magic	magic.seq	medium	blood spell dbrows skill_magic
+seq	1969	blood_blitz_travel	skill_magic	magic.seq	medium	blood spell dbrows skill_magic
+seq	9194	blood_reaver_attack	areas/area_godwars	godwars.seq	high	nex prison npcs; script folder
+seq	9192	blood_reaver_death	areas/area_godwars	godwars.seq	high	nex prison npcs; script folder
+seq	9195	blood_reaver_ready	areas/area_godwars	godwars.seq	high	nex prison npcs; script folder
+seq	9193	blood_reaver_walk	areas/area_godwars	godwars.seq	high	nex prison npcs; script folder
+seq	1970	blood_rush_impact	skill_magic	magic.seq	medium	blood spell dbrows skill_magic
+seq	1968	blood_rush_travel	skill_magic	magic.seq	medium	blood spell dbrows skill_magic
+seq	7280	bloodhound_walk	stay	-	high	no single owner; generic
+seq	1552	bloodveld_attack	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	8651	bloodveld_attack_move	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	1553	bloodveld_death	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	1550	bloodveld_defend	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	1551	bloodveld_ready	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	1549	bloodveld_walk	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	8650	bloodveld_walk_pet	skill_slayer	slayer.seq	medium	slayer bloodveld npcs shared
+seq	14266	bloodwood_tree_idle_01	skill_woodcutting	woodcutting.seq	medium	bloodwood tree locs
+seq	2070	bloodworm_attack	minigames/minigame_barrows	barrows.seq	high	barrows_bloodworm; scripts
+seq	2072	bloodworm_block	minigames/minigame_barrows	barrows.seq	high	barrows_bloodworm; scripts
+seq	2073	bloodworm_death	minigames/minigame_barrows	barrows.seq	high	barrows_bloodworm; scripts
+seq	2071	bloodworm_ready	minigames/minigame_barrows	barrows.seq	high	barrows_bloodworm; scripts
+seq	2069	bloodworm_walk	minigames/minigame_barrows	barrows.seq	high	barrows_bloodworm; scripts
+seq	13421	boats_teleport_focus_kandarin_idle_01	sailing	sailing.seq	medium	sailing teleportation focus locs
+seq	2684	bob_locator_eyes	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2678	bob_locator_nose_east	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2676	bob_locator_nose_north	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2677	bob_locator_nose_northeast	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2683	bob_locator_nose_northwest	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2680	bob_locator_nose_south	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2679	bob_locator_nose_southeast	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2681	bob_locator_nose_southwest	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	2682	bob_locator_nose_west	quests/quest_atailoftwocats	atailoftwocats.seq	high	script folder; stem
+seq	4239	boiler_fire	minigames/minigame_troublebrewing	troublebrewing.seq	medium	brew_bridge locs; trouble brewing
+seq	662	bolt_impact	stay	-	high	no single owner; generic
+seq	11322	bolt_impact_update	stay	-	high	no single owner; generic
+seq	661	bolt_travel	stay	-	high	no single owner; generic
+seq	4229	bone_crossbow_bolt_launch	stay	-	high	no single owner; generic
+seq	3706	bone_sacrifice_magic	areas/area_camdozaal	camdozaal.seq	medium	camdozaal fish offering spotanims
+seq	11664	bone_squirrel_attack	skill_agility	agility.seq	medium	skillpet agility pets
+seq	11663	bone_squirrel_hop	skill_agility	agility.seq	medium	skillpet agility pets
+seq	11662	bone_squirrel_idle	skill_agility	agility.seq	medium	skillpet agility pets
+seq	680	bonestobananas_casting	skill_magic	magic.seq	high	spell dbrow; script folder
+seq	3355	book_open	stay	-	high	no single owner; generic
+seq	3846	book_chuck_ready	stay	-	high	no single owner; generic
+seq	3354	book_spin	stay	-	high	no single owner; generic
+seq	10058	booth_appear_default	stay	-	high	no single owner; generic
+seq	10059	booth_appear_idle	stay	-	high	no single owner; generic
+seq	14538	bork_stunned	stay	-	high	no single owner; generic
+seq	1438	bossghost_fade_in	quests/quest_hauntedmine	hauntedmine.seq	high	script folder hauntedmine
+seq	1439	bossghost_fade_out	quests/quest_hauntedmine	hauntedmine.seq	high	script folder hauntedmine
+seq	1437	bossghost_summon	quests/quest_hauntedmine	hauntedmine.seq	high	script folder hauntedmine
+seq	6	boulder_rolling	stay	-	high	no single owner; generic
+seq	11260	bountyhunter_cave_entry	minigames/game_bountyhunter	bountyhunter.seq	low	stem bountyhunter; script says WGS
+seq	11261	bountyhunter_cave_exit	minigames/game_bountyhunter	bountyhunter.seq	low	stem bountyhunter; script says WGS
+seq	5175	boxtrap_catching	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5176	boxtrap_catching_east	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5177	boxtrap_catching_south	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5178	boxtrap_catching_west	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5180	boxtrap_failed	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	11067	boxtrap_jerboa_catching	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	11068	boxtrap_jerboa_catching_east	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	11069	boxtrap_jerboa_catching_south	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	11070	boxtrap_jerboa_catching_west	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5179	boxtrap_ready	skill_hunter	hunter.seq	high	hunting boxtrap locs
+seq	5898	brain_barrelchest_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5897	brain_barrelchest_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5894	brain_barrelchest_normal_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5893	brain_barrelchest_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5895	brain_barrelchest_special_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5892	brain_barrelchest_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5896	brain_barrelchest_wall_breaker_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5875	brain_brother_tranquility_shifty_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5908	brain_cat_and_ball_anim	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5902	brain_door_collapse	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5899	brain_door_explosion	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5909	brain_fuse_burning	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5877	brain_human_brain_monk_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5876	brain_human_brain_monk_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5859	brain_mi_gor_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5858	brain_mi_gor_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5857	brain_mill_sail_rotate	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5905	brain_mon_locs_anims	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5906	brain_mon_locs_ready_anims	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5865	brain_player_anchor_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5866	brain_player_anchor_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5869	brain_player_anchor_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5868	brain_player_anchor_run	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5870	brain_player_anchor_special_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	10398	brain_player_anchor_special_attack_long	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5867	brain_player_anchor_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5863	brain_player_blow_whistle	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5862	brain_player_gas_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5864	brain_player_pray	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5873	brain_puffin_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5872	brain_puffin_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5860	brain_robbery_player_pull_statue	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5643	brain_sawbones_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5644	brain_sawbones_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5641	brain_sawbones_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5642	brain_sawbones_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5874	brain_searock_tide	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5903	brain_secret_wall_breakup_mid	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5904	brain_secret_wall_breakup_side	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5871	brain_spot_anchor_special_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5907	brain_stairs_fix	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5900	brain_wall_collapse_1	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5901	brain_wall_collapse_2	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5884	brain_zombie_pirate_boney_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5886	brain_zombie_pirate_boney_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5885	brain_zombie_pirate_boney_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5883	brain_zombie_pirate_boney_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5882	brain_zombie_pirate_boney_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5657	brain_zombie_pirate_captain_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5658	brain_zombie_pirate_captain_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5656	brain_zombie_pirate_captain_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5655	brain_zombie_pirate_captain_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5889	brain_zombie_pirate_cutters_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5891	brain_zombie_pirate_cutters_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5890	brain_zombie_pirate_cutters_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5888	brain_zombie_pirate_cutters_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5887	brain_zombie_pirate_cutters_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5651	brain_zombie_pirate_drag_feet_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5654	brain_zombie_pirate_drag_feet_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5653	brain_zombie_pirate_drag_feet_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5650	brain_zombie_pirate_drag_feet_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5652	brain_zombie_pirate_drag_feet_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5880	brain_zombie_pirate_limpers_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5881	brain_zombie_pirate_limpers_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5879	brain_zombie_pirate_limpers_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5878	brain_zombie_pirate_limpers_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5647	brain_zombie_pirate_wanderers_attack	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5649	brain_zombie_pirate_wanderers_death	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5648	brain_zombie_pirate_wanderers_defend	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5646	brain_zombie_pirate_wanderers_ready	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	5645	brain_zombie_pirate_wanderers_walk	quests/quest_thegreatbrainrobbery	thegreatbrainrobbery.seq	high	stem brain; script folder
+seq	3897	brawler_attack	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest_brawler npcs
+seq	3894	brawler_death	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest_brawler npcs
+seq	3895	brawler_defend	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest_brawler npcs
+seq	3893	brawler_ready	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest_brawler npcs
+seq	3892	brawler_walk	minigames/minigame_pestcontrol	pestcontrol.seq	medium	pest_brawler npcs
+seq	2807	brew_control	quests/quest_rumdeal	rumdeal.seq	medium	deal_brew_control locs

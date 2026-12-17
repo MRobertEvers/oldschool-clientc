@@ -1,6 +1,6 @@
 -- home_teleport: the Home Teleport channel, and walking out of it, as Jagex
 -- sends them (RSProx index 4618 "Home Tele Break", rev 242; the schedule is in
--- the header of skill_magic/scripts/spells/home_teleport.rs2).
+-- the header of skill_magic/osrs243/spells/home_teleport.rs2).
 --
 --   click  seq -1, spot -1
 --   +0     chalk 4847 + 800      +6  sit 4850     +12 book 4853 + 802

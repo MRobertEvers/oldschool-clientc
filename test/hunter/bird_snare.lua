@@ -1,5 +1,5 @@
 -- bird_snare: laying, Reset and the catch at the Feldip hunting area's jungle birds,
--- as RSProx index 4426 recorded them (skill_hunter/scripts/bird_snare.rs2's header):
+-- as RSProx index 4426 recorded them (skill_hunter/osrs243/bird_snare.rs2's header):
 --   - the lay: the trap three ticks after the op, the player stepped off two ticks
 --     after that, west first [369..374];
 --   - Reset on a broken or full snare: the snare back, a full one's catch (5..10

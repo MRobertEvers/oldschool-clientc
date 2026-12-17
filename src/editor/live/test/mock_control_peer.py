@@ -20,14 +20,32 @@ Environment:
     MOCK_PEER_NO_PLAYERS  when set, behave as a server older than CTL_PLAYERS:
                       no CTL_FACT_PLAYERS after HELLO, and CTL_PLAYERS closes
                       the connection (an unknown frame)
+    MOCK_PEER_CTL_MAX  the newest control version this "server" speaks
+                      (default 3: version 3 adds only frames the debugger
+                      uses, which this peer never sends). 1 is a server
+                      older than the pair folders: a version-2 HELLO is
+                      refused, answered with version 1.
+                      A version-2 link's RELOAD ends in the server and client
+                      cache folders to switch to (logged as server_dir,
+                      client_dir).
 
 Cheat lines steer the next reload (they are answered like any cheat):
     failnext     the next RELOAD answers status 1
-    restartnext  the next RELOAD lists a restart-needed reason
+    restartnext  the next RELOAD lists a restart-needed reason (status 0: a
+                 script-pack server took the rest live)
+    restartpairnext  the next RELOAD answers as a world's server on its pair
+                 does when the rebuilt cache changes what it reads at boot
+                 only: status 1 (RESTART_NEEDED), the reasons, NOTHING applied
+                 (counts 0, nothing swapped)
     dropnext     the next RELOAD closes the connection without answering
     join <name>  <name> logs in (a new slot generation each time): CTL_PLAYERS
                  lists them at 3222,3218,0
     leave <name> <name> logs out
+
+CTL_RESTART (10, the controlled restart): logged, answered with one line, then
+the players online are "saved" to $MOCK_PEER_LOG.players and the process
+exits; the next start of this script logs those players back in (as a real
+server's saved players, whose clients the editor starts again, come back).
 """
 
 import json
@@ -37,6 +55,7 @@ import struct
 import sys
 
 CTL_HELLO, CTL_STATUS, CTL_RELOAD, CTL_CHEAT, CTL_SUBSCRIBE, CTL_BYE, CTL_PLAYERS = 1, 2, 3, 4, 5, 6, 7
+CTL_RESTART = 10
 F_HELLO, F_STATUS, F_LINE, F_RELOAD_DONE, F_VARS, F_PLAYERS = 129, 130, 131, 132, 133, 134
 
 
@@ -83,9 +102,10 @@ class World:
     def __init__(self):
         self.tick = 100
         self.reloads = 0
-        self.stale = ["server/scripts/osrs243/areas/edited/scripts/stale_example.rs2"]
+        self.stale = ["scripts/edited/stale_example/osrs243/stale_example.rs2"]
         self.fail_next = False
         self.restart_next = False
+        self.restart_pair_next = False
         self.drop_next = False
         self.online = {}  # name -> (slot, generation)
         self.logins = 0
@@ -128,6 +148,7 @@ def serve(conn, world):
     if first is None or first[0] != 0xED:
         log({"event": "bad-select", "byte": None if first is None else first[0]})
         return
+    link_version = 1
     while True:
         head = recv_exact(conn, 8)
         if head is None:
@@ -143,9 +164,15 @@ def serve(conn, world):
             version = r.u32()
             ticket = r.string()
             wanted = os.environ.get("MOCK_PEER_TICKET")
-            ok = 1 if version == 1 and (wanted is None or ticket == wanted) else 0
+            newest = int(os.environ.get("MOCK_PEER_CTL_MAX", "3"))
+            spoken = 1 <= version <= newest
+            ok = 1 if spoken and (wanted is None or ticket == wanted) else 0
+            link_version = version
             log({"req": "hello", "version": version, "ticket": ticket, "ok": ok})
-            conn.sendall(frame(F_HELLO, u32(1) + u32(ok) + string("mockworld") + u32(len(world.online))))
+            # As the real server: the editor's own version when it speaks it,
+            # else its newest.
+            conn.sendall(frame(F_HELLO, u32(version if spoken else newest) + u32(ok) + string("mockworld")
+                               + u32(len(world.online))))
             if not ok:
                 return
             if not os.environ.get("MOCK_PEER_NO_PLAYERS"):
@@ -161,8 +188,13 @@ def serve(conn, world):
             archives = [[r.u32(), r.u32()] for _ in range(r.u32())]
             squares = [[r.i32(), r.i32()] for _ in range(r.u32())]
             spawns = [r.string() for _ in range(r.u32())]
+            server_dir = client_dir = None
+            if link_version >= 2:
+                server_dir = r.string()
+                client_dir = r.string()
             log({"req": "reload", "manifest": manifest, "archives": archives, "squares": squares,
-                 "spawns": spawns, "well_formed": r.done()})
+                 "spawns": spawns, "server_dir": server_dir, "client_dir": client_dir,
+                 "well_formed": r.done()})
             if world.drop_next:
                 world.drop_next = False
                 log({"event": "dropped"})
@@ -176,10 +208,19 @@ def serve(conn, world):
             if world.restart_next:
                 world.restart_next = False
                 restart = ["fields/npc.ini changed"]
+            counts = [3, len(archives), len(squares), len(spawns)]
+            if world.restart_pair_next:
+                world.restart_pair_next = False
+                status = 1
+                restart = ["the field registers (`fields`) changed: the band bindings are made at boot",
+                           "config kind 9 changed: read at boot"]
+                counts = [0, 0, 0, 0]
+                conn.sendall(frame(F_LINE, string("nothing applied: the rebuilt cache changes what this world "
+                                                  "reads at boot only; restart the server on it")))
             if status == 0:
                 world.reloads += 1
                 world.stale = []
-            done = u32(status) + u32(3) + u32(len(archives)) + u32(len(squares)) + u32(len(spawns))
+            done = u32(status) + b"".join(u32(count) for count in counts)
             done += u32(len(restart))
             for row in restart:
                 done += string(row)
@@ -192,6 +233,8 @@ def serve(conn, world):
                 world.fail_next = True
             elif line == "restartnext":
                 world.restart_next = True
+            elif line == "restartpairnext":
+                world.restart_pair_next = True
             elif line == "dropnext":
                 world.drop_next = True
             elif line.startswith("join "):
@@ -213,6 +256,15 @@ def serve(conn, world):
         elif kind == CTL_BYE:
             log({"req": "bye"})
             return
+        elif kind == CTL_RESTART:
+            message = r.string()
+            log({"req": "restart", "message": message, "online": sorted(world.online)})
+            conn.sendall(frame(F_LINE, string("restart: told %d player(s); saving them and stopping"
+                                              % len(world.online))))
+            with open(os.environ["MOCK_PEER_LOG"] + ".players", "w", encoding="utf-8") as out:
+                out.write("\n".join(sorted(world.online)))
+            conn.close()
+            os._exit(0)
         else:
             # As the real server: an unknown frame closes the link.
             log({"req": "unknown", "type": kind})
@@ -229,6 +281,15 @@ def main():
     listener.listen(4)
     log({"event": "listening", "port": port})
     world = World()
+    # Players a CTL_RESTART saved log back in (once).
+    saved = os.environ["MOCK_PEER_LOG"] + ".players"
+    if os.path.exists(saved):
+        with open(saved, encoding="utf-8") as source:
+            for name in source.read().split():
+                world.logins += 1
+                world.online[name] = (len(world.online) + 1, world.logins)
+        os.remove(saved)
+        log({"event": "players back", "online": sorted(world.online)})
     while True:
         conn, _ = listener.accept()
         log({"event": "accepted"})

@@ -1,5 +1,14 @@
 # Quest Helper content port queue
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
+> Log entries below are history and may name old paths. `server/scripts/<rev>/<feature>/...`
+> is now `scripts/<feature>/<rev>/...`, `server/scripts/<rev>/selftest/...` is `selftest/<rev>/...`,
+> and a `configs/osrs243/all.<type>` record is in its home file (find it with `tools/cache_find.py`).
+
 Agent-loop state for **RuneLite Quest Helper -> OSRS-Content** forward port of
 OSRS quests.
 
@@ -56,7 +65,7 @@ dialogue trees (including branches no helper ever lists), dig rewards, and
 combat come from the OSRS wiki transcript / cache / play. See methodology
 step 5 and `PORTING_GUIDE` section 4.6 step 4.
 
-Gameval constants (`NpcID.FOO` -> `foo` in `configs/osrs243/all.*.compack`) are the
+Gameval constants (`NpcID.FOO` -> `foo` in `pack/osrs243/<type>.pack`) are the
 cache's own names -- **no id remapping**. When a helper (or any other
 secondary source) and the osrs239 cache disagree, **the cache wins**.
 
@@ -166,42 +175,42 @@ been audited yet as of the rule change -- every row below is effectively
 
 | Quest Helper path | LC script name | Status |
 |---|---|---|
-| `animalmagnetism` | quest_animalmagnetism | verified-modern 2026-09-09 worker=gp-anma-t1; oldids 15292390/15126950/15263367 (+ Ava/device/Malcolm/notes pins in docs/quests/animal_magnetism.md); selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-anma-t1-obj/scripts TORIRSSERVER_SELFTEST_ANMA_ONLY=1 /tmp/gp-anma-t1-obj_opt/torirsserver --selftest` (`selftest_quest_animalmagnetism`) 31 PASS lines / 50 checks; mutation accept anma_main==10→99 printed `FAIL accept should write anma_main=10, got 10`, restored; 15 named BMPs `osrs-content/server/scripts/osrs243/selftest/quests/quest_animalmagnetism/scenes/`; Malcolm `anma_ghost_farmer_multi` world SHELL at 3618,3526; first post-magnet write 150; farm 20→76; crone splice keeps Ghosts Ahoy; Turael+Aya `~anma_turael_dispatch`; leftover chicken cutscene / facing / Ava devices / Alice shop / DS2 / diary. `::anma` reset-only; no boss cheat; `python3 tools/questhelper_extract.py animalmagnetism --check` OK. Prior audited-fixed 2026-08-12: refuse branches + 7-file shell (that claim skipped farm 30–60 and wrote 151). |
-| `biohazard` | quest_biohazard | verified-modern 2026-09-09 worker=gp-bio-t1; oldids 15256425 / 15256426 / 15263261; selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-bio-t1-obj/scripts /tmp/gp-bio-t1-obj_opt/torirsserver --selftest` (`selftest_quest_biohazard`, SNAP+OPNPC1/OPLOC1/OPLOCU/OPHELD1+ResumeButton+last_slot). mutation accept `biohazard==1`→`==99` printed `FAIL accept should set biohazard=1, got 1`, restored. BMPs 13: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_biohazard/scenes/{01_talk_elena,02_choice_accept,03_talk_jerico,04_watchtower_feed,05_talk_omart,06_cauldron_poison,07_talk_chemist,08_talk_hops,09_varrock_gate,10_talk_guidor,11_talk_lathas,12_reward_scroll,13_postquest}.bmp`. Leaves `biowatchtower_op`/`mournercauldron_op`; Plague City prereq; gasmask/gown/priest; transactional grants; Asyff free outfit; west-Ardougne tele gated; mourner cheat-skip. `::biohazardreset` reset-only. `python3 tools/questhelper_extract.py biohazard --check` OK. Prior audited-fixed 2026-08-12: Omart/Kilron wall-cross handlers. |
-| `cooksassistant` | quest_cook | verified-modern 2026-09-09 worker=gp-cook-t1; oldids 15240921/15238952/15263168; selftest `/tmp/gp-cook-t1-obj_opt/torirsserver --selftest` 13 COOK PASS lines (OPNPC1/OPLOC1/OPLOCU/OPOBJ3); mutation hand-in cookquest==2→99 went red then restored; 12 BMPs `osrs-content/server/scripts/osrs243/selftest/quests/quest_cook/scenes/`; P0 milk/range/atomic-commit closed; `::cookrun` reset-only; `python3 tools/questhelper_extract.py cooksassistant --check` OK. Prior audited-fixed 2026-08-12: PORTING_GUIDE §4.1 precedent — accept/decline `~p_choice2` restored from Transcript:Cook's_Assistant. |
-| `dwarfcannon` | quest_mcannon | verified-modern 2026-09-09 worker=gp-cannon-t1; oldids 15166602/14957845/15263269; selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-cannon-t1-obj/scripts /tmp/gp-cannon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_mcannon`) 16 PASS lines (SNAP/OPNPC1/OPLOC1/OPLOCU+IF_BUTTON1); mutation accept mcannon==1→99 printed `FAIL accept should write mcannon=1, got 1`, restored; 12 named BMPs `osrs-content/server/scripts/osrs243/selftest/quests/quest_mcannon/scenes/`; Nulodion writes 9→10; Lawgof finale writes 11 after XP/QP; MULTILOC railing shells; owned Lollk; IF 409 pairings; `::mcannonrun` reset-only; no boss cheat; leftover CA capacity/targeting/750k set/recovery/Between a Rock. Prior audited-fixed 2026-08-12: Lawgof/Nulodion talk-to first landed. |
-| `eaglespeak` | quest_eaglepeak | audited-fixed 2026-08-12: unusually complete existing port (10 files) for a quest whose own header comment claims "Disguise / Asyff / puzzles deferred" — that comment is stale, same bug class as other rows' stale headers. All three crystal-feather puzzle chambers (bronze winch room, silver kebbit-trail room, golden birdseed/lever room), the stone eagle door, Asyff's disguise tailoring, the eagle-guard sneak, and the post-quest eyrie quick-travel are all fully scripted and match Transcript:Eagles'_Peak / Quick_guide, ending in the real `~quest_complete(quest_eaglespeak)` with reward (2 QP, 2500 hunter xp) matching the dbrow exactly. One real, confirmed quest-blocking gap: every dialogue trigger for Nickolaus (`eaglepeak_nickolaus_shout` in `eaglepeak.rs2`, `eaglepeak_nickolaus_normal` in `sneak.rs2`) was written against debug-spawn-only npc type names — cross-checked `server/scripts/osrs243/areas/world/configs/m31_77.spawn` and `m36_54.spawn` (real cache-derived world spawns) and found the actual live npcs are named `eaglepeak_nickolaus` (cave/nest) and `eaglepeak_nickolaus_campsite` (external camp), neither of which had any `[opnpc1,...]` trigger anywhere in the tree — a live player could never actually talk to Nickolaus outside of the `::eaglepeakcave`/`::eaglepeaksneak`/`::eaglepeakcamp` debug commands, softlocking the whole quest after the cave-entrance stage. Fixed by wiring both real npc names into the existing (already-correct) dialogue logic: added `[opnpc1,eaglepeak_nickolaus]` alongside the shout trigger in `eaglepeak.rs2` (delegating to the nest logic once past the eagle guard), converted `sneak.rs2`'s nest/camp handler into a callable `[label,eaglepeak_nick_reached]` (kept the debug `_normal` trigger as a thin alias), and added `[opnpc1,eaglepeak_nickolaus_campsite]` in `camp.rs2`. Also fixed a latent fallthrough bug this exposed: the nest handler's `@eaglepeak_nick_camp;` call had no `return;` after it, so a real camp conversation would run its full dialogue and then immediately re-print "I'll meet you back at my camp outside" from the next `if` block — added the missing `return;` and a `quest < meet_camp` top gate on `camp.rs2`'s label (the real campsite npc is a persistent spawn, reachable before the quest has actually asked the player to go there). Cross-checked `quest_waterfall`/`quest_itwatchtower`/`quest_tree`'s dungeon puzzle scripts (no `loc_add` calls anywhere, i.e. their interior scenery relies on real baked map data, not script spawning) to confirm eaglepeak's `debugproc`-only `loc_add` calls for books/feeders/winches/pedestals are the same accepted convention (dev-testing convenience over real cache-baked scenery), not a second instance of the same missing-spawn bug — only the *npc* wiring was actually broken. Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics touching `quest_eaglepeak`. |
-| `eadgarsruse` | quest_eadgar | audited-fixed (2026-08-12): the biggest gap found in the whole IN-LC pass, now fully built. Landed all 7 follow-up items from the prior audit: (1) Sanfew (`sanfew.rs2` `sanfew_more_work`) now offers the real quest (Druidic Ritual + Herblore 31 + `%troll_freed_eadgar` gates matching the journal) and hands in goutweed for `~quest_complete(quest_eadgarsruse)` + 11,000 Herblore XP (matches dbrow) + 1 QP, with a separately-guarded repeatable post-quest hand-in so it can't re-fire the reward. (2) Eadgar's full dialogue tree (11 new labels: plan/parrot request/parrot hand-in/hide-plan/item list via `%eadgar_bits`+`%eadgar_chickens`+`%eadgar_grain`/potion hand-in/parrot-back/fake-man) spliced into the existing `troll_eadgar.rs2` triggers ahead of the stew-shop fallthrough — no competing trigger added. (3) Parrot catch: alco-chunks (vodka+pineapple_chunks, spliced into the existing shared `[opheldu,vodka]`/`[opheldu,pineapple_chunks]` blocks scoped via `last_item` so it can't bleed into gin/brandy) used on `eadgar_aviary_wall_hatch`, plus hide/fetch at the prison rack. (4) `%eadgar_bits` item collection wired, including Tegid's dirty-robe hand-in (`eadgar_druid_washing.rs2`, refuse → Sanfew-leverage line → grant, matching the transcript). (5) Troll thistle dry (fire, spliced into the shared cooking-fire trigger) → grind (pestle+mortar, new `herblore_grind_table` row) → mix into `ranarrvial` (spliced into the existing `[opheldu,ranarrvial]`). (6) Storeroom key (kitchen drawers)/unlock/goutweed pickup, with a probabilistic minor-damage roll standing in for the wiki's live-patrol guard AI (goutweed always obtainable, small chance of a hit — noted in-code as a simplification, not a silent gap). (7) Sanfew reward hand-in — done in (1). Trollheim Teleport spell gating deliberately left untouched (the spell itself has no quest-gate mechanism anywhere in `skill_magic/scripts/spells/teleport.rs2`, an independent pre-existing deferral; `%eadgar_quest = ^eadgar_complete` is the correct flag for that gate once it exists). All dialogue/mechanics verified against `Transcript:Eadgar's_Ruse` + Quick guide, not invented. Build verified clean across every chapter, no duplicate-trigger warnings on any of the 11 touched files. Quest is now fully playable start to finish. |
-| `heroesquest` | quest_hero | audited-fixed 2026-08-12: several files' own header comments claimed "full quest body (gangs/firebird/ice queen/grip) deferred", but that was stale — the quest is genuinely almost entirely built across `garv.rs2`/`grubor.rs2`/`trobert.rs2`/`brimhaven_scarface_mansion.rs2` (Black Arm disguise-as-deputy infiltration), `fire_feather.rs2` + `drop_tables/scripts/entrana_firebird.rs2` (firebird feather), `gerrant.rs2`/`oily_fishing_rod.rs2`/`skill_fishing/scripts/fishing_spots/lavafish.rs2` (lava eel), and `achietties.rs2` (start/turn-in, reward matches dbrow exactly: 3075 combat-stat xp x4, 2075 ranged, 2725 fishing, 2825 cooking, 1575 wc/fm, 2275 smithing, 2575 mining, 1325 herblore, 1 QP via real `~quest_complete`). Five real, connected gaps found and fixed: (1) `areas/varrock/scripts/katrine.rs2` and `straven.rs2` (Black Arm / Phoenix gang leaders) never touched `%heroquest` at all, so neither gang path's armband sub-quest could ever start (`quest_hero/scripts/grubor.rs2`'s password gate and `areas/area_brimhaven/scripts/brimhaven_thin.rs2`'s Alfonse gate both check exact `%heroquest` states nothing ever set) — added the missing "is there a way to get the rank of master thief" ask + candlestick hand-in branches to both NPCs' existing menus. (2) `drop_tables/scripts/grip.rs2` never dropped `grip_keys` (Transcript: "Take Grip's keyring"), so the treasure-room door in `brimhaven_scarface_mansion.rs2` could never be unlocked by anyone — added the drop. (3) that same door's unlock gate only recognised the Black Arm checkpoint, permanently locking out a Phoenix-path player even holding real `grip_keys` — broadened to check either gang's own checkpoint (soft single-player stand-in for the real two-player hand-off; noted in the code). (4) Ice Queen (White Wolf Mountain, level 111) had a world spawn but zero drop table anywhere in the tree, so `ice_gloves` — required by `fire_feather.rs2`'s `opheldu` burn-damage gate — was unobtainable; added `drop_tables/scripts/ice_queen.rs2` (100% drop per wiki, not one of the reference tree's 69/71 ported files). (5) `raw_lava_eel` had no cooking recipe anywhere in `skill_cooking/configs/cooking_generic.dbrow`, so a caught eel could never become the `lava_eel` Achietties wants — added the row (level 53, 30xp, never burns, per wiki). Not touched (non-blocking flavour only, no `%heroquest` gate reads it): `areas/entrana/scripts/high_priest_of_entrana.rs2` still has no Heroes' Quest branch confirming the firebird's existence. |
+| `animalmagnetism` | quest_animalmagnetism | verified-modern 2026-09-09 worker=gp-anma-t1; oldids 15292390/15126950/15263367 (+ Ava/device/Malcolm/notes pins in docs/quests/animal_magnetism.md); selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-anma-t1-obj/scripts TORIRSSERVER_SELFTEST_ANMA_ONLY=1 /tmp/gp-anma-t1-obj_opt/torirsserver --selftest` (`selftest_quest_animalmagnetism`) 31 PASS lines / 50 checks; mutation accept anma_main==10→99 printed `FAIL accept should write anma_main=10, got 10`, restored; 15 named BMPs `osrs-content/selftest/osrs243/quests/quest_animalmagnetism/scenes/`; Malcolm `anma_ghost_farmer_multi` world SHELL at 3618,3526; first post-magnet write 150; farm 20→76; crone splice keeps Ghosts Ahoy; Turael+Aya `~anma_turael_dispatch`; leftover chicken cutscene / facing / Ava devices / Alice shop / DS2 / diary. `::anma` reset-only; no boss cheat; `python3 tools/questhelper_extract.py animalmagnetism --check` OK. Prior audited-fixed 2026-08-12: refuse branches + 7-file shell (that claim skipped farm 30–60 and wrote 151). |
+| `biohazard` | quest_biohazard | verified-modern 2026-09-09 worker=gp-bio-t1; oldids 15256425 / 15256426 / 15263261; selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-bio-t1-obj/scripts /tmp/gp-bio-t1-obj_opt/torirsserver --selftest` (`selftest_quest_biohazard`, SNAP+OPNPC1/OPLOC1/OPLOCU/OPHELD1+ResumeButton+last_slot). mutation accept `biohazard==1`→`==99` printed `FAIL accept should set biohazard=1, got 1`, restored. BMPs 13: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_biohazard/scenes/{01_talk_elena,02_choice_accept,03_talk_jerico,04_watchtower_feed,05_talk_omart,06_cauldron_poison,07_talk_chemist,08_talk_hops,09_varrock_gate,10_talk_guidor,11_talk_lathas,12_reward_scroll,13_postquest}.bmp`. Leaves `biowatchtower_op`/`mournercauldron_op`; Plague City prereq; gasmask/gown/priest; transactional grants; Asyff free outfit; west-Ardougne tele gated; mourner cheat-skip. `::biohazardreset` reset-only. `python3 tools/questhelper_extract.py biohazard --check` OK. Prior audited-fixed 2026-08-12: Omart/Kilron wall-cross handlers. |
+| `cooksassistant` | quest_cook | verified-modern 2026-09-09 worker=gp-cook-t1; oldids 15240921/15238952/15263168; selftest `/tmp/gp-cook-t1-obj_opt/torirsserver --selftest` 13 COOK PASS lines (OPNPC1/OPLOC1/OPLOCU/OPOBJ3); mutation hand-in cookquest==2→99 went red then restored; 12 BMPs `osrs-content/selftest/osrs243/quests/quest_cook/scenes/`; P0 milk/range/atomic-commit closed; `::cookrun` reset-only; `python3 tools/questhelper_extract.py cooksassistant --check` OK. Prior audited-fixed 2026-08-12: PORTING_GUIDE §4.1 precedent — accept/decline `~p_choice2` restored from Transcript:Cook's_Assistant. |
+| `dwarfcannon` | quest_mcannon | verified-modern 2026-09-09 worker=gp-cannon-t1; oldids 15166602/14957845/15263269; selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-cannon-t1-obj/scripts /tmp/gp-cannon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_mcannon`) 16 PASS lines (SNAP/OPNPC1/OPLOC1/OPLOCU+IF_BUTTON1); mutation accept mcannon==1→99 printed `FAIL accept should write mcannon=1, got 1`, restored; 12 named BMPs `osrs-content/selftest/osrs243/quests/quest_mcannon/scenes/`; Nulodion writes 9→10; Lawgof finale writes 11 after XP/QP; MULTILOC railing shells; owned Lollk; IF 409 pairings; `::mcannonrun` reset-only; no boss cheat; leftover CA capacity/targeting/750k set/recovery/Between a Rock. Prior audited-fixed 2026-08-12: Lawgof/Nulodion talk-to first landed. |
+| `eaglespeak` | quest_eaglepeak | audited-fixed 2026-08-12: unusually complete existing port (10 files) for a quest whose own header comment claims "Disguise / Asyff / puzzles deferred" — that comment is stale, same bug class as other rows' stale headers. All three crystal-feather puzzle chambers (bronze winch room, silver kebbit-trail room, golden birdseed/lever room), the stone eagle door, Asyff's disguise tailoring, the eagle-guard sneak, and the post-quest eyrie quick-travel are all fully scripted and match Transcript:Eagles'_Peak / Quick_guide, ending in the real `~quest_complete(quest_eaglespeak)` with reward (2 QP, 2500 hunter xp) matching the dbrow exactly. One real, confirmed quest-blocking gap: every dialogue trigger for Nickolaus (`eaglepeak_nickolaus_shout` in `eaglepeak.rs2`, `eaglepeak_nickolaus_normal` in `sneak.rs2`) was written against debug-spawn-only npc type names — cross-checked `scripts/areas/world/osrs243/m31_77.spawn` and `m36_54.spawn` (real cache-derived world spawns) and found the actual live npcs are named `eaglepeak_nickolaus` (cave/nest) and `eaglepeak_nickolaus_campsite` (external camp), neither of which had any `[opnpc1,...]` trigger anywhere in the tree — a live player could never actually talk to Nickolaus outside of the `::eaglepeakcave`/`::eaglepeaksneak`/`::eaglepeakcamp` debug commands, softlocking the whole quest after the cave-entrance stage. Fixed by wiring both real npc names into the existing (already-correct) dialogue logic: added `[opnpc1,eaglepeak_nickolaus]` alongside the shout trigger in `eaglepeak.rs2` (delegating to the nest logic once past the eagle guard), converted `sneak.rs2`'s nest/camp handler into a callable `[label,eaglepeak_nick_reached]` (kept the debug `_normal` trigger as a thin alias), and added `[opnpc1,eaglepeak_nickolaus_campsite]` in `camp.rs2`. Also fixed a latent fallthrough bug this exposed: the nest handler's `@eaglepeak_nick_camp;` call had no `return;` after it, so a real camp conversation would run its full dialogue and then immediately re-print "I'll meet you back at my camp outside" from the next `if` block — added the missing `return;` and a `quest < meet_camp` top gate on `camp.rs2`'s label (the real campsite npc is a persistent spawn, reachable before the quest has actually asked the player to go there). Cross-checked `quest_waterfall`/`quest_itwatchtower`/`quest_tree`'s dungeon puzzle scripts (no `loc_add` calls anywhere, i.e. their interior scenery relies on real baked map data, not script spawning) to confirm eaglepeak's `debugproc`-only `loc_add` calls for books/feeders/winches/pedestals are the same accepted convention (dev-testing convenience over real cache-baked scenery), not a second instance of the same missing-spawn bug — only the *npc* wiring was actually broken. Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics touching `quest_eaglepeak`. |
+| `eadgarsruse` | quest_eadgar | audited-fixed (2026-08-12): the biggest gap found in the whole IN-LC pass, now fully built. Landed all 7 follow-up items from the prior audit: (1) Sanfew (`sanfew.rs2` `sanfew_more_work`) now offers the real quest (Druidic Ritual + Herblore 31 + `%troll_freed_eadgar` gates matching the journal) and hands in goutweed for `~quest_complete(quest_eadgarsruse)` + 11,000 Herblore XP (matches dbrow) + 1 QP, with a separately-guarded repeatable post-quest hand-in so it can't re-fire the reward. (2) Eadgar's full dialogue tree (11 new labels: plan/parrot request/parrot hand-in/hide-plan/item list via `%eadgar_bits`+`%eadgar_chickens`+`%eadgar_grain`/potion hand-in/parrot-back/fake-man) spliced into the existing `troll_eadgar.rs2` triggers ahead of the stew-shop fallthrough — no competing trigger added. (3) Parrot catch: alco-chunks (vodka+pineapple_chunks, spliced into the existing shared `[opheldu,vodka]`/`[opheldu,pineapple_chunks]` blocks scoped via `last_item` so it can't bleed into gin/brandy) used on `eadgar_aviary_wall_hatch`, plus hide/fetch at the prison rack. (4) `%eadgar_bits` item collection wired, including Tegid's dirty-robe hand-in (`eadgar_druid_washing.rs2`, refuse → Sanfew-leverage line → grant, matching the transcript). (5) Troll thistle dry (fire, spliced into the shared cooking-fire trigger) → grind (pestle+mortar, new `herblore_grind_table` row) → mix into `ranarrvial` (spliced into the existing `[opheldu,ranarrvial]`). (6) Storeroom key (kitchen drawers)/unlock/goutweed pickup, with a probabilistic minor-damage roll standing in for the wiki's live-patrol guard AI (goutweed always obtainable, small chance of a hit — noted in-code as a simplification, not a silent gap). (7) Sanfew reward hand-in — done in (1). Trollheim Teleport spell gating deliberately left untouched (the spell itself has no quest-gate mechanism anywhere in `skill_magic/osrs243/spells/teleport.rs2`, an independent pre-existing deferral; `%eadgar_quest = ^eadgar_complete` is the correct flag for that gate once it exists). All dialogue/mechanics verified against `Transcript:Eadgar's_Ruse` + Quick guide, not invented. Build verified clean across every chapter, no duplicate-trigger warnings on any of the 11 touched files. Quest is now fully playable start to finish. |
+| `heroesquest` | quest_hero | audited-fixed 2026-08-12: several files' own header comments claimed "full quest body (gangs/firebird/ice queen/grip) deferred", but that was stale — the quest is genuinely almost entirely built across `garv.rs2`/`grubor.rs2`/`trobert.rs2`/`brimhaven_scarface_mansion.rs2` (Black Arm disguise-as-deputy infiltration), `fire_feather.rs2` + `drop_tables/osrs243/entrana_firebird.rs2` (firebird feather), `gerrant.rs2`/`oily_fishing_rod.rs2`/`skill_fishing/osrs243/fishing_spots/lavafish.rs2` (lava eel), and `achietties.rs2` (start/turn-in, reward matches dbrow exactly: 3075 combat-stat xp x4, 2075 ranged, 2725 fishing, 2825 cooking, 1575 wc/fm, 2275 smithing, 2575 mining, 1325 herblore, 1 QP via real `~quest_complete`). Five real, connected gaps found and fixed: (1) `areas/area_varrock/osrs243/katrine.rs2` and `straven.rs2` (Black Arm / Phoenix gang leaders) never touched `%heroquest` at all, so neither gang path's armband sub-quest could ever start (`quest_hero/osrs243/grubor.rs2`'s password gate and `areas/area_brimhaven/osrs243/brimhaven_thin.rs2`'s Alfonse gate both check exact `%heroquest` states nothing ever set) — added the missing "is there a way to get the rank of master thief" ask + candlestick hand-in branches to both NPCs' existing menus. (2) `drop_tables/osrs243/grip.rs2` never dropped `grip_keys` (Transcript: "Take Grip's keyring"), so the treasure-room door in `brimhaven_scarface_mansion.rs2` could never be unlocked by anyone — added the drop. (3) that same door's unlock gate only recognised the Black Arm checkpoint, permanently locking out a Phoenix-path player even holding real `grip_keys` — broadened to check either gang's own checkpoint (soft single-player stand-in for the real two-player hand-off; noted in the code). (4) Ice Queen (White Wolf Mountain, level 111) had a world spawn but zero drop table anywhere in the tree, so `ice_gloves` — required by `fire_feather.rs2`'s `opheldu` burn-damage gate — was unobtainable; added `drop_tables/osrs243/ice_queen.rs2` (100% drop per wiki, not one of the reference tree's 69/71 ported files). (5) `raw_lava_eel` had no cooking recipe anywhere in `skill_cooking/osrs243/cooking_generic.dbrow`, so a caught eel could never become the `lava_eel` Achietties wants — added the row (level 53, 30xp, never burns, per wiki). Not touched (non-blocking flavour only, no `%heroquest` gate reads it): `areas/area_entrana/osrs243/high_priest_of_entrana.rs2` still has no Heroes' Quest branch confirming the firebird's existence. |
 | `holygrail` | quest_grail | audited-fixed (2026-08-12): dialogue trees were already thorough (king_arthur/merlin/brother_galahad/grail_crone/fisher_king/sir_percival/black_knight_titan/grail_realm_npcs all wired, journal complete); this pass closed the three physical-world gaps a prior audit found. (1) `sir_percival.rs2` gained `[oploc2,percy_sacks]` — a real, previously-unwired loc (wiki-confirmed coord 2962,3506, Goblin Village's east house) — searched with `magic_golden_feather` in inventory (matches the wiki's "must have the feather"), hand-spawning `sir_percival` via `npc_add` since he has no `.spawn` entry. (2) `quest_grail.rs2` gained `[opheld1,magic_whistle]` (the item's real `ifop1=Blow` verb), teleporting near the Brimhaven tower (wiki coord 2740,3232) — below `%grail_given_whistle` lands on the corrupted-realm square (`m43_73`, Black Knight Titan guarding the bridge), at/above it skips straight to the restored-realm square (`m41_73`, king_percival + holy_grail), since `black_knight_titan.rs2` has no dedicated "defeated" flag and that state is unreachable without already having gotten past him; re-blowing from inside either half returns to Brimhaven. (3) `quest_grail.rs2` gained `[opobj1,grail_bell]` (matches its real `ifop1=Ring` verb), teleporting beside `fisher_king`'s static spawn. All coordinates cross-checked against the wiki's raw Map templates and this cache's own static `.spawn` rosters. Build verified clean, no duplicate-trigger warnings on any touched file. |
-| `druidicritual` | quest_druid | in_progress 2026-09-09 parent: 9 BMPs landed but all `frame_*`/`exit` (not named). Still failed close. Do not double-claim. Prior claimed verified-modern 2026-09-09 worker=gp-druid-t1; oldids 15240944/14458277/15263231; selftest `/tmp/gp-druid-t1-obj_opt/torirsserver --selftest` 14 PASS; mutation accept 1→99 red then restored; 9 BMPs `selftest/quests/quest_druid/scenes/`; suit cheat none; `python3 tools/questhelper_extract.py druidicritual --check` OK. Prior audited-ok 2026-08-12: matches wiki (Quick_guide + Transcript:Druidic_Ritual) exactly — Kaqemeex's three opening branches (who are you / did you build this / in search of a quest) all converge correctly on the stone-circle quest offer with a real accept/decline (`druid_agree_to_help`/`druid_not_interested`) plus the "is there anything in this for me" herblore-reward detour (`areas/area_taverly/scripts/kaqemeex.rs2`), Sanfew's ingredient hand-in gates on all four enchanted meats (`sanfew.rs2`), the Cauldron of Thunder dip mechanic covers all four raw meats (`quest_druid.rs2`), and completion uses the real `~quest_complete(quest_druidicritual)` with reward (4 QP, `stat_advance(herblore,2500)` = 250 xp) matching the dbrow's `stat_xp_awarded` (stat 15, 2500) exactly. Kaqemeex's post-quest herblore-fundamentals speech and Sanfew's "no more work right now" post-quest branch are both present. No gaps found. Note: `quest_druidspirit` (this row's original secondary target) is not part of Druidic Ritual — it's the separate Nature Spirit quest, already correctly tracked under its own row (`naturespirit` above, found 2026-08-11); not touched here to avoid re-auditing under two names. |
-| `icthlarinslittlehelper` | quest_icthlarin | audited-fixed 2026-08-12: very thorough existing port (5 files, 696 lines) despite `icthlarin.rs2`'s own stale header claiming "jar guardians, embalming, carpenter, ceremony, Apmeken" were deferred — all four are fully scripted (`icthlarin_jar.rs2`: four canopic-jar Apparition guardians + return-the-jar puzzle; `icthlarin_embalm.rs2`: Embalmer salt/sap/linen + Carpenter willow-logs-for-holy-symbol; `icthlarin_ceremony.rs2`: east-chamber holy/unholy symbol swap + possessed priest fight + Icthlarin finale), ending in the real `~quest_complete(quest_icthlarinslittlehelper)` with reward (2 QP, 4500 thieving/4000 agility/4000 woodcutting xp) matching the dbrow's `stat_xp_awarded` exactly, and the Wanderer's hypnosis correctly hands out the wiki-accurate "Het" jar (`ics_little_canopic_jar_liver` — Het is the liver-jar god per Transcript:Icthlarin's_Little_Helper, so the file's own "random jar deferred" comment undersold what was actually already correct). One real, confirmed dialogue-accuracy gap: the Sphinx's riddle in `icthlarin_pyramid.rs2` was entirely wrong versus Transcript:Icthlarin's_Little_Helper — used an invented "how many cats to catch ten mice" riddle with a toothless wrong-answer response ("Wrong. Think carefully and return."), when the real riddle is "A husband and wife have six sons and each son has one sister. How many people are in the family?" with five real answer choices (7/9/12/14/I don't know) and a genuine risk: a *confirmed* wrong answer (7, 12, or 14) costs the player their cat, matching the wiki's well-known "you can lose your cat here" bite, while the correct answer (9) gets "Well answered, human. I guess you get to keep your cat." Rewired the whole exchange to match the transcript verbatim, added the confirm/reconsider risk step before actually taking the cat, and added an `ics_sphinx_take_cat` proc that removes whichever kitten/grown/overgrown cat variant the player is carrying (mirrors `areas/varrock/scripts/gertrude.rs2`'s own `fluffs_has_pet_cat` variant list, since this project gates the cat follower as a plain inventory item). Not touched (flavour-only, no state-gating role): the High Priest's optional deeper lore about Icthlarin/the Devourer/Menaphite theology that the transcript documents as skippable "I'd better get going" side-dialogue. Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics touching `quest_icthlarin`. |
-| `impcatcher` | quest_imp | done 2026-09-09 parent-verified: 16 named BMPs on disk (16 unique MD5s) under `selftest/quests/quest_imp/scenes/`. Prior empty-folder reopen superseded. Prior done 2026-09-09 gp-imp-t1 Gate D verified-modern. oldids article 15293702 / guide 14649872 / Transcript:Imp_Catcher 15263201 / Mizgog 15257734 / Grayzag 15131169. selftest `/tmp/gp-imp-t1-obj_opt/torirsserver --selftest` (`selftest_quest_imp`, SNAP+OPNPC1/OPNPC3+ResumeButton). mutation: decline `%imp==0`→`==1` printed `FAIL decline must leave %imp at 0, got 0`, restored. BMPs 16: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_imp/scenes/{01_arrive_four_beads,02_give_me_a_quest,03_quest_what,04_three_way_choice,05_please_path,06_grayzag_army,07_four_beads_stolen,08_get_beads_back,09_start_quest_choice,10_surprise_shortcut,11_accusation,12_handin_check,13_give_beads_wait,14_reward_scroll,15_postquest_options,16_grayzag_complete}.bmp`. Same-conversation 4-bead shortcut; atomic `%imp_settle` receipts; postquest confirmation; `::imprun` reset-only. Shared imp Water/teleport and Magic box left as shared-owner gaps. |
-| `legendsquest` | quest_legends | audit-in_progress (2026-08-12, updated): the two missing central NPCs from the prior note are now built, and the quest is genuinely completable start to finish through normal play — but real, wiki-noticeable soft-skip deviations remain, so this stays `audit-in_progress` rather than `audited-fixed`. Built: **Radimus Erkle** (new `radimus_erkle.rs2`) — start gate (5 prereq quests + 107 QP, matching the journal's own logic), a map-completion action (nothing previously produced `thkaramjamapcomp`), totem+map hand-in, 4x 30,000xp training sessions ending in the real `~quest_complete(quest_legends)`. **Gujuo** (new `gujuo.rs2`, plus `bullroarer.rs2` now actually spawns him via `~inzone_coord_pair_table`, previously a dead stub) — sacred-water/golden-bowl request, totem-pole placement, tribe-calling finale. **Ungadulu** (new `ungadulu.rs2`) — octagon rescue via book of binding, Yommi seeds, bravery-potion instructions (new `bravery_pot` recipe added to `skill_herblore/configs/brewing/brew.dbrow`), seed germination. **Viyeldi kill** (`viyeldi.rs2`) — real single-scripted-stab mechanic (matches the actual OSRS mechanic, not combat), sets `^legends_killed_viyeldi`, `deathdagger`→`deathdaggerdone`. Two load-bearing gaps beyond the original list were found and fixed mid-build: **`nezikchened.rs2`** (new) — LostCity's own combat script for this demon was never ported, so all 3 of his fight checkpoints (via Echned Zekin/Ungadulu/Irvig Senay's shared `summon_nezi_part3`) were unwinnable quest-wide; built using the same `ai_opplayer2`/`ai_queue3` pattern as the already-audited `san_tojalon.rs2`. **`legends_gem_shrine.rs2`** (new) — nothing anywhere granted `book_of_binding`, a hard Ungadulu prerequisite; gated on genuinely holding all 5 runes + 7 cut gems (soft-skipped the real per-rock puzzle since no carved-rock locs exist anywhere in `all.loc` to build it against). **Real remaining soft-skips, not yet closed** (each disclosed in-code): the gem/rune puzzle above is a single gated shortcut, not the wiki's actual per-rock mechanic; Gujuo's golden-bowl smithing is one-stepped instead of a separate furnace interaction; Yommi-tree growth is instant; and most significantly, totem-growing only checks the local tribal pool, so the entire Echned Zekin/Viyeldi/Nezikchened "deep water source" arc — while each piece is now individually functional — is bypassable rather than mandatory as in the real quest; the final Nezikchened fight also doesn't model the wiki's "must also beat the 3 Viyeldi warriors" branch if Viyeldi was killed directly. Build verified clean throughout (`torirsserver-scripts`, exit 0, 15215 scripts, no diagnostics on any touched file). Follow-up: make the deep-water-source arc mandatory (matching the wiki), and replace the gem-shrine shortcut with a real per-rock puzzle if/when the geometry exists. |
-| `ragandboneman` | quest_ragandbone | audited-ok 2026-08-12: matches wiki (Quick_guide + gameplay) exactly — Odd Old Man's accept/refuse/curious-about-the-mumbling branches, all 8 quest bone drops correctly wired onto their monsters (`ramunsheered*`/`ramsheered`, `bat`/`bat_unaggressive`/`olaf2_giant_bat`/`non_combat_bat`, `medium_frog` in `quest_ragandboneman/scripts/ragandboneman_drops.rs2`; `bear`/`goblin`/`giant_rat`/`unicorn` in `drop_tables/scripts/`; `monkey` spliced into the existing `quest_tbwt/scripts/tbwt_monkey.rs2` trigger rather than a second competing one), Fortunato's vinegar sale (1gp/jug, matches wiki), and the full vinegar-pour/bone-add/pot-boiler/light-logs/20-tick(=12s)-boil/retrieve mechanic for all 8 bones. Reward (`~quest_complete(quest_ragandboneman1)`, 500 cooking + 500 prayer xp, 1 QP) matches the dbrow exactly. No gaps found. |
+| `druidicritual` | quest_druid | in_progress 2026-09-09 parent: 9 BMPs landed but all `frame_*`/`exit` (not named). Still failed close. Do not double-claim. Prior claimed verified-modern 2026-09-09 worker=gp-druid-t1; oldids 15240944/14458277/15263231; selftest `/tmp/gp-druid-t1-obj_opt/torirsserver --selftest` 14 PASS; mutation accept 1→99 red then restored; 9 BMPs `selftest/osrs243/quests/quest_druid/scenes/`; suit cheat none; `python3 tools/questhelper_extract.py druidicritual --check` OK. Prior audited-ok 2026-08-12: matches wiki (Quick_guide + Transcript:Druidic_Ritual) exactly — Kaqemeex's three opening branches (who are you / did you build this / in search of a quest) all converge correctly on the stone-circle quest offer with a real accept/decline (`druid_agree_to_help`/`druid_not_interested`) plus the "is there anything in this for me" herblore-reward detour (`areas/area_taverly/osrs243/kaqemeex.rs2`), Sanfew's ingredient hand-in gates on all four enchanted meats (`sanfew.rs2`), the Cauldron of Thunder dip mechanic covers all four raw meats (`quest_druid.rs2`), and completion uses the real `~quest_complete(quest_druidicritual)` with reward (4 QP, `stat_advance(herblore,2500)` = 250 xp) matching the dbrow's `stat_xp_awarded` (stat 15, 2500) exactly. Kaqemeex's post-quest herblore-fundamentals speech and Sanfew's "no more work right now" post-quest branch are both present. No gaps found. Note: `quest_druidspirit` (this row's original secondary target) is not part of Druidic Ritual — it's the separate Nature Spirit quest, already correctly tracked under its own row (`naturespirit` above, found 2026-08-11); not touched here to avoid re-auditing under two names. |
+| `icthlarinslittlehelper` | quest_icthlarin | audited-fixed 2026-08-12: very thorough existing port (5 files, 696 lines) despite `icthlarin.rs2`'s own stale header claiming "jar guardians, embalming, carpenter, ceremony, Apmeken" were deferred — all four are fully scripted (`icthlarin_jar.rs2`: four canopic-jar Apparition guardians + return-the-jar puzzle; `icthlarin_embalm.rs2`: Embalmer salt/sap/linen + Carpenter willow-logs-for-holy-symbol; `icthlarin_ceremony.rs2`: east-chamber holy/unholy symbol swap + possessed priest fight + Icthlarin finale), ending in the real `~quest_complete(quest_icthlarinslittlehelper)` with reward (2 QP, 4500 thieving/4000 agility/4000 woodcutting xp) matching the dbrow's `stat_xp_awarded` exactly, and the Wanderer's hypnosis correctly hands out the wiki-accurate "Het" jar (`ics_little_canopic_jar_liver` — Het is the liver-jar god per Transcript:Icthlarin's_Little_Helper, so the file's own "random jar deferred" comment undersold what was actually already correct). One real, confirmed dialogue-accuracy gap: the Sphinx's riddle in `icthlarin_pyramid.rs2` was entirely wrong versus Transcript:Icthlarin's_Little_Helper — used an invented "how many cats to catch ten mice" riddle with a toothless wrong-answer response ("Wrong. Think carefully and return."), when the real riddle is "A husband and wife have six sons and each son has one sister. How many people are in the family?" with five real answer choices (7/9/12/14/I don't know) and a genuine risk: a *confirmed* wrong answer (7, 12, or 14) costs the player their cat, matching the wiki's well-known "you can lose your cat here" bite, while the correct answer (9) gets "Well answered, human. I guess you get to keep your cat." Rewired the whole exchange to match the transcript verbatim, added the confirm/reconsider risk step before actually taking the cat, and added an `ics_sphinx_take_cat` proc that removes whichever kitten/grown/overgrown cat variant the player is carrying (mirrors `areas/area_varrock/osrs243/gertrude.rs2`'s own `fluffs_has_pet_cat` variant list, since this project gates the cat follower as a plain inventory item). Not touched (flavour-only, no state-gating role): the High Priest's optional deeper lore about Icthlarin/the Devourer/Menaphite theology that the transcript documents as skippable "I'd better get going" side-dialogue. Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics touching `quest_icthlarin`. |
+| `impcatcher` | quest_imp | done 2026-09-09 parent-verified: 16 named BMPs on disk (16 unique MD5s) under `selftest/osrs243/quests/quest_imp/scenes/`. Prior empty-folder reopen superseded. Prior done 2026-09-09 gp-imp-t1 Gate D verified-modern. oldids article 15293702 / guide 14649872 / Transcript:Imp_Catcher 15263201 / Mizgog 15257734 / Grayzag 15131169. selftest `/tmp/gp-imp-t1-obj_opt/torirsserver --selftest` (`selftest_quest_imp`, SNAP+OPNPC1/OPNPC3+ResumeButton). mutation: decline `%imp==0`→`==1` printed `FAIL decline must leave %imp at 0, got 0`, restored. BMPs 16: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_imp/scenes/{01_arrive_four_beads,02_give_me_a_quest,03_quest_what,04_three_way_choice,05_please_path,06_grayzag_army,07_four_beads_stolen,08_get_beads_back,09_start_quest_choice,10_surprise_shortcut,11_accusation,12_handin_check,13_give_beads_wait,14_reward_scroll,15_postquest_options,16_grayzag_complete}.bmp`. Same-conversation 4-bead shortcut; atomic `%imp_settle` receipts; postquest confirmation; `::imprun` reset-only. Shared imp Water/teleport and Magic box left as shared-owner gaps. |
+| `legendsquest` | quest_legends | audit-in_progress (2026-08-12, updated): the two missing central NPCs from the prior note are now built, and the quest is genuinely completable start to finish through normal play — but real, wiki-noticeable soft-skip deviations remain, so this stays `audit-in_progress` rather than `audited-fixed`. Built: **Radimus Erkle** (new `radimus_erkle.rs2`) — start gate (5 prereq quests + 107 QP, matching the journal's own logic), a map-completion action (nothing previously produced `thkaramjamapcomp`), totem+map hand-in, 4x 30,000xp training sessions ending in the real `~quest_complete(quest_legends)`. **Gujuo** (new `gujuo.rs2`, plus `bullroarer.rs2` now actually spawns him via `~inzone_coord_pair_table`, previously a dead stub) — sacred-water/golden-bowl request, totem-pole placement, tribe-calling finale. **Ungadulu** (new `ungadulu.rs2`) — octagon rescue via book of binding, Yommi seeds, bravery-potion instructions (new `bravery_pot` recipe added to `skill_herblore/osrs243/brewing/brew.dbrow`), seed germination. **Viyeldi kill** (`viyeldi.rs2`) — real single-scripted-stab mechanic (matches the actual OSRS mechanic, not combat), sets `^legends_killed_viyeldi`, `deathdagger`→`deathdaggerdone`. Two load-bearing gaps beyond the original list were found and fixed mid-build: **`nezikchened.rs2`** (new) — LostCity's own combat script for this demon was never ported, so all 3 of his fight checkpoints (via Echned Zekin/Ungadulu/Irvig Senay's shared `summon_nezi_part3`) were unwinnable quest-wide; built using the same `ai_opplayer2`/`ai_queue3` pattern as the already-audited `san_tojalon.rs2`. **`legends_gem_shrine.rs2`** (new) — nothing anywhere granted `book_of_binding`, a hard Ungadulu prerequisite; gated on genuinely holding all 5 runes + 7 cut gems (soft-skipped the real per-rock puzzle since no carved-rock locs exist anywhere in the osrs243 loc records to build it against). **Real remaining soft-skips, not yet closed** (each disclosed in-code): the gem/rune puzzle above is a single gated shortcut, not the wiki's actual per-rock mechanic; Gujuo's golden-bowl smithing is one-stepped instead of a separate furnace interaction; Yommi-tree growth is instant; and most significantly, totem-growing only checks the local tribal pool, so the entire Echned Zekin/Viyeldi/Nezikchened "deep water source" arc — while each piece is now individually functional — is bypassable rather than mandatory as in the real quest; the final Nezikchened fight also doesn't model the wiki's "must also beat the 3 Viyeldi warriors" branch if Viyeldi was killed directly. Build verified clean throughout (`torirsserver-scripts`, exit 0, 15215 scripts, no diagnostics on any touched file). Follow-up: make the deep-water-source arc mandatory (matching the wiki), and replace the gem-shrine shortcut with a real per-rock puzzle if/when the geometry exists. |
+| `ragandboneman` | quest_ragandbone | audited-ok 2026-08-12: matches wiki (Quick_guide + gameplay) exactly — Odd Old Man's accept/refuse/curious-about-the-mumbling branches, all 8 quest bone drops correctly wired onto their monsters (`ramunsheered*`/`ramsheered`, `bat`/`bat_unaggressive`/`olaf2_giant_bat`/`non_combat_bat`, `medium_frog` in `quest_ragandboneman/osrs243/ragandboneman_drops.rs2`; `bear`/`goblin`/`giant_rat`/`unicorn` in `drop_tables/osrs243/`; `monkey` spliced into the existing `quest_tbwt/osrs243/tbwt_monkey.rs2` trigger rather than a second competing one), Fortunato's vinegar sale (1gp/jug, matches wiki), and the full vinegar-pour/bone-add/pot-boiler/light-logs/20-tick(=12s)-boil/retrieve mechanic for all 8 bones. Reward (`~quest_complete(quest_ragandboneman1)`, 500 cooking + 500 prayer xp, 1 QP) matches the dbrow exactly. No gaps found. |
 | `runemysteries` | quest_runemysteries | audited-ok 2026-08-12: matches wiki (Quick_guide + Transcript:Rune_Mysteries) — Duke Horacio/Sedridor/Aubury chains all cover lost-item replacement, refuse branches, re-talks, and post-quest lines. One out-of-scope note: the wiki's reward list includes 5 Kudos claimable at the Varrock Museum, but the Kudos system isn't implemented anywhere in this tree (cross-cutting dozens of quests) — not this quest's gap to close alone. |
 | `seaslug` | quest_seaslug | audited-fixed 2026-08-12: very thorough LC port already (caroline/holgart/kennith/kent/bailey/quest_seaslug.rs2 cover every wiki-documented (Transcript:Sea_Slug) scene incl. refuse, lost-torch replacement, and post-quest dialogue). Fixed two real gaps: (1) `caroline.rs2`'s completion queue awarded QP via a bespoke `%qp = add(...)` instead of `~quest_complete(quest_seaslug)`, silently skipping `%quests_completed_count` — every other audited quest in this table uses the real proc, now this one does too. (2) the "possessed fisherman" flavour dialogue (`fisherman.rs2`) only had 2 of the wiki's 6 randomised cryptic lines; expanded to all 6 (paraphrased, non-gating). |
 | `sheepherder` | quest_sheepherder (not `quest_sheep`, which is the unrelated Sheep Shearer quest / dbrow `quest_sheepshearer`) | audited-ok 2026-08-12: matches wiki (Quick_guide) exactly — Councillor Halgrive's accept/refuse offer, Doctor Orbon plague-suit gear, cattleprod+poisoned-feed sheep mechanic, incinerator disposal, and completion (`~quest_complete(quest_sheepherder)`, 3100 coins reimbursement matching wiki 100+3000) all present; `diseased_sheep.rs2` even cross-checks against Mourning's End Part I's later reuse of the same world npcs. |
-| `treegnomevillage` | quest_tree | audited-fixed 2026-08-12: dialogue trees (King Bolren start/mid/end, Montai, three tracker gnomes, Khazard warlord fight, ballista coordinate puzzle, orb chest, wall breach) all matched wiki (Quick_guide) end to end — but quest completion (`areas/area_gnome/scripts/king_bolren.rs2` `[queue,tree_quest_complete]`) awarded QP via a bespoke `%qp = add(%qp, ^tree_questpoints)` instead of `~quest_complete(quest_treegnomevillage)`, same bug class as Sea Slug's prior fix — silently skipped `%quests_completed_count`. Fixed to call the real proc; reward values (2 QP, 11450 attack xp, gnome amulet) already matched the dbrow/wiki exactly, untouched. |
-| `trollromance` | quest_troll / quest_troll_love | audited-fixed (2026-08-12): the actual quest lives in `quest_troll_love/` (`quest_troll` is the separate Troll Stronghold quest, shares only the Eadgar-stew-shop npc — see `eadgarsruse` row above). A prior pass fixed the completion bug (`trollromance_ug.rs2` was a bare unwired stub — now calls `~quest_complete(quest_trollromance)` with the real reward). This pass built the entire "get to Trollweiss" middle third that was previously missing end to end: Tenzing's flower-location dialogue (`death_tenzing.rs2`, new `tenzing_trollweiss` label, sets `^troll_love_learnt_about_trollweiss`); Dunstan's sled-materials handoff (`death_dunstan.rs2`, spliced into the existing `dunstan_ops` hub — takes yew/maple logs + iron bar + rope, grants `trollromance_toboggon`, sets `^troll_love_bring_dunstan_materials`/`_dunstan_made_sled`); a new `trollromance_sled.rs2` with the sled-wax recipe (`bucket_wax`+`swamp_tar`, `cake_tin` required-not-consumed, spliced into the existing `[opheldu,swamp_tar]` trigger rather than duplicating it) and the wax-the-sled recipe (`trollromance_toboggon_waxed`); the piste "Slide" traversal on `trollromance_piste_walk_barrier_down/up` (real, previously-modeled-but-unwired locs — sets `^troll_love_waxed_sled`, soft-skip: single `p_teleport` into the already-working `chill_zones` box rather than an animated descent); and the flower pick trigger on `trollromance_rareflowers` (also real/previously-unwired, grants `trollromance_rare_flower`, sets `^troll_love_picked_trollweiss`). All four quest-specific items and every piste-area loc already existed in `configs/osrs243/all.obj`/`all.loc` with zero prior scripts — only the trigger plumbing was missing. Verified against `trollromance_ug.rs2`/`trollromance_arrg.rs2`'s existing state-range checks (no changes needed there) and `troll_love_journal.rs2`'s narration at every state. Build verified clean, no duplicate-trigger warnings on any of the 4 touched/new files. Quest is now fully playable start to finish. |
+| `treegnomevillage` | quest_tree | audited-fixed 2026-08-12: dialogue trees (King Bolren start/mid/end, Montai, three tracker gnomes, Khazard warlord fight, ballista coordinate puzzle, orb chest, wall breach) all matched wiki (Quick_guide) end to end — but quest completion (`areas/area_gnome/osrs243/king_bolren.rs2` `[queue,tree_quest_complete]`) awarded QP via a bespoke `%qp = add(%qp, ^tree_questpoints)` instead of `~quest_complete(quest_treegnomevillage)`, same bug class as Sea Slug's prior fix — silently skipped `%quests_completed_count`. Fixed to call the real proc; reward values (2 QP, 11450 attack xp, gnome amulet) already matched the dbrow/wiki exactly, untouched. |
+| `trollromance` | quest_troll / quest_troll_love | audited-fixed (2026-08-12): the actual quest lives in `quest_troll_love/` (`quest_troll` is the separate Troll Stronghold quest, shares only the Eadgar-stew-shop npc — see `eadgarsruse` row above). A prior pass fixed the completion bug (`trollromance_ug.rs2` was a bare unwired stub — now calls `~quest_complete(quest_trollromance)` with the real reward). This pass built the entire "get to Trollweiss" middle third that was previously missing end to end: Tenzing's flower-location dialogue (`death_tenzing.rs2`, new `tenzing_trollweiss` label, sets `^troll_love_learnt_about_trollweiss`); Dunstan's sled-materials handoff (`death_dunstan.rs2`, spliced into the existing `dunstan_ops` hub — takes yew/maple logs + iron bar + rope, grants `trollromance_toboggon`, sets `^troll_love_bring_dunstan_materials`/`_dunstan_made_sled`); a new `trollromance_sled.rs2` with the sled-wax recipe (`bucket_wax`+`swamp_tar`, `cake_tin` required-not-consumed, spliced into the existing `[opheldu,swamp_tar]` trigger rather than duplicating it) and the wax-the-sled recipe (`trollromance_toboggon_waxed`); the piste "Slide" traversal on `trollromance_piste_walk_barrier_down/up` (real, previously-modeled-but-unwired locs — sets `^troll_love_waxed_sled`, soft-skip: single `p_teleport` into the already-working `chill_zones` box rather than an animated descent); and the flower pick trigger on `trollromance_rareflowers` (also real/previously-unwired, grants `trollromance_rare_flower`, sets `^troll_love_picked_trollweiss`). All four quest-specific items and every piste-area loc already existed as osrs243 obj/loc records with zero prior scripts — only the trigger plumbing was missing. Verified against `trollromance_ug.rs2`/`trollromance_arrg.rs2`'s existing state-range checks (no changes needed there) and `troll_love_journal.rs2`'s narration at every state. Build verified clean, no duplicate-trigger warnings on any of the 4 touched/new files. Quest is now fully playable start to finish. |
 | `waterfallquest` | quest_waterfall | audited-ok 2026-08-12: extremely thorough existing port (10 files) — Almera/Hudon/Hadley/Gerald/Golrie dialogue trees match Quick_guide + wiki almost verbatim including all four multi-choice Hadley tourism branches, pillar rune puzzle, urn/chalice reward gate (2 diamonds, 2 gold bars, 40 mithril seeds, 13750 attack+strength xp matching dbrow exactly), proper `~quest_complete(quest_waterfall)`. No gaps found. |
 | `watchtower` | quest_itwatchtower | audited-fixed 2026-08-12: very thorough existing port (14 files) covering every wiki-documented beat (rock cake theft, deathrune/skavid-map city guard riddle, 4-talker skavid word-learning puzzle + mad skavid final riddle, nightshade enclave-guard distraction, ogre shaman potions, Rock of Dalgroth mining, crystal-lever completion) with proper `~quest_complete(quest_watchtower)`. Fixed one real numeric bug: completion granted `stat_advance(magic, 153000)` (15300 xp) but the dbrow's own `stat_xp_awarded` and the wiki both say 152500 raw (15250 xp) — a 50xp overpay; corrected to match. |
-| `zogreflesheaters` | quest_zogreflesheaters | audited-fixed 2026-08-12: fixed a 10x-too-low XP bug (`stat_advance(ranged/fletching/herblore, 2000)` should have been `20000` per this codebase's tenths-XP convention, confirmed against the dbrow's `stat_xp_awarded` field and the wiki's 2,000/2,000/2,000 XP reward). Added the two missing item rewards (3 ourg bones, 2 zogre bones). Rebuilt the post-transformation Sithik dialogue as a proper repeatable 3-question `p_choice4` menu per the wiki transcript (was a flat monologue). Files: `quest_zogreflesheaters/scripts/{zogreflesheaters.rs2,zogre_finish.rs2}`. |
-| `thefremennikexiles` | quest_fremennikexiles (not `quest_viking`, which is `thefremenniktrials` — see below; this row's own prior "corrected 2026-08-11" mapping note was itself checked and confirmed accurate) | audited-fixed 2026-08-12: fresh full audit (no trace of the referenced 2026-08-11 correction pass was actually found in the tree, so this was re-verified from scratch). QP/XP/item rewards and the `~quest_complete` call already matched the wiki. Found and fixed a real silent-duplicate-trigger bug: `fremennikexiles.rs2` declared its own competing `[opnpc1,viking_woman]` (used as a Freygerd stand-in, since the cache has no dedicated Freygerd gameval), silently shadowing the pre-existing generic Fremennik Trials citizen dialogue and firing unconditionally for any player. Spliced into the existing trigger via a new guarded `fx_freygerd_relevant`/`fx_freygerd_talk` proc pair. Files: `quest_fremennikexiles/scripts/fremennikexiles.rs2`, `quest_viking/scripts/viking_citizen.rs2`. |
+| `zogreflesheaters` | quest_zogreflesheaters | audited-fixed 2026-08-12: fixed a 10x-too-low XP bug (`stat_advance(ranged/fletching/herblore, 2000)` should have been `20000` per this codebase's tenths-XP convention, confirmed against the dbrow's `stat_xp_awarded` field and the wiki's 2,000/2,000/2,000 XP reward). Added the two missing item rewards (3 ourg bones, 2 zogre bones). Rebuilt the post-transformation Sithik dialogue as a proper repeatable 3-question `p_choice4` menu per the wiki transcript (was a flat monologue). Files: `quest_zogreflesheaters/osrs243/{zogreflesheaters.rs2,zogre_finish.rs2}`. |
+| `thefremennikexiles` | quest_fremennikexiles (not `quest_viking`, which is `thefremenniktrials` — see below; this row's own prior "corrected 2026-08-11" mapping note was itself checked and confirmed accurate) | audited-fixed 2026-08-12: fresh full audit (no trace of the referenced 2026-08-11 correction pass was actually found in the tree, so this was re-verified from scratch). QP/XP/item rewards and the `~quest_complete` call already matched the wiki. Found and fixed a real silent-duplicate-trigger bug: `fremennikexiles.rs2` declared its own competing `[opnpc1,viking_woman]` (used as a Freygerd stand-in, since the cache has no dedicated Freygerd gameval), silently shadowing the pre-existing generic Fremennik Trials citizen dialogue and firing unconditionally for any player. Spliced into the existing trigger via a new guarded `fx_freygerd_relevant`/`fx_freygerd_talk` proc pair. Files: `quest_fremennikexiles/osrs243/fremennikexiles.rs2`, `quest_viking/osrs243/viking_citizen.rs2`. |
 | `thefremenniktrials` | quest_viking | audited-fixed (2026-08-12): all trials now implemented and the quest is completable end to end. Correction to the prior audit: the quest actually has **seven** council trial-judges, not six — Swensen the Navigator (a maze trial) was already scaffolded alongside the other six in `quest_viking.constant`/`quest_viking_progress.rs2`, and the wiki confirms 7-of-12 council votes are needed (the other 5 council members are joke-rejection citizens, already correctly implemented in `viking_citizen.rs2`). Built all 7: Sigli (real hand-spawned Draugen kill), Thorvald (real 4-phase Koschei gauntlet, 3-of-4 passes per wiki), Reveller/Manni (real 250gp keg purchase + hand-in, spliced into `poison_salesman.rs2`), Swensen (soft-skipped the physical maze — no maze geometry exists in this map region's cache — to a real 3-junction wrong-turn/retry puzzle), Olaf (real 40 WC/40 Crafting/25 Fletching gates + potato/cabbage/onion/pet-rock hand-in to Lalli the troll + raw-fish enchant hand-in to Fossegrimen), Peer (real 4-letter riddle with genuine wrong-answer retry; soft-skipped the multi-stage bucket/jug/vase escape room — no puzzle-house geometry in cache), and Sigmund (the explicit `"not wired yet"` stub rewritten into a real 13-NPC forward relay across 7 files, reusing Askeladden's real 5,000gp gate). Vote counter (`%viking`) now increments at 7 guarded, revisit-safe sites. Completion (`viking_brundt.rs2`'s existing 7-vote tally) now calls the real `~quest_complete(quest_fremenniktrials)` + `stat_advance(skill, 28124)` (2,812.4 XP across Attack/Strength/Defence/Hitpoints/Woodcutting/Fletching/Fishing/Crafting/Agility/Thieving) + 3 QP, matching the dbrow exactly. Minor non-blocking follow-up: `viking_journal.rs2`'s Sigmund-chain hint text was written for the wiki's original two-pass visit order and may read slightly out of step with the new single-pass relay — cosmetic only. Build verified clean (`torirsserver-scripts`, exit 0, 15215 scripts, no diagnostics on any of the 17 touched files; zero duplicate-trigger collisions across all 21 touched NPC names). |
-| `deserttreasureii` / `deserttreasure2` | quest_deserttreasureii | audited-fixed 2026-08-12: QP/rewards/`~quest_complete` call already correct against the wiki. Found and fixed a silent duplicate `[opnpc1,camzodaal_ramarno_entrance]` trigger colliding with Defender of Varrock's Ramarno/sacred-forge handler; spliced the Whisperer-medallion soft-skip into the existing `dov_camdozaal.rs2` block instead. Files: `quest_deserttreasureii/scripts/deserttreasureii.rs2`, `quest_defenderofvarrock/scripts/dov_camdozaal.rs2`. |
+| `deserttreasureii` / `deserttreasure2` | quest_deserttreasureii | audited-fixed 2026-08-12: QP/rewards/`~quest_complete` call already correct against the wiki. Found and fixed a silent duplicate `[opnpc1,camzodaal_ramarno_entrance]` trigger colliding with Defender of Varrock's Ramarno/sacred-forge handler; spliced the Whisperer-medallion soft-skip into the existing `dov_camdozaal.rs2` block instead. Files: `quest_deserttreasureii/osrs243/deserttreasureii.rs2`, `quest_defenderofvarrock/osrs243/dov_camdozaal.rs2`. |
 | `dragonslayer` / `dragonslayer1` | quest_dragon | audited-ok 2026-08-12: an unusually complete 11-file port that matches Quick_guide + Transcript:Dragon_Slayer_I almost verbatim end to end — Guildmaster's Champions'-Guild-access branch, Oziach's full map-piece/shield hint tree (with a real branch-menu that revisits any of the three pieces or the antidragon-shield hint in any order, matching the transcript's own non-linear structure), the Oracle's map-piece rhyme + 30-line random-flavour table, Wormbrain's full pay/kill/story/forget-it branches (goblinchat matches transcript), the Dwarven-mine magic-door 4-item puzzle (silk/lobster pot/unfired bowl/wizard's mind bomb), Melzar's Maze (6-coloured-key monster drops + chest), Duke Horacio's optional antidragon shield hand-out, Klarense's ship-purchase/repair/board dialogue (2000gp + 3-plank/12-nail hole patching), Ned's sail-to-Crandor cutscene, and Elvarg's fire-breath/melee AI (shield + Protect Magic maxhit reduction) all present and correct. Completion uses the real `~quest_complete(quest_dragonslayer1)`; reward `stat_advance(strength/defence, 186500)` (18,650 xp each) matches the dbrow's `stat_xp_awarded` (columndef 33: stat 1 and 2, both 186500) and the wiki exactly; 2 QP matches dbrow `questpoints`. No gaps found. |
 | `dragonslayerii` / `dragonslayer2` | quest_dragonslayer2 / quest_dragon | audited-fixed (2026-08-12, complete): every chapter of one of the wiki's longest quests now has real content; completion plumbing was already correct throughout. Built across four agent batches, verified after each that concurrent edits to the shared `dragonslayer2.rs2` file all coexisted (no clobbering). **Crandor arc**: real mine/mural/Spawn fight (level-100 combat, not click-to-win), real 24-piece Fossil Island map gather across 5 real search locs, real boat construction material gate. **Lithkren/dream chapter**: real dungeon traversal, dream potion reuses Dream Mentor's recipe, real HP-gated Robert the Strong fight using his actual combat stats. **Key-pieces/Vorkath chapter**: the cache shipped a complete, purpose-built but entirely unwired asset scaffold for this whole chapter — Kharazi Jungle maze got real golem combat + trap checks, Mort Myre got real crafting + dowsing, **Vorkath got a real HP-gated fight** with a periodic add-spawn special, Shayzien Crypts got a real logic puzzle, Ancient Cavern reforging got a real door/lighting/combine sequence. **Final chapter (diplomatic tour/waves/Galvek)**: real dialogue-gated recruitment checkpoints for Amik Varze/Lathas/Roald/Brundt using pre-reserved cache varbits nothing had wired; a real 13-dragon wave gauntlet across all three wave parts matching the wiki's breakdown; a real 4-phase Galvek fight (1200 HP, phase swaps via `npc_changetype` between four purpose-built variants at 900/600/300 HP thresholds, correct Protect-prayer-per-phase, the wiki's always-on fireball special). Disclosed remaining fidelity simplifications (all narrow, gated behind real content, not bare stubs): the map-rotation IF-puzzle and Shayzien riddle are single fixed-answer shortcuts rather than true per-player puzzles; the ship-defense minigame's play is narrated (gated behind the real recruit tour); wave/Vorkath's magic-ranged-poison-electric attack variety is simplified to melee; Galvek's tile-hazard phase mechanics (fire-trap/hurricane/tsunami/entombment) are flavor text, not real geometry. No bare unconditional soft-skip stubs remain anywhere in the quest. |
-| `taibwowannaitrio` | quest_tbwt | audited-fixed 2026-08-12: exceptionally thorough 8-file port matching Quick_guide + Transcript:Tai_Bwo_Wannai_Trio almost verbatim — Timfraku's title-selection opening, all three brothers' full dialogue trees (Tiadeche's karambwan-vessel fishing chain incl. the free-first-catch offer, Tinsay's three-item fetch-quest chain with the "how do I..." hint menu at every stage, Tamayu's agility-potion/poisoned-spear Shaikahan-hunt cutscene with a real pass/fail assessment based on spear+poison+agility state), Lubufu's apprentice chain, and the four separate "final" (village) NPCs that hand out the real per-brother rewards all present. Completion uses the real `~quest_complete(quest_taibwowannaitrio)`. Reward audit against Transcript/wiki's exact breakdown (1,500 fishing during via Lubufu + 5,000 fishing/5,000 cooking/2,500 attack+2,500 strength+rune spear from the three brothers' final dialogue + 2,000 coins from Timfraku) — every one of these matched the script exactly (`stat_advance(fishing,15000)` in `tbwt_lubufu.rs2`, `stat_advance(fishing/cooking,50000)` and `stat_advance(attack/strength,25000)` in the three `areas/area_karamja/scripts/tbwt_*_final.rs2` files, `inv_add(inv,coins,2000)` in `tbwt_timfraku.rs2`). One real gap: the wiki (Jogre_bones page) documents burning Jogre bones two ways -- a furnace (any Firemaking level, 25 Cooking xp, already implemented) or a tinderbox at Firemaking 30+ (90 Firemaking xp) -- and the tinderbox path didn't exist anywhere in the tree at all. Added it by splicing a `tbwt_jogre_bones` case into `skill_firemaking/scripts/firemaking.rs2`'s existing `[opheldu,tinderbox]` trigger (not a duplicate -- spliced per the standing rule) calling a new `[label,tbwt_light_jogre_bones]` in `quest_tbwt/scripts/tbwt_jogre_bones.rs2` (30 Firemaking level gate + `stat_advance(firemaking,900)`, matching the wiki's message and xp exactly). Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics on either touched file. |
+| `taibwowannaitrio` | quest_tbwt | audited-fixed 2026-08-12: exceptionally thorough 8-file port matching Quick_guide + Transcript:Tai_Bwo_Wannai_Trio almost verbatim — Timfraku's title-selection opening, all three brothers' full dialogue trees (Tiadeche's karambwan-vessel fishing chain incl. the free-first-catch offer, Tinsay's three-item fetch-quest chain with the "how do I..." hint menu at every stage, Tamayu's agility-potion/poisoned-spear Shaikahan-hunt cutscene with a real pass/fail assessment based on spear+poison+agility state), Lubufu's apprentice chain, and the four separate "final" (village) NPCs that hand out the real per-brother rewards all present. Completion uses the real `~quest_complete(quest_taibwowannaitrio)`. Reward audit against Transcript/wiki's exact breakdown (1,500 fishing during via Lubufu + 5,000 fishing/5,000 cooking/2,500 attack+2,500 strength+rune spear from the three brothers' final dialogue + 2,000 coins from Timfraku) — every one of these matched the script exactly (`stat_advance(fishing,15000)` in `tbwt_lubufu.rs2`, `stat_advance(fishing/cooking,50000)` and `stat_advance(attack/strength,25000)` in the three `areas/area_karamja/osrs243/tbwt_*_final.rs2` files, `inv_add(inv,coins,2000)` in `tbwt_timfraku.rs2`). One real gap: the wiki (Jogre_bones page) documents burning Jogre bones two ways -- a furnace (any Firemaking level, 25 Cooking xp, already implemented) or a tinderbox at Firemaking 30+ (90 Firemaking xp) -- and the tinderbox path didn't exist anywhere in the tree at all. Added it by splicing a `tbwt_jogre_bones` case into `skill_firemaking/osrs243/firemaking.rs2`'s existing `[opheldu,tinderbox]` trigger (not a duplicate -- spliced per the standing rule) calling a new `[label,tbwt_light_jogre_bones]` in `quest_tbwt/osrs243/tbwt_jogre_bones.rs2` (30 Firemaking level gate + `stat_advance(firemaking,900)`, matching the wiki's message and xp exactly). Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics on either touched file. |
 | `naturespirit` | quest_druidspirit | audited-fixed (2026-08-12, complete): everything downstream of the quest starting was already complete and wiki-accurate (Filliman's full dialogue tree, grotto mechanics, ghast fights, real `~quest_complete(quest_naturespirit)` with correct reward). Two blockers kept it completely unstartable through normal play, both now fixed. Root cause: Nature Spirit's own prerequisite, Priest in Peril, was itself incomplete (fixed in the mid-era audit batch — see `quest_priestperil` there for full detail; that fix wired the missing essence-purification finale, unblocking `^priestperil_complete`). But fixing Priest in Peril alone wasn't sufficient — Drezel still had no Nature-Spirit quest-offer branch of his own, so `%druidspirit` never left `^druidspirit_not_started` even after Priest in Peril could complete. Added the offer (gated on Priest in Peril + Restless Ghost completion, matching this quest's own `druidspirit_journal.rs2` text almost verbatim) into the existing `[opnpc1,priestperiltrappedmonk2]` block in the mid-era batch's new `mausoleum_drezel.rs2`, setting `%druidspirit = ^druidspirit_started`. One independent, self-contained gap fixed earlier in this pass regardless of the blocker: the Mort Myre swamp-decay damage-over-time mechanic (`swamp_decay.rs2`'s `start_swampdecay_timer` proc) was fully written but never called anywhere; wired into `quest_druidspirit.rs2`'s `open_mortmyre_gate` on entry. Build verified clean throughout. Nature Spirit is now startable and completable through normal play for the first time. |
 | `murdermystery` | quest_murder | audited-fixed 2026-08-12: one of the most thorough ports audited this whole queue (20 files) -- the randomised 1-of-6 culprit system (`%murdersus = ~random_range(1,6)`), all six suspects' full poison-purchase/thread/alibi dialogue (`anna.rs2`/`bob.rs2`/`carol.rs2`/`david.rs2`/`elizabeth.rs2`/`frank.rs2`), the flour+flypaper fingerprint-matching puzzle (`quest_murder_prints.rs2`), the six poison-proof search locations each keyed to the right suspect (`quest_murder_poisonproof.rs2`: compost/beehive/drain/spiders'-nest/fountain/family-crest), the barrel/window/gate evidence collection (`quest_murder_barrels.rs2`, `quest_murder_window.rs2`), and the guard's tiered accusation dialogue (correctly requiring thread+fingerprint+poison-proof together for the real "conclusive proof" ending, matching the wiki's evidence-gating) were all cross-checked against Quick_guide and match exactly, including the "drop the necklace before turning in evidence" wiki tip (`murder_clear_evidence` sweeps `worn` as well as `inv`/`bank`, matching the wiki's warning that even worn evidence gets confiscated). Completion uses the real `~quest_complete(quest_murdermystery)`; also correctly spliced into the shared `gossipy_man`/`murderguard` NPCs' King's Ransom follow-up content without duplicating either trigger. One real numeric bug: completion granted `stat_advance(crafting, 14060)` (1406.0 xp) but the dbrow's own `stat_xp_awarded` (columndef 33: stat 12, value 14062) is 1406.2 xp -- a 0.2xp underpay; corrected `murder_guard.rs2`'s `[queue,murder_quest_complete]` to `14062`. Build: `mingw32-make -C src torirsserver-scripts` exit 0, no new diagnostics on the touched file. |
-| `shadowofthestorm` | quest_shadowstorm | audited-fixed (2026-08-12, complete): all six previously-flagged gaps closed. **Four-kiln search**: the cache already anticipated this exactly — `agrith_kiln_1..4` swap to a pre-authored `_lookin` variant while `%agrith_quest=60`; wired real `[oploc1,...]` triggers, wrong kilns give the wiki's own rejection line, right kiln grants the book once (roll via a previously-unused varbit). **Incantation puzzle**: real `p_choice5` submission using the wiki transcript's exact quoted phrase and its reverse; wrong answers retry. Simplification: fixed answer, not a full per-player permutation. **Clay golem interrogation**: turned out to already be fully built in the sibling `quest_golem/` files (real dialogue gate + item-gate) — the original audit missed it because it lives outside `quest_shadowstorm/`, not because it was missing. **Sigil chase**: replaced the flat `mesbox` with real content matching the wiki's scripted (not player-fought) death — narrated cutscene, a real ground-drop of Tanya's sigil, Eric's sigil via Evil Dave's dialogue using the transcript's exact quote. **Agrith-Naar fight**: previously had zero attack-back AI; added real combat with a Fire-Blast/protect-melee AI switch and a real weapon-gated finishing blow (must be wielding Silverlight/Darklight or he revives at 12 HP, same pattern used elsewhere in this codebase for weapon-gated boss finishes). Simplification: no Telekinetic Grab pull-teleport (no precedent function in the tree to reposition a player from NPC AI). **Six-gems bonus**: real conditional reward gated on `%golem_throne_gems` (confirmed live in `quest_golem/scripts/golem_portal.rs2`). **Tree-wide fix**: the `thosf_reward_lamp` "gap" turned out to have an established convention already (flavor item + direct `stat_advance`, no rub-UI, per `quest_pathofglouphrie`'s own precedent) — this quest's own code was just missing its half; fixed. No duplicate-trigger risk — grepped every NPC/loc/item name used tree-wide before adding, all clean. |
-| `undergroundpass` | quest_upass | audited-ok 2026-08-12: extremely thorough existing port (31 files, 2602 lines) -- spot-checked the full critical path against Transcript:Underground_Pass / Quick_guide and found it faithful everywhere checked: King Lathas's Biohazard-resolution and Underground Pass start dialogue (`areas/area_ardougne_east/scripts/king_lathas.rs2`) matches near-verbatim including the ranged-25 gate and `~setupassgrilltrap` grid seeding; Klank's tinderbox/gauntlets hand-out plus the wiki's 5000gp repurchase-a-lost-pair branch; the doll-of-Iban altar mechanic (`upass_tomb.rs2`'s `[oplocu,cave_temple_altar]`) matches the wiki's throw-the-doll-in-the-pit finale beat for beat, including the post-kill deathrune/firerune bonus loot and temple-collapse cutscene; the bloodwell/badge/unicorn-horn door-unlock mechanic (`upass_bloodwell.rs2`) is fully wired. Completion (`king_lathas.rs2`'s `[queue,upass_quest_complete]`) uses the real `~quest_complete(quest_undergroundpass)` with reward xp (30000 agility + 30000 attack = 3000/3000, matches dbrow `stat_xp_awarded` exactly) and 5 QP. One known, non-blocking gap: Iban's staff recharge at the well (`upass_bloodwell.rs2`'s `case ibanstaff`) is a no-op -- `%iban_staff_charges` doesn't exist anywhere in the port/vars map, i.e. this engine has no generic weapon-charge system yet; same class of cross-cutting/systemic gap as the reward-lamp note above, not specific to this quest. |
+| `shadowofthestorm` | quest_shadowstorm | audited-fixed (2026-08-12, complete): all six previously-flagged gaps closed. **Four-kiln search**: the cache already anticipated this exactly — `agrith_kiln_1..4` swap to a pre-authored `_lookin` variant while `%agrith_quest=60`; wired real `[oploc1,...]` triggers, wrong kilns give the wiki's own rejection line, right kiln grants the book once (roll via a previously-unused varbit). **Incantation puzzle**: real `p_choice5` submission using the wiki transcript's exact quoted phrase and its reverse; wrong answers retry. Simplification: fixed answer, not a full per-player permutation. **Clay golem interrogation**: turned out to already be fully built in the sibling `quest_golem/` files (real dialogue gate + item-gate) — the original audit missed it because it lives outside `quest_shadowstorm/`, not because it was missing. **Sigil chase**: replaced the flat `mesbox` with real content matching the wiki's scripted (not player-fought) death — narrated cutscene, a real ground-drop of Tanya's sigil, Eric's sigil via Evil Dave's dialogue using the transcript's exact quote. **Agrith-Naar fight**: previously had zero attack-back AI; added real combat with a Fire-Blast/protect-melee AI switch and a real weapon-gated finishing blow (must be wielding Silverlight/Darklight or he revives at 12 HP, same pattern used elsewhere in this codebase for weapon-gated boss finishes). Simplification: no Telekinetic Grab pull-teleport (no precedent function in the tree to reposition a player from NPC AI). **Six-gems bonus**: real conditional reward gated on `%golem_throne_gems` (confirmed live in `quest_golem/osrs243/golem_portal.rs2`). **Tree-wide fix**: the `thosf_reward_lamp` "gap" turned out to have an established convention already (flavor item + direct `stat_advance`, no rub-UI, per `quest_pathofglouphrie`'s own precedent) — this quest's own code was just missing its half; fixed. No duplicate-trigger risk — grepped every NPC/loc/item name used tree-wide before adding, all clean. |
+| `undergroundpass` | quest_upass | audited-ok 2026-08-12: extremely thorough existing port (31 files, 2602 lines) -- spot-checked the full critical path against Transcript:Underground_Pass / Quick_guide and found it faithful everywhere checked: King Lathas's Biohazard-resolution and Underground Pass start dialogue (`areas/area_ardougne_east/osrs243/king_lathas.rs2`) matches near-verbatim including the ranged-25 gate and `~setupassgrilltrap` grid seeding; Klank's tinderbox/gauntlets hand-out plus the wiki's 5000gp repurchase-a-lost-pair branch; the doll-of-Iban altar mechanic (`upass_tomb.rs2`'s `[oplocu,cave_temple_altar]`) matches the wiki's throw-the-doll-in-the-pit finale beat for beat, including the post-kill deathrune/firerune bonus loot and temple-collapse cutscene; the bloodwell/badge/unicorn-horn door-unlock mechanic (`upass_bloodwell.rs2`) is fully wired. Completion (`king_lathas.rs2`'s `[queue,upass_quest_complete]`) uses the real `~quest_complete(quest_undergroundpass)` with reward xp (30000 agility + 30000 attack = 3000/3000, matches dbrow `stat_xp_awarded` exactly) and 5 QP. One known, non-blocking gap: Iban's staff recharge at the well (`upass_bloodwell.rs2`'s `case ibanstaff`) is a no-op -- `%iban_staff_charges` doesn't exist anywhere in the port/vars map, i.e. this engine has no generic weapon-charge system yet; same class of cross-cutting/systemic gap as the reward-lamp note above, not specific to this quest. |
 | `thegrandtree` | quest_grandtree | audited-ok 2026-08-12: high-quality existing port (16 files, 1816 lines) matching Transcript:The_Grand_Tree / Quick_guide closely everywhere checked -- Hazelmere's bark-sample/scroll exchange, King Narnode's full 5-choice translation-verification dialogue tree (narrowing down to the exact wiki sentence "A man came to me with the King's seal...And Daconia rocks will kill the tree!"), the Foreman's exact three-question loyalty quiz (wife/favourite dish/girlfriend's name, wrong answers -> combat) in `foreman.rs2`, the Ka-Lu-Min shipyard gate password puzzle in `shipyardworker.rs2`, Femi's helped-free-vs-1000gp-toll branch, and the black demon fight/twig-pillar trapdoor unlock are all present and correct. Completion (`king_narnode.rs2`) uses the real `~quest_complete(quest_grandtree)` with reward xp (184000 attack + 79000 agility + 21500 magic = 18400/7900/2150, matches dbrow `stat_xp_awarded` exactly) and 5 QP. Several files' own header comments claim "Full Grand Tree quest body deferred" -- stale, same pattern as several other rows in this table; the body is in fact essentially complete. One minor, non-blocking simplification: the twig-on-pillar puzzle accepts any twig on any of the four pillars rather than enforcing the wiki's T-U-Z-O left-to-right order (any twig used anywhere, all four just need to end up out of the inventory) -- same end state reached, just without the wiki's negative feedback for a wrong slot; not worth a fix given this codebase's existing precedent for this class of puzzle simplification (see the Waterfall Quest row's pillar-rune note above). |
-| `thelosttribe` | quest_losttribe | audited-fixed 2026-08-12: matches Transcript:The_Lost_Tribe closely overall (Sigmund/Duke Horacio dialogue chains, brooch dig + Reldo/bookcase identification, goblin generals Bentnoze/Wartface's full in-character banter unlocking Goblin Bow/Salute, Mistag contact, HAM pickpocket/chest/crate silverware retrieval, treaty-signing cutscene) ending in the real `~quest_complete(quest_losttribe)` with reward (1 QP, 30000 mining xp = 3000, matches dbrow `stat_xp_awarded` exactly) plus a ring of life. The `lost_tribe_cook_witness` proc reused by Cook's Assistant (flagged in this loop's brief as a possible duplicate-trigger risk to check before touching) turned out to be a real, different bug: cross-checking Transcript:The_Lost_Tribe verbatim showed the cellar-incident eyewitness account ("Last night I was in the kitchen and I heard a noise from the cellar...") is spoken by **Bob** (Bob's Brilliant Axes), not the Cook -- the Cook's actual wiki line is an unrelated red herring ("Oh no, it's terrible, isn't it? There was rock dust everywhere, it got on all my ingredients!"). Moved the witness proc (renamed `lost_tribe_bob_witness`) from `[opnpc1,cook]` to `[opnpc1,bob]` (`areas/lumbridge/scripts/bob.rs2`, splicing into its existing block, not a competing one) and restored the Cook's correct red-herring line in `quest_cook.rs2`. Also added a real, wiki-documented, entirely-missing post-quest reward branch: the quest's reward list includes "A mining helmet from giving the brooch back to Mistag" (confirmed via the page's raw `{{Quest rewards}}` template, since the in-quest transcript doesn't cover post-quest interactions) -- added an `[opnpcu,lost_tribe_mistag_1op]` use-brooch-on-Mistag handler in `losttribe_mistag.rs2` granting `cave_goblin_mining_helmet_unlit` (one-time, gated on not already owning a helmet). Build: `mingw32-make -C src torirsserver-scripts` exit 0 after each fix, no new diagnostics on any touched file. |
-| `junglepotion` | quest_junglepotion | audited-ok 2026-08-12: matches wiki (Quick_guide + Transcript:Jungle_Potion) closely — Trufitus's full offer tree (`trufitus.rs2`) has multiple decline branches at every stage ("I am sorry, but I am very busy." at 3 separate points, all routing to a real farewell label), the five-herb collection loop (snake weed/ardrigal/sito foil/volencia moss/rogues purse) with correct clue re-asks, wrong-herb/dirty-herb/not-fresh rejections, and the `%druidquest = ^druid_complete` prerequisite gate (Druidic Ritual) all match. Herb cleaning is correctly *not* duplicated per-quest — `skill_herblore/scripts/identify.rs2`'s generic `attempt_clean_herb` dbtable-driven proc already covers all 5 `unidentified_*` jungle herbs alongside regular grimy herbs. Reward (775 herblore xp = `stat_advance(herblore,7750)`, 1 QP) via real `~quest_complete(quest_junglepotion)`; journal (`junglepotion_journal.rs2`) tracks all 12 states including live `inv_total` re-checks and is wired in `interface_questjournal/scripts/quest_journal.rs2`. No gaps found. |
+| `thelosttribe` | quest_losttribe | audited-fixed 2026-08-12: matches Transcript:The_Lost_Tribe closely overall (Sigmund/Duke Horacio dialogue chains, brooch dig + Reldo/bookcase identification, goblin generals Bentnoze/Wartface's full in-character banter unlocking Goblin Bow/Salute, Mistag contact, HAM pickpocket/chest/crate silverware retrieval, treaty-signing cutscene) ending in the real `~quest_complete(quest_losttribe)` with reward (1 QP, 30000 mining xp = 3000, matches dbrow `stat_xp_awarded` exactly) plus a ring of life. The `lost_tribe_cook_witness` proc reused by Cook's Assistant (flagged in this loop's brief as a possible duplicate-trigger risk to check before touching) turned out to be a real, different bug: cross-checking Transcript:The_Lost_Tribe verbatim showed the cellar-incident eyewitness account ("Last night I was in the kitchen and I heard a noise from the cellar...") is spoken by **Bob** (Bob's Brilliant Axes), not the Cook -- the Cook's actual wiki line is an unrelated red herring ("Oh no, it's terrible, isn't it? There was rock dust everywhere, it got on all my ingredients!"). Moved the witness proc (renamed `lost_tribe_bob_witness`) from `[opnpc1,cook]` to `[opnpc1,bob]` (`areas/area_lumbridge/osrs243/bob.rs2`, splicing into its existing block, not a competing one) and restored the Cook's correct red-herring line in `quest_cook.rs2`. Also added a real, wiki-documented, entirely-missing post-quest reward branch: the quest's reward list includes "A mining helmet from giving the brooch back to Mistag" (confirmed via the page's raw `{{Quest rewards}}` template, since the in-quest transcript doesn't cover post-quest interactions) -- added an `[opnpcu,lost_tribe_mistag_1op]` use-brooch-on-Mistag handler in `losttribe_mistag.rs2` granting `cave_goblin_mining_helmet_unlit` (one-time, gated on not already owning a helmet). Build: `mingw32-make -C src torirsserver-scripts` exit 0 after each fix, no new diagnostics on any touched file. |
+| `junglepotion` | quest_junglepotion | audited-ok 2026-08-12: matches wiki (Quick_guide + Transcript:Jungle_Potion) closely — Trufitus's full offer tree (`trufitus.rs2`) has multiple decline branches at every stage ("I am sorry, but I am very busy." at 3 separate points, all routing to a real farewell label), the five-herb collection loop (snake weed/ardrigal/sito foil/volencia moss/rogues purse) with correct clue re-asks, wrong-herb/dirty-herb/not-fresh rejections, and the `%druidquest = ^druid_complete` prerequisite gate (Druidic Ritual) all match. Herb cleaning is correctly *not* duplicated per-quest — `skill_herblore/osrs243/identify.rs2`'s generic `attempt_clean_herb` dbtable-driven proc already covers all 5 `unidentified_*` jungle herbs alongside regular grimy herbs. Reward (775 herblore xp = `stat_advance(herblore,7750)`, 1 QP) via real `~quest_complete(quest_junglepotion)`; journal (`junglepotion_journal.rs2`) tracks all 12 states including live `inv_total` re-checks and is wired in `interface_questjournal/osrs243/quest_journal.rs2`. No gaps found. |
 | `recruitmentdrive` | quest_recruitmentdrive | IN-LC — CONTENT_PORT_QUEUE — audited-fixed (2026-08-12): two genuine bugs fixed. (1) Sir Kuam/Sir Leye room (`recruitmentdrive_kuam.rs2`) implemented a fictitious "no man may defeat me" gender mechanic (infinite heal on male players + a "soft skip" bypass) instead of the real wiki mechanic -- Sir Leye is blessed against blades, not gender ("no BLADE may defeat me"; killing him with a bladed weapon fails the test, warhammer/unarmed succeeds; Transcript:Recruitment_Drive + Sir_Leye wiki page). Rewrote to grant all 4 room weapons (steel sword/claws/battleaxe/warhammer, matching the wiki's "four weapons nearby") and check `inv_getobj(worn, ^wearpos_rhand)` on the killing blow. (2) Quest completion (`recruitmentdrive.rs2`) called `~quest_complete` but granted none of the wiki's reward (1,000.5 Prayer/Herblore/Agility XP + 3,000 coins) -- added via `stat_advance`; initiate armor/teleport/title deferred (no shop-unlock/spawn-teleport/title system in this engine). Reconciled `SCAPE2009_CONTENT_PORT_QUEUE.md` rows 22c/22h, which duplicate-tracked this same LC content (22h "Miss Cheevers" was stale-`pending`; the room is already fully implemented at `recruitmentdrive_cheevers.rs2`, now marked done there). Build clean. |
-| `regicide` | quest_regicide | audited-fixed (2026-08-12): the entire back half found missing in the prior audit is now built, and the quest is genuinely completable end to end via the real `~quest_complete(quest_regicide)` (3 QP + `stat_advance(agility, 137500)` = 13,750 XP + 15,000 coins, matching the dbrow and wiki exactly). Built: `king_lathas.rs2` gained a `@regicide_lathas_talk` intercept covering every mid-quest state through the "Tyras is dead" proof exchange and the real ending (hands in `regicide_iorwerth_message`, sets `^regicide_spoken_arianwyn` then `^regicide_complete`, grants reward); `koftik.rs2`'s Well of Voyage teleport was folded in (also fixed a latent bug where the "well ready" line showed regardless of quest state); the footprint puzzle (`regicide_camp_tracker.rs2`) now sets `^regicide_found_footprints` via the previously-unbound `regicide_old_camp_footprints_vis_op` multiloc; real melee combat AI was added to the Tyras-camp-guard (`regicide_tyras_guard.rs2`, mirrored from this quest's own `regicide_darkelf2` pattern) setting `^regicide_defeated_guard`/`^regicide_entered_camp`; a full bomb-crafting chain (new `regicide_bombcraft.rs2` — quicklime/sulphur/naphtha/cloth + catapult firing) was built, with the still/naphtha-mixing steps spliced into `quest_mourningsendparti/scripts/mend1_poison.rs2`'s pre-existing triggers for those same items rather than duplicating them (a real duplicate-trigger mistake was caught and fixed mid-build). Two new herblore grind entries (quicklime/sulphur) were added, and a `quest_biohazard/scripts/chemist.rs2` post-Biohazard dialogue gap this work exposed was fixed alongside. Soft-skips (all disclosed in-code): the fractionalising still's valve/pressure minigame is a flat coal-cost conversion; the forest branch/twig puzzle is three narrated `Follow` interactions rather than a spatial puzzle; guard-fight-then-camp-discovery collapses into one combat kill; the elf scout party greeting is narrated (no NPC exists in the pack for it); furnace glove-burn flavour detail was dropped. Build verified clean (`torirsserver-scripts`, exit 0, 15196+ scripts, no diagnostics on any touched file). |
+| `regicide` | quest_regicide | audited-fixed (2026-08-12): the entire back half found missing in the prior audit is now built, and the quest is genuinely completable end to end via the real `~quest_complete(quest_regicide)` (3 QP + `stat_advance(agility, 137500)` = 13,750 XP + 15,000 coins, matching the dbrow and wiki exactly). Built: `king_lathas.rs2` gained a `@regicide_lathas_talk` intercept covering every mid-quest state through the "Tyras is dead" proof exchange and the real ending (hands in `regicide_iorwerth_message`, sets `^regicide_spoken_arianwyn` then `^regicide_complete`, grants reward); `koftik.rs2`'s Well of Voyage teleport was folded in (also fixed a latent bug where the "well ready" line showed regardless of quest state); the footprint puzzle (`regicide_camp_tracker.rs2`) now sets `^regicide_found_footprints` via the previously-unbound `regicide_old_camp_footprints_vis_op` multiloc; real melee combat AI was added to the Tyras-camp-guard (`regicide_tyras_guard.rs2`, mirrored from this quest's own `regicide_darkelf2` pattern) setting `^regicide_defeated_guard`/`^regicide_entered_camp`; a full bomb-crafting chain (new `regicide_bombcraft.rs2` — quicklime/sulphur/naphtha/cloth + catapult firing) was built, with the still/naphtha-mixing steps spliced into `quest_mourningsendparti/osrs243/mend1_poison.rs2`'s pre-existing triggers for those same items rather than duplicating them (a real duplicate-trigger mistake was caught and fixed mid-build). Two new herblore grind entries (quicklime/sulphur) were added, and a `quest_biohazard/osrs243/chemist.rs2` post-Biohazard dialogue gap this work exposed was fixed alongside. Soft-skips (all disclosed in-code): the fractionalising still's valve/pressure minigame is a flat coal-cost conversion; the forest branch/twig puzzle is three narrated `Follow` interactions rather than a spatial puzzle; guard-fight-then-camp-discovery collapses into one combat kill; the elf scout party greeting is narrated (no NPC exists in the pack for it); furnace glove-burn flavour detail was dropped. Build verified clean (`torirsserver-scripts`, exit 0, 15196+ scripts, no diagnostics on any touched file). |
 | `tearsofguthix` | quest_tearsofguthix | IN-LC — CONTENT_PORT_QUEUE — audited-ok (2026-08-12): checked against the Tears_of_Guthix quest page + Quick_guide + Transcript. Start requirements (43 QP, Firemaking 49, Crafting 20, Mining 20) match `^tog_fm_req`/`^tog_craft_req`/`^tog_mine_req`/`^tog_qp_req` exactly; Juna's story-telling dialogue, "what are the Tears" branch, and stone-bowl crafting (chisel + tog_stone -> tog_bowl) match the wiki; completion correctly calls `~quest_complete(quest_tearsofguthix)` with 1,000 Crafting XP (`stat_advance(crafting, 10000)`), matching the wiki reward exactly. Pre-existing disclosed simplification (not a new finding, not fixed): the post-quest weekly Tears-collection minigame's XP-skill selection (`tog_soft_collect_tears` in `tearsofguthix_lantern.rs2`) picks the lowest-*level* skill among 15 non-combat skills with a flat 1000xp/collect, where the real mechanic (per the Tears_of_Guthix_(minigame) wiki page) is lowest-*experience* skill among ALL skills including combat (Attack/Strength/Defence/Ranged/Magic/Prayer/Hitpoints), with a per-tear formula `min(60, 10+110*floor(xp/27))` -- already commented "Soft ... full tears IF deferred" in the source; does not affect quest completion itself. |
 | `whatliesbelow` | quest_whatliesbelow | IN-LC — CONTENT_PORT_QUEUE — audited-fixed (2026-08-12): one genuine bug found and fixed, otherwise matches the wiki closely (Rat Burgiss → outlaw papers → Surok's letters/wand/bomb-book-alchemy flavour → Zaff/beacon-ring/soft-skipped King Roald fight → Rat reward; completion correctly calls `~quest_complete` with 8,000 Runecraft + 2,000 Defence XP, matching the wiki Rewards section exactly, `^wlb_rc_xp`/`^wlb_def_xp` = 80000/20000 tenths). The bug: the `surok_outlaw1..10` NPCs (wiki Quick_guide: "Kill 5 Outlaws just west of the Grand Exchange") have no static `.spawn` entry anywhere in the cache (`m49_52.spawn` covering `^wlb_outlaw_camp` has none) and were previously only ever `npc_add`-ed by the `::wlbpapers` debugproc -- through normal play (talking to Rat Burgiss), nothing ever spawned them, so the camp was permanently empty and the quest could not be started/completed outside debug. Added `~wlb_spawn_outlaws` (spawns 3 outlaws at the camp, guarded by `npc_find`) called from the real quest-accept dialogue and every re-visit while `^wlb_collect_papers`, plus a same-type respawn in the death handler (`wlb_outlaw_death` now takes `npc $type` and re-`npc_add`s at `npc_coord` after `~npc_default_death`, since a dynamically-`npc_add`-ed quest mob does not respawn on its own). Build clean. |
 
@@ -235,7 +244,7 @@ wiki-accuracy audit pass (2026-08-12):
 | Dig Site | quest_itexam | **audited-ok**: all 9 progress states have real live triggers (`examiner.rs2`/`digsite_workman.rs2`/`area_digsite.rs2`/`archaeological_expert.rs2`); requirements (Agility 10/Herblore 10/Thieving 25) and reward (15,300 Mining + 2,000 Herblore XP + 2 gold bars, real `~quest_complete(quest_digsite)`) match the wiki and dbrow exactly. No gaps found. |
 | The Golem | quest_golem | **audited-fixed**: `golem_notes` and `golem_phoenixfeather` had zero live acquisition triggers (debugproc-only), permanently keeping `%golem_b < 2` and blocking the quest from ever reaching `~quest_complete(quest_golem)` in live play — this also blocked Shadow of the Storm's own start gate (`%golem_a < ^golem_complete`). Added a bookcase-search trigger and a phoenix feather-grab trigger in `golem_portal.rs2`, plus a short wiki-accurate Elissa exchange spliced into an npc-id shared with Desert Treasure II (guarded on `npc_type` per the standing duplicate-trigger caution). Reward XP (1,000 Crafting + 1,000 Thieving) was already correct. |
 | Creature of Fenkenstrain | quest_fenkenstrain | **audited-fixed**: every completion-chain transition already had a real live trigger ending in a genuine `~quest_complete(quest_creatureoffenkenstrain)` (1,000 Thieving XP + Ring of Charos, matching the wiki). One real bug: the start gate required full Restless Ghost completion, but the wiki (and Making History's own already-correct gate, same prereq pair) only requires it *started* — fixed `^priest_complete` → `^priest_started`. |
-| A Soul's Bane | quest_soulsbane | **audited-fixed**: the "dbrow never declared" concern flagged earlier in this session (see old row #43/P2 below) was a false alarm — `quest_soulsbane` is correctly declared in `all.dbrow` (1 QP, 500 Defence + 500 Hitpoints XP, matching the wiki). The real bug was a dead, abandoned duplicate `quest_asoulsbane/` folder (193 lines, never referenced by `lc_quests.txt` or the journal) that redeclared three triggers already owned by the real `quest_soulsbane/` implementation (silent-duplicate-trigger shadowing risk) and called `~quest_complete` on a dbrow that doesn't exist — deleted. Also fixed a genuine duplicate within the live implementation itself: `[oploc1,soul_bane_hwall_void_exit]` was defined twice (`soulsbane.rs2` and `soulsbane_hope.rs2`); merged into the one real handler. |
+| A Soul's Bane | quest_soulsbane | **audited-fixed**: the "dbrow never declared" concern flagged earlier in this session (see old row #43/P2 below) was a false alarm — `quest_soulsbane` is correctly declared in `scripts/quests/quest_soulsbane/osrs243/soulsbane.dbrow` (1 QP, 500 Defence + 500 Hitpoints XP, matching the wiki). The real bug was a dead, abandoned duplicate `quest_asoulsbane/` folder (193 lines, never referenced by `lc_quests.txt` or the journal) that redeclared three triggers already owned by the real `quest_soulsbane/` implementation (silent-duplicate-trigger shadowing risk) and called `~quest_complete` on a dbrow that doesn't exist — deleted. Also fixed a genuine duplicate within the live implementation itself: `[oploc1,soul_bane_hwall_void_exit]` was defined twice (`soulsbane.rs2` and `soulsbane_hope.rs2`); merged into the one real handler. |
 | Desert Treasure (original, not II) | quest_deserttreasure | **audited-fixed (2026-08-12, complete)**: large, well-built implementation (~1,850 lines) tracking the wiki closely end to end (Asgarnia → Bedabin/Bandit Camp → Eblis mirror-gathering → all four elemental diamond sub-quests → four obelisks → Azzanadra), real `~quest_complete(quest_deserttreasure)`, no duplicate-trigger risk found. Fixed the 10x magic-XP underpay found in an earlier pass. All four boss fights now have their wiki signature mechanic, built by reusing existing engine hooks rather than inventing new combat infrastructure: **Dessous** gets a real 10% damage bonus for wielding a silver weapon (wiki confirms silver isn't a hard requirement, just a bonus — corrected from the earlier assumption it was required); **Fareed** gets a real water-spell weakness (via the shared `[proc,npc_max_dealt]` magic-damage-cap hook) plus an ice-gloves disarm on melee hits; **Kamil** gets a real fire-spell-only weakness plus a freeze mechanic (reusing King Black Dragon's exact `%frozen`/`walktrigger` freeze pattern); **Damis** gets a real phase-2 prayer-drain. Remaining, narrow, disclosed gaps: pyramid trap/maze pathing and the ancient spellbook unlock are still explicitly deferred in-file (no spellbook-switch opcode surface exists yet, a separate magic-system gap); the Entrana-blessing gate on the blood-pot chain wasn't independently re-traced. |
 
 **2026-08-12, milestone: the "wiki is authoritative for ALL quests, finish ALL
@@ -275,16 +284,16 @@ filed under `helpers/miniquests/` are at the end.
 |---|---|---|---:|---|---|
 <<<<<<< HEAD
 | 1 | bearyoursoul | `bearyoursoul` | 144 | done |  |
-| 2 | doricsquest | `doricsquest` | 151 | done | 2026-09-09 gp-doric-t1 Gate D verified-modern. dbrow `quest_dorics` (QH alias FP `quest_doricsquest`); varp `%doricquest` 0/10/100 = steps.put. oldids article 15240932 / guide 14457895 / transcript 15263205. selftest `/tmp/gp-doric-t1-obj_opt/torirsserver --selftest` (`selftest_quest_doric`, OPNPC1+ResumeButton). mutation: accept pickaxe `==1`→`==99` went red (`FAIL Talk-to accept should grant exactly 1 bronze pickaxe, have 1`), restored. BMPs 8: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_doric/scenes/{01_arrive_hut,02_greeting,03_start_options,04_accept_pickaxe,05_midquest_materials,06_handin,07_complete_scroll,08_anvil}.bmp`. `::doricrun` is reset-only, not completion evidence. |
+| 2 | doricsquest | `doricsquest` | 151 | done | 2026-09-09 gp-doric-t1 Gate D verified-modern. dbrow `quest_dorics` (QH alias FP `quest_doricsquest`); varp `%doricquest` 0/10/100 = steps.put. oldids article 15240932 / guide 14457895 / transcript 15263205. selftest `/tmp/gp-doric-t1-obj_opt/torirsserver --selftest` (`selftest_quest_doric`, OPNPC1+ResumeButton). mutation: accept pickaxe `==1`→`==99` went red (`FAIL Talk-to accept should grant exactly 1 bronze pickaxe, have 1`), restored. BMPs 8: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_doric/scenes/{01_arrive_hut,02_greeting,03_start_options,04_accept_pickaxe,05_midquest_materials,06_handin,07_complete_scroll,08_anvil}.bmp`. `::doricrun` is reset-only, not completion evidence. |
 | 3 | witchspotion | `witchspotion` | 162 | done (LC) | OSRS has 3 rs2 files (not in PORT_QUEUE table) |
-| 4 | impcatcher | `impcatcher` | 187 | done | 2026-09-09 parent-verified: 16 named BMPs, 16 unique MD5s. Prior empty-folder reopen superseded. Prior 2026-09-09 gp-imp-t1 Gate D verified-modern. dbrow `quest_impcatcher`; varp `%imp` 0/1/2 + `%imp_settle` 0..5. oldids 15293702 / 14649872 / 15263201 / 15257734 / 15131169. selftest `/tmp/gp-imp-t1-obj_opt/torirsserver --selftest` (`selftest_quest_imp`). mutation: decline `==0`→`==1` FAIL `decline must leave %imp at 0, got 0`, restored. BMPs 16: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_imp/scenes/{01_arrive_four_beads..16_grayzag_complete}.bmp`. `::imprun` reset-only. |
+| 4 | impcatcher | `impcatcher` | 187 | done | 2026-09-09 parent-verified: 16 named BMPs, 16 unique MD5s. Prior empty-folder reopen superseded. Prior 2026-09-09 gp-imp-t1 Gate D verified-modern. dbrow `quest_impcatcher`; varp `%imp` 0/1/2 + `%imp_settle` 0..5. oldids 15293702 / 14649872 / 15263201 / 15257734 / 15131169. selftest `/tmp/gp-imp-t1-obj_opt/torirsserver --selftest` (`selftest_quest_imp`). mutation: decline `==0`→`==1` FAIL `decline must leave %imp at 0, got 0`, restored. BMPs 16: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_imp/scenes/{01_arrive_four_beads..16_grayzag_complete}.bmp`. `::imprun` reset-only. |
 | 5 | xmarksthespot | `xmarksthespot` | 204 | done |  |
 | 6 | tearsofguthix | `tearsofguthix` | 209 | done (LC) | OSRS has 2 rs2 files (not in PORT_QUEUE table) |
-| 7 | entertheabyss | `entertheabyss` | 212 | done | 2026-09-09 gp-abyss-t1 Gate D verified-modern. dbrow `miniquest_entertheabyss`; varp `%abyssal_miniquest` 0/1/2/3/4. oldids article 15292255 / guide 15292365 / transcript 15263217 / Abyss 15228428 / Mage 15225428. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-abyss-t1-obj/scripts TORIRSSERVER_SAVES=$(mktemp -d) /tmp/gp-abyss-t1-obj_opt/torirsserver --selftest` (`selftest_quest_entertheabyss`, OPNPC1+OPNPC4+ResumeButton+last_slot). mutation: accept `==2`→`==99` went red (`FAIL accept via live mage should write state 2, got 2`), restored. BMPs 9: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_entertheabyss/scenes/{01_talk_mage,02_wildy_start,03_varrock_offer,04_accept_orb,05_charged_orb,06_handover,07_reward_scroll,08_varrock_postquest,09_wildy_teleport}.bmp` (`TORIRS_PLUGINS=0`). `::entertheabyss` / `::etarun` reset-only. |
+| 7 | entertheabyss | `entertheabyss` | 212 | done | 2026-09-09 gp-abyss-t1 Gate D verified-modern. dbrow `miniquest_entertheabyss`; varp `%abyssal_miniquest` 0/1/2/3/4. oldids article 15292255 / guide 15292365 / transcript 15263217 / Abyss 15228428 / Mage 15225428. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-abyss-t1-obj/scripts TORIRSSERVER_SAVES=$(mktemp -d) /tmp/gp-abyss-t1-obj_opt/torirsserver --selftest` (`selftest_quest_entertheabyss`, OPNPC1+OPNPC4+ResumeButton+last_slot). mutation: accept `==2`→`==99` went red (`FAIL accept via live mage should write state 2, got 2`), restored. BMPs 9: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_entertheabyss/scenes/{01_talk_mage,02_wildy_start,03_varrock_offer,04_accept_orb,05_charged_orb,06_handover,07_reward_scroll,08_varrock_postquest,09_wildy_teleport}.bmp` (`TORIRS_PLUGINS=0`). `::entertheabyss` / `::etarun` reset-only. |
 | 8 | theribbitingtaleofalilypadlabourdispute | `theribbitingtaleofalilypadlabourdispute` | 220 | done |  |
 =======
 | 1 | bearyoursoul | `bearyoursoul` | 144 | done | 2026-09-10 Gate D parent-verified 29 named / 29 unique-MD5 BMPs cherry-picked onto OSRS-Content@41a778396b (worker SHA e6b90a391b not merged wholesale). Leftovers: leftover_library_bookcase_search; leftover_full_dig_anim; leftover_dusty_key_pathing; leftover_full_refuse_trees. Unique MERGE: keeper_of_keys in cerberus.rs2. Prior done; Gate D recapture. |
-| 2 | doricsquest | `doricsquest` | 151 | done | npc=doric; varp31 doricquest (already allocated); dbrow quest_dorics id 30; scripts: doricsquest.rs2 + configs/doricsquest.varp + constant; wiki https://oldschool.runescape.wiki/w/Doric%27s_Quest/Quick_guide + Transcript:Doric%27s_Quest; deferred: pre-quest anvil dialogue (covered by Smithing gate), wares/insult side branches |
+| 2 | doricsquest | `doricsquest` | 151 | done | npc=doric; varp31 doricquest (already allocated); dbrow quest_dorics id 30; scripts: `scripts/quests/quest_doric/osrs243/` (quest_doric.rs2 + quest_doric.varp + quest_doric.constant); wiki https://oldschool.runescape.wiki/w/Doric%27s_Quest/Quick_guide + Transcript:Doric%27s_Quest; deferred: pre-quest anvil dialogue (covered by Smithing gate), wares/insult side branches |
 | 3 | witchspotion | `witchspotion` | 162 | done (LC) | OSRS has 3 rs2 files (not in PORT_QUEUE table) |
 | 4 | impcatcher | `impcatcher` | 187 | done (LC) | OSRS has 2 rs2 files (not in PORT_QUEUE table) |
 | 5 | xmarksthespot | `xmarksthespot` | 204 | done | 2026-09-11 Gate D parent-verified 31 named / 31 unique-MD5 BMPs cherry-picked onto OSRS-Content@4e6c962fac (worker SHA 4d1204a176 not merged wholesale). Leftovers: leftover_lamp_rub_ui; leftover_hot_cold_feel_polish; leftover_full_refuse_trees. Prior done; Gate D recapture. |
@@ -299,7 +308,7 @@ filed under `helpers/miniquests/` are at the end.
 | 13 | sheepshearer | `sheepshearer` | 248 | done (LC) | OSRS has 3 rs2 files (not in PORT_QUEUE table) |
 <<<<<<< HEAD
 | 14 | clientofkourend | `clientofkourend` | 257 | done |  |
-| 15 | goblindiplomacy | `goblindiplomacy` | 257 | in_progress | 2026-09-09 parent relaunch `gp-gobdip-t2` for named BMPs + godmode (prior 5 named + frames; `01_arrive_village` == `exit`). Not a new claim. Prior 2026-09-09 gp-gobdip-t1 Gate D verified-modern. dbrow `quest_goblindiplomacy`; `%gobdip_main` 0/3/4/5/6 = steps.put. oldids 15262349 / 15054013 / 15263210 / 14633349. selftest `/tmp/gp-gobdip-t1-obj_opt/torirsserver --selftest` (`selftest_quest_gobdip`). mutation: accept `==3`→`==99` FAIL `accept via live general should write gobdip_main=3, got 3`, restored. BMPs 13: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_gobdip/scenes/{01_arrive_village,02_generals_hut,03_crate_north,04_crate_west,05_crate_upstairs,exit,frame_00180,frame_00220,frame_00260,frame_00300,frame_00340,frame_00380,frame_00420}.bmp`. `::gobdiprun` reset-only. `python3 tools/questhelper_extract.py goblindiplomacy --check` OK. |
+| 15 | goblindiplomacy | `goblindiplomacy` | 257 | in_progress | 2026-09-09 parent relaunch `gp-gobdip-t2` for named BMPs + godmode (prior 5 named + frames; `01_arrive_village` == `exit`). Not a new claim. Prior 2026-09-09 gp-gobdip-t1 Gate D verified-modern. dbrow `quest_goblindiplomacy`; `%gobdip_main` 0/3/4/5/6 = steps.put. oldids 15262349 / 15054013 / 15263210 / 14633349. selftest `/tmp/gp-gobdip-t1-obj_opt/torirsserver --selftest` (`selftest_quest_gobdip`). mutation: accept `==3`→`==99` FAIL `accept via live general should write gobdip_main=3, got 3`, restored. BMPs 13: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_gobdip/scenes/{01_arrive_village,02_generals_hut,03_crate_north,04_crate_west,05_crate_upstairs,exit,frame_00180,frame_00220,frame_00260,frame_00300,frame_00340,frame_00380,frame_00420}.bmp`. `::gobdiprun` reset-only. `python3 tools/questhelper_extract.py goblindiplomacy --check` OK. |
 | 16 | thequeenofthieves | `thequeenofthieves` | 259 | done |  |
 | 17 | rovingelves | `rovingelves` | 263 | done | npcs=roving_islwyn_2ops,eluned_prif,roving_mossgiant |
 | 18 | thedepthsofdespair | `thedepthsofdespair` | 267 | done |  |
@@ -307,11 +316,11 @@ filed under `helpers/miniquests/` are at the end.
 | 20 | aporcineofinterest | `aporcineofinterest` | 275 | done |  |
 | 21 | deviousminds | `deviousminds` | 275 | done | npcs=devious_monk_hooded/devious_monk_dead, high_priest_of_entrana |
 | 22 | whatliesbelow | `whatliesbelow` | 286 | done (LC) | OSRS has 4 rs2 files (not in PORT_QUEUE table) |
-| 23 | ernestthechicken | `ernestthechicken` | 288 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-ernest-t1 Gate D verified-modern. dbrow `quest_ernestthechicken`; `%haunted` 0/1/2/3. oldids 15240928 / 15176696 / 15263198. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-ernest-t1-obj/scripts /tmp/gp-ernest-t1-obj_opt/torirsserver --selftest` (`selftest_quest_haunted`, SNAP+OPNPC1/OPLOC/OPHELD/OPOBJ3+ResumeButton+last_slot). mutation: hand-in `haunted==3`→`==99` FAIL `atomic hand-in should set haunted=3, got 3`, restored. BMPs 12: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_haunted/scenes/{01_talk_veronica,02_choice_accept,03_manor_door,04_compost,05_fountain,06_closet,07_levers,08_oil_can,09_oddenstein,10_handin,11_reward_scroll,12_postquest}.bmp`. Owned Ernest scene (no shared `npc_changetype`); `%haunted_settle` atomic; portal loc wired. `::hauntedrun` reset-only. No boss cheat. `python3 tools/questhelper_extract.py ernestthechicken --check` OK. Leftovers: Mazchna quest predicate + Killerwatt combat (shared slayer). |
+| 23 | ernestthechicken | `ernestthechicken` | 288 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-ernest-t1 Gate D verified-modern. dbrow `quest_ernestthechicken`; `%haunted` 0/1/2/3. oldids 15240928 / 15176696 / 15263198. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-ernest-t1-obj/scripts /tmp/gp-ernest-t1-obj_opt/torirsserver --selftest` (`selftest_quest_haunted`, SNAP+OPNPC1/OPLOC/OPHELD/OPOBJ3+ResumeButton+last_slot). mutation: hand-in `haunted==3`→`==99` FAIL `atomic hand-in should set haunted=3, got 3`, restored. BMPs 12: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_haunted/scenes/{01_talk_veronica,02_choice_accept,03_manor_door,04_compost,05_fountain,06_closet,07_levers,08_oil_can,09_oddenstein,10_handin,11_reward_scroll,12_postquest}.bmp`. Owned Ernest scene (no shared `npc_changetype`); `%haunted_settle` atomic; portal loc wired. `::hauntedrun` reset-only. No boss cheat. `python3 tools/questhelper_extract.py ernestthechicken --check` OK. Leftovers: Mazchna quest predicate + Killerwatt combat (shared slayer). |
 | 24 | atailoftwocats | `atailoftwocats` | 293 | done | bookkeeping fix 2026-08-10: already `done` since slice 1 (2026-08-04, see P1 row + Log) — the 2026-08-06 table rebuild re-added it as `pending` without checking the tree first |
-| 25 | fishingcontest | `fishingcontest` | 297 | done | 2026-09-09 parent-verified: 10 named BMPs, 10 unique MD5s. Prior gp-fish-t1 Gate D verified-modern. dbrow `quest_fishingcontest`; `%fishingcompo` 0–5 + native `garlicpipe` bits. oldids 15302643 / 15001007 / 15289741. selftest `/tmp/gp-fish-t1-obj_opt/torirsserver --selftest` (`selftest_quest_fishingcompo`, SNAP+OPNPC1/OPLOC/OPLOCU+ResumeButton+last_slot). mutation: accept `fishingcompo==1`→`==99` printed `FAIL accept should write fishingcompo=1, got 1`, restored. BMPs 10: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fishingcompo/scenes/{01_talk_austri,02_choice_accept,03_morris_gate,04_grandpa_jack,05_vine_worms,06_garlic_pipe,07_catch_carp,08_bonzo_handin,09_reward_scroll,10_postquest}.bmp`. Garlic does not tele shared Vlad; tunnel closed until 5; one carp. `::fishingcomporun` reset-only. `python3 tools/questhelper_extract.py fishingcontest --check` only known `_0_41_53_sinisterfishspot` extractor gap. Leftovers: Kylie/minnow, giant-carp cooking, RFD dwarf start predicate. |
-| 26 | junglepotion | `junglepotion` | 298 | done | 2026-09-09 parent-verified: 11 named BMPs, 11 unique MD5s. Prior gp-jungle-t1 Gate D verified-modern. dbrow `quest_junglepotion`; `%junglepotion` 0–13 end 12. oldids 15281195 / 15029261 / 15263262 / Trufitus 15276265 / vine 15254669 / purse wall 15200880. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-jungle-t1-scripts TORIRSSERVER_SELFTEST_JUNGLE_ONLY=1 /tmp/gp-jungle-t1-obj_opt/torirsserver --selftest` (`selftest_quest_junglepotion`, SNAP+OPNPC1/OPLOC2/OPHELD1/OPNPCU+ResumeButton+last_slot). mutation: complete `junglepotion==12`→`==99` printed `FAIL completion should write junglepotion=12, got 12`, restored. BMPs 11: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_junglepotion/scenes/{01_talk_trufitus,02_choice_accept,03_snake_vine,04_ardrigal_palm,05_sito_earth,06_volencia_rock,07_pothole_enter,08_rogues_purse,09_handin,10_reward_scroll,11_postquest}.bmp`. Snake roll; purse depletes; sale 1–4; grant-then-write; Shilo Wampum spliced. `::junglepotionrun` reset-only. No boss. `python3 tools/questhelper_extract.py junglepotion --check` OK. Leftovers: multiplayer depletion, hazard combat, bank/death recovery. |
-| 27 | gertrudescat | `gertrudescat` | 299 | done | 2026-09-09 parent-verified: 9 named BMPs, 9 unique MD5s. Prior gp-fluffs-t1 Gate D verified-modern. dbrow `quest_gertrudescat`; varp `%fluffs` 0..6. oldids article 15286277 / guide 15283871 / transcript 15263272. selftest `/tmp/gp-fluffs-t1-obj_opt/torirsserver --selftest` (`selftest_quest_fluffs`, SNAP+OPNPC1/OPNPCU/OPHELDU+ResumeButton). mutation: accept `fluffs==1`→`==99` printed `FAIL accept should write fluffs=1, got 1`, restored. BMPs 9: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_fluffs/scenes/{01_talk_gertrude,02_choice_accept,03_children_shilop,04_fence,05_talk_fluffs,06_crate_search,07_handin,08_reward_scroll,09_postquest}.bmp`. Kitten is inventory `kittenobject*`; no follower/care/growth/rat/medal engine (disclosed). `::fluffsrun` reset-only. `python3 tools/questhelper_extract.py gertrudescat --check` OK. |
+| 25 | fishingcontest | `fishingcontest` | 297 | done | 2026-09-09 parent-verified: 10 named BMPs, 10 unique MD5s. Prior gp-fish-t1 Gate D verified-modern. dbrow `quest_fishingcontest`; `%fishingcompo` 0–5 + native `garlicpipe` bits. oldids 15302643 / 15001007 / 15289741. selftest `/tmp/gp-fish-t1-obj_opt/torirsserver --selftest` (`selftest_quest_fishingcompo`, SNAP+OPNPC1/OPLOC/OPLOCU+ResumeButton+last_slot). mutation: accept `fishingcompo==1`→`==99` printed `FAIL accept should write fishingcompo=1, got 1`, restored. BMPs 10: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fishingcompo/scenes/{01_talk_austri,02_choice_accept,03_morris_gate,04_grandpa_jack,05_vine_worms,06_garlic_pipe,07_catch_carp,08_bonzo_handin,09_reward_scroll,10_postquest}.bmp`. Garlic does not tele shared Vlad; tunnel closed until 5; one carp. `::fishingcomporun` reset-only. `python3 tools/questhelper_extract.py fishingcontest --check` only known `_0_41_53_sinisterfishspot` extractor gap. Leftovers: Kylie/minnow, giant-carp cooking, RFD dwarf start predicate. |
+| 26 | junglepotion | `junglepotion` | 298 | done | 2026-09-09 parent-verified: 11 named BMPs, 11 unique MD5s. Prior gp-jungle-t1 Gate D verified-modern. dbrow `quest_junglepotion`; `%junglepotion` 0–13 end 12. oldids 15281195 / 15029261 / 15263262 / Trufitus 15276265 / vine 15254669 / purse wall 15200880. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-jungle-t1-scripts TORIRSSERVER_SELFTEST_JUNGLE_ONLY=1 /tmp/gp-jungle-t1-obj_opt/torirsserver --selftest` (`selftest_quest_junglepotion`, SNAP+OPNPC1/OPLOC2/OPHELD1/OPNPCU+ResumeButton+last_slot). mutation: complete `junglepotion==12`→`==99` printed `FAIL completion should write junglepotion=12, got 12`, restored. BMPs 11: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_junglepotion/scenes/{01_talk_trufitus,02_choice_accept,03_snake_vine,04_ardrigal_palm,05_sito_earth,06_volencia_rock,07_pothole_enter,08_rogues_purse,09_handin,10_reward_scroll,11_postquest}.bmp`. Snake roll; purse depletes; sale 1–4; grant-then-write; Shilo Wampum spliced. `::junglepotionrun` reset-only. No boss. `python3 tools/questhelper_extract.py junglepotion --check` OK. Leftovers: multiplayer depletion, hazard combat, bank/death recovery. |
+| 27 | gertrudescat | `gertrudescat` | 299 | done | 2026-09-09 parent-verified: 9 named BMPs, 9 unique MD5s. Prior gp-fluffs-t1 Gate D verified-modern. dbrow `quest_gertrudescat`; varp `%fluffs` 0..6. oldids article 15286277 / guide 15283871 / transcript 15263272. selftest `/tmp/gp-fluffs-t1-obj_opt/torirsserver --selftest` (`selftest_quest_fluffs`, SNAP+OPNPC1/OPNPCU/OPHELDU+ResumeButton). mutation: accept `fluffs==1`→`==99` printed `FAIL accept should write fluffs=1, got 1`, restored. BMPs 9: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_fluffs/scenes/{01_talk_gertrude,02_choice_accept,03_children_shilop,04_fence,05_talk_fluffs,06_crate_search,07_handin,08_reward_scroll,09_postquest}.bmp`. Kitten is inventory `kittenobject*`; no follower/care/growth/rat/medal engine (disclosed). `::fluffsrun` reset-only. `python3 tools/questhelper_extract.py gertrudescat --check` OK. |
 | 28 | princealirescue | `princealirescue` | 302 | done (LC) | OSRS has 4 rs2 files (not in PORT_QUEUE table) |
 | 29 | cooksassistant | `cooksassistant` | 303 | done | 2026-09-09 gp-cook-t1 verified-modern (see IN-LC `quest_cook`). oldids 15240921/15238952/15263168; 13 COOK PASS; mutation cookquest==99 red; 12 BMPs; `cooksassistant --check` OK |
 | 30 | theascentofarceuus | `theascentofarceuus` | 310 | done |  |
@@ -350,7 +359,7 @@ filed under `helpers/miniquests/` are at the end.
 <<<<<<< HEAD
 | 43 | asoulsbane | `asoulsbane` | 330 | **done** | resolved 2026-08-12, see P2 row — real quest already fully implemented at `quest_soulsbane/`, audited-fixed under the mid-era table above; this row's own dead duplicate `quest_asoulsbane/` was deleted, not fixed |
 | 44 | childrenofthesun | `childrenofthesun` | 337 | done |  |
-| 45 | deathplateau | `deathplateau` | 337 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-death-t1 Gate D verified-modern. dbrow `quest_deathplateau`; `%death_equiproom` varp 314 states 0–80 + `%death_map` 0–8. oldids article 15292389 / guide 14785226 / transcript 15263284. selftest `/tmp/gp-death-t1-obj_opt/torirsserver --selftest` (`selftest_quest_deathplateau`, SNAP+OPNPC1/OPNPCU/OPHELD1/OPOBJ3/OPLOCU/ZONE+ResumeButton+countdialog). mutation accept `death_equiproom==10`→`==99` printed `FAIL accept should write death_equiproom=10, got 10`, restored. BMPs 12: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_death/scenes/{01_talk_denulth,02_choice_accept,03_talk_eohric,04_talk_harold,05_give_ale,06_iou,07_place_balls,08_talk_saba,09_talk_tenzing,10_handin,11_reward_scroll,12_postquest}.bmp`. Puzzle via `obj_find`; claws gated; atomic grants; TS start spliced into Denulth. `::deathreset` reset-only. No boss cheat. `python3 tools/questhelper_extract.py deathplateau --check` OK. |
+| 45 | deathplateau | `deathplateau` | 337 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-death-t1 Gate D verified-modern. dbrow `quest_deathplateau`; `%death_equiproom` varp 314 states 0–80 + `%death_map` 0–8. oldids article 15292389 / guide 14785226 / transcript 15263284. selftest `/tmp/gp-death-t1-obj_opt/torirsserver --selftest` (`selftest_quest_deathplateau`, SNAP+OPNPC1/OPNPCU/OPHELD1/OPOBJ3/OPLOCU/ZONE+ResumeButton+countdialog). mutation accept `death_equiproom==10`→`==99` printed `FAIL accept should write death_equiproom=10, got 10`, restored. BMPs 12: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_death/scenes/{01_talk_denulth,02_choice_accept,03_talk_eohric,04_talk_harold,05_give_ale,06_iou,07_place_balls,08_talk_saba,09_talk_tenzing,10_handin,11_reward_scroll,12_postquest}.bmp`. Puzzle via `obj_find`; claws gated; atomic grants; TS start spliced into Denulth. `::deathreset` reset-only. No boss cheat. `python3 tools/questhelper_extract.py deathplateau --check` OK. |
 =======
 | 43 | asoulsbane | `asoulsbane` | 330 | done | 2026-09-10 parent-verified 74 unique-MD5 named BMPs on OSRS-Content@6952533cd. Leftovers: anger/fear/confusion/hope room cutscenes; angerbar overlay; Tolna father cutscene; postquest dungeon. Real quest is `quest_soulsbane/` (duplicate `quest_asoulsbane/` deleted 2026-08-12). |
 | 44 | childrenofthesun | `childrenofthesun` | 337 | done | 2026-09-11 Gate D parent-verified 45 named / 45 unique-MD5 BMPs cherry-picked onto OSRS-Content@f7d0664f82 (worker SHA 518ad39094 not merged wholesale). Leftovers: leftover_stealth_follow_tiles; leftover_house_cutscene; leftover_wrong_guard_overlay; leftover_full_refuse_trees; leftover_quetzal_first_travel; leftover_noah_start; leftover_interrogation_finale. Prior done; Gate D recapture. |
@@ -365,16 +374,16 @@ filed under `helpers/miniquests/` are at the end.
 | 51 | spiritsoftheelid | `spiritsoftheelid` | 352 | done | npcs=elid_mayor,elid_ghaslor,elid_waterspirit (helper's own `elidmayor`/`elidghaslor`/`elidranging` spellings don't match the cache's `elid_`-prefixed names, `elid_ranging_target` not `elidranging` -- cache wins); see Log |
 | 52 | taleoftherighteous | `taleoftherighteous` | 353 | done |  |
 | 53 | contact | `contact` | 355 | done | Jan 2007 -- Sophanem quarantined from Menaphos, tunnels of the Sect of Scabaras, Giant Scarab boss; native dbrow `quest_contact` (id 124, endstate 130, questpoints 1, stat_xp_awarded thieving 70000=7000xp) + native varbit schema on basevar `contact_master` reused as-is, matching quest-helper's own VarbitID.CONTACT name exactly; see Log |
-| 54 | shadesofmortton | `shadesofmortton` | 355 | done (LC) | found 2026-08-11 while auditing row #80's neighbours: LostCity already has a proc for this (`server/scripts/osrs243/quests/quest_mortton/`, both files' own header comments say "Ported from LostCity quests/quest_mortton/..."; dbrow `quest_shadesofmortton` id 63, journal wired `interface_questjournal/scripts/quest_journal.rs2:659`) -- this queue's ownership rule is presence of an LC proc, not its completion state, so it belongs on `CONTENT_PORT_QUEUE.md`, not here, same as every other "IN-LC" row. Flagging for that queue: the LC port itself is only a stub (dbrow + journal text + the diary-reading step alone, `%morttonquest` never set past `^mortton_read_diary` anywhere in the tree -- shade combat, the serum, Razmire/Ulsquire dialogue, temple rebuild, altar, and pyre are all unimplemented), not finished end-to-end; not fixed here, out of scope for this queue's own slice budget |
+| 54 | shadesofmortton | `shadesofmortton` | 355 | done (LC) | found 2026-08-11 while auditing row #80's neighbours: LostCity already has a proc for this (`scripts/quests/quest_mortton/osrs243/`, both files' own header comments say "Ported from LostCity quests/quest_mortton/..."; dbrow `quest_shadesofmortton` id 63, journal wired `interface_questjournal/osrs243/quest_journal.rs2:659`) -- this queue's ownership rule is presence of an LC proc, not its completion state, so it belongs on `CONTENT_PORT_QUEUE.md`, not here, same as every other "IN-LC" row. Flagging for that queue: the LC port itself is only a stub (dbrow + journal text + the diary-reading step alone, `%morttonquest` never set past `^mortton_read_diary` anywhere in the tree -- shade combat, the serum, Razmire/Ulsquire dialogue, temple rebuild, altar, and pyre are all unimplemented), not finished end-to-end; not fixed here, out of scope for this queue's own slice budget |
 | 55 | gettingahead | `gettingahead` | 361 | done |  |
-| 56 | elementalworkshopi | `elementalworkshopi` | 362 | done | found 2026-08-11 already implemented: `quest_elemental_workshop` (`elemental_workshop_shield_book.rs2`, `elemental_workshop_journal.rs2`, `elemental_drops.rs2`; dbrow `quest_elementalworkshop1` journal wired `interface_questjournal/scripts/quest_journal.rs2:595`) — found while auditing #111's neighbours, see Log |
+| 56 | elementalworkshopi | `elementalworkshopi` | 362 | done | found 2026-08-11 already implemented: `quest_elemental_workshop` (`elemental_workshop_shield_book.rs2`, `elemental_workshop_journal.rs2`, `elemental_drops.rs2`; dbrow `quest_elementalworkshop1` journal wired `interface_questjournal/osrs243/quest_journal.rs2:595`) — found while auditing #111's neighbours, see Log |
 | 57 | bigchompybirdhunting | `bigchompybirdhunting` | 363 | done (LC) | re-audit 2026-08-10: `quest_chompybird` (`fycie.rs2`, `chompy_caves.rs2`, `ogre_bow.rs2`; dbrow `quest_bigchompybirdhunting` journal wired) |
-| 58 | animalmagnetism | `animalmagnetism` | 366 | done | 2026-09-09 parent-verified: 15 named BMPs, 15 unique MD5s. Prior worker=gp-anma-t1 Gate D verified-modern. oldids 15292390/15126950/15263367. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-anma-t1-obj/scripts TORIRSSERVER_SELFTEST_ANMA_ONLY=1 /tmp/gp-anma-t1-obj_opt/torirsserver --selftest` (`selftest_quest_animalmagnetism`) 50 checks 0 failures. mutation accept `==10`→`==99` printed `FAIL accept should write anma_main=10, got 10`. 15 named BMPs `selftest/quests/quest_animalmagnetism/scenes/` unique MD5s. Malcolm SHELL spawn; post-magnet 150; farm 30–60; leftover cutscene/devices/Alice shop/facing/DS2/diary. `::anma` reset-only. No boss cheat. See IN-LC table. |
+| 58 | animalmagnetism | `animalmagnetism` | 366 | done | 2026-09-09 parent-verified: 15 named BMPs, 15 unique MD5s. Prior worker=gp-anma-t1 Gate D verified-modern. oldids 15292390/15126950/15263367. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-anma-t1-obj/scripts TORIRSSERVER_SELFTEST_ANMA_ONLY=1 /tmp/gp-anma-t1-obj_opt/torirsserver --selftest` (`selftest_quest_animalmagnetism`) 50 checks 0 failures. mutation accept `==10`→`==99` printed `FAIL accept should write anma_main=10, got 10`. 15 named BMPs `selftest/osrs243/quests/quest_animalmagnetism/scenes/` unique MD5s. Malcolm SHELL spawn; post-magnet 150; farm 30–60; leftover cutscene/devices/Alice shop/facing/DS2/diary. `::anma` reset-only. No boss cheat. See IN-LC table. |
 | 59 | scorpioncatcher | `scorpioncatcher` | 374 | done (LC) | re-audit 2026-08-10: `quest_scorpcatcher` (`thormac.rs2`; dbrow `quest_scorpioncatcher` journal wired) |
 | 60 | thecorsaircurse | `thecorsaircurse` | 376 | done |  |
 | 61 | belowicemountain | `belowicemountain` | 377 | done |  |
 | 62 | horrorfromthedeep | `horrorfromthedeep` | 380 | done (LC) | re-audit 2026-08-10: `quest_horror` (`horror_girlfriend.rs2`, `horror_diary.rs2`; dbrow `quest_horrorfromthedeep` journal wired) |
-| 63 | dwarfcannon | `dwarfcannon` | 386 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior worker=gp-cannon-t1 Gate D verified-modern. oldids 15166602/14957845/15263269. selftest `/tmp/gp-cannon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_mcannon`). mutation accept `==1`→`==99` printed `FAIL accept should write mcannon=1, got 1`. 12 BMPs `selftest/quests/quest_mcannon/scenes/`. No boss cheat. See IN-LC table. |
+| 63 | dwarfcannon | `dwarfcannon` | 386 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior worker=gp-cannon-t1 Gate D verified-modern. oldids 15166602/14957845/15263269. selftest `/tmp/gp-cannon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_mcannon`). mutation accept `==1`→`==99` printed `FAIL accept should write mcannon=1, got 1`. 12 BMPs `selftest/osrs243/quests/quest_mcannon/scenes/`. No boss cheat. See IN-LC table. |
 =======
 | 51 | spiritsoftheelid | `spiritsoftheelid` | 352 | done | 2026-09-10 parent-verified 60 unique-MD5 named BMPs on OSRS-Content@fc26016b73. Leftovers: black-golem ranging accepts any wielded weapon; crevice climb-down skips agility. |
 | 52 | taleoftherighteous | `taleoftherighteous` | 353 | done | 2026-09-11 Gate D parent-verified 54 named / 54 unique-MD5 BMPs cherry-picked onto OSRS-Content@61c869f2fd (worker SHA 540e898cdb not merged wholesale). Leftovers: leftover_library_puzzle; leftover_lizardman_boss; leftover_rope_crevice; leftover_full_phileas_shiro_trees; leftover_full_refuse_trees; leftover_graceful_recolour_ui. Prior done; Gate D recapture. |
@@ -400,34 +409,34 @@ filed under `helpers/miniquests/` are at the end.
 | 71 | observatoryquest | `observatoryquest` | 424 | done (LC) | re-audit 2026-08-10: `quest_itgronigen` (`observatory_professor.rs2`, `observatory_assistant.rs2`, `goblin_guard.rs2`; dbrow `quest_observatory` journal wired) |
 <<<<<<< HEAD
 | 72 | olafsquest | `olafsquest` | 425 | done | Apr 2007 -- Olaf Hradson, family carvings, Brine Rat Cavern; native dbrow `quest_olafs` (id 132, endstate 80, questpoints 1) + native varbit schema on basevars `olaf_var`/`olaf_extra_var`/`olaf2_extra_var` (`%olaf_quest_var`, `%olaf_ingrid_quest`/`%olaf_volf_quest`, `%olaf_fire_multi`, `%olaf2_gate_disk_1..4`, `%olaf2_walkway_1/2`, `%olaf2_killed_ulfric`, `%olaf2_gate_completed`) reused as-is, matching quest-helper's own VarbitID names exactly; picture-wall lever puzzle mechanic (right/top/left/bottom pairwise mod-5 rotation, fixed start top=2/right=3/bottom=2/left=1) derived from `PaintingWall.java`'s own hint-branch checkpoints, not guessed; dbrow `requirement_quests` wrong (resolves to Nature Spirit) -- hard-gated on The Fremennik Trials instead (`%viking = ^viking_complete`, `quest_viking` dir -- note this dir is mislabeled "Fremennik Exiles" in the IN-LC table above, it actually implements Fremennik Trials, confirmed via `quest_journal.rs2:643`); zero hand-spawning (every npc/ground item already world-spawned in `m42_58.spawn`/`m41_57.spawn`/`m42_158.spawn`, matching quest-helper's own coords); constants namespaced `^olafq_*` not `^olaf_*` (collided with `quest_viking.constant`'s own `^olaf_*` trial-judge constants); deferred: Agility-scaled barrel-repair fail chance, visual skull-disk model rotation (no verified per-rotation model id in the pack), flavour-only treasure-map/note viewer interfaces; see Log |
-| 73 | grimtales | `grimtales` | 427 | done | Jun 2007 -- Sylas's rare trinkets, Grimgnash's bedtime story, Miazrqa's shrinking-potion mouse maze, Glod atop the beanstalk; native dbrow `quest_grimtales` (id 135, endstate 60, questpoints 1) + native varbit schema on basevars `grim_main`/`grim_second` (`grim_quest`, `grim_storyline`, `grim_griffin_asleep`, `grim_given_feather`, `grim_dwarfquest`, `grim_dwarf_vis`, `grim_beard_climb`, `grim_pianotrack`, `grim_piano_used`, `grim_head_found`, `grim_show_musicsheet`, `grim_have_pendant`, `grim_stalk_state`, `grim_giant_dead`) reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` wrong (resolves to A Porcine of Interest) -- hard-gated on Witch's House instead (`%ballquest = ^ball_complete`, `quest_ball` dir); fixed a genuine pre-existing bug in that shared `quest_ball_locs.rs2` blocking this slice -- `open_witch_house_door`'s refusal condition fired whenever `%ballquest = ^ball_complete` (i.e. always, for every Grim Tales player, since Witch's House is a hard prereq), narrowed to `%ballquest < ^ball_started` only; merged a `grim_turnip` branch into the shared `skill_herblore/scripts/brew_potion.rs2`'s existing `[opheldu,tarrominvial]` trigger for the shrink-potion recipe rather than duplicating it; mouse-hole maze routed by `inzone` zone membership (quest-helper's own `Zone` bounds) rather than single coordinates, since the cache places multiple nail-wall climb instances per room; Glod hand-spawned in his own cloud instance (no world spawn, like Ulfric in Olaf's Quest); deferred: exact wrong-branch maze coordinates (routed to nearest correct room instead), Grimgnash's story wrong-answer text (original wording, not recoverable from wiki/helper), piano interface's own compartment-open/search buttons (world object's native `op3=Search` used instead), per-note piano highlight varbits, finer watchtower cosmetic beard-climb states, `grim_junglestatue`'s "second goblin" flavour object (no native op declared -- Glod drops the one goblin quest-helper's own step map actually requires); wiki https://oldschool.runescape.wiki/w/Grim_Tales/Quick_guide + Transcript:Grim_Tales; `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,736 scripts, up from 13,664; zero "error" hits, zero grim-tales-related warnings — only pre-existing native-cache "no Attack op" warnings on `grim_*` npc records already shipped by the cache); `ToriRSServer_Pack --check-only` not runnable in this worktree (no `cache.osrs239` present -- pre-existing environment gap unrelated to this slice, ~960 pre-existing category/cache errors reproduce identically without this change); next = Haunted Mine (#76) |
+| 73 | grimtales | `grimtales` | 427 | done | Jun 2007 -- Sylas's rare trinkets, Grimgnash's bedtime story, Miazrqa's shrinking-potion mouse maze, Glod atop the beanstalk; native dbrow `quest_grimtales` (id 135, endstate 60, questpoints 1) + native varbit schema on basevars `grim_main`/`grim_second` (`grim_quest`, `grim_storyline`, `grim_griffin_asleep`, `grim_given_feather`, `grim_dwarfquest`, `grim_dwarf_vis`, `grim_beard_climb`, `grim_pianotrack`, `grim_piano_used`, `grim_head_found`, `grim_show_musicsheet`, `grim_have_pendant`, `grim_stalk_state`, `grim_giant_dead`) reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` wrong (resolves to A Porcine of Interest) -- hard-gated on Witch's House instead (`%ballquest = ^ball_complete`, `quest_ball` dir); fixed a genuine pre-existing bug in that shared `quest_ball_locs.rs2` blocking this slice -- `open_witch_house_door`'s refusal condition fired whenever `%ballquest = ^ball_complete` (i.e. always, for every Grim Tales player, since Witch's House is a hard prereq), narrowed to `%ballquest < ^ball_started` only; merged a `grim_turnip` branch into the shared `skill_herblore/osrs243/brew_potion.rs2`'s existing `[opheldu,tarrominvial]` trigger for the shrink-potion recipe rather than duplicating it; mouse-hole maze routed by `inzone` zone membership (quest-helper's own `Zone` bounds) rather than single coordinates, since the cache places multiple nail-wall climb instances per room; Glod hand-spawned in his own cloud instance (no world spawn, like Ulfric in Olaf's Quest); deferred: exact wrong-branch maze coordinates (routed to nearest correct room instead), Grimgnash's story wrong-answer text (original wording, not recoverable from wiki/helper), piano interface's own compartment-open/search buttons (world object's native `op3=Search` used instead), per-note piano highlight varbits, finer watchtower cosmetic beard-climb states, `grim_junglestatue`'s "second goblin" flavour object (no native op declared -- Glod drops the one goblin quest-helper's own step map actually requires); wiki https://oldschool.runescape.wiki/w/Grim_Tales/Quick_guide + Transcript:Grim_Tales; `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,736 scripts, up from 13,664; zero "error" hits, zero grim-tales-related warnings — only pre-existing native-cache "no Attack op" warnings on `grim_*` npc records already shipped by the cache); `ToriRSServer_Pack --check-only` not runnable in this worktree (no `cache.osrs239` present -- pre-existing environment gap unrelated to this slice, ~960 pre-existing category/cache errors reproduce identically without this change); next = Haunted Mine (#76) |
 | 74 | thetouristtrap | `thetouristtrap` | 433 | done (LC) | re-audit 2026-08-10: `quest_desertrescue` (`irena.rs2`; dbrow `quest_touristtrap` journal wired) |
 | 75 | twilightspromise | `twilightspromise` | 433 | done |  |
 | 76 | hauntedmine | `hauntedmine` | 435 | in_progress | 2026-09-09 worker=gp-mine-t1 shipped-but-shit re-audit. Prior done Dec 2004 -- Zealot cart-tunnel, levers, Treus Dayth, crystal outcrop; native dbrow `quest_hauntedmine` (id 68, endstate 11); see Log |
 | 77 | sleepinggiants | `sleepinggiants` | 438 | done |  |
-| 78 | creatureoffenkenstrain | `creatureoffenkenstrain` | 440 | in_progress | 2026-09-09 worker=gp-fenk-t1 shipped-but-shit re-audit. Prior done 2026-08-11 already implemented: `quest_fenkenstrain` (`fenkenstrain_finish.rs2` calls `~quest_complete(quest_creatureoffenkenstrain)`; dbrow journal wired `interface_questjournal/scripts/quest_journal.rs2:699`) |
-| 79 | naturespirit | `naturespirit` | 450 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (25 Mar 2004), belongs on IN-LC list not this queue — LC's own `quest_druidspirit` (Druidic Ritual's sequel) already implements it in full (`filliman.rs2`, 639 lines, calls `~quest_complete(quest_naturespirit)`); journal wired `interface_questjournal/scripts/quest_journal.rs2:647` (`~druidspirit_journal`) — see IN-LC table + Log |
+| 78 | creatureoffenkenstrain | `creatureoffenkenstrain` | 440 | in_progress | 2026-09-09 worker=gp-fenk-t1 shipped-but-shit re-audit. Prior done 2026-08-11 already implemented: `quest_fenkenstrain` (`fenkenstrain_finish.rs2` calls `~quest_complete(quest_creatureoffenkenstrain)`; dbrow journal wired `interface_questjournal/osrs243/quest_journal.rs2:699`) |
+| 79 | naturespirit | `naturespirit` | 450 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (25 Mar 2004), belongs on IN-LC list not this queue — LC's own `quest_druidspirit` (Druidic Ritual's sequel) already implements it in full (`filliman.rs2`, 639 lines, calls `~quest_complete(quest_naturespirit)`); journal wired `interface_questjournal/osrs243/quest_journal.rs2:647` (`~druidspirit_journal`) — see IN-LC table + Log |
 | 80 | mountaindaughter | `mountaindaughter` | 459 | done | Mar 2005 -- Hamal's missing daughter Asleif, Mountain Camp/Rellekka diplomacy, White Pearl food source, Kendal the bearsuited "god"; native dbrow `quest_mountaindaughter` (id 75, endstate 70, questpoints 2, requirement_stats agility 20 boostable, no requirement_quests) + full native varbit schema on basevar `mdaughter_var` (`mdaughter_quest_var`, `mdaughter_mud_var`, `mdaughter_relations_var`, `mdaughter_food_var`, `mdaughter_hamal_heardofdeath`, `mdaughter_brundt_done`, `mdaughter_hamal_relations_done`, `mdaughter_bear_discovery`, `mdaughter_bear_mayattack`, `mdaughter_bear_multi_state`, `mdaughter_hamal_heardofbear`, `mdaughter_ragnar_gavenecklace`, `mdaughter_hamal_heardofburial`, `mdaughter_burial_state`, `mdaughter_bearman_autotalk`) reused as-is, matching quest-helper's own VarbitID names exactly; see Log |
 | 81 | shieldofarrav | `shieldofarrav` | 467 | done (LC) | re-audit 2026-08-10: `quest_blackarmgang` (`weaponsmaster.rs2`; dbrow `quest_shieldofarrav` journal wired) |
 | 82 | waterfallquest | `waterfallquest` | 473 | done (LC) | re-audit 2026-08-10: IN-LC duplicate row, dbrow `quest_waterfall` — see IN-LC table |
 | 83 | thegrandtree | `thegrandtree` | 475 | done (LC) | re-audit 2026-08-10: IN-LC duplicate row, dbrow `quest_grandtree` — see IN-LC table |
 | 84 | meatandgreet | `meatandgreet` | 478 | done |  |
-| 85 | anothersliceofham | `anothersliceofham` | 485 | done | 2026-09-09 gp-slice-t1 Gate D verified-modern. dbrow `quest_anothersliceofham`; `%slice_quest` 0–11. oldids article 15292360 / guide 14458352 / transcript 15263379. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-slice-t1-obj/scripts /tmp/gp-slice-t1-obj_opt/torirsserver --selftest` (`selftest_quest_anothersliceofham`, SNAP+OPNPC1/OPLOC1/OPNPC2+ResumeButton+last_slot). mutation: complete `==11`→`==99` printed `FAIL untie should write slice_quest=11, got 11`, restored. BMPs 16: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_anothersliceofham/scenes/{01_talk_urtag,02_choice_accept,03_talk_tegdak,04_dig_hotspot,05_clean_table,06_zanik_vis,07_talk_scribe,08_talk_oldak,09_talk_generals,10_ham_tower,11_mace_reward,12_sergeant,13_talk_sigmund,14_untie_zanik,15_reward_scroll,16_postquest}.bmp`. Boss cheats `anothersliceofham_pass_ham` / `anothersliceofham_pass_sigmund` (`PASS anothersliceofham boss=ham_mage,ham_archer CHEAT-SKIP` / `boss=sigmund CHEAT-SKIP`). Zanik bit 0=following; Oldak `dorgesh_oldak_there`; railway SHELL `slice_underground_wall_exit_goblin`. `::anothersliceofhamrun` reset-only. `python3 tools/questhelper_extract.py anothersliceofham --check` OK. Leftovers: free train / Oldak Goblin Village spheres / Hard Diary train hook, timed stealth instance, cutscenes. Prior done (LC) Oct 2012 note superseded. |
+| 85 | anothersliceofham | `anothersliceofham` | 485 | done | 2026-09-09 gp-slice-t1 Gate D verified-modern. dbrow `quest_anothersliceofham`; `%slice_quest` 0–11. oldids article 15292360 / guide 14458352 / transcript 15263379. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-slice-t1-obj/scripts /tmp/gp-slice-t1-obj_opt/torirsserver --selftest` (`selftest_quest_anothersliceofham`, SNAP+OPNPC1/OPLOC1/OPNPC2+ResumeButton+last_slot). mutation: complete `==11`→`==99` printed `FAIL untie should write slice_quest=11, got 11`, restored. BMPs 16: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_anothersliceofham/scenes/{01_talk_urtag,02_choice_accept,03_talk_tegdak,04_dig_hotspot,05_clean_table,06_zanik_vis,07_talk_scribe,08_talk_oldak,09_talk_generals,10_ham_tower,11_mace_reward,12_sergeant,13_talk_sigmund,14_untie_zanik,15_reward_scroll,16_postquest}.bmp`. Boss cheats `anothersliceofham_pass_ham` / `anothersliceofham_pass_sigmund` (`PASS anothersliceofham boss=ham_mage,ham_archer CHEAT-SKIP` / `boss=sigmund CHEAT-SKIP`). Zanik bit 0=following; Oldak `dorgesh_oldak_there`; railway SHELL `slice_underground_wall_exit_goblin`. `::anothersliceofhamrun` reset-only. `python3 tools/questhelper_extract.py anothersliceofham --check` OK. Leftovers: free train / Oldak Goblin Village spheres / Hard Diary train hook, timed stealth instance, cutscenes. Prior done (LC) Oct 2012 note superseded. |
 | 86 | pandemonium | `pandemonium` | 485 | done |  |
-| 87 | clocktower | `clocktower` | 486 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-cog-t1 Gate D verified-modern. oldids 15166584/15117400/15263249/15081152; selftest `/tmp/gp-cog-t1-obj_opt/torirsserver --selftest` 21 PASS clocktower (OPNPC1/OPOBJ3/OPLOC1/OPLOCU/SNAP); mutation progress==8→99 printed `FAIL Kojo finish should set progress=8, got 8` then restored; 12 BMPs `osrs-content/server/scripts/osrs243/selftest/quests/quest_cog/scenes/`; no boss cheat; `python3 tools/questhelper_extract.py clocktower --check` OK. Prior done (LC) `quest_cog` / dbrow `quest_clocktower` id 29 endstate 8 |
+| 87 | clocktower | `clocktower` | 486 | done | 2026-09-09 parent-verified: 12 named BMPs, 12 unique MD5s. Prior gp-cog-t1 Gate D verified-modern. oldids 15166584/15117400/15263249/15081152; selftest `/tmp/gp-cog-t1-obj_opt/torirsserver --selftest` 21 PASS clocktower (OPNPC1/OPOBJ3/OPLOC1/OPLOCU/SNAP); mutation progress==8→99 printed `FAIL Kojo finish should set progress=8, got 8` then restored; 12 BMPs `osrs-content/selftest/osrs243/quests/quest_cog/scenes/`; no boss cheat; `python3 tools/questhelper_extract.py clocktower --check` OK. Prior done (LC) `quest_cog` / dbrow `quest_clocktower` id 29 endstate 8 |
 | 88 | anightatthetheatre | `anightatthetheatre` | 490 | done |  |
 | 89 | merlinscrystal | `merlinscrystal` | 490 | done (LC) | re-audit 2026-08-10: `quest_arthur` (`thrantax_altar.rs2`, `sir_mordred.rs2`; dbrow `quest_merlinscrystal` journal wired) |
-| 90 | eaglespeak | `eaglespeak` | 504 | done | 2026-09-09 parent-verified: 14 named BMPs, 14 unique MD5s under `selftest/quests/quest_eaglepeak/scenes/`. Alive + `God mode on.` in spot-checks. Worker gp-eagle-t1. Prior done (LC). re-audit 2026-08-10: IN-LC duplicate row — see IN-LC table (`quest_eaglepeak`) |
-| 91 | defenderofvarrock | `defenderofvarrock` | 508 | done | found 2026-08-10 already fully scripted (`server/scripts/osrs243/quests/quest_defenderofvarrock/scripts/{dov_elias,dov_rovin,dov_invasion,dov_camdozaal,dov_journal}.rs2`, 775 lines incl. config, by an untracked earlier tick, not logged here before now) — `%dov` progress on 0..56 covers Jolly Boar Inn offer, six hunting-trail clues, armoured-zombie dungeon (bottles/mist soft-kept to one hand-spawned zombie per gate), invasion + candidate/Aeonisig sigil check, Camdozaal barronite/golem-core forge, `~quest_complete(quest_defenderofvarrock)`; dbrow id 188 endstate 56, journal wired `interface_questjournal/scripts/quest_journal.rs2:903`; see Log |
+| 90 | eaglespeak | `eaglespeak` | 504 | done | 2026-09-09 parent-verified: 14 named BMPs, 14 unique MD5s under `selftest/osrs243/quests/quest_eaglepeak/scenes/`. Alive + `God mode on.` in spot-checks. Worker gp-eagle-t1. Prior done (LC). re-audit 2026-08-10: IN-LC duplicate row — see IN-LC table (`quest_eaglepeak`) |
+| 91 | defenderofvarrock | `defenderofvarrock` | 508 | done | found 2026-08-10 already fully scripted (`scripts/quests/quest_defenderofvarrock/osrs243/{dov_elias,dov_rovin,dov_invasion,dov_camdozaal,dov_journal}.rs2`, 775 lines incl. config, by an untracked earlier tick, not logged here before now) — `%dov` progress on 0..56 covers Jolly Boar Inn offer, six hunting-trail clues, armoured-zombie dungeon (bottles/mist soft-kept to one hand-spawned zombie per gate), invasion + candidate/Aeonisig sigil check, Camdozaal barronite/golem-core forge, `~quest_complete(quest_defenderofvarrock)`; dbrow id 188 endstate 56, journal wired `interface_questjournal/osrs243/quest_journal.rs2:903`; see Log |
 | 92 | priestinperil | `priestinperil` | 511 | done (LC) | re-audit 2026-08-10: `quest_priestperil` (`trapped_drezel.rs2`, `temple_doors.rs2`; dbrow `quest_priestinperil` journal wired) |
 | 93 | plaguecity | `plaguecity` | 514 | done (LC) | re-audit 2026-08-10: `quest_elena` (`edmond.rs2`, `alrena.rs2`; dbrow `quest_plaguecity` journal wired) |
-| 94 | piratestreasure | `piratestreasure` | 520 | done (LC) | re-audit 2026-08-10: pre-Sept-2004 quest, belongs on IN-LC list not this queue — LC's own internal codename is `quest_hunt` (not `piratestreasure`; `server/scripts/osrs243/quests/quest_hunt/scripts/{redbeard_frank,luthas,dig,banana_crate,food_store,pirate_message,hunt_journal}.rs2`, 403 lines total, dbrow `quest_piratestreasure` id 16, journal wired `interface_questjournal/scripts/quest_journal.rs2:447`) |
+| 94 | piratestreasure | `piratestreasure` | 520 | done (LC) | re-audit 2026-08-10: pre-Sept-2004 quest, belongs on IN-LC list not this queue — LC's own internal codename is `quest_hunt` (not `piratestreasure`; `scripts/quests/quest_hunt/osrs243/{redbeard_frank,luthas,dig,banana_crate,food_store,pirate_message,hunt_journal}.rs2`, 403 lines total, dbrow `quest_piratestreasure` id 16, journal wired `interface_questjournal/osrs243/quest_journal.rs2:447`) |
 | 95 | shilovillage | `shilovillage` | 531 | done (LC) | re-audit 2026-08-10: `quest_zombiequeen` (`rashiliyia.rs2`, `nazastarool.rs2`, `mosol_rei.rs2`; dbrow `quest_shilovillage` journal wired) |
 | 96 | thelosttribe | `thelosttribe` | 532 | done (LC) | re-audit 2026-08-10: IN-LC duplicate row, dbrow `quest_losttribe` — see IN-LC table |
-| 97 | demonslayer | `demonslayer` | 540 | done | 2026-09-09 parent-verified: 11 named BMPs, 11 unique MD5s. Prior gp-demon-t1 Gate D verified-modern (boss deferred). oldids 15291214/15109448/15263169. selftest `/tmp/gp-demon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_demon`). mutation accept `demonslayer_main==1`→`==99` FAIL `Talk-to accept should write demonslayer_main=1, got 1`, restored. 11 named BMPs under `selftest/quests/quest_demon/scenes/` (`01_talk_aris` … `09_boss_delrith_precheat` `10_boss_delrith_skip` `11_reward_scroll`). boss cheat `[debugproc,demon_skipboss]` / `::demon_killdelrith`. `demonslayer --check` OK. `::demonrun` reset-only |
+| 97 | demonslayer | `demonslayer` | 540 | done | 2026-09-09 parent-verified: 11 named BMPs, 11 unique MD5s. Prior gp-demon-t1 Gate D verified-modern (boss deferred). oldids 15291214/15109448/15263169. selftest `/tmp/gp-demon-t1-obj_opt/torirsserver --selftest` (`selftest_quest_demon`). mutation accept `demonslayer_main==1`→`==99` FAIL `Talk-to accept should write demonslayer_main=1, got 1`, restored. 11 named BMPs under `selftest/osrs243/quests/quest_demon/scenes/` (`01_talk_aris` … `09_boss_delrith_precheat` `10_boss_delrith_skip` `11_reward_scroll`). boss cheat `[debugproc,demon_skipboss]` / `::demon_killdelrith`. `demonslayer --check` OK. `::demonrun` reset-only |
 =======
 | 72 | olafsquest | `olafsquest` | 425 | done | 2026-09-10 Gate D parent-verified 73 unique-MD5 named BMPs cherry-picked onto OSRS-Content@876cdc3e5c (worker SHA d325631bec not merged wholesale). Leftovers: leftover_barrel_agility_fail; leftover_skull_disk_models; leftover_treasure_note_if. Prior done; Gate D recapture. Apr 2007 -- Olaf Hradson, family carvings, Brine Rat Cavern; native dbrow `quest_olafs` (id 132, endstate 80, questpoints 1) + native varbit schema on basevars `olaf_var`/`olaf_extra_var`/`olaf2_extra_var` (`%olaf_quest_var`, `%olaf_ingrid_quest`/`%olaf_volf_quest`, `%olaf_fire_multi`, `%olaf2_gate_disk_1..4`, `%olaf2_walkway_1/2`, `%olaf2_killed_ulfric`, `%olaf2_gate_completed`) reused as-is, matching quest-helper's own VarbitID names exactly; picture-wall lever puzzle mechanic (right/top/left/bottom pairwise mod-5 rotation, fixed start top=2/right=3/bottom=2/left=1) derived from `PaintingWall.java`'s own hint-branch checkpoints, not guessed; dbrow `requirement_quests` wrong (resolves to Nature Spirit) -- hard-gated on The Fremennik Trials instead (`%viking = ^viking_complete`, `quest_viking` dir -- note this dir is mislabeled "Fremennik Exiles" in the IN-LC table above, it actually implements Fremennik Trials, confirmed via `quest_journal.rs2:643`); zero hand-spawning (every npc/ground item already world-spawned in `m42_58.spawn`/`m41_57.spawn`/`m42_158.spawn`, matching quest-helper's own coords); constants namespaced `^olafq_*` not `^olaf_*` (collided with `quest_viking.constant`'s own `^olaf_*` trial-judge constants); deferred: Agility-scaled barrel-repair fail chance, visual skull-disk model rotation (no verified per-rotation model id in the pack), flavour-only treasure-map/note viewer interfaces; see Log |
-| 73 | grimtales | `grimtales` | 427 | done | 2026-09-10 Gate D parent-verified 114 unique-MD5 named BMPs cherry-picked onto OSRS-Content@0359f0c51d (worker SHA 42d8b507ae not merged wholesale). Leftovers: leftover_maze_wrong_branch; leftover_grimgnash_wrong_answer; leftover_piano_if_buttons; leftover_beard_climb_cosmetics; leftover_second_goblin_flavour. Prior done; Gate D recapture. Jun 2007 -- Sylas's rare trinkets, Grimgnash's bedtime story, Miazrqa's shrinking-potion mouse maze, Glod atop the beanstalk; native dbrow `quest_grimtales` (id 135, endstate 60, questpoints 1) + native varbit schema on basevars `grim_main`/`grim_second` (`grim_quest`, `grim_storyline`, `grim_griffin_asleep`, `grim_given_feather`, `grim_dwarfquest`, `grim_dwarf_vis`, `grim_beard_climb`, `grim_pianotrack`, `grim_piano_used`, `grim_head_found`, `grim_show_musicsheet`, `grim_have_pendant`, `grim_stalk_state`, `grim_giant_dead`) reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` wrong (resolves to A Porcine of Interest) -- hard-gated on Witch's House instead (`%ballquest = ^ball_complete`, `quest_ball` dir); fixed a genuine pre-existing bug in that shared `quest_ball_locs.rs2` blocking this slice -- `open_witch_house_door`'s refusal condition fired whenever `%ballquest = ^ball_complete` (i.e. always, for every Grim Tales player, since Witch's House is a hard prereq), narrowed to `%ballquest < ^ball_started` only; merged a `grim_turnip` branch into the shared `skill_herblore/scripts/brew_potion.rs2`'s existing `[opheldu,tarrominvial]` trigger for the shrink-potion recipe rather than duplicating it; mouse-hole maze routed by `inzone` zone membership (quest-helper's own `Zone` bounds) rather than single coordinates, since the cache places multiple nail-wall climb instances per room; Glod hand-spawned in his own cloud instance (no world spawn, like Ulfric in Olaf's Quest); deferred: exact wrong-branch maze coordinates (routed to nearest correct room instead), Grimgnash's story wrong-answer text (original wording, not recoverable from wiki/helper), piano interface's own compartment-open/search buttons (world object's native `op3=Search` used instead), per-note piano highlight varbits, finer watchtower cosmetic beard-climb states, `grim_junglestatue`'s "second goblin" flavour object (no native op declared -- Glod drops the one goblin quest-helper's own step map actually requires); wiki https://oldschool.runescape.wiki/w/Grim_Tales/Quick_guide + Transcript:Grim_Tales; `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,736 scripts, up from 13,664; zero "error" hits, zero grim-tales-related warnings — only pre-existing native-cache "no Attack op" warnings on `grim_*` npc records already shipped by the cache); `ToriRSServer_Pack --check-only` not runnable in this worktree (no `cache.osrs239` present -- pre-existing environment gap unrelated to this slice, ~960 pre-existing category/cache errors reproduce identically without this change); next = Haunted Mine (#76) |
+| 73 | grimtales | `grimtales` | 427 | done | 2026-09-10 Gate D parent-verified 114 unique-MD5 named BMPs cherry-picked onto OSRS-Content@0359f0c51d (worker SHA 42d8b507ae not merged wholesale). Leftovers: leftover_maze_wrong_branch; leftover_grimgnash_wrong_answer; leftover_piano_if_buttons; leftover_beard_climb_cosmetics; leftover_second_goblin_flavour. Prior done; Gate D recapture. Jun 2007 -- Sylas's rare trinkets, Grimgnash's bedtime story, Miazrqa's shrinking-potion mouse maze, Glod atop the beanstalk; native dbrow `quest_grimtales` (id 135, endstate 60, questpoints 1) + native varbit schema on basevars `grim_main`/`grim_second` (`grim_quest`, `grim_storyline`, `grim_griffin_asleep`, `grim_given_feather`, `grim_dwarfquest`, `grim_dwarf_vis`, `grim_beard_climb`, `grim_pianotrack`, `grim_piano_used`, `grim_head_found`, `grim_show_musicsheet`, `grim_have_pendant`, `grim_stalk_state`, `grim_giant_dead`) reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` wrong (resolves to A Porcine of Interest) -- hard-gated on Witch's House instead (`%ballquest = ^ball_complete`, `quest_ball` dir); fixed a genuine pre-existing bug in that shared `quest_ball_locs.rs2` blocking this slice -- `open_witch_house_door`'s refusal condition fired whenever `%ballquest = ^ball_complete` (i.e. always, for every Grim Tales player, since Witch's House is a hard prereq), narrowed to `%ballquest < ^ball_started` only; merged a `grim_turnip` branch into the shared `skill_herblore/osrs243/brew_potion.rs2`'s existing `[opheldu,tarrominvial]` trigger for the shrink-potion recipe rather than duplicating it; mouse-hole maze routed by `inzone` zone membership (quest-helper's own `Zone` bounds) rather than single coordinates, since the cache places multiple nail-wall climb instances per room; Glod hand-spawned in his own cloud instance (no world spawn, like Ulfric in Olaf's Quest); deferred: exact wrong-branch maze coordinates (routed to nearest correct room instead), Grimgnash's story wrong-answer text (original wording, not recoverable from wiki/helper), piano interface's own compartment-open/search buttons (world object's native `op3=Search` used instead), per-note piano highlight varbits, finer watchtower cosmetic beard-climb states, `grim_junglestatue`'s "second goblin" flavour object (no native op declared -- Glod drops the one goblin quest-helper's own step map actually requires); wiki https://oldschool.runescape.wiki/w/Grim_Tales/Quick_guide + Transcript:Grim_Tales; `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,736 scripts, up from 13,664; zero "error" hits, zero grim-tales-related warnings — only pre-existing native-cache "no Attack op" warnings on `grim_*` npc records already shipped by the cache); `ToriRSServer_Pack --check-only` not runnable in this worktree (no `cache.osrs239` present -- pre-existing environment gap unrelated to this slice, ~960 pre-existing category/cache errors reproduce identically without this change); next = Haunted Mine (#76) |
 | 74 | thetouristtrap | `thetouristtrap` | 433 | done | 2026-09-10 parent-verified 126 unique-MD5 named BMPs on OSRS-Content@578eecfc08. Leftovers: Siad/plans, dart prototype, pineapple bribe, slave clothes, arrest/jail. |
 | 75 | twilightspromise | `twilightspromise` | 433 | done | 2026-09-11 Gate D parent-verified 94 named / 94 unique-MD5 BMPs cherry-picked onto OSRS-Content@e55097676f (worker SHA a190fb99ce not merged wholesale). Leftovers: leftover_knight_matrices; leftover_hq_letter_stairs; leftover_quetzal_travel_ui; leftover_cultist_instance; leftover_civitas_teleport_unlock_ui; leftover_full_refuse_trees. Prior done; Gate D recapture. |
 | 76 | hauntedmine | `hauntedmine` | 435 | done | 2026-09-10 parent-verified 95 unique-MD5 named BMPs on OSRS-Content@105356c2. Leftovers: dark-room refuse-only; points panel unauthored; valve race ghost; ladder lift shortcut; condensed zealot; Tarn/NMZ/Diary/Salve unhooked. |
@@ -441,14 +450,14 @@ filed under `helpers/miniquests/` are at the end.
 | 84 | meatandgreet | `meatandgreet` | 478 | done | 2026-09-11 Gate D parent-verified 48 named / 48 unique-MD5 BMPs cherry-picked onto OSRS-Content@73c069d2c5 (worker SHA 50d7c8d5c8 not merged wholesale). Leftovers: leftover_spice_pinpad_if; leftover_direwolf_den_instance; leftover_recipe_connoisseur_matrix; leftover_colosseum_minotaur_combat; leftover_emelio_shop_unlock_ui; leftover_full_refuse_trees. Prior done; Gate D recapture. |
 | 85 | anothersliceofham | `anothersliceofham` | 485 | done | 2026-09-10 Gate D parent-verified 114 unique-MD5 named BMPs FF onto OSRS-Content@04791bfde0 (linear child of GBR 85a8f6ae94). Leftovers: leftover_ham_corridor_stealth; leftover_sigmund_prayer_special; leftover_oldak_sphere_imprecise. Prior done; Gate D recapture. npcs=dorgesh_urtaq,slice_goblin_archaeologist,slice_zanik_follower (helper's own `slicezanik`/`slicehamgu` spellings don't match the cache's real npc ids -- cache wins); see Log |
 | 86 | pandemonium | `pandemonium` | 485 | done | 2026-09-11 Gate D parent-verified 56 named / 56 unique-MD5 BMPs cherry-picked onto OSRS-Content@76ee9feb7a (worker SHA a22911a45 not merged wholesale). Leftovers: leftover_helm_sail_navigation; leftover_salvaging_hook_cutscene; leftover_shipyard_portal; leftover_cargo_hold_build_if; leftover_port_task_ledger_ui; leftover_sailing_xp; leftover_full_refuse_trees. Prior done; Gate D recapture. |
-| 87 | clocktower | `clocktower` | 486 | done (LC) | re-audit 2026-08-10: `quest_cog` (LC's own internal codename, not `clocktower`; `server/scripts/osrs243/quests/quest_cog/{quest_cog,brother_kojo,cogs,cog_journal,quest_cog_gates_and_levers,quest_cog_spindles,quest_cog_food_trough}.rs2`, 538 lines total, full cellar-cogs + gates/levers + spindles + food-trough + Brother Kojo dialogue tree + completion queue; dbrow `quest_clocktower` id 29 endstate 8, journal wired `if ($row = quest_clocktower)` in `interface_questjournal/scripts/quest_journal.rs2:519`) |
+| 87 | clocktower | `clocktower` | 486 | done (LC) | re-audit 2026-08-10: `quest_cog` (LC's own internal codename, not `clocktower`; `scripts/quests/quest_cog/osrs243/{quest_cog,brother_kojo,cogs,cog_journal,quest_cog_gates_and_levers,quest_cog_spindles,quest_cog_food_trough}.rs2`, 538 lines total, full cellar-cogs + gates/levers + spindles + food-trough + Brother Kojo dialogue tree + completion queue; dbrow `quest_clocktower` id 29 endstate 8, journal wired `if ($row = quest_clocktower)` in `interface_questjournal/osrs243/quest_journal.rs2:519`) |
 | 88 | anightatthetheatre | `anightatthetheatre` | 490 | done | 2026-09-11 Gate D parent-verified 65 named / 65 unique-MD5 BMPs cherry-picked onto OSRS-Content@942f576592 (worker SHA 937b348199 not merged wholesale). Leftovers: leftover_crypt_key_puzzle; leftover_araxyte_cave_pathing; leftover_daer_kand_full_tree; leftover_hespori_fight; leftover_tob_raid; leftover_cutscene_if; leftover_lamp_rub_ui; leftover_full_refuse_trees. Prior done; Gate D recapture. |
 | 89 | merlinscrystal | `merlinscrystal` | 490 | done (LC) | re-audit 2026-08-10: `quest_arthur` (`thrantax_altar.rs2`, `sir_mordred.rs2`; dbrow `quest_merlinscrystal` journal wired) |
 | 90 | eaglespeak | `eaglespeak` | 504 | done | 2026-09-10 parent-verified 149 named / 148 unique-MD5 BMPs on OSRS-Content@283731d220. Leftovers: leftover_tracking_tile_trail; leftover_postquest_eyrie_flavour. IN-LC duplicate row — see IN-LC table (`quest_eaglepeak`) |
 | 91 | defenderofvarrock | `defenderofvarrock` | 508 | done | 2026-09-11 Gate D parent-verified 133 named / 133 unique-MD5 BMPs cherry-picked onto OSRS-Content@09ecc7ac60 (worker SHA b4efe17ff6 not merged wholesale). Leftovers: leftover_hunting_trail_full; leftover_zombie_bottle_mist; leftover_invasion_instance; leftover_elias_visual_swap; leftover_camdozaal_forge_matrix; leftover_full_refuse_trees; leftover_all_six_candidates. Prior done; Gate D recapture. |
 | 92 | priestinperil | `priestinperil` | 511 | done | 2026-09-10 parent-verified 62 unique-MD5 named BMPs on OSRS-Content@c60760532. Leftovers: monument TOSTRING underflow, spawned Drezel named Someone. |
 | 93 | plaguecity | `plaguecity` | 514 | done (LC) | re-audit 2026-08-10: `quest_elena` (`edmond.rs2`, `alrena.rs2`; dbrow `quest_plaguecity` journal wired) |
-| 94 | piratestreasure | `piratestreasure` | 520 | done (LC) | re-audit 2026-08-10: pre-Sept-2004 quest, belongs on IN-LC list not this queue — LC's own internal codename is `quest_hunt` (not `piratestreasure`; `server/scripts/osrs243/quests/quest_hunt/scripts/{redbeard_frank,luthas,dig,banana_crate,food_store,pirate_message,hunt_journal}.rs2`, 403 lines total, dbrow `quest_piratestreasure` id 16, journal wired `interface_questjournal/scripts/quest_journal.rs2:447`) |
+| 94 | piratestreasure | `piratestreasure` | 520 | done (LC) | re-audit 2026-08-10: pre-Sept-2004 quest, belongs on IN-LC list not this queue — LC's own internal codename is `quest_hunt` (not `piratestreasure`; `scripts/quests/quest_hunt/osrs243/{redbeard_frank,luthas,dig,banana_crate,food_store,pirate_message,hunt_journal}.rs2`, 403 lines total, dbrow `quest_piratestreasure` id 16, journal wired `interface_questjournal/osrs243/quest_journal.rs2:447`) |
 | 95 | shilovillage | `shilovillage` | 531 | done (LC) | re-audit 2026-08-10: `quest_zombiequeen` (`rashiliyia.rs2`, `nazastarool.rs2`, `mosol_rei.rs2`; dbrow `quest_shilovillage` journal wired) |
 | 96 | thelosttribe | `thelosttribe` | 532 | done | 2026-09-10 parent-verified 96 unique-MD5 named BMPs on OSRS-Content@ad5ede85d. Leftovers: signing cutscene soft-skip; book IF page-turn deferred; Sigmund named Someone; font kerning. |
 | 97 | demonslayer | `demonslayer` | 540 | done (LC) | re-audit 2026-08-10: `quest_demon` (`delrith.rs2`; dbrow `quest_demonslayer` journal wired) |
@@ -466,56 +475,56 @@ filed under `helpers/miniquests/` are at the end.
 | 108 | deathtothedorgeshuun | `deathtothedorgeshuun` | 587 | done | 2026-09-10 parent-verified 82 unique-MD5 named BMPs on OSRS-Content@607385e3e. Leftovers: Nardok shop IF, HAM pickpocket, bone specials, fairy ring AJQ, MEP1 prereq, OSF Johanhus, HAM disguise/jail, mill prayer-escape. Mistag refuse chathead dttd01. native dbrow `quest_deathtothedorgeshuun` (id 113, endstate 13, requirement_stats agility 23 + thieving 23, stat_xp_awarded thieving 2000 + ranged 2000) + native varbit schema on basevar `dttd_base`/`dttd_temp` (`dttd_main`, `dttd_tour_duke/priest/goblins/citizens/sun/shop`, `dttd_zanik_in_cellar`, `dttd_tour_ham_deacon`/`dttd_tour_ham_johanhus`, `dttd_ham_trapdoor_state`, `dttd_zanik_corpse`, `dttd_collecting_tears`, `dttd_guard_1..5_warned/dead`, `dttd_mill_guards_dead`) reused as-is, matching quest-helper's own VarbitID names exactly; see Log |
 | 109 | myarmsbigadventure | `myarmsbigadventure` | 589 | done | 2026-09-10 parent-verified 75 named / 74 unique-MD5 BMPs cherry-picked onto OSRS-Content@f7b1c4f0b4 (worker SHA 1add77fe4f not merged wholesale). Leftovers: leftover_fresh_bucket; leftover_barnaby_swap; leftover_rakejoke; leftover_dwarfjoke. npcs=myarm_baby_roc,myarm_giant_roc,eadgar_troll_chief_cook (helper's `myarmbabyr`/`myarmgiant`/`eadgartroll` abbreviations -- cache wins); native dbrow `quest_myarmsbigadventure` (id 120, endstate 320) + native varbit schema on basevar `myarm_quest` reused as-is; prerequisite Eadgar's Ruse already LC-ported (`quest_eadgar`, no soft-skip needed); see Log |
 | 110 | thegiantdwarf | `thegiantdwarf` | 589 | done | 2026-09-10 parent-verified 110 unique-MD5 named BMPs on OSRS-Content@d3b6572f5. Leftovers: clothes/boots/axe sequenced; consortium Blue Opal only; Dromund window narrated; boat/tunnel teleport; weight checks deferred; Reldo/Thurgo/BAR additive. |
-| 111 | dragonslayer | `dragonslayer` | 591 | done (LC) | 2026-08-11: pre-Sept-2004 quest (23 Sep 2001), belongs on IN-LC list not this queue — LC's own internal codename `quest_dragon` (not `dragonslayer`; `server/scripts/osrs243/quests/quest_dragon/scripts/{crandor,crandor_map,dragon_journal,dragonslayer_ned,elvarg,lady_lumbridge,magic_door,melzar_the_mad,melzars_maze,quest_dragon,wormbrain}.rs2`, 1083 lines total) already fully implements it; dbrow `quest_dragonslayer1` (id 17, endstate 10, releasedate 23,9,2001), journal wired `interface_questjournal/scripts/quest_journal.rs2:483`; see IN-LC table + Log |
+| 111 | dragonslayer | `dragonslayer` | 591 | done (LC) | 2026-08-11: pre-Sept-2004 quest (23 Sep 2001), belongs on IN-LC list not this queue — LC's own internal codename `quest_dragon` (not `dragonslayer`; `scripts/quests/quest_dragon/osrs243/{crandor,crandor_map,dragon_journal,dragonslayer_ned,elvarg,lady_lumbridge,magic_door,melzar_the_mad,melzars_maze,quest_dragon,wormbrain}.rs2`, 1083 lines total) already fully implements it; dbrow `quest_dragonslayer1` (id 17, endstate 10, releasedate 23,9,2001), journal wired `interface_questjournal/osrs243/quest_journal.rs2:483`; see IN-LC table + Log |
 | 112 | taibwowannaitrio | `taibwowannaitrio` | 602 | done | 2026-09-10 parent-verified 160 unique-MD5 named BMPs on OSRS-Content@516ae219b3. Leftovers: random Tamayu/Tinsay flavour lines; client font kerning. |
 | 113 | eadgarsruse | `eadgarsruse` | 613 | done | 2026-09-10 parent-verified 136 unique-MD5 named BMPs on OSRS-Content@6953dfcad. Leftovers: journal complete still mid-quest; storeroom patrol random; Trollheim ungated; start gates on `%troll_freed_eadgar`. |
-| 114 | heroesquest | `heroesquest` | 613 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_hero`); this Queue row was stale, table-sync fix only. `quest_hero` (11 files, 754 lines, dbrow `quest_heroes` journal wired `interface_questjournal/scripts/quest_journal.rs2:631`) |
+| 114 | heroesquest | `heroesquest` | 613 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_hero`); this Queue row was stale, table-sync fix only. `quest_hero` (11 files, 754 lines, dbrow `quest_heroes` journal wired `interface_questjournal/osrs243/quest_journal.rs2:631`) |
 <<<<<<< HEAD
 | 115 | kingsransom | `kingsransom` | 617 | done | Jul 2007 — Anna Sinclair's frame-up, Morgan Le Faye's coup, Merlin's prison, King Arthur's granite curse; **row #111's real replacement slice** (Dragon Slayer turned out already LC-implemented, see Log); native dbrow `quest_kingsransom` (id 136, endstate 90, questpoints 1, requirement_stats defence 65 + magic 45) + native varbit schema on basevars `kr_varp1/kr_varp2/kr_varp3` (`kr_quest`, `kr_window`, `kr_clue_note/form/armour`, `kr_court_witness`, `kr_court_dog/butl/maid_proof`, `kr_court_thread`) reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` wrong (resolves to Ghosts Ahoy/In Aid of the Myreque/Devious Minds/Prince Ali Rescue, none matching) — gated on quest-helper's own getGeneralRequirements() + wiki instead: Black Knights' Fortress (`%spy`/`quest_blackknight`), Holy Grail (`%grail`/`quest_grail`) and Murder Mystery (`%murderquest`/`quest_murder`) are all already implemented in this tree and are hard-gated; One Small Favour (queue row #157, still pending) is soft-skipped, matching this queue's established convention for unported sibling prereqs; see Log |
 | 116 | atasteofhope | `atasteofhope` | 629 | done |  |
-| 117 | biohazard | `biohazard` | 635 | done | 2026-09-09 parent-verified: 13 named BMPs, 13 unique MD5s. Prior gp-bio-t1 Gate D verified-modern. dbrow `quest_biohazard`; `%biohazard` 0/1/2/3/4/5/6/7/10/12/14/15/16. oldids article 15256425 / guide 15256426 / transcript 15263261. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-bio-t1-obj/scripts /tmp/gp-bio-t1-obj_opt/torirsserver --selftest` (`selftest_quest_biohazard`). mutation accept `==1`→`==99` printed `FAIL accept should set biohazard=1, got 1`, restored. BMPs 13: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_biohazard/scenes/{01_talk_elena..13_postquest}.bmp`. Leaves not wrappers; Plague City prereq; equipment rules; Asyff splice; west-Ardougne tele gated. `::biohazardreset` reset-only. No boss AI (`PASS biohazard boss=mournerstew2 CHEAT-SKIP`). See IN-LC table. |
+| 117 | biohazard | `biohazard` | 635 | done | 2026-09-09 parent-verified: 13 named BMPs, 13 unique MD5s. Prior gp-bio-t1 Gate D verified-modern. dbrow `quest_biohazard`; `%biohazard` 0/1/2/3/4/5/6/7/10/12/14/15/16. oldids article 15256425 / guide 15256426 / transcript 15263261. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-bio-t1-obj/scripts /tmp/gp-bio-t1-obj_opt/torirsserver --selftest` (`selftest_quest_biohazard`). mutation accept `==1`→`==99` printed `FAIL accept should set biohazard=1, got 1`, restored. BMPs 13: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_biohazard/scenes/{01_talk_elena..13_postquest}.bmp`. Leaves not wrappers; Plague City prereq; equipment rules; Asyff splice; west-Ardougne tele gated. `::biohazardreset` reset-only. No boss AI (`PASS biohazard boss=mournerstew2 CHEAT-SKIP`). See IN-LC table. |
 | 118 | makingfriendswithmyarm | `makingfriendswithmyarm` | 640 | done |  |
 | 119 | swansong | `swansong` | 644 | done | May 2006 -- Herman Caranos's besieged Piscatoris Fishing Colony, the Wise Old Man's own "swan song", Franklin's wall repairs, Arnold's monkfish, Malignius Mortifer's failed skeletal army, the Sea Troll Queen; see Log |
 | 120 | royaltrouble | `royaltrouble` | 657 | done | May 2006 -- King Vargas's restlessness, a staged Miscellania/Etceteria feud, five Fremennik teens (Signy/Hild/Armod/Beigarth/Reinn) who failed their Trials, a Giant Sea Snake (level 149); thematically/mechanically linked to Throne of Miscellania (#99) -- same native npcs (misc_advisor_ghrim/misc_king_vargas/misc_queen_sigrid), branch merged into quest_misc's own existing opnpc1 triggers rather than duplicated; native dbrow `quest_royaltrouble` (id 112, endstate 30, questpoints 1, requirement_stats agility 40 + slayer 40, stat_xp_awarded agility/slayer/hitpoints 5000 each -- raw dbrow values /10, matches wiki exactly) + native varbit schema on basevars `royal_questvarbits` (`royal_quest`/`royal_misc`/`royal_etc`) and `royal_varbits` reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw + summarized, not verbatim -- exact intermediate breakpoint semantics reconstructed from the recovered ROYAL_MISC {10,20,30,40,50,60,80,110,120}/ROYAL_ETC {10,20,40} value sets + wiki step order, not independently confirmed); `%royal_liftstage`/`%royal_coalinengine` breakpoints ARE independently confirmed off this cache's own multivarbit .loc records (`royal_side_scaffold_multiloc`, `royal_top_scaffold_multiloc`, `royal_engine_platform_multiloc`, `royal_lift_platform_multiloc`) -- lift repair implemented as a real multi-step item-on-object puzzle (crates/beams/pulley beams/rope/coal engine) using those exact breakpoints, not narrated; dbrow `requirement_quests` resolves to The Corsair Curse (id 147) -- not a real prerequisite (same cache decode corruption flagged repeatedly on this queue) -- gated on Throne of Miscellania completion instead (`%misc_quest = ^misc_king_signed_treaty`); npcs=royal_misc_guard/royal_etc_guard (cache's own soldiers-being-blamed stand in for the wiki's unresolved Gunnhild/Leif/Frodi/Magnus/Helga/Haming/Matilda interviewees, cache wins), misc_sailor, royal_dwarf_drunk (Donal), royal_fremennik_teen3 (Armod, spokesperson), royal_sea_snake_mother_smaller (Giant Sea Snake boss, hand-spawned on trigger + `~npc_default_death`, same idiom as Contact's Giant Scarab), royal_cutscene_prince_brand/royal_cutscene_princess_astrid (dedicated intro-cutscene npcs, distinct from quest_misc's own Brand/Astrid, op1 added via additive .npc overlay); zero hand-spawning for every other npc (all world-spawned already); cave hazards (steam vents/falling rocks/slippery-rock plank) deferred as pass-through terrain, no damage/fail-chance system precedent in this tree; wiki https://oldschool.runescape.wiki/w/Royal_Trouble/Quick_guide + walkthrough (Transcript: page not fetched verbatim, paraphrased dialogue per copyright, same as King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,940 scripts, up from 13,887); `::royaltrouble` / `::royaltroublerun`; next = The Great Brain Robbery (#121) |
-| 121 | thegreatbrainrobbery | `thegreatbrainrobbery` | 659 | done | Mar 2007 -- Brother Tranquility's Harmony Island monastery has had its monks' brains stolen by Mi-Gor's zombie pirates for his machine, Barrelchest; Dr Fenkenstrain (Creature of Fenkenstrain, already implemented, hard-gated on `%creatureoffenkenstrain >= ^fenk_complete`) is smuggled to the island inside a crate of wooden cats to perform the transplants; native dbrow `quest_greatbrainrobbery` (id 130, endstate 130, questpoints 2, requirement_stats prayer 50 + construction 30 -- dbrow only encodes 2 stat rows, wiki's crafting 16 checked separately, stat_xp_awarded prayer 60000=6000xp + crafting 30000=3000xp + construction 20000=2000xp, raw dbrow /10 matches wiki exactly) + native varbit schema on basevars `brain_extra_var`/`brain_extra_var_2` (`brain_broken_steps`, `brain_read_prayers`, `brain_words`, `brain_fenk_puzzle`, `brain_crate`, `brain_barrel_setup`, `brain_clamp_given`/`brain_tongs_given`/`brain_hammer_given`/`brain_jars_given`/`brain_staples_given`, `brain_statue_pushed`, `brain_seen_wallbreaker`, `brain_multi_monk`) reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw); master progress is a plain varp `brain_quest_var` (0/10/20.../130, matching quest-helper's own steps.put keys 1:1) -- confirmed authoritative (not guessed) via this cache's own multi-npc records: `brain_tranquility`/`brain_island_tranquility` both declare `multivarp=brain_quest_var` swapping Brother Tranquility zombie->human exactly at value 100, and `brain_island_fenkenstrain` only renders `fenk_fenkenstrain_model` from value 70 on, both landing exactly on quest-helper's own step keys; crate-build puzzle (`%brain_crate` 1..5: Build/Add-bottom/Fill/cats-added/Fenk-inside) and door-breach puzzle (`%brain_barrel_setup` 2..5: keg/fuse/lit/gone) both independently confirmed via this cache's own `brain_fenk_crate` and `brain_mon_entrance_door_multi` native multiloc records, matching quest-helper's own VarbitRequirement thresholds exactly; statue passage and underwater stairs repair (`brain_statue_saradomin`, `brain_underwater_stairs_broken`, op1=Repair, no item needed) likewise cache-baked map locs with no `.spawn` entry anywhere in this tree (confirmed via grep) -- script triggers only, no hand-spawning needed for any of the puzzle geometry; dbrow `requirement_quests` decodes to Black Knights' Fortress/Lost City -- not real prerequisites (same cache decode corruption flagged repeatedly on this queue) -- real prereqs per wiki are Creature of Fenkenstrain (hard-gated, already implemented), Cabin Fever and Recipe for Disaster/Freeing Pirate Pete (both have native dbrow rows but zero scripts anywhere in server/scripts -- soft-skipped, matching this queue's established convention for unported sibling prereqs); npcs=brain_tranquility/brain_island_tranquility (Brother Tranquility, split by location, matches the queue's own `brainbrothe` abbreviation), werewolfshopkeeper1 (Rufus, already has a Talk-to stub in `areas/area_canifis/scripts/rufus.rs2` -- merged a crate-scheme branch into its existing `[opnpc1,werewolfshopkeeper1]` trigger rather than duplicating, matches queue's own `feverharmle` sample which resolves to `fever_harmless_teach`-family Mos Le'Harmless npcs, not directly used here since Tranquility himself starts on Mos Le'Harmless), fenk_fenkenstrain_model (Dr Fenkenstrain, already has a full Talk-to tree in `quests/quest_fenkenstrain/scripts/fenkenstrain.rs2` for Creature of Fenkenstrain -- merged a branch into its existing `@fenk_talk` label rather than duplicating the trigger); brain_mi_gor/brain_barrel_chest hand-spawned on trigger for the final church confrontation, same idiom as Royal Trouble's Giant Sea Snake / Contact's Giant Scarab (neither has a `.spawn` entry); wooden-cat crafting implemented as a simplified oak-plank + knife make-action (no player-owned-house workshop flatpack minigame precedent anywhere in this tree -- deferred); surgical instruments (cranial clamp/brain tongs/3 bell jars/30 skull staples) drop from Sorebones kills via a simple scripted `obj_add` on `ai_queue3` death (no verified native drop table recoverable for these specific items); Barrelchest's own prayer-disabling special attack has no established mechanic precedent, left to the generic combat system, same reasoning as Royal Trouble's own boss; wiki https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery/Quick_guide + https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery (dialogue paraphrased per copyright, same convention as Royal Trouble/King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,078 scripts, up from 14,041; zero brain_-related errors/warnings); files: `quests/quest_thegreatbrainrobbery/{configs/thegreatbrainrobbery.constant,configs/thegreatbrainrobbery.varp,scripts/brain_{shared,tranquility,underwater,prayerbook,castle,door,finale,journal}.rs2}` + merges into `areas/area_canifis/scripts/rufus.rs2`, `quests/quest_fenkenstrain/scripts/fenkenstrain.rs2`, `interface_questjournal/scripts/quest_journal.rs2`; next = Rum Deal (#122) |
+| 121 | thegreatbrainrobbery | `thegreatbrainrobbery` | 659 | done | Mar 2007 -- Brother Tranquility's Harmony Island monastery has had its monks' brains stolen by Mi-Gor's zombie pirates for his machine, Barrelchest; Dr Fenkenstrain (Creature of Fenkenstrain, already implemented, hard-gated on `%creatureoffenkenstrain >= ^fenk_complete`) is smuggled to the island inside a crate of wooden cats to perform the transplants; native dbrow `quest_greatbrainrobbery` (id 130, endstate 130, questpoints 2, requirement_stats prayer 50 + construction 30 -- dbrow only encodes 2 stat rows, wiki's crafting 16 checked separately, stat_xp_awarded prayer 60000=6000xp + crafting 30000=3000xp + construction 20000=2000xp, raw dbrow /10 matches wiki exactly) + native varbit schema on basevars `brain_extra_var`/`brain_extra_var_2` (`brain_broken_steps`, `brain_read_prayers`, `brain_words`, `brain_fenk_puzzle`, `brain_crate`, `brain_barrel_setup`, `brain_clamp_given`/`brain_tongs_given`/`brain_hammer_given`/`brain_jars_given`/`brain_staples_given`, `brain_statue_pushed`, `brain_seen_wallbreaker`, `brain_multi_monk`) reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw); master progress is a plain varp `brain_quest_var` (0/10/20.../130, matching quest-helper's own steps.put keys 1:1) -- confirmed authoritative (not guessed) via this cache's own multi-npc records: `brain_tranquility`/`brain_island_tranquility` both declare `multivarp=brain_quest_var` swapping Brother Tranquility zombie->human exactly at value 100, and `brain_island_fenkenstrain` only renders `fenk_fenkenstrain_model` from value 70 on, both landing exactly on quest-helper's own step keys; crate-build puzzle (`%brain_crate` 1..5: Build/Add-bottom/Fill/cats-added/Fenk-inside) and door-breach puzzle (`%brain_barrel_setup` 2..5: keg/fuse/lit/gone) both independently confirmed via this cache's own `brain_fenk_crate` and `brain_mon_entrance_door_multi` native multiloc records, matching quest-helper's own VarbitRequirement thresholds exactly; statue passage and underwater stairs repair (`brain_statue_saradomin`, `brain_underwater_stairs_broken`, op1=Repair, no item needed) likewise cache-baked map locs with no `.spawn` entry anywhere in this tree (confirmed via grep) -- script triggers only, no hand-spawning needed for any of the puzzle geometry; dbrow `requirement_quests` decodes to Black Knights' Fortress/Lost City -- not real prerequisites (same cache decode corruption flagged repeatedly on this queue) -- real prereqs per wiki are Creature of Fenkenstrain (hard-gated, already implemented), Cabin Fever and Recipe for Disaster/Freeing Pirate Pete (both have native dbrow rows but zero scripts anywhere in scripts -- soft-skipped, matching this queue's established convention for unported sibling prereqs); npcs=brain_tranquility/brain_island_tranquility (Brother Tranquility, split by location, matches the queue's own `brainbrothe` abbreviation), werewolfshopkeeper1 (Rufus, already has a Talk-to stub in `areas/area_canifis/osrs243/rufus.rs2` -- merged a crate-scheme branch into its existing `[opnpc1,werewolfshopkeeper1]` trigger rather than duplicating, matches queue's own `feverharmle` sample which resolves to `fever_harmless_teach`-family Mos Le'Harmless npcs, not directly used here since Tranquility himself starts on Mos Le'Harmless), fenk_fenkenstrain_model (Dr Fenkenstrain, already has a full Talk-to tree in `quests/quest_fenkenstrain/osrs243/fenkenstrain.rs2` for Creature of Fenkenstrain -- merged a branch into its existing `@fenk_talk` label rather than duplicating the trigger); brain_mi_gor/brain_barrel_chest hand-spawned on trigger for the final church confrontation, same idiom as Royal Trouble's Giant Sea Snake / Contact's Giant Scarab (neither has a `.spawn` entry); wooden-cat crafting implemented as a simplified oak-plank + knife make-action (no player-owned-house workshop flatpack minigame precedent anywhere in this tree -- deferred); surgical instruments (cranial clamp/brain tongs/3 bell jars/30 skull staples) drop from Sorebones kills via a simple scripted `obj_add` on `ai_queue3` death (no verified native drop table recoverable for these specific items); Barrelchest's own prayer-disabling special attack has no established mechanic precedent, left to the generic combat system, same reasoning as Royal Trouble's own boss; wiki https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery/Quick_guide + https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery (dialogue paraphrased per copyright, same convention as Royal Trouble/King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,078 scripts, up from 14,041; zero brain_-related errors/warnings); files: `quests/quest_thegreatbrainrobbery/osrs243/{thegreatbrainrobbery.constant,thegreatbrainrobbery.varp,brain_{shared,tranquility,underwater,prayerbook,castle,door,finale,journal}.rs2}` + merges into `areas/area_canifis/osrs243/rufus.rs2`, `quests/quest_fenkenstrain/osrs243/fenkenstrain.rs2`, `interface_questjournal/osrs243/quest_journal.rs2`; next = Rum Deal (#122) |
 | 122 | rumdeal | `rumdeal` | 662 | done | Oct 2005 -- Pirate Pete's plan to get Captain Braindeath's zombie crew blind drunk so he can raid the island; native dbrow `quest_rumdeal` (id 95, endstate 19, questpoints 2, requirement_stats fishing50+prayer47+crafting42+slayer42+farming40, stat_xp_awarded fishing/prayer/farming 7000xp each) + native varbit schema on basevar `deal_var` (`deal_farming` blindweed patch 0-5, `deal_barrel` pressure-barrel sluglings 0-5, `deal_multi_hopper` brew control 0-2, all confirmed via native multiloc records) reused as-is; npcs=deal_pete,deal_captian_braindeath,deal_davey,deal_captian_donnie,deal_evil_spirit,deal_fever_spiders1 (queue's own abbreviated hint `dealevilsp`/`dealpete`/`dealcaptian` don't match real cache names -- cache wins); see Log |
 | 123 | templeoftheeye | `templeoftheeye` | 662 | done |  |
 | 124 | thefremennikisles | `thefremennikisles` | 670 | done | Feb 2007 -- King Gjuki's jester-spy plot against Mawnis Burowgar, two rounds of Jatizso tax collection, two bridge repairs, and the Ice Troll King; native dbrow `quest_fremennikisles` (id 127, endstate 340, questpoints 1, requirement_stats agility40+construction20) + native varbit schema on basevars `fris_r1` (`fris_quest`, `fris_task` troll counter, `fris_m_b3`/`fris_m_b4`/`fris_m_b5` bridges, `fris_king` Mawnis crown swap) and `fris_r2` (six `frisd_*_taxcollected` bits, shared/reset across both tax rounds) reused as-is; npcs=fris_r_king,fris_r_burgher_crown,fris_spymaster,frisd_oremerchant,frisd_weaponmerchant,frisd_izso_landlady,frisd_cook,frisd_armourmerchant,frisd_fishmerchant,fris_troll_king_true (cache spelling matches quest-helper's own NpcID names exactly, no drama this time); see Log |
 | 125 | gardenoftranquility | `gardenoftranquility` | 684 | done | Aug 2005 -- Queen Ellamaria's hidden garden for King Roald; native dbrow `quest_gardenoftranquillity` (double-L cache spelling, id 90, endstate 60, questpoints 2, requirement_stats farming25) + native varbit schema on basevars `garden_varp_1`/`garden_varp_2` reused as-is; npcs=queen_ellamaria,elstan,lyra,kragen,dantaera,brother_althric,bernald (cache's own real names, not the queue row's stale `gardentroll`/`queenellama` hints -- see Log); see Log |
-| 126 | murdermystery | `murdermystery` | 686 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (Dec 2003), belongs on IN-LC list not this queue — LC's own `quest_murder` (20 files, 1580 lines, dbrow `quest_murdermystery` journal wired `interface_questjournal/scripts/quest_journal.rs2:491`) already fully implements it; found + directly reused by this tick's King's Ransom slice (#115), see Log |
+| 126 | murdermystery | `murdermystery` | 686 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (Dec 2003), belongs on IN-LC list not this queue — LC's own `quest_murder` (20 files, 1580 lines, dbrow `quest_murdermystery` journal wired `interface_questjournal/osrs243/quest_journal.rs2:491`) already fully implements it; found + directly reused by this tick's King's Ransom slice (#115), see Log |
 | 127 | enakhraslament | `enakhraslament` | 688 | done | Jan 2006 -- Lazim, Enakhra's ruined desert temple, Akthanakos; native dbrow `quest_enakhraslament` (id 103, endstate 70) + native varbit schema on three basevars (`enakh_quest_expositbits`/`enakh_multivarbits`/`enakh_varbits`) reused as-is; see Log |
 | 128 | perilousmoon | `perilousmoon` | 688 | done |  |
 | 129 | theslugmenace | `theslugmenace` | 694 | done | Sept 2006 -- Sir Tiffy Cashien's Temple Knights send the player to Witchaven to investigate a Zamorakian conspiracy (Col. O'Niall/Brother Maledict/Mayor Hobb), a ruined temple, torn documents, five elemental runes, and the Slug Prince; see Log |
-| 130 | cabinfever | `cabinfever` | 704 | done | Feb 2006 -- Bill Teach recruits the player to raid a rival pirate crew at sea; native dbrow `quest_cabinfever` (id 104, endstate 140, questpoints 2, requirement_stats smithing50+crafting45+ranged40+agility42, stat_xp_awarded crafting/smithing/agility 7000xp each, matches wiki exactly) + native varbit schema on basevars `fever_quest`/`fever_cannon_var`/`fever_extra_var`/`fever_storage_var` (`fever_hole_1/2/3`, `fever_holes_patched/proofed`, `fever_crate/chest/barrel`, `fever_plunder_points`, `fever_cannon`, `fever_cannon_powder/tamp/ammo/fuse/clean`, `fever_holes_in_the_hull`, `fever_gunpowder_barrel`) reused as-is, matching quest-helper's own VarbitID names exactly; queue's own hint `feverteach,feverteach,feverquest` resolves to real cache names `fever_teach`/`fever_quest_ship_teach` (cache wins, close but not identical spelling). dbrow `requirement_quests` decodes to Contact! (124) and A Soul's Bane (108) -- neither a real prerequisite, same known cache-decode-corruption failure mode this queue warns about repeatedly. Real prereqs per quest-helper's own getGeneralRequirements() are Pirate's Treasure FINISHED, Rum Deal FINISHED and Priest in Peril FINISHED; Pirate's Treasure (`%hunt >= ^hunt_complete`) and Rum Deal (`%deal_var >= ^deal_complete`) are both genuinely completable in this tree and hard-gated. Priest in Peril is soft-skipped and NOT gated on: `quest_priestperil.constant`'s own header documents its essence-bringing finale (`%priestperil` 10..60) as "deferred (blocked)", and grepping its scripts confirms `%priestperil` never advances past `^priestperil_meet_in_mausoleum` (8) anywhere in this tree -- hard-gating on it would make Cabin Fever itself permanently unstartable, so it isn't checked (documented, not silently dropped, matching the established convention for a corrupted/unportable prerequisite). Native multiloc records independently confirm every real breakpoint used (cache wins, not guessed): `fever_multi_hole_1/2/3` leak->planked->waterproofed at values 1/2; `fever_multi_chest/_crate/_barrel` closed->looted at value 1; `fever_multi_cannon` intact->destroyed->no_barrel->loaded at values 1/2/3 (quest-helper reuses this same var for "broken" (1) and, later, "fuse loaded and ready" (3) -- both kept); `fever_multi_hole_enemy_1/2/3` share one real counter, `fever_holes_in_the_hull` (0..3), sequentially revealing hull breaches -- this is the wiki's own "three holes in the enemy's ship" objective, mechanically confirmed (not narrated), driven directly by the final cannonball-firing phase instead of inventing a separate counter; `fever_multi_gunpowder_barrel` intact(0)->fused(2)->exploded(1), the cache's own non-monotonic order, matches quest-helper's `addedFuse`(2)/`explodedBarrel`(1) exactly; `fever_port_ship_teach` (dock-side "Bill Teach on his boat" wrapper) is a real `multivarp=fever_quest` record, invisible until value 10 -- independently confirms the master var really does jump 0->10 on first acceptance, used directly. This server only ever spawns the wrapper npc/loc types; `fever_teach`/`fever_port_ship_teach`/`fever_quest_ship_teach` all declare no op of their own in the cache -- additive overlay in `cabinfever.npc`, same convention as `royaltrouble.npc`/`theslugmenace.npc` (every multiloc wrapper used already carries its own real op -- Repair/Loot/Plunder/Load/Take-powder/Cross -- no loc overlay needed). All navigation between decks (ladders/nets/climb-down) is already handled by the generic climb system (`ladders_stairs/scripts/ladders.rs2`, cache-declared climb verbs) -- zero custom transport scripting needed for any of it; the ship-to-ship rope swing (`fever_sail1_hoistedl_climb`, reused by quest-helper's own `swingToBoat`/`swingToEnemyBoat`/`useRopeOnSailForSabo` alike) is one zone-aware (`distance(coord,...)`) teleport trigger. Every pirate crew/enemy npc (`fever_pirate_island_01..10`, `fever_pirate_millitia_01..10`, `fever_pirate_enemy_01..10`, `fever_smithing_smith`, `fever_harpoon_joe`, `fever_pirate_two_feet_charley`, `fever_mama_la_fiette`, `fever_dodgy_mike`) is already world-spawned (confirmed via grep of `areas/world/configs/*.spawn`) and pure flavour -- none gate any quest-helper step, none scripted. Simplifications (documented, no established precedent anywhere in this tree for the alternative): quest-helper's own 704 lines are mostly `ConditionalStep`/`Zone` bookkeeping to draw a helper arrow across geography that's already baked cache terrain here -- not reproduced. Locker searches (`fever_repair_locker`/`fever_weapons_locker`) grant a full requirement in one Search rather than quest-helper's own incremental per-item fetch loop, same convention as The Great Brain Robbery's crate-building simplification. Plunder containers grant a fixed split (crate 4 + chest 3 + barrel 3 = 10, matching `loot10`) rather than a random per-loot amount -- no drop-table precedent recoverable. The canister-firing phase ("fire with canisters until 3 pirates die") has no cannon-deals-damage-directly precedent anywhere in this tree (Royal Trouble's Giant Sea Snake / The Great Brain Robbery's Barrelchest both leave combat entirely to the generic system) -- a successful load/fire cycle is itself the real, required, repeatable action standing in for the kill, tracked via `%fever_quest` sub-values (111/112/113) rather than combat; the ball-firing phase instead drives the real `fever_holes_in_the_hull` counter directly. Misfire/wrong-ammo error handling (`canisterInWrong`/`resetCannon`) isn't modelled -- wrong ammo for the current phase is just refused with a hint message, no jammed-cannon state. `fever_rum`/`fever_gold`/`fever_smithed_anchor` and the enemy crew's own named weapons are native but never referenced by any quest-helper step -- deferred flavour. Wiki https://oldschool.runescape.wiki/w/Cabin_Fever/Quick_guide + quest-helper source fetched via GitHub raw (dialogue paraphrased, not verbatim, per copyright, same caveat as every prior slice). `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,342 scripts, up from 14,316); files: `quests/quest_cabinfever/{configs/cabinfever.{constant,varp,npc}, scripts/cabinfever_{shared,bill,transport,lockers,repair,sabotage,loot,cannon,journal}.rs2}` + wiring into `interface_questjournal/scripts/quest_journal.rs2`. This was previously a soft-skipped prerequisite for The Great Brain Robbery (#121) -- a real port here means a future tick could tighten that gate. Next pending row (smallest-first): #132 In Aid of the Myreque, 710 lines. |
-| 131 | icthlarinslittlehelper | `icthlarinslittlehelper` | 707 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_icthlarin`); this Queue row was stale, table-sync fix only. `quest_icthlarin` (5 files, 684 lines, dbrow `quest_icthlarinslittlehelper` journal wired `interface_questjournal/scripts/quest_journal.rs2:703`) |
-| 132 | inaidofthemyreque | `inaidofthemyreque` | 710 | done | Jan 2006 -- Burgh de Rott repairs, Gadderanks's blood tithe raid, Ivan's Temple Trek escort, Rod of Ivandis; native dbrow `quest_inaidofthemyreque` (id 107, endstate 430, requirement_stats Crafting25/Mining15/Magic7) + native varbit schema on basevars `myreque_2_main_var`/`myreque2_multivar`/`myreque2_extravar` reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` decodes to Desert Treasure I (corrupt, known failure mode) -- real prereq (In Search of the Myreque FINISHED) soft-skipped since `%routequest` is never written anywhere in this tree (that quest has no scripted content beyond its own journal/dbrow, confirmed via grep -- row #65's "done (LC)" is optimistic); Crafting/Mining/Magic gate still hard-checked. Shares `myq5_veliaf_child` with Sins of the Father's own hub trigger (merged branch in `sinsofthefather.rs2`, not duplicated) and adds one case to the shared furnace hub (`skill_smithing/scripts/smelting/smelting.rs2`) for the Rod of Ivandis mould. See Log. |
+| 130 | cabinfever | `cabinfever` | 704 | done | Feb 2006 -- Bill Teach recruits the player to raid a rival pirate crew at sea; native dbrow `quest_cabinfever` (id 104, endstate 140, questpoints 2, requirement_stats smithing50+crafting45+ranged40+agility42, stat_xp_awarded crafting/smithing/agility 7000xp each, matches wiki exactly) + native varbit schema on basevars `fever_quest`/`fever_cannon_var`/`fever_extra_var`/`fever_storage_var` (`fever_hole_1/2/3`, `fever_holes_patched/proofed`, `fever_crate/chest/barrel`, `fever_plunder_points`, `fever_cannon`, `fever_cannon_powder/tamp/ammo/fuse/clean`, `fever_holes_in_the_hull`, `fever_gunpowder_barrel`) reused as-is, matching quest-helper's own VarbitID names exactly; queue's own hint `feverteach,feverteach,feverquest` resolves to real cache names `fever_teach`/`fever_quest_ship_teach` (cache wins, close but not identical spelling). dbrow `requirement_quests` decodes to Contact! (124) and A Soul's Bane (108) -- neither a real prerequisite, same known cache-decode-corruption failure mode this queue warns about repeatedly. Real prereqs per quest-helper's own getGeneralRequirements() are Pirate's Treasure FINISHED, Rum Deal FINISHED and Priest in Peril FINISHED; Pirate's Treasure (`%hunt >= ^hunt_complete`) and Rum Deal (`%deal_var >= ^deal_complete`) are both genuinely completable in this tree and hard-gated. Priest in Peril is soft-skipped and NOT gated on: `quest_priestperil.constant`'s own header documents its essence-bringing finale (`%priestperil` 10..60) as "deferred (blocked)", and grepping its scripts confirms `%priestperil` never advances past `^priestperil_meet_in_mausoleum` (8) anywhere in this tree -- hard-gating on it would make Cabin Fever itself permanently unstartable, so it isn't checked (documented, not silently dropped, matching the established convention for a corrupted/unportable prerequisite). Native multiloc records independently confirm every real breakpoint used (cache wins, not guessed): `fever_multi_hole_1/2/3` leak->planked->waterproofed at values 1/2; `fever_multi_chest/_crate/_barrel` closed->looted at value 1; `fever_multi_cannon` intact->destroyed->no_barrel->loaded at values 1/2/3 (quest-helper reuses this same var for "broken" (1) and, later, "fuse loaded and ready" (3) -- both kept); `fever_multi_hole_enemy_1/2/3` share one real counter, `fever_holes_in_the_hull` (0..3), sequentially revealing hull breaches -- this is the wiki's own "three holes in the enemy's ship" objective, mechanically confirmed (not narrated), driven directly by the final cannonball-firing phase instead of inventing a separate counter; `fever_multi_gunpowder_barrel` intact(0)->fused(2)->exploded(1), the cache's own non-monotonic order, matches quest-helper's `addedFuse`(2)/`explodedBarrel`(1) exactly; `fever_port_ship_teach` (dock-side "Bill Teach on his boat" wrapper) is a real `multivarp=fever_quest` record, invisible until value 10 -- independently confirms the master var really does jump 0->10 on first acceptance, used directly. This server only ever spawns the wrapper npc/loc types; `fever_teach`/`fever_port_ship_teach`/`fever_quest_ship_teach` all declare no op of their own in the cache -- additive overlay in `cabinfever.npc`, same convention as `royaltrouble.npc`/`theslugmenace.npc` (every multiloc wrapper used already carries its own real op -- Repair/Loot/Plunder/Load/Take-powder/Cross -- no loc overlay needed). All navigation between decks (ladders/nets/climb-down) is already handled by the generic climb system (`ladders_stairs/osrs243/ladders.rs2`, cache-declared climb verbs) -- zero custom transport scripting needed for any of it; the ship-to-ship rope swing (`fever_sail1_hoistedl_climb`, reused by quest-helper's own `swingToBoat`/`swingToEnemyBoat`/`useRopeOnSailForSabo` alike) is one zone-aware (`distance(coord,...)`) teleport trigger. Every pirate crew/enemy npc (`fever_pirate_island_01..10`, `fever_pirate_millitia_01..10`, `fever_pirate_enemy_01..10`, `fever_smithing_smith`, `fever_harpoon_joe`, `fever_pirate_two_feet_charley`, `fever_mama_la_fiette`, `fever_dodgy_mike`) is already world-spawned (confirmed via grep of `areas/world/osrs243/*.spawn`) and pure flavour -- none gate any quest-helper step, none scripted. Simplifications (documented, no established precedent anywhere in this tree for the alternative): quest-helper's own 704 lines are mostly `ConditionalStep`/`Zone` bookkeeping to draw a helper arrow across geography that's already baked cache terrain here -- not reproduced. Locker searches (`fever_repair_locker`/`fever_weapons_locker`) grant a full requirement in one Search rather than quest-helper's own incremental per-item fetch loop, same convention as The Great Brain Robbery's crate-building simplification. Plunder containers grant a fixed split (crate 4 + chest 3 + barrel 3 = 10, matching `loot10`) rather than a random per-loot amount -- no drop-table precedent recoverable. The canister-firing phase ("fire with canisters until 3 pirates die") has no cannon-deals-damage-directly precedent anywhere in this tree (Royal Trouble's Giant Sea Snake / The Great Brain Robbery's Barrelchest both leave combat entirely to the generic system) -- a successful load/fire cycle is itself the real, required, repeatable action standing in for the kill, tracked via `%fever_quest` sub-values (111/112/113) rather than combat; the ball-firing phase instead drives the real `fever_holes_in_the_hull` counter directly. Misfire/wrong-ammo error handling (`canisterInWrong`/`resetCannon`) isn't modelled -- wrong ammo for the current phase is just refused with a hint message, no jammed-cannon state. `fever_rum`/`fever_gold`/`fever_smithed_anchor` and the enemy crew's own named weapons are native but never referenced by any quest-helper step -- deferred flavour. Wiki https://oldschool.runescape.wiki/w/Cabin_Fever/Quick_guide + quest-helper source fetched via GitHub raw (dialogue paraphrased, not verbatim, per copyright, same caveat as every prior slice). `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,342 scripts, up from 14,316); files: `quests/quest_cabinfever/osrs243/{cabinfever.{constant,varp,npc}, cabinfever_{shared,bill,transport,lockers,repair,sabotage,loot,cannon,journal}.rs2}` + wiring into `interface_questjournal/osrs243/quest_journal.rs2`. This was previously a soft-skipped prerequisite for The Great Brain Robbery (#121) -- a real port here means a future tick could tighten that gate. Next pending row (smallest-first): #132 In Aid of the Myreque, 710 lines. |
+| 131 | icthlarinslittlehelper | `icthlarinslittlehelper` | 707 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_icthlarin`); this Queue row was stale, table-sync fix only. `quest_icthlarin` (5 files, 684 lines, dbrow `quest_icthlarinslittlehelper` journal wired `interface_questjournal/osrs243/quest_journal.rs2:703`) |
+| 132 | inaidofthemyreque | `inaidofthemyreque` | 710 | done | Jan 2006 -- Burgh de Rott repairs, Gadderanks's blood tithe raid, Ivan's Temple Trek escort, Rod of Ivandis; native dbrow `quest_inaidofthemyreque` (id 107, endstate 430, requirement_stats Crafting25/Mining15/Magic7) + native varbit schema on basevars `myreque_2_main_var`/`myreque2_multivar`/`myreque2_extravar` reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` decodes to Desert Treasure I (corrupt, known failure mode) -- real prereq (In Search of the Myreque FINISHED) soft-skipped since `%routequest` is never written anywhere in this tree (that quest has no scripted content beyond its own journal/dbrow, confirmed via grep -- row #65's "done (LC)" is optimistic); Crafting/Mining/Magic gate still hard-checked. Shares `myq5_veliaf_child` with Sins of the Father's own hub trigger (merged branch in `sinsofthefather.rs2`, not duplicated) and adds one case to the shared furnace hub (`skill_smithing/osrs243/smelting/smelting.rs2`) for the Rod of Ivandis mould. See Log. |
 | 133 | betweenarock | `betweenarock` | 716 | done | Mar 2005 -- Dondakan the Dwarf's cannon-through-the-rock scheme uncovers a sealed Arzinian realm; dwarven lore book + 3 torn pages, a golden cannonball, four schematic fragments, a golden helmet, and an Avatar guardian boss; see Log |
 | 134 | ratcatchers | `ratcatchers` | 737 | done | 2QP, Thieving 4500xp; native dbrow+varbit schema reused; see Log |
 | 135 | dreammentor | `dreammentor` | 745 | done | 2026-08-12: unblocked -- Lunar Diplomacy (#169) landed with genuinely functional Rellekka<->Lunar Isle boat transport; re-verified end to end, ported same tick. 2QP, Hitpoints 15000xp + Magic 10000xp; native dbrow+varbit schema (`dream_prog`/`dream_health`/`dream_armament`) reused; real prereqs Combat 85 + Lunar Diplomacy FINISHED + Eadgar's Ruse FINISHED all hard-gated; see Log |
-| 136 | watchtower | `watchtower` | 758 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_itwatchtower`); this Queue row was stale, table-sync fix only. `quest_itwatchtower` (13 files, 2010 lines, dbrow `quest_watchtower` journal wired `interface_questjournal/scripts/quest_journal.rs2:599`) |
-| 137 | shadowofthestorm | `shadowofthestorm` | 759 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_shadowstorm` (3 files, 509 lines, `shadowstorm_ritual.rs2` calls `~quest_complete(quest_shadowofthestorm)`; journal wired `interface_questjournal/scripts/quest_journal.rs2:707`) already implements it — found while auditing #111's neighbours, see Log |
+| 136 | watchtower | `watchtower` | 758 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_itwatchtower`); this Queue row was stale, table-sync fix only. `quest_itwatchtower` (13 files, 2010 lines, dbrow `quest_watchtower` journal wired `interface_questjournal/osrs243/quest_journal.rs2:599`) |
+| 137 | shadowofthestorm | `shadowofthestorm` | 759 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_shadowstorm` (3 files, 509 lines, `shadowstorm_ritual.rs2` calls `~quest_complete(quest_shadowofthestorm)`; journal wired `interface_questjournal/osrs243/quest_journal.rs2:707`) already implements it — found while auditing #111's neighbours, see Log |
 | 138 | landofthegoblins | `landofthegoblins` | 760 | done | 2QP, Agility/Fishing/Thieving/Herblore 8000xp each; native dbrow+varbit schema (`%lotg`) reused; see Log |
 | 139 | elementalworkshopii | `elementalworkshopii` | 770 | done | 1QP, Smithing/Crafting 7500xp each; native dbrow+20-field varbit schema (`%elemental_quest_2_main` + sub-fields) reused, real prerequisite EW1 FINISHED; see Log |
 | 140 | deserttreasure | `deserttreasure` | 803 | done (LC) | OSRS has 3 rs2 files (not in PORT_QUEUE table) |
-| 141 | thedigsite | `thedigsite` | 803 | done (LC) | re-audit 2026-08-10: LostCity's own internal codename for this quest is `itexam`, not `thedigsite`/`digsite` -- `quest_itexam` (`server/scripts/osrs243/quests/quest_itexam/`, `examiner.rs2`/`digsite_workman.rs2`/`area_digsite.rs2`/`panning_guide.rs2`/`itexam_chemistry.rs2`, trowel + specimen_brush reuse) already fully implements it; found while checking Another Slice of H.A.M.'s (#85) real prerequisite chain |
+| 141 | thedigsite | `thedigsite` | 803 | done (LC) | re-audit 2026-08-10: LostCity's own internal codename for this quest is `itexam`, not `thedigsite`/`digsite` -- `quest_itexam` (`scripts/quests/quest_itexam/osrs243/`, `examiner.rs2`/`digsite_workman.rs2`/`area_digsite.rs2`/`panning_guide.rs2`/`itexam_chemistry.rs2`, trowel + specimen_brush reuse) already fully implements it; found while checking Another Slice of H.A.M.'s (#85) real prerequisite chain |
 | 142 | troubledtortugans | `troubledtortugans` | 803 | done |  |
-| 143 | undergroundpass | `undergroundpass` | 812 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_upass` (31 files, 2602 lines, dbrow `quest_undergroundpass` journal wired `interface_questjournal/scripts/quest_journal.rs2:535`) already fully implements it — found while auditing #111's neighbours, see Log |
-| 144 | hazeelcult | `hazeelcult` | 814 | done | 2026-09-09 parent-verified: 18 named BMPs, 18 unique MD5s. Prior gp-hazeel-t1 Gate D verified-modern. dbrow `quest_hazeelcult`; `%hazeelcultquest` 0/2/3/4/5/6/7/9 + native `%hazeelcult_secondary` bits. oldids article 15285220 / guide 15289620 / transcript 15263255. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-hazeel-t1-obj/scripts /tmp/gp-hazeel-t1-obj_opt/torirsserver --selftest` (`selftest_quest_hazeelcult`, SNAP+OPNPC1/OPLOC1/OPLOCU+ResumeButton+last_slot). mutation: cupboard `==9`→`==99` printed `FAIL cupboard evidence should complete, got 9`, restored. BMPs 18: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_hazeelcult/scenes/{01_talk_ceril,02_choice_accept,03_talk_clivet,04_choice_refuse,05_valve_turn,06_raft_board,07_alomone_pre,08_alomone_skip,09_chest_armour,10_handin_ceril,11_cupboard_evidence,12_reward_scroll,13_poison_range,14_mark_clivet,15_scroll_chest,16_ritual_hazeel,17_reward_scroll_evil,18_postquest}.bmp`. Boss cheat `PASS hazeelcult boss=alomone CHEAT-SKIP` (`::god 1`). Leftovers: Minas 5 kudos, SOTN route reconciliation. `python3 tools/questhelper_extract.py hazeelcult --check` OK. `::hazeelcultrun*` reset-only. |
+| 143 | undergroundpass | `undergroundpass` | 812 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_upass` (31 files, 2602 lines, dbrow `quest_undergroundpass` journal wired `interface_questjournal/osrs243/quest_journal.rs2:535`) already fully implements it — found while auditing #111's neighbours, see Log |
+| 144 | hazeelcult | `hazeelcult` | 814 | done | 2026-09-09 parent-verified: 18 named BMPs, 18 unique MD5s. Prior gp-hazeel-t1 Gate D verified-modern. dbrow `quest_hazeelcult`; `%hazeelcultquest` 0/2/3/4/5/6/7/9 + native `%hazeelcult_secondary` bits. oldids article 15285220 / guide 15289620 / transcript 15263255. selftest `TORIRSSERVER_SCRIPTS=/tmp/gp-hazeel-t1-obj/scripts /tmp/gp-hazeel-t1-obj_opt/torirsserver --selftest` (`selftest_quest_hazeelcult`, SNAP+OPNPC1/OPLOC1/OPLOCU+ResumeButton+last_slot). mutation: cupboard `==9`→`==99` printed `FAIL cupboard evidence should complete, got 9`, restored. BMPs 18: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_hazeelcult/scenes/{01_talk_ceril,02_choice_accept,03_talk_clivet,04_choice_refuse,05_valve_turn,06_raft_board,07_alomone_pre,08_alomone_skip,09_chest_armour,10_handin_ceril,11_cupboard_evidence,12_reward_scroll,13_poison_range,14_mark_clivet,15_scroll_chest,16_ritual_hazeel,17_reward_scroll_evil,18_postquest}.bmp`. Boss cheat `PASS hazeelcult boss=alomone CHEAT-SKIP` (`::god 1`). Leftovers: Minas 5 kudos, SOTN route reconciliation. `python3 tools/questhelper_extract.py hazeelcult --check` OK. `::hazeelcultrun*` reset-only. |
 | 145 | darknessofhallowvale | `darknessofhallowvale` | 816 | done | Sept 2006 — Myreque #3; native dbrow `quest_darknessofhallowvale` (id 117, endstate 320) + native varbit schema on basevars `myreque_3_main_var`/`myreque3_multivar` (`myq3_*`) reused as-is; see Log |
-| 146 | ghostsahoy | `ghostsahoy` | 821 | done | 2026-09-09 gp-ghost-t1 Gate D verified-modern. Native `%ahoy_questvar` 0–8; tea under 3; independent hand-ins at 4. oldids article 15297463 / guide 15297469 / transcript 15297814. selftest `TORIRS_PLUGINS=0 TORIRSSERVER_GOD=1 TORIRSSERVER_SCRIPTS=/tmp/gp-ghost-t1-obj/scripts /tmp/gp-ghost-t1-obj_opt/torirsserver --selftest` (`selftest_quest_ghostsahoy`, SNAP+OPNPC1/OPLOC1/OPLOC4/OPHELD1+ResumeButton+last_slot). mutation: accept `==1`→`==99` printed `FAIL accept should write ahoy_questvar=1, got 1`, restored. BMPs 14 unique MD5s luma 64–91 with `TORIRS_PLUGINS=0` and `TORIRS_NET_CHEAT=god 1;ahoybmp_*`: `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_ghostsahoy/scenes/{01_talk_velorina,02_choice_accept,03_talk_necrovarus,04_talk_velorina_return,05_talk_crone,06_give_tea,07_talk_captain,08_crone_handins,09_enchant_amulet,10_command_necrovarus,11_reward_scroll,12_postquest,13_barrier,14_ectophial}.bmp`. Boss cheat `PASS ghostsahoy boss=giant_lobster CHEAT-SKIP`. Player 10/10 in every shot. Leftovers: Rune-Draw narration, 1-token worship, ectophial shield/Perdu/multi-vial, diary/DS2. `python3 tools/questhelper_extract.py ghostsahoy --check` OK. `::ghostsahoy` reset-only. |
+| 146 | ghostsahoy | `ghostsahoy` | 821 | done | 2026-09-09 gp-ghost-t1 Gate D verified-modern. Native `%ahoy_questvar` 0–8; tea under 3; independent hand-ins at 4. oldids article 15297463 / guide 15297469 / transcript 15297814. selftest `TORIRS_PLUGINS=0 TORIRSSERVER_GOD=1 TORIRSSERVER_SCRIPTS=/tmp/gp-ghost-t1-obj/scripts /tmp/gp-ghost-t1-obj_opt/torirsserver --selftest` (`selftest_quest_ghostsahoy`, SNAP+OPNPC1/OPLOC1/OPLOC4/OPHELD1+ResumeButton+last_slot). mutation: accept `==1`→`==99` printed `FAIL accept should write ahoy_questvar=1, got 1`, restored. BMPs 14 unique MD5s luma 64–91 with `TORIRS_PLUGINS=0` and `TORIRS_NET_CHEAT=god 1;ahoybmp_*`: `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_ghostsahoy/scenes/{01_talk_velorina,02_choice_accept,03_talk_necrovarus,04_talk_velorina_return,05_talk_crone,06_give_tea,07_talk_captain,08_crone_handins,09_enchant_amulet,10_command_necrovarus,11_reward_scroll,12_postquest,13_barrier,14_ectophial}.bmp`. Boss cheat `PASS ghostsahoy boss=giant_lobster CHEAT-SKIP`. Player 10/10 in every shot. Leftovers: Rune-Draw narration, 1-token worship, ectophial shield/Perdu/multi-vial, diary/DS2. `python3 tools/questhelper_extract.py ghostsahoy --check` OK. `::ghostsahoy` reset-only. |
 | 147 | deathontheisle | `deathontheisle` | 827 | done |  |
 | 148 | scrambled | `scrambled` | 840 | done |  |
 | 149 | beneathcursedsands | `beneathcursedsands` | 859 | done |  |
 | 150 | regicide | `regicide` | 944 | done (LC) | OSRS has 13 rs2 files (not in PORT_QUEUE table) |
 | 151 | theeyesofglouphrie | `theeyesofglouphrie` | 969 | done | Jul 2006 -- Brimstail's anti-illusion machine exposes Glouphrie's exile and six disguised Arposandran spies; native dbrow (id 116, endstate 60) + native varbit schema on basevar `eyeglo_var1`/`eyeglo_var2` reused; see Log |
-| 152 | monkeymadnessi | `monkeymadnessi` | 988 | done (LC) | found 2026-08-11: this row was stale -- already flagged on this file's own skip list (line 95, "spelling-only mismatches already owned elsewhere") but the Queue table row itself was never flipped. LostCity's `quest_mm/` (25 scripts, 4,149 lines: `mm_narnode`/`mm_caranock`/`mm_daero`/`mm_waydar`/`mm_lumdo`/`mm_zooknock`/`mm_lumo`/`mm_karam`/`mm_garkor`/`mm_monkey_child`/`mm_kruk`/`mm_awowogei`/`mm_shopkeepers`/`mm_warehouse`/`mm_supply_crates`/`mm_puzzle`/etc.) already implements Monkey Madness I end-to-end on basevar `%mm_main` against `configs/quest_mm.constant`'s `^monkeymadness_*` scale; `mm_narnode.rs2:233` sets `%mm_main = ^monkeymadness_complete`; journal wired `interface_questjournal/scripts/quest_journal.rs2:727-728` (`quest_monkeymadness1` -> `~mm_journal`). Matches `CONTENT_PORT_QUEUE.md`'s own extensive slice history (32z, 33u, 34n-34y, 35a-35g, final log 12368 scripts) -- belongs there, not here, per this queue's own ownership rule (LC proc presence, not completion state). Not re-verified for completeness here (out of scope for this queue); next pending row promoted to #153 A Forgettable Tale... (forgettabletale) |
+| 152 | monkeymadnessi | `monkeymadnessi` | 988 | done (LC) | found 2026-08-11: this row was stale -- already flagged on this file's own skip list (line 95, "spelling-only mismatches already owned elsewhere") but the Queue table row itself was never flipped. LostCity's `quest_mm/` (25 scripts, 4,149 lines: `mm_narnode`/`mm_caranock`/`mm_daero`/`mm_waydar`/`mm_lumdo`/`mm_zooknock`/`mm_lumo`/`mm_karam`/`mm_garkor`/`mm_monkey_child`/`mm_kruk`/`mm_awowogei`/`mm_shopkeepers`/`mm_warehouse`/`mm_supply_crates`/`mm_puzzle`/etc.) already implements Monkey Madness I end-to-end on basevar `%mm_main` against `quests/quest_mm/osrs243/quest_mm.constant`'s `^monkeymadness_*` scale; `mm_narnode.rs2:233` sets `%mm_main = ^monkeymadness_complete`; journal wired `interface_questjournal/osrs243/quest_journal.rs2:727-728` (`quest_monkeymadness1` -> `~mm_journal`). Matches `CONTENT_PORT_QUEUE.md`'s own extensive slice history (32z, 33u, 34n-34y, 35a-35g, final log 12368 scripts) -- belongs there, not here, per this queue's own ownership rule (LC proc presence, not completion state). Not re-verified for completeness here (out of scope for this queue); next pending row promoted to #153 A Forgettable Tale... (forgettabletale) |
 | 153 | forgettabletale | `forgettabletale` | 1,000 | done | Jul 2005 -- Commander Veldaban's Red Axe investigation via Keldagrim's Drunken Dwarf, the legendary kelda beer (farming+brewing side-quest), and the hidden mine-cart tunnel network under the trading Consortium; native dbrow `quest_forgettabletale` (id 88, endstate 140, questpoints 2) + native varbit schema on basevar `forget_main_var` (`forget_quest` 0-255, `forget_farming` 0-15, confirmed authoritative via `farming_hops_patch_keldagrim`'s own 10-state multiloc) reused as-is; see Log |
 | 154 | toweroflife | `toweroflife` | 1,021 | done | Feb 2007 -- Effigy asks the player to repair the derelict Tower of Life so its resident "alchemists" (secretly harmless gnomes) can resume homunculus-making; a builder's-outfit fetch quest (quiz, pickpocket, beer trade, bush search) gates entry, then three broken machines (pressure, pipe, cage) must be rebuilt and fixed to free the caged homunculus; native dbrow `quest_toweroflife` (id 129, endstate 18, questpoints 2) + native varbit schema on basevars `tol_main`/`tol_main2` reused; see Log |
 | 155 | mourningsendpartii | `mourningsendpartii` | 1,100 | done | Oct 2005 -- direct sequel to Mourning's End Part I (#106): Arianwyn sends the player to find missing elf Edern near the old Temple of Light; native dbrow `quest_mourningsendpart2` (id 93, startnpc 5292=`mourning_arianwyn`, endstate 60, questpoints 2) + native varbit `mourning_quest_main` (basevar `mourning_quest_part2`) reused on a coarse 0/10/.../60 scale; see Log |
 | 156 | enlightenedjourney | `enlightenedjourney` | 1,168 | done | Nov 2006 -- Auguste (`zep_piccard`) on Entrana asks the player to help build and fly a hot air balloon (papyrus/wool/candle test models, a flash-mob mishap, then sandbags/dye/silk/bowl/willow-branch basket/logs for the real one), landing in Taverley; native dbrow `quest_enlightenedjourney` (id 121, startnpc 4715=`zep_piccard`, endstate 200, questpoints 1) + native varbit `zep_quest` (basevar `zep_var`) reused on quest-helper's own 0/10/20/40/60/70/80/90 scale, jumping straight to 200 for the true finish; also unlocks the native 6-node balloon transport network (Entrana/Taverley/Castle Wars/Grand Tree/Crafting Guild/Varrock); see Log |
 | 157 | onesmallfavour | `onesmallfavour` | 1,244 | done | Feb 2005 -- Yanni Salika's red-mahogany request unravels into a long relay of favours across Kandarin/Misthalin/Karamja; native dbrow `quest_onesmallfavour` (id 74, endstate 285, startnpc 5361=`shiloantiques`) + native top-level varp `onesmallfavour` (unpacked, no independent multiloc/multivarp cross-validation beyond quest-helper's own steps.put keys) + native `onesmallfavourmulti` sub-fields (weathervane/landing-light puzzle) reused as-is; see Log |
-| 158 | legendsquest | `legendsquest` | 1,261 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_legends`); this Queue row was stale, table-sync fix only. `quest_legends` (15 files, dbrow `quest_legends`, journal wired `interface_questjournal/scripts/quest_journal.rs2:~660`, `~legends_journal`) |
-| 159 | thefremenniktrials | `thefremenniktrials` | 1,269 | done (LC) | 2026-08-11: row was stale/mislabeled -- LostCity's `quest_viking` (NOT `quest_fremennikexiles`, a separate already-implemented folder) implements this quest end-to-end: `quest_viking_progress.rs2` header literally reads "Fremennik Trials progress + trial bit ranges"; its 7-vote council trial cast (Swensen the Navigator maze, Sigmund the Merchant fetch chain, Sigli the Hunter vs. Draugen, Peer the Seer maze, Thorvald the Warrior vs. Koschei, the Reveller drinking contest, Olaf the Bard's lyre) is the real Fremennik Trials plot, not Exiles' Freygerd/basilisk plot; dbrow `quest_fremenniktrials` (configs/osrs243/all.dbrow:3128) wired at `interface_questjournal/scripts/quest_journal.rs2:711-713` to `~viking_journal`, whose journal text (`quest_viking/scripts/viking_journal.rs2`) titles every entry "The Fremennik Trials" verbatim. IN-LC table above corrected to match (was mapping `thefremennikexiles` to `quest_viking`; fixed to the real `quest_fremennikexiles` folder, dbrow id at all.dbrow:3000, Freygerd/basilisk plot confirmed via `fremennikexiles.rs2`). No new port needed. |
+| 158 | legendsquest | `legendsquest` | 1,261 | done (LC) | 2026-08-11: duplicate row — already correctly listed on the IN-LC table (`quest_legends`); this Queue row was stale, table-sync fix only. `quest_legends` (15 files, dbrow `quest_legends`, journal wired `interface_questjournal/osrs243/quest_journal.rs2:~660`, `~legends_journal`) |
+| 159 | thefremenniktrials | `thefremenniktrials` | 1,269 | done (LC) | 2026-08-11: row was stale/mislabeled -- LostCity's `quest_viking` (NOT `quest_fremennikexiles`, a separate already-implemented folder) implements this quest end-to-end: `quest_viking_progress.rs2` header literally reads "Fremennik Trials progress + trial bit ranges"; its 7-vote council trial cast (Swensen the Navigator maze, Sigmund the Merchant fetch chain, Sigli the Hunter vs. Draugen, Peer the Seer maze, Thorvald the Warrior vs. Koschei, the Reveller drinking contest, Olaf the Bard's lyre) is the real Fremennik Trials plot, not Exiles' Freygerd/basilisk plot; dbrow `quest_fremenniktrials` (`scripts/quests/quest_viking/osrs243/viking.dbrow`) wired at `interface_questjournal/osrs243/quest_journal.rs2:711-713` to `~viking_journal`, whose journal text (`quest_viking/osrs243/viking_journal.rs2`) titles every entry "The Fremennik Trials" verbatim. IN-LC table above corrected to match (was mapping `thefremennikexiles` to `quest_viking`; fixed to the real `quest_fremennikexiles` folder, dbrow in `scripts/quests/quest_fremennikexiles/osrs243/fremennikexiles.dbrow`, Freygerd/basilisk plot confirmed via `fremennikexiles.rs2`). No new port needed. |
 | 160 | thefinaldawn | `thefinaldawn` | 1,274 | done |  |
 | 161 | secretsofthenorth | `secretsofthenorth` | 1,293 | done |  |
 | 162 | theforsakentower | `theforsakentower` | 1,353 | done |  |
@@ -547,65 +556,65 @@ filed under `helpers/miniquests/` are at the end.
   Goblin Diplomacy / Druidic Ritual for named BMPs + godmode.
 
 - **Quest-repair loop Biohazard close (2026-09-09):** parent verified 13
-  named BMPs on disk (13 unique MD5s) under `selftest/quests/quest_biohazard/scenes/`.
+  named BMPs on disk (13 unique MD5s) under `selftest/osrs243/quests/quest_biohazard/scenes/`.
   Biohazard row `fixed`. Claimed Ghosts Ahoy (`quest_ghostsahoy`) for
   `gp-ghost-t1`.
 
 - **Quest-repair loop Animal Magnetism close (2026-09-09):** parent verified
   15 named BMPs on disk (15 unique MD5s) under
-  `selftest/quests/quest_animalmagnetism/scenes/`. Animal Magnetism row `fixed`. Claimed
+  `selftest/osrs243/quests/quest_animalmagnetism/scenes/`. Animal Magnetism row `fixed`. Claimed
   Eagles' Peak (`quest_eaglepeak`) for `gp-eagle-t1`.
 
 - **Quest-repair loop Jungle Potion close (2026-09-09):** parent verified
   11 named BMPs on disk (11 unique MD5s) under
-  `selftest/quests/quest_junglepotion/scenes/`. Jungle Potion row `fixed`. Claimed
+  `selftest/osrs243/quests/quest_junglepotion/scenes/`. Jungle Potion row `fixed`. Claimed
   Another Slice of H.A.M. (`quest_anothersliceofham`) for `gp-slice-t1`.
 
 - **Quest-repair loop Dwarf Cannon close (2026-09-09):** parent verified 12
-  named BMPs on disk (12 unique MD5s) under `selftest/quests/quest_mcannon/scenes/`.
+  named BMPs on disk (12 unique MD5s) under `selftest/osrs243/quests/quest_mcannon/scenes/`.
   Dwarf Cannon row `fixed`. Claimed Enter the Abyss
   (`quest_entertheabyss`) for `gp-abyss-t1`.
 
 - **Quest-repair loop Enter the Abyss close (2026-09-09):** parent target 9
-  named BMPs on disk (9 unique MD5s) under `selftest/quests/quest_entertheabyss/scenes/`
+  named BMPs on disk (9 unique MD5s) under `selftest/osrs243/quests/quest_entertheabyss/scenes/`
   with `TORIRS_PLUGINS=0`. Enter the Abyss row `done` / ledger
   `verified-modern`.
 
 - **Quest-repair loop Hazeel Cult close (2026-09-09):** parent verified 18
-  named BMPs on disk (18 unique MD5s) under `selftest/quests/quest_hazeelcult/scenes/`.
+  named BMPs on disk (18 unique MD5s) under `selftest/osrs243/quests/quest_hazeelcult/scenes/`.
   Hazeel Cult row `fixed`. Claimed Biohazard (`quest_biohazard`) for
   `gp-bio-t1`.
 
 - **Quest-repair loop Death Plateau close (2026-09-09):** parent verified
-  12 named BMPs on disk (12 unique MD5s) under `selftest/quests/quest_death/scenes/`.
+  12 named BMPs on disk (12 unique MD5s) under `selftest/osrs243/quests/quest_death/scenes/`.
   Death Plateau row `fixed`. Claimed Animal Magnetism
   (`quest_animalmagnetism`) for `gp-anma-t1`. Shared `quest_death/` with
   Troll Stronghold — splice only; TS body not implemented.
 
 - **Quest-repair loop Fishing Contest close (2026-09-09):** parent verified
   10 named BMPs on disk (10 unique MD5s) under
-  `selftest/quests/quest_fishingcompo/scenes/`. Fishing Contest row `fixed`. Claimed
+  `selftest/osrs243/quests/quest_fishingcompo/scenes/`. Fishing Contest row `fixed`. Claimed
   Dwarf Cannon (`quest_mcannon`) for `gp-cannon-t1`.
 
 - **Quest-repair loop Demon close (2026-09-09):** parent verified 11 named
-  BMPs on disk (11 unique MD5s) under `selftest/quests/quest_demon/scenes/`. Demon row
+  BMPs on disk (11 unique MD5s) under `selftest/osrs243/quests/quest_demon/scenes/`. Demon row
   `fixed`. Claimed Death Plateau (`quest_death`) for `gp-death-t1`.
 
 - **Quest-repair loop Ernest close (2026-09-09):** parent verified 12 named
-  BMPs on disk (12 unique MD5s) under `selftest/quests/quest_haunted/scenes/`. Ernest row
+  BMPs on disk (12 unique MD5s) under `selftest/osrs243/quests/quest_haunted/scenes/`. Ernest row
   `fixed`. Claimed Hazeel Cult (`quest_hazeelcult`) for `gp-hazeel-t1`.
 
 - **Quest-repair loop Hazeel Cult close (2026-09-09):** gp-hazeel-t1 Gate D
   verified-modern. `selftest_quest_hazeelcult` via real OPNPC1/OPLOC1/OPLOCU;
   mutation cupboard `==9`→`==99` printed `FAIL cupboard evidence should
   complete, got 9` then restored. 18 named BMPs on disk under
-  `selftest/quests/quest_hazeelcult/scenes/` (`01_talk_ceril` … `12_reward_scroll` …
+  `selftest/osrs243/quests/quest_hazeelcult/scenes/` (`01_talk_ceril` … `12_reward_scroll` …
   `18_postquest`, 18 unique MD5s). oldids 15285220/15289620/15263255.
   Boss cheat `PASS hazeelcult boss=alomone CHEAT-SKIP`. Leftovers: Minas
   5 kudos, SOTN route reconciliation.
 
 - **Quest-repair loop Clock Tower close (2026-09-09):** parent verified 12
-  named BMPs on disk (12 unique MD5s) under `selftest/quests/quest_cog/scenes/`. Clock
+  named BMPs on disk (12 unique MD5s) under `selftest/osrs243/quests/quest_cog/scenes/`. Clock
   Tower row `fixed`. Claimed Jungle Potion (`quest_junglepotion`) for
   `gp-jungle-t1`.
 
@@ -613,7 +622,7 @@ filed under `helpers/miniquests/` are at the end.
   verified-modern. `selftest_quest_fishingcompo` via real OPNPC1/OPLOC/OPLOCU;
   mutation accept `fishingcompo==1`→`==99` printed `FAIL accept should write
   fishingcompo=1, got 1` then restored. 10 named BMPs on disk under
-  `selftest/quests/quest_fishingcompo/scenes/` (`01_talk_austri` … `09_reward_scroll` …
+  `selftest/osrs243/quests/quest_fishingcompo/scenes/` (`01_talk_austri` … `09_reward_scroll` …
   `10_postquest`, 10 unique MD5s). oldids 15302643/15001007/15289741.
   Garlic isolation is per-player bits (no world tele). `::fishingcomporun`
   reset-only. `fishingcontest --check` only the known leading-underscore
@@ -621,25 +630,25 @@ filed under `helpers/miniquests/` are at the end.
   start predicate.
 
 - **Quest-repair loop Fluffs close (2026-09-09):** parent verified 9 named
-  BMPs on disk (9 unique MD5s) under `selftest/quests/quest_fluffs/scenes/`. Fluffs row
+  BMPs on disk (9 unique MD5s) under `selftest/osrs243/quests/quest_fluffs/scenes/`. Fluffs row
   `fixed`. Claimed Fishing Contest (`quest_fishingcompo`) for `gp-fish-t1`.
   Prior worker claim: gp-fluffs-t1 Gate D
   verified-modern. `selftest_quest_fluffs` via real OPNPC1/OPNPCU/OPHELDU;
   mutation accept `fluffs==1`→`==99` printed `FAIL accept should write
   fluffs=1, got 1` then restored. 9 named BMPs on disk under
-  `selftest/quests/quest_fluffs/scenes/` (`01_talk_gertrude` … `08_reward_scroll` …
+  `selftest/osrs243/quests/quest_fluffs/scenes/` (`01_talk_gertrude` … `08_reward_scroll` …
   `09_postquest`). oldids 15286277/15283871/15263272. Kitten is inventory
   Pet kitten; no follower/care/growth/rat/medal engine (disclosed).
   `::fluffsrun` reset-only. `gertrudescat --check` OK.
 
 - **Quest-repair loop Goblin Diplomacy close (2026-09-09):** gp-gobdip-t1
   Gate D verified-modern. 14 GOBDIP PASS lines; mutation accept 3→99 went
-  red then restored; 13 BMPs under `selftest/quests/quest_gobdip/scenes/`. Row `done`.
+  red then restored; 13 BMPs under `selftest/osrs243/quests/quest_gobdip/scenes/`. Row `done`.
 
 - **Quest-repair loop BKF close (2026-09-09):** gp-bkf-t1 Gate D
   verified-modern. `selftest_quest_blackknight` via real OPNPC1/OPLOC/OPHELD;
   mutation dossier `==1`→`==99` printed FAIL then restored. 7 named BMPs on
-  disk under `selftest/quests/quest_blackknight/scenes/` (`01_talk_amik` …
+  disk under `selftest/osrs243/quests/quest_blackknight/scenes/` (`01_talk_amik` …
   `07_reward_scroll`). oldids 15290630/14710393/15289971/15185327. QH
   `blackknightfortress --check` alias FP (`quest_blackknightfortress` vs
   `quest_blackknightsfortress`) is tool-side. `::blackknightrun` reset-only.
@@ -651,45 +660,45 @@ filed under `helpers/miniquests/` are at the end.
   Four live workers unchanged: Fluffs / Ernest / Demon / Cog.
 
 - **Quest-repair loop BKF close (2026-09-09):** parent verified 7 named
-  BMPs on disk (unique MD5s) under `selftest/quests/quest_blackknight/scenes/`. BKF row
+  BMPs on disk (unique MD5s) under `selftest/osrs243/quests/quest_blackknight/scenes/`. BKF row
   `fixed`. Claimed Clock Tower (`quest_cog`) for `gp-cog-t1`.
 
 - **Quest-repair loop Cog close (2026-09-09):** gp-cog-t1 verified 12 named
-  BMPs on disk (unique MD5s) under `selftest/quests/quest_cog/scenes/`. Clock Tower row
+  BMPs on disk (unique MD5s) under `selftest/osrs243/quests/quest_cog/scenes/`. Clock Tower row
   `done` / dossier `verified-modern`. oldids 15166584/15117400/15263249/
   15081152. Mutation `progress==99` red then restored. No boss cheat.
 
 - **Quest-repair loop Goblin reopen (2026-09-09):** gp-gobdip-t1 listed 13
-  BMPs but `selftest/quests/quest_gobdip/scenes/` is empty. Left in-progress; not
+  BMPs but `selftest/osrs243/quests/quest_gobdip/scenes/` is empty. Left in-progress; not
   double-claimed. Claimed Demon Slayer (`quest_demon`) for `gp-demon-t1`.
 
 - **Quest-repair loop Imp reopen (2026-09-09):** gp-imp-t1 listed 16 BMPs
-  but `selftest/quests/quest_imp/scenes/` is empty. Left in-progress; not double-claimed.
+  but `selftest/osrs243/quests/quest_imp/scenes/` is empty. Left in-progress; not double-claimed.
   Claimed Ernest the Chicken (`quest_haunted`) for `gp-ernest-t1`.
 
 - **Quest-repair loop Demon Slayer close (2026-09-09):** gp-demon-t1 Gate D
   verified-modern (Delrith fight deferred). `selftest_quest_demon` via real
   OPNPC1/OPLOCU/OPLOC1 + named `demon_skipboss`. mutation accept
   `==1`→`==99` printed FAIL then restored. 11 named BMPs on disk (unique
-  hashes) under `selftest/quests/quest_demon/scenes/`. oldids 15291214/15109448/15263169.
+  hashes) under `selftest/osrs243/quests/quest_demon/scenes/`. oldids 15291214/15109448/15263169.
   `demonslayer --check` OK. Row `fixed`.
 
 - **Quest-repair loop Ernest close (2026-09-09):** gp-ernest-t1 Gate D
   verified-modern. 12 named BMPs on disk (unique MD5s) under
-  `selftest/quests/quest_haunted/scenes/`. Row `done`. No boss cheat.
+  `selftest/osrs243/quests/quest_haunted/scenes/`. Row `done`. No boss cheat.
 
 - **Quest-repair loop Cook close (2026-09-09):** parent verified 12 named
-  BMPs on disk (unique MD5s) under `selftest/quests/quest_cook/scenes/`. Cook row `fixed`.
+  BMPs on disk (unique MD5s) under `selftest/osrs243/quests/quest_cook/scenes/`. Cook row `fixed`.
   Claimed Gertrude's Cat (`quest_fluffs`) for `gp-fluffs-t1`.
 
 - **Quest-repair loop parent tick (2026-09-09 ~14:02):** Cook's Assistant
-  also FAILED CLOSE (12 listed BMPs, `selftest/quests/quest_cook/scenes/` empty). Left
+  also FAILED CLOSE (12 listed BMPs, `selftest/osrs243/quests/quest_cook/scenes/` empty). Left
   in-progress; not double-claimed. Live slots still Cook / Imp / Goblin
   Diplomacy / Black Knights' Fortress. Druid still waiting on BMPs.
 
 - **Quest-repair loop Druid reopen (2026-09-09):** gp-druid-t1 marked
   verified-modern but
-  `OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_druid/scenes/` has
+  `OSRS-Content/osrs-content/selftest/osrs243/quests/quest_druid/scenes/` has
   zero BMPs. Row left `in_progress` with that error; not double-claimed.
   Claimed Black Knights' Fortress (`quest_blackknight`) for `gp-bkf-t1`.
 
@@ -718,7 +727,7 @@ filed under `helpers/miniquests/` are at the end.
 | 118 | makingfriendswithmyarm | `makingfriendswithmyarm` | 640 | done | 2026-09-10 Gate D parent-verified 81 named / 81 unique-MD5 BMPs cherry-picked onto OSRS-Content@ec63b7e13a (worker SHA 51be9c555f not merged wholesale). Leftovers: leftover_troll_stronghold_pathing; leftover_larry_boat_instance; leftover_weiss_cliff_rope; leftover_cave_sneak_pathing; leftover_coffin_build_if; leftover_dontknowwhat_mother_fight; leftover_goat_dung_gather; leftover_firepit_unlock_ui; leftover_extra_refuse_trees. Prior done; Gate D recapture. 2QP, Construction 10000xp + Firemaking 40000xp + Mining 50000xp + Agility 50000xp; native dbrow+varbit schema (`%my2arm_status`) reused; see Log |
 | 119 | swansong | `swansong` | 644 | done | 2026-09-10 parent-verified 100 unique-MD5 named BMPs on OSRS-Content@b7df2e568. Leftovers: walls 2–5 reuse wall 1, Arnold shop IF, siege cutscene, OSF/GoT prereqs soft-skip, world monkfish spots, colony flavour. Herman start chathead Someone. May 2006 -- Herman Caranos's besieged Piscatoris Fishing Colony, the Wise Old Man's own "swan song", Franklin's wall repairs, Arnold's monkfish, Malignius Mortifer's failed skeletal army, the Sea Troll Queen; see Log |
 | 120 | royaltrouble | `royaltrouble` | 657 | done | 2026-09-10 parent-verified 104 unique-MD5 named BMPs on OSRS-Content@4f6ec294b. Leftovers: kids cutscene, steam vents, island interviewees, pulley crate, snake combat generic, Corsair Curse prereq. Ghrim chathead Someone. May 2006 -- King Vargas's restlessness, a staged Miscellania/Etceteria feud, five Fremennik teens (Signy/Hild/Armod/Beigarth/Reinn) who failed their Trials, a Giant Sea Snake (level 149); thematically/mechanically linked to Throne of Miscellania (#99) -- same native npcs (misc_advisor_ghrim/misc_king_vargas/misc_queen_sigrid), branch merged into quest_misc's own existing opnpc1 triggers rather than duplicated; native dbrow `quest_royaltrouble` (id 112, endstate 30, questpoints 1, requirement_stats agility 40 + slayer 40, stat_xp_awarded agility/slayer/hitpoints 5000 each -- raw dbrow values /10, matches wiki exactly) + native varbit schema on basevars `royal_questvarbits` (`royal_quest`/`royal_misc`/`royal_etc`) and `royal_varbits` reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw + summarized, not verbatim -- exact intermediate breakpoint semantics reconstructed from the recovered ROYAL_MISC {10,20,30,40,50,60,80,110,120}/ROYAL_ETC {10,20,40} value sets + wiki step order, not independently confirmed); `%royal_liftstage`/`%royal_coalinengine` breakpoints ARE independently confirmed off this cache's own multivarbit .loc records (`royal_side_scaffold_multiloc`, `royal_top_scaffold_multiloc`, `royal_engine_platform_multiloc`, `royal_lift_platform_multiloc`) -- lift repair implemented as a real multi-step item-on-object puzzle (crates/beams/pulley beams/rope/coal engine) using those exact breakpoints, not narrated; dbrow `requirement_quests` resolves to The Corsair Curse (id 147) -- not a real prerequisite (same cache decode corruption flagged repeatedly on this queue) -- gated on Throne of Miscellania completion instead (`%misc_quest = ^misc_king_signed_treaty`); npcs=royal_misc_guard/royal_etc_guard (cache's own soldiers-being-blamed stand in for the wiki's unresolved Gunnhild/Leif/Frodi/Magnus/Helga/Haming/Matilda interviewees, cache wins), misc_sailor, royal_dwarf_drunk (Donal), royal_fremennik_teen3 (Armod, spokesperson), royal_sea_snake_mother_smaller (Giant Sea Snake boss, hand-spawned on trigger + `~npc_default_death`, same idiom as Contact's Giant Scarab), royal_cutscene_prince_brand/royal_cutscene_princess_astrid (dedicated intro-cutscene npcs, distinct from quest_misc's own Brand/Astrid, op1 added via additive .npc overlay); zero hand-spawning for every other npc (all world-spawned already); cave hazards (steam vents/falling rocks/slippery-rock plank) deferred as pass-through terrain, no damage/fail-chance system precedent in this tree; wiki https://oldschool.runescape.wiki/w/Royal_Trouble/Quick_guide + walkthrough (Transcript: page not fetched verbatim, paraphrased dialogue per copyright, same as King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (13,940 scripts, up from 13,887); `::royaltrouble` / `::royaltroublerun`; next = The Great Brain Robbery (#121) |
-| 121 | thegreatbrainrobbery | `thegreatbrainrobbery` | 659 | done | 2026-09-10 parent-verified 92 unique-MD5 named BMPs cherry-picked onto OSRS-Content@85a8f6ae94 (worker SHA 971799e9ac not merged wholesale). Leftovers: leftover_barrelchest_prayer_drain; leftover_flood_peephole_extra; leftover_windmill_flour; leftover_anchor_pirate_smith. Mar 2007 -- Brother Tranquility's Harmony Island monastery has had its monks' brains stolen by Mi-Gor's zombie pirates for his machine, Barrelchest; Dr Fenkenstrain (Creature of Fenkenstrain, already implemented, hard-gated on `%creatureoffenkenstrain >= ^fenk_complete`) is smuggled to the island inside a crate of wooden cats to perform the transplants; native dbrow `quest_greatbrainrobbery` (id 130, endstate 130, questpoints 2, requirement_stats prayer 50 + construction 30 -- dbrow only encodes 2 stat rows, wiki's crafting 16 checked separately, stat_xp_awarded prayer 60000=6000xp + crafting 30000=3000xp + construction 20000=2000xp, raw dbrow /10 matches wiki exactly) + native varbit schema on basevars `brain_extra_var`/`brain_extra_var_2` (`brain_broken_steps`, `brain_read_prayers`, `brain_words`, `brain_fenk_puzzle`, `brain_crate`, `brain_barrel_setup`, `brain_clamp_given`/`brain_tongs_given`/`brain_hammer_given`/`brain_jars_given`/`brain_staples_given`, `brain_statue_pushed`, `brain_seen_wallbreaker`, `brain_multi_monk`) reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw); master progress is a plain varp `brain_quest_var` (0/10/20.../130, matching quest-helper's own steps.put keys 1:1) -- confirmed authoritative (not guessed) via this cache's own multi-npc records: `brain_tranquility`/`brain_island_tranquility` both declare `multivarp=brain_quest_var` swapping Brother Tranquility zombie->human exactly at value 100, and `brain_island_fenkenstrain` only renders `fenk_fenkenstrain_model` from value 70 on, both landing exactly on quest-helper's own step keys; crate-build puzzle (`%brain_crate` 1..5: Build/Add-bottom/Fill/cats-added/Fenk-inside) and door-breach puzzle (`%brain_barrel_setup` 2..5: keg/fuse/lit/gone) both independently confirmed via this cache's own `brain_fenk_crate` and `brain_mon_entrance_door_multi` native multiloc records, matching quest-helper's own VarbitRequirement thresholds exactly; statue passage and underwater stairs repair (`brain_statue_saradomin`, `brain_underwater_stairs_broken`, op1=Repair, no item needed) likewise cache-baked map locs with no `.spawn` entry anywhere in this tree (confirmed via grep) -- script triggers only, no hand-spawning needed for any of the puzzle geometry; dbrow `requirement_quests` decodes to Black Knights' Fortress/Lost City -- not real prerequisites (same cache decode corruption flagged repeatedly on this queue) -- real prereqs per wiki are Creature of Fenkenstrain (hard-gated, already implemented), Cabin Fever and Recipe for Disaster/Freeing Pirate Pete (both have native dbrow rows but zero scripts anywhere in server/scripts -- soft-skipped, matching this queue's established convention for unported sibling prereqs); npcs=brain_tranquility/brain_island_tranquility (Brother Tranquility, split by location, matches the queue's own `brainbrothe` abbreviation), werewolfshopkeeper1 (Rufus, already has a Talk-to stub in `areas/area_canifis/scripts/rufus.rs2` -- merged a crate-scheme branch into its existing `[opnpc1,werewolfshopkeeper1]` trigger rather than duplicating, matches queue's own `feverharmle` sample which resolves to `fever_harmless_teach`-family Mos Le'Harmless npcs, not directly used here since Tranquility himself starts on Mos Le'Harmless), fenk_fenkenstrain_model (Dr Fenkenstrain, already has a full Talk-to tree in `quests/quest_fenkenstrain/scripts/fenkenstrain.rs2` for Creature of Fenkenstrain -- merged a branch into its existing `@fenk_talk` label rather than duplicating the trigger); brain_mi_gor/brain_barrel_chest hand-spawned on trigger for the final church confrontation, same idiom as Royal Trouble's Giant Sea Snake / Contact's Giant Scarab (neither has a `.spawn` entry); wooden-cat crafting implemented as a simplified oak-plank + knife make-action (no player-owned-house workshop flatpack minigame precedent anywhere in this tree -- deferred); surgical instruments (cranial clamp/brain tongs/3 bell jars/30 skull staples) drop from Sorebones kills via a simple scripted `obj_add` on `ai_queue3` death (no verified native drop table recoverable for these specific items); Barrelchest's own prayer-disabling special attack has no established mechanic precedent, left to the generic combat system, same reasoning as Royal Trouble's own boss; wiki https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery/Quick_guide + https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery (dialogue paraphrased per copyright, same convention as Royal Trouble/King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,078 scripts, up from 14,041; zero brain_-related errors/warnings); files: `quests/quest_thegreatbrainrobbery/{configs/thegreatbrainrobbery.constant,configs/thegreatbrainrobbery.varp,scripts/brain_{shared,tranquility,underwater,prayerbook,castle,door,finale,journal}.rs2}` + merges into `areas/area_canifis/scripts/rufus.rs2`, `quests/quest_fenkenstrain/scripts/fenkenstrain.rs2`, `interface_questjournal/scripts/quest_journal.rs2`; next = Rum Deal (#122) |
+| 121 | thegreatbrainrobbery | `thegreatbrainrobbery` | 659 | done | 2026-09-10 parent-verified 92 unique-MD5 named BMPs cherry-picked onto OSRS-Content@85a8f6ae94 (worker SHA 971799e9ac not merged wholesale). Leftovers: leftover_barrelchest_prayer_drain; leftover_flood_peephole_extra; leftover_windmill_flour; leftover_anchor_pirate_smith. Mar 2007 -- Brother Tranquility's Harmony Island monastery has had its monks' brains stolen by Mi-Gor's zombie pirates for his machine, Barrelchest; Dr Fenkenstrain (Creature of Fenkenstrain, already implemented, hard-gated on `%creatureoffenkenstrain >= ^fenk_complete`) is smuggled to the island inside a crate of wooden cats to perform the transplants; native dbrow `quest_greatbrainrobbery` (id 130, endstate 130, questpoints 2, requirement_stats prayer 50 + construction 30 -- dbrow only encodes 2 stat rows, wiki's crafting 16 checked separately, stat_xp_awarded prayer 60000=6000xp + crafting 30000=3000xp + construction 20000=2000xp, raw dbrow /10 matches wiki exactly) + native varbit schema on basevars `brain_extra_var`/`brain_extra_var_2` (`brain_broken_steps`, `brain_read_prayers`, `brain_words`, `brain_fenk_puzzle`, `brain_crate`, `brain_barrel_setup`, `brain_clamp_given`/`brain_tongs_given`/`brain_hammer_given`/`brain_jars_given`/`brain_staples_given`, `brain_statue_pushed`, `brain_seen_wallbreaker`, `brain_multi_monk`) reused as-is, matching quest-helper's own VarbitID names exactly (fetched via GitHub raw); master progress is a plain varp `brain_quest_var` (0/10/20.../130, matching quest-helper's own steps.put keys 1:1) -- confirmed authoritative (not guessed) via this cache's own multi-npc records: `brain_tranquility`/`brain_island_tranquility` both declare `multivarp=brain_quest_var` swapping Brother Tranquility zombie->human exactly at value 100, and `brain_island_fenkenstrain` only renders `fenk_fenkenstrain_model` from value 70 on, both landing exactly on quest-helper's own step keys; crate-build puzzle (`%brain_crate` 1..5: Build/Add-bottom/Fill/cats-added/Fenk-inside) and door-breach puzzle (`%brain_barrel_setup` 2..5: keg/fuse/lit/gone) both independently confirmed via this cache's own `brain_fenk_crate` and `brain_mon_entrance_door_multi` native multiloc records, matching quest-helper's own VarbitRequirement thresholds exactly; statue passage and underwater stairs repair (`brain_statue_saradomin`, `brain_underwater_stairs_broken`, op1=Repair, no item needed) likewise cache-baked map locs with no `.spawn` entry anywhere in this tree (confirmed via grep) -- script triggers only, no hand-spawning needed for any of the puzzle geometry; dbrow `requirement_quests` decodes to Black Knights' Fortress/Lost City -- not real prerequisites (same cache decode corruption flagged repeatedly on this queue) -- real prereqs per wiki are Creature of Fenkenstrain (hard-gated, already implemented), Cabin Fever and Recipe for Disaster/Freeing Pirate Pete (both have native dbrow rows but zero scripts anywhere in scripts -- soft-skipped, matching this queue's established convention for unported sibling prereqs); npcs=brain_tranquility/brain_island_tranquility (Brother Tranquility, split by location, matches the queue's own `brainbrothe` abbreviation), werewolfshopkeeper1 (Rufus, already has a Talk-to stub in `areas/area_canifis/osrs243/rufus.rs2` -- merged a crate-scheme branch into its existing `[opnpc1,werewolfshopkeeper1]` trigger rather than duplicating, matches queue's own `feverharmle` sample which resolves to `fever_harmless_teach`-family Mos Le'Harmless npcs, not directly used here since Tranquility himself starts on Mos Le'Harmless), fenk_fenkenstrain_model (Dr Fenkenstrain, already has a full Talk-to tree in `quests/quest_fenkenstrain/osrs243/fenkenstrain.rs2` for Creature of Fenkenstrain -- merged a branch into its existing `@fenk_talk` label rather than duplicating the trigger); brain_mi_gor/brain_barrel_chest hand-spawned on trigger for the final church confrontation, same idiom as Royal Trouble's Giant Sea Snake / Contact's Giant Scarab (neither has a `.spawn` entry); wooden-cat crafting implemented as a simplified oak-plank + knife make-action (no player-owned-house workshop flatpack minigame precedent anywhere in this tree -- deferred); surgical instruments (cranial clamp/brain tongs/3 bell jars/30 skull staples) drop from Sorebones kills via a simple scripted `obj_add` on `ai_queue3` death (no verified native drop table recoverable for these specific items); Barrelchest's own prayer-disabling special attack has no established mechanic precedent, left to the generic combat system, same reasoning as Royal Trouble's own boss; wiki https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery/Quick_guide + https://oldschool.runescape.wiki/w/The_Great_Brain_Robbery (dialogue paraphrased per copyright, same convention as Royal Trouble/King's Ransom); `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,078 scripts, up from 14,041; zero brain_-related errors/warnings); files: `quests/quest_thegreatbrainrobbery/{configs/thegreatbrainrobbery.constant,configs/thegreatbrainrobbery.varp,scripts/brain_{shared,tranquility,underwater,prayerbook,castle,door,finale,journal}.rs2}` + merges into `areas/area_canifis/osrs243/rufus.rs2`, `quests/quest_fenkenstrain/osrs243/fenkenstrain.rs2`, `interface_questjournal/osrs243/quest_journal.rs2`; next = Rum Deal (#122) |
 | 122 | rumdeal | `rumdeal` | 662 | done | 2026-09-10 parent-verified 117 unique-MD5 named BMPs on OSRS-Content@10535fdfb7. Leftovers: blindweed grow timer compressed; Karamthulhu unused; fever-spider disease informational; unused deal_var bits. |
 | 123 | templeoftheeye | `templeoftheeye` | 662 | done | 2026-09-10 Gate D parent-verified 64 named / 64 unique-MD5 BMPs cherry-picked onto OSRS-Content@48af1dc06a (worker SHA d0e4d71123 not merged wholesale). Leftovers: leftover_abyss_run_energy_touch_matrix; leftover_traiborn_puzzle_if; leftover_temple_cutscene; leftover_gotr_tutorial_instance; leftover_amulet_teleport_ui. Prior done; Gate D recapture. 1QP, Runecraft 9210xp + Medium pouch + GotR; native dbrow+varbit schema (`%tote`) reused; see Log |
 | 124 | thefremennikisles | `thefremennikisles` | 670 | done | 2026-09-10 parent-verified 161 unique-MD5 named BMPs cherry-picked onto OSRS-Content@03152e12b0 (worker SHA cf7d55afb5 not merged wholesale). Leftovers: leftover_jester_emote; leftover_woodcutting_stump; leftover_per_npc_tax; leftover_third_bridge. Feb 2007 -- King Gjuki's jester-spy plot against Mawnis Burowgar, two rounds of Jatizso tax collection, two bridge repairs, and the Ice Troll King; native dbrow `quest_fremennikisles` (id 127, endstate 340, questpoints 1, requirement_stats agility40+construction20) + native varbit schema on basevars `fris_r1` (`fris_quest`, `fris_task` troll counter, `fris_m_b3`/`fris_m_b4`/`fris_m_b5` bridges, `fris_king` Mawnis crown swap) and `fris_r2` (six `frisd_*_taxcollected` bits, shared/reset across both tax rounds) reused as-is; npcs=fris_r_king,fris_r_burgher_crown,fris_spymaster,frisd_oremerchant,frisd_weaponmerchant,frisd_izso_landlady,frisd_cook,frisd_armourmerchant,frisd_fishmerchant,fris_troll_king_true (cache spelling matches quest-helper's own NpcID names exactly, no drama this time); see Log |
@@ -727,9 +736,9 @@ filed under `helpers/miniquests/` are at the end.
 | 127 | enakhraslament | `enakhraslament` | 688 | done | 2026-09-10 parent-verified 96 unique-MD5 named BMPs on OSRS-Content@c901bfd78. Leftovers: sandstone kg-by-kg; limb one-chisel; Camulet charge unused; form swaps cosmetic. Lazim/Akthanakos named Someone. |
 | 128 | perilousmoon | `perilousmoon` | 688 | done | 2026-09-10 Gate D parent-verified 75 named / 75 unique-MD5 BMPs cherry-picked onto OSRS-Content@3eefd9703c (worker SHA 8df7560df0 not merged wholesale). Leftovers: leftover_sulphur_nagua_combat; leftover_cam_torum_neypotzli_pathing; leftover_camp_build_construction; leftover_talisman_enchant_infuse; leftover_lizard_fish_grub_gather; leftover_moons_of_peril_boss_trio; leftover_full_refuse_trees. Prior done; Gate D recapture. 2QP, Slayer 40000xp + RC/Hunter/Fishing 5000xp each; native dbrow+varbit schema (`%pmoon_quest`) reused; see Log |
 | 129 | theslugmenace | `theslugmenace` | 694 | done | 2026-09-10 parent-verified 107 unique-MD5 named BMPs on OSRS-Content@75d724fa18. Leftovers: page-fragment widget 460, villager flavour, unused savant/scan bits. Player refuse/accept chathead canoeetest. Sept 2006 -- Sir Tiffy Cashien's Temple Knights send the player to Witchaven to investigate a Zamorakian conspiracy (Col. O'Niall/Brother Maledict/Mayor Hobb), a ruined temple, torn documents, five elemental runes, and the Slug Prince; see Log |
-| 130 | cabinfever | `cabinfever` | 704 | done | 2026-09-10 parent-verified 90 unique-MD5 named BMPs on OSRS-Content@178032a80. Leftovers: locker oneshot, plunder fixed split, canister not direct damage, no jammed misfire. PiP holy-barrier hard-gated. Feb 2006 -- Bill Teach recruits the player to raid a rival pirate crew at sea; native dbrow `quest_cabinfever` (id 104, endstate 140, questpoints 2, requirement_stats smithing50+crafting45+ranged40+agility42, stat_xp_awarded crafting/smithing/agility 7000xp each, matches wiki exactly) + native varbit schema on basevars `fever_quest`/`fever_cannon_var`/`fever_extra_var`/`fever_storage_var` (`fever_hole_1/2/3`, `fever_holes_patched/proofed`, `fever_crate/chest/barrel`, `fever_plunder_points`, `fever_cannon`, `fever_cannon_powder/tamp/ammo/fuse/clean`, `fever_holes_in_the_hull`, `fever_gunpowder_barrel`) reused as-is, matching quest-helper's own VarbitID names exactly; queue's own hint `feverteach,feverteach,feverquest` resolves to real cache names `fever_teach`/`fever_quest_ship_teach` (cache wins, close but not identical spelling). dbrow `requirement_quests` decodes to Contact! (124) and A Soul's Bane (108) -- neither a real prerequisite, same known cache-decode-corruption failure mode this queue warns about repeatedly. Real prereqs per quest-helper's own getGeneralRequirements() are Pirate's Treasure FINISHED, Rum Deal FINISHED and Priest in Peril FINISHED; Pirate's Treasure (`%hunt >= ^hunt_complete`) and Rum Deal (`%deal_var >= ^deal_complete`) are both genuinely completable in this tree and hard-gated. Priest in Peril is soft-skipped and NOT gated on: `quest_priestperil.constant`'s own header documents its essence-bringing finale (`%priestperil` 10..60) as "deferred (blocked)", and grepping its scripts confirms `%priestperil` never advances past `^priestperil_meet_in_mausoleum` (8) anywhere in this tree -- hard-gating on it would make Cabin Fever itself permanently unstartable, so it isn't checked (documented, not silently dropped, matching the established convention for a corrupted/unportable prerequisite). Native multiloc records independently confirm every real breakpoint used (cache wins, not guessed): `fever_multi_hole_1/2/3` leak->planked->waterproofed at values 1/2; `fever_multi_chest/_crate/_barrel` closed->looted at value 1; `fever_multi_cannon` intact->destroyed->no_barrel->loaded at values 1/2/3 (quest-helper reuses this same var for "broken" (1) and, later, "fuse loaded and ready" (3) -- both kept); `fever_multi_hole_enemy_1/2/3` share one real counter, `fever_holes_in_the_hull` (0..3), sequentially revealing hull breaches -- this is the wiki's own "three holes in the enemy's ship" objective, mechanically confirmed (not narrated), driven directly by the final cannonball-firing phase instead of inventing a separate counter; `fever_multi_gunpowder_barrel` intact(0)->fused(2)->exploded(1), the cache's own non-monotonic order, matches quest-helper's `addedFuse`(2)/`explodedBarrel`(1) exactly; `fever_port_ship_teach` (dock-side "Bill Teach on his boat" wrapper) is a real `multivarp=fever_quest` record, invisible until value 10 -- independently confirms the master var really does jump 0->10 on first acceptance, used directly. This server only ever spawns the wrapper npc/loc types; `fever_teach`/`fever_port_ship_teach`/`fever_quest_ship_teach` all declare no op of their own in the cache -- additive overlay in `cabinfever.npc`, same convention as `royaltrouble.npc`/`theslugmenace.npc` (every multiloc wrapper used already carries its own real op -- Repair/Loot/Plunder/Load/Take-powder/Cross -- no loc overlay needed). All navigation between decks (ladders/nets/climb-down) is already handled by the generic climb system (`ladders_stairs/scripts/ladders.rs2`, cache-declared climb verbs) -- zero custom transport scripting needed for any of it; the ship-to-ship rope swing (`fever_sail1_hoistedl_climb`, reused by quest-helper's own `swingToBoat`/`swingToEnemyBoat`/`useRopeOnSailForSabo` alike) is one zone-aware (`distance(coord,...)`) teleport trigger. Every pirate crew/enemy npc (`fever_pirate_island_01..10`, `fever_pirate_millitia_01..10`, `fever_pirate_enemy_01..10`, `fever_smithing_smith`, `fever_harpoon_joe`, `fever_pirate_two_feet_charley`, `fever_mama_la_fiette`, `fever_dodgy_mike`) is already world-spawned (confirmed via grep of `areas/world/configs/*.spawn`) and pure flavour -- none gate any quest-helper step, none scripted. Simplifications (documented, no established precedent anywhere in this tree for the alternative): quest-helper's own 704 lines are mostly `ConditionalStep`/`Zone` bookkeeping to draw a helper arrow across geography that's already baked cache terrain here -- not reproduced. Locker searches (`fever_repair_locker`/`fever_weapons_locker`) grant a full requirement in one Search rather than quest-helper's own incremental per-item fetch loop, same convention as The Great Brain Robbery's crate-building simplification. Plunder containers grant a fixed split (crate 4 + chest 3 + barrel 3 = 10, matching `loot10`) rather than a random per-loot amount -- no drop-table precedent recoverable. The canister-firing phase ("fire with canisters until 3 pirates die") has no cannon-deals-damage-directly precedent anywhere in this tree (Royal Trouble's Giant Sea Snake / The Great Brain Robbery's Barrelchest both leave combat entirely to the generic system) -- a successful load/fire cycle is itself the real, required, repeatable action standing in for the kill, tracked via `%fever_quest` sub-values (111/112/113) rather than combat; the ball-firing phase instead drives the real `fever_holes_in_the_hull` counter directly. Misfire/wrong-ammo error handling (`canisterInWrong`/`resetCannon`) isn't modelled -- wrong ammo for the current phase is just refused with a hint message, no jammed-cannon state. `fever_rum`/`fever_gold`/`fever_smithed_anchor` and the enemy crew's own named weapons are native but never referenced by any quest-helper step -- deferred flavour. Wiki https://oldschool.runescape.wiki/w/Cabin_Fever/Quick_guide + quest-helper source fetched via GitHub raw (dialogue paraphrased, not verbatim, per copyright, same caveat as every prior slice). `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,342 scripts, up from 14,316); files: `quests/quest_cabinfever/{configs/cabinfever.{constant,varp,npc}, scripts/cabinfever_{shared,bill,transport,lockers,repair,sabotage,loot,cannon,journal}.rs2}` + wiring into `interface_questjournal/scripts/quest_journal.rs2`. This was previously a soft-skipped prerequisite for The Great Brain Robbery (#121) -- a real port here means a future tick could tighten that gate. Next pending row (smallest-first): #132 In Aid of the Myreque, 710 lines. |
+| 130 | cabinfever | `cabinfever` | 704 | done | 2026-09-10 parent-verified 90 unique-MD5 named BMPs on OSRS-Content@178032a80. Leftovers: locker oneshot, plunder fixed split, canister not direct damage, no jammed misfire. PiP holy-barrier hard-gated. Feb 2006 -- Bill Teach recruits the player to raid a rival pirate crew at sea; native dbrow `quest_cabinfever` (id 104, endstate 140, questpoints 2, requirement_stats smithing50+crafting45+ranged40+agility42, stat_xp_awarded crafting/smithing/agility 7000xp each, matches wiki exactly) + native varbit schema on basevars `fever_quest`/`fever_cannon_var`/`fever_extra_var`/`fever_storage_var` (`fever_hole_1/2/3`, `fever_holes_patched/proofed`, `fever_crate/chest/barrel`, `fever_plunder_points`, `fever_cannon`, `fever_cannon_powder/tamp/ammo/fuse/clean`, `fever_holes_in_the_hull`, `fever_gunpowder_barrel`) reused as-is, matching quest-helper's own VarbitID names exactly; queue's own hint `feverteach,feverteach,feverquest` resolves to real cache names `fever_teach`/`fever_quest_ship_teach` (cache wins, close but not identical spelling). dbrow `requirement_quests` decodes to Contact! (124) and A Soul's Bane (108) -- neither a real prerequisite, same known cache-decode-corruption failure mode this queue warns about repeatedly. Real prereqs per quest-helper's own getGeneralRequirements() are Pirate's Treasure FINISHED, Rum Deal FINISHED and Priest in Peril FINISHED; Pirate's Treasure (`%hunt >= ^hunt_complete`) and Rum Deal (`%deal_var >= ^deal_complete`) are both genuinely completable in this tree and hard-gated. Priest in Peril is soft-skipped and NOT gated on: `quest_priestperil.constant`'s own header documents its essence-bringing finale (`%priestperil` 10..60) as "deferred (blocked)", and grepping its scripts confirms `%priestperil` never advances past `^priestperil_meet_in_mausoleum` (8) anywhere in this tree -- hard-gating on it would make Cabin Fever itself permanently unstartable, so it isn't checked (documented, not silently dropped, matching the established convention for a corrupted/unportable prerequisite). Native multiloc records independently confirm every real breakpoint used (cache wins, not guessed): `fever_multi_hole_1/2/3` leak->planked->waterproofed at values 1/2; `fever_multi_chest/_crate/_barrel` closed->looted at value 1; `fever_multi_cannon` intact->destroyed->no_barrel->loaded at values 1/2/3 (quest-helper reuses this same var for "broken" (1) and, later, "fuse loaded and ready" (3) -- both kept); `fever_multi_hole_enemy_1/2/3` share one real counter, `fever_holes_in_the_hull` (0..3), sequentially revealing hull breaches -- this is the wiki's own "three holes in the enemy's ship" objective, mechanically confirmed (not narrated), driven directly by the final cannonball-firing phase instead of inventing a separate counter; `fever_multi_gunpowder_barrel` intact(0)->fused(2)->exploded(1), the cache's own non-monotonic order, matches quest-helper's `addedFuse`(2)/`explodedBarrel`(1) exactly; `fever_port_ship_teach` (dock-side "Bill Teach on his boat" wrapper) is a real `multivarp=fever_quest` record, invisible until value 10 -- independently confirms the master var really does jump 0->10 on first acceptance, used directly. This server only ever spawns the wrapper npc/loc types; `fever_teach`/`fever_port_ship_teach`/`fever_quest_ship_teach` all declare no op of their own in the cache -- additive overlay in `cabinfever.npc`, same convention as `royaltrouble.npc`/`theslugmenace.npc` (every multiloc wrapper used already carries its own real op -- Repair/Loot/Plunder/Load/Take-powder/Cross -- no loc overlay needed). All navigation between decks (ladders/nets/climb-down) is already handled by the generic climb system (`ladders_stairs/osrs243/ladders.rs2`, cache-declared climb verbs) -- zero custom transport scripting needed for any of it; the ship-to-ship rope swing (`fever_sail1_hoistedl_climb`, reused by quest-helper's own `swingToBoat`/`swingToEnemyBoat`/`useRopeOnSailForSabo` alike) is one zone-aware (`distance(coord,...)`) teleport trigger. Every pirate crew/enemy npc (`fever_pirate_island_01..10`, `fever_pirate_millitia_01..10`, `fever_pirate_enemy_01..10`, `fever_smithing_smith`, `fever_harpoon_joe`, `fever_pirate_two_feet_charley`, `fever_mama_la_fiette`, `fever_dodgy_mike`) is already world-spawned (confirmed via grep of `areas/world/configs/*.spawn`) and pure flavour -- none gate any quest-helper step, none scripted. Simplifications (documented, no established precedent anywhere in this tree for the alternative): quest-helper's own 704 lines are mostly `ConditionalStep`/`Zone` bookkeeping to draw a helper arrow across geography that's already baked cache terrain here -- not reproduced. Locker searches (`fever_repair_locker`/`fever_weapons_locker`) grant a full requirement in one Search rather than quest-helper's own incremental per-item fetch loop, same convention as The Great Brain Robbery's crate-building simplification. Plunder containers grant a fixed split (crate 4 + chest 3 + barrel 3 = 10, matching `loot10`) rather than a random per-loot amount -- no drop-table precedent recoverable. The canister-firing phase ("fire with canisters until 3 pirates die") has no cannon-deals-damage-directly precedent anywhere in this tree (Royal Trouble's Giant Sea Snake / The Great Brain Robbery's Barrelchest both leave combat entirely to the generic system) -- a successful load/fire cycle is itself the real, required, repeatable action standing in for the kill, tracked via `%fever_quest` sub-values (111/112/113) rather than combat; the ball-firing phase instead drives the real `fever_holes_in_the_hull` counter directly. Misfire/wrong-ammo error handling (`canisterInWrong`/`resetCannon`) isn't modelled -- wrong ammo for the current phase is just refused with a hint message, no jammed-cannon state. `fever_rum`/`fever_gold`/`fever_smithed_anchor` and the enemy crew's own named weapons are native but never referenced by any quest-helper step -- deferred flavour. Wiki https://oldschool.runescape.wiki/w/Cabin_Fever/Quick_guide + quest-helper source fetched via GitHub raw (dialogue paraphrased, not verbatim, per copyright, same caveat as every prior slice). `mingw32-make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit 0 (14,342 scripts, up from 14,316); files: `quests/quest_cabinfever/{configs/cabinfever.{constant,varp,npc}, scripts/cabinfever_{shared,bill,transport,lockers,repair,sabotage,loot,cannon,journal}.rs2}` + wiring into `interface_questjournal/osrs243/quest_journal.rs2`. This was previously a soft-skipped prerequisite for The Great Brain Robbery (#121) -- a real port here means a future tick could tighten that gate. Next pending row (smallest-first): #132 In Aid of the Myreque, 710 lines. |
 | 131 | icthlarinslittlehelper | `icthlarinslittlehelper` | 707 | done | 2026-09-10 parent-verified 135 unique-MD5 named BMPs on OSRS-Content@3477a5118a. Leftovers: west-door puzzles + ceremony soft-skip; Gertrude's Cat proxy; compressed apparition/possessed; Contact! owns post-complete High Priest; font kerning. |
-| 132 | inaidofthemyreque | `inaidofthemyreque` | 710 | done | 2026-09-10 parent-verified 98 unique-MD5 named BMPs on OSRS-Content@0896900b9. Leftovers: rubble oneshot, crate bulk handin, temple trekking collapsed, enchant direct runes, Ivan optional gifts. Veliaf chathead Kurtz. Jan 2006 -- Burgh de Rott repairs, Gadderanks's blood tithe raid, Ivan's Temple Trek escort, Rod of Ivandis; native dbrow `quest_inaidofthemyreque` (id 107, endstate 430, requirement_stats Crafting25/Mining15/Magic7) + native varbit schema on basevars `myreque_2_main_var`/`myreque2_multivar`/`myreque2_extravar` reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` decodes to Desert Treasure I (corrupt, known failure mode) -- real prereq (In Search of the Myreque FINISHED) soft-skipped since `%routequest` is never written anywhere in this tree (that quest has no scripted content beyond its own journal/dbrow, confirmed via grep -- row #65's "done (LC)" is optimistic); Crafting/Mining/Magic gate still hard-checked. Shares `myq5_veliaf_child` with Sins of the Father's own hub trigger (merged branch in `sinsofthefather.rs2`, not duplicated) and adds one case to the shared furnace hub (`skill_smithing/scripts/smelting/smelting.rs2`) for the Rod of Ivandis mould. See Log. |
+| 132 | inaidofthemyreque | `inaidofthemyreque` | 710 | done | 2026-09-10 parent-verified 98 unique-MD5 named BMPs on OSRS-Content@0896900b9. Leftovers: rubble oneshot, crate bulk handin, temple trekking collapsed, enchant direct runes, Ivan optional gifts. Veliaf chathead Kurtz. Jan 2006 -- Burgh de Rott repairs, Gadderanks's blood tithe raid, Ivan's Temple Trek escort, Rod of Ivandis; native dbrow `quest_inaidofthemyreque` (id 107, endstate 430, requirement_stats Crafting25/Mining15/Magic7) + native varbit schema on basevars `myreque_2_main_var`/`myreque2_multivar`/`myreque2_extravar` reused as-is, matching quest-helper's own VarbitID names exactly; dbrow `requirement_quests` decodes to Desert Treasure I (corrupt, known failure mode) -- real prereq (In Search of the Myreque FINISHED) soft-skipped since `%routequest` is never written anywhere in this tree (that quest has no scripted content beyond its own journal/dbrow, confirmed via grep -- row #65's "done (LC)" is optimistic); Crafting/Mining/Magic gate still hard-checked. Shares `myq5_veliaf_child` with Sins of the Father's own hub trigger (merged branch in `sinsofthefather.rs2`, not duplicated) and adds one case to the shared furnace hub (`skill_smithing/osrs243/smelting/smelting.rs2`) for the Rod of Ivandis mould. See Log. |
 | 133 | betweenarock | `betweenarock` | 716 | done | 2026-09-10 parent-verified 103 unique-MD5 named BMPs on OSRS-Content@5a0787a044. Leftovers: Dondakan name garbled; schematic/pages collapsed; Dwarf Cannon soft-skip; Avatar no gold-ore absorb; font kerning. |
 | 134 | ratcatchers | `ratcatchers` | 737 | done | 2026-09-10 parent-verified 90 named / 67 unique-MD5 BMPs on OSRS-Content@8fba0ec0d7. Leftovers: King Rat pet-fight collapsed; Charos 51-coin discount unused (always 101). Flute widget 282 implemented 2026-09-10. |
 | 135 | dreammentor | `dreammentor` | 745 | done | 2026-09-10 Gate D parent-verified 77 named / 74 unique-MD5 BMPs cherry-picked onto OSRS-Content@6f7d63cc2a (worker SHA fb4321c3e6 not merged wholesale). Leftovers: leftover_dream_rng; leftover_boss_flavour. Prior done; Gate D recapture. 2026-08-12: unblocked -- Lunar Diplomacy (#169) landed with genuinely functional Rellekka<->Lunar Isle boat transport; re-verified end to end, ported same tick. 2QP, Hitpoints 15000xp + Magic 10000xp; native dbrow+varbit schema (`dream_prog`/`dream_health`/`dream_armament`) reused; real prereqs Combat 85 + Lunar Diplomacy FINISHED + Eadgar's Ruse FINISHED all hard-gated; see Log |
@@ -740,7 +749,7 @@ filed under `helpers/miniquests/` are at the end.
 | 140 | deserttreasure | `deserttreasure` | 803 | done | 2026-09-10 parent-verified 155 unique-MD5 named BMPs on OSRS-Content@134480647a. Leftovers: pyramid maze / Dig Site / ice boots / smoke ash deferred; Ancient signet not granted; font kerning. |
 | 141 | thedigsite | `thedigsite` | 803 | done | 2026-09-10 parent-verified 146 unique-MD5 named BMPs on OSRS-Content@dba9183af. |
 | 142 | troubledtortugans | `troubledtortugans` | 803 | done | 2026-09-10 Gate D parent-verified 59 named / 59 unique-MD5 BMPs cherry-picked onto OSRS-Content@0df26ae804 (worker SHA 63c0468dd0 not merged wholesale). Leftovers: leftover_sailing_to_great_conch; leftover_town_repair_matrix; leftover_hunting_trail; leftover_shellbane_gryphon_combat; leftover_the_little_pearl_instance; leftover_extra_refuse_trees. Prior done; Gate D recapture. 1QP, Slayer 8000xp + Sailing 10000xp; native dbrow+varbit schema (`%tt`) reused; see Log |
-| 143 | undergroundpass | `undergroundpass` | 812 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_upass` (31 files, 2602 lines, dbrow `quest_undergroundpass` journal wired `interface_questjournal/scripts/quest_journal.rs2:535`) already fully implements it — found while auditing #111's neighbours, see Log |
+| 143 | undergroundpass | `undergroundpass` | 812 | done (LC) | found 2026-08-11: pre-Sept-2004 quest (2002), belongs on IN-LC list not this queue — LC's own `quest_upass` (31 files, 2602 lines, dbrow `quest_undergroundpass` journal wired `interface_questjournal/osrs243/quest_journal.rs2:535`) already fully implements it — found while auditing #111's neighbours, see Log |
 | 144 | hazeelcult | `hazeelcult` | 814 | done (LC) | OSRS has 11 rs2 files (not in PORT_QUEUE table) |
 | 145 | darknessofhallowvale | `darknessofhallowvale` | 816 | done | 2026-09-10 parent-verified 133 unique-MD5 named BMPs on OSRS-Content@18748ebde. Leftovers: agility-course walls, Vyrewatch tithe, Vanstrom ambush. Telegrab implemented. Veliaf refuse chathead canoeetest. Sept 2006 — Myreque #3; native dbrow `quest_darknessofhallowvale` (id 117, endstate 320) + native varbit schema on basevars `myreque_3_main_var`/`myreque3_multivar` (`myq3_*`) reused as-is; see Log |
 | 146 | ghostsahoy | `ghostsahoy` | 821 | done | 2026-09-10 parent-verified 139 unique-MD5 named BMPs on OSRS-Content@fe927dc262. Leftovers: deterministic Rune-Draw/petition, lobster CHEAT-SKIP, no Wilderness/Perdu ectophial, ritual all-at-once, flag colours deterministic. |
@@ -854,9 +863,9 @@ filed under `helpers/miniquests/` are at the end.
     Grab boss AI (any kill counts), no bonus-gems branch. Also found (but did
     not fix, since it's tree-wide not quest-specific): the `thosf_reward_lamp`
     genie-lamp item this quest (and ~14 others) uses for skill-choice xp
-    rewards has no rub/redeem handler anywhere in `server/scripts` --
+    rewards has no rub/redeem handler anywhere in `scripts` --
     confirmed via grep and a pre-existing comment in
-    `quest_pathofglouphrie/configs/pathofglouphrie.constant` admitting the
+    `quest_pathofglouphrie/osrs243/pathofglouphrie.constant` admitting the
     same gap. Left `audit-in_progress`, research-only -- comparable in scope
     to Eadgar's Ruse/Holy Grail.
   - `undergroundpass` -> **audited-ok**: extremely thorough existing port (31
@@ -896,9 +905,9 @@ filed under `helpers/miniquests/` are at the end.
     (checked incrementally), 15090 scripts compiled, zero new diagnostics
     touching any file this pass edited. Grepped every touched npc/trigger
     name tree-wide before adding to confirm no duplicate-trigger shadowing.
-    Files touched: `server/scripts/osrs243/quests/quest_losttribe/scripts/
-    losttribe.rs2`, `losttribe_mistag.rs2`; `server/scripts/osrs243/quests/
-    quest_cook/scripts/quest_cook.rs2`; `server/scripts/osrs243/areas/lumbridge/
+    Files touched: `scripts/quests/quest_losttribe/osrs243/
+    losttribe.rs2`, `losttribe_mistag.rs2`; `scripts/quests/osrs243/
+    quest_cook/osrs243/quest_cook.rs2`; `server/scripts/osrs243/areas/lumbridge/
     scripts/bob.rs2`. `shadowofthestorm`/`undergroundpass`/`thegrandtree`
     were research-only this pass (`undergroundpass`/`thegrandtree` needed no
     fix; `shadowofthestorm`'s gap is too large for one tick -- see row note).
@@ -918,7 +927,7 @@ filed under `helpers/miniquests/` are at the end.
   - `taibwowannaitrio` -> **audited-fixed**: exceptionally thorough 8-file
     port matching Quick_guide + Transcript:Tai_Bwo_Wannai_Trio almost
     verbatim, including the four separate "final" village NPCs
-    (`areas/area_karamja/scripts/tbwt_{tinsay,tiadeche,tamayu}_final.rs2`)
+    (`areas/area_karamja/osrs243/tbwt_{tinsay,tiadeche,tamayu}_final.rs2`)
     that hand out the real per-brother rewards. Cross-checked the full
     reward breakdown against the wiki's own precise split (1,500 fishing
     during via Lubufu + 5,000 fishing/5,000 cooking/2,500 attack+2,500
@@ -927,9 +936,9 @@ filed under `helpers/miniquests/` are at the end.
     Jogre bones two ways (furnace, any level, 25 Cooking xp -- already
     implemented; tinderbox at Firemaking 30+, 90 Firemaking xp -- missing
     entirely). Added the tinderbox arm by splicing a case into
-    `skill_firemaking/scripts/firemaking.rs2`'s existing `[opheldu,tinderbox]`
+    `skill_firemaking/osrs243/firemaking.rs2`'s existing `[opheldu,tinderbox]`
     trigger (not duplicated) calling a new label in
-    `quest_tbwt/scripts/tbwt_jogre_bones.rs2`.
+    `quest_tbwt/osrs243/tbwt_jogre_bones.rs2`.
   - `naturespirit` -> **audit-in_progress**: everything downstream of the
     quest actually starting -- `filliman.rs2`'s full ghost/journal/puzzle/
     transformation dialogue, the grotto stone/bloom/sickle/pouch mechanics in
@@ -941,7 +950,7 @@ filed under `helpers/miniquests/` are at the end.
     the whole tree found zero live triggers that ever set
     `%druidspirit = ^druidspirit_started` -- Drezel
     (`priestperiltrappedmonk`, shared with Priest in Peril,
-    `quest_priestperil/scripts/trapped_drezel.rs2`) has no Nature-Spirit
+    `quest_priestperil/osrs243/trapped_drezel.rs2`) has no Nature-Spirit
     quest-offer branch at all, confirmed by `druidspirit_journal.rs2`'s own
     `^druidspirit_started`-state text narrating a Drezel conversation that no
     script ever produces (same bug shape as `eadgarsruse`'s Sanfew gap).
@@ -949,7 +958,7 @@ filed under `helpers/miniquests/` are at the end.
     incomplete -- grepping every `%priestperil = ...` assignment tree-wide,
     the highest value real gameplay ever reaches is
     `^priestperil_meet_in_mausoleum` (8); `^priestperil_complete` (60) is
-    never written anywhere except `quest_rumdeal/scripts/deal_debug.rs2`'s
+    never written anywhere except `quest_rumdeal/osrs243/deal_debug.rs2`'s
     debug harness, meaning Priest in Peril's entire final chapter (bringing
     essence to restore the holy barrier) is unbuilt, which also blocks every
     other quest gating on `%priestperil >= ^priestperil_complete` (Rum Deal,
@@ -1036,9 +1045,9 @@ filed under `helpers/miniquests/` are at the end.
     (checked incrementally), 15087 scripts compiled, zero new diagnostics
     touching any file this pass edited. Grepped every touched npc/trigger
     name tree-wide before adding to confirm no duplicate-trigger shadowing.
-    Files touched: `server/scripts/osrs243/quests/quest_eaglepeak/scripts/
-    eaglepeak.rs2`, `sneak.rs2`, `camp.rs2`; `server/scripts/osrs243/quests/
-    quest_icthlarin/scripts/icthlarin_pyramid.rs2`. `legendsquest` was
+    Files touched: `scripts/quests/quest_eaglepeak/osrs243/
+    eaglepeak.rs2`, `sneak.rs2`, `camp.rs2`; `scripts/quests/osrs243/
+    quest_icthlarin/osrs243/icthlarin_pyramid.rs2`. `legendsquest` was
     research-only this pass (no safe scoped fix within budget — see row
     note). 17 rows remain unaudited in the IN-LC table (38 total minus the
     21 audited across five passes; 4 of those 21 — `holygrail`,
@@ -1467,11 +1476,11 @@ filed under `helpers/miniquests/` are at the end.
   pending. Depth-first ordering is preserved.
 - slice 3 re-audit (2026-08-10): row #3 Witch's Potion (`witchspotion`,
   npcs=hetty,ratindoors) re-verified per methodology step 1 — grep LostCity
-  first found it already fully implemented: `server/scripts/osrs243/quests/quest_hetty/`
+  first found it already fully implemented: `scripts/quests/quest_hetty/osrs243/`
   (`quest_hetty.rs2` cauldron+completion, `hetty_journal.rs2`) +
-  `areas/rimmington/scripts/hetty.rs2` (dialogue: quest-request/witch-rumour
+  `areas/area_rimmington/osrs243/hetty.rs2` (dialogue: quest-request/witch-rumour
   branches, ingredient gate on onion+rat's_tail+burnt_meat+eye_of_newt,
-  pre-drink retalk, `%hetty` 0..2→3) + `drop_tables/scripts/rat.rs2`
+  pre-drink retalk, `%hetty` 0..2→3) + `drop_tables/osrs243/rat.rs2`
   (quest-gated `rats_tail` drop, capped when player already holds/banks one).
   `ratindoors` is not a resolvable osrs239 gameval (no such npc in
   `all.npc`/`.compack`) — the cache's `rat` npc is what the quest actually
@@ -1489,16 +1498,16 @@ filed under `helpers/miniquests/` are at the end.
   sscompile` clean rebuild, then `mingw32-make -C src torirsserver-scripts` — ran
   to completion through all `quest_hetty`/`hetty`/`rat` files with zero
   diagnostics on them; sole failure is the pre-existing, unrelated
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (out of scope, not touched).
   Same grep-first check surfaced 4 more stale `pending` rows already fully
   LC-owned (not yet caught by the 2026-08-06 rebuild) — fixed alongside since
   the evidence was already in hand: #4 impcatcher → `quest_imp/` (`quest_imp.rs2`
   + `imp_journal.rs2`); #13 sheepshearer → `quest_sheep/` (`quest_sheep.rs2` +
-  `sheep_journal.rs2`) + `areas/lumbridge/scripts/fred_the_farmer.rs2`; #27
-  gertrudescat → `areas/varrock/scripts/gertrude.rs2` + `shilop.rs2`; #28
+  `sheep_journal.rs2`) + `areas/area_lumbridge/osrs243/fred_the_farmer.rs2`; #27
+  gertrudescat → `areas/area_varrock/osrs243/gertrude.rs2` + `shilop.rs2`; #28
   princealirescue → `quest_prince/` (`quest_prince.rs2` + `prince_journal.rs2`)
-  + `areas/alkharid/scripts/hassan.rs2` + `areas/draynor/scripts/prince_ali.rs2`.
+  + `areas/area_alkharid/osrs243/hassan.rs2` + `areas/area_draynor/osrs243/prince_ali.rs2`.
   All 4 confirmed by file existence only (not depth-audited against wiki
   transcripts the way #3 was) — a fuller staleness pass over the remaining
   ~108 pending rows is still owed, since the table was assembled from a QH-side
@@ -1540,7 +1549,7 @@ filed under `helpers/miniquests/` are at the end.
   #97 demonslayer→quest_demon, #98 holygrail (IN-LC dup),
   #101 thegolem→quest_golem. Every non-dup fix confirmed by both the LC
   script directory's own npc files AND a `[$row = quest_x] { ~y_journal; }`
-  wire in `interface_questjournal/scripts/quest_journal.rs2` — same bar the
+  wire in `interface_questjournal/osrs243/quest_journal.rs2` — same bar the
   prior tick used, not a deeper wiki-transcript audit. **A pass over the
   remaining ~75 pending rows (line count > 263) is still owed** — this sweep
   only covered rows small enough to reach in one tick; the pattern found
@@ -1571,7 +1580,7 @@ filed under `helpers/miniquests/` are at the end.
   "not set up yet" rather than silently no-opping); `mingw32-make -C src
   sscompile` clean, `mingw32-make -C src torirsserver-scripts` zero diagnostics
   on any new/touched file (only the pre-existing, unrelated
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` failure, out of scope); next =
   Devious Minds (#21) — re-verified pending (grep for `deviousmonk`,
   `rcuzammyma`, wizard-tower/rune-essence terms: no hits beyond the
@@ -1587,7 +1596,7 @@ filed under `helpers/miniquests/` are at the end.
   bits), `%devious_altar` (bits 22-23, multiloc: altar → pouch-placed →
   scorched) and `%devious_monk` (bits 27-28, multinpc: hooded monk ↔ dead
   monk — the game's own twist mechanism, both npcs already in
-  `areas/world/configs/m53_54.spawn`). Decoded `quest_deviousminds` dbrow's
+  `areas/world/osrs243/m53_54.spawn`). Decoded `quest_deviousminds` dbrow's
   own `startcoord`/`startnpc`/`requirement_stats`/`requirement_quests`/
   `stat_xp_awarded` fields (coord format `(plane<<28)|(x<<14)|y`, dbrow-typed
   refs resolve via `all.dbrow.compack` row id not the `id` field) to get the
@@ -1610,9 +1619,9 @@ filed under `helpers/miniquests/` are at the end.
   "Devious Minds"/"Something else" choice, completion), `deviousminds_journal.rs2`.
   Two additive edits to shared hub files (no existing lines touched, same
   shape every other multi-quest npc/skill file already uses): one `if`
-  branch in `areas/entrana/scripts/high_priest_of_entrana.rs2` (High Priest
+  branch in `areas/area_entrana/osrs243/high_priest_of_entrana.rs2` (High Priest
   blame + investigate-Paterdomus + report-to-Tiffy branch) and one
-  `case devious_slenderblade :` line in `skill_fletching/scripts/bows.rs2`'s
+  `case devious_slenderblade :` line in `skill_fletching/osrs243/bows.rs2`'s
   existing `[opheldu,bow_string]` switch (the other bow-string click order —
   `[opheldu,bow_string]` is already claimed tree-wide so a second binding
   would collide; this keeps both click orders working). Sir Tiffy Cashien
@@ -1633,7 +1642,7 @@ filed under `helpers/miniquests/` are at the end.
   `mingw32-make -C src sscompile` clean; `mingw32-make -C src torirsserver-scripts`
   — full corpus build, zero diagnostics on any new/touched file, only
   failure in the whole tree is the pre-existing unrelated
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope).
   Staleness sweep with spare budget: #24 A Tail of Two Cats was still
   marked `pending` in the main table despite being `done` since slice 1
@@ -1670,12 +1679,12 @@ filed under `helpers/miniquests/` are at the end.
   `makinghistory_melina_multi`) and `kinglathas` were already base world
   spawns at (or within a tile of) the helper's own WorldPoints — no hand-spawn
   needed anywhere, unlike Devious Minds' Sir Tiffy. Scripts:
-  `quest_makinghistory/scripts/makinghistory_jorral.rs2` (offer/decline,
+  `quest_makinghistory/osrs243/makinghistory_jorral.rs2` (offer/decline,
   reminder, three-branch hand-in narrating the Saradomin/Zamorak-veterans-
   reconciled-under-Guthix backstory, King Lathas letter round-trip incl. lost-
   letter recovery, completion), `makinghistory_trader.rs2` (Erin the silver
   merchant's enchanted key, the dig north of Castle Wars via the shared
-  `general_use/scripts/spade.rs2` hub, key-on-chest → journal),
+  `general_use/osrs243/spade.rs2` hub, key-on-chest → journal),
   `makinghistory_frem.rs2` (Blanin's briefing + Dron's 12-question riddle,
   exact short answer strings from the BSD-licensed `quest-helper`
   MakingHistory.java `addDialogStep`s — not the wiki — since those already
@@ -1686,14 +1695,14 @@ filed under `helpers/miniquests/` are at the end.
   scroll hand-in, and a post-quest Droalak farewell beat matching the wiki's
   "Droalak can be visited to confirm scroll delivery, after which the ghost
   disappears peacefully"), `makinghistory_journal.rs2` (wired into
-  `interface_questjournal/scripts/quest_journal.rs2`'s dispatch, additive
+  `interface_questjournal/osrs243/quest_journal.rs2`'s dispatch, additive
   line after the `quest_deviousminds` case). Two additive-only hub edits (no
   existing lines touched): one `if` branch in
-  `areas/area_ardougne_east/scripts/king_lathas.rs2`'s existing
+  `areas/area_ardougne_east/osrs243/king_lathas.rs2`'s existing
   `[opnpc1,kinglathas]` (already claimed by the Biohazard/Underground Pass
   chain) and one in that same file's sibling
   `ardougne_east_shops.rs2`'s existing `[opnpc1,silver_merchant_ardougne]`;
-  one line added to `general_use/scripts/spade.rs2`'s existing dig-proc
+  one line added to `general_use/osrs243/spade.rs2`'s existing dig-proc
   chain. Rewards: 3 QP, 1000 Crafting XP + 1000 Prayer XP (dbrow columndef 33
   stat_xp_awarded 10000/10000, passed to `stat_advance` unmodified since that
   opcode's argument is tenths per `torirs_server_scripts.c`'s own comment —
@@ -1717,7 +1726,7 @@ filed under `helpers/miniquests/` are at the end.
   build, zero diagnostics on any new/touched file (confirmed by grepping the
   full build log for `makinghistory`/`kinglathas`/`silver_merchant`: no
   matches outside intent), only failure in the whole tree is the pre-existing
-  unrelated `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2`
+  unrelated `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2`
   missing `%content_restrict_summoning_serverside` (untouched, out of scope);
   dbrow allocator report shows the same single pre-existing stale row
   (`66540=quest_asoulsbane`, unrelated) and no new stale entries —
@@ -1756,7 +1765,7 @@ filed under `helpers/miniquests/` are at the end.
   cosmetically (authored values, nothing pre-existing reads them):
   `%handsand_sandy_multi` (swaps the two real world-spawned Sandy shells,
   `handsand_sandy`/`handsand_sandy_looking`,
-  `areas/world/configs/m43_49.spawn`), `%handsand_coffee_multi` (mug present/
+  `areas/world/osrs243/m43_49.spawn`), `%handsand_coffee_multi` (mug present/
   used on loc `handsand_coffee_multiloc`), `%handsand_counter_multi` (Betty's
   counter, value 1 = vial placed is quest-helper's own confirmed `vialPlaced`
   checkpoint, value 2 = light-focused is authored). All five npcs are already
@@ -1771,7 +1780,7 @@ filed under `helpers/miniquests/` are at the end.
   independently claiming the one shared "Bell" loc gameval
   (`zogre_outdoor_bell`, op1 Ring) for their own bell-summons-Rarve scene, and
   by the spawn coord sitting right by the bell. Scripts:
-  `quest_handinthesand/scripts/handsand_bert.rs2` (offer/decline/qualify
+  `quest_handinthesand/osrs243/handsand_bert.rs2` (offer/decline/qualify
   gate, hand handoff, rota exchange, scroll exchange),
   `handsand_guard.rs2` (beer-for-hand, dual talk/item-use binding),
   `handsand_rarve.rs2` (the whole bell arc: hand intake, scroll intake +
@@ -1788,18 +1797,18 @@ filed under `helpers/miniquests/` are at the end.
   quest-helper's own `vial2` item requirement exactly: one becomes the
   bottled water, one is shattered on the counter), `handsand_mazion.rs2`
   (skull handoff on Entrana), `handsand_journal.rs2` (wired into
-  `interface_questjournal/scripts/quest_journal.rs2`'s dispatch, additive
+  `interface_questjournal/osrs243/quest_journal.rs2`'s dispatch, additive
   line after the `quest_makinghistory` case). Four additive-only hub edits
   (no existing lines touched): a guarded proc
   (`[proc,zfe_bell_or_handsand]`) plus one delegating branch each on
-  `quest_zogreflesheaters/scripts/zogre_finish.rs2`'s existing
+  `quest_zogreflesheaters/osrs243/zogre_finish.rs2`'s existing
   `[oploc1,zogre_outdoor_bell]` and `[opnpc1,zogre_human_zavistic_rarve]`
   (both already claimed by that quest, shared gameval ids); one `else if`
-  branch in `areas/port_sarim/scripts/betty.rs2`'s existing `betty_chat`
+  branch in `areas/area_port_sarim/osrs243/betty.rs2`'s existing `betty_chat`
   label (already claimed, and already carrying one such branch for
   Ethically Acquired Antiquities' `%eaa`); one `else if` branch each in
-  `skill_cooking/scripts/cooking_inv/scripts/pies.rs2`'s existing
-  `[opheldu,redberries]` and `skill_herblore/scripts/brew_potion.rs2`'s
+  `skill_cooking/osrs243/cooking_inv/pies.rs2`'s existing
+  `[opheldu,redberries]` and `skill_herblore/osrs243/brew_potion.rs2`'s
   existing `[opheldu,white_berries]` (both items already had their own
   claimed reciprocal trigger for unrelated recipes, so the new chain's other
   direction -- `[opheldu,handsand_bottle_water]` /
@@ -1830,7 +1839,7 @@ filed under `helpers/miniquests/` are at the end.
   by grepping the full build log for `handsand`/`betty.rs2`/`zogre_finish`/
   `pies.rs2`/`brew_potion`/`quest_journal.rs2`: no matches outside intent),
   only failure in the whole tree is the pre-existing unrelated
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope); dbrow
   allocator report shows the same single pre-existing stale row
   (`66540=quest_asoulsbane`, unrelated) and no new stale entries --
@@ -1878,16 +1887,16 @@ filed under `helpers/miniquests/` are at the end.
   `elid_shiratti`, `elid_waterspirit`/`_sitting`/`_male` "Nirrie"/"Tirrie"/
   "Hallak", `elid_genie`) and two ground items (`elid_key` on
   `elid_wooden_table`, `elid_shoes` by Awusah's doorway) are already base
-  world spawns in `areas/world/configs/{m53_45,m52_149,m52_145}.spawn` --
+  world spawns in `areas/world/osrs243/{m53_45,m52_149,m52_145}.spawn` --
   no hand-spawn needed for any of them, and the ancestral key needs **no
   pickup script at all** since LostCity's generic
-  `skill_magic/scripts/spells/telegrab.rs2` already handles any pickupable
+  `skill_magic/osrs243/spells/telegrab.rs2` already handles any pickupable
   ground obj and `elid_key` carries no `telegrab_disabled` param. Only the
   three golems are hand-spawned (absent from every world spawn file), one
   per door via `npc_add` + `[ai_queue3,...]` death hook, the exact
   `~npc_retaliate(0)`/`npc_findhero`/`~npc_default_death` idiom Depths of
   Despair's Sand Snake and A Porcine of Interest's Sourhog used. Scripts:
-  `quest_spiritsoftheelid/scripts/elid_mayor.rs2` (Awusah offer/qualify gate
+  `quest_spiritsoftheelid/osrs243/elid_mayor.rs2` (Awusah offer/qualify gate
   on `stat()` not `stat_base()`, reveal-the-crevice conversation, shoes
   hand-off, post-quest), `elid_ghaslor.rs2` (ballad hand-off, `elid_ballad`
   item Read op), `elid_shiratti.rs2` (flavour, not gating -- quest-helper
@@ -1908,7 +1917,7 @@ filed under `helpers/miniquests/` are at the end.
   `doorman.rs2` precedent for the same same-name-multiple-placements
   pattern; the genie's two-visit sole-for-statuette trade with the
   "sole"/"soul" pun; knife-on-shoes; statuette-on-plinth completion),
-  `elid_journal.rs2` (wired into `interface_questjournal/scripts/
+  `elid_journal.rs2` (wired into `interface_questjournal/osrs243/
   quest_journal.rs2`'s dispatch, additive line after the
   `quest_handinthesand` case). Wiki
   https://oldschool.runescape.wiki/w/Spirits_of_the_Elid +
@@ -1927,7 +1936,7 @@ filed under `helpers/miniquests/` are at the end.
   file (confirmed by grepping the full build log case-insensitively for
   `elid`: zero matches anywhere, including the diagnostics section); only
   failure in the whole tree is the pre-existing unrelated
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` missing
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` missing
   `%content_restrict_summoning_serverside` (untouched, out of scope, same as
   every prior slice's report) -- this also means `sscompile` writes no
   output at all this run (all-or-nothing across the whole tree), so this was
@@ -1979,7 +1988,7 @@ filed under `helpers/miniquests/` are at the end.
   anywhere beyond scattered native varbits), so the hard prerequisite gate
   on those two is soft-skipped (narrated only), the same deferral tier this
   queue has used for every other still-pending prerequisite quest.
-  Scripts (`quest_anothersliceofham/scripts/`): `slice_urtag.rs2` (Ur-tag +
+  Scripts (`quest_anothersliceofham/osrs243/`): `slice_urtag.rs2` (Ur-tag +
   Ambassador Alvijar argument opener, `stat_base` gate, quest accept),
   `slice_tegdak.rs2` (trowel/specimen brush hand-out and replacement, all
   six dig hotspots via `~slice_dig`, the specimen table clean via
@@ -1993,20 +2002,20 @@ filed under `helpers/miniquests/` are at the end.
   `slice_sergeants.rs2` (Mossfists/Slimetoes swamp-surface briefing, an
   additive `[oploc1,goblin_cave_entrance]` override that falls through to
   the same `~climb(-1)` the generic `climb_down` category default already
-  ran -- no line of `ladders_stairs/scripts/ladders.rs2` touched, matching
+  ran -- no line of `ladders_stairs/osrs243/ladders.rs2` touched, matching
   that file's own documented "name rung beats category rung" precedence --
   the cave-side sergeants, and the crate-based guard-avoidance sequence),
   `slice_sigmund.rs2` (final ladder, the shielded `slice_sigmund_showdown`
   -> mace-triggered swap to vulnerable `slice_sigmund_noprayer`, untie
   Zanik, quest completion), `slice_journal.rs2` (wired into
-  `interface_questjournal/scripts/quest_journal.rs2`'s dispatch, additive
+  `interface_questjournal/osrs243/quest_journal.rs2`'s dispatch, additive
   line after the `quest_spiritsoftheelid` case). Configs:
   `quest_anothersliceofham.constant` (progress/requirement/reward/coord
   constants, full provenance in its header) and
   `quest_anothersliceofham.varp` (three plain standalone varps --
   `slice_ham_mage_dead`/`slice_ham_archer_dead`/`slice_sigmund_defeated` --
   for tracking this port authors that have no native cache equivalent,
-  the same convention `quest_losttribe/configs/losttribe.varp` used for its
+  the same convention `quest_losttribe/osrs243/losttribe.varp` used for its
   own primary counter, since no quest directory in this tree yet authors a
   fresh bit-packed basevar of its own). npc corrections over quest-helper's
   own bare spellings (the near-match trap PORTING_GUIDE.md section 4.2
@@ -2042,7 +2051,7 @@ filed under `helpers/miniquests/` are at the end.
   `general_bentnoze`/`sergeant_mossfists`/`sergeant_slimetoes`/
   `lotg_oldak`: only hit is the expected new-varp-id allocator log line for
   the three authored varps), only failure in the whole tree is the
-  pre-existing unrelated `torirs_extras/summoning/scripts/
+  pre-existing unrelated `skill_summoning/torirs_extras/
   summoning_spirit_wolf.rs2` missing `%content_restrict_summoning_serverside`
   (untouched, out of scope); dbrow allocator report shows the same single
   pre-existing stale row (`66540=quest_asoulsbane`, unrelated) and no new
@@ -2057,20 +2066,20 @@ filed under `helpers/miniquests/` are at the end.
   already `done`.
 - tick 2026-08-10c: three stale-row corrections, then one real port.
   **#87 Clock Tower** -- already implemented under LostCity's own internal
-  codename `quest_cog` (not `clocktower`): `server/scripts/osrs243/quests/quest_cog/
+  codename `quest_cog` (not `clocktower`): `scripts/quests/quest_cog/osrs243/
   scripts/{quest_cog,brother_kojo,cogs,cog_journal,
   quest_cog_gates_and_levers,quest_cog_spindles,quest_cog_food_trough}.rs2`,
   538 lines, full cellar-cogs + gates/levers + spindles + food-trough +
   Brother Kojo dialogue tree + completion queue; dbrow `quest_clocktower`
   id 29 endstate 8, journal wired at `quest_journal.rs2:519`. Row flipped
   to `done (LC)`. **#91 Defender of Varrock** -- found fully scripted
-  (`quest_defenderofvarrock/scripts/{dov_elias,dov_rovin,dov_invasion,
+  (`quest_defenderofvarrock/osrs243/{dov_elias,dov_rovin,dov_invasion,
   dov_camdozaal,dov_journal}.rs2`, 775 lines incl. config) by an untracked
   earlier tick, never logged on this queue before now; `%dov` 0..56, dbrow
   id 188 endstate 56, journal wired at `:903`, `~quest_complete` present.
   Row flipped to `done`. Discovered its own scripts (and the pre-existing,
-  also-uncommitted `quest_crest/scripts/crest_dimintheis.rs2`) reference
-  `^chat_worried`, which `interface_chat/configs/chat.constant` never
+  also-uncommitted `quest_crest/osrs243/crest_dimintheis.rs2`) reference
+  `^chat_worried`, which `interface_chat/osrs243/chat.constant` never
   declared -- cache.osrs239 has no dedicated `chatworried*` seq either --
   a real compile-blocking bug left by that earlier tick, not sibling
   content this tick chose to touch; fixed by adding
@@ -2078,11 +2087,11 @@ filed under `helpers/miniquests/` are at the end.
   substitution convention that file already used for `^chat_shifty`).
   **#94 Pirate's Treasure** -- pre-Sept-2004 quest, wrongly filed on this
   queue instead of the IN-LC table; LC's own codename is `quest_hunt`
-  (`quest_hunt/scripts/{redbeard_frank,luthas,dig,banana_crate,
+  (`quest_hunt/osrs243/{redbeard_frank,luthas,dig,banana_crate,
   food_store,pirate_message,hunt_journal}.rs2`, 403 lines), dbrow
   `quest_piratestreasure` id 16, journal wired at `:447`. Row flipped to
   `done (LC)`. **#99 Throne of Miscellania** (546 lines, real port) --
-  found only a partial skeleton pre-existing (`quest_misc/scripts/
+  found only a partial skeleton pre-existing (`quest_misc/osrs243/
   {misc_door_guard,misc_giant_nib,misc_journal}.rs2` + `quest_misc.constant`
   + `quest_misc.varp`, no NPC dialogue and no completion path), so this
   tick wrote the missing half: `misc_king_vargas.rs2` (quest offer +
@@ -2135,7 +2144,7 @@ filed under `helpers/miniquests/` are at the end.
   hits (no diagnostics touch any of them); also re-checked
   `quest_defenderofvarrock`/`quest_hunt`/`quest_cog`/`captain_rovin`/
   `crest_dimintheis`/`dov_*`: zero hits. Only failure in the whole tree is
-  the pre-existing unrelated `torirs_extras/summoning/scripts/
+  the pre-existing unrelated `skill_summoning/torirs_extras/
   summoning_spirit_wolf.rs2` missing `%content_restrict_summoning_serverside`
   (untouched, out of scope, same as every prior slice on this queue). dbrow
   allocator report shows the same single pre-existing stale row
@@ -2174,8 +2183,8 @@ filed under `helpers/miniquests/` are at the end.
   (Menaphite Leader -> real hand-spawned "Tough Guy" fight via `npc_add`/
   `ai_queue3`/`npc_findhero`, same convention as Elid's golems; Bandit Leader
   -> real "Bandit champion" fight; Ali the Mayor reveal), `feud_journal.rs2`;
-  wired into `interface_questjournal/scripts/quest_journal.rs2`. Important
-  wrapper-npc finding: `areas/world/configs/m52_46.spawn` places several
+  wired into `interface_questjournal/osrs243/quest_journal.rs2`. Important
+  wrapper-npc finding: `areas/world/osrs243/m52_46.spawn` places several
   named quest npcs behind cosmetic-variety **wrapper** ids
   (`feud_egyptian_doorman_multi`, `feud_arabian_guard_multi`/`_2`,
   `feud_villager_multi_1/2/3`) and the three Leader/Mayor npcs as their own
@@ -2215,17 +2224,17 @@ filed under `helpers/miniquests/` are at the end.
   `pack` directory but never its `configs`, so the Summoning content's own
   `content_restrict_summoning_serverside` varbit (declared in its
   `summoning.varbit`) was never visible to the compiler -- added the missing
-  `--pack` line, mirroring the main tree's existing `pack`+`configs` pair. (History: Summoning is now part of the torirs_extras world, compiled from one `scripts.sources`.)
+  `--pack` line, mirroring the main tree's existing `pack`+`configs` pair. (History: Summoning is now part of the torirs_extras world, compiled from one `script.packsources`.)
   This is more consequential than it looks: `SSC_CompileDir` sorts all
   `.rs2` paths and stops at the **first** hard error (`ssc_compile.c:2932-2935`),
   and the Summoning script directory sorted alphabetically before `quests`
   (`p` < `q`) -- so with the bug present, `torirsserver-scripts` was silently
-  never reaching **any** file under `server/scripts/osrs243/quests/` (or anything
+  never reaching **any** file under `scripts/quests/osrs243/` (or anything
   else `>= "q"`) at all, meaning the "grep the log for my own files" bar
   every recent slice used (including this one's own first attempt) was a
   false negative for any quest whose directory sorts `>= "q"` alphabetically.
   (2) With that fixed, compilation progressed further and hit a second,
-  independent pre-existing bug: `quest_rovingelves/scripts/rovingelves_islwyn.rs2:48`
+  independent pre-existing bug: `quest_rovingelves/osrs243/rovingelves_islwyn.rs2:48`
   referenced `^chat_surprised`, which does not exist (`chat.constant` only
   declares `^chat_shock`) -- fixed to `^chat_shock`. With both fixed,
   `mingw32-make -C src torirsserver-scripts` now **exits 0** (13354 scripts
@@ -2237,7 +2246,7 @@ filed under `helpers/miniquests/` are at the end.
 - **re-verification tick (2026-08-11):** confirmed the prior tick's makefile
   fix in person before touching anything else -- `src/makefile:1733-1734`
   carries the Summoning `--pack .../pack` + `--pack .../configs` pair on the
-  `torirsserver-scripts` target (since replaced by the torirs_extras world's `scripts.sources`), and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
+  `torirsserver-scripts` target (since replaced by the torirs_extras world's `script.packsources`), and a clean `mingw32-make -C src torirsserver-scripts` genuinely exits 0
   (13354 scripts compiled, 0 case-insensitive `error` hits in the full log,
   166 lines total). Spot-checked all six named earlier "done" slices --
   Roving Elves (#17), Devious Minds (#21), Making History (#37), The Hand in
@@ -2290,7 +2299,7 @@ filed under `helpers/miniquests/` are at the end.
   quest-helper's own `guardMoved >= 2` gate, and Noodle sensibly vanishing
   from the corridor once the base is on alert -- an emergent story beat from
   trusting the native bit rather than inventing a fresh one).
-  Scripts: `quest_coldwar/scripts/{coldwar_shared,coldwar_larry,
+  Scripts: `quest_coldwar/osrs243/{coldwar_shared,coldwar_larry,
   coldwar_birdhide,coldwar_zoo,coldwar_lumbridge,coldwar_clockwork,
   coldwar_outpost,coldwar_journal,coldwar_debug}.rs2` +
   `configs/coldwar.constant` (1211 lines total) covering the full critical
@@ -2312,7 +2321,7 @@ filed under `helpers/miniquests/` are at the end.
   original wording covering the same beats: Larry's paranoid zookeeper
   premise, the clockwork-penguin infiltration, Ping/Pong's bongo distraction,
   Pescaling Pax's "Operation Freedom" reveal). Journal wired
-  (`interface_questjournal/scripts/quest_journal.rs2`, `if ($row =
+  (`interface_questjournal/osrs243/quest_journal.rs2`, `if ($row =
   quest_coldwar) { ~coldwar_journal; return; }`). Fixed one authoring bug hit
   during this slice's own first compile attempt (not pre-existing, introduced
   and caught within the same tick): the RuneScript lexer does not support
@@ -2396,7 +2405,7 @@ filed under `helpers/miniquests/` are at the end.
   `[login,_]` hook already; since Islwyn is also this quest's start NPC
   (`steps.put(0/1)`), this slice extends Roving Elves'
   `[opnpc1,roving_islwyn_2ops]` trigger in
-  `quest_rovingelves/scripts/rovingelves_islwyn.rs2` with a
+  `quest_rovingelves/osrs243/rovingelves_islwyn.rs2` with a
   post-Roving-Elves-complete branch calling a new `~mend1_islwyn_start` proc,
   rather than defining a second, conflicting trigger. Discovered mid-slice:
   `mourner_hideout_gnome`'s own npc entry is a native `multivarbit` swap keyed
@@ -2418,7 +2427,7 @@ filed under `helpers/miniquests/` are at the end.
   NPC changes state, so Islwyn was used and Eluned's escort (no
   varbit-changing `Requirement` in quest-helper's own model) was deferred as
   flavour-only, noted rather than silently dropped. Scripts:
-  `quest_mourningsendparti/scripts/{mend1_shared,mend1_disguise,mend1_gnome,
+  `quest_mourningsendparti/osrs243/{mend1_shared,mend1_disguise,mend1_gnome,
   mend1_sheep,mend1_poison,mend1_journal,mend1_debug}.rs2` +
   `configs/mend1.constant` covering the full critical path: Islwyn/Arianwyn
   briefing, mourner kill (narrated, matching Cold War's icelord tier) +
@@ -2450,26 +2459,26 @@ filed under `helpers/miniquests/` are at the end.
   scripts freely declared `[opnpc1,elena2]`, `[opnpc1,herder_plaguesheep_1..4]`,
   `[oploc1,mournerstewdoor]`, and `[opheldu,reddye/yellowdye/greendye/bluedye]`
   as fresh triggers, each of which turned out to already be live: `elena2`
-  belongs to Biohazard (`areas/area_ardougne_east/scripts/elena.rs2`),
+  belongs to Biohazard (`areas/area_ardougne_east/osrs243/elena.rs2`),
   `herder_plaguesheep_1..4` to Sheep Herder
-  (`quest_sheepherder/scripts/diseased_sheep.rs2`), `mournerstewdoor` to
+  (`quest_sheepherder/osrs243/diseased_sheep.rs2`), `mournerstewdoor` to
   Biohazard's own mourner-stew subplot
-  (`areas/area_ardougne_west/scripts/doors.rs2`), and the four dyes to the
+  (`areas/area_ardougne_west/osrs243/doors.rs2`), and the four dyes to the
   base dye/cape-recolouring mechanic
-  (`skill_crafting/scripts/dye_cape.rs2`). `torirsserver-scripts` compiled clean
+  (`skill_crafting/osrs243/dye_cape.rs2`). `torirsserver-scripts` compiled clean
   either way with no warning -- the duplication would have silently broken
   one implementation or the other for every player of any of those four
   systems, undetectable short of manually auditing every gameval this
   slice's port touched against the *whole* tree, not just
-  `server/scripts/osrs243/quests`. Caught by a full post-hoc grep of all `[opnpc*`/
+  `scripts/quests/osrs243`. Caught by a full post-hoc grep of all `[opnpc*`/
   `[oploc*`/`[opheld*` headers this slice introduced against the entire
-  `server/scripts` tree (not just the quests subtree), then fixed by
+  `scripts` tree (not just the quests subtree), then fixed by
   converting each of the seven colliding triggers into a proc/branch called
   from the *front* of the existing file's trigger (same merge-not-duplicate
   pattern already established for Islwyn) -- see the added notes in
   `elena.rs2`, `diseased_sheep.rs2`, `doors.rs2`, and `dye_cape.rs2`.
   **Future ticks: grep every new opnpc/oploc/opheld header against the full
-  `server/scripts` tree, not just the quest being ported, before assuming a
+  `scripts` tree, not just the quest being ported, before assuming a
   cache-placed npc/loc/item has no existing trigger.** `mingw32-make -C src
   torirsserver-scripts` exits 0 afterward (post-fix): 13472 scripts compiled
   (13410 -> 13472; net lower than the pre-fix 13482 since seven duplicate
@@ -2541,7 +2550,7 @@ filed under `helpers/miniquests/` are at the end.
   zone-gated progression: each Commorb "Scan" (native `ifop1=Scan` on
   `wanted_crystal_ball`, matching quest-helper's own mechanic exactly) checks
   the player's actual coordinates (`coordx(coord)`/`coordz(coord)`, the same
-  builtins `quest_recruitmentdrive/scripts/recruitmentdrive_spishyus.rs2`
+  builtins `quest_recruitmentdrive/osrs243/recruitmentdrive_spishyus.rs2`
   already used for a coordinate-split check) against each stop's real-world
   bounding box (quest-helper's own `Zone` bounds, except Musa Point's, which
   is a bug in quest-helper itself -- `new Zone(new WorldPoint(2913, 1366, 0),
@@ -2554,20 +2563,20 @@ filed under `helpers/miniquests/` are at the end.
   `wanted_solus_attackable` needed no hand-spawn/were hand-spawned as
   documented below. **Duplicate-trigger check (mandatory per this tick's own
   instructions): grepped every `[opnpc*`/`[oploc*`/`[opheld*` header this
-  slice's NPCs/item would need against the *whole* `server/scripts` tree
+  slice's NPCs/item would need against the *whole* `scripts` tree
   before writing anything.** Four collisions found and merged rather than
   duplicated, all with a comment at the splice point naming the new owner:
   `[opnpc1,rd_teleporter_guy]` (already Recruitment Drive's Sir Tiffy trigger,
-  `quest_recruitmentdrive/scripts/recruitmentdrive.rs2` -- that file's own
+  `quest_recruitmentdrive/osrs243/recruitmentdrive.rs2` -- that file's own
   header comment already said "Deferred: ... Wanted! arms", anticipating this
-  exact splice), `[opnpc1,sir_amik_varze]` (`areas/falador/scripts/
+  exact splice), `[opnpc1,sir_amik_varze]` (`areas/falador/osrs243/
   sir_amik_varze.rs2`, its post-quest label), `[opnpc1,rcu_zammy_mage1_edgeb]`
-  + `[opnpc1,rcu_zammy_mage1b]` (`quest_templeoftheeye/scripts/
+  + `[opnpc1,rcu_zammy_mage1b]` (`quest_templeoftheeye/osrs243/
   templeoftheeye.rs2`, which itself already shares the npc with Enter the
   Abyss's own `~eta_varrock_mage_talk` -- that file's header comment also
   already said "Deferred: full refuse/Wanted! dialogue trees"), and
   `[ai_queue3,black_knight]`/`[ai_queue3,aggressive_black_knight]`
-  (`drop_tables/scripts/black_knight.rs2` -- the required "kill a Black
+  (`drop_tables/osrs243/black_knight.rs2` -- the required "kill a Black
   Knight to prove yourself to Daquarius" beat is spliced into the existing
   death/loot handler rather than given its own competing death hook).
   `lord_daquarius`, `wanted_crystal_ball` (opheld1/opheld2), and
@@ -2576,8 +2585,8 @@ filed under `helpers/miniquests/` are at the end.
   (`npc_add`) at the Rune Essence mine once the chase's final scan lands
   there, and fought with real combat (`~npc_retaliate(0)` / `[ai_queue3,...]`
   + `npc_findhero` + `~npc_default_death`, the same pattern
-  `quest_anothersliceofham/scripts/slice_sigmund.rs2` and
-  `quest_arthur/scripts/sir_mordred.rs2` already established) -- not
+  `quest_anothersliceofham/osrs243/slice_sigmund.rs2` and
+  `quest_arthur/osrs243/sir_mordred.rs2` already established) -- not
   narrated. The required Black Knight kill near Daquarius reuses the
   already-world-spawned generic `black_knight` (any kill counts once the
   quest state calls for it; quest-helper's own guide only names "near
@@ -2592,7 +2601,7 @@ filed under `helpers/miniquests/` are at the end.
   the Varrock mage is always the one taken -- and was not modelled;
   `entertheabyss.rs2`'s own trigger for that npc was left untouched entirely
   (zero edits to that file this slice). Scripts:
-  `quest_wanted/scripts/{wanted_shared,wanted_tiffy_amik,wanted_daquarius,
+  `quest_wanted/osrs243/{wanted_shared,wanted_tiffy_amik,wanted_daquarius,
   wanted_mage,wanted_commorb,wanted_hunt,wanted_journal,wanted_debug}.rs2` +
   `configs/wanted.constant`, covering every `steps.put` value 0..10 end to
   end: Sir Tiffy's opening pitch (with the "Ask about the Wanted! Quest"
@@ -2614,7 +2623,7 @@ filed under `helpers/miniquests/` are at the end.
   ultimatum, Sir Amik's completion line). `::wanted` / `::wantedrun` debug
   hooks added, mirroring `::mend1`/`::mend1run`'s idiom (the reset proc also
   clears the Commorb/hat and despawns any lingering hand-spawned Solus).
-  Journal wired (`interface_questjournal/scripts/quest_journal.rs2`, `if
+  Journal wired (`interface_questjournal/osrs243/quest_journal.rs2`, `if
   ($row = quest_wanted) { ~wanted_journal; return; }`). Checked no `&`/`|`
   mixing without parens and no `\"` inside string literals (this queue's two
   known recurring compile pitfalls) before compiling -- neither occurred this
@@ -2627,7 +2636,7 @@ filed under `helpers/miniquests/` are at the end.
   this slice and none naming `wanted`) with zero new ones introduced --
   `torirsserver-scripts` compiling clean is this tick's real verification bar per
   its own instructions. **Also closed one of the two gates this tick's
-  instructions asked about**: `quest_deviousminds/scripts/
+  instructions asked about**: `quest_deviousminds/osrs243/
   deviousminds_monk.rs2`'s own `deviousminds_qualifies` proc had a header
   comment explicitly deferring its Wanted! prerequisite ("still `pending` on
   this same QUESTHELPER_CONTENT_PORT_QUEUE and has no `%wanted_quest` varp in
@@ -2690,12 +2699,12 @@ filed under `helpers/miniquests/` are at the end.
   `%dttd_main = 0`), `tearsofguthix.rs2`'s `[oploc1,tog_juna]` (Zanik's
   revival scene gated on `%dttd_main = ^dttd_zanik_saved`), and reused
   `losttribe_ham.rs2`'s already-generic `[oploc1,osf_ham_ladder]` exit and
-  `ladders_stairs/scripts/climb_shared.rs2`'s already-generic
+  `ladders_stairs/osrs243/climb_shared.rs2`'s already-generic
   `~climb(-1)` handlers on both `osf_trapdoor_open` (H.A.M. lair entrance,
   already climbable once Lost Tribe sets `%ham_thief` = 1) and
   `dttd_ham_trapdoor_open` (the stage trapdoor, once this slice's own
   `[oploc1,dttd_ham_trapdoor_closed]` picklock action opens it) with zero
-  new code. New files: `quest_deathtothedorgeshuun/configs/
+  new code. New files: `quest_deathtothedorgeshuun/osrs243/
   deathtothedorgeshuun.constant` (stage constants + 20 packed coords
   computed from quest-helper's own `WorldPoint`s) + `scripts/{dttd_shared,
   dttd_start,dttd_haminfiltrate,dttd_savezanik,dttd_mill,dttd_journal,
@@ -2719,7 +2728,7 @@ filed under `helpers/miniquests/` are at the end.
   `dttd_cave_entrance_millside_blocked` -> `~dttd_quest_complete` (1 QP,
   2000 thieving + 2000 ranged XP tenths, matches dbrow `stat_xp_awarded`
   exactly). Journal wired
-  (`interface_questjournal/scripts/quest_journal.rs2`, `if ($row =
+  (`interface_questjournal/osrs243/quest_journal.rs2`, `if ($row =
   quest_deathtothedorgeshuun) { ~dttd_journal; return; }`). `::
   deathtothedorgeshuun` / `::dttdrun` debug hooks added, same idiom as
   `::wanted`/`::wantedrun`. Wiki:
@@ -2733,7 +2742,7 @@ filed under `helpers/miniquests/` are at the end.
   file or the three shared files this slice spliced into; grep-verified
   every new/spliced trigger name (`[opnpc1,...]`/`[oploc1,...]`/
   `[opnpc2,...]`/`[ai_queue3,...]`/`[proc,...]`/`[debugproc,...]`) resolves
-  to exactly one definition across the whole `server/scripts` tree (no
+  to exactly one definition across the whole `scripts` tree (no
   silent duplicates). Deferred (soft-skip tier, matching this queue's
   convention): the exact stealth zone/behind-guard mechanic (Talk-to
   advances state directly rather than requiring the player to path behind
@@ -2789,14 +2798,14 @@ filed under `helpers/miniquests/` are at the end.
   planted (Death to the Dorgeshuun / Spirits of the Elid idiom). **Critical
   correctness rule applied**: `eadgar_troll_chief_cook` (Burntmeat) already
   had two competing pre-existing `[opnpc1,eadgar_troll_chief_cook]`
-  definitions before this slice (`quest_eadgar/scripts/
-  eadgar_troll_chief_cook.rs2` and `quest_makingfriendswithmyarm/scripts/
+  definitions before this slice (`quest_eadgar/osrs243/
+  eadgar_troll_chief_cook.rs2` and `quest_makingfriendswithmyarm/osrs243/
   makingfriendswithmyarm.rs2`) -- a latent duplicate-trigger bug predating
   this slice that silently broke one of the two (sscompile gives no
   diagnostic for this). Burntmeat is shared by three quests in prerequisite
   order (Eadgar's Ruse -> My Arm's Big Adventure -> Making Friends with My
   Arm), so this slice consolidated all three into the single surviving
-  definition in `quest_eadgar/scripts/eadgar_troll_chief_cook.rs2`,
+  definition in `quest_eadgar/osrs243/eadgar_troll_chief_cook.rs2`,
   dispatching by quest state before falling through to Eadgar's Ruse's own
   unchanged logic, and removed `makingfriendswithmyarm.rs2`'s duplicate
   (converted to a plain `mf_burntmeat_talk` proc the dispatcher calls).
@@ -2826,7 +2835,7 @@ filed under `helpers/miniquests/` are at the end.
   Death to the Dorgeshuun's Sigmund) -> give spade, harvest -> tell
   Burntmeat -> tell My Arm -> `~maba_quest_complete` (1 QP, 10000 herblore +
   5000 farming XP, 29 burnt meat, matches dbrow `stat_xp_awarded` exactly).
-  Journal wired (`interface_questjournal/scripts/quest_journal.rs2`, `if
+  Journal wired (`interface_questjournal/osrs243/quest_journal.rs2`, `if
   ($row = quest_myarmsbigadventure) { ~maba_journal; return; }`).
   `::myarmsbigadventure` / `::mabarun` debug hooks added, same idiom as
   `::dttdrun`/`::wantedrun`/`::mfrun`. Wiki:
@@ -2836,7 +2845,7 @@ filed under `helpers/miniquests/` are at the end.
   parens and no `\"` inside string literals before compiling; grep-verified
   every new/spliced trigger name (`[opnpc1,...]`/`[opnpc2,...]`/
   `[oplocu,...]`/`[ai_queue3,...]`/`[proc,...]`/`[debugproc,...]`) resolves
-  to exactly one definition across the whole `server/scripts` tree before
+  to exactly one definition across the whole `scripts` tree before
   and after this slice's edits (no silent duplicates, including the two
   pre-existing ones this slice fixed). `mingw32-make -C src sscompile` then
   `mingw32-make -C src torirsserver-scripts` both exit 0: 13536 scripts compiled
@@ -2917,7 +2926,7 @@ filed under `helpers/miniquests/` are at the end.
   is independent/any-order per item, but its own guide/panel already
   sequences them this way) and assigns the cumulative bitmask value directly
   (1, then 3, then 7) at each hand-in instead. **Critical correctness rule
-  applied twice**: Thurgo (`areas/port_sarim/scripts/thurgo.rs2`) already had
+  applied twice**: Thurgo (`areas/area_port_sarim/osrs243/thurgo.rs2`) already had
   a pre-existing `[opnpc1,thurgo]` dispatcher shared by Prying Times, Royal
   Crossbow repair/assembly and Knight's Sword (`%squire` switch) -- spliced
   in as `~gdwarf_thurgo_talk`, not duplicated, gated on `%giantdwarf_quest`
@@ -2926,7 +2935,7 @@ filed under `helpers/miniquests/` are at the end.
   `previouslyGivenPieToThurgo` shortcut -- if the player already gave Thurgo
   a redberry pie during Knight's Sword, this quest skips asking for a second
   one and skips the Librarian/Reldo detour entirely, matching the real
-  cross-quest shortcut). Reldo (`quest_atailoftwocats/scripts/twocats.rs2`'s
+  cross-quest shortcut). Reldo (`quest_atailoftwocats/osrs243/twocats.rs2`'s
   `[opnpc1,reldo_normal]`) already had a pre-existing dispatcher for A Tail
   of Two Cats -- spliced in as `~gdwarf_reldo_talk`, not duplicated, gated on
   `%giantdwarf_quest = ^gdwarf_imcando_asked`. Grep-verified every other
@@ -2970,7 +2979,7 @@ filed under `helpers/miniquests/` are at the end.
   too) -> join -> pledge support -> report to Veldaban ->
   `~gdwarf_quest_complete` (2 QP, 2500 mining/smithing/crafting + 1500
   magic/thieving/firemaking XP, matches dbrow `stat_xp_awarded` exactly).
-  Journal wired (`interface_questjournal/scripts/quest_journal.rs2`, `if
+  Journal wired (`interface_questjournal/osrs243/quest_journal.rs2`, `if
   ($row = quest_giantdwarf) { ~gdwarf_journal; return; }`).
   `::giantdwarf` / `::gdwarfrun` debug hooks added, same idiom as every
   prior slice (no `stat_setlevel` proc exists in this tree, confirmed by
@@ -2990,7 +2999,7 @@ filed under `helpers/miniquests/` are at the end.
   **First build attempt accidentally ran from the main repo checkout
   (`c:/Users/mrobe/Documents/git_repos/3d-raster`) instead of this worktree**
   and hit an unrelated pre-existing failure in the main checkout's own
-  `torirs_extras/summoning/scripts/summoning_spirit_wolf.rs2` (undeclared
+  `skill_summoning/torirs_extras/summoning_spirit_wolf.rs2` (undeclared
   symbol `summoning_scroll_howl_scroll`, nothing to do with this slice) --
   caught by noticing the build output paths pointed at the main repo, not the
   worktree; re-ran `mingw32-make -C src sscompile` then `mingw32-make -C src
@@ -2999,7 +3008,7 @@ filed under `helpers/miniquests/` are at the end.
   procs/debugprocs), 0 errors, 0 warnings/notes naming `gdwarf`,
   `giantdwarf`, `thurgo`, `reldo_normal`, `twocats`, or `quest_journal`;
   grep-verified every new/spliced trigger name resolves to exactly one
-  definition across the whole `server/scripts` tree both before and after
+  definition across the whole `scripts` tree both before and after
   this slice's edits (no silent duplicates, including the two pre-existing
   ones this slice spliced into). Deferred (soft-skip tier, matching this
   queue's convention): the real any-order independence of the three item
@@ -3020,7 +3029,7 @@ filed under `helpers/miniquests/` are at the end.
   queue instead of the IN-LC table -- fixed both (row #111 -> `done (LC)`,
   added to IN-LC table). While walking the table for the next genuinely-
   pending row, the same misfiling pattern turned up repeatedly (a cross-
-  reference against `server/scripts/osrs243/quests/lc_quests.txt`, the tree's own
+  reference against `scripts/quests/osrs243/lc_quests.txt`, the tree's own
   canonical LC-codename list, flagged several matches instantly): row #112
   Tai Bwo Wannai Trio (`quest_tbwt`, pre-Sept-2004, Mar 2003) -- same fix;
   row #126 Murder Mystery (`quest_murder`, pre-Sept-2004, Dec 2003) --
@@ -3054,9 +3063,9 @@ filed under `helpers/miniquests/` are at the end.
   #115 for the native-schema summary. Full quest-helper step map (0-85)
   ported end to end on `%kr_quest` (native, 0..90): Gossip's introduction
   (spliced into the existing shared `gossipy_man` dispatcher,
-  `quest_murder/scripts/gossip.rs2` -- critical correctness rule, not
+  `quest_murder/osrs243/gossip.rs2` -- critical correctness rule, not
   duplicated) -> guard hands out the investigation (spliced into
-  `quest_murder/scripts/murder_guard.rs2`'s existing `murderguard`
+  `quest_murder/osrs243/murder_guard.rs2`'s existing `murderguard`
   dispatcher) -> break into Sinclair mansion via `murderwindow` (fresh
   loc), climb `murder_qip_spiralstairs`/`murder_qip_spiralstairstop`
   (fresh locs) collecting scrap paper / address form / a black knight helm
@@ -3068,14 +3077,14 @@ filed under `helpers/miniquests/` are at the end.
   `kr_court_fence_door` (fresh locs) call the dog handler / butler / maid
   witnesses in quest-helper's own fixed order, each testimony spliced into
   the pre-existing `pierre_the_family_dog_handler`/`hobbes_the_butler`/
-  `mary_the_maid` dispatchers (`quest_murder/scripts/{pierre,hobbes,
+  `mary_the_maid` dispatchers (`quest_murder/osrs243/{pierre,hobbes,
   mary}.rs2`) using the native `kr_court_witness`/`kr_court_dog_proof`/
   `kr_court_butl_proof`/`kr_court_maid_proof`/`kr_court_thread` varbits --
   not guilty verdict -> Anna reveals the statue's secret passage, then the
   `kr_camelot_knight_statue` (fresh loc) ambush reveals Morgan Le Faye's
   plot and captures the player, narrated then teleported to
   `^kr_prison_coord` -> Merlin's prison dialogue spliced into the existing
-  shared `[opnpc1,merlin]` trigger (`areas/area_camelot/scripts/
+  shared `[opnpc1,merlin]` trigger (`areas/area_camelot/osrs243/
   merlin.rs2`, which already had an unconditional "rushing off" chat +
   `npc_del` for the unrelated Merlin's Crystal crystal-prison cutscene --
   gated the King's Ransom branch strictly on `%kr_quest` state, safe
@@ -3089,7 +3098,7 @@ filed under `helpers/miniquests/` are at the end.
   finds a golden-chalice Holy Grail replacement -> Wizard Cromperty's
   Animate rock scroll spliced into the existing shared
   `[opnpc1,cromperty_pre_diary]`/`[opnpc1,cromperty_post_diary]`
-  dispatcher (`areas/area_ardougne_east/scripts/wizard_cromperty.rs2`) ->
+  dispatcher (`areas/area_ardougne_east/osrs243/wizard_cromperty.rs2`) ->
   Black Knights' Fortress entrance reuses the quest's own pre-existing
   `bkfortressdoor1`/`bksecretdoor` triggers unmodified (their existing
   guard-disguise check already gates on the exact same bronze med helm +
@@ -3098,7 +3107,7 @@ filed under `helpers/miniquests/` are at the end.
   Morgan Le Faye's granite curse (animate rock scroll + granite + chalice)
   and hand him the disguise in the same interaction -> final "meet Arthur
   back in Camelot" spliced into the existing shared `[opnpc1,king_arthur]`
-  dispatcher (`areas/area_camelot/scripts/king_arthur.rs2`, which already
+  dispatcher (`areas/area_camelot/osrs243/king_arthur.rs2`, which already
   had Merlin's Crystal/Holy Grail branches -- King's Ransom checked first,
   highest priority, since it's independent of and later than both) ->
   `~kr_quest_complete` (1 QP, 33000 defence XP, 5000 magic XP, 5000 XP
@@ -3133,7 +3142,7 @@ filed under `helpers/miniquests/` are at the end.
   + `scripts/{kr_shared,kr_mansion,kr_court,kr_prison,kr_fortress,
   kr_journal,kr_debug}.rs2`. `::kingsransom` / `::kingsransomrun` debug
   hooks added, same idiom as every prior slice. Journal wired
-  (`interface_questjournal/scripts/quest_journal.rs2`, `if ($row =
+  (`interface_questjournal/osrs243/quest_journal.rs2`, `if ($row =
   quest_kingsransom) { ~kr_journal; return; }`). Build: ran from this
   worktree (`c:/.../\.claude/worktrees/questhelper-port`, double-checked
   cwd before building per this tick's own warning about a prior mix-up);
@@ -3147,7 +3156,7 @@ filed under `helpers/miniquests/` are at the end.
   with_vent`, `kr_underground_jail_bars_gate`, `kr_jewelry_box_table`,
   `kr_bkf_basement_laddertop`, `kr_arthur_statue_multi`,
   `kr_anna_sinclair`, plus the eleven spliced-into shared npc triggers)
-  resolves to exactly one definition across the whole `server/scripts`
+  resolves to exactly one definition across the whole `scripts`
   tree, and the build log has zero errors/warnings/notes naming
   `kingsransom` or any `kr_*` symbol. Deferred (soft-skip tier): full
   interactive `TORIRS_SIM_CLICK_AT` client headless verification not run
@@ -3165,7 +3174,7 @@ filed under `helpers/miniquests/` are at the end.
   Recommend the next tick grep-audit #53 first per this queue's own
   depth-first ordering, given how many stale rows this tick found via the
   `lc_quests.txt` cross-reference technique (grep the helper's line-count
-  neighbours against `server/scripts/osrs243/quests/lc_quests.txt`, the tree's own
+  neighbours against `scripts/quests/osrs243/lc_quests.txt`, the tree's own
   canonical LC-codename list, before assuming a row is genuinely unported).
 - slice done (Contact!, #53): grep-first check (steps 1-2) found **no** LC
   or 2009scape implementation -- `lc_quests.txt` has no `contact`/`icslittleh`/
@@ -3199,7 +3208,7 @@ filed under `helpers/miniquests/` are at the end.
   coordinate trap: quest-helper's own WorldPoint for Maisa/Kaleef's body/the
   scarab fight (~2258-2284, ~4315-4323, plane 0) does **not** match her real
   native spawn (`contact_maisa_multi` at (3218, 9246, 0), region 50_144,
-  confirmed via `server/scripts/osrs243/areas/world/configs/m50_144.spawn`) -- but
+  confirmed via `scripts/areas/world/osrs243/m50_144.spawn`) -- but
   *does* line up almost exactly with quest-helper's own `chasm` Zone
   bounding box (WorldPoint(3216,9217,0)-(3265,9277,0)), confirming this
   cache renders the underground chasm cavern at a duplicated high-Y map
@@ -3213,7 +3222,7 @@ filed under `helpers/miniquests/` are at the end.
   Ransom's tumbler-lock precedent) -- narrated via `mes()` + a straight
   `p_teleport` instead. Spliced (not duplicated) into one pre-existing
   shared trigger: `[opnpc1,ics_little_hipriest_vis]`
-  (`quest_beneathcursedsands/scripts/beneathcursedsands.rs2`, which already
+  (`quest_beneathcursedsands/osrs243/beneathcursedsands.rs2`, which already
   falls through to Icthlarin's Little Helper's own `ics_hipriest_talk`
   label) -- added a Contact! branch gated on `%ics_little_var >=
   ^ics_complete & %contact < ^contact_complete`, placed after BCS's own two
@@ -3232,7 +3241,7 @@ filed under `helpers/miniquests/` are at the end.
   contact_maisa,contact_osman,contact_scarab,contact_journal,
   contact_debug}.rs2`. `::contact` / `::contactrun` debug hooks added, same
   idiom as every prior slice. Journal wired
-  (`interface_questjournal/scripts/quest_journal.rs2`, `if ($row =
+  (`interface_questjournal/osrs243/quest_journal.rs2`, `if ($row =
   quest_contact) { ~contact_journal; return; }`). Dialogue paraphrased from
   the wiki Quick guide (`https://oldschool.runescape.wiki/w/Contact!/
   Quick_guide`) and quick-guide/transcript summaries fetched via WebFetch
@@ -3243,7 +3252,7 @@ filed under `helpers/miniquests/` are at the end.
   slice's own new/spliced triggers), 0 errors, 0 warnings/notes naming
   `contact` or any `contact_*` symbol; grep-verified every new/spliced
   trigger name resolves to exactly one definition of its trigger *type*
-  across the whole `server/scripts` tree (opnpc2 + ai_queue3 both existing
+  across the whole `scripts` tree (opnpc2 + ai_queue3 both existing
   once each on `contact_scarab_boss` is correct, not a duplicate). Deferred
   (soft-skip tier, matching this queue's convention): the maze/trap gauntlet
   noted above; the Giant Scarab's real light-extinguish/poison mechanics (no
@@ -3261,7 +3270,7 @@ filed under `helpers/miniquests/` are at the end.
   `olaf`/`grim`/`mountain` entries at all; the one `haunt` hit,
   `quest_haunted`, is already correctly attributed to Ernest the Chicken,
   row #23 -- confirmed via `~quest_complete(quest_ernestthechicken)` in
-  `quest_haunted/scripts/quest_haunted.rs2:316`, not Haunted Mine) and
+  `quest_haunted/osrs243/quest_haunted.rs2:316`, not Haunted Mine) and
   against the tree for any existing `quest_olafsquest`/`quest_grimtales`/
   `quest_hauntedmine`/`quest_mountaindaughter` directory or
   `~quest_complete(...)` call (none found). All four remain genuinely
@@ -3278,10 +3287,10 @@ filed under `helpers/miniquests/` are at the end.
   `%olaf_fire_multi` (campfire multiloc reskin), `%olaf2_gate_disk_1..4`
   (picture-wall puzzle), `%olaf2_walkway_1/2` (rope-bridge barrel repairs),
   `%olaf2_killed_ulfric`/`%olaf2_gate_completed`. Scripts:
-  `quest_olafsquest/scripts/{olaf_hradson,olaf_family,olaf_overworld,
+  `quest_olafsquest/osrs243/{olaf_hradson,olaf_family,olaf_overworld,
   olaf_dungeon,olaf_journal}.rs2` + `configs/quest_olafsquest.constant`;
-  hooked `~olaf_try_dig` into the shared `general_use/scripts/spade.rs2`
-  chain and `~olaf_journal` into `interface_questjournal/scripts/
+  hooked `~olaf_try_dig` into the shared `general_use/osrs243/spade.rs2`
+  chain and `~olaf_journal` into `interface_questjournal/osrs243/
   quest_journal.rs2`. Picture-wall puzzle: reverse-derived the exact lever
   mechanic from `PaintingWall.java`'s own hint-branch checkpoints (not
   guessed) -- right lever adds 1 to right+left (mod 5), top adds 1 to
@@ -3333,11 +3342,11 @@ filed under `helpers/miniquests/` are at the end.
   naming this slice); grep-verified every new/spliced trigger name (incl.
   all nine skeleton variants' `opnpc2`/`ai_queue3`, both `if_button1`
   interfaces' component names) resolves to exactly one definition of its
-  trigger type across the whole `server/scripts` tree before compiling.
+  trigger type across the whole `scripts` tree before compiling.
   Next pending row (smallest-first): #73 Grim Tales, 427 lines (re-verified
   genuinely pending by the prior tick's staleness sweep above).
 - slice done (2026-08-11): Grim Tales (row #73) -- re-verified genuinely
-  pending first (grep of `server/scripts` + `lc_quests.txt` for
+  pending first (grep of `scripts` + `lc_quests.txt` for
   `grimtales`/`grim_sylas`/`grim_grimgnash` found nothing; no 2009scape
   checkout on this machine). Quest Helper source fetched from
   `github.com/Zoinkwiz/quest-helper` (`helpers/quests/grimtales/GrimTales.java`,
@@ -3383,13 +3392,13 @@ filed under `helpers/miniquests/` are at the end.
   prerequisite -- permanently locking every one of them out even while
   holding the key. Narrowed to `%ballquest < ^ball_started` only. Also
   merged (not duplicated) a `grim_turnip` branch into
-  `skill_herblore/scripts/brew_potion.rs2`'s existing
+  `skill_herblore/osrs243/brew_potion.rs2`'s existing
   `[opheldu,tarrominvial]` trigger for the shrink-potion recipe, plus a new
   non-colliding `[opheldu,grim_turnip]` for the reverse click order.
   Grep-verified every new/spliced trigger name (all `oploc`/`opheld`/
   `opnpc`/`if_button`/`ai_queue3` subjects, both merged shared-file
   triggers) resolves to exactly one definition of its trigger type across
-  the whole `server/scripts` tree before compiling -- no duplicate-trigger
+  the whole `scripts` tree before compiling -- no duplicate-trigger
   collisions. Deferred (queue-log, same tier as prior slices' own
   deferrals): exact wrong-branch maze coordinates (routed to the nearest
   correct room via zone membership instead of quest-helper's own single
@@ -3460,7 +3469,7 @@ filed under `helpers/miniquests/` are at the end.
   mouse-hole maze used) or, for the flooded room's two dark stairs sharing
   one room with no distinguishing zone, by `coordx()` side. The
   `hauntedmine_ladder*`/`hauntedmine_laddertop*` names are also registered in
-  the shared `ladders_stairs/configs/ladders.loc` under generic
+  the shared `ladders_stairs/osrs243/ladders.loc` under generic
   `climb_up`/`climb_down` categories (a same-tile plane shift, wrong for this
   dungeon's cross-region layout since quest-helper's own WorldPoints show
   every "level" at plane 0 but wildly different x/y) -- this slice's own
@@ -3478,10 +3487,10 @@ filed under `helpers/miniquests/` are at the end.
   own map-grid interface (native op1 "Check" used directly); the Salve
   Amulet crafting-recipe unlock and Abandoned Mine shortcut / Nightmare Zone
   rewards (flavour-only per quest-helper's own `getUnlockRewards()`, no
-  gating role). Files: `server/scripts/osrs243/quests/quest_hauntedmine/configs/
+  gating role). Files: `scripts/quests/quest_hauntedmine/osrs243/
   quest_hauntedmine.constant`, `scripts/{hauntedmine_zealot,
   hauntedmine_dungeon,hauntedmine_dayth,hauntedmine_journal}.rs2`; journal
-  wired `interface_questjournal/scripts/quest_journal.rs2`. Wiki
+  wired `interface_questjournal/osrs243/quest_journal.rs2`. Wiki
   https://oldschool.runescape.wiki/w/Haunted_Mine/Quick_guide +
   Transcript:Haunted_Mine. Verification: `mingw32-make -C src sscompile`
   clean (built `build_win64/sscompile`, 0 diagnostics beyond pre-existing
@@ -3496,7 +3505,7 @@ filed under `helpers/miniquests/` are at the end.
 - slice #80 done: Mountain Daughter -- Mar 2005, Hamal's missing daughter
   Asleif, Mountain Camp/Rellekka diplomacy, White Pearl food source, Kendal
   the bearsuited "god"; re-verified genuinely pending first (no
-  `mountaindaughter`/`mdaughter` proc anywhere in `server/scripts`, no
+  `mountaindaughter`/`mdaughter` proc anywhere in `scripts`, no
   `lc_quests.txt` hit besides the unrelated `quest_belowicemountain`, only
   native cache spawns/dbrow/varbit data). Native dbrow `quest_mountaindaughter`
   (id 75, startnpc `mdaughter_hamal` matching quest-helper's own first step,
@@ -3515,7 +3524,7 @@ filed under `helpers/miniquests/` are at the end.
   which settles it as sequential -- `%mdaughter_food_var` only starts moving
   once `%mdaughter_relations_var` reaches 60. `viking_brundt_child` (Brundt
   the Chieftain, Rellekka longhall) is a **shared npc** already scripted by
-  `quest_fremennikexiles/scripts/fremennikexiles.rs2`'s own
+  `quest_fremennikexiles/osrs243/fremennikexiles.rs2`'s own
   `[opnpc1,viking_brundt_child]` -- per this queue's own standing caution
   that sscompile accepts duplicate trigger definitions with no diagnostic,
   this slice does not declare a second one; it edits that existing trigger to
@@ -3524,7 +3533,7 @@ filed under `helpers/miniquests/` are at the end.
   multi-npc (`mdaughter_multi_bear`, `multivarbit=mdaughter_bear_multi_state`,
   displaying as `mdaughter_bearman` then hiding once the bit flips) --
   triggers bind the wrapper name, confirmed against this tree's only other
-  multi-npc precedent (`quest_mm/scripts/mm_daero.rs2`'s own
+  multi-npc precedent (`quest_mm/osrs243/mm_daero.rs2`'s own
   `[opnpc1,mm_daero]`, not a display-variant name); the real fight is the
   separate hand-spawned `mdaughter_bearman_fighter` (native combat stats
   already in `npc_combat/`), same tier as Treus Dayth in Haunted Mine. The
@@ -3532,7 +3541,7 @@ filed under `helpers/miniquests/` are at the end.
   `ai_queue3` death hook, matching quest-helper's own plain-walk-over
   `grabCorpse` TileStep; its native `ifop3=Bury` op is reused directly for
   the burial action, the same `[opheld<n>,...]` binding style
-  `skill_prayer/scripts/bury_bone.rs2` established for bones. Deferred:
+  `skill_prayer/osrs243/bury_bone.rs2` established for bones. Deferred:
   quest-helper's own long pole/plank/glove alternates matrix (checked for
   `mdaughter_stick` and the four base plank types specifically, and "any item
   in the worn hands slot" for gloves, not the full exceptions lists); the
@@ -3542,12 +3551,12 @@ filed under `helpers/miniquests/` are at the end.
   corpse-burial tile soft-kept to "somewhere on Lake Island 3" via `inzone`
   rather than quest-helper's own single named tile (same tier as this
   queue's standing caution about cache coordinates vs. raw quest-helper
-  WorldPoints). Files: `server/scripts/osrs243/quests/quest_mountaindaughter/
+  WorldPoints). Files: `scripts/quests/quest_mountaindaughter/osrs243/
   configs/quest_mountaindaughter.constant`, `scripts/
   {mountaindaughter_camp,mountaindaughter_spirit,mountaindaughter_kendal,
   mountaindaughter_burial,mountaindaughter_journal}.rs2`; one merged edit to
-  `quest_fremennikexiles/scripts/fremennikexiles.rs2`'s existing Brundt
-  trigger; journal wired `interface_questjournal/scripts/quest_journal.rs2`.
+  `quest_fremennikexiles/osrs243/fremennikexiles.rs2`'s existing Brundt
+  trigger; journal wired `interface_questjournal/osrs243/quest_journal.rs2`.
   Wiki https://oldschool.runescape.wiki/w/Mountain_Daughter/Quick_guide +
   Transcript:Mountain_Daughter. Verification: `mingw32-make -C src sscompile`
   clean (built `build_win64/sscompile`, 0 diagnostics beyond pre-existing
@@ -3561,14 +3570,14 @@ filed under `helpers/miniquests/` are at the end.
   gap every prior slice on this queue has noted). Bonus finding while
   auditing row #80's neighbours: row #54 Shades of Mort'ton was stale --
   LostCity already has a (partial, stub-only) proc for it in
-  `server/scripts/osrs243/quests/quest_mortton/`, so it belongs on
+  `scripts/quests/quest_mortton/osrs243/`, so it belongs on
   `CONTENT_PORT_QUEUE.md`, not this queue; corrected in the table above, see
   that row's own note. Next pending row (smallest-first, after that
   correction): #119 Swansong, 644 lines.
 - slice #119 done: Swan Song -- May 2006, Herman Caranos's besieged
   Piscatoris Fishing Colony. Grep-first confirmed genuinely unowned: no
   `lc_quests.txt` hit, no `swansong`/`swanarnold`/`swanseatrol`/`swanherman`
-  proc anywhere in `server/scripts` before this slice (only native cache
+  proc anywhere in `scripts` before this slice (only native cache
   spawns/dbrow/varbit/combat/multi-npc data). Quest Helper source fetched
   from `github.com/Zoinkwiz/quest-helper`
   (`helpers/quests/swansong/{SwanSong,FixWall,FishMonkfish}.java`, 644 lines
@@ -3606,12 +3615,12 @@ filed under `helpers/miniquests/` are at the end.
   post-quest `swan_fishingspot` npc unlocked by `getUnlockRewards()`) shows
   as active for `%swansong_arnold` 0-5 and hides at exactly 6 -- this port's
   own chosen "finished" threshold. Scripts:
-  `quest_swansong/scripts/{swansong_colony,swansong_army,swansong_finale,
+  `quest_swansong/osrs243/{swansong_colony,swansong_army,swansong_finale,
   swansong_journal}.rs2` + `configs/quest_swansong.constant`; two merged
   edits to existing shared triggers per this queue's own "no duplicate
-  trigger" caution -- `quest_makingfriendswithmyarm/scripts/
+  trigger" caution -- `quest_makingfriendswithmyarm/osrs243/
   makingfriendswithmyarm.rs2`'s own `[opnpc1,wise_old_man]` (Draynor) and
-  `areas/area_yanille/scripts/yanille_thin_npcs.rs2`'s own `[opnpc1,
+  `areas/area_yanille/osrs243/yanille_thin_npcs.rs2`'s own `[opnpc1,
   wizard_frumscone]`, both now check a `~swansong_*_relevant` boolean proc
   first and fall through unchanged otherwise (same pattern Mountain
   Daughter's own Brundt merge established). Entrance-ambush trolls and the
@@ -3619,7 +3628,7 @@ filed under `helpers/miniquests/` are at the end.
   `npc_combat/s/swan_troll_ambush.combat` / `swan_seatroll_queen.combat`),
   same `npc_add`/`[ai_queue3,...]`/`npc_findhero`/`~npc_default_death` tier
   as Treus Dayth / Ulfric / Glod. Journal wired
-  `interface_questjournal/scripts/quest_journal.rs2`. Wiki
+  `interface_questjournal/osrs243/quest_journal.rs2`. Wiki
   https://oldschool.runescape.wiki/w/Swan_Song/Quick_guide +
   Transcript:Swan_Song (original-wording dialogue covering the same beats,
   same Jagex-copyright caveat every prior slice notes). Deferred: the real
@@ -3739,7 +3748,7 @@ filed under `helpers/miniquests/` are at the end.
 
 - slice #121 done: The Great Brain Robbery -- grep-first audit found no
   LC/2009scape ownership (`lc_quests.txt` clean, no `brainrobbery`/
-  `feverharmle`/`brainbrothe` hits anywhere in `server/scripts`); native
+  `feverharmle`/`brainbrothe` hits anywhere in `scripts`); native
   dbrow `quest_greatbrainrobbery` (id 130, endstate 130, questpoints 2)
   already declared in the cache, unused until this slice. Master progress
   var `%brain_quest_var` (0/10/.../130) is a plain varp, not a sub-varbit --
@@ -3767,12 +3776,12 @@ filed under `helpers/miniquests/` are at the end.
   Creature of Fenkenstrain (hard-gated on `%creatureoffenkenstrain >=
   ^fenk_complete`, already implemented), Cabin Fever and Recipe for
   Disaster/Freeing Pirate Pete (both have native dbrow rows but zero
-  scripts anywhere in `server/scripts` -- soft-skipped, matching this
+  scripts anywhere in `scripts` -- soft-skipped, matching this
   queue's established convention for unported sibling prereqs, e.g. King's
   Ransom's One Small Favour). Two shared-file merges to avoid duplicate
-  triggers (critical correctness rule): `areas/area_canifis/scripts/
+  triggers (critical correctness rule): `areas/area_canifis/osrs243/
   rufus.rs2`'s existing `[opnpc1,werewolfshopkeeper1]` trigger (Rufus's
-  crate-scheme branch) and `quests/quest_fenkenstrain/scripts/
+  crate-scheme branch) and `quests/quest_fenkenstrain/osrs243/
   fenkenstrain.rs2`'s existing `@fenk_talk` label (Fenkenstrain's own
   branch) -- both gated on `%brain_quest_var` relevance, falling through to
   existing dialogue unchanged otherwise. Mi-Gor/Barrelchest (level 190)
@@ -3803,7 +3812,7 @@ filed under `helpers/miniquests/` are at the end.
 
 - slice #122 done: Rum Deal -- grep-first audit found no LC/2009scape
   ownership (`lc_quests.txt` clean, no `rumdeal`/`rum_deal` hits anywhere in
-  `server/scripts`; the only tree hits were the native
+  `scripts`; the only tree hits were the native
   `interfaces/rum_deal_title.if` / `rum_deal_censor.if` cutscene-adjacent
   interfaces and `configs/osrs243/all.dbrow`'s own undeclared `[quest_rumdeal]`
   block). Fetched quest-helper's own `RumDeal.java` (497 lines,
@@ -3857,7 +3866,7 @@ filed under `helpers/miniquests/` are at the end.
   own row hint abbreviations (`dealevilsp`/`dealpete`/`dealcaptian`) don't
   match any real cache name; cache wins, same precedent as The Giant Dwarf /
   My Arm's Big Adventure. Every npc except the Evil Spirit is already
-  world-spawned (`server/scripts/osrs243/areas/world/configs/m33_79.spawn` for the
+  world-spawned (`scripts/areas/world/osrs243/m33_79.spawn` for the
   island roster incl. 11x `deal_fever_spiders1` in the basement and 3x
   `deal_squid` fishing spots around the coast, `m57_55.spawn` for Pete at the
   Ectofuntus dock) -- only the level-150 Evil Spirit is hand-spawned lazily
@@ -3869,7 +3878,7 @@ filed under `helpers/miniquests/` are at the end.
   same `settimer`/`[timer,...]` idiom already established by Draynor Manor's
   `manor_vines.rs2`. The stagnant-water gate (`deal_gate_closed` ->
   `deal_gate_open`) is a plain one-time `loc_del`/`loc_add` swap, not tied
-  into `general_use/scripts/gates.rs2`'s own category-bound `_gate_main_*`
+  into `general_use/osrs243/gates.rs2`'s own category-bound `_gate_main_*`
   system (this gate has no `category=` field, so it never matches that
   system's wildcard binds) -- a small bespoke swap instead, snapshotting
   `loc_coord`/`loc_angle`/`loc_shape` before delete, matching that same
@@ -3888,8 +3897,8 @@ filed under `helpers/miniquests/` are at the end.
   `quests/quest_rumdeal/{configs/rumdeal.constant,configs/rumdeal.varp,
   scripts/deal_{shared,pete,braindeath,farming,water_hopper,sluglings,combat,
   donnie,journal,debug}.rs2}` + one line added to
-  `interface_questjournal/scripts/quest_journal.rs2`. Checked the whole
-  `server/scripts` tree for every new trigger/proc/debugproc name before
+  `interface_questjournal/osrs243/quest_journal.rs2`. Checked the whole
+  `scripts` tree for every new trigger/proc/debugproc name before
   writing (`deal_pete`, `deal_captian_braindeath`, `deal_davey`,
   `deal_captian_donnie`, `deal_evil_spirit`, `deal_fever_spiders1`, every
   `deal_blindweed_*` variant, `deal_gate_closed`, `deal_stagnant`,
@@ -3912,7 +3921,7 @@ filed under `helpers/miniquests/` are at the end.
 
 - slice #124 done: The Fremennik Isles -- grep-first audit found no LC/
   2009scape ownership (`lc_quests.txt` clean; no `fremennikisles`/
-  `fristroll`/`frisd_`/`fris_` hits anywhere in `server/scripts` besides the
+  `fristroll`/`frisd_`/`fris_` hits anywhere in `scripts` besides the
   unrelated `quest_fremennikexiles`/`quest_viking`/`quest_mountaindaughter`
   trees -- the three other Fremennik-named quests, correctly distinct per
   this slice's own briefing). Fetched quest-helper's own
@@ -3980,11 +3989,11 @@ filed under `helpers/miniquests/` are at the end.
   Three shared-file merges to avoid duplicate triggers (critical correctness
   rule -- `[opheldu,knife]`/`[opheldu,hammer]`/`[opheldu,needle]` already
   exist elsewhere in this tree): a case for `arctic_pine_log` merged into
-  `skill_fletching/scripts/cut_logs.rs2`'s existing `[opheldu,knife]` (log
+  `skill_fletching/osrs243/cut_logs.rs2`'s existing `[opheldu,knife]` (log
   splitting for the bridge repairs), a case for `arctic_pine_log` merged into
-  `general_use/scripts/hammer.rs2`'s existing `[opheldu,hammer]` switch (the
+  `general_use/osrs243/hammer.rs2`'s existing `[opheldu,hammer]` switch (the
   Neitiznot shield craft), and a case for `yak_hide_cured` merged into
-  `skill_crafting/scripts/leather/leather.rs2`'s existing `[opheldu,needle]`
+  `skill_crafting/osrs243/leather/leather.rs2`'s existing `[opheldu,needle]`
   switch (the yak-hide armour craft) -- all three deferred/simplified as
   plain item-on-item actions rather than tied to a specific
   woodcutting-stump loc, since no Fremennik-specific stump gameval name
@@ -4012,10 +4021,10 @@ filed under `helpers/miniquests/` are at the end.
   `quests/quest_thefremennikisles/{configs/thefremennikisles.constant,
   configs/thefremennikisles.varp,
   scripts/fris_{shared,journal,debug,gjuki,mawnis,bridges,cave}.rs2}` +
-  merges into `skill_fletching/scripts/cut_logs.rs2`,
-  `general_use/scripts/hammer.rs2`,
-  `skill_crafting/scripts/leather/leather.rs2`,
-  `interface_questjournal/scripts/quest_journal.rs2`. `ToriRSServer_Pack
+  merges into `skill_fletching/osrs243/cut_logs.rs2`,
+  `general_use/osrs243/hammer.rs2`,
+  `skill_crafting/osrs243/leather/leather.rs2`,
+  `interface_questjournal/osrs243/quest_journal.rs2`. `ToriRSServer_Pack
   --check-only` not runnable in this worktree (no `cache.osrs239` present,
   same pre-existing environment gap every prior slice has noted). Next
   pending row (smallest-first): #125 Garden of Tranquility, 684 lines.
@@ -4102,16 +4111,16 @@ filed under `helpers/miniquests/` are at the end.
   the generic system) isn't driven by this bespoke logic, a documented
   simplification (patch won't visually change for onlookers). Three shared-
   file merges to avoid duplicate triggers (critical correctness rule): a
-  case for `blankrune`/`blankrune_high` merged into `general_use/scripts/
+  case for `blankrune`/`blankrune_high` merged into `general_use/osrs243/
   hammer.rs2`'s existing `[opheldu,hammer]` switch (Alain's strong plant
   cure recipe), a case for `rune_shards` merged into `skill_herblore/
   scripts/grind_ingredient.rs2`'s existing `[opheldu,pestle_and_mortar]`
   trigger (same recipe), and an additive branch merged into the existing
-  `[opnpc1,wise_old_man]` trigger in `quest_makingfriendswithmyarm/scripts/
+  `[opnpc1,wise_old_man]` trigger in `quest_makingfriendswithmyarm/osrs243/
   makingfriendswithmyarm.rs2` (the diplomacy test) alongside that file's own
   pre-existing Swan Song branch -- same "external proc, called from shared
   trigger" idiom used by both. A fourth merge, an additive branch in
-  `areas/varrock/scripts/king_roald.rs2`'s own `[opnpc1,king_roald]`
+  `areas/area_varrock/osrs243/king_roald.rs2`'s own `[opnpc1,king_roald]`
   trigger (the finale hand-off), follows that file's own existing `%dov`
   branch idiom. The Wise Old Man's diplomacy test is a real seven-question
   chat quiz (`~p_choice3`) -- the seven correct answers are quest-helper's
@@ -4147,13 +4156,13 @@ filed under `helpers/miniquests/` are at the end.
   configs/gardenoftranquility.varp,
   scripts/garden_{shared,wom,elstan,lyra,kragen,dantaera,althric,bernald,
   finalgarden,statues,journal,debug}.rs2}` + merges into
-  `skill_farming/scripts/farming_plant.rs2`,
-  `skill_farming/scripts/farming_harvest.rs2`,
-  `general_use/scripts/hammer.rs2`,
-  `skill_herblore/scripts/grind_ingredient.rs2`,
-  `quest_makingfriendswithmyarm/scripts/makingfriendswithmyarm.rs2`,
-  `areas/varrock/scripts/king_roald.rs2`,
-  `interface_questjournal/scripts/quest_journal.rs2`. `ToriRSServer_Pack
+  `skill_farming/osrs243/farming_plant.rs2`,
+  `skill_farming/osrs243/farming_harvest.rs2`,
+  `general_use/osrs243/hammer.rs2`,
+  `skill_herblore/osrs243/grind_ingredient.rs2`,
+  `quest_makingfriendswithmyarm/osrs243/makingfriendswithmyarm.rs2`,
+  `areas/area_varrock/osrs243/king_roald.rs2`,
+  `interface_questjournal/osrs243/quest_journal.rs2`. `ToriRSServer_Pack
   --check-only` not runnable in this worktree (no `cache.osrs239` present,
   same pre-existing environment gap every prior slice has noted). Next
   pending row (smallest-first): #127 Enakhra's Lament, 688 lines.
@@ -4163,7 +4172,7 @@ filed under `helpers/miniquests/` are at the end.
   statue/sigil-door ground floor, a Pentyn/fountain/furnace/six-brazier
   puzzle floor, a Boneguard corridor, and a wall repair that frees Akthanakos.
   Grep-first (methodology steps 1-2): no LC proc (`lc_quests.txt` and a
-  `enakhra|kharidian|desert.*mine.*collapse|Uzer` sweep of `server/scripts`
+  `enakhra|kharidian|desert.*mine.*collapse|Uzer` sweep of `scripts`
   hit nothing but coincidental substring matches -- DT2's own unrelated
   `dt2_enakhra_combat`/`dt2_enakhra_cutscene` cutscene npcs, and `kharidian`/
   `Uzer` hits in unrelated desert-area files), no 2009scape impl (both queue
@@ -4184,7 +4193,7 @@ filed under `helpers/miniquests/` are at the end.
   `_pedestal_multinpc`/`_altar_multinpc`, all `multivarbit=
   enakh_where_is_lazim`) -- writing that real varbit drives it for free. This
   server only ever spawns the wrapper npc/loc types
-  (`areas/world/configs/m48_145.spawn`/`m49_45.spawn`) -- multinpc/multiloc
+  (`areas/world/osrs243/m48_145.spawn`/`m49_45.spawn`) -- multinpc/multiloc
   leaf resolution is client-only rendering, confirmed the same way The
   Feud's slice did -- and several wrappers (`enakh_lazim_*_multinpc` x4,
   `enakh_boneguard_multinpc`, `enakh_akthanakos_multinpc`,
@@ -4197,7 +4206,7 @@ filed under `helpers/miniquests/` are at the end.
   real `enakh_statue_multivar` 0-7 directly -- base/body/chiseled/four head
   choices -- bespoke instant-mine triggers on the real, previously-unwired
   `enakh_sandstone_rocks`/`enakh_granite_rocks` locs, reusing
-  `~pickaxe_checker`/`~mining_pickaxe_anim` from `skill_mining/scripts/
+  `~pickaxe_checker`/`~mining_pickaxe_anim` from `skill_mining/osrs243/
   mining.rs2`; the boulder entrance), `enakhraslament_temple.rs2` (fallen-
   statue limb chisel, the four real limb doors and four real sigil doors
   each keyed on their own native lock varbit, the shared ladder-up object
@@ -4205,10 +4214,10 @@ filed under `helpers/miniquests/` are at the end.
   `goUpToPuzzles`/`goUpFromPuzzleRoom` do, the camel-mould pedestal, Pentyn/
   fountain/furnace/six-brazier puzzle floor, Crumble Undead on the Boneguard,
   the wall repair, and quest completion), `enakhraslament_journal.rs2`,
-  `enakhraslament_debug.rs2`; wired into `interface_questjournal/scripts/
+  `enakhraslament_debug.rs2`; wired into `interface_questjournal/osrs243/
   quest_journal.rs2`. Two shared-file merges to avoid duplicate triggers
   (critical correctness rule): a case for `enakh_granite_medium` merged into
-  `skill_crafting/scripts/gem/uncut_gem.rs2`'s existing `[opheldu,chisel]`
+  `skill_crafting/osrs243/gem/uncut_gem.rs2`'s existing `[opheldu,chisel]`
   switch (external proc `~enakhraslament_craft_head`, branching on quarry vs.
   puzzle-floor context, same "external proc called from a shared trigger"
   idiom as Garden of Tranquility's Alain/Wise Old Man merges) -- no merge
@@ -4253,8 +4262,8 @@ filed under `helpers/miniquests/` are at the end.
   slice). Files:
   `quests/quest_enakhraslament/{configs/enakhraslament.{constant,varp,npc,
   loc}, scripts/enakhraslament_{quarry,temple,journal,debug}.rs2}` + merges
-  into `skill_crafting/scripts/gem/uncut_gem.rs2`,
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  into `skill_crafting/osrs243/gem/uncut_gem.rs2`,
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #129 The Slug Menace, 694 lines (row #128 is absent from
   the pending table, presumably already resolved on an earlier sweep).
 - slice #129 done: The Slug Menace -- Sept 2006, Witchaven; Sir Tiffy
@@ -4265,7 +4274,7 @@ filed under `helpers/miniquests/` are at the end.
   and repair three torn pages, craft and apply five elemental runes at the
   real runecrafting altars, and defeat the Slug Prince. Grep-first
   (methodology steps 1-2): `lc_quests.txt` and a `slug` sweep of
-  `server/scripts` hit nothing but coincidental matches (Sea Slug's own
+  `scripts` hit nothing but coincidental matches (Sea Slug's own
   `quest_seaslug`, Rum Deal's `deal_sluglings`, slayer rock slugs) -- no LC
   proc, no 2009scape impl -- genuinely pending. Native dbrow
   `quest_slugmenace` (id 118, endstate 14, questpoints 1, requirement_stats
@@ -4313,15 +4322,15 @@ filed under `helpers/miniquests/` are at the end.
   (sscompile gives no duplicate-trigger diagnostic, confirmed the hard way):
   `holgartlandtravel` -- the wiki/quest-helper's own "Holgart, north of
   Witchaven" -- turned out to be the *same* Holgart already world-spawned
-  and fully scripted for Sea Slug (`areas/area_fishing_platform/scripts/
+  and fully scripted for Sea Slug (`areas/area_fishing_platform/osrs243/
   holgart.rs2`), not a separate unspawned npc; the first draft's own
   `[opnpc1,holgartlandtravel]` block was deleted and replaced with a branch
   merged into that file's existing `[label,holgartland_talk]`. Two more
   external-proc merges (not duplicate triggers, since the item names are
   quest-exclusive): a case for the five `slug2_rune_*_blank` items merged
-  into `skill_crafting/scripts/gem/uncut_gem.rs2`'s existing `[opheldu,
+  into `skill_crafting/osrs243/gem/uncut_gem.rs2`'s existing `[opheldu,
   chisel]` switch (chisel+essence engraving, 5-way choice), and a case for
-  the same five blanks merged into `skill_runecraft/scripts/runecraft.rs2`'s
+  the same five blanks merged into `skill_runecraft/osrs243/runecraft.rs2`'s
   existing `[oplocu,_rc_altar]` switch (charging at the real air/water/
   earth/fire/mind altars, matched against that file's own
   `~runecraft_type_for_loc`). The Slug Prince (level 62, melee-only per
@@ -4361,12 +4370,12 @@ filed under `helpers/miniquests/` are at the end.
   paraphrased, not verbatim, per copyright, same caveat as every prior
   slice). Files: `quests/quest_theslugmenace/{configs/theslugmenace.
   {constant,varp,npc,loc}, scripts/slugmenace_{tiffy,witchaven,pages,
-  journal,debug}.rs2}` + merges into `quest_wanted/scripts/wanted_tiffy_
-  amik.rs2`, `quest_makinghistory/scripts/makinghistory_jorral.rs2`,
-  `areas/area_fishing_platform/scripts/bailey.rs2`, `areas/area_fishing_
-  platform/scripts/holgart.rs2`, `skill_crafting/scripts/gem/uncut_gem.rs2`,
-  `skill_runecraft/scripts/runecraft.rs2`,
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  journal,debug}.rs2}` + merges into `quest_wanted/osrs243/wanted_tiffy_
+  amik.rs2`, `quest_makinghistory/osrs243/makinghistory_jorral.rs2`,
+  `areas/area_fishing_platform/osrs243/bailey.rs2`, `areas/area_fishing_
+  platform/scripts/holgart.rs2`, `skill_crafting/osrs243/gem/uncut_gem.rs2`,
+  `skill_runecraft/osrs243/runecraft.rs2`,
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #130 Cabin Fever, 704 lines.
 - slice done (2026-08-11): Cabin Fever (#130) -- Bill Teach's raid on a rival
   pirate ship; native dbrow `quest_cabinfever` (id 104, endstate 140) +
@@ -4381,7 +4390,7 @@ filed under `helpers/miniquests/` are at the end.
   loot containers, cannon repair/load, the enemy hull-breach counter
   `fever_holes_in_the_hull`, the sabotage barrel's non-monotonic fused(2)->
   exploded(1) order). All inter-deck navigation is already the generic climb
-  system (`ladders_stairs/scripts/ladders.rs2`) -- zero custom transport
+  system (`ladders_stairs/osrs243/ladders.rs2`) -- zero custom transport
   scripting needed; the ship-to-ship rope swing is one `distance(coord,...)`
   teleport trigger reused by every crossing. `fever_teach`/`fever_port_ship_
   teach`/`fever_quest_ship_teach` needed an op overlay (`cabinfever.npc`);
@@ -4401,7 +4410,7 @@ filed under `helpers/miniquests/` are at the end.
   (checked by hand against the whole tree). Files: `quests/quest_cabinfever/
   {configs/cabinfever.{constant,varp,npc}, scripts/cabinfever_{shared,bill,
   transport,lockers,repair,sabotage,loot,cannon,journal}.rs2}` + wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. This was previously a
+  `interface_questjournal/osrs243/quest_journal.rs2`. This was previously a
   soft-skipped prerequisite for The Great Brain Robbery (#121) -- that gate
   can now be tightened by a future tick. Next pending row (smallest-first):
   #132 In Aid of the Myreque, 710 lines (#131 Icthlarin's Little Helper was
@@ -4453,11 +4462,11 @@ filed under `helpers/miniquests/` are at the end.
   currently-resolved multiloc *leaf* (native `op1=Inspect` on every leaf,
   additive `op2=Repair`/`Add-coal`/`Light` overlay in `myreque2.loc`) rather
   than the wrapper, matching the cache's own `burgh_inn_trapdoor_closed`/
-  `_open` pair (consumed by name in `ladders_stairs/scripts/climb_shared.
-  rs2` and `doors/scripts/doors.rs2`) -- the opposite of Cabin Fever's own
+  `_open` pair (consumed by name in `ladders_stairs/osrs243/climb_shared.
+  rs2` and `doors/osrs243/doors.rs2`) -- the opposite of Cabin Fever's own
   wrapper-level dispatch for its script-spawned ship instance, reasoned out
   from `~climb` turning out to be a pure "move one plane, same tile" op with
-  no per-object destination lookup (`ladders_stairs/scripts/ladders.rs2`).
+  no per-object destination lookup (`ladders_stairs/osrs243/ladders.rs2`).
   `burgh_boared_up_wall_clickzone` is the same leaf resolved by both the
   shop-wall and bank-wall placements; one trigger branches on `coord`
   against `myreque2_shop_wall_coord`/`myreque2_bank_wall_coord` to update
@@ -4494,7 +4503,7 @@ filed under `helpers/miniquests/` are at the end.
   dialogue only, combat left to the generic system -- no restriction
   precedent anywhere in `skill_combat` (grep-verified), same reasoning as
   Cabin Fever. The Lvl-1 Enchant cast on the Silvthrill rod does not route
-  through the shared `magic_spell_table` dbrow (`skill_magic/configs/
+  through the shared `magic_spell_table` dbrow (`skill_magic/osrs243/
   magic_spells.dbrow`'s `[magic_spell_enchant_level1]` `convertobj` list) --
   no established precedent anywhere in this tree for additively appending a
   `data=convertobj,...` row to an existing dbrow block from a second file
@@ -4503,13 +4512,13 @@ filed under `helpers/miniquests/` are at the end.
   rod (own dedicated trigger, Magic 7 checked directly) reproduces the same
   item transformation without touching shared spellbook content. `burgh_
   rod_clay` -> Silvthrill rod smelting is one new `case` added to the
-  existing shared `[label,use_furnace]` switch in `skill_smithing/scripts/
+  existing shared `[label,use_furnace]` switch in `skill_smithing/osrs243/
   smelting/smelting.rs2` (quest-helper's own text is literally "at any
   furnace") -- merged as a branch, not duplicated. `pipeastsidetrapdoor`/
   `pipeastsidetrapdoor_open` (the way down to Drezel) are deliberately left
   untouched: a real generic climb binding already exists
   (`climb_shared.rs2`) and a second, seemingly-dead stub trigger for the
-  same two names already exists in `quest_sinsofthefather/scripts/
+  same two names already exists in `quest_sinsofthefather/osrs243/
   sinsofthefather.rs2` (itself soft-skipped) -- a pre-existing duplicate-
   trigger situation from before this slice, documented and not touched.
   Rewards: 2 QP, 2000 Attack/Strength/Crafting/Defence XP each (matches
@@ -4525,8 +4534,8 @@ filed under `helpers/miniquests/` are at the end.
   found zero collisions. Files: `quests/quest_inaidofthemyreque/{configs/
   myreque2.{constant,varp,loc}, scripts/myreque2_{shared,hideout,burgh,shop,
   bank,furnace,fight,trek,rod,journal}.rs2}` + merges into `quest_
-  sinsofthefather/scripts/sinsofthefather.rs2` and `skill_smithing/scripts/
-  smelting/smelting.rs2`, plus wiring into `interface_questjournal/scripts/
+  sinsofthefather/scripts/sinsofthefather.rs2` and `skill_smithing/osrs243/
+  smelting/smelting.rs2`, plus wiring into `interface_questjournal/osrs243/
   quest_journal.rs2`. Next pending row (smallest-first): #133 Between a
   Rock..., 716 lines.
 - slice done (2026-08-11): Between a Rock... (#133) -- Dondakan the Dwarf
@@ -4628,7 +4637,7 @@ filed under `helpers/miniquests/` are at the end.
   decrements) rather than chasing an unverifiable exact tick rate, same
   "approximate, not narrated, but real and enforced" reasoning as other
   slices' hand-picked travel coordinates -- same `softtimer`/
-  `clearsofttimer` idiom as `minigame_barrows/scripts/barrows_
+  `clearsofttimer` idiom as `minigame_barrows/osrs243/barrows_
   tunnel.rs2`'s own prayer-drain timer. Avatar hand-spawned on trigger
   (no `.spawn` entry for any of the nine colour/style variants anywhere
   in the tree, confirmed via grep), same idiom as Royal Trouble's Giant
@@ -4638,13 +4647,13 @@ filed under `helpers/miniquests/` are at the end.
   "counters your strongest style" description; the green/yellow recolour
   is cosmetic RNG only, no established per-kill difficulty-scaling
   precedent anywhere in `skill_combat`. Golden cannonball smelting merges
-  into the shared furnace switch (`skill_smithing/scripts/smelting/
+  into the shared furnace switch (`skill_smithing/osrs243/smelting/
   smelting.rs2`'s own `case gold_bar, perfect_gold_bar :`, previously
   `@craft_gold_menu` unconditionally) behind a new `@dwarfrock_gold_bar_
   or_menu` label that falls through to the unmodified jewellery menu for
   every other case, same additive idiom as In Aid of the Myreque's own
   `burgh_rod_clay` case; page 3 similarly hooks both successful-mine
-  branches in `skill_mining/scripts/mining.rs2` (a no-op outside this
+  branches in `skill_mining/osrs243/mining.rs2` (a no-op outside this
   quest's own Dwarven Mine page-collecting step). The two Troll
   Stronghold <-> Keldagrim tunnels (`trollromance_stronghold_exit_
   tunnel`, `dwarf_cavewall_tunnel`) and both Dwarven Ferryman crossings
@@ -4653,7 +4662,7 @@ filed under `helpers/miniquests/` are at the end.
   content; `fai_dwarf_trapdoor_down`/`ladder_from_cellar_directional`/
   `tunnelstairstop` (Dwarven Mine, Rolad's ladder, Khorvak's stairs) are
   already generic `category=climb_down`/`climb_up` records
-  (`ladders_stairs/configs/ladders.loc`), needing zero custom transport
+  (`ladders_stairs/osrs243/ladders.loc`), needing zero custom transport
   scripting, same "no per-object destination lookup" reasoning as
   `~climb` itself. `goldrock1`/`goldrock2` inside the realm are the same
   generic gold rock the rest of the game already mines (`skill_mining/
@@ -4674,9 +4683,9 @@ filed under `helpers/miniquests/` are at the end.
   zero collisions. Files: `quests/quest_betweenarock/{configs/
   betweenarock.{constant,varp}, scripts/betweenarock_{shared,travel,
   dondakan,pages,schematics,realm,journal}.rs2}` + merges into
-  `skill_smithing/scripts/smelting/smelting.rs2`,
-  `skill_mining/scripts/mining.rs2`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `skill_smithing/osrs243/smelting/smelting.rs2`,
+  `skill_mining/osrs243/mining.rs2`, and wiring into
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #134 Ratcatchers, 737 lines.
 - slice 134 done: Ratcatchers -- Gertrude sends the player to four retired
   ratcatchers (Jimmy Dazzler, Hooknosed Jack, Smokin' Joe, The Face/Felkrash)
@@ -4698,7 +4707,7 @@ filed under `helpers/miniquests/` are at the end.
   ISOTR/Dwarf Cannon false-`done` traps this queue warns about) plus The Giant
   Dwarf STARTED (`%giantdwarf_quest >= 1`). Icthlarin's Little Helper's own
   prereq is Gertrude's Cat, so gating on ICS transitively covers it; Gertrude's
-  Cat itself independently verified real too (`quest_fluffs/scripts/
+  Cat itself independently verified real too (`quest_fluffs/osrs243/
   quest_fluffs.rs2`'s own `~quest_complete(quest_gertrudescat)` write, npc
   `gertrudescat`, real dialogue -- not a stub). Native varbit schema on
   basevars `main_ratcatch_var` (`%ratcatch_var`, 8 bits 0-255) and
@@ -4745,21 +4754,21 @@ filed under `helpers/miniquests/` are at the end.
   interfaces left unwired for the identical reason). **Critical correctness
   catches this slice hit**: the Port Sarim Rat Pits sit on the same +6400
   world-Z underground map-sheet offset as Varrock Sewer, so the manhole/ladder
-  there needed `general_use/scripts/manholes.rs2`'s own `p_telejump`+
+  there needed `general_use/osrs243/manholes.rs2`'s own `p_telejump`+
   `movecoord(coord,0,0,6400)` idiom, NOT the simple `~climb` plane-delta proc
   (which blocks below plane 0 and would have silently no-opped); caught before
   building by checking the zone's own world-Z band, not by trial and error.
   Also hit **four real pre-existing trigger collisions** merged in rather than
   duplicated (grep-first, every one): `[opnpc1,gertrude_post]`
-  (`quest_atailoftwocats/scripts/twocats.rs2`, gated so it only steals the
+  (`quest_atailoftwocats/osrs243/twocats.rs2`, gated so it only steals the
   turn from A Tail of Two Cats for players who are actually eligible to start
   or already mid/post Ratcatchers -- never for someone who simply hasn't met
-  its prereqs); `[opheldu,pot_empty]` (`quest_swansong/scripts/
+  its prereqs); `[opheldu,pot_empty]` (`quest_swansong/osrs243/
   swansong_army.rs2`, pot-of-weeds branch added ahead of its airtight-pot
-  logic); `[opnpc1,apothecary]` (`areas/varrock/scripts/apothecary.rs2`,
+  logic); `[opnpc1,apothecary]` (`areas/area_varrock/osrs243/apothecary.rs2`,
   branch added ahead of the My Arm's Big Adventure/Between a Rock/romeojuliet
   chain already there) -- while checking this one, found a **pre-existing,
-  unrelated latent duplicate**: `quest_atailoftwocats/scripts/twocats.rs2`
+  unrelated latent duplicate**: `quest_atailoftwocats/osrs243/twocats.rs2`
   *also* independently declares its own `[opnpc1,apothecary]` (line 313),
   meaning one of the two already silently shadows the other for real players.
   Not this quest's file and not caused by this slice -- left alone, flagged
@@ -4783,10 +4792,10 @@ filed under `helpers/miniquests/` are at the end.
   verbatim, per copyright, same caveat as every prior slice). Files:
   `quests/quest_ratcatchers/{configs/ratcatchers.{constant,varp},
   scripts/ratcatchers_{shared,journal}.rs2, scripts/ratcatchers.rs2}` +
-  merges into `quest_atailoftwocats/scripts/twocats.rs2`,
-  `quest_swansong/scripts/swansong_army.rs2`,
-  `areas/varrock/scripts/apothecary.rs2`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  merges into `quest_atailoftwocats/osrs243/twocats.rs2`,
+  `quest_swansong/osrs243/swansong_army.rs2`,
+  `areas/area_varrock/osrs243/apothecary.rs2`, and wiring into
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #135 Dream Mentor, 745 lines.
 - slice 135 BLOCKED (not ported): Dream Mentor -- grep-verified first
   (methodology steps 1-2, including `lc_quests.txt`): no LC proc, no
@@ -4815,7 +4824,7 @@ filed under `helpers/miniquests/` are at the end.
   geography, npcs, bank booth (`[oploc2,lunar_moonclan_bankbooth]
   ~openbank;`) and mine ladders are all genuinely world-baked cache data
   (confirmed via `m32_60.spawn`/`m32_61.spawn` and
-  `ladders_stairs/configs/ladders.loc`'s own `lunar_mine_slanty_ladder_*`/
+  `ladders_stairs/osrs243/ladders.loc`'s own `lunar_mine_slanty_ladder_*`/
   `lunar_moonclan_ladder`), same "no per-object destination lookup"
   pattern as everywhere else -- but the *only* way there in real OSRS,
   Lunar Diplomacy's own opening boat trip (`lunar_pirate_captain`,
@@ -4855,7 +4864,7 @@ filed under `helpers/miniquests/` are at the end.
   same known-corrupt column this queue repeatedly flags -- real prereqs
   per quest-helper's own getGeneralRequirements() are Another Slice of
   H.A.M. FINISHED (`%slice_quest >= ^slice_complete`, already real,
-  `quest_anothersliceofham/scripts/slice_sigmund.rs2` writes it) and
+  `quest_anothersliceofham/osrs243/slice_sigmund.rs2` writes it) and
   Fishing Contest FINISHED (`%fishingcompo >= ^fishingcompo_complete`,
   already real, LC's own `quest_fishingcompo`), both independently
   confirmed genuinely reachable, plus the four hard skill gates above.
@@ -4884,7 +4893,7 @@ filed under `helpers/miniquests/` are at the end.
   (zero `.spawn` entries anywhere, grep-confirmed), same idiom as
   `betweenarock`'s own Avatar. Travel between Dorgesh-Kaan's floors and its
   lower caves is already generic `category=climb_up`/`climb_down`
-  (`ladders_stairs/configs/ladders.loc`'s own `dorgesh_1stairs`/
+  (`ladders_stairs/osrs243/ladders.loc`'s own `dorgesh_1stairs`/
   `dorgesh_2stairs_posh`/`dorgesh_caves_ladder_down`) -- no custom
   transport scripting needed. The Goblin Cave itself is reached via the
   *already-existing* `[oploc1,mcannoncave]` (Dwarf Cannon's own real,
@@ -4896,18 +4905,18 @@ filed under `helpers/miniquests/` are at the end.
   **Five real pre-existing trigger collisions found and merged in rather
   than duplicated** (grep-first, every one, per this queue's own
   non-negotiable rule): (1) `[opnpc1,makeover_mage]`
-  (`areas/falador/scripts/makeover_mage.rs2`) -- gated branch ahead of the
+  (`areas/falador/osrs243/makeover_mage.rs2`) -- gated branch ahead of the
   generic cosmetic-makeover dialogue; (2) `[opnpc1,aggie]`
-  (`areas/draynor/scripts/aggie.rs2`) -- gated branch ahead of the generic
+  (`areas/area_draynor/osrs243/aggie.rs2`) -- gated branch ahead of the generic
   dye-shop dialogue for the whitefish/black-mail/white-mail-plus-four-dyes
   trade; (3) `[opnpc1,0_41_53_sinisterfishspot]`
-  (`quest_fishingcompo/scripts/hemenster_fishing.rs2`) -- Fishing Contest's
+  (`quest_fishingcompo/osrs243/hemenster_fishing.rs2`) -- Fishing Contest's
   own competition logic silently no-ops outside an active competition, so
   the LOTG whitefish catch (disambiguated by slimy-eel bait) is checked
   first; (4) `[opheldu,toadflaxvial]`
-  (`skill_herblore/scripts/brew_potion.rs2`) -- the generic herblore brew
+  (`skill_herblore/osrs243/brew_potion.rs2`) -- the generic herblore brew
   table, with a pharmakos-berry check ahead of it (not a real herblore
-  recipe); (5) `[opheldu,golem_ink]` (`quest_golem/scripts/
+  recipe); (5) `[opheldu,golem_ink]` (`quest_golem/osrs243/
   golem_portal.rs2`) -- quest-helper's own "Black dye" is this exact same
   `ItemID.GOLEM_INK`, and the entire black-mushroom-pick + pestle-and-
   mortar-grind pipeline (`[oploc1,golem_black_mushrooms]` +
@@ -4916,12 +4925,12 @@ filed under `helpers/miniquests/` are at the end.
   "dye goblin mail" case to the existing switch, reusing the pickup/grind
   chain entirely unmodified. **Also found and fixed**: Goblin Diplomacy's
   own pre-existing `~dye_goblin_mail_armour` proc
-  (`quest_gobdip/scripts/quest_gobdip.rs2`) only ever consumed the plain
+  (`quest_gobdip/osrs243/quest_gobdip.rs2`) only ever consumed the plain
   `goblin_armour` item, which would have silently failed for LOTG's own
   redye-in-place loop (colouring an already-coloured mail again) --
   extended in place to consume whichever mail colour is actually held,
   backward-compatible with Goblin Diplomacy's own always-plain-mail usage,
-  and `skill_crafting/scripts/dye_cape.rs2`'s own `[opheldu,yellowdye]`/
+  and `skill_crafting/osrs243/dye_cape.rs2`'s own `[opheldu,yellowdye]`/
   `[opheldu,bluedye]`/`[opheldu,orangedye]`/`[opheldu,purpledye]` switches
   extended with the missing goblin-mail cases (yellow and purple had none
   at all; blue and orange only matched plain mail). Simplifications
@@ -4964,14 +4973,14 @@ filed under `helpers/miniquests/` are at the end.
   every `steps.put` breakpoint is real and playable end-to-end. Files:
   `quests/quest_landofthegoblins/{configs/landofthegoblins.{constant,varp},
   scripts/lotg_{shared,intro,temple,keys,crypt,yubiusk,journal}.rs2}` +
-  merges into `areas/falador/scripts/makeover_mage.rs2`,
-  `areas/draynor/scripts/aggie.rs2`,
-  `quests/quest_fishingcompo/scripts/hemenster_fishing.rs2`,
-  `skill_herblore/scripts/brew_potion.rs2`,
-  `quests/quest_golem/scripts/golem_portal.rs2`,
-  `quests/quest_gobdip/scripts/quest_gobdip.rs2`,
-  `skill_crafting/scripts/dye_cape.rs2`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  merges into `areas/falador/osrs243/makeover_mage.rs2`,
+  `areas/area_draynor/osrs243/aggie.rs2`,
+  `quests/quest_fishingcompo/osrs243/hemenster_fishing.rs2`,
+  `skill_herblore/osrs243/brew_potion.rs2`,
+  `quests/quest_golem/osrs243/golem_portal.rs2`,
+  `quests/quest_gobdip/osrs243/quest_gobdip.rs2`,
+  `skill_crafting/osrs243/dye_cape.rs2`, and wiring into
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #139 Elemental Workshop II, 770 lines.
 - slice 139 done: Elemental Workshop II -- decrypting the sequel to the
   Book of the Elemental Shield, sneaking into the sealed lower half of the
@@ -5019,11 +5028,11 @@ filed under `helpers/miniquests/` are at the end.
   multivarbit wrapper -- self-audited against all seven wrappers to
   confirm. `elem1_qip_earth_elemental_rock_version_rock` (mineable rock,
   own `op1=Mine`) is world-spawned 47 times in the west room
-  (`areas/world/configs/m42_154.spawn`); the awakened
+  (`areas/world/osrs243/m42_154.spawn`); the awakened
   `elem1_qip_earth_elemental_rock_version` is not statically spawned
   anywhere (grep-confirmed) -- hand-spawned on trigger, same idiom as
   `betweenarock`'s Avatar, and its combat/drop table
-  (`quest_elemental_workshop/scripts/elemental_drops.rs2`) was already
+  (`quest_elemental_workshop/osrs243/elemental_drops.rs2`) was already
   fully implemented by EW1's own port, reused unmodified. **Two real
   pre-existing shared-object collisions found and merged in rather than
   duplicated** (grep-first, per this queue's own non-negotiable rule):
@@ -5088,7 +5097,7 @@ filed under `helpers/miniquests/` are at the end.
   Files: `quests/quest_elementalworkshopii/{configs/elementalworkshopii.
   constant, scripts/elem2_{shared,intro,gather,repair,priming,helm,
   journal}.rs2}` and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #145 Darkness of Hallowvale, 816 lines (rows #140-144
   are already `done`/`done (LC)`).
 - slice #145 / P5 done: Darkness of Hallowvale (Myreque #3, Sept 2006, not
@@ -5128,16 +5137,16 @@ filed under `helpers/miniquests/` are at the end.
   var). Six cross-quest trigger merges, all grep-verified free of
   duplicates before touching (never a second definition of an existing
   `[opnpc1,X]`/`[oploc1,X]`/`[opheldu,X]` header): `route_veliaf_hurtz` in
-  `quest_inaidofthemyreque/scripts/myreque2_hideout.rs2` (start/finish
+  `quest_inaidofthemyreque/osrs243/myreque2_hideout.rs2` (start/finish
   hub), `myq5_veliaf_child` (`sf_veliaf_talk` label) and `myq3_lab_door_
-  locked_l`/`myq3_lab_stairs_down` in `quest_sinsofthefather/scripts/
+  locked_l`/`myq3_lab_stairs_down` in `quest_sinsofthefather/osrs243/
   sinsofthefather.rs2`, `priestperiltrappedmonk_vis` in `quest_
   inaidofthemyreque/scripts/myreque2_trek.rs2` (Drezel), `myq3_aeonisig_
-  roalds_advisor` in `quest_defenderofvarrock/scripts/dov_invasion.rs2`,
+  roalds_advisor` in `quest_defenderofvarrock/osrs243/dov_invasion.rs2`,
   `myq4_vertida_visible`/`myreque_pt3_safalaan` (`toh_safalaan_talk` label)
-  in `quest_tasteofhope/scripts/tasteofhope.rs2`, plus `[opheldu,charcoal]`/
+  in `quest_tasteofhope/osrs243/tasteofhope.rs2`, plus `[opheldu,charcoal]`/
   `[opheldu,papyrus]` (generic item pair, already claimed by `quest_itexam/
-  scripts/itexam_chemistry.rs2` and `quest_golem/scripts/golem_portal.rs2`
+  scripts/itexam_chemistry.rs2` and `quest_golem/osrs243/golem_portal.rs2`
   respectively) merged as a `doh_sketch_attempt` proc returning handled/
   not-handled rather than risking a third silent duplicate. Simplifications
   (documented, no established precedent anywhere in this tree for the
@@ -5173,7 +5182,7 @@ filed under `helpers/miniquests/` are at the end.
   keys and found zero overlap. Files: `quests/quest_darknessofhallowvale/
   {configs/darknessofhallowvale.constant, scripts/doh_{shared,burgh,
   meiyerditch,urgent,castle,lab}.rs2}`, additive branches in the six files
-  above, and wiring into `interface_questjournal/scripts/quest_journal.rs2`.
+  above, and wiring into `interface_questjournal/osrs243/quest_journal.rs2`.
   This was the last of the queue's own curated P1-P5 "genuinely post-
   Jan-2009 QuestHelper-only" list (P1/P3/P4/P5 done, only P2 Asoul's Bane
   remains `in_progress`, needing its own dbrow block authored before it can
@@ -5182,24 +5191,24 @@ filed under `helpers/miniquests/` are at the end.
 - slice #146 done: Ghosts Ahoy (15 Feb 2005) -- Velorina asks the player to
   help the ghosts of Port Phasmatys "pass on"; Necrovarus, the corrupt high
   priest of the Ectofuntus, refuses. Grep-first: no LC proc anywhere in
-  `server/scripts` or `lc_quests.txt` (only the cache's own dbrow/synth/loc
+  `scripts` or `lc_quests.txt` (only the cache's own dbrow/synth/loc
   compack records, not scripted content), no `SCAPE2009_CONTENT_PORT_QUEUE.md`
   entry. Native dbrow `quest_ghostsahoy` (id 73, endstate 8, questpoints 2,
   requirement_stats (16,25)=Agility 25 / (7,20)=Cooking 20, both boostable
   per quest-helper's own `SkillRequirement(...,true)` but gated on
   `stat_base` like every other boostable requirement in this tree -- no
-  boosted-level accessor exists anywhere in `server/scripts`) matches
+  boosted-level accessor exists anywhere in `scripts`) matches
   quest-helper's own `getGeneralRequirements()` on the stat side; dbrow
   `requirement_quests` decodes to dbrow ids 111/120 = Swansong / My Arm's Big
   Adventure -- neither a real prerequisite, same known cache-decode-
   corruption failure mode this queue warns about repeatedly. Real
   prerequisites per quest-helper: Priest in Peril FINISHED and The Restless
   Ghost FINISHED. The Restless Ghost (`%prieststart >= ^priest_complete`,
-  reached by real gameplay in `quest_priest/scripts/quest_priest.rs2`) is
+  reached by real gameplay in `quest_priest/osrs243/quest_priest.rs2`) is
   hard-gated; Priest in Peril is soft-skipped -- `%priestperil` never
   advances past `^priestperil_meet_in_mausoleum` (8) anywhere in this tree's
   real gameplay scripts (the only write of `^priestperil_complete`, 60, is a
-  debugproc in `quest_rumdeal/scripts/deal_debug.rs2`), the exact same
+  debugproc in `quest_rumdeal/osrs243/deal_debug.rs2`), the exact same
   finding Cabin Fever's own port already documented -- hard-gating on it
   would make Ghosts Ahoy itself permanently unstartable. Full native varbit
   schema recovered on basevar `ahoy_varbits_1` (`ahoy_questvar` bits 28-31,
@@ -5227,21 +5236,21 @@ filed under `helpers/miniquests/` are at the end.
   configs/*.spawn` and `configs/osrs243/all.{npc,loc,obj}` -- only trigger logic was
   added, no new spawns or cache records. Ship/Ectofuntus tower navigation is
   already handled by the generic climb system (`ladders_stairs`); the
-  harbour door is `category=door_closed` in `doors/configs/doors.loc` (would
+  harbour door is `category=door_closed` in `doors/osrs243/doors.loc` (would
   open for free via the generic `[oploc1,_door_closed]` handler) -- this
   port adds a name-specific `[oploc1,ahoy_harbour_door]` override
   (bone-key gated, calling `~door_open_active` once unlocked), the exact
   precedent already proven by Darkness of Hallowvale's own `myq3_lab_door_
   locked_l` override. Cross-file merges, all grep-verified free of
   duplicates before touching: `[opnpc1,ahoy_crone]` (shared with Animal
-  Magnetism, `quest_animalmagnetism/scripts/anma_farm.rs2`) gains an
+  Magnetism, `quest_animalmagnetism/osrs243/anma_farm.rs2`) gains an
   additive `~ahoy_crone_hub` branch at the top, falling through to Animal
   Magnetism's own unmodified logic otherwise; `[opheld1,spade]` (`general_
   use/scripts/spade.rs2`) gains one more `~ahoy_try_dig` hook in its
   existing dig-dispatch chain (same pattern as X Marks the Spot / Making
   History / Olaf's Quest). A genuine **pre-existing** duplicate was found and
   not compounded: `[opheldu,bucket_milk]` was already declared twice
-  (`skill_cooking/scripts/cakes.rs2` and `skill_cooking/scripts/gnome_
+  (`skill_cooking/osrs243/cakes.rs2` and `skill_cooking/osrs243/gnome_
   cooking/gnome_cooking.rs2`, both silent, neither diagnosed by `sscompile`,
   matching this queue's own warning that duplicate triggers compile clean)
   -- this quest's own nettle-tea-plus-milk case was added as an additive
@@ -5251,7 +5260,7 @@ filed under `helpers/miniquests/` are at the end.
   this slice. The Ectofuntus's own ghost-disciple ecto-token trade
   (`ahoy_disciple`, world-spawned but with zero trigger anywhere in this tree
   before this slice, its own file literally commented "Disciple ectotoken
-  tally deferred") was completed here (`skill_prayer/scripts/ectofuntus.rs2`,
+  tally deferred") was completed here (`skill_prayer/osrs243/ectofuntus.rs2`,
   new `ecto_worship_credits` varp, banked 1:1 per worship offering and
   redeemed at the disciple) since Ghosts Ahoy's own ~31-token travel cost
   (Energy Barrier toll + Dragontooth Island boat fare) cannot be satisfied
@@ -5268,7 +5277,7 @@ filed under `helpers/miniquests/` are at the end.
   not modelled, same convention as every prior slice's waiting-game
   simplification. Robin's Rune-Draw gambling minigame ("draw runes until a
   death rune, beat him a few times until he owes 100 coins") has no card/
-  dice-minigame precedent anywhere in `minigames/` or `server/scripts` --
+  dice-minigame precedent anywhere in `minigames/` or `scripts` --
   collapsed to one deterministic win gated on holding the coins and the bow.
   The petition's "don't ask the same ghost twice in a row" anti-macro
   restriction is a client-side spam guard, not a real quest-helper
@@ -5295,10 +5304,10 @@ filed under `helpers/miniquests/` are at the end.
   tree-wide before the bucket_milk fix, and zero remaining duplicates after
   it. Files: `quests/quest_ghostsahoy/{configs/ghostsahoy.constant,
   scripts/ahoy_{shared,hub,book,manual,robes}.rs2}`, additive branches in
-  `quest_animalmagnetism/scripts/anma_farm.rs2`, `general_use/scripts/
-  spade.rs2`, `skill_cooking/scripts/cakes.rs2`, `skill_prayer/scripts/
+  `quest_animalmagnetism/osrs243/anma_farm.rs2`, `general_use/osrs243/
+  spade.rs2`, `skill_cooking/osrs243/cakes.rs2`, `skill_prayer/osrs243/
   ectofuntus.rs2` (+ its own `configs/ectofuntus.varp`), and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #151 The Eyes of Glouphrie, 969 lines.
 - slice #151 done: The Eyes of Glouphrie (17 Jul 2006) -- Brimstail the
   gnome researcher shows the player Oaknock the Engineer's anti-illusion
@@ -5310,7 +5319,7 @@ filed under `helpers/miniquests/` are at the end.
   scattered around the Tree Gnome Stronghold -- including Brimstail's own
   pet Izzie -- are disguised Arposandran spies; the player kills all six and
   reports to King Narnode for a Crystal saw seed. Grep-first: no LC proc
-  anywhere in `server/scripts` or `lc_quests.txt` (only the cache's own
+  anywhere in `scripts` or `lc_quests.txt` (only the cache's own
   `m33_77.spawn` flashback-battle spawn list and `npc_anims.generated.npc`,
   not scripted content, released 2006 anyway, after LostCity's Sept 2004
   cutoff), no `SCAPE2009_CONTENT_PORT_QUEUE.md` entry. Native dbrow
@@ -5350,7 +5359,7 @@ filed under `helpers/miniquests/` are at the end.
   despawn npc at value 2) -- this port spawns the *wrapper* names via
   `npc_add`, matching this tree's own established wrapper-binding
   convention (`[opnpc1,grandtree_narnode]` in
-  `quest_grandtree/scripts/king_narnode.rs2` already binds the wrapper, not
+  `quest_grandtree/osrs243/king_narnode.rs2` already binds the wrapper, not
   the `_1op`/`_2op` leaves, and the engine resolves clickability/op-labels
   from whichever leaf the multivarbit currently selects). The crystal-disc
   puzzle's own internal bookkeeping fields (`eyeglo_coin_value_1..4`,
@@ -5359,7 +5368,7 @@ filed under `helpers/miniquests/` are at the end.
   used as-is: `ics_little_sap_bucket` (Bucket of sap -- already a real
   item in this tree via the existing `[oplocu,evergreen]`/
   `[oplocu,evergreen_large]` trigger in
-  `quest_icthlarin/scripts/icthlarin_embalm.rs2`, gated there on
+  `quest_icthlarin/osrs243/icthlarin_embalm.rs2`, gated there on
   Icthlarin's Little Helper's own stage -- this port adds an additive
   branch gated on this quest's own state, falling through unchanged
   otherwise), `mudrune`, `eyeglo_ground_mud_runes`, `eyeglo_magic_glue`,
@@ -5378,7 +5387,7 @@ filed under `helpers/miniquests/` are at the end.
   Cross-file merges, all grep-verified free of duplicates before touching
   (one genuine near-miss caught and fixed: this port's own first draft
   declared a second, competing `[opnpc1,gnome_brimstail]` trigger without
-  checking first -- `areas/area_gnome/scripts/brimstail.rs2` already
+  checking first -- `areas/area_gnome/osrs243/brimstail.rs2` already
   declares it, for Rune Mysteries' essence-mine teleport offer; converted
   to the same additive-hub-proc pattern used everywhere else in this queue
   before landing, not left as a silent duplicate): `[opnpc1,
@@ -5391,10 +5400,10 @@ filed under `helpers/miniquests/` are at the end.
   grandtree_narnode]` (Grand Tree's own reward dialogue) each gain one line
   calling `~eyeglo_hazelmere_hub`/`~eyeglo_narnode_hub` the same way.
   `[oplocu,evergreen]`/`[oplocu,evergreen_large]`
-  (`quest_icthlarin/scripts/icthlarin_embalm.rs2`) gain an additive
+  (`quest_icthlarin/osrs243/icthlarin_embalm.rs2`) gain an additive
   `eyeglo`-gated branch ahead of Icthlarin's own check, falling through
   unchanged otherwise. `[opheldu,pestle_and_mortar]`
-  (`skill_herblore/scripts/grind_ingredient.rs2`) gains a `last_useitem =
+  (`skill_herblore/osrs243/grind_ingredient.rs2`) gains a `last_useitem =
   mudrune` short-circuit ahead of the generic `~attempt_grind_ingredient`
   lookup, the same pattern already used there for Garden of Tranquility's
   own `rune_shards` case (mudrune is not a real herblore grindable). The
@@ -5457,11 +5466,11 @@ filed under `helpers/miniquests/` are at the end.
   exactly one definition each tree-wide after the fixes. Files:
   `quests/quest_theeyesofglouphrie/{configs/theeyesofglouphrie.constant,
   scripts/eyeglo_{shared,quest}.rs2}`, additive branches in
-  `areas/area_gnome/scripts/{brimstail,hazelmere}.rs2`,
-  `quests/quest_grandtree/scripts/king_narnode.rs2`,
-  `quests/quest_icthlarin/scripts/icthlarin_embalm.rs2`,
-  `skill_herblore/scripts/grind_ingredient.rs2`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `areas/area_gnome/osrs243/{brimstail,hazelmere}.rs2`,
+  `quests/quest_grandtree/osrs243/king_narnode.rs2`,
+  `quests/quest_icthlarin/osrs243/icthlarin_embalm.rs2`,
+  `skill_herblore/osrs243/grind_ingredient.rs2`, and wiring into
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #152 Monkey Madness I, 988 lines.
 
 - row #152 corrected 2026-08-11, not ported here: Monkey Madness I
@@ -5475,7 +5484,7 @@ filed under `helpers/miniquests/` are at the end.
   already implements Monkey Madness I end-to-end on basevar `%mm_main`
   against `configs/quest_mm.constant`'s `^monkeymadness_*` scale;
   `mm_narnode.rs2:233` sets `%mm_main = ^monkeymadness_complete`; journal
-  wired `interface_questjournal/scripts/quest_journal.rs2:727-728`
+  wired `interface_questjournal/osrs243/quest_journal.rs2:727-728`
   (`quest_monkeymadness1` -> `~mm_journal`) -- matches `CONTENT_PORT_QUEUE.md`'s
   own extensive slice history (32z, 33u, 34n-34y, 35a-35g, final log 12368
   scripts). Row flipped to `done (LC)`, out of scope for this queue per its
@@ -5568,13 +5577,13 @@ filed under `helpers/miniquests/` are at the end.
   road") rather than inventing a fixed plausible-looking item. Three npcs
   are pre-existing SHARED triggers, spliced into (not duplicated, critical
   correctness rule): `dwarf_city_black_guard_leader` (Commander Veldaban,
-  `quest_giantdwarf/scripts/gdwarf_start.rs2`), `dwarfrock_engineer2`
+  `quest_giantdwarf/osrs243/gdwarf_start.rs2`), `dwarfrock_engineer2`
   (Khorvak, matching quest-helper's own `DWARFROCK_ENGINEER2`,
-  `quest_betweenarock/scripts/betweenarock_schematics.rs2`), and
-  `dwarf_city_director_blue_opal`/`_cutscene` (`quest_giantdwarf/scripts/
+  `quest_betweenarock/osrs243/betweenarock_schematics.rs2`), and
+  `dwarf_city_director_blue_opal`/`_cutscene` (`quest_giantdwarf/osrs243/
   gdwarf_consortium.rs2`, one early branch inside the shared
   `gdwarf_director_talk` proc rather than two duplicated branches); `kebab`'s
-  existing generic Eat trigger (`player/scripts/consumption/kebab.rs2`)
+  existing generic Eat trigger (`player/osrs243/consumption/kebab.rs2`)
   gets one early branch for this quest's own joke ending. Wiki
   https://oldschool.runescape.wiki/w/A_Forgettable_Tale.../Quick_guide;
   Transcript declined verbatim reproduction (same as prior slices on this
@@ -5600,10 +5609,10 @@ filed under `helpers/miniquests/` are at the end.
   basevar, not something the server needed to allocate). Files:
   `quests/quest_forgettabletale/{configs/forgettabletale.constant,
   configs/forgettabletale.varp, scripts/forget_{shared,keldagrim,brewing,
-  tunnels}.rs2}`, additive branches in `quests/quest_giantdwarf/scripts/
-  {gdwarf_start,gdwarf_consortium}.rs2`, `quests/quest_betweenarock/scripts/
-  betweenarock_schematics.rs2`, `player/scripts/consumption/kebab.rs2`, and
-  wiring into `interface_questjournal/scripts/quest_journal.rs2`. Next
+  tunnels}.rs2}`, additive branches in `quests/quest_giantdwarf/osrs243/
+  {gdwarf_start,gdwarf_consortium}.rs2`, `quests/quest_betweenarock/osrs243/
+  betweenarock_schematics.rs2`, `player/osrs243/consumption/kebab.rs2`, and
+  wiring into `interface_questjournal/osrs243/quest_journal.rs2`. Next
   pending row (smallest-first): #154 Tower of Life, 1,021 lines.
 
 - slice 154 done: Tower of Life (`toweroflife`) -- Feb 2007, npcs=Effigy
@@ -5663,7 +5672,7 @@ filed under `helpers/miniquests/` are at the end.
   `talkToHomunculusBasement` targets a separate dungeon region
   (`WorldPoint(3040, 4400, 0)`, reached via the `TOL_TRAPDOOR_MULTI` loc);
   this cache's own world spawn file
-  (`server/scripts/osrs243/areas/world/configs/m41_50.spawn`) disagrees and places
+  (`scripts/areas/world/osrs243/m41_50.spawn`) disagrees and places
   `tol_homonculus_multi2` (the very npc `tol_homonc_pres` gates) at ground
   level (2640, 3221, 0), inside the same map square as Effigy and the
   builders, not any separate region -- cache wins per this queue's standing
@@ -5675,7 +5684,7 @@ filed under `helpers/miniquests/` are at the end.
   its own, it is simply not this port's route to the final npc). All
   floor-to-floor navigation (`tol_stairs01`/`tol_gapfill01`/
   `area_sanguine_ghetto_ladder_up`/`_down`) was already wired generically by
-  category in `ladders_stairs/configs/ladders.loc` +
+  category in `ladders_stairs/osrs243/ladders.loc` +
   `scripts/ladders.rs2` -- zero content needed, confirmed by direct lookup
   of all four names before writing anything. Black-eye's own hat riddle
   (quest-helper's `addDialogStep` records only the three correct answers,
@@ -5706,14 +5715,14 @@ filed under `helpers/miniquests/` are at the end.
   server needed to allocate). Files: `quests/quest_toweroflife/{configs/
   toweroflife.constant, configs/toweroflife.varp, scripts/tol_{shared,start,
   outfit,tower,homunculus}.rs2}`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #155 Mourning's End Part II, 1,100 lines (not yet
   verified for staleness).
 - slice done: Mourning's End Part II (#155) -- direct sequel to Mourning's
   End Part I (#106, already `done`), read first for shared arc
   state/conventions per this tick's own instructions. Grep-first: no
   `mourningsendpartii`/`mend2`/`mourning_quest_main` script anywhere in
-  `server/scripts/osrs243/quests` before writing (only the *config* namespace --
+  `scripts/quests/osrs243` before writing (only the *config* namespace --
   dbrow, varbit, varp, spawns -- already carried the native `mourning_*`
   rows, same as Part I); `lc_quests.txt` has no `mourning` entry at all
   (LostCity doesn't claim either Mourning's End quest); 2009scape not
@@ -5748,14 +5757,14 @@ filed under `helpers/miniquests/` are at the end.
   left untouched. NPCs: zero hand-spawning and zero new triggers anywhere --
   `mourning_arianwyn` and `mourner_hideout_head_mourner` (Essyllt) each
   already have a live `[opnpc1,...]` trigger owned by Mourning's End Part I
-  (`quest_mourningsendparti/scripts/mend1_shared.rs2`'s
+  (`quest_mourningsendparti/osrs243/mend1_shared.rs2`'s
   `mend1_arianwyn_talk` label and `mend1_disguise.rs2`'s
   `mend1_essyllt_talk` label); this slice extends each file's own
   `%mourning_quest >= ^mend1_complete` branch to call a new
   `~mend2_arianwyn_talk`/`~mend2_essyllt_talk` proc instead of declaring a
   second, conflicting `[opnpc1,...]` trigger -- the exact merge-not-duplicate
   pattern Part I itself used for Islwyn/Roving Elves, confirmed via a full
-  grep of `server/scripts` for both npc names before writing (each appeared
+  grep of `scripts` for both npc names before writing (each appeared
   only inside its one owning Part I file). Items all native (`configs/osrs243/all.obj`):
   `mourning_ederns_journal`, `mourning_crystal_sample`,
   `mourning_crystal_new_sample`, `mourning_crystal_trinket`, `death_talisman`,
@@ -5789,7 +5798,7 @@ filed under `helpers/miniquests/` are at the end.
   evaded rather than fought, same tier Part I's mourner-kill and Cold War's
   icelords; the completion `UnlockReward`s ("craft Death Runes" / "Dark
   Beasts as a Slayer task") narrated as flavour text only -- no existing gate
-  in `skill_runecraft/scripts/runecraft.rs2` or any slayer-assignment script
+  in `skill_runecraft/osrs243/runecraft.rs2` or any slayer-assignment script
   checks a Mourning's End Part II completion var to hook a new mechanical
   unlock into, out of scope for this slice; no in-game journal integration
   authored (mirroring Part I's own `mend1_journal.rs2` was skipped for time).
@@ -5821,7 +5830,7 @@ filed under `helpers/miniquests/` are at the end.
   (smallest-first): #156 Enlightened Journey, 1,168 lines (not yet verified
   for staleness).
 - slice done: Enlightened Journey (#156) -- grep-first: no
-  `enlightenedjourney`/`zep_`-script anywhere in `server/scripts/osrs243/quests`
+  `enlightenedjourney`/`zep_`-script anywhere in `scripts/quests/osrs243`
   before writing (only the *config* namespace -- dbrow, varbit, varp, npc/loc
   gamevals, world spawns -- already carried the full native `zep_*` schema);
   `lc_quests.txt` has no `enlighten` entry; `SCAPE2009_CONTENT_PORT_QUEUE.md`
@@ -5873,7 +5882,7 @@ filed under `helpers/miniquests/` are at the end.
   (`configs/osrs243/all.npc` `multinpc2=zep_piccard`) -- one trigger correctly serves
   both conversations, disambiguated purely by `%zep_quest`. **A live
   `[opnpc1,zep_piccard]` trigger already existed** --
-  `quest_monkeymadnessii/scripts/monkeymadnessii.rs2` soft-skips an "Entrana
+  `quest_monkeymadnessii/osrs243/monkeymadnessii.rs2` soft-skips an "Entrana
   balloon route unlocked" MM2 story beat on it (forcing `%zep_multi_gno = 1`
   directly, written before this quest existed in this tree). Grep-verified
   this was the *only* other `[opnpc1,zep_piccard]` trigger tree-wide; per
@@ -5882,11 +5891,11 @@ filed under `helpers/miniquests/` are at the end.
   `~zep_piccard_talk` (defined in this slice's own `ej_shared.rs2`), leaving
   MM2's own gated branch (checked first, returns early) completely
   untouched. Two more merges, same pattern: `papyrus`/`ball_of_wool` already
-  had live `[opheldu,...]` triggers in `quest_golem/scripts/golem_portal.rs2`
-  and `skill_crafting/scripts/jewellery/stringing.rs2` -- each got one
+  had live `[opheldu,...]` triggers in `quest_golem/osrs243/golem_portal.rs2`
+  and `skill_crafting/osrs243/jewellery/stringing.rs2` -- each got one
   additive branch/case calling the new `~ej_make_structure` proc rather than
   a third, conflicting declaration; `sandpit` already had a live
-  `[oplocu,sandpit]` trigger in `skill_crafting/scripts/glass/glass.rs2` --
+  `[oplocu,sandpit]` trigger in `skill_crafting/osrs243/glass/glass.rs2` --
   it got one additive `sack_empty` branch calling `~ej_fill_sandbag`. A
   genuine pre-existing gap directly blocking this quest's own critical path
   was also fixed (not scope creep, per PORTING_GUIDE section 7's allowance
@@ -5915,7 +5924,7 @@ filed under `helpers/miniquests/` are at the end.
   unverified-mechanic problem this queue's methodology warns against) and
   wires a destination menu at each of the six pilots' own native `op4=Fly`
   option (distinct from `op1=Talk-to`), following
-  `areas/area_gnome/scripts/spirit_tree.rs2`'s own established
+  `areas/area_gnome/osrs243/spirit_tree.rs2`'s own established
   destination-menu/`p_telejump` idiom for network travel in this tree.
 
   Deferred (soft-skip tier, matching this queue's convention for
@@ -5943,13 +5952,13 @@ filed under `helpers/miniquests/` are at the end.
   `quest_enlightenedjourney/{configs/enlightenedjourney.constant,
   scripts/ej_shared.rs2, scripts/ej_crafting.rs2, scripts/ej_network.rs2,
   scripts/ej_debug.rs2}`, small merge edits into
-  `quest_golem/scripts/golem_portal.rs2`,
-  `skill_crafting/scripts/jewellery/stringing.rs2`,
-  `skill_crafting/scripts/glass/glass.rs2`,
-  `quest_monkeymadnessii/scripts/monkeymadnessii.rs2`,
-  `areas/port_sarim/scripts/monk_of_entrana.rs2`,
-  `areas/entrana/scripts/monk_of_entrana.rs2`, and wiring into
-  `interface_questjournal/scripts/quest_journal.rs2`. `::ej`/`::ejrun` debug
+  `quest_golem/osrs243/golem_portal.rs2`,
+  `skill_crafting/osrs243/jewellery/stringing.rs2`,
+  `skill_crafting/osrs243/glass/glass.rs2`,
+  `quest_monkeymadnessii/osrs243/monkeymadnessii.rs2`,
+  `areas/area_port_sarim/osrs243/monk_of_entrana.rs2`,
+  `areas/area_entrana/osrs243/monk_of_entrana.rs2`, and wiring into
+  `interface_questjournal/osrs243/quest_journal.rs2`. `::ej`/`::ejrun` debug
   hooks added, mirroring `::mend2run`'s idiom. `mingw32-make -C src
   sscompile` clean (only the pre-existing snprintf-truncation warnings in the
   compiler itself); `mingw32-make -C src torirsserver-scripts` exit 0, 14,819
@@ -5972,7 +5981,7 @@ filed under `helpers/miniquests/` are at the end.
   Kandarin, Misthalin and Karamja each asking the player to do one more
   favour before the last one pays off. Grep-first confirmed genuinely
   unowned before this slice: no `onesmallfavour` proc anywhere in
-  `server/scripts` (only a prose mention in `quest_swansong.constant`,
+  `scripts` (only a prose mention in `quest_swansong.constant`,
   which soft-skips this quest as one of its own two unported real
   prerequisites -- flagged there for a future tick to tighten now that
   this row is real). `lc_quests.txt` clean; not on either Skip/IN-LC table.
@@ -6028,8 +6037,8 @@ filed under `helpers/miniquests/` are at the end.
   `favour_seer_laddertop`, `kr_ladder_directional`, `kr_laddertop`/
   `kr_laddertop_directional`) is already a generic `category=climb_*`
   record handled by the existing `ladders_stairs` climb system (confirmed
-  via `quest_betweenarock/scripts/betweenarock_travel.rs2`'s own
-  precedent comment and a direct grep of `ladders_stairs/configs/
+  via `quest_betweenarock/osrs243/betweenarock_travel.rs2`'s own
+  precedent comment and a direct grep of `ladders_stairs/osrs243/
   ladders.loc`) or already gated on `%ham_thief` by Lost Tribe, per
   `quest_deathtothedorgeshuun/scripts/dttd_haminfiltrate.rs2`'s own
   header comment -- narrowing this slice's own scripting to dialogue,
@@ -6037,35 +6046,35 @@ filed under `helpers/miniquests/` are at the end.
 
   Shared npcs/locs merged into their existing triggers (all grep-verified
   before writing, "no duplicate trigger" caution): `shiloantiques`
-  (areas/area_shilo/scripts/yanni_salika.rs2), `jungleforester_f`/`_m`
-  (quest_legends/scripts/jungle_forester.rs2), `brian` (areas/port_sarim/
+  (areas/area_shilo/osrs243/yanni_salika.rs2), `jungleforester_f`/`_m`
+  (quest_legends/osrs243/jungle_forester.rs2), `brian` (areas/port_sarim/
   scripts/brian.rs2), `favour_johanhus_ulsbrecht`
   (quest_deathtothedorgeshuun/scripts/dttd_haminfiltrate.rs2, already had
   real DTTD dialogue on this exact trigger), `fred_the_farmer`
-  (areas/lumbridge/scripts/fred_the_farmer.rs2 -- a pre-existing *second*
-  `[opnpc1,fred_the_farmer]` already exists in quest_coldwar/scripts/
+  (areas/area_lumbridge/osrs243/fred_the_farmer.rs2 -- a pre-existing *second*
+  `[opnpc1,fred_the_farmer]` already exists in quest_coldwar/osrs243/
   coldwar_lumbridge.rs2, sscompile tolerates it silently, same tech-debt
   tier as apothecary below, not touched), `favour_seth_groats`
-  (quest_idesofmilk/scripts/idesofmilk.rs2), `horvik_the_armourer`
-  (areas/varrock/scripts/horvik.rs2, same additive-branch idiom as its own
-  pre-existing `%dov` branch), `apothecary` (areas/varrock/scripts/
+  (quest_idesofmilk/osrs243/idesofmilk.rs2), `horvik_the_armourer`
+  (areas/area_varrock/osrs243/horvik.rs2, same additive-branch idiom as its own
+  pre-existing `%dov` branch), `apothecary` (areas/area_varrock/osrs243/
   apothecary.rs2 -- a pre-existing *second* `[opnpc1,apothecary]` already
-  exists in quest_atailoftwocats/scripts/twocats.rs2, already flagged as
+  exists in quest_atailoftwocats/osrs243/twocats.rs2, already flagged as
   tech debt by quest_ratcatchers's own comment, not touched), `sanfew`
-  (areas/area_taverly/scripts/sanfew.rs2), `arhein` (areas/area_catherby/
+  (areas/area_taverly/osrs243/sanfew.rs2), `arhein` (areas/area_catherby/
   scripts/arhein.rs2 -- a pre-existing *second* `[opnpc1,arhein]` already
-  exists in quest_currentaffairs/scripts/currentaffairs.rs2, not touched),
+  exists in quest_currentaffairs/osrs243/currentaffairs.rs2, not touched),
   `cromperty_pre_diary`/`cromperty_post_diary` (areas/area_ardougne_east/
   scripts/wizard_cromperty.rs2), the anvil (`[oplocu,_anvil]` in
-  skill_smithing/scripts/smithing/smithing.rs2, same "check last_useitem,
+  skill_smithing/osrs243/smithing/smithing.rs2, same "check last_useitem,
   call out, fall through" idiom the Dragon square shield repair already
-  established there), `pot_empty`/`potlid` (quest_swansong/scripts/
+  established there), `pot_empty`/`potlid` (quest_swansong/osrs243/
   swansong_army.rs2, which already produces this same shared
   `favour_airtight_pot` item for its own beat -- confirmed by name match),
-  the generic pottery wheel/oven menus (skill_crafting/scripts/pottery/
+  the generic pottery wheel/oven menus (skill_crafting/osrs243/pottery/
   pottery.rs2, extended with a 4th "Pot lid" `craft_pottery_menu`/
   `fire_pottery_menu`/`fire_pottery` option alongside Pot/Pie dish/Bowl),
-  and `guam_leaf`/`marentill`/`harralander` (skill_herblore/scripts/
+  and `guam_leaf`/`marentill`/`harralander` (skill_herblore/osrs243/
   brew_potion.rs2's own `[opheldu,...]` triggers, additive branch for the
   reverse herb-on-cup click order, same idiom as that file's own
   `white_berries`/Hand in the Sand precedent) -- 15 merge edits total, one
@@ -6075,7 +6084,7 @@ filed under `helpers/miniquests/` are at the end.
   New content: `quest_onesmallfavour/{configs/onesmallfavour.constant,
   scripts/onesmallfavour_relay.rs2, scripts/onesmallfavour_puzzles.rs2,
   scripts/onesmallfavour_journal.rs2}`, wired into
-  `interface_questjournal/scripts/quest_journal.rs2`. Hand-spawned combat
+  `interface_questjournal/osrs243/quest_journal.rs2`. Hand-spawned combat
   (native `npc_combat/s/` stats reused as-is, no world-spawn entry
   touched): Slagilith (level 92, "takes reduced damage from anything
   other than a pickaxe" per quest-helper, left to the generic combat
@@ -6109,7 +6118,7 @@ filed under `helpers/miniquests/` are at the end.
   gated on holding a hammer + 3 free inventory slots, matching
   quest-helper's own requirements). Also deferred: the Gnome Glider
   network's own Feldip Hills destination unlock (no existing gate in
-  `areas/area_gnome/scripts/gnome_glider.rs2` checks any quest var for
+  `areas/area_gnome/osrs243/gnome_glider.rs2` checks any quest var for
   that destination -- narrated as a reward line only, same tier Mourning's
   End Part II deferred its own unlock hookups); pigeon cages / T.R.A.S.H.
   as tracked items (quest-helper itself names no `ItemID` for T.R.A.S.H.,
@@ -6152,11 +6161,11 @@ filed under `helpers/miniquests/` are at the end.
   `^thorvald_*`/`^reveller_*`/`^olaf_*` = Navigator maze, Merchant fetch
   chain, Hunter vs. Draugen, Seer maze, Warrior vs. Koschei, drinking
   contest, Bard's lyre) -- none of which appear in Exiles (Freygerd's
-  basilisk investigation). `quest_viking/scripts/viking_journal.rs2`
+  basilisk investigation). `quest_viking/osrs243/viking_journal.rs2`
   titles every journal entry "The Fremennik Trials" verbatim and narrates
   exactly this 7-vote trial structure. Confirmed the dbrow wiring:
   `configs/osrs243/all.dbrow:3128` declares `[quest_fremenniktrials]`, and
-  `interface_questjournal/scripts/quest_journal.rs2:711-713` routes
+  `interface_questjournal/osrs243/quest_journal.rs2:711-713` routes
   `quest_fremenniktrials` to `~viking_journal`. Also discovered a
   previously-unnoticed second folder, `quest_fremennikexiles/` (separate
   from `quest_viking`), whose `fremennikexiles.rs2` genuinely implements
@@ -6181,7 +6190,7 @@ filed under `helpers/miniquests/` are at the end.
   their own reflection, "Me". Grep-verified first (methodology steps 1-2,
   including `lc_quests.txt` and this file's own Skip/IN-LC tables): no LC
   proc, no 2009scape impl, zero `lunar*` script files existed anywhere in
-  `server/scripts` before this slice. Native dbrow `quest_lunardiplomacy`
+  `scripts` before this slice. Native dbrow `quest_lunardiplomacy`
   (id 115, endstate 190, questpoints 2, startcoord decodes to plane 0, x
   2620, y 3691 -- matches this cache's own `lunar_fremennik_pirate` spawn
   in `m40_57.spawn` almost exactly; requirement_stats magic65/
@@ -6227,7 +6236,7 @@ filed under `helpers/miniquests/` are at the end.
   interaction instead (same "grant the full requirement in one action"
   simplification as Cabin Fever's locker searches), and the lunar staff
   is the real `dramen_staff` item plus four altar-visit breakpoints
-  (merged into `skill_runecraft/scripts/runecraft.rs2`'s own shared
+  (merged into `skill_runecraft/osrs243/runecraft.rs2`'s own shared
   `[oplocu,_rc_altar]` trigger as a `case dramen_staff` branch, same
   convention as The Slug Menace's `slugmenace_charge_rune`) rather than a
   separate crafted prop. Native npcs used directly, matching the wiki's
@@ -6241,7 +6250,7 @@ filed under `helpers/miniquests/` are at the end.
   `m27_79.spawn`) and the final boss (`quest_lunar_mirror_of_player`,
   "Me", level 79, matches wiki, already world-spawned in `m28_79.spawn`
   -- no hand-spawn needed). `lunar_oneiromancer` already carried an
-  `[opnpc1,...]` trigger in `quest_dragonslayer2/scripts/
+  `[opnpc1,...]` trigger in `quest_dragonslayer2/osrs243/
   dragonslayer2.rs2` (a soft-skipped DS2 dream step) -- `sscompile`
   accepts a duplicate trigger header with no diagnostic, so this quest's
   Oneiromancer dialogue was written as a proc (`lunardip_oneiromancer_
@@ -6286,14 +6295,14 @@ filed under `helpers/miniquests/` are at the end.
   full-tree scan). Files: `quests/quest_lunardiplomacy/{configs/
   lunardiplomacy.{constant,varp}, scripts/lunardip_{shared,transport,
   ship,isle,staff,regalia,dream,journal}.rs2}` + merges into
-  `quest_dragonslayer2/scripts/dragonslayer2.rs2`,
-  `skill_runecraft/scripts/runecraft.rs2`, and
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `quest_dragonslayer2/osrs243/dragonslayer2.rs2`,
+  `skill_runecraft/osrs243/runecraft.rs2`, and
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #171 The Path of Glouphrie, 1,959 lines (row #170
   Dragon Slayer II and #173 Monkey Madness II are already `done`).
 - slice 135 UNBLOCKED and done: Dream Mentor -- re-checked the row #169
   Lunar Diplomacy blocker before touching anything else (Part 1 of this
-  tick). Read `quest_lunardiplomacy/scripts/lunardip_transport.rs2` in
+  tick). Read `quest_lunardiplomacy/osrs243/lunardip_transport.rs2` in
   full: `[opnpc1,lunar_fremennik_pirate_1op]` (the resolved multivarbit
   morph of the native `lunar_fremennik_pirate` npc, cache-confirmed via
   `configs/osrs243/all.npc`'s own `multivarbit=lunar_quest_main`/`multinpc1..12`
@@ -6400,18 +6409,18 @@ filed under `helpers/miniquests/` are at the end.
   paraphrased, not verbatim, per copyright, same caveat as every prior
   slice). **Five real pre-existing trigger collisions found and merged in
   rather than duplicated** (grep-first, every one): (1)
-  `[opnpc1,lunar_oneiromancer]` (`quest_dragonslayer2/scripts/
+  `[opnpc1,lunar_oneiromancer]` (`quest_dragonslayer2/osrs243/
   dragonslayer2.rs2`) -- already shared with DS2's soft-skip and Lunar
   Diplomacy's own dialogue, this quest's branch added as a third gated
   fallback (`~dreammentor_oneiromancer_talk`), checked only once `%lunar_
   quest_main >= ^lunardip_complete`; (2) `[opheldu,hammer]` (`general_use/
   scripts/hammer.rs2`) -- added a `case astralrune` to the shared switch;
-  (3) `[opheldu,pestle_and_mortar]` (`skill_herblore/scripts/
+  (3) `[opheldu,pestle_and_mortar]` (`skill_herblore/osrs243/
   grind_ingredient.rs2`) -- added a `dream_astral_shards` short-circuit
   ahead of the generic `herblore_grind_table` lookup, same pattern as the
   existing `rune_shards`/`mudrune` short-circuits in that same file; (4)-
   (5) `lunar_seal_of_passage` and `%lunar_brazier_lit`/`canoeing_menu`
-  (native carrier already claimed by `interface_farming/configs/
+  (native carrier already claimed by `interface_farming/osrs243/
   farming_tools.varp`) reused directly, no new varp declared. `mingw32-
   make -C src sscompile` clean, `mingw32-make -C src torirsserver-scripts` exit
   0 (14,939 scripts, up from 14,905; zero `dreammentor`-related warnings/
@@ -6427,16 +6436,16 @@ filed under `helpers/miniquests/` are at the end.
   same as every prior slice's own logged verification. Files: `quests/
   quest_dreammentor/{configs/dreammentor.{constant,varp}, scripts/
   dreammentor_{shared,cyrisus,dream,journal}.rs2}` + merges into
-  `quest_dragonslayer2/scripts/dragonslayer2.rs2`, `general_use/scripts/
-  hammer.rs2`, `skill_herblore/scripts/grind_ingredient.rs2`, and
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `quest_dragonslayer2/osrs243/dragonslayer2.rs2`, `general_use/osrs243/
+  hammer.rs2`, `skill_herblore/osrs243/grind_ingredient.rs2`, and
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #171 The Path of Glouphrie, 1,959 lines (unchanged --
   did not move on to it this tick, Dream Mentor's unblock absorbed the
   budget).
 - slice 171 done: The Path of Glouphrie -- King Bolren's pet "Dumpling" is
   actually one of Glouphrie the Untrusted's disguised evil creatures.
   Methodology steps 1-2 clean (grep-confirmed: no `glouphrie`/
-  `pathofglouphrie` proc anywhere in `server/scripts` or `lc_quests.txt`;
+  `pathofglouphrie` proc anywhere in `scripts` or `lc_quests.txt`;
   the row's own npc field, `poggolriec,poggolriec,poggolriec`, was garbled/
   stale as this queue's methodology warned -- the real npcs, found by
   grepping `pog_`-prefixed records in `configs/osrs243/all.npc`, are `king_bolren`
@@ -6497,7 +6506,7 @@ filed under `helpers/miniquests/` are at the end.
   than a loc swap. Grapple crossing to Longramble (`pog_grapple_tree_base_
   op`) reuses the exact same Ranged-level/mithril-grapple/wielded-crossbow
   gate already scripted at `[oploc1,godwars_grapple_pillar]` in `areas/
-  area_godwars/scripts/godwars_entrance.rs2`, not invented fresh. Rewards:
+  area_godwars/osrs243/godwars_entrance.rs2`, not invented fresh. Rewards:
   2 questpoints (dbrow), 30,000 Strength + 20,000 Slayer + 5,000 Thieving +
   5,000 Magic XP (dbrow's own `stat_xp_awarded` is exactly 10x-inflated,
   same "dbrow row is a hint, not gospel" finding as The Eyes of Glouphrie/
@@ -6520,8 +6529,8 @@ filed under `helpers/miniquests/` are at the end.
   named warnings/errors in the full build log). Files: `quests/quest_
   pathofglouphrie/{configs/pathofglouphrie.{constant,varp}, scripts/
   pog_{quest,storeroom,longramble,sewers,journal}.rs2}` + merges into
-  `areas/area_gnome/scripts/{king_bolren,hazelmere}.rs2` and
-  `interface_questjournal/scripts/quest_journal.rs2`. Next pending row
+  `areas/area_gnome/osrs243/{king_bolren,hazelmere}.rs2` and
+  `interface_questjournal/osrs243/quest_journal.rs2`. Next pending row
   (smallest-first): #172 While Guthix Sleeps, 2,288 lines (#174 Recipe for
   Disaster, 3,370 lines, is the only other pending row left in the table).
 
@@ -6529,7 +6538,7 @@ filed under `helpers/miniquests/` are at the end.
   largest, most infamous quests (2,288-line quest-helper source, fetched
   via raw.githubusercontent.com). Grep-first per methodology: `lc_quests.
   txt` has `quest_tearsofguthix` only (not this quest); no `guthixsleeps`/
-  `whileguthixsleeps` proc anywhere in `server/scripts`.
+  `whileguthixsleeps` proc anywhere in `scripts`.
   `SCAPE2009_CONTENT_PORT_QUEUE.md`'s own skip list carries a
   `whileguthixsleeps -> "RS2-only; never shipped in OSRS"` row -- this is
   factually wrong (it's a live OSRS Grandmaster quest, added 5 Feb 2015)
@@ -6552,7 +6561,7 @@ filed under `helpers/miniquests/` are at the end.
   Tears of Guthix/Nature Spirit, all FINISHED, via each quest's own
   completion varp: `%dov`, `%pog`, `%arenaquest`, `%dream_prog`, `%hand
   sand_quest`, `%wanted_main`, `%tote`, `%tog_juna_bowl`, `%druidspirit`).
-  A Tail of Two Cats is soft-skipped: `quest_atailoftwocats/scripts/
+  A Tail of Two Cats is soft-skipped: `quest_atailoftwocats/osrs243/
   twocats.rs2` never advances `%twocats_quest` past 25 despite its own
   reachable `[queue,twocats_quest_complete]` calling `~quest_complete
   (quest_tailoftwocats)` -- a pre-existing bug in that already-`done` slice
@@ -6593,7 +6602,7 @@ filed under `helpers/miniquests/` are at the end.
   native `.spawn` entry (the map-dump source this cache's spawn files are
   generated from never captured an account with this quest's own rare
   prerequisite state) -- hand-spawned idempotently via a new `~wgs_login;`
-  line in `server/scripts/osrs243/player/login.rs2`'s `[login,_]` dispatch list,
+  line in `scripts/player/osrs243/login.rs2`'s `[login,_]` dispatch list,
   same "hand-spawn on trigger, no `.spawn` entry" idiom as Dream Mentor/
   Land of the Goblins' bosses, fired from login instead of a door click
   since these are dialogue hubs, not door-gated combat encounters.
@@ -6641,7 +6650,7 @@ filed under `helpers/miniquests/` are at the end.
   14,971; zero `wgs`/`guthixsleeps`-named warnings/errors anywhere in the
   full build log). Files: `quests/quest_whileguthixsleeps/{configs/
   whileguthixsleeps.{constant,varp}, scripts/wgs_{quest,journal}.rs2}` +
-  merges into `player/login.rs2` and `interface_questjournal/scripts/
+  merges into `player/login.rs2` and `interface_questjournal/osrs243/
   quest_journal.rs2`. Next pending row: #174 Recipe for Disaster, 3,370
   lines -- the only row left in the entire table.
 - slice 174 Recipe for Disaster (2026-08-12): `in_progress` -- largest quest
@@ -6685,7 +6694,7 @@ filed under `helpers/miniquests/` are at the end.
   `orange_slices`), `[opheldu,orange_slices]` (skill_cooking/gnome_cooking/
   gnome_seasoning.rs2's 9-header shared block, dye branch merged in gated to
   `last_item = orange_slices` only), `[opheldu,bread]`
-  (quest_belowicemountain/scripts/belowicemountain.rs2, bucket-of-water
+  (quest_belowicemountain/osrs243/belowicemountain.rs2, bucket-of-water
   branch merged in), and the goblin kitchen ladder / Evil Dave's basement
   stairs (`100_goblin_ladder_down/up`, `100_dave_celler_stairs` -- already
   generic `category=climb_down`/`climb_up` records in `ladders_stairs/
@@ -6714,7 +6723,7 @@ filed under `helpers/miniquests/` are at the end.
   quest end-to-end. Checked both suggested cross-reference leads first, per
   the brief: `quest_recruitmentdrive` turned out to be a dead end for Sir
   Amik Varze (it never references him at all; its own `recruitmentdrive.rs2`
-  carries an unrelated stray comment pointing at `quest_wanted/scripts/
+  carries an unrelated stray comment pointing at `quest_wanted/osrs243/
   wanted_tiffy_amik.rs2`, a different "real world" Amik at the White
   Knights' Castle -- RFD's own Amik is the frozen ambassador `hundred_varze_
   base`, never touched by either quest); `quest_monkeymadnessi`/`ii` were
@@ -6751,7 +6760,7 @@ filed under `helpers/miniquests/` are at the end.
   boat, spit-roast a chompy, sail back) and the toad-balloon-lure-then-shoot
   mechanic for the jubbly bird both collapse (no toad-luring/balloon
   mechanic or lured-target archery sequence anywhere in this tree) to:
-  giving Rantz (merged into `quest_onesmallfavour/scripts/
+  giving Rantz (merged into `quest_onesmallfavour/osrs243/
   onesmallfavour_relay.rs2`'s live `[opnpc1,rantz]`) a raw chompy, then real
   combat against a hand-spawned `100_jubbly_bird` (no native `.spawn` entry
   exists for it, same "hand-spawn on trigger" idiom as Dream Mentor),
@@ -6765,7 +6774,7 @@ filed under `helpers/miniquests/` are at the end.
   from windmill-ground sweetcorn, a Kharazi Jungle vanilla pod, dramen-
   branch garnish, cinnamon, then rubbing a token to summon a fairy dragon to
   flambe it) collapses to the Wise Old Man (third merged branch into
-  `quest_makingfriendswithmyarm/scripts/makingfriendswithmyarm.rs2`'s
+  `quest_makingfriendswithmyarm/osrs243/makingfriendswithmyarm.rs2`'s
   shared `[opnpc1,wise_old_man]`, alongside Garden of Tranquility and Swan
   Song's own branches) finishing it himself once handed an egg, a token,
   milk and cream -- he's already the RFD-relevant "strange beasts" expert
@@ -6773,15 +6782,15 @@ filed under `helpers/miniquests/` are at the end.
   spawned for real via sacrificing a raw chicken on the actual `fairy_
   chicken_shrine` loc, not narrated) and the black dragon fight for the
   dragon token -- `black_dragon` already has a tree-wide `[ai_queue3,
-  black_dragon]` generic loot table (`drop_tables/scripts/black_dragon.rs2`)
+  black_dragon]` generic loot table (`drop_tables/osrs243/black_dragon.rs2`)
   reused via a coordinate-gated merge (bounded to the real Zanaris chicken-
   lair box, 2430-2492/4355-4407) so the token doesn't drop from every black
   dragon in the game. **Freeing King Awowogei**: per the brief, checked
   `quest_mm`/`quest_monkeymadnessii` first and found them genuinely load-
   bearing rather than a dead end -- Ape Atoll's own greegree-disguise system
-  (`quest_mm/scripts/mm_greegree.rs2`, `~mm_wearing_greegree` proc) is
+  (`quest_mm/osrs243/mm_greegree.rs2`, `~mm_wearing_greegree` proc) is
   reused as-is, and Awowogei's own throne (`mm_throne`) already carries live
-  `[oploc1,mm_throne]`/`[oplocu,mm_throne]` triggers from `quest_mm/scripts/
+  `[oploc1,mm_throne]`/`[oplocu,mm_throne]` triggers from `quest_mm/osrs243/
   mm_awowogei.rs2` (itself already carrying Monkey Madness II's own soft-
   skips) -- merged, not duplicated, gated behind `%mm_main >= ^monkeymadness
   _complete` so it can never collide with either quest's in-progress
@@ -6844,12 +6853,12 @@ filed under `helpers/miniquests/` are at the end.
   recipefordisaster/scripts/recipefordisaster_{dwarf,pirate,ogre,amikvarze,
   monkey,finale}.rs2` (new) + `recipefordisaster_journal.rs2` (extended) +
   `configs/recipefordisaster.{constant,varp}` (extended) + merges into
-  `quests/quest_belowicemountain/scripts/belowicemountain.rs2`,
-  `minigames/game_trawler/scripts/murphy.rs2`, `quests/quest_cook/scripts/
-  quest_cook.rs2`, `quests/quest_onesmallfavour/scripts/
-  onesmallfavour_relay.rs2`, `quests/quest_makingfriendswithmyarm/scripts/
-  makingfriendswithmyarm.rs2`, `drop_tables/scripts/black_dragon.rs2`,
-  `quests/quest_mm/scripts/mm_awowogei.rs2`, `interface_questjournal/
+  `quests/quest_belowicemountain/osrs243/belowicemountain.rs2`,
+  `minigames/game_trawler/osrs243/murphy.rs2`, `quests/quest_cook/osrs243/
+  quest_cook.rs2`, `quests/quest_onesmallfavour/osrs243/
+  onesmallfavour_relay.rs2`, `quests/quest_makingfriendswithmyarm/osrs243/
+  makingfriendswithmyarm.rs2`, `drop_tables/osrs243/black_dragon.rs2`,
+  `quests/quest_mm/osrs243/mm_awowogei.rs2`, `interface_questjournal/
   scripts/quest_journal.rs2`. Row flips to `done` -- Recipe for Disaster,
   the largest quest in the entire queue, is now fully ported end-to-end
   across two ticks. One follow-up opportunity flagged, not acted on (out of
@@ -6917,11 +6926,11 @@ filed under `helpers/miniquests/` are at the end.
     torirsserver-scripts` exit 0, 15079 scripts compiled (up from 15077 at tick
     start — 2 new trigger/label blocks: `[opnpc1,wizard_grayzag]` +
     `[label,mizgog_more_amulets]`), zero new errors/warnings. No duplicate
-    triggers (grepped `server/scripts` for every touched npc/trigger name
+    triggers (grepped `scripts` for every touched npc/trigger name
     before adding). Files touched: `server/scripts/osrs243/areas/wizard_tower/
     scripts/wizard_mizgog.rs2`, `.../wizard_grayzag.rs2`,
-    `server/scripts/osrs243/areas/area_fishing_platform/scripts/fisherman.rs2`,
-    `server/scripts/osrs243/areas/ardougne_east/scripts/caroline.rs2`. 34 rows
+    `scripts/areas/area_fishing_platform/osrs243/fisherman.rs2`,
+    `scripts/areas/area_ardougne_east/osrs243/caroline.rs2`. 34 rows
     remain unaudited in the IN-LC table (38 total minus the 4 above).
 - **IN-LC audit pass 2 (2026-08-12):** audited 5 more rows from the IN-LC
   table: `dwarfcannon`/quest_mcannon, `waterfallquest`/quest_waterfall,
@@ -6936,9 +6945,9 @@ filed under `helpers/miniquests/` are at the end.
     whole tree, meaning `%mcannon` could never leave state 0 and the quest
     could never be started at all. `mcannontoolkit` (gates the cannon
     repair) and `ammo_mould` (gates the smithing-side cannonball recipe in
-    `skill_smithing/scripts/smelting/cannonballs.rs2`) were never granted
+    `skill_smithing/osrs243/smelting/cannonballs.rs2`) were never granted
     to any player either, and there was no `~quest_complete` call anywhere.
-    Added `quests/quest_mcannon/scripts/mcannon_commander.rs2`: full
+    Added `quests/quest_mcannon/osrs243/mcannon_commander.rs2`: full
     Lawgof + Nulodion state machine paraphrased from
     Transcript:Dwarf_Cannon, covering the accept/refuse offer and every
     checkpoint (railings -> watchtower -> goblin cave -> rescue -> cannon
@@ -6966,7 +6975,7 @@ filed under `helpers/miniquests/` are at the end.
     bug class flagged at the top of this doc's methodology — dialogue
     (King Bolren, Montai, 3 tracker gnomes, Khazard warlord fight,
     ballista coordinate puzzle) all matched the wiki, but
-    `areas/area_gnome/scripts/king_bolren.rs2`'s `[queue,
+    `areas/area_gnome/osrs243/king_bolren.rs2`'s `[queue,
     tree_quest_complete]` awarded QP via a bespoke
     `%qp = add(%qp, ^tree_questpoints)` instead of
     `~quest_complete(quest_treegnomevillage)`, silently skipping
@@ -6987,11 +6996,11 @@ filed under `helpers/miniquests/` are at the end.
     torirsserver-scripts` exit 0, 15081 scripts compiled (up from 15079 at tick
     start — 2 new triggers from the new `mcannon_commander.rs2` file:
     `[opnpc1,lawgof2]` + `[opnpc1,nulodion]`), zero new errors/warnings. No
-    duplicate triggers (grepped `server/scripts` for every touched
+    duplicate triggers (grepped `scripts` for every touched
     npc/trigger name before adding). Files touched:
-    `server/scripts/osrs243/quests/quest_mcannon/scripts/mcannon_commander.rs2`
-    (new), `server/scripts/osrs243/quests/quest_itwatchtower/scripts/
-    quest_itwatchtower.rs2`, `server/scripts/osrs243/areas/area_gnome/scripts/
+    `scripts/quests/quest_mcannon/osrs243/mcannon_commander.rs2`
+    (new), `scripts/quests/quest_itwatchtower/osrs243/
+    quest_itwatchtower.rs2`, `scripts/areas/area_gnome/osrs243/
     king_bolren.rs2`. 29 rows remain unaudited in the IN-LC table (38
     total minus the 9 audited across both passes).
 - **IN-LC audit pass 3 (2026-08-12):** audited 4 more rows, researched
@@ -7015,7 +7024,7 @@ filed under `helpers/miniquests/` are at the end.
     including decline branches at every offer stage, wrong/dirty/not-fresh
     herb rejections, and the Druidic Ritual prerequisite gate. Herb
     cleaning correctly lives once in the generic
-    `skill_herblore/scripts/identify.rs2` dbtable-driven proc rather than
+    `skill_herblore/osrs243/identify.rs2` dbtable-driven proc rather than
     being duplicated per-quest. Reward (775 herblore xp, 1 QP) via the real
     `~quest_complete(quest_junglepotion)`; 12-state journal wired. No gaps
     found.
@@ -7036,7 +7045,7 @@ filed under `helpers/miniquests/` are at the end.
     pass 1. Left `audit-in_progress` with a 7-item follow-up list in the
     row's own note.
   - `trollromance` -> **audit-in_progress**: found and fixed one clear,
-    contained bug — `quest_troll_love/scripts/trollromance_ug.rs2`'s
+    contained bug — `quest_troll_love/osrs243/trollromance_ug.rs2`'s
     completion label (`trollromance_ug_defeated_arrg`) was a bare
     `mes("Troll Romance quest rewards are not wired yet.")` stub with no
     reward and no `~quest_complete` call. Wired the real
@@ -7059,8 +7068,8 @@ filed under `helpers/miniquests/` are at the end.
     `[opnpc1,...]`/`[label,...]` triggers added), zero new errors/warnings.
     No duplicate triggers introduced (both edits are inside pre-existing
     trigger blocks). Files touched:
-    `server/scripts/osrs243/quests/quest_cook/scripts/quest_cook.rs2`,
-    `server/scripts/osrs243/quests/quest_troll_love/scripts/trollromance_ug.rs2`.
+    `scripts/quests/quest_cook/osrs243/quest_cook.rs2`,
+    `scripts/quests/quest_troll_love/osrs243/trollromance_ug.rs2`.
     25 rows remain unaudited in the IN-LC table (38 total minus the 13
     audited across three passes; 3 of those 13 — `holygrail`,
     `eadgarsruse`, `trollromance` — are `audit-in_progress` rather than
@@ -7104,9 +7113,9 @@ filed under `helpers/miniquests/` are at the end.
     single-player stand-in for the real two-player hand-off); (4) Ice
     Queen had a world spawn but no drop table anywhere, so `ice_gloves`
     (required to safely pick up the firebird feather) was unobtainable —
-    added `drop_tables/scripts/ice_queen.rs2` (not one of the reference
+    added `drop_tables/osrs243/ice_queen.rs2` (not one of the reference
     tree's 69/71 already-ported files); (5) `raw_lava_eel` had no cooking
-    recipe in `skill_cooking/configs/cooking_generic.dbrow`, so a caught
+    recipe in `skill_cooking/osrs243/cooking_generic.dbrow`, so a caught
     eel could never become the cooked item Achietties wants — added the
     row (level 53, never burns, per wiki). See the row's own note for full
     file list. Left one confirmed non-blocking gap untouched: the Entrana
@@ -7125,14 +7134,14 @@ filed under `helpers/miniquests/` are at the end.
     `[opnpc1,kilron]` in biohazard, `[ai_queue3,ice_queen]` in the new
     drop-table file), zero new errors. Grepped every touched npc/trigger
     name tree-wide before adding to confirm no duplicate-trigger shadowing.
-    Files touched: `server/scripts/osrs243/quests/quest_animalmagnetism/scripts/
-    anma.rs2`; `server/scripts/osrs243/quests/quest_biohazard/scripts/
-    quest_biohazard_locs.rs2`; `server/scripts/osrs243/quests/quest_hero/scripts/
+    Files touched: `scripts/quests/quest_animalmagnetism/osrs243/
+    anma.rs2`; `scripts/quests/quest_biohazard/osrs243/
+    quest_biohazard_locs.rs2`; `scripts/quests/quest_hero/osrs243/
     quest_hero.rs2`, `brimhaven_scarface_mansion.rs2`;
-    `server/scripts/osrs243/areas/varrock/scripts/katrine.rs2`, `straven.rs2`;
-    `server/scripts/osrs243/areas/heroes_guild/scripts/achietties.rs2`;
-    `server/scripts/osrs243/drop_tables/scripts/grip.rs2`, `ice_queen.rs2` (new);
-    `server/scripts/osrs243/skill_cooking/configs/cooking_generic.dbrow`. 21 rows
+    `scripts/areas/area_varrock/osrs243/katrine.rs2`, `straven.rs2`;
+    `scripts/areas/area_heroes_guild/osrs243/achietties.rs2`;
+    `scripts/drop_tables/osrs243/grip.rs2`, `ice_queen.rs2` (new);
+    `scripts/skill_cooking/osrs243/cooking_generic.dbrow`. 21 rows
     remain unaudited in the IN-LC table (38 total minus the 17 audited
     across four passes; 3 of those 17 — `holygrail`, `eadgarsruse`,
     `trollromance` — are still `audit-in_progress` rather than fully

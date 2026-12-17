@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	6959	loc_6959	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6960	loc_6960	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6961	loc_6961	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6962	loc_6962	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6963	loc_6963	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6964	loc_6964	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6965	loc_6965	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6966	loc_6966	quests/quest_losttribe	losttribe.loc	medium	near lost_tribe_trap; placed lumbridge cellar
+loc	6967	loc_6967	general	church_window	low	church window light in two areas
+loc	6968	loc_6968	general	church_window	low	church window light in two areas
+loc	6973	loc_6973	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6974	loc_6974	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6979	loc_6979	areas/area_keldagrim	keldagrim.loc	medium	dwarf keldagrim doors; placed keldagrim only
+loc	6980	loc_6980	areas/area_keldagrim	keldagrim.loc	medium	dwarf keldagrim doors; placed keldagrim only
+loc	6981	loc_6981	areas/area_keldagrim	keldagrim.loc	medium	dwarf keldagrim doors; placed keldagrim only
+loc	6982	loc_6982	areas/area_keldagrim	keldagrim.loc	medium	dwarf keldagrim doors; placed keldagrim only
+loc	6983	loc_6983	areas/area_keldagrim	keldagrim.loc	medium	dwarf keldagrim doors; placed keldagrim only
+loc	6986	loc_6986	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6987	loc_6987	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6988	loc_6988	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6989	loc_6989	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6990	loc_6990	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6991	loc_6991	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6992	loc_6992	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6993	loc_6993	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6994	loc_6994	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6995	loc_6995	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6996	loc_6996	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6997	loc_6997	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6998	loc_6998	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	6999	loc_6999	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	7000	loc_7000	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	7001	loc_7001	areas/area_keldagrim	keldagrim.loc	medium	near dwarf_keldagrim; placed keldagrim
+loc	7024	loc_7024	areas/area_keldagrim	keldagrim.loc	medium	ridable tracks; placed keldagrim
+loc	7025	loc_7025	areas/area_keldagrim	keldagrim.loc	medium	ridable tracks; placed keldagrim
+loc	7031	loc_7031	quests/quest_giantdwarf	giantdwarf.loc	medium	nro giantdwarf; placed keldagrim
+loc	7040	loc_7040	quests/quest_giantdwarf	giantdwarf.loc	medium	near dwarf_stat; nro giantdwarf
+loc	7042	loc_7042	quests/quest_giantdwarf	giantdwarf.loc	medium	near dwarf_stat; nro giantdwarf
+loc	7045	loc_7045	areas/area_keldagrim	keldagrim.loc	medium	track buffer; placed keldagrim
+loc	7046	loc_7046	areas/area_keldagrim	keldagrim.loc	low	track buffer near; unplaced
+loc	7047	loc_7047	areas/area_keldagrim	keldagrim.loc	low	track buffer near; unplaced
+loc	7048	loc_7048	areas/area_keldagrim	keldagrim.loc	medium	track buffer; placed keldagrim
+loc	7049	loc_7049	areas/draynor	draynor.loc	medium	Gate placed draynor only
+loc	7050	loc_7050	areas/draynor	draynor.loc	medium	Gate placed draynor only
+loc	7054	loc_7054	general	stall	low	seed stall placed in several areas
+loc	7055	loc_7055	general	stall	low	seed stall placed in several areas
+loc	7093	loc_7093	areas/draynor	draynor.loc	medium	near wise_old_man_teles; placed draynor
+loc	7094	loc_7094	areas/draynor	draynor.loc	medium	near wise_old_man_teles; placed draynor
+loc	7095	loc_7095	areas/draynor	draynor.loc	medium	near wise_old_man_teles; placed draynor
+loc	7103	loc_7103	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7104	loc_7104	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7105	loc_7105	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7106	loc_7106	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7107	loc_7107	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7108	loc_7108	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7109	loc_7109	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7110	loc_7110	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7111	loc_7111	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7112	loc_7112	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7113	loc_7113	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7114	loc_7114	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7115	loc_7115	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7116	loc_7116	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7117	loc_7117	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7118	loc_7118	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7119	loc_7119	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7120	loc_7120	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7121	loc_7121	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7122	loc_7122	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7123	loc_7123	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7124	loc_7124	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7125	loc_7125	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7126	loc_7126	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7127	loc_7127	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7128	loc_7128	skill_runecraft	runecraft.loc	high	Mysterious ruins runecrafting altar entrances
+loc	7142	loc_7142	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7143	loc_7143	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7144	loc_7144	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7145	loc_7145	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7146	loc_7146	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7147	loc_7147	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7148	loc_7148	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7149	loc_7149	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7150	loc_7150	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7151	loc_7151	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7152	loc_7152	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7153	loc_7153	skill_runecraft	runecraft.loc	medium	abyss exits; nro skill_runecraft
+loc	7155	loc_7155	areas/area_abyss	abyss.loc	medium	near rcu_ abyss locs; placed abyss
+loc	7157	loc_7157	areas/area_abyss	abyss.loc	medium	near rcu_ abyss locs; placed abyss
+loc	7171	loc_7171	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7172	loc_7172	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7174	loc_7174	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7175	loc_7175	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7176	loc_7176	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7178	loc_7178	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7179	loc_7179	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7180	loc_7180	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7181	loc_7181	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7182	loc_7182	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7183	loc_7183	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7184	loc_7184	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7185	loc_7185	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7186	loc_7186	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7187	loc_7187	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7188	loc_7188	skill_runecraft	runecraft.loc	medium	near rcu_abyssal_barrier; placed abyss
+loc	7192	loc_7192	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7194	loc_7194	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7196	loc_7196	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7197	loc_7197	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7198	loc_7198	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7199	loc_7199	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7200	loc_7200	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7203	loc_7203	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7204	loc_7204	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7205	loc_7205	areas/area_abyss	abyss.loc	medium	near rcu_abyssal_tendril; placed abyss
+loc	7209	loc_7209	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7210	loc_7210	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7211	loc_7211	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7212	loc_7212	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7213	loc_7213	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7214	loc_7214	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7216	loc_7216	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7217	loc_7217	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7218	loc_7218	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_corpse
+loc	7226	loc_7226	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_trap/puzzle
+loc	7235	loc_7235	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_trap/puzzle
+loc	7261	loc_7261	minigames/minigame_roguesden	roguesden.loc	low	near roguesden_door; placed four areas
+loc	7262	loc_7262	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7263	loc_7263	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7264	loc_7264	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7265	loc_7265	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7266	loc_7266	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7267	loc_7267	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7269	loc_7269	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7270	loc_7270	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7271	loc_7271	minigames/minigame_roguesden	roguesden.loc	medium	near roguesden_door; placed burthorpe den
+loc	7275	loc_7275	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7276	loc_7276	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7279	loc_7279	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7280	loc_7280	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7282	loc_7282	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7283	loc_7283	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7290	loc_7290	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7291	loc_7291	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7292	loc_7292	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7293	loc_7293	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7294	loc_7294	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7295	loc_7295	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7296	loc_7296	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7297	loc_7297	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7298	loc_7298	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7299	loc_7299	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7300	loc_7300	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7301	loc_7301	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_; nro recruitmentdrive
+loc	7341	loc_7341	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_shelves
+loc	7342	loc_7342	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_shelves
+loc	7356	loc_7356	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7357	loc_7357	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7358	loc_7358	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7359	loc_7359	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7360	loc_7360	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7361	loc_7361	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7362	loc_7362	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7364	loc_7364	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7366	loc_7366	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7368	loc_7368	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7369	loc_7369	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7370	loc_7370	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7371	loc_7371	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7372	loc_7372	quests/quest_recruitmentdrive	recruitmentdrive.loc	medium	near rd_dangersign
+loc	7376	loc_7376	general	torch	low	torch in two areas; near rd_door
+loc	7377	loc_7377	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7378	loc_7378	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7379	loc_7379	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7380	loc_7380	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7381	loc_7381	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7382	loc_7382	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7383	loc_7383	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7384	loc_7384	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_door_open; unplaced
+loc	7386	loc_7386	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_chair; placed falador
+loc	7387	loc_7387	quests/quest_recruitmentdrive	recruitmentdrive.loc	low	near rd_chair; placed falador
+loc	7389	loc_7389	general	bench	low	bench placed in four areas
+loc	7395	loc_7395	areas/area_desert	desert.loc	medium	near carpet_ locs; placed desert
+loc	7403	loc_7403	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7405	loc_7405	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7406	loc_7406	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7407	loc_7407	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7408	loc_7408	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7409	loc_7409	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7410	loc_7410	skill_cooking	cooking.loc	low	Barrel tap/drain brewing; near cider barrels
+loc	7431	loc_7431	skill_cooking	cooking.loc	medium	nro skill_cooking; near barrel_cider
+loc	7432	loc_7432	skill_cooking	cooking.loc	medium	nro skill_cooking; near barrel_cider
+loc	7434	loc_7434	areas/area_port_phasmatys	port_phasmatys.loc	medium	near phasmatys_brewery; placed phasmatys
+loc	7437	loc_7437	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7439	loc_7439	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7440	loc_7440	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7441	loc_7441	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7442	loc_7442	skill_herblore	herblore.loc	medium	Valve Turn; near vat_water herblore
+loc	7443	loc_7443	skill_herblore	herblore.loc	medium	Valve Turn; near vat_water herblore
+loc	7449	loc_7449	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7450	loc_7450	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7451	loc_7451	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7452	loc_7452	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7453	loc_7453	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7454	loc_7454	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7455	loc_7455	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7456	loc_7456	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7457	loc_7457	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7458	loc_7458	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7469	loc_7469	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7474	loc_7474	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7479	loc_7479	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7489	loc_7489	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7490	loc_7490	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7492	loc_7492	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7493	loc_7493	skill_herblore	herblore.loc	medium	Fermenting Vat; near vat_ in herblore
+loc	7494	loc_7494	skill_herblore	herblore.loc	medium	nro skill_herblore; vat_cider_brewing
+loc	7495	loc_7495	skill_herblore	herblore.loc	medium	nro skill_herblore; vat_cider_brewing
+loc	7503	loc_7503	skill_farming	farming.loc	medium	near farming_shelves/crate
+loc	7515	loc_7515	skill_farming	farming.loc	medium	near farming_shelves/crate
+loc	7517	loc_7517	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7518	loc_7518	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7519	loc_7519	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7520	loc_7520	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7521	loc_7521	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7522	loc_7522	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7523	loc_7523	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7524	loc_7524	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7526	loc_7526	skill_farming	farming.loc	low	near farming_tools; placed many areas
+loc	7553	loc_7553	skill_farming	farming.loc	medium	near farming_fermenting
+loc	7556	loc_7556	skill_farming	farming.loc	medium	near farming_fermenting
+loc	7572	loc_7572	skill_farming	farming.loc	high	patch weeds/dead plants; nro skill_farming
+loc	7577	loc_7577	skill_farming	farming.loc	high	patch weeds/dead plants; nro skill_farming
+loc	7578	loc_7578	skill_farming	farming.loc	high	patch weeds/dead plants; nro skill_farming
+loc	7579	loc_7579	skill_farming	farming.loc	high	patch weeds/dead plants; nro skill_farming
+loc	7580	loc_7580	skill_farming	farming.loc	high	patch weeds/dead plants; nro skill_farming
+loc	7771	loc_7771	skill_farming	farming.loc	high	cactus dead; nro skill_farming
+loc	7776	loc_7776	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7777	loc_7777	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7778	loc_7778	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7779	loc_7779	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7780	loc_7780	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7781	loc_7781	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7782	loc_7782	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7783	loc_7783	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7784	loc_7784	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7785	loc_7785	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7786	loc_7786	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7787	loc_7787	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide
+loc	7788	loc_7788	skill_farming	farming.loc	high	Calquat Tree patch Inspect Guide

@@ -1,0 +1,241 @@
+type	id	name	home_folder	home_file	confidence	reason
+varbit	4371	varbit_option_level_up_popup_list	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	5399	varbit_option_lootnotification_on	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	5402	varbit_option_lootnotification_untradeables	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	5400	varbit_option_lootnotification_value	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14879	varbit_option_loottracker_disabled	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	9607	varbit_option_loottracker_display_group_mode	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14880	varbit_option_loottracker_display_ignored_entries	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14881	varbit_option_loottracker_display_value_mode	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14878	varbit_option_loottracker_ignore_consumed_drops	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14882	varbit_option_loottracker_ignorelist_has_text	interface_loottools	loottools.varbit	medium	loot tools options
+varbit	14179	varbit_option_minimap_icons_max_zoom_disabled	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	14169	varbit_option_npc_indicators_name	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	19987	varbit_music_playlist_3_track_50	interface_music	music.varbit	high	family music playlist
+varbit	14170	varbit_option_npc_indicators_outline_enabled	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	14171	varbit_option_npc_indicators_tile	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	14178	varbit_option_npc_name_all	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	5711	varbit_option_prayertooltips	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	5712	varbit_option_satooltips	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	11890	varbit_option_separate_hours	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	17796	varbit_option_settings_declutter	interface_settings_side	settings_side.varbit	medium	option_ settings stem
+varbit	15321	varbit_option_skill_guide	interface_skill_guide	skill_guide.varbit	low	skill guide option; alt settings
+varbit	4084	varbit_orbs_disabled	interface_orbs	orbs.varbit	medium	orbs toggle
+varbit	13085	varbit_ore_respawn_timer	skill_mining	mining.varbit	medium	ore respawn timer
+varbit	6563	varbit_osb10_post_npc_state	seasonal	seasonal.varbit	medium	varp osb10 seasonal
+varbit	11557	varbit_osm_hide_hotkeys	interface_chrome	chrome.varbit	medium	osm chrome varp
+varbit	6538	varbit_osm_modal_check	interface_chrome	chrome.varbit	medium	osm chrome varp
+varbit	6352	varbit_osm_simulate	interface_chrome	chrome.varbit	medium	osm chrome varp
+varbit	10151	varbit_parasite	bosses/boss_nightmare	nightmare.varbit	high	nightmare parasite varp
+varbit	9756	varbit_pattern_card_overview	quests/quest_fenkenstrain	quest_fenkenstrain.varbit	low	varp fenkenstrain; pattern cards
+varbit	18175	varbit_plank_sack_camphor	skill_construction	construction.varbit	high	plank sack construction
+varbit	18176	varbit_plank_sack_ironwood	skill_construction	construction.varbit	high	plank sack construction
+varbit	18174	varbit_plank_sack_mahogany	skill_construction	construction.varbit	high	plank sack construction
+varbit	18172	varbit_plank_sack_oak	skill_construction	construction.varbit	high	plank sack construction
+varbit	18171	varbit_plank_sack_plain	skill_construction	construction.varbit	high	plank sack construction
+varbit	18177	varbit_plank_sack_rosewood	skill_construction	construction.varbit	high	plank sack construction
+varbit	18173	varbit_plank_sack_teak	skill_construction	construction.varbit	high	plank sack construction
+varbit	10965	varbit_player_own_burn_damage_hitsplat_size	general	general.varbit	low	hitsplat burn; nothing homed
+varbit	10964	varbit_player_own_burn_damage_total	general	general.varbit	low	hitsplat burn; nothing homed
+varbit	9545	varbit_poison_karambwan_warning_disabled	interface_settings_side	settings_side.varbit	medium	warning option
+varbit	9538	varbit_poll_booth_highlight_disabled	interface_settings_side	settings_side.varbit	medium	settings varp
+varbit	18124	varbit_poll_filters_categories	general	general.varbit	low	poll interface; no folder
+varbit	18125	varbit_poll_filters_statuses	general	general.varbit	low	poll interface; no folder
+varbit	18128	varbit_poll_pollrunning	general	general.varbit	low	poll interface; no folder
+varbit	11576	varbit_poll_vote_page_active	general	general.varbit	low	poll interface; no folder
+varbit	18126	varbit_poll_vote_status	general	general.varbit	low	poll interface; no folder
+varbit	14865	varbit_popout_loottools_disabled	interface_chrome	chrome.varbit	medium	popout panel chrome
+varbit	394	varbit_fd_pyramid_timer	quests/quest_deserttreasure	quest_deserttreasure.varbit	high	varp deserttreasure
+varbit	13982	varbit_popout_panel_desktop_disabled	interface_chrome	chrome.varbit	medium	popout panel chrome
+varbit	13089	varbit_popout_xptracker_disabled	interface_chrome	chrome.varbit	medium	popout panel chrome
+varbit	11033	varbit_potionstore_previous_tab	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11087	varbit_potionstore_vile_size_agility_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11034	varbit_potionstore_vile_size_agility_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11035	varbit_potionstore_vile_size_ancient_brew	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11088	varbit_potionstore_vile_size_ancient_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11036	varbit_potionstore_vile_size_anti_venom	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11037	varbit_potionstore_vile_size_anti_venom_p	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	1112	varbit_mourning_temple_parts_1	quests/quest_mourningsendpartii	quest_mourningsendpartii.varbit	high	mourning stem; varp
+varbit	11038	varbit_potionstore_vile_size_antidote_p	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11091	varbit_potionstore_vile_size_antidote_p_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11039	varbit_potionstore_vile_size_antidote_pp	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11089	varbit_potionstore_vile_size_antifire_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11040	varbit_potionstore_vile_size_antifire_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11041	varbit_potionstore_vile_size_antipoison	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11090	varbit_potionstore_vile_size_antipoison_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11112	varbit_potionstore_vile_size_antipoison_super_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	18160	varbit_potionstore_vile_size_armadylbrew_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11092	varbit_potionstore_vile_size_attack_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11042	varbit_potionstore_vile_size_attack_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11044	varbit_potionstore_vile_size_bastion_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11043	varbit_potionstore_vile_size_battlemage_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11418	varbit_potionstore_vile_size_blighted_2restore_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11467	varbit_potionstore_vile_size_combat_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	14605	varbit_ratcatch_guards_caught	quests/quest_ratcatchers	quest_ratcatchers.varbit	high	ratcatch stem
+varbit	11045	varbit_potionstore_vile_size_combat_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11046	varbit_potionstore_vile_size_compost_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11093	varbit_potionstore_vile_size_defence_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11047	varbit_potionstore_vile_size_defence_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11048	varbit_potionstore_vile_size_divine_bastion_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11049	varbit_potionstore_vile_size_divine_battlemage_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11050	varbit_potionstore_vile_size_divine_magic_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11051	varbit_potionstore_vile_size_divine_ranging_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11052	varbit_potionstore_vile_size_divine_super_attack_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11053	varbit_potionstore_vile_size_divine_super_combat_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11054	varbit_potionstore_vile_size_divine_super_defence_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11055	varbit_potionstore_vile_size_divine_super_strength_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11094	varbit_potionstore_vile_size_energy_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11056	varbit_potionstore_vile_size_energy_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11095	varbit_potionstore_vile_size_extended_antifire_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11057	varbit_potionstore_vile_size_extended_antifire_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11419	varbit_potionstore_vile_size_extended_antivenomplus_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11096	varbit_potionstore_vile_size_extended_super_antifire_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11058	varbit_potionstore_vile_size_extended_super_antifire_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	18159	varbit_potionstore_vile_size_extendedstamina_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	18157	varbit_potionstore_vile_size_extremeenergy_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11097	varbit_potionstore_vile_size_fishing_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11059	varbit_potionstore_vile_size_fishing_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11060	varbit_potionstore_vile_size_forgottenbrew_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11116	varbit_potionstore_vile_size_goading_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11061	varbit_potionstore_vile_size_guthix_balance_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11062	varbit_potionstore_vile_size_hunter_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11098	varbit_potionstore_vile_size_hunting_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11099	varbit_potionstore_vile_size_magic_essence_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11100	varbit_potionstore_vile_size_magic_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11064	varbit_potionstore_vile_size_magic_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11063	varbit_potionstore_vile_size_magicessence_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11065	varbit_potionstore_vile_size_menaphiteremedy_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11101	varbit_potionstore_vile_size_prayer_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11066	varbit_potionstore_vile_size_prayer_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11115	varbit_potionstore_vile_size_prayer_regeneration_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11102	varbit_potionstore_vile_size_ranging_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11067	varbit_potionstore_vile_size_ranging_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11114	varbit_potionstore_vile_size_relicyms_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11068	varbit_potionstore_vile_size_relicymsbalm_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11103	varbit_potionstore_vile_size_restore_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11069	varbit_potionstore_vile_size_restore_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11070	varbit_potionstore_vile_size_sanfewserum_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11071	varbit_potionstore_vile_size_saradominbrew_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11072	varbit_potionstore_vile_size_serum207_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11104	varbit_potionstore_vile_size_stamina_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11073	varbit_potionstore_vile_size_stamina_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11105	varbit_potionstore_vile_size_strength_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11074	varbit_potionstore_vile_size_strength_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11106	varbit_potionstore_vile_size_super_antifire_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11075	varbit_potionstore_vile_size_super_antifire_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11082	varbit_potionstore_vile_size_super_antipoison_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11076	varbit_potionstore_vile_size_super_attack_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11077	varbit_potionstore_vile_size_super_combat_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11108	varbit_potionstore_vile_size_super_defence_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11078	varbit_potionstore_vile_size_super_defence_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11109	varbit_potionstore_vile_size_super_energy_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11079	varbit_potionstore_vile_size_super_energy_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11110	varbit_potionstore_vile_size_super_restore_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11080	varbit_potionstore_vile_size_super_restore_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11111	varbit_potionstore_vile_size_super_strength_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11081	varbit_potionstore_vile_size_super_strength_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11107	varbit_potionstore_vile_size_superattack_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	18156	varbit_potionstore_vile_size_superfishing_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	18158	varbit_potionstore_vile_size_superhunter_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	16240	varbit_potionstore_vile_size_surge_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11084	varbit_potionstore_vile_size_weapon_poison_p_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11083	varbit_potionstore_vile_size_weapon_poison_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11085	varbit_potionstore_vile_size_weapon_poison_pp_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11086	varbit_potionstore_vile_size_zamorak_brew_potion	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	11113	varbit_potionstore_vile_size_zamorak_mix	skill_herblore	herblore.varbit	high	potion store herblore
+varbit	14826	varbit_prayerbook	skill_prayer	prayer.varbit	medium	prayer varp
+varbit	14519	varbit_princealirescue_speedrun_trophies	quests/quest_prince	quest_prince.varbit	medium	prince ali rescue name
+varbit	8059	varbit_purgeignored_permbanned_disabled	interface_friends	friends.varbit	low	ignore list purge
+varbit	8060	varbit_purgeignored_permmuted_enabled	interface_friends	friends.varbit	low	ignore list purge
+varbit	6549	varbit_pvp_adjacent_area_client	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	8121	varbit_pvp_area_client	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	13989	varbit_pvpa_affinitystatus	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14019	varbit_pvpa_battlearea_longbattle	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14018	varbit_pvpa_battlearea_showinfobutton	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14017	varbit_pvpa_battlearea_status	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	9463	varbit_vikingexile_glass_info	quests/quest_fremennikexiles	quest_fremennikexiles.varbit	high	varp fremennikexiles
+varbit	14016	varbit_pvpa_battlearea_timeremaining	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14013	varbit_pvpa_invitation_fightworld	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14030	varbit_pvpa_legacyduel_transmit_iacceptconfirm	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14027	varbit_pvpa_legacyduel_transmit_iacceptoptions	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14032	varbit_pvpa_loadout_a_inv_00	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14033	varbit_pvpa_loadout_a_inv_01	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14034	varbit_pvpa_loadout_a_inv_02	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14036	varbit_pvpa_loadout_a_inv_03	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14037	varbit_pvpa_loadout_a_inv_04	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14038	varbit_pvpa_loadout_a_inv_05	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14040	varbit_pvpa_loadout_a_inv_06	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14041	varbit_pvpa_loadout_a_inv_07	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14042	varbit_pvpa_loadout_a_inv_08	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14044	varbit_pvpa_loadout_a_inv_09	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14045	varbit_pvpa_loadout_a_inv_10	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14046	varbit_pvpa_loadout_a_inv_11	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14047	varbit_pvpa_loadout_a_inv_12	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14048	varbit_pvpa_loadout_a_inv_13	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14049	varbit_pvpa_loadout_a_inv_14	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14050	varbit_pvpa_loadout_a_inv_15	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14051	varbit_pvpa_loadout_a_inv_16	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14052	varbit_pvpa_loadout_a_inv_17	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14053	varbit_pvpa_loadout_a_inv_18	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14054	varbit_pvpa_loadout_a_inv_19	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14055	varbit_pvpa_loadout_a_inv_20	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14056	varbit_pvpa_loadout_a_inv_21	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14057	varbit_pvpa_loadout_a_inv_22	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14058	varbit_pvpa_loadout_a_inv_23	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14059	varbit_pvpa_loadout_a_inv_24	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14060	varbit_pvpa_loadout_a_inv_25	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14061	varbit_pvpa_loadout_a_inv_26	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14062	varbit_pvpa_loadout_a_inv_27	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14035	varbit_pvpa_loadout_a_spellbook	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14064	varbit_pvpa_loadout_a_worn_back	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14071	varbit_pvpa_loadout_a_worn_feet	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14065	varbit_pvpa_loadout_a_worn_front	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14070	varbit_pvpa_loadout_a_worn_hands	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14063	varbit_pvpa_loadout_a_worn_hat	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14069	varbit_pvpa_loadout_a_worn_legs	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14068	varbit_pvpa_loadout_a_worn_lhand	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14073	varbit_pvpa_loadout_a_worn_quiver	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14066	varbit_pvpa_loadout_a_worn_rhand	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14072	varbit_pvpa_loadout_a_worn_ring	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14067	varbit_pvpa_loadout_a_worn_torso	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14074	varbit_pvpa_loadout_b_inv_00	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14075	varbit_pvpa_loadout_b_inv_01	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14076	varbit_pvpa_loadout_b_inv_02	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14077	varbit_pvpa_loadout_b_inv_03	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14078	varbit_pvpa_loadout_b_inv_04	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14079	varbit_pvpa_loadout_b_inv_05	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14080	varbit_pvpa_loadout_b_inv_06	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	2647	varbit_elemental_quest_2_earth_pipe_2_state	quests/quest_elementalworkshopii	quest_elementalworkshopii.varbit	high	quest users
+varbit	14081	varbit_pvpa_loadout_b_inv_07	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14082	varbit_pvpa_loadout_b_inv_08	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14083	varbit_pvpa_loadout_b_inv_09	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14084	varbit_pvpa_loadout_b_inv_10	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14085	varbit_pvpa_loadout_b_inv_11	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14086	varbit_pvpa_loadout_b_inv_12	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14087	varbit_pvpa_loadout_b_inv_13	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14088	varbit_pvpa_loadout_b_inv_14	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14089	varbit_pvpa_loadout_b_inv_15	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14090	varbit_pvpa_loadout_b_inv_16	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14091	varbit_pvpa_loadout_b_inv_17	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14092	varbit_pvpa_loadout_b_inv_18	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14093	varbit_pvpa_loadout_b_inv_19	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14094	varbit_pvpa_loadout_b_inv_20	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14095	varbit_pvpa_loadout_b_inv_21	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14096	varbit_pvpa_loadout_b_inv_22	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14097	varbit_pvpa_loadout_b_inv_23	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14098	varbit_pvpa_loadout_b_inv_24	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14099	varbit_pvpa_loadout_b_inv_25	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14100	varbit_pvpa_loadout_b_inv_26	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14101	varbit_pvpa_loadout_b_inv_27	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14039	varbit_pvpa_loadout_b_spellbook	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14103	varbit_pvpa_loadout_b_worn_back	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14110	varbit_pvpa_loadout_b_worn_feet	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14104	varbit_pvpa_loadout_b_worn_front	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14109	varbit_pvpa_loadout_b_worn_hands	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14102	varbit_pvpa_loadout_b_worn_hat	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14108	varbit_pvpa_loadout_b_worn_legs	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14107	varbit_pvpa_loadout_b_worn_lhand	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14112	varbit_pvpa_loadout_b_worn_quiver	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14105	varbit_pvpa_loadout_b_worn_rhand	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14111	varbit_pvpa_loadout_b_worn_ring	minigames/game_pvparena	pvparena.varbit	high	pvpa stem
+varbit	14106	varbit_pvpa_loadout_b_worn_torso	minigames/game_pvparena	pvparena.varbit	high	pvpa stem

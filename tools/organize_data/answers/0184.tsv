@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	62442	crab_shell_1_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62444	crab_shell_2_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62446	crab_shell_3_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62448	crab_shell_4_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62450	crab_shell_5_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62452	crab_shell_6_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	62454	crab_shell_7_multi_final	quests/quest_crabquest	quest_crabquest.loc	high	stem crab_; quest_crabquest
+loc	14972	cracks_black2	general	cracks.loc	medium	scenery placed in many areas
+loc	14973	cracks_black3	general	cracks.loc	medium	scenery placed in many areas
+loc	14976	cracks_black4	general	cracks.loc	medium	scenery placed in many areas
+loc	2756	crafting_store_icon	stay	-	medium	unnamed store icon, many areas
+loc	40359	crafty_construction_sabich_tribute	areas/area_falador	falador.loc	medium	placed Falador high
+loc	32204	crandor_lab_birthing_pool	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	31811	crandor_lab_birthing_pool_water	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32186	crandor_lab_cage	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32197	crandor_lab_cavetop_connector_corner	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32196	crandor_lab_cavetop_connector_straight	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32195	crandor_lab_cavewall_top	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32190	crandor_lab_chest_open	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32187	crandor_lab_crate1	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32188	crandor_lab_crate2	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32189	crandor_lab_crate3	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	29898	crandor_lab_egg	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32201	crandor_lab_egg01	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32202	crandor_lab_egg02	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32200	crandor_lab_egg_broken	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32199	crandor_lab_egg_fine	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32198	crandor_lab_exit	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32180	crandor_lab_floor_corner	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32177	crandor_lab_floor_edge	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32179	crandor_lab_floor_edge_inside	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32178	crandor_lab_floor_edge_outer	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32171	crandor_lab_floor_middle	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32172	crandor_lab_floor_middle_cracked1	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32173	crandor_lab_floor_middle_cracked2	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32174	crandor_lab_floor_middle_cracked3	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+obj	32503	cargo_crate_fish_civitas_illa_fortis	sailing	cargo_crates_bas.obj	high	cargo crate obj; sailing port task
+loc	32175	crandor_lab_floor_middle_cracked4	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32176	crandor_lab_floor_middle_cracked5	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32185	crandor_lab_machine_notes	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32183	crandor_lab_machine_side_01	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32184	crandor_lab_machine_side_02	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32182	crandor_lab_mounted_shelves	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32192	crandor_lab_rubble_01	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32193	crandor_lab_rubble_02	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32194	crandor_lab_rubble_03	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32191	crandor_lab_vial_floor	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	32181	crandor_lab_wall	minigames/minigame_lithkren	lithkren.loc	medium	Lithkren laboratory set; placed lithkren
+loc	53235	crandor_shortcut_middle	quests/quest_dragon	quest_dragon.loc	medium	Crandor of Dragon Slayer
+loc	366	crate	general	crate.loc	high	generic crate in many areas
+loc	357	crate2_old	general	crate.loc	high	generic crate in many areas
+loc	52431	crate_civitas01_single01	areas/area_varlamore	varlamore.loc	medium	civitas crates placed Varlamore
+loc	52432	crate_civitas01_stack01	areas/area_varlamore	varlamore.loc	medium	civitas crates placed Varlamore
+loc	4944	crate_flooded	areas/area_brimhaven	brimhaven.loc	medium	placed Brimhaven high
+loc	3856	crate_halfburied	areas/area_brimhaven	brimhaven.loc	medium	placed Brimhaven high
+loc	3857	crate_halfburied2	areas/area_brimhaven	brimhaven.loc	medium	placed Brimhaven high
+loc	41764	crate_in_water2_dark	general	crate.loc	high	generic crate in many areas
+loc	41763	crate_in_water_dark	general	crate.loc	high	generic crate in many areas
+loc	48159	crate_lassar01_single01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47915	crate_lassar01_single01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	48160	crate_lassar01_stack01	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	47916	crate_lassar01_stack01_shadow	areas/area_lassar_undercity	lassar_undercity.loc	medium	stem lassar; placed lassar undercity
+loc	61023	crate_sangvesti01_empty01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti set placed vampyrium
+loc	61022	crate_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti set placed vampyrium
+loc	61024	crate_sangvesti01_empty01_small01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti set placed vampyrium
+loc	61025	crate_sangvesti01_stacked01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti set placed vampyrium
+loc	3861	crate_tropicalfish	areas/area_brimhaven	brimhaven.loc	medium	placed Brimhaven high
+loc	51548	crate_wooden01_reinforced01_imcando01	general	crate.loc	high	generic crate in many areas
+loc	51549	crate_wooden01_reinforced01_open01_imcando01	general	crate.loc	high	generic crate in many areas
+loc	51550	crate_wooden01_reinforced01_stacked01_imcando01	general	crate.loc	high	generic crate in many areas
+loc	61537	crest_darkmeyer01_default01_offset01	areas/area_darkmeyer	darkmeyer.loc	medium	stem darkmeyer
+loc	51874	crevice_rock01_entrance01_ruby_ravine	stay	-	medium	no placement; ravine entrance unclear
+loc	56359	crimson_lovakite1	skill_mining	mining.loc	medium	mineable shale rocks
+loc	56360	crimson_lovakite2	skill_mining	mining.loc	medium	mineable shale rocks
+loc	56362	crimson_lovakite_large_active	skill_mining	mining.loc	medium	mineable shale rocks
+loc	56363	crimson_lovakite_large_inactive	skill_mining	mining.loc	medium	mineable shale rocks
+loc	56361	crimson_lovakite_stalagmite	skill_mining	mining.loc	medium	mineable shale rocks
+loc	1651	cross_castleedge	general	castle_edge.loc	medium	scenery placed in many areas
+loc	1940	cross_oldcastleedge	general	castle_edge.loc	medium	scenery placed in many areas
+loc	1627	crumblywall1_skew	general	crumbly_wall.loc	medium	scenery placed in many areas
+npc	14526	0_20_52_freshfish	skill_fishing	fishing.npc	medium	fishing spot npc; real data
+loc	1625	crumblywall1r	general	crumbly_wall.loc	medium	scenery placed in many areas
+loc	1628	crumblywall2_skew	general	crumbly_wall.loc	medium	scenery placed in many areas
+loc	1629	crumblywalllow	general	crumbly_wall.loc	medium	scenery placed in many areas
+loc	1630	crumblywalllow2	general	crumbly_wall.loc	medium	scenery placed in many areas
+loc	42801	crystal_acorn_loc	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	20980	crystal_inviswall	general	crystal_inviswall.loc	medium	invis wall placed in many areas
+loc	36370	crystal_support_large_0_1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36371	crystal_support_large_0_2	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36372	crystal_support_large_0_3	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36373	crystal_support_large_0_4	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36374	crystal_support_large_1_1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36375	crystal_support_large_2_1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36376	crystal_support_small	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36333	crystal_tower_lower_tile_floor_full	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36338	crystal_tower_lower_tile_floor_corner_filler	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+obj	22647	zuriels_staff	skill_combat	combat.obj	medium	staff; combat level requirement
+loc	36336	crystal_tower_lower_tile_floor_full_half	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36334	crystal_tower_lower_tile_floor_half	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36337	crystal_tower_lower_tile_floor_half_outside	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36335	crystal_tower_lower_tile_floor_quarter	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36408	crystal_tower_top_roof_f	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36423	crystal_tower_top_roof_f1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36424	crystal_tower_top_roof_f2	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36425	crystal_tower_top_roof_f3	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36426	crystal_tower_top_roof_f4	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36403	crystal_tower_top_roof_a	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36404	crystal_tower_top_roof_b	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36405	crystal_tower_top_roof_c	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36411	crystal_tower_top_roof_c1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36412	crystal_tower_top_roof_c2	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36413	crystal_tower_top_roof_c3	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36414	crystal_tower_top_roof_c4	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36406	crystal_tower_top_roof_d	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36415	crystal_tower_top_roof_d1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36416	crystal_tower_top_roof_d2	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36417	crystal_tower_top_roof_d3	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36418	crystal_tower_top_roof_d4	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36407	crystal_tower_top_roof_e	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36419	crystal_tower_top_roof_e1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36420	crystal_tower_top_roof_e2	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36421	crystal_tower_top_roof_e3	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36422	crystal_tower_top_roof_e4	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36409	crystal_tower_top_roof_g	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36410	crystal_tower_top_roof_h	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36402	crystal_tower_top_roof_large_door	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36393	crystal_tower_top_walls_corner_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36394	crystal_tower_top_walls_corner_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36396	crystal_tower_top_walls_corner_front_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36397	crystal_tower_top_walls_corner_front_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36398	crystal_tower_top_walls_straight_arch_bottom_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36399	crystal_tower_top_walls_straight_arch_bottom_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36400	crystal_tower_top_walls_straight_arch_connector_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36401	crystal_tower_top_walls_straight_arch_connector_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36395	crystal_tower_top_walls_straight_blank	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36427	crystal_tower_top_walls_straight_door_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	11244	fever_climb_down_location	quests/quest_cabinfever	cabinfever.loc	high	single script folder quest_cabinfever
+loc	36428	crystal_tower_top_walls_straight_door_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36392	crystal_tower_top_walls_straight_window	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36391	crystal_tower_walkway_blank_basket1	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36369	crystal_tower_walkway_crystal_large_bottom	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36368	crystal_tower_walkway_crystal_large_top	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36362	crystal_tower_walkway_crystal_small_bottom	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36361	crystal_tower_walkway_crystal_small_top	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36367	crystal_tower_walkway_floor_crystal_diagonal	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36365	crystal_tower_walkway_floor_crystal_middle	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36366	crystal_tower_walkway_floor_crystal_middle_altar	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36659	crystal_tower_walkway_floor_crystal_middle_teleport	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36364	crystal_tower_walkway_floor_light_diagonal	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36363	crystal_tower_walkway_floor_light_middle	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36359	crystal_tower_walkway_wall	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36360	crystal_tower_walkway_wall_blank	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36339	crystal_tower_wall_0_1_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36341	crystal_tower_wall_0_2_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36343	crystal_tower_wall_0_3_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36345	crystal_tower_wall_0_4_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36347	crystal_tower_wall_0_5_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36349	crystal_tower_wall_0_6_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36351	crystal_tower_wall_0_7_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36353	crystal_tower_wall_0_8_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36355	crystal_tower_wall_0_9_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36340	crystal_tower_wall_1_1_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36342	crystal_tower_wall_1_2_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36344	crystal_tower_wall_1_3_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36346	crystal_tower_wall_1_4_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36348	crystal_tower_wall_1_5_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36350	crystal_tower_wall_1_6_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36352	crystal_tower_wall_1_7_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36354	crystal_tower_wall_1_8_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36356	crystal_tower_wall_1_9_lower	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36357	crystal_tower_wall_1_doorway_left	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	36358	crystal_tower_wall_1_doorway_right	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	8853	crystal_wall_back	stay	-	medium	unplaced crystal wall set, no refs
+loc	8855	crystal_wall_back2	stay	-	medium	unplaced crystal wall set, no refs
+loc	8856	crystal_wall_back2l	stay	-	medium	unplaced crystal wall set, no refs
+loc	8854	crystal_wall_backl	stay	-	medium	unplaced crystal wall set, no refs
+loc	8846	crystal_wall_base	stay	-	medium	unplaced crystal wall set, no refs
+loc	8848	crystal_wall_base2	stay	-	medium	unplaced crystal wall set, no refs
+loc	8850	crystal_wall_base3	stay	-	medium	unplaced crystal wall set, no refs
+loc	8849	crystal_wall_base2_diag	stay	-	medium	unplaced crystal wall set, no refs
+loc	8851	crystal_wall_base3_diag	stay	-	medium	unplaced crystal wall set, no refs
+loc	8852	crystal_wall_base3l	stay	-	medium	unplaced crystal wall set, no refs
+loc	8847	crystal_wall_basel	stay	-	medium	unplaced crystal wall set, no refs
+loc	8857	crystal_wall_growth1	stay	-	medium	unplaced crystal wall set, no refs
+loc	8858	crystal_wall_growth2	stay	-	medium	unplaced crystal wall set, no refs
+loc	8859	crystal_wall_growth3	stay	-	medium	unplaced crystal wall set, no refs
+loc	37	ctratgatea	quests/quest_cog	quest_cog.loc	medium	clock tower rat gate; cog scripts
+loc	38	ctratgateb	quests/quest_cog	quest_cog.loc	medium	clock tower rat gate; cog scripts
+loc	58192	current_affairs_desk	quests/quest_currentaffairs	currentaffairs.loc	high	stem current_affairs
+loc	36698	curse_sphere	areas/area_prifddinas	prifddinas.loc	high	stem crystal_tower; placed prifddinas
+loc	60570	cursed_remains	stay	-	medium	single unknown square
+loc	60970	curtain_sangvesti01_default01	areas/area_vampyrium	vampyrium.loc	medium	sangvesti set placed vampyrium
+loc	1827	curtainedbigwindow	general	curtained_window.loc	medium	window scenery in many areas
+loc	1829	curtainedposhbigwindow	general	curtained_window.loc	medium	window scenery in many areas
+obj	9092	dramen_staff_fire	quests/quest_lunardiplomacy	lunardiplomacy.obj	medium	Lunar staff pt2 quest item
+loc	1856	curtainedposhbigwindow_blue	general	curtained_window.loc	medium	window scenery in many areas
+loc	1824	curtainedposhwindow	general	curtained_window.loc	medium	window scenery in many areas
+loc	1822	curtainedwindow	general	curtained_window.loc	medium	window scenery in many areas
+loc	57683	curtainedwindow2	general	curtained_window.loc	medium	window scenery in many areas
+loc	57253	custodia_debris_mud02	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57254	custodia_debris_mud03	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57248	custodia_dugupsoil01_brown	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57245	custodia_dugupsoil01_red	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57249	custodia_dugupsoil02_brown	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57246	custodia_dugupsoil02_red	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57250	custodia_dugupsoil03_brown	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57247	custodia_dugupsoil03_red	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57261	custodia_grass_tall1	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57241	custodia_pass_bones01	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57266	custodia_pass_drips01	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57238	custodia_pass_skeleton01	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57239	custodia_pass_skeleton02	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57240	custodia_pass_skull01	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57269	custodia_pub_sign	areas/area_varlamore	varlamore.loc	medium	stem custodia; placed varlamore
+loc	57255	custodia_rock01_1x1a	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57256	custodia_rock02_1x1a	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57257	custodia_rock02_2x2a	areas/area_varlamore_underground	varlamore_underground.loc	medium	custodia pass; placed varlamore underground
+loc	57271	custodia_rowboat_south	areas/area_varlamore	varlamore.loc	medium	stem custodia; placed varlamore
+loc	57272	custodia_rowboat_west	areas/area_varlamore	varlamore.loc	medium	stem custodia; placed varlamore
+loc	1397	cut_cactus	areas/area_desert	desert.loc	high	placed desert high
+loc	10944	cw_bank_boxes_3	minigames/minigame_castlewars	castlewars.loc	medium	cw_ stem; placed castlewars
+loc	10945	cw_bank_boxes_4	minigames/minigame_castlewars	castlewars.loc	medium	cw_ stem; placed castlewars
+loc	40229	daddyshome_bed_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40230	daddyshome_bed_broken_1op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40232	daddyshome_bed_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40231	daddyshome_bed_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40306	daddyshome_carpet_corner	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40235	daddyshome_carpet_corner_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40242	daddyshome_carpet_corner_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40239	daddyshome_carpet_corner_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40233	daddyshome_carpet_middle_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40236	daddyshome_carpet_middle_broken_1op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40240	daddyshome_carpet_middle_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40237	daddyshome_carpet_middle_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40305	daddyshome_carpet_side	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40234	daddyshome_carpet_side_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+obj	9763	skillcape_magic_trimmed	skill_magic	magic.obj	low	magic skillcape; magic requirement
+loc	40241	daddyshome_carpet_side_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40238	daddyshome_carpet_side_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40219	daddyshome_chair_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40220	daddyshome_chair_broken_1op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40222	daddyshome_chair_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40221	daddyshome_chair_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40215	daddyshome_stool_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40216	daddyshome_stool_broken_1op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40218	daddyshome_stool_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40217	daddyshome_stool_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40225	daddyshome_table_broken_0op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40226	daddyshome_table_broken_1op	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40228	daddyshome_table_fixed	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	40227	daddyshome_table_hotspot	quests/quest_daddyshome	daddyshome.loc	high	stem daddyshome_
+loc	39098	daeyalt_falloff_1	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39101	daeyalt_falloff_3	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39104	daeyalt_falloff_6	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39107	daeyalt_falloff_8	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152
+loc	39108	daeyalt_falloff_9	areas/area_daeyalt_mine	daeyalt_mine.loc	high	stem daeyalt; square 57_152

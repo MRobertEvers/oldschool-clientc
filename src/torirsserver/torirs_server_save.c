@@ -1045,7 +1045,7 @@ save_player_write(
      *
      * Written as one line each because the two halves have different shapes:
      * `gender` is a flag, the kits are sparse (only the seven body positions
-     * are ever set, and -1 means "follow player/configs/appearance.enum"), and
+     * are ever set, and -1 means "follow player/osrs243/appearance.enum"), and
      * the five colours are a fixed row. A save with none of this reads back as
      * a character who has never been through the design panel, which is
      * exactly what an old save is.

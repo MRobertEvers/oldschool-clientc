@@ -28,6 +28,7 @@
 #include "mem/torirs_mem.h"
 #include <assert.h>
 #include "rscache_nameids.h"
+#include "rscache_packsources.h"
 #include "torirs_server.h"
 #include "torirs_server_content.h"
 #include "torirs_server_db.h"
@@ -269,7 +270,7 @@ validate_spawns(void)
  * Equipment requirements.
  *
  * The table is merged from two sources that disagree — cache.osrs239's own
- * params 434/436 + 435/437, and `skill_combat/configs/equipment.obj` imported
+ * params 434/436 + 435/437, and `skill_combat/osrs243/equipment.obj` imported
  * from Kronos — so what this checks is not "is it there" but "is it *sane*",
  * which for a requirement means four things:
  *
@@ -444,19 +445,12 @@ static void
 validate_categories(const char* content_dir)
 {
     int total = ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, -1, NULL, NULL);
-    struct RSCache_NameIds ours;
-    char err[1600];
     int obj_named = 0;
     int npc_named = 0;
     int loc_named = 0;
     int shared = 0;
-    int allocated = 0;
 
-    if( !RSCache_NameIdsLoad(content_dir, "category", &ours, err, (int)sizeof(err)) )
-    {
-        report_error("%s", err);
-        return;
-    }
+    (void)content_dir;
 
     fprintf(stderr, "categories\n");
     for( int i = 0; i < total; i++ )
@@ -467,11 +461,9 @@ validate_categories(const char* content_dir)
         int npcs;
         int locs;
         int domains;
-        int is_ours;
 
         if( !ToriRSServer_ContentSymbolWalk(TORIRSSERVER_PACK_CATEGORY, i, &id, &name) || !name )
             continue;
-        is_ours = RSCache_NameIdsFind(&ours, name) != NULL;
         /* Zero is the decoder's "unstated" on all three record types and
          * `content.ini` reserves it (`zero = reserved`): a trigger bound to it
          * would match every uncategorised record in the cache. */
@@ -487,20 +479,12 @@ validate_categories(const char* content_dir)
         locs = ToriRSServer_LocCategoryMembers(id);
         if( objs == 0 && npcs == 0 && locs == 0 )
         {
-            if( is_ours )
-                report_error("category %d (%s) is ours (a category.names table), so no cache "
-                             "record can carry it, and no authored .npc/.obj/.loc block "
-                             "states it either — a trigger bound to it can never fire",
-                             id, name);
-            else
-                report_error("category %d (%s) is carried by no obj, npc or loc record — "
-                             "a trigger bound to it can never fire, and nothing else "
-                             "in this tree can tell you that",
-                             id, name);
+            report_error("category %d (%s) is carried by no obj, npc or loc record — "
+                         "a trigger bound to it can never fire, and nothing else "
+                         "in this tree can tell you that",
+                         id, name);
             continue;
         }
-        if( is_ours )
-            allocated++;
         domains = (objs > 0) + (npcs > 0) + (locs > 0);
         if( domains > 1 )
             shared++;
@@ -511,15 +495,12 @@ validate_categories(const char* content_dir)
         else
             loc_named++;
         if( g_verbose )
-            report_info("%-22s id %-5d %d obj(s), %d npc(s), %d loc(s)%s", name, id, objs,
-                        npcs, locs,
-                        is_ours ? "  [ours]" : "");
+            report_info("%-22s id %-5d %d obj(s), %d npc(s), %d loc(s)", name, id, objs,
+                        npcs, locs);
     }
     fprintf(stderr,
-            "        %d category name(s): %d obj-only, %d npc-only, %d loc-only, %d shared; "
-            "%d ours\n",
-            total, obj_named, npc_named, loc_named, shared, allocated);
-    RSCache_NameIdsFree(&ours);
+            "        %d category name(s): %d obj-only, %d npc-only, %d loc-only, %d shared\n",
+            total, obj_named, npc_named, loc_named, shared);
 }
 
 /*
@@ -548,67 +529,67 @@ door_rejected(int loc_id)
     return 0;
 }
 
-/*
- * Rewrite doors.loc without the pairs the cache rejected.
- *
- * This is the step that turns the door pairings' guesswork into data. They were
- * derived from naming conventions — the only way past OpenRune's 13 curated ones —
- * and about one in seven of those turns out to be
- * scenery that merely reads like a door (`wooden_fur_door_always_closed`,
- * `lassar_door_closed_noop`, a dozen Colosseum gates). Deriving broadly and
- * then deleting whatever the cache disagrees with is more honest than either
- * trusting the names or hand-curating four hundred pairs.
- *
- * Both halves of a rejected pair are removed: half a door is worse than none.
- */
+/* Is the record `[symbol]` one validate_doors rejected (either half of its
+ * pair)? */
 static int
-prune_doors(const char* content)
+door_section_rejected(const char* header)
 {
-    char path[1024];
-    char temp[1100];
+    char symbol[256];
+    char* end;
+    int loc_id;
+    const struct ToriRSServerLocDef* def;
+
+    snprintf(symbol, sizeof(symbol), "%s", header + 1);
+    end = strchr(symbol, ']');
+    if( end )
+        *end = '\0';
+    loc_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, symbol);
+    def = loc_id >= 0 ? ToriRSServer_ContentLoc(loc_id) : NULL;
+    return def && (door_rejected(def->loc_id) || door_rejected(def->next_loc_stage));
+}
+
+/* Copy `path` without its rejected records' sections (a section runs from its
+ * `[name]` to the next blank line). Returns how many it dropped; a file with
+ * none is left untouched. -1 when it cannot be rewritten. */
+static int
+prune_doors_file(const char* path)
+{
+    char temp[1200];
+    char raw[1024];
     FILE* in;
     FILE* out;
-    char raw[1024];
     int dropped = 0;
     int skipping = 0;
 
-    snprintf(path, sizeof(path), "%s/server/scripts/osrs243/doors/configs/doors.loc", content);
-    snprintf(temp, sizeof(temp), "%s.new", path);
     in = fopen(path, "rb");
     if( !in )
     {
-        fprintf(stderr, "ToriRSServer_Pack: no %s to prune\n", path);
-        return 0;
+        fprintf(stderr, "ToriRSServer_Pack: the loc list names %s, which does not open\n", path);
+        return -1;
     }
-    out = fopen(temp, "wb");
-    if( !out )
+    while( fgets(raw, sizeof(raw), in) )
+    {
+        if( raw[0] == '[' && door_section_rejected(raw) )
+            dropped++;
+    }
+    if( dropped == 0 )
     {
         fclose(in);
         return 0;
     }
-
+    rewind(in);
+    snprintf(temp, sizeof(temp), "%s.new", path);
+    out = fopen(temp, "wb");
+    if( !out )
+    {
+        fclose(in);
+        fprintf(stderr, "ToriRSServer_Pack: cannot write %s\n", temp);
+        return -1;
+    }
     while( fgets(raw, sizeof(raw), in) )
     {
         if( raw[0] == '[' )
-        {
-            char symbol[256];
-            char* end;
-            int loc_id;
-            const struct ToriRSServerLocDef* def;
-
-            snprintf(symbol, sizeof(symbol), "%s", raw + 1);
-            end = strchr(symbol, ']');
-            if( end )
-                *end = '\0';
-            loc_id = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_LOC, symbol);
-            def = loc_id >= 0 ? ToriRSServer_ContentLoc(loc_id) : NULL;
-
-            /* A section is dropped when either half of its pair was rejected. */
-            skipping = def && (door_rejected(def->loc_id) ||
-                               door_rejected(def->next_loc_stage));
-            if( skipping )
-                dropped++;
-        }
+            skipping = door_section_rejected(raw);
         else if( raw[0] == '\n' || raw[0] == '\r' )
         {
             if( skipping )
@@ -625,10 +606,71 @@ prune_doors(const char* content)
     if( rename(temp, path) != 0 )
     {
         fprintf(stderr, "ToriRSServer_Pack: cannot replace %s\n", path);
+        return -1;
+    }
+    return dropped;
+}
+
+/*
+ * Rewrite the loc files that state the door pairs the cache rejected.
+ *
+ * This is the step that turns the door pairings' guesswork into data. They were
+ * derived from naming conventions — the only way past OpenRune's 13 curated ones —
+ * and about one in seven of those turns out to be
+ * scenery that merely reads like a door (`wooden_fur_door_always_closed`,
+ * `lassar_door_closed_noop`, a dozen Colosseum gates). Deriving broadly and
+ * then deleting whatever the cache disagrees with is more honest than either
+ * trusting the names or hand-curating four hundred pairs.
+ *
+ * Which file a record is in is the tree revision's loc list's to say
+ * (pack/<rev>/loc.packsources: each record stated once, wherever its file
+ * is): every file it names is read for its `[name]` headers, and a file
+ * stating a rejected record is rewritten without it. No file is found by its
+ * name or its folder.
+ *
+ * Both halves of a rejected pair are removed: half a door is worse than none.
+ */
+static int
+prune_doors(const char* content)
+{
+    static const char* const tails[] = { ".loc" };
+    struct RSCache_PackSources listed;
+    char list[1100];
+    char why[1600];
+    int dropped = 0;
+    int files = 0;
+    int ok = 1;
+
+    if( !RSCache_TreePackDir(content, list, sizeof(list) - 32) )
+    {
+        fprintf(stderr, "ToriRSServer_Pack: %s/meta.ini names no revision, so no loc list\n", content);
         return 0;
     }
-    fprintf(stderr, "        pruned %d loc sections from doors.loc\n", dropped);
-    return 1;
+    strcat(list, "/loc.packsources");
+    if( !RSCache_PackSourcesRead(list, tails, 1, &listed, why, sizeof(why)) )
+    {
+        fprintf(stderr, "ToriRSServer_Pack: %s\n", why);
+        return 0;
+    }
+    for( int i = 0; i < listed.count; i++ )
+    {
+        char path[1200];
+        int n;
+
+        snprintf(path, sizeof(path), "%s/%s", content, listed.paths[i]);
+        n = prune_doors_file(path);
+        if( n < 0 )
+            ok = 0;
+        else if( n > 0 )
+        {
+            dropped += n;
+            files++;
+            fprintf(stderr, "        pruned %d loc section(s) from %s\n", n, listed.paths[i]);
+        }
+    }
+    RSCache_PackSourcesFree(&listed);
+    fprintf(stderr, "        pruned %d loc section(s) from %d file(s) of %s\n", dropped, files, list);
+    return ok;
 }
 
 /*
@@ -650,10 +692,10 @@ prune_doors(const char* content)
 /*
  * Server-only ids have to clear the cache's own high-water mark.
  *
- * An unpinned name in `pack/<rev>/<ns>.names` (a record no client cache holds) takes
+ * An unpinned name in `pack/<rev>/<ns>.pack` (a record no client cache holds) takes
  * an id past the namespace's pinned high-water mark (rscache_nameids.h,
  * RSCache_ServerOnlyIdBase). The loader computes that mark from the tables:
- * `configs/osrs243/all.<ns>.compack` and every pinned line of ours. That is only right
+ * `pack/osrs243/<ns>.pack` and every pinned line of ours. That is only right
  * while the member index covers every id the cache uses, so this holds it
  * against the cache in front of it: a server-only id at or below the group's
  * last file id would be an id the client already gives to another record.
@@ -719,10 +761,7 @@ validate_server_only_ids(
         }
         for( int r = 0; r < ids.count; r++ )
         {
-            if( ids.rows[r].pinned || ids.rows[r].repeat )
-                continue;
-            /* A name pinned in another table keeps that pin. */
-            if( ids.rows[r].id < ids.server_base )
+            if( ids.rows[r].pinned )
                 continue;
             unpinned++;
             if( lowest < 0 || (int)ids.rows[r].id < lowest )
@@ -764,7 +803,7 @@ validate_server_only_ids(
         if( lowest <= cache_max )
         {
             report_error("%s: server-only ids start at %d, but the cache uses ids up to %d -- "
-                         "configs/osrs243/all.%s.compack is missing the cache's top records, so the "
+                         "pack/<rev>/%s.pack is missing the cache's top records, so the "
                          "pinned high-water mark is too low",
                          ns, lowest, cache_max, ns);
             problems++;
@@ -805,7 +844,7 @@ validate_doors(
     int door_opened = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_opened");
     int door_selfstage = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "door_selfstage");
     /* A long fence gate's leaves self-stage on the same facts; only the swing
-     * geometry differs (`general_use/scripts/gates.rs2`). */
+     * geometry differs (`general_use/osrs243/gates.rs2`). */
     int gate_selfstage = ToriRSServer_ContentSymbol(TORIRSSERVER_PACK_CATEGORY, "gate_selfstage");
     int selfstage = 0;
     int selfstage_bad = 0;
@@ -868,7 +907,7 @@ validate_doors(
          * A self-staging door is checked on different facts, because it is a
          * different claim: not "these two records are two halves of one door"
          * but "this ONE record can be both halves". It has no partner to name
-         * (`doors/scripts/doors_selfstage.rs2` re-adds the same loc id with its
+         * (`doors/osrs243/doors_selfstage.rs2` re-adds the same loc id with its
          * op renamed, using LOC_ADD_CHANGE_V2's per-placement menu), so the
          * pairing test above has nothing to test — and running it anyway would
          * report all two hundred of them as opening into nothing.
@@ -972,8 +1011,8 @@ usage(void)
             "                   documented invocation rather than changing anything\n"
             "  --content DIR    content tree (default OSRS-Content/osrs-content)\n"
             "  --cache DIR      source cache (default cache.osrs239)\n"
-            "  --prune-doors    rewrite doors.loc without the pairs the cache\n"
-            "                   rejects\n"
+            "  --prune-doors    rewrite the loc files (of the loc list) stating\n"
+            "                   the door pairs the cache rejects, without them\n"
             "  -v               list every definition as it is checked\n");
 }
 

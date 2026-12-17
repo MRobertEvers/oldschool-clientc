@@ -47,6 +47,7 @@ import sys
 
 import config_text
 import name_ids
+import world_lists
 
 REPO =os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_TREE = os.path.join(REPO, "OSRS-Content", "osrs-content")
@@ -96,19 +97,18 @@ def load_pack(path):
     return out
 
 
-def load_npc_categories(path):
-    """{npc name: category id} out of configs/osrs243/all.npc."""
+def load_npc_categories(tree):
+    """{npc name: category id} out of every npc record osrs243's list names."""
     out, cur = {}, None
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in config_text.filter_lines(fh):
-            line = line.rstrip()
-            if line.startswith("[") and line.endswith("]"):
-                cur = line[1:-1]
-            elif cur and line.startswith("category="):
-                try:
-                    out[cur] = int(line.split("=", 1)[1])
-                except ValueError:
-                    pass
+    for line in config_text.revision_text(tree, "osrs243", "npc").splitlines():
+        line = line.rstrip()
+        if line.startswith("[") and line.endswith("]"):
+            cur = line[1:-1]
+        elif cur and line.startswith("category="):
+            try:
+                out[cur] = int(line.split("=", 1)[1])
+            except ValueError:
+                pass
     return out
 
 
@@ -136,25 +136,21 @@ class Block:
         self.body = []
 
 
-def parse_tree(scripts_dir):
-    """Every `[kind,subject]` block in the tree, with its body lines."""
+def parse_tree(tree):
+    """Every `[kind,subject]` block of the scripts the tree's worlds' lists name
+    (tools/world_lists.py), with its body lines."""
     blocks = []
-    for root, _dirs, files in os.walk(scripts_dir):
-        if os.path.basename(root) == "build":
-            continue
-        for fn in sorted(files):
-            if not fn.endswith(".rs2"):
-                continue
-            path = os.path.join(root, fn)
-            cur = None
-            with open(path, encoding="utf-8", errors="replace") as fh:
-                for n, raw in enumerate(fh, 1):
-                    m = TRIGGER_RE.match(raw.rstrip("\n"))
-                    if m:
-                        cur = Block(m.group(1), m.group(2), m.group(3), path, n)
-                        blocks.append(cur)
-                    elif cur is not None:
-                        cur.body.append(raw.rstrip("\n"))
+    for rel in world_lists.files(tree, None, (".rs2",)):
+        path = os.path.join(tree, rel)
+        cur = None
+        with open(path, encoding="utf-8", errors="replace") as fh:
+            for n, raw in enumerate(fh, 1):
+                m = TRIGGER_RE.match(raw.rstrip("\n"))
+                if m:
+                    cur = Block(m.group(1), m.group(2), m.group(3), path, n)
+                    blocks.append(cur)
+                elif cur is not None:
+                    cur.body.append(raw.rstrip("\n"))
     return blocks
 
 
@@ -178,13 +174,12 @@ def resolve_body(block, labels, seen=None):
 
 
 def run(tree, report):
-    scripts = os.path.join(tree, "server", "scripts")
-    npc_pack = load_pack(os.path.join(tree, "configs", "osrs243", "all.npc.compack"))
+    npc_pack = load_pack(os.path.join(tree, "pack", "osrs243", "npc.pack"))
     cat_pack = load_pack(os.path.join(name_ids.tree_pack(tree), "category.pack"))
-    npc_cat = load_npc_categories(os.path.join(tree, "configs", "osrs243", "all.npc"))
+    npc_cat = load_npc_categories(tree)
     cat_map = load_categories_map(os.path.join(tree, "port", "categories.map"))
 
-    blocks = parse_tree(scripts)
+    blocks = parse_tree(tree)
     # Both kinds, because resolve_body follows both. A proc and a label cannot
     # share a name in this grammar, so one dict is safe.
     labels = {b.subject: b for b in blocks if b.kind in ("label", "proc")}
@@ -239,7 +234,7 @@ def run(tree, report):
         where = "%s:%d" % (os.path.relpath(b.path, tree), b.line)
         if b.subject not in npc_pack:
             problems.append(
-                "[%s,%s] at %s names an npc configs/osrs243/all.npc.compack does not state"
+                "[%s,%s] at %s names an npc pack/osrs243/npc.pack does not state"
                 % (b.kind, b.subject, where))
             continue
         rows.append(("npc", b.kind, b.subject, str(npc_pack[b.subject]),

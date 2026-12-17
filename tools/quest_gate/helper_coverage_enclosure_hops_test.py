@@ -70,10 +70,10 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 LUA_COMMIT = "7936d2d97"
 LEDGER_COMMIT = "994d64d507"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_%s/play/ledger.tsv"
 # Another Slice of H.A.M. round 7 (green 149/0, graded FULL before sealed_exits)
 ASOH_LUA_COMMIT = "ab832b98d"
 ASOH_LEDGER_COMMIT = "58364738ca"
@@ -84,9 +84,7 @@ def fixture(test_id, lua_commit=LUA_COMMIT, ledger_commit=LEDGER_COMMIT):
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           "%s:test/quests/%s.lua" % (lua_commit, test_id)],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             "%s:%s" % (ledger_commit, LEDGER % test_id)],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(ledger_commit, "quests", "quest_" + test_id, "play", "ledger.tsv")
     return lua, ledger
 
 

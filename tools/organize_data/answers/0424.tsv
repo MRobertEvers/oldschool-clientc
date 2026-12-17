@@ -1,0 +1,112 @@
+type	id	name	home_folder	home_file	confidence	reason
+spotanim	121	waterbolt_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	68	watersplash	stay	-	high	generic splash used by many features
+spotanim	93	waterstrike_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	95	waterstrike_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	94	waterstrike_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	1458	watersurge_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	2904	watersurge_casting_fast	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	medium	fast variant; script whileguthixsleeps
+spotanim	1460	watersurge_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	1459	watersurge_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	161	waterwave_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	163	waterwave_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	162	waterwave_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	105	weaken_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	107	weaken_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	106	weaken_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	2899	wgs_dark_squall_shapeshift_part01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2830	wgs_hazelmere_npc_crystal_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2898	wgs_hazelmere_teleport_in_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2897	wgs_hazelmere_teleport_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2895	wgs_lucien_bolt_impact	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2894	wgs_lucien_powering_up_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2868	wgs_player_electrocuted_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2876	wgs_shattered_halberd_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2842	wgs_shining_light_on_seed_projanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2841	wgs_shining_light_on_seed_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2915	wgs_surok_surge_earth01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2916	wgs_surok_surge_fire01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2917	wgs_surok_surge_water01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2918	wgs_surok_surge_wind01	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2870	wgs_thaersk_potion_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2871	wgs_truth_potion_spot	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	2847	wgs_undead_demon_summon_spotanim	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	high	stem wgs; script whileguthixsleeps
+spotanim	8	whippingplant_attack	areas/draynor	draynor.spotanim	medium	script folder draynor
+spotanim	59	whirlpool	stay	-	medium	generic name, kraken script and clue refs
+spotanim	2466	whisperer_entangle_impact	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	2467	whisperer_entangle_travel	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	2468	whisperer_impact_soul_spotanim	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	2469	whisperer_impact_soul_spotanim_shadow	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	2446	whisperer_magic_impact	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	2471	whisperer_screech_proj	bosses/boss_dt2	dt2.spotanim	medium	stem whisperer; DT2 boss
+spotanim	1611	wild_cave_bow_arrow_launch	skill_combat	combat.spotanim	medium	ranged ammo dbrow skill_combat
+spotanim	2283	wild_cave_bow_arrow_launch02	skill_combat	combat.spotanim	medium	ranged ammo dbrow skill_combat
+spotanim	1574	wild_cave_bow_arrow_travel	skill_combat	combat.spotanim	medium	ranged ammo dbrow skill_combat
+spotanim	2282	wild_cave_bow_arrow_travel02	skill_combat	combat.spotanim	medium	ranged ammo dbrow skill_combat
+spotanim	659	wild_falloff_meteor_blast	stay	-	high	shared by cox, inferno, toa
+spotanim	2265	wild_falloff_meteor_blast_red	stay	-	high	shared by toa, colosseum
+spotanim	660	wild_falloff_meteor_flying	stay	-	high	shared by cox, inferno, toa
+spotanim	132	windblast_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	134	windblast_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	133	windblast_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	117	windbolt_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	119	windbolt_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	118	windbolt_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	90	windstrike_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	92	windstrike_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	91	windstrike_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	1455	windsurge_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	2903	windsurge_casting_fast	quests/quest_whileguthixsleeps	whileguthixsleeps.spotanim	medium	fast variant; script whileguthixsleeps
+spotanim	1457	windsurge_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	1456	windsurge_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	158	windwave_casting	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	160	windwave_impact	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	159	windwave_travel	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	2952	wine_jug_splash	quests/quest_deathontheisle	deathontheisle.spotanim	medium	script deathontheisle
+spotanim	1311	wint_area_attack_impact	minigames/minigame_wintertodt	wintertodt.spotanim	high	stem wint; script wintertodt
+spotanim	1310	wint_area_attack_spot	minigames/minigame_wintertodt	wintertodt.spotanim	high	stem wint; script wintertodt
+spotanim	502	wyvern_skeleton_impact_breath	stay	-	medium	name and script folder disagree
+spotanim	501	wyvern_skeleton_travel_breath	stay	-	medium	name and script folder disagree
+spotanim	754	xbows_blood_sacrifice_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	751	xbows_clear_mind_glowing_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	758	xbows_diamond_tips_spotanim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	757	xbows_down_to_earth_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	756	xbows_dragons_breath_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	755	xbows_earths_fury_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	759	xbows_enchanting_tips_spot	skill_magic	magic.spotanim	high	follows enchant bolt spell owner
+spotanim	3575	xbows_fire_and_climbed_grapple_spot_anim_fast	areas/area_godwars	godwars.spotanim	medium	script godwars
+spotanim	762	xbows_grapple_proj	areas/area_godwars	godwars.spotanim	medium	script godwars
+spotanim	753	xbows_life_leach_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	749	xbows_lucky_lightening_strike_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	752	xbows_magical_poison_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	750	xbows_sea_curse_waterfall_spot_anim	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	1727	zalcano_rock_fall	bosses/boss_zalcano	zalcano.spotanim	medium	stem zalcano
+spotanim	78	zamorak_flame	skill_combat	combat.spotanim	high	spell; dbrow owner skill_combat
+spotanim	82	zap	stay	-	high	generic spell effect, many quests
+spotanim	1995	zcb_specialattack	skill_combat	combat.spotanim	medium	crossbow special; script skill_combat
+spotanim	2174	zebak_dustfall01	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2176	zebak_mage_projanim_initial	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2177	zebak_mage_projanim_initial_enraged	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2181	zebak_mage_projanim_split	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2186	zebak_mage_split	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2178	zebak_range_projanim_initial	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2179	zebak_range_projanim_initial_enraged	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2187	zebak_ranged_fragment01	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2188	zebak_ranged_fragment02	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2189	zebak_ranged_fragment03	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2190	zebak_ranged_fragment04	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2185	zebak_ranged_split	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2184	zebak_roar_wave_dust	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2195	zebak_rock_fall	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2172	zebak_safespot_travel	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2191	zebak_shield_break	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2194	zebak_vomit_projectile0	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2192	zebak_waterjug_break	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2193	zebak_waterjug_splash_travel	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	2173	zebak_waterjug_travel	minigames/minigame_toa	toa.spotanim	high	stem zebak; script toa
+spotanim	879	zep_2nd_test_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney
+spotanim	878	zep_2nd_test_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney
+spotanim	877	zep_2nd_test_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney
+spotanim	882	zep_test_balloon_on_fire	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney
+spotanim	881	zep_test_balloon_projectile	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney
+spotanim	880	zep_test_balloon_setoff	quests/quest_enlightenedjourney	enlightenedjourney.spotanim	high	stem zep; script enlightenedjourney

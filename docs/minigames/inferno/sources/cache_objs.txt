@@ -3,7 +3,7 @@
 # why= the selection rule(s) that chose the record (LEDGER_cache.md)
 
 [6529] tzhaar_token    (configs/osrs243/all.obj:103286)
-  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:174 (+1)
+  why= ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:174 (+1)
   name=Tokkul
   desc=It's a token of some kind made from obsidian.
   model=9252
@@ -24,7 +24,7 @@
   countobj5=tzhaar_token_25,25
 
 [6570] tzhaar_cape_fire    (configs/osrs243/all.obj:103966)
-  why= ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:222 (+1)
+  why= ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:222 (+1)
   name=Fire cape
   desc=A cape of fire.
   model=9631
@@ -165,7 +165,7 @@
   param=param_295,int,1
 
 [21291] infernopet    (configs/osrs243/all.obj:275576)
-  why= name: infernopet; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:134 (+4)
+  why= name: infernopet; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:134 (+4)
   name=Jal-nib-rek
   desc=It loves to nibble.
   model=33005
@@ -183,7 +183,7 @@
   param=param_446,int,1893
 
 [21295] infernal_cape    (configs/osrs243/all.obj:275627)
-  why= name: infernal_cape; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:173 (+2)
+  why= name: infernal_cape; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:173 (+2)
   name=Infernal cape
   desc=Whose idea was it to have a cape made of lava anyway?
   model=33144
@@ -237,7 +237,7 @@
   param=param_59,int,1
 
 [22319] infernopet_zuk    (configs/osrs243/all.obj:290114)
-  why= name: infernopet_zuk; ref: server/scripts/osrs243/minigames/minigame_inferno/scripts/inferno.rs2:137 (+1)
+  why= name: infernopet_zuk; ref: scripts/minigames/minigame_inferno/osrs243/inferno.rs2:137 (+1)
   name=Tzrek-zuk
   desc=Not quite so fearsome anymore.
   model=34587

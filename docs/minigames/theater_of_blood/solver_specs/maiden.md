@@ -1,7 +1,13 @@
 # SPEC: The Maiden of Sugadinti, Normal mode, trio (solver from scratch)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Abbreviations used in citations:
-- M = OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_tob/scripts/tob_maiden.rs2
+- M = OSRS-Content/osrs-content/scripts/minigames/minigame_tob/osrs243/tob_maiden.rs2
 - K = .../minigame_tob/configs/tob.constant
 - KM = .../configs/tob_maiden.constant
 - NPC = .../configs/tob.npc
@@ -9,9 +15,9 @@ Abbreviations used in citations:
 - PARTY = .../scripts/tob_party.rs2
 - TOB = .../scripts/tob.rs2
 - TIM = .../scripts/tob_timing.rs2
-- PM = server/scripts/osrs243/skill_combat/scripts/player/player_magic.rs2
+- PM = scripts/skill_combat/osrs243/player/player_magic.rs2
 - CS = skill_combat/combat_stats.rs2
-- SPL = skill_combat/configs/magic/magic_combat_spells.dbrow
+- SPL = skill_combat/osrs243/magic/magic_combat_spells.dbrow
 - SR = src/torirsserver/torirs_server_scriptrun.c
 - SC = src/scriptrun/scriptrun_core.c
 - TL = build/quest_gate/tob_maiden/ticklog.tsv. This is an older Entry-mode solo run. It is used only for engine timing, which does not depend on the mode.

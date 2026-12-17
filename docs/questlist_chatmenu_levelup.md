@@ -1,5 +1,11 @@
 # The next three interfaces: what the server owes each
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > **What this is.** `docs/LOSTCITY_PORT_TRIAGE.md` §9 step 6 names the interface
 > queue as **questlist → chatmenu → levelup → the rest on demand**. This is the
 > §5.3 feature-checklist discovery pass for those three, done against the
@@ -62,14 +68,14 @@ only for the header numbers below.
 
 ### 1.2 Server obligations
 
-The header vars are declared and written under `server/scripts/osrs243/quests/`.
+The header vars are declared and written under `scripts/quests/osrs243/`.
 Character Summary's Quests row reads the same completed/total pair via the
 sidepanel draw (CS2 3174) — see
 [`account_summary_server_reqs.md`](account_summary_server_reqs.md).
 
 | state | read by | meaning | delivery | status |
 |---|---|---|---|---|
-| `%qp` (varp 101) | `script_1356` | current total quest points | varp transmit | **landed** — `quests/configs/questpoints.varp` |
+| `%qp` (varp 101) | `script_1356` | current total quest points | varp transmit | **landed** — `quests/osrs243/questpoints.varp` |
 | `%qp_max` (varbit 1782 on `qp_total`) | `script_1356` | max obtainable QP | varbit via carrier transmit | **landed** — `~questpoints_login` sums `quest:questpoints` |
 | `%quests_completed_count` (varbit 6347 on `qp_total`) | `script_5995` | quests completed | varbit via carrier | **landed** — bumped by `~quest_complete` |
 | `%quests_total_count` (varbit 11877 on `qp_total2`) | `script_5995` | total quests available | varbit via carrier | **landed** — `db_listall_with_count(quest)` at login |
@@ -132,7 +138,7 @@ recompute proc in content — never as a literal in C.
 
 ### 1.5 Built record — quest journal + QP header
 
-Landed under `server/scripts/osrs243/interface_questjournal/` and `quests/`:
+Landed under `scripts/interface_questjournal/osrs243/` and `quests/`:
 
 - `~quest_journal_login` arms `questlist:list` for op 2 over `1..db_listall(quest)`.
 - `[if_button2,questlist:list]` → `db_find(quest:id, last_slot)` →
@@ -164,7 +170,7 @@ with no gameplay here).
 
 ### 1.6 `::complete <quest>` — finishing a quest without playing it
 
-`quests/scripts/quest_cheat.rs2`, a `[debugproc,complete]` taking the quest's
+`quests/osrs243/quest_cheat.rs2`, a `[debugproc,complete]` taking the quest's
 **dbrow name**: `::complete quest_cooksassistant`. One arm per quest, keyed on
 the same dbrow `~quest_journal_open_by_id` dispatches journals on, each writing
 the progress varp that quest's own completion writes to that quest's own
@@ -207,7 +213,7 @@ traffic, not against reading that proc.
 ### 2.2 Server mechanism (already landed)
 
 - `^clientscript_chatbox_multi_init = 58` declared content-side:
-  `OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/configs/chat.constant:53`.
+  `OSRS-Content/osrs-content/scripts/interface_chat/osrs243/chat.constant:53`.
 - Wire: `SS_OP_RUNCLIENTSCRIPT_SS`, opcode **11002**
   (`src/torirsserver/torirs_server_opcode_coverage.gen.h:260`), handled at
   `src/torirsserver/torirs_server_scripts.c:3462-3472`, encoder
@@ -217,7 +223,7 @@ traffic, not against reading that proc.
   `torirs_server.h:220`) rather than slot 0, because the clientscript's rows carry
   sub-ids 1..5, not separate components.
 - Content driver, fully rewritten against `chatmenu`:
-  `OSRS-Content/osrs-content/server/scripts/osrs243/interface_chat/scripts/chat.rs2:142-232`
+  `OSRS-Content/osrs-content/scripts/interface_chat/osrs243/chat.rs2:142-232`
   (`p_choice_open`, `p_choice2..5`, `p_choice2_header`) — verified directly,
   matches the doc exactly:
   ```
@@ -307,7 +313,7 @@ Level-crossing detection is landed and correctly shaped:
 ToriRSServer_ScriptsRunTriggerSpecific(srv, SS_TRIGGER_ADVANCESTAT, stat, -1, -1);
 ```
 
-Content binds `[advancestat,<skill>]` (see `levelup/scripts/levelup.rs2`) and
+Content binds `[advancestat,<skill>]` (see `levelup/osrs243/levelup.rs2`) and
 reaches `@levelup` / the combat tab message from there — no named-proc hook.
 ### 3.3 The gap
 

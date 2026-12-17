@@ -1,5 +1,11 @@
 # Section 8 gaps: fights, vars, shops, budgets and cheats
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 ## What the ledger, the gate and the linter will not tell you
 
 *Origin: section 8 ("Gaps reported by authors").*
@@ -14,15 +20,15 @@ shape (trap 15), so the last row before `t.blocked()` is a RECORDING row --
 ran, so reusing one name across an `if`/`else` where one arm uses `t.exec`/`t.check` (auto-shoots)
 and the other `t.expect` (never shoots) is RED for "no shot recorded" on a row that never shot --
 give each arm its own name. `lint_quest.py` checks a `t.var.varp`/`varbit` symbol against the UNION
-of `all.varp.compack` and `all.varbit.compack`, so the documented "call the broken name right before
+of `pack/osrs243/varp.pack` and `pack/osrs243/varbit.pack`, so the documented "call the broken name right before
 `t.blocked()` to print live proof" is lint-refused for a name missing from BOTH; `t.quest.stage()`
 is not in lint's verb list and drives the identical resolver.
 
 ### Unaddressable varps read through the server; untransmitted base varps; random coords
 
 The never-arriving-varp bullet above has a second root cause, and it needs no workaround any more: a
-varp whose id the client's array cannot address at all (`pack/varp.alloc` 6262 against an
-`all.varp.compack` topping out at 5704) is read through the server's own copy by
+varp whose id the client's array cannot address at all (a content id, 6262, in
+`pack/<world>/varp.pack`, against the cache's ids topping out at 5704) is read through the server's own copy by
 `t.quest.stage()`/`expect_complete()`, which print `[server content]`. The journal cross-check above
 remains the answer for the DIFFERENT shape, a varbit whose BASE varp is never transmitted
 (`[makinghistory]`, `[kr_varp1]`): that reads a confident `0`, not `not_found`, so nothing can tell
@@ -78,7 +84,7 @@ drive the completion through the rows that DO land, each written by hand with `t
 `quest.journal` is absent. Never ship a row you have measured to time out. The same timeout was
 seen again on Tai Bwo Wannai Trio (matthew-mbp-m4-b49), where `tbwt.lua` hand-rolls the four rows.
 
-### `sscompile` contention; outcome rows for real sentences; `pack/varp.alloc` lints clean (2026-09-26)
+### `sscompile` contention; outcome rows for real sentences; content-allocated varps lint clean (2026-09-26)
 
 Last, a wall-clock fact with no signal attached: `run.py` compiles all ~38k scripts, and several
 sessions share this worktree, so a `sscompile` that normally takes a minute can take five or ten
@@ -87,7 +93,7 @@ at `ps` before you kill it and re-run. The retry-loop rule covers an attempt tha
 server sentence too: a maple depleting and regrowing mid-loop answers "Nothing interesting happens."
 on an attempt that is not a failure (`misc.lua`'s chop loop) -- outcome row only.
 
-And `lint_quest.py`'s symbol check now also reads `pack/varp.alloc` (2026-09-26), so a var content
+And `lint_quest.py`'s symbol check now also reads the content's own varps (2026-09-26), so a var content
 allocated above the cache ids (`%twocats_locator_found`, 7166) lints clean: grade a step on the var
 that says it HAPPENED, never swap to a cache-native one that only proves a press -- A Tail of Two
 Cats was sent back for three locate rows reading `direction 1 -> 4` while the amulet never lit and a
@@ -192,7 +198,7 @@ pack and, after `shop.open`/three `shop.buy`s/`shop.close`, moves `temple_resour
 *Origin: section 8 ("Gaps reported by authors").*
 
 A VARBIT YOUR QUEST WRITES IS INVISIBLE UNLESS ITS CARRIER VARP IS DECLARED. A varbit is a bit range
-inside a varp (`configs/osrs243/all.varbit` names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
+inside a varp (the osrs243 `.varbit` records names the `basevar`), and `ToriRSServer_WorldMarkVarp` returns
 early on `!def->transmit` -- a varp whose per-quest `configs/*.varp` does not declare it defaults to
 transmit OFF, so every varbit packed into it is written server-side and then seen by nobody and
 saved nowhere. `t.var.server(<varbit>)` is the CLIENT's record of the last server-confirmed varp, so
@@ -204,7 +210,7 @@ Declare the carrier `protect=no / transmit=yes / scope=perm` in the quest's own 
 (`quest_pryingtimes` is the worked example), then re-drive the quest end to end -- see trap 28, the
 declaration is what makes a wrong multinpc table visible too.
 `make -C src check-quest-contract-sweeps` now fails when a quest's progress varp (or its varbit's
-basevar) has no transmit=yes scope=perm declaration under `server/scripts` -- `configs/osrs243/all.varp` is
+basevar) has no transmit=yes scope=perm declaration under `scripts` -- the osrs243 `.varp` records is
 symbol-only and is never loaded as a def (seam20 declared six).
 
 ## A run has about 2,000 server ticks; `[debugproc]` grind hooks; `max_frames`
@@ -284,14 +290,14 @@ within five tiles) has to find its subject, not assume it.
 *Origin: section 8 ("Gaps reported by authors").*
 
 `::complete` TAKESA DBROW NAME, not the script directory's. Druidic Ritual is
-`::complete quest_druidicritual` (`all.dbrow.compack`); `quest_druid` is the folder and answers
+`::complete quest_druidicritual` (`pack/osrs243/dbrow.pack`); `quest_druid` is the folder and answers
 nothing -- a prerequisite cheat that silently does nothing leaves the whole downstream cascade
 looking like a content bug (Heroes' Quest lost its entire Herblore leg to it).
 
 The Dig Site is the same trap: its folder is `quest_itexam` and its dbrow is `quest_digsite`.
 Bone Voyage's first run (matthew-mbp-m4-b54) staged `::complete quest_itexam`, got no line back,
 and the dig-site gate stayed shut; `::complete quest_digsite` works. The arm list in
-`quests/scripts/quest_cheat.rs2` names every dbrow that has one.
+`quests/osrs243/quest_cheat.rs2` names every dbrow that has one.
 
 ## `::complete has no arm for that quest.`: Tourist Trap, Temple of Ikov, Troll Stronghold and Wanted! have arms now
 
@@ -300,7 +306,7 @@ and the dig-site gate stayed shut; `::complete quest_digsite` works. The arm lis
 
 A prerequisite quest's state comes ONLY from `::complete <dbrow>` (owner rule (e)): never
 `::setvar` a prerequisite's progress varp. As of seam33 (2026-09-30) these arms exist in
-`[proc,quest_cheat_complete]` (`quests/scripts/quest_cheat.rs2`), each writing what the quest's own
+`[proc,quest_cheat_complete]` (`quests/osrs243/quest_cheat.rs2`), each writing what the quest's own
 completion script writes, and the cheat pays the row's quest points:
 
 - `::complete quest_touristtrap` -- `%desertrescue` = 30 (`^desertrescue_complete`), +2 QP.
@@ -328,7 +334,7 @@ committed `eadgar.lua` predates the arm and still `::setvar`s it).
 An arm writes the stage that the quest's own completion script writes: its `^*_complete`
 constant (QUEST_SERVER_CHEATS.md, `::complete <quest row>`). It writes no later optional stage.
 `::complete quest_priestinperil` sets `%varp_priestperil = ^priestperil_complete` (60) and
-mausoleum bit 20 (`quests/scripts/quest_cheat.rs2:993-1003`). Stage 61,
+mausoleum bit 20 (`quests/osrs243/quest_cheat.rs2:993-1003`). Stage 61,
 `^priestperil_access_holy_barrier`, comes only from Drezel's optional Morytania warning
 (`mausoleum_drezel.rs2:147`). Animal Magnetism has `^anma_pip_gate = 61` (`anma.constant:37`), so
 Ava refuses (`anma.rs2:30`) a player who finished Priest in Peril, with or without the cheat.
@@ -349,7 +355,7 @@ owner rule (e) forbids writing a prerequisite's varp.
   `Usage: ::complete quest_cooksassistant - name a quest row.` and writes nothing. Monkey Madness's
   `::complete quest_tree` did the same (Tree Gnome Village's row is `quest_treegnomevillage`), and so
   does `::complete quest_death`: Death Plateau's folder is `quest_death`, its row
-  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `grep -n '^\[quest_' OSRS-Content/osrs-content/configs/osrs243/all.dbrow` and fix the
+  `quest_deathplateau` (troll_love, matthew-mbp-m4-b47). Look the row up with `python3 tools/cache_find.py dbtable quest` or `grep -rn '^\[quest_' $(sed -n 's,^server/,OSRS-Content/osrs-content/server/,p' OSRS-Content/osrs-content/pack/osrs243/dbrow.packsources)` and fix the
   scaffold's line before the first run.
 - `quest_treegnomevillage` and `quest_undergroundpass` had no arm, and the b44 authors wrote
   `::setvar varp_treequest 9` (Monkey Madness) and `::setvar varp_upass ^upass_complete` plus
@@ -388,7 +394,7 @@ reading against its hitpoints. Fix the content block before re-authoring the que
 
 FIXED seam31: `quest_dragon.npc [elvarg]` (the multinpc PARENT the spawn places and the server
 fights) carries the cache's own block: hitpoints 80, attack/strength/defence/magic 70, and the
-defence params (configs/osrs243/all.npc [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
+defence params (the osrs243 .npc records [elvarg]; OSRS wiki Elvarg). The proof run read her bar 60/60 ->
 52/60 after a 10 hitsplat and killed her in 68 ticks with five lobsters eaten. A quest boss whose
 spawn is a multinpc parent needs its stats on the parent; the client only draws the child.
 
@@ -397,7 +403,7 @@ spawn is a multinpc parent needs its stats on the parent; the client only draws 
 *Origin: sampler matthew-mbp-m4-b53, round 3 (contact sent back).*
 
 **FIXED for Contact! by seam pass matthew-mbp-m4-b53-seam4 (OSRS-Content 4fa2748185).** The new
-`quest_contact/configs/contact.npc` carries the wiki block (oldid 15328051) and the Contact!
+`quest_contact/osrs243/contact.npc` carries the wiki block (oldid 15328051) and the Contact!
 summons (`_b`, levels 66/68). Proof: `b53s4_scarab_fight_e` read 130/130 from the server, 108/130
 after 8 ticks, dead after 131 ticks with 13 sharks eaten. The check below still applies to any other
 `npc_add` boss. How to stage the fight now: "A real level-191 boss beats a whip" (end of this file).
@@ -526,7 +532,7 @@ worst run you saw (Contact!: 25 sharks), or add prayer. Take the gear from the g
 
 A ranged hit that poisons is queued. If the player dies before it lands, it lands after the
 respawn: `b53s4_scarab_fight_b` printed "You have been poisoned!" in Lumbridge. Death does not clear
-the queue (`skill_combat/scripts/poison.rs2`, engine/shared). If a row after a death reads poison or
+the queue (`skill_combat/osrs243/poison.rs2`, engine/shared). If a row after a death reads poison or
 hp, expect it. The fix is an engine/shared seam.
 
 ## A boss you cannot reach on foot drains 21 Prayer a swing at range, and outlasts the food (Swan Song's Sea Troll Queen, b54-seam3)
@@ -557,7 +563,7 @@ range. Fight from the open beach tile `goto_tile(2347, 3701, 0)`.
 The verbs live on batch branch matthew-mbp-m4-b56 and reach v3 with its PR.*
 
 - **Stock the bank in `setup`, never in `run()`.** `::bankgive <obj> <n>`
-  (`general/scripts/misc/cheat_bank.rs2`) puts objs straight into the bank and replies `Banked N x
+  (`general/osrs243/misc/cheat_bank.rs2`) puts objs straight into the bank and replies `Banked N x
   Shark; the bank holds N.` It is the bank-side twin of a setup `::give`: only what the guide lists as
   brought along. `t.cheat("::bankgive ...")` after `t.quest.bind` answers `refused ... SETUP cheat`
   and sends nothing (core.lua `QD.cheat`).
@@ -631,7 +637,7 @@ The verbs live on batch branch matthew-mbp-m4-b56 and reach v3 with its PR.*
 
 The reviewers wrote that Evil Creatures are 30 hp here, against the wiki's 1 hp. Half of that is
 wrong. `30/30` is the health bar, which is 30 units wide whatever the npc's hitpoints (see "A
-boss's first bar reading" above). All twelve blocks in `quest_theeyesofglouphrie/configs/eyeglo.npc`
+boss's first bar reading" above). All twelve blocks in `quest_theeyesofglouphrie/osrs243/eyeglo.npc`
 say `hitpoints=1`. The fights took 4 to 24 ticks only because the staged player had Strength 1:
 a bronze sword's max hit is then 1, and half the rolls are 0.
 
@@ -762,7 +768,7 @@ Defence 1 showed them landing hits.
 A quest boss with no `hitpoints=` in any `.npc` section fights on the engine default (10 hp, stats
 1). The ledger tell is the first bar reading: `hp no bar -> 24/30` after one ordinary hit on a boss
 the wiki gives 90 hp, and a kill in a handful of ticks. **FIXED for both in b67-seam1:**
-`quest_rumdeal/configs/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641: hp 90,
+`quest_rumdeal/osrs243/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641: hp 90,
 170/146/100, crush, speed 4, aggressive, 30% Air weakness) and `wanted.npc [solus]` (wiki
 Solus_Dellagar oldid 15204754: hp 40, 25/25/25, strbns 16, magic def 72, speed 3). The spirit now
 reads `27/30, hitsplat 7` after the first hit and dies in 56 ticks (was 16); Solus in 36 (was 8).
@@ -779,10 +785,10 @@ and `killSpider.margin` has none left): pray Protect from Melee for it (the test
 the page and `docs/quests/rum_deal.md` section 4 say it negates the swing).
 
 **The other 29 test-fought npcs FIXED in matthew-mbp-m4-b68-seam1**, one quest-local block each
-(wiki oldid and `configs/osrs243/all.npc` line in the block's header; `tools/check_quest_combat_contract.py`
+(wiki oldid and the osrs243 `.npc` records line in the block's header; `tools/check_quest_combat_contract.py`
 `check_test_fought_npc_blocks` pins every line and the manifest row pins the oldid): the Elid golems
 (`spiritsoftheelid.npc`), the Feud's Tough Guy and Bandit champion (`thefeud.npc`), both Mourners on
-their multinpc ROOT records (`area_ardougne_west/configs/mourner.npc` `mournerstew2`, `mend1.npc`
+their multinpc ROOT records (`area_ardougne_west/osrs243/mourner.npc` `mournerstew2`, `mend1.npc`
 `mourning_overpass_mourner`), Sir Leye, the drink troll, the Ancient Guardian, Cuthbert, the Sand
 Snake, Ulfric, the Sourhog, A Soul's Bane's ten (`soulbane_confu_creeper` is cache id 1067, the page's
 version 2, STAB; the four fakes are version 1, crush), Twig and Berry (merged into the existing

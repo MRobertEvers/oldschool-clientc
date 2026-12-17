@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+dbrow	15404	node1	stay	-	medium	unnamed talent node; no refs
+dbrow	15405	node2	stay	-	medium	unnamed talent node; no refs
+dbrow	15406	node3	stay	-	medium	unnamed talent node; no refs
+dbrow	15407	node4	stay	-	medium	unnamed talent node; no refs
+dbrow	15408	node5	stay	-	medium	unnamed talent node; no refs
+dbrow	15409	node6	stay	-	medium	unnamed talent node; no refs
+dbrow	15410	node7	stay	-	medium	unnamed talent node; no refs
+dbrow	15411	node8	stay	-	medium	unnamed talent node; no refs
+dbrow	15412	node9	stay	-	medium	unnamed talent node; no refs
+dbrow	15413	node10	stay	-	medium	unnamed talent node; no refs
+dbrow	15414	node11	stay	-	medium	unnamed talent node; no refs
+dbrow	15415	node12	stay	-	medium	unnamed talent node; no refs
+dbrow	15416	node13	stay	-	medium	unnamed talent node; no refs
+dbrow	15417	node14	stay	-	medium	unnamed talent node; no refs
+dbrow	15418	node15	stay	-	medium	unnamed talent node; no refs
+dbrow	15419	node16	stay	-	medium	unnamed talent node; no refs
+dbrow	15420	node17	stay	-	medium	unnamed talent node; no refs
+dbrow	15421	node18	stay	-	medium	unnamed talent node; no refs
+dbrow	15422	node19	stay	-	medium	unnamed talent node; no refs
+dbrow	15423	node20	stay	-	medium	unnamed talent node; no refs
+dbrow	15424	node21	stay	-	medium	unnamed talent node; no refs
+dbrow	15425	node22	stay	-	medium	unnamed talent node; no refs
+dbrow	15426	node23	stay	-	medium	unnamed talent node; no refs
+dbrow	15427	node24	stay	-	medium	unnamed talent node; no refs
+dbrow	15428	node25	stay	-	medium	unnamed talent node; no refs
+dbrow	15429	node26	stay	-	medium	unnamed talent node; no refs
+dbrow	15430	node27	stay	-	medium	unnamed talent node; no refs
+dbrow	15431	node28	stay	-	medium	unnamed talent node; no refs
+dbrow	15432	node29	stay	-	medium	unnamed talent node; no refs
+dbrow	15433	node30	stay	-	medium	unnamed talent node; no refs
+dbrow	15434	node31	stay	-	medium	unnamed talent node; no refs
+dbrow	15435	node32	stay	-	medium	unnamed talent node; no refs
+dbrow	15436	node33	stay	-	medium	unnamed talent node; no refs
+dbrow	15437	node34	stay	-	medium	unnamed talent node; no refs
+dbrow	15438	node38	stay	-	medium	unnamed talent node; no refs
+dbrow	15439	node39	stay	-	medium	unnamed talent node; no refs
+dbrow	15440	node43	stay	-	medium	unnamed talent node; no refs
+dbrow	15441	node44	stay	-	medium	unnamed talent node; no refs
+dbrow	15442	node45	stay	-	medium	unnamed talent node; no refs
+dbrow	15443	node46	stay	-	medium	unnamed talent node; no refs
+dbrow	15444	node47	stay	-	medium	unnamed talent node; no refs
+dbrow	15445	node48	stay	-	medium	unnamed talent node; no refs
+dbrow	15446	node53	stay	-	medium	unnamed talent node; no refs
+dbrow	15447	node54	stay	-	medium	unnamed talent node; no refs
+dbrow	15448	node55	stay	-	medium	unnamed talent node; no refs
+dbrow	15449	node56	stay	-	medium	unnamed talent node; no refs
+dbrow	15450	node57	stay	-	medium	unnamed talent node; no refs
+dbrow	15451	node58	stay	-	medium	unnamed talent node; no refs
+dbrow	15452	node59	stay	-	medium	unnamed talent node; no refs
+dbrow	15453	node60	stay	-	medium	unnamed talent node; no refs
+dbrow	15454	node61	stay	-	medium	unnamed talent node; no refs
+dbrow	15455	node62	stay	-	medium	unnamed talent node; no refs
+dbrow	15456	node63	stay	-	medium	unnamed talent node; no refs
+dbrow	15457	node64	stay	-	medium	unnamed talent node; no refs
+dbrow	15458	node65	stay	-	medium	unnamed talent node; no refs
+dbrow	15459	node66	stay	-	medium	unnamed talent node; no refs
+dbrow	15460	node67	stay	-	medium	unnamed talent node; no refs
+dbrow	15461	node68	stay	-	medium	unnamed talent node; no refs
+dbrow	15462	node69	stay	-	medium	unnamed talent node; no refs
+dbrow	15463	node70	stay	-	medium	unnamed talent node; no refs
+dbrow	15464	node71	stay	-	medium	unnamed talent node; no refs
+dbrow	15465	node72	stay	-	medium	unnamed talent node; no refs
+dbrow	15466	node73	stay	-	medium	unnamed talent node; no refs
+dbrow	15467	node74	stay	-	medium	unnamed talent node; no refs
+dbrow	15468	node79	stay	-	medium	unnamed talent node; no refs
+dbrow	15469	node80	stay	-	medium	unnamed talent node; no refs
+dbrow	15470	node81	stay	-	medium	unnamed talent node; no refs
+dbrow	15471	node82	stay	-	medium	unnamed talent node; no refs
+dbrow	15472	node83	stay	-	medium	unnamed talent node; no refs
+dbrow	15473	node84	stay	-	medium	unnamed talent node; no refs
+dbrow	15474	node85	stay	-	medium	unnamed talent node; no refs
+dbrow	15475	node86	stay	-	medium	unnamed talent node; no refs
+dbrow	15476	node87	stay	-	medium	unnamed talent node; no refs
+dbrow	15477	node88	stay	-	medium	unnamed talent node; no refs
+dbrow	15478	node91	stay	-	medium	unnamed talent node; no refs
+dbrow	15479	node92	stay	-	medium	unnamed talent node; no refs
+dbrow	15480	node93	stay	-	medium	unnamed talent node; no refs
+dbrow	15481	node94	stay	-	medium	unnamed talent node; no refs
+dbrow	15482	node95	stay	-	medium	unnamed talent node; no refs
+dbrow	15483	node96	stay	-	medium	unnamed talent node; no refs
+dbrow	15484	node97	stay	-	medium	unnamed talent node; no refs
+dbrow	15485	node98	stay	-	medium	unnamed talent node; no refs
+dbrow	15486	node99	stay	-	medium	unnamed talent node; no refs
+dbrow	15487	node100	stay	-	medium	unnamed talent node; no refs
+dbrow	15488	node101	stay	-	medium	unnamed talent node; no refs
+dbrow	15489	node102	stay	-	medium	unnamed talent node; no refs
+dbrow	15490	node103	stay	-	medium	unnamed talent node; no refs
+dbrow	15491	node106	stay	-	medium	unnamed talent node; no refs
+dbrow	15492	node107	stay	-	medium	unnamed talent node; no refs
+dbrow	15493	node108	stay	-	medium	unnamed talent node; no refs
+dbrow	15494	node109	stay	-	medium	unnamed talent node; no refs
+dbrow	15495	node111	stay	-	medium	unnamed talent node; no refs
+dbrow	15496	node112	stay	-	medium	unnamed talent node; no refs
+dbrow	15497	node113	stay	-	medium	unnamed talent node; no refs
+dbrow	15498	node114	stay	-	medium	unnamed talent node; no refs
+dbrow	15499	node117	stay	-	medium	unnamed talent node; no refs
+dbrow	15500	node118	stay	-	medium	unnamed talent node; no refs
+dbrow	15501	node119	stay	-	medium	unnamed talent node; no refs
+dbrow	15502	node122	stay	-	medium	unnamed talent node; no refs
+dbrow	15503	node123	stay	-	medium	unnamed talent node; no refs
+dbrow	15504	node124	stay	-	medium	unnamed talent node; no refs
+dbrow	15505	node127	stay	-	medium	unnamed talent node; no refs
+dbrow	15506	node128	stay	-	medium	unnamed talent node; no refs
+dbrow	15507	node129	stay	-	medium	unnamed talent node; no refs
+dbrow	15508	node131	stay	-	medium	unnamed talent node; no refs
+dbrow	15509	node133	stay	-	medium	unnamed talent node; no refs
+dbrow	15510	node134	stay	-	medium	unnamed talent node; no refs
+dbrow	15511	node135	stay	-	medium	unnamed talent node; no refs
+dbrow	15512	node136	stay	-	medium	unnamed talent node; no refs
+dbrow	15513	node139	stay	-	medium	unnamed talent node; no refs
+dbrow	15514	node140	stay	-	medium	unnamed talent node; no refs
+dbrow	15515	node141	stay	-	medium	unnamed talent node; no refs
+dbrow	15516	node142	stay	-	medium	unnamed talent node; no refs
+dbrow	15517	node143	stay	-	medium	unnamed talent node; no refs
+dbrow	15518	node144	stay	-	medium	unnamed talent node; no refs
+dbrow	15519	node145	stay	-	medium	unnamed talent node; no refs
+dbrow	15520	node146	stay	-	medium	unnamed talent node; no refs
+dbrow	15521	node150	stay	-	medium	unnamed talent node; no refs
+dbrow	15522	node151	stay	-	medium	unnamed talent node; no refs
+dbrow	15523	node152	stay	-	medium	unnamed talent node; no refs
+dbrow	15524	node153	stay	-	medium	unnamed talent node; no refs
+dbrow	15525	node154	stay	-	medium	unnamed talent node; no refs
+dbrow	15526	node155	stay	-	medium	unnamed talent node; no refs
+dbrow	15527	node156	stay	-	medium	unnamed talent node; no refs
+dbrow	15528	node157	stay	-	medium	unnamed talent node; no refs
+dbrow	15529	node161	stay	-	medium	unnamed talent node; no refs
+dbrow	15530	node162	stay	-	medium	unnamed talent node; no refs
+dbrow	15531	node163	stay	-	medium	unnamed talent node; no refs
+dbrow	15532	node164	stay	-	medium	unnamed talent node; no refs
+dbrow	15533	node165	stay	-	medium	unnamed talent node; no refs
+dbrow	15534	node166	stay	-	medium	unnamed talent node; no refs
+dbrow	15535	node167	stay	-	medium	unnamed talent node; no refs
+dbrow	2344	none_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	6029	null_hotspot	skill_construction	poh_runtime_generated.dbrow	medium	poh hotspot table; construction scripts
+dbrow	17129	obligator_smash	skill_combat	combat.dbrow	high	combat anim; skill_combat script
+dbrow	16949	omnishop_currency_abyssal_pearl	minigames/minigame_gotr	gotr_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	2466	omnishop_currency_bh_points	minigames/game_bountyhunter	bountyhunter_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	3545	omnishop_currency_brew_pieces	stay	-	medium	trouble brewing currency; no folder
+dbrow	5105	omnishop_currency_cw_plaudits	minigames/minigame_castlewars	castlewars_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	5104	omnishop_currency_cw_tickets	minigames/minigame_castlewars	castlewars_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	1206	omnishop_currency_deadman_points	minigames/minigame_deadman	deadman_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	9576	omnishop_currency_deadman_skull_points	minigames/minigame_deadman	deadman_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	5460	omnishop_currency_ent_totems_research_points	minigames/minigame_ent_totems	ent_totems_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	17341	omnishop_currency_marks_of_grace	skill_agility	rooftops_shop.dbrow	medium	rooftops shop; marks of grace
+dbrow	3747	omnishop_currency_mixology_aga	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3749	omnishop_currency_mixology_lye	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	3748	omnishop_currency_mixology_mox	minigames/minigame_mastering_mixology	mastering_mixology.dbrow	high	stem mixology; declared minigame
+dbrow	16954	omnishop_currency_spirit_flakes	minigames/minigame_tempoross	tempoross_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	17149	omnishop_currency_tfa_supply_points	areas/area_guthixian_archive	guthixian_archive_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	4982	omnishop_currency_tithe_points	skill_farming	farming_shop.dbrow	medium	currency used by feature shop dbrows
+dbrow	2469	omnishop_test_shop_1_stock_0	stay	-	high	omnishop test shop
+dbrow	2470	omnishop_test_shop_1_stock_1	stay	-	high	omnishop test shop
+dbrow	2471	omnishop_test_shop_1_stock_2	stay	-	high	omnishop test shop
+dbrow	2472	omnishop_test_shop_1_stock_3	stay	-	high	omnishop test shop
+dbrow	2473	omnishop_test_shop_1_stock_4	stay	-	high	omnishop test shop
+dbrow	2474	omnishop_test_shop_1_stock_5	stay	-	high	omnishop test shop
+dbrow	2475	omnishop_test_shop_1_stock_6	stay	-	high	omnishop test shop
+dbrow	2476	omnishop_test_shop_1_stock_7	stay	-	high	omnishop test shop
+dbrow	2477	omnishop_test_shop_1_stock_8	stay	-	high	omnishop test shop
+dbrow	2480	omnishop_test_shop_3_stock_0	stay	-	high	omnishop test shop
+dbrow	2481	omnishop_test_shop_3_stock_1	stay	-	high	omnishop test shop
+dbrow	2482	omnishop_test_shop_3_stock_2	stay	-	high	omnishop test shop
+dbrow	2483	omnishop_test_shop_3_stock_3	stay	-	high	omnishop test shop
+dbrow	2484	omnishop_test_shop_3_stock_4	stay	-	high	omnishop test shop
+dbrow	6097	oubliette_trap_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	9650	ourania_teleport	skill_magic	teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6149	outfitstand_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	9647	paddewwa_teleport	skill_magic	teleport_generic.dbrow	high	teleport_generic table; magic spells
+dbrow	6054	party_game_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6129	pet_combatring_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6131	petfeeder_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6127	pethouse_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6130	petlist_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	3624	pigtails	player	player_design.dbrow	medium	character design style table
+dbrow	2414	plaits	player	player_design.dbrow	medium	character design style table
+dbrow	6110	plant_big_1_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6111	plant_big_2_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6112	plant_small_1_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6113	plant_small_2_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	2351	pointy_facial_hair	player	player_design.dbrow	medium	character design style table
+dbrow	2400	pompadour	player	player_design.dbrow	medium	character design style table
+dbrow	3628	ponytail	player	player_design.dbrow	medium	character design style table
+dbrow	16271	port_khazard_teleport	skill_magic	teleport_generic.dbrow	medium	teleport_generic table; magic spells
+dbrow	6090	portal_focus_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6089	portal_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6091	portal_nexus_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	6068	portrait_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	922	pride17_scarf	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	176	pride22_flower_crown_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	175	pride22_flower_crown_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2319	pride22_flower_crown_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2317	pride22_flower_crown_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2318	pride22_flower_crown_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	179	pride22_flower_crown_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	178	pride22_flower_crown_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	177	pride22_flower_crown_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2499	pride23_jumper_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2498	pride23_jumper_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2505	pride23_jumper_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2503	pride23_jumper_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2504	pride23_jumper_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2502	pride23_jumper_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2501	pride23_jumper_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2500	pride23_jumper_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2490	pride23_scarf_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2489	pride23_scarf_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2496	pride23_scarf_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2494	pride23_scarf_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2495	pride23_scarf_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2493	pride23_scarf_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2492	pride23_scarf_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2491	pride23_scarf_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3578	pride24_cape_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3577	pride24_cape_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3584	pride24_cape_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3582	pride24_cape_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3583	pride24_cape_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3581	pride24_cape_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3580	pride24_cape_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3579	pride24_cape_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3587	pride24_shirt_asexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3586	pride24_shirt_bisexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3593	pride24_shirt_gay	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3591	pride24_shirt_genderqueer	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3592	pride24_shirt_lesbian	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3590	pride24_shirt_nonbinary	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3589	pride24_shirt_pansexual	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	3588	pride24_shirt_transgender	seasonal	seasonal.dbrow	medium	seasonal pride/halloween transmog
+dbrow	2372	princely	player	player_design.dbrow	medium	character design style table
+dbrow	6055	prize_chest_hotspot	skill_construction	poh_runtime_generated.dbrow	high	poh hotspot table; construction scripts
+dbrow	16961	pug	quests/quest_ruffsituation	ruffsituation.dbrow	low	dog pet colours; dogq adoptable pets
+dbrow	2408	punk	player	player_design.dbrow	medium	character design style table
+dbrow	0	quest_animalmagnetism	quests/quest_animalmagnetism	animalmagnetism.dbrow	high	quest row; quest folder
+dbrow	1	quest_anothersliceofham	quests/quest_anothersliceofham	anothersliceofham.dbrow	high	quest row; quest folder
+dbrow	3	quest_ascentofarceuus	quests/quest_ascentofarceuus	ascentofarceuus.dbrow	high	quest row; quest folder
+dbrow	3513	quest_atfirstlight	quests/quest_atfirstlight	atfirstlight.dbrow	high	quest row; quest folder
+dbrow	6	quest_belowicemountain	quests/quest_belowicemountain	belowicemountain.dbrow	high	quest row; quest folder
+dbrow	168	quest_beneathcursedsands	quests/quest_beneathcursedsands	beneathcursedsands.dbrow	high	quest row; quest folder
+dbrow	7	quest_betweenarock	quests/quest_betweenarock	betweenarock.dbrow	high	quest row; quest folder
+dbrow	8	quest_bigchompybirdhunting	quests/quest_chompybird	chompybird.dbrow	high	quest row; quest folder
+dbrow	9	quest_biohazard	quests/quest_biohazard	biohazard.dbrow	high	quest row; quest folder
+dbrow	17316	quest_birdsandthewasps	quests/quest_birdsandthewasps	birdsandthewasps.dbrow	medium	quest row; quest folder
+dbrow	10	quest_blackknightsfortress	quests/quest_blackknight	blackknight.dbrow	high	quest row; quest folder
+dbrow	16414	quest_bloodmoonrises	quests/quest_bloodmoonrises	bloodmoonrises.dbrow	medium	quest row; quest folder
+dbrow	11	quest_bonevoyage	quests/quest_bonevoyage	bonevoyage.dbrow	high	quest row; quest folder
+dbrow	12	quest_cabinfever	quests/quest_cabinfever	cabinfever.dbrow	high	quest row; quest folder
+dbrow	3450	quest_childrenofthesun	quests/quest_childrenofthesun	childrenofthesun.dbrow	high	quest row; quest folder
+dbrow	13	quest_clientofkourend	quests/quest_clientofkourend	clientofkourend.dbrow	high	quest row; quest folder
+dbrow	14	quest_clocktower	quests/quest_cog	cog.dbrow	high	quest row; quest folder
+dbrow	15	quest_coldwar	quests/quest_coldwar	coldwar.dbrow	high	quest row; quest folder

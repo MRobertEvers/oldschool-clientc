@@ -1,5 +1,11 @@
 # Eagles' Peak, from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-11-30 from one session: **RSProx index 4696** (rev 243.1, world 484,
 2026-11-28, the owner's own account). The whole quest is played in it end to end,
 ticks [107..2670]; a box trap set by the recorder at [2521..2617] to catch a second
@@ -18,7 +24,7 @@ NUMBERS were right (Jagex's are 0/5/10/15/20/25/30/35/40), but not when each is
 written. Everything below is from the recording unless it says UNVERIFIED (then the
 source is the wiki's `Transcript:Eagles' Peak`, fetched raw 2026-11-30).
 
-Files (`OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_eaglepeak/`):
+Files (`OSRS-Content/osrs-content/scripts/quests/quest_eaglepeak/osrs243/`):
 `eaglepeak.rs2` (Charlie, the camp, the outcrop, the cavern, Nickolaus across the
 chasm), `eaglepeak_books.rs2` (both books, generated from the transcript),
 `asyff.rs2`, `feather_door.rs2`, `eaglepeak_rooms.rs2` (the copies and tunnels),
@@ -348,7 +354,7 @@ Shared files this port had to touch (minimal):
   (and `facing` for the desert eagle, `attack_sound`/`defend_sound` for the kebbit) lines
   of the nine quest npcs, now stated in `eaglepeak.npc`;
 - `npc/configs/npc_movement.generated.npc`: Charlie's `wanderrange=0`;
-- `areas/world/configs/m31_77.spawn`: the three travel eagles on their recorded tiles
+- `areas/world/osrs243/m31_77.spawn`: the three travel eagles on their recorded tiles
   (2020,4958 / 2023,4960 / 2026,4962) and the cavern's three OBJ rows (the transport
   book and two coins) from level 0 to 3 (the recording adds them on level 3). The file
   is generated (`tools/gen_spawns.py`): a regeneration would undo both.

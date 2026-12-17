@@ -23,10 +23,10 @@ import re
 import sys
 
 import config_text
+import world_lists
 
-CACHE = "OSRS-Content/osrs-content/configs/osrs243/all.npc"
-PROC = ("OSRS-Content/osrs-content/server/scripts/osrs243/skill_slayer/scripts/"
-        "slayer_superior.rs2")
+CONTENT = "OSRS-Content/osrs-content"   # osrs243's npc records: the files its npc list names
+PROC = world_lists.path("OSRS-Content/osrs-content", "osrs243", "skill_slayer/slayer_superior.rs2")
 
 # Suffixes/infixes that mark a cache record as a variant of a superior rather
 # than a superior in its own right.
@@ -34,10 +34,10 @@ VARIANT_MARKS = ("_nolure", "_dead", "_spawn", "_ice", "_death", "_kourend",
                  "_chilled")
 
 
-def cache_superiors(path):
-    text = config_text.read_text(path, encoding="utf-8", errors="replace")
+def cache_superiors(content):
+    text = config_text.revision_text(content, "osrs243", "npc")
     out = []
-    for block in text.split("\n\n"):
+    for block in re.split(r"^(?=\[)", text, flags=re.M):
         head = block.split("\n", 1)[0].strip()
         if not head.startswith("[superior_"):
             continue
@@ -54,12 +54,12 @@ def mapped(path):
 
 
 def main():
-    for p in (CACHE, PROC):
+    for p in (CONTENT, PROC):
         if not os.path.exists(p):
             print("check_superior_coverage: %s is missing" % p, file=sys.stderr)
             return 1
     have = set(mapped(PROC))
-    all_sup = cache_superiors(CACHE)
+    all_sup = cache_superiors(CONTENT)
     missing = [s for s in all_sup if s not in have]
     stray = sorted(have - set(all_sup))
 

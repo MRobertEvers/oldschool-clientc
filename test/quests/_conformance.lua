@@ -186,7 +186,7 @@ local LOC_SYMBOL = "tree"           -- Lumbridge has these in every direction
 local OBJ_SYMBOL = "airrune"        -- ::runes puts 25 in the backpack
 -- A wearable the opening setup gives (there is no start kit since
 -- 2026-11-18, so the fresh character carries nothing) -- NOT OBJ_SYMBOL:
--- `[opheld2,_] ~equip(last_slot)` (player/scripts/equip.rs2) is a real
+-- `[opheld2,_] ~equip(last_slot)` (player/osrs243/equip.rs2) is a real
 -- wildcard, but it still refuses an item with no worn slot, and air runes
 -- have none. player.equip answering "refused" every run on a rune is not a
 -- driver defect, it is the harness handing the verb a subject that can never
@@ -222,8 +222,8 @@ local VARP_SYMBOL = "varp_tutorial"      -- the fixture pins it (perm scope)
 local VARP_VALUE = 1000             -- "tutorial finished" (docs/WORKTREE_SETUP.md)
 local VARBIT_SYMBOL = "varbit_troll_freed_eadgar"
 -- A varp this content pack allocates ABOVE the id the client's varp array can
--- address (the old varp.alloc ledger's 6262 against an all.varp.compack topping out near
--- 5704), so the server never transmits it and both client-side reads answer
+-- address (a server-only varp, 6262 when this was written, against a cache varp table
+-- topping out near 5704), so the server never transmits it and both client-side reads answer
 -- not_found for the whole run.  The seam row below is the only thing in this
 -- harness that can read it at all; if a later cache widens the client's table
 -- past 6262 that row says so in its own detail rather than passing quietly.
@@ -274,7 +274,7 @@ local GOTO_TILE_LEVEL = 1
 local INVENTORY_INTERFACE = "inventory"
 local OBJECTBOX_INTERFACE = "objectbox"
 local INVENTORY_ITEMS_COMPONENT = "inventory:items"
-local OBJBOX_TEXT_FRAGMENT = "You get some"   -- interface_chat/scripts/chat.rs2:408
+local OBJBOX_TEXT_FRAGMENT = "You get some"   -- interface_chat/osrs243/chat.rs2:408
 local DROP_MESSAGE_FRAGMENT = "Dropped"       -- ::dropobj's reply (cheat_obj.rs2:20)
 
 -- player.use_item_on_item's pair, and what it makes.  Desert Treasure's
@@ -292,7 +292,7 @@ local USE_ITEM_MADE = "fd_crushed_garlic"   -- what the recipe leaves behind
 
 -- The combat pair's subject: the SAME Man the pointer rows above point at
 -- (`op1=Talk-to`, `op2=Attack`, `stat4=7` -- seven hitpoints and negative
--- defences, configs/osrs243/all.npc), so Attack is op 2 here exactly as it is on the
+-- defences, scripts/_unpack/osrs243/all.npc), so Attack is op 2 here exactly as it is on the
 -- npc player.attack's banner names.  Last in the run, because these two rows
 -- kill him and `npc.await_present`/`player.talk_to`/`drive.*` above all need
 -- him alive.
@@ -1482,7 +1482,7 @@ return {
         --      raw cheat returns on the tick it was called, where t.cheat
         --      waits for the reply -- and both reach the server: `::xp
         --      <stat> 0` changes nothing and answers one usage line
-        --      (general/scripts/misc/cheat_xp.rs2), so two calls, one each
+        --      (general/osrs243/misc/cheat_xp.rs2), so two calls, one each
         --      way, must leave exactly two such lines.
         step("drive.api", function()
             local fn = verb("drive", "api")
@@ -2958,7 +2958,7 @@ return {
         -- not_visible/no_row every run and said nothing about the reader
         -- behind them.  ::cookbmp_reward sets %cookquest = ^cook_complete and
         -- calls ~quest_complete_rewards directly
-        -- (OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_cook/
+        -- (OSRS-Content/osrs-content/scripts/quests/quest_cook/osrs243/
         -- scripts/quest_cook.rs2:297-300), which is the same completion scroll
         -- the quest itself puts up -- with no inventory or dialogue
         -- prerequisite of its own, so it works from whatever state phase 6
@@ -3529,7 +3529,7 @@ return {
         -- AND THEN WALK TO HIM, which is this block's stability and not a
         -- tidy-up.  `::tele lumbridge` lands the player at 3222,3218 every
         -- run, and the nearest `man` spawn row in this pack is
-        -- server/scripts/osrs243/areas/world/configs/m50_50.spawn:36 at 3216,3219 --
+        -- scripts/areas/world/osrs243/m50_50.spawn:36 at 3216,3219 --
         -- SIX tiles away, permanently outside the five player.attack's row
         -- reads at.  Whether these three rows had a subject at all was
         -- therefore decided by which way a wandering npc had drifted on the
@@ -3952,7 +3952,7 @@ return {
         --
         -- Graded on the VARBIT, not on the verb's word: the server keeps no
         -- prayer mask, `~prayer_set` writes varbit_prayer_protectfrommelee
-        -- (skill_prayer/scripts/prayer.rs2) and that is what a protected hit
+        -- (skill_prayer/osrs243/prayer.rs2) and that is what a protected hit
         -- reads (skill_combat/combat_stats.rs2 check_protect_prayer).  Protect
         -- from Melee needs Prayer 43 (prayers.dbrow), so the stage states it.
         stage(function()
@@ -5484,7 +5484,7 @@ return {
         -- is where the player is drawn.
         --
         -- The subject is the Duke: `duke_of_lumbridge 3212 3220 1` is his
-        -- WHOLE *.spawn row (areas/world/configs/m50_50.spawn:168) -- no
+        -- WHOLE *.spawn row (areas/world/osrs243/m50_50.spawn:168) -- no
         -- wander radius after the tile, so he is still standing on it -- and
         -- it is the tile player.goto_tile's own row teleports to.
         --
@@ -6784,7 +6784,7 @@ return {
 
         -- SEAM var_server_reads_varp_alloc (state.lua QD._var_server_varp over
         -- api_drive.var_content; seam12).  A varp this tree allocates above
-        -- the cache's highest id (the old varp.alloc ledger: twocats_lamp_pick 7152,
+        -- the cache's highest id (server-only varps: twocats_lamp_pick 7152,
         -- dwarfrock_puzzle_* 7153-7162) has no client copy --
         -- ToriRSServer_SendVarpSmall never sends it -- so var.server answered
         -- `not_found/nil` for the whole run although ::setvar resolved and
@@ -6823,7 +6823,7 @@ return {
         -- QD._var_server_varbit over api_drive.varbit_content; seam35).  A
         -- varbit is bits of a base varp, and the client holds only what the
         -- server SENT: chickenquest / chickenquest_things_done sit on
-        -- varp_100_ogre, transmit=no (server_fields.generated.varp), so
+        -- varp_100_ogre, transmit=no (quest_recipefordisaster.varp), so
         -- the client's record of them is a confident ok/0.  Found on Monkey
         -- Madness's mm_daero / mm_caranock (varp 372, leg 1, sonnet-b44;
         -- build/quest_gate/s35vb_before: 6 of 14 rows); the MM I port made
@@ -7031,7 +7031,7 @@ return {
         -- choose it on the notice board, take the crate at the ledger table,
         -- load it into the boat's hold), then a real sea leg whose hull crosses
         -- into a map square content binds ([mapzone,0_43_52],
-        -- skill_farming/scripts/farming_hops.rs2) -- which is what the arrival
+        -- skill_farming/osrs243/farming_hops.rs2) -- which is what the arrival
         -- hook (torirs_server_vessel.c vessel_update_zones) exists to report.
         -- Proven first as build/quest_gate/s16b_sea_leg and s16b_port_task.
         stage(function()
@@ -7065,7 +7065,7 @@ return {
         local CATHERBY_BOARD = "port_task_board_catherby"
         local CATHERBY_LEDGER = "dock_loading_bay_ledger_table_catherby"
         -- The Catherby board's first offer: port_task_catherby_courier_0,
-        -- task_id 58, "Port Sarim flax delivery" (configs/osrs243/all.dbrow), its
+        -- task_id 58, "Port Sarim flax delivery" (scripts/_unpack/osrs243/all.dbrow), its
         -- cargo at Catherby and its destination Port Sarim.
         local FIRST_TASK_ID = 58
 
@@ -7129,7 +7129,7 @@ return {
             end
             -- seam.aboard_pool_radius_from_hull's subject: a ROOT ground obj
             -- on the shore beside the moored hull (::dropobj spawns it at the
-            -- player's tile, general/scripts/misc/cheat_obj.rs2:15).
+            -- player's tile, general/osrs243/misc/cheat_obj.rs2:15).
             setup_cheat("::dropobj " .. SEAM_SHORE_OBJ .. " 1") -- setup
             settle(2)
         end)
@@ -8475,7 +8475,7 @@ return {
         -- t.npc.state_text(row): the one-line ledger reading of a state row.
         -- Graded on every state field being named in the line it returns, and
         -- (raid seam4 npc_state_size_and_stale_menu) on the man's footprint:
-        -- every pool row carries `size`, 1 for a man (configs/osrs243/all.npc states none).
+        -- every pool row carries `size`, 1 for a man (scripts/_unpack/osrs243/all.npc states none).
         step("npc.state_text", function()
             local fn = verb("npc", "state_text")
             local state = verb("npc", "state")
@@ -8672,7 +8672,7 @@ return {
         -- goblin and wave 1's Jal-MejRah (build/quest_gate/nrr_scratch2, 31/31).
 
         -- THE RECORD, FROM BOTH SIDES: the man's cache record as the client
-        -- resolved it (configs/osrs243/all.npc:80725: name Man, model1 215) and the
+        -- resolved it (scripts/_unpack/osrs243/all.npc:80725: name Man, model1 215) and the
         -- server's content block combat rolls with (attackrate 4, the cadence
         -- npc.await_anim just measured), on the live copy by slot.
         step("npc.record", function()
@@ -8718,7 +8718,7 @@ return {
         end)
 
         -- THE LENGTH THE CLIENT PLAYS: STATE_SEQ_ATTACK (human_unarmedpunch,
-        -- configs/osrs243/all.seq:5867: 5 frames, 38 client cycles), resolved because
+        -- scripts/_unpack/osrs243/all.seq:5867: 5 frames, 38 client cycles), resolved because
         -- npc.await_anim watched him play it; by id and by symbol, one answer.
         step("seq.length", function()
             local length = verb("seq", "length")
@@ -9553,7 +9553,7 @@ return {
         -- s28sc_before row 2).  Graded on the TILE: Varrock Teleport from
         -- Lumbridge must land in Varrock and say TELEPORTED; Ardougne Teleport
         -- with %elenaquest unset must answer refused quoting the gate
-        -- (skill_magic/scripts/spells/teleport.rs2:16-23, LostCity
+        -- (skill_magic/osrs243/spells/teleport.rs2:16-23, LostCity
         -- teleport.rs2) and leave the player where he stood.
         stage(function()
             setup_cheat("::give lawrune 5")                     -- setup
@@ -10564,7 +10564,7 @@ return {
 
         -- A HELD OP THAT WIELDS ANSWERS ok AND SAYS WORN (seam34
         -- upass_wield_and_rock_bridges).  A Wield/Wear ([opheld2,_] ~equip,
-        -- player/scripts/equip.rs2:304) that lands prints nothing, mounts
+        -- player/osrs243/equip.rs2:304) that lands prints nothing, mounts
         -- nothing and routes nowhere, so inv_op's settle waited out its ten
         -- ticks and answered `timeout ... -> 0 left [settle_after_click]` for
         -- an item that was on the player (Underground Pass leg.4.wield,
@@ -10732,7 +10732,7 @@ return {
 
         -- A CONTENT-DECLARED SHOP OPENS WITH ITS STOCK (seam35
         -- shop_with_content_declared_inv_opens_empty).  A shop inv declared in
-        -- content (the old inv.alloc ledger + `size=`; the Ardougne silver stall is 2023,
+        -- content (a server-only inv with `size=`; the Ardougne silver stall is 2023,
         -- size 3) has no cache InvType, so the client's INV_SIZE answered 0 and
         -- shop_main_init (1074) built 0 grid cells: the stock was resident and
         -- `t.shop.buy` answered "cell 3 of shopmain:items is not mounted"
@@ -11029,7 +11029,7 @@ return {
         -- npc_state_size_and_stale_menu).  Before, a pool row carried no size,
         -- so Xarpus's 3 -> 5 (xarpus.size.p1_p2) had to be looked up by hand
         -- and a footprint guessed.  Graded on two ordinary npcs the cache
-        -- sizes differently: goblin_unarmed_melee_1 (configs/osrs243/all.npc states no
+        -- sizes differently: goblin_unarmed_melee_1 (scripts/_unpack/osrs243/all.npc states no
         -- size: 1) and cow (`size=2`), each read through t.npc.state and
         -- t.npc.nearest (the same pool row), and state_text naming it.
         -- Scratch proof: s4size_after1 (goblin 1, cow 2; the shared binary
@@ -11119,7 +11119,7 @@ return {
 -- own npcs on every exit.
 --
 -- Row A: THE POSE.  A Canifis citizen (canafis_man1: readyanim human_ready
--- 808, walkanim human_walk_f 819, no turnanim, configs/osrs243/all.npc) standing draws
+-- 808, walkanim human_walk_f 819, no turnanim, scripts/_unpack/osrs243/all.npc) standing draws
 -- 808 on its secondary track with anim_id -1 (the action track empty: no
 -- SEQUENCE op is ever sent for a stand or a walk); hit by a wind strike from
 -- five tiles it walks to the player and draws 819 with pose_kind "walk".  The
@@ -12407,7 +12407,7 @@ return {
         -- enlightenedjourney_gather_sources).  The sacks' ifop1 Fill was unbound,
         -- so `sack_potato_10` -- Enlightened Journey's sack of potatoes -- had no
         -- source in the pack.  Wiki Empty sack (oldid 15183845): Fill puts 10
-        -- vegetables in at once.  skill_farming/scripts/farming_sacks.rs2.
+        -- vegetables in at once.  skill_farming/osrs243/farming_sacks.rs2.
         -- Graded on 12 potatoes -> one Potatoes(10) and 2 potatoes left.
         seam("seam.vegetable_sack_fill", function()
             local inv_op = verb("player", "inv_op")
@@ -14677,7 +14677,7 @@ return {
 
         -- seam.npc_death_waits_for_its_queue (seam pass matthew-mbp-m4-b61-seam1):
         -- [ai_queue3,black_knight_titan] hands the death to queue_defeat_titan(npc_uid)
-        -- (quest_grail/scripts/black_knight_titan.rs2). The engine must keep the
+        -- (quest_grail/osrs243/black_knight_titan.rs2). The engine must keep the
         -- titan until that queue has decided (LostCity: NpcOps.ts NPC_DEL is the
         -- only removal). Without Excalibur: the message, %varp_grail 4 -> 7 and
         -- the SAME titan (pool slot) standing; with it: "Well done!".
@@ -15212,7 +15212,7 @@ return {
 -- broke seam.attack_presses_the_watched_slot, and a backpack filled by eighty
 -- rows had no slot for the bones.  Both rows tear down what they spawn.
 --
--- (1) seam.ticklog_sound_rows -- a bone buried (skill_prayer/scripts/
+-- (1) seam.ticklog_sound_rows -- a bone buried (skill_prayer/osrs243/
 --     bury_bone.rs2:40 `sound_synth(bones_down, 1, 0)`, synth 2738 in
 --     pack/<rev>/4_soundeffects.pack) is ONE `sound` row, source "synth", sent to
 --     the player's pid, 1 loop, 0 delay; then an ordinary goblin fight (the
@@ -15337,7 +15337,7 @@ return {
 -- seam("seam.ticklog_music_row", ...) -- it reads the same `sound` rows that
 -- row proved, from the same Lumbridge tile, and tears down what it spawns.
 --
--- seam.area_sound_plays_once -- `~sound_area` (general/scripts/misc/sound.rs2)
+-- seam.area_sound_plays_once -- `~sound_area` (general/osrs243/misc/sound.rs2)
 --     sent loops 0, which the OSRS client drops (Message.queueSoundEffect needs
 --     var1 != 0; src/game/rs_audio.c queue_effect), so every area sound in the
 --     tree was silent.  An ordinary npc: eadgar_storeroom_guard
@@ -15480,9 +15480,9 @@ return {
 -- forms and closes the panel, as that row's does.
 --
 -- (1) seam.ticklog_player_presentation_rows -- Low Level Alchemy on a held
---     bronze dagger (skill_magic/scripts/spells/alchemy.rs2:101-102
+--     bronze dagger (skill_magic/osrs243/spells/alchemy.rs2:101-102
 --     `anim(human_castlowlvlalchemy, 0); spotanim_pl(lowlvlalchemy_casting,
---     92, 0);`, seq 712 and spotanim 112 in configs/osrs243/all.seq.compack /
+--     92, 0);`, seq 712 and spotanim 112 in scripts/_unpack/osrs243/all.seq.compack /
 --     all.spotanim.compack) is ONE player_anim row (seq 712, delay 0) and ONE
 --     player_spotanim row (spotanim 112, height 92, delay 0) on the same tick,
 --     to the player's pid; then the Wave emote through the emote tab
@@ -15490,7 +15490,7 @@ return {
 --     player_anim row, seq 863.  Before this seam: no such kind
 --     ("drive.ticklog: no row kind 'player_anim'").
 -- (2) seam.ticklog_loc_anim_row -- the Brimhaven rope swing to Moss Giant
---     Island (skill_agility/scripts/rope_swings.rs2:90-91 `loc_anim(
+--     Island (skill_agility/osrs243/rope_swings.rs2:90-91 `loc_anim(
 --     ropeswing_long); ~agility_exactmove(human_ropeswing_long, ...)`; loc
 --     tree_ropeswing1 23568 at 2705,3209, seq 497 ropeswing_long, player seq
 --     751 human_ropeswing_long) is ONE loc_anim row naming the loc, its tile
@@ -15505,7 +15505,7 @@ return {
 --     respawns on his own clock (hans.rs2 [ai_queue5]); nothing after this row
 --     talks to him.  Two ambient sources were tried first and never speak in
 --     this engine, both content/engine gaps, not this seam: a Lumbridge cow's
---     "Moo" (general/scripts/flavour_text/cows.rs2 -- no cow record carries
+--     "Moo" (general/osrs243/flavour_text/cows.rs2 -- no cow record carries
 --     timer= and nothing calls npc_settimer first, so its [ai_timer] is never
 --     armed: 0 npc_say rows in 150 ticks, run tl8_conf_after) and the Al Kharid
 --     warriors' "Brother, I will help thee with this infidel!"
@@ -15722,7 +15722,7 @@ return {
 -- ...) (the same room entry); teardown ::tobout.
 --
 -- (1) seam.ticklog_npc_heal_row -- a Slayer Tower banshee regains one hitpoint when
---     a player's hit lands ([proc,slayer_after_player_hit], skill_slayer/scripts/
+--     a player's hit lands ([proc,slayer_after_player_hit], skill_slayer/osrs243/
 --     slayer_specials.rs2:107-114 `npc_statadd(hitpoints, 1, 0)`, called from
 --     skill_combat/npc_combat.rs2:124); it takes damage only from a player wearing
 --     earmuffs (slayer_specials.rs2:64-66). Each landed hit is ONE npc_heal row on
@@ -17450,7 +17450,7 @@ return {
 -- conformance.tob_maiden_presentation.lua (seam7). NO VERB was added or changed by
 -- this seam: the one content edit is tob_maiden.rs2 ~tob_maiden_blackstorm no longer
 -- sending sound_synth(tob_maiden_shadow_attack) on top of maiden_attack_special's
--- in-band frame-3 copy (configs/osrs243/all.seq:181900).
+-- in-band frame-3 copy (scripts/_unpack/osrs243/all.seq:181900).
 --
 -- ONE SEAM ROW, proposed. It needs the tick log's `sound` rows
 -- (ticklog_sound_and_music_rows, this pass): merge it only if that seam lands, and
@@ -17511,7 +17511,7 @@ return {
                 if row.sound == 3547 then impact_sound = impact_sound + 1 end
             end
             local reading = "blackstorms " .. storms .. ", synth 3293 sent " .. storm_sound
-                .. " (its frame-3 copy is the client's, configs/osrs243/all.seq:181900); blood throws "
+                .. " (its frame-3 copy is the client's, scripts/_unpack/osrs243/all.seq:181900); blood throws "
                 .. throws .. ", synth 3981 sent " .. throw_sound .. ", impact 3547 sent "
                 .. impact_sound .. " (the control)"
             if storms < 3 then return "timeout", reading end
@@ -18453,7 +18453,7 @@ return {
 --
 -- NO driver verb was added or changed by this seam (content only: tob.npc's
 -- `param=defend_sound,<name>` on 72 ToB boss blocks, six Verzik hard/story ledgers
--- pinned, their six npc_anims.generated.npc blocks). This one seam row pins the
+-- pinned, their six npc records' animations). This one seam row pins the
 -- behaviour through verbs that already have rows plus the tick log's `sound` kind.
 --
 -- DEPENDS ON the concurrent seam ticklog_sound_and_music_rows (the `sound` row kind,
@@ -19194,7 +19194,7 @@ return {
 -- seam8 tob_sotetseg_tornado_and_cage -- conformance snippet for the closer.
 --
 -- NO driver verb was added or changed by this seam (content only:
--- minigame_tob/scripts/tob_sotetseg.rs2). Two seam rows pin the content through verbs
+-- minigame_tob/osrs243/tob_sotetseg.rs2). Two seam rows pin the content through verbs
 -- that already have rows (raid.enter, player.click_loc, chat.play, msg.last,
 -- world.tile/level, npc.nearest, player.step_tick, ticklog.start/slot/rows, ticks):
 --
@@ -21122,7 +21122,7 @@ return {
 
 -- seam9 tob_cage_release_on_room_win -- conformance snippet for the closer.
 --
--- NO driver verb was added or changed (content only: minigame_tob/scripts/tob_spectate.rs2
+-- NO driver verb was added or changed (content only: minigame_tob/osrs243/tob_spectate.rs2
 -- and tob_xarpus.rs2). Two seam rows, one per rule, through verbs that already have rows
 -- (raid.enter, player.click_loc, chat.play, msg.last, world.tile, ticklog.start/rows, ticks):
 --
@@ -21370,7 +21370,7 @@ return {
 
 -- seam10 tob_xarpus_entry_solo_survival -- conformance snippet for the closer.
 --
--- NO driver verb was added or changed (content only: minigame_tob/scripts/tob_xarpus.rs2,
+-- NO driver verb was added or changed (content only: minigame_tob/osrs243/tob_xarpus.rs2,
 -- ~tob_xarpus_on_acid). One seam row, through verbs that already have rows (raid.enter,
 -- raid.start_tile, player.walk_to, player.click_loc, chat.play, player.step_tick, world.tile,
 -- ticklog.start/rows/mark, ticks):
@@ -21611,7 +21611,7 @@ return {
 -- Row D: THE IDLE SET FOLLOWS A RETYPE.  Vasilias lands as her spawning form
 -- and then changes form on the room's clock (tob_nylocas_boss.rs2); her melee,
 -- magic and ranged records carry different idle sets (top_spider_melee_idle /
--- _magic_idle / _ranged_idle, configs/osrs243/all.npc).  After a server npc_retype row
+-- _magic_idle / _ranged_idle, scripts/_unpack/osrs243/all.npc).  After a server npc_retype row
 -- the client row for her slot must carry the NEW type (npc_id = the retype
 -- row's type), an idle set different from her first one, and draw the new
 -- readyanim as her standing pose (she never leaves her landing tile).  A
@@ -22412,7 +22412,7 @@ return {
         -- adds potions, so a raid row runs where no later row reads the backpack).
         -- Each row leaves with ::tobout and ::clearinv. SEAM_COUNT +2.
         --
-        -- What they prove (content, OSRS-Content minigame_tob/scripts/tob.rs2,
+        -- What they prove (content, OSRS-Content minigame_tob/osrs243/tob.rs2,
         -- tob_hud.rs2, tob_raid.rs2; a party of THREE is proved by the party scratch
         -- bring_along/scratch_tobjoin.lua and test/raids/_party_smoke.lua, which a
         -- one-client harness cannot run):

@@ -1,5 +1,11 @@
 # Bank PIN (`bankpin_keypad` 213, `bankpin_settings` 14)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 > ## ⚠ Read this before anything else
 >
 > **This document used to be a spec, and its §3 was wrong in a way that would
@@ -202,7 +208,7 @@ feature and the server's job is to drive it.
 
 ## 5. What content owns
 
-`server/scripts/osrs243/interface_bankpin/`:
+`scripts/interface_bankpin/osrs243/`:
 
 * **`scripts/bankpin.rs2`** — `~bankpin_ask` (open 213, fill the two strings the
   interface ships empty, park, return the number), `~bankpin_gate` (the
@@ -212,7 +218,7 @@ feature and the server's job is to drive it.
 * **`configs/bankpin.constant`** — every player-facing string, the attempt
   limit, and the two sentinels.
 
-`interface_bank/scripts/bank.rs2` gained one line at the top of
+`interface_bank/osrs243/bank.rs2` gained one line at the top of
 `[proc,openbank]`: `if (~bankpin_gate = ^false) return;`. It is deliberately
 *before* the interface opens — gating after the mount would show the contents of
 the bank behind the keypad, which is the failure the feature is about.

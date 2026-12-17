@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	30712	fossil_dkl_mini_tile_1	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	30713	fossil_dkl_mini_tile_2	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	30714	fossil_dkl_mini_tile_3	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	30680	fossil_dkl_pillar_2	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	30674	fossil_dkl_wall_3	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	30678	fossil_dkl_window_2	minigames/minigame_lithkren	lithkren.loc	high	stem fossil_dkl; family lithkren
+loc	31033	fossil_falling_stalactite	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	near volcanic_mine; names volcanic_mine
+loc	30921	fossil_magic_mushtree_canopy1	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30923	fossil_magic_mushtree_canopy2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30802	fossil_mushtree_canopy1	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	31028	fossil_volcano_2x2_rock_stairs	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	near volcanic_mine; names volcanic_mine
+loc	30998	fossil_volcano_stepping	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	near volcanic_mine; names volcanic_mine
+loc	30999	fossil_volcano_stepping_1	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	near volcanic_mine; names volcanic_mine
+loc	31000	fossil_volcano_stepping_2	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	near volcanic_mine; names volcanic_mine
+loc	30894	fossil_wyvern_cave_ledgevar	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30895	fossil_wyvern_cave_ledgevar2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30885	fossil_wyvern_cave_lvl1_ledge_join	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30886	fossil_wyvern_cave_lvl1_ledge_join_m	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30883	fossil_wyvern_cave_lvl2_ledge_join2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30884	fossil_wyvern_cave_lvl2_ledge_join2_m	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30882	fossil_wyvern_cave_lvl2b	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30898	fossil_wyvern_cave_top	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30900	fossil_wyvern_cave_top_centre	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30901	fossil_wyvern_cave_top_centre_lvl2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30880	fossil_wyvern_cave_wall_var1	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30887	fossil_wyvern_cavehang	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30888	fossil_wyvern_cavehang_m	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30889	fossil_wyvern_cavehang_noback	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30890	fossil_wyvern_cavehangvar1_noback	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30902	fossil_wyvern_cavewall_top_lightdark	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30903	fossil_wyvern_cavewall_top_lightdark2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30904	fossil_wyvern_cavewall_top_lightdark5	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30905	fossil_wyvern_cavewall_top_lightdark52	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30907	fossil_wyvern_cavewall_top_lightdark2_lvl2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30909	fossil_wyvern_cavewall_top_lightdark52_lvl2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30908	fossil_wyvern_cavewall_top_lightdark5_lvl2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30906	fossil_wyvern_cavewall_top_lightdark_lvl2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30873	fossil_wyvern_shrine_pillar_large	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30913	fossil_wyvern_step_stone1_high	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30912	fossil_wyvern_step_stone1_low	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30910	fossil_wyvern_stepping_stone	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	30911	fossil_wyvern_stepping_stone2	areas/area_fossil_island	fossil_island.loc	high	stem fossil_; near fossil_island
+loc	5062	freedomfighterdooropenl	quests/quest_routequest	routequest.loc	low	near routequest ids only
+loc	5063	freedomfighterdooropenr	quests/quest_routequest	routequest.loc	low	near routequest ids only
+loc	5058	freedomfighterundergrounddooropenl	quests/quest_routequest	routequest.loc	low	near routequest ids only
+loc	5059	freedomfighterundergrounddooropenr	quests/quest_routequest	routequest.loc	low	near routequest ids only
+loc	21432	frisd_izso_bridge_floor	areas/area_fremennik_isles	fremennik_isles.loc	high	family frisd_ fremennik_isles
+loc	21425	frisd_izso_docks_skewsteps	areas/area_fremennik_isles	fremennik_isles.loc	high	family frisd_ fremennik_isles
+loc	21411	frisd_outer_city_wall_endblocks_left	areas/area_fremennik_isles	fremennik_isles.loc	high	family frisd_ fremennik_isles
+loc	21412	frisd_outer_city_wall_endblocks_right	areas/area_fremennik_isles	fremennik_isles.loc	high	family frisd_ fremennik_isles
+loc	21602	frisd_wood_gate_inactive_01	areas/area_fremennik_isles	fremennik_isles.loc	high	family frisd_ fremennik_isles
+loc	256	frontmast	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	5839	frontmast_back_b	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	5840	frontmast_back_c	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	5841	frontmast_back_d	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	5837	frontmast_front_a	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	5838	frontmast_front_b	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	257	frontmast_supportl	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	258	frontmast_supportr	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	259	frontmast_suppport	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	218	frontsail	general	ship_parts.loc	low	ship mast and sail; placed few areas
+loc	12323	froze_bent	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12325	froze_dave	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12321	froze_dwarf	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12324	froze_guide	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12327	froze_monk	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12328	froze_ogre	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12320	froze_pirate	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12326	froze_sir	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	12322	froze_wart	quests/quest_recipefordisaster	recipefordisaster.loc	high	RFD cast; near recipefordisaster
+loc	1246	full_twig	general	twig.loc	medium	placed in many areas
+loc	1249	full_twig_dark	general	twig.loc	medium	placed in many areas
+loc	1251	full_twig_light	general	twig.loc	medium	placed in many areas
+loc	10254	funexit_open	quests/quest_dragon	quest_dragon.loc	low	family funexit quest_dragon only
+loc	946	fur1	general	fur.loc	medium	placed in many areas
+loc	947	fur2	general	fur.loc	medium	placed in many areas
+loc	948	fur3	general	fur.loc	medium	placed in many areas
+loc	949	fur4	general	fur.loc	medium	placed in many areas
+loc	950	fur_a	general	fur.loc	medium	placed in many areas
+loc	110	fur_a_verydark	general	fur.loc	medium	placed in many areas
+loc	951	fur_b	general	fur.loc	medium	placed in many areas
+loc	111	fur_b_verydark	general	fur.loc	medium	placed in many areas
+loc	952	fur_c	general	fur.loc	medium	placed in many areas
+loc	112	fur_c_verydark	general	fur.loc	medium	placed in many areas
+loc	953	fur_d	general	fur.loc	medium	placed in many areas
+loc	113	fur_d_verydark	general	fur.loc	medium	placed in many areas
+loc	2779	fur_store_icon	general	map_icons.loc	low	icon placed in several areas
+loc	2742	furnace_icon	general	map_icons.loc	low	icon placed in several areas
+loc	43481	fx_beam_ball01	general	fx.loc	low	effect loc names general only
+loc	51610	fx_bloom01_imcando01	areas/area_cam_torum	cam_torum.loc	high	family fx_bloom imcando cam_torum
+loc	51611	fx_bloom01_imcando02	areas/area_cam_torum	cam_torum.loc	high	family fx_bloom imcando cam_torum
+loc	47636	wallkit_lassar06_default01_edge_dark01	areas/area_lassar_undercity	lassar_undercity.loc	high	placed lassar_undercity; near
+loc	51612	fx_bloom01_imcando03	areas/area_cam_torum	cam_torum.loc	high	family fx_bloom imcando cam_torum
+loc	51615	fx_bloom02_imcando03	areas/area_cam_torum	cam_torum.loc	high	family fx_bloom imcando cam_torum
+loc	42310	fx_cave_lightbeams	areas/area_kourend_underground	kourend_underground.loc	low	near kourend_underground; names lassar
+loc	60421	fx_crystal01_discharge01	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas and tirannwn
+loc	60422	fx_crystal01_discharge01_offset01	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas and tirannwn
+loc	60423	fx_crystal01_discharge01_offset02	areas/area_prifddinas	prifddinas.loc	medium	placed prifddinas and tirannwn
+loc	45210	fx_fog01_soulstorm01	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45211	fx_fog01_soulstorm02	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45212	fx_fog01_soulstorm03	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45213	fx_fog01_soulstorm04	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45207	fx_fog01_soulstormground01	minigames/minigame_toa	toa.loc	low	near toa fog; names camdozaal
+loc	45208	fx_fog01_soulstormground03	minigames/minigame_toa	toa.loc	low	near toa fog; names camdozaal
+loc	45209	fx_fog01_soulstormground04	minigames/minigame_toa	toa.loc	low	near toa fog; names camdozaal
+loc	45214	fx_fog02_soulstorm01	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45215	fx_fog02_soulstorm02	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45216	fx_fog02_soulstorm03	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45217	fx_fog02_soulstorm04	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45218	fx_fog03_soulstorm01	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45219	fx_fog03_soulstorm02	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45220	fx_fog03_soulstorm03	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	45221	fx_fog03_soulstorm04	minigames/minigame_toa	toa.loc	medium	near toa soulstorm fog
+loc	43032	fx_loot_beam_green	general	fx.loc	low	effect loc names general only
+loc	43035	fx_loot_beam_orange	general	fx.loc	low	effect loc names general only
+loc	43034	fx_loot_beam_purple	general	fx.loc	low	effect loc names general only
+loc	43033	fx_loot_beam_red	general	fx.loc	low	effect loc names general only
+loc	51324	fx_spore_cyan_white01	general	fx.loc	low	effect loc names general only
+loc	51937	fortis_market_stall_bakers	skill_thieving	thieving.loc	high	dbrow and script stealing; placed varlamore
+loc	51325	fx_spore_cyan_white02	general	fx.loc	low	effect loc names general only
+loc	44585	fx_warp_01	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	names volcanic_mine; anim fossil_lava_heat
+loc	44586	fx_warp_02	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	names volcanic_mine; anim fossil_lava_heat
+loc	43688	fx_warp01_tube01	minigames/minigame_volcanic_mine	volcanic_mine.loc	medium	names volcanic_mine; anim fossil_lava_heat
+loc	32378	galvek_bomb	quests/quest_dragonslayer2	dragonslayer2.loc	high	names dragonslayer2; anim ds2_galvek
+loc	15923	game_brew_bottle_machine_shake	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem game_brew; near trouble_brewing
+loc	15998	game_brew_cut_throat_flag	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem game_brew; near trouble_brewing
+loc	15997	game_brew_guilded_smile_flag	minigames/minigame_trouble_brewing	trouble_brewing.loc	high	stem game_brew; near trouble_brewing
+loc	9287	garden_dirtpatch_castlewall	areas/area_varrock	varrock.loc	medium	near varrock garden locs
+loc	33173	garden_supplier_icon	general	map_icons.loc	low	icon placed in several areas
+loc	23613	garden_trellis+int_wall	areas/area_varrock	varrock.loc	medium	near varrock garden locs
+loc	9268	garden_trellis+wall	areas/area_varrock	varrock.loc	medium	near varrock garden locs
+loc	9270	garden_trellis_above	areas/area_varrock	varrock.loc	medium	near varrock garden locs
+loc	9271	garden_trellis_above_mirror	areas/area_varrock	varrock.loc	medium	near varrock garden locs
+loc	981	gardenfencing	general	fence.loc	low	fence placed in several areas
+loc	50039	gardenfencing_icy	seasonal	seasonal.loc	low	icy fence; near seasonal ids
+loc	7426	gardenfencing_tall	general	fence.loc	low	fence placed in several areas
+loc	31686	gargboss_healsphere_1	minigames/minigame_grotesque	grotesque.loc	high	names grotesque; near grotesque
+loc	31687	gargboss_healsphere_2	minigames/minigame_grotesque	grotesque.loc	high	names grotesque; near grotesque
+loc	31688	gargboss_healsphere_3	minigames/minigame_grotesque	grotesque.loc	high	names grotesque; near grotesque
+loc	577	gargoyle1	general	gargoyle.loc	low	placed in three areas
+loc	45375	gateway_tomb01_left01	minigames/minigame_toa	toa.loc	medium	near toa tomb gateways
+loc	45376	gateway_tomb01_right01	minigames/minigame_toa	toa.loc	medium	near toa tomb gateways
+loc	45377	gateway_tomb01_top01	minigames/minigame_toa	toa.loc	medium	near toa tomb gateways
+loc	32536	gb_log_withaxe	minigames/minigame_bryophyta	bryophyta.loc	medium	near gb_ bryophyta locs
+loc	2755	gem_store_icon	general	map_icons.loc	low	icon placed in several areas
+loc	57629	gemstone_grass_tall3	areas/area_varlamore	varlamore.loc	high	family gemstone_grass varlamore
+loc	57630	gemstone_grass_tall4	areas/area_varlamore	varlamore.loc	high	family gemstone_grass varlamore
+loc	57624	gemstone_grass_verylong_1	areas/area_varlamore	varlamore.loc	high	family gemstone_grass varlamore
+loc	7805	calquat_tree_7_dead	skill_farming	farming.loc	high	used by farming calquat patches
+loc	57625	gemstone_grass_verylong_2	areas/area_varlamore	varlamore.loc	high	family gemstone_grass varlamore
+loc	57626	gemstone_grass_verylong_3	areas/area_varlamore	varlamore.loc	high	family gemstone_grass varlamore
+loc	2733	general_store_icon	general	map_icons.loc	low	icon placed in several areas
+loc	7090	globe_model	general_use	general_use.loc	low	near general_use ids
+loc	740	glowing_circle	general	glowing_circle.loc	low	names general only
+loc	61437	glyph_drakan01_lab01	minigames/minigame_chasm_of_fire	yama.loc	low	anim yama; near castle_drakan
+loc	61438	glyph_drakan01_lab01_floor	minigames/minigame_chasm_of_fire	yama.loc	low	anim yama; near castle_drakan
+loc	6942	goblin_cavewall_hole1	general	goblin_cavewall.loc	low	near general goblin cave locs
+loc	6917	goblin_cavewall_hole_walldecor	quests/quest_losttribe	losttribe.loc	medium	near losttribe goblin cave locs
+loc	12425	goblin_outpost_gate_left	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	12426	goblin_outpost_gate_right	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	12420	goblin_outpost_tall_wall	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	12424	goblin_outpost_tall_wall_fort	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	12422	goblin_outpost_wall_support	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	12423	goblin_outpost_wall_window	areas/area_falador	falador.loc	medium	near falador goblin outpost locs
+loc	15618	godsorb	general	godsorb.loc	low	anim godsorb; near mixed
+loc	26433	godwars_1_waterfall_l	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26432	godwars_1_waterfall_middle	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26434	godwars_1_waterfall_r	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26410	godwars_entrance_boulder_rubble01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26544	godwars_uwater_anglerfish01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26558	godwars_uwater_bubbles	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26536	godwars_uwater_cavebit01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26537	godwars_uwater_cavebit02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26538	godwars_uwater_cavebit03	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26539	godwars_uwater_cavebit04	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26540	godwars_uwater_cavebit05	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26541	godwars_uwater_cavebit06	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26548	godwars_uwater_dangercrystal01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26549	godwars_uwater_dangercrystal02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26551	godwars_uwater_deadguy01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26553	godwars_uwater_deadguy03	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26554	godwars_uwater_deadguy04	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26556	godwars_uwater_debris_plank01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26557	godwars_uwater_debris_plank02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26550	godwars_uwater_oldbones01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26545	godwars_uwater_severedarm01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26542	godwars_uwater_sharkjaw01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26543	godwars_uwater_sharkjaw02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26555	godwars_uwater_shipwreck01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26547	godwars_uwater_skull01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26529	godwars_uwater_stalagtite01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26530	godwars_uwater_stalagtite02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26531	godwars_uwater_stalagtite03	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26532	godwars_uwater_stalagtite04	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26533	godwars_uwater_stalagtite05	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26534	godwars_uwater_stalagtite06	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26535	godwars_uwater_stalagtite07	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26559	godwars_uwater_warmachine01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26560	godwars_uwater_warmachine02	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26546	godwars_uwater_winglimb01	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26520	godwars_uwaterwall_level0	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26523	godwars_uwaterwall_level1	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26526	godwars_uwaterwall_level2	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26521	godwars_uwaterwall_level0v2	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26522	godwars_uwaterwall_level0v3	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	17698	myq3_climb_dummy	quests/quest_darknessofhallowvale	darknessofhallowvale.loc	medium	stem myq3; near meiyerditch
+loc	26583	fai_falador_roof_edge_mirror_raised	areas/area_falador	falador.loc	high	stem fai_falador; near falador
+loc	26524	godwars_uwaterwall_level1v2	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26525	godwars_uwaterwall_level1v3	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	26527	godwars_uwaterwall_level2v2	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	13153	poh_bed_6	skill_construction	construction.loc	high	family poh_bed; dbrow construction
+loc	26528	godwars_uwaterwall_level2v3	areas/area_godwars	godwars.loc	high	stem godwars; near godwars
+loc	996	goldenrailing	general	fence.loc	low	fence placed in several areas
+loc	565	goldstatue_king	general	statue.loc	low	near general statues
+loc	6290	golem_demon_cavewall_top5	quests/quest_golem	golem.loc	high	family golem_demon; near golem
+loc	3868	grandwall1_plain	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3869	grandwall1_upper	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3870	grandwall1_upper_plain	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3874	grandwall_door	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3875	grandwall_door_left	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3876	grandwall_door_post	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	3877	grandwall_door_post_left	areas/area_gnome	gnome.loc	medium	near area_gnome grandwall
+loc	790	grandwall_roof	areas/area_gnome	gnome.loc	low	near gnome and regicide
+loc	791	grandwall_roof_chimney	areas/area_gnome	gnome.loc	low	near gnome and regicide
+loc	792	grandwall_roofedge	areas/area_gnome	gnome.loc	low	near gnome and regicide
+loc	3872	grandwall_tower	areas/area_gnome	gnome.loc	low	near gnome and regicide
+loc	3873	grandwall_tower_base	areas/area_gnome	gnome.loc	low	near gnome and regicide
+loc	42909	grass_short_snow_1	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42910	grass_short_snow_2	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42911	grass_short_snow_3	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42912	grass_short_snow_4	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42921	grass_short_snow_2_wall_corner	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42913	grass_short_snow_3_castle_edge	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42917	grass_short_snow_3_wall_edge	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42916	grass_short_snow_4_castle_corner	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42914	grass_short_snow_4_castle_edge	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42915	grass_short_snow_4_castle_edge2	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42919	grass_short_snow_4_wall_corner	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42918	grass_short_snow_4_wall_edge	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	42920	grass_short_snow_wall_edge_2	general	grass_snow.loc	low	near woodcutting and construction ids
+loc	48563	grass_strangler_corner01	areas/area_stranglewood	stranglewood.loc	high	family grass_strangler stranglewood
+loc	48560	grass_strangler_edge01	areas/area_stranglewood	stranglewood.loc	high	family grass_strangler stranglewood
+loc	48561	grass_strangler_edge02	areas/area_stranglewood	stranglewood.loc	high	family grass_strangler stranglewood
+loc	48562	grass_strangler_edge03	areas/area_stranglewood	stranglewood.loc	high	family grass_strangler stranglewood
+loc	10055	gravedigger_mausoleum	macro_gravedigger	macro_gravedigger.loc	high	stem gravedigger; near macro_digger
+loc	11442	greatrunestone	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11554	greatrunestone_decking	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11555	greatrunestone_decking_2	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11556	greatrunestone_decking_5	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11557	greatrunestone_decking_6	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11915	greatrunestone_decking_broken	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11916	greatrunestone_decking_corner_a	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11917	greatrunestone_decking_corner_b	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11918	greatrunestone_decking_corner_c	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11919	greatrunestone_decking_corner_d	general	greatrunestone.loc	low	placed in few areas; near mixed
+loc	11443	greatrunestone_mid	general	greatrunestone.loc	low	placed in few areas; near mixed

@@ -2,13 +2,12 @@
 #define SRC_EDITOR_PANELS_EDPANEL_NPCDOC_H
 
 /**
- * One npc's record across its config layers, as the NPC editor edits it
- * (docs/NPC_EDITOR_DESIGN.md 3.5, 3.8): the layers the catalog names for the
- * record (configs/osrs243/all.npc, every server overlay), opened as CFG documents
- * and resolved to one Editor_CfgRecord; the write-target rule
- * (Editor_CfgRecordWriteLayerFor); a field edit and a route edit as ONE
- * undo step, the route edit carrying the movement ledger's line
- * (npc_movement/<shard>/<name>.move) with it.
+ * One npc's record, as the NPC editor edits it (docs/NPC_EDITOR_DESIGN.md
+ * 3.5): its one block, "npc:<name>", in the one file the world's lists name
+ * (the catalog says which; a save on a world whose lists name another
+ * world's file gives the world a file of its own), resolved to one
+ * Editor_CfgRecord; a field edit and a route edit each as ONE
+ * undo step, in that block alone (no movement ledger beside it).
  *
  * The Record panel (edpanel_record.c) does the same opening for its own
  * all-fields view; this is the headless half the NPC editor's services bind
@@ -28,11 +27,10 @@ struct EditorUi;
 struct Editor_NpcDoc
 {
     char name[EDITOR_CMD_NAME_MAX];
-    /** The server overlays stating the record, paths under server/scripts;
-     *  the last may be the editor's own `edited/<name>/configs/<name>.npc`
-     *  when no authored file states it (3.8 rule 3). */
-    char overlays[EDITOR_CFG_RECORD_LAYERS_MAX][EDITOR_DOC_KEY_MAX];
-    int overlay_count;
+    /** The listed file that states the record ("" for a new record), and
+     *  whether it is in another world's place (EdpRecordFile). */
+    char file[EDITOR_DOC_KEY_MAX];
+    int elsewhere;
     /** fields/npc.ini, parsed. Owned. */
     struct Editor_CfgRegisterField* fields;
     int field_count;
@@ -43,9 +41,9 @@ struct Editor_NpcDoc
     uint32_t built_seq;
 };
 
-/** Open `name`'s layers (the catalog's sources, plus the editor's own
- *  overlay when none is authored) and resolve. 1 when it opened; 0 with the
- *  reason in the status bar (no session, no such record). */
+/** Open `name`'s record (its one listed file, from the catalog) and resolve.
+ *  1 when it opened; 0 with the reason in the status bar (no session, two
+ *  listed files stating it). */
 int
 Editor_NpcDocOpen(
     struct EditorUi* ui,
@@ -70,8 +68,11 @@ Editor_NpcDocMovement(
     struct Editor_NpcDoc* doc,
     struct Editor_NpcMovement* out);
 
-/** The file an edit of `key` would be written to (3.8), as its path under
- *  server/scripts, into `out`. The layer index, -1 when there is none. */
+/** The file an edit of `key` is written to, as its path from the content
+ *  root, into `out`: the record's file, or on a world whose lists name
+ *  another world's file the world's own new one (Editor_WorldFileNew), or ""
+ *  for a new record (the host puts it in the world's place). 0; -1 when the
+ *  record is not open. */
 int
 Editor_NpcDocWriteTarget(
     struct EditorUi* ui,
@@ -81,7 +82,7 @@ Editor_NpcDocWriteTarget(
     size_t out_size);
 
 /** Set field `key` (`sub` "" for a plain key, a param's name for `param`)
- *  to `value` ("" removes it) in the write-target layer, one undo step
+ *  to `value` ("" removes it) in the record's block, one undo step
  *  named `what`. Returns the commands the authority took, 0 when nothing
  *  changed, -1 refused (the reason in the status bar). */
 int
@@ -94,10 +95,9 @@ Editor_NpcDocSetField(
     const char* what);
 
 /**
- * Replace the route (Editor_NpcRoutePlan) and pin the ledger
- * (`movement = patrols | wanders | stationary`, `source = authored`), as
- * ONE undo step named `what`. With no waypoints `mode` is the Mode radio's
- * word and the ledger says wanders or stationary. `maxrange` >= 0 states
+ * Replace the route (Editor_NpcRoutePlan) in the record, as ONE undo step
+ * named `what`. With no waypoints `mode` is the Mode radio's word (the
+ * record's defaultmode). `maxrange` >= 0 states
  * the leash in the same step (-1 leaves it). Returns the commands the
  * authority took, 0 when nothing changed, -1 refused and undone.
  */
@@ -111,7 +111,7 @@ Editor_NpcDocSetRoute(
     int maxrange,
     const char* what);
 
-/** 1 when any layer of the open record holds its block: the npc exists in
+/** 1 when the open record's document holds its block: the npc exists in
  *  the session's documents, an unsaved Copy to new included (which the
  *  catalog index does not list until Save). */
 int

@@ -23,5 +23,5 @@ two drop rolls. Not a shortcut room (large only).
 - `python3 tools/raid_gate/gate.py cox_scavenger_small` → **green**
 - `python3 tools/raid_gate/raid_coverage.py cox_scavenger_small` → **FULL**
   (4/4 in-scope rows)
-- Published: `selftest/minigames/cox/scavenger_small/play/`
+- Published: `selftest/osrs243/minigames/cox/scavenger_small/play/`
 - Artifacts: `/opt/cursor/artifacts/cox_scavenger_small_{idle,mid,clear}.png`

@@ -1,5 +1,11 @@
 # The Lost Tribe from RSProx index 4454
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 **Recordings.**
 - RSProx index 4454 (rev 241, w495, 2026-11-02, "The Lost Tribe") is the whole quest, start to scroll, in 3,971 ticks.
 - Index 3165 (rev 232) walks the maze and reads the south marker.
@@ -17,8 +23,8 @@ Every cite below is a 4454 tick unless it names another session.
 - The darkness never reached the client.
 - The journal was a stub.
 
-**Files** (OSRS-Content `osrs-content/server/scripts/`):
-- `quests/quest_losttribe/scripts/`: all seven files rebuilt.
+**Files** (OSRS-Content `osrs-content/scripts/`):
+- `quests/quest_losttribe/osrs243/`: all seven files rebuilt.
   - `losttribe.rs2`: Sigmund, the start and the roll, the witness, the Duke's row, the dig, the hole, the brooch, Reldo, the book.
   - `losttribe_tunnels.rs2`: the dark, the traps, the markers, hole 2, the cave goblins, Nardok.
   - `losttribe_mistag.rs2`: Mistag, the emotes, the guided walks, Kazgar.
@@ -26,20 +32,20 @@ Every cite below is a 4454 tick unless it names another session.
   - `losttribe_ham.rs2`: the key, the chest, the trapdoor, the crate.
   - `losttribe_finish.rs2`: the signing.
   - `losttribe_journal.rs2`: the journal.
-- `quests/quest_losttribe/configs/`: `losttribe.constant` (Jagex's stages), `losttribe.varp` (+ `varp_goblin_caves` transmitted), `losttribe.spawn` (the brooch).
+- `quests/quest_losttribe/osrs243/`: `losttribe.constant` (Jagex's stages), `losttribe.varp` (+ `varp_goblin_caves` transmitted), `losttribe.spawn` (the brooch).
 - The Lost Tribe's hooks in shared npcs:
-  - `areas/lumbridge/scripts/{duke_horacio,hans,citizens,father_aereck,bob}.rs2`
-  - `quests/quest_cook/scripts/quest_cook.rs2`
-  - `areas/varrock/scripts/reldo.rs2`
-  - `interface_emote/scripts/emote.rs2`
-  - `quests/quest_deathtothedorgeshuun/scripts/dttd_savezanik.rs2` (hole 2's undug mesbox)
+  - `areas/area_lumbridge/osrs243/{duke_horacio,hans,citizens,father_aereck,bob}.rs2`
+  - `quests/quest_cook/osrs243/quest_cook.rs2`
+  - `areas/area_varrock/osrs243/reldo.rs2`
+  - `interface_emote/osrs243/emote.rs2`
+  - `quests/quest_deathtothedorgeshuun/osrs243/dttd_savezanik.rs2` (hole 2's undug mesbox)
 - Generic content the session exercised:
-  - `areas/lumbridge/scripts/donie.rs2` (new): Donie had no Talk-to.
-  - `areas/lumbridge/scripts/sheared_ram_bartender.rs2` (new): the bartender had no Talk-to.
-  - `ladders_stairs/scripts/ladders.rs2`: a middle staircase's Climb now asks which way.
-  - `areas/falador/scripts/goblin_village/goblin_soldiers.rs2`: 4454's answer to "What is the goblin new century?".
-  - `interface_emote/configs/emote.constant`: emote delay 0.
-  - `shop/dttd/scripts/nardoks_bone_weapons.rs2` and `tools/gen_shop_scripts.py`: Nardok's shop is quest-gated.
+  - `areas/area_lumbridge/osrs243/donie.rs2` (new): Donie had no Talk-to.
+  - `areas/area_lumbridge/osrs243/sheared_ram_bartender.rs2` (new): the bartender had no Talk-to.
+  - `ladders_stairs/osrs243/ladders.rs2`: a middle staircase's Climb now asks which way.
+  - `areas/falador/osrs243/goblin_village/goblin_soldiers.rs2`: 4454's answer to "What is the goblin new century?".
+  - `interface_emote/osrs243/emote.constant`: emote delay 0.
+  - `shop/dttd/osrs243/nardoks_bone_weapons.rs2` and `tools/gen_shop_scripts.py`: Nardok's shop is quest-gated.
 - `_explicit/configs/server_fields.generated.varp`: `varp_goblin_caves`'s scope, transmit and protect lines deleted; they are stated in `losttribe.varp`.
 
 **Test.** `test/quests/losttribe.lua` follows the recorded flow and pins the recorded witness with `::losttribewitness 2`.
@@ -227,7 +233,7 @@ Every cite below is a 4454 tick unless it names another session.
 
 ## 9. The signing (cutscene)
 
-Recorded [3853..3949], in a copy of Lumbridge Castle's ground floor (template 3207,3217 -> raw 10311,9489). Ours uses `general/scripts/cutscene_frame.rs2` with fov_clamp 1.
+Recorded [3853..3949], in a copy of Lumbridge Castle's ground floor (template 3207,3217 -> raw 10311,9489). Ours uses `general/osrs243/cutscene_frame.rs2` with fov_clamp 1.
 
 | tick | recorded | ours |
 |---|---|---|

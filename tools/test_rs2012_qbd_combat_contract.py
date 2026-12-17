@@ -18,29 +18,27 @@ import config_text
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import torirs_extras_world as world  # noqa: E402
+import world_lists  # noqa: E402
 
 
 CONTENT = Path("OSRS-Content/osrs-content")
-SCRIPTS = CONTENT / "server/scripts"
-# The torirs_extras world's scripts (docs/PACK_REVCONFIG.md, "The extras world").
-WORLD_SCRIPTS = SCRIPTS / world.WORLD
-QBD = WORLD_SCRIPTS / "rs2012_qbd"
-TD = WORLD_SCRIPTS / "rs2012_tormented_demons"
-QBD_CONSTANTS = QBD / "configs/rs2012_qbd.constant"
-QBD_NPCS = QBD / "configs/rs2012_qbd.npc"
-QBD_COMBAT = QBD / "scripts/rs2012_qbd_combat.rs2"
-QBD_ADDS = QBD / "scripts/rs2012_qbd_adds.rs2"
-QBD_SESSION = QBD / "scripts/rs2012_qbd_session.rs2"
-QBD_SELFTEST = QBD / "scripts/rs2012_qbd_selftest.rs2"
-TD_PLAYER_HIT = TD / "scripts/rs2012_td_player_hit.rs2"
-DRAGON_CLAWS = TD / "scripts/rs2012_dragon_claws.rs2"
-ANTIFIRE_CONSTANTS = SCRIPTS / "osrs243/player/configs/consumption/antifire.constant"
-ANTIFIRE_SCRIPT = SCRIPTS / "osrs243/player/scripts/consumption/antifire_potion.rs2"
-# The official login and death scripts, or the world's own copies of them
-# (pack/torirs_extras/scripts.sources).
-_ARROWS = world.script_sources(world.DEFAULT_CONTENT)
-LOGIN = CONTENT / _ARROWS.get("server/scripts/osrs243/player/login.rs2", "server/scripts/osrs243/player/login.rs2")
-DEATH = CONTENT / _ARROWS.get("server/scripts/osrs243/player/death.rs2", "server/scripts/osrs243/player/death.rs2")
+# The files the torirs_extras world compiles (docs/PACK_REVCONFIG.md, "The
+# extras world"), each named by its file name after some of its folders and
+# found by the world's lists (torirs_extras_world.file): the official login,
+# death and antifire scripts, or the world's own versions where its lists name
+# those instead.
+QBD_CONSTANTS = "rs2012_qbd.constant"
+QBD_NPCS = "rs2012.npc"
+QBD_COMBAT = "rs2012_qbd_combat.rs2"
+QBD_ADDS = "rs2012_qbd_adds.rs2"
+QBD_SESSION = "rs2012_qbd_session.rs2"
+QBD_SELFTEST = "rs2012_qbd_selftest.rs2"
+TD_PLAYER_HIT = "rs2012_td_player_hit.rs2"
+DRAGON_CLAWS = "rs2012_dragon_claws.rs2"
+ANTIFIRE_CONSTANTS = "player/consumption/antifire.constant"
+ANTIFIRE_SCRIPT = "player/consumption/antifire_potion.rs2"
+LOGIN = "player/login.rs2"
+DEATH = "player/death.rs2"
 
 
 def integer_constants(text: str) -> dict[str, int]:
@@ -83,12 +81,13 @@ def hit_chance_basis_points(attack: int, defence: int) -> int:
 
 def check(root: Path) -> list[str]:
     errors: list[str] = []
+    content = root / CONTENT
 
     def require(condition: bool, message: str) -> None:
         if not condition:
             errors.append(message)
 
-    antifire_constants = integer_constants((root / ANTIFIRE_CONSTANTS).read_text(encoding="utf-8"))
+    antifire_constants = integer_constants(world.file(content, ANTIFIRE_CONSTANTS).read_text(encoding="utf-8"))
     expected_antifire = {
         "antifire_decay_interval": 30,
         "antifire_duration_units": 20,
@@ -114,20 +113,20 @@ def check(root: Path) -> list[str]:
         f"{ANTIFIRE_CONSTANTS}: 2012 super antifire must last exactly 600 ticks",
     )
 
-    antifire = (root / ANTIFIRE_SCRIPT).read_text(encoding="utf-8")
+    antifire = world.file(content, ANTIFIRE_SCRIPT).read_text(encoding="utf-8")
     regular = [f"{dose}dose1antidragon" for dose in range(4, 0, -1)]
     super_ = [f"{dose}dose3antidragon" for dose in range(4, 0, -1)]
     all_doses = regular + super_
     all_script_text = {
-        path.relative_to(root): path.read_text(encoding="utf-8", errors="replace")
-        for path in (root / SCRIPTS).rglob("*.rs2")
+        rel: (content / rel).read_text(encoding="utf-8", errors="replace")
+        for rel in world_lists.files(str(content), None, (".rs2",))
     }
     for dose in all_doses:
         header = re.compile(rf"^\[opheld1,{re.escape(dose)}\](?:\s|$)", re.MULTILINE)
         owners = [path for path, text in all_script_text.items() if header.search(text)]
         count = sum(len(header.findall(text)) for text in all_script_text.values())
         require(
-            count == 1 and owners == [ANTIFIRE_SCRIPT],
+            count == 1 and owners == [world_lists.find(str(content), world.WORLD, ANTIFIRE_SCRIPT)],
             f"{dose}: expected one opheld1 owned by {ANTIFIRE_SCRIPT}; count={count}, owners={owners}",
         )
 
@@ -155,15 +154,15 @@ def check(root: Path) -> list[str]:
     ):
         require(fragment in antifire, f"{ANTIFIRE_SCRIPT}: missing effect contract: {fragment!r}")
     require(
-        "~antifire_login;" in (root / LOGIN).read_text(encoding="utf-8"),
+        "~antifire_login;" in world.file(content, LOGIN).read_text(encoding="utf-8"),
         f"{LOGIN}: saved antifire countdowns are not re-armed",
     )
     require(
-        "~antifire_on_death;" in (root / DEATH).read_text(encoding="utf-8"),
+        "~antifire_on_death;" in world.file(content, DEATH).read_text(encoding="utf-8"),
         f"{DEATH}: antifire effects are not cleared on death",
     )
 
-    qbd_constants = integer_constants((root / QBD_CONSTANTS).read_text(encoding="utf-8"))
+    qbd_constants = integer_constants(world.file(content, QBD_CONSTANTS).read_text(encoding="utf-8"))
     expected_damage = {
         "rs2012_qbd_melee_max": 48,
         "rs2012_qbd_ranged_max": 53,
@@ -208,7 +207,7 @@ def check(root: Path) -> list[str]:
         f"{QBD_CONSTANTS}: rs2012_qbd_lp_scale must stay retired",
     )
 
-    npcs = config_blocks(config_text.read_text(root / QBD_NPCS, encoding="utf-8"))
+    npcs = config_blocks(config_text.read_text(world.file(content, QBD_NPCS), encoding="utf-8"))
     attack_bonus_names = ("stabattack", "slashattack", "crushattack", "magicattack", "rangeattack")
     defence_bonus_names = ("stabdefence", "slashdefence", "crushdefence", "magicdefence", "rangedefence")
     qbd_defences = {
@@ -308,12 +307,12 @@ def check(root: Path) -> list[str]:
         "QBD weak/default/resistant hit-chance calibration changed",
     )
 
-    combat = (root / QBD_COMBAT).read_text(encoding="utf-8")
-    adds = (root / QBD_ADDS).read_text(encoding="utf-8")
-    session = (root / QBD_SESSION).read_text(encoding="utf-8")
-    shared_hit = (root / TD_PLAYER_HIT).read_text(encoding="utf-8")
-    claws = (root / DRAGON_CLAWS).read_text(encoding="utf-8")
-    selftest = (root / QBD_SELFTEST).read_text(encoding="utf-8")
+    combat = world.file(content, QBD_COMBAT).read_text(encoding="utf-8")
+    adds = world.file(content, QBD_ADDS).read_text(encoding="utf-8")
+    session = world.file(content, QBD_SESSION).read_text(encoding="utf-8")
+    shared_hit = world.file(content, TD_PLAYER_HIT).read_text(encoding="utf-8")
+    claws = world.file(content, DRAGON_CLAWS).read_text(encoding="utf-8")
+    selftest = world.file(content, QBD_SELFTEST).read_text(encoding="utf-8")
 
     # QBD, souls and worms are all authored directly on ToriRSServer's own HP
     # scale, the same as every other NPC in the tree — there is no separate

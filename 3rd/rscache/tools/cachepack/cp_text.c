@@ -356,10 +356,59 @@ cp_lines_to_string(
     return buf;
 }
 
+/*
+ * Where config_file_read's lines come from: an open file, or text the caller
+ * already holds (cp_config_file_load_memory). The text is cut into lines here
+ * rather than read through fmemopen: MinGW's msvcrt has none, and
+ * tool_posix_compat.h's stand-in spills the text to a tmpfile, so on Windows
+ * every sprite's pack.meta (8,829 in the torirs pair) was a file created,
+ * written, scanned and deleted. A line is what getline gives: the bytes up to
+ * and including the next '\n' (or the end), NUL-terminated, its length
+ * returned; -1 once nothing is left.
+ */
+struct config_lines
+{
+    FILE* f;
+    const char* text;
+    size_t size;
+    size_t at;
+};
+
+static ssize_t
+config_lines_next(
+    struct config_lines* src,
+    char** line,
+    size_t* cap)
+{
+    const char* start;
+    const char* newline;
+    size_t length;
+
+    if( src->f )
+        return getline(line, cap, src->f);
+    if( src->at >= src->size )
+        return -1;
+    start = src->text + src->at;
+    newline = memchr(start, '\n', src->size - src->at);
+    length = newline ? (size_t)(newline - start) + 1 : src->size - src->at;
+    if( !*line || *cap < length + 1 )
+    {
+        char* grown = realloc(*line, length + 1);
+
+        assert(grown);
+        *line = grown;
+        *cap = length + 1;
+    }
+    memcpy(*line, start, length);
+    (*line)[length] = '\0';
+    src->at += length;
+    return (ssize_t)length;
+}
+
 static int
 config_file_read(
     struct CP_ConfigFile* file,
-    FILE* f,
+    struct config_lines* src,
     const char* path);
 
 int
@@ -367,15 +416,18 @@ cp_config_file_load(
     struct CP_ConfigFile* file,
     const char* path)
 {
+    struct config_lines src;
+
     memset(file, 0, sizeof(*file));
-    FILE* f = fopen(path, "rb");
-    if( !f )
+    memset(&src, 0, sizeof(src));
+    src.f = fopen(path, "rb");
+    if( !src.f )
     {
         fprintf(stderr, "cachepack: cannot open %s: %s\n", path, strerror(errno));
         return 0;
     }
     file->path = dup_range(path, strlen(path));
-    return config_file_read(file, f, path);
+    return config_file_read(file, &src, path);
 }
 
 int
@@ -385,18 +437,21 @@ cp_config_file_load_memory(
     size_t size,
     const char* label)
 {
+    struct config_lines src;
+
+    assert(text);
     memset(file, 0, sizeof(*file));
-    FILE* f = fmemopen((void*)text, size, "rb");
-    if( !f )
-        return 0;
+    memset(&src, 0, sizeof(src));
+    src.text = text;
+    src.size = size;
     file->path = dup_range(label, strlen(label));
-    return config_file_read(file, f, label);
+    return config_file_read(file, &src, label);
 }
 
 static int
 config_file_read(
     struct CP_ConfigFile* file,
-    FILE* f,
+    struct config_lines* src,
     const char* path)
 {
 
@@ -410,7 +465,7 @@ config_file_read(
     uint32_t seen_capacity = 0;
     uint32_t seen_used = 0;
 
-    while( (len = getline(&line, &cap, f)) > 0 )
+    while( (len = config_lines_next(src, &line, &cap)) > 0 )
     {
         line_no++;
         while( len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r') )
@@ -496,6 +551,7 @@ config_file_read(
                 break;
             }
             current->debugname = name;
+            current->line_no = line_no;
             continue;
         }
 
@@ -550,7 +606,8 @@ config_file_read(
 
     free(seen);
     free(line);
-    fclose(f);
+    if( src->f )
+        fclose(src->f);
     if( !ok )
         cp_config_file_free(file);
     return ok;

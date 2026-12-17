@@ -260,7 +260,7 @@ today, so the one-writer-per-file rule holds.
 
 ### What the lane actually looks like
 
-Spawns live at `server/scripts/osrs243/areas/world/configs/m<x>_<z>.spawn` — **972 of
+Spawns live at `scripts/areas/world/osrs243/m<x>_<z>.spawn` — **972 of
 them**, one per square, named the same way the map squares are:
 
 ```
@@ -288,13 +288,13 @@ until somebody regenerates spawns, then vanish. This is the exact failure
 `exporter-owns-generated-configs` describes.
 
 **The way around it is already in the loader.** `walk_configs` recurses the
-whole `server/scripts` tree and calls `load_spawn_config` on *every* `.spawn`
+whole `scripts` tree and calls `load_spawn_config` on *every* `.spawn`
 it finds, merging them — there is no manifest listing which files to read. So
 a second, hand-authored file is loaded automatically with no loader change:
 
 ```
-server/scripts/osrs243/areas/world/configs/m50_50.spawn         <- generated, untouched
-server/scripts/osrs243/areas/edited/configs/m50_50.spawn        <- the editor's, hand-authored
+scripts/areas/world/osrs243/m50_50.spawn         <- generated, untouched
+scripts/areas/edited/osrs243/m50_50.spawn        <- the editor's, hand-authored
 ```
 
 The editor owns the second path and never opens the first. One writer per

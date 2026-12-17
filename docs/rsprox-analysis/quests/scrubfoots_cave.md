@@ -12,10 +12,10 @@ Transcripts: default, `--bas` (stances), `--raw` (the copy's real coords), and
 the click transcript (walk clicks on the course).
 
 Content:
-`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/game_sledracing/`
+`OSRS-Content/osrs-content/scripts/minigames/game_sledracing/osrs243/`
 (`scripts/sledracing.rs2`, `configs/sledracing.{constant,varp,obj,npc}`),
-`areas/falador/scripts/goblin_village/goblin_soldiers.rs2`,
-`areas/falador/configs/goblin_village.constant`. Test:
+`areas/falador/osrs243/goblin_village/goblin_soldiers.rs2`,
+`areas/falador/osrs243/goblin_village.constant`. Test:
 `test/quests/_scrubfoots_cave.lua`.
 
 ## Action inventory (rsprox_actions.py), my rows

@@ -203,7 +203,7 @@ EXTRA_OPCODES: dict[str, tuple[int, int, int, int, int]] = {
     #
     # The clientscript id is an ARGUMENT, not baked into the command name: it is
     # a cache id, and the engine holding one is the arrangement this server is
-    # organised against. Content names it (see interface_chat/configs/chat.constant).
+    # organised against. Content names it (see interface_chat/osrs243/chat.constant).
     "RUNCLIENTSCRIPT_SS": (11002, 1, 2, 0, 0),
 
     # runclientscript*(clientscript)(args...) — the general form of the above.

@@ -3,10 +3,9 @@
  *
  *   editor_npc_test
  *
- * Pure: no content tree, no chrome. The fixture is Hans as the tree states
- * him (docs/NPC_EDITOR_DESIGN.md 1.1): the generated layer's wanderrange=5
- * and facing=south, lumbridge.npc's maxrange=50, defaultmode=patrol and ten
- * patrol rows.
+ * Pure: no content tree, no chrome. The fixture is Hans's one block
+ * (docs/NPC_EDITOR_DESIGN.md 1.1): wanderrange=5, facing=south,
+ * maxrange=50, defaultmode=patrol and his patrol rows.
  */
 
 #include "editor/editor_cfg.h"
@@ -238,103 +237,51 @@ test_route_rects(void)
     CHECK(n == 1 && rects[0].kind == MAP_EDITOR_WANDER_LEASH, "a stander draws only the leash");
 }
 
-/* The route as commands over Hans's two layers: the generated one (never
- * written) and lumbridge.npc (the write target). */
+/* The route as commands on Hans's one block (lumbridge.npc states it). */
 static void
 test_route_plan(void)
 {
-    static const char k_generated[] = "[hans]\nwanderrange=5\nfacing=south\n";
-    static const char k_authored[] =
-        "[hans]\nmaxrange=50\ndefaultmode=patrol\npatrol1=0_50_50_7_33,0\npatrol2=0_50_50_11_30,0\npatrol3=0_50_50_19_30,0\n";
+    static const char k_block[] = "[hans]\nname=Hans\nwanderrange=5\nfacing=south\nmaxrange=50\ndefaultmode=patrol\n"
+                                  "patrol1=0_50_50_7_33,0\npatrol2=0_50_50_11_30,0\npatrol3=0_50_50_19_30,0\n";
     struct Editor_CfgRecord record;
     struct Editor_NpcWaypoint route[4];
     struct Editor_Cmd commands[48];
-    int layer;
     int n;
     int sets = 0;
     int removes = 0;
 
     Editor_CfgRecordInit(&record, "npc", "hans");
-    CHECK(Editor_CfgRecordAddLayer(&record, NULL, "[hans]\nname=Hans\n", strlen("[hans]\nname=Hans\n")), "plan: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "_explicit/configs/server_fields.generated.npc", k_generated, strlen(k_generated)),
-        "plan: generated layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "areas/lumbridge/configs/lumbridge.npc", k_authored, strlen(k_authored)),
-        "plan: authored layer");
+    Editor_CfgRecordSet(&record, "scripts/areas/area_lumbridge/osrs243/lumbridge.npc", k_block, strlen(k_block));
+    CHECK(record.present, "plan: the record's block");
     Editor_CfgRecordResolve(&record, NULL, 0);
-    layer = Editor_CfgRecordWriteLayerFor(&record, -1);
-    CHECK(layer >= 0 && record.layers[layer].rank == 2 && strstr(record.layers[layer].label, "lumbridge.npc"),
-        "plan: the write layer is lumbridge.npc, never the generated one (%d)", layer);
 
     /* Two waypoints replace three: patrol1 changes, patrol2 stays, patrol3 goes. */
     route[0].x = 3207; route[0].z = 3233; route[0].level = 0; route[0].pause = 4;
     route[1].x = 3211; route[1].z = 3230; route[1].level = 0; route[1].pause = 0;
-    n = Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, layer, commands, 48);
+    n = Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, commands, 48);
     CHECK(n == 2, "plan: patrol1's new pause and patrol3's removal are the two commands (%d)", n);
     for( int i = 0; i < n; i++ )
     {
-        CHECK(commands[i].kind == EDITOR_CMD_CFG_FIELD && strcmp(commands[i].doc_key, record.layers[layer].doc_key) == 0,
-            "plan: every command is a CFG_FIELD on lumbridge.npc's block (%s)", commands[i].doc_key);
+        CHECK(commands[i].kind == EDITOR_CMD_CFG_FIELD && strcmp(commands[i].doc_key, "npc:hans") == 0,
+            "plan: every command is a CFG_FIELD on the record's one block, npc:hans (%s)", commands[i].doc_key);
         sets += commands[i].has_after;
         removes += !commands[i].has_after;
     }
     CHECK(sets == 1 && removes == 1, "plan: one set, one removal (%d/%d)", sets, removes);
 
     /* No waypoints with Wander chosen: the three rows go, defaultmode=wander. */
-    n = Editor_NpcRoutePlan(&record, NULL, 0, EDITOR_NPC_MODE_WANDER, -1, layer, commands, 48);
+    n = Editor_NpcRoutePlan(&record, NULL, 0, EDITOR_NPC_MODE_WANDER, -1, commands, 48);
     CHECK(n == 4, "plan: clearing the route removes three rows and sets defaultmode (%d)", n);
-    CHECK(Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, layer, commands, 1) == -1,
+    CHECK(Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, commands, 1) == -1,
         "plan: too small an output is refused whole");
     Editor_CfgRecordFree(&record);
 }
 
-/* The .move ledger: the generated file pinned to patrols, lines kept. */
-static void
-test_move_ledger(void)
-{
-    static const char k_ledger[] =
-        "// Hans\n"
-        "// npc 3105 - m50_50\n"
-        "\n"
-        "source       = generated\n"
-        "\n"
-        "movement     = wanders      // m1  rsmod rev-231 NpcEditor\n"
-        "restrict     = outdoors     // r2  LostCity 2004 moverestrict\n"
-        "\n"
-        "m1           = wanders      // rsmod rev-231 NpcEditor\n";
-    char out[1024];
-    char key[128];
-    size_t length = 0;
-
-    CHECK(Editor_NpcMoveTextSet(k_ledger, strlen(k_ledger), "hans", "patrols", NULL, out, sizeof(out), &length), "ledger: edits");
-    CHECK(strstr(out, "source       = authored\n") != NULL, "ledger: source is authored (%s)", out);
-    CHECK(strstr(out, "movement     = patrols      // m1  rsmod rev-231 NpcEditor\n") != NULL,
-        "ledger: movement is patrols with its note where it stood");
-    CHECK(strstr(out, "restrict     = outdoors     // r2") != NULL, "ledger: the restrict line is untouched");
-    CHECK(strstr(out, "m1           = wanders") != NULL && strncmp(out, "// Hans\n// npc 3105", 19) == 0,
-        "ledger: every other line is kept");
-    CHECK(length == strlen(out), "ledger: the length is the text's (%zu)", length);
-
-    /* A restriction word, and a ledger that never had one. */
-    CHECK(Editor_NpcMoveTextSet("source = generated\nmovement = wanders\n", strlen("source = generated\nmovement = wanders\n"),
-              "cook", "wanders", "indoors", out, sizeof(out), &length)
-              && strstr(out, "source = authored\nmovement = wanders\nrestrict     = indoors\n"),
-        "ledger: a missing restrict line is added after the last field (%s)", out);
-    /* No ledger yet: a header naming the writer. */
-    CHECK(Editor_NpcMoveTextSet("", 0, "banker", "stationary", NULL, out, sizeof(out), &length)
-              && strstr(out, "NPC editor") && strstr(out, "source       = authored\nmovement     = stationary\n"),
-        "ledger: a new file says who wrote it (%s)", out);
-    CHECK(!Editor_NpcMoveTextSet("", 0, "x", "two words", NULL, out, sizeof(out), &length), "ledger: a bad word is refused");
-    Editor_NpcMoveDocKey(key, "hans");
-    CHECK(strcmp(key, "move:h/hans") == 0, "ledger: the document key is move:h/hans (%s)", key);
-    Editor_NpcMoveDocKey(key, "9th_squad");
-    CHECK(strcmp(key, "move:9/9th_squad") == 0, "ledger: a digit shards itself (%s)", key);
-}
-
-/* A Copy to new: every field of the cache block spelled `=default`, no
- * overlay yet. The mode is the engine's (wander 5), not a stated none; and a
- * route over it opens the overlay's block ONCE, however many rows follow
- * (the second block-open was refused, so a fresh clone could not be given a
- * route at all). */
+/* A Copy to new: every field of its one block spelled `=default`. The mode
+ * is the engine's (wander 5), not a stated none; a route over it goes in that
+ * block (its `patrol=default` marker taken out); and a record with no block
+ * yet gets its block opened ONCE, however many rows follow (the second
+ * block-open was refused, so a fresh clone could not be given a route). */
 static void
 test_clone_route(void)
 {
@@ -346,11 +293,11 @@ test_clone_route(void)
     struct Editor_NpcEffective effective;
     struct Editor_NpcWaypoint route[6];
     struct Editor_Cmd commands[48];
-    int layer;
     int n;
     int blocks = 0;
     int fields = 0;
     int leash = 0;
+    int marker = 0;
 
     Editor_NpcMovementInit(&movement);
     CHECK(Editor_NpcMovementRead(&movement, "defaultmode", "default") == 1 && !movement.defaultmode_stated,
@@ -368,13 +315,9 @@ test_clone_route(void)
     CHECK(movement.defaultmode_stated && movement.defaultmode == EDITOR_NPC_MODE_NONE, "clone: defaultmode=none IS a statement");
 
     Editor_CfgRecordInit(&record, "npc", "thistle_watchman");
-    CHECK(Editor_CfgRecordAddLayer(&record, NULL, k_clone, strlen(k_clone)), "clone: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "edited/thistle_watchman/configs/thistle_watchman.npc", "", 0),
-        "clone: the editor's own overlay, no file yet");
+    Editor_CfgRecordSet(&record, "scripts/npc/torirs/thistle_watchman.npc", k_clone, strlen(k_clone));
+    CHECK(record.present, "clone: its one block");
     Editor_CfgRecordResolve(&record, NULL, 0);
-    layer = Editor_CfgRecordWriteLayerFor(&record, Editor_CfgRecordFindRow(&record, "patrol1", "", 0));
-    CHECK(layer >= 0 && record.layers[layer].rank == 2 && !record.layers[layer].present,
-        "clone: the write layer is the overlay that does not exist yet (%d)", layer);
     for( int i = 0; i < 6; i++ )
     {
         route[i].x = 3207 + i;
@@ -382,60 +325,74 @@ test_clone_route(void)
         route[i].level = 0;
         route[i].pause = i == 1 ? 5 : 0;
     }
-    n = Editor_NpcRoutePlan(&record, route, 6, EDITOR_NPC_MODE_PATROL, 12, layer, commands, 48);
+    n = Editor_NpcRoutePlan(&record, route, 6, EDITOR_NPC_MODE_PATROL, 12, commands, 48);
     for( int i = 0; i < n; i++ )
     {
         blocks += commands[i].kind == EDITOR_CMD_CFG_BLOCK;
         fields += commands[i].kind == EDITOR_CMD_CFG_FIELD;
         leash += commands[i].kind == EDITOR_CMD_CFG_FIELD && strcmp(commands[i].u.cfg_field.key, "maxrange") == 0
                  && strcmp(commands[i].u.cfg_field.after, "12") == 0;
+        marker += commands[i].kind == EDITOR_CMD_CFG_FIELD && strncmp(commands[i].u.cfg_field.key, "patrol", 6) == 0
+                  && !isdigit((unsigned char)commands[i].u.cfg_field.key[6]) && !commands[i].has_after;
+        CHECK(strcmp(commands[i].doc_key, "npc:thistle_watchman") == 0, "clone: in the record's block (%s)",
+            commands[i].doc_key);
+    }
+    CHECK(n == 9 && blocks == 0 && fields == 9,
+        "clone: six rows, the marker out, defaultmode, maxrange, in the block it has (%d: %d + %d)", n, blocks, fields);
+    CHECK(marker == 1, "clone: patrol=default goes beside the rows");
+    CHECK(leash == 1, "clone: the leash is stated in the same plan");
+    n = Editor_NpcRoutePlan(&record, route, 6, EDITOR_NPC_MODE_PATROL, -1, commands, 48);
+    CHECK(n == 8, "clone: without a leash the plan is one command shorter (%d)", n);
+
+    /* A record no file states yet: its block opens first, once. */
+    Editor_CfgRecordSet(&record, "", "", 0);
+    Editor_CfgRecordResolve(&record, NULL, 0);
+    CHECK(!record.present, "clone: a record not made yet");
+    blocks = 0;
+    fields = 0;
+    n = Editor_NpcRoutePlan(&record, route, 6, EDITOR_NPC_MODE_PATROL, 12, commands, 48);
+    for( int i = 0; i < n; i++ )
+    {
+        blocks += commands[i].kind == EDITOR_CMD_CFG_BLOCK;
+        fields += commands[i].kind == EDITOR_CMD_CFG_FIELD;
     }
     CHECK(n == 9 && blocks == 1 && fields == 8, "clone: one block-open, six rows, defaultmode, maxrange (%d: %d + %d)", n,
         blocks, fields);
     CHECK(n > 0 && commands[0].kind == EDITOR_CMD_CFG_BLOCK && strcmp(commands[0].u.cfg_block.name, "thistle_watchman") == 0,
         "clone: the block opens first");
-    CHECK(leash == 1, "clone: the leash is stated in the same plan");
-    n = Editor_NpcRoutePlan(&record, route, 6, EDITOR_NPC_MODE_PATROL, -1, layer, commands, 48);
-    CHECK(n == 8, "clone: without a leash the plan is one command shorter (%d)", n);
     Editor_CfgRecordFree(&record);
 }
 
-/* Copy to new's overlay states every field, `patrol=empty` among them: the
- * list's "none" marker. Rows beside it in one layer are refused by cachepack
- * ("a marker beside entries") and the RUN fails, so a route over it removes
- * the marker in the same plan; clearing the route does not touch it. */
+/* A block stating `patrol=empty`: the list's "none" marker. Rows beside it in
+ * one block are refused by cachepack ("a marker beside entries") and the RUN
+ * fails, so a route over it removes the marker in the same plan; clearing
+ * the route does not touch it. */
 static void
 test_route_marker(void)
 {
-    static const char k_overlay[] = "[thistle_patrol]\ndefaultmode=wander\npatrol=empty\nmaxrange=22\n";
+    static const char k_block[] = "[thistle_patrol]\nname=Man\ndefaultmode=wander\npatrol=empty\nmaxrange=22\n";
     struct Editor_CfgRecord record;
     struct Editor_NpcWaypoint route[2];
     struct Editor_Cmd commands[48];
-    int layer;
     int n;
     int marker = 0;
 
     Editor_CfgRecordInit(&record, "npc", "thistle_patrol");
-    CHECK(Editor_CfgRecordAddLayer(&record, NULL, "[thistle_patrol]\nname=Man\npatrol=default\n",
-              strlen("[thistle_patrol]\nname=Man\npatrol=default\n")),
-        "marker: cache layer");
-    CHECK(Editor_CfgRecordAddLayer(&record, "edited/thistle_patrol/configs/thistle_patrol.npc", k_overlay, strlen(k_overlay)),
-        "marker: the overlay Copy to new wrote");
+    Editor_CfgRecordSet(&record, "scripts/npc/torirs/thistle_patrol.npc", k_block, strlen(k_block));
+    CHECK(record.present, "marker: the record's block");
     Editor_CfgRecordResolve(&record, NULL, 0);
-    layer = Editor_CfgRecordWriteLayerFor(&record, -1);
-    CHECK(layer >= 0 && strstr(record.layers[layer].label, "thistle_patrol.npc"), "marker: the overlay is the write layer");
     route[0].x = 3207; route[0].z = 3237; route[0].level = 0; route[0].pause = 0;
     route[1].x = 3207; route[1].z = 3249; route[1].level = 0; route[1].pause = 5;
-    n = Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, layer, commands, 48);
+    n = Editor_NpcRoutePlan(&record, route, 2, EDITOR_NPC_MODE_PATROL, -1, commands, 48);
     /* The removal names the row by its occurrence ("patrol#0@2"). */
     for( int i = 0; i < n; i++ )
         marker += commands[i].kind == EDITOR_CMD_CFG_FIELD && strncmp(commands[i].u.cfg_field.key, "patrol", 6) == 0
                   && !isdigit((unsigned char)commands[i].u.cfg_field.key[6]) && !commands[i].has_after
                   && strcmp(commands[i].u.cfg_field.before, "empty") == 0;
-    CHECK(marker == 1, "marker: the route's plan removes patrol=empty from the overlay (%d of %d)", marker, n);
+    CHECK(marker == 1, "marker: the route's plan removes patrol=empty from the block (%d of %d)", marker, n);
     CHECK(n == 4, "marker: two rows, the marker's removal, defaultmode (%d)", n);
     marker = 0;
-    n = Editor_NpcRoutePlan(&record, NULL, 0, EDITOR_NPC_MODE_WANDER, -1, layer, commands, 48);
+    n = Editor_NpcRoutePlan(&record, NULL, 0, EDITOR_NPC_MODE_WANDER, -1, commands, 48);
     for( int i = 0; i < n; i++ )
         marker += commands[i].kind == EDITOR_CMD_CFG_FIELD && strncmp(commands[i].u.cfg_field.key, "patrol", 6) == 0
                   && !isdigit((unsigned char)commands[i].u.cfg_field.key[6]);
@@ -638,7 +595,6 @@ main(void)
     test_route_rects();
     test_route_plan();
     test_route_marker();
-    test_move_ledger();
     test_clone_route();
     test_walk();
     test_leg_detour();

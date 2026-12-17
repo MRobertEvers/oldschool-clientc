@@ -1,5 +1,11 @@
 # The Feud (thefeud) -- content brief (wiki-sourced)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: pinned 2026-09-27 (seam pass seam21, `pin_wiki_briefs`). It
 describes the port as of OSRS-Content 340c190aae plus the working tree on
 that date. PARITY.tsv: `partial` at 340c190aae (parity2c).
@@ -66,7 +72,7 @@ real game's and do NOT line up with them. A test binds the port's constants.
 | 17 -> 18 `feud_barman_done` | 17 getSnake | Ali the Barman: the beer on the table is the traitor's | `feud_traitor.rs2 [opnpc1,feud_ali_the_barman]` |
 | 18 -> 19 `feud_sauce_bought` | 18 camelDung | Ali the Kebab seller's red hot sauce | `feud_traitor.rs2 [opnpc1,feud_kebabman]` |
 | 19 -> 20 `feud_dung_bucketed` | 18 camelDung | Sauce on the camel food trough; bucket the brown dung | `feud_traitor.rs2 [oplocu,feud_foodtrough2]` |
-| 20 -> 21 `feud_snake_done` | 17 getSnake | Coins in the money pot (snake charm + basket); use the charm on a desert snake | `quest_ratcatchers/scripts/ratcatchers.rs2 [oplocu,feud_money_bowl]` (feud branch); `feud_traitor.rs2 [opnpcu,feud_desert_snake_outside]` |
+| 20 -> 21 `feud_snake_done` | 17 getSnake | Coins in the money pot (snake charm + basket); use the charm on a desert snake | `quest_ratcatchers/osrs243/ratcatchers.rs2 [oplocu,feud_money_bowl]` (feud branch); `feud_traitor.rs2 [opnpcu,feud_desert_snake_outside]` |
 | 21 -> 22 `feud_poison_made` | 22 poisonTheDrink | Ali the Hag takes the snake and the dung and makes the poison | `feud_traitor.rs2 [opnpc1,feud_hag]` |
 | 22 -> 23 `feud_beer_poisoned` | 23 tellAliOperatorPoisoned | Use the poison on the traitor's beer table in the pub | `feud_traitor.rs2 [oplocu,feud_poison_beer_table]` |
 | 23 -> 24 `feud_ready_confront` | 24 killThug | The Operator sends you to the Menaphite Leader | `[label,feud_operator_final_orders]` |

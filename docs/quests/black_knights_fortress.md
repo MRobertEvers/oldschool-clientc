@@ -1,8 +1,14 @@
 # Black Knights' Fortress modernization audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Status: `verified-modern` (2026-09-09, gp-bkf-t1) — P0 shipped-but-shit gaps
 are closed and 7 named BMPs are on disk under
-`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/scenes/`
+`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_blackknight/scenes/`
 (see §12). Banquet/entrance doors bind placed `fortressguard_01`–`_04` and
 run authoritative dialogue even when no guard is live. Start is 12 QP +
 explicit Yes/No with atomic `bk_dossier` grant. Disguise accepts bronze med
@@ -120,7 +126,7 @@ Paths below are relative to `OSRS-Content/osrs-content/`.
 
 | Path | Present responsibility | Audit result |
 | --- | --- | --- |
-| `server/scripts/osrs243/quests/quest_blackknight/configs/quest_blackknight.constant` | States, 3 QP, 12-QP requirement | Correct values; no side-state/cutscene constants |
+| `scripts/quests/quest_blackknight/osrs243/quest_blackknight.constant` | States, 3 QP, 12-QP requirement | Correct values; no side-state/cutscene constants |
 | `configs/quest_blackknight.varp` | `%spy` overlay | Correct clean transmitted permanent declaration; native `spy_cauldron` carrier is absent |
 | `scripts/quest_blackknight.rs2` | Doors, disguise gate, grill, cabbage, aggro, completion | Main ladder exists, but banquet guard lookup cannot resolve, only one disguise works, presentation is message-only, and completion coin grant is unsafe |
 | `scripts/fortress_guard.rs2` | Guard Talk-to | Binds only unplaced `fortressguard`; all four visible numbered variants fall through |
@@ -139,13 +145,13 @@ presentation. Those are recorded deferrals, not fidelity evidence.
 | `configs/osrs243/all.obj` | `bk_dossier`, wieldable dossier, armor/cabbage/coins | Dossier and temporary held form exist but no quest script produces or reads them |
 | `configs/osrs243/all.seq` / `all.spotanim` / synth dbrow | Dossier and cabbage scenes | Reading/explosion, listening pose, throw/projectile/tumble/bubbles, seven sounds, and ruined-potion jingle are all unused |
 | `configs/osrs243/all.loc` | Fortress doors, grill, hole, ladders, cauldron multi | Route assets exist; cauldron transform keys off unwritten side state |
-| `areas/world/configs/m47_54.spawn` | Guards, Witch, Captain, Greldo, Cat, aggressive knights | All scene actors exist, but only `fortressguard_01`–`_04` are placed; no base `fortressguard` exists |
-| `areas/falador/scripts/sir_amik_varze.rs2` | Start, recovery/report/finale, Recruitment Drive, Wanted!, DS2 | Primary dispatcher exists; it skips dossier and current start confirmation, abbreviates reports, and needs a full overlap matrix |
-| `ladders_stairs/scripts/*` and maplink data | Fortress vertical route | Cache categories and same-tile plane links cover the QH path; verify every rung live and retain later-quest recovery routes |
-| `doors/scripts/*` and quest-local walk-through proc | Door geometry | Quest uses direct `p_teleport` fallback without open locs; modernize atomically and test both directions/collision/repeated packets |
-| `player/scripts/drop.rs2` | Dossier `Destroy` op5 fallback | Generic op5 drops the untradeable dossier to the ground; quest must override with authored destroy confirmation/semantics |
-| `interface_questjournal/scripts/quest_journal.rs2` | Journal dispatcher | Correctly calls `~blackknight_journal` |
-| `quests/scripts/quest_cheat.rs2` | Completion adapter | Writes only `%spy=4`; does not set cauldron state or clean test-owned state/items |
+| `areas/world/osrs243/m47_54.spawn` | Guards, Witch, Captain, Greldo, Cat, aggressive knights | All scene actors exist, but only `fortressguard_01`–`_04` are placed; no base `fortressguard` exists |
+| `areas/falador/osrs243/sir_amik_varze.rs2` | Start, recovery/report/finale, Recruitment Drive, Wanted!, DS2 | Primary dispatcher exists; it skips dossier and current start confirmation, abbreviates reports, and needs a full overlap matrix |
+| `ladders_stairs/osrs243/*` and maplink data | Fortress vertical route | Cache categories and same-tile plane links cover the QH path; verify every rung live and retain later-quest recovery routes |
+| `doors/osrs243/*` and quest-local walk-through proc | Door geometry | Quest uses direct `p_teleport` fallback without open locs; modernize atomically and test both directions/collision/repeated packets |
+| `player/osrs243/drop.rs2` | Dossier `Destroy` op5 fallback | Generic op5 drops the untradeable dossier to the ground; quest must override with authored destroy confirmation/semantics |
+| `interface_questjournal/osrs243/quest_journal.rs2` | Journal dispatcher | Correctly calls `~blackknight_journal` |
+| `quests/osrs243/quest_cheat.rs2` | Completion adapter | Writes only `%spy=4`; does not set cauldron state or clean test-owned state/items |
 | `quest_recruitmentdrive` | Direct sequel and Sir Amik subject | Correctly depends on completion through the shared Sir Amik route; debug procs alone force prerequisites and are not production bypasses |
 | `quest_kingsransom` | Downstream requirement and fortress basement | Requirement reads `%spy`; later route assumes the standard disguise and shares entrance/secret-wall behavior |
 | `quest_wanted`, `quest_dragonslayer2`, `quest_recipefordisaster` | Later Sir Amik subjects | Dispatcher priority must preserve each eligible branch and separate world/cutscene variants |
@@ -497,7 +503,7 @@ BKF PASS: post-quest OPNPC1 stayed complete
 BKF PASS: start-to-complete via real triggers
 ```
 
-BMP list (`OSRS-Content/osrs-content/server/scripts/osrs243/selftest/quests/quest_blackknight/scenes/`):
+BMP list (`OSRS-Content/osrs-content/selftest/osrs243/quests/quest_blackknight/scenes/`):
 
 | File | What it shows |
 | --- | --- |

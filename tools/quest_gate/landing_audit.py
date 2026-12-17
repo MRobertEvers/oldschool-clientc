@@ -8,13 +8,15 @@ strands the player (b70/b71 found six: ^dod_cave_enter, ^eyeglo_cave_inside_coor
 
 Landings collected:
   * p_teleport(...) / p_telejump(...) whose argument is a coord literal (L_MX_MZ_LX_LZ), a ^constant
-    (resolved through every *.constant, chains followed), or a $local assigned one of those in the same
-    script block;
+    (resolved through every .constant the world's script list names, chains followed), or a $local
+    assigned one of those in the same script block;
   * the call sites of every proc/label that teleports to one of its own coord parameters (transitively:
     ~climb_ladder_to(coord $dest, ...) and anything that forwards into it), with a literal/^constant arg;
-  * every `dest` of a maplink / maplink_agility row, in any *.dbrow under server/scripts (the generated
-    ladders_stairs/configs/maplink.dbrow and skill_agility/configs/maplink_agility.dbrow, and the
+  * every `dest` of a maplink / maplink_agility row, in any .dbrow the world's dbrow list names (the
+    generated maplink.dbrow of ladders_stairs and maplink_agility.dbrow of skill_agility, and the
     hand-authored ones beside them and in areas/ and quests/).
+The scripts read are the files of the world's lists (pack/osrs243/*.packsources; world_files.py):
+nothing is walked.
 Anything else (movecoord, loc_coord, map_findsquare, instance coords, procs returning a coord, $vars
 assigned a computed value) is listed as UNRESOLVED with its expression.
 
@@ -31,9 +33,9 @@ level-1 floor flag carries the bridge bit (2) acts on level L-1 (the Slepe basem
 Burrow's cave exit stand on bridged tiles; read raw, their way out was invisible).
 
 Gate (--gate): exit 1 when a landing is a HIT -- POCKET, or SOLID with "no step-off" -- that
-tools/quest_gate/landing_audit_baseline.tsv does not list. A baseline row is keyed by the source FILE
-(no line number), the symbol, the tile and the class, so an edit elsewhere in the file does not
-unbaseline it; each row carries the reason it is not fixed (a mid-course hop the next obstacle takes,
+tools/quest_gate/landing_audit_baseline.tsv does not list. A baseline row is keyed by the source file's
+NAME (no folder, no line number: the same wherever the world's list keeps the file), the symbol, the
+tile and the class, so an edit elsewhere in the file, or a move of it, does not unbaseline it; each row carries the reason it is not fixed (a mid-course hop the next obstacle takes,
 a landing another agent owns, ...). A baseline row no hit matches any more is printed as STALE --
 delete it -- but does not fail the gate (the list only shrinks). `make -C src check-landings`.
 
@@ -57,6 +59,8 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 SAMPLE_TOOLS = os.path.join(REPO, "test/quests/orchestrator/matthew-mbp-m4/reports/sample_tools")
 sys.path.insert(0, SAMPLE_TOOLS)
 import reach  # noqa: E402  (the collision loader the quest loop already trusts)
+sys.path.append(HERE)   # after the standard library, so queue.py shadows nothing
+import world_files  # noqa: E402  (the world's files, by its lists)
 
 POCKET_LIMIT = 25
 COORD_RE = re.compile(r"^([0-3])_(\d+)_(\d+)_(\d+)_(\d+)$")
@@ -122,17 +126,14 @@ def split_args(inner):
 # ---------------------------------------------------------------- constants
 
 def load_constants(content):
-    """^name -> (value text, file, line)."""
+    """^name -> (value text, file, line), from the .constant files the world's script list names."""
     raw = {}
-    for dp, _, fs in os.walk(content):
-        for f in fs:
-            if not f.endswith(".constant"):
-                continue
-            p = os.path.join(dp, f)
-            for n, line in enumerate(open(p, errors="replace"), 1):
-                m = re.match(r"^\^([A-Za-z_0-9]+)\s*=\s*(\S+)", strip_comment(line))
-                if m and m[1] not in raw:
-                    raw[m[1]] = (m[2], p, n)
+    for rel in world_files.scripts(content, (".constant",)):
+        p = os.path.join(content, rel)
+        for n, line in enumerate(open(p, errors="replace"), 1):
+            m = re.match(r"^\^([A-Za-z_0-9]+)\s*=\s*(\S+)", strip_comment(line))
+            if m and m[1] not in raw:
+                raw[m[1]] = (m[2], p, n)
     return raw
 
 
@@ -167,28 +168,26 @@ class Block:
         return self.lines[-1][0] if self.lines else self.line
 
 
-def load_blocks(scripts):
+def load_blocks(content):
+    """Every script block of every .rs2 the world's script list names."""
     blocks = []
-    for dp, _, fs in os.walk(scripts):
-        for f in sorted(fs):
-            if not f.endswith(".rs2"):
+    for rel in world_files.scripts(content):
+        p = os.path.join(content, rel)
+        cur = None
+        for n, line in enumerate(open(p, errors="replace"), 1):
+            line = strip_comment(line.rstrip("\n"))
+            m = HEADER_RE.match(line)
+            if m:
+                params = []
+                for part in (m[3] or "").split(","):
+                    pm = re.match(r"\s*([a-z_0-9]+)\s+\$([a-z_0-9]+)", part)
+                    if pm:
+                        params.append((pm[1], pm[2]))
+                cur = Block(p, n, m[1], m[2], params)
+                blocks.append(cur)
                 continue
-            p = os.path.join(dp, f)
-            cur = None
-            for n, line in enumerate(open(p, errors="replace"), 1):
-                line = strip_comment(line.rstrip("\n"))
-                m = HEADER_RE.match(line)
-                if m:
-                    params = []
-                    for part in (m[3] or "").split(","):
-                        pm = re.match(r"\s*([a-z_0-9]+)\s+\$([a-z_0-9]+)", part)
-                        if pm:
-                            params.append((pm[1], pm[2]))
-                    cur = Block(p, n, m[1], m[2], params)
-                    blocks.append(cur)
-                    continue
-                if cur:
-                    cur.lines.append((n, line))
+            if cur:
+                cur.lines.append((n, line))
     return blocks
 
 
@@ -292,8 +291,7 @@ def landing_params(blocks):
 
 def collect(content, consts):
     """[dict(source, symbol, coord, kind, const_file)] -- coord None when unresolved."""
-    scripts = os.path.join(content, "server/scripts")
-    blocks = load_blocks(scripts)
+    blocks = load_blocks(content)
     res = Resolver(consts)
     lp = landing_params(blocks)
     out = []
@@ -321,7 +319,7 @@ def collect(content, consts):
                 for idx in sorted(lp[tgt]):
                     if idx < len(args):
                         emit(b, n, "call", args[idx], " via %s%s" % tgt)
-    for r in maplink_rows(scripts):
+    for r in maplink_rows(content):
         if r["dest_line"] is None:
             continue
         out.append(dict(source="%s:%d" % (os.path.relpath(r["path"], REPO), r["dest_line"]),
@@ -333,27 +331,23 @@ def collect(content, consts):
 MAPLINK_TABLES = ("maplink", "maplink_agility")
 
 
-def maplink_files(scripts):
-    """Every *.dbrow under server/scripts holding a maplink / maplink_agility row, sorted: the two
-    generated tables and every hand-authored file beside them (areas/, quests/, ladders_stairs/)."""
+def maplink_files(content):
+    """Every .dbrow the world's dbrow list names holding a maplink / maplink_agility row, in list
+    order: the two generated tables and every hand-authored file beside them."""
     out = []
     want = {"table=%s" % t for t in MAPLINK_TABLES}
-    for root, dirs, files in os.walk(scripts):
-        dirs[:] = sorted(d for d in dirs if d != "build")
-        for f in sorted(files):
-            if not f.endswith(".dbrow"):
-                continue
-            p = os.path.join(root, f)
-            with open(p, errors="replace") as fh:
-                if any(line.strip() in want for line in fh):
-                    out.append(p)
+    for rel in world_files.listed("dbrow", content, (".dbrow",)):
+        p = os.path.join(content, rel)
+        with open(p, errors="replace") as fh:
+            if any(line.strip() in want for line in fh):
+                out.append(p)
     return out
 
 
-def maplink_rows(scripts):
+def maplink_rows(content):
     """[dict(path, name, table, dest, dest_line, src, loc)] for every maplink / maplink_agility row."""
     out = []
-    for p in maplink_files(scripts):
+    for p in maplink_files(content):
         row = None
         for n, line in enumerate(open(p, errors="replace"), 1):
             line = line.strip()
@@ -380,7 +374,7 @@ def maplink_rows(scripts):
 
 
 def maplink_sources(content):
-    return {r["src"] for r in maplink_rows(os.path.join(content, "server/scripts")) if r["src"]}
+    return {r["src"] for r in maplink_rows(content) if r["src"]}
 
 
 # ---------------------------------------------------------------- collision
@@ -603,12 +597,16 @@ def quests_for(row, queue_dirs, qtiles):
     return hits
 
 
+def content_rel(source):
+    """A `<repo path>:<line>` source as the world's lists spell the file (content-relative), line kept."""
+    path, _, line = source.rpartition(":")
+    rel = os.path.relpath(os.path.join(REPO, path), reach.BASE).replace(os.sep, "/")
+    return "%s:%s" % (rel, line)
+
+
 def area_of(source):
-    m = re.search(r"server/scripts/(.+?)/(?:scripts|configs)/", source)
-    if m:
-        return m[1]
-    m = re.search(r"server/scripts/([^/]+)/", source)
-    return m[1] if m else source
+    """The feature a source's file belongs to (world_files.feature_of)."""
+    return world_files.feature_of(content_rel(source).rpartition(":")[0], reach.BASE)
 
 
 def print_groups(rows, status, limit):
@@ -627,7 +625,7 @@ def print_groups(rows, status, limit):
                                                triage=set()))
         g["triage"].add(r.get("triage", "").split(":")[0] if r.get("triage", "").startswith("moved-on")
                         else r.get("triage", "") or "-")
-        g["sites"].append(r["source"].split("server/scripts/")[-1])
+        g["sites"].append(content_rel(r["source"]))
         g["quests"].update(q for q in r["qcol"].split(",") if q)
     order = sorted(groups.items(), key=lambda kv: (-len(kv[1]), kv[0]))
     print("\nSOLID/POCKET by quest/area (%d groups, %d distinct landings):" % (
@@ -656,9 +654,15 @@ def is_hit(row):
     return row["cls"] == "POCKET" or (row["cls"] == "SOLID" and "no step-off" in row["note"])
 
 
+def source_name(source):
+    """A hit's file as a baseline keys it: the file name of `path:line`, without its folders (the
+    world's lists say where a file is; its place is no part of what was triaged)."""
+    return os.path.basename(source.rsplit(":", 1)[0])
+
+
 def hit_key(row):
     lv, x, z = row["coord"]
-    return (row["source"].rsplit(":", 1)[0], row["symbol"], "%d,%d,%d" % (x, z, lv), row["cls"])
+    return (source_name(row["source"]), row["symbol"], "%d,%d,%d" % (x, z, lv), row["cls"])
 
 
 def load_baseline(path):

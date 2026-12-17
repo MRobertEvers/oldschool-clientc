@@ -18,6 +18,7 @@
 #include "app/app_internal.h"
 #include "builder/builder_panels.h"
 #include "editor_floorcolor.h"
+#include "editor_server_child.h"
 #include "editor_view.h"
 #include "engine/world_builder/world_builder.h"
 #include "log/torirs_log.h"
@@ -33,6 +34,7 @@
 
 #include <assert.h>
 #include <stddef.h>
+#include <sys/stat.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -220,6 +222,21 @@ hook_open_square(
     struct Editor_Panel* panel = &app->map_editor->editor_panel;
 
     assert(app);
+    /* editor_openset.h: adds accumulate into one set (opens do not wait, so
+     * several can be asked before the first has arrived); an Open that
+     * replaces the window lets the pending adds lapse. A replace asked while
+     * adds are pending wins; an add asked while a replace is pending joins
+     * the set and the replace stands (it is opened first, then the set). */
+    if( add )
+    {
+        if( !Editor_OpenSetAdd(&panel->sq_adds, map_x, map_z, storage ? storage : "") && panel->ui )
+            Editor_UiLog(panel->ui, "editor: m%d_%d not added: %d squares are already waiting to open", map_x, map_z,
+                EDITOR_OPENSET_MAX);
+        if( panel->sq_open_pending && !panel->sq_open_add )
+            return;
+    }
+    else
+        Editor_OpenSetClear(&panel->sq_adds);
     panel->sq_open_pending = 1;
     panel->sq_open_x = map_x;
     panel->sq_open_z = map_z;
@@ -274,6 +291,14 @@ hook_close_square(
 
     assert(app);
     assert(storage);
+    /* A square still waiting to be added is not open yet: closing it
+     * cancels the add. */
+    if( Editor_OpenSetRemove(&panel->sq_adds, map_x, map_z) )
+    {
+        if( panel->sq_adds.count == 0 && panel->sq_open_add )
+            panel->sq_open_pending = 0;
+        return;
+    }
     panel->sq_close_pending = 1;
     panel->sq_close_x = map_x;
     panel->sq_close_z = map_z;
@@ -396,25 +421,16 @@ hook_close_editor(void* user)
     Editor_PanelSetVisible(&app->map_editor->editor_panel, &app->dev_overlay->ui, 0);
 }
 
+/** File > Open revconfig, after the save guard: the App ends this session
+ *  and starts the editor on `name` (editor_server_child.h). */
 static void
-hook_bake_progress(
-    void* user_data,
-    const char* line)
+hook_open_revconfig(
+    void* user,
+    const char* name)
 {
-    (void)user_data;
-    TORIRS_LOG("bake: %s\n", line);
-}
-
-static void
-hook_bake(void* user)
-{
-    struct App* app = user;
-    assert(app);
-    if( !app->map_editor )
-        return;
-    Editor_UiLog(app->map_editor->editor_panel.ui, "editor: baking, this takes a while");
-    Editor_UiLog(app->map_editor->editor_panel.ui, "editor: bake %s",
-        Editor_Bake(app->map_editor->session, hook_bake_progress, NULL) ? "finished" : "FAILED");
+    (void)user;
+    assert(name);
+    EditorServerChild_RequestSwap(name);
 }
 
 static int
@@ -455,18 +471,54 @@ hook_selection_changed(void* user)
  * Where the panels that read, open or reveal the tree's files find them: the
  * Triggers panel (and through it Problems and the Record panel's Triggers
  * tab), the quest board, the Shop builder. `content_root` is the tree the
- * editor SERVER serves -- the lane's content (build/lanes/<name>/content)
- * on a lane, the manifest's content_dir on main. The manifest's is a lane's
- * BASE: with it, Open in editor, Show in Explorer and Copy path on a lane
- * named the main tree's file, and an edit made there went into the main
- * tree behind the lane's back (2026-11-11).
+ * editor SERVER serves, as it said in FACT_WORLD; the manifest's
+ * content_dir until it has said.
  */
+/**
+ * The rule for a client-side read of the content tree: allowed only when
+ * this window can show it is looking at the same tree as the server -- the
+ * server's content root (FACT_WORLD) is a folder on THIS machine. On the web,
+ * or against a server on another machine (a path that is not here), the
+ * panels get no root, and each feature that would read the tree says "not
+ * available without a local content tree" instead of showing empty lists.
+ */
+static int
+panel_content_is_local(const char* content_root)
+{
+#if defined(__EMSCRIPTEN__)
+    (void)content_root;
+    return 0;
+#else
+    struct stat info;
+    char meta[1100];
+    if( !content_root || !content_root[0] )
+        return 0;
+    snprintf(meta, sizeof(meta), "%s/meta.ini", content_root);
+    return stat(content_root, &info) == 0 && (info.st_mode & S_IFDIR) && stat(meta, &info) == 0;
+#endif
+}
+
 static void
 panel_set_content_paths(
     struct Editor_Panel* panel,
     struct App* app,
     const char* content_root)
 {
+    if( !panel_content_is_local(content_root) )
+    {
+        Editor_UiStatus(panel->ui, "Not available without a local content tree: the Triggers panel's folder lists and "
+                                   "file reads, the quest board and the variables index (the shop's wiki stock is read through the "
+                                   "server)");
+        Editor_UiLog(panel->ui, "editor: the editor server's tree %s is not on this machine: panels that read the "
+                                "tree directly are off; documents still come from the server",
+            content_root ? content_root : "(none)");
+        /* No root: the Triggers panel then reads scripts through the server
+         * (edpanel_triggers.c triggers_read_disk), and what cannot go
+         * through it says so. */
+        (void)Editor_Triggers_SetPaths(panel->ui, "", NULL, NULL);
+        Editor_Shop_SetPaths(panel->ui, "");
+        return;
+    }
     /* The builders' Check is the editor server's CHECK job (builder_ssc.h),
      * so they take no compile paths here. */
     if( app->cfg.map_editor.repo_root && app->cfg.map_editor.repo_root[0] )
@@ -513,14 +565,14 @@ Editor_PanelInit(
     panel->ui->hooks.floor_request = hook_floor_request;
     panel->ui->hooks.floor_define = hook_floor_define;
     panel->ui->hooks.close_editor = hook_close_editor;
-    panel->ui->hooks.bake = hook_bake;
+    panel->ui->hooks.open_revconfig = hook_open_revconfig;
     panel->ui->hooks.view_window = hook_view_window;
     panel->ui->hooks.selection_changed = hook_selection_changed;
     /* What the App-bound modules ask of the App, before they register. */
     app_map_editor_ui_services(app, &panel->ui->app_services);
     Editor_UiRegisterToolsPanels(panel->ui);
-    /* The manifest's tree until the server says which lane it serves
-     * (Editor_PanelTick): right for main, and the BASE of any other lane. */
+    /* The manifest's tree until the server says which tree it serves
+     * (Editor_PanelTick). */
     if( app->cfg.map_editor.content_dir && app->cfg.map_editor.content_dir[0] )
         panel_set_content_paths(panel, app, app->cfg.map_editor.content_dir);
     panel->built = 1;
@@ -572,7 +624,13 @@ Editor_PanelTick(
         Editor_UiPublishView(panel->ui);
         return;
     }
-    panel->ui->shift_held = app->world_views.split.physical_input.key_held[TORIRSK_SHIFT] != 0;
+    /* The split's physical keys only while a split is attached: they are fed
+     * by the split alone (app_render.c), and read without one they said
+     * Shift was up and overwrote the hotkey frame's own answer
+     * (app_editor_hotkeys.c) before this tick's events drained -- a
+     * Shift+middle-drag over the Preview orbited instead of panning. */
+    if( app->world_views.split.attached )
+        panel->ui->shift_held = app->world_views.split.physical_input.key_held[TORIRSK_SHIFT] != 0;
     /* A viewer that pressed "Open panels" shares the frame's one activation
      * between its thin toolbar and the panels: the toolbar is offered it
      * first, and what it does not claim goes back for the registry. */
@@ -582,20 +640,21 @@ Editor_PanelTick(
             panel->ui->chrome->activated = activated;
     }
     Editor_UiTick(panel->ui);
-    /* The server said which lane it serves (FACT_LANE_INFO, a frame or two
-     * after the session opens; again if it ever says another): the panels'
-     * file paths are that lane's tree from here on. */
-    if( panel->ui->lane.known && panel->ui->lane.content[0]
-        && (!panel->lane_paths_set || panel->lane_paths_serial != panel->ui->lane.serial) )
+    /* The server said which tree it serves (FACT_WORLD, a frame or two
+     * after the session opens): the panels' file paths are that tree's from
+     * here on. */
+    if( panel->ui->revconfig.known && panel->ui->revconfig.content[0]
+        && (!panel->content_paths_set || panel->content_paths_serial != panel->ui->revconfig.serial) )
     {
-        panel->lane_paths_set = 1;
-        panel->lane_paths_serial = panel->ui->lane.serial;
-        if( strcmp(panel->lane_paths_root, panel->ui->lane.content) != 0 )
+        panel->content_paths_set = 1;
+        panel->content_paths_serial = panel->ui->revconfig.serial;
+        if( strcmp(panel->content_paths_root, panel->ui->revconfig.content) != 0 )
         {
-            snprintf(panel->lane_paths_root, sizeof(panel->lane_paths_root), "%s", panel->ui->lane.content);
-            panel_set_content_paths(panel, app, panel->lane_paths_root);
-            Editor_UiLog(panel->ui, "editor: script paths are lane %s's: %s", panel->ui->lane.name,
-                panel->lane_paths_root);
+            snprintf(panel->content_paths_root, sizeof(panel->content_paths_root), "%s",
+                panel->ui->revconfig.content);
+            panel_set_content_paths(panel, app, panel->content_paths_root);
+            Editor_UiLog(panel->ui, "editor: script paths are revconfig %s's: %s", panel->ui->revconfig.name,
+                panel->content_paths_root);
         }
     }
 }

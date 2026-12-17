@@ -2,13 +2,19 @@
 
 docs/PACK_REVCONFIG.md, "The extras world: torirs_extras": the world is one
 pack revconfig, torirs plus Summoning, the Queen Black Dragon and the
-Tormented Demons, and the Ancient Curses. Its folders:
+Tormented Demons, and the Ancient Curses. Its scripts and records are the files
+its lists name (pack/torirs_extras/<kind>.packsources: its own and the ones it
+shares with torirs and osrs243), found here by the lists (tools/world_lists.py),
+never by a folder:
 
-    configs/torirs_extras/            name tables (<ns>.names), records, index packs
-    server/scripts/torirs_extras/     its scripts (summoning/, curses/, rs2012_qbd/,
-                                      rs2012_tormented_demons/, replaces/)
+    file(root, spec)                  the one file of its lists `spec` names
+                                      ("player/logout.rs2": the copy it compiles)
+    listed(root, kind, prefix)        its <kind> list's files named <prefix>...
+    own(root, kind)                   its <kind> list's files torirs' does not name
+    records(root, kind)               the `[name]` blocks of own(root, kind)
+    own_records_and_tables(root)      its own record files and its index packs
     <kind>/torirs_extras/<name>       its assets (models, sprites, interfaces, ...)
-    pack/torirs_extras/               generated: the pack and its scripts.sources
+    pack/torirs_extras/               its pack revconfig, id tables and lists
 
 and its pair, build/servcache/torirs_extras/{client,server}
 (`make -C src torirsserver-servcache-torirs_extras`), which
@@ -23,6 +29,7 @@ import subprocess
 from pathlib import Path
 
 import name_ids
+import world_lists
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -40,14 +47,38 @@ def content(path: Path | str | None = None) -> Path:
     return Path(chosen).resolve()
 
 
-def configs(root: Path = DEFAULT_CONTENT) -> Path:
-    """configs/torirs_extras/: name tables, records, the world's index packs."""
-    return root / "configs" / WORLD
+def file(root: Path, spec: str) -> Path:
+    """The one file of the world's lists `spec` names: its file name after any
+    of its folders ("player/logout.rs2", "summoning.constant"); the world's own
+    version where it has one, as its list names that in place of the official
+    one (world_lists.find; none or two stops the caller)."""
+    return root / world_lists.find(str(root), WORLD, spec)
 
 
-def scripts(root: Path = DEFAULT_CONTENT) -> Path:
-    """server/scripts/torirs_extras/."""
-    return root / "server" / "scripts" / WORLD
+def listed(root: Path, kind: str, prefix: str = "") -> list[Path]:
+    """The files pack/torirs_extras/<kind>.packsources names whose file name
+    starts with `prefix`, in list order."""
+    return [root / p for p in world_lists.listed(str(root), WORLD, kind)
+            if p.rsplit("/", 1)[-1].startswith(prefix)]
+
+
+def own(root: Path, kind: str) -> list[Path]:
+    """The files of the world's <kind> list that torirs' list does not name:
+    the records (or scripts) the world adds."""
+    base = set(world_lists.listed(str(root), "torirs", kind))
+    return [root / p for p in world_lists.listed(str(root), WORLD, kind) if p not in base]
+
+
+def own_records_and_tables(root: Path) -> list[Path]:
+    """Every file the world states its own records and index packs in: its
+    index packs (pack_dir(root)/<n>_<kind>.pack) and own() of every record
+    list (not the scripts' or spawns' lists)."""
+    out = sorted(path for path in pack_dir(root).iterdir()
+                 if path.is_file() and _INDEX_PACK.match(path.name))
+    for kind in world_lists.kinds(str(root), WORLD):
+        if kind not in ("script", "spawn"):
+            out += own(root, kind)
+    return out
 
 
 def assets(root: Path, kind: str) -> Path:
@@ -56,20 +87,22 @@ def assets(root: Path, kind: str) -> Path:
 
 
 def pack_dir(root: Path = DEFAULT_CONTENT) -> Path:
-    """pack/torirs_extras/: the generated pack revconfig and scripts.sources."""
+    """pack/torirs_extras/: its pack revconfig, id tables, pack files and lists."""
     return root / "pack" / WORLD
 
 
 def table(root: Path, ns: str) -> Path:
-    """configs/torirs_extras/<ns>.names, the world's one table for `ns`."""
-    return configs(root) / f"{ns}.names"
+    """pack/torirs_extras/<ns>.pack, the world's one id table of `ns` (it
+    restates every name the world packs)."""
+    return pack_dir(root) / f"{ns}.pack"
 
 
 def pinned(root: Path, ns: str) -> dict[str, int]:
-    """{name: id} of the world table's pinned lines (`id=name`): the records
-    the world's client cache holds."""
-    return {name: ident for ident, name in name_ids.read_table(str(table(root, ns)))
-            if ident is not None}
+    """{name: id} of the world's own pinned names (its table's, not the
+    revision's): the records the world adds to its client cache."""
+    return {name: ident for name, ident, pin, which
+            in name_ids.name_ids(str(root), ns, world=str(table(root, ns)))
+            if which == name_ids.WORLD and pin}
 
 
 def ids(root: Path, ns: str) -> dict[str, int]:
@@ -80,64 +113,48 @@ def ids(root: Path, ns: str) -> dict[str, int]:
             if which == name_ids.WORLD}
 
 
+_INDEX_PACK = re.compile(r"^\d+_[A-Za-z0-9_]+\.pack$")
 _PACK_LINE = re.compile(r'^(\d+)\s*=\s*(\S+)(?:\s+file\("([^"]+)"\))?')
 
 
-def pack_rows(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: name} of the world's own index pack
-    (configs/torirs_extras/<pack>: `id = name file("torirs_extras/<name>")`)."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
+def _own_lines(root: Path, pack: str):
+    """(id, name, file) of each line of the world's pack file
+    (pack/torirs_extras/<pack>) that names one of the world's own asset files
+    (`file("torirs_extras/...")`). The world's pack file names every group it
+    packs; the other lines name other worlds' files."""
+    path = pack_dir(root) / pack
     for raw in path.read_text(encoding="utf-8").splitlines():
         line = raw.split("//", 1)[0].split(";", 1)[0].strip()
         match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(2)
-    return rows
+        if match and match.group(3) and match.group(3).startswith(WORLD + "/"):
+            yield int(match.group(1)), match.group(2), match.group(3)
+
+
+def pack_rows(root: Path, pack: str) -> dict[int, str]:
+    """{archive id: name} of the lines of the world's pack file
+    (pack/torirs_extras/<pack>) that name its own files
+    (`id = name file("torirs_extras/<name>")`)."""
+    return {ident: name for ident, name, _file in _own_lines(root, pack)}
 
 
 def pack_files(root: Path, pack: str) -> dict[int, str]:
-    """{archive id: file stem} of the world's index pack: the `file("...")`
-    path (relative to the kind's folder), or the name where it states none."""
-    rows: dict[int, str] = {}
-    path = configs(root) / pack
-    for raw in path.read_text(encoding="utf-8").splitlines():
-        line = raw.split("//", 1)[0].split(";", 1)[0].strip()
-        match = _PACK_LINE.match(line)
-        if match:
-            rows[int(match.group(1))] = match.group(3) or match.group(2)
-    return rows
-
-
-def script_sources(root: Path = DEFAULT_CONTENT) -> dict[str, str]:
-    """pack/torirs_extras/scripts.sources' arrows: {official script: the
-    world's copy}, both relative to the content root."""
-    arrows: dict[str, str] = {}
-    for raw in (pack_dir(root) / "scripts.sources").read_text(encoding="utf-8").splitlines():
-        line = raw.split("//", 1)[0].strip()
-        if "->" in line:
-            official, copy = (part.strip() for part in line.split("->", 1))
-            arrows[official] = copy
-    return arrows
-
-
-def compiled_script(root: Path, rel: str) -> Path:
-    """The file the world compiles for server/scripts/<rel>: its own copy when
-    scripts.sources names one, else the official script."""
-    official = f"server/scripts/{rel}"
-    return root / script_sources(root).get(official, official)
+    """{archive id: file stem} of the same lines: the `file("...")` path
+    (relative to the kind's folder)."""
+    return {ident: file for ident, _name, file in _own_lines(root, pack)}
 
 
 def records(root: Path, kind: str) -> dict[str, str]:
-    """{name: body} of every `[name]` block in configs/torirs_extras/*.<kind>."""
+    """{name: body} of every `[name]` block of own(root, kind), the world's
+    own <kind> records (a name two files state: their bodies one after another,
+    in list order, as the packer merges them)."""
     out: dict[str, str] = {}
     header = re.compile(r"^\[([^\]]+)\]\s*$", re.MULTILINE)
-    for path in sorted(configs(root).glob(f"*.{kind}")):
+    for path in own(root, kind):
         text = path.read_text(encoding="utf-8", errors="replace")
         heads = list(header.finditer(text))
         for index, match in enumerate(heads):
             end = heads[index + 1].start() if index + 1 < len(heads) else len(text)
-            out[match.group(1)] = text[match.end():end]
+            out[match.group(1)] = out.get(match.group(1), "") + text[match.end():end]
     return out
 
 

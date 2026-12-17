@@ -1,0 +1,257 @@
+type	id	name	home_folder	home_file	confidence	reason
+mapelement	0	mapelement_0	general	map_icons.mapelement	low	icon shared by several folders
+mapelement	1	mapelement_1	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	2	mapelement_2	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	3	mapelement_3	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	4	mapelement_4	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	5	mapelement_5	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	6	mapelement_6	areas/lumbridge	lumbridge.mapelement	low	square 48_47 Lumbridge swamp; table unknown
+mapelement	7	mapelement_7	areas/area_brimhaven	brimhaven.mapelement	medium	only user is a loc there
+mapelement	8	mapelement_8	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	9	mapelement_9	general	map_icons.mapelement	low	icon shared by several folders
+mapelement	10	mapelement_10	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	11	mapelement_11	areas/area_combat_training	combat_training.mapelement	medium	only user is a loc there
+mapelement	14	mapelement_14	ladders_stairs	ladders.mapelement	medium	ladder icon loc; no area
+mapelement	15	mapelement_15	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	16	mapelement_16	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	17	mapelement_17	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	18	mapelement_18	areas/area_alkharid	alkharid.mapelement	medium	only user is a loc there
+mapelement	19	mapelement_19	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	20	mapelement_20	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	21	mapelement_21	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	22	mapelement_22	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	23	mapelement_23	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	24	mapelement_24	general	map_icons.mapelement	low	icon shared by several folders
+mapelement	25	mapelement_25	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	26	mapelement_26	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	27	mapelement_27	skill_fishing	skill_fishing.mapelement	medium	fishing store icon loc
+mapelement	28	mapelement_28	skill_fishing	skill_fishing.mapelement	medium	fishing store icon loc
+mapelement	29	mapelement_29	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	30	mapelement_30	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	31	mapelement_31	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	32	mapelement_32	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	33	mapelement_33	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	34	mapelement_34	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	35	mapelement_35	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	36	mapelement_36	areas/area_darkmeyer	darkmeyer.mapelement	medium	only user is a loc there
+mapelement	37	mapelement_37	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	38	mapelement_38	areas/area_darkmeyer	darkmeyer.mapelement	medium	only user is a loc there
+mapelement	39	mapelement_39	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	41	mapelement_41	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	42	mapelement_42	general	map_icons.mapelement	low	icon shared by several folders
+mapelement	43	mapelement_43	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	44	mapelement_44	skill_crafting	skill_crafting.mapelement	medium	pottery icon loc of crafting
+mapelement	45	mapelement_45	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	46	mapelement_46	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	47	mapelement_47	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	48	mapelement_48	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	49	mapelement_49	areas/area_piscarilius	piscarilius.mapelement	medium	only user is a loc there
+mapelement	50	mapelement_50	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	51	mapelement_51	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	1001	mapelement_1001	general	map_icons.mapelement	low	fairy ring icon; near ids fairyrings
+mapelement	52	mapelement_52	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	53	mapelement_53	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	54	mapelement_54	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	55	mapelement_55	skill_farming	skill_farming.mapelement	medium	farming icon loc
+mapelement	56	mapelement_56	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	57	mapelement_57	areas/area_trollweiss	trollweiss.mapelement	medium	label placed in trollweiss
+mapelement	58	mapelement_58	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	59	mapelement_59	skill_construction	skill_construction.mapelement	medium	construction icon loc
+mapelement	60	mapelement_60	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	61	mapelement_61	skill_crafting	skill_crafting.mapelement	medium	crafting icon loc
+mapelement	62	mapelement_62	skill_herblore	skill_herblore.mapelement	medium	herblore icon loc
+mapelement	63	mapelement_63	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	64	mapelement_64	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	65	mapelement_65	skill_hunter	skill_hunter.mapelement	medium	hunter icon loc
+mapelement	66	mapelement_66	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	67	mapelement_67	skill_hunter	skill_hunter.mapelement	medium	hunter icon loc
+mapelement	68	mapelement_68	skill_construction	skill_construction.mapelement	medium	construction icon loc
+mapelement	69	mapelement_69	skill_construction	skill_construction.mapelement	medium	construction icon loc
+mapelement	70	mapelement_70	skill_construction	skill_construction.mapelement	medium	construction icon loc
+mapelement	71	mapelement_71	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	72	mapelement_72	areas/area_fremennik_isles	fremennik_isles.mapelement	medium	only user is a loc there
+mapelement	848	mapelement_848	quests/quest_hetty	hetty.mapelement	high	quest start icon; dbrow hetty; near
+mapelement	73	mapelement_73	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	74	mapelement_74	general	map_icons.mapelement	low	unused icon; neighbours general
+mapelement	75	mapelement_75	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	76	mapelement_76	areas/area_ardougne_east	ardougne_east.mapelement	medium	only user is a loc there
+mapelement	1269	mapelement_1269	quests	quests.mapelement	medium	generic quest start/shop icon loc
+mapelement	77	mapelement_77	minigames/game_bountyhunter	bountyhunter.mapelement	medium	bounty hunter icon loc
+mapelement	78	mapelement_78	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
+mapelement	79	mapelement_79	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	80	mapelement_80	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	81	mapelement_81	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	82	mapelement_82	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	83	mapelement_83	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	84	mapelement_84	areas/varrock	varrock.mapelement	medium	only user is a loc there
+mapelement	985	mapelement_985	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	85	mapelement_85	areas/area_misthalin_underground	misthalin_underground.mapelement	medium	label placed in misthalin_underground
+mapelement	86	mapelement_86	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	89	mapelement_89	areas/world	world.mapelement	low	kingdom region label
+mapelement	91	mapelement_91	general	map_icons.mapelement	medium	icon shared by several folders
+mapelement	92	mapelement_92	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	93	mapelement_93	areas/area_alkharid	alkharid.mapelement	high	label placed in alkharid
+mapelement	100	mapelement_100	areas/area_karamja	karamja.mapelement	high	label placed in karamja
+mapelement	103	mapelement_103	areas/draynor	draynor.mapelement	low	Jail; Draynor top placement
+mapelement	104	mapelement_104	areas/world	world.mapelement	low	label placed in several unrelated areas
+mapelement	107	mapelement_107	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	108	mapelement_108	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	109	mapelement_109	areas/area_digsite	digsite.mapelement	medium	Digsite exam centre / lumber yard
+mapelement	111	mapelement_111	areas/area_digsite	digsite.mapelement	medium	Digsite exam centre / lumber yard
+mapelement	112	mapelement_112	areas/world	world.mapelement	low	label placed in several unrelated areas
+mapelement	113	mapelement_113	areas/varrock	varrock.mapelement	medium	label placed in varrock
+mapelement	114	mapelement_114	areas/varrock	varrock.mapelement	medium	label placed in varrock
+mapelement	117	mapelement_117	areas/monastery	monastery.mapelement	medium	Ice Mountain; placed monastery
+mapelement	119	mapelement_119	areas/area_falador	falador.mapelement	medium	label placed in falador
+mapelement	120	mapelement_120	areas/area_falador	falador.mapelement	medium	label placed in falador
+mapelement	121	mapelement_121	areas/area_falador	falador.mapelement	low	top of several placements
+mapelement	122	mapelement_122	areas/world	world.mapelement	low	kingdom region label
+mapelement	123	mapelement_123	areas/area_falador	falador.mapelement	medium	Falador landmark; squares 45-47_51-52
+mapelement	125	mapelement_125	areas/rimmington	rimmington.mapelement	medium	Melzar's Maze stands in Rimmington
+mapelement	128	mapelement_128	areas/lumbridge	lumbridge.mapelement	medium	label placed in lumbridge
+mapelement	130	mapelement_130	areas/area_karamja	karamja.mapelement	medium	label placed in karamja
+mapelement	132	mapelement_132	areas/area_karamja	karamja.mapelement	medium	label placed in karamja
+mapelement	133	mapelement_133	areas/area_karamja	karamja.mapelement	medium	label placed in karamja
+mapelement	134	mapelement_134	areas/area_shilo	shilo.mapelement	high	label placed in shilo
+mapelement	135	mapelement_135	areas/area_wilderness	wilderness.mapelement	low	Chaos Temple; wilderness neighbours
+mapelement	136	mapelement_136	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	137	mapelement_137	areas/area_wilderness	wilderness.mapelement	low	top of several placements
+mapelement	138	mapelement_138	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	139	mapelement_139	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	140	mapelement_140	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	141	mapelement_141	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	142	mapelement_142	areas/area_wilderness	wilderness.mapelement	medium	label placed in wilderness
+mapelement	144	mapelement_144	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	145	mapelement_145	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	146	mapelement_146	areas/area_slepe	slepe.mapelement	medium	Slepe Sound; Slepe squares
+mapelement	147	mapelement_147	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	149	mapelement_149	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	150	mapelement_150	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	151	mapelement_151	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	152	mapelement_152	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	153	mapelement_153	areas/area_wilderness	wilderness.mapelement	high	label placed in wilderness
+mapelement	158	mapelement_158	areas/area_taverly	taverly.mapelement	medium	label placed in taverly
+mapelement	165	mapelement_165	skill_agility	skill_agility.mapelement	medium	agility icon loc
+mapelement	166	mapelement_166	skill_agility	skill_agility.mapelement	low	sibling icon 165 agility; near ids
+mapelement	167	mapelement_167	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	168	mapelement_168	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	169	mapelement_169	areas/area_ardougne_east	ardougne_east.mapelement	low	Legends' Guild; table ardougne east
+mapelement	170	mapelement_170	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	713	mapelement_713	quests/quest_coldwar	coldwar.mapelement	high	quest start icon; dbrow coldwar; near
+mapelement	171	mapelement_171	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	172	mapelement_172	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	173	mapelement_173	areas/area_seers	seers.mapelement	medium	Seers/Hemenster area label
+mapelement	174	mapelement_174	areas/world	world.mapelement	low	kingdom region label
+mapelement	179	mapelement_179	areas/area_gnome	gnome.mapelement	medium	label placed in gnome
+mapelement	180	mapelement_180	areas/area_gnome	gnome.mapelement	medium	label placed in gnome
+mapelement	185	mapelement_185	areas/area_gnome	gnome.mapelement	medium	label placed in gnome
+mapelement	186	mapelement_186	quests/quest_waterfall	waterfall.mapelement	low	Baxtorian Falls; waterfall quest site
+mapelement	191	mapelement_191	areas/area_yanille	yanille.mapelement	high	label placed in yanille
+mapelement	193	mapelement_193	areas/area_yanille	yanille.mapelement	low	Observatory; near ids yanille
+mapelement	194	mapelement_194	areas/area_ardougne_east	ardougne_east.mapelement	medium	label placed in ardougne_east
+mapelement	195	mapelement_195	areas/area_yanille	yanille.mapelement	high	label placed in yanille
+mapelement	197	mapelement_197	areas/area_ardougne_east	ardougne_east.mapelement	medium	label placed in ardougne_east
+mapelement	198	mapelement_198	areas/world	world.mapelement	low	Morytania region label
+mapelement	201	mapelement_201	areas/area_mortmyre	mortmyre.mapelement	high	label placed in mortmyre
+mapelement	202	mapelement_202	areas/lumbridge	lumbridge.mapelement	low	River Lum; flows Lumbridge
+mapelement	203	mapelement_203	areas/area_canifis	canifis.mapelement	low	Crombwick Manor near Canifis; unplaced
+mapelement	206	mapelement_206	areas/area_burthorpe	burthorpe.mapelement	high	label placed in burthorpe
+mapelement	208	mapelement_208	areas/area_tirannwn	tirannwn.mapelement	high	label placed in tirannwn
+mapelement	209	mapelement_209	areas/area_tirannwn	tirannwn.mapelement	high	top of several placements
+mapelement	211	mapelement_211	areas/area_tirannwn	tirannwn.mapelement	high	label placed in tirannwn
+mapelement	212	mapelement_212	areas/area_tirannwn	tirannwn.mapelement	high	top of several placements
+mapelement	214	mapelement_214	areas/area_trollheim	trollheim.mapelement	high	label placed in trollheim
+mapelement	216	mapelement_216	areas/area_mortmyre	mortmyre.mapelement	medium	label placed in mortmyre
+mapelement	217	mapelement_217	areas/area_tirannwn	tirannwn.mapelement	medium	label placed in tirannwn
+mapelement	219	mapelement_219	areas/varrock	varrock.mapelement	medium	label placed in varrock
+mapelement	221	mapelement_221	areas/area_rellekka	rellekka.mapelement	high	label placed in rellekka
+mapelement	223	mapelement_223	areas/area_rellekka	rellekka.mapelement	high	label placed in rellekka
+mapelement	224	mapelement_224	areas/area_falador	falador.mapelement	medium	Falador landmark; squares 45-47_51-52
+mapelement	225	mapelement_225	areas/area_mortmyre	mortmyre.mapelement	medium	label placed in mortmyre
+mapelement	227	mapelement_227	areas/area_miscellania	miscellania.mapelement	high	label placed in miscellania
+mapelement	229	mapelement_229	areas/area_ape_atoll	ape_atoll.mapelement	low	table matches Ape Atoll squares
+mapelement	230	mapelement_230	areas/area_ape_atoll	ape_atoll.mapelement	high	label placed in ape_atoll
+mapelement	235	mapelement_235	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	236	mapelement_236	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	238	mapelement_238	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	241	mapelement_241	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	242	mapelement_242	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	243	mapelement_243	areas/area_mortmyre	mortmyre.mapelement	medium	label placed in mortmyre
+mapelement	245	mapelement_245	areas/area_port_phasmatys	port_phasmatys.mapelement	high	top of several placements
+mapelement	246	mapelement_246	areas/area_rellekka	rellekka.mapelement	low	Fremennik mountain label; squares 43-44_57-59
+mapelement	247	mapelement_247	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	248	mapelement_248	areas/area_rellekka	rellekka.mapelement	low	Fremennik mountain label; squares 43-44_57-59
+mapelement	251	mapelement_251	areas/area_feldip_hills	feldip_hills.mapelement	medium	label placed in feldip_hills
+mapelement	252	mapelement_252	areas/rimmington	rimmington.mapelement	low	Mudskipper Point south of Rimmington
+mapelement	253	mapelement_253	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	257	mapelement_257	areas/area_tirannwn	tirannwn.mapelement	medium	label placed in tirannwn
+mapelement	260	mapelement_260	areas/area_desert	desert.mapelement	medium	label placed in desert
+mapelement	261	mapelement_261	areas/area_gnome	gnome.mapelement	medium	label placed in gnome
+mapelement	265	mapelement_265	areas/area_port_phasmatys	port_phasmatys.mapelement	low	Dragontooth Island; near Phasmatys squares
+mapelement	267	mapelement_267	areas/area_northern_ocean_underground	northern_ocean_underground.mapelement	medium	label placed in northern_ocean_underground
+mapelement	268	mapelement_268	minigames/minigame_pestcontrol	pestcontrol.mapelement	medium	Void Knights' Outpost is Pest Control
+mapelement	270	mapelement_270	areas/area_lunar_isle	lunar_isle.mapelement	low	table matches Lunar Isle squares
+mapelement	272	mapelement_272	areas/area_tirannwn	tirannwn.mapelement	medium	label placed in tirannwn
+mapelement	274	mapelement_274	general	map_icons.mapelement	medium	icon used by general locs
+mapelement	278	mapelement_278	areas/area_karamja	karamja.mapelement	medium	label placed in karamja
+mapelement	282	mapelement_282	areas/area_fremennik_isles	fremennik_isles.mapelement	low	Iceberg north of Fremennik; square 41_63
+mapelement	284	mapelement_284	areas/area_fremennik_isles	fremennik_isles.mapelement	medium	label placed in fremennik_isles
+mapelement	285	mapelement_285	areas/area_fremennik_isles	fremennik_isles.mapelement	medium	label placed in fremennik_isles
+mapelement	291	mapelement_291	areas/area_barbarian_outpost	barbarian_outpost.mapelement	medium	Otto's Grotto stands at Barbarian Outpost
+mapelement	293	mapelement_293	areas/area_tirannwn	tirannwn.mapelement	medium	label placed in tirannwn
+mapelement	295	mapelement_295	areas/area_canifis	canifis.mapelement	low	Silvarea Morytania; square 52_54
+mapelement	296	mapelement_296	areas/world	world.mapelement	low	kingdom region label
+mapelement	302	mapelement_302	areas/area_arceuus	arceuus.mapelement	low	top of several placements
+mapelement	303	mapelement_303	areas/area_arceuus	arceuus.mapelement	medium	label placed in arceuus
+mapelement	304	mapelement_304	areas/area_lovakengj	lovakengj.mapelement	medium	label placed in lovakengj
+mapelement	305	mapelement_305	areas/area_lovakengj	lovakengj.mapelement	medium	label placed in lovakengj
+mapelement	306	mapelement_306	areas/area_lovakengj	lovakengj.mapelement	medium	label placed in lovakengj
+mapelement	307	mapelement_307	areas/area_lovakengj	lovakengj.mapelement	low	square table matches lovakengj
+mapelement	308	mapelement_308	areas/area_piscarilius	piscarilius.mapelement	high	label placed in piscarilius
+mapelement	309	mapelement_309	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	310	mapelement_310	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	311	mapelement_311	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	312	mapelement_312	areas/area_shayzien	shayzien.mapelement	high	label placed in shayzien
+mapelement	313	mapelement_313	areas/area_shayzien	shayzien.mapelement	high	label placed in shayzien
+mapelement	314	mapelement_314	areas/area_shayzien	shayzien.mapelement	high	label placed in shayzien
+mapelement	315	mapelement_315	areas/area_shayzien	shayzien.mapelement	high	label placed in shayzien
+mapelement	316	mapelement_316	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	317	mapelement_317	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	319	mapelement_319	minigames/minigame_wintertodt	wintertodt.mapelement	low	north Kourend; near Wintertodt ids
+mapelement	321	mapelement_321	minigames/minigame_wintertodt	wintertodt.mapelement	low	north Kourend; near Wintertodt ids
+mapelement	322	mapelement_322	minigames/minigame_wintertodt	wintertodt.mapelement	low	north Kourend; near Wintertodt ids
+mapelement	323	mapelement_323	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	324	mapelement_324	areas/area_shayzien	shayzien.mapelement	medium	label placed in shayzien
+mapelement	325	mapelement_325	areas/area_hosidius	hosidius.mapelement	low	Kourend woodland/grave; low evidence
+mapelement	326	mapelement_326	areas/area_hosidius	hosidius.mapelement	low	Kourend woodland/grave; low evidence
+mapelement	327	mapelement_327	areas/area_hosidius	hosidius.mapelement	medium	label placed in hosidius
+mapelement	328	mapelement_328	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	329	mapelement_329	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	330	mapelement_330	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	331	mapelement_331	areas/area_shayzien	shayzien.mapelement	low	Shayzien/Lizardman region labels
+mapelement	334	mapelement_334	areas/dorgeshkaan	dorgeshkaan.mapelement	low	level label in many dungeons; Dorgesh-Kaan
+mapelement	335	mapelement_335	areas/dorgeshkaan	dorgeshkaan.mapelement	low	level label in many dungeons; Dorgesh-Kaan
+mapelement	336	mapelement_336	areas/dorgeshkaan	dorgeshkaan.mapelement	low	level label in many dungeons; Dorgesh-Kaan
+mapelement	337	mapelement_337	areas/area_ancient_cavern	ancient_cavern.mapelement	low	top of several placements
+mapelement	338	mapelement_338	areas/area_ancient_cavern	ancient_cavern.mapelement	medium	Ancient Cavern squares 28_83-84
+mapelement	339	mapelement_339	areas/area_ancient_cavern	ancient_cavern.mapelement	medium	label placed in ancient_cavern
+mapelement	340	mapelement_340	areas/area_ardougne_east	ardougne_east.mapelement	medium	label placed in ardougne_east
+mapelement	341	mapelement_341	areas/area_ardougne_east	ardougne_east.mapelement	medium	label placed in ardougne_east
+mapelement	342	mapelement_342	areas/area_yanille	yanille.mapelement	low	top of several placements
+mapelement	343	mapelement_343	areas/area_ardougne_underground	ardougne_underground.mapelement	medium	label placed in ardougne_underground
+mapelement	344	mapelement_344	areas/area_ardougne_underground	ardougne_underground.mapelement	medium	label placed in ardougne_underground
+mapelement	346	mapelement_346	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	347	mapelement_347	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	348	mapelement_348	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	349	mapelement_349	areas/area_yanille	yanille.mapelement	medium	label placed in yanille
+mapelement	350	mapelement_350	areas/area_ardougne_underground	ardougne_underground.mapelement	medium	label placed in ardougne_underground
+mapelement	567	mapelement_567	minigames/minigame_lithkren	lithkren.mapelement	medium	label placed in lithkren
+mapelement	351	mapelement_351	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	medium	label placed in asgarnia_ice_cave
+mapelement	352	mapelement_352	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	medium	label placed in asgarnia_ice_cave
+mapelement	353	mapelement_353	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	medium	label placed in asgarnia_ice_cave
+mapelement	354	mapelement_354	areas/area_asgarnia_ice_cave	asgarnia_ice_cave.mapelement	medium	label placed in asgarnia_ice_cave
+mapelement	355	mapelement_355	areas/area_braindeath_island	braindeath_island.mapelement	medium	label placed in braindeath_island
+mapelement	356	mapelement_356	areas/area_braindeath_island	braindeath_island.mapelement	medium	label placed in braindeath_island
+mapelement	357	mapelement_357	areas/area_braindeath_island	braindeath_island.mapelement	medium	label placed in braindeath_island
+mapelement	358	mapelement_358	skill_agility	skill_agility.mapelement	low	agility course label
+mapelement	359	mapelement_359	areas/dorgeshkaan	dorgeshkaan.mapelement	medium	label placed in dorgeshkaan

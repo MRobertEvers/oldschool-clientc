@@ -19,7 +19,7 @@
  * numbers that can silently disagree with the records they describe, and the
  * failure would look like a bar that never quite fills. The one constant that
  * did (`^healthbar_standard_width`) is retired for exactly that reason; see
- * server/scripts/osrs243/player/configs/healthbar.constant.
+ * scripts/player/osrs243/healthbar.constant.
  *
  * Only the width is kept. Sprites, padding, persistence and the fade are all
  * questions about DRAWING, which is the client's business; the server's only

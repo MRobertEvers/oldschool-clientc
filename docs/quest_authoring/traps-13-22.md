@@ -5,9 +5,9 @@ Section 5 of the manual, traps 13-22.
 ## Trap 13. Finding an npc: use `*.spawn` rows, not just Quest Helper.
 
 If `talk_to`/an npc lookup still answers `screen_position`/`no_row` at the WorldPoint tile,
-`grep -rn --include='*.spawn' "<symbol>" OSRS-Content/osrs-content/server/scripts/` -- each hit
+`grep -rn --include='*.spawn' "<symbol>" OSRS-Content/osrs-content/scripts/` -- each hit
 is `symbol  x  z  level`, whitespace-separated, under an `==== NPC ====` header, one file per map
-square. Search the WHOLE of `server/scripts` as above, not just `areas/`: 972 of the 984 `*.spawn`
+square. Search the WHOLE of `scripts` as above, not just `areas/`: 972 of the 984 `*.spawn`
 files are `areas/world/configs`'s map squares but twelve are not, and a quest's own npcs are exactly
 what lives in those (`quests/quest_demon/configs`, `minigames/...`). `"location unknown"` is never a
 blocker -- the coordinate is in the tree.
@@ -225,7 +225,7 @@ so record the landed tile and do not blame the pick.
 A `t.blocked` for a pick must follow a LIVE failed press in the same run, never a remembered one
 (reverted by sampler sonnet-b17). `yaw N framed nothing in 5 poses` (`not_visible`) is the other
 shape: no pose projects the target on screen at all. A camouflaged loc (a rock-face secret door)
-does this even from the right approach tile -- check its model/size in `all.loc` before blaming the
+does this even from the right approach tile -- check its model/size in `.loc` before blaming the
 tile.
 
 After a long fight the exit loc can simply be out of view: Contact!'s `leaveChasm` failed `yaw 1093
@@ -251,7 +251,7 @@ bug is a whole verb upstream of the row that prints it.
 `facesquare(npc_coord)` pair is gone, as in LostCity `chat.rs2:393-401`), so they are the named-chat
 form for any trigger. A `[softtimer]` holds no protected player, so a page opened from one can never
 resume either: queue the dialogue (`queue(x,0,0)` -> `[queue,x]`). The plain
-`~chatnpc`/`~chatnpc_anim` (`interface_chat/scripts/chat.rs2:59`) still need an npc: they read
+`~chatnpc`/`~chatnpc_anim` (`interface_chat/osrs243/chat.rs2:59`) still need an npc: they read
 `npc_type`/`npc_name`/`npc_coord` and hang the identical way from a bare
 `[oploc*]`/`[opheld*]`/`[queue]`/`[proc]` (Mountain Daughter's Shining Pool until seam23).
 
@@ -270,5 +270,5 @@ LOC; `talkToSith` is `click_loc('zogre_sithik_bed_entity', 1)` then `npc:who gav
 `use_on('papyrus', t.player.by_symbol('loc','zogre_sithik_bed_entity'))`), Path of Glouphrie's
 spirit tree, the Fremennik Trials ladder, the ToB orator loc and drift-net Annette.
 
-A loc's CLIENT id past roughly 6887 is its `configs/osrs243/all.loc` header index + 1 -- find a placement
-from the client's `no loc <id>` detail or the compack, never an awk count.
+A loc's CLIENT id is its line in `pack/osrs243/loc.pack` (`<id>=<name>`) -- find a placement
+from the client's `no loc <id>` detail or that table, never an awk count over record headers.

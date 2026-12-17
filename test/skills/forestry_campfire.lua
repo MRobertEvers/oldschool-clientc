@@ -1,4 +1,4 @@
--- Forester's Campfire (skill_firemaking/scripts/forestry_campfire.rs2), in the
+-- Forester's Campfire (skill_firemaking/osrs243/forestry_campfire.rs2), in the
 -- order RSProx index 4405 [148..291] did it: light a fire, use logs on it (it
 -- becomes the campfire with the first log), Check, Rest, Tend-to with the logs
 -- left, then let it burn out to ashes. Read the timing with the tick log:

@@ -3,13 +3,14 @@
  * from the files that already hold them. Nothing here writes.
  */
 #include "editor_quest.h"
+#include "editor_worldfile.h"
+#include "rscache_packsources.h"
 
 #include "mem/torirs_mem.h"
 #include "torirsmaped/torirs_maped_catalog.h"
 
 #include <assert.h>
 #include <ctype.h>
-#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -105,13 +106,6 @@ quest_mtime(const char* path)
     return (int64_t)info.st_mtime;
 }
 
-static int
-quest_exists(const char* path)
-{
-    struct stat info;
-    return stat(path, &info) == 0;
-}
-
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((format(printf, 3, 4)))
 #endif
@@ -126,6 +120,98 @@ quest_fmt(
     va_start(args, format);
     vsnprintf(out, size, format, args);
     va_end(args);
+}
+
+static int
+quest_exists(const char* path)
+{
+    struct stat st;
+    return stat(path, &st) == 0;
+}
+
+/**
+ * The open world's script list (pack/<world>/script.packsources): every file
+ * it names, and the tree's worlds a listed path's feature is split against.
+ * `have` 0 when the world has no list (nothing of a quest is found).
+ */
+struct quest_world
+{
+    struct RSCache_PackSources list;
+    int have;
+    struct Editor_WorldFileWorlds* worlds;
+};
+
+static void
+quest_world_read(
+    struct quest_world* world,
+    const char* content_root,
+    const char* root)
+{
+    static const char* const k_tails[] = { ".rs2", ".constant" };
+    char path[EDITOR_QUEST_PATH_MAX * 2];
+    char why[256];
+
+    memset(world, 0, sizeof(*world));
+    world->worlds = ToriMem_Alloc(ToriMem_Editor(), sizeof(*world->worlds));
+    assert(world->worlds);
+    (void)Editor_WorldFileWorldsRead(content_root, world->worlds);
+    quest_fmt(path, sizeof(path), "%s/pack/%s/script.packsources", content_root, root);
+    world->have = RSCache_PackSourcesRead(path, k_tails, 2, &world->list, why, sizeof(why));
+}
+
+static void
+quest_world_free(struct quest_world* world)
+{
+    if( world->have )
+        RSCache_PackSourcesFree(&world->list);
+    ToriMem_Free(ToriMem_Editor(), world->worlds);
+    memset(world, 0, sizeof(*world));
+}
+
+/**
+ * Whether listed path `rel` is a file of feature `feature` ("quests/quest_cook";
+ * with `nested`, of a feature below it too: "quests/quest_cook/journal"),
+ * in any world's place. Its file name (after the world folder) to `name`.
+ */
+static int
+quest_of_feature(
+    const struct quest_world* world,
+    const char* rel,
+    const char* feature,
+    int nested,
+    char* name,
+    size_t name_size)
+{
+    char got[EDITOR_WORLDFILE_PATH_MAX];
+    char folder[EDITOR_WORLDFILE_PATH_MAX];
+    char file[EDITOR_WORLDFILE_PATH_MAX];
+    const char* list[EDITOR_WORLDFILE_WORLDS_MAX];
+    size_t const length = strlen(feature);
+
+    if( strlen(rel) >= EDITOR_WORLDFILE_PATH_MAX || strlen(rel) >= EDITOR_QUEST_PATH_MAX )
+        return 0;
+    if( !RSCache_TreeSplit(rel, list, Editor_WorldFileWorldsList(world->worlds, list), got, sizeof(got), folder,
+            sizeof(folder), file, sizeof(file)) )
+        return 0;
+    if( !(strcmp(got, feature) == 0 || (nested && strncmp(got, feature, length) == 0 && got[length] == '/')) )
+        return 0;
+    if( name )
+        quest_fmt(name, name_size, "%s", file);
+    return 1;
+}
+
+/** Whether the world's list names `rel`. */
+static int
+quest_listed(
+    const struct quest_world* world,
+    const char* rel)
+{
+    for( int i = 0; world->have && i < world->list.count; i++ )
+    {
+        if( strcmp(world->list.paths[i], rel) == 0 )
+            return 1;
+    }
+    return 0;
 }
 
 /** The next line of `text` from *at, without its newline (and '\r'). */
@@ -569,14 +655,6 @@ quest_dialogue_calls(
     return calls;
 }
 
-static int
-quest_name_compare(
-    const void* a,
-    const void* b)
-{
-    return strcmp((const char*)a, (const char*)b);
-}
-
 /* ---- the board ---------------------------------------------------------------------- */
 
 void
@@ -956,9 +1034,8 @@ quest_block_where(
     const char* path = scan->files[b->file].path;
     quest_fmt(row->where, sizeof(row->where), "%s:%d", path, b->line);
     row->open = EDITOR_QUEST_OPEN_TRIGGERS;
-    /* The Triggers panel's File mode is relative to server/scripts. */
-    quest_fmt(row->open_file, sizeof(row->open_file), "%s",
-        strncmp(path, "server/scripts/", 15) == 0 ? path + 15 : path);
+    /* The Triggers panel's File mode takes the path from the content root. */
+    quest_fmt(row->open_file, sizeof(row->open_file), "%s", path);
 }
 
 /** The first block that uses `^<prefix><name>` as `use` (SETS / TESTS), -1. */
@@ -1005,11 +1082,14 @@ Editor_QuestRead(
     struct Editor_QuestBoard* board,
     const char* repo_root,
     const char* content_root,
+    const char* root,
     const char* id,
     const struct Editor_QuestCatalog* catalog)
 {
     char path[EDITOR_QUEST_PATH_MAX * 2];
-    char quest_rel[EDITOR_QUEST_PATH_MAX];
+    char feature[EDITOR_QUEST_PATH_MAX];
+    int listed = 0;
+    struct quest_world world;
     char* lua = NULL;
     size_t lua_length = 0;
     struct quest_scan scan;
@@ -1020,6 +1100,9 @@ Editor_QuestRead(
     assert(board);
     assert(repo_root);
     assert(content_root);
+    assert(root);
+    assert(root[0]);
+    assert(strlen(root) < sizeof(board->world));
     assert(id);
     assert(Editor_QuestIdValid(id));
 
@@ -1027,6 +1110,8 @@ Editor_QuestRead(
     Editor_QuestBoardInit(board);
     memset(&scan, 0, sizeof(scan));
     quest_fmt(board->id, sizeof(board->id), "%s", id);
+    quest_fmt(board->world, sizeof(board->world), "%s", root);
+    quest_world_read(&world, content_root, root);
 
     /* QUEUE.tsv: the quest's directory. */
     {
@@ -1071,26 +1156,49 @@ Editor_QuestRead(
         }
         ToriMem_Free(ToriMem_Editor(), text);
     }
+    /* The quest's files: the ones the world's list names in its feature. */
+    feature[0] = '\0';
     if( board->quest_dir[0] )
-        quest_fmt(quest_rel, sizeof(quest_rel), "server/scripts/osrs243/quests/%s", board->quest_dir);
-    else
-        quest_rel[0] = '\0';
-
-    /* The constants. */
-    if( quest_rel[0] )
     {
-        size_t length;
-        char* text;
-        char rel[EDITOR_QUEST_PATH_MAX];
-        quest_fmt(rel, sizeof(rel), "%s/configs/%s.constant", quest_rel, board->quest_dir);
-        quest_fmt(path, sizeof(path), "%s/%s", content_root, rel);
-        text = quest_read(path, &length);
-        if( text )
+        quest_fmt(feature, sizeof(feature), "quests/%s", board->quest_dir);
+        for( int i = 0; world.have && i < world.list.count; i++ )
+            listed += quest_of_feature(&world, world.list.paths[i], feature, 0, NULL, 0);
+    }
+
+    /* The constants: the quest's listed <dir>.constant, else its first. */
+    if( listed )
+    {
+        char want[EDITOR_QUEST_NAME_MAX + 16];
+        char name[EDITOR_WORLDFILE_PATH_MAX];
+        const char* rel = NULL;
+        quest_fmt(want, sizeof(want), "%s.constant", board->quest_dir);
+        for( int i = 0; i < world.list.count; i++ )
         {
-            quest_fmt(board->constant_file, sizeof(board->constant_file), "%s", rel);
-            quest_read_constants(board, text, length);
+            size_t n;
+            if( !quest_of_feature(&world, world.list.paths[i], feature, 0, name, sizeof(name)) )
+                continue;
+            n = strlen(name);
+            if( strcmp(name, want) == 0 )
+            {
+                rel = world.list.paths[i];
+                break;
+            }
+            if( !rel && n > 9 && strcmp(name + n - 9, ".constant") == 0 )
+                rel = world.list.paths[i];
         }
-        ToriMem_Free(ToriMem_Editor(), text);
+        if( rel )
+        {
+            size_t length;
+            char* text;
+            quest_fmt(path, sizeof(path), "%s/%s", content_root, rel);
+            text = quest_read(path, &length);
+            if( text )
+            {
+                quest_fmt(board->constant_file, sizeof(board->constant_file), "%s", rel);
+                quest_read_constants(board, text, length);
+            }
+            ToriMem_Free(ToriMem_Editor(), text);
+        }
     }
 
     /* The test file. */
@@ -1102,8 +1210,10 @@ Editor_QuestRead(
         Editor_QuestCountTestRows(lua, lua_length, &board->test_rows, &board->test_shots);
     }
 
-    /* The scripts: the catalog's trigger files, then the directory. */
-    if( quest_rel[0] )
+    /* The scripts: the catalog's trigger files under the quest's feature
+     * folder that the world's list names (a feature below the quest's too:
+     * its journal), then the quest's own listed .rs2 files. */
+    if( listed )
     {
         if( catalog && catalog->triggers )
         {
@@ -1112,39 +1222,21 @@ Editor_QuestRead(
             char dir[EDITOR_QUEST_PATH_MAX + 2];
             int count;
             assert(rows);
-            quest_fmt(dir, sizeof(dir), "%s/", quest_rel);
+            quest_fmt(dir, sizeof(dir), EDITOR_WORLDFILE_SCRIPTS "%s/", feature);
             count = catalog->triggers(catalog->user, dir, rows, EDITOR_QUEST_TRIGGERS_MAX);
             for( int i = 0; i < count; i++ )
-                quest_scan_add_file(&scan, content_root, rows[i].file);
+            {
+                if( quest_listed(&world, rows[i].file) && quest_of_feature(&world, rows[i].file, feature, 1, NULL, 0) )
+                    quest_scan_add_file(&scan, content_root, rows[i].file);
+            }
             ToriMem_Free(ToriMem_Editor(), rows);
         }
+        for( int i = 0; i < world.list.count; i++ )
         {
-            char dir_path[EDITOR_QUEST_PATH_MAX * 2];
-            DIR* dir;
-            quest_fmt(dir_path, sizeof(dir_path), "%s/%s/scripts", content_root, quest_rel);
-            dir = opendir(dir_path);
-            if( dir )
-            {
-                struct dirent* entry;
-                char names[EDITOR_QUEST_FILES_MAX][256];
-                int name_count = 0;
-                while( (entry = readdir(dir)) != NULL && name_count < EDITOR_QUEST_FILES_MAX )
-                {
-                    size_t const n = strlen(entry->d_name);
-                    if( n > 4 && strcmp(entry->d_name + n - 4, ".rs2") == 0 && n < sizeof(names[0]) )
-                        quest_fmt(names[name_count++], sizeof(names[0]), "%s", entry->d_name);
-                }
-                closedir(dir);
-                /* readdir's order is the file system's: sort, so the board
-                 * reads the same on every machine. */
-                qsort(names, (size_t)name_count, sizeof(names[0]), quest_name_compare);
-                for( int i = 0; i < name_count; i++ )
-                {
-                    char rel[EDITOR_QUEST_PATH_MAX];
-                    quest_fmt(rel, sizeof(rel), "%s/scripts/%s", quest_rel, names[i]);
-                    quest_scan_add_file(&scan, content_root, rel);
-                }
-            }
+            const char* rel = world.list.paths[i];
+            size_t const n = strlen(rel);
+            if( n > 4 && strcmp(rel + n - 4, ".rs2") == 0 && quest_of_feature(&world, rel, feature, 0, NULL, 0) )
+                quest_scan_add_file(&scan, content_root, rel);
         }
         quest_scan_blocks(&scan);
     }
@@ -1237,12 +1329,24 @@ Editor_QuestRead(
             {
                 /* The npc builder's model, when it wrote this npc. */
                 char model_path[EDITOR_QUEST_PATH_MAX * 2];
+                char model_rel[EDITOR_QUEST_PATH_MAX];
+                char owner[RSCACHE_WORLD_NAME_MAX];
                 size_t length;
-                char* model;
+                char* model = NULL;
                 int nodes = 0;
-                quest_fmt(model_path, sizeof(model_path), "%s/server/scripts/edited/%s/%s.interaction", content_root,
-                    scan.blocks[op].subject, scan.blocks[op].subject);
-                model = quest_read(model_path, &length);
+                /* The builder's script is the world's listed EDITED .rs2 of
+                 * the npc; its model is beside it. */
+                for( int i = 0; scan.blocks[op].subject[0] && world.have && i < world.list.count && !model; i++ )
+                {
+                    if( !Editor_WorldFileIsOf(world.list.paths[i], EDITOR_WORLDFILE_EDITED, scan.blocks[op].subject,
+                            "rs2", owner, sizeof(owner))
+                        || !owner[0]
+                        || !Editor_WorldFile(owner, EDITOR_WORLDFILE_EDITED, scan.blocks[op].subject, "interaction",
+                            model_rel, sizeof(model_rel)) )
+                        continue;
+                    quest_fmt(model_path, sizeof(model_path), "%s/%s", content_root, model_rel);
+                    model = quest_read(model_path, &length);
+                }
                 if( model )
                 {
                     size_t at = 0;
@@ -1408,6 +1512,7 @@ Editor_QuestRead(
 
     ToriMem_Free(ToriMem_Editor(), lua);
     quest_scan_free(&scan);
+    quest_world_free(&world);
     return board->row_count;
 }
 
@@ -1484,10 +1589,11 @@ Editor_QuestCanGate(
         quest_fmt(why, why_size, "no test/quests/%s.lua to run (Scaffold test writes one)", board->id);
         return 0;
     }
-    quest_fmt(path, sizeof(path), "%s/server/scripts", content_root);
+    assert(board->world[0]);
+    quest_fmt(path, sizeof(path), "%s/pack/%s/script.packsources", content_root, board->world);
     if( !quest_exists(path) )
     {
-        quest_fmt(why, why_size, "the content tree's scripts are not at %s (is OSRS-Content checked out?)", path);
+        quest_fmt(why, why_size, "world %s has no script list at %s (is OSRS-Content checked out?)", board->world, path);
         return 0;
     }
     quest_fmt(path, sizeof(path), "%s/src/torirs_questtest", repo_root);

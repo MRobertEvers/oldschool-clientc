@@ -24,7 +24,7 @@ Read, in this order, before the first launch:
 4. The three plans and their constants files: `THEATRE_OF_BLOOD_PLAN.md` section 16,
    `cox/COX_PLAN.md` section 11, `tombs_of_amascut/TOMBS_OF_AMASCUT_PLAN.md` section 12,
    and the provenance legends at the top of `tob.constant`, `cox.constant`, `toa.constant`
-   (`OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_<raid>/configs/`).
+   (`OSRS-Content/osrs-content/scripts/minigames/minigame_<raid>/osrs243/`).
 
 ## 1. Where the three raids stand (2026-10-02)
 
@@ -102,7 +102,7 @@ The worker, per mechanic, in this order:
 
 1. **Newsposts.** Search the wiki's `Update:` pages for the raid and the room; quote
    the sentence.
-2. **Cache.** `configs/osrs243/all.npc` (`attackrate`, `stat4`, sizes), `cache_seq.txt`
+2. **Cache.** The osrs243 `.npc` records (`attackrate`, `stat4`, sizes), `cache_seq.txt`
    (animation length = frames x durations, in client ticks of 20 ms; 30 cycles per game
    tick), spotanim and projectile records, the map's loc placements. ToB and ToA ship
    these dumps under `docs/minigames/<raid>/sources/`; CoX gets the same via

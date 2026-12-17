@@ -5,7 +5,7 @@ room's entry; S the tick it starts (the first crystal teleport, "Challenge
 started"); C a special's cast. Full inventory: [akkha.out](akkha.out). Common
 entry/leaving: [README](README.md).
 
-**Ours:** `minigame_toa/scripts/toa_akkha.rs2`, rebuilt to these recordings
+**Ours:** `minigame_toa/osrs243/toa_akkha.rs2`, rebuilt to these recordings
 2026-10-19; see [Ours vs recorded](#ours-vs-recorded) at the end.
 
 ## Npcs and places

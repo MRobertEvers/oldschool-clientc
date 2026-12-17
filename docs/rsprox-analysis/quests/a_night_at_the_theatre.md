@@ -1,7 +1,7 @@
 # A Night at the Theatre, from RSProx
 
 Written 2026-10-20. The quest's content (`quest_nightatthetheatre/scripts/*.rs2`,
-`minigame_tob/scripts/tob_natt.rs2`) was rebuilt from two recordings:
+`minigame_tob/osrs243/tob_natt.rs2`) was rebuilt from two recordings:
 
 | session | rev | world | what it shows |
 |---|---|---|---|
@@ -127,7 +127,7 @@ the lamp's level-50 floor; the in-Theatre Stranger lines; Daer Krand's own talk.
   who finished A Taste of Hope does: Drakan's medallion, Teleport > Ver
   Sinhaza. Recorded (index 225 [6077]..[6080]): `human_castteleport` and
   `teleport_casting` (92) on the press, the teleport to 3649,3230,0 three
-  ticks later (`general/scripts/enchanted_jewellry/drakans_medallion.rs2`).
+  ticks later (`general/osrs243/enchanted_jewellry/drakans_medallion.rs2`).
   The cache gives the medallion `ifop1=Wear`, `ifop2=Teleport` and four
   `subaction=2,N` entries. Only Ver Sinhaza is recorded, so Darkmeyer, Slepe
   and Castle Drakan are refused, not guessed.

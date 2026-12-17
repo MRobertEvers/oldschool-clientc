@@ -40,24 +40,45 @@ export function splitPackName(value) {
 }
 
 /**
- * Where an interface's source lives: `<contentDir>/interfaces/<file>.<ext>`,
- * with `<file>` the tree pack line's file() (`osrs243/<name>`, `osrs1/<n>` --
- * Jagex interfaces sit in the folder of the first cache they appeared in) or,
- * for an interface no pack line places, its name at the top of interfaces/.
+ * The file() a pack line gives `name` in the index pack at `pack`, or ''
+ * when no line names it (or its line names no file).
  */
-export function interfacePath(contentDir, name, ext) {
-    const pack = join(treePackDir(contentDir), '3_interfaces.pack');
-    let stem = name;
+export function packLineFile(pack, name) {
     for( const raw of readFileSync(pack, 'utf8').split('\n') ) {
         const line = raw.replace(/\/\/.*$/, '').trim();
+        if( line.startsWith(';') || line.startsWith('#') ) continue;
         const split = line.indexOf('=');
         if( split < 1 ) continue;
         const parsed = splitPackName(line.slice(split + 1));
         if( parsed.name !== name ) continue;
-        if( parsed.file ) stem = parsed.file;
-        break;
+        return parsed.file;
     }
-    return join(contentDir, 'interfaces', `${stem}.${ext}`);
+    return '';
+}
+
+/**
+ * Where an asset's source lives: `<contentDir>/<folder>/<file>.<ext>`, with
+ * `<file>` the file() of its line in the index pack `packFile` (`osrs243/<name>`,
+ * `osrs1/<n>` -- Jagex assets sit in the folder of the first cache that had
+ * them). With `world`, the pack is the world's, pack/<world>/<packFile>, and an
+ * asset no line places is the world's new file, `<folder>/<world>/<name>`
+ * (tools/content_layout.py); without one, the tree's revision folder's pack
+ * and the top of `<folder>`.
+ */
+export function assetPath(contentDir, packFile, folder, name, ext, world = null) {
+    const pack = world ? join(contentDir, 'pack', world, packFile) : join(treePackDir(contentDir), packFile);
+    const stem = packLineFile(pack, name) || (world ? `${world}/${name}` : name);
+    return join(contentDir, folder, `${stem}.${ext}`);
+}
+
+/** Where an interface's source lives (assetPath over 3_interfaces.pack). */
+export function interfacePath(contentDir, name, ext, world = null) {
+    return assetPath(contentDir, '3_interfaces.pack', 'interfaces', name, ext, world);
+}
+
+/** Where a clientscript's source lives (assetPath over 12_clientscripts.pack). */
+export function clientscriptPath(contentDir, name, world = null) {
+    return assetPath(contentDir, '12_clientscripts.pack', 'clientscripts', name, 'cs2', world);
 }
 
 /** Return only the canonical name used by source filenames and runtime lookup. */

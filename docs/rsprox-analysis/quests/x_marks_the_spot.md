@@ -8,10 +8,10 @@ talks with Veos afterwards. Index 1139 (Leagues VI) is the only other session
 with the quest's varbits: an auto-complete, used here for the login values and
 the completion's varbits only.
 
-Ours: `OSRS-Content/osrs-content/server/scripts/osrs243/quests/quest_xmarksthespot/`
+Ours: `OSRS-Content/osrs-content/scripts/quests/quest_xmarksthespot/osrs243/`
 (`xmarksthespot.rs2`, `.constant`, `.varp`, `.npc`), `player/newplayer.rs2`
-(login placement), `quests/scripts/quest_cheat.rs2`, the digspade line in
-`general_use/scripts/spade.rs2` (written by the Corsair Curse session from index
+(login placement), `quests/osrs243/quest_cheat.rs2`, the digspade line in
+`general_use/osrs243/spade.rs2` (written by the Corsair Curse session from index
 4352; this recording agrees: digspade 1470 on every dig, find or not).
 Test: `test/quests/xmarksthespot.lua`. `test/quests/clientofkourend.lua` talks to
 the Piscarilius Veos as `veos_vis` now (the plain variant both recordings show),
@@ -264,7 +264,7 @@ fail the same way on the live client.
   (confirmdestroy).
 - Clientscript coord arguments are typed `i` on our wire.
 - The orb's band edges are ours (no feel between 12 and 61, nor beyond 95).
-- Scroll boxes (2026-10-23, `trail/scripts/trail_scrollbox.rs2`, test
+- Scroll boxes (2026-10-23, `minigames/game_trail/osrs243/trail_scrollbox.rs2`, test
   `test/quests/_scrollbox.lua`): Open, the cap, and box drops after this quest,
   from eleven recorded opens (indexes 1025, 3907, 3909) and the refusal and
   cap lines (indexes 231, 3910, 938). Not built: picking up boxes past the cap

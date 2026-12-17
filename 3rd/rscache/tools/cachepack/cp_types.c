@@ -24,7 +24,7 @@
  * instead — see `gameval_archive` there. 5 and 13 are absent from this cache.
  *
  * All four were unclaimed until the layer split, and the cost was that
- * `pack/interface.pack` and `configs/osrs243/all.varc.compack` were `<type>_<id>` filler standing
+ * `pack/interface.pack` and `pack/osrs243/varc.pack` were `<type>_<id>` filler standing
  * in for names the cache had all along.
  *
  * ## What each flag costs
@@ -100,21 +100,6 @@ static const struct CP_Type g_types[CP_TYPE_COUNT] = {
     [CP_TYPE_DBTABLE] = {
         "dbtable", RSCACHE_TYPE_DBTABLE, RSCACHE_DAT2_CONFIG_KIND_DBTABLE, 10, 0,
         cp_unpack_dbtable, cp_pack_dbtable, cp_dbtable_keys },
-    /* config/cp_late.c. Ambient sounds are named by gamevals archive 19
-     * (castle_drakan, tfa_vault, ...); the other three have no gameval archive
-     * and carry `<type>_<id>` filler. */
-    [CP_TYPE_AMBIENTSOUND] = {
-        "ambientsound", RSCACHE_TYPE_AMBIENTSOUND, RSCACHE_DAT2_CONFIG_KIND_SOUNDSCAPE, 19,
-        CP_TYPE_ADDRESSED, cp_unpack_ambientsound, cp_pack_ambientsound, cp_ambientsound_keys },
-    [CP_TYPE_VARCLAN] = {
-        "varclan", RSCACHE_TYPE_VARCLAN, RSCACHE_DAT2_CONFIG_KIND_VARCLAN, -1,
-        CP_TYPE_ADDRESSED, cp_unpack_vartype, cp_pack_vartype, cp_vartype_keys },
-    [CP_TYPE_VARCLANSETTING] = {
-        "varclansetting", RSCACHE_TYPE_VARCLANSETTING, RSCACHE_DAT2_CONFIG_KIND_VARCLANSETTING, -1,
-        CP_TYPE_ADDRESSED, cp_unpack_vartype, cp_pack_vartype, cp_vartype_keys },
-    [CP_TYPE_WORLDENTITY] = {
-        "worldentity", RSCACHE_TYPE_WORLDENTITY, RSCACHE_DAT2_CONFIG_KIND_WORLDENTITY, -1,
-        CP_TYPE_ADDRESSED | CP_TYPE_NO_SERVER, cp_unpack_worldentity, cp_pack_worldentity, cp_worldentity_keys },
 };
 /* clang-format on */
 

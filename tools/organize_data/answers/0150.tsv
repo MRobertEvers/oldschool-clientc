@@ -1,0 +1,255 @@
+type	id	name	home_folder	home_file	confidence	reason
+obj	6853	win05_20bauble_box	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6855	win05_20bauble_box_full	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6852	win05_20puppet_box	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6854	win05_20puppet_box_full	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6849	win05_bellbauble_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6850	win05_bellbauble_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6851	win05_bellbauble_pink	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6848	win05_bellbauble_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6846	win05_bellbauble_unpainted	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6847	win05_bellbauble_yellow	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6831	win05_boxbauble_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6832	win05_boxbauble_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6833	win05_boxbauble_pink	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6830	win05_boxbauble_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	23597	br_dragon_parryingdagger	stay	-	medium	no clear home
+obj	6828	win05_boxbauble_unpainted	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6829	win05_boxbauble_yellow	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6837	win05_diamondbauble_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6838	win05_diamondbauble_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6839	win05_diamondbauble_pink	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6836	win05_diamondbauble_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6834	win05_diamondbauble_unpainted	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6835	win05_diamondbauble_yellow	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6856	win05_hat1	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6858	win05_hat2	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6860	win05_hat3	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6862	win05_hat4	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6868	win05_marionette_complete_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6865	win05_marionette_complete_blue_alive	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6869	win05_marionette_complete_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6866	win05_marionette_complete_green_alive	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6870	win05_marionette_complete_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6867	win05_marionette_complete_red_alive	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6864	win05_marionette_handle	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6875	win05_marionette_stage1_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6879	win05_marionette_stage1_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6871	win05_marionette_stage1_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6876	win05_marionette_stage2_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6880	win05_marionette_stage2_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6872	win05_marionette_stage2_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6877	win05_marionette_stage3_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6881	win05_marionette_stage3_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6873	win05_marionette_stage3_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6878	win05_marionette_stage4_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6882	win05_marionette_stage4_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6874	win05_marionette_stage4_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6857	win05_scarf1	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6859	win05_scarf2	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6861	win05_scarf3	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6863	win05_scarf4	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6825	win05_starbauble_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6826	win05_starbauble_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6827	win05_starbauble_pink	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6824	win05_starbauble_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6822	win05_starbauble_unpainted	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6823	win05_starbauble_yellow	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6843	win05_treebauble_blue	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6844	win05_treebauble_green	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6845	win05_treebauble_pink	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6842	win05_treebauble_red	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6840	win05_treebauble_unpainted	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	6841	win05_treebauble_yellow	seasonal	christmas_2005.obj	medium	win05 Christmas 2005 event family
+obj	20696	wint_bruma_kindling	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20695	wint_bruma_root	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20718	wint_burnt_page	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20698	wint_herb	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	24554	wint_pyro_set	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20791	wint_reroll_box	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20703	wint_reward_box	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	28931	wint_searing_page	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20720	wint_torch	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	29777	wint_torch_offhand	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	20697	wint_vial	minigames/minigame_wintertodt	wintertodt.obj	high	wint stem; wintertodt script
+obj	12337	wise_spectacles	minigames/game_trail	trail.obj	medium	clue reward rows
+obj	7392	wizards_robe_trim	minigames/game_trail	trail.obj	medium	clue reward rows
+obj	7390	wizards_robe_trim_gold	minigames/game_trail	trail.obj	medium	clue reward rows
+obj	5099	woad_seed	skill_farming	farming.obj	high	farming seed/crop
+obj	5200	woad_seed_2	skill_farming	farming.obj	high	farming seed/crop
+obj	5201	woad_seed_3	skill_farming	farming.obj	high	farming seed/crop
+obj	5202	woad_seed_4	skill_farming	farming.obj	high	farming seed/crop
+obj	5203	woad_seed_5	skill_farming	farming.obj	high	farming seed/crop
+loc	8355	spirit_tree_fullygrown	skill_farming	farming.loc	high	farming patch loc
+obj	5276	woadleaf_2	skill_farming	farming.obj	high	farming seed/crop
+obj	5277	woadleaf_3	skill_farming	farming.obj	high	farming seed/crop
+obj	5278	woadleaf_4	skill_farming	farming.obj	high	farming seed/crop
+obj	5279	woadleaf_5	skill_farming	farming.obj	high	farming seed/crop
+obj	5738	woadleaf_dummy	skill_farming	farming.obj	high	farming seed/crop
+obj	23410	wolf_cloak	minigames/game_trail	trail.obj	medium	clue reward rows
+obj	23407	wolf_mask	minigames/game_trail	trail.obj	medium	clue reward rows
+obj	5507	wom_book_1	stay	-	medium	no clear home
+obj	5508	wom_book_2	stay	-	medium	no clear home
+obj	7464	wom_chicken_book	stay	-	medium	no clear home
+obj	12399	wom_head	stay	-	medium	no clear home
+obj	5506	wom_message	stay	-	medium	no clear home
+obj	960	woodplank	general	plank.obj	high	used by many scripts
+obj	34761	wotw_certificate_hosidius	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	34759	wotw_head_hosidius	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	34758	wotw_knife_lands_end	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	34760	wotw_letter_hosidius	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	34756	wotw_letter_lands_end	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	34757	wotw_news_lands_end	quests/quest_writingsonthewall	writingsonthewall.obj	high	wotw stem
+obj	21880	wrathrune	general	runes.obj	medium	rune used by spells, drops, minigame
+obj	12600	wreath	stay	-	medium	no clear home
+obj	33673	wriggling_maggot_egg	stay	-	medium	no clear home
+obj	33675	writhing_maggot_egg	stay	-	medium	no clear home
+obj	13220	wwf_farming_helper	stay	-	medium	no clear home
+obj	13211	wwf_grass_seed	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13206	wwf_pine_tree_seed	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13219	wwf_stone	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13218	wwf_toy_amur_leopard	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13216	wwf_toy_lion	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13217	wwf_toy_snow_leopard	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	13215	wwf_toy_tiger	seasonal	wwf.obj	low	wwf event toys and seeds
+obj	30044	wyrm_agility_graceful_dummyitem	skill_agility	agility.obj	high	wyrm agility course
+obj	30063	wyrm_agility_zipline_dummy	skill_agility	agility.obj	high	wyrm agility course
+obj	22780	wyrm_bones	general	bones.obj	medium	bones used by prayer and construction
+obj	34051	wyrmscraig_cathedral_diary	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34053	wyrmscraig_golem_primer	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33881	wyrmscraig_noble_boots	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33836	wyrmscraig_noble_robetop01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33839	wyrmscraig_noble_robetop02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33842	wyrmscraig_noble_robetop03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33845	wyrmscraig_noble_robetop04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33848	wyrmscraig_noble_robetop05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33851	wyrmscraig_noble_robetop06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33854	wyrmscraig_noble_robetop07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33878	wyrmscraig_noble_shoes	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33857	wyrmscraig_noble_skirt01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33860	wyrmscraig_noble_skirt02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33863	wyrmscraig_noble_skirt03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33866	wyrmscraig_noble_skirt04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33869	wyrmscraig_noble_skirt05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33872	wyrmscraig_noble_skirt06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33875	wyrmscraig_noble_skirt07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33950	wyrmscraig_villager_dress_robetop01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33953	wyrmscraig_villager_dress_robetop02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+varp	1272	varp_xpdrops_slayer_end	interface_chrome	xpdrops.varp	medium	xpdrops varp family
+obj	33956	wyrmscraig_villager_dress_robetop03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33959	wyrmscraig_villager_dress_robetop04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33962	wyrmscraig_villager_dress_robetop05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33965	wyrmscraig_villager_dress_robetop06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33968	wyrmscraig_villager_dress_robetop07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33929	wyrmscraig_villager_robebottom01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33932	wyrmscraig_villager_robebottom02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33935	wyrmscraig_villager_robebottom03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33938	wyrmscraig_villager_robebottom04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33941	wyrmscraig_villager_robebottom05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33944	wyrmscraig_villager_robebottom06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33947	wyrmscraig_villager_robebottom07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+varp	267	varp_magearena	areas/area_mage_arena	mage_arena.varp	high	area_mage_arena script; mage_arena varps
+obj	33908	wyrmscraig_villager_robebottom_striped01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33911	wyrmscraig_villager_robebottom_striped02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33914	wyrmscraig_villager_robebottom_striped03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33917	wyrmscraig_villager_robebottom_striped04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33920	wyrmscraig_villager_robebottom_striped05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33923	wyrmscraig_villager_robebottom_striped06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33926	wyrmscraig_villager_robebottom_striped07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33884	wyrmscraig_villager_robetop01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33887	wyrmscraig_villager_robetop02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33890	wyrmscraig_villager_robetop03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33893	wyrmscraig_villager_robetop04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33896	wyrmscraig_villager_robetop05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33899	wyrmscraig_villager_robetop06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33902	wyrmscraig_villager_robetop07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33905	wyrmscraig_villager_robetop08	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33971	wyrmscraig_villager_skirt01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33974	wyrmscraig_villager_skirt02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33977	wyrmscraig_villager_skirt03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33980	wyrmscraig_villager_skirt04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33983	wyrmscraig_villager_skirt05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33986	wyrmscraig_villager_skirt06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33989	wyrmscraig_villager_skirt07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33992	wyrmscraig_villager_work_skirt01	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33995	wyrmscraig_villager_work_skirt02	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	33998	wyrmscraig_villager_work_skirt03	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34001	wyrmscraig_villager_work_skirt04	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34004	wyrmscraig_villager_work_skirt05	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34007	wyrmscraig_villager_work_skirt06	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34010	wyrmscraig_villager_work_skirt07	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	34013	wyrmscraig_villager_work_skirt08	areas/area_wyrmscraig	wyrmscraig.obj	high	wyrmscraig stem
+obj	6812	wyvern_bones	general	bones.obj	medium	bones used by prayer and construction
+obj	21637	wyvern_visage	stay	-	medium	no clear home
+obj	25752	xarpuspet	minigames/minigame_tob	tob.obj	medium	Xarpus pet; ToB boss
+obj	34649	xarthpet	stay	-	medium	no clear home
+obj	9433	xbows_bolt_pouch	areas/area_keldagrim	keldagrim.obj	medium	area_keldagrim script
+obj	21338	xbows_bolt_tips_amethyst	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9192	xbows_bolt_tips_diamond	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9223	xbows_bolt_tips_diamond_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9224	xbows_bolt_tips_diamond_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9225	xbows_bolt_tips_diamond_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9226	xbows_bolt_tips_diamond_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9193	xbows_bolt_tips_dragonstone	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9227	xbows_bolt_tips_dragonstone_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9228	xbows_bolt_tips_dragonstone_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9229	xbows_bolt_tips_dragonstone_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9230	xbows_bolt_tips_dragonstone_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9190	xbows_bolt_tips_emerald	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9215	xbows_bolt_tips_emerald_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9216	xbows_bolt_tips_emerald_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9217	xbows_bolt_tips_emerald_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9218	xbows_bolt_tips_emerald_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9187	xbows_bolt_tips_jade	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+npc	7603	raids_thievingchest_beast_sleeping	minigames/minigame_cox	cox.npc	high	minigame_cox script
+obj	9195	xbows_bolt_tips_jade_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9196	xbows_bolt_tips_jade_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9197	xbows_bolt_tips_jade_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9198	xbows_bolt_tips_jade_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9194	xbows_bolt_tips_onyx	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9231	xbows_bolt_tips_onyx_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9232	xbows_bolt_tips_onyx_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9233	xbows_bolt_tips_onyx_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9234	xbows_bolt_tips_onyx_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9199	xbows_bolt_tips_opal_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9200	xbows_bolt_tips_opal_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9201	xbows_bolt_tips_opal_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9202	xbows_bolt_tips_opal_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9188	xbows_bolt_tips_redtopaz	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+loc	17384	ladder_cellar	ladders_stairs	ladders.loc	medium	ladder placed in several areas
+obj	9207	xbows_bolt_tips_redtopaz_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9208	xbows_bolt_tips_redtopaz_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9209	xbows_bolt_tips_redtopaz_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9210	xbows_bolt_tips_redtopaz_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9191	xbows_bolt_tips_ruby	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9219	xbows_bolt_tips_ruby_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9220	xbows_bolt_tips_ruby_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9221	xbows_bolt_tips_ruby_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9222	xbows_bolt_tips_ruby_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9189	xbows_bolt_tips_sapphire	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9211	xbows_bolt_tips_sapphire_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9212	xbows_bolt_tips_sapphire_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9213	xbows_bolt_tips_sapphire_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9214	xbows_bolt_tips_sapphire_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9162	xbows_crossbow_bolts_adamantite_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9163	xbows_crossbow_bolts_adamantite_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9164	xbows_crossbow_bolts_adamantite_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9165	xbows_crossbow_bolts_adamantite_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9297	xbows_crossbow_bolts_adamantite_poisoned+	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9304	xbows_crossbow_bolts_adamantite_poisoned++	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9274	xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9275	xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9276	xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9277	xbows_crossbow_bolts_adamantite_tipped_diamond_enchanted_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9380	xbows_crossbow_bolts_adamantite_unfeathered	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9403	xbows_crossbow_bolts_adamantite_unfeathered_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9404	xbows_crossbow_bolts_adamantite_unfeathered_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9405	xbows_crossbow_bolts_adamantite_unfeathered_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9406	xbows_crossbow_bolts_adamantite_unfeathered_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9286	xbows_crossbow_bolts_blurite_poisoned	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9307	xbows_crossbow_bolts_blurite_poisoned_2	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9308	xbows_crossbow_bolts_blurite_poisoned_3	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9309	xbows_crossbow_bolts_blurite_poisoned_4	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9310	xbows_crossbow_bolts_blurite_poisoned_5	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9293	xbows_crossbow_bolts_blurite_poisoned+	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script
+obj	9300	xbows_crossbow_bolts_blurite_poisoned++	skill_fletching	bolts/bolts.obj	medium	bolts and tips; fletching script

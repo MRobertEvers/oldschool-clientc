@@ -263,6 +263,8 @@ Builder_TextSync(
     assert(text || length == 0);
 
     current = submit->current(submit->user_data, EDITOR_DOC_TEXT, key, &current_length);
+    if( !current && current_length == BUILDER_CURRENT_PENDING )
+        return BUILDER_SYNC_REFUSED; /* on its way: the action runs again */
     count = Builder_TextSplices(EDITOR_DOC_TEXT, key, current ? current : "", current_length,
                                 text ? text : "", length, NULL, 0);
     if( count == 0 )

@@ -23,7 +23,7 @@
  * (and typing on narrows the held hits), `shape=` classes resolve to the
  * shapes, loc rows carry shapes/size/layer, kind "all" is scoped (its first
  * page costs what the page holds; ids first) and is timed against the
- * unscoped scan; the warm build parses configs/t/all.loc in byte parts, merges
+ * unscoped scan; the warm build parses scripts/general/t/all.loc in byte parts, merges
  * source by source with locs first, answers PROGRESS queries from the
  * partial index meanwhile, and ends as a full merge would have.
  *
@@ -37,6 +37,7 @@
  * usage: catalog_perf_test <scratch-dir> [<content-dir>]
  */
 
+#include "editor/test/editor_test_lists.h"
 #include "editor/editor_doc.h"
 #include "torirsmaped/torirs_maped.h"
 #include "torirsmaped/torirs_maped_buf.h"
@@ -196,53 +197,75 @@ write_tree(const char* root)
 {
     FILE* config;
     FILE* compack;
+    FILE* scripts;
     char name[64];
 
     mkdir(root, 0755);
-    make_dir(root, "configs");
-    make_dir(root, "configs/t");
     make_dir(root, "pack");
     make_dir(root, "pack/t");
-    write_text(root, "meta.ini", "[cache]\nrev_name = t\n"); /* its tables: pack/t/ */
-    make_dir(root, "server");
-    make_dir(root, "server/scripts");
-    make_dir(root, "server/scripts/osrs243");
-    make_dir(root, "server/scripts/osrs243/areas");
-    config = open_out(root, "configs/t/all.loc");
-    compack = open_out(root, "configs/t/all.loc.compack");
+    /* Its tables: pack/t/; its one world, t. */
+    write_text(root, "meta.ini", "[cache]\nrev_name = t\n\n[worlds]\nlist = t\n");
+    make_dir(root, "scripts");
+    make_dir(root, "scripts/general");
+    make_dir(root, "scripts/general/t");
+    make_dir(root, "scripts/npc");
+    make_dir(root, "scripts/npc/t");
+    make_dir(root, "scripts/areas");
+    make_dir(root, "scripts/areas/area_0");
+    make_dir(root, "scripts/areas/area_0/t");
+    config = open_out(root, "scripts/general/t/all.loc");
+    compack = open_out(root, "pack/t/loc.pack");
     for( int i = 0; i < PERF_LOCS; i++ )
     {
+        char block[512];
+
         loc_name(i, name, sizeof(name));
-        fprintf(config, "[%s]\nname=%s %d\n%s\n%s%s\n", name, i % 7 == 0 ? "Oak tree" : i % 11 == 0 ? "Door" : "Thing",
-            i, i % 11 == 0 ? "op1=Open" : "op1=Search", loc_model_rows(i), i % 5 == 0 ? "width=2\nlength=3\n" : "");
+        snprintf(block, sizeof(block), "[%s]\nname=%s %d\n%s\n%s%s", name,
+            i % 7 == 0 ? "Oak tree" : i % 11 == 0 ? "Door" : "Thing", i, i % 11 == 0 ? "op1=Open" : "op1=Search",
+            loc_model_rows(i), i % 5 == 0 ? "width=2\nlength=3\n" : "");
         fprintf(compack, "%d=%s\n", i, name);
+        /* perf_loc_5 is stated by a file of its own (a record is stated
+         * once, by one listed file), for the stale-record check. */
+        if( i == 5 )
+        {
+            char own[600];
+
+            snprintf(own, sizeof(own), "%sop2=Kick\n", block);
+            write_text(root, "scripts/areas/area_0/t/perf.loc", own);
+            continue;
+        }
+        fprintf(config, "%s\n", block);
     }
     fclose(config);
     fclose(compack);
     /* A few npcs: kind "all" tests them after the locs. guard_captain's id
      * is 700, a number that is also in hundreds of loc names. */
-    write_text(root, "configs/t/all.npc", "[hans]\nname=Hans\n\n[guard_captain]\nname=Guard captain\n");
-    write_text(root, "configs/t/all.npc.compack", "3=hans\n700=guard_captain\n");
+    write_text(root, "scripts/npc/t/all.npc", "[hans]\nname=Hans\n\n[guard_captain]\nname=Guard captain\n");
+    write_text(root, "pack/t/npc.pack", "3=hans\n700=guard_captain\n");
+    /* The scripts, each named in the world's script list (the catalog's
+     * trigger index reads what the lists name). */
+    scripts = open_out(root, "pack/t/script.packsources");
     for( int d = 0; d < PERF_SCRIPT_DIRS; d++ )
     {
         char rel[256];
-        snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d", d);
+        snprintf(rel, sizeof(rel), "scripts/areas/area_%d", d);
         make_dir(root, rel);
-        snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d/scripts", d);
+        snprintf(rel, sizeof(rel), "scripts/areas/area_%d/t", d);
         make_dir(root, rel);
         for( int s = 0; s < PERF_SCRIPTS_PER_DIR; s++ )
         {
             char text[256];
             int const loc = (d * PERF_SCRIPTS_PER_DIR + s) * 7;
             loc_name(loc, name, sizeof(name));
-            snprintf(rel, sizeof(rel), "server/scripts/osrs243/areas/area_%d/scripts/s%d.rs2", d, s);
+            snprintf(rel, sizeof(rel), "scripts/areas/area_%d/t/s%d.rs2", d, s);
             snprintf(text, sizeof(text), "[oploc1,%s]\nmes(\"An oak.\");\n", name);
             write_text(root, rel, text);
+            fprintf(scripts, "%s\n", rel);
         }
     }
-    /* An authored overlay over loc 5, for the stale-record check. */
-    make_dir(root, "server/scripts/osrs243/areas/area_0/configs");
-    write_text(root, "server/scripts/osrs243/areas/area_0/configs/perf.loc", "[perf_loc_5]\nop2=Kick\n");
+    fclose(scripts);
+    /* Its record lists (editor/editor_records.h). */
+    editor_test_lists_write(root, "t");
 }
 
 /* ---- the wire, as the client asks it ---- */
@@ -409,8 +432,6 @@ ask_record(
             ToriRSMapEd_GetString(&reader, text, sizeof(text));
             if( strcmp(field_key, key) == 0 )
                 snprintf(value, value_size, "%s", text);
-            (void)ToriRSMapEd_GetU32(&reader);
-            ToriRSMapEd_GetString(&reader, text, sizeof(text));
             (void)ToriRSMapEd_GetU32(&reader);
         }
     }
@@ -698,7 +719,7 @@ test_synthetic(const char* root)
     CHECK(after.stats - before.stats >= files, "the sweep stat'ed the tree (%ld)", after.stats - before.stats);
     CHECK(after.merges == before.merges, "an unchanged tree merges nothing");
 
-    write_text(root, "server/scripts/osrs243/areas/area_3/scripts/s7.rs2",
+    write_text(root, "scripts/areas/area_3/t/s7.rs2",
         "[oploc1,oaktree_2149]\nmes(\"An oak.\");\n[oploc2,perf_loc_1]\nmes(\"Edited.\");\n");
     ask_query(catalog, TORIRSMAPED_CATALOG_TRIGGER, "oploc2", 0, &answer);
     CHECK(answer.total == 0, "the edit is not in the index before a sweep sees it (%u)", answer.total);
@@ -787,15 +808,15 @@ test_synthetic(const char* root)
     CHECK(after.stats - before.stats <= 2, "the pick stats its own files only (%ld)", after.stats - before.stats);
     CHECK(after.merges == before.merges, "and merges nothing");
 
-    /* A record whose overlay changed: re-read alone, not by a tree scan. */
+    /* A record whose file changed: re-read alone, not by a tree scan. */
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick") == 0,
-        "perf_loc_5 carries its overlay's op2 (%s)", value);
-    write_text(root, "server/scripts/osrs243/areas/area_0/configs/perf.loc", "[perf_loc_5]\nop2=Kick hard\n");
+        "perf_loc_5 reads its own file's op2 (%s)", value);
+    write_text(root, "scripts/areas/area_0/t/perf.loc", "[perf_loc_5]\nname=Thing 5\nop1=Search\nop2=Kick hard\n");
     before = counters(catalog);
     CHECK(ask_record(catalog, TORIRSMAPED_CATALOG_LOC, "perf_loc_5", "op2", value, sizeof(value)) == 0
               && strcmp(value, "Kick hard") == 0,
-        "the edited overlay is read back on the next view (%s)", value);
+        "the edited file is read back on the next view (%s)", value);
     after = counters(catalog);
     CHECK(after.merges == before.merges + 1 && after.stats - before.stats <= 6,
         "by re-reading the changed file alone (%ld stats, %ld merges)", after.stats - before.stats,
@@ -867,7 +888,7 @@ test_partial_build(const char* root)
         partial_answers);
     CHECK(progress_rose, "the progress only rises");
     CHECK(c.parts >= 4 && c.part_bytes_max <= 256 * 1024,
-        "configs/t/all.loc is parsed in byte slices, none past the part size (%ld parts, largest %ld)", c.parts,
+        "scripts/general/t/all.loc is parsed in byte slices, none past the part size (%ld parts, largest %ld)", c.parts,
         c.part_bytes_max);
     CHECK(c.merges == 1 && c.incremental > 3,
         "the warm build merges source by source and runs no full merge (%ld incremental, %ld whole)", c.incremental,

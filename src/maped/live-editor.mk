@@ -18,170 +18,117 @@ LIVE_HOST_SRCS = editor/live/live_host.c
 MAPED_CLIENT_SRCS += $(LIVE_HOST_SRCS)
 
 # ---------------------------------------------------------------------------
-# The client cache half of a live build: what the native BuildRunner runs for
-# BUILD client cache (torirsmaped/torirs_maped_build.h). The incremental config
-# pack writes IN PLACE into MAPED_LIVE_CACHE (copied from the base the first
-# time; cp_incremental.h), then the squares the editor saved go in by archive
-# (MAPED_MAP_ARCHIVES: `maps=<(x << 8) | z>` rows, written by the runner), in
-# the same cachepack run: a second one loaded the names and opened the cache
-# again for one archive.
+# A session's build: its revconfig's world, whatever it serves (the owner's
+# rulings of 2026-12-12 and 2026-12-15): a world's (torirs), a labelled
+# revision's (osrs243, osrs1: the pure client, Jagex's cache byte for byte,
+# held to pack/<rev>/client.crcs, and a client-visible edit refused naming
+# its group), and for a session that named no pack revconfig the tree's own
+# revision's (the editor names it). Every build is a request to the session's
+# build service, `torirspack serve` (src/devstore/devstore.h), which the
+# editor server starts and keeps: it publishes the world's next generation
+# into the session's development store, <live>/devstore/gen/<n>/, and the
+# RUN server boots or reloads that generation (torirs_maped_live.c). There is
+# no other way a session's client or server is built. Only the session's
+# tools are made here (maped-world-tools, below), when the service finds them
+# missing or stale.
 #
-#   make -C src maped-client-cache MAPED_LIVE_CACHE=<lane live dir>/cache \
-#       [TORIRSSERVER_CONTENT_DIR=<tree>] [MAPED_MAP_ARCHIVES=<list>]
-#
-# Refuses a live cache inside the content tree: the tree is a build's input.
-MAPED_LIVE_CACHE ?=
-MAPED_MAP_ARCHIVES ?=
-MAPED_CACHE_REV ?= $(OSRS_REV)
-.PHONY: maped-client-cache
-# MAPED_WORLD: see maped-world-pair below.
-MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/configs/$(MAPED_PACK_REVCONFIG)/.revision),$(MAPED_PACK_REVCONFIG),),)
+# A labelled revision is a name tools/pack_revconfig_init.py's is_labelled
+# matches, ^osrs[0-9]+$ (editor_alloc.h Editor_AllocIsLabelledRevision):
+# non-empty when $1 is one.
+maped_no_digits = $(subst 0,,$(subst 1,,$(subst 2,,$(subst 3,,$(subst 4,,$(subst 5,,$(subst 6,,$(subst 7,,$(subst 8,,$(subst 9,,$1))))))))))
+maped_labelled = $(if $(filter osrs%,$1),$(if $(patsubst osrs%,%,$1),$(if $(call maped_no_digits,$(patsubst osrs%,%,$1)),,yes),),)
+# The tree's worlds: meta.ini's [worlds] list (no folder or marker file says
+# which names are worlds).
+MAPED_TREE_WORLDS := $(if $(MAPED_PACK_REVCONFIG),$(shell awk '/^\[/{s=($$0=="[worlds]")} s&&/^list[ \t]*=/{sub(/^list[ \t]*=[ \t]*/,"");print}' $(TORIRSSERVER_CONTENT_DIR)/meta.ini 2>/dev/null),)
+# MAPED_WORLD is MAPED_PACK_REVCONFIG when it names a world the tree can
+# build: a world (meta.ini's [worlds] list names it) or a labelled revision
+# with a pack revconfig (pack/<name>/pack_revconfig_<name>.ini); else empty.
+# Check (records.mk) compiles that world's scripts.
+MAPED_WORLD := $(if $(MAPED_PACK_REVCONFIG),$(if $(filter $(MAPED_PACK_REVCONFIG),$(MAPED_TREE_WORLDS)),$(MAPED_PACK_REVCONFIG),$(if $(call maped_labelled,$(MAPED_PACK_REVCONFIG)),$(if $(wildcard $(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_PACK_REVCONFIG)/pack_revconfig_$(MAPED_PACK_REVCONFIG).ini),$(MAPED_PACK_REVCONFIG),),)),)
+# A name the tree builds no world of: a world not made yet (meta.ini's
+# [worlds] list does not name it), or a labelled revision with no pack
+# revconfig. The editor refuses to serve the first (Editor_AllocWorld
+# EDITOR_ALLOC_WORLD_UNMADE).
+MAPED_PACK_UNMADE := $(if $(MAPED_PACK_REVCONFIG),$(if $(MAPED_WORLD),,$(MAPED_PACK_REVCONFIG)),)
 
-ifneq ($(MAPED_WORLD),)
-# A world: the pair (maped-world-pair, below).
-maped-client-cache: maped-world-pair
-else
-maped-client-cache:
-	@test -n "$(MAPED_LIVE_CACHE)" || { echo "maped-client-cache: MAPED_LIVE_CACHE is required" >&2; exit 2; }
-	@case "$(abspath $(MAPED_LIVE_CACHE))/" in "$(abspath $(TORIRSSERVER_CONTENT_DIR))"/*) \
-		echo "maped-client-cache: $(MAPED_LIVE_CACHE) is inside the content tree $(TORIRSSERVER_CONTENT_DIR)" >&2; \
-		exit 2;; esac
-	$(if $(MAPED_RUN_TOOLS_BUILT),,@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null)
-	cd $(REPO_ROOT) && $(CACHEPACK_BIN) pack --incremental --src $(TORIRSSERVER_CONTENT_DIR) \
-		$(if $(wildcard $(TORIRSSERVER_CACHE_BASE)/main_file_cache.dat2),--base $(TORIRSSERVER_CACHE_BASE),) \
-		--out $(abspath $(MAPED_LIVE_CACHE)) --rev $(MAPED_CACHE_REV) --defaults=$(CACHEPACK_DEFAULTS) \
-		$(if $(MAPED_MAP_ARCHIVES),--assets=maps --archive-list $(abspath $(MAPED_MAP_ARCHIVES)),)
-endif
+# The tools every session's build runs (sscompile, torirspack) are the
+# repository's, shared by every editor session at once: two builds that relink
+# one while the other runs it fail "Text file busy" (2026-12-13, two sessions'
+# first builds). So the tool step runs alone, under a lock directory (mkdir is
+# atomic on every platform the editor runs on), and the sessions' build
+# services after it run side by side. A lock older than ten minutes was left
+# by a build that died.
+MAPED_TOOLS_LOCK = $(REPO_ROOT)/build/tools.lock
+.PHONY: maped-world-tools
+maped-world-tools:
+	@mkdir -p $(REPO_ROOT)/build; \
+	n=0; until mkdir "$(MAPED_TOOLS_LOCK)" 2>/dev/null; do \
+		if [ -n "$$(find "$(MAPED_TOOLS_LOCK)" -maxdepth 0 -mmin +10 2>/dev/null)" ]; then rmdir "$(MAPED_TOOLS_LOCK)"; continue; fi; \
+		[ $$n = 0 ] && echo "maped-world-tools: another session is building the tools; waiting"; \
+		n=$$((n + 1)); sleep 1; \
+	done; \
+	$(MAKE) --no-print-directory sscompile torirspack && $(MAKE) --no-print-directory maped-world-tools-stamp; \
+	rc=$$?; rmdir "$(MAPED_TOOLS_LOCK)"; exit $$rc
 
-# ---------------------------------------------------------------------------
-# RUN's build (torirsmaped/torirs_maped_build.h TORIRSMAPED_BUILD_RUN): the
-# packs and the client cache at once. They share no output and no input they
-# write, and on a fresh lane each is a full repack of about 20 s, one after the
-# other -- RUN's "extremely long time before the client opens" (owner,
-# 2026-11-02): the first RUN of the day into build/live/default took 17:52 ->
-# 17:53:43 on this Mac. The cachepack tool is built once, serially, before the
-# two targets run (both would otherwise rebuild it at the same moment);
-# sscompile is torirsserver-packs' own prerequisite.
-#
-# ONE make: the editor runs `make -j2 maped-run-build`, and the two halves are
-# this make's own targets, ordered after maped-run-tools. It was a second
-# `$(MAKE) -j2` under this one, and parsing this makefile again was 0.45 s of a
-# warm RUN's 2.8 s (2026-11-07). make's error lines still name the half that
-# failed ("[torirsserver-packs]", "[maped-client-cache]"): the RUN message
-# reads them (torirs_maped_build.c).
-#
-# A BRAND-NEW lane (no pack.manifest in SERVPACK_OUT / TORIRSSERVER_SCRIPT_OUT)
-# is seeded from the tree's own pack outputs,
-# incremental state included, and the build then brings it up to date -- a copy
-# of a few hundred MB instead of a 20 s repack of the server pack and a 3 s
-# compile of the script pack. Skipped while the tree's pack is mid-write
-# (.pack.lock) and when the tree has none. Nothing is written under the tree.
-#
-#   make -C src -j2 maped-run-build TORIRSSERVER_CONTENT_DIR=<tree> \
-#       TORIRSSERVER_SCRIPT_OUT=<live>/scripts \
-#       SERVPACK_OUT=<live>/servpack MAPED_LIVE_CACHE=<live>/cache [MAPED_MAP_ARCHIVES=<list>] \
-#       TORIRSSERVER_CACHE_BASE=<base cache> MAPED_CACHE_REV=osrs242 OBJVERIFY_SKIP=1
-.PHONY: maped-lane-seed
-maped-lane-seed:
-	@seed() { \
-		dst="$$1"; src="$$2"; what="$$3"; \
-		[ -n "$$dst" ] || return 0; \
-		[ ! -e "$$dst/pack.manifest" ] || return 0; \
-		[ -e "$$src/pack.manifest" ] || return 0; \
-		[ ! -e "$$src/.pack.lock" ] || { echo "maped-lane-seed: $$what: the tree's is being written ($$src/.pack.lock); building it instead"; return 0; }; \
-		rm -rf "$$dst"; mkdir -p "$$(dirname "$$dst")"; cp -R "$$src" "$$dst" && rm -f "$$dst/.pack.lock"; \
-		echo "maped-lane-seed: $$what seeded from $$src"; \
-	}; \
-	seed "$(SERVPACK_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/pack" "server pack"; \
-	seed "$(TORIRSSERVER_SCRIPT_OUT)" "$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build" "script pack"
+# The tools' stamp (torirspack tools-check, src/torirspack/torirspack_devstore.c):
+# every source the session's tools are built from, so an open asks the stamp
+# (milliseconds) instead of this make (0.85 s Linux, 7.5-10 s Windows no-op).
+MAPED_TOOLS_SOURCES = $(sort $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(SSC_SRCS) $(SSC_MAIN_SRCS) $(SSC_SERVICE_SRCS) \
+	$(wildcard serverscript/*.h content/*.h devstore/*.[ch] \
+	$(RSCACHE_DIR)/rscache_unity.c $(RSCACHE_DIR)/src/*.[ch] $(RSCACHE_DIR)/src/*/*.[ch] \
+	$(RSCACHE_DIR)/src/*/*/*.[ch] $(RSCACHE_DIR)/src/*/*.inc $(RSCACHE_DIR)/src/*/*/*.inc \
+	$(RSCACHE_DIR)/tools/cachepack/*.[ch] $(RSCACHE_DIR)/tools/common/*.[ch] \
+	$(RSCACHE_DIR)/tools/port_lostcity/*.[ch] $(RSCACHE_DIR)/tools/makefile makefile maped/*.mk))
+.PHONY: maped-world-tools-stamp
+maped-world-tools-stamp:
+	$(file >$(OBJ_DIR)/torirspack.tools.list,$(abspath $(MAPED_TOOLS_SOURCES)))
+	$(abspath $(TORIRSPACK_BIN)) tools-stamp $(OBJ_DIR)/torirspack.tools.stamp $(OBJ_DIR)/torirspack.tools.list
 
-# The manifest's pack revconfig, regenerated from the lane's tree before
-# anything packs (the owner's ruling of 2026-12-11): a Save that adds a name
-# (New quest) or a world's own record or square leaves pack/<name>/'s
-# generated files stale, and check-pack-revconfigs stays strict. The same
-# generator `make pack-revconfig-<name>` runs; MAPED_PACK_REVCONFIG is the
-# name (torirs, osrs243), empty for a session that named none.
-.PHONY: maped-pack-revconfig
-maped-pack-revconfig:
-	@if [ -n "$(MAPED_PACK_REVCONFIG)" ]; then \
-		$(MAKE) --no-print-directory pack-revconfig-$(MAPED_PACK_REVCONFIG) > /dev/null && \
-		echo "maped-pack-revconfig: pack/$(MAPED_PACK_REVCONFIG) regenerated"; \
-	fi
+# Check's world name against the editor's (editor_alloc.h Editor_AllocWorld,
+# whose own cases are in test-editor-alloc), on a fixture tree: the pack
+# revconfig's own name, not the first world its [sources] lists
+# (torirs_extras); a labelled revision with a pack revconfig (osrs243, osrs1)
+# is its own world, one without (osrs7) none; a world not made is none.
+.PHONY: test-maped-world print-maped-world
+print-maped-world:
+	@echo "world=$(MAPED_WORLD) unmade=$(MAPED_PACK_UNMADE)"
+test-maped-world:
+	@d="$(abspath $(OBJ_DIR))/tmp/maped_world"; rm -rf "$$d"; \
+	mkdir -p "$$d" && printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243 torirs torirs_extras osrs1\n' > "$$d/meta.ini"; \
+	for w in osrs1 osrs243; do mkdir -p "$$d/pack/$$w" && : > "$$d/pack/$$w/pack_revconfig_$$w.ini"; done; \
+	fail=0; \
+	expect() { got=$$($(MAKE) -s --no-print-directory print-maped-world TORIRSSERVER_CONTENT_DIR="$$d" MAPED_PACK_REVCONFIG="$$1"); \
+		if [ "$$got" = "$$2" ]; then echo "ok: $$1 -> $$got"; else echo "FAIL: $$1 -> '$$got', expected '$$2'"; fail=1; fi; }; \
+	expect torirs "world=torirs unmade="; \
+	expect torirs_extras "world=torirs_extras unmade="; \
+	expect osrs1 "world=osrs1 unmade="; \
+	expect osrs243 "world=osrs243 unmade="; \
+	expect osrs7 "world= unmade=osrs7"; \
+	expect half "world= unmade=half"; \
+	expect osrs "world= unmade=osrs"; \
+	expect osrs24x "world= unmade=osrs24x"; \
+	expect "" "world= unmade="; \
+	exit $$fail
+test-editor: test-maped-world
 
-# On a WORLD (the owner's ruling of 2026-12-12) RUN builds the world's own
-# pair, as torirsserver-servcache-<world> does: `torirspack build
-# pack/<world>/pack_revconfig_<world>.ini --exact`, its client into the lane's
-# live cache and its server cache beside it (MAPED_LIVE_PAIR), and the RUN
-# server boots that pair (torirs_maped_live.c). The tree's `cachepack pack
-# --src` and the server pack stay for a manifest with no world: they build the
-# tree's layout, which holds none of a world's records or squares.
-# MAPED_WORLD is MAPED_PACK_REVCONFIG when the lane's tree gives it a folder
-# of its own (configs/<world>/.revision), else empty.
-
-.PHONY: maped-world-pair
-maped-world-pair:
-	@test -n "$(MAPED_WORLD)" || { echo "maped-world-pair: $(MAPED_PACK_REVCONFIG) is not a world (no configs/$(MAPED_PACK_REVCONFIG)/.revision)" >&2; exit 2; }
-	@test -n "$(MAPED_LIVE_CACHE)" -a -n "$(MAPED_LIVE_PAIR)" || { echo "maped-world-pair: MAPED_LIVE_CACHE and MAPED_LIVE_PAIR are required" >&2; exit 2; }
-	@# The world's scripts, compiled from the lane's tree into the lane: a
-	@# lane mirrors server/scripts/build_<world> as a link into the base, and
-	@# sscompile writing through it would rewrite the base tree's.
-	@d="$(TORIRSSERVER_CONTENT_DIR)/server/scripts/build_$(MAPED_WORLD)"; if [ -L "$$d" ]; then rm "$$d"; fi; mkdir -p "$$d"
-	@$(MAKE) --no-print-directory torirsserver-scripts-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD)
-	@$(MAKE) --no-print-directory pack-revconfig-$(MAPED_WORLD) SERVCACHE_WORLD_NAME=$(MAPED_WORLD) > /dev/null
-	@echo "maped-world-pair: pack/$(MAPED_WORLD) regenerated"
-	@$(MAKE) --no-print-directory torirspack
-	@mkdir -p $(MAPED_LIVE_PAIR) $(MAPED_LIVE_CACHE)
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) build \
-		$(TORIRSSERVER_CONTENT_DIR)/pack/$(MAPED_WORLD)/pack_revconfig_$(MAPED_WORLD).ini --exact \
-		--client-out $(abspath $(MAPED_LIVE_CACHE)) --server-out $(abspath $(MAPED_LIVE_PAIR))/server \
-		--state $(abspath $(MAPED_LIVE_PAIR))/pack.state
-	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(abspath $(MAPED_LIVE_CACHE)) \
-		$(abspath $(MAPED_LIVE_PAIR))/server
-
-ifneq ($(MAPED_WORLD),)
-# A world: BUILD packs, the client cache and RUN all build the one pair.
-.PHONY: maped-lane-packs
-maped-lane-packs: maped-world-pair
-else
-# BUILD packs on a lane: the seed, then the tree's own packs target.
-.PHONY: maped-lane-packs
-maped-lane-packs: maped-lane-seed | maped-pack-revconfig
-	@$(MAKE) --no-print-directory torirsserver-packs
-endif
-
-.PHONY: maped-run-build maped-run-tools
-maped-run-tools: maped-lane-seed
-	@$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
-
-# No id step: a var or record of ours is a bare line of pack/<rev>/<ns>.names and
-# both halves number the tree's tables themselves, by the one rule
-# (3rd/rscache/src/rscache_nameids.h), so they agree without a write between
-# them (until the name tables, tools/ss_allocate.py ran here first and wrote
-# ids into the tree the client half was reading).
-
-# Non-empty under `make maped-run-build`: maped-run-tools built cachepack, so
-# neither half (maped-client-cache, torirsserver-packs in src/makefile) asks
-# its makefile again: 0.12 s on each half of every RUN.
-MAPED_RUN_TOOLS_BUILT := $(filter maped-run-build,$(MAKECMDGOALS))
-ifneq ($(MAPED_RUN_TOOLS_BUILT),)
-torirsserver-packs maped-client-cache: | maped-run-tools
-endif
-
-ifneq ($(MAPED_WORLD),)
-maped-run-build: maped-world-pair
-else
-maped-run-build: torirsserver-packs maped-client-cache
-ifneq ($(filter maped-run-build maped-client-cache,$(MAKECMDGOALS)),)
-torirsserver-packs maped-client-cache: | maped-pack-revconfig
-endif
-endif
+# The Submit driver's two checks against their python twins
+# (tools/test_unchanged_stamp.py): the generator's stamp (held and not held
+# alike, the racy rule) and each world's scripts arguments
+# (tools/revconfig_new.py make-args).
+.PHONY: test-torirspack-submit
+test-torirspack-submit: torirspack
+	cd $(REPO_ROOT) && $(if $(filter Windows_NT,$(OS)),python,python3) tools/test_unchanged_stamp.py \
+		$(abspath $(TORIRSPACK_BIN)) $(TORIRSSERVER_CONTENT_DIR)
+test-editor: test-torirspack-submit
 
 # ---------------------------------------------------------------------------
 # BUILD, RUN and the live link against a real ToriRSMapEd (no chrome): the
-# test BuildRunner records the make lines and answers from a script; a python
+# test BuildRunner records the build service's requests (and Check's make
+# line) and answers from a script, publishing into the live dir's store as
+# the service does; a python
 # MOCK CONTROL-LINK PEER (editor/live/test/mock_control_peer.py, brief section
 # 4 over real TCP) stands in for the game server, attached by address and then
-# LAUNCHED as the lane's torirsserver beside a fake js5_server. Covers RUN's
+# LAUNCHED as the session's torirsserver beside a fake js5_server. Covers RUN's
 # sequencing (save -> packs -> client cache -> reload -> RUN_DONE ->
 # LIVE_STATUS) and its stop at the first failure, cheat, subscribe, the gate
 # ticket, detach and the launched processes' lifetime, plus the client model,
@@ -196,12 +143,15 @@ test-live-editor:
 else
 test-live-editor:
 	mkdir -p $(OBJ_DIR)
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/live_editor_test $(TORIMEM_SRCS) \
+	$(CC) $(CFLAGS) $(MAPED_TEST_REV_CFLAGS) -o $(OBJ_DIR)/live_editor_test $(TORIMEM_SRCS) \
 		$(filter-out torirsmaped/torirs_maped_main.c,$(TORIRSMAPED_SRCS)) \
 		editor/live/live_client.c editor/live/test/live_editor_test.c -lm $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_editor
 	mkdir -p $(OBJ_DIR)/tmp/live_editor/content/maps \
-		$(OBJ_DIR)/tmp/live_editor/content/server/scripts/osrs243/areas/edited/configs
+		$(OBJ_DIR)/tmp/live_editor/content/scripts/areas/edited/osrs243
+	# The tree names its revision and its worlds: the edited spawns go in the
+	# revision's folder of the edited spawns (scripts/areas/edited/osrs243/).
+	printf '[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n' > $(OBJ_DIR)/tmp/live_editor/content/meta.ini
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_editor/content/maps/
 	cp editor/live/test/mock_control_peer.py editor/live/test/fake_server.sh editor/live/test/fake_play.sh \
@@ -217,58 +167,27 @@ endif
 EDITOR_TREE_TESTS += test-live-editor
 
 # ---------------------------------------------------------------------------
-# The incremental client pack (cp_incremental.h) on a miniature tree copied
-# under $(OBJ_DIR)/tmp/cp_incremental: meta.ini, content.ini, fields/, pack/,
-# configs/osrs243/all.{underlay,overlay,varp} and the raw config groups. Only the
-# changed type repacks, only its archive is written, the reference table is
-# bumped, the result equals a full pack's, a comment edit writes nothing, and
-# maped-client-cache drives it (and refuses a cache inside the tree).
-CP_INCREMENTAL_TEST_OBJS = rscache_unity.o bzip.o bzip_encode.o miniz.o xteas.o
-.PHONY: test-cp-incremental
-test-cp-incremental:
-	mkdir -p $(OBJ_DIR)
-	$(SUBMAKE) --no-print-directory -C $(RSCACHE_DIR)/tools cachepack > /dev/null
-	$(MAKE) $(addprefix $(OBJ_DIR)/,$(CP_INCREMENTAL_TEST_OBJS))
-	$(CC) $(CFLAGS) -o $(OBJ_DIR)/cp_incremental_test $(TORIMEM_SRCS) \
-		editor/live/test/cp_incremental_test.c \
-		$(addprefix $(OBJ_DIR)/,$(CP_INCREMENTAL_TEST_OBJS)) -lm $(MAPED_TEST_LDFLAGS)
-	rm -rf $(OBJ_DIR)/tmp/cp_incremental
-	mkdir -p $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243
-	cp $(EDITOR_CONTENT_DIR)/meta.ini $(EDITOR_CONTENT_DIR)/content.ini $(OBJ_DIR)/tmp/cp_incremental/src/
-	cp -R $(EDITOR_CONTENT_DIR)/fields $(EDITOR_CONTENT_DIR)/pack $(OBJ_DIR)/tmp/cp_incremental/src/
-	cp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.underlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay $(EDITOR_CONTENT_DIR)/configs/osrs243/all.overlay.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp $(EDITOR_CONTENT_DIR)/configs/osrs243/all.varp.compack \
-		$(EDITOR_CONTENT_DIR)/configs/osrs243/config_* $(OBJ_DIR)/tmp/cp_incremental/src/configs/osrs243/
-	./$(OBJ_DIR)/cp_incremental_test $(abspath $(OBJ_DIR)/tmp/cp_incremental) $(CACHEPACK_BIN) \
-		$(MAKE) $(SRC_DIR)
-
-EDITOR_TREE_TESTS += test-cp-incremental
-
-# ---------------------------------------------------------------------------
 # The Live panel on the real chrome model over a raw connection to a real
 # ToriRSMapEd (test runner, native link) and the mock control-link peer:
 # hidden at registration, Attach, Follow (subscribe + STATE_LIVE_FOCUS),
 # teleport to the selection, the cheat line, RUN, Build packs, a focus from
 # another window, Detach. Links the client's objects minus main.o, as
-# test-editor-panels does. Writes only under $(OBJ_DIR)/tmp/live_panel.
+# test-editor-panels does (the prelinked MAPED_TEST_CLIENT). Writes only under
+# $(OBJ_DIR)/tmp/live_panel. Runs on Windows too (platform/test/test_posix.h):
+# TORIRSMAPED_LIVE_DIR is set empty here, which Windows' C runtime cannot do
+# from inside the program.
 .PHONY: test-live-panel
-ifeq ($(OS),Windows_NT)
-test-live-panel:
-	@echo "test-live-panel: SKIPPED on Windows: a POSIX test harness (fork, BSD sockets, /bin/sh fakes for the client and the game server): run it on Linux or macOS; on Windows the paths it covers were run by hand (docs/MAPED_STATUS.md, Windows run)"
-else
 test-live-panel:
 	mkdir -p $(OBJ_DIR)
-	$(MAKE) $(filter-out $(OBJ_DIR)/main.o,$(OBJS))
+	$(MAKE) $(MAPED_TEST_CLIENT)
 	$(CC) $(CFLAGS) -o $(OBJ_DIR)/live_panel_test editor/live/test/live_panel_test.c \
-		$(filter-out $(OBJ_DIR)/main.o,$(OBJS)) $(LDFLAGS) $(MAPED_TEST_LDFLAGS)
+		$(MAPED_TEST_CLIENT_LINK) $(MAPED_TEST_LDFLAGS)
 	rm -rf $(OBJ_DIR)/tmp/live_panel
 	mkdir -p $(OBJ_DIR)/tmp/live_panel/content/maps
 	cp $(EDITOR_TREE_MAPS)/m50_50.jm2 $(EDITOR_TREE_MAPS)/m50_50.jl2 \
 		$(OBJ_DIR)/tmp/live_panel/content/maps/
 	cp editor/live/test/mock_control_peer.py $(OBJ_DIR)/tmp/live_panel/
-	./$(OBJ_DIR)/live_panel_test $(abspath $(OBJ_DIR)/tmp/live_panel) \
+	TORIRSMAPED_LIVE_DIR= ./$(OBJ_DIR)/live_panel_test $(abspath $(OBJ_DIR)/tmp/live_panel) \
 		$(abspath $(OBJ_DIR)/tmp/live_panel/mock_control_peer.py) $(REPO_ROOT)
-endif
 
 EDITOR_TREE_TESTS += test-live-panel

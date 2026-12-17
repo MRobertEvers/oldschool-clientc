@@ -1173,3 +1173,64 @@ Editor_CombatTemplateBody(
         return (int)total;
     }
 }
+
+static const char* const k_levels[EDITOR_NPCSTATS_LEVELS] = {
+    "hitpoints", "attack", "strength", "defence", "magic", "ranged",
+};
+
+static const char* const k_bonuses[EDITOR_NPCSTATS_BONUSES] = {
+    "stabattack",  "slashattack", "crushattack", "stabdefence",  "slashdefence", "crushdefence", "strengthbonus",
+    "rangeattack", "rangebonus",  "magicattack", "magicdefence", "rangedefence", "magic_maxhit",
+};
+
+/* ---- the Stats tab ------------------------------------------------------------- */
+
+const char*
+Editor_NpcStatsLevelKey(int index)
+{
+    assert(index >= 0);
+    assert(index < EDITOR_NPCSTATS_LEVELS);
+    return k_levels[index];
+}
+
+const char*
+Editor_NpcStatsBonusKey(int index)
+{
+    assert(index >= 0);
+    assert(index < EDITOR_NPCSTATS_BONUSES);
+    return k_bonuses[index];
+}
+
+int
+Editor_NpcMaxHit(
+    int level,
+    int bonus)
+{
+    long const product = (long)(level + 9) * (long)(bonus + 64);
+    if( product <= 0 )
+        return 0;
+    return (int)((product + 320) / 640);
+}
+
+int
+Editor_NpcCombatLevel(
+    int attack,
+    int strength,
+    int defence,
+    int hitpoints,
+    int magic,
+    int ranged)
+{
+    /* ToriRSServer_CombatLevel's integers, prayer 0. */
+    int const base = defence + hitpoints;
+    int const melee = attack + strength;
+    int const ranged_term = (ranged * 3) / 2;
+    int const magic_term = (magic * 3) / 2;
+    int best = melee;
+
+    if( ranged_term > best )
+        best = ranged_term;
+    if( magic_term > best )
+        best = magic_term;
+    return ((base * 250) + (best * 325)) / 1000;
+}

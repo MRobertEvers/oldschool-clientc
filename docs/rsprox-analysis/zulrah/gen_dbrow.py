@@ -3,7 +3,7 @@
 RSProx shows it, the OSRS wiki where it does not):
 
     python3 docs/rsprox-analysis/zulrah/gen_dbrow.py \
-        > OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_zulrah/configs/zulrah_phase.dbrow
+        > OSRS-Content/osrs-content/scripts/minigames/minigame_zulrah/osrs243/zulrah_phase.dbrow
 
 (tools/zulrah_import_nr.py, the Near-Reality import this replaces, writes the
 same file from the old table: do not run it.)

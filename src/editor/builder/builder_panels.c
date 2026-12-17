@@ -5,6 +5,7 @@
 #include "editor/editor.h"
 #include "editor/editor_host.h"
 #include "editor/editor_ui.h"
+#include "editor/editor_worldfile.h"
 #include "editor/map_editor_ghost.h"
 #include "editor/panels/edpanel_common.h"
 #include "editor/panels/edpanels.h"
@@ -193,6 +194,9 @@ struct builder_panel
 {
     enum Builder_Subject subject;
     struct Builder_Services services;
+    /** The server root the open subject's files are under
+     *  (Editor_HostServerRoot when it was opened: "torirs"). */
+    char root[EDITOR_HOST_SERVER_ROOT_MAX];
 
     struct Builder_Model* model;
     int has_model;
@@ -424,18 +428,13 @@ bp_existing_kind(
 {
     const char* file = self->existing->files[index];
     const char* base = strrchr(file, '/');
-    char own[EDITOR_DOC_KEY_MAX];
-    size_t own_length;
-    size_t const file_length = strlen(file);
 
     base = base ? base + 1 : file;
     if( strncmp(base, "selftest_", 9) == 0 )
         return 2;
     if( !self->has_model )
         return 1;
-    Builder_FilePath(self->subject, self->model->name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-    own_length = strlen(own);
-    if( file_length >= own_length && strcmp(file + file_length - own_length, own) == 0 )
+    if( Builder_FileIsOwn(file, self->subject, self->model->name, BUILDER_FILE_SCRIPT) )
         return 0;
     return 1;
 }
@@ -1743,7 +1742,7 @@ bp_commit(
         bp_refresh(ui, self);
         return 0;
     }
-    result = Builder_Regenerate(self->model, &self->services.submit, &self->issues);
+    result = Builder_Regenerate(self->model, self->root, &self->services.submit, &self->issues);
     if( result == BUILDER_SYNC_REFUSED )
         bp_status(ui, self, "the authority refused the regeneration (someone else edited the files); re-open");
     else
@@ -1769,21 +1768,57 @@ bp_open(
     const char* text = NULL;
     size_t length = 0;
     struct Builder_ExistingList* existing;
+    int listed;
 
     if( !Builder_NameValid(name) )
     {
         bp_status(ui, self, "a subject is a record name: [a-z0-9_]");
         return 0;
     }
-    memset(&self->record, 0, sizeof(self->record));
-    if( self->services.record
-        && !self->services.record(self->services.user_data, self->subject, name, -1, &self->record) )
+    /* Its files go in the place of the world being edited
+     * (Builder_FilePath). */
+    if( !Editor_HostServerRoot(NULL, self->root, sizeof(self->root)) )
     {
-        char line[160];
-        snprintf(line, sizeof(line), "no %s named %s in the catalog",
-                 self->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
-        bp_status(ui, self, line);
+        bp_status(ui, self, "no world folder to write in (no world, no meta.ini)");
         return 0;
+    }
+    {
+        struct Builder_RecordInfo record;
+        int found = 1;
+
+        memset(&record, 0, sizeof(record));
+        if( self->services.record )
+            found = self->services.record(self->services.user_data, self->subject, name, -1, &record);
+        /* On its way: the subject that is open stays, and the open runs
+         * again when the record is in, so nothing is said. */
+        if( found < 0 )
+            return 0;
+        self->record = record;
+        if( !found )
+        {
+            char line[160];
+            snprintf(line, sizeof(line), "no %s named %s in the catalog",
+                     self->subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
+            bp_status(ui, self, line);
+            return 0;
+        }
+    }
+
+    /* What Open reads, asked for together without waiting (`current` would
+     * wait for each): on its way, the subject that is open stays and Open
+     * runs again when they are in (1.5-2.8 s waits of the window were seen
+     * opening the NPC editor against a slow server, 2026-12-13). */
+    if( self->services.ensure )
+    {
+        char model_key[EDITOR_DOC_KEY_MAX];
+        char script_key[EDITOR_DOC_KEY_MAX];
+        int coming = 0;
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_MODEL, model_key, sizeof(model_key));
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
+        coming += self->services.ensure(self->services.user_data, EDITOR_DOC_TEXT, model_key) == 0;
+        coming += self->services.ensure(self->services.user_data, EDITOR_DOC_TEXT, script_key) == 0;
+        if( coming )
+            return 0;
     }
 
     /* Another subject: the last one's Problems rows and name answers go. */
@@ -1821,9 +1856,15 @@ bp_open(
     self->chips_open = 0;
     self->drag_mode = BP_DRAG_NONE;
     Builder_IssuesClear(&self->issues);
-    Builder_FileKey(self->subject, name, BUILDER_FILE_MODEL, key, sizeof(key));
+    Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_MODEL, key, sizeof(key));
     if( self->services.submit.current )
         text = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT, key, &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        /* The model is on its way: the open runs again when it is in. */
+        bp_status(ui, self, "opening: its model is on its way from the editor server...");
+        return 0;
+    }
     if( text && length > 0 )
     {
         if( !Builder_ModelParseIni(self->model, text, length, error, sizeof(error))
@@ -1847,10 +1888,15 @@ bp_open(
         Builder_ModelInit(self->model, self->subject, name);
         /* A script in the builder's directory without a model is a detached
          * one: hand-authored, and a regeneration would overwrite it. */
-        Builder_FileKey(self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
+        Builder_FileKey(self->root, self->subject, name, BUILDER_FILE_SCRIPT, script_key, sizeof(script_key));
         if( self->services.submit.current )
             script = self->services.submit.current(self->services.user_data, EDITOR_DOC_TEXT,
                                                    script_key, &script_length);
+        if( !script && script_length == BUILDER_CURRENT_PENDING )
+        {
+            bp_status(ui, self, "opening: its script is on its way from the editor server...");
+            return 0;
+        }
         if( script && script_length > 0 && !Builder_HasHeader(script, script_length) )
         {
             self->read_only = 1;
@@ -1867,8 +1913,8 @@ bp_open(
     }
     existing = self->existing;
     memset(existing, 0, sizeof(*existing));
-    if( self->services.triggers
-        && self->services.triggers(self->services.user_data, name, existing) )
+    listed = self->services.triggers ? self->services.triggers(self->services.user_data, name, existing) : 0;
+    if( listed > 0 )
     {
         if( Builder_FindConflicts(self->model, existing->rows, existing->count, &self->issues) > 0 )
             self->read_only = 1;
@@ -1878,17 +1924,11 @@ bp_open(
          * about: it is nobody's content (D3). */
         for( int i = 0; i < existing->count; i++ )
         {
-            char own[EDITOR_DOC_KEY_MAX];
-            size_t own_length;
-            size_t file_length = strlen(existing->files[i]);
             const char* comma = strchr(existing->names[i], ',');
             const char* base = strrchr(existing->files[i], '/');
-            Builder_FilePath(self->subject, name, BUILDER_FILE_SCRIPT, own, sizeof(own));
-            own_length = strlen(own);
             if( !comma || strcmp(comma + 1, name) != 0 )
                 continue;
-            if( file_length >= own_length
-                && strcmp(existing->files[i] + file_length - own_length, own) == 0 )
+            if( Builder_FileIsOwn(existing->files[i], self->subject, name, BUILDER_FILE_SCRIPT) )
                 continue;
             if( strncmp(base ? base + 1 : existing->files[i], "selftest_", 9) == 0 )
                 continue;
@@ -1900,8 +1940,12 @@ bp_open(
     {
         ToriMem_Free(ToriMem_Editor(), self->existing);
         self->existing = NULL;
+        /* < 0: the catalog's list was still on its way (it is not waited
+         * for); the subject opens with this warning, and the open that asked
+         * runs again when the list is in (edp_ask_query). */
         Builder_IssueAdd(&self->issues, BUILDER_ISSUE_WARNING, "subject",
-                         "no catalog: duplicate triggers are not checked until Check");
+                         listed < 0 ? "catalog busy: triggers are being checked; the subject reopens when they are in"
+                                    : "no catalog: duplicate triggers are not checked until Check");
     }
 
     {
@@ -1950,7 +1994,7 @@ bp_check(
          * one's sscompile rows go). */
         enum Builder_SyncResult result;
         Builder_IssuesClear(&self->issues);
-        result = Builder_Regenerate(self->model, &self->services.submit, &self->issues);
+        result = Builder_Regenerate(self->model, self->root, &self->services.submit, &self->issues);
         if( result == BUILDER_SYNC_REFUSED )
         {
             bp_status(ui, self, "Check refused: the files changed under the builder; re-open");
@@ -2014,15 +2058,26 @@ bp_watch_check(
     if( !self->has_model )
         return;
     {
-        char prefix[EDITOR_DOC_KEY_MAX];
-        size_t prefix_length;
-        snprintf(prefix, sizeof(prefix), "edited/%s/", self->model->name);
-        prefix_length = strlen(prefix);
+        /* The thing's own files: what its script's and its model's paths
+         * (Builder_FilePath, from the content root as the diagnostics name
+         * them) have in common. */
+        char script[EDITOR_DOC_KEY_MAX + 32];
+        char model[EDITOR_DOC_KEY_MAX + 32];
+        const char* prefix = script;
+        size_t prefix_length = 0;
+        if( Builder_FilePath(self->root, self->subject, self->model->name, BUILDER_FILE_SCRIPT, script,
+                sizeof(script))
+            && Builder_FilePath(self->root, self->subject, self->model->name, BUILDER_FILE_MODEL, model,
+                sizeof(model)) )
+        {
+            while( prefix[prefix_length] && prefix[prefix_length] == model[prefix_length] )
+                prefix_length++;
+        }
         for( int i = 0; i < self->check->diag_count; i++ )
         {
             const struct Builder_SscDiag* diag = &self->check->diags[i];
             char where[64];
-            if( strncmp(diag->file, prefix, prefix_length) != 0 )
+            if( prefix_length == 0 || strncmp(diag->file, prefix, prefix_length) != 0 )
             {
                 elsewhere += !diag->warning;
                 continue;
@@ -2064,12 +2119,30 @@ bp_save(
     {
         char key[EDITOR_DOC_KEY_MAX];
         int result;
-        Builder_FileKey(self->subject, self->model->name, (enum Builder_File)f, key, sizeof(key));
+        Builder_FileKey(self->root, self->subject, self->model->name, (enum Builder_File)f, key, sizeof(key));
         result = self->services.save(self->services.user_data, EDITOR_DOC_TEXT, key);
         if( result > 0 )
             saved++;
         else if( result < 0 )
             failed++;
+    }
+    /* The record's fields the model sets are in the record's own block. */
+    {
+        struct Builder_Field fields[BUILDER_FIELDS_MAX];
+        struct Builder_Issues issues;
+
+        Builder_IssuesClear(&issues);
+        if( Builder_EmitFields(self->model, fields, &issues) > 0 )
+        {
+            char key[EDITOR_DOC_KEY_MAX];
+            int result;
+            Builder_RecordKey(self->subject, self->model->name, key, sizeof(key));
+            result = self->services.save(self->services.user_data, EDITOR_DOC_CFG, key);
+            if( result > 0 )
+                saved++;
+            else if( result < 0 )
+                failed++;
+        }
     }
     snprintf(line, sizeof(line), "saved %d file(s)%s", saved, failed ? ", some refused" : "");
     bp_status(ui, self, line);
@@ -2086,7 +2159,7 @@ bp_detach(
         bp_status(ui, self, "nothing to detach");
         return 0;
     }
-    if( Builder_Detach(self->subject, self->model->name, &self->services.submit) == BUILDER_SYNC_REFUSED )
+    if( Builder_Detach(self->root, self->subject, self->model->name, &self->services.submit) == BUILDER_SYNC_REFUSED )
     {
         bp_status(ui, self, "the authority refused the detach; re-open");
         return 0;
@@ -2139,9 +2212,14 @@ bp_rename_op(
              self->model->name);
     snprintf(field, sizeof(field), "op%d", trigger->op);
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, doc_key, &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        bp_status(ui, self, "the record is on its way from the editor server; this runs when it is in");
+        return 0;
+    }
     if( !text || length == 0 )
     {
-        bp_status(ui, self, "the cache record is not in configs/osrs243/all.<loc|npc>");
+        bp_status(ui, self, "no file the revconfig's lists name states this record's base block");
         return 0;
     }
     Editor_CfgBlockInit(&block);
@@ -2715,11 +2793,14 @@ bp_activate(
         if( name[0] == '#' )
         {
             struct Builder_RecordInfo info;
+            int found = 0;
             memset(&info, 0, sizeof(info));
-            if( self->services.record
-                && self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) )
+            if( self->services.record )
+                found = self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info);
+            /* < 0 on its way: the click runs again when it is in. */
+            if( found > 0 )
                 bp_open(ui, self, info.name);
-            else
+            else if( found == 0 )
                 bp_status(ui, self, "the selection is not in the catalog");
             return 1;
         }
@@ -2741,11 +2822,9 @@ bp_activate(
             bp_status(ui, self, "no editor to open scripts in here");
         else
         {
-            const char* file = self->existing->files[row];
-            /* The catalog's file is under the content root; the editor
-             * opens it relative to server/scripts. */
-            const char* rel = strncmp(file, "server/scripts/", 15) == 0 ? file + 15 : file;
-            (void)self->services.open_file(self->services.user_data, rel, 1);
+            /* The catalog's file, a path from the content root, as the
+             * editor opens it. */
+            (void)self->services.open_file(self->services.user_data, self->existing->files[row], 1);
         }
         return 1;
     }
@@ -3041,8 +3120,9 @@ bp_open_selection(
     {
         struct Builder_RecordInfo info;
         memset(&info, 0, sizeof(info));
+        /* <= 0: none, or on its way (asked again next frame). */
         if( !self->services.record
-            || !self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) )
+            || self->services.record(self->services.user_data, self->subject, "", atoi(name + 1), &info) <= 0 )
             return;
         copy_text(name, sizeof(name), info.name);
     }
@@ -3471,6 +3551,8 @@ struct shell_panel
      * the answer is for ("" none yet). */
     char resolved_var[sizeof(((struct Builder_Shell*)0)->var)];
     int resolved_found;
+    /* The last ask found the catalog's answer still on its way. */
+    int resolved_busy;
     int resolved_kind;
     int resolved_id;
     /* A state fact arrived before the var was resolved: sp_tick applies it. */
@@ -3610,6 +3692,11 @@ sp_open(
              subject == BUILDER_SUBJECT_NPC ? "npc" : "loc", name);
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, self->doc_key,
                                          &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        sp_status(ui, self, "the record is on its way from the editor server; this opens when it is in");
+        return 0;
+    }
     if( !text || length == 0 )
     {
         snprintf(line, sizeof(line), "no record %s", self->doc_key);
@@ -3695,6 +3782,11 @@ sp_apply(
     }
     text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG, self->doc_key,
                                          &length);
+    if( !text && length == BUILDER_CURRENT_PENDING )
+    {
+        sp_status(ui, self, "the record is on its way from the editor server; this runs when it is in");
+        return 0;
+    }
     count = Builder_ShellCommands(self->doc_key, text ? text : "", length, &self->shell, NULL, 0);
     if( count == 0 )
     {
@@ -3721,6 +3813,11 @@ sp_apply(
 
 /* ---- var names through the catalog ---------------------------------------- */
 
+/* Set by the two answers below when the catalog's record was still on its
+ * way: Builder_VarNames has no word for "not yet", so a caller that
+ * remembers a miss reads this right after asking. */
+static int g_var_catalog_busy;
+
 static uint32_t
 var_catalog_kind(int kind)
 {
@@ -3735,12 +3832,14 @@ var_catalog_id(
 {
     struct EditorUi* ui = user;
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     int id = -1;
 
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), -1, name, &record)
-            == EDITOR_HOST_OK
-        && record.name && strcmp(record.name, name) == 0 )
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, var_catalog_kind(kind), -1, name, &record);
+    if( status == EDITOR_HOST_BUSY )
+        g_var_catalog_busy = 1;
+    if( status == EDITOR_HOST_OK && record.name && strcmp(record.name, name) == 0 )
         id = record.id;
     Editor_HostCatalogRecordFree(&record);
     return id;
@@ -3756,12 +3855,14 @@ var_catalog_name(
 {
     struct EditorUi* ui = user;
     struct EditorHost_CatalogRecord record;
+    enum EditorHost_Status status;
     int found = 0;
 
     memset(&record, 0, sizeof(record));
-    if( Editor_HostMapEdCatalogRecord(&ui->editor->host, var_catalog_kind(kind), id, "", &record)
-            == EDITOR_HOST_OK
-        && record.name && record.name[0] && strlen(record.name) < out_size )
+    status = Editor_HostMapEdCatalogRecordCached(&ui->editor->host, var_catalog_kind(kind), id, "", &record);
+    if( status == EDITOR_HOST_BUSY )
+        g_var_catalog_busy = 1;
+    if( status == EDITOR_HOST_OK && record.name && record.name[0] && strlen(record.name) < out_size )
     {
         snprintf(out, out_size, "%s", record.name);
         found = 1;
@@ -3824,6 +3925,7 @@ sp_var_resolve(
     int* kind,
     int* id)
 {
+    self->resolved_busy = 0;
     if( !self->has_shell )
         return 0;
     if( strcmp(self->resolved_var, self->shell.var) != 0 )
@@ -3832,9 +3934,14 @@ sp_var_resolve(
 
         sp_var_names(ui, self, &names);
         snprintf(self->resolved_var, sizeof(self->resolved_var), "%s", self->shell.var);
+        g_var_catalog_busy = 0;
         self->resolved_found = Builder_VarNameId(&names, self->shell.var, &self->resolved_kind,
                                                  &self->resolved_id);
-        if( !self->resolved_found )
+        self->resolved_busy = !self->resolved_found && g_var_catalog_busy;
+        /* Still on its way is not a miss: not remembered, asked again. */
+        if( self->resolved_busy )
+            self->resolved_var[0] = '\0';
+        else if( !self->resolved_found )
             sp_status(ui, self, "the preview needs a varp_ / varbit_ name the catalog knows");
     }
     *kind = self->resolved_kind;
@@ -3892,6 +3999,9 @@ sp_publish_preview(
 
     if( !sp_var_resolve(ui, self, &kind, &id) )
     {
+        /* On its way: the frame loop asks again next frame. */
+        if( self->resolved_busy )
+            return;
         /* Remembered: the frame loop does not ask again until the knob or
          * the var changes (the status line already says why). */
         self->preview_published = ToriRSChrome_SliderValue(ui->chrome, self->w_preview);
@@ -4061,7 +4171,7 @@ sp_activate(
             size_t length = 0;
             const char* text = self->services.submit.current(self->services.user_data, EDITOR_DOC_CFG,
                                                              self->doc_key, &length);
-            if( text )
+            if( text && length != BUILDER_CURRENT_PENDING )
                 Builder_ShellParse(&self->shell, self->shell.subject, text, length);
         }
     }
@@ -4122,6 +4232,8 @@ sp_tick(
         self->preview_sync_pending = 0;
         if( sp_var_resolve(ui, self, &kind, &id) )
             sp_preview_apply(ui, self, kind, id);
+        else if( self->resolved_busy )
+            self->preview_sync_pending = 1;
     }
     /* Scrubbing: the knob's value while it is dragged (the slider itself
      * activates only on the release) is published as it changes, so every
@@ -4921,15 +5033,16 @@ bp_mv_refresh(
         else if( self->mv_target[0] )
         {
             size_t const length = strlen(self->mv_target);
-            snprintf(line, sizeof(line), "Movement is written to %s:",
-                     strstr(self->mv_target, "edited/") == self->mv_target ? "the editor's own file" : "its authored file");
+            /* The record's block, in the file a save writes (its own file,
+             * or the world's new one in its place: Editor_NpcDocWriteTarget). */
+            snprintf(line, sizeof(line), "Movement is written to the record's block in:");
             if( length < sizeof(path) )
                 snprintf(path, sizeof(path), "%s", self->mv_target);
             else
                 snprintf(path, sizeof(path), "...%s", self->mv_target + length - (sizeof(path) - 4));
         }
         else
-            snprintf(line, sizeof(line), "no authored overlay to write to: edits are refused");
+            snprintf(line, sizeof(line), "Movement is written to a new record file in the world's place");
         ToriRSChrome_SetText(chrome, self->w_mv_target, line);
         ToriRSChrome_SetText(chrome, self->w_mv_target_path, path);
     }
@@ -6118,9 +6231,10 @@ bp_mv_event(
         int ux;
         int uz;
         bp_mv_tile_at(self, event->x, event->y, &ux, &uz);
-        if( event->value < 0 && px < BP_MV_PX_MAX )
+        /* A notch up (positive) comes closer, as the World camera does. */
+        if( event->value > 0 && px < BP_MV_PX_MAX )
             self->mv_px = px * 2;
-        else if( event->value > 0 && px > BP_MV_PX_MIN )
+        else if( event->value < 0 && px > BP_MV_PX_MIN )
             self->mv_px = px / 2;
         else
             return 1;

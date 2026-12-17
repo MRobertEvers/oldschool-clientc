@@ -496,7 +496,7 @@ MainSim_Varbit(struct MainHost* host)
 /* TORIRS_SIM_CMD="frame,text[;frame,text...]": send a `::` command at
  * the given main-loop frame.
  *
- * A content lane's debug procs are the only entry to an encounter that
+ * Content's debug procs are the only entry to an encounter that
  * no click can reach — the QBD arena is behind `[debugproc,rs2012qbd]`
  * — and a headless run has no chatbox to type into. The frame number
  * matters: the command is a server script call, so it has to land after
@@ -708,6 +708,7 @@ MainSim_Renderer(struct MainHost* host)
     {
         TORIRS_REPORT("sim_renderer: request %ld\n", value);
         host->app.host.renderer_picked = true;
+        host->app.host.renderer_page_request = 0;
         RS_CS2Host_SetOption(&host->app.host, RS_CS2_OPTION_DEVICE, RS_CS2_DEVICEOPTION_RENDERER, (int)value);
         value = -1;
     }

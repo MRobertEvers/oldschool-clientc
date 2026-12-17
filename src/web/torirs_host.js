@@ -354,6 +354,44 @@
   const ioUrl = params.get('io') || (pageDir + 'io');
   const bootUrl = ioUrl.replace(/\/io$/, '/boot');
   const statsUrl = ioUrl.replace(/\/io$/, '/stats');
+  /*
+   * The ETags of the boot's script files, asked once at the start (the
+   * session service's /boot-etags; a server without the route answers 404
+   * and nothing changes): the plugin loader reads plugins.ini and then each
+   * plugin's file one after another, and each first read in a session used
+   * to revalidate on its own -- eleven round trips before the map loads. A
+   * stored copy whose ETag is listed is used without asking again
+   * (torirs_hostio.js readFile). Started here, in parallel with the boot
+   * files, so it has answered long before the client reads a plugin.
+   */
+  /* index.html's one boot request (/boot-start) carries this listing, the
+   * boot's reads, the boot files and the editor server's answer; a page
+   * without it asks each on its own. */
+  const bootStart = window.torirsBootStart || null;
+  window.torirsBootEtags = bootStart
+    ? bootStart.then(j => (j ? j.etags : null))
+    : fetch(`${bootUrl}-etags?root=script/plugins`, { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .catch(() => null);
+  /*
+   * The reads an earlier boot of this manifest had to ask the network for
+   * (torirs_hostio.js "THE BOOT'S READS"), as the session service keeps
+   * them: asked here, at once, and handed to the cache producer to fetch
+   * together while the module starts (heapReady). After this boot's first
+   * scene, its own list goes back (bootReadsReport). Keyed by the manifest:
+   * the editor and a play tab read different things. A server without the
+   * route answers 404 and nothing changes.
+   */
+  const bootReadsKey = (() => {
+    const a = readArgs();
+    const at = a.indexOf('--manifest');
+    return at >= 0 && at + 1 < a.length ? a[at + 1] : '';
+  })();
+  const bootReadsUrl = `${bootUrl}-reads?key=${encodeURIComponent(bootReadsKey)}`;
+  const bootReadsList = bootStart ? bootStart.then(j => (j ? j.reads : null))
+    : bootReadsKey
+      ? fetch(bootReadsUrl, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+      : Promise.resolve(null);
   /* io_server's origin, which is also where the dat1 proxy answers. Derived
    * from the one endpoint the page was given rather than configured again, so
    * all four routes are the same server by construction. */
@@ -402,6 +440,9 @@
    * daemon port it names (TORIRSMAPED_DEFAULT_PORT when it names none). */
   let editorManifest = false;
   let editorPort = 43610;
+  /* The world the manifest's client revconfig names (revconfig/<world>/...):
+   * the Script panel opens files outside its folders read-only. */
+  let editorWorld = '';
 
   function readBootIdentity(bytes) {
     const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
@@ -414,6 +455,10 @@
         if (close > 0) { section = line.substring(1, close); }
         if (section === 'editor:boot') { editorManifest = true; }
         return;
+      }
+      {
+        const named = /^client_revconfig\s*=.*revconfig\/([^/]+)\/client_revconfig_/.exec(line);
+        if (named) { editorWorld = named[1]; }
       }
       if (section === 'editor:boot') {
         const eq = line.indexOf('=');
@@ -483,6 +528,14 @@
 
   /* A boot that stopped (the map editor's daemon is not up) keeps its one
    * line in the status bar: the frame's heap/cache line must not replace it. */
+  /* A boot that cannot go on, said to the page's own UI (the editor page's
+   * boot panel, editor_shell.mjs) as well as in the log: `kind` is module,
+   * daemon, config or start. Kept for a listener that comes later. */
+  function bootFailed(kind, detail) {
+    window.torirsBootFailure = { kind, detail };
+    window.dispatchEvent(new CustomEvent('torirs-boot-failed', { detail: window.torirsBootFailure }));
+  }
+
   let haltedStatus = null;
   function setStatus(text) {
     if (haltedStatus) { text = haltedStatus; }
@@ -512,6 +565,7 @@
   const boot = {
     loaded: [],
     missing: [],
+    absent: [],
     /** Files the server confirmed unchanged (304), and files served from the
      *  stored copy because nothing answered. */
     revalidated: 0,
@@ -567,7 +621,27 @@
      * IndexedDB build has no IO server, and its page may be served by anything
      * that hands out files.
      */
-    async fetch(path) {
+    async fetch(path, optional) {
+      /* The page's /boot-start answer has this file (or knows it is not
+       * there): no request of its own. */
+      const started = bootStart ? await bootStart : null;
+      if (started && started.files && Object.prototype.hasOwnProperty.call(started.files, path)) {
+        const entry = started.files[path];
+        if (!entry) {
+          if (optional) { this.absent.push(path); } else { this.missing.push(path); }
+          return null;
+        }
+        const raw = atob(entry.b64);
+        const bytes = new Uint8Array(raw.length);
+        for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+        /* Stored (for a boot without the service) only when it changed: a
+         * write on every boot would contend with the boot's own reads. */
+        const held = await ToriRS_IDB.bootGet(path);
+        if (!held || held.etag !== entry.etag) { ToriRS_IDB.bootPut(path, bytes, entry.etag).catch(() => null); }
+        this.keep(path, bytes);
+        this.loaded.push(`${path} (with the boot)`);
+        return bytes;
+      }
       const cached = await ToriRS_IDB.bootGet(path);
       let bytes = null;
       let sawResponse = false;
@@ -597,6 +671,10 @@
           this.loaded.push(path + (cached ? ' (changed)' : ''));
           return bytes;
         }
+        /* The session service's boot route says it looked in the repository
+         * and the file is not there: the bare path beside the page cannot
+         * have it either, and asking costs a round trip. */
+        if (response.status === 404 && response.headers.get('X-Torirs-Boot') === 'absent') { break; }
       }
 
       if (cached) {
@@ -607,7 +685,9 @@
         if (!sawResponse) { this.offline++; }
         return cached.bytes;
       }
-      this.missing.push(path);
+      /* An optional file (a lane's generated roles INI) that is not there
+       * is how that lane boots; only a file main() needs is "missing". */
+      if (optional) { this.absent.push(path); } else { this.missing.push(path); }
       return null;
     },
 
@@ -738,10 +818,10 @@
       let cliUi = null;
       let cliCache = null;
 
-      const take = async (path) => {
+      const take = async (path, optional) => {
         if (!path || path.charAt(0) === '/' || seen[path]) { return null; }
         seen[path] = true;
-        return await this.fetch(path);
+        return await this.fetch(path, optional);
       };
 
       function argumentTakesValue(argument) {
@@ -790,19 +870,24 @@
             const cache = this.iniValue(bytes, 'client_revconfig');
             if (ui) { self.sourceUi = dir + ui; }
             if (cache) { self.sourceCache = dir + cache; }
+            /* Every RevConfig INI the manifest names, together: they are
+             * independent, and one after another they cost a round trip
+             * each before the module could start. */
+            const wanted = [];
             for (const rel of this.revconfigPaths(bytes)) {
-              await take(dir + rel);
+              wanted.push(take(dir + rel));
               /* A dat2 lane's cache INI chains its generated sibling, the
                * [iface:] and [role:] sections of client_revconfig_<rev>_roles.gen.ini
                * (revconfig/revconfig_refs.c, engine/uitree_role_load.c), which
                * main() opens by the derived name. Not fetched, the page booted
                * without the 81 roles it names (chat_modal_host, the dialog
                * rows) that the plugin drive and dialog_continue read. A lane
-               * with none 404s here and boots as before. */
+               * with none 404s here and boots as before: optional. */
               if (/(^|\/)client_revconfig_[^/]*\.ini$/.test(rel) && !/_ui\.ini$/.test(rel)) {
-                await take(dir + rel.replace(/\.ini$/, '_roles.gen.ini'));
+                wanted.push(take(dir + rel.replace(/\.ini$/, '_roles.gen.ini'), true));
               }
             }
+            await Promise.all(wanted);
             // Additional CLI paths keep CLI/CWD semantics; unlike typed
             // revconfig keys they are not relative to the manifest directory.
             await takeArgFiles(this.clientArgs(bytes));
@@ -933,6 +1018,8 @@
    * machine, at the manifest's port. */
   let editorMapedArg = null;
   window.torirsMapedProxyBase = `${cacheBase}/maped`;
+  /* The ping, when the page asked it while the module started (heapReady). */
+  let editorEarlyPing = null;
 
   async function editorDaemonBoot() {
     if (!editorManifest || editorView.socketUrl || args.indexOf('--maped') >= 0) {
@@ -944,8 +1031,15 @@
     let answer = null;
     let detail = '';
     try {
-      answer = await fetch(ping, { cache: 'no-store' });
-      detail = (await answer.text()).trim();
+      const started = bootStart ? await bootStart : null;
+      if (started && started.maped) {
+        /* /boot-start asked the editor server already. */
+        answer = { status: started.maped.ok ? 200 : 502 };
+        detail = started.maped.detail;
+      } else {
+        answer = await (editorEarlyPing || fetch(ping, { cache: 'no-store' }));
+        detail = (await answer.text()).trim();
+      }
     } catch (err) {
       detail = String(err && err.message ? err.message : err);
     }
@@ -957,10 +1051,15 @@
       log(line, true);
       haltedStatus = line;
       setStatus(line);
+      bootFailed('daemon', why);
       return false;
     }
     editorMapedArg = `tcp://127.0.0.1:${editorPort}`;
     args.push('--maped', editorMapedArg);
+    /* The Script panel (script_panel.html) opens its own connection to the
+     * same daemon through the same proxy; index.html shows its button. */
+    window.torirsEditorDaemon = { base: window.torirsMapedProxyBase, port: editorPort, world: editorWorld };
+    window.dispatchEvent(new CustomEvent('torirs-editor-daemon', { detail: window.torirsEditorDaemon }));
     log(`map editor: editor server = the native torirsmaped daemon (${detail}), through ` +
         `${window.torirsMapedProxyBase}/ -- it saves the content tree, builds and RUNs; this tab is one ` +
         'of its windows');
@@ -1034,6 +1133,7 @@
         Module.callMain(args);
       } catch (err) {
         log(`torirs: main() did not start — ${err && err.message ? err.message : err}`, true);
+        bootFailed('start', String(err && err.message ? err.message : err));
       }
     },
   };
@@ -1110,6 +1210,38 @@
    * appeared to work was two mains deep.
    */
   Module.noInitialRun = true;
+
+  /*
+   * The module the page started compiling while it loaded (index.html,
+   * window.torirsWasm: a streaming compile begun before the device check,
+   * the boot files and torirs.js, which used to come one after another
+   * first). Instantiated here with the runtime's imports. A page without
+   * it, or a compile the browser refused, falls back to the runtime's own
+   * streaming instantiation of torirs.wasm.
+   */
+  /* The module's version (its ETag), for the records the client keeps
+   * derived from its own work (TORIRS_MODULE_TAG: app_boot.c's kept config
+   * store): a rebuilt module never reads what an older one wrote. Known
+   * before the module runs: the headers arrive before the body is compiled. */
+  let moduleTag = '';
+  if (window.torirsWasm && window.torirsWasm.tag) { window.torirsWasm.tag.then(tag => { moduleTag = tag; }); }
+  if (window.torirsWasm && window.torirsWasm.module) {
+    Module.instantiateWasm = (imports, receive) => {
+      window.torirsWasm.module
+        .then(module => WebAssembly.instantiate(module, imports).then(instance => receive(instance, module)))
+        .catch(err => {
+          log(`torirs: the early compile of torirs.wasm failed (${err && err.message}); fetching it again`, true);
+          WebAssembly.instantiateStreaming(fetch(window.torirsAsset ? window.torirsAsset('torirs.wasm') : 'torirs.wasm',
+            { credentials: 'same-origin' }), imports)
+            .then(out => receive(out.instance, out.module))
+            .catch(err2 => {
+              log(`torirs: torirs.wasm could not be instantiated -- ${err2 && err2.message}`, true);
+              bootFailed('module', String(err2 && err2.message));
+            });
+        });
+      return {};
+    };
+  }
 
   /*
    * Where the game socket goes, when the manifest's host and port cannot say.
@@ -1204,41 +1336,92 @@
   /*
    * The low-memory decision, pure (the lowMemory block below feeds it and
    * writes `store`: a string to keep, null to forget, undefined to leave).
-   * `stored` is what torirs.lowmem holds: JSON {v, why, memory, at, build,
-   * clean} from this page, or an older page's bare string (reason unknown).
+   *
+   * `stored` is what localStorage `torirs.lowmem` holds. Three pages write it
+   * (this one, the device check -- torirs_devicecheck.js lowMemoryChoice --
+   * and the site's Account page, website_site.c "Low memory mode"):
+   *   { v: 2,
+   *     user: 'on' | 'off',           the player's own choice; absent: nobody chose
+   *     user_at, user_where,          when, and where ('device check', 'account page')
+   *     suggested: '<reason>',        the choice answered the device check's
+   *                                   suggestion: 'on' accepted it, 'off' declined it
+   *     death: { why, memory, at, build, clean, legacy } }
+   *                                   a session here died of memory; absent: none kept
+   * A v1 record ({v: 1, why, memory, at, build, clean}) is a v2 `death`; an
+   * older page's bare string is a death whose reason is unknown (legacy).
+   *
+   * Returns { on, why, source, store, sticky (the death kept), user, suggested };
+   * `source` is mem_class's: url, user_on, user_off, declined, previous_death,
+   * default.
    */
   function lowMemoryDecide(inp) {
     const LOWMEM_CLEAN_SESSIONS = 3;
-    if (inp.forced === '0') { return { on: false, why: '?lowmem=0', store: null, sticky: null }; }
-    if (inp.forced === '1') { return { on: true, why: '?lowmem=1', store: undefined, sticky: null }; }
-    if (inp.mobile) { return { on: true, why: 'mobile device', store: undefined, sticky: null }; }
-    if (inp.deviceMemory && inp.deviceMemory <= 4) {
-      return { on: true, why: `${inp.deviceMemory} GB device`, store: undefined, sticky: null };
+    let rec = { v: 2 };
+    if (inp.stored) {
+      let parsed = null;
+      try { parsed = JSON.parse(inp.stored); } catch (err) { parsed = null; }
+      if (parsed && typeof parsed === 'object' && parsed.v === 2) { rec = parsed; }
+      else if (parsed && typeof parsed === 'object' && parsed.v === 1) { rec = { v: 2, death: parsed }; }
+      else {
+        rec = { v: 2, death: { why: `an older page kept "${String(inp.stored).slice(0, 40)}"`, memory: null, at: 0, build: null, clean: 0, legacy: true } };
+      }
     }
-    const death = inp.death;
-    if (death && death.memory) {
-      const rec = { v: 1, why: death.why, memory: true, at: inp.now, build: inp.previousBuild || null, clean: 0 };
-      return { on: true, why: `a session here ran out of memory (${death.why})`, store: JSON.stringify(rec), sticky: rec };
+    const user = rec.user === 'on' || rec.user === 'off' ? rec.user : null;
+    const suggested = user && typeof rec.suggested === 'string' ? rec.suggested : null;
+    let death = rec.death && typeof rec.death === 'object' ? rec.death : null;
+    let changed = false;
+    let forgot = null;
+    const result = (on, why, source) => {
+      let store;
+      if (!changed) { store = undefined; }
+      else if (!user && !death) { store = null; }
+      else {
+        const next = Object.assign({}, rec, { v: 2 });
+        if (death) { next.death = death; } else { delete next.death; }
+        store = JSON.stringify(next);
+      }
+      return { on, why, source, store, sticky: death, user, suggested };
+    };
+
+    /* The URL wins for this session. ?lowmem=0 also forgets a death kept, as
+     * it always has; the player's own choice stays theirs. */
+    if (inp.forced === '0') {
+      changed = !!death;
+      death = null;
+      return result(false, '?lowmem=0', 'url');
     }
-    if (!inp.stored) { return { on: false, why: 'desktop', store: undefined, sticky: null }; }
-    let rec = null;
-    try { rec = JSON.parse(inp.stored); } catch (err) { rec = null; }
-    if (!rec || typeof rec !== 'object' || rec.v !== 1) {
-      rec = { v: 1, why: `an older page kept "${String(inp.stored).slice(0, 40)}"`, memory: null, at: 0, build: null, clean: 0, legacy: true };
+    if (inp.forced === '1') { return result(true, '?lowmem=1', 'url'); }
+
+    /* The safety net: a session that died of MEMORY is kept, with why, when
+     * and the build, and goes again by itself (below). Kept even when the
+     * player turned the mode off -- it does not override them, but the device
+     * check shows it as the reason for its suggestion. */
+    if (inp.death && inp.death.memory) {
+      death = { why: inp.death.why, memory: true, at: inp.now, build: inp.previousBuild || null, clean: 0 };
+      changed = true;
+    } else if (death) {
+      /* The build that died is not the build the last session ran. */
+      if (death.build && inp.previousBuild && death.build !== inp.previousBuild) { forgot = 'kept for another build'; }
+      /* Plenty of memory, and the death was not an out-of-memory. */
+      else if (inp.deviceMemory && inp.deviceMemory >= 8 && death.memory !== true) { forgot = `${inp.deviceMemory} GB device`; }
+      else if (death.legacy && inp.previousClean) { forgot = 'an older page\'s mark, a clean session since'; }
+      else if (inp.previousClean) {
+        const clean = (death.clean || 0) + 1;
+        if (clean >= LOWMEM_CLEAN_SESSIONS) { forgot = `${clean} clean sessions`; }
+        else { death = Object.assign({}, death, { clean }); changed = true; }
+      }
+      if (forgot) { death = null; changed = true; }
     }
-    const forget = why => ({ on: false, why: `desktop (${why})`, store: null, sticky: null });
-    /* The build that died is not the build the last session ran. */
-    if (rec.build && inp.previousBuild && rec.build !== inp.previousBuild) { return forget('kept for another build'); }
-    /* Plenty of memory, and the death was not an out-of-memory. */
-    if (inp.deviceMemory && inp.deviceMemory >= 8 && rec.memory !== true) { return forget(`${inp.deviceMemory} GB device`); }
-    if (rec.legacy && inp.previousClean) { return forget('an older page\'s mark, a clean session since'); }
-    if (inp.previousClean) {
-      const clean = (rec.clean || 0) + 1;
-      if (clean >= LOWMEM_CLEAN_SESSIONS) { return forget(`${clean} clean sessions`); }
-      const next = Object.assign({}, rec, { clean });
-      return { on: true, why: `a session here ran out of memory (${rec.why})`, store: JSON.stringify(next), sticky: next };
+
+    if (user === 'on') {
+      return result(true, suggested ? `turned on by the player (suggested: ${suggested})` : 'turned on by the player', 'user_on');
     }
-    return { on: true, why: `a session here ran out of memory (${rec.why})`, store: undefined, sticky: rec };
+    if (user === 'off') {
+      return suggested ? result(false, `suggested, declined (${suggested})`, 'declined')
+        : result(false, 'turned off by the player', 'user_off');
+    }
+    if (death) { return result(true, `a session here ran out of memory (${death.why})`, 'previous_death'); }
+    return result(false, forgot ? `default (${forgot})` : 'default', 'default');
   }
 
   /*
@@ -1251,21 +1434,32 @@
    * hold one build: no stage prebake, and the retired build's GPU buffer
    * goes back at the swap (torirs_env.h).
    *
-   * Decided by lowMemoryDecide (below, tested in node: web/test/
-   * lowmem_decide_test.js): ?lowmem=1 / ?lowmem=0 (which also forgets what
-   * was kept); a phone or tablet (index.html torirsMobileDevice); a browser
-   * that reports 4 GB or less; and a device whose session died of MEMORY --
-   * an out-of-memory abort, or a tab killed while visible after its heap grew
-   * or its reservation was refused (torirs_telemetry.js previousDeathDetail).
-   * That last one is kept (localStorage `torirs.lowmem`, with why, when and
-   * the build), so a desktop that turned out to be too small stays careful --
-   * but not forever: it goes when the build has changed, after
-   * LOWMEM_CLEAN_SESSIONS clean sessions that built worlds, at once on a
-   * device reporting 8 GB or more unless it was an out-of-memory, and a value
-   * an older page kept (no reason recorded) goes on the first clean session.
-   * Any other death -- an assertion, a bug's abort -- sets nothing: one such
-   * abort marked the owner's 32 GB Mac low-memory for good, every rebuild
-   * then in place (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT).
+   * Off unless something says otherwise. Being a phone or a tablet is NOT
+   * one of those things (owner, 2026-12-14: a modern iPhone with ~300 MB of
+   * its 512 MB heap free lost background scene builds to it, and a 75 ms
+   * frame at every scene change). It is the player's toggle -- the device
+   * check (torirs_devicecheck.js) and the site's Account page -- and the
+   * device check only SUGGESTS it, with its reason: a browser reporting 2 GB
+   * or less, or a session here that died of memory.
+   *
+   * Decided by lowMemoryDecide (above, tested in node: web/test/
+   * lowmem_decide_test.js), in this order:
+   *   1. ?lowmem=1 / ?lowmem=0, for this session (=0 also forgets a death kept);
+   *   2. the player's choice, on or off -- never overridden;
+   *   3. nobody chose: a session that died of MEMORY -- an out-of-memory
+   *      abort, or a tab killed while visible after its heap grew or its
+   *      reservation was refused (torirs_telemetry.js previousDeathDetail) --
+   *      turns it on by itself, the safety net for a player who never sees
+   *      the check ("Don't ask again"). Kept (localStorage `torirs.lowmem`,
+   *      `death`, with why, when and the build) but not forever: it goes when
+   *      the build has changed, after LOWMEM_CLEAN_SESSIONS clean sessions
+   *      that built worlds, at once on a device reporting 8 GB or more unless
+   *      it was an out-of-memory, and a value an older page kept (no reason
+   *      recorded) goes on the first clean session. Any other death -- an
+   *      assertion, a bug's abort -- sets nothing: one such abort marked the
+   *      owner's 32 GB Mac low-memory for good, every rebuild then in place
+   *      (2026-12-02, DEFECTS WEB-LOWMEM-STICKY-AFTER-ANY-ABORT);
+   *   4. otherwise off ('default').
    * An explicit ?env=TORIRS_LOW_MEMORY=0 still wins: readEnv is applied after
    * this.
    */
@@ -1274,10 +1468,8 @@
     const tel = window.ToriRS_Telemetry || null;
     let stored = null;
     try { stored = window.localStorage.getItem(STICKY_KEY); } catch (err) { /* private mode */ }
-    const device = globalThis.torirsMobileDevice;
     const decided = lowMemoryDecide({
       forced: params.get('lowmem'),
-      mobile: !!(device && device.mobile),
       deviceMemory: window.navigator.deviceMemory || null,
       death: tel ? tel.previousDeathDetail : null,
       previousClean: tel ? tel.previousCleanRebuilt : false,
@@ -1313,13 +1505,75 @@
    *     the last session, torirs_telemetry.js previousDeath);
    *   - it will not start: the client itself starts Soft3D (main.c).
    * The first two switch at once (torirs_web_renderer_request). All of them
-   * leave a note, and while the note stands every boot adds --soft3d: a
-   * flagged launch does not follow the saved pick. The note goes when the
-   * player picks a renderer in Client Settings -- that is them asking for it
-   * again, and it gets another go, from boot, under its own heap.
+   * leave a note, and while the note stands every boot adds --soft3d (last on
+   * the line, so it clears every GPU flag before it): a flagged launch does not
+   * follow the saved pick. The note goes ONLY when the player asks for a
+   * renderer again: a pick in Client Settings, the device check's OK, or
+   * "Switch back" on the page's notice. A clean session on Soft3D does not
+   * clear it. While it stands the page says so, with the reason, and every
+   * boot logs it.
+   *
+   * RENDERER_FAILURE_ONE_STEP (below, default false) is a variant awaiting the
+   * owner's decision (asked 2026-12-13): true makes the note start ONE step
+   * down (WebGL 2 z-buffer -> WebGL 1 z-buffer, WebGL 2 -> WebGL 1, the OSRS
+   * kinds -> the WebGL 2 painter, WebGL 1 -> Soft3D) and expire once a session
+   * that booted under it ends cleanly. Switching is that one line; the device
+   * check (torirs_devicecheck.js) reads the same flag.
+   *
+   * Not this rule: the client's START-UP chain (render/renderer_launch.c
+   * ToriRS_RendererLaunchFallback, WebGL 2 -> WebGL 1 -> Soft3D), which picks
+   * the next renderer when one cannot even be created at launch (no WebGL 2 in
+   * this browser). That is availability, not failure, and leaves no note.
+   *
+   * "Killed" is only a tab that ended VISIBLE with no pagehide while a GPU
+   * renderer ran: a close, a reload, a navigation and a browser quit all fire
+   * pagehide (this page's pagehide/visibilitychange listeners also keep
+   * Chrome from its fast shutdown, which would skip them), and a tab the
+   * browser discarded in the background ended hidden (document.wasDiscarded
+   * on the reload says so too). A tab restored from the back/forward cache
+   * starts a new session record (torirs_telemetry.js pageshow).
    *
    * Kinds are enum ToriRS_RendererKind (render/torirs_renderer_kind.h).
    */
+  /* Awaiting the owner (see THE RULE above): false is the owner's rule,
+   * software until the player asks again; true steps one renderer down and
+   * expires. Read by torirs_devicecheck.js too. */
+  const RENDERER_FAILURE_ONE_STEP = false;
+  window.TORIRS_RENDERER_FAILURE_ONE_STEP = RENDERER_FAILURE_ONE_STEP;
+
+  /*
+   * The fallback, said where the player can see it, with the way back:
+   * "Switch back" clears the note and reloads on the default.
+   */
+  function rendererNotice(memory) {
+    if (document.getElementById('torirs-renderer-notice')) { return; }
+    const bar = document.createElement('div');
+    bar.id = 'torirs-renderer-notice';
+    bar.setAttribute('role', 'status');
+    bar.style.cssText = 'position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:50;' +
+      'background:#3a2a12;color:#f0dcb0;border:1px solid #8a6a2a;border-radius:4px;padding:4px 8px;' +
+      'font:12px system-ui,sans-serif;display:flex;gap:8px;align-items:center;max-width:90vw';
+    const text = document.createElement('span');
+    const f = memory.fallback;
+    text.textContent = `Using ${memory.name(memory.boot)} because ${memory.name(f.kind)} failed in the last ` +
+      `session (${f.why}).`;
+    const back = document.createElement('button');
+    back.textContent = 'Switch back';
+    back.onclick = () => {
+      try { window.localStorage.removeItem('torirs.renderer_fallback'); } catch (err) { /* private mode */ }
+      log(`torirs: renderer fallback cleared: Switch back pressed; reloading on the default`);
+      window.location.reload();
+    };
+    const close = document.createElement('button');
+    close.textContent = '\u00d7';
+    close.title = RENDERER_FAILURE_ONE_STEP
+      ? 'Hide (the step down stays until a clean session or Switch back)'
+      : 'Hide (software stays until you pick a renderer in Client Settings or Switch back)';
+    close.onclick = () => bar.remove();
+    bar.append(text, back, close);
+    document.body.appendChild(bar);
+  }
+
   const rendererMemory = (() => {
     const ACTIVE_KEY = 'torirs.renderer';
     const FALLBACK_KEY = 'torirs.renderer_fallback';
@@ -1328,6 +1582,10 @@
       '--webgl2': 7, '--webgl2-zbuffer': 8, '--webgl1': 9, '--webgl1-zbuffer': 10, '--webgl2-os235sailing': 15, '--webgl2-os241tfa': 17,
       '--soft3d': 0, '--soft3d-zbuffer': 13, '--soft3d-rszbuffer': 14,
     };
+    /* One step down from a failed kind (ToriRS_RendererLaunchFallback's
+     * order); anything not listed steps to software. */
+    const STEP = RENDERER_FAILURE_ONE_STEP ? { 8: 10, 7: 9, 15: 7, 17: 7, 10: 0, 9: 0 } : {};
+    const stepFlag = kind => Object.keys(FLAGS).find(name => FLAGS[name] === (STEP[kind] || 0));
     const read = key => { try { return window.localStorage.getItem(key); } catch (err) { return null; } };
     const write = (key, value) => {
       try {
@@ -1345,8 +1603,19 @@
      * so neither turns this boot into software behind their back. */
     const checked = window.torirsDeviceChoice && Number.isInteger(window.torirsDeviceChoice.renderer)
       ? window.torirsDeviceChoice.renderer : null;
-    /* The last session died with a GPU renderer running. */
-    const death = window.ToriRS_Telemetry ? window.ToriRS_Telemetry.previousDeath : null;
+    const telemetry = window.ToriRS_Telemetry || null;
+    /* The last session died with a GPU renderer running. A page the browser
+     * discarded and is now reloading is not a death. */
+    const death = telemetry && !document.wasDiscarded ? telemetry.previousDeath : null;
+    /* The note expires: the session that booted under it (applied_sid) ended
+     * cleanly, so the renderer it stepped down from gets another go. */
+    if (RENDERER_FAILURE_ONE_STEP && fallback && fallback.applied_sid && telemetry && telemetry.previousSid === fallback.applied_sid &&
+        telemetry.previousClean && !death) {
+      log(`torirs: renderer fallback expired: the last session ran ${GPU[STEP[fallback.kind]] || 'software'} ` +
+          `and ended cleanly; ${GPU[fallback.kind] || fallback.kind} gets another go`);
+      fallback = null;
+      write(FALLBACK_KEY, null);
+    }
     if (!fallback && death && GPU[stored] && checked === null) {
       fallback = { kind: stored, why: death === 'abort' ? 'the client aborted' : 'the tab was killed', at: Date.now() };
       write(FALLBACK_KEY, JSON.stringify(fallback));
@@ -1371,10 +1640,22 @@
     let boot;
     let why;
     if (fallback) {
-      /* Last on the line: --soft3d clears every GPU flag before it. */
-      args.push('--soft3d');
-      boot = 0;
-      why = `software: ${GPU[fallback.kind] || fallback.kind} failed (${fallback.why})`;
+      /* Last on the line: the last renderer flag wins, and --soft3d clears
+       * every GPU flag before it (main_args.c). */
+      const step = STEP[fallback.kind] || 0;
+      args.push(stepFlag(fallback.kind));
+      boot = step;
+      why = RENDERER_FAILURE_ONE_STEP
+        ? `${GPU[step] || 'software'}, one step down: ${GPU[fallback.kind] || fallback.kind} failed ` +
+          `(${fallback.why}); a session that ends cleanly here restores it`
+        : `software: ${GPU[fallback.kind] || fallback.kind} failed (${fallback.why}); ` +
+          'until a renderer is picked in Client Settings or Switch back is pressed';
+      /* This session is the one whose clean end expires the note (the
+       * one-step variant only). */
+      if (RENDERER_FAILURE_ONE_STEP && telemetry) {
+        fallback.applied_sid = telemetry.sid;
+        write(FALLBACK_KEY, JSON.stringify(fallback));
+      }
     } else if (flagged !== null) {
       boot = flagged;
       why = checkedApplied ? 'the device check' : 'the command line';
@@ -1415,7 +1696,8 @@
         if (!GPU[active]) { return false; }
         self.fallback = { kind: active, why: reason, at: Date.now() };
         write(FALLBACK_KEY, JSON.stringify(self.fallback));
-        log(`torirs: renderer ${GPU[active]} failed (${reason}); falling back to software`, true);
+        log(`torirs: renderer ${GPU[active]} failed (${reason}); falling back to software now, ` +
+            `next boot ${GPU[STEP[active]] || 'software'}`, true);
         if (window.ToriRS_Telemetry) {
           window.ToriRS_Telemetry.record('renderer_fallback', { kind: active, why: reason, now: !!switchNow }, true);
         }
@@ -1464,6 +1746,9 @@
    * runs in the heap this boot made, which grows if it must; the next boot
    * makes the right one.
    *
+   * ?heapmax=<MB> caps how far the heap may grow (the module allows 4 GB):
+   * how a test finds what a phone-sized heap runs out of first, without a
+   * build of its own.
    * ?heap=<MB> names the size outright (256 or more: the module's memory
    * import asks for its link-time INITIAL_MEMORY at least).
    * Needs a module linked with -sIMPORTED_MEMORY (platform.mk); an older
@@ -1473,6 +1758,55 @@
   const heapReady = (async () => {
     const PAGES_PER_MB = 16;
     await boot.gather();
+    /* A page told its JS5 endpoint (the editor page: ?js5_url=) reads a
+     * dat2 cache: its socket, handshake and the master index -- which the
+     * first reference table read waits for (torirs_js5.js referenceServed) --
+     * are asked now, while the module starts, not a few round trips into
+     * main(). The revision is the manifest's, known from here on. */
+    if (params.get('js5_url')) {
+      const started = bootStart ? await bootStart : null;
+      const master = started && started.js5_master;
+      try {
+        if (master && master.revision === js5Revision()) {
+          /* Handed over with the boot: a warm boot checks what it holds
+           * without opening the socket at all. */
+          const raw = atob(master.b64);
+          const bytes = new Uint8Array(raw.length);
+          for (let i = 0; i < raw.length; i++) { bytes[i] = raw.charCodeAt(i); }
+          js5Producer().seedMaster(bytes);
+          /* The socket is still opened now, as an unseeded boot's master
+           * request opens it: a cold database fills over it at once, and on
+           * a near link its handshake is free beside the module's start. */
+          js5Producer().ready().catch(() => null);
+        } else {
+          js5Producer().masterIndex().catch(() => null);
+        }
+      } catch (err) { /* the read itself will say */ }
+    }
+    /* The groups and files an earlier boot of this manifest read, all asked
+     * now (the cache key is the manifest's, known from here on). */
+    bootReadsList.then(list => {
+      /* Not in a browser that already holds them: a boot here reached its
+       * first scene before (bootReadsReport), and asking for every listed
+       * group's presence would only make its reads queue behind the scans. */
+      if (bootReadsHeld()) { return; }
+      /* Only over a slow link: on a near one the boot's own reads cost a few
+       * milliseconds each, and asking hundreds more at once only competes
+       * with them (the round trip is the boot request's own: its answer
+       * came before this). */
+      const rtt = bootRequestRttMs();
+      if (rtt < BOOT_READS_MIN_RTT_MS) { return; }
+      if (list && Module.torirsHostIO && typeof Module.torirsHostIO.prefetchBoot === 'function') {
+        const asked = Module.torirsHostIO.prefetchBoot(list);
+        if (asked) { log(`torirs: asked ${asked} boot read(s) ahead, as an earlier boot of this manifest made them`); }
+      }
+    });
+    /* The editor server's ping too (editorDaemonBoot): one round trip that
+     * main() used to wait for after the module was up. */
+    if (!bootStart && editorManifest && !editorView.socketUrl && args.indexOf('--maped') < 0) {
+      editorEarlyPing = fetch(`${window.torirsMapedProxyBase}/ping?port=${editorPort}`, { cache: 'no-store' });
+      editorEarlyPing.catch(() => null);
+    }
     const memory = boot.memory();
     heapReserve.memory = memory;
     const unstated = Object.keys(memory).filter(key => memory[key] === null);
@@ -1483,9 +1817,11 @@
       log(line, true);
       haltedStatus = line;
       setStatus(line);
+      bootFailed('config', line);
       return false;
     }
     const forced = parseInt(params.get('heap') || '', 10);
+    const heapMaxMb = parseInt(params.get('heapmax') || '', 10) || 0;
     const kind = rendererMemory.boot;
     const budget = [memory.heap_mb, memory.heap_mb_min];
     const webgl1 = [memory.heap_mb_webgl1, memory.heap_mb, memory.heap_mb_min];
@@ -1509,7 +1845,7 @@
       try {
         Module.wasmMemory = new WebAssembly.Memory({
           initial: ladder[i] * PAGES_PER_MB,
-          maximum: 65536,
+          maximum: heapMaxMb >= ladder[i] ? heapMaxMb * PAGES_PER_MB : 65536,
         });
         heapReserve.mb = ladder[i];
         return true;
@@ -1566,7 +1902,12 @@
     telemetry.setArgs(redactArgs(args));
   }
   if (telemetry) heapReady.then(() => {
+    /* `source`: why it is on or off, as one word (lowMemoryDecide): url,
+     * user_on, user_off, declined (the device check suggested it, the player
+     * said no), previous_death, default. */
     telemetry.record('mem_class', { low_memory: lowMemory.on, why: lowMemory.why,
+      source: lowMemory.source, user: lowMemory.user, user_suggested: lowMemory.suggested,
+      device_memory_gb: window.navigator.deviceMemory || null,
       previous_death: telemetry.previousDeath, previous_death_detail: telemetry.previousDeathDetail,
       sticky_why: lowMemory.sticky ? lowMemory.sticky.why : null,
       sticky_at: lowMemory.sticky ? lowMemory.sticky.at : null,
@@ -1588,16 +1929,192 @@
    * (platform_web_telemetry.c). Two of them are a renderer failing: the GL
    * refused the world's buffer, or the renderer found itself drawing black
    * (gpu_world_black); either way that renderer will draw no world. */
+  /*
+   * What a WebGL context loss does, decided (glLoss below runs it; tested in
+   * node: web/test/gl_loss_decide_test.js). Pure: `state` in (null for a new
+   * session), `{ state, action }` out. Events:
+   *   lost      the canvas being drawn to lost its context
+   *   tick      time passed while lost; visibleMs of it with the tab visible
+   *   restored  the browser gave the context back
+   *   reported  the client reports running a renderer: gpu (a GPU kind or
+   *             not), activeGpu (whether the one it ran before was)
+   * Actions: pause (no surface: torirs_web_gl_lost(1)), resume (surface back:
+   * the client re-bakes its renderer as itself), fail (a renderer failure,
+   * rendererMemory.failed(reason, switchNow)), none.
+   */
+  function glLossDecide(state, ev) {
+    const RESTORE_DEADLINE_MS = 15000;
+    const QUICK_MS = 60000;
+    const QUICK_LIMIT = 2;
+    const REBAKE_WATCH_MS = 10000;
+    const s = Object.assign({ lost: false, failing: false, losses: 0, restores: 0, quick: 0,
+      restoredAt: null, waited: 0, rebakeUntil: null }, state || {});
+    const none = { k: 'none' };
+    if (ev.k === 'lost') {
+      if (s.lost || s.failing) { return { state: s, action: none }; }
+      s.lost = true;
+      s.losses++;
+      s.waited = 0;
+      if (s.restoredAt !== null && ev.now - s.restoredAt < QUICK_MS) { s.quick++; }
+      if (s.quick >= QUICK_LIMIT) {
+        s.failing = true;
+        const reason = `its WebGL context was lost again within ${QUICK_MS / 1000} s of a restore, ${s.quick} times`;
+        return { state: s, action: { k: 'fail', reason, switchNow: true, log: `${reason}; that is a renderer failure` } };
+      }
+      return { state: s, action: { k: 'pause', log: `lost (${s.losses} this session); ${ev.renderer || 'the renderer'} paused until the browser restores it` } };
+    }
+    if (ev.k === 'tick') {
+      if (!s.lost || s.failing) { return { state: s, action: none }; }
+      s.waited += ev.visibleMs;
+      if (s.waited < RESTORE_DEADLINE_MS) { return { state: s, action: none }; }
+      s.failing = true;
+      const reason = `its WebGL context was lost and not restored in ${RESTORE_DEADLINE_MS / 1000} s`;
+      return { state: s, action: { k: 'fail', reason, switchNow: true, log: `${reason}; that is a renderer failure` } };
+    }
+    if (ev.k === 'restored') {
+      if (!s.lost || s.failing) { return { state: s, action: none }; }
+      s.lost = false;
+      s.restores++;
+      s.restoredAt = ev.now;
+      s.rebakeUntil = ev.now + REBAKE_WATCH_MS;
+      return { state: s, action: { k: 'resume', log: `restored; ${ev.renderer || 'the renderer'} re-made on a fresh canvas` } };
+    }
+    if (ev.k === 'reported') {
+      if (ev.gpu) { return { state: s, action: none }; }
+      /* The failure's switch to software has happened: a surface again. */
+      if (s.failing) {
+        s.failing = false;
+        s.lost = false;
+        return { state: s, action: { k: 'resume' } };
+      }
+      /* The re-bake could not start the renderer again and the client went
+       * to software on its own (MainRenderer_Rebake): that one is a failure. */
+      if (s.rebakeUntil !== null && ev.now < s.rebakeUntil && ev.activeGpu) {
+        s.rebakeUntil = null;
+        const reason = 'its WebGL context came back but the renderer would not start again';
+        return { state: s, action: { k: 'fail', reason, switchNow: false, log: reason } };
+      }
+      return { state: s, action: none };
+    }
+    return { state: s, action: none };
+  }
+
+  /*
+   * A lost WebGL context is survived, not failed.
+   *
+   * Browsers lose contexts routinely: the GPU process restarts, a driver
+   * resets, a phone backgrounds the tab, a page holds too many contexts. Each
+   * of those used to end the GPU renderer for this session and the next ones
+   * (THE RULE above) although nothing was wrong with it. Now:
+   *   - lost (webglcontextlost on the canvas being drawn to): preventDefault,
+   *     which is how a page asks the browser to give the context back, and tell
+   *     the client it has no surface (torirs_web_gl_lost(1)): the world, the
+   *     network and the UI run on, nothing is drawn;
+   *   - restored (webglcontextrestored): tell the client the surface is back.
+   *     Its first frame restarts the SAME renderer on a fresh canvas -- every
+   *     program, buffer, texture and vertex array made again -- and replays the
+   *     scene into it (main_renderer.c MainRenderer_Rebake);
+   *   - it is a renderer failure, and goes to rendererMemory.failed like any
+   *     other, only when the context is not back after RESTORE_DEADLINE_MS of
+   *     the tab being visible (a hidden tab is given its context back when it
+   *     is shown again), when the renderer will not start again on the
+   *     restored GPU, or when the context is lost again within QUICK_MS of a
+   *     restore twice in a session (a GPU that keeps falling over under it).
+   * While the context is lost the GL reports every allocation and every draw
+   * as failed; those reports are the loss, not the renderer's own failures,
+   * and are not counted (__torirs_tel below).
+   */
+  const glLoss = (() => {
+    const tell = lost => {
+      if (typeof Module._torirs_web_gl_lost === 'function') { Module._torirs_web_gl_lost(lost ? 1 : 0); }
+    };
+    let state = glLossDecide(null, { k: 'init' }).state;
+    let timer = null;
+    let last = 0;
+    const self = {};
+    Object.defineProperty(self, 'state', { get: () => state });
+    const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+    /* One event through the decision, and what it says to do. */
+    const step = ev => {
+      const out = glLossDecide(state, ev);
+      state = out.state;
+      const act = out.action;
+      if (act.log) { log(`torirs: webgl context: ${act.log}`, true); }
+      if (act.k === 'pause') {
+        tell(true);
+        last = ev.now;
+        stopTimer();
+        timer = setInterval(() => {
+          const at = performance.now();
+          const visibleMs = document.visibilityState === 'visible' ? at - last : 0;
+          last = at;
+          step({ k: 'tick', now: at, visibleMs });
+        }, 250);
+      } else if (act.k === 'resume') {
+        stopTimer();
+        tell(false);
+      } else if (act.k === 'fail') {
+        stopTimer();
+        /* Still no surface until the client reports the software renderer it
+         * switches to ('reported'): a GPU renderer re-baked onto a fresh
+         * canvas first would be the renderer this gives up on. Nothing to
+         * switch from when software already runs. */
+        if (!rendererMemory.failed(act.reason, act.switchNow)) { step({ k: 'reported', now: ev.now, gpu: false, activeGpu: false }); }
+      }
+    };
+    self.onLost = () => {
+      step({ k: 'lost', now: performance.now(), renderer: rendererMemory.name(rendererMemory.active()) });
+    };
+    self.onRestored = () => {
+      step({ k: 'restored', now: performance.now(), renderer: rendererMemory.name(rendererMemory.active()) });
+    };
+    /** What the client reports running (main_renderer.c MainRenderer_Publish),
+     *  before rendererMemory hears it. */
+    self.reported = kind => {
+      step({ k: 'reported', now: performance.now(), gpu: rendererMemory.isGpu(kind),
+        activeGpu: rendererMemory.isGpu(rendererMemory.active()) });
+    };
+    /** Is a GL failure report the loss's? The event arrives after the GL has
+     *  already started failing, so the context is asked too. */
+    self.explains = () => {
+      if (state.lost || state.failing) { return true; }
+      try {
+        return typeof GL !== 'undefined' && !!GL.currentContext && GL.currentContext.GLctx.isContextLost();
+      } catch (err) { return false; }
+    };
+    return self;
+  })();
+  {
+    const report = window.torirsRendererActive;
+    window.torirsRendererActive = (kind, picked) => { glLoss.reported(kind); report(kind, picked); };
+  }
   {
     const tel = window.__torirs_tel;
+    /* A refused world buffer is first answered by the renderer carrying on in
+     * less GPU memory (platform_sdl2.c torirs_web_gpu_degrade: re-made as
+     * itself holding one world build); the refusals the old renderer reports
+     * until the re-bake has run are that same one. Only a refusal by the
+     * re-made renderer fails it. */
+    const DEGRADE_SETTLE_MS = 3000;
+    let degradedAt = 0;
     window.__torirs_tel = (kind, detail) => {
       if (typeof tel === 'function') { tel(kind, detail); }
-      if (kind === 'gpu_world_alloc' && /"ok":0/.test(String(detail))) {
-        rendererMemory.failed('the GL refused the world buffer', true);
+      if (kind === 'gpu_world_alloc' && /"ok":0/.test(String(detail)) && !glLoss.explains()) {
+        const at = performance.now();
+        if (degradedAt && at - degradedAt < DEGRADE_SETTLE_MS) {
+          /* the old renderer, until the re-bake */
+        } else if (!degradedAt && typeof Module._torirs_web_gpu_degrade === 'function' && Module._torirs_web_gpu_degrade()) {
+          degradedAt = at;
+          log(`torirs: the GL refused a world buffer (${String(detail).slice(0, 120)}); ` +
+              `${rendererMemory.name(rendererMemory.active())} carries on holding one world build`, true);
+          if (window.ToriRS_Telemetry) { window.ToriRS_Telemetry.record('gpu_degrade', { kind: rendererMemory.active() }, true); }
+        } else {
+          rendererMemory.failed('the GL refused the world buffer', true);
+        }
       }
       /* The renderer saw itself draw a black canvas (core/trspk_world_watch.h):
        * a whole world it drew nothing of, or frames of nothing at all. */
-      if (kind === 'gpu_world_black') {
+      if (kind === 'gpu_world_black' && !glLoss.explains()) {
         rendererMemory.failed('it drew a black canvas: ' + String(detail).slice(0, 200), true);
       }
     };
@@ -1606,14 +2123,18 @@
   // painting, which looks exactly like a hung client.
   const watchContextLoss = canvas => {
     canvas.addEventListener('webglcontextlost', e => {
-      log('webgl context lost', true);
       e.preventDefault();
-      /* Only the canvas being drawn to: a switch leaves the old one behind,
-       * and what happens to it afterwards is nobody's failure. */
-      if (e.target === Module.canvas) { rendererMemory.failed('its WebGL context was lost', true); }
+      /* Only the canvas being drawn to: a switch or a re-bake leaves the old
+       * one behind, and what happens to it afterwards is nobody's concern. */
+      if (e.target === Module.canvas) { glLoss.onLost(); }
+      else { log('webgl context lost on a canvas no longer drawn to', false); }
+    }, false);
+    canvas.addEventListener('webglcontextrestored', e => {
+      if (e.target === Module.canvas) { glLoss.onRestored(); }
     }, false);
     return canvas;
   };
+  window.torirsGlLoss = glLoss;
   Module.canvas = watchContextLoss(document.getElementById('canvas'));
   // A renderer switch replaces the element (platform_sdl2.c web_canvas_replace).
   window.addEventListener('torirs-canvas-replaced', e => { watchContextLoss(e.detail.canvas); });
@@ -1631,6 +2152,7 @@
     /* What heapReserve got, for a background rebuild's check that a second
      * world build fits beside the first (app_world_stage_heap_fits). */
     if (heapReserve.mb) { ENV.TORIRS_HEAP_RESERVE_MB = String(heapReserve.mb); }
+    if (moduleTag) { ENV.TORIRS_MODULE_TAG = moduleTag; }
     /* The device check's OK (torirs_devicecheck.js), for app_boot.c to store
      * as the Limit Framerate and renderer picks. The renderer only when its
      * flag is the one booting: a command-line flag outranks the check. */
@@ -1680,6 +2202,41 @@
     };
   };
 
+  /* This boot's reads, given to the service once the first scene is in (or
+   * after a minute: a boot that never loads one still teaches what it read). */
+  /* Below this round trip to the service the learned reads are not asked
+   * ahead (bootReadsList above). */
+  const BOOT_READS_MIN_RTT_MS = 60;
+  /* The boot request's round trip (request sent to first byte back), from
+   * the page's own resource timing; Infinity when it cannot say. */
+  function bootRequestRttMs() {
+    try {
+      const entry = performance.getEntriesByType('resource').find(e => /\/boot-(start|reads)\b/.test(e.name));
+      return entry && entry.responseStart > 0 ? entry.responseStart - entry.requestStart : Infinity;
+    } catch (err) { return Infinity; }
+  }
+  let bootReadsReported = false;
+  const bootReadsMark = () => `torirs.boot_reads|${cacheKey}|${bootReadsKey}`;
+  function bootReadsHeld() {
+    try { return !!window.localStorage.getItem(bootReadsMark()); } catch (err) { return false; }
+  }
+  function bootReadsReport() {
+    try { window.localStorage.setItem(bootReadsMark(), String(Date.now())); } catch (err) { /* private mode */ }
+    if (bootReadsReported || !bootReadsKey || !Module.torirsHostIO ||
+        typeof Module.torirsHostIO.bootReadsTake !== 'function') { return; }
+    bootReadsReported = true;
+    const list = Module.torirsHostIO.bootReadsTake();
+    if (!list.cache.length && !list.files.length) { return; }
+    fetch(bootReadsUrl, { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(list) }).catch(() => null);
+  }
+  try {
+    new PerformanceObserver((entries) => {
+      if (entries.getEntries().some(e => e.name === 'torirs:world_loaded')) { setTimeout(bootReadsReport, 1000); }
+    }).observe({ entryTypes: ['mark'] });
+  } catch (err) { /* no observer: the minute below */ }
+  setTimeout(bootReadsReport, 60000);
+
   Module.onRuntimeInitialized = () => {
     /* For a page that shows its own loading line (compat.html). */
     window.torirsRuntimeUp = true;
@@ -1725,7 +2282,10 @@
       log(`torirs: memory ${lowMemory.on ? 'low' : 'normal'} (${lowMemory.why}), heap ` +
           (heapReserve.mb ? `${heapReserve.mb} MB reserved` : 'the module\'s own 256 MB') +
           ` (${heapReserve.why})`);
-      if (rendererMemory.fallback) { log(`torirs: renderer ${rendererMemory.why}`); }
+      if (rendererMemory.fallback) {
+        log(`torirs: renderer ${rendererMemory.why}`, true);
+        rendererNotice(rendererMemory);
+      }
     }
     installMemtraceButton();
     window.requestAnimationFrame(hostFrame);

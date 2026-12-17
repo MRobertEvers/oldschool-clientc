@@ -1,0 +1,47 @@
+pattern	home_folder	home_file	records_moved	evidence	certainty	policy
+^mah3_	quests/quest_curseofarrav	<short>.<type>	202	coa_ seqs used by mah3_ locs; mah3_fort_tapestry1 script folder CoA; round 2	data	R3
+^mom2_	quests/quest_curseofarrav	<short>.<type>	130	coa_ seqs used by mom2_ locs; npc coa_scarab uses mom2 seq	data	R3
+^luc2_	quests/quest_whileguthixsleeps	<short>.<type>	113	73+ luc2_ siblings script folder WGS; round 2	data	R3
+^(100_|100guide_|hundred_)	quests/quest_recipefordisaster	<short>.<type>	4	subquest_rfd dbrows; 815 of 830 already there; round 1	majority	R3
+^ga_	quests/quest_gettingahead	<short>.<type>	23	dbrow quest_gettingahead names ga_gordon; 21 script refs	data	R3
+^bas_	sailing	<short>.<type>	25	round-1 bas_ npcs are in sailing (7); dbrow quest_burialatsea	knowledge	R3
+^brut_	quests/quest_barbariantraining	<short>.<type>	6	dbrow miniquest_barbariantraining names brut_otto	data	R3
+^arena_hospital	minigames/game_duelarena	<short>.<type>	0	placed 52_50/52_51 Duel Arena (hospital, kiosk); not Fight Arena	majority	R3
+^rocko_	general	rocko.<type>	60	no quest named in the data; round 2 put 8 in general	knowledge	R3
+^surok_	quests/quest_whatliesbelow	<short>.<type>	1	32+ surok_ siblings script folder quest_whatliesbelow; dbrow quest_whatliesbelow	data	R3
+^lotr_	areas/area_tarn_razorlor	<short>.<type>	1	P4: area beats ladders_stairs; 86% of placements Tarn Razorlor	majority	R3
+^brimstone_	minigames/minigame_brimstone	<short>.<type>	1	stem brimstone; 96% placed Kebos; P1	majority	R3
+^favour_	quests/quest_onesmallfavour	<short>.<type>	0	18 favour_ siblings script folder quest_onesmallfavour (not Tai Bwo Wannai)	data	R3
+^brew_	minigames/minigame_trouble_brewing	<short>.<type>	1	brew_ red/blue team trees, hoppers and uniforms are Trouble Brewing; 228 proposals	knowledge	R3
+^scar_	quests/quest_deserttreasureii	<short>.<type>	5	round-2: dt2_scar_maze used_by scar_ventriculus, same squares 31_100	data	R3
+^nex_	areas/area_godwars	<short>.<type>	0	48 nex_ siblings script folder area_godwars	data	R3
+^skillcapes?_	general	skillcape.<type>	15	one family (54 of 86 general); P11 not applied: capes are cosmetic	majority	R3
+^candle_lantern_	general	lanterns.<type>	5	candle lanterns shared by lost tribe, haunted mine, giant mole, glassblowing; like bullseye	data	R3
+^oil_lantern_	general	lanterns.<type>	4	one lantern file in general	majority	R3
+^(gim_|group_ironman_|hardcore_group_ironman)	player	<short>.<type>	0	56 of 68 in player	majority	R3
+folder minigames/minigame_adventurepath	minigames/minigame_adventurepaths	-	12	R4 merge adventurepath(s)	majority	R4
+folder minigames/minigame_tithefarm	minigames/minigame_tithe_farm	-	11	R4 merge tithe farm	majority	R4
+folder minigames/minigame_troublebrewing	minigames/minigame_trouble_brewing	-	64	R4 merge trouble brewing	majority	R4
+folder quests/quest_taibwowannaicleanup	minigames/minigame_tai_bwo_wannai_cleanup	-	19	R4 merge tai bwo wannai cleanup (minigame)	majority	R4
+folder minigames/minigame_leagues	seasonal	-	320	R4 merge leagues into existing seasonal	majority	R4
+folder minigames/minigame_wildwars	minigames/game_wildyevents	-	6	R4 merge wildwars into LostCity game_wildyevents	data	R4
+folder quests/quest_snailquest	quests/quest_shellofafriend	-	5	R4 dbrow quest_shellofafriend names snailquest_snail	data	R4
+folder quests/quest_chickenquest	quests/quest_recipefordisaster	-	15	R4 round-2 ruling chickenquest -> Recipe for Disaster	data	R4
+folder quests/quest_observatory	quests/quest_itgronigen	-	148	R4 LostCity folder itgronigen is the Observatory quest	data	R4
+folder quests/quest_digsite	quests/quest_itexam	-	67	R4 LostCity folder itexam is the Dig Site quest	data	R4
+folder holidayevents/osb_birthday	seasonal	-	164	R4 fold osb birthday into seasonal	majority	R4
+folder seasonal/seasonal_christmas	seasonal	-	18	R4 fold christmas into seasonal	majority	R4
+folder bosses/boss_nex	areas/area_godwars	-	10	R4 nex scripts live in area_godwars (48 siblings)	data	R4
+folder quests/quest_rocko	general	-	22	R4 rocko: no quest named, one home with round-2 general	data	R4
+folder areas/area_scar_essence_mine	quests/quest_deserttreasureii	-	18	R4 round-2 ruling scar_ventriculus -> DT2	data	R4
+folder minigames/minigame_group_ironman	player	group_ironman.<type>	12	56 of 68 gim_ records already in player	majority	R4
+^mourning_ (loc/obj/npc)	quests/quest_mourningsendparti | quests/quest_mourningsendpartii	-	0	records whose scripts name exactly one part follow it; the rest stay as answered (thin evidence)	data	R3
+doors/ladders_stairs locs in a family with >=15 records and 85% in one home	family home	-	13	P4 aspect folder loses to the family home	majority	P4
+locs in an area folder with own placements in 3+ areas, own share <50%, family share <60%	general	<family>.loc	54	P10 shared scenery	majority	P10
+cert_*, placeholder_*, <base>_N / <base>s stack variants (link = used_by obj)	FINAL home and file of the base obj	same file as base	8291	R1 mechanical derivatives follow their base; stay if base is stay	data	R1
+seq/spotanim/struct/enum/dbrow/param/varbit/varp/inv/mapelement/dbtable used_by records with one final home	that home; several homes: answer stands unless none of them (then 80%+ home or general)	owner file, type swapped	5183	R2; quest list dbrows (quest_*, miniquest_*) excluded; owners that are stay are ignored	data	R2
+home_file guesses (skill_<x>.<type> where taxonomy uses <x>.<type>, generic cert/misc/items names)	configs/<folder short name>.<type>	-	1232	R6	majority	R6
+lantern family: bullseye_lantern_* general, candle_lantern_* (was lost tribe) and oil_lantern_* now general/osrs243/lanterns	general	-	0	R3-candle/R3-oil above	data	no change
+fai_falador / fai_barbarian / fai_wiztower locs	areas/area_falador | barbarian_village | wizard_tower	-	0	kept: 90% / 88% / 81% of known placements in the named area	majority	no change
+burgh_*	area_burgh_de_rott | quest_inaidofthemyreque	-	0	kept split: town scenery vs quest-scripted locs (32% / 32% in two areas)	majority	no change
+goat_pit_*, wilderness_cape*, lovaquest_*, set_*	as answered	-	0	kept: no data contradicts the agents	knowledge	no change

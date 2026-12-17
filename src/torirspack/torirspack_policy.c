@@ -67,7 +67,9 @@ int
 TorirsPack_OutputIsClient(const char* name)
 {
     assert(name);
-    return strcmp(name, "client") == 0;
+    /* One rule with the layout's loader: a type table's bare line is in no
+     * client output (rscache_packrevconfig.h). */
+    return RSCache_PackRevOutputIsClient(name);
 }
 
 uint32_t
@@ -403,38 +405,6 @@ is_dir(const char* path)
     return stat(path, &info) == 0 && S_ISDIR(info.st_mode);
 }
 
-struct words_ctx
-{
-    char* out;
-    size_t word_size;
-    int capacity;
-    int* count;
-    const struct RSCache_PackRevValue* value;
-    struct TorirsPack_Errors* errors;
-};
-
-static int
-store_word(
-    void* opaque,
-    const char* word,
-    size_t length)
-{
-    struct words_ctx* ctx = opaque;
-
-    if( *ctx->count == ctx->capacity )
-        return TorirsPack_ErrorAdd(ctx->errors, ctx->value->revconfig, ctx->value->line,
-                                   "[sources] %s: more than %d entries", ctx->value->key,
-                                   ctx->capacity);
-    if( length >= ctx->word_size )
-        return TorirsPack_ErrorAdd(ctx->errors, ctx->value->revconfig, ctx->value->line,
-                                   "[sources] %s: an entry of %zu characters", ctx->value->key,
-                                   length);
-    memcpy(ctx->out + (size_t)*ctx->count * ctx->word_size, word, length);
-    ctx->out[(size_t)*ctx->count * ctx->word_size + length] = '\0';
-    (*ctx->count)++;
-    return 1;
-}
-
 static int
 read_sources(
     const struct RSCache_PackRevConfig* config,
@@ -442,20 +412,26 @@ read_sources(
     struct TorirsPack_Errors* errors)
 {
     const struct RSCache_PackRevValue* content = NULL;
-    const struct RSCache_PackRevValue* configs = NULL;
-    const struct RSCache_PackRevValue* spawns = NULL;
     int ok = 1;
 
     for( int v = 0; v < config->value_count; v++ )
     {
         const struct RSCache_PackRevValue* value = &config->values[v];
-        struct words_ctx words;
+        if( strcmp(value->section, "statements") == 0 )
+        {
+            /* cachepack's (cp_rev_open): one statement file per line, each a
+             * file the world names; a line naming none is refused here. */
+            char path[1100];
+            struct stat info;
 
+            resolve(value, value->value, path, sizeof(path));
+            if( stat(path, &info) != 0 || !S_ISREG(info.st_mode) )
+                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                         "[statements] %s: %s is not a file", value->key, path);
+            continue;
+        }
         if( strcmp(value->section, "sources") != 0 )
             continue;
-        memset(&words, 0, sizeof(words));
-        words.value = value;
-        words.errors = errors;
         if( strcmp(value->key, "content") == 0 )
         {
             content = value;
@@ -466,50 +442,31 @@ read_sources(
         else if( strcmp(value->key, "rev") == 0 )
             snprintf(out->rev, sizeof(out->rev), "%s", value->value);
         else if( strcmp(value->key, "configs") == 0 )
-        {
-            configs = value;
-            out->root_count = 0;
-            words.out = &out->roots[0][0];
-            words.word_size = sizeof(out->roots[0]);
-            words.capacity = TORIRSPACK_ROOTS_MAX;
-            words.count = &out->root_count;
-            if( !for_words(value->value, store_word, &words) )
-                ok = 0;
-        }
+            /* The retired form: record folders. A world reads the files its
+             * lists name, wherever they are; no folder is read whole. */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] configs is gone: a world's <type>.packsources "
+                                     "name the files it reads; delete the line");
         else if( strcmp(value->key, "scripts") == 0 )
         {
             resolve(value, value->value, out->scripts, sizeof(out->scripts));
             if( !is_dir(out->scripts) )
                 ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
                                          "[sources] scripts: %s is not a directory (compile "
-                                         "the scripts into it, or regenerate the layout)",
+                                         "the scripts into it)",
                                          out->scripts);
         }
         else if( strcmp(value->key, "spawns") == 0 )
-        {
-            spawns = value;
-            if( !value->value[0] || strlen(value->value) >= sizeof(out->spawns) ||
-                strchr(value->value, '\t') )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] spawns: directories under the content "
-                                         "root, by spaces (the tree's, then a world's own)");
-            else
-                snprintf(out->spawns, sizeof(out->spawns), "%s", value->value);
-        }
-        else if( strcmp(value->key, "client_keys") == 0 )
-            ; /* cachepack's (cp_rev_open): the client keys server sections still
-               * state, the list the build holds them to */
+            /* The retired form: folders whose `.spawn` files were walked. */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] spawns names folders; the spawn files are the lines "
+                                     "of spawn.packsources beside the layout (name each spawn file "
+                                     "there, then delete the line)");
         else if( strcmp(value->key, "statements") == 0 )
-        {
-            /* cachepack's (cp_rev_open): the revision folder whose statements
-             * a world over that revision's cache reads. */
-            char dir[1100];
-
-            resolve(value, value->value, dir, sizeof(dir));
-            if( !is_dir(dir) )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] statements: %s is not a directory", dir);
-        }
+            /* The retired form: a folder whose statement files were read. */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] statements is gone: name each statement file in "
+                                     "[statements], `<name> = <path>`");
         else if( strcmp(value->key, "registers") == 0 )
         {
             char path[1100];
@@ -530,17 +487,10 @@ read_sources(
                 snprintf(out->server_keys, sizeof(out->server_keys), "%s", value->value);
         }
         else if( strcmp(value->key, "keys") == 0 )
-        {
-            FILE* probe;
-
-            resolve(value, value->value, out->keys, sizeof(out->keys));
-            probe = fopen(out->keys, "rb");
-            if( !probe )
-                ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                         "[sources] keys: %s does not read", out->keys);
-            else
-                fclose(probe);
-        }
+            /* The map keys are a statement like the others (cp_rev_open). */
+            ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
+                                     "[sources] keys is gone: state the map keys in [statements], "
+                                     "`5_maps.xteas.json = <path>`; delete the line");
         else if( strcmp(value->key, "names") == 0 )
         {
             if( strcmp(value->value, "revision") == 0 )
@@ -566,52 +516,33 @@ read_sources(
         }
         else
             ok = TorirsPack_ErrorAdd(errors, value->revconfig, value->line,
-                                     "[sources] %s: not one of content, base, rev, configs, "
-                                     "scripts, spawns, registers, server_keys, keys, ids, "
-                                     "names, statements, client_keys",
+                                     "[sources] %s: not one of content, base, rev, "
+                                     "scripts, registers, server_keys, keys, ids, "
+                                     "names, statements",
                                      value->key);
     }
-    if( !configs )
-        return TorirsPack_ErrorAdd(errors, config->path, 0,
-                                   "[sources] configs is not stated: the server finds no "
-                                   "record blocks");
     if( !content )
         return TorirsPack_ErrorAdd(errors, config->path, 0, "[sources] content is not stated");
     if( !is_dir(out->content) )
         return TorirsPack_ErrorAdd(errors, content->revconfig, content->line,
                                    "[sources] content: %s is not a directory", out->content);
-    if( out->root_count == 0 )
-        ok = TorirsPack_ErrorAdd(errors, configs->revconfig, configs->line,
-                                 "[sources] configs names no directory");
-    for( int r = 0; r < out->root_count; r++ )
+    /* The spawn files: spawn.packsources beside the layout, when its folder
+     * holds one (rscache_packsources.h reads it where it is used). */
     {
-        char path[1600];
+        const char* slash = strrchr(config->path, '/');
+        const char* back = strrchr(config->path, '\\');
+        char list[1100];
+        FILE* probe;
 
-        snprintf(path, sizeof(path), "%s/%s", out->content, out->roots[r]);
-        if( !is_dir(path) )
-            ok = TorirsPack_ErrorAdd(errors, configs->revconfig, configs->line,
-                                     "[sources] configs: %s is not a directory", path);
-    }
-    if( spawns && out->spawns[0] )
-    {
-        char path[1600];
-        const char* word = out->spawns;
-
-        /* Each of its directories (the tree's, then a world's own). */
-        while( *word )
+        if( back && (!slash || back > slash) )
+            slash = back;
+        snprintf(list, sizeof(list), "%.*s/spawn.packsources", slash ? (int)(slash - config->path) : 1,
+                 slash ? config->path : ".");
+        probe = fopen(list, "rb");
+        if( probe )
         {
-            size_t length = strcspn(word, " ");
-
-            if( length > 0 )
-            {
-                snprintf(path, sizeof(path), "%s/%.*s", out->content, (int)length, word);
-                if( !is_dir(path) )
-                    ok = TorirsPack_ErrorAdd(errors, spawns->revconfig, spawns->line,
-                                             "[sources] spawns: %s is not a directory", path);
-            }
-            word += length;
-            while( *word == ' ' )
-                word++;
+            fclose(probe);
+            snprintf(out->spawns, sizeof(out->spawns), "%s", list);
         }
     }
     return ok;

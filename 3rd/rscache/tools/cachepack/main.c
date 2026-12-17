@@ -5,11 +5,14 @@
 #include "cp_assets.h"
 #include "cp_import.h"
 #include "cp_exact.h"
+#include "cp_unpack.h"
+#include "cp_organize.h"
 #include "rscache_serverpack.h"
 #include "cache_write.h"
 #include "tool_profile.h"
 #include "cp_revconfig.h"
 #include "rscache_nameids.h"
+#include "rscache_treehome.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -26,14 +29,21 @@ usage(void)
         stderr,
         "cachepack — unpack an OldSchool cache into editable source, and pack it back.\n"
         "\n"
+        "  cachepack unpack REV CACHE [PREVIOUS_CACHE --previous-revconfig FILE] --src DIR\n"
+        "                   [--types a,b] [--organized PACKSOURCES]... [--redump]\n"
+        "                   (the _unpack raw dump: scripts/_unpack/REV/, docs/UNPACK.md)\n"
+        "  cachepack organize PACK_REVCONFIG --resolved FILE --missed=standard|keep|effective\n"
+        "                   [--effective TSV] [--dry-run DIR] [--report DIR]\n"
+        "                   (each record of the world's revision written whole to its home,\n"
+        "                   docs/ORGANIZE.md)\n"
         "  cachepack unpack --cache DIR --rev NAME --src DIR [--types a,b]\n"
         "                   [--compare DIR] [--compare-rev NAME]\n"
-        "                   [--assets[=models,songs]] [--binary[=1,2]]\n"
-        "  cachepack pack   --src DIR --out DIR [--base DIR] [--rev NAME] [--types a,b]\n"
-        "                   [--assets] [--binary] [--gamevals]\n"
-        "  cachepack pack   --src DIR --out DIR --rev NAME --asset-only\n"
+        "                   [--assets[=models,songs]]\n"
+        "  cachepack pack   --revconfig FILE --out DIR [--base DIR] [--rev NAME] [--types a,b]\n"
+        "                   [--assets] [--gamevals]\n"
+        "  cachepack pack   --revconfig FILE --out DIR --rev NAME --asset-only\n"
         "                   --assets=interfaces,scripts [--archive-list FILE]\n"
-        "  cachepack pack   --src DIR --server-only [--server-out DIR] [--force]\n"
+        "  cachepack pack   --revconfig FILE --server-only [--server-out DIR] [--force]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR [--base DIR] [--rev NAME]\n"
         "  cachepack pack   --revconfig FILE --output NAME --out DIR --exact [--rev NAME]\n"
         "                   (no base is read: every group and table is stated from the\n"
@@ -42,30 +52,36 @@ usage(void)
         "                   (one output of a pack revconfig, through RSCache_PackBuild;\n"
         "                   [sources] in the revconfig names the content tree; the base\n"
         "                   cache is --base, never a revconfig key)\n"
-        "  cachepack pack   --src DIR --out DIR --incremental [--base DIR] [--rev NAME] [--types a,b]\n"
-        "                   [--assets=<kinds> --archive-list FILE]\n"
         "  (either pack)    [--defaults=warn|error] [--defaults-report FILE]\n"
-        "  cachepack verify --cache DIR --rev NAME --src DIR [--types a,b]\n"
+        "  cachepack verify --cache DIR --rev NAME --revconfig FILE [--types a,b]\n"
         "                   [--assets[=models,sprites]] [--tmp DIR]\n"
-        "  cachepack exact  --cache DIR --rev NAME --src DIR [--tmp DIR]\n"
-        "                   (pack DIR's tree with no base; every group and reference\n"
+        "  cachepack exact  --cache DIR --revconfig FILE [--rev NAME] [--tmp DIR]\n"
+        "                   (pack the world's tree with no base; every group and reference\n"
         "                   table must equal the cache's, byte for byte)\n"
         "  cachepack exact  --cache DIR --revconfig FILE [--output NAME] [--tmp DIR]\n"
         "                   (the same, of one output of a pack revconfig, default client,\n"
         "                   packed with --exact)\n"
-        "  cachepack membership --src DIR --rev NAME [--types a,b] [--check-only]\n"
-        "  cachepack keys   --rev NAME [--types a,b] [--src DIR]\n"
-        "  cachepack missing --src DIR [--rev NAME] [--types a,b]\n"
+        "  cachepack keys   --rev NAME [--types a,b] [--src CONTENT]\n"
+        "  cachepack missing --revconfig FILE [--rev NAME] [--types a,b]\n"
+        "\n"
+        "  A command that reads a tree names its world: --revconfig is the world's\n"
+        "  pack revconfig, pack/<world>/pack_revconfig_<world>.ini; its folder holds the\n"
+        "  world's id tables and lists, its [sources] content the tree, its [statements]\n"
+        "  every statement file. No command reads pack/<rev>/ by a revision's name.\n"
+        "  Only unpack (the folder it writes) and keys (the content root) take --src.\n"
         "\n"
         "  Every block states every key of its type; a field the record does not\n"
         "  set is written `key=default`, a list it sets empty `key=empty`. `keys`\n"
         "  prints those keys per type for the profile.\n"
         "\n"
         "  unpack  writes pack/<rev>/<type>.pack (id=name, seeded from the cache's gameval\n"
-        "          table), configs/<rev>/all.<type> (text records) and meta.ini.\n"
+        "          table), scripts/_unpack/<rev>/all.<type> (text records) and meta.ini,\n"
+        "          then states every statement file it wrote in\n"
+        "          pack/<rev>/pack_revconfig_<rev>.ini and writes each list the world\n"
+        "          lacks, pack/<rev>/<type>.packsources (naming that dump).\n"
         "          Existing pack names are never overwritten. With --compare DIR, also\n"
-        "          writes a LostCity-style review queue under\n"
-        "          configs/_unpack/<rev>/ (new ids, .merge for changed records, stale\n"
+        "          writes a LostCity-style review queue beside the records\n"
+        "          (all.<type>.new for new ids, .merge for changed records, stale\n"
         "          pack lines).\n"
         "  pack    reads that tree and writes the config records into a cache. --base\n"
         "          copies a cache first, so every record the tree does not change keeps\n"
@@ -75,7 +91,7 @@ usage(void)
         "          you want if you expect a base cache's untouched records to survive.\n"
         "          Either way the container appends rather than compacts, so re-packing\n"
         "          the same --out repeatedly grows the file.\n"
-        "          Also writes <src>/server/pack — the fields no client opcode can\n"
+        "          Also writes <src>/build/serverpack — the fields no client opcode can\n"
         "          express (hitpoints, respawnrate, door stages), one archive per\n"
         "          record at (config kind, id), under the opcodes fields/<type>.ini\n"
         "          declares; plus the name tables of the namespaces the cache has no\n"
@@ -83,7 +99,7 @@ usage(void)
         "          run, so --types makes the config half of it partial. --server-only\n"
         "          writes just that server pack — no cache is opened, no --out needed.\n"
         "          --server-out puts the server pack somewhere other than\n"
-        "          <src>/server/pack. The pack is stamped with its tree's fingerprint;\n"
+        "          <src>/build/serverpack. The pack is stamped with its tree's fingerprint;\n"
         "          a --server-only run whose stamp matches does nothing (--force\n"
         "          rewrites), and the server refuses a pack whose stamp does not.\n"
         "          --defaults=warn (the default) reports every server field a record\n"
@@ -103,20 +119,6 @@ usage(void)
         "          round-trips the asset tables through their friendly forms in a\n"
         "          scratch directory and holds each one to its own bar. Exits\n"
         "          non-zero when a bar is missed.\n"
-        "  membership\n"
-        "          seeds pack/<rev>/<ns>.client and pack/<rev>/<ns>.server — which *entities*\n"
-        "          have a half on each side, as bare names, the ids coming from the\n"
-        "          namespace both sides share. Written from the two gates the packer\n"
-        "          already applies, so they state today's routing rather than a new\n"
-        "          one; nothing reads them yet. Creates only files that do not exist\n"
-        "          and never rewrites one, because a membership file is authored the\n"
-        "          moment it exists. No cache is opened and no --out is needed.\n"
-        "          --check-only writes nothing at all: it holds the files against the\n"
-        "          routing they state — a name no config layer states, a name in\n"
-        "          <ns>.server the tree says nothing about, a record under\n"
-        "          server/scripts neither file claims — and exits non-zero on any of\n"
-        "          them. The id-range half of that check runs in ToriRSServer_Pack, where\n"
-        "          the allocation bases live.\n"
         "\n"
         "Options:\n"
         "  --types a,b     restrict to these config types (default: all)\n"
@@ -131,20 +133,11 @@ usage(void)
         "  --archive-list F restrict asset import to <asset>=<archive id> rows in F\n"
         "  --raw-assets    skip the friendly decoders, so every asset writes its raw\n"
         "                  payload. Use when a decoded form is in the way.\n"
-        "  --gamevals      on pack, write pack/<rev>/<ns>.pack back into the cache's own\n"
-        "                  symbol table (idx 24), so the cache is self-describing.\n"
-        "                  Names go out normalised, and archive 14 is skipped because\n"
-        "                  it nests components inside interfaces. Nothing outside\n"
+        "  --gamevals      on pack, write the world's <ns>.pack names back into the\n"
+        "                  cache's own symbol table (idx 24), so the cache is\n"
+        "                  self-describing, and the groups the world's 24_gamevals.pack\n"
+        "                  carries as bytes (its file(\"...\") lines). Nothing outside\n"
         "                  cachepack reads the table, so this cannot affect a boot.\n"
-        "  --binary        also move the non-config tables, as raw container bytes.\n"
-        "                  On unpack, --binary=5,7 limits it to those idx files.\n"
-        "  --incremental   on pack: the client configs IN PLACE in --out (seeded from\n"
-        "                  --base the first time): only the types whose inputs moved\n"
-        "                  repack, only the archives whose records differ are written,\n"
-        "                  and the reference table is bumped. <out>/client.changed\n"
-        "                  lists what was written (cp_incremental.h). With\n"
-        "                  --assets=<kinds> --archive-list F, those archives are then\n"
-        "                  imported into it, as --asset-only would.\n"
         "  --tmp DIR       scratch directory for `verify --assets` (default\n"
         "                  build/cachepack_verify). Never the content tree.\n"
         "  --warn N        cap repeated warnings at N per kind (-1 for no cap, default 20)\n"
@@ -216,87 +209,6 @@ parse_types(
         save = comma ? comma + 1 : NULL;
     }
     return sel->mask != 0;
-}
-
-/** `rev_name = <name>` from meta.ini, into `out` (left empty when absent). */
-static void
-load_meta_rev_name(
-    const char* srcdir,
-    char* out,
-    size_t out_size)
-{
-    char path[1200];
-    char line[256];
-    char name[128];
-    FILE* in;
-
-    snprintf(path, sizeof(path), "%s/meta.ini", srcdir);
-    in = fopen(path, "rb");
-    if( !in )
-        return;
-    while( fgets(line, sizeof(line), in) )
-    {
-        if( sscanf(line, "rev_name = %127s", name) == 1 )
-            snprintf(out, out_size, "%s", name);
-    }
-    fclose(in);
-}
-
-/** Read the identity `unpack` recorded, so `pack` does not have to be told again. */
-static int
-load_meta(
-    const char* srcdir,
-    struct RSCache* out)
-{
-    char path[1200];
-    snprintf(path, sizeof(path), "%s/meta.ini", srcdir);
-    FILE* in = fopen(path, "rb");
-    if( !in )
-        return 0;
-    int game = RSCACHE_GAME_UNSET;
-    int epoch = RSCACHE_EPOCH_UNSET;
-    int revision = RSCACHE_REVISION_UNKNOWN;
-    uint32_t quirks = RSCACHE_QUIRK_NONE;
-    char line[256];
-    int seen = 0;
-    while( fgets(line, sizeof(line), in) )
-    {
-        int value = 0;
-        unsigned uvalue = 0;
-        if( sscanf(line, "game = %d", &value) == 1 )
-        {
-            game = value;
-            seen++;
-        }
-        else if( sscanf(line, "epoch = %d", &value) == 1 )
-        {
-            epoch = value;
-            seen++;
-        }
-        else if( sscanf(line, "revision = %d", &value) == 1 )
-            revision = value;
-        else if( sscanf(line, "quirks = %u", &uvalue) == 1 )
-            quirks = uvalue;
-    }
-    fclose(in);
-    if( seen < 2 )
-        return 0;
-    /* The identity through the registry, so the profile carries its revision
-     * table: a profile assembled field by field has none and cannot decode. */
-    struct RSCache profile = RSCache_ProfileForIdentity(game, epoch, revision, quirks);
-    if( !profile.rev )
-    {
-        fprintf(stderr,
-                "%s: no revision table for game=%d epoch=%d revision=%d quirks=%u\n",
-                path,
-                game,
-                epoch,
-                revision,
-                (unsigned)quirks);
-        return 0;
-    }
-    *out = profile;
-    return 1;
 }
 
 /*
@@ -493,6 +405,279 @@ pack_revconfig(
     return ok ? 0 : 1;
 }
 
+/*
+ * `cachepack organize <pack revconfig> --resolved FILE --missed=standard|keep
+ * [--dry-run DIR] [--report DIR]` (cp_organize.h, docs/ORGANIZE.md): the
+ * world opened as its exact build opens it (no base cache: an empty stand-in
+ * beside the reports), then each record written whole to its home.
+ */
+static int
+organize_command(
+    int argc,
+    char** argv)
+{
+    struct CP_OrganizeOptions opts;
+    struct RSCache_PackRevLoadOptions load;
+    struct RSCache_PackRevConfig config;
+    struct RSCache_PackRevError err;
+    struct CP_Ctx ctx;
+    const char* path = argc >= 3 ? argv[2] : NULL;
+    const char* scripts_dir = NULL;
+    int ok;
+
+    memset(&opts, 0, sizeof(opts));
+    for( int i = 3; i < argc; i++ )
+    {
+        if( strcmp(argv[i], "--resolved") == 0 && i + 1 < argc )
+            opts.resolved = argv[++i];
+        else if( strcmp(argv[i], "--missed=standard") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_STANDARD;
+        else if( strcmp(argv[i], "--missed=keep") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_KEEP;
+        else if( strcmp(argv[i], "--missed=effective") == 0 )
+            opts.missed = CP_ORGANIZE_MISSED_EFFECTIVE;
+        else if( strcmp(argv[i], "--effective") == 0 && i + 1 < argc )
+            opts.effective = argv[++i];
+        else if( strcmp(argv[i], "--dry-run") == 0 && i + 1 < argc )
+            opts.dry_run = argv[++i];
+        else if( strcmp(argv[i], "--report") == 0 && i + 1 < argc )
+            opts.report = argv[++i];
+        else if( strcmp(argv[i], "--scripts-dir") == 0 && i + 1 < argc )
+            scripts_dir = argv[++i];
+        else if( strcmp(argv[i], "--allow-unpack") == 0 )
+            opts.allow_unpack = 1;
+        else
+        {
+            fprintf(stderr, "cachepack: organize: unknown or incomplete option %s\n", argv[i]);
+            return 1;
+        }
+    }
+    if( !path || path[0] == '-' || !opts.resolved )
+    {
+        fprintf(stderr, "usage: cachepack organize <pack revconfig> --resolved <resolved.tsv> "
+                        "--missed=standard|keep|effective [--effective TSV] [--dry-run DIR] [--report DIR] "
+                        "[--scripts-dir DIR] [--allow-unpack]\n");
+        return 1;
+    }
+    if( opts.missed == CP_ORGANIZE_MISSED_UNSET )
+    {
+        fprintf(stderr, "cachepack: organize: refused: say what a record with an absent server field "
+                        "becomes: --missed=standard (the table's values, like every other record), "
+                        "--missed=keep (today's lines, listed as exceptions) or --missed=effective "
+                        "--effective <tsv> (the engine's effective values: tools/organize_apply.py "
+                        "effective)\n");
+        return 1;
+    }
+    if( (opts.missed == CP_ORGANIZE_MISSED_EFFECTIVE) != (opts.effective != NULL) )
+    {
+        fprintf(stderr, "cachepack: organize: refused: --missed=effective and --effective <tsv> go together\n");
+        return 1;
+    }
+    if( !opts.report )
+        opts.report = opts.dry_run;
+    if( !opts.report )
+    {
+        fprintf(stderr, "cachepack: organize: a run into the tree needs --report DIR (where it stages "
+                        "and reports)\n");
+        return 1;
+    }
+    if( cp_mkdir(opts.report) != 0 && errno != EEXIST )
+    {
+        fprintf(stderr, "cachepack: organize: cannot create %s\n", opts.report);
+        return 1;
+    }
+    memset(&load, 0, sizeof(load));
+    memset(&config, 0, sizeof(config));
+    load.scripts_dir = scripts_dir;
+    if( RSCache_PackRevLoad(path, &load, &config, &err) != RSCACHE_PACKREV_OK )
+    {
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+        RSCache_PackRevFree(&config);
+        return 1;
+    }
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.warn_limit = 20;
+    snprintf(ctx.rev_empty_base, sizeof(ctx.rev_empty_base), "%s/.organize-empty", opts.report);
+    rev_empty_remove(ctx.rev_empty_base);
+    ok = cp_rev_open(&ctx, &config, NULL, NULL, &err);
+    if( !ok )
+        fprintf(stderr, "%s:%d: %s\n", err.file, err.line, err.message);
+    else
+        ok = cp_organize_run(&ctx, &opts);
+    cp_rev_close(&ctx);
+    rev_empty_remove(ctx.rev_empty_base);
+    RSCache_PackRevFree(&config);
+    return ok ? 0 : 1;
+}
+
+/*
+ * `cachepack unpack <rev> <cache> [<previous cache>] --src <content root>`: the
+ * `_unpack` process (cp_unpack.h, docs/UNPACK.md). Only the raw dump, the id
+ * tables' new names and the stored order are written; the flag form below
+ * (`unpack --cache --rev --src`) is the old whole-tree export.
+ */
+static int
+unpack_dump_command(
+    int argc,
+    char** argv)
+{
+    const char* rev = argv[2];
+    const char* cache_dir = NULL;
+    const char* previous_dir = NULL;
+    const char* previous_revconfig = NULL;
+    const char* src_dir = NULL;
+    const char* types_csv = NULL;
+    const char* organized[64];
+    int organized_count = 0;
+    int warn_limit = 20;
+    int redump = 0;
+    char previous_rev[64] = "";
+    char previous_world[1100] = "";
+    char world[1000];
+    int at = 3;
+    int rc = 1;
+
+    if( at < argc && argv[at][0] != '-' )
+        cache_dir = argv[at++];
+    if( at < argc && argv[at][0] != '-' )
+        previous_dir = argv[at++];
+    for( ; at < argc; at++ )
+    {
+        const char* arg = argv[at];
+
+        if( strcmp(arg, "--redump") == 0 )
+        {
+            redump = 1;
+            continue;
+        }
+        if( at + 1 >= argc )
+        {
+            fprintf(stderr, "cachepack: unpack: %s needs a value\n", arg);
+            return 1;
+        }
+        if( strcmp(arg, "--src") == 0 )
+            src_dir = argv[++at];
+        else if( strcmp(arg, "--previous-revconfig") == 0 )
+            previous_revconfig = argv[++at];
+        else if( strcmp(arg, "--previous-rev") == 0 )
+        {
+            fprintf(stderr, "cachepack: unpack: --previous-rev is gone: name the world the new "
+                            "revision is introduced over, --previous-revconfig "
+                            "<content>/pack/<world>/pack_revconfig_<world>.ini\n");
+            return 1;
+        }
+        else if( strcmp(arg, "--types") == 0 )
+            types_csv = argv[++at];
+        else if( strcmp(arg, "--warn") == 0 )
+            warn_limit = atoi(argv[++at]);
+        else if( strcmp(arg, "--organized") == 0 )
+        {
+            if( organized_count == (int)(sizeof(organized) / sizeof(organized[0])) )
+            {
+                fprintf(stderr, "cachepack: unpack: too many --organized files\n");
+                return 1;
+            }
+            organized[organized_count++] = argv[++at];
+        }
+        else
+        {
+            fprintf(stderr, "cachepack: unpack: unknown option %s\n", arg);
+            return 1;
+        }
+    }
+    if( !cache_dir || !src_dir )
+    {
+        fprintf(stderr, "usage: cachepack unpack <rev> <cache> [<previous cache> "
+                        "--previous-revconfig <world's pack revconfig>] --src <content root> "
+                        "[--types a,b] [--organized <packsources>]... [--redump]\n");
+        return 1;
+    }
+    if( !previous_revconfig != !previous_dir )
+    {
+        fprintf(stderr, "cachepack: unpack: a previous cache and --previous-revconfig go "
+                        "together: the world a new revision is introduced over is named, never "
+                        "found by its revision\n");
+        return 1;
+    }
+    /* The world a new revision is introduced over: its profile and its id
+     * tables' folder, from its pack revconfig. */
+    if( previous_revconfig )
+    {
+        struct CP_Ctx previous;
+        char err[1600];
+
+        memset(&previous, 0, sizeof(previous));
+        if( !cp_tree_open(&previous, previous_revconfig, NULL, err, sizeof(err)) )
+        {
+            fprintf(stderr, "cachepack: unpack: %s\n", err);
+            return 1;
+        }
+        snprintf(previous_rev, sizeof(previous_rev), "%s", previous.rev_name);
+        snprintf(previous_world, sizeof(previous_world), "%s", previous.world_dir);
+        free(previous.statement_names);
+        free(previous.statement_paths);
+    }
+
+    struct CP_Selection sel = { .all = true, .mask = 0 };
+    if( types_csv && !parse_types(types_csv, &sel) )
+        return 1;
+
+    struct CP_Ctx ctx;
+    memset(&ctx, 0, sizeof(ctx));
+    ctx.warn_limit = warn_limit;
+    snprintf(ctx.srcdir, sizeof(ctx.srcdir), "%s", src_dir);
+    if( !tool_resolve_profile(rev, NULL, NULL, NULL, NULL, &ctx.profile) )
+        return 1;
+    snprintf(ctx.rev_name, sizeof(ctx.rev_name), "%s", rev);
+    /* The unpacked revision's folders (configs/<rev>/, pack/<rev>/), whatever
+     * revision the tree's meta.ini names: what this unpack writes. */
+    cp_tree_names_revision(NULL);
+    cp_tree_rev(src_dir, rev);
+    snprintf(world, sizeof(world), "%s/pack/%s", src_dir, rev);
+    cp_tables_dir(world);
+    snprintf(ctx.world_dir, sizeof(ctx.world_dir), "%s", world);
+    snprintf(ctx.statedir, sizeof(ctx.statedir), "%s", world);
+    if( !cp_names_load(&ctx.names, src_dir) )
+        return 1;
+    if( !tool_dat2_open(cache_dir, &ctx.profile, &ctx.cache) )
+        goto out_names;
+    ctx.cache_open = true;
+    snprintf(ctx.cache_dir, sizeof(ctx.cache_dir), "%s", cache_dir);
+    tool_print_profile(cache_dir, &ctx.profile);
+    printf("Typed %d param(s) from the cache\n", cp_param_types_from_cache(&ctx));
+    if( previous_dir )
+    {
+        if( !tool_resolve_profile(previous_rev, NULL, NULL, NULL, NULL, &ctx.compare_profile) ||
+            !tool_dat2_open(previous_dir, &ctx.compare_profile, &ctx.compare) )
+            goto out_cache;
+        ctx.compare_open = true;
+        printf("Previous revision: %s (%s)\n", previous_dir, previous_rev);
+    }
+    {
+        struct CP_UnpackDumpOptions opts;
+
+        memset(&opts, 0, sizeof(opts));
+        opts.previous_rev = previous_dir ? previous_rev : NULL;
+        opts.previous_world = previous_dir ? previous_world : NULL;
+        opts.previous_dir = previous_dir;
+        opts.redump = redump;
+        opts.organized = organized;
+        opts.organized_count = organized_count;
+        rc = cp_unpack_dump_run(&ctx, &sel, &opts) ? 0 : 1;
+    }
+    /* The statement files it wrote (the stored orders), each stated in the
+     * world's revconfig, so a command given that revconfig reads them. */
+    if( rc == 0 && !cp_unpack_statements_state(&ctx) )
+        rc = 1;
+    if( ctx.compare_open )
+        tool_dat2_close(&ctx.compare);
+out_cache:
+    tool_dat2_close(&ctx.cache);
+out_names:
+    cp_names_free(&ctx.names);
+    return rc;
+}
+
 int
 main(int argc, char** argv)
 {
@@ -523,10 +708,12 @@ main(int argc, char** argv)
     }
 
     const char* command = argv[1];
+    /* A world's layout build (`--output NAME`); without one, a pack of the
+     * world's tree, below. */
     if( strcmp(command, "pack") == 0 )
     {
         for( int i = 2; i < argc; i++ )
-            if( strcmp(argv[i], "--revconfig") == 0 )
+            if( strcmp(argv[i], "--output") == 0 )
                 return pack_revconfig(argc, argv);
     }
     if( strcmp(command, "--list") == 0 || strcmp(command, "list") == 0 )
@@ -548,15 +735,19 @@ main(int argc, char** argv)
         return cp_import_command(argc - 2, argv + 2);
     if( strcmp(command, "exact") == 0 )
         return cp_exact_command(argc, argv);
+    if( strcmp(command, "unpack") == 0 && argc >= 3 && argv[2][0] != '-' )
+        return unpack_dump_command(argc, argv);
+    if( strcmp(command, "organize") == 0 )
+        return organize_command(argc, argv);
     const char* cache_dir = NULL;
     const char* out_dir = NULL;
     const char* base_dir = NULL;
     const char* src_dir = NULL;
+    const char* revconfig_path = NULL;
     const char* rev = NULL;
     const char* compare_dir = NULL;
     const char* compare_rev = NULL;
     const char* types_csv = NULL;
-    const char* binary_tables = NULL;
     const char* server_out = NULL;
     int force_server = 0;
     int defaults_error = 0;
@@ -565,12 +756,10 @@ main(int argc, char** argv)
     const char* archive_list_path = NULL;
     const char* tmp_dir = "build/cachepack_verify";
     int want_gamevals = 0;
-    int want_binary = 0;
     int want_assets = 0;
     int check_only = 0;
     int server_only = 0;
     int asset_only = 0;
-    int incremental = 0;
     const char* digest_dir = NULL;
     int warn_limit = 20;
 
@@ -587,16 +776,22 @@ main(int argc, char** argv)
             list_assets();
             return 0;
         }
-        else if( strcmp(arg, "--binary") == 0 )
-            want_binary = 1;
+        else if( strcmp(arg, "--binary") == 0 || strncmp(arg, "--binary=", 9) == 0 )
+        {
+            /* The raw tables under binary/idx<N>/ were found by a folder's
+             * name, and binary/ is the binary asset kind's folder now:
+             * --assets carries every table, and a pack states each group's
+             * container from the world's .groups statements. */
+            fprintf(stderr, "cachepack: --binary is gone: --assets carries every table, "
+                            "byte for byte (cachepack exact)\n");
+            return 1;
+        }
         else if( strcmp(arg, "--digests") == 0 && i + 1 < argc )
             digest_dir = argv[++i];
         else if( strcmp(arg, "--check-only") == 0 )
             check_only = 1;
         else if( strcmp(arg, "--server-only") == 0 )
             server_only = 1;
-        else if( strcmp(arg, "--incremental") == 0 )
-            incremental = 1;
         else if( strcmp(arg, "--defaults-report") == 0 && i + 1 < argc )
             defaults_report = argv[++i];
         else if( strcmp(arg, "--server-out") == 0 && i + 1 < argc )
@@ -625,11 +820,6 @@ main(int argc, char** argv)
             want_assets = 1;
             asset_kinds = arg + 9;
         }
-        else if( strncmp(arg, "--binary=", 9) == 0 )
-        {
-            want_binary = 1;
-            binary_tables = arg + 9;
-        }
         else if( i + 1 >= argc )
         {
             fprintf(stderr, "cachepack: %s needs a value\n", arg);
@@ -643,6 +833,8 @@ main(int argc, char** argv)
             base_dir = argv[++i];
         else if( strcmp(arg, "--src") == 0 )
             src_dir = argv[++i];
+        else if( strcmp(arg, "--revconfig") == 0 )
+            revconfig_path = argv[++i];
         else if( strcmp(arg, "--rev") == 0 )
             rev = argv[++i];
         else if( strcmp(arg, "--compare") == 0 )
@@ -674,9 +866,25 @@ main(int argc, char** argv)
         return print_keys(rev, types_csv, src_dir);
     }
 
-    if( !src_dir )
+    /* An unpack writes the tree --src names; every other command reads one
+     * world, named by its pack revconfig (no folder is found by a revision's
+     * name: docs/PACK_REVCONFIG.md, "The content layout as it is"). */
+    int const unpacking = strcmp(command, "unpack") == 0;
+    if( unpacking && (!src_dir || revconfig_path) )
     {
-        fprintf(stderr, "cachepack: --src is required\n");
+        fprintf(stderr, "cachepack: unpack writes the tree --src names (and no --revconfig)\n");
+        return 1;
+    }
+    if( !unpacking && src_dir )
+    {
+        fprintf(stderr, "cachepack: %s --src is gone: name the world it reads, --revconfig "
+                        "<content>/pack/<world>/pack_revconfig_<world>.ini\n",
+                command);
+        return 1;
+    }
+    if( !unpacking && !revconfig_path )
+    {
+        fprintf(stderr, "cachepack: %s needs --revconfig <the world's pack revconfig>\n", command);
         return 1;
     }
     if( asset_only && strcmp(command, "pack") != 0 )
@@ -702,7 +910,8 @@ main(int argc, char** argv)
     struct CP_Ctx ctx;
     memset(&ctx, 0, sizeof(ctx));
     ctx.warn_limit = warn_limit;
-    snprintf(ctx.srcdir, sizeof(ctx.srcdir), "%s", src_dir);
+    if( unpacking )
+        snprintf(ctx.srcdir, sizeof(ctx.srcdir), "%s", src_dir);
     ctx.force_server = force_server;
     ctx.defaults_error = defaults_error;
     if( defaults_report )
@@ -727,47 +936,42 @@ main(int argc, char** argv)
         snprintf(ctx.server_out, sizeof(ctx.server_out), "%s", server_out);
 
     /*
-     * The profile is stated, never guessed — the same rule the library holds to.
-     * `pack` may take it from meta.ini because `unpack` wrote what it was told;
-     * everything else has to be given --rev, because packing a record with the
-     * wrong era writes a record the target client misreads rather than one that
-     * fails to load.
+     * The profile is stated, never guessed — the same rule the library holds to:
+     * the world's revconfig states it (`[sources] rev`, or --rev), and an
+     * unpack is given --rev, because packing a record with the wrong era writes
+     * a record the target client misreads rather than one that fails to load.
      */
-    if( rev )
+    if( !unpacking )
     {
-        if( !tool_resolve_profile(rev, NULL, NULL, NULL, NULL, &ctx.profile) )
-            return 1;
-        snprintf(ctx.rev_name, sizeof(ctx.rev_name), "%s", rev);
-    }
-    else if( (strcmp(command, "pack") == 0 || strcmp(command, "membership") == 0 ||
-              strcmp(command, "missing") == 0) &&
-             load_meta(src_dir, &ctx.profile) )
-    {
-        /* The revision's statements are filed under its name (pack/<rev>/). */
-        load_meta_rev_name(src_dir, ctx.rev_name, sizeof(ctx.rev_name));
-        if( !ctx.rev_name[0] )
+        char err[1600];
+
+        if( !cp_tree_open(&ctx, revconfig_path, rev, err, sizeof(err)) )
         {
-            fprintf(stderr, "cachepack: %s/meta.ini states no rev_name; pass --rev (the "
-                            "revision's statements are filed under its name)\n",
-                    src_dir);
+            fprintf(stderr, "cachepack: %s\n", err);
             return 1;
         }
-        printf("Using the identity meta.ini recorded (game %d, revision %d)\n", ctx.profile.game,
-               ctx.profile.revision);
+        src_dir = ctx.srcdir;
     }
     else
     {
-        fprintf(stderr, "cachepack: --rev is required (or run unpack first so meta.ini exists)\n");
-        return 1;
-    }
+        char world[1000];
 
-    /* The tree's names folder, pack/<rev>/ (cp_tree_dir): the tree's own
-     * revision, or for a tree that states none yet (an unpack into an empty
-     * directory, which writes this rev_name into its meta.ini) the command's. */
-    {
-        char tree_rev[64];
-
-        cp_tree_rev(src_dir, RSCache_TreeRev(src_dir, tree_rev, sizeof(tree_rev)) ? tree_rev : ctx.rev_name);
+        if( !rev )
+        {
+            fprintf(stderr, "cachepack: unpack needs --rev\n");
+            return 1;
+        }
+        if( !tool_resolve_profile(rev, NULL, NULL, NULL, NULL, &ctx.profile) )
+            return 1;
+        snprintf(ctx.rev_name, sizeof(ctx.rev_name), "%s", rev);
+        /* What it writes: the revision's world folder of the tree, its
+         * statements beside its tables, then each one stated in that world's
+         * revconfig (cp_unpack_statements_state). */
+        cp_tree_rev(src_dir, rev);
+        snprintf(world, sizeof(world), "%s/pack/%s", src_dir, rev);
+        cp_tables_dir(world);
+        snprintf(ctx.world_dir, sizeof(ctx.world_dir), "%s", world);
+        snprintf(ctx.statedir, sizeof(ctx.statedir), "%s", world);
     }
 
     /*
@@ -782,7 +986,7 @@ main(int argc, char** argv)
         if( server_out )
             snprintf(server_dir, sizeof(server_dir), "%s", server_out);
         else
-            snprintf(server_dir, sizeof(server_dir), "%s/server/pack", src_dir);
+            snprintf(server_dir, sizeof(server_dir), "%s/%s", src_dir, RSCache_TreeServerPack());
         if( cp_server_up_to_date(src_dir, server_dir, argv[0]) )
             return 0;
     }
@@ -864,8 +1068,6 @@ main(int argc, char** argv)
                 rc = 1;
             if( rc == 0 && want_assets )
                 rc = cp_assets_export(&ctx, asset_kinds) ? 0 : 1;
-            if( rc == 0 && want_binary )
-                rc = cp_binary_export(&ctx, binary_tables) ? 0 : 1;
             /* The pack files gain a line per asset, so they are written again
              * after the asset tree rather than only after the configs. */
             if( rc == 0 && want_assets && !cp_names_save(&ctx.names, src_dir) )
@@ -874,6 +1076,13 @@ main(int argc, char** argv)
             if( rc == 0 && want_assets && !cp_scripts_long_vars_export(&ctx) )
                 rc = 1;
             if( rc == 0 && !cp_exact_export(&ctx) )
+                rc = 1;
+            /* Last: the statements it wrote, each stated in the world's
+             * revconfig, so a command given that revconfig reads them. */
+            if( rc == 0 && !cp_unpack_statements_state(&ctx) )
+                rc = 1;
+            /* And its lists, each naming the records file it wrote. */
+            if( rc == 0 && !cp_unpack_lists_state(&ctx) )
                 rc = 1;
         }
         else
@@ -899,25 +1108,10 @@ main(int argc, char** argv)
             cp_names_free(&ctx.names);
             return 1;
         }
-        if( asset_only && (check_only || server_only || want_binary || want_gamevals || types_csv) )
+        if( asset_only && (check_only || server_only || want_gamevals || types_csv) )
         {
             fprintf(stderr, "cachepack: --asset-only cannot be combined with --check-only, "
-                            "--server-only, --binary, --gamevals or --types\n");
-            cp_names_free(&ctx.names);
-            return 1;
-        }
-        /* An archive overlay (named kinds, an archive list) is the one asset
-         * import an incremental pack takes: the editor's RUN imports the
-         * squares it saved into the cache it just packed, in one process
-         * instead of a second cachepack that loads the names and opens the
-         * cache again. */
-        bool const overlay = want_assets && asset_kinds && archive_list_path;
-        if( incremental && (check_only || server_only || asset_only || (want_assets && !overlay) ||
-                            want_binary || want_gamevals) )
-        {
-            fprintf(stderr, "cachepack: --incremental packs the client configs alone; it cannot be "
-                            "combined with --check-only, --server-only, --asset-only, --assets "
-                            "(but --assets=<kinds> --archive-list F), --binary or --gamevals\n");
+                            "--server-only, --gamevals or --types\n");
             cp_names_free(&ctx.names);
             return 1;
         }
@@ -984,20 +1178,6 @@ main(int argc, char** argv)
         }
         else if( server_only )
             rc = cp_pack_server_run(&ctx, &sel) ? 0 : 1;
-        else if( incremental )
-        {
-            /* The client cache in place (cp_incremental.h): only the types
-             * whose inputs moved, only the archives whose records did. The
-             * raw groups and assets are the cache's already. The base is
-             * checked where it is copied, the first build only: a later one
-             * never reads it, and the check is a crc of its whole dat2. */
-            rc = cp_pack_client_incremental(&ctx, &sel, base_dir, out_dir) ? 0 : 1;
-            /* The target is a complete cache whether or not this run changed
-             * an archive of it (seeded from --base, or packed before), as an
-             * --asset-only target is: an overlay may go in. */
-            if( rc == 0 )
-                ctx.cache_committed = true;
-        }
         else
         {
             if( base_dir && !cp_check_base_identity(src_dir, base_dir) )
@@ -1017,14 +1197,14 @@ main(int argc, char** argv)
 
         if( want_assets && ctx.cache_open && !writable )
             fprintf(stderr, "cachepack: the config pack did not commit — skipping "
-                            "--assets/--binary/--gamevals rather than writing them into a "
+                            "--assets/--gamevals rather than writing them into a "
                             "cache with no config table\n");
 
         /* The undecoded config groups, from their raw passthrough. Before the
          * assets so a failure surfaces next to the config report it belongs
          * with; skipped for --asset-only, whose target began as a complete
          * cache and already holds them. */
-        if( !asset_only && !incremental && ctx.cache_open && writable )
+        if( !asset_only && ctx.cache_open && writable )
         {
             if( !cp_raw_groups_import(&ctx, check_only ? NULL : out_dir) )
                 rc = 1;
@@ -1040,23 +1220,15 @@ main(int argc, char** argv)
                 rc = 1;
         }
         /* After the configs and the assets, because it writes the *names* of what
-         * they wrote — and after `--binary`, which may replace the very table
-         * this is emitting into. */
+         * they wrote. */
         if( want_gamevals && ctx.cache_open && writable && !check_only )
         {
             if( !cp_names_emit_gamevals(&ctx, out_dir) )
                 rc = 1;
         }
-        if( want_binary && ctx.cache_open && writable )
-        {
-            /* After the configs, so a binary import of the config table (if the
-             * caller asked for one) is the version that lands. */
-            if( !cp_binary_import(&ctx, out_dir) )
-                rc = 1;
-        }
         /* Only when the import wrote the client scripts: an `--assets=maps`
-         * overlay (the editor's RUN, one square) changes nothing a script
-         * links against, and linking every script in the table is 0.4 s. */
+         * overlay (one square) changes nothing a script links against, and
+         * linking every script in the table is 0.4 s. */
         if( want_assets && ctx.cache_open && writable && !check_only && rc == 0 &&
             cp_assets_selects(asset_kinds, CP_ASSET_SCRIPT) )
         {
@@ -1066,8 +1238,8 @@ main(int argc, char** argv)
         /* Last, after every writer: each group re-stated with the container
          * and version the tree states, and every reference table rebuilt from
          * pack/<index>_<name>.groups (cp_exact.h). Only a whole pack: an
-         * incremental or overlay run edits a cache in place and leaves the
-         * rest of it as it was.
+         * overlay run edits a cache in place and leaves the rest of it as it
+         * was.
          *
          * A PART of the tree packed from nothing (--types, --assets=<kinds>
          * or no --assets, with no --base) is not the cache the statements
@@ -1077,7 +1249,7 @@ main(int argc, char** argv)
          * and the finish runs as for a whole pack. */
         int part_from_nothing = !base_dir && (!sel.all || asset_kinds || !want_assets);
         if( ctx.cache_open && writable && !check_only && !server_only && !asset_only &&
-            !incremental && cp_exact_tree_states(&ctx) )
+            cp_exact_tree_states(&ctx) )
         {
             if( part_from_nothing )
                 printf("Not re-stated from the tree's .groups files: this run packed a part "
@@ -1088,16 +1260,6 @@ main(int argc, char** argv)
     }
     else if( strcmp(command, "missing") == 0 )
         rc = cp_missing_run(&ctx, &sel) ? 0 : 1;
-    else if( strcmp(command, "membership") == 0 )
-    {
-        /* There are no membership files (docs/PACK_REVCONFIG.md, phase 6):
-         * a record of ours a client cache holds is pinned in pack/<rev>/<ns>.names,
-         * and a band is written for a record that states a server field. */
-        fprintf(stderr, "cachepack: `membership` is gone: pin a record of ours a client holds "
-                        "in pack/<rev>/<ns>.names (id=name)\n");
-        (void)check_only;
-        rc = 2;
-    }
     else
     {
         usage();

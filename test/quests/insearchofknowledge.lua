@@ -17,8 +17,8 @@ return {
         -- combat level read), so none of this moves the quest itself.
         "::setlevel attack 99", "::setlevel strength 99", "::setlevel prayer 90", "::setlevel hitpoints 50",
         "::give osmumtens_fang 1", "::wield osmumtens_fang",
-        -- dragonfire protection for red_dragon's breath (1 swing in 4, npc/scripts/dragon.rs2): the anti-dragon
-        -- shield (dragon_fire: max 5) plus extended antifire (skill_combat/scripts/dragonfire.rs2
+        -- dragonfire protection for red_dragon's breath (1 swing in 4, npc/osrs243/dragon.rs2): the anti-dragon
+        -- shield (dragon_fire: max 5) plus extended antifire (skill_combat/osrs243/dragonfire.rs2
         -- dragonfire_maxhit: shield + antifire = 0), 1200 ticks a dose (antifire.constant), 3 potions = 14400
         -- ticks for a ~11000-13500 tick grind. Prayer gear (+19) slows the Protect from Melee drain.
         "::give antidragonbreathshield 1", "::wield antidragonbreathshield",
@@ -183,7 +183,7 @@ return {
 
         -- getPages: real kills; each red dragon rolls a 1/10 page (isok_page_drop, insearchofknowledge_locs.rs2:166).
         -- All four kinds fight back (no ::passive): melee max 14, blocked by Protect from Melee; red_dragon also
-        -- breathes 1 swing in 4 (npc/scripts/dragon.rs2), zeroed by shield + antifire. Single-way combat refuses a
+        -- breathes 1 swing in 4 (npc/osrs243/dragon.rs2), zeroed by shield + antifire. Single-way combat refuses a
         -- swing at one dragon while another holds the claim, so each round tries the four kinds in turn.
         t.exec("goto-dragons", t.player.goto_tile, 1815, 9934, 0)
         t.ticks(7) -- an idle beat moves the run onto another roll stream
@@ -273,7 +273,7 @@ return {
                 .. fire_drinks .. ", lowest antifire bands at a round start " .. fire_low .. " -- margin: lowest hp >= a"
                 .. " quarter of max AND food left")
 
-        -- back to the exit ladder ON FOOT: the webs cut on the way in respawn (general_use/scripts/web.rs2), so cut
+        -- back to the exit ladder ON FOOT: the webs cut on the way in respawn (general_use/osrs243/web.rs2), so cut
         -- any that stand across the passage again, by click, the way the inbound leg does (b52 round 3: a goto here
         -- teleported past them)
         -- the way out runs back through Aimeri's room (probe build/quest_gate/isok_exit_probe3: 1816,9939 -> 1820,9930
@@ -285,7 +285,7 @@ return {
         end
         -- The two webs on the way out, in route order (maps/m28_155.jl2 bigweb_slashable): the pair across the passage
         -- north of Aimeri at 1841-1842,9933 (wall on the tile's north edge) and the one at 1833,9944 (south edge) on
-        -- the way north to the ladder. A cut succeeds 1 in 2 and opens the web for 100 ticks (general_use/scripts/
+        -- the way north to the ladder. A cut succeeds 1 in 2 and opens the web for 100 ticks (general_use/osrs243/
         -- web.rs2, LostCity's), so each web is cut and then stepped through at once.
         local function cut_through(name, web_x, web_z, past_x, past_z)
             local note = ""

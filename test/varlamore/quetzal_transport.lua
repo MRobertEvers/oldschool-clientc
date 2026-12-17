@@ -1,7 +1,7 @@
 -- quetzal_transport: Renu's map from Civitas illa Fortis to Tal Teklan, the
 -- roost's Renu waiting there, and an unlimited whistle's Signal to Aldarin.
--- Content: OSRS-Content/osrs-content/server/scripts/osrs243/skill_hunter/scripts/
--- quetzal_transport.rs2 and quetzal_whistle.rs2; recordings and rules:
+-- Content: the osrs243 world's skill_hunter scripts quetzal_transport.rs2 and
+-- quetzal_whistle.rs2 (named by pack/osrs243/script.packsources); recordings and rules:
 -- docs/rsprox-analysis/quetzal_transport.md.
 --
 -- Recorded (121/121 flights land on the quetzal dbrow's tile exactly):

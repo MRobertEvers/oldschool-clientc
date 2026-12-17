@@ -85,7 +85,7 @@ return {
                 "walked through to " .. far_x .. "," .. far_z .. " -> " .. tile_text(fr, ft) .. " (want " .. far_desc .. ")")
         end
 
-        -- Climb a ladder from its maplink src tile (ladders_stairs/configs/maplink.dbrow: ~maplink_try
+        -- Climb a ladder from its maplink src tile (ladders_stairs/osrs243/maplink.dbrow: ~maplink_try
         -- is keyed on the PLAYER's coord) and grade the row on the landing tile.
         local function climb(name, sym, at_x, at_z, src_x, src_z, want_x, want_z)
             t.player.walk_to(src_x, src_z, 30)

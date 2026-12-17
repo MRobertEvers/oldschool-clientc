@@ -79,16 +79,6 @@ model-chain-compare: $(MC_OUT)/model_chain_compare
 $(MC_OUT)/model_chain_compare: $(MC_ROOT)/tools/perf/model_chain_compare.c $(MC_OUT)/config
 	$(MC_CC) $(MC_CFLAGS) $< $(MC_LDFLAGS) -ldl -o $@
 
-.PHONY: placement-chain
-placement-chain: $(MC_OUT)/placement_chain_replay
-$(MC_OUT)/placement_chain_replay: $(MC_ROOT)/tools/perf/placement_chain_replay.c $(MC_OUT)/toridraw.o $(MC_OUT)/config
-	$(MC_CC) $(MC_CFLAGS) -I$(MC_ROOT)/3rd/trspk $< $(MC_OUT)/toridraw.o $(MC_LDFLAGS) -o $@
-.PHONY: placement-tests
-placement-tests: $(MC_OUT)/placement_chain_test
-$(MC_OUT)/placement_chain_test: $(MC_ROOT)/tools/perf/placement_chain_test.c $(MC_OUT)/toridraw.o $(MC_OUT)/config
-	$(MC_CC) $(MC_CFLAGS) -I$(MC_ROOT)/3rd/trspk $< $(MC_OUT)/toridraw.o $(MC_LDFLAGS) -o $@
--include $(MC_OUT)/placement_chain_replay.d $(MC_OUT)/placement_chain_test.d
-
 .PHONY: animation-chain
 animation-chain: $(MC_OUT)/anim_chain_replay
 $(MC_OUT)/anim_chain_replay: $(MC_ROOT)/tools/perf/anim_chain_replay.c $(MC_OUT)/toridraw.o $(MC_OUT)/config

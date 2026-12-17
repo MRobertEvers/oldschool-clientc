@@ -1,0 +1,256 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	3373	chompybird_spitroast_cooked	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder
+loc	3374	chompybird_spitroast_ruined	quests/quest_chompybird	quest_chompybird.loc	high	stem chompybird; quest folder
+loc	52690	civitas_crane01_fishing03	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed Varlamore
+loc	52487	civitas_mine_tunnel	areas/area_varlamore	varlamore.loc	medium	stem civitas Fortis
+loc	41624	clan_hall_exit_farm	areas/area_clan_hall	clan_hall.loc	high	stem clan_hall; accepted area
+loc	41656	clan_medieval_cabinet_swords	areas/area_clan_hall	clan_hall.loc	medium	stem clan; clan scenery
+loc	1025	clothesequip_shelves	general	clothes.loc	high	same scenery in many areas
+loc	963	clothesequipment	general	clothes.loc	high	same scenery in many areas
+loc	50207	coa_mastaba_spear_trap_1	quests/quest_curseofarrav	curseofarrav.loc	low	stem coa read as Curse of Arrav
+loc	50208	coa_mastaba_spear_trap_2	quests/quest_curseofarrav	curseofarrav.loc	low	stem coa read as Curse of Arrav
+loc	50209	coa_mastaba_spear_trap_3	quests/quest_curseofarrav	curseofarrav.loc	low	stem coa read as Curse of Arrav
+loc	50210	coa_mastaba_spear_trap_4	quests/quest_curseofarrav	curseofarrav.loc	low	stem coa read as Curse of Arrav
+loc	30254	cof_rockslide1	minigames/minigame_chasm_of_fire	yama.loc	medium	stem cof; Kourend underground placement
+loc	30255	cof_rockslide2	minigames/minigame_chasm_of_fire	yama.loc	medium	stem cof; Kourend underground placement
+loc	30256	cof_rockslide3	minigames/minigame_chasm_of_fire	yama.loc	medium	stem cof; Kourend underground placement
+loc	30257	cof_rockslide4	minigames/minigame_chasm_of_fire	yama.loc	medium	stem cof; Kourend underground placement
+loc	303	compost	skill_farming	farming.loc	high	compost bin; farming scripts
+loc	40213	con_contract_ardy_south_bath_fixed	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40141	con_contract_falador_south_clock_broken	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40139	con_contract_falador_southeast_hatstand_broken	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40140	con_contract_falador_southeast_hatstand_fixed	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40024	con_contract_hosidius_north_shelves_broken	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40025	con_contract_hosidius_north_shelves_editable	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40029	con_contract_hosidius_north_shelves_mahogany	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40027	con_contract_hosidius_north_shelves_oak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40026	con_contract_hosidius_north_shelves_regular	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	40028	con_contract_hosidius_north_shelves_teak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39948	con_contract_varrock_mid_dresser_editable	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39952	con_contract_varrock_mid_dresser_mahogany	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39950	con_contract_varrock_mid_dresser_oak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39949	con_contract_varrock_mid_dresser_regular	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39951	con_contract_varrock_mid_dresser_teak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39899	con_contract_varrock_north_cabinet1_editable	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+obj	811	rune_dart	skill_combat	combat.obj	high	LostCity skill_combat ranged; combat scripts
+loc	39903	con_contract_varrock_north_cabinet1_mahogany	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39901	con_contract_varrock_north_cabinet1_oak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39900	con_contract_varrock_north_cabinet1_regular	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39902	con_contract_varrock_north_cabinet1_teak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39905	con_contract_varrock_north_cabinet2_editable	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39909	con_contract_varrock_north_cabinet2_mahogany	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39907	con_contract_varrock_north_cabinet2_oak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39906	con_contract_varrock_north_cabinet2_regular	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	39908	con_contract_varrock_north_cabinet2_teak	skill_construction	construction.loc	high	stem con_contract; hotspot locs
+loc	57861	conch_cabinet_tortugan01_empty01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57864	conch_cabinet_tortugan01_book01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57865	conch_cabinet_tortugan01_book02	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57863	conch_cabinet_tortugan01_trophy01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57862	conch_cabinet_tortugan02_empty01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57866	conch_cabinet_tortugan02_backpack01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57868	conch_cabinet_tortugan02_fishnet01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57867	conch_cabinet_tortugan02_tools01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	57869	conch_cabinet_tortugan02_trophy01	areas/area_great_conch	great_conch.loc	medium	stem conch; Tortugan cabinets
+loc	44031	contact_bakerymarket_vis	quests/quest_contact	contact.loc	high	stem contact; quest folder
+loc	20342	contact_cart	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20343	contact_cart_dome_roof	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20364	contact_clothesequip_shelves	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20331	contact_dagger_market	quests/quest_contact	contact.loc	high	stem contact; multi loc
+loc	20372	contact_hollowlogsmaller	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20370	contact_logpile	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20349	contact_market	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20365	contact_spinning_wheel	quests/quest_contact	contact.loc	high	stem contact; placed desert
+loc	20350	contact_tea_stall	quests/quest_contact	contact.loc	high	stem contact; quest folder
+loc	46852	cookingshelves_search	areas/area_ardougne_underground	ardougne_underground.loc	medium	placed one Ardougne underground square
+loc	678	corp_cave_entrance	bosses/boss_corp	corp.loc	medium	stem corp; accepted boss folder
+loc	61051	corpse_maggot_bones01	general	bones.loc	low	troll bones family; one square
+loc	61052	corpse_maggot_bones02	general	bones.loc	low	troll bones family; one square
+loc	61053	corpse_maggot_bones03	general	bones.loc	low	troll bones family; one square
+loc	61054	corpse_maggot_bones04	general	bones.loc	low	troll bones family; one square
+loc	61055	corpse_maggot_bones04_m	general	bones.loc	low	troll bones family; one square
+loc	60767	cowboss_scoreboard	stay	-	medium	cowboss stem unknown; no placement
+loc	60768	cowboss_scoreboard_uber	stay	-	medium	cowboss stem unknown; no placement
+loc	46240	crackclue_2022_noticeboard	seasonal	seasonal.loc	low	crackclue 2022 event board
+loc	52624	civitas_ladder_dungeon_outer	areas/area_varlamore	varlamore.loc	medium	stem civitas; placed Varlamore underground
+loc	60015	crown_jewel_cave_entrance	stay	-	medium	crown_jewel stem unknown; no area
+loc	60016	crown_jewel_cave_entrance_closed	stay	-	medium	crown_jewel stem unknown; no area
+loc	711	crystal_cluster_1	stay	-	medium	generic; no placement
+loc	712	crystal_cluster_2	stay	-	medium	generic; no placement
+loc	713	crystal_cluster_3	stay	-	medium	generic; no placement
+loc	8844	crystal_wall_maindoor	stay	-	medium	Gu'Tanoth gate; no area folder or placement
+loc	8845	crystal_wall_maindoorl	stay	-	medium	Gu'Tanoth gate; no area folder or placement
+loc	589	crystalball_table	stay	-	low	one unmapped square; no refs
+loc	700	curvedbone	general	curvedbone.loc	high	same scenery in many areas
+loc	701	curvedbone_burnt	general	curvedbone.loc	high	same scenery in many areas
+loc	57220	custodia_pass_north_cave_in	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	high	stem custodia; placed Varlamore
+loc	57219	custodia_pass_north_cave_out	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	high	stem custodia; placed Varlamore
+loc	57270	custodia_portcullis	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	high	stem custodia; placed Varlamore
+loc	57251	custodia_rockslide03	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	high	stem custodia; placed Varlamore
+loc	57252	custodia_rockslide04	quests/quest_shadowsofcustodia	shadowsofcustodia.loc	high	stem custodia; placed Varlamore
+loc	10802	cw_bank_boxes_1	minigames/minigame_castlewars	castlewars.loc	high	stem cw; placed Castle Wars
+loc	10803	cw_bank_boxes_2	minigames/minigame_castlewars	castlewars.loc	high	stem cw; placed Castle Wars
+loc	10178	dagannoth_standing_torch	minigames/minigame_dagannothkings	dks.loc	medium	stem dagannoth; Waterbirth lair
+loc	10179	dagannoth_standing_torch_lit	minigames/minigame_dagannothkings	dks.loc	medium	stem dagannoth; Waterbirth lair
+loc	1189	daisys	general	daisys.loc	high	same scenery in many areas
+loc	3196	damagedarmour1_dusty	stay	-	medium	generic; no placement
+loc	2347	darkbrick_1x1	stay	-	high	unplaced generic brick
+loc	2348	darkbrick_1x3	stay	-	high	unplaced generic brick
+loc	2349	darkbrick_2x2	stay	-	high	unplaced generic brick
+loc	39305	darkm_arboretum_floor_tile_root_01	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	39306	darkm_arboretum_floor_tile_root_02	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	39307	darkm_arboretum_floor_tile_root_03	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	39308	darkm_arboretum_floor_tile_root_04	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	33383	darkm_corpse_cart_empty	areas/area_darkmeyer	darkmeyer.loc	medium	stem darkm; multi loc
+loc	33384	darkm_corpse_cart_diagonal_empty	areas/area_darkmeyer	darkmeyer.loc	medium	stem darkm; multi loc
+loc	39453	darkm_hat_stand	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	39396	darkm_poor_pottery_oven	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	39395	darkm_poor_potterywheel	areas/area_darkmeyer	darkmeyer.loc	high	stem darkm; placed Darkmeyer
+loc	33145	deadman_arena_crane	minigames/minigame_deadman	deadman.loc	medium	stem deadman; accepted minigame
+loc	33477	deadman_winter_ice_throne	minigames/minigame_deadman	deadman.loc	medium	stem deadman; accepted minigame
+loc	10161	deal_boxes	quests/quest_rumdeal	rumdeal.loc	medium	stem deal; placed Braindeath Island
+loc	60166	deepfin_cave_entrance	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin; accepted area
+loc	60167	deepfin_cave_exit	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin; accepted area
+obj	23898	gauntlet_magic_t1	minigames/minigame_gauntlet	gauntlet.obj	high	stem gauntlet; gauntlet script
+loc	60146	deepfin_cave_shortcut	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin; accepted area
+loc	60148	deepfin_mining_machine	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin; accepted area
+loc	60150	deepfin_trackbuffer	areas/area_deepfin_point	deepfin_point.loc	high	stem deepfin; accepted area
+loc	6381	desert_water_cave	areas/area_desert	desert.loc	high	stem desert; placed desert high
+loc	383	desertbasket_open	general	desertbasket.loc	high	same scenery in several areas
+loc	384	desertbasket_open2	general	desertbasket.loc	medium	desertbasket variant
+loc	19997	digsite_animalskull	areas/area_digsite	digsite.loc	high	stem digsite; placed Digsite
+loc	19998	digsite_curvedbone	areas/area_digsite	digsite.loc	high	stem digsite; placed Digsite
+loc	19999	digsite_largebone	areas/area_digsite	digsite.loc	high	stem digsite; placed Digsite
+loc	54690	direwolf_cave_exit	areas/area_cam_torum	cam_torum.loc	medium	placed Cam Torum
+loc	30170	dk_peek_root	minigames/minigame_dagannothkings	dks.loc	medium	stem dk; Waterbirth lair
+loc	60310	dock_loading_bay_crane_crate01	general	crane.loc	medium	crane scenery on several squares
+loc	413	dolmen	general	dolmen.loc	medium	several quest scripts; many squares
+loc	57287	dom_rock_blockrange	minigames/minigame_dom	dom.loc	high	stem dom; accepted minigame
+loc	57288	dom_scoreboard	minigames/minigame_dom	dom.loc	high	stem dom; accepted minigame
+loc	22722	dorgesh_blacksmith_furnace_bellows	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22717	dorgesh_kitchen_pots	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22767	dorgesh_market_stall_frog	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22769	dorgesh_market_stall_frog_spawn	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22765	dorgesh_market_stall_grubs	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22768	dorgesh_market_stall_sushi	areas/dorgeshkaan	dorgeshkaan.loc	high	stem dorgesh; placed Dorgesh-Kaan
+loc	22796	dorgesh_mushroom1	areas/dorgeshkaan	dorgeshkaan.loc	medium	stem dorgesh; placed Mortton too
+loc	22797	dorgesh_mushroom2	areas/dorgeshkaan	dorgeshkaan.loc	medium	stem dorgesh; placed Mortton too
+loc	22802	dorgesh_mushroom_floor4	areas/dorgeshkaan	dorgeshkaan.loc	medium	stem dorgesh; placed Dorgesh-Kaan
+loc	22803	dorgesh_mushroom_floor5	areas/dorgeshkaan	dorgeshkaan.loc	medium	stem dorgesh; placed Dorgesh-Kaan
+loc	54721	doti_agility_challenge_b	areas/area_varlamore	varlamore.loc	medium	placed Varlamore
+loc	50089	dov_hunting_treestump_noop	stay	-	medium	dov stem unknown; no placement
+loc	50088	dov_hunting_treestump_op	stay	-	medium	dov stem unknown; no placement
+loc	25118	dragon_slayer_qip_magic_door_close	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer; quest folder
+loc	25138	dragon_slayer_qip_nastyfungus	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25139	dragon_slayer_qip_nastyfungus_small	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25080	dragon_slayer_qip_rockcolumn1	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25081	dragon_slayer_qip_rockcolumn2	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25082	dragon_slayer_qip_rockcolumn3	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25207	dragon_slayer_qip_sail1_hoistedl	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25208	dragon_slayer_qip_sail1_hoistedr	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25186	dragon_slayer_qip_wild5_tree_stump	quests/quest_dragon	quest_dragon.loc	high	stem dragon_slayer_qip
+loc	25037	dragonslayer_shiphull	quests/quest_dragon	quest_dragon.loc	high	stem dragonslayer; shiphole multi loc
+obj	1197	mithril_kiteshield	skill_combat	combat.obj	high	LostCity skill_combat; combat dbrow
+loc	61489	drakan01_mirror_default01	areas/area_castle_drakan	castle_drakan.loc	medium	stem drakan; accepted area
+loc	5560	draynor_aggie_mirror	areas/draynor	draynor.loc	high	stem draynor; placed Draynor
+loc	5561	draynor_aggie_witchesbroom	areas/draynor	draynor.loc	high	stem draynor; placed Draynor
+loc	5559	draynor_aggie_witchescharms	areas/draynor	draynor.loc	high	stem draynor; placed Draynor
+loc	11487	draynor_boxes	areas/draynor	draynor.loc	high	stem draynor; placed Draynor
+loc	11493	draynor_grandfatherclock	areas/draynor	draynor_manor.loc	high	stem draynor; Draynor Manor square
+loc	11495	draynor_haunted_gallows	areas/draynor	draynor_manor.loc	high	stem draynor; manor haunted decor
+loc	11497	draynor_haunted_painting	areas/draynor	draynor_manor.loc	high	stem draynor; manor haunted decor
+loc	11546	draynor_machine1	areas/draynor	draynor_manor.loc	high	stem draynor; manor machines
+loc	11547	draynor_machine2	areas/draynor	draynor_manor.loc	high	stem draynor; manor machines
+loc	11548	draynor_machine3	areas/draynor	draynor_manor.loc	high	stem draynor; manor machines
+loc	11549	draynor_machine4	areas/draynor	draynor_manor.loc	high	stem draynor; manor machines
+loc	11550	draynor_machine5	areas/draynor	draynor_manor.loc	high	stem draynor; manor machines
+loc	5596	draynor_old_market	areas/draynor	draynor.loc	medium	stem draynor; unplaced
+loc	11492	draynor_smashedchair	areas/draynor	draynor.loc	high	stem draynor; placed Draynor
+loc	11469	draynor_spookypicture	areas/draynor	draynor_manor.loc	high	stem draynor; manor haunted decor
+loc	691	dressing_screen	general	dressing_screen.loc	medium	same scenery in several areas
+loc	20809	drill_haystack3	macro_drill_demon	macro_drill_demon.loc	medium	stem drill; Drill Demon event
+loc	31761	ds2_corsair_bank_cannon	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	32125	ds2_dragonkin_bones1	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	34649	ds2_lithkren_vault_machine03	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2; Lithkren vault
+loc	33609	ds2_lithkren_vault_machine01_complete	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2; Lithkren vault
+loc	33608	ds2_lithkren_vault_machine01_incomplete	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2; Lithkren vault
+loc	32139	ds2_lithkren_vault_machine02_main	quests/quest_dragonslayer2	dragonslayer2.loc	medium	stem ds2; Lithkren vault
+loc	31807	ds2_ogre_corsair_dungeon_exit_to_altar	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	31796	ds2_ogre_corsair_dungeon_root_large	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	32392	ds2_tombstone_xeric	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	32298	ds2_viking_ship_leak	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	32304	ds2_viking_ship_mast	quests/quest_dragonslayer2	dragonslayer2.loc	high	stem ds2; quest folder
+loc	48922	dt2_digsite_crevice_open	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	49088	dt2_ghorrock_apothecary_cabinet01	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	49089	dt2_ghorrock_apothecary_cabinet02	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+loc	49166	dt2_ghorrock_refugees_cabinet	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+loc	49109	dt2_ghorrock_shortcut_open	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	49105	dt2_ghorrock_shortcut_1_exit	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+loc	49106	dt2_ghorrock_shortcut_2_exit	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+loc	49107	dt2_ghorrock_shortcut_3_entry	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+loc	49108	dt2_ghorrock_shortcut_3_exit	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; placed Ghorrock
+varp	346	varp_musicmulti_9	interface_music	music.varp	high	stem musicmulti; music script
+loc	49110	dt2_ghorrock_shortcut_blocked	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	48296	dt2_lassar_church_entry_noop	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	48298	dt2_lassar_church_entry_noop_shadow	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	48295	dt2_lassar_church_entry_op	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	48297	dt2_lassar_church_entry_op_shadow	quests/quest_deserttreasureii	deserttreasureii.loc	high	stem dt2; quest folder
+loc	49209	dt2_scar_entry_stepping_stone	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	49211	dt2_scar_stepping_stone_noop	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	49210	dt2_scar_stepping_stone_op	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	49554	dt2_stranglewood_stamina_plant_cutscene	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	49549	dt2_stranglewood_stamina_plant_noop	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	49548	dt2_stranglewood_stamina_plant_op	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	48908	dt2_vault_debris01	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	48909	dt2_vault_debris02	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	48796	dt2_vault_exit_staircase_noop	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	48925	dt2_war_room_escape	quests/quest_deserttreasureii	deserttreasureii.loc	medium	stem dt2; quest folder
+loc	15748	dttd_cave_entrance_hamside_open	quests/quest_deathtothedorgeshuun	dttd.loc	high	stem dttd; quest folder
+loc	15749	dttd_cave_entrance_hamside_blocked	quests/quest_deathtothedorgeshuun	dttd.loc	high	stem dttd; quest folder
+loc	15754	dttd_ham_trapdoor_hidden	quests/quest_deathtothedorgeshuun	dttd.loc	high	stem dttd; quest folder
+loc	15760	dttd_sack_empty	quests/quest_deathtothedorgeshuun	dttd.loc	high	stem dttd; quest folder
+loc	47562	duke_sucellus_scoreboard_noop	bosses/boss_dt2	dt2.loc	medium	Duke Sucellus boss scoreboard
+loc	47563	duke_sucellus_scoreboard_op	bosses/boss_dt2	dt2.loc	medium	Duke Sucellus boss scoreboard
+loc	47564	duke_sucellus_scoreboard_op_awakened	bosses/boss_dt2	dt2.loc	medium	Duke Sucellus boss scoreboard
+loc	1725	dungeondoor	stay	-	medium	generic door; no placement
+loc	5967	dwarf_cannonballs	quests/quest_mcannon	mcannon.loc	low	cannonballs stacks beside dwarf multicannon
+loc	5969	dwarf_cannonballs_copper	quests/quest_mcannon	mcannon.loc	low	cannonballs stacks beside dwarf multicannon
+loc	5970	dwarf_cannonballs_gold	quests/quest_mcannon	mcannon.loc	low	cannonball family; unplaced
+loc	5968	dwarf_cannonballs_mithril	quests/quest_mcannon	mcannon.loc	low	cannonballs stacks beside dwarf multicannon
+loc	5972	dwarf_cannonballs_rune	quests/quest_mcannon	mcannon.loc	low	cannonballs stacks beside dwarf multicannon
+loc	5971	dwarf_cannonballs_silver	quests/quest_mcannon	mcannon.loc	low	cannonballs stacks beside dwarf multicannon
+loc	6083	dwarf_keldagrim_bankboothclosed	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	7019	dwarf_keldagrim_beer_empty	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	7020	dwarf_keldagrim_beer_cabinet	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	7021	dwarf_keldagrim_beer_cabinet2	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6188	dwarf_keldagrim_blacksmithtools	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6070	dwarf_keldagrim_cabinet	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6071	dwarf_keldagrim_cabinet2	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6072	dwarf_keldagrim_cabinet3	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6073	dwarf_keldagrim_cabinet4	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+varp	3687	varp_toa_invocations_preset_3b	minigames/minigame_toa	toa.varp	high	stem toa_invocations; toa script
+loc	6074	dwarf_keldagrim_cabinet5	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	6064	dwarf_keldagrim_hatstand	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim; placed Keldagrim
+loc	14395	dwarf_keldagrim_wooden_boxes_no_ops	areas/area_keldagrim	keldagrim.loc	medium	stem dwarf_keldagrim
+loc	6984	dwarf_market_empty_stall	areas/area_keldagrim	keldagrim.loc	low	dwarf stem; unplaced
+loc	14916	dwarf_multicannon1_broken	quests/quest_mcannon	mcannon.loc	medium	broken dwarf multicannon; repair op
+loc	5976	dwarf_rock_multicannon2	quests/quest_mcannon	mcannon.loc	medium	dwarf multicannon scenery
+loc	6147	dwarf_rockcolumn1	areas/area_keldagrim	keldagrim.loc	low	dwarf stem; Keldagrim square nearby
+loc	6148	dwarf_rockcolumn2	areas/area_keldagrim	keldagrim.loc	medium	dwarf stem; placed Keldagrim
+loc	6149	dwarf_rockcolumn3	areas/area_keldagrim	keldagrim.loc	medium	dwarf stem; placed Keldagrim
+loc	6038	dwarf_steeringwheel	areas/area_keldagrim	keldagrim.loc	medium	dwarf stem; placed Keldagrim
+loc	19811	eaglepeak_big_exit	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19809	eaglepeak_cavein	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19797	eaglepeak_cavein_big_desert	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; placed desert
+loc	19808	eaglepeak_cavein_boulders	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19753	eaglepeak_cavein_jungle	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19761	eaglepeak_caveout_big_ice	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19754	eaglepeak_caveout_big_jungle	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19752	eaglepeak_rockslide	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	19812	eaglepeak_small_exit	quests/quest_eaglepeak	eaglepeak.loc	high	stem eaglepeak; quest folder
+loc	53153	easter24_flower01_white01	seasonal	seasonal.loc	medium	stem easter24 event
+loc	53146	easter24_mushroom01_crypt01	seasonal	seasonal.loc	medium	stem easter24 event
+loc	53143	easter24_mushroom01_pale01	seasonal	seasonal.loc	medium	stem easter24 event
+loc	53170	easter24_trackbuffer	seasonal	seasonal.loc	medium	stem easter24 event
+loc	53186	easter24_workshop_rockcolumn	seasonal	seasonal.loc	medium	stem easter24 event
+loc	56290	easter25_mushroom01_crypt01	seasonal	seasonal.loc	medium	stem easter25 event
+loc	56268	easter25_stall01_broken01	seasonal	seasonal.loc	medium	stem easter25 event

@@ -7,7 +7,7 @@
 /*
  * The OpenGL (Post-TFA OSRS) renderer's vertices.
  *
- * Its world build and model groups take the WebGL2/GLES3 Post-TFA layouts
+ * Its zones and model groups take the WebGL2/GLES3 Post-TFA layouts
  * byte for byte (es3/es3_os241tfa_vertex.h): the 16-byte COMMON vertex
  * (TRSPK_VERTEX_FORMAT_OPENGL3_OS241TFA) for every face whose texture lies in
  * its own plane, the 32-byte PROJECTOR vertex

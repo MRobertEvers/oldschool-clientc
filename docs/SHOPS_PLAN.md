@@ -139,7 +139,7 @@ Lumbridge General Store, wiki (rev 15231736, fetched 2026-08-13):
 {{StoreLine|name=Shears|stock=2|restock=100}}
 ```
 
-Lumbridge General Store, LostCity `area_lumbridge/configs/lumbridge.npc`:
+Lumbridge General Store, LostCity `area_lumbridge/osrs243/lumbridge.npc`:
 
 ```
 param=shop_sell_multiplier,1300
@@ -208,19 +208,19 @@ records). The id is the pivot, from two sources:
   into `wiki/owners/`, id read from their own infobox.
 
 1,720 of 1,742 shop/owner rows carry an id; 1,716 of those resolve to a gameval
-via `configs/osrs243/all.npc.compack`. **933 of those gamevals are spawned in this
+via `pack/osrs243/npc.pack`. **933 of those gamevals are spawned in this
 world** (same test `wiki_npc_roster.py` uses: first column of an `==== NPC ====`
 row in any `*.spawn`), covering 844 tables.
 
 Spot-check: `Lumbridge General Store` → `Shop keeper (Lumbridge)` id 2813 →
 `generalshopkeeper1`, and `Shop assistant (Lumbridge)` id 2814 →
 `generalassistant1`. Both spawned. Both already have stubbed `[opnpc1]` handlers
-in `areas/lumbridge/scripts/tutors.rs2`.
+in `areas/area_lumbridge/osrs243/tutors.rs2`.
 
 ### 2.3 Shop → cache inv: the join that cannot be computed
 
 The osrs239 cache already names its inventories, and ~556 of the 1,028 are
-storefronts (`configs/osrs243/all.inv.compack`: `axeshop`=1, `generalshop1`=3,
+storefronts (`pack/osrs243/inv.pack`: `axeshop`=1, `generalshop1`=3,
 `swordshop`=6, …). **Which one backs which wiki shop is a naming judgement, not
 a computation** — `generalshop1` is Lumbridge and `generalshop3` is Al-Kharid,
 and nothing in either name says so.
@@ -231,22 +231,22 @@ and nothing in either name says so.
 |---|---|---|
 | `lostcity` / `verified` | 262 | LostCity already binds this npc to this inv via `param=owned_shop`; the 2004 *stock* is discarded but the npc↔inv identity does not change between eras |
 | `namematch` / `proposed` | 305 | ≥2 shared tokens between inv gameval and shop/owner gameval. A suggestion |
-| unbound | 661 | needs a decision: reuse a cache inv, or allocate one in `pack/inv.alloc` |
+| unbound | 661 | needs a decision: reuse a cache inv, or add a server-only one (a bare name in `pack/<world>/inv.pack`) |
 
 Plus 322 shop-shaped invs nothing claimed — each is either dead content, a shop
 this crawl missed, or an account-mode variant the classifier let through.
 `--refresh` is the only way to overwrite a row a human marked `verified`.
 
-**Reuse the cache name when one exists.** `pack/inv.alloc` refuses a name
-already bound in `configs/osrs243/all.inv.compack`, and one namespace per data type is
-the tree's rule ([`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md)).
+**Reuse the cache name when one exists.** A name may appear once among a
+type's name tables (`pack/<world>/inv.pack`): one namespace per data type is the
+tree's rule ([`CONTENT_ARCHITECTURE.md`](CONTENT_ARCHITECTURE.md)).
 
 ### 2.4 Slot counts are a cache fact, and they are not all 40
 
-`configs/osrs243/all.inv` sizes each shop individually — `axeshop` is 7, `scimitarshop`
-is 4, `runeshop` is 14, `generalshop1` is 40. The size is not authored (§3.1);
-it is decoded at boot for every inv id, and a shop cannot hold more baseline
-stock than the cache gives it slots.
+The cache sizes each shop individually — `axeshop` is 7, `scimitarshop` is 4,
+`runeshop` is 14, `generalshop1` is 40. The size is the cache's `size=` line in
+the inv's record, and a shop cannot hold more baseline stock than the cache gives
+it slots.
 
 Checked across all 262 verified bindings: **260 fit, 2 overflow.**
 `mcannonshop` is sized 6 and the wiki lists 7 lines; `aprilfoolshorseshop` is
@@ -278,14 +278,13 @@ of this and refuses to pretend otherwise:
 [inv.stock]      scope = server     ; stockN = obj,count,rate
 ```
 
-`size` stays `scope = client, client = native`: the slot count is a cache fact
-decoded at boot for every inv id, and an authored `size=` should warn the way
-an authored npc `name=` does — restating a field the client's own record
-carries. (LostCity's `.inv` files state `size=40`; ours must not, and the
-import must drop it rather than fight it.)
+`size` stays `scope = client, client = native`: the slot count is a cache
+fact. A record is whole — the cache's fields and the server's in one block — so a
+shop's `.inv` states the cache's `size=` beside its `stockN` lines (§4.3), as
+LostCity's do.
 
-Then `walk_configs(path, ".inv", load_inv_config)` alongside the other eight,
-and `ToriRSServer_ContainerScope()` stops being a constant: it returns
+Then the server reads each inv's server fields from the server pack, and
+`ToriRSServer_ContainerScope()` stops being a constant: it returns
 `TORIRSSERVER_CONTAINER_WORLD` for an inv the tree declared `scope=shared`. The
 registry's world table already exists and is already keyed correctly — this
 fills it.
@@ -372,9 +371,9 @@ re-runs `shop_main_update` off `if_setoninvtransmit` with no server round-trip.
 
 ### 3.5 The open path and the quantity-mode varbit
 
-*Files:* `server/scripts/osrs243/shop/scripts/shop.rs2` (new), `shop.varp`, `shop.constant`
+*Files:* `scripts/shop/osrs243/shop.rs2` (new), `shop.varp`, `shop.constant`
 
-Port LostCity's `shop/scripts/shop.rs2` — `~openshop`, `buy_item`, `sell_item`,
+Port LostCity's `shop/osrs243/shop.rs2` — `~openshop`, `buy_item`, `sell_item`,
 `can_sell_obj`, `adjusted_item_cost_buying`/`_selling`, `price_mod`,
 `calc_shop_value` — onto rev-230's interface. Four differences from the
 reference, and they are the whole port:
@@ -410,13 +409,16 @@ guessing ids.
 ### 4.1 Layout
 
 ```
-server/scripts/osrs243/shop/
-  scripts/shop.rs2                     the engine-facing procs (§3.5), one copy
-  configs/shop.varp  shop.constant     session state, clientscript ids
-  <area>/
-    scripts/<shop_key>.rs2             ONE PER SHOP — triggers, dialogue, open
-    configs/<shop_key>.inv             ONE PER SHOP — stock
+scripts/shop/osrs243/
+  shop.rs2                             the engine-facing procs (§3.5), one copy
+  shop.varp  shop.constant             session state, clientscript ids
+scripts/shop/<area>/osrs243/
+  <shop_key>.rs2                       ONE PER SHOP — triggers, dialogue, open
+  <shop_key>.inv                       ONE PER SHOP — the inv's record, whole, with its stock
 ```
+
+Each file is a line of the world's lists (`pack/osrs243/script.packsources`,
+`inv.packsources`); the generator adds a new shop's lines.
 
 `<area>` groups by the wiki's `location=` so the tree stays navigable at 593
 files; it carries no semantics.
@@ -429,28 +431,33 @@ allocations × 593 shops. `owned_shop` and friends stay unallocated.
 
 ### 4.2 The header — required by this task
 
-Every generated `.rs2` and `.inv` opens with the citation:
+Every shop's `.rs2` and `.inv` opens with the line saying who first wrote it,
+then the citation:
 
 ```
-// Lumbridge General Store
-// https://oldschool.runescape.wiki/w/Lumbridge_General_Store
-// Wiki revision 15231736, scraped 2026-08-13 by tools/wiki_shop_fetch.py.
-// Regenerate: tools/gen_shop_scripts.py --shop lumbridge_general_store
-```
-
-`revid` and `fetch_date` come from `shop_catalog.csv`, so the comment cannot
-drift from the data: a re-crawl that changes a price changes the header in the
-same commit.
-
-### 4.3 Worked example — real data, generated from the CSVs
-
-`shop/misthalin/configs/lumbridge_general_store.inv`:
-
-```
-[generalshop1]
+// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand — see docs/SHOPS_PLAN.md §4.
 // Lumbridge General Store
 // https://oldschool.runescape.wiki/w/Lumbridge_General_Store
 // Wiki revision 15231736, scraped 2026-08-13.
+```
+
+`revid` and `fetch_date` came from `shop_catalog.csv` when the shop was first
+written. The files are hand-maintained since (2026-12-17, the owner's rule for
+generators: a generator writes the first version, up front and for what Jagex
+releases; the files are kept by hand afterwards), so a re-crawl does not
+rewrite them: a price that changes is changed in the shop's files.
+
+### 4.3 Worked example — real data, generated from the CSVs
+
+`scripts/shop/lumbridge/osrs243/lumbridge_general_store.inv`:
+
+```
+// Lumbridge General Store
+// https://oldschool.runescape.wiki/w/Lumbridge_General_Store
+// Wiki revision 15231736, scraped 2026-08-13.
+[generalshop1]
+size=40
+param=default
 scope=shared
 restock=yes
 stackall=yes
@@ -472,7 +479,7 @@ stock14=newcomer_map,5,100
 stock15=sos_security_book,5,100
 ```
 
-`shop/misthalin/scripts/lumbridge_general_store.rs2`:
+`scripts/shop/lumbridge/osrs243/lumbridge_general_store.rs2`:
 
 ```
 // Lumbridge General Store
@@ -500,7 +507,7 @@ if ($option = 1) {
 ~openshop(generalshop1, 400, 1300, 30, "Lumbridge General Store");
 ```
 
-Note this **replaces** the stub in `areas/lumbridge/scripts/tutors.rs2`
+Note this **replaces** the stub in `areas/area_lumbridge/osrs243/tutors.rs2`
 (`"I've nothing to trade just now."`). 87 files in the tree carry a
 "nothing to trade" stub; each one a generated shop lands on is a stub to
 delete, and the generator must report collisions rather than produce a
@@ -520,15 +527,24 @@ generator never opened.
   an owner with no spawned gameval — none of those may produce a file. Print
   the count and the reason, per [[verify-blocker-and-failing-test]]'s sibling
   rule: silent truncation reads as coverage.
-* **Never overwrite hand-edited content.** Same contract as
-  [[exporter-owns-generated-configs]]: the generator owns the generated block;
-  hand edits live in a separate file or a marked section.
-* **The editor's Shop builder writes the same pair, elsewhere.** ToriRSEd's
-  Shop builder (src/editor/editor_shop.c, docs/MAPED_STATUS.md "Workbench
-  step 6.7, part 2") emits this generator's `.rs2` and `.inv` byte for byte
-  for the same rows (test-editor-shop runs `render_rs2` / `render_inv`
-  against it), under its own directory `shop/edited/<key>/` and its own
-  mark; it opens a generated pair read-only and never saves over one.
+* **Write only new shops.** A shop one of whose two files exists is kept by
+  hand: the generator leaves it alone (no rewrite, no refreshed open call) and
+  only keeps its inv claimed. It authors a shop the tree does not have yet
+  (a new Jagex release), dated in its first line.
+* **The editor's Shop builder writes the same pair.** ToriRSEd's Shop builder
+  (src/editor/editor_shop.c, docs/MAPED_STATUS.md "Workbench step 6.7, part
+  2") emits this generator's `.rs2` and `.inv` byte for byte for a NEW shop
+  (test-editor-shop runs `render_rs2` / `render_inv` against it), under
+  `shop/edited/<key>/` with its own first line. It reads a pair by what it
+  holds (the open label and its `~openshop`, the triggers that call it, the
+  inv's block and stock rows), not by a marker or the generator's line order,
+  and a save over the pair changes only the lines whose value changed: the
+  hand's comments, blank lines, quest gates, `size=` / `param=` stay. It
+  saves over the pair it opened when that is in the edited world's place; in
+  another world's place it gives the world its own pair first (the save's
+  one path rule). A label that opens two invs on a condition (the skillcape
+  shops), `~openshop_currency`, more than 8 owners, or a shop whose inv is in
+  another file are refused with the line.
 * **Emit the dialogue by shop type.** `Infobox Shop|special=` gives
   `General store` / `Weapon shop` / … and the greeting differs per family; the
   neutral variant (`khazard_shopkeeper`, `dwarven_shopkeeper`) is the exception
@@ -546,7 +562,7 @@ Each phase ends with something playable, which is the point of the ordering.
 | **2. The verified set** | 36 shops: coin-priced, owner spawned, stock clean, inv binding already verified | generator runs, no hand edits |
 | **3. Review the stock flags** | +60 shops (to 96) | resolve `review=variant` / `ambiguous` rows in `shop_stock.csv` |
 | **4. Review the inv bindings** | +169 shops (to 265 — every coin shop with a reachable owner) | work `shop_inv_map.tsv` down: 305 proposed to confirm, then the unbound |
-| **5. Unreachable owners** | +122 (to 387 coin shops) | needs the owner npc spawned; that is a `gen_spawns.py` question, not a shop question |
+| **5. Unreachable owners** | +122 (to 387 coin shops) | needs the owner npc spawned; that is a spawn question (`scripts/areas/world/osrs243/*.spawn`), not a shop question |
 | **6. Token shops** | +88 | a different currency and often a different interface — treat as its own feature, not a shop variant |
 
 Phase 1 is the only one with engine work in it. Phases 2–5 are content and
@@ -679,7 +695,7 @@ because they'll recur:
   promoted bindings (`deepfin_dwarf_korgan`, the `myq6_efaritay_*` family,
   `fortis_shop_general_1`, `port_roberts_shopkeeper`,
   `lovakengj_thirus_*`) are correct and still didn't generate — grep against
-  every `areas/world/configs/*.spawn` file confirms zero spawn rows for any
+  every `scripts/areas/world/osrs243/*.spawn` file confirms zero spawn rows for any
   of them. This is the same Varlamore/post-2004-region gap the original
   write-up found in bucket (c): the only spawn source this tree has
   (`xrsps-typescript`'s npc-spawns.json) has zero Varlamore rows, and a
@@ -694,8 +710,8 @@ Amlodd's Magical Supplies, Aneirin's Armour, Branwen's Farming Shop, Elgan's
 Exceptional Staffs, Guinevere's Dyes, Gwyn's Mining Emporium, Lliann's
 Wares, Sian's Ranged Weaponry, the four Prifddinas stalls, plus Arceuus'
 Filamina's Wares and Regath's Wares): their owner npcs *are* spawned
-(confirmed against `areas/world/configs/*.spawn`), so this isn't the
-Varlamore no-spawn gap. It's that `configs/osrs243/all.inv.compack` has exactly four
+(confirmed against `scripts/areas/world/osrs243/*.spawn`), so this isn't the
+Varlamore no-spawn gap. It's that `pack/osrs243/inv.pack` has exactly four
 `prif_*` invs total — `prif_food_store`, `prif_mace_store`,
 `prif_weapon_store`, `prif_leigh_store` — none matching any of these 11
 shops' domains, and zero `arceuus_*` invs at all. This cache snapshot
@@ -734,12 +750,13 @@ The 13 shops in that cluster looked, on closer inspection, like they might
 not be a spawn-data gap at all: their owner npcs (Aneirin, Elgan, Guinevere,
 Gwyn, Lliann, Filamina, Regath, Thyria, ...) turned out to have real spawn
 coordinates in the wider reference data, and were already confirmed present
-in this repo's own `areas/world/configs/*.spawn` files (§8.4's grep). The
-actual blocker is narrower than "no data" — it's that `configs/osrs243/all.inv.compack`
+in this repo's own `scripts/areas/world/osrs243/*.spawn` files (§8.4's grep). The
+actual blocker is narrower than "no data" — it's that the cache (`pack/osrs243/inv.pack`)
 was never packed with a `prif_*`/`arceuus_*`/`darkm_*` inv for any of them.
 
-That looked closeable: `tools/ss_allocate.py` already lets content declare a
-brand-new inv name in `pack/inv.alloc` with no cache slot behind it at all
+That looked closeable: content could already declare a brand-new inv name with
+no cache slot behind it at all (then through `tools/ss_allocate.py`; today a bare
+name in `pack/<world>/inv.pack`)
 (`rs2012_qbd_rewardinv`, `summoning_bob`). Tested directly — wrote a real
 `aneirins_armour_shop` block (12 already-resolved stock lines, verified
 spawned owner `prif_armourstore`, matching `~openshop` call), let the
@@ -766,7 +783,7 @@ errors when the inv already has a real cache size (`ToriRSServer_BankInvSize`
 > 0) — otherwise it calls the new `ToriRSServer_ShopDefSetSize`, and
 `ToriRSServer_ContainerResolve` falls back to `ToriRSServer_ShopContentSize` when
 the cache lookup comes back empty. A real cache size still always wins; this
-only ever fires for a `pack/inv.alloc` id with nothing behind it. Re-ran the
+only ever fires for a server-only inv with nothing behind it. Re-ran the
 Aneirin's Armour test with `size=12` added: container created with exactly
 12 slots, all 12 stock lines seeded with the right obj_ids and baselines
 (confirmed with a temporary debug dump, since removed), zero shop-related
@@ -867,7 +884,7 @@ batch generated by writing files directly (bypassing
 `gen_shop_scripts.py`'s own bookkeeping step) left its bindings unrecorded,
 so the tracking sheet kept reporting shops as "unbound" that were actually
 long since live. Fixed properly this time: scanned every `.rs2` under
-`server/scripts/osrs243/shop/` for its real `~openshop(inv, ...)` call and synced
+`scripts/shop/osrs243/` for its real `~openshop(inv, ...)` call and synced
 the sheet from that ground truth (46 rows corrected) instead of
 reconstructing it from memory. Re-ran the unbound-candidate query against
 the corrected sheet: **16 hits, all already accounted for** — `Ali's
@@ -952,7 +969,7 @@ simply hadn't gotten to yet.
   all 240 distinct flagged item names; 152 carried a plain `id=` (multi-
   version items using `id1=`/`id2=` are not read — a real remaining gap, not
   a false positive) and every one of those 152 resolved to a real record in
-  this cache (`configs/osrs243/all.obj.compack`), patching 412 of the 592 flagged
+  this cache (`pack/osrs243/obj.pack`), patching 412 of the 592 flagged
   stock lines with `match_rule=wiki-infobox-id`. `shop_catalog.csv`'s
   `lines_needing_review` is recomputed from the patched stock, in place —
   re-running `gen_shop_catalog.py` itself was deliberately avoided here, since
@@ -975,7 +992,7 @@ simply hadn't gotten to yet.
 * **A by-hand review pass, scoped to general stores** (73 catalogued rows —
   the most iconic, most-requested shop family, and predictable enough to
   review at volume). Cross-referenced every general-store-shaped inv name in
-  `configs/osrs243/all.inv.compack` (`grep`-built, not guessed — `generalshop1..9`,
+  `pack/osrs243/inv.pack` (`grep`-built, not guessed — `generalshop1..9`,
   `<place>_general_store`, `<place>generalstore`, ...) against each unbound
   or weakly-`proposed` general store's own `location=`. 12 place-name matches
   confirmed this way, all cross-checked against `shop_owners.csv` for a real
@@ -1123,8 +1140,8 @@ in-game), not another pass over the existing pipeline.
 * The world-container multi-listener fan-out described in §3.1's update:
   `ToriRSServer_ContainerFlushWorld`, called once per tick from
   `phase_clients_out` before the per-player pass.
-* `server/scripts/osrs243/shop/scripts/shop.rs2` — the shared engine procs, ported
-  from LostCity's `shop/scripts/shop.rs2` per §3.5. `openshop_activenpc` is
+* `scripts/shop/osrs243/shop.rs2` — the shared engine procs, ported
+  from LostCity's `shop/osrs243/shop.rs2` per §3.5. `openshop_activenpc` is
   present but commented out: it reads `npc_param(owned_shop)` and three
   siblings that this tree never allocates (§4.1 chose the explicit
   `~openshop(inv, ...)` call specifically to avoid that allocation), so a
@@ -1164,10 +1181,10 @@ clean stock, a spawned owner, an inv whose slot count fits, and a trigger
 this tool could safely take over. Of the other verified-but-not-generated
 rows, 42 are blocked *only* by their owner missing from the spawn roster —
 confirmed a real external data gap, not a binding problem, see below). Each
-is one `.rs2` + one `.inv` under `server/scripts/osrs243/shop/<area>/`, area from the
+is one `.rs2` + one `.inv` under `scripts/shop/<area>/osrs243/`, area from the
 wiki's `location=` (over 40 areas, one to six shops each — al_kharid,
 ape_atoll, ardougne, falador, grand_tree, rellekka and varrock currently carry
-the most; run `find server/scripts/osrs243/shop -mindepth 3 -name '*.rs2' | wc -l`
+the most; run `ls scripts/shop/*/osrs243/*.rs2 | wc -l`
 for the live count, since it moves every time this pipeline runs):
 
 al_kharid (5) · ape_atoll (4) · ardougne — east (4) · bandit_camp (1) ·

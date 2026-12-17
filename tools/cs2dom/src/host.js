@@ -12,7 +12,7 @@
  *
  *   - **the range its ids live in**, so `useStat(40)` is a compile error naming the
  *     range rather than a silent read of nothing. Ranges come from the content tree
- *     where the tree states them (a varp id is bounded by configs/osrs243/all.varp.compack)
+ *     where the tree states them (a varp id is bounded by pack/osrs243/varp.pack)
  *     and from the client where it is a fixed table (there are 23 stats);
  *   - **how the preview answers a read**, against a state object the page owns;
  *   - **what control the page offers**, because a slice nobody can move is a slice

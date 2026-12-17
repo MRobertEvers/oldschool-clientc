@@ -117,6 +117,7 @@ from collections import defaultdict
 from pathlib import Path
 
 import config_text
+import content_layout
 import name_ids
 
 REPO = Path(__file__).resolve().parents[1]
@@ -239,7 +240,8 @@ def load_seq_archives(scratch: Path) -> dict[int, set[int]]:
     high half names the archive — and two npcs animating out of the same archive
     are on the same rig. This avoids having to decode framemaps at all.
     """
-    path = scratch / "src530" / "configs" / "osrs243" / "all.seq"
+    # The unpack's records are its dump (content_layout.unpack_dir).
+    path = scratch / "src530" / content_layout.unpack_dir("530") / "all.seq"
     if not path.exists():
         die(
             f"{path} is missing. Make it with:\n"

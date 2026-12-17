@@ -1,5 +1,11 @@
 # The Tourist Trap from RSProx 4531 (rev 242, 2026-11-11)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Source: RSProx index 4531, world 370, recorded 2026-11-11. It is a full playthrough, from
 the Irena start confirm to the scroll ([1849]..[12308]), with Varrock, Al Kharid and
 Bedabin errands, a Postie Pete random event and a magic carpet ride. `[n]` is a tick in
@@ -29,7 +35,7 @@ wrong, by area:
 
 | file | what |
 |---|---|
-| `quest_desertrescue/scripts/irena.rs2` | start confirm, the four questions, the handover, the reward and completion |
+| `quest_desertrescue/osrs243/irena.rs2` | start confirm, the four questions, the handover, the reward and completion |
 | `ana.rs2` | Ana in the mine (first meeting, "Hello again!", the barrel talk), the squeeze, the drop, the thanks at the pass |
 | `mercenary.rs2`, `mercenary_captain.rs2` | the mercenaries' pages, the bet, stage 2, the captain's talk, Attack, the insult ladder, the desert dump, the key box on his death |
 | `mining_camp_gate.rs2` | the gate as two walk-through leaves, the search line, the weapon/armour and escaping-slave arrests, the jail break at the gate, the shared search tail |
@@ -38,11 +44,11 @@ wrong, by area:
 | `al_shabim.rs2`, `bedabin_nomad_guard.rs2` | Al Shabim; the tent guard and curtain |
 | `quest_desertrescue.rs2` | footprints, the cell escape, mine doors, mine cave, anvil, feathers, punishment rocks, the mine cart ride, the barrel-on-cart scene, the winch, the flatback cart escape, the cactus, the cart camel, shared page procs |
 | `desertrescue_journal.rs2` | the journal, row for row |
-| `general_use/scripts/bookcases.rs2` | the Falador-style shelves (were unbound) |
-| `areas/area_desert/scripts/bedabin_nomad.rs2` | the nomad's pineapple line; the Ugthanki (was unbound) |
-| `areas/area_alkharid/scripts/alkharid_curtains.rs2` | the big window's low-Agility box (was unbound) |
+| `general_use/osrs243/bookcases.rs2` | the Falador-style shelves (were unbound) |
+| `areas/area_desert/osrs243/bedabin_nomad.rs2` | the nomad's pineapple line; the Ugthanki (was unbound) |
+| `areas/area_alkharid/osrs243/alkharid_curtains.rs2` | the big window's low-Agility box (was unbound) |
 | `_explicit/configs/server_fields.generated.npc` | `timer=5` on the six slave types (their chatter) |
-| `quest_desertrescue/configs/desertrescue.loc` | punishment rocks deplete to `punishrocks_no_ore` |
+| `quest_desertrescue/osrs243/desertrescue.loc` | punishment rocks deplete to `punishrocks_no_ore` |
 | `test/quests/desertrescue.lua` | the gate, on the recorded flows |
 
 ## Stages (varp 197 `desertrescue`)

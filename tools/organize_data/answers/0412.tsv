@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+seq	13734	vfx_mastery_ui_scroll_reading01	stay	-	high	no evidence of home
+seq	9984	vfx_melee_impact_vetion_01	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	vetion stem
+seq	11588	vfx_minotaur_roar	stay	-	high	no evidence of home
+seq	9953	vfx_muspah_spike_marker_01	bosses/boss_muspah	muspah.seq	medium	muspah stem
+seq	9954	vfx_muspah_spike_marker_02	bosses/boss_muspah	muspah.seq	medium	muspah stem
+seq	10165	vfx_muspah_spike_marker_01_long	bosses/boss_muspah	muspah.seq	medium	muspah stem
+seq	9957	vfx_muspah_spike_spawn_02	bosses/boss_muspah	muspah.seq	medium	muspah stem
+seq	11516	vfx_noxious_halberd_spec	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	14064	vfx_npc_efaritay_hallow_attack_summon_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	medium	efaritay hallow stem
+seq	12098	vfx_npc_yama_magic_fire_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12095	vfx_npc_yama_magic_shadow_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	15125	vfx_obligator_charged_thrust_male	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	15132	vfx_obligator_charged_thrust_female	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	14936	vfx_ocellus_debris_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14976	vfx_ocellus_deflect_arena_melee_end	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14975	vfx_ocellus_deflect_arena_melee_loop	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14974	vfx_ocellus_deflect_arena_melee_start	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14973	vfx_ocellus_deflect_arena_range_end	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14972	vfx_ocellus_deflect_arena_range_loop	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14971	vfx_ocellus_deflect_arena_range_start	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14890	vfx_ocellus_entangle_end	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14889	vfx_ocellus_entangle_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14888	vfx_ocellus_entangle_start	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14935	vfx_ocellus_falling_debris	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14817	vfx_ocellus_p1_range_projanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14887	vfx_ocellus_p2_aoe_dodge	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14831	vfx_ocellus_p2_portal_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14886	vfx_ocellus_p2_portal_floor_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14885	vfx_ocellus_p2_portal_floor_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14884	vfx_ocellus_p2_portal_floor_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14830	vfx_ocellus_p2_portal_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14909	vfx_ocellus_p2_sword_discharge	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14879	vfx_ocellus_p2_to_p3_arm01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14880	vfx_ocellus_p2_to_p3_arm_glow01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14954	vfx_ocellus_p3_unleash_spotanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14818	vfx_ocellus_phase1_charge_floor_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14819	vfx_ocellus_phase1_charge_floor_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14820	vfx_ocellus_phase1_charge_floor_01_diag	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14821	vfx_ocellus_phase1_charge_floor_02_diag	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14825	vfx_ocellus_phase1_charge_floor_start_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14826	vfx_ocellus_phase1_charge_floor_start_01_diag	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14822	vfx_ocellus_phase1_charge_npc	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14823	vfx_ocellus_phase1_explode_floor_straight	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14824	vfx_ocellus_phase1_explode_npc	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14816	vfx_ocellus_phase1_magic_spotanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14815	vfx_ocellus_phase1_range_spotanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14838	vfx_ocellus_phase2_transformation	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14956	vfx_ocellus_phase3_arena_collapse_in	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14957	vfx_ocellus_phase3_arena_collapse_loop	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14958	vfx_ocellus_phase3_arena_collapse_out_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14959	vfx_ocellus_phase3_arena_collapse_out_02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14963	vfx_ocellus_phase3_melee_hybrid	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14964	vfx_ocellus_phase3_melee_hybrid_magic	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14965	vfx_ocellus_phase3_melee_hybrid_ranged	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14961	vfx_ocellus_phase3_melee_prayer	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14960	vfx_ocellus_phase3_melee_prayer_in	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14962	vfx_ocellus_phase3_melee_prayer_out	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14832	vfx_ocellus_portal_projectile	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14916	vfx_ocellus_soul_fragment_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14914	vfx_ocellus_soul_fragment_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14918	vfx_ocellus_soul_fragment_ocellus_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14920	vfx_ocellus_soul_fragment_ocellus_levitating_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14917	vfx_ocellus_soul_fragment_player_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14919	vfx_ocellus_soul_fragment_player_regain	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14915	vfx_ocellus_soul_fragment_spawn_12_ticks	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14913	vfx_ocellus_soul_fragment_spawn_6_ticks	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14876	vfx_ocellus_sword_drop	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14874	vfx_ocellus_sword_idle01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14875	vfx_ocellus_sword_idle02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14873	vfx_ocellus_sword_idle_static	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14908	vfx_ocellus_sword_repair_particles_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14877	vfx_ocellus_sword_root_fire	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14828	vfx_ocellus_teleport_in	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14827	vfx_ocellus_teleport_out	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14952	vfx_ocellus_unleash_arena02	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14955	vfx_ocellus_unleash_crack	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14905	vfx_ocellus_voidflare_buff_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14906	vfx_ocellus_voidflare_buff_detonate	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14903	vfx_ocellus_voidflare_buff_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14904	vfx_ocellus_voidflare_buff_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14897	vfx_ocellus_voidflare_default_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14898	vfx_ocellus_voidflare_default_detonate	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14895	vfx_ocellus_voidflare_default_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14896	vfx_ocellus_voidflare_default_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14901	vfx_ocellus_voidflare_heal_despawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14902	vfx_ocellus_voidflare_heal_detonate	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14899	vfx_ocellus_voidflare_heal_idle	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14907	vfx_ocellus_voidflare_heal_projanim	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14900	vfx_ocellus_voidflare_heal_spawn	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	12002	vfx_placeholder_fire_queen_loc_attack	bosses/boss_royal_titans	royal_titans.seq	medium	branda/eldric royal titans
+seq	12393	vfx_player_custodian_stalker_05_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	12392	vfx_player_custodian_stalker_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	2972	vfx_player_leagues_6_magic_fire_spell	stay	-	high	no evidence of home
+seq	12121	vfx_player_yama_falling_rock_fire_tremor01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12103	vfx_player_yama_falling_rock_shadow_tremor01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12176	vfx_player_yama_immunity_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12099	vfx_player_yama_magic_fire_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12100	vfx_player_yama_magic_fire_impact_end	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12096	vfx_player_yama_magic_shadow_impact01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12097	vfx_player_yama_magic_shadow_impact_end	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	14595	vfx_projanim_dagonhai_attack_ranged_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15284	vfx_raeun_chain_attack_hitanim_01	stay	-	high	no evidence of home
+seq	15285	vfx_raeun_chain_attack_hitanim_player	stay	-	high	no evidence of home
+seq	15276	vfx_raeun_chain_rift_01	stay	-	high	no evidence of home
+seq	10712	vfx_rat_boss_proj_magic_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	shared with efaritay attack
+seq	10713	vfx_rat_boss_proj_magic_impact_01	quests/quest_darknessofhallowvale	darknessofhallowvale.seq	low	shared with efaritay attack
+seq	10711	vfx_rat_boss_proj_ranged_impact_02	stay	-	high	no evidence of home
+seq	12442	vfx_rock_impact	stay	-	high	no evidence of home
+seq	12438	vfx_rock_projectile_launch	stay	-	high	no evidence of home
+seq	12440	vfx_rock_projectile_proj	stay	-	high	no evidence of home
+seq	12441	vfx_rock_projectile_proj_alt	stay	-	high	no evidence of home
+seq	12439	vfx_rock_split	stay	-	high	no evidence of home
+seq	13873	vfx_sailing_cannon01_small01_chainshot01_impact01	sailing	sailing.seq	medium	sailing stem
+seq	13874	vfx_sailing_cannon01_small01_incendary01_impact01	sailing	sailing.seq	medium	sailing stem
+seq	13207	vfx_sailing_monodon_attack02	sailing	sailing.seq	medium	sailing stem
+seq	13208	vfx_sailing_monodon_attack02_projectile	sailing	sailing.seq	medium	sailing stem
+seq	13082	vfx_sailing_monodon_ranged_attack_impact_01	sailing	sailing.seq	medium	sailing stem
+seq	13076	vfx_sailing_skillcape	sailing	sailing.seq	medium	sailing stem
+seq	9610	vfx_scarab_explosion01	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9611	vfx_scarab_explosion02	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9612	vfx_scarab_explosion03	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9613	vfx_scarab_explosion04	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9601	vfx_scarab_shield01_alive	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9602	vfx_scarab_shield01_dead	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9603	vfx_scarab_shield01_death	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	9604	vfx_scarab_shield01_reform	minigames/minigame_toa	toa.seq	medium	script toa; kephri
+seq	11134	vfx_scorching_bow_projectile	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	11135	vfx_scorching_bow_spotanim	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	12122	vfx_shadow_wall01	stay	-	high	no evidence of home
+seq	12123	vfx_shadow_wall02	stay	-	high	no evidence of home
+seq	12124	vfx_shadow_wall03	stay	-	high	no evidence of home
+seq	11438	vfx_skeleton_update_thrall_spawn_01	quests/quest_whileguthixsleeps	whileguthixsleeps.seq	medium	script whileguthixsleeps
+seq	11865	vfx_smoke_devil_pool_despawn	stay	-	high	no evidence of home
+seq	11863	vfx_smoke_devil_pool_idle_01	stay	-	high	no evidence of home
+seq	11864	vfx_smoke_devil_pool_idle_02	stay	-	high	no evidence of home
+seq	11866	vfx_smoke_devil_pool_shield	stay	-	high	no evidence of home
+seq	11862	vfx_smoke_devil_pool_spawn	stay	-	high	no evidence of home
+seq	13724	vfx_soul_harvest01	stay	-	high	no evidence of home
+seq	12132	vfx_soulflame_horn_spotanim01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	9982	vfx_spellcast_vetion_01	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	vetion stem
+seq	9983	vfx_spellimpact_vetion_01	bosses/boss_wilderness_singles	wilderness_singles.seq	medium	vetion stem
+seq	13660	vfx_strykewyrm_death01	stay	-	high	no evidence of home
+seq	13664	vfx_strykewyrm_emerged_movement	stay	-	high	no evidence of home
+seq	12094	vfx_surge_potion	stay	-	high	no evidence of home
+seq	13730	vfx_trailbound_smoke01	stay	-	high	no evidence of home
+seq	10349	vfx_vardorvis_01_head_01_scream_01	stay	-	high	no evidence of home
+seq	10352	vfx_vardorvis_head_projectile_impact_01	stay	-	high	no evidence of home
+seq	10350	vfx_vardorvis_head_projectile_magic_01	minigames/minigame_colosseum	colosseum.seq	high	script colosseum only
+seq	10351	vfx_vardorvis_head_projectile_ranged_01	stay	-	high	no evidence of home
+seq	14242	vfx_veliaf_sick	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14243	vfx_veliaf_sick_puddle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14051	vfx_venator_roar_spotanim01	areas/area_castle_drakan	castle_drakan.seq	medium	drakan/venator stem
+seq	9997	vfx_venenatis_magic_impact	stay	-	high	no evidence of home
+seq	9996	vfx_venenatis_magic_projectile	stay	-	high	no evidence of home
+seq	9995	vfx_venenatis_web_impact	stay	-	high	no evidence of home
+seq	9994	vfx_venenatis_web_projectile	stay	-	high	no evidence of home
+seq	12280	vfx_vmq4_ennius_fire_loc_spawn	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	12236	vfx_vmq4_metzli_fire_wall_walk	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	12237	vfx_vmq4_metzli_fire_wall_walk_withsound	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	12241	vfx_vmq4_metzli_water_wall_walk	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	12242	vfx_vmq4_metzli_water_wall_walk_withsound	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	12266	vfx_vmq4_projectile_magic_water_cast02	quests/quest_finaldawn	finaldawn.seq	high	vmq4 stem
+seq	14933	vfx_void_chain_explosion_full	stay	-	high	no evidence of home
+seq	14934	vfx_void_chain_player	stay	-	high	no evidence of home
+seq	12137	vfx_voidflare_explode	stay	-	high	no evidence of home
+seq	12138	vfx_voidflare_explode_yama_impact	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12139	vfx_voidflare_human_impact	stay	-	high	no evidence of home
+seq	11464	vfx_voidwaker02_impact	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	11463	vfx_voidwaker02_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	10500	vfx_warped_sceptre_cast	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	10221	vfx_water_splash_01	stay	-	high	no evidence of home
+seq	10720	vfx_weapon_staff_rat01_impact_01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	10719	vfx_weapon_staff_rat01_spotanim	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	11239	vfx_weapon_sword_osmumten_special	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	10224	vfx_whisperer_tentacle_01_attack_01	stay	-	high	no evidence of home
+seq	10225	vfx_whisperer_tentacle_01_death_01	stay	-	high	no evidence of home
+seq	10223	vfx_whisperer_tentacle_01_idle_01	stay	-	high	no evidence of home
+seq	10222	vfx_whisperer_tentacle_01_spawn_01	stay	-	high	no evidence of home
+seq	13420	vfx_wind_windcatcher_small01_release01	stay	-	high	no evidence of home
+seq	14032	vfx_wyrd_blood_pool_idle_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14031	vfx_wyrd_blood_pool_spawn_01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14295	vfx_wyrd_portal_cutscene_blood_idle	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	14035	vfx_wyrd_roar01	quests/quest_bloodmoonrises	bloodmoonrises.seq	medium	myq6 cutscene npcs/locs
+seq	15007	vfx_xarth_absorb_corpse_fire_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14994	vfx_xarth_aoe_stunanim_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14990	vfx_xarth_attack_flame_blast_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14988	vfx_xarth_attack_ranged_hitanim_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14987	vfx_xarth_attack_ranged_projectile_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14986	vfx_xarth_attack_ranged_spotanim_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15006	vfx_xarth_corpse_absorbed_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15004	vfx_xarth_corpse_death_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15002	vfx_xarth_corpse_walk_doused_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	15001	vfx_xarth_corpse_walk_fire_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14996	vfx_xarth_death_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	14998	vfx_xarth_rubble_collapse_01	areas/area_guthixian_archive	guthixian_archive.seq	high	tfa stem; scripts guthixian_archive
+seq	12106	vfx_yama_flaming_rock_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12105	vfx_yama_flaming_rock_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12104	vfx_yama_flaming_rock_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12128	vfx_yama_floor_portal01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12130	vfx_yama_floor_portal02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12117	vfx_yama_meteor_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12118	vfx_yama_meteor_impact_02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	14525	vfx_yama_meteor_impact_01_silent	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12114	vfx_yama_meteor_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12115	vfx_yama_meteor_projectile_02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12113	vfx_yama_meteor_spotanim01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12168	vfx_yama_noncombat_click01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12164	vfx_yama_noncombat_spawn01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12166	vfx_yama_noncombat_spawn02	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12155	vfx_yama_noncombat_summon01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12129	vfx_yama_portal_shadow	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12112	vfx_yama_shadow_root_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12111	vfx_yama_shadow_root_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12110	vfx_yama_shadow_root_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12109	vfx_yama_shadow_spike_impact_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12108	vfx_yama_shadow_spike_projectile_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	12107	vfx_yama_shadow_spike_spotanim_01	minigames/minigame_chasm_of_fire	chasm_of_fire.seq	high	yama; chasm_of_fire scripts
+seq	15150	vfx_zorya_tome_impact01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	15151	vfx_zorya_tome_impact_special01	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	15149	vfx_zorya_tome_projectile	skill_combat	skill_combat.seq	medium	weapon special effect
+seq	374	vial_launch	stay	-	high	no evidence of home
+seq	375	vial_travel	stay	-	high	no evidence of home
+seq	1322	viking_drinking_ready	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1331	viking_drop_to_knee	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1332	viking_drop_to_knee_and_backtoready	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1330	viking_keg_drink_full	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1329	viking_keg_drink_finish	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1328	viking_keg_drink_start	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	8315	viking_lyre_enchant	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1320	viking_lyre_play_once	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1321	viking_lyre_playing_loop	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1319	viking_lyre_putaway	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1318	viking_lyre_ready	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1333	viking_pet_rock_stroke	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1334	viking_pig_roast	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	1327	viking_tankard_drink	quests/quest_viking	viking.seq	high	lostcity viking; stem
+seq	6461	vm_archaeoligist_cleaning_table	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6389	vm_art_critic_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6388	vm_art_critic_walk	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6458	vm_canal_barge_foremen_talking	quests/quest_bonevoyage	bonevoyage.seq	medium	script bonevoyage
+seq	6454	vm_canal_barge_workman_kneeling_hammering	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6457	vm_canal_barge_workman_painting_tar	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6427	vm_display_case_cogs	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6383	vm_display_case_ponder	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6413	vm_female_teacher_child_girl_ready_multi	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6412	vm_female_teacher_child_girl_walk_multi	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6392	vm_museum_guard_gate_mirrored	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6390	vm_museum_guard_ready	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6408	vm_natural_historian_battle_tortoise	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts
+seq	6403	vm_natural_historian_camel_hump	areas/varrock	varrock.seq	medium	vm_ varrock museum stem; scripts

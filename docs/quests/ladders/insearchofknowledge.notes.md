@@ -1,7 +1,7 @@
 In Search of Knowledge: driving notes (parity pass b52)
 
 - Surface ladder hosdun_entrance_ladder_hole (1702,3574) lands at 1830,9973 via
-  ladders_stairs/configs/maplink.dbrow, NOT at Aimeri. The quest no longer overrides it.
+  ladders_stairs/osrs243/maplink.dbrow, NOT at Aimeri. The quest no longer overrides it.
 - Aimeri stands at 1840,9926 in a pocket: from 1838,9927 every press said "I can't reach
   that!". Stand at 1840,9929 (north of him) and use_on / talk_to work.
 - Aimeri is a multinpc: feed with the injured form (hosdun_aimeri_injured), talk to

@@ -1,6 +1,8 @@
 #ifndef SRC_TORIRSSERVER_TORIRS_SERVER_BOOT_H
 #define SRC_TORIRSSERVER_TORIRS_SERVER_BOOT_H
 
+#include <stddef.h>
+
 /*
  * Bringing the server's static data up, in the one order that works.
  *
@@ -30,7 +32,8 @@ struct ToriRSServerBootConfig
     int cache_revision;
     /** The LostCity-shaped content tree. */
     const char* content_dir;
-    /** Compiled script pack. Defaults to <content_dir>/server/scripts/build. */
+    /** Compiled script pack. Defaults to the boot world's `[sources] scripts`
+     *  (ToriRSServer_BootWorldRevconfig, ToriRSServer_PackRevconfigSource). */
     const char* script_dir;
     /** Tile a session logs in on, and respawns at. */
     int home_x;
@@ -60,7 +63,27 @@ ToriRSServer_BootDefaults(struct ToriRSServerBootConfig* config);
 const char*
 ToriRSServer_BootContentDir(void);
 
-/** `ToriRSServer_BootLoad`'s refusal: `<content>/server/pack` is missing, or
+/** The boot world's pack revconfig into `out`: the server revconfig's
+ *  pack_revconfig when one was named (TORIRSSERVER_SERVER_REVCONFIG), else the
+ *  tree revision's, `<content>/pack/<rev>/pack_revconfig_<rev>.ini` (meta.ini
+ *  [cache] rev_name). 0, `out` empty, when the tree names no revision. */
+int
+ToriRSServer_BootWorldRevconfig(
+    const char* content_dir,
+    char* out,
+    size_t cap);
+
+/** `[sources] <key>` of the pack revconfig `revconfig` (only that file, not
+ *  its includes), resolved against the file's folder. 1, or 0 with `out`
+ *  empty when the file does not read or states no such key. */
+int
+ToriRSServer_PackRevconfigSource(
+    const char* revconfig,
+    const char* key,
+    char* out,
+    size_t cap);
+
+/** `ToriRSServer_BootLoad`'s refusal: the server pack is missing, or
  *  one of its archives does not validate. The server has no other source for
  *  its npc and loc records, so a caller must not start the world. */
 #define TORIRSSERVER_BOOT_NO_PACK (-1)

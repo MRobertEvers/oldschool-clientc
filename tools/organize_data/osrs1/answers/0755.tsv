@@ -1,0 +1,251 @@
+type	id	name	home_folder	home_file	confidence	reason
+npc	3247	npc_3247	npc	barbarian.npc	medium	generic barbarian
+npc	3248	npc_3248	npc	barbarian.npc	medium	generic barbarian
+npc	3249	npc_3249	npc	barbarian.npc	medium	generic barbarian
+npc	3250	npc_3250	npc	barbarian.npc	medium	generic barbarian
+npc	3251	npc_3251	npc	barbarian.npc	medium	generic barbarian
+npc	3252	npc_3252	npc	barbarian.npc	medium	generic barbarian
+npc	3253	npc_3253	npc	barbarian.npc	medium	generic barbarian
+npc	3255	npc_3255	npc	barbarian.npc	medium	generic barbarian
+npc	3257	npc_3257	npc	barbarian.npc	medium	generic barbarian
+npc	3258	npc_3258	npc	barbarian.npc	medium	generic barbarian
+npc	3259	npc_3259	npc	barbarian.npc	medium	generic barbarian
+npc	3260	npc_3260	npc	barbarian.npc	medium	generic barbarian
+npc	3261	npc_3261	npc	barbarian.npc	medium	generic barbarian
+npc	3263	npc_3263	npc	barbarian.npc	medium	generic barbarian
+npc	3276	npc_3276	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	3277	npc_3277	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	3278	npc_3278	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	3279	npc_3279	quests/quest_kingdomdivided	kingdomdivided.npc	medium	Keldagrim cast; names kingdomdivided
+npc	3289	npc_3289	quests/quest_haunted	haunted.npc	medium	unnamed; names haunted
+npc	3290	npc_3290	quests/quest_haunted	haunted.npc	medium	unnamed; names haunted
+npc	3292	npc_3292	quests/quest_haunted	haunted.npc	low	witch; near haunted
+npc	3300	npc_3300	quests/quest_fairytale1	fairytale1.npc	low	frog; near fairytale
+npc	3303	npc_3303	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3304	npc_3304	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3307	npc_3307	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3309	npc_3309	quests/quest_fairytale1	fairytale1.npc	low	near fairytale1
+npc	3310	npc_3310	quests/quest_fairytale1	fairytale1.npc	low	near fairytale1
+npc	3311	npc_3311	quests/quest_fairytale1	fairytale1.npc	low	near fairytale1
+npc	3314	npc_3314	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3315	npc_3315	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3316	npc_3316	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3317	npc_3317	quests/quest_fairytale2	fairytale2.npc	medium	Fairy cast; names fairytale2
+npc	3318	npc_3318	quests/quest_fairytale1	fairytale1.npc	low	near fairytale1
+npc	3321	npc_3321	quests/quest_fairytale1	fairytale1.npc	low	near fairytale1
+npc	3323	npc_3323	areas/area_varrock	varrock.npc	low	unnamed; names varrock
+npc	3341	npc_3341	bosses/boss_giantmole	giantmole.npc	high	baby mole; names giantmole
+npc	3342	npc_3342	bosses/boss_giantmole	giantmole.npc	high	baby mole; names giantmole
+npc	3343	npc_3343	bosses/boss_giantmole	giantmole.npc	high	baby mole; names giantmole
+npc	3344	npc_3344	areas/area_fossil_island	fossil_island.npc	low	fungi; names fossil_island
+npc	3345	npc_3345	areas/area_fossil_island	fossil_island.npc	low	fungi; names fossil_island
+npc	3350	npc_3350	npc	white_knight.npc	low	generic white knight
+npc	3353	npc_3353	macro_events	macro_events.npc	low	random event npc
+npc	3354	npc_3354	macro_events	macro_events.npc	low	random event npc
+npc	3360	npc_3360	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3361	npc_3361	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3362	npc_3362	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3363	npc_3363	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3364	npc_3364	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3365	npc_3365	macro_jekyll	macro_jekyll.npc	high	Mr Hyde; near macro_jekyll
+npc	3366	npc_3366	macro_events	macro_events.npc	low	random event npc
+npc	3367	npc_3367	macro_events	macro_events.npc	low	random event npc
+npc	3368	npc_3368	macro_events	macro_events.npc	low	random event npc
+npc	3369	npc_3369	macro_events	macro_events.npc	low	random event npc
+npc	3370	npc_3370	macro_events	macro_events.npc	low	random event npc
+npc	3371	npc_3371	macro_events	macro_events.npc	low	random event npc
+npc	3372	npc_3372	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3373	npc_3373	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3374	npc_3374	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3375	npc_3375	macro_events	macro_events.npc	low	random event npc
+npc	3379	npc_3379	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3380	npc_3380	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3383	npc_3383	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3384	npc_3384	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3385	npc_3385	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3386	npc_3386	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3387	npc_3387	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3399	npc_3399	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3401	npc_3401	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3403	npc_3403	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3404	npc_3404	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3405	npc_3405	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3407	npc_3407	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3408	npc_3408	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3409	npc_3409	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3410	npc_3410	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3411	npc_3411	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3412	npc_3412	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3414	npc_3414	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3415	npc_3415	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3416	npc_3416	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3417	npc_3417	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3418	npc_3418	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3449	npc_3449	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3450	npc_3450	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3451	npc_3451	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3456	npc_3456	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3458	npc_3458	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3462	npc_3462	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3463	npc_3463	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3464	npc_3464	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3465	npc_3465	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3466	npc_3466	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3467	npc_3467	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3468	npc_3468	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3469	npc_3469	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3470	npc_3470	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3476	npc_3476	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3477	npc_3477	quests/quest_recipefordisaster	recipefordisaster.npc	low	RFD near ids
+npc	3478	npc_3478	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3479	npc_3479	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3480	npc_3480	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3485	npc_3485	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3486	npc_3486	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3487	npc_3487	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3488	npc_3488	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3489	npc_3489	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3490	npc_3490	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3491	npc_3491	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3492	npc_3492	quests/quest_recipefordisaster	recipefordisaster.npc	medium	RFD cutscene cast
+npc	3510	npc_3510	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3512	npc_3512	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3513	npc_3513	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3514	npc_3514	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3515	npc_3515	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3516	npc_3516	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3517	npc_3517	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3518	npc_3518	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3520	npc_3520	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3521	npc_3521	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3522	npc_3522	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3523	npc_3523	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3524	npc_3524	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3527	npc_3527	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3528	npc_3528	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3529	npc_3529	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3530	npc_3530	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3534	npc_3534	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3535	npc_3535	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3536	npc_3536	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3537	npc_3537	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3538	npc_3538	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3539	npc_3539	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3558	npc_3558	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3566	npc_3566	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3567	npc_3567	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3568	npc_3568	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3569	npc_3569	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3574	npc_3574	skill_fishing	fishing.npc	high	fishing spot
+npc	3575	npc_3575	skill_fishing	fishing.npc	high	fishing spot
+npc	3576	npc_3576	quests/quest_inaidofthemyreque	inaidofthemyreque.npc	medium	Myreque vampyres; near inaidofthemyreque
+npc	3592	npc_3592	minigames/minigame_fightcave	fightcave.npc	medium	fight cave monster
+npc	3598	npc_3598	quests/quest_daddyshome	daddyshome.npc	low	clockwork cat; names daddyshome
+npc	3599	npc_3599	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3602	npc_3602	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3606	npc_3606	quests/quest_druidspirit	druidspirit.npc	medium	ghast; names druidspirit
+npc	3607	npc_3607	quests/quest_druidspirit	druidspirit.npc	medium	ghast; names druidspirit
+npc	3608	npc_3608	quests/quest_druidspirit	druidspirit.npc	medium	ghast; names druidspirit
+npc	3618	npc_3618	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3619	npc_3619	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3620	npc_3620	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3622	npc_3622	npc	zombie.npc	low	generic zombie
+npc	3623	npc_3623	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3624	npc_3624	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3625	npc_3625	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3627	npc_3627	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3629	npc_3629	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3631	npc_3631	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3633	npc_3633	minigames/minigame_templetrek	templetrek.npc	medium	temple trek; near templetrek
+npc	3635	npc_3635	quests/quest_tree	tree.npc	low	Abidor Crank; near tree
+npc	3638	npc_3638	quests/quest_soulsbane	soulsbane.npc	medium	unnamed; names soulsbane
+npc	3645	npc_3645	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3646	npc_3646	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3648	npc_3648	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3649	npc_3649	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3650	npc_3650	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3651	npc_3651	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3652	npc_3652	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3653	npc_3653	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3654	npc_3654	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3655	npc_3655	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3656	npc_3656	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3657	npc_3657	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3658	npc_3658	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3659	npc_3659	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3660	npc_3660	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3661	npc_3661	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3663	npc_3663	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3664	npc_3664	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3665	npc_3665	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3666	npc_3666	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3667	npc_3667	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3668	npc_3668	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3669	npc_3669	quests/quest_soulsbane	soulsbane.npc	high	Soul's Bane creatures; names and near
+npc	3670	npc_3670	quests/quest_ragandboneman	ragandboneman.npc	low	Odd Old Man; near ragandboneman
+npc	3675	npc_3675	npc	vulture.npc	low	generic vulture
+npc	3676	npc_3676	npc	vulture.npc	low	generic vulture
+npc	3677	npc_3677	quests/quest_ragandboneman	ragandboneman.npc	low	sinister stranger; near ids
+npc	3678	npc_3678	quests/quest_ragandboneman	ragandboneman.npc	low	sinister stranger; near ids
+npc	3681	npc_3681	skill_hunter	hunter.npc	medium	hunter npc
+npc	3686	npc_3686	skill_hunter	hunter.npc	medium	hunter npc
+npc	3687	npc_3687	skill_hunter	hunter.npc	medium	hunter npc
+npc	3708	npc_3708	quests/quest_olafsquest	olafsquest.npc	low	boulder; near olafsquest
+npc	3709	npc_3709	quests/quest_olafsquest	olafsquest.npc	low	boulder; near olafsquest
+npc	3713	npc_3713	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3714	npc_3714	areas/dorgeshkaan	dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	3715	npc_3715	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3716	npc_3716	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3717	npc_3717	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3718	npc_3718	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3719	npc_3719	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3720	npc_3720	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3721	npc_3721	areas/dorgeshkaan	dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	3722	npc_3722	areas/dorgeshkaan	dorgeshkaan.npc	medium	Zanik; names dorgeshkaan
+npc	3723	npc_3723	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3724	npc_3724	quests/quest_anothersliceofham	anothersliceofham.npc	low	Sigmund, generals; names anothersliceofham
+npc	3725	npc_3725	quests/quest_gobdip	gobdip.npc	medium	names gobdip
+npc	3726	npc_3726	quests/quest_gobdip	gobdip.npc	medium	names gobdip
+npc	3732	npc_3732	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3733	npc_3733	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3734	npc_3734	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3735	npc_3735	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3736	npc_3736	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3737	npc_3737	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3738	npc_3738	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3739	npc_3739	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3740	npc_3740	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3741	npc_3741	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3752	npc_3752	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3753	npc_3753	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3754	npc_3754	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3755	npc_3755	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3756	npc_3756	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3757	npc_3757	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3758	npc_3758	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3759	npc_3759	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3760	npc_3760	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3761	npc_3761	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3762	npc_3762	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3763	npc_3763	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3764	npc_3764	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3765	npc_3765	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3766	npc_3766	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3767	npc_3767	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3768	npc_3768	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3769	npc_3769	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3770	npc_3770	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3771	npc_3771	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3778	npc_3778	quests/quest_kingsransom	kingsransom.npc	medium	names kingsransom
+npc	3780	npc_3780	quests/quest_kingsransom	kingsransom.npc	medium	names kingsransom
+npc	3782	npc_3782	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3783	npc_3783	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3784	npc_3784	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3785	npc_3785	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3786	npc_3786	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3787	npc_3787	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3788	npc_3788	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3789	npc_3789	minigames/minigame_pestcontrol	pestcontrol.npc	high	pest control npc
+npc	3804	npc_3804	skill_fishing	fishing.npc	high	fishing spot
+npc	3820	npc_3820	quests/quest_swansong	swansong.npc	low	Wise Old Man; names swansong
+npc	3821	npc_3821	quests/quest_swansong	swansong.npc	low	Wise Old Man; names swansong

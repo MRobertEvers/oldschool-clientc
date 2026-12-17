@@ -79,7 +79,7 @@ The npc twin of trap 20's `multiloc` rule, with one extra edge: a `-1` in a posi
 the npc is HIDDEN at that value, not "fall back". So a quest bit named `_pres`/`_visible` may well
 mean the opposite of its name -- Making History's two ghosts were written `= ^true` for "standing
 there" and vanished the moment their carrier began transmitting. Read the shell's own table in
-`configs/osrs243/all.npc` (a cachepack EXPORT -- it is the cache's data, not something content may rewrite)
+record in its home (the cache's data: a labelled revision's client is Jagex's cache, so a client field there is not content's to rewrite)
 before writing the bit, and after DECLARING a carrier `transmit=yes` for the first time, re-drive
 the quest end to end: the declaration is what makes a wrong table visible, so the varp fix and the
 polarity bug arrive in the same run.
@@ -112,7 +112,7 @@ The converse holds as well: a MAP edit is not testable in this tree at all witho
 squares from the cache; only the editor reads `.jl2` text), so "restore the 2004 placement" is never
 the cheap option it looks like. The same decode names a BLOCKER without a client run: the square's
 `*.jm2` line (`level lx lz: h.. [o..] f<flags>`, f1 = blocked, f4 = remove-roof, so f5 = blocked, no
-roof) plus every `*.jl2` loc on it (ids through `configs/osrs243/all.loc.compack`) -- that is how seam12
+roof) plus every `*.jl2` loc on it (ids through `pack/osrs243/loc.pack`) -- that is how seam12
 found Mourning's End II's "wall" was an unlit Door of Light (`mourning_door_2_16_west`), not
 collision.
 
@@ -161,7 +161,7 @@ the quest's own 100-row route.
 
 A name-specific `[opnpc2,<npc>]` whose body ends in `p_opnpc(2)` (and does not `npc_changetype`
 first) re-queues the same binding and never swings: the same `hp no bar -> no bar` tell. The three
-Mage Arena battle mages did this (areas/area_mage_arena/scripts/battle_mage.rs2); they now end in
+Mage Arena battle mages did this (areas/area_mage_arena/osrs243/battle_mage.rs2); they now end in
 `@player_combat_start` / `@player_combat_start_ap` as LostCity battle_mage.rs2:1-22 does. The sweep
 (`tools/check_quest_combat_contract.py`) flags this shape too since seam30.
 
@@ -171,7 +171,7 @@ Beside it, the other latent shape a content reviewer should know: `.loc_find` DO
 secondary-writing find -- `[command,loc_find]` always writes the PRIMARY active loc, so a
 `.loc_find` + `.loc_change`/`.loc_anim` pair aborts the script with "requires an active entity the
 script does not have" and is dead code until something first reaches it (`flamtaer_temple.rs2` had
-one; `quest_regicide/scripts/regicide_bombcraft.rs2:228,239` still does).
+one; `quest_regicide/osrs243/regicide_bombcraft.rs2:228,239` still does).
 
 A second instance, Prying Times' `[opnpc2,sailing_charting_drink_crate_prying_times_effect_troll]`,
 is FIXED (OSRS-Content 3b41349334, `pryingtimes_locs.rs2:199-201` now ends
@@ -286,7 +286,7 @@ the table"); `-- ANY-OF: <step> <driven step> <reason>` -- a step any of several
 done another way: `<driven step>` is a PASS action row of this run (exact, or
 `<name>.<check>`/`<name>-<n>`) or a guide step graded DRIVEN, and the reason cites the `.rs2` line,
 map square or pinned wiki page saying any way serves (Mourning's End I's cookNaphtha on any range:
-`-- ANY-OF: cookNaphtha cookToxin ... skill_cooking/scripts/cooking.rs2:11`).
+`-- ANY-OF: cookNaphtha cookToxin ... skill_cooking/osrs243/cooking.rs2:11`).
 
 ### Refused markers; grading a proof copy
 

@@ -330,7 +330,7 @@ Three shapes, and none of them is a missing opcode:
   and slot, so it is the cache's to call and not ours.)
 
   **The server half is written.** `~overlay_timer_coord` / `~overlay_timer_npc`
-  in `general/scripts/misc/overlay_timers.rs2`, with the kinds and the entry
+  in `general/osrs243/misc/overlay_timers.rs2`, with the kinds and the entry
   points in `overlay_timer.constant`; the ore respawn is wired at its four
   depletion sites through a new `~mining_rock_deplete`, which does the
   `loc_change` and the countdown together because the duration is one number

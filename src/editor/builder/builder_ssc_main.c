@@ -5,14 +5,20 @@
  * compile never runs on an editor's UI thread:
  *
  *   maped_script_check <sscompile> <content-root> <work-dir>
+ *                      [--world <name> --pack <dir>...]
  *
- * Stages <content-root>/server/scripts under <work-dir>/scripts (the
- * builders' stage, builder_ssc.h: never in the content tree), writes every
- * file the editor server left under <work-dir>/puts (its unsaved script
- * documents, by their path under server/scripts) over the stage and deletes
+ * Stages the files the world's lists name under <work-dir>/world_<world>
+ * (the builders' stage, builder_ssc.h: never in the content tree), writes
+ * every file the editor server left under <work-dir>/puts (its unsaved script
+ * documents, by their path from the content root) over the stage and deletes
  * it, runs sscompile, and prints the job's lines (builder_ssc.h "AS A BUILD
  * JOB"). Exits 0 when the scripts compile, 1 when they do not, 2 when the
  * compiler could not run.
+ *
+ * --world: the editor serves a world (src/maped/live-editor.mk MAPED_WORLD),
+ * and Check compiles what that world compiles -- its pack/<world>/
+ * script.packsources against the --pack name tables (Builder_SscSetWorld);
+ * without --world, the tree's own revision's (meta.ini's rev_name).
  */
 
 #if defined(__linux__) && !defined(_GNU_SOURCE)
@@ -20,6 +26,7 @@
 #endif
 #include "builder_ssc.h"
 
+#include "editor/editor_host.h"
 #include "mem/torirs_mem.h"
 #include "platform/launch_sessions.h"
 
@@ -55,6 +62,35 @@ read_whole(
     fclose(file);
     *out_length = (size_t)(size > 0 ? size : 0);
     return text;
+}
+
+/* A problem of the world's lists, as one more diagnostic of the job: a list
+ * line whose file is gone is an error (the build would stop on it), a file
+ * in no revconfig a warning (nothing builds it). */
+static void
+list_problem(
+    void* context,
+    int is_error,
+    const char* file,
+    int line,
+    const char* subject,
+    const char* message)
+{
+    struct Builder_SscResult* result = context;
+
+    (void)subject;
+    struct Builder_SscDiag* diag;
+
+    if( result->diag_count >= BUILDER_SSC_DIAGS_MAX )
+    {
+        result->diags_dropped += is_error;
+        return;
+    }
+    diag = &result->diags[result->diag_count++];
+    snprintf(diag->file, sizeof(diag->file), "%s", file);
+    diag->line = line;
+    diag->warning = !is_error;
+    snprintf(diag->message, sizeof(diag->message), "%s", message);
 }
 
 /** Every file under `root`/`rel` onto the stage, then gone. Returns the
@@ -119,10 +155,24 @@ main(
     char puts_dir[CHECK_PATH_MAX];
     char line[1024];
     int puts_count;
+    const char* world = NULL;
+    const char* packs[BUILDER_SSC_PACKS_MAX];
+    int pack_count = 0;
+    int usage = argc < 4;
 
-    if( argc != 4 )
+    for( int i = 4; i < argc && !usage; i++ )
     {
-        fprintf(stderr, "usage: %s <sscompile> <content-root> <work-dir>\n", argv[0]);
+        if( strcmp(argv[i], "--world") == 0 && i + 1 < argc )
+            world = argv[++i];
+        else if( strcmp(argv[i], "--pack") == 0 && i + 1 < argc && pack_count < BUILDER_SSC_PACKS_MAX )
+            packs[pack_count++] = argv[++i];
+        else
+            usage = 1;
+    }
+    if( usage || (world && pack_count == 0) )
+    {
+        fprintf(stderr, "usage: %s <sscompile> <content-root> <work-dir> [--world <name> --pack <dir>...]\n",
+            argv[0]);
         return 2;
     }
     setvbuf(stdout, NULL, _IOLBF, 0);
@@ -135,11 +185,22 @@ main(
     assert(result);
     if( !Builder_SscInit(ssc, argv[1], argv[2], argv[3]) )
     {
-        printf("check: sscompile could not run (the work dir %s is inside the content tree, or a path is too long)\n",
+        printf("check: sscompile could not run (the work dir %s is inside the content tree, the tree names no revision "
+               "with a pack/<rev>/script.packsources, or a path is too long)\n",
             argv[3]);
         return 2;
     }
-    printf("check: staging %s/server/scripts under %s\n", argv[2], ssc->stage);
+    if( world )
+    {
+        if( !Builder_SscSetWorld(ssc, world, packs, pack_count) )
+        {
+            printf("check: world %s has no %s/pack/%s/script.packsources: nothing it compiles is known\n", world,
+                argv[2], world);
+            return 2;
+        }
+        printf("check: world %s: compiling exactly %s\n", world, ssc->sources);
+    }
+    printf("check: staging what %s's lists name under %s\n", ssc->world, ssc->stage);
     if( !Builder_SscStage(ssc) )
     {
         printf("check: sscompile could not run (no binary or stage)\n");
@@ -152,6 +213,17 @@ main(
         printf("check: %d unsaved script(s) over the stage\n", puts_count);
     printf("check: compiling (sscompile)\n");
     (void)Builder_SscRun(ssc, BUILDER_SSC_COMPILE, result);
+    /* The world's lists against its own folders: a line whose file is gone
+     * and a file no list names are said here, before a Submit's build trips
+     * over the first or silently leaves out the second. */
+    if( world && (result->status == BUILDER_SSC_OK || result->status == BUILDER_SSC_FAILED) )
+    {
+        int const errors = Editor_HostListsCheck(argv[2], world, list_problem, result);
+
+        printf("check: world %s: its lists checked against its own folders (%d error(s))\n", world, errors);
+        if( errors > 0 )
+            result->status = BUILDER_SSC_FAILED;
+    }
     for( int i = 0; i < result->diag_count; i++ )
     {
         Builder_SscFormatDiag(&result->diags[i], line, sizeof(line));

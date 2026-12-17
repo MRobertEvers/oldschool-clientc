@@ -16,15 +16,15 @@
 -- Route (b66 door-rule re-drive; every crossing by its own op):
 --   * the first goto lands on 3169,3171,0, the open tile north of the
 --     Lumbridge Swamp hole (`goblin_cave_entrance` 3169,3172 is solid);
---     its maplink row maplink_0_49_49_33_35 (ladders_stairs/configs/
+--     its maplink row maplink_0_49_49_33_35 (ladders_stairs/osrs243/
 --     maplink.dbrow) takes that tile to 3169,9571,0, so the descent is a
 --     `t.player.climb` (map frame 0 -> 1). The hole's oploc1
---     (quest_anothersliceofham/scripts/slice_sergeants.rs2:62) ties the rope
+--     (quest_anothersliceofham/osrs243/slice_sergeants.rs2:62) ties the rope
 --     on the first visit (rope 1 -> 0, varb279).
 --   * the caves are walked: rope -> stepping stone a's bank 3204,9572 is
 --     the static flood's only walk (112 tiles), and it passes two wall
 --     beasts in one-tile corridors (swamp_wallbeast 3162,9574 and
---     3198,9572, areas/world/configs/m49_149.spawn:31,72;
+--     3198,9572, areas/world/osrs243/m49_149.spawn:31,72;
 --     tog_wallbeast_reveal.rs2 grabs within 1 tile). That is the real
 --     hazard, so trout are staged and the walk eats, with a margin row.
 --   * stones a and b by their own op (Jump-across, maplink_agility.dbrow
@@ -38,7 +38,7 @@
 --     (tearsofguthix_lantern.rs2 [oploc1]: p_teleport(movecoord(coord, 2,
 --     0, 0)): from 3239,9525 onto 3241,9525) and Juna is walked to.
 --
--- Lantern lighting: [opheldu,tinderbox] (skill_firemaking/scripts/
+-- Lantern lighting: [opheldu,tinderbox] (skill_firemaking/osrs243/
 -- firemaking.rs2:36-41) now carries a tog_sapphire_lantern_unlit case
 -- ("without this case either click order answered dm_default here
 -- first"), so use_item_on_item("tinderbox","tog_sapphire_lantern_unlit")
@@ -87,7 +87,7 @@ return {
         "::give bullseye_lantern_unlit 1",
         "::give tinderbox 1",
         "::give trout 4",              -- food for the two wall beasts the swamp caves walk passes (route banner); no combat stat staged
-        -- slayer_cave_crawler_1/3/4 (areas/world/configs/m49_149.spawn) are
+        -- slayer_cave_crawler_1/3/4 (areas/world/osrs243/m49_149.spawn) are
         -- generic aggressive engine npcs along the Option A route, unrelated
         -- to the quest's own content (same idiom blackknight.lua uses for
         -- the fortress's own aggressive_black_knight patrol) -- taken out of

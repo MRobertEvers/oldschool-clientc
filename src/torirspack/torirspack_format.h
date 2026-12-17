@@ -173,7 +173,8 @@ TorirsPack_IdsDecode(
  *   torirs-server-cache-names 1
  *   rev <rev>          optional: the build's `[sources] names = revision`
  *                      (a revision's own world, osrs1): the world's names are
- *                      the tree's pack/<rev>/ and configs/<rev>/, not the
+ *                      the tree's pack/<rev>/ (its member indexes in
+ *                      configs/<rev>/), not the
  *                      tree's own, and the tree's renames and constants are
  *                      not the world's. Absent: the tree's names.
  */

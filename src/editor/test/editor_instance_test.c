@@ -313,8 +313,28 @@ test_trigger(void)
     Editor_InstancePlanInit(&plan, keys, 2);
     plan.dst_x0 = 16;
     plan.dst_z0 = 101;
-    Editor_InstanceTriggerKey("tutorial_cave", key);
-    CHECK(strcmp(key, "rs2:edited/tutorial_cave/scripts/tutorial_cave.rs2") == 0, "the trigger's key (%s)", key);
+    CHECK(Editor_InstanceTriggerKey("torirs", "tutorial_cave", key)
+              && strcmp(key, "rs2:scripts/edited/tutorial_cave/torirs/tutorial_cave.rs2") == 0,
+        "the trigger's key, in the world's folder (%s)", key);
+    CHECK(Editor_InstanceTriggerKey("osrs243", "tutorial_cave", key)
+              && strcmp(key, "rs2:scripts/edited/tutorial_cave/osrs243/tutorial_cave.rs2") == 0,
+        "the trigger's key on a labelled revision, in its folder (%s)", key);
+    {
+        /* The longest instance name under the longest world's name: the
+         * world never costs the instance its name. */
+        char longest[EDITOR_INSTANCE_NAME_MAX];
+        char longest_root[EDITOR_WORLD_NAME_LEN_MAX + 1];
+        char want[EDITOR_DOC_KEY_MAX + 64];
+        memset(longest, 'a', sizeof(longest) - 1);
+        longest[sizeof(longest) - 1] = '\0';
+        memset(longest_root, 'w', sizeof(longest_root) - 1);
+        longest_root[sizeof(longest_root) - 1] = '\0';
+        snprintf(want, sizeof(want), "rs2:scripts/edited/%s/%s/%s.rs2", longest, longest_root, longest);
+        CHECK(Editor_InstanceNameValid(longest) && Editor_InstanceTriggerKey(longest_root, longest, key)
+                  && strcmp(key, want) == 0,
+            "a %d-character instance under a %d-character world: the whole key (%s)", (int)strlen(longest),
+            (int)strlen(longest_root), key);
+    }
 
     /* A teleport: everyone into the template itself. */
     memset(&script, 0, sizeof(script));
@@ -327,9 +347,9 @@ test_trigger(void)
     CHECK(n == strlen(text), "the text fits and its length is said");
     CHECK(strstr(text, "\n[oploc1,cave_entrance]\np_telejump(0_16_101_32_32);\n") != NULL,
         "teleport: [oploc1,cave_entrance] p_telejump(0_16_101_32_32)");
-    CHECK(strncmp(text, "// server/scripts/edited/tutorial_cave/scripts/tutorial_cave.rs2: written by the ToriRSEd "
-                        "instance helper",
-              80)
+    CHECK(strncmp(text, "// scripts/edited/tutorial_cave/<world>/tutorial_cave.rs2, in the world's own place: "
+                        "written by the ToriRSEd instance helper",
+              124)
               == 0,
         "the header names the file and its writer");
     CHECK(strstr(text, "Template   m16_101..m16_102 (1 x 2 squares), in instance space") != NULL

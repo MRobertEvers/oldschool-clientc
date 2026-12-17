@@ -26,6 +26,11 @@ The exception is an interface component the new cache deleted: its line is
 dropped, because the name usually lives on at another id of the same interface
 and a component name must mean one id.
 
+It writes only the tree's own world's files: an interface's component table
+another revision's folder holds (`file("<other>/<name>")`, first seen there)
+is copied, with the interface's other files, to `interfaces/<world>/` and the
+world's 3_interfaces.pack line is swapped to it, as the editor's save does.
+
 Run it on a CLONE of the tree, before `cachepack unpack --cache <new>`:
 
     tools/cache_upgrade_names.py --tree X --base raw239 --theirs raw241 \\
@@ -59,7 +64,10 @@ from pathlib import Path
 LINE_RE = re.compile(r"^(-?\d+)=([^\s]+)(.*)$")
 # A var's kind, as its name spells it now, or with the id it carried before.
 VAR_PREFIX = re.compile(r"^(?:(?:varb|varp|varc)\d+_|(?:varbit|varp|varc)_(?!\d+$))")
-VAR_KIND = {"all.varbit.compack": "varbit", "all.varp.compack": "varp", "all.varc.compack": "varc"}
+VAR_KIND = {"varbit.pack": "varbit", "varp.pack": "varp", "varc.pack": "varc"}
+# A config id table's row in the log: `pack/<type>.pack`. Logs written before
+# the id tables moved into pack/<rev>/ spell it `configs/all.<type>.compack`.
+CONFIG_TABLE = re.compile(r"pack/(\w+)\.pack|configs/all\.(\w+)\.compack")
 
 
 def read_names(path: Path) -> dict[int, str]:
@@ -86,36 +94,35 @@ def var_name(kind: str, raw: str) -> str:
 
 
 def tree_file(tree: Path, rel: Path) -> Path:
-    """`rel` (a name_files path) in `tree`: a `pack/<file>` is in the tree's
-    own revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack),
-    and a `configs/<file>` in its records, `configs/<rev>/<file>`, so one rel
-    names the same table in trees of different revisions."""
+    """`rel` (a name_files path) in `tree`, so one rel names the same table in
+    trees of different revisions: a `pack/<file>` is in the tree's own
+    revision's folder, `pack/<rev>/<file>` (tools/name_ids.py tree_pack), and an
+    `interfaces/<name>.compack` beside the interface's file, where the tree's
+    `3_interfaces.pack` line puts it (`file("<rev>/<name>")`)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     if rel.parts[0] == "pack":
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import name_ids  # noqa: E402
         return Path(name_ids.tree_pack(str(tree))) / rel.relative_to("pack")
-    if rel.parts[0] == "configs":
-        # The records likewise: `configs/<rev>/` (name_ids.tree_configs).
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-        import name_ids  # noqa: E402
-        return Path(name_ids.tree_configs(str(tree))) / rel.relative_to("configs")
+    if rel.parts[0] == "interfaces" and len(rel.parts) == 2:
+        return Path(name_ids.asset_path(str(tree), "interfaces", rel.stem) + ".compack")
     return tree / rel
 
 
 def name_files(tree: Path) -> list[Path]:
-    """Every id=name table the cache names: config member indexes, interface
-    member indexes, and the asset archive packs (`pack/<rev>/<idx>_<name>.pack`,
-    returned as `pack/<idx>_<name>.pack`: tree_file resolves it per tree)."""
+    """Every id=name table the cache names, as rels tree_file resolves per tree:
+    the config id tables (`pack/<rev>/<type>.pack`, returned as
+    `pack/<type>.pack`), the asset archive packs (`pack/<rev>/<idx>_<name>.pack`)
+    and each interface's component table (`interfaces/<name>.compack`)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
     rels = []
-    for d, pattern in (("configs", re.compile(r"^all\..+\.compack$")),
-                       ("interfaces", re.compile(r".+\.compack$")),
-                       ("pack", re.compile(r"^\d+_.+\.pack$"))):
-        root = tree_file(tree, Path(d))
-        if not root.is_dir():
-            continue
-        for f in sorted(os.listdir(root)):
-            if pattern.match(f):
-                rels.append(Path(d) / f)
+    pack = Path(name_ids.tree_pack(str(tree)))
+    if pack.is_dir():
+        for f in sorted(os.listdir(pack)):
+            if re.fullmatch(r"\d+_.+\.pack|[a-z]\w*\.pack", f):
+                rels.append(Path("pack") / f)
+    for name, path in sorted(name_ids.tree_asset_paths(str(tree), "interfaces", "compack").items()):
+        rels.append(Path("interfaces") / f"{name}.compack")
     return rels
 
 
@@ -145,14 +152,15 @@ def rename_pairs(rows) -> list[tuple[str, str, str]]:
     cache had no record at that id, so the new one there is another record)."""
     out = []
     for f, _ident, old, new, why in rows:
-        m = re.fullmatch(r"configs/all\.(\w+)\.compack", f)
-        if not m or m.group(1) not in RENAME_TYPES or why == "authored":
+        m = CONFIG_TABLE.fullmatch(f)
+        kind = m and (m.group(1) or m.group(2))
+        if not kind or kind not in RENAME_TYPES or why == "authored":
             continue
         # A var's prefix is part of its name: `varp5_x` -> `x` is a rename
         # (a save matches only the full spelling, "Names, not ids, on disk").
         if old == new:
             continue
-        out.append((m.group(1), old, new))
+        out.append((kind, old, new))
     return out
 
 
@@ -169,15 +177,14 @@ def read_log(path: Path) -> list[tuple[str, ...]]:
 
 def live_names(tree: Path) -> dict[str, set[str]]:
     """Every name the content has, per type, as the server reads them: the
-    cache's member index and our name tables (`pack/<rev>/<kind>.names`, the
-    tree's and every lane's: tools/name_ids.py). Exactly as they are
+    tree revision's id table (`pack/<rev>/<kind>.pack`: tools/name_ids.py).
+    Exactly as they are
     spelled: a save's `bankpin_code` is not `varp_torirs_bankpin_code`."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import name_ids  # noqa: E402
     live: dict[str, set[str]] = {}
     for kind in RENAME_TYPES:
-        names = set(read_names(Path(name_ids.tree_configs(str(tree))) / f"all.{kind}.compack").values())
-        names |= set(name_ids.id_map(str(tree), kind))
+        names = set(name_ids.id_map(str(tree), kind))
         live[kind] = names
     return live
 
@@ -302,7 +309,7 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
             # server refuses a component name that means two ids. A config id
             # keeps its line (the docstring); a component line goes.
             if rel.parts[0] == "interfaces" and ident in B:
-                dropped.append((str(rel), ident, ours))
+                dropped.append((rel.as_posix(), ident, ours))
                 changed = True
                 continue
             out.append(ln)
@@ -330,16 +337,72 @@ def merge_file(rel: Path, tree: Path, base: Path, theirs: Path, log: list, dropp
         if base_name is None:
             # The old cache had no record here: `ours` is the tree's own record
             # on an id the cache left blank, and the new cache's is another one.
-            log.append((str(rel), ident, ours, new, "authored"))
+            log.append((rel.as_posix(), ident, ours, new, "authored"))
         elif norm(ours) == norm(base_name):
-            log.append((str(rel), ident, ours, new, "upstream"))
+            log.append((rel.as_posix(), ident, ours, new, "upstream"))
         else:
-            log.append((str(rel), ident, ours, new, "conflict"))
+            log.append((rel.as_posix(), ident, ours, new, "conflict"))
         # The pack line's trailing fields (a script's hashcode) are re-derived by
         # unpack; only the name is ours to set.
         out.append(f"{ident}={new}{rest}\n")
         changed = True
     return "".join(out) if changed else None
+
+
+def own_place(tree: Path, rel: Path, write: bool) -> Path:
+    """Where an edit of `rel` goes: the file itself when it is in the tree's
+    own world's place. An interface's component table in another revision's
+    folder (`interfaces/<other>/<name>.compack`, "first seen": the world's
+    3_interfaces.pack line says `file("<other>/<name>")`) is that revision's
+    file too, so, as the editor's save does, the interface's files are copied
+    to `interfaces/<world>/<name>.*` and the world's line is swapped to
+    `file("<world>/<name>")`; the other folder is not touched. With `write`
+    False nothing moves."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import name_ids  # noqa: E402
+    path = tree_file(tree, rel)
+    if rel.parts[0] != "interfaces":
+        return path
+    world = name_ids.tree_rev(str(tree))
+    name = rel.stem
+    stem = name_ids.asset_files(str(tree), "interfaces").get(name, f"{world}/{name}")
+    if stem == f"{world}/{name}":
+        return path
+    new_stem = f"{world}/{name}"
+    if not write:
+        return tree / "interfaces" / (new_stem + ".compack")
+    old_dir = tree / "interfaces" / os.path.dirname(stem)
+    new_dir = tree / "interfaces" / world
+    base = os.path.basename(stem)
+    moved = [f for f in sorted(os.listdir(old_dir)) if f.split(".", 1)[0] == base]
+    for f in moved:
+        target = new_dir / (name + f[len(base):])
+        if target.exists():
+            sys.exit(f"cache_upgrade_names: {target} is there already, and the world's line says "
+                     f"its interface is {stem}: say which one {world} means first")
+    new_dir.mkdir(parents=True, exist_ok=True)
+    for f in moved:
+        (new_dir / (name + f[len(base):])).write_bytes((old_dir / f).read_bytes())
+    table = Path(name_ids.tree_pack(str(tree))) / (name_ids.ASSET_PACKS["interfaces"] + ".pack")
+    lines = table.read_text(encoding="utf-8").splitlines(keepends=True)
+    for i, ln in enumerate(lines):
+        ident, eq, rest = ln.partition("=")
+        if not eq or not ident.strip().isdigit() or not rest.split() or rest.split()[0] != name:
+            continue
+        body = ln.rstrip("\n")
+        if f'file("{stem}")' in body:
+            body = body.replace(f'file("{stem}")', f'file("{new_stem}")')
+        else:
+            body += f' file("{new_stem}")'
+        lines[i] = body + ln[len(ln.rstrip("\n")):]
+        break
+    else:
+        sys.exit(f"cache_upgrade_names: {table} has no line for interface {name}")
+    table.write_text("".join(lines), encoding="utf-8")
+    name_ids._asset_files_cache.clear()
+    print(f"interfaces/{stem}.* is another revision's: copied to interfaces/{new_stem}.* "
+          f"and {table.name}'s line swapped")
+    return new_dir / (name + ".compack")
 
 
 def main() -> int:
@@ -388,10 +451,15 @@ def main() -> int:
         print(f"{f:48s} {sum(1 for d in dropped if d[0] == f):5d} line(s) of deleted components dropped")
     print(f"{len(log)} names in {len(edits)} files"
           + ("" if args.write else " (dry run; --write to apply)"))
+    for rel in sorted(edits):
+        place = own_place(args.tree, rel, False)
+        if place != tree_file(args.tree, rel):
+            print(f"{rel.as_posix():48s} is another revision's file: written as {place}"
+                  + ("" if args.write else " (on --write)"))
     if not args.write:
         return 0
     for rel, text in edits.items():
-        tree_file(args.tree, rel).write_text(text, encoding="utf-8")
+        own_place(args.tree, rel, True).write_text(text, encoding="utf-8")
     args.log.parent.mkdir(parents=True, exist_ok=True)
     with args.log.open("w", encoding="utf-8") as fh:
         fh.write("# tools/cache_upgrade_names.py: names changed by the cache upgrade.\n")

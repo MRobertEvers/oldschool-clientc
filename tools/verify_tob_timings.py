@@ -6,7 +6,7 @@
     tools/verify_tob_timings.py --ticklog build/quest_gate/<run>/ticklog.tsv \
         [--start-tick N | --start-mark REGEX [--anchor-offset -1]] [--mode hard] [--scale N]
 
-Every tick constant in `minigame_tob/configs/tob.constant` came from a plugin's
+Every tick constant in `minigame_tob/osrs243/tob.constant` came from a plugin's
 source, a wiki sentence, or somebody's guide. This measures them against what
 actually happened in real raids, which is the only source that cannot be out of
 date or misread.
@@ -50,11 +50,15 @@ import urllib.error
 import urllib.request
 
 import config_text
+import world_lists
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CONSTANTS = os.path.join(REPO, "OSRS-Content", "osrs-content", "server", "scripts",
-                         "osrs243",
-                         "minigames", "minigame_tob", "configs", "tob.constant")
+CONTENT = os.path.join(REPO, "OSRS-Content", "osrs-content")
+
+
+def tob_file(name: str) -> str:
+    """The osrs243 world's minigame_tob file `name`, as its lists name it."""
+    return world_lists.path(CONTENT, "osrs243", "minigames/minigame_tob/" + name)
 API = "https://blert.io/api/v1"
 CHALLENGE_TYPE_TOB = 1
 
@@ -156,7 +160,7 @@ def load(cache: str, room: str) -> list[list[dict]]:
 
 def constants() -> dict[str, int]:
     out = {}
-    with open(CONSTANTS, encoding="utf-8") as fh:
+    with open(tob_file("tob.constant"), encoding="utf-8") as fh:
         for line in fh:
             line = line.split("//")[0].strip()
             if not line.startswith("^") or "=" not in line:
@@ -170,9 +174,7 @@ def constants() -> dict[str, int]:
 
 def wave_table() -> dict[int, int]:
     """The generated `tob_nylo_wave` rows: wave -> natural stall."""
-    path = os.path.join(REPO, "OSRS-Content", "osrs-content", "server", "scripts",
-                        "osrs243",
-                        "minigames", "minigame_tob", "configs", "tob_nylo.dbrow")
+    path = tob_file("tob_nylo.dbrow")
     out, wave = {}, None
     with open(path, encoding="utf-8") as fh:
         for line in config_text.filter_lines(fh):

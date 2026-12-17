@@ -1,7 +1,13 @@
 # Skeletal Mystics (Chambers of Xeric) -- tick spec and content audit
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Unit: guardians_mystics. Written 2026-10-18 for `docs/minigames/cox/COX_FINISH_PLAN.md`
-phases 1-3. Content: the MYSTIC procs of `OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_cox/scripts/cox_minions.rs2`
+phases 1-3. Content: the MYSTIC procs of `OSRS-Content/osrs-content/scripts/minigames/minigame_cox/osrs243/cox_minions.rs2`
 (the shaman procs in the same file belong to the shamans unit), the mystic blocks of `configs/cox.npc` and `configs/cox.constant`.
 
 ## Sources (rank order: Jagex > recorded data > wiki > plugins > Near-Reality > ours)

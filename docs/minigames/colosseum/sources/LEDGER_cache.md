@@ -1,5 +1,11 @@
 # Ledger: the Fortis Colosseum's cache dumps (`sources/cache_*.txt`)
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Pinned 2026-10-03 by the Colosseum inventory agent of the waves loop. The dumps are written
 by `tools/waves_gate/cache_dump.py`; re-running the command below over the same content
 reproduces every file byte for byte (and the Inferno's dumps are unchanged by the

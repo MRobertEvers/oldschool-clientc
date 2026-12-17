@@ -7,6 +7,7 @@
 #include "editor/editor_script.h"
 
 #include "editor/builder/builder_emit.h"
+#include "editor/editor_worldfile.h"
 
 #include <assert.h>
 #include <stdio.h>
@@ -190,16 +191,29 @@ name_valid(const char* name)
 
 int
 Editor_ScriptEditedPath(
+    const char* root,
     const char* subject,
     char* out,
     size_t out_size)
 {
     int written;
 
+    assert(root);
+    assert(root[0]);
     assert(subject);
     assert(out);
     assert(out_size > 0);
-    written = snprintf(out, out_size, "edited/%s/scripts/%s.rs2", subject, subject);
+    {
+        /* The path is editor_worldfile.h's, from the content root. */
+        char path[1024];
+        out[0] = '\0';
+        if( !subject[0] )
+            return 0;
+        if( !Editor_WorldFile(root, EDITOR_WORLDFILE_EDITED, subject, "rs2", path, sizeof(path)) )
+            return 0;
+        assert(Editor_WorldFileDocKey(path));
+        written = snprintf(out, out_size, "%s", path);
+    }
     return written > 0 && (size_t)written < out_size && (size_t)written < EDITOR_SCRIPT_PATH_MAX;
 }
 
@@ -212,6 +226,10 @@ Editor_ScriptFileValid(const char* rel_path)
     length = strlen(rel_path);
     if( length < 1 || length >= EDITOR_SCRIPT_PATH_MAX || rel_path[0] == '/' || rel_path[length - 1] == '/'
         || strstr(rel_path, "..") || strchr(rel_path, '\\') || strstr(rel_path, "//") )
+        return 0;
+    /* The scripts folder itself, or a path below it (EDITOR_WORLDFILE_SCRIPTS). */
+    if( strcmp(rel_path, RSCACHE_TREE_SCRIPTS) != 0
+        && strncmp(rel_path, EDITOR_WORLDFILE_SCRIPTS, sizeof(EDITOR_WORLDFILE_SCRIPTS) - 1) != 0 )
         return 0;
     for( const char* p = rel_path; *p; p++ )
         if( (unsigned char)*p <= ' ' )
@@ -235,15 +253,10 @@ Editor_ScriptRelFromContentPath(
     char* out,
     size_t out_size)
 {
-    static const char k_prefix[] = "server/scripts/";
-
     assert(content_path);
     assert(out);
     assert(out_size > 0);
     out[0] = '\0';
-    if( strncmp(content_path, k_prefix, sizeof(k_prefix) - 1) != 0 )
-        return 0;
-    content_path += sizeof(k_prefix) - 1;
     if( !Editor_ScriptPathValid(content_path) || strlen(content_path) >= out_size )
         return 0;
     snprintf(out, out_size, "%s", content_path);
@@ -296,6 +309,7 @@ count_lines_before(
 
 enum Editor_ScriptPlanStatus
 Editor_ScriptPlanAddTrigger(
+    const char* root,
     const char* type,
     const char* subject,
     const char* kind,
@@ -312,6 +326,7 @@ Editor_ScriptPlanAddTrigger(
     struct Editor_ScriptTrigger triggers[64];
     int trigger_count;
 
+    assert(root);
     assert(type);
     assert(subject);
     assert(kind);
@@ -321,7 +336,7 @@ Editor_ScriptPlanAddTrigger(
 
     if( !Editor_ScriptKindValid(type, kind) )
         return EDITOR_SCRIPT_PLAN_BAD_KIND;
-    if( !name_valid(subject) || !Editor_ScriptEditedPath(subject, out->rel_path, sizeof(out->rel_path)) )
+    if( !name_valid(subject) || !Editor_ScriptEditedPath(root, subject, out->rel_path, sizeof(out->rel_path)) )
         return EDITOR_SCRIPT_PLAN_BAD_SUBJECT;
     snprintf(out->doc_key, sizeof(out->doc_key), "rs2:%s", out->rel_path);
     if( script_length >= sizeof(BUILDER_HEADER_PREFIX) - 1

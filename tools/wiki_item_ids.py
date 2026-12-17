@@ -29,7 +29,7 @@ way from the shop table alone to know which numbered version applies.
 
 A patched row gets `match_rule=wiki-infobox-id`, `review=` cleared, and
 `obj_id`/`obj_gameval` set to the wiki's stated id — but **only if that id is
-a real record in this cache's own obj table** (`configs/osrs243/all.obj.compack`).
+a real record in this cache's own obj table** (`pack/osrs243/obj.pack`).
 The OSRS Wiki describes the live game; this cache is frozen at rev 239, and
 an id the wiki states for content added after that revision does not exist
 here. Refusing rather than writing a dangling id is the same rule
@@ -54,7 +54,7 @@ STOCK = os.path.join(CONTENT, "wiki", "shop_stock.csv")
 CATALOG = os.path.join(CONTENT, "wiki", "shop_catalog.csv")
 OUT_DIR = os.path.join(CONTENT, "wiki", "items")
 MANIFEST = os.path.join(CONTENT, "wiki", "items_manifest.tsv")
-OBJ_COMPACK = os.path.join(CONTENT, "configs", "osrs243", "all.obj.compack")
+OBJ_COMPACK = os.path.join(CONTENT, "pack", "osrs243", "obj.pack")
 
 API = "https://oldschool.runescape.wiki/api.php"
 UA = "3draster-shops/1.0 (mrobertevers@gmail.com; docs/SHOPS_PLAN.md)"

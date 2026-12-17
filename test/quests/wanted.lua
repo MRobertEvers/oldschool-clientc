@@ -7,7 +7,7 @@
 -- points; Recruitment Drive, The Lost Tribe, Priest in Peril, Enter the
 -- Abyss all finished; the ability to defeat a level 32 Black Knight; 10,000
 -- coins (or components) for the Commorb; 20 un-noted essence. The Sir Amik
--- Varze NPC this quest reuses (areas/falador/scripts/sir_amik_varze.rs2)
+-- Varze NPC this quest reuses (areas/falador/osrs243/sir_amik_varze.rs2)
 -- ALSO gates its own [opnpc1] on %spy = ^blackknight_complete (Black
 -- Knights' Fortress, a real Recruitment Drive prerequisite) before it will
 -- even reach the %rd_main switch that leads to Wanted!'s own branch, so
@@ -28,7 +28,7 @@
 --   * Taverley is past the members' gate membergater 2935,3450 (the only walk from Falador): it is
 --     crossed by its verb in and out, the dungeon ladder climbed both ways, the base door passed;
 --   * Morytania (Canifis) has no on-foot route and no spell this pack implements lands there
---     (skill_magic/scripts/spells/teleport.rs2): the Paterdomus route Priest in Peril opens
+--     (skill_magic/osrs243/spells/teleport.rs2): the Paterdomus route Priest in Peril opens
 --     (mortton.lua's): the Varrock members' gate, the trapdoor, the two mausoleum gates, Drezel's
 --     advice and the holy barrier;
 --   * the random pool stops: Lumbridge/Varrock-side stops (6, 7, 11, 12, 19) are walked; Kandarin's
@@ -521,7 +521,7 @@ return {
         -- reaches it with every door shut, REACH 71); the west keep holding the spiral stairs is
         -- behind the double door fai_falador_castledoubledoorl/r at 2965,3338-3339 (courtyard
         -- x >= 2965, keep x <= 2964), crossed on foot both ways on every visit. The stairs are
-        -- climbed from their maplink src tiles (ladders_stairs/configs/maplink.dbrow:8903-8989):
+        -- climbed from their maplink src tiles (ladders_stairs/osrs243/maplink.dbrow:8903-8989):
         -- 2955,3337,0 -> 2956,3338,1; 2960,3340,1 -> 2959,3339,2; and back down
         -- 2959,3339,2 -> 2960,3340,1; 2956,3338,1 -> 2955,3337,0.
         local function castle_in(pfx)
@@ -624,7 +624,7 @@ return {
         t.exec("daquarius1.dialog", converse, {})
         t.expect("daquarius.hint_talked", t.var.await_server("varbit_wanted_daquarius_hint", 1, 10))
 
-        -- 8. Kill a Black Knight after talking to Daquarius (drop_tables/scripts/black_knight.rs2)
+        -- 8. Kill a Black Knight after talking to Daquarius (drop_tables/osrs243/black_knight.rs2)
         t.exec("blackknight.attack", t.player.attack, "black_knight", 2, 20)
         local bkr, bkd = t.exec("blackknight.dead", t.npc.await_dead_engaged, 60, 8, { eat = { item = "shark", below = 50 } })
         do

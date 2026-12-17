@@ -711,7 +711,7 @@ return {
                 t.ticks(2)
                 t.expect("quest.stage.bush_wait", t.var.expect("varbit_myq3_main_quest", 120))
 
-                -- leaveDrezelToBushes: the cellar's two doors (area_mausoleum/scripts/gates.rs2:7, :25), then the west ladder
+                -- leaveDrezelToBushes: the cellar's two doors (area_mausoleum/osrs243/gates.rs2:7, :25), then the west ladder
                 t.player.walk_to(3433, 9897, 20)
                 t.exec("leaveDrezelToBushes.door2", t.player.cross_gate, { loc = "pip_underground_door2", at = { 3431, 9897, 0 },
                     near = { 3432, 9897 }, far_ok = function(tl) return tl.z > 6400 and tl.x <= 3431 end,

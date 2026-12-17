@@ -3,7 +3,7 @@
 
 Same arguments, same output, same exit code: this sets TORIRS_QUEST_TESTS_DIR
 to test/raids and TORIRS_QUEST_PUBLISH_DIR to the raid publish root
-(selftest/minigames/<raid>/<room>/play/), then execs the quest gate's run.py.
+(selftest/osrs243/minigames/<raid>/<room>/play/), then execs the quest gate's run.py.
 
 `<test id> --name X` (raid seam29): the quest gate honours --name only for
 --script or a party test, and silently ran a solo test under its own id --

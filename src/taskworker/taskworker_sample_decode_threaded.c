@@ -370,13 +370,13 @@ TaskWorker_Threaded_SampleDecode_Create(
     assert(start.sample_size >= 0);
     assert(start_size == (int)sizeof(start) + start.setup_size + start.sample_size);
     (void)start_size;
-    assert(!RSCache_IsDat1(&start.profile));
+    assert(start.profile.epoch != RSCACHE_EPOCH_DAT1);
     tail = (char const*)start_bytes + sizeof(start);
     self = ToriMem_Calloc(ToriMem_Assets(), 1, sizeof(*self));
     assert(self);
     self->half.task.vtable = &TaskWorker_Threaded_SampleDecode_VTable;
     strcpy(self->half.task.name, "TW_Threaded_SampleDecode");
-    self->profile = start.profile;
+    self->profile = TaskWorker_WireProfile_Bind(&start.profile);
     self->source = start.source;
     self->sample_id = start.sample_id;
     self->setup_id = start.setup_id;

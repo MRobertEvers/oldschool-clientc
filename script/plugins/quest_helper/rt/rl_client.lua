@@ -158,7 +158,7 @@ end
 -- ------------------------------------------------------------------ images
 
 -- Images handed to awt: BufferedImage.qh_of_source(fn, w, h), fn() -> an
--- ImageRef, or nil while it is pending (docs/QUEST_HELPER_PORT.md, "Images").
+-- ImageRef, or nil while it is pending (docs/QUEST_HELPER_PORT.md, "Passes, shapes and images").
 -- The providers below answer (ref, state); awt reads the first value.
 local function host_image(provider, w, h)
   return C["java.awt.image.BufferedImage"].qh_of_source(provider, w, h)

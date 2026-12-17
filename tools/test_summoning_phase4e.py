@@ -60,11 +60,7 @@ def main() -> int:
         and "ext.spotanims[i].id = subject->spotanims[i].id" in bridge,
         "rev239 player-info bridge does not forward SPOTANIM_PL",
     )
-    script = (
-        REPO
-        / "OSRS-Content/osrs-content/server/scripts/torirs_extras/summoning"
-        / "scripts/summoning_points.rs2"
-    ).read_text(encoding="utf-8")
+    script = world.file(world.content(), "summoning_points.rs2").read_text(encoding="utf-8")
     expect("[oploc2,summoning_obelisk]" in script, "Renew-points is not bound to loc op2")
     expect(
         "spotanim_pl(summoning_renew_points_gfx, 0, 0);" in script,

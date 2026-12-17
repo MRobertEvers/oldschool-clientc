@@ -20,7 +20,7 @@
     "cachegen": "node bin/cs2dom.js cachegen --project example",
     "ops": "node bin/cs2dom.js ops",
     "cs2": "make -C ../../3rd/rscache/tools cs2",
-    "bake": "make -C ../../src torirsserver-cache",
+    "bake": "make -C ../../src torirsserver-servcache-torirs",
     "ship": "npm run build && npm run bake",
     "verify": "npm run cs2 && npm test",
     "generated": "make generated",

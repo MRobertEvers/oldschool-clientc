@@ -12,7 +12,7 @@ then came back into Brimstail's cave three times by goto_tile (ledger rows 76,
 row. `frame_entries` reads the goto row's departure stamp.
 
 The fixture is that accepted-then-reverted run: the Lua at 9813e5044 and its
-published ledger (OSRS-Content selftest/quests/quest_theeyesofglouphrie/play/
+published ledger (OSRS-Content selftest/osrs243/quests/quest_theeyesofglouphrie/play/
 ledger.tsv at 30d5622731), both read from git, graded against the real guide
 and content. Each case edits the ledger and checks `enterCave`:
 
@@ -36,10 +36,11 @@ sys.path[:] = [p for p in sys.path if os.path.abspath(p or ".") != HERE]
 sys.path.append(HERE)
 
 import helper_coverage  # noqa: E402
+import world_files  # noqa: E402
 
 ACCEPTED = "9813e5044"
 LEDGER_COMMIT = "30d5622731"
-LEDGER = "osrs-content/server/scripts/osrs243/selftest/quests/quest_theeyesofglouphrie/play/ledger.tsv"
+LEDGER = ("quests", "quest_theeyesofglouphrie", "play", "ledger.tsv")
 STEP = "enterCave"
 INTO_CAVE = ("goto-repairMachine", "goto-killCreature1", "goto-allDead")
 IN_CAVE = "2400,9820,0"
@@ -49,9 +50,7 @@ def accepted():
     lua = subprocess.run(["git", "-C", helper_coverage.REPO_ROOT, "show",
                           ACCEPTED + ":test/quests/theeyesofglouphrie.lua"],
                          capture_output=True, text=True, check=True).stdout
-    ledger = subprocess.run(["git", "-C", os.path.join(helper_coverage.REPO_ROOT, "OSRS-Content"), "show",
-                             LEDGER_COMMIT + ":" + LEDGER],
-                            capture_output=True, text=True, check=True).stdout
+    ledger = world_files.committed_evidence(LEDGER_COMMIT, *LEDGER)
     for step in INTO_CAVE:
         assert ("\t%s\tPASS\t" % step) in ledger, "the fixture ledger no longer carries %r" % step
     return lua, ledger

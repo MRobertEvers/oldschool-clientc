@@ -5,9 +5,7 @@
  * The asset tree: every non-config table as one named file per asset, laid out
  * the way LostCity_Server's `content/` is.
  *
- * `--binary` already moves these tables, as raw container blobs under
- * `binary/idx7/1234.bin`. That is byte-exact and useless to read. This is the
- * other half of the trade: the archive's *payload*, decompressed, written to a
+ * The archive's *payload*, decompressed, written to a
  * file named after the asset with an extension that says what it is —
  * `models/npc/goblin.model`, `songs/harmony.jmid`, `binary/title.jpg`.
  *
@@ -393,5 +391,33 @@ cp_assets_worldmap_member(int file_id);
  *  (see cs2_seed_long_vars_file). A no-op when the scripts were not unpacked. */
 int
 cp_scripts_long_vars_export(struct CP_Ctx* ctx);
+
+/**
+ * The client scripts' compile and the config names it asks for (a following
+ * build that keeps a script whose names did not move, cp_revconfig.c): 1 when
+ * cs2 name table `table` is seeded from a config type's names
+ * (cs2_seed_record_names and the var tables); the answer the compile gets now
+ * for (`table`, `name`), id + 1, or 0 when absent, after building the
+ * compile's state as its first compile would (-1: no script table).
+ */
+int
+cp_cs2_config_table(int table);
+
+int64_t
+cp_cs2_lookup_now(
+    struct CP_Ctx* ctx,
+    int table,
+    const char* name);
+
+/**
+ * The clientscript compile's state (its names, the scripts it loaded from the
+ * cache or compiled from the tree, the db columns) and cp_cs2_lookup_now's
+ * names, dropped: they are keyed by the ctx pointer, which a resident service
+ * keeps across a close and reopen, and they point into the ctx's cache.
+ * cp_rev_close calls it, and a resident build at its start (a record name
+ * added, a callee edited since). The next use reads them again.
+ */
+void
+cp_cs2_states_drop(void);
 
 #endif

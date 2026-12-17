@@ -27,9 +27,9 @@
  *       event_count x  name, 0         an npc row's `event` indexes this
  *                                      list: interned in the order the
  *                                      build met each `event=` header
- *       file_count  x  path, 0         relative to the spawns directory
- *                                      (`[sources] spawns`) it is under,
- *                                      `/`-separated
+ *       file_count  x  path, 0         from the content root, as the
+ *                                      world's spawn.packsources line
+ *                                      spells it, `/`-separated
  *                      u32 npc_first, u32 npc_count
  *                      u32 obj_first, u32 obj_count
  *                                      the file's surviving rows: a range of

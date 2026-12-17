@@ -1,4 +1,4 @@
--- Harvesting the crops planted through the generic op1 (skill_farming/scripts/
+-- Harvesting the crops planted through the generic op1 (skill_farming/osrs243/
 -- farming_items.rs2 [oploc1,_farming_crop]), the crops added on 2026-11-19, and
 -- Inspect (farming_inspect.rs2). Each crop is protected (flags word 32) so a
 -- disease roll cannot stop its growth, and grown a stage per ::farmtick.

@@ -19,6 +19,7 @@
 #include "torirs_server_boot.h"
 #include "torirs_server_content.h"
 #include "torirs_server_control.h"
+#include "torirs_server_debug.h"
 #include "torirs_server_save.h"
 #include "torirs_server_savefile.h"
 #include "torirs_server_servpack.h"
@@ -55,6 +56,7 @@ enum
 {
     CTL_CONN_MAX = 8,
     CTL_SUBSCRIBE_MAX = 256,
+    CTL_REPACK_PENDING_MAX = 8,
 };
 
 struct CtlConn
@@ -62,6 +64,9 @@ struct CtlConn
     int fd;
     int gated;
     int hello_ok;
+    /** The control version its accepted HELLO asked for: how its frames
+     *  read (TORIRSSERVER_CTL_VERSION). */
+    uint32_t version;
     int closing;
     uint8_t* in;
     int in_len;
@@ -75,10 +80,18 @@ struct CtlConn
     int sub_ids[CTL_SUBSCRIBE_MAX];
     int32_t sub_values[CTL_SUBSCRIBE_MAX];
     int sub_primed;
+    /* Version 3: the debug state last sent (its signature), and the repacks
+     * asked on this link that are not answered yet: a link that closes
+     * answers them LOST, so no debugger waits on an editor that went. */
+    uint32_t debug_sig;
+    int debug_sent;
+    uint32_t repack_ids[CTL_REPACK_PENDING_MAX];
+    int repack_count;
 };
 
 static struct CtlConn* g_ctl[CTL_CONN_MAX];
 static int g_ctl_count;
+static uint32_t g_ctl_repack_next;
 
 /* ------------------------------------------------------------------ */
 /* Bytes                                                               */
@@ -308,9 +321,16 @@ ToriRSServer_SendCacheInvalidate(
  * the boot loads them (ToriRSServer_ContentReload*). Entities hold type ids;
  * the one pointer the world keeps into these tables is `npc->def`, re-pointed
  * below before the old def array is freed.
+ * enum, param: ToriRSServer_ContentReload{Enums,Params} load into new tables
+ * and swap (a NEW enum or param name is still a restart: the reload's
+ * classification refuses it, since names are read at boot); scripts compiled
+ * against the new values swap in the same commit, after the configs.
+ * underlay, overlay (floors), mapelement: the server holds no table of them;
+ * the client's records are invalidated by the same reload, and a floor change
+ * owes every player a REBUILD (the terrain and the minimap bake the floors).
  *
  * Everything else answers 0 (restart), with why:
- *   param, enum, varp, inv, idk: ToriRSServer_ContentLoad reads them at boot
+ *   varp, inv, idk: ToriRSServer_ContentLoad reads them at boot
  *     into tables the symbol loader and the varp/inv layouts are built from;
  *   varbit: the bank's container sizes and varbit ranges are derived from it
  *     at boot (ToriRSServer_BankLoad), and player varp storage is laid out by
@@ -354,6 +374,31 @@ ToriRSServer_ReloadConfigKind(
     }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT )
         return ToriRSServer_ContentReloadObjs(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM )
+        return ToriRSServer_ContentReloadEnums(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS )
+        return ToriRSServer_ContentReloadParams(pack, why, why_size) ? 1 : -1;
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY )
+    {
+        /* No table here: the server reads no floor record. A client bakes
+         * the floor colours, textures and blending into its terrain and its
+         * minimap when it builds the scene, so every player is owed a
+         * REBUILD, sent after the CACHE_INVALIDATE that drops its floors. */
+        int owed = ToriRSServer_WorldReloadOweRebuild(srv);
+
+        snprintf(why, why_size, "the server keeps no floor table; %d player(s) owed a REBUILD", owed);
+        return 1;
+    }
+    if( config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA )
+    {
+        /* No table here either. A client resolves a map element's sprite,
+         * text and category when it draws the icon (minimap and world map),
+         * so the CACHE_INVALIDATE alone refreshes it: no REBUILD. */
+        snprintf(why, why_size, "the server keeps no map element table; clients re-read them on "
+                                "the invalidation");
+        return 1;
+    }
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
     {
         int repointed = 0;
@@ -398,15 +443,22 @@ ToriRSServer_ReloadConfigKindLive(
         config_kind == RSCACHE_DAT2_CONFIG_KIND_STRUCT ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_LOCS ||
         config_kind == RSCACHE_DAT2_CONFIG_KIND_OBJECT ||
-        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC )
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_NPC ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_UNDERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_OVERLAY ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_AREA ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM ||
+        config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS )
         return 1;
     if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARBIT )
         snprintf(why, why_size, "the bank's ranges and the varp layout are derived from it at boot");
-    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_PARAMS ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_ENUM ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_INV ||
-             config_kind == RSCACHE_DAT2_CONFIG_KIND_IDENTKIT )
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_VARPLAYER )
+        snprintf(why, why_size, "read at boot with the content symbols; players' varps are laid out "
+                                "by it and their saves hold the values");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_INV )
+        snprintf(why, why_size, "read at boot with the content symbols; live containers keep the "
+                                "size and scope they were made with");
+    else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_IDENTKIT )
         snprintf(why, why_size, "read at boot with the content symbols (ToriRSServer_ContentLoad)");
     else if( config_kind == RSCACHE_DAT2_CONFIG_KIND_DBROW ||
              config_kind == RSCACHE_DAT2_CONFIG_KIND_DBTABLE )
@@ -460,6 +512,18 @@ ToriRSServer_Reload(
     if( ToriRSServer_ServCacheEnv() )
     {
         ToriRSServer_ServCacheReload(srv, request, result);
+        return;
+    }
+    /* A pair's folders mean nothing to a world on a server pack and script
+     * packs: reloading those instead would apply some other build. */
+    if( request->server_cache_dir[0] || request->client_cache_dir[0] )
+    {
+        ToriRSServer_ReloadLine(result,
+                                "this server did not boot from a server cache (%s): it cannot switch "
+                                "to the pair %s / %s; nothing applied",
+                                TORIRSSERVER_SERVCACHE_ENV, request->server_cache_dir,
+                                request->client_cache_dir);
+        result->status = TORIRSSERVER_RELOAD_FAILED;
         return;
     }
 
@@ -555,18 +619,17 @@ ToriRSServer_Reload(
                                 request->square_count);
     }
 
-    /* 4. The edited lane's spawns. */
+    /* 4. The edited spawn files. */
     if( request->spawn_count > 0 )
     {
         const char* files[TORIRSSERVER_RELOAD_SPAWNS_MAX];
-        char scripts_dir[1100];
 
+        /* Named as the world's spawn.packsources names them: relative to the
+         * content root. */
         for( int i = 0; i < request->spawn_count; i++ )
             files[i] = request->spawn_files[i];
-        snprintf(scripts_dir, sizeof(scripts_dir), "%s/server/scripts",
-                 ToriRSServer_BootContentDir());
-        result->spawns_changed = ToriRSServer_WorldReloadSpawns(srv, scripts_dir, files,
-                                                                request->spawn_count, result);
+        result->spawns_changed = ToriRSServer_WorldReloadSpawns(srv, ToriRSServer_BootContentDir(),
+                                                                files, request->spawn_count);
         ToriRSServer_ReloadLine(result, "spawns: %d added or removed", result->spawns_changed);
     }
 
@@ -619,9 +682,37 @@ ToriRSServer_Reload(
 /* Connections                                                         */
 /* ------------------------------------------------------------------ */
 
+/* The reloads of a server-cache world, prepared off the tick
+ * (torirs_server_servcache_reload.c): the one in flight and the requests
+ * queued behind it, in arrival order from every link. A request is carried
+ * out even when its link closes meanwhile (as a reload applied on arrival
+ * always was); only its answer is dropped. */
+struct CtlReloadWaiting
+{
+    struct ToriRSServerReloadRequest* request;
+    struct CtlConn* conn;
+    struct CtlReloadWaiting* next;
+};
+
+static struct ToriRSServerReloadJob* g_ctl_reload_job;
+static struct CtlConn* g_ctl_reload_conn;
+static struct CtlReloadWaiting* g_ctl_reload_head;
+static struct CtlReloadWaiting* g_ctl_reload_tail;
+
+static void
+ctl_reload_forget(const struct CtlConn* c)
+{
+    if( g_ctl_reload_conn == c )
+        g_ctl_reload_conn = NULL;
+    for( struct CtlReloadWaiting* w = g_ctl_reload_head; w; w = w->next )
+        if( w->conn == c )
+            w->conn = NULL;
+}
+
 static void
 ctl_conn_free(struct CtlConn* c)
 {
+    ctl_reload_forget(c);
     if( c->fd >= 0 )
         close(c->fd);
     ToriMem_Free(ToriMem_ServerNet(), c->in);
@@ -1032,7 +1123,8 @@ ctl_handle_hello(
     ctl_read_str(r, ticket, sizeof(ticket));
     if( r->bad )
         return;
-    c->hello_ok = version == TORIRSSERVER_CTL_VERSION;
+    c->hello_ok = version >= TORIRSSERVER_CTL_VERSION_MIN && version <= TORIRSSERVER_CTL_VERSION;
+    c->version = version;
     if( c->hello_ok && c->gated )
         c->hello_ok = ToriRSServer_GateTicketCheck(ticket, strlen(ticket), (long long)time(NULL),
                                                    who, sizeof(who));
@@ -1053,7 +1145,10 @@ ctl_handle_hello(
         }
     }
     frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_HELLO);
-    ctl_frame_u32(&frame, TORIRSSERVER_CTL_VERSION);
+    /* The editor's own version when this server speaks it (an editor checks
+     * the answer against its own), else the newest this one speaks: a
+     * refusal that says which. */
+    ctl_frame_u32(&frame, c->hello_ok ? version : TORIRSSERVER_CTL_VERSION);
     ctl_frame_u32(&frame, (uint32_t)c->hello_ok);
     ctl_frame_str(&frame, name && name[0] ? name : "torirsserver");
     ctl_frame_u32(&frame, (uint32_t)ctl_active_players(srv));
@@ -1064,6 +1159,97 @@ ctl_handle_hello(
         c->closing = 1;
     else
         ctl_send_players(srv, c); /* also says CTL_PLAYERS is understood here */
+}
+
+/* A reload's answer: its lines, then CTL_FACT_RELOAD_DONE. */
+static void
+ctl_reload_answer(
+    struct CtlConn* c,
+    const struct ToriRSServerReloadResult* result)
+{
+    struct CtlFrame frame;
+
+    for( int i = 0; i < result->line_count; i++ )
+        ctl_send_line(c, result->lines[i]);
+    frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_RELOAD_DONE);
+    ctl_frame_u32(&frame, (uint32_t)result->status);
+    ctl_frame_u32(&frame, (uint32_t)result->scripts_swapped);
+    ctl_frame_u32(&frame, (uint32_t)result->groups_replaced);
+    ctl_frame_u32(&frame, (uint32_t)result->squares_reloaded);
+    ctl_frame_u32(&frame, (uint32_t)result->spawns_changed);
+    ctl_frame_u32(&frame, (uint32_t)result->restart_count);
+    for( int i = 0; i < result->restart_count; i++ )
+        ctl_frame_str(&frame, result->restart[i]);
+    ctl_frame_end(&frame);
+}
+
+/* At a tick boundary: apply and answer the reload in flight once it is
+ * prepared (never waiting for it), then start the next queued one. */
+static void
+ctl_reload_step(struct ToriRSServer* srv)
+{
+    for( ;; )
+    {
+        struct CtlReloadWaiting* next;
+
+        if( g_ctl_reload_job )
+        {
+            struct ToriRSServerReloadResult* result;
+
+            if( !ToriRSServer_ServCacheReloadReady(g_ctl_reload_job) )
+                return;
+            result = ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*result));
+            assert(result);
+            ToriRSServer_ServCacheReloadFinish(srv, g_ctl_reload_job, result);
+            if( g_ctl_reload_conn )
+                ctl_reload_answer(g_ctl_reload_conn, result);
+            else
+                fprintf(stderr, "torirsserver: reload: status %d; its control link closed before "
+                                "the answer\n",
+                        (int)result->status);
+            ToriMem_Free(ToriMem_ServerNet(), result);
+            g_ctl_reload_job = NULL;
+            g_ctl_reload_conn = NULL;
+        }
+        next = g_ctl_reload_head;
+        if( !next )
+            return;
+        g_ctl_reload_head = next->next;
+        if( !g_ctl_reload_head )
+            g_ctl_reload_tail = NULL;
+        g_ctl_reload_job = ToriRSServer_ServCacheReloadBegin(srv, next->request);
+        g_ctl_reload_conn = next->conn;
+        ToriMem_Free(ToriMem_ServerNet(), next->request);
+        ToriMem_Free(ToriMem_ServerNet(), next);
+    }
+}
+
+void
+ToriRSServer_ReloadDrain(void)
+{
+    int dropped = 0;
+
+    if( g_ctl_reload_job )
+    {
+        ToriRSServer_ServCacheReloadAbandon(g_ctl_reload_job);
+        g_ctl_reload_job = NULL;
+        g_ctl_reload_conn = NULL;
+        dropped++;
+    }
+    while( g_ctl_reload_head )
+    {
+        struct CtlReloadWaiting* w = g_ctl_reload_head;
+
+        g_ctl_reload_head = w->next;
+        ToriMem_Free(ToriMem_ServerNet(), w->request);
+        ToriMem_Free(ToriMem_ServerNet(), w);
+        dropped++;
+    }
+    g_ctl_reload_tail = NULL;
+    if( dropped > 0 )
+        fprintf(stderr, "torirsserver: reload: %d reload(s) in flight or queued at shutdown: "
+                        "none applied\n",
+                dropped);
 }
 
 static void
@@ -1077,7 +1263,6 @@ ctl_handle_reload(
     struct ToriRSServerReloadResult* result =
         ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*result));
     uint32_t n;
-    struct CtlFrame frame;
 
     assert(request);
     assert(result);
@@ -1124,21 +1309,38 @@ ctl_handle_reload(
                      sizeof(request->spawn_files[0]));
         request->spawn_count++;
     }
-    if( !r->bad )
+    /* Version 2 names the pair to switch to; a version-1 frame has no such
+     * fields, and its reload re-reads the running pair's folders. */
+    if( c->version >= 2 )
     {
+        ctl_read_str(r, request->server_cache_dir, sizeof(request->server_cache_dir));
+        ctl_read_str(r, request->client_cache_dir, sizeof(request->client_cache_dir));
+    }
+    if( !r->bad && ToriRSServer_ServCacheEnv() )
+    {
+        /* A server-cache world prepares the reload off the tick and applies
+         * it at a later tick boundary: queued behind any in flight, answered
+         * with the same CTL_FACT_RELOAD_DONE once applied (ctl_reload_step). */
+        struct CtlReloadWaiting* waiting =
+            ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*waiting));
+
+        assert(waiting);
+        waiting->request = request;
+        waiting->conn = c;
+        if( g_ctl_reload_tail )
+            g_ctl_reload_tail->next = waiting;
+        else
+            g_ctl_reload_head = waiting;
+        g_ctl_reload_tail = waiting;
+        request = NULL;
+        ctl_reload_step(srv);
+    }
+    else if( !r->bad )
+    {
+        /* A world on script packs and a server pack: applied now, on the
+         * tick (ToriRSServer_Reload's own path stays synchronous). */
         ToriRSServer_Reload(srv, request, result);
-        for( int i = 0; i < result->line_count; i++ )
-            ctl_send_line(c, result->lines[i]);
-        frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_RELOAD_DONE);
-        ctl_frame_u32(&frame, (uint32_t)result->status);
-        ctl_frame_u32(&frame, (uint32_t)result->scripts_swapped);
-        ctl_frame_u32(&frame, (uint32_t)result->groups_replaced);
-        ctl_frame_u32(&frame, (uint32_t)result->squares_reloaded);
-        ctl_frame_u32(&frame, (uint32_t)result->spawns_changed);
-        ctl_frame_u32(&frame, (uint32_t)result->restart_count);
-        for( int i = 0; i < result->restart_count; i++ )
-            ctl_frame_str(&frame, result->restart[i]);
-        ctl_frame_end(&frame);
+        ctl_reload_answer(c, result);
     }
     ToriMem_Free(ToriMem_ServerNet(), request);
     ToriMem_Free(ToriMem_ServerNet(), result);
@@ -1283,6 +1485,55 @@ ctl_handle_logout(
     ctl_send_status(srv, c);
 }
 
+/* CTL_RESTART: say it to every player, then stop as a SIGTERM stops the
+ * server (ToriRSServer_HostRequestShutdown): the host's next pass logs every
+ * connection out, which is the one path that saves a player, and the process
+ * exits. Not a reload and not a kill: the players' saves are what brings them
+ * back at the same tile when the editor boots the next server. */
+/* How this process stops itself: the host's shutdown request, set by
+ * torirs_server_main.c (a test that links the control link alone has none,
+ * and CTL_RESTART then only says so). */
+static void (*g_ctl_stop)(void);
+
+void
+ToriRSServer_ControlSetStop(void (*stop)(void))
+{
+    g_ctl_stop = stop;
+}
+
+static void
+ctl_handle_restart(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    char message[256];
+    char reply[160];
+    int told = 0;
+
+    ctl_read_str(r, message, sizeof(message));
+    if( r->bad )
+        return;
+    for( int p = 0; p < srv->player_count; p++ )
+    {
+        struct ToriRSServerPlayer* player = &srv->players[p];
+        if( !player->active )
+            continue;
+        if( message[0] )
+            ToriRSServer_SendMessage(player, message);
+        told++;
+    }
+    if( !g_ctl_stop )
+    {
+        ctl_send_line(c, "restart: this process cannot stop itself (no host); nothing was done");
+        return;
+    }
+    snprintf(reply, sizeof(reply), "restart: told %d player(s); saving them and stopping", told);
+    fprintf(stderr, "torirsserver: control link asked for a restart (%d player(s) online)\n", told);
+    ctl_send_line(c, reply);
+    g_ctl_stop();
+}
+
 /* CTL_SNAPSHOT: the logged-in player as a save, written now to
  * `<saves>/snapshots/<account>.ini` -- the checkpoint serialiser, so every
  * non-zero varp is in it -- for a reader that wants the live state (the
@@ -1383,6 +1634,261 @@ ctl_subscription_tick(
     ctl_frame_end(&frame);
 }
 
+/* ------------------------------------------------------------------ */
+/* Version 3: the debugger's frames (docs/SCRIPT_DEBUGGER.md §10)      */
+/* ------------------------------------------------------------------ */
+
+/* Write what the socket takes now (a repack request should not wait for the
+ * next tick's pump). What it does not take goes out with the next pump. */
+static void
+ctl_flush_some(struct CtlConn* c)
+{
+    while( c->out_len > 0 )
+    {
+        int put = (int)send(c->fd, (const char*)c->out, (size_t)c->out_len, 0);
+
+        if( put <= 0 )
+            return;
+        memmove(c->out, c->out + put, (size_t)(c->out_len - put));
+        c->out_len -= put;
+    }
+}
+
+uint32_t
+ToriRSServer_ControlRepackAsk(
+    int everything,
+    const char* why)
+{
+    for( int i = 0; i < CTL_CONN_MAX; i++ )
+    {
+        struct CtlConn* c = g_ctl[i];
+        struct CtlFrame frame;
+        uint32_t id;
+
+        if( !c || !c->hello_ok || c->closing || c->version < 3 || c->repack_count == CTL_REPACK_PENDING_MAX )
+            continue;
+        id = ++g_ctl_repack_next;
+        c->repack_ids[c->repack_count++] = id;
+        frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_REPACK_REQ);
+        ctl_frame_u32(&frame, id);
+        ctl_frame_u32(&frame, everything ? 0u : 1u);
+        ctl_frame_str(&frame, why ? why : "");
+        ctl_frame_end(&frame);
+        ctl_flush_some(c);
+        fprintf(stderr, "torirsserver: control link: the debugger asks the editor for a %s Submit (request %u)\n",
+                everything ? "full" : "scripts-only", id);
+        return id;
+    }
+    return 0;
+}
+
+int
+ToriRSServer_ControlRepackPending(uint32_t request)
+{
+    for( int i = 0; i < CTL_CONN_MAX; i++ )
+    {
+        if( !g_ctl[i] )
+            continue;
+        for( int k = 0; k < g_ctl[i]->repack_count; k++ )
+            if( g_ctl[i]->repack_ids[k] == request )
+                return 1;
+    }
+    return 0;
+}
+
+/* Take `request` off the link's pending list; 1 when it was there. */
+static int
+ctl_repack_take(
+    struct CtlConn* c,
+    uint32_t request)
+{
+    for( int k = 0; k < c->repack_count; k++ )
+    {
+        if( c->repack_ids[k] != request )
+            continue;
+        memmove(&c->repack_ids[k], &c->repack_ids[k + 1], (size_t)(c->repack_count - k - 1) * sizeof(uint32_t));
+        c->repack_count--;
+        return 1;
+    }
+    return 0;
+}
+
+static void
+ctl_handle_repack_done(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    enum
+    {
+        ROWS_MAX = 16
+    };
+    uint32_t request = ctl_read_u32(r);
+    uint32_t outcome = ctl_read_u32(r);
+    uint32_t generation = ctl_read_u32(r);
+    char message[512];
+    char rows[ROWS_MAX][256];
+    const char* row_ptrs[ROWS_MAX];
+    uint32_t n;
+    int kept = 0;
+
+    ctl_read_str(r, message, sizeof(message));
+    n = ctl_read_u32(r);
+    for( uint32_t i = 0; i < n && !r->bad; i++ )
+    {
+        char row[256];
+
+        ctl_read_str(r, row, sizeof(row));
+        if( kept < ROWS_MAX )
+        {
+            snprintf(rows[kept], sizeof(rows[0]), "%s", row);
+            row_ptrs[kept] = rows[kept];
+            kept++;
+        }
+    }
+    if( r->bad )
+        return;
+    if( !ctl_repack_take(c, request) )
+    {
+        fprintf(stderr, "torirsserver: control link: an answer to repack %u, which was not asked here\n", request);
+        return;
+    }
+    ToriRSServer_DebugRepackDone(srv, request, outcome, generation, message, row_ptrs, kept);
+}
+
+/* A link that goes answers the repacks it owed: the debugger is told the
+ * editor went, and runs on the scripts as built. */
+static void
+ctl_repack_lost(
+    struct ToriRSServer* srv,
+    struct CtlConn* c)
+{
+    while( c->repack_count > 0 )
+    {
+        uint32_t id = c->repack_ids[0];
+
+        ctl_repack_take(c, id);
+        ToriRSServer_DebugRepackDone(srv, id, TORIRSSERVER_REPACK_LOST, 0,
+                                     "the editor's link closed before the repack finished", NULL, 0);
+    }
+}
+
+/* CTL_FACT_DEBUG_STATE, when it changed since the last one sent (or never
+ * went). A link older than version 3, or a server with no debugger, has none. */
+static void
+ctl_debug_state_tick(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    const struct ToriRSServerDebugSummary* summary,
+    uint32_t signature)
+{
+    struct CtlFrame frame;
+    int waiting = ToriRSServer_WorldWaitingCount();
+    int rows;
+
+    if( c->debug_sent && c->debug_sig == signature )
+        return;
+    c->debug_sig = signature;
+    c->debug_sent = 1;
+    frame = ctl_frame_begin(c, TORIRSSERVER_CTL_FACT_DEBUG_STATE);
+    ctl_frame_u32(&frame, (uint32_t)summary->clients);
+    ctl_frame_u32(&frame, summary->generation);
+    ctl_frame_u32(&frame, (uint32_t)summary->retired);
+    ctl_frame_u32(&frame, (uint32_t)summary->thread_count);
+    rows = summary->thread_count < TORIRSSERVER_CTL_DEBUG_ROWS ? summary->thread_count : TORIRSSERVER_CTL_DEBUG_ROWS;
+    for( int i = 0; i < rows; i++ )
+    {
+        const struct ToriRSServerDebugThreadRow* t = &summary->threads[i];
+
+        ctl_frame_u32(&frame, t->id);
+        ctl_frame_u32(&frame, t->flags);
+        ctl_frame_u32(&frame, t->generation);
+        ctl_frame_str(&frame, t->name);
+        ctl_frame_str(&frame, t->file);
+        ctl_frame_u32(&frame, (uint32_t)t->line);
+        ctl_frame_u32(&frame, (uint32_t)t->x);
+        ctl_frame_u32(&frame, (uint32_t)t->z);
+        ctl_frame_u32(&frame, (uint32_t)t->level);
+    }
+    ctl_frame_u32(&frame, (uint32_t)summary->zone_count);
+    rows = summary->zone_count < TORIRSSERVER_CTL_DEBUG_ROWS ? summary->zone_count : TORIRSSERVER_CTL_DEBUG_ROWS;
+    for( int i = 0; i < rows; i++ )
+    {
+        ctl_frame_u32(&frame, (uint32_t)summary->zones[i][0]);
+        ctl_frame_u32(&frame, (uint32_t)summary->zones[i][1]);
+        ctl_frame_u32(&frame, (uint32_t)summary->zones[i][2]);
+    }
+    ctl_frame_u32(&frame, (uint32_t)waiting);
+    rows = waiting < TORIRSSERVER_CTL_DEBUG_ROWS ? waiting : TORIRSSERVER_CTL_DEBUG_ROWS;
+    for( int i = 0; i < rows; i++ )
+    {
+        char what[96] = "";
+        int x = 0;
+        int z = 0;
+        int level = 0;
+        int age = 0;
+
+        ToriRSServer_WorldWaitingRow(srv, i, what, sizeof(what), &x, &z, &level, &age);
+        ctl_frame_str(&frame, what);
+        ctl_frame_u32(&frame, (uint32_t)x);
+        ctl_frame_u32(&frame, (uint32_t)z);
+        ctl_frame_u32(&frame, (uint32_t)level);
+        ctl_frame_u32(&frame, (uint32_t)age);
+    }
+    ctl_frame_end(&frame);
+}
+
+static void
+ctl_handle_debug_req(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    int action = (int)ctl_read_u32(r);
+    int a = (int)ctl_read_u32(r);
+    int b = (int)ctl_read_u32(r);
+    int cc = (int)ctl_read_u32(r);
+    char scope[160] = "";
+    char reply[256];
+
+    if( action == TORIRSSERVER_CTL_DEBUG_BREAK_SCOPE )
+        ctl_read_str(r, scope, sizeof(scope));
+    if( r->bad )
+        return;
+    if( !srv->debug )
+        snprintf(reply, sizeof(reply), "debug: this server runs no debugger (start it with --debug-port)");
+    else
+        ToriRSServer_DebugEditorRequest(srv, action, a, b, cc, scope, reply, sizeof(reply));
+    fprintf(stderr, "torirsserver: control link: %s\n", reply);
+    ctl_send_line(c, reply);
+    c->debug_sent = 0; /* the state goes again, changed or not: it answers */
+}
+
+static void
+ctl_handle_apply_pending(
+    struct ToriRSServer* srv,
+    struct CtlConn* c,
+    struct CtlReader* r)
+{
+    int scope = (int)ctl_read_u32(r);
+    int a = (int)ctl_read_u32(r);
+    int b = (int)ctl_read_u32(r);
+    int cc = (int)ctl_read_u32(r);
+    int before = ToriRSServer_WorldWaitingCount();
+    int applied;
+    char reply[160];
+
+    if( r->bad )
+        return;
+    applied = ToriRSServer_WorldWaitingApply(srv, scope, a, b, cc, 1);
+    snprintf(reply, sizeof(reply), "apply now: %d waiting change(s) applied under the halt; %d still wait",
+             before - ToriRSServer_WorldWaitingCount(), ToriRSServer_WorldWaitingCount());
+    (void)applied;
+    fprintf(stderr, "torirsserver: control link: %s\n", reply);
+    ctl_send_line(c, reply);
+    c->debug_sent = 0;
+}
+
 /* One request. Returns 0 to close the link. */
 static int
 ctl_dispatch(
@@ -1415,6 +1921,14 @@ ctl_dispatch(
         ctl_handle_logout(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_SNAPSHOT )
         ctl_handle_snapshot(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_RESTART )
+        ctl_handle_restart(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_DEBUG_REQ )
+        ctl_handle_debug_req(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_APPLY_PENDING )
+        ctl_handle_apply_pending(srv, c, &r);
+    else if( type == TORIRSSERVER_CTL_REPACK_DONE )
+        ctl_handle_repack_done(srv, c, &r);
     else if( type == TORIRSSERVER_CTL_BYE )
         c->closing = 1;
     else
@@ -1513,9 +2027,44 @@ ctl_pump(
 }
 
 void
+ToriRSServer_ControlBetweenTicks(struct ToriRSServer* srv)
+{
+    assert(srv);
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
+    for( int i = 0; i < CTL_CONN_MAX && g_ctl_count > 0; i++ )
+    {
+        if( !g_ctl[i] )
+            continue;
+        if( ctl_pump(srv, g_ctl[i]) )
+            continue;
+        fprintf(stderr, "torirsserver: control link closed (slot %d)\n", i);
+        ctl_repack_lost(srv, g_ctl[i]);
+        ctl_conn_free(g_ctl[i]);
+        g_ctl[i] = NULL;
+        g_ctl_count--;
+    }
+    /* A reload a request just began may already be done (a refusal). */
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
+}
+
+int
+ToriRSServer_ControlWaitMs(void)
+{
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        return 5;
+    return g_ctl_count > 0 ? 20 : -1;
+}
+
+void
 ToriRSServer_ControlTick(struct ToriRSServer* srv)
 {
     assert(srv);
+    /* A reload prepared since the last tick applies first, before this
+     * tick's requests are read. */
+    if( g_ctl_reload_job || g_ctl_reload_head )
+        ctl_reload_step(srv);
     if( g_ctl_count > 0 )
     {
         for( int i = 0; i < CTL_CONN_MAX; i++ )
@@ -1525,10 +2074,33 @@ ToriRSServer_ControlTick(struct ToriRSServer* srv)
             if( ctl_pump(srv, g_ctl[i]) )
                 continue;
             fprintf(stderr, "torirsserver: control link closed (slot %d)\n", i);
+            ctl_repack_lost(srv, g_ctl[i]);
             ctl_conn_free(g_ctl[i]);
             g_ctl[i] = NULL;
             g_ctl_count--;
         }
+    }
+    /* Frozen zones: the waiting changes of zones nobody holds any more
+     * apply here, after the control link's own requests (a reload commit,
+     * an Apply now) and before any phase of this tick. */
+    if( ToriRSServer_WorldWaitingCount() > 0 )
+        ToriRSServer_WorldWaitingApply(srv, TORIRSSERVER_APPLY_ALL, 0, 0, 0, 0);
+    /* The debug state to every version-3 editor, when it changed; it is
+     * written out with the link's next pump. */
+    if( g_ctl_count > 0 && srv->debug )
+    {
+        struct ToriRSServerDebugSummary* summary = ToriMem_Calloc(ToriMem_ServerNet(), 1, sizeof(*summary));
+        uint32_t signature = 0;
+
+        assert(summary);
+        ToriRSServer_DebugSummarize(srv, summary, &signature);
+        for( int i = 0; i < CTL_CONN_MAX; i++ )
+            if( g_ctl[i] && g_ctl[i]->hello_ok && g_ctl[i]->version >= 3 && !g_ctl[i]->closing )
+            {
+                ctl_debug_state_tick(srv, g_ctl[i], summary, signature);
+                ctl_flush_some(g_ctl[i]);
+            }
+        ToriMem_Free(ToriMem_ServerNet(), summary);
     }
     /* Whatever a reload retired and nothing runs on any more. */
     if( ToriRSServer_ScriptsRetiredCount(srv) > 0 )

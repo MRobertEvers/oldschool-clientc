@@ -1052,6 +1052,7 @@ app_build_entity_overlays(
      * drawn beside. No stage under plugins=none: only a plugin stages one. */
     if( app->tile_marks )
         app_world_tile_marks_reset(app);
+    app_world_overlay_marks_reset();
     *out_items = OverlayStage_Items(&app->overlays, OVERLAY_SURFACE_WORLD);
     if( !world || !world->load_complete || !app->world_views.emit_valid )
         return 0;
@@ -1223,6 +1224,7 @@ app_build_entity_overlays(
      * a health bar.
      */
     PluginHost_DrawWorld(app->plugins, UITREE_LAYOUT_ROOT_W, UITREE_LAYOUT_ROOT_H);
+    app_plugin_test_tile_mark(app);
 
     /* TORIRS_OVERLAY_DEBUG=1: the primitives this frame, plus the two assets
      * they need — a missing p11 (font -1) or hitmarks pack is the usual

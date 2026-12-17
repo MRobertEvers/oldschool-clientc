@@ -17,14 +17,18 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-DBROW = ROOT / "OSRS-Content/osrs-content/server/scripts/osrs243/minigames/minigame_toa/configs/toa_invocation.dbrow"
+sys.path.insert(0, str(ROOT / "tools"))
+import world_lists  # noqa: E402  (tools/world_lists.py)
+CONTENT = ROOT / "OSRS-Content/osrs-content"
+# the file osrs243's dbrow list names
+DBROW_SPEC = ("osrs243", "minigames/minigame_toa/toa_invocation.dbrow")
 PANEL = re.compile(r"\[runclientscript\] id=(?:script)?6729\b.*values=\[([^\]]*)\]")
 TICK = re.compile(r"^\[(\d+)\]$")
 
 
 def table():
     names, levels = {}, {}
-    for block in re.split(r"\n(?=\[)", DBROW.read_text()):
+    for block in re.split(r"\n(?=\[)", pathlib.Path(world_lists.path(str(CONTENT), *DBROW_SPEC)).read_text()):
         head = re.match(r"\[toa_inv_(\w+)\]", block)
         if not head:
             continue

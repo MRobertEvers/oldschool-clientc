@@ -1,5 +1,11 @@
 # Tree Gnome Village from RSProx
 
+> **Layout note (2026-12-15).** Parts of this page predate the current content layout: every
+> record is now authored whole in one home under `scripts/<area or feature>/<rev>/`,
+> named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
+> Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
+> `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+
 Rebuilt 2026-10-27 from the one recording that plays the whole quest:
 
 | Session | Rev | Covers |
@@ -17,15 +23,15 @@ asked for three coordinates, no Follow op on Elkoy, a warlord who turned on you 
 place and put the orbs in your pack, a ceremony that completed the quest before it
 began, and a battlefield where 130 soldiers stood still.
 
-Content: `OSRS-Content/osrs-content/server/scripts/`
-- `areas/area_gnome/scripts/king_bolren.rs2` -- the start, the first orb, the ceremony
-- `areas/area_gnome/scripts/elkoy.rs2` -- Talk-to and Follow
-- `areas/area_gnome/scripts/commander_montai.rs2`, `local_gnome.rs2`, `gnomevillage_fence.rs2`
-- `quests/quest_tree/scripts/tree_guide.rs2` -- Elkoy's guided walk, the fade
-- `quests/quest_tree/scripts/tracker_gnome.rs2`, `quest_tree_locs.rs2` (ballista, door, wall, chest)
-- `quests/quest_tree/scripts/khazard_warlord.rs2`
-- `quests/quest_tree/scripts/tree_battlefield.rs2` -- the battle and the catapult
-- `quests/quest_tree/configs/quest_tree.{varp,constant,npc}`
+Content: `OSRS-Content/osrs-content/scripts/`
+- `areas/area_gnome/osrs243/king_bolren.rs2` -- the start, the first orb, the ceremony
+- `areas/area_gnome/osrs243/elkoy.rs2` -- Talk-to and Follow
+- `areas/area_gnome/osrs243/commander_montai.rs2`, `local_gnome.rs2`, `gnomevillage_fence.rs2`
+- `quests/quest_tree/osrs243/tree_guide.rs2` -- Elkoy's guided walk, the fade
+- `quests/quest_tree/osrs243/tracker_gnome.rs2`, `quest_tree_locs.rs2` (ballista, door, wall, chest)
+- `quests/quest_tree/osrs243/khazard_warlord.rs2`
+- `quests/quest_tree/osrs243/tree_battlefield.rs2` -- the battle and the catapult
+- `quests/quest_tree/osrs243/quest_tree.{varp,constant,npc}`
 
 Test: `test/quests/tree.lua` (110 of 111 rows on private packs, 2026-10-27; the one
 failure, `talkToKingBolren.camelotTeleport.cast`, fails the same way in every run and
@@ -185,7 +191,7 @@ one tick early, as a game message. Fixed.
 
 Unverified. 4394 never opens it, and no session on the index shows Tree Gnome Village's
 (3976 and 311 name the quest only in the spirit trees' menu; 4332 opens other quests'
-`questjournal_overview`). `quests/quest_tree/scripts/tree_journal.rs2` is LostCity's 2004
+`questjournal_overview`). `quests/quest_tree/osrs243/tree_journal.rs2` is LostCity's 2004
 text, unchanged.
 
 ## Every teleport and maplink in the session
@@ -204,7 +210,7 @@ Every player `[teleport]` in 4394, with what caused it:
 | [1982..2048] | the village's five house ladders, up (`ladder_directional`) and down (`laddertop`, `laddertop_directional`, `laddertop_norim`), each ±1 plane on its own tile | all bound to `_climb_up_ladder` / `_climb_down_ladder`, no maplink row on any of the six tiles | matched (category and destination; not run) |
 | [1014] [1123] | the Molly random event | macro_evil_twin | the other session's |
 
-The tablets (`skill_magic/scripts/spells/teleport_tablet.rs2`, all three breaks the
+The tablets (`skill_magic/osrs243/spells/teleport_tablet.rs2`, all three breaks the
 same): on the click `poh_smash_magic_tablet` (4069) delay 16 and synth
 `poh_tablet_break_teleport` (965) delay 15; C+2 `poh_absorb_tablet_magic` (678),
 `poh_absorb_tablet_teleport` (4071) and the tablet gone; C+4 the teleport, the seq
@@ -256,7 +262,7 @@ seed is the run name): fire bolt every 9 ticks at Magic 99 with punches between 
 driver), no prayer. Anchors: A = the fight's warlord's add, K = the killing hit, D = his
 del. Recorded A [1520], K [1878] (A+358), D [1880]; ours A 461, K 798, D 800.
 
-Content: `quests/quest_tree/scripts/khazard_warlord.rs2`, the `[khazard_warlord_combat]`
+Content: `quests/quest_tree/osrs243/khazard_warlord.rs2`, the `[khazard_warlord_combat]`
 block of `quest_tree.npc` (its keys deleted from `server_fields.generated.npc`). Tools:
 `rsprox_npcinfo.py`, `npc_block_inventory.py --values`, `multinpc_stance_audit.py`,
 `npc_movement_audit.py`, `rsprox_player_hits.py`, `rsprox_hit_causes.py --by-prayer`,
@@ -406,7 +412,7 @@ the first-floor one). "Before" is the content this section started from.
 
 Content: the `[khazard_commander]` block of `quest_tree.npc` (huntmode, huntrange,
 maxrange, wanderrange, death_sound; those five keys deleted from his
-`server_fields.generated.npc` block), `quests/quest_tree/scripts/khazard_commander.rs2`
+`server_fields.generated.npc` block), `quests/quest_tree/osrs243/khazard_commander.rs2`
 (new: the hunt's line-of-sight gate), the wall and chest of `quest_tree_locs.rs2`. This
 supersedes the stronghold table's commander row above (`npc_setmode(opplayer2)`,
 `p_delay(0)`, the say) and the Open bullet "The Khazard commanders' fight in the

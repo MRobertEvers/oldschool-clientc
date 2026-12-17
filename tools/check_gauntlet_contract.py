@@ -9,33 +9,42 @@ from collections import deque
 from pathlib import Path
 
 import config_text
+import world_lists
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = ROOT / "OSRS-Content/osrs-content"
-GAUNTLET = BASE / "server/scripts/osrs243/minigames/minigame_gauntlet"
+
+
+def src(spec: str) -> Path:
+    """The one file of osrs243's lists `spec` names (tools/world_lists.py find)."""
+    return Path(world_lists.path(BASE, "osrs243", spec))
+
+
+GAUNTLET = "minigames/minigame_gauntlet/"
+
 DATA = json.loads((ROOT / "tools/data/gauntlet_contract.json").read_text())
 PLAN = (ROOT / "docs/bosses/gauntlet.md").read_text()
-LAYOUT = (GAUNTLET / "scripts/gauntlet_layout.rs2").read_text()
-CORE = (GAUNTLET / "scripts/gauntlet.rs2").read_text()
-CRAFT = (GAUNTLET / "scripts/gauntlet_craft.rs2").read_text()
-GATHER = (GAUNTLET / "scripts/gauntlet_gather.rs2").read_text()
-MONSTERS = (GAUNTLET / "scripts/gauntlet_monsters.rs2").read_text()
-ROOMS = (GAUNTLET / "scripts/gauntlet_rooms.rs2").read_text()
-HUNLLEF = (GAUNTLET / "scripts/gauntlet_hunllef.rs2").read_text()
-SELFTEST = (GAUNTLET / "scripts/gauntlet_selftest.rs2").read_text()
-REWARDS = (GAUNTLET / "scripts/gauntlet_rewards.rs2").read_text()
-PROGRESS = (GAUNTLET / "scripts/gauntlet_progress.rs2").read_text()
-LOBBY = (GAUNTLET / "scripts/gauntlet_lobby.rs2").read_text()
-MAP_STATE = (GAUNTLET / "scripts/gauntlet_map_state.rs2").read_text()
-NPC_CONFIG = config_text.read_text(GAUNTLET / "configs/gauntlet_monsters.npc")
-INV_CONFIG = config_text.read_text(GAUNTLET / "configs/gauntlet.inv")
+LAYOUT = (src(GAUNTLET + "gauntlet_layout.rs2")).read_text()
+CORE = (src(GAUNTLET + "gauntlet.rs2")).read_text()
+CRAFT = (src(GAUNTLET + "gauntlet_craft.rs2")).read_text()
+GATHER = (src(GAUNTLET + "gauntlet_gather.rs2")).read_text()
+MONSTERS = (src(GAUNTLET + "gauntlet_monsters.rs2")).read_text()
+ROOMS = (src(GAUNTLET + "gauntlet_rooms.rs2")).read_text()
+HUNLLEF = (src(GAUNTLET + "gauntlet_hunllef.rs2")).read_text()
+SELFTEST = (src(GAUNTLET + "gauntlet_selftest.rs2")).read_text()
+REWARDS = (src(GAUNTLET + "gauntlet_rewards.rs2")).read_text()
+PROGRESS = (src(GAUNTLET + "gauntlet_progress.rs2")).read_text()
+LOBBY = (src(GAUNTLET + "gauntlet_lobby.rs2")).read_text()
+MAP_STATE = (src(GAUNTLET + "gauntlet_map_state.rs2")).read_text()
+NPC_CONFIG = config_text.read_text(src(GAUNTLET + "gauntlet_monsters.npc"))
+INV_CONFIG = config_text.read_text(src(GAUNTLET + "gauntlet.inv"))
 RECIPE_INTERFACE = (BASE / "interfaces/gauntlet_recipes.if").read_text()
 COSTUME_ROOM = (
-    BASE / "server/scripts/osrs243/skill_construction/scripts/poh_costume_room.rs2"
+    src("skill_construction/poh_costume_room.rs2")
 ).read_text()
-MAGIC = (BASE / "server/scripts/osrs243/skill_magic/scripts/magic.rs2").read_text()
-TELEPORT = (BASE / "server/scripts/osrs243/skill_magic/scripts/spells/teleport.rs2").read_text()
-HOME_TELEPORT = (BASE / "server/scripts/osrs243/skill_magic/scripts/spells/home_teleport.rs2").read_text()
+MAGIC = (src("skill_magic/magic.rs2")).read_text()
+TELEPORT = (src("skill_magic/spells/teleport.rs2")).read_text()
+HOME_TELEPORT = (src("skill_magic/spells/home_teleport.rs2")).read_text()
 
 DIRECTIONS = {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}
 OPPOSITE = {"N": "S", "E": "W", "S": "N", "W": "E"}
@@ -344,7 +353,7 @@ def check_content_contract() -> None:
         "%varp_torirs_gauntlet_cape_rack = 0",
     ):
         require(COSTUME_ROOM, needle, "Gauntlet cape costume-room migration")
-    constants = (GAUNTLET / "configs" / "gauntlet.constant").read_text()
+    constants = src(GAUNTLET + "gauntlet.constant").read_text()
     require(constants, "^gauntlet_music_track = 650", "cache music dbrow contract")
     # The lines check_layout_seeds mirrors.
     for needle in (

@@ -9,11 +9,12 @@
  *           under `maps/<world>/`),
  *           parsed into Editor_Square by editor_jm2.c.
  *   SPAWN   a square's EDITED spawn file
- *           (`server/scripts/osrs243/areas/edited/configs/m<x>_<z>.spawn`), parsed
+ *           (`scripts/areas/edited/<root>/m<x>_<z>.spawn`, the world being
+ *           edited's folder of the feature: Editor_HostServerRoot), parsed
  *           into lines and rows by editor_spawn.c.
  *   CFG     one config record ("loc:newbie_door1"): the `[name]` block's text.
  *   IFACE   one interface ("if:bank"): the `.if` file's text.
- *   TEXT    a script (`rs2:<path under server/scripts>`, `cs2:<name>`), or a
+ *   TEXT    a script (`rs2:<path from the content root>`, `cs2:<name>`), or a
  *           name table / member-index file a new record appends to
  *           (`pack:<ns>.names|pack`, `compack:<type>`).
  *   AREAS   the named areas and square collections ("areas",
@@ -109,6 +110,17 @@ struct Editor_Doc
     int text_count;
     int text_capacity;
 
+    /** A MIRROR's documents the editor server holds unsaved that the mirror
+     *  does not hold (the authority's list stays empty): what a stroke changed
+     *  in a file this window never opened -- a record copy's server half
+     *  under edited/, a name table, a script list. Kept from the FACT_CMDs
+     *  that changed them and the FACT_SAVED that wrote them (editor.c), so
+     *  the unsaved count and Save all's list are the server's, not only what
+     *  this window opened. Owned. */
+    struct Editor_DocRef* unheld;
+    int unheld_count;
+    int unheld_capacity;
+
     /** Cache identity, for the tile-width flags the terrain codec needs. The
      *  widths are an era difference (u8 before OldSchool 209, u16 after), so
      *  deriving with the wrong one shifts every tile. Borrowed, not owned.
@@ -184,8 +196,8 @@ Editor_SquareLocFindExact(
 /**
  * 1 when `key` can name a document of `kind`: a square key for SQUARE and
  * SPAWN, "<type>:<record>" for CFG, "if:<name>" for IFACE, "rs2:<path>" /
- * "cs2:<name>" / "pack:<ns>.{alloc,client,server,pack}" / "compack:<type>"
- * (the last two are what an id allocation appends to, editor_alloc.h) /
+ * "cs2:<name>" / "pack:<ns>.pack" (an index pack) / "table:<world>/<ns>" (a
+ * world's id table, what an id allocation appends to, editor_alloc.h) /
  * "wma:<name>" (a world-map area file, editor_wma.h) for TEXT; printable, under EDITOR_DOC_KEY_MAX, no "..", no
  * absolute or backslashed path. Keys arrive off the wire, so this is a
  * validity test, not an assertion.
@@ -261,6 +273,11 @@ const char*
 Editor_DocTreeAssetDir(
     const char* content_dir,
     const char* kind);
+
+/** The pack file stem of an asset folder (`interfaces` -> `3_interfaces`,
+ *  `scripts` -> `12_clientscripts`, `maps` -> `5_maps`), or NULL. */
+const char*
+Editor_DocTreeAssetPack(const char* kind);
 
 /**
  * `<kind>/<file>.<ext>` of the group `name` into `out`, relative to the
@@ -375,19 +392,6 @@ Editor_DocSquareSetStorage(
     const struct Editor_Square* square,
     const char* storage);
 
-/**
- * The key of the open CFG document that holds record `type`:`name`'s own
- * block: "<type>:<name>" (configs/osrs243/all.<type>) when that document is open and
- * not empty, else an open "<type>:<name>@world:<world>/<file>" (a world's
- * own record, editor_alloc.h). 0 when neither is open.
- */
-int
-Editor_DocRecordKey(
-    struct Editor_Doc* doc,
-    const char* type,
-    const char* name,
-    char* out,
-    size_t out_size);
 
 /**
  * The open document (kind, key). Returns 1 and fills `out`, or 0 when it is
@@ -432,6 +436,32 @@ Editor_DocHasUnsaved(const struct Editor_Doc* doc);
  *  dirty counts once). */
 int
 Editor_DocUnsavedCount(const struct Editor_Doc* doc);
+
+/** A FACT_CMD changed (kind, key), which this mirror does not hold: the
+ *  server holds it unsaved now. Once per document. */
+void
+Editor_DocNoteUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** (kind, key) was saved, or this mirror opened it (its open carries the
+ *  server's unsaved flag): no longer counted from the unheld list. 1 when it
+ *  was listed. */
+int
+Editor_DocForgetUnheld(
+    struct Editor_Doc* doc,
+    enum Editor_DocKind kind,
+    const char* key);
+
+/** Every document with unsaved edits, held or not, as (kind, key): what Save
+ *  all writes. Returns how many there are; fills at most `max`. A square's
+ *  key is its square key ("m50_50"). */
+int
+Editor_DocUnsavedList(
+    const struct Editor_Doc* doc,
+    struct Editor_DocRef* out,
+    int max);
 
 /* ---- text documents ----------------------------------------------------- */
 

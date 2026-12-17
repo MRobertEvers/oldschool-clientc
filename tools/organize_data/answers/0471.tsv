@@ -1,0 +1,130 @@
+type	id	name	home_folder	home_file	confidence	reason
+varp	5487	varp_talent_active_temp_0	stay	-	medium	talent system, no folder
+varp	5488	varp_talent_active_temp_1	stay	-	medium	talent system, no folder
+varp	5489	varp_talent_active_temp_2	stay	-	medium	talent system, no folder
+varp	5490	varp_talent_active_temp_3	stay	-	medium	talent system, no folder
+varp	5491	varp_talent_active_temp_4	stay	-	medium	talent system, no folder
+varp	5492	varp_talent_active_temp_5	stay	-	medium	talent system, no folder
+varp	5493	varp_talent_active_temp_6	stay	-	medium	talent system, no folder
+varp	5494	varp_talent_active_temp_7	stay	-	medium	talent system, no folder
+varp	5495	varp_talent_active_temp_8	stay	-	medium	talent system, no folder
+varp	5485	varp_talent_perm_1	stay	-	medium	talent system, no folder
+varp	4395	varp_tapoyauik_temp	areas/area_varlamore	varlamore.varp	medium	Tapoyauik is Varlamore
+varp	1130	varp_target_transmit	minigames/game_bountyhunter	bountyhunter.varp	medium	varbits bh_*
+varp	156	varp_targetcount	minigames/game_ranging	ranging.varp	high	single script folder; name
+varp	158	varp_targethit	minigames/game_ranging	ranging.varp	high	single script folder; name
+varp	157	varp_targetscore	minigames/game_ranging	ranging.varp	high	single script folder; name
+varp	535	varp_tbw_cleanup_temp	quests/quest_tbwt	quest_tbwt.varp	medium	stem tbw; varbits broodoo
+varp	4074	varp_teletab_enum	skill_magic	teletab.varp	low	teleport tablets; real
+varp	2933	varp_tempoross_temp_1	skill_fishing	tempoross.varp	medium	tempoross varbits
+varp	5927	varp_tfa_pet_metamorphs	areas/area_guthixian_archive	guthixian_archive.varp	high	stem tfa; varbits
+varp	5925	varp_tfa_rewards_1	areas/area_guthixian_archive	guthixian_archive.varp	high	stem tfa; varbits
+varp	3638	varp_toa_camel	minigames/minigame_toa	toa.varp	high	stem toa; varbits
+varp	3639	varp_toa_rewards_int	minigames/minigame_toa	toa.varp	high	stem toa; varbits
+varp	3641	varp_toa_wardens	minigames/minigame_toa	toa.varp	high	stem toa; varbits
+varp	4559	varp_toggle_list	interface_settings_side	settings_side.varp	low	toggle list; real
+varp	8	varp_torirs_lumbridge_visited	areas/lumbridge	lumbridge.varp	medium	Lumbridge script; name
+varp	6	varp_torirs_mock_greeting_count	areas/lumbridge	lumbridge.varp	high	single script Lumbridge
+varp	7	varp_torirs_mock_quest_progress	player	torirs_mock.varp	low	mock quest; scripts everywhere
+varp	1502	varp_total_barrows_chests	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	1733	varp_total_bryophyta_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	1748	varp_total_completed_theatreofblood	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3057	varp_total_completed_theatreofblood_hard	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3058	varp_total_completed_theatreofblood_story	interface_collection	collection_kc.varp	medium	kill count; collection script
+varp	5894	varp_total_completed_thefracturedarchive	interface_collection	collection_kc.varp	low	hiscores dbrow only
+varp	3646	varp_total_completed_tombsofamascut	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3645	varp_total_completed_tombsofamascut_entry	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3647	varp_total_completed_tombsofamascut_expert	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	4807	varp_total_dom_levels	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3974	varp_total_duke_sucellus_awakened_kills	skill_construction	construction.varp	medium	single script construction
+varp	3397	varp_total_gotr_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	1529	varp_total_hillgiant_boss_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3973	varp_total_leviathan_awakened_kills	skill_construction	construction.varp	medium	single script construction
+varp	5712	varp_total_mad_angel_kills	interface_collection	collection_kc.varp	low	hiscores dbrow only
+varp	5614	varp_total_maggot_king_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	4480	varp_total_mixology_orders	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3269	varp_total_nex_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	4186	varp_total_pmoon_chests	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	4648	varp_total_royal_titan_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	2934	varp_total_tempoross_kills	interface_collection	collection_kc.varp	high	kill count; collection script
+varp	3971	varp_total_vardorvis_awakened_kills	skill_construction	construction.varp	medium	single script construction
+varp	3972	varp_total_whisperer_awakened_kills	skill_construction	construction.varp	medium	single script construction
+varp	4512	varp_tracking_coins_gained	stay	-	medium	tracking family, no clear home
+varp	6003	varp_tracking_death_blow	stay	-	medium	tracking family, no clear home
+varp	4525	varp_tracking_logs_chopped	minigames/minigame_wintertodt	wintertodt.varp	medium	single script wintertodt
+varp	4509	varp_tracking_misc_1	stay	-	medium	tracking family, no clear home
+varp	1042	varp_traderemoved	player	varp_defaults.varp	low	generic reused varp; real
+varp	1151	varp_tradingpost_search	interface_grandexchange	ge.varp	high	single script GE; name
+varp	3544	varp_trail_hotcold_last_check_coord	trail	trail.varp	high	trail name; real
+varp	1353	varp_trail_master	trail	trail.varp	high	master clue varbits
+varp	109	varp_trawler	minigames/game_trawler	trawler.varp	high	stem trawler; varbits
+varp	2961	varp_trawler_extra_info	minigames/game_trawler	trawler.varp	high	stem trawler; varbits
+varp	2372	varp_trawler_leaks_player	minigames/game_trawler	trawler.varp	high	stem trawler; varbits
+varp	391	varp_trawler_water_overlay	minigames/game_trawler	trawler.varp	high	stem trawler; varbits
+varp	5610	varp_vampyrium_general	areas/area_darkmeyer	darkmeyer.varp	medium	vampyrium varbits
+varp	5590	varp_vampyrium_skilling	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	5591	varp_vampyrium_skilling2	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	5592	varp_vampyrium_skilling3	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	5593	varp_vampyrium_skilling4	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	5594	varp_vampyrium_skilling5	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	5595	varp_vampyrium_skilling6	skill_woodcutting	bloodwood.varp	medium	bloodwood tree varbits
+varp	3942	varp_vardorvis	bosses/boss_dt2	vardorvis.varp	medium	vardorvis varbits; DT2
+varp	4179	varp_varlamore_prayer_wine	areas/area_varlamore	varlamore.varp	medium	stem varlamore
+varp	4175	varp_varlamore_thieving_house_perm_transmit	areas/area_varlamore	varlamore.varp	medium	stem varlamore
+varp	4173	varp_varlamore_thieving_house_temp	areas/area_varlamore	varlamore.varp	medium	stem varlamore
+varp	4440	varp_varlamore_wyrm_agility_rewards	areas/area_varlamore	varlamore.varp	medium	stem varlamore
+varp	4738	varp_vmq4_secondary	quests/quest_heartofdarkness	heartofdarkness.varp	medium	vmq4 is Heart of Darkness
+varp	793	varp_war_strength_kegs	stay	-	medium	no evidence of home
+varp	788	varp_warguild_games	minigames/minigame_warriorsguild	warriorsguild.varp	high	stem warguild; varbits
+varp	3755	varp_wbr_perm_int_1	minigames/minigame_wildy_bosses	wildy_bosses.varp	medium	wbr varbits Callisto fee
+varp	4240	varp_wgs_tormented_demon_killcount	interface_collection	collection_kc.varp	high	single script collection
+varp	3939	varp_whisperer	bosses/boss_dt2	whisperer.varp	medium	whisperer varbits; DT2
+varp	3940	varp_whisperer_perm	bosses/boss_dt2	whisperer.varp	medium	whisperer varbits; DT2
+varp	64	varp_wildlever	areas/area_wilderness	wilderness.varp	medium	wilderness lever; real
+varp	1601	varp_wildwars_temptransmit	minigames/game_wildyevents	wildwars.varp	medium	wildwars varbits
+varp	1602	varp_wildwars_temptransmit2	minigames/game_wildyevents	wildwars.varp	medium	wildwars varbits
+varp	4207	varp_wildy_agility_course	skill_agility	agility.varp	medium	wildy agility varbits
+varp	4203	varp_wildy_zombie_pirates	skill_agility	agility.varp	medium	wildy agility varbits
+varp	623	varp_win05_var	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	1568	varp_worldmap_perm	stay	-	medium	no evidence of home
+varp	2743	varp_worn_item_bonus	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	2898	varp_worn_item_bonus2	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	4851	varp_worn_item_bonus3	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	4852	varp_worn_item_bonus4	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	4853	varp_worn_item_bonus5	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	4854	varp_worn_item_bonus6	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	5900	varp_worn_item_bonus7	interface_equipment	worn_item_bonus.varp	medium	worn_items varbits
+varp	6242	varp_wotw_primary	stay	-	medium	no evidence of home
+varp	6243	varp_wotw_secondary	stay	-	medium	no evidence of home
+varp	5705	varp_wyrmscraig_varp	areas/area_wyrmscraig	wyrmscraig.varp	high	stem wyrmscraig; varbits
+varp	831	varp_xbows_int	quests/quest_dragonslayer2	dragonslayer2.varp	low	ds2 map varbits
+varp	832	varp_xbows_obj1	quests/quest_dragonslayer2	dragonslayer2.varp	low	ds2 map varbits
+varp	833	varp_xbows_obj2	quests/quest_dragonslayer2	dragonslayer2.varp	low	ds2 map varbits
+varp	834	varp_xbows_pouch1	skill_combat	xbows_pouch.varp	low	xbows pouch varbits
+varp	835	varp_xbows_pouch2	skill_combat	xbows_pouch.varp	low	xbows pouch varbits
+varp	1598	varp_xbows_pouch_number1	skill_combat	xbows_pouch.varp	low	xbows pouch varbits; real
+varp	1599	varp_xbows_pouch_number2	skill_combat	xbows_pouch.varp	low	xbows pouch varbits
+varp	3260	varp_xm21_main	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3262	varp_xm21_taskvar_1	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3263	varp_xm21_taskvar_2	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	1458	varp_xmas16	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	1678	varp_xmas17	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	2057	varp_xmas18	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3733	varp_xmas22	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	4070	varp_xmas23	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	4605	varp_xmas24	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	5214	varp_xmas_25_1	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	5215	varp_xmas_25_2	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	5216	varp_xmas_25_3	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	1314	varp_xmas15_var_1	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	2633	varp_xmas2019_varp	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	2882	varp_xmas20_main	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3734	varp_xmas22_game_tracker_1	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3735	varp_xmas22_game_tracker_2	seasonal/seasonal_christmas	christmas.varp	medium	christmas event varbits
+varp	3181	varp_xptracker_combat_multipliers_1	stay	-	medium	xp tracker overlay, no folder
+varp	3182	varp_xptracker_combat_multipliers_2	stay	-	medium	xp tracker overlay, no folder
+varp	3183	varp_xptracker_combat_multipliers_3	stay	-	medium	xp tracker overlay, no folder
+varp	3389	varp_xptracker_misc	stay	-	medium	xp tracker overlay, no folder
+varp	4711	varp_yama_rewards	areas/area_yamas_lair	yamas_lair.varp	low	yama stem; mixed varbits; real
+varp	5607	varp_zarosian_medal_buff_bar	stay	-	medium	no evidence of home
+varp	1329	varp_zeah_perm_transmit	areas/area_hosidius	hosidius.varp	low	Zeah varbits, Hosidius-heavy

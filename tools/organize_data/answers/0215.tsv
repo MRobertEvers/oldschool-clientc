@@ -1,0 +1,87 @@
+type	id	name	home_folder	home_file	confidence	reason
+loc	8056	orange_tree_5	skill_farming	farming.loc	high	fruit tree patch family; farming
+loc	30836	fossil_mushroom_tree_red	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30803	fossil_mushtree_canopy2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30801	fossil_mushtree_trunk1	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30804	fossil_mushtree_trunk2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30859	fossil_pool_roots1	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30860	fossil_pool_roots2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31430	fossil_range	skill_cooking	cooking_sources.loc	medium	range is a cooking resource
+loc	30933	fossil_range_notbuilt	skill_cooking	cooking_sources.loc	medium	range is a cooking resource
+loc	30976	fossil_rinsing_pool_empty	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30977	fossil_rinsing_pool_full	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31437	fossil_rinsing_pool	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30980	fossil_rinsing_shroom	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30978	fossil_rinsing_stream_center	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30979	fossil_rinsing_stream_edge	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30857	fossil_rock_water_brown_large	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+varp	3797	varp_options_save_sounds2	interface_settings_side	interface_settings_side.varp	high	name family settings side
+loc	30858	fossil_rock_water_brown_large_bare	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30919	fossil_rowboat_diving	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30915	fossil_rowboat_north	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30745	fossil_seabed_1_cavejoin	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30746	fossil_seabed_1_cavejoin_m	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30744	fossil_seabed_1_cavewall	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30747	fossil_seabed_1_cavewall_b	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30740	fossil_seabed_cave_wall_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30742	fossil_seabed_cave_wall_top_corn	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30743	fossil_seabed_cave_wall_top_corn2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30741	fossil_seabed_cave_wall_top_side	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30736	fossil_seabed_high_wall	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30734	fossil_seabed_low_wall	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30737	fossil_seabed_low_wall_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30735	fossil_seabed_mid_wall	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30738	fossil_seabed_mid_wall_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30797	fossil_seaweed_clump	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31481	fossil_shortcut_basecamp_a	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31482	fossil_shortcut_basecamp_b	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30851	fossil_slayer_cave_dragonkin_shrine	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	57671	fossil_slide_center_nonactive	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	57673	fossil_slide_side_mirror_nonactive	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	57672	fossil_slide_side_nonactive	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31431	fossil_spinning_wheel	skill_crafting	crafting.loc	medium	spinning wheel is crafting
+loc	30935	fossil_spinning_wheel_notbuilt	skill_crafting	crafting.loc	medium	spinning wheel is crafting
+loc	30987	fossil_storage_crate1	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30988	fossil_storage_crate2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	52631	fortis_wooden_spiralstairs_middle	areas/area_varlamore	varlamore.loc	medium	fortis stem; placed 25_48 Varlamore
+loc	30940	fossil_tall_ladder_east	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30941	fossil_tall_ladder_east_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30938	fossil_tall_ladder_west	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30939	fossil_tall_ladder_west_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30809	fossil_talltree_middle	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	14996	lunar_mine_slanty_ladder_down	quests/quest_dreammentor	quest_dreammentor.loc	high	single script folder dreammentor
+loc	30808	fossil_talltree_pillars	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31846	fossil_tasklist	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30942	fossil_tool_crate	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30784	fossil_u_rocks_big_soft_01	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30785	fossil_u_rocks_big_soft_02	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30786	fossil_u_rocks_big_soft_03	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30790	fossil_u_rocks_floor_soft_01	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30791	fossil_u_rocks_floor_soft_02	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30793	fossil_u_rocks_floor_soft_04	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30794	fossil_u_rocks_floor_soft_05	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30795	fossil_u_rocks_floor_soft_09	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30787	fossil_u_rocks_small_soft_01	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30788	fossil_u_rocks_small_soft_02	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30789	fossil_u_rocks_small_soft_03	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	31435	fossil_underwater_bowlhelm_pile	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30967	fossil_underwater_bowlhelm_pile_place	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30968	fossil_underwater_bowlhelm_pile_take	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30962	fossil_underwater_cave_obstacle1	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30964	fossil_underwater_cave_obstacle2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30966	fossil_underwater_cave_obstacle3	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30963	fossil_underwater_cave_obstacle1_join	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30965	fossil_underwater_cave_obstacle2_join	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30783	fossil_underwater_current	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30960	fossil_underwater_deepwater_hole	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30775	fossil_underwater_plant1	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30776	fossil_underwater_plant2	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30777	fossil_underwater_plant3	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30778	fossil_underwater_plant4	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30779	fossil_underwater_plant1_current	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30780	fossil_underwater_plant2_current	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+varp	497	varp_rd_rooms_tempvar	quests/quest_recruitmentdrive	quest_recruitmentdrive.varp	high	rd varbits; family hint
+loc	30781	fossil_underwater_plant3_current	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30782	fossil_underwater_plant4_current	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+loc	30951	fossil_underwater_rope_top	areas/area_fossil_island	fossil_island.loc	high	fossil stem; placed fossil island
+varp	2990	varp_roguetrader_temp11	quests/quest_thefeud	quest_thefeud.varp	high	single script thefeud

@@ -9,12 +9,12 @@ The previous port (`dttd_*.rs2`, 2026-08/09) was a quest-helper/wiki reconstruct
 442 of the 519 distinct recorded pages had no counterpart and its stage numbers and
 store-room/mill mechanics were invented. It was rebuilt from the recording.
 
-Files: `server/scripts/osrs243/quests/quest_deathtothedorgeshuun/`
+Files: `scripts/quests/quest_deathtothedorgeshuun/osrs243/`
 - `dttd_shared.rs2` — Zanik the follower (forms, `follower_npc`/`follower_obj`, placement beside the player), no-continue pages, robes.
 - `dttd_start.rs2` — Mistag after The Lost Tribe (offer, ore, way out / water mill), Dorgesh-Kaan's door, Zanik in the cellar.
 - `dttd_tour.rs2` — her talk menu and remark pool, the goblins, the sun scene, the leash, the trapdoor refusal, the mark flashback.
 - `dttd_tour_npcs.rs2` — Zanik with Lumbridge's people (citizens, Duke, Cook, Hans, Donie/Gee, Guide, Bob, Father Aereck, store, Fred, Millie, border guard, Urhney, candle seller).
-- `dttd_tour_tutors.rs2` — Zanik with Cadmus, Wilfred, Feoras, Captain Harlan, Monlum, Finlay (the tutors' own talk: `areas/lumbridge/scripts/<npc>.rs2`).
+- `dttd_tour_tutors.rs2` — Zanik with Cadmus, Wilfred, Feoras, Captain Harlan, Monlum, Finlay (the tutors' own talk: `areas/area_lumbridge/scripts/<npc>.rs2`).
 - `dttd_ham.rs2` — the hideout with Zanik: guards, members, Sigmund, Johanhus, the preaching and rubble triggers, the hidden trapdoor.
 - `dttd_storerooms.rs2` — the store rooms' copy (guards 1–5, Zanik's shots, capture/jail, listening, the cell door, Jimmy).
 - `dttd_savezanik.rs2` — the body, Juna, the twenty tears, the revival and the meeting flashback.
@@ -146,6 +146,6 @@ XP"; model `dttd_dead_zanik`. Mistag gains the water-mill row afterwards ([10448
 4. Zanik's per-tick follower stance/facing during the tour unaudited; the "telejump beside" uses `npc_tele` (≤2 glides).
 5. Unrecorded branches taken from the wiki are marked `[wiki]` in the code (moods unverified).
 6. The Lumbridge Guide, Millie Miller and the candle seller have only Zanik's part (no own talk scripts in this tree); Feoras' shop has no stock file (cache inv `lumbridge_blacksmith` exists).
-7. (fixed) Alchemy on Zanik's body refused in `skill_magic/scripts/spells/alchemy.rs2` ([8168]).
+7. (fixed) Alchemy on Zanik's body refused in `skill_magic/osrs243/spells/alchemy.rs2` ([8168]).
 8. Body lost at the bank ([8340] incinerated → [8371] back by the hideout): ours restores it at login and on the hideout ladder, not on the incineration itself.
 9. Store-room guard 4 and 5 failure branches, and "Make me!"/"What's down here?" answers, unrecorded.

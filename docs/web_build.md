@@ -82,7 +82,13 @@ routes, ports and staleness behaviour are in
 default, `native`, resolves to `macos`, `linux`, or modern Windows `win64`.
 The XP-compatible `win32` lane is always explicit. Each
 `(PLATFORM, OPT)` pair owns its own object directory (`build`, `build_opt`,
-`build_web`, `build_web_opt`, `build_win32`, …), so flavors never share a `.o`.
+`build_web`, `build_web_opt`, `build_win32`, …), so flavors never share a `.o`. A web
+build given another stem takes `<stem>_web` (`PLATFORM_OBJ_BASE=bx` builds the
+module in `bx_web_opt/` and `make web`'s native servers in `bx_opt/`), and every
+object folder carries a `.built_for` stamp naming its platform: a build for
+another platform in that folder stops with one sentence instead of a linker
+error about a file format. The servers a web target builds first are always
+built for this machine (`servers` runs its sub-makes with `PLATFORM=native`).
 
 The web lane's invariants — both GPU renderers present and each getting the
 WebGL version it was written for, and **no `-sASYNCIFY`** (the IO path below
@@ -102,7 +108,7 @@ What the web block swaps:
 |---|---|---|
 | IO executor | `platform_x_io.c` (reads the cache) | `platform_web_io.js` (IndexedDB, then JS5 / the dat1 proxy) |
 | audio | `platform_audio_sdl2.c` | `platform_audio_wasm.c` (WebAudio) |
-| 3D | Soft3D, or `--opengl3` for GL 3.2 | Soft3D, `--webgl1` for WebGL1, or `--webgl2` for the WebGL2 renderer |
+| 3D | GL 3.2 z-buffer by default (`--opengl3-zbuffer`); `--soft3d`, `--opengl3` | WebGL2 z-buffer by default (`--webgl2-zbuffer`); `--soft3d`, `--webgl1`, `--webgl2` (the painter). A WebGL2 context the browser refuses falls back to WebGL1 z-buffer, then Soft3D, one `renderer: ... falling back to ...` line per step ([RENDER-DEFAULT-001](platform_quirks.md#render-default-001---the-default-renderer-is-the-lanes-depth-buffer-renderer)) |
 | frame loop | `while (frame_loop_step())` | `emscripten_set_main_loop` |
 
 ## Running it
@@ -150,8 +156,8 @@ different way, so a web run is configured exactly like a native one.
 
 | | |
 |---|---|
-| `?arg=--manifest&arg=manifests/manifest_osrs230.ini&arg=--offline` | one argument per param — what `run-live.sh` generates |
-| `?args=--manifest,manifests/manifest_osrs230.ini,--offline` | the same, comma-joined; easier to type |
+| `?arg=--manifest&arg=manifests/manifest_osrs243.ini&arg=--offline` | one argument per param — what `run-live.sh` generates |
+| `?args=--manifest,manifests/manifest_osrs243.ini,--offline` | the same, comma-joined; easier to type |
 | `?env=TORIRS_TASK_LOG=1&env=TORIRS_NET_DEBUG=1` | environment `getenv` will see (`;`-joined also accepted) |
 | `?io=http://host:8088/io` | io_server, when the page is served from somewhere else (`/boot`, `/stats` and the dat1 proxy derive from it; default: this page's directory) |
 | `?ws=wss://host/path` or `?ws=ws` | the game socket's URL, absolute or page-relative; JS5 follows it unless `?js5_url=` says otherwise |
@@ -554,7 +560,7 @@ and takes either.
 So a browser run against either is one command:
 
 ```sh
-./run-live.sh web manifests/manifest_osrs230.ini testc test   # the in-repo mock
+./run-live.sh web manifests/manifest_osrs243.ini testc test   # the in-repo mock
 ./run-live.sh web manifests/manifest_rs254lc.ini   matt5 zuk    # a real LostCity server
 ```
 
@@ -575,3 +581,10 @@ which surfaces as a page that never connects, with nothing in either log.
 - **The `TORIRS_SIM_*` headless harnesses.** They run before the frame loop and
   several call `App_BootWait`, which spins on `TaskRunner_Step` — that never
   terminates against an asynchronous backend. Use the native build for those.
+
+## The map editor on the web
+
+The web map editor, its play tabs and its Script panel are served by the
+session service (`tools/websession/websession.py`), which runs every server on
+the host and is the one origin the browser talks to: see
+[The map editor on the web](MAPED_WEB.md).

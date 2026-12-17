@@ -24,9 +24,13 @@ from __future__ import annotations
 import importlib.util
 import io
 import os
+import sys
 import tempfile
 from contextlib import redirect_stdout
 from pathlib import Path
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import content_layout  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 TOOL = REPO / "tools/loc_var_audit.py"
@@ -46,16 +50,23 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
 
     loc 100 `gate_multi` transforms on varbit 7 `gate_open` (carrier varp 3
     `gate_carrier`, bit 0) into `gate_shut` at value 0 and `gate_ajar` at 1,
-    and is placed once on square 50_50. `loc_text` replaces the all.loc
+    and is placed once on square 50_50. `loc_text` replaces the gates.loc
     records (FULL_KEY_LOC states the same three locs in the full-key format).
+    Every file is the feature `gates`' in the osrs243 world (the new layout),
+    named by the world's lists.
     """
-    cfg = root / "configs" / "osrs243"
-    cfg.mkdir(parents=True)
-    (cfg / "all.loc.compack").write_text(
+    def home(name):
+        path = root / content_layout.home("gates", "osrs243", name)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+
+    tables = root / "pack" / "osrs243"
+    tables.mkdir(parents=True, exist_ok=True)
+    (tables / "loc.pack").write_text(
         "100=gate_multi\n101=gate_shut\n102=gate_ajar\n", encoding="utf8")
-    (cfg / "all.varbit.compack").write_text("7=gate_open\n", encoding="utf8")
-    (cfg / "all.varp.compack").write_text("3=gate_carrier\n", encoding="utf8")
-    (cfg / "all.varbit").write_text(
+    (tables / "varbit.pack").write_text("7=gate_open\n", encoding="utf8")
+    (tables / "varp.pack").write_text("3=gate_carrier\n", encoding="utf8")
+    home("gates.varbit").write_text(
         "[gate_open]\nbasevar=gate_carrier\nstartbit=0\nendbit=0\n" + varbit_extra,
         encoding="utf8")
     if loc_text is None:
@@ -66,18 +77,23 @@ def build_tree(root, *, script, varp_decl, loc_extra="", varbit_extra="",
             "multiloc2=gate_ajar\n"
             "\n[gate_shut]\nname=Gate\nop1=Open\n"
             "\n[gate_ajar]\nname=Gate\nop1=Close\n")
-    (cfg / "all.loc").write_text(loc_text + loc_extra, encoding="utf8")
+    home("gates.loc").write_text(loc_text + loc_extra, encoding="utf8")
 
     maps = root / "maps"
     maps.mkdir()
     (maps / "m50_50.jl2").write_text("==== LOC ====\n0 10 10: 100 0 0\n", encoding="utf8")
 
-    pkg = root / "server" / "scripts" / "gates"
-    (pkg / "scripts").mkdir(parents=True)
-    (pkg / "configs").mkdir()
-    (pkg / "scripts" / "gates.rs2").write_text(script, encoding="utf8")
+    home("gates.rs2").write_text(script, encoding="utf8")
     if varp_decl:
-        (pkg / "configs" / "gates.varp").write_text(varp_decl, encoding="utf8")
+        home("gates.varp").write_text(varp_decl, encoding="utf8")
+    # What the world's lists name (the tool reads the lists, tools/world_lists.py).
+    def listed(name):
+        return content_layout.home("gates", "osrs243", name) + "\n"
+    (tables / "script.packsources").write_text("// scripts\n" + listed("gates.rs2"), encoding="utf8")
+    (tables / "loc.packsources").write_text("// locs\n" + listed("gates.loc"), encoding="utf8")
+    (tables / "varbit.packsources").write_text("// varbits\n" + listed("gates.varbit"), encoding="utf8")
+    (tables / "varp.packsources").write_text(
+        "// varps\n" + (listed("gates.varp") if varp_decl else ""), encoding="utf8")
 
 
 BOUND_AND_WRITTEN = "[oploc1,gate_shut]\n%gate_open = 1;\n"
@@ -142,7 +158,7 @@ def main():
     check(r["id"] == 7 and r["basevar"] == "gate_carrier", "varbit id and carrier resolve")
     check(r["placements"] == 1, "a placed base is counted from maps/*.jl2")
     check(r["writes"] == 1 and r["reads"] == 1, "the script's write is seen")
-    check(r["op_bound"] == ["gates/scripts/gates.rs2"],
+    check(r["op_bound"] == [content_layout.home("gates", "osrs243", "gates.rs2")],
           "the variant's op binding is attributed to the base's variable")
     check(r["bucket"] == "implemented", "written + transmitting carrier is implemented")
 

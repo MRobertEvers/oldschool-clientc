@@ -239,19 +239,60 @@ read_file(const char* path)
     return data;
 }
 
-static void
-test_tree(const char* configs_dir)
+/* Every record file of `type` the revision's list names
+ * (pack/<rev>/<type>.packsources), one after another: the records are where
+ * the lists say (the revision's home files). */
+static char*
+read_listed(
+    const char* content_dir,
+    const char* rev,
+    const char* type)
 {
     char path[1024];
+    char* list;
+    char* all = NULL;
+    size_t length = 0;
+
+    snprintf(path, sizeof(path), "%s/pack/%s/%s.packsources", content_dir, rev, type);
+    list = read_file(path);
+    if( !list )
+        return NULL;
+    for( char* line = strtok(list, "\r\n"); line; line = strtok(NULL, "\r\n") )
+    {
+        char* text;
+        size_t n;
+
+        if( !line[0] || line[0] == '/' || line[0] == '#' || line[0] == ';' )
+            continue;
+        snprintf(path, sizeof(path), "%s/%s", content_dir, line);
+        text = read_file(path);
+        if( !text )
+            continue;
+        n = strlen(text);
+        all = realloc(all, length + n + 2);
+        assert(all);
+        memcpy(all + length, text, n);
+        length += n;
+        all[length++] = '\n';
+        all[length] = '\0';
+        free(text);
+    }
+    free(list);
+    return all;
+}
+
+static void
+test_tree(
+    const char* content_dir,
+    const char* rev)
+{
     char* texts[2];
     int count = 0;
     const struct Editor_FloorCommon* list = Editor_FloorCommonList(&count);
 
-    snprintf(path, sizeof(path), "%s/all.underlay", configs_dir);
-    texts[0] = read_file(path);
-    snprintf(path, sizeof(path), "%s/all.overlay", configs_dir);
-    texts[1] = read_file(path);
-    CHECK(texts[0] && texts[1], "tree: %s holds all.underlay and all.overlay", configs_dir);
+    texts[0] = read_listed(content_dir, rev, "underlay");
+    texts[1] = read_listed(content_dir, rev, "overlay");
+    CHECK(texts[0] && texts[1], "tree: %s's lists name its underlays and overlays", rev);
     if( texts[0] && texts[1] )
         for( int i = 0; i < count; i++ )
         {
@@ -282,8 +323,8 @@ main(
     test_words();
     test_names();
     test_search();
-    if( argc > 1 )
-        test_tree(argv[1]);
+    if( argc > 2 )
+        test_tree(argv[1], argv[2]);
     printf("editor_floornames_test: %d checks, %d failed\n", g_checks, g_failed);
     return g_failed ? 1 : 0;
 }
