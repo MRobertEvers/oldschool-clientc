@@ -11039,7 +11039,7 @@ $(TORIRSPACK_BIN): $(TORIRSPACK_SRCS) $(TORIRSPACK_HDRS) $(TORIRSPACK_TOOLS)/lib
 # only: on Windows torirspack refuses a target that already holds a cache.
 SERVCACHE_NAME ?= $(OSRS_REV)
 SERVCACHE_OUT ?= $(REPO_ROOT)/build/servcache/$(SERVCACHE_NAME)
-# The live world (docs/PACK_REVCONFIG.md, "The torirs world"): the 243 cache
+# The live world (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig"): the 243 cache
 # with the world's own records and files (<kind>/torirs; what its lists name)
 # over it, on the 243 wire; its pair is what build_package.py ships.
 SERVCACHE_WORLD_NAME ?= torirs

@@ -17,8 +17,8 @@
  *            keeps (TRDir_Stat).
  *
  * Every mtime here is nanoseconds since 1970 at the platform's full
- * resolution (the packers' rule, docs/PACK_REVCONFIG.md "What unchanged
- * means"), the same number from a listing and from TRDir_Stat.
+ * resolution (the packers' rule, docs/PACK_REVCONFIG.md "A build that follows another"),
+ * the same number from a listing and from TRDir_Stat.
  */
 
 #include <stdint.h>

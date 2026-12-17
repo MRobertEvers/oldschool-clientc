@@ -3,7 +3,7 @@
 
 /*
  * Per-record reuse inside a config type (torirspack's following build;
- * docs/PACK_REVCONFIG.md, "The config records, record by record").
+ * docs/PACK_REVCONFIG.md, "A build that follows another").
  *
  * A type's unit (cp_incremental.h, CP_TypeRecord) moves when any of its record
  * files moves: an edit to one loc in one record file used to read and encode

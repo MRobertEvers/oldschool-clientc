@@ -26,8 +26,8 @@
  *     world must be the ones the file was written for;
  *   - written to a temporary file and renamed over the old one (a crash
  *     leaves the old index or a stray temporary file, never half of one);
- *   - the racy rule the packers use (docs/PACK_REVCONFIG.md, "What unchanged
- *     means"): a source whose mtime was not at least 2 s older than the moment
+ *   - the racy rule the packers use (docs/PACK_REVCONFIG.md, "A build that follows another"):
+ *   a source whose mtime was not at least 2 s older than the moment
  *     its stat was taken is written with an mtime no file has
  *     (CAT_MTIME_SMUDGED, git's "smudge"), so the validation reads its bytes
  *     again; every other source is trusted while its size and mtime are equal

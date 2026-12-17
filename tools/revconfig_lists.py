@@ -32,8 +32,8 @@ def rel(content, path):
 
 
 # --------------------------------------------------------------------------
-# The lists: pack/<world>/<kind>.packsources (docs/PACK_REVCONFIG.md, "A
-# pack's sources"). The C reader is 3rd/rscache/src/rscache_packsources.c;
+# The lists: pack/<world>/<kind>.packsources (docs/PACK_REVCONFIG.md, "Sources and includes").
+# The C reader is 3rd/rscache/src/rscache_packsources.c;
 # read_packsources below is the python one. Same rules.
 # --------------------------------------------------------------------------
 

@@ -1,6 +1,6 @@
 #!/bin/sh
 # The live session with a REAL game server and the REAL play client, end to end
-# (docs/MAPED_STATUS.md "The live lane end to end", the play client).
+# (docs/MAPED_STATUS.md "The live session end to end", the play client).
 #
 #   src/maped/test/live_e2e/run_play.sh      (make -C src maped-live-e2e-play)
 #

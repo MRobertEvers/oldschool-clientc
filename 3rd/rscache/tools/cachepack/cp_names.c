@@ -128,7 +128,7 @@ cp_tree_dir(
     /* A world's folder is the folder of its pack revconfig, the one the
      * command was given (--revconfig), or the folder an unpack was told to
      * write: it is never found by a revision's name. No command reads
-     * pack/<rev>/ as a folder (docs/PACK_REVCONFIG.md, "No folder is read"). */
+     * pack/<rev>/ as a folder (docs/PACK_REVCONFIG.md, "The content layout as it is"). */
     if( strcmp(sub, "pack") == 0 )
     {
         if( !g_tables_dir[0] )

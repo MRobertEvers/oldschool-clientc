@@ -412,7 +412,7 @@ SSC_BuildConfigParse(
         config->packs[config->pack_count++] = config->pack_default;
     }
 
-    /* The lists (docs/PACK_REVCONFIG.md, "A pack's sources"): the script
+    /* The lists (docs/PACK_REVCONFIG.md, "Sources and includes"): the script
      * list names the `.rs2` files and the `.constant` files they read; the
      * record lists beside it, dbtable.packsources, varp.packsources and
      * varbit.packsources, name the `.dbtable` files whose columns scripts

@@ -3,7 +3,7 @@
 
 /*
  * A pack's sources: `pack/<world>/<kind>.packsources` (docs/PACK_REVCONFIG.md,
- * "A pack's sources"). Every file the pack is built from, one path from the
+ * "Sources and includes"). Every file the pack is built from, one path from the
  * content root per line; lines starting `//`, `;` or `#` are comments. Nothing
  * is found by walking a folder or by matching an extension: a file is built
  * when a pack's sources name it, and only then.

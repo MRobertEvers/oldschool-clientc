@@ -99,7 +99,7 @@
  * from no server cache has no stamp, and compares the revision alone), and
  * answers a mismatch 6 ("game updated"); it refuses an unmarked block outright on a
  * world whose wire is a derived (wide-id) revision, which no stock client can
- * read (docs/PACK_REVCONFIG.md, "The agreement").
+ * read (docs/PACK_REVCONFIG.md, "Agreement between client and server").
  *
  * Getting the layout wrong does not fail a login on a server that does not
  * check (the server revconfig's [login] check_crcs, off by default); on one

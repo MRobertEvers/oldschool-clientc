@@ -48,8 +48,8 @@ struct CP_Walk
 
 
 /**
- * The record files a world's lists name (docs/PACK_REVCONFIG.md, "A pack's
- * sources"): `<listdir>/<type>.packsources` for every config type, and the
+ * The record files a world's lists name (docs/PACK_REVCONFIG.md, "Sources and includes"):
+ * `<listdir>/<type>.packsources` for every config type, and the
  * `.constant` lines of `<listdir>/script.packsources` (the `^constants`
  * records read). Nothing is walked: cp_walk_find answers the files of one
  * extension in list order. Read by rscache_packsources.h's one reader; 1, or 0

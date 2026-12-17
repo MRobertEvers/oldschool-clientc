@@ -1,6 +1,6 @@
 /*
- * The agent server's revconfig management verbs (docs/AGENT_API.md, "Revconfigs:
- * New, New from, Changes"): new_revconfig, new_revconfig_from,
+ * The agent server's revconfig management verbs (docs/AGENT_API.md, "Editor
+ * verbs"): new_revconfig, new_revconfig_from,
  * revconfig_new_state and changes. Each drives the same modal or panel a
  * person uses (edpanel_revconfig.c, edpanel_changes.c): the name is typed into
  * the New modal's Name, the editor server checks it, and create=true presses

@@ -9,7 +9,7 @@
  *              names, the .dbtable files of dbtable.packsources, the .varp
  *              declarations of varp.packsources and the .varbit records of
  *              varbit.packsources beside it; nothing is walked
- *              (docs/PACK_REVCONFIG.md, "A pack's sources")
+ *              (docs/PACK_REVCONFIG.md, "Sources and includes")
  * --content-root
  *              the content tree the list's paths are relative to
  * --out        where script.dat and script.idx are written

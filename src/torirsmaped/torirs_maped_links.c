@@ -1687,7 +1687,7 @@ ToriRSMapEd_LinksPlanCopy(
 /** Bump when the compile set or the header parse reads the same bytes
  *  differently: a saved state from before is then rebuilt, not trusted. */
 #define LINKS_STATE_SCHEMA "torirs-links-state 2026-12-16-area-then-world"
-/** The packers' racy margin (docs/PACK_REVCONFIG.md, "What unchanged means"). */
+/** The packers' racy margin (docs/PACK_REVCONFIG.md, "A build that follows another"). */
 #define LINKS_RACY_NS 2000000000LL
 /** An mtime no file has: a racy file's, saved so the next build reads it. */
 #define LINKS_MTIME_SMUDGED INT64_MIN

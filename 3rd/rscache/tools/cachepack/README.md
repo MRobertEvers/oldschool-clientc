@@ -504,7 +504,7 @@ from a fresh unpack, and both pass through a pack revconfig written by
 
 What the cache held that no asset says is a fact about **one revision**, so it
 sits beside that revision's pack files, never beside a shared asset
-(docs/PACK_REVCONFIG.md, "One folder per kind of asset"). In an unpacked tree
+(docs/PACK_REVCONFIG.md, "First seen"). In an unpacked tree
 that is `pack/<rev>/`, `<rev>` being meta.ini's `rev_name`; for a pack
 revconfig, the revconfig's own folder, which in a content tree is the same
 `pack/<rev>/` (beside `pack_revconfig_<rev>.ini`, the revision's `.pack`

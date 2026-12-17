@@ -2,7 +2,7 @@
 #define SRC_TORIRSPACK_TORIRSPACK_CLIENTIDS_H
 
 /*
- * No server-only id in a client cache (docs/PACK_REVCONFIG.md, "The wire").
+ * No server-only id in a client cache (docs/PACK_REVCONFIG.md, "32-bit ids on the server").
  *
  * A name of ours that no table pins is server-only: the build numbers it from
  * its namespace's first server-only id (RSCache_NameIdsLoad's server_base),

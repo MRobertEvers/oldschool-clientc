@@ -112,7 +112,7 @@ server's column handle instead: bit 31 set, the band offset in bits 12..30
 ### What checks the boundary
 
 - All of a type's names are one namespace. A name on two lines, or an id pinned
-  twice, is a build error (docs/PACK_REVCONFIG.md, "Name tables").
+  twice, is a build error (docs/PACK_REVCONFIG.md, "One id table per world and type").
 - A block no `.pack` line names, and a line no listed file states, are refused at
   their file and line.
 - A server-only name is in the band by construction, so it cannot sit on a cache id.

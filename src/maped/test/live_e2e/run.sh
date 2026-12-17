@@ -1,6 +1,6 @@
 #!/bin/sh
 # An editor on a WORLD saves, RUNs and sees its changes in the running game
-# server, end to end (docs/MAPED_STATUS.md "the launched live lane").
+# server, end to end (docs/MAPED_STATUS.md "The live session end to end").
 #
 #   src/maped/test/live_e2e/run.sh     (make -C src maped-live-e2e: torirs;
 #                                       maped-live-e2e-extras: torirs_extras)
@@ -194,8 +194,8 @@ budget() {
 }
 # budget_records <name>: a RUN that edits a record or a square (a floor
 # recoloured, Copy to new) packs the config types it edited and takes every
-# other from the previous generation (docs/PACK_REVCONFIG.md, "The config
-# records, type by type"), under the same time budget as budget's.
+# other from the previous generation (docs/PACK_REVCONFIG.md, "A build that follows another"),
+# under the same time budget as budget's.
 budget_records() {
     limit=${LIVE_E2E_SUBMIT_BUDGET:-30}
     why=$(grep -h 'not reused\|config type(s) taken\|type(s) of the gathering' "$dir/run_$1.log" | sed 's/^ *\[build [0-9]*\] //' | head -4 | tr '\n' ' ')

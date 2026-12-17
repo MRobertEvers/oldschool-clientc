@@ -168,14 +168,14 @@ def scripts_stale() -> bool:
 
 # ------------------------------------------------------------------ server cache
 # --server-cache: the world boots from the client cache and server cache one
-# `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "The
-# server cache"; TORIRSSERVER_SERVER_CACHE), not from server/pack and
-# script.dat. The composition is the default package's: the scripts
-# `make torirsserver-scripts` compiles and a pack revconfig generated for the
-# same world, which torirspack refuses to pair if they differ.
+# `torirspack build` writes as a stamped pair (docs/PACK_REVCONFIG.md, "Packaging";
+# TORIRSSERVER_SERVER_CACHE), not from build/serverpack and script.dat. The
+# composition is the default package's: the scripts `make torirsserver-scripts`
+# compiles and the world's committed pack revconfig, which torirspack refuses
+# to pair if they differ.
 #
-# The revconfig is generated where the design keeps it, `<content>/pack/
-# <world>/`, and the scripts are the default pack's, script_pack(): both
+# The revconfig is the hand-kept one in `<content>/pack/<world>/` (no build
+# writes it), and the scripts are the default pack's, script_pack(): both
 # inside the content root, so the server cache's input manifest names them by
 # paths relative to it, and the staged content (which carries pack/ and the
 # compiled scripts already) holds every input under the same relative path
@@ -344,9 +344,9 @@ def stage_world_content(stage: Path) -> None:
 
 # The committed layout a world's pair is built from. osrs243 itself is the
 # pure revision (pack/osrs243: the 243 cache and nothing else); the live world
-# is pack/torirs, that cache with the world's own records (its lists) and
-# files (<kind>/torirs) over it (make torirsserver-servcache-torirs,
-# docs/PACK_REVCONFIG.md "The torirs world"). Its client revconfig is
+# is pack/torirs, whose lists and pack files name the cache's files and the
+# world's own records and files (make torirsserver-servcache-torirs,
+# docs/PACK_REVCONFIG.md "The live world is its own pack revconfig"). Its client revconfig is
 # revconfig/torirs's, which names that layout: a stamped world refuses a login
 # naming any other.
 LIVE_LAYOUTS = {"osrs243": "torirs"}
@@ -1504,11 +1504,10 @@ def main() -> int:
                     help="boot the world from a client cache and server cache built as one "
                          "stamped pair by `torirspack build` (TORIRSSERVER_SERVER_CACHE; "
                          "docs/PACK_REVCONFIG.md), of the default composition: the scripts "
-                         "make torirsserver-scripts compiles and a pack revconfig generated "
-                         "into <content>/pack/<world>/. The client cache replaces "
+                         "make torirsserver-scripts compiles and the world's committed pack "
+                         "revconfig, <content>/pack/<world>/. The client cache replaces "
                          "cache.<world>; the server cache is staged beside it as "
-                         "cache.<world>.server. For a revision's own world (an unpack in "
-                         "<content>/assets/<world> and a hand-written "
+                         "cache.<world>.server. For a revision's own world (one with a "
                          "<content>/pack/<world>/world.ini, e.g. --world osrs1) the pair is make torirsserver-servcache-world's "
                          "and the content staged is that world's alone")
     args = ap.parse_args()

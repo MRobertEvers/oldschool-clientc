@@ -643,7 +643,7 @@ pack_load_table(
 }
 
 /*
- * The wire's guard (docs/PACK_REVCONFIG.md, "The wire"). A server-only record
+ * The wire's guard (docs/PACK_REVCONFIG.md, "32-bit ids on the server"). A server-only record
  * has no client counterpart, so its id written into a client-bound packet field
  * names nothing on the client, or a different record. Where server-only ids
  * start is the name tables' rule (RSCache_ServerOnlyIdBase, one function, one

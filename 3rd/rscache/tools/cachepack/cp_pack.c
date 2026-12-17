@@ -1748,8 +1748,8 @@ states_param(
 
 /*
  * Is `name` a server-only param: one of ours (a `pack/<rev>/param.pack` row) that no
- * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "The
- * wire"): no client cache holds the param, its id is ours to renumber, and in
+ * table pins? A client body must never carry one (docs/PACK_REVCONFIG.md, "32-bit ids on the server"):
+ * no client cache holds the param, its id is ours to renumber, and in
  * the band (0x01000000 + n) opcode 249's 24-bit key cannot even hold it. A
  * Jagex param, and a pinned one of ours, is client-visible.
  */

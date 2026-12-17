@@ -3,7 +3,7 @@
 
 /**
  * Names and ids for new records, by the tree's one id rule
- * (docs/PACK_REVCONFIG.md, "Name tables: one format, one id rule" and "How
+ * (docs/PACK_REVCONFIG.md, "One id table per world and type" and "How
  * unpinned names get ids"; 3rd/rscache/src/rscache_nameids.h).
  *
  * A new config record is a new line in the world's id table of the

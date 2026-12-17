@@ -900,8 +900,8 @@ maped_world_map_line(
 
 /**
  * Move square `index`, open from the tree's maps/, to the active world's
- * own folder before its first save there (docs/PACK_REVCONFIG.md, "The
- * torirs world"): a world states its squares in maps/<world>/ and its pack
+ * own folder before its first save there (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig"):
+ * a world states its squares in maps/<world>/ and its pack
  * line points the group there, so the tree's maps/<name> -- which every
  * other revision packs -- is never written. Its member files and filepack
  * are copied; both halves are then written whole. OK with nothing to do

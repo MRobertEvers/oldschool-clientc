@@ -24,8 +24,8 @@
  * config reader was written. Anything undeclared is server bookkeeping and is
  * deliberately not saved, which is the same default the transmit gate uses.
  *
- * **Records are saved by NAME, never by id** (docs/PACK_REVCONFIG.md, "Names,
- * not ids, in saves"): a varp, an obj, an inv and a dbrow are written as the
+ * **Records are saved by NAME, never by id** (docs/PACK_REVCONFIG.md, "Names, not ids, on disk"):
+ * a varp, an obj, an inv and a dbrow are written as the
  * name the content's tables give them. An id the server assigned is free to
  * move between builds; a name is what a character keeps. A save written before
  * names (a number where the name goes) still loads, through the tables the

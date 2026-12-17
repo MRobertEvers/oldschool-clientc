@@ -30726,8 +30726,8 @@ ToriRSServer_WorldSelftest(void)
          * (The Thistlewick Howl's thistle_den_ladder) is its lane's to pin.
          * 231 -> 206 on 2026-12-11: the 25 the cache files under a category
          * of its own (664, 733, 1758, 2221) keep it, bound by name or by that
-         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The
-         * server agrees with the cache"). */
+         * category beside `_climb_up_ladder` (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig").
+         * */
         SELFTEST_CHECK(climb_up > 0 && selftest_cache_loc_category_members(climb_up) == 206,
                        "and 206 cache loc records share it, got %d",
                        climb_up > 0 ? selftest_cache_loc_category_members(climb_up) : -1);
@@ -31214,7 +31214,7 @@ ToriRSServer_WorldSelftest(void)
          * 297 -> 204 on 2026-12-11: the 93 the cache files under a category
          * of its own (167, 182, 206, 1760, ...) keep it, and are bound by name
          * or by that category beside `_door_closed` (docs/PACK_REVCONFIG.md,
-         * "The server agrees with the cache"). */
+         * "The live world is its own pack revconfig"). */
         SELFTEST_CHECK(selftest_cache_loc_category_members(door_closed) == 204,
                        "and doors.loc states door_closed 204 times for cache records, got %d",
                        selftest_cache_loc_category_members(door_closed));

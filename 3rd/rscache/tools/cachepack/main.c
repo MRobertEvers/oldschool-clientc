@@ -882,7 +882,7 @@ main(int argc, char** argv)
 
     /* An unpack writes the tree --src names; every other command reads one
      * world, named by its pack revconfig (no folder is found by a revision's
-     * name: docs/PACK_REVCONFIG.md, "No folder is read"). */
+     * name: docs/PACK_REVCONFIG.md, "The content layout as it is"). */
     int const unpacking = strcmp(command, "unpack") == 0;
     if( unpacking && (!src_dir || revconfig_path) )
     {

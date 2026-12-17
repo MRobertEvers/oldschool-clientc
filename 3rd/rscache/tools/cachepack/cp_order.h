@@ -101,7 +101,7 @@ cp_order_apply(
  * row then also says which opcodes the cache stated. These are the types whose
  * register lets a server state a client key the cache leaves unstated
  * (`server_section = adds|own`), so a block's key the row does not name is the
- * server's alone (docs/PACK_REVCONFIG.md, "The server agrees with the cache").
+ * server's alone (docs/PACK_REVCONFIG.md, "The live world is its own pack revconfig").
  */
 int
 cp_order_full_rows(enum CP_TypeId type_id);

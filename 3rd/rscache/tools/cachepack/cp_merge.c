@@ -189,7 +189,7 @@ cp_merge_add(
         struct CP_MergedRecord* rec;
 
         /* A record is stated once, whole, in one file a list names
-         * (docs/PACK_REVCONFIG.md, "A pack's sources"): a second block is
+         * (docs/PACK_REVCONFIG.md, "Sources and includes"): a second block is
          * never an overlay of the first. A world that changes a record names
          * the world's file that states it, not the file that stated it
          * before. */

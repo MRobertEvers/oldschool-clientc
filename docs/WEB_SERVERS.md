@@ -387,8 +387,8 @@ package. The zip's README covers running it; `install-windows-task.ps1`
 registers a startup task and the firewall rules on Windows.
 
 `--server-cache` (opt-in) ships the world on the server cache instead
-(docs/PACK_REVCONFIG.md, "The server cache"): after the script pack it
-generates the pack revconfig into `<content>/pack/<world>/`, builds the
+(docs/PACK_REVCONFIG.md, "Packaging"): after the script pack it takes the
+world's committed pack revconfig, `<content>/pack/<world>/`, builds the
 server pack as before (still staged, no longer read), and `torirspack build`
 writes the client cache and the server cache as one stamped pair straight
 into the stage, as `cache.<world>/` and `cache.<world>.server/`.

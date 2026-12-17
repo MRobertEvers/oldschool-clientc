@@ -168,7 +168,7 @@ struct ToriRS_Network
      * cache no pack built. Stated by the app (ToriRS_Network_SetPackRevconfig)
      * before a marked OSRS login, which asserts it was: the ToriRS login
      * carries it with the revision's name, and the server refuses a login
-     * whose pair is not its own (docs/PACK_REVCONFIG.md, "The agreement": it
+     * whose pair is not its own (docs/PACK_REVCONFIG.md, "Agreement between client and server": it
      * holds for a JS5-filled cache too).
      */
     char pack_revconfig[64];
