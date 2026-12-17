@@ -29,17 +29,9 @@
  *
  * ## One key this register deliberately does not carry
  *
- * `content.ini` also states `membership = authored` on five namespaces — who
- * owned `pack/<world>/<ns>.client` and `pack/<world>/<ns>.server`, the files saying which
- * *entities* have a half on each side (docs/PACK_ENTITY_SPLIT_PLAN.md) and which
- * `cachepack pack` now *routes* on rather than merely reporting. Neither
- * the runtime nor the compiler opens those files: both load symbols, and
- * membership is not a symbol. cachepack does, has its own reader of the same
- * `content.ini` (`cp_register.h`, and the reason it is a second reader), and both
- * stores and validates the key there — so a typo is caught, by the only tool with
- * a reason to care.
- *
- * The membership files themselves are gone: whether a record of ours has a
+ * `content.ini` may still state `membership = authored` on some namespaces —
+ * who owned the old per-world `<ns>.client` / `<ns>.server` files. Nothing reads
+ * the key now (cachepack's register dropped it with the files): whether a record of ours has a
  * client half is whether its name table pins it (`pack/<world>/<ns>.pack`,
  * rscache_nameids.h), and the register states no id floor either -- ids of ours
  * are numbered from the tables.

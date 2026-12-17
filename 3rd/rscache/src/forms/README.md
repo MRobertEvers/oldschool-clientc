@@ -135,7 +135,7 @@ make -C 3rd/rscache check-forms
 
 No new warnings in the unity TU. Never mutate source to prove a test fails;
 use a scratch `git worktree` (top-level CLAUDE.md). Pre-existing failures:
-test_membership, test_pack, test_dat1_encode (1 of 39).
+test_pack, test_dat1_encode.
 
 Makefile caveat: every `test/test_*.c` and every tool links the one unity
 object, so an area that stops compiling breaks every other agent's build;

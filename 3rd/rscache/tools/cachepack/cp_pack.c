@@ -4,7 +4,6 @@
 
 #include "checksum.h"
 #include "cp_fields.h"
-#include "cp_membership.h"
 #include "cp_merge.h"
 #include "cp_organize.h"
 #include "cp_prevbuild.h"
@@ -868,13 +867,8 @@ band_server_only_fields(
  * Fill `record` with the band fields `rec` states, tallying every value that
  * could not go. Returns how many fields landed — the record's presence count —
  * or -1 when a list field was refused part-way (the record is then unusable).
- *
- * Lifted out of `pack_server_type` so the membership seeder can ask the same
- * question the writer asks (`cp_membership_emit`). "Does this record have a
- * server half" is exactly `stated != 0`, and a seeder that re-derived it from
- * the register would be a second answer to a question with one gate — which is
- * the class of drift this whole change exists to remove. Nothing here writes, so
- * the caller decides what the answer is for.
+ * "Does this record have a server half" is exactly `stated != 0`. Nothing
+ * here writes, so the caller decides what the answer is for.
  */
 static int
 server_band_build(

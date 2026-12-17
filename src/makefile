@@ -9709,8 +9709,8 @@ test-torirsserver-wide-ids: $(OBJ_DIR) $(OBJ_DIR)/isaac.o $(OBJ_DIR)/rsa.o $(OBJ
 #
 # Deliberately does not include `make -C 3rd/rscache test` â that needs a cache and
 # takes minutes; it is the other half and is run on its own.
-.PHONY: test-servercodec test-content test-port test-membership test-dbindex
-test-content: check-content-audits check-content-contracts test-content-register test-servercodec test-ss-symbols test-construction-catalog torirsserver-scripts torirsserver-servpack test-membership torirsserver-pack test-server-clean test-port
+.PHONY: test-servercodec test-content test-port test-dbindex
+test-content: check-content-audits check-content-contracts test-content-register test-servercodec test-ss-symbols test-construction-catalog torirsserver-scripts torirsserver-servpack torirsserver-pack test-server-clean test-port
 	@echo "--- content: validating the tree against the cache ---"
 	@cd $(REPO_ROOT) && ./src/$(OBJ_DIR)/ToriRSServer_Pack$(PLATFORM_EXE_SUFFIX)
 	@echo "test-content: all content bars passed"
@@ -9736,32 +9736,6 @@ test-server-clean: torirsserver-scripts torirsserver-servpack
 		exit 1; \
 	fi
 	@echo "test-server-clean: configs/, pack/ and clientscripts/ untouched"
-
-# The entity split's agreement checks (docs/PACK_ENTITY_SPLIT_PLAN.md Â§3.3).
-#
-# `pack/<rev>/<ns>.client` and `pack/<rev>/<ns>.server` say which *entities* have a half on
-# each side. That fact is stated twice on purpose, and these are the two readings
-# of the second statement:
-#
-#   membership vs provenance   here. Every name in a file resolves to a record
-#                              some layer states; every name in `<ns>.server` is
-#                              one the tree either authored a block for or routes
-#                              a field to; and every record the tree authors is
-#                              named by a file. Needs the two-rank merge, which is
-#                              the packer's, so it runs in cachepack.
-#   membership vs the id range in `ToriRSServer_Pack`, below â `server_base` is the
-#                              register's and cachepack links nothing from src/.
-#
-# Split across two binaries because each half runs where its authority lives, and
-# neither half restates the other's fact. Neither is what *enforces* membership â
-# `cachepack pack` routes on the same files (Â§4 step 3) and fails on the plan's
-# cells (a) and (c) itself. These two are the second reading: the packer can only
-# ask what the files say, and these ask whether what they say is true of the tree.
-test-membership:
-	@echo "--- membership: entities against provenance ---"
-	$(SUBMAKE) -C $(RSCACHE_DIR)/tools cachepack
-	@cd $(REPO_ROOT) && $(CACHEPACK_BIN) membership \
-		--revconfig $(TORIRSSERVER_TREE_REVCONFIG) --check-only
 
 # The port's name-resolution gate (docs/LOSTCITY_PORT_TRIAGE.md Â§9 step 2).
 #

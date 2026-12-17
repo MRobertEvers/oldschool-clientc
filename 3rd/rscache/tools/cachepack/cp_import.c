@@ -2,7 +2,6 @@
 
 #include "cachepack.h"
 #include "cp_assets.h"
-#include "cp_membership.h"
 
 #include "asset_access.h"
 #include "datatypes/dat2_config_npc.h"

@@ -240,18 +240,6 @@ def read_table_pins(path):
     return out
 
 
-def read_names(path):
-    """The names of a membership file (`<type>.client`)."""
-    out = set()
-    if not os.path.isfile(path):
-        return out
-    for raw in read_lines(path):
-        s = strip_comment(raw)
-        if s:
-            out.add(s.split()[0])
-    return out
-
-
 def split_pack_value(path, n, value, with_file=False):
     """`name [hashcode(N)|hashname("...")] [file("...")]` -> (name, hash
     attribute or None), and with `with_file` the `file("...")` path or None

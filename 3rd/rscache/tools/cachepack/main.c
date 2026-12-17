@@ -119,20 +119,6 @@ usage(void)
         "          round-trips the asset tables through their friendly forms in a\n"
         "          scratch directory and holds each one to its own bar. Exits\n"
         "          non-zero when a bar is missed.\n"
-        "  membership\n"
-        "          seeds pack/<rev>/<ns>.client and pack/<rev>/<ns>.server — which *entities*\n"
-        "          have a half on each side, as bare names, the ids coming from the\n"
-        "          namespace both sides share. Written from the two gates the packer\n"
-        "          already applies, so they state today's routing rather than a new\n"
-        "          one; nothing reads them yet. Creates only files that do not exist\n"
-        "          and never rewrites one, because a membership file is authored the\n"
-        "          moment it exists. No cache is opened and no --out is needed.\n"
-        "          --check-only writes nothing at all: it holds the files against the\n"
-        "          routing they state — a name no config layer states, a name in\n"
-        "          <ns>.server the tree says nothing about, a record under\n"
-        "          the world's lists neither file claims — and exits non-zero on any of\n"
-        "          them. The id-range half of that check runs in ToriRSServer_Pack, where\n"
-        "          the allocation bases live.\n"
         "\n"
         "Options:\n"
         "  --types a,b     restrict to these config types (default: all)\n"
@@ -1274,16 +1260,6 @@ main(int argc, char** argv)
     }
     else if( strcmp(command, "missing") == 0 )
         rc = cp_missing_run(&ctx, &sel) ? 0 : 1;
-    else if( strcmp(command, "membership") == 0 )
-    {
-        /* There are no membership files (docs/PACK_REVCONFIG.md, phase 6):
-         * a record of ours a client cache holds is pinned in pack/<rev>/<ns>.pack,
-         * and a band is written for a record that states a server field. */
-        fprintf(stderr, "cachepack: `membership` is gone: pin a record of ours a client holds "
-                        "in pack/<rev>/<ns>.pack (id=name)\n");
-        (void)check_only;
-        rc = 2;
-    }
     else
     {
         usage();

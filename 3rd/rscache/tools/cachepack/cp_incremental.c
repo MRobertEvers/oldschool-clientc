@@ -1789,8 +1789,7 @@ cp_pack_server_incremental(
     printf("Server pack: %d record(s) in %s, %d unresolved names\n", server_total, server_dir,
            ctx->warn_unresolved_name);
     if( membership_errors )
-        printf("Membership: %d record(s) state a server field pack/<rev>/<ns>.server does not "
-               "claim (docs/PACK_ENTITY_SPLIT_PLAN.md §2 cell (a))\n",
+        printf("Membership: %d record(s) no line of the world's id table names\n",
                membership_errors);
     /* As the full build: an unresolved name or a membership error is a failed
      * pack. The live one is left as it was rather than replaced by half a pack. */

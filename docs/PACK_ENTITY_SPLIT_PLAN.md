@@ -6,6 +6,11 @@
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
 
+> **The membership files are gone (2026-12-17).** No world has `<ns>.client` /
+> `<ns>.server` files; cachepack's reader of them (`cp_membership`), its tests and
+> `make test-membership` are deleted. A record of ours a client holds is pinned in
+> `pack/<world>/<ns>.pack`.
+
 > **This was a plan; it is now a record.** Written 2026-08-01, built 2026-08-01/02.
 > Steps 1, 2 and 3 of §4 shipped in that order.
 > `pack/<ns>.client` and `pack/<ns>.server` exist for five namespaces, seeded

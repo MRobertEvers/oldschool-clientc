@@ -636,7 +636,7 @@ make -C src
 
 # content, flag OFF — must be green before and after every summoning commit
 make -C src test-content-register test-servercodec test-ss-symbols \
-            torirsserver-scripts torirsserver-servpack test-membership \
+            torirsserver-scripts torirsserver-servpack \
             torirsserver-pack test-server-clean test-port
 
 # cache fidelity (read 3rd/rscache/EXCEPTIONS.md FIRST)

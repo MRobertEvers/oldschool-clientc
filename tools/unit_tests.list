@@ -16,7 +16,7 @@
 #   - quest, content and server-pack targets (test-quests, test-quest-*,
 #     test-content, test-port, test-scriptrun-*, test-torirsserver*,
 #     test-summoning-*, test-poh-*, test-editor-save/-derive/-jm2/-skip-*,
-#     test-wire-*, test-app-extracted, test-membership, test-curses-*,
+#     test-wire-*, test-app-extracted, test-curses-*,
 #     test-rs2012-server-overlay, test-loc-var-audit, and the rest of the 79 the
 #     sweep lists): they build or read OSRS-Content or the server pack, which a
 #     worktree must not build, and the owner's rule is no full quest sweeps.
