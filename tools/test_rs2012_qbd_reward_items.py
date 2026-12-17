@@ -75,7 +75,7 @@ def main() -> None:
     tanner = read("areas/area_alkharid/tanner.rs2")
     sbott = read("areas/area_canifis/sbott.rs2")
     # The world's wearing gates: its own obj sections and the levelrequire rows
-    # tools/gen_levelrequire_dbrow.py generates from them.
+    # kept beside them (first written by tools/gen_levelrequire_dbrow.py).
     disputed = imported
     level_rows = read_config("rs2012_levelrequire.dbrow")
     # The Royal crossbow's ammo pairing: the world's ranged swing asks its proc.

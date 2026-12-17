@@ -190,7 +190,7 @@ def read_compack(path: Path) -> tuple[dict[int, str], dict[str, int]]:
         if not line or line.startswith("//"):
             continue
         if "=" not in line:
-            raise CatalogError(f"{path}:{line_number}: expected id=name")
+            continue  # a bare line is a server-only record: no cache id (docs/PACK_REVCONFIG.md)
         raw_id, name = line.split("=", 1)
         record_id = int(raw_id)
         if record_id in by_id or name in by_name:

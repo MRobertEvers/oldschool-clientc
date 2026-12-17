@@ -37,8 +37,8 @@
  * cache's own `skillrequire`/`levelrequire` closed that.
  *
  * `ToriRSServer_ObjRequire` and the `.obj` loader behind it STAY. `ToriRSServer_Pack`
- * still validates those lines, `tools/gen_levelrequire_dbrow.py` generates the
- * script-readable index from them, and the selftest's level-gate leg walks the
+ * still validates those lines, the script-readable index beside them is kept by
+ * hand (first written by a retired generator), and the selftest's level-gate leg walks the
  * whole table to assert content and the C table still agree — which is the one
  * thing standing between two forms of one fact and a silent drift.
  */

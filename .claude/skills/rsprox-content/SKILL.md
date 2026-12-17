@@ -225,7 +225,10 @@ when the quest gate is green.
       each instance produced), write it as a script or generator, and prove it reproduces
       EVERY recorded instance packet for packet (tile by tile, tick by tick) before trusting
       it. Then build the unrecorded instances from the same rule, and label only the values
-      the rule had to guess.
+      the rule had to guess. A generator writes the content's first version only: the file
+      is kept by hand from then on, its header says `First written by tools/<x> (<date>);
+      kept by hand.`, and no check compares it with the generator (docs/PACK_REVCONFIG.md,
+      "Generators").
     - **Test every branch**: a generated test that drives each leaf (every dead end, every
       empty switch, every destination), not only the path the quest needs.
     - **"The recorded path works, the rest jumps to the end" is a shortcut, not a port.**

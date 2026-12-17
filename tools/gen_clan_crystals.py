@@ -40,10 +40,10 @@ BASES = [
     "bow_of_faerdhinen_infinite",
 ]
 
-HEADER = """// Prifddinas clan-crystal recolours -- GENERATED, do not hand-edit.
+HEADER = """// Prifddinas clan-crystal recolours.
 //
-// Written by tools/gen_clan_crystals.py from pack/osrs243/obj.pack. Hand
-// edits belong in the manifest's [extra:] section, not here.
+// First written by tools/gen_clan_crystals.py (2026-08-20) from `pack/osrs243/obj.pack`;
+// kept by hand. On a new cache the tool still lists the variants it finds.
 //
 // Each row keys a (base obj, clan) pair to the clan's variant. A pair the cache
 // does not ship is simply absent -- see the generator's docstring for which,

@@ -337,7 +337,6 @@ PLAYER_DROP = src("player/drop.rs2")
 CRUMBLE_UNDEAD = src("skill_combat/player/spells/crumble_undead.rs2")
 COMBAT_XP = src("skill_combat/combat.rs2")
 SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
-QUEST_MANIFEST_GENERATOR = ROOT / "tools/generate_quest_combat_manifest.py"
 PIP_MYREQUE_WELL = src("quests/quest_inaidofthemyreque/myreque2_rod.rs2")
 PIP_WORLD_SPAWN = src("areas/world/m53_154.spawn")
 POWERED_STAFF = src("skill_combat/player/gear/powered_staff.rs2")

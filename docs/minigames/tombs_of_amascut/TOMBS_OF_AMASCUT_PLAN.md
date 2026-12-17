@@ -105,9 +105,9 @@ is a pure server-content job. [cache]
 **2. The invocation system is cache data too.** All 46 invocations live in
 `all.struct` with their index, category, raid-level modifier, numeric argument,
 prerequisite and description (§ENCOUNTERS §0). Hand-authoring that table would
-repeat a mistake this tree has already paid for: a config that a tool owns, kept
-by hand, drifts silently. **Generate it**, the way `tob_nylo.dbrow` is generated
-by `tools/gen_tob_nylo_waves.py` and marked "never hand-edit". The check that the
+repeat a mistake this tree has already paid for. (Since 2026-12-17 a generator
+writes a file's first version only and the file is kept by hand: docs/PACK_REVCONFIG.md,
+"Generators"; `tob_nylo.dbrow` too.) The check that the
 read is correct is arithmetic: one invocation from each of the four exclusive
 categories plus every non-exclusive toggle sums to exactly **600**, the
 documented ceiling.

@@ -28,9 +28,9 @@ children), so the branches behind it are checked against the source instead.
 from __future__ import annotations
 
 import argparse
-import json
 import os
 import re
+import json
 import subprocess
 import sys
 import tempfile
@@ -259,37 +259,23 @@ def main() -> int:
         "the chat gate is not the STATIC Summoning level at the familiar's level + 10",
     )
 
-    # 6. The conversations. They are wiki transcripts compiled from a checked-in
-    #    corpus, so the checks are that the corpus covers the roster, that the
-    #    generated script is not stale against it, and that no conversation was
-    #    hand-edited into the generated file.
+    # 6. The conversations: wiki transcripts, first compiled from the checked-in
+    #    corpus (docs/summoning_port/familiar_dialogue.json) by a retired
+    #    generator and kept by hand in summoning_dialogue.rs2 since. Every one of
+    #    the registry's 78 familiars has a conversation in the dispatcher.
     corpus = json.loads((REPO / "docs/summoning_port/familiar_dialogue.json").read_text())
     familiars = corpus["familiars"]
     expect(len(familiars) == 78, f"corpus covers {len(familiars)} familiars, not 78")
-    expect(
-        all(str(t) in familiars for t in range(1, 79)),
-        "the corpus is not keyed by the registry's 1..78 type ids",
-    )
-    empty = [f["name"] for f in familiars.values() if not f["conversations"]]
-    expect(not empty, f"familiars with no conversation at all: {empty[:5]}")
-    for type_id, entry in familiars.items():
+    for type_id in range(1, 79):
         expect(
             f"if ($type = {type_id}) return(~summoning_familiar_chat_{type_id}($familiar));"
             in dialogue,
-            f"type {type_id} ({entry['name']}) is not in the chat dispatcher",
+            f"type {type_id} is not in the chat dispatcher",
         )
-    expect(
-        "GENERATED FILE" in dialogue.split("\n", 1)[0],
-        "summoning_dialogue.rs2 lost its generated-file banner",
-    )
-    stale = subprocess.run(
-        [sys.executable, str(REPO / "tools/generate_familiar_dialogue_script.py"), "--check"],
-        cwd=REPO, text=True, capture_output=True, check=False,
-    )
-    expect(
-        stale.returncode == 0,
-        "summoning_dialogue.rs2 is stale against the corpus: " + stale.stderr.strip(),
-    )
+        expect(
+            f"[proc,summoning_familiar_chat_{type_id}]" in dialogue,
+            f"type {type_id} has no conversation proc",
+        )
     # Every spoken string must survive this era's chat interface: `<` opens a
     # colour tag, and ToriRSServer_SendIfSettext builds its packet in 512 bytes.
     spoken = re.findall(r'"([^"]*)"', dialogue)
@@ -327,7 +313,7 @@ def main() -> int:
         "inv_totalcat(inv, bones)" not in dialogue and "inv_totalcat(worn, bones)" not in dialogue,
         "the bones guard reintroduced the inv_totalcat/bones name collision "
         "(inv_totalcat(inv, bones) silently measures 0 — see the comment above "
-        "BONES in build_familiar_dialogue_corpus.py)",
+        "the bones guard in summoning_dialogue.rs2)",
     )
     bones_guard = next(c for t, c in guarded if t == 1)
     expect(

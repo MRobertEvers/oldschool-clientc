@@ -84,7 +84,8 @@ by the existence of code. As of the audit date, the repository now has:
   specials, contribution loot, overhead rotation, Wrath, scoreboard, cleanup,
   and the cache animations/projectiles/spotanims/sounds named in this plan.
 - [x] Script compilation in an isolated content tree plus deterministic
-  `check-godwars-manifest` and `check-godwars-contract` build gates. The latest
+  `check-godwars-contract` build gate (the manifest, `wiki/godwars_combat_manifest.csv`, is kept by
+  hand since 2026-12-17; its generator is retired). The latest
   focused content compile produced 22,197 scripts and the isolated GWD VM lane
   passed with zero failures, including the Gorak no-drop correction. Unrelated
   Theatre of Blood and Zulrah scripts were omitted from that isolated compile

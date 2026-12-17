@@ -729,9 +729,9 @@ def selfstage_reason(row):
 SELFSTAGE_HEADER = """\
 // Doors that swing without becoming a different loc.
 //
-// DERIVED — regenerate with:
-//     tools/door_audit.py --tree OSRS-Content/osrs-content \\
-//         --write-selfstage <this file: the osrs243 world's doors/doors_selfstage.loc>
+// First written by tools/door_audit.py --write-selfstage (2026-08-12); kept by
+// hand. The audit (tools/door_audit.py --tree OSRS-Content/osrs-content) stays
+// to find a door a new cache adds.
 //
 // Every record here has an `Open` op, is placed only as `wall_straight` or
 // `wall_diagonal`, and has NO opened counterpart anywhere in the cache — so

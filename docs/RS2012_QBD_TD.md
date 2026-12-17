@@ -492,7 +492,7 @@ and changes only its loc ID through the import ledger.
 ## 5. QBD definition and media manifest
 
 All source IDs below are revision-727 IDs. Destination IDs are deliberately
-allocated through `ports/rs2012_qbd_td.ini` and recorded in
+allocated through `ports/rs2012_qbd_td.ini` (a one-shot import manifest, deleted 2026-12-17) and recorded in
 `OSRS-Content/osrs-content/port/rs2012_qbd_td.map`; source IDs must never be
 assumed valid in OSRS239.
 
@@ -1004,7 +1004,7 @@ target HP ceilings, and XP-domain scaling remain correct for the special.
 
 ### 8.1 The torirs_extras world and allocation
 
-Manifest: `ports/rs2012_qbd_td.ini`.
+Manifest: `ports/rs2012_qbd_td.ini` (deleted 2026-12-17: its records were split into the QBD and TD features of torirs_extras, so a rerun cannot reproduce them; the records are kept by hand).
 
 World: `torirs_extras` (torirs plus Summoning, QBD / Tormented Demons and
 Ancient Curses). Its files: `configs/torirs_extras/rs2012_qbd_td/` (provenance,
@@ -1196,7 +1196,7 @@ TD:
 Map/cache port:
 
 - `3rd/rscache/tools/map_port/main.c`
-- `ports/rs2012_qbd_td.ini`
+- `ports/rs2012_qbd_td.ini` (deleted 2026-12-17)
 - `OSRS-Content/osrs-content/maps/torirs_extras/`
 - `OSRS-Content/osrs-content/configs/torirs_extras/rs2012_qbd_td/BASE_PLACEMENTS.tsv`
 - `tools/test_rs2012_map_port.py`
