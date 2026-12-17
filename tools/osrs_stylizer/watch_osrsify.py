@@ -3164,11 +3164,11 @@ function authorAns(run, tag) {
   // it blank and let the flow ask rather than proposing to write into runs/
   const dir = models.length ? dirOf(models[0]) : '';
   if (dir && !/[\\\\/]runs[\\\\/]/.test(dir)) a['author-out'] = dir;
-  // the lane root is the parent of models/, and every model in a lane is
-  // registered from that lane's own pack/
-  const lane = dir.replace(/[\\\\/]models[\\\\/][\\s\\S]*$/, '');
-  const pack = cfg.pack || (lane && lane !== dir
-    ? lane + '/pack/7_models.pack' : '');
+  // a model in <content>/models/<world>/ is registered in that world's own
+  // pack file, <content>/pack/<world>/7_models.pack
+  const home = dir.match(/^([\\s\\S]*)[\\\\/]models[\\\\/]([^\\\\/]+)/);
+  const pack = cfg.pack || (home
+    ? home[1] + '/pack/' + home[2] + '/7_models.pack' : '');
   if (pack) a.pack = pack;
   const ids = models.map(m => (m.match(/(\\d+)\\.ob3$/i) || [])[1]);
   if (ids.length && ids.every(Boolean)) a['pack-id'] = ids.join('\\n');
