@@ -15,7 +15,7 @@
     Parsing one raw argument array by hand, the same way the shell script
     shifts $1, removes that whole class of surprise.
 
-    The manifest (manifests/manifest_osrs243.ini, manifests/manifest_osrs230.ini, ...)
+    The manifest (manifests/manifest_osrs243.ini, manifests/manifest_rs254lc.ini, ...)
     names the cache, rev, transport, host/port and RSA keys, and everything
     this script decides it reads from there:
 
@@ -93,10 +93,10 @@
 .EXAMPLE
     .\run-live.ps1 manifests/manifest_osrs243.ini
     .\run-live.ps1 manifests/manifest_osrs243.ini --opengl3
-    .\run-live.ps1 manifests/manifest_osrs230.ini qbdrepro test --soft3d
-    .\run-live.ps1 --skip-checks manifests/manifest_osrs230.ini qbdrepro test
+    .\run-live.ps1 manifests/manifest_osrs243_localnet.ini qbdrepro test --soft3d
+    .\run-live.ps1 --skip-checks manifests/manifest_osrs243_localnet.ini qbdrepro test
     .\run-live.ps1 web manifests/manifest_osrs243.ini
-    .\run-live.ps1 web manifests/manifest_osrs230.ini qbdrepro test --offline
+    .\run-live.ps1 web manifests/manifest_osrs243_localnet.ini qbdrepro test --offline
 #>
 [CmdletBinding()]
 param(

@@ -156,8 +156,8 @@ different way, so a web run is configured exactly like a native one.
 
 | | |
 |---|---|
-| `?arg=--manifest&arg=manifests/manifest_osrs230.ini&arg=--offline` | one argument per param — what `run-live.sh` generates |
-| `?args=--manifest,manifests/manifest_osrs230.ini,--offline` | the same, comma-joined; easier to type |
+| `?arg=--manifest&arg=manifests/manifest_osrs243.ini&arg=--offline` | one argument per param — what `run-live.sh` generates |
+| `?args=--manifest,manifests/manifest_osrs243.ini,--offline` | the same, comma-joined; easier to type |
 | `?env=TORIRS_TASK_LOG=1&env=TORIRS_NET_DEBUG=1` | environment `getenv` will see (`;`-joined also accepted) |
 | `?io=http://host:8088/io` | io_server, when the page is served from somewhere else (`/boot`, `/stats` and the dat1 proxy derive from it; default: this page's directory) |
 | `?ws=wss://host/path` or `?ws=ws` | the game socket's URL, absolute or page-relative; JS5 follows it unless `?js5_url=` says otherwise |
@@ -560,7 +560,7 @@ and takes either.
 So a browser run against either is one command:
 
 ```sh
-./run-live.sh web manifests/manifest_osrs230.ini testc test   # the in-repo mock
+./run-live.sh web manifests/manifest_osrs243.ini testc test   # the in-repo mock
 ./run-live.sh web manifests/manifest_rs254lc.ini   matt5 zuk    # a real LostCity server
 ```
 

@@ -64,7 +64,7 @@ On **WASM** builds, stacks are captured via `emscripten_get_callstack` and store
 
 ```bash
 make -C src MEMTRACE=1
-TORIRS_MEMTRACE_OUT=/tmp/boot.bin ./src/torirs --manifest manifest_osrs230.ini --offline
+TORIRS_MEMTRACE_OUT=/tmp/boot.bin ./src/torirs --manifest manifests/manifest_osrs243.ini --offline
 ```
 
 Headless capture of a boot (no window, exits after N frames):
@@ -73,7 +73,7 @@ Headless capture of a boot (no window, exits after N frames):
 SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
 TORIRS_MEMTRACE_OUT=/tmp/boot.bin TORIRS_MEMTRACE_MAX=3000000 \
 TORIRS_EXIT_BMP=/tmp/boot.bmp TORIRS_MAX_FRAMES=60 \
-./src/torirs --manifest manifest_osrs230.ini --offline --soft3d
+./src/torirs --manifest manifests/manifest_osrs243.ini --offline --soft3d
 ```
 
 ### Browser / WASM
@@ -81,7 +81,7 @@ TORIRS_EXIT_BMP=/tmp/boot.bmp TORIRS_MAX_FRAMES=60 \
 ```bash
 make -C src MEMTRACE=1 web
 make -C src io-server
-./src/build/io_server --manifest manifest_osrs230.ini --root build-web --port 8088
+./src/build/io_server --manifest manifests/manifest_osrs243.ini --root build-web --port 8088
 ```
 
 Two buttons appear in the page header once the module is up (they stay hidden on an untraced build):

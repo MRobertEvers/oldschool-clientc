@@ -209,7 +209,7 @@ somewhere the name does not suggest:
 | Manifest | `[cache:boot] dir=` |
 |---|---|
 | `manifests/manifest_osrs239.ini` | `cache.osrs239` |
-| `manifests/manifest_osrs230.ini` | `cache.osrs239.baked` ← the **baked** cache, not `cache.osrs230` |
+| `manifests/manifest_osrs243.ini` | `cache.osrs243.sparse` ← hydrated over JS5, not `cache.osrs243` |
 | `manifests/manifest_osrs239_packed.ini` | `cache.osrs239_packed` (built by the content pipeline) |
 | `manifests/manifest_rs254lc.ini` | `cache.rs254_zuk` |
 | `manifests/manifest_rs377lc.ini` | `cache.rs377` |
@@ -492,9 +492,9 @@ flag on top of it.
 src/torirs --manifest manifests/manifest_osrs239.ini --offline
 ```
 
-Manifests in the repo root: `manifest_osrs230*.ini`, `manifest_osrs239*.ini`,
-`manifests/manifest_rs254lc.ini`, `manifests/manifest_rs377lc.ini`, `manifests/manifest_rs634void.ini`,
-`manifests/manifest_osrs233xrsps.ini`.
+Manifests are in `manifests/`: `manifest_osrs243*.ini`, `manifest_osrs242*.ini`,
+`manifest_osrs239*.ini`, `manifest_osrs1*.ini`, `manifest_rs254lc.ini`, `manifest_rs377lc.ini`,
+`manifest_rs634void.ini`.
 
 ### Command line
 
@@ -730,18 +730,20 @@ src/build_opt/torirsserver [port]
 Then point a TCP manifest at it:
 
 ```sh
-src/torirs --manifest manifests/manifest_osrs230.ini --user test --pass test
+src/torirs --manifest manifests/manifest_osrs243_localnet.ini --user test --pass test
 ```
 
 Parallel-session variants exist so two people (or two agents) can each hold a
 live session without fighting over the port or the output file:
 
-| Target | Binary | Port | Manifest |
-|---|---|---|---|
-| `ToriRSServer` | `src/build_opt/torirsserver` | 43595 | `manifests/manifest_osrs230.ini` |
-| `torirsserver-dev` | `src/build/dev_torirsserver` | 43597 | `manifests/manifest_osrs230_dev.ini` |
-| `torirsserver-alt` | `src/build/alt_torirsserver` | 43599 | `manifests/manifest_osrs230_alt.ini` |
-| `torirsserver-bank` | `src/build/bank_torirsserver` | 43601 | `manifests/manifest_osrs230_bank.ini` |
+| Target | Binary | Port |
+|---|---|---|
+| `ToriRSServer` | `src/build_opt/torirsserver` | 43595 (`manifests/manifest_osrs243_localnet.ini`) |
+| `torirsserver-dev` | `src/build/dev_torirsserver` | 43597 |
+| `torirsserver-alt` | `src/build/alt_torirsserver` | 43599 |
+| `torirsserver-bank` | `src/build/bank_torirsserver` | 43601 |
+
+A client reaches a variant with a manifest whose `[net:boot] port=` is its port.
 
 > The dev binary is named `dev_torirsserver`, not `ToriRSServer_Dev`, on purpose: the usual
 > way to stop a stray server is `pkill -f build/torirsserver`, which is a prefix match

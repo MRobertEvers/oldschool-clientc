@@ -4,7 +4,7 @@
  * RSCache_ProfileFromRev(&RSCACHE_REV_OSRS230) give a profile whose
  * `rev` points here.
  *
- * OSRS revision 230 (`cache.osrs230`, manifests/manifest_osrs230.ini).
+ * OSRS revision 230 (`cache.osrs230`).
  *
  * Reference: rsprot's osrs-230 tree for the protocol side, and the mock server
  * under src/torirsserver/torirsserver which mirrors the Kronos client.

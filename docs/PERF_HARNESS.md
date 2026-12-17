@@ -9,7 +9,8 @@
 
 
 Entry point for measuring and iterating on torirs client frame time,
-especially under `manifests/manifest_osrs230.ini` / `manifests/manifest_osrs230_embed.ini`.
+especially under `manifests/manifest_osrs243.ini` (the results below were measured on
+osrs230 manifests that are gone).
 
 > **TORIRS_PERF is gone (2026-12-03).** The client's in-code stage timers and
 > counters (`TORIRS_PERF=1`, `TORIRS_PERF_CSV`, `TORIRS_PERF_WINDOW`,
@@ -219,8 +220,8 @@ reported no z-buffer counters in a separate regression run.
 ## Flamegraphs
 
 ```bash
-./profile-mac.sh manifests/manifest_osrs230_embed.ini 25
-# builds EMBED_SERVER=1 TORIDRAW_OPT=1 automatically for transport=embed
+./profile-mac.sh manifests/manifest_osrs243.ini 25
+# a transport=embed manifest builds EMBED_SERVER=1 TORIDRAW_OPT=1 automatically
 ```
 
 ## Diagnostic knobs for stutter

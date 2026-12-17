@@ -1669,7 +1669,7 @@ if the port is idle, boot the client headless, sample it, render the SVG, and
 print the main-thread breakdown:
 
 ```
-./profile-mac.sh                              # manifests/manifest_osrs230.ini, 25s sample
+./profile-mac.sh                              # manifests/manifest_osrs243.ini, 25s sample
 ./profile-mac.sh manifests/manifest_rs254lc.ini 40        # another manifest, 40s
 TORIRS_PROFILE_WINDOWED=1 ./profile-mac.sh    # real window instead of SDL dummy
 TORIRS_PROFILE_ATTACH=$(pgrep -f src/torirs) ./profile-mac.sh   # client already running
@@ -1680,7 +1680,7 @@ It finds FlameGraph under `~/Documents/git_repos/FlameGraph`,
 `~/git_repos/FlameGraph`, `../FlameGraph` or `$FLAMEGRAPH_DIR`. By hand it is:
 
 ```
-./run-live.sh manifests/manifest_osrs230.ini &          # or a headless run, see below
+./run-live.sh manifests/manifest_osrs243.ini &          # or a headless run, see below
 sample $(pgrep -f 'src/torirs') 20 1 -f out.sample
 awk -f ~/git_repos/FlameGraph/stackcollapse-sample.awk out.sample > out.folded
 ~/git_repos/FlameGraph/flamegraph.pl out.folded > flamegraph.svg
@@ -1692,7 +1692,7 @@ regressions until frames blow past 20 ms):
 
 ```
 time SDL_VIDEODRIVER=dummy TORIRS_MAX_FRAMES=1000 \
-    src/torirs --manifest manifests/manifest_osrs230.ini --user asdf --pass a
+    src/torirs --manifest manifests/manifest_osrs243.ini --user asdf --pass a
 ```
 
 Note the main thread is only half the samples — the other ~50% is AppKit's event
@@ -1784,7 +1784,7 @@ sync and the var-transmit scripts are 0.0%, `app_logic_tick` as a whole is 0.3%,
 and **84% is inside `ToriDraw`** — the software renderer, which is where it
 belongs. `flamegraph_osrs230_before.svg` and `flamegraph_osrs230_after.svg` in
 the repo root are those two profiles. Re-measure with
-`./profile-mac.sh manifests/manifest_osrs230_embed.ini` before citing these percentages —
+`./profile-mac.sh manifests/manifest_osrs243.ini` before citing these percentages —
 they are from an older tree; live numbers live in `docs/PERF_HARNESS.md`.
 
 ### The rebuild burst — node size and the by-sub-id scan
@@ -2003,15 +2003,15 @@ new Int8Array([19, 0, 79, 0, -6, 1, -12, 20, 0, 5, 8, -120, 8, -119, 8, 25, 8, 2
 On linux
 
 ```
-valgrind --leak-check=full src/torirs --manifest manifests/manifest_osrs230.ini --offline
+valgrind --leak-check=full src/torirs --manifest manifests/manifest_osrs243.ini --offline
 
 # Callgrind must be built without ASan
-valgrind --tool=callgrind src/torirs --manifest manifests/manifest_osrs230.ini --offline > log.txt 2>&1
+valgrind --tool=callgrind src/torirs --manifest manifests/manifest_osrs243.ini --offline > log.txt 2>&1
 callgrind_annotate $(ls callgrind.out.* | sort -V | tail -n 1) | less
 kcachegrind $(ls callgrind.out.* | sort -V | tail -n 1) | less
 
 valgrind --tool=massif --threshold=0.1 --massif-out-file=massif.out \
-  src/torirs --manifest manifests/manifest_osrs230.ini --offline
+  src/torirs --manifest manifests/manifest_osrs243.ini --offline
 ms_print massif.out > log_mem.txt
 massif-visualizer massif.out
 ```
