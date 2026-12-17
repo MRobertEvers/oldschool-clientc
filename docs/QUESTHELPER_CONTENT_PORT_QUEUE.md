@@ -1,5 +1,10 @@
 # Quest Helper content port queue
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 > Log entries below are history and may name old paths. `server/scripts/<rev>/<feature>/...`
 > is now `scripts/<feature>/<rev>/...`, `server/scripts/<rev>/selftest/...` is `selftest/<rev>/...`,
 > and a `configs/osrs243/all.<type>` record is in its home file (find it with `tools/cache_find.py`).

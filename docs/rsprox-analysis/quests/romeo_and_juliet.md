@@ -1,5 +1,10 @@
 # Romeo & Juliet, from RSProx
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Written 2026-10-24. The quest was first ported from LostCity's 2004 scripts, and every page
 of it was the 2004 text. OSRS plays the 2007 rewrite ("Varrock's New Look", 29 May 2007): none
 of the 189 recorded pages matched ours, and both of its cutscenes, the quest's own berry bush,

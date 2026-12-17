@@ -11,6 +11,11 @@
 > relative path in this world's place, and the list line is swapped under a
 > `// version of <path> hash <h>` note. The panels, the Movement tab and the route
 > builder (§2-§4) are as described.
+>
+> **2026-12-17.** The per-npc ledgers (`npc_stats/`, `npc_combat/`, `npc_movement/`)
+> are deleted. An npc's levels, anims, sounds and movement fields are its record's
+> block, and the editor writes only the record: the Encounter panel's Apply stats and
+> the Movement tab change the block and nothing else. Every ledger below is history.
 
 Owner's ask: "The NPC builder needs serious improvement. Look at an npc like
 Hans that has a wander path, not a range; we need to edit that. The panels are
@@ -41,7 +46,7 @@ facts are spread over six files, and no panel shows them together:
 | appearance, ops ("Talk-to", "Age"), size, walk/ready anims | the osrs243 `.npc` records (cache block) | the cache's own record |
 | hp 10, attack/defence/strength 1, anims, death_delay, blockwalk, `facing=south`, `wanderrange=5`, `huntmode=none` | `scripts/general/osrs243/server_fields.generated.npc` (GENERATED, never written) | the defaults every npc gets |
 | `maxrange=50`, `defaultmode=patrol`, `patrol1..patrol10=<level>_<mx>_<mz>_<lx>_<lz>,<pause>` | `scripts/areas/area_lumbridge/osrs243/lumbridge.npc` (authored overlay) | the ring, LostCity's verbatim |
-| `movement = wanders`, `restrict = outdoors`, `source = generated` | `npc_movement/h/hans.move` (ledger) | five other servers' votes |
+| `wanderrange`, `moverestrict=outdoors` | Hans's own record block (the ledger that once held five other servers' votes is deleted) | his movement |
 | where he stands: `hans 3207 3233 0` | `scripts/areas/world/osrs243/m50_50.spawn` (GENERATED) | one spawn |
 | what he says and does: `[opnpc1,hans]`, `[ai_queue5,hans]`, the playerescape run | `areas/area_lumbridge/osrs243/hans.rs2` (hand-authored) | the script |
 
@@ -102,8 +107,8 @@ suppression `-name x z level`)
   (202), `givechase` (213), `retaliate` (161), `forcemulti` (164),
   `param=attackrate` (150), `param=damagetype` (168), `param=attackrange`
   (169), `healthbar` (162), `hitsplat` (163), `death_delay` (155),
-  `param=death_drop` (151), the six levels (74-79; `npc_stats/` ledger), the
-  three anims and three sounds (152-154, 158-160; `npc_combat/` ledger).
+  `param=death_drop` (151), the six levels (74-79), the three anims and
+  three sounds (152-154, 158-160), all in the npc's record block.
 
 **How it talks and is used** (the NPC builder's domain)
 - cache `op1..op5` (the menu), `[opnpc1..5]`, `[apnpc1..5]`, `[opnpcu]`,
@@ -128,10 +133,8 @@ editor must enforce, not merely describe:
 2. **An authored movement field pins the npc.** `gen_npc_movement.py` skips
    any npc whose hand-written block states a movement field
    (`load_authored_movement`, `:755-804`). Writing `patrol1=` into an
-   authored overlay is therefore self-protecting. The `.move` ledger should
-   still be told (`source = authored`, `movement = patrols`) so the next
-   `--validate` does not report "generated: wanders" for a patroller; the
-   tool's vocabulary is `stationary | wanders` today and needs `patrols`.
+   authored overlay is therefore self-protecting. (History: the generator and
+   its movement ledgers are gone; the record's block is the only statement.)
 3. **One authored statement per field.** A key stated in two generated
    files breaks the servpack silently (memory: npc-field-stated-twice);
    two authored files stating it is legal but the panel must show which
@@ -253,12 +256,10 @@ tree (1600x1000, chrome 1x, `TORIRS_EDITOR_SPAWNS=3207,3233,0,record`,
   list to him (the row window stays at the top; `:682-683` scrolls only on
   the world pick path). Rows read `npc giantspider1 3200 3238 0` -- no
   display name, no filter box, no kind filter. Phase 1.
-- **D12 The ledgers are not layers.** `npc_movement/*.move`, `npc_stats/`,
-  `npc_combat/` are not sources: the catalog's record view is the record's
-  block alone (since 2026-12-16), and the Record panel cannot show or edit
-  the ledgers (MAPED_STATUS "Open issues"). A wanderrange edit
-  leaves the ledger reading "generated / wanders". Phase 2 (the Movement
-  tab writes the ledger as the Stats tab writes `npc_stats`).
+- **D12 The ledgers are not layers.** Closed 2026-12-17: the per-npc stats,
+  combat and movement ledgers are deleted. The catalog's record view is the
+  record's block alone (since 2026-12-16), and the Stats and Movement edits
+  write only that block.
 - **D13 Facing is per type and nothing says so.** The Spawns form has no
   facing; the Record panel offers `facing` as a dropdown with no hint that it
   turns every spawn of the type; the spawn preview bodies ignore it (no
@@ -468,12 +469,8 @@ Behaviour:
 - **Writes**: all patrol rows of one edit are one stroke of `CFG_FIELD`
   commands (set `patrol1..N`, remove `patrolN+1..old N`) planned by a pure
   `Editor_NpcRoutePlan(record, route, target_layer) -> commands` (tested
-  like `Editor_SpawnEditPlan`), into the npc's authored overlay (3.8). The
-  ledger line is a `TEXT_SPLICE` on `move:<shard>/<name>` written with the
-  stats ledger's codec (`movement = patrols | wanders | stationary`,
-  `source = authored`), in the same stroke. `gen_npc_movement.py` gains the
-  word `patrols` (read back as "do not decide") -- a one-line change in
-  `:789-790`.
+  like `Editor_SpawnEditPlan`), into the npc's record block. (The ledger
+  splice once planned beside it is gone with the ledgers, 2026-12-17.)
 
 ### 3.6 Spawns tab
 
@@ -504,8 +501,8 @@ Place tool adds a row at the clicked tile; Move drags the selected diamond.
 
 - **Behaviour**: hunt (`huntmode`, `huntrange` ring on the map, `givechase`,
   `retaliate`, `forcemulti`), `attackrate`/`damagetype`/`attackrange`, the
-  stats ledger rows and derived cells (lifted from the encounter builder's
-  Stats tab, which then links here), anims and sounds from `npc_combat/`,
+  record's level rows and derived cells (lifted from the encounter builder's
+  Stats tab, which then links here), the record's anims and sounds,
   `healthbar`/`hitsplat`/`death_delay`/`death_drop`. Encounters keeps the
   set-level work (members, colour, rings for a set, Test) and its Set tab's
   per-npc fields become one "Edit npc..." button (D14).
@@ -615,8 +612,8 @@ that is wrong) and is small; it is phase 3 and waits for the owner's yes.
 5. The minimap well (3.4): bakes via the picker's overview pipeline, the
    collision/roof layer, overlays, gestures, hover readout, World Go to.
 6. The route builder (3.5): the list, the tools, legs by BFS, Play,
-   `Editor_NpcRoutePlan` + the ledger splice in one stroke;
-   `gen_npc_movement.py` learns `patrols`.
+   `Editor_NpcRoutePlan` (the record's block only; no ledger since
+   2026-12-17).
 7. The Spawns tab (3.6) over the existing spawn functions.
    Tests: `editor_npc_route_test` (plan -> commands, renumbering, undo as one
    step, the ledger byte-identical except its lines, the effective-mode rule
@@ -664,8 +661,8 @@ Built, on branch v3 (see docs/MAPED_STATUS.md "The NPC editor"):
   rule with the route drawn in the preview and the World (D10).
 - Phase 2: the minimap well, the route builder (list, Add / Insert / Delete /
   reorder / Pause, Add and Move on the map, legs by the client's BFS, Play),
-  `Editor_NpcRoutePlan` + the `.move` ledger in one stroke, `patrols` in
-  `gen_npc_movement.py`, the Spawns tab over the Spawns panel's functions.
+  `Editor_NpcRoutePlan` into the record's block, the Spawns tab over the
+  Spawns panel's functions.
 
 Deviations from sections 3.4-3.6, deliberate:
 

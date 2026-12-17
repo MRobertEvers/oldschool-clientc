@@ -1,5 +1,10 @@
 # Near-Reality content port — the remaining-content plan and queue
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 **Brief.** Go through everything `RSPS-NEAR-REALITY` implements, find what this
 tree does not implement (or implements shallowly), and port the difference —
 all of it, no shortcuts, no quitting. This document is both the *plan* (how a
@@ -2716,6 +2721,8 @@ Entries are dated history and keep the paths of their day. To map one:
   a damagetype" and "crush" are different answers and the generator gives the
   second, so the list needs a design decision rather than a lookup-table row —
   which is why it is *reported* and not *failed*. It is now impossible to miss.
+  (Retired 2026-12-17 with the ledgers it read: the generator is gone and each
+  npc's `damagetype` is its record's, stated by hand.)
 
 - 2026-08-20 — **D11 pickpocketing — three stale experience awards, inherited and never questioned.**
 

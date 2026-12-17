@@ -1,5 +1,10 @@
 # The Knight's Sword: rebuilt from RSProx index 4369 and 4370
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Sessions (both rev 241.1, world 631, 2026-10-24, the owner's "Knights Sword" uploads):
 
 - **index 4369**: stage 0 -> 2. The Squire's start ([77..113]) and Reldo's introduction and Imcando pages ([164..179]).

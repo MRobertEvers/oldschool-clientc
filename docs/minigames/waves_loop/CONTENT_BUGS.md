@@ -1,5 +1,10 @@
 # Content bugs -- the waves loop
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Found is not fixed: every defect in our content is one row here until the commit that fixes it is named
 in `fixed in`. Paths: `MI/` is `OSRS-Content/osrs-content/scripts/minigames/minigame_inferno/osrs243/`;
 `sources/` is `docs/minigames/inferno/sources/`.

@@ -5,6 +5,11 @@
 > named by `pack/<world>/<type>.packsources` (docs/PACK_REVCONFIG.md, "The content layout as it is").
 > Where it names a `configs/<rev>/all.<type>` export, a `*.generated.<type>` layer or a tracked
 > `_unpack`, read the record in its home; a server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
 
 **Recording:** index 4368, recorded 2026-10-24, rev 241.1, world 631 (a normal world). It covers the whole quest, from Sir Amik [378] to the scroll [861]. The recorder was combat 27, with Defence 1 and 10 Hitpoints, wearing the disguise (bronze med helm and iron chainbody) plus an adamant scimitar and a glory.
 

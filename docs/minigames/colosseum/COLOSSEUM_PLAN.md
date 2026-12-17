@@ -1,5 +1,10 @@
 # Fortis Colosseum -- build plan
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Written 2026-10-03 by the plan agent of the waves loop (`docs/WAVES_ORCHESTRATOR.md`
 section 8). Our server has **no Colosseum content**: this document says what the
 rev-239 cache already ships, what the corpus supplies and at what grade, what must be

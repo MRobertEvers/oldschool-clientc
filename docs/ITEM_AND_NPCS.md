@@ -11,6 +11,11 @@
 > Where the page names a `configs/<rev>/all.<type>` export or compack, a
 > `*.generated.<type>` layer or a tracked `_unpack`, read the record in its home; a
 > server-only param is a `server_param=` line.
+>
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
 
 The rev-239 world roster: where the list came from, how it was checked against
 `cache.osrs239` before anything was written down, what the server had to change
@@ -762,9 +767,7 @@ the reason everyone shares one file.
 | path | what |
 |---|---|
 | `tools/gen_spawns.py` | the generator and the four gates |
-| `tools/gen_npc_movement.py` | which npcs stand still, and the five servers it is joined from |
-| `…/npc_movement/<shard>/<gameval>.move` | one ledger per npc any source describes: every layer's verdict, and `source = authored` to pin one by hand |
-| `…/scripts/npc/osrs243/npc_movement.generated.npc` | 2,138 blocks compiled from those ledgers: 967 `wanderrange=0`, 1,171 `moverestrict` |
+| each npc's record block | its `defaultmode`, `wanderrange` and `moverestrict` (the movement generator, its per-npc `.move` ledgers and `npc_movement.generated.npc` are gone: retired, then deleted 2026-12-17) |
 | `…/maps/m<mx>_<mz>.jm2` `==== MAP ====` | read a second time for `f<settings>` bit 2, `REMOVE_ROOF` — the roof gate |
 | `src/world/map/collision_map.c` `collision_can_move` | what `indoors`/`outdoors` actually do, against `COLL_FLAG_ROOF` |
 | `…/scripts/areas/world/osrs243/m<mx>_<mz>.spawn` | 972 generated files, one per map square, `==== NPC ====` then `==== OBJ ====` |

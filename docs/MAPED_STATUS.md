@@ -4109,7 +4109,8 @@ What landed:
   back) written as TEXT_SPLICE commands (`Editor_StampSplices`), ONE undo
   step. `Editor_EncounterCentre` (rounded mean, the majority level),
   `Editor_EncounterNpcNames`.
-- **The stats ledger codec** (src/editor/editor_npcstats.{h,c}):
+- **The stats ledger codec** (src/editor/editor_npcstats.{h,c}; history: the
+  ledgers were deleted 2026-12-17 and Apply stats writes only the record):
   `npc_stats/<shard>/<gameval>.stats` as docs/NPC_WIKI_STATS_PLAN.md section 4
   and tools/gen_npc_stats.py (read_ledger, shard_of, write_ledger) define it,
   TEXT key `stats:<shard>/<gameval>` (`Editor_DocKeyValid` checks the shard
@@ -4702,7 +4703,8 @@ What landed:
   `check` / `cs2` BUILD kinds of that slice were not built.
 - **6.7, encounters.** The ENCOUNTERS text document `editor:encounters.txt`
   (editor_encounters.{h,c}), the stats ledger `stats:<shard>/<name>`
-  (`npc_stats/<shard>/<name>.stats`, editor_npcstats.{h,c}), the encounter
+  (`npc_stats/<shard>/<name>.stats`, editor_npcstats.{h,c}; deleted
+  2026-12-17), the encounter
   builder (module `encounter`, edpanel_encounter.c: Set, Stats, Combat,
   Drops, Test), the step builder's `[ai,<trigger>]` type, rings in
   app_overlay.c, and Spawns' Group....
@@ -6653,11 +6655,9 @@ its outline a TREE under an Outline heading.
   the authored overlay holding the record, else the editor's own
   `edited/<npc>/configs/<npc>.npc` -- never a generated file
   (`Editor_CfgRecordWriteLayerFor`). A route edit is one undo step: the
-  patrol rows (`Editor_NpcRoutePlan`), `defaultmode`, and the movement
-  ledger `npc_movement/<shard>/<name>.move` set to `movement = patrols`
-  (or wanders / stationary) with `source = authored`
-  (`Editor_NpcMoveTextSet`, line-preserving; TEXT key `move:<shard>/<name>`).
-  `tools/gen_npc_movement.py` reads `patrols` as "do not decide".
+  patrol rows (`Editor_NpcRoutePlan`) and `defaultmode`. (Until 2026-12-17
+  the same step set the movement ledger `npc_movement/<shard>/<name>.move`;
+  the ledgers are deleted and the edit is the record's block alone.)
 - **Record panel**: tab titles `cache` / `generated` / `<file>.npc`; stated
   rows first, the register's unstated rows after them on the write layer's
   tab; a tab switch clears the pick and the scroll; Write to lists the cache
@@ -6862,11 +6862,6 @@ Every issue the phase reports left open, by area, with where to start.
   src/torirsmaped/torirs_maped.c:909 `handle_doc_close`.
 - No DOC_DELETE; the picker's Delete clears the square instead:
   src/editor/panels/edpanel_squares.c:845.
-- npc_stats/*.stats, npc_combat/*.combat and npc_movement/*.move are not
-  edited in the Record panel, and the catalog reads none of them: a record's
-  view is its one block, what the build reads (the Encounter panel's Apply
-  stats and the NPC doc's movement action still write their ledger beside
-  the record): src/editor/panels/edpanel_record.c.
 - The wander preview's catalog values are the SAVED files'; an unsaved edit
   shows only while the Record panel holds that npc.
 - SAVE_AS (Copy to new) copies loc, npc, obj, underlay and overlay records

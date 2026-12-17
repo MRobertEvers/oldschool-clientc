@@ -1,5 +1,10 @@
 # Scorpion Catcher — RSProx index 4421
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recorded 2026-10-29, rev 241.1, world 369, one session end to end (2,163 ticks), by
 the same recorder as the barcrawl (index 4420, the day before): the start [202..221],
 the Seer [263..303], Taverley Dungeon's secret room and scorpion A [1400..1428], the

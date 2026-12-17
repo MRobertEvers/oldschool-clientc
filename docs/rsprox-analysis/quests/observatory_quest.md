@@ -1,5 +1,10 @@
 # Observatory Quest vs RSProx index 4412
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recording: index 4412 (rev 241.1, world 611, 2026-10-29, "Observatory Quest"),
 the whole quest: the goblin village [318..364], the reception [371..551], the
 three hand-overs [584..662], the dungeon [755..1087], the mould and the lens

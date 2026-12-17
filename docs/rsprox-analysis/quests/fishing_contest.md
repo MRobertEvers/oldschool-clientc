@@ -1,5 +1,10 @@
 # Fishing Contest vs RSProx index 4404
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Recording: index 4404 (rev 241.1, world 611, 2026-10-29, "Fishing Contest"),
 the whole quest from Vestri's first page [241] to the scroll [1346] and the
 tunnel [1360], then logout [1368]. One playthrough, so the routes and the

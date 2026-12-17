@@ -1,5 +1,10 @@
 # Skeletal Mystics: recorded behaviour
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Read from submissions 3285, 3282 (solo, normal) and 3389 (solo, Challenge Mode), all on Grid Master worlds; see
 [README.md](README.md). These are the only archive recordings holding npc 7604, 7605 or 7606 (search 2026-10-18).
 Each holds one ccw-variant room with three mystics: 3285's is unturned, 3389's is turned 180 and 3282's a quarter

@@ -1,5 +1,10 @@
 # Ice Demon: recorded behaviour
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Read from submissions 3285 (two rooms), 843, 3282 (solo, normal), 3389 (solo, Challenge Mode) and 820 (a four-man
 room), all on Grid Master worlds; see [README.md](README.md). Every recorded Ice Demon room is turned a quarter, so the
 geometry here is read from **untranslated** transcripts (instance tiles, every raider shown; README.md, "Instance

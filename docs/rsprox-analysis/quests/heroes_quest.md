@@ -1,5 +1,10 @@
 # Heroes' Quest from RSProx
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 Rebuilt 2026-12-02 from two rev 243 sessions recorded the same afternoon:
 
 | index | what | ticks |

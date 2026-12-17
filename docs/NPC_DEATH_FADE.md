@@ -1,5 +1,10 @@
 # NPC death: what fades the corpse, and who owns it
 
+> **2026-12-17:** the per-npc ledgers this page names (`npc_stats/`, `npc_combat/`,
+> `npc_movement/`: the `.stats`, `.combat` and `.move` files) were deleted; an npc's
+> stats, anims, sounds and movement are its record's block (the file
+> `pack/<world>/npc.packsources` names). Read a ledger below as that record.
+
 A corpse that pops out of existence at the end of its death animation looks
 wrong, and the instinct is that the client should fade it. It does not — not on
 its own. The rev-239 client has no automatic death fade anywhere in it. What it
