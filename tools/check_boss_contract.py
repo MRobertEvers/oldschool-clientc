@@ -86,7 +86,7 @@ def read_configs():
         if not head:
             continue
         out[head.group(1)] = dict(
-            re.findall(r"^param=([A-Za-z_]+),(\S+)$", block, re.M)
+            re.findall(r"^(?:server_)?param=([A-Za-z_]+),(\S+?)(?:\s*//.*)?$", block, re.M)
         )
     return out
 
@@ -162,9 +162,11 @@ def main():
                                        cache_hp))
             continue
 
+        # A speed the infobox does not state as a number ("Random": Skotizo
+        # swings on no fixed rate) holds no attackrate to.
         speed = wiki_field(page, "attack speed")
         rate = params.get("attackrate")
-        if speed and rate != speed.strip():
+        if speed and speed.strip().isdigit() and rate != speed.strip():
             problems.append("%s: wiki attack speed %s, config attackrate %s"
                             % (record, speed, rate))
 
