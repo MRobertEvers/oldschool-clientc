@@ -91,18 +91,6 @@ official jagex cache exactly."
   (`listed`, `records`, `revision_text`) and `tools/config_text.py`
   (`revision_text`, `read_db`) are the readers; they read a `server_param` line
   as the record's param. `tools/cache_find.py` finds a record by its display name.
-- **Generators.** In the owner's words: "a generator was used up front and for
-  new jagex release, but then they're hand-maintained afterwards. The generator
-  should just be used for the initial authoring." A tool may write a file's
-  first version. From then on the file is kept by hand. Its header says
-  `First written by tools/<x> (<date>); kept by hand.` and never "do not edit".
-  No build, make target or test checks a file against a generator (no
-  `--check` rows). A tool stays only while it helps author something new
-  (new content, a new Jagex cache, new recordings), and what it would change
-  is read against the hand-kept file and merged by hand, keeping every hand
-  edit. A one-shot tool is deleted. Test expectations (the God Wars and quest-combat
-  manifests) are authored like any other file. Code generators (C tables
-  built from code) are not content and keep their own rules.
 
 Never describe a world's own file as an override, a replacement or a copy. It is
 the world's file, named by the world's list.
@@ -110,6 +98,21 @@ the world's file, named by the world's list.
 If you meet an old path in history: `server/scripts/<world>/<feature>/{scripts,configs}/<f>`
 is now `scripts/<feature>/<world>/<f>`, and a record once read from
 `configs/<rev>/all.<type>` is in its home file.
+
+### Generators
+
+In the owner's words: "a generator was used up front and for
+new jagex release, but then they're hand-maintained afterwards. The generator
+should just be used for the initial authoring." A tool may write a file's
+first version. From then on the file is kept by hand. Its header says
+`First written by tools/<x> (<date>); kept by hand.` and never "do not edit".
+No build, make target or test checks a file against a generator (no
+`--check` rows). A tool stays only while it helps author something new
+(new content, a new Jagex cache, new recordings), and what it would change
+is read against the hand-kept file and merged by hand, keeping every hand
+edit. A one-shot tool is deleted. Test expectations (the God Wars and quest-combat
+manifests) are authored like any other file. Code generators (C tables
+built from code) are not content and keep their own rules.
 
 ### Known gaps
 

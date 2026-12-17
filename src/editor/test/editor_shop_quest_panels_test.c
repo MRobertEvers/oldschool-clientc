@@ -57,8 +57,8 @@ static int g_failed;
 
 /** The first line of a shop tools/gen_shop_scripts.py first wrote. */
 #define k_kept_mark                                                                                \
-    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand \xe2\x80\x94 see docs/SHOPS_PLAN.md " \
-    "\xc2\xa7"                                                                                         \
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand \xe2\x80\x94 see "     \
+    "docs/SHOPS_PLAN.md \xc2\xa7"                                                                     \
     "4."
 
 #define CHECK(cond, ...)                                                                           \
