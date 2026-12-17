@@ -864,11 +864,15 @@ def read_squares(path):
 
 
 def short(node, g):
+    """A user node as a batch line shows it: a record with its home folder, a
+    script as `<feature>/<file>` (scripts/<feature>/<rev>/<file>; a file in
+    another world's place, which the revision's list may name, whole)."""
     if node[0] == "rec":
         f = g.anchor(node)
         return "%s %s%s" % (node[1], node[2], ("@" + f) if f else "")
     if node[0] == "rs2":
-        return "rs2 %s" % node[1].split("/", 3)[3]
+        got = layout.split_home(g.tree.rev, node[1])
+        return "rs2 %s" % ("%s/%s" % got if got else node[1])
     fs = g.F.get(node, frozenset())
     via = ">" + ("many" if fs is MANY_SET else ",".join(sorted(fs)[:3])) if fs else ""
     return "%s %s%s" % (node[0], node[1], via)

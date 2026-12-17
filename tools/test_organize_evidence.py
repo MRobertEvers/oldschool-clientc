@@ -68,6 +68,13 @@ def main():
               "graph: a server_param at a non-default value uses its param")
         check(("rec", "obj", "e_obj") not in g.users.get(("rec", "param", "weight_kg"), {}),
               "graph: a server_param at the param's declared default is no use of it (as for param=)")
+        # A script user as a batch line shows it: its feature and file.
+        check(ounp.short(("rs2", "scripts/quests/quest_x/rv/x.rs2"), g) == "rs2 quests/quest_x/x.rs2",
+              "short: a script of the revision is <feature>/<file>")
+        check(ounp.short(("rs2", "scripts/town/other/y.rs2"), g) == "rs2 scripts/town/other/y.rs2",
+              "short: a script in another world's place is its whole path")
+        check(ounp.short(("rec", "obj", "a_obj"), g) == "obj a_obj@town",
+              "short: a record with its home folder")
     finally:
         shutil.rmtree(work, ignore_errors=True)
     print("%d check(s) failed" % len(FAILS) if FAILS else "all checks passed")
