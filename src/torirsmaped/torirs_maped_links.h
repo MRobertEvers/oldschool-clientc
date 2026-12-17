@@ -542,9 +542,10 @@ struct ToriRSMapEdCopyPlan
  * Plan Make this world's own file of script `official_rel`, a file in
  * another world's place (the revision's or another world's,
  * editor_worldfile.h Editor_WorldFileInPlace). Refused for anything but an
- * .rs2 the world compiles that is not in its place (one in its place is
- * edited in place); a .spawn is refused too (a world changes an official
- * square's spawns in its own edited spawn file). A path already taken by a
+ * .rs2 the world compiles, or an .inv its inv list names (a shop's stock:
+ * the Shop panel gives the world its own pair), that is not in its place
+ * (one in its place is edited in place); a .spawn is refused too (a world
+ * changes an official square's spawns in its own edited spawn file). A path already taken by a
  * file the world's list does not name is passed over for the next one;
  * refused when none is free. ALREADY when the world's list names one of the
  * new file's paths and not `official_rel`. Writes nothing.

@@ -564,6 +564,19 @@ jobs_store_verify_service(struct ToriRSMapEd* maped)
     jobs_live_broadcast_status(maped);
 }
 
+/* The link's message while attached: its address, and the generation the
+ * game server runs when the session knows it -- said again whenever that
+ * changes (a reload that switched it), not only at the attach. */
+static void
+jobs_attached_message(struct ToriRSMapEdJobs* jobs)
+{
+    if( jobs->pair_running > 0 )
+        snprintf(jobs->message, sizeof(jobs->message), "attached to %s, running generation %u", jobs->address,
+            (unsigned)jobs->pair_running);
+    else
+        snprintf(jobs->message, sizeof(jobs->message), "attached to %s", jobs->address);
+}
+
 static void
 jobs_live_broadcast_status(struct ToriRSMapEd* maped)
 {
@@ -1533,7 +1546,6 @@ live_fact(
         snprintf(jobs->server_name, sizeof(jobs->server_name), "%s", name);
         jobs->players = players;
         jobs->live_state = TORIRSMAPED_LIVE_ATTACHED;
-        snprintf(jobs->message, sizeof(jobs->message), "attached to %s", jobs->address);
         /* A launch answered: the generation it booted is the running one
          * (the floor the build service prunes below, when it opens). */
         if( jobs->launched && jobs->pair_launching > 0 )
@@ -1541,14 +1553,13 @@ live_fact(
             char line[128];
             jobs->pair_running = jobs->pair_launching;
             jobs->pair_launching = 0;
-            snprintf(jobs->message, sizeof(jobs->message), "attached to %s, running generation %u", jobs->address,
-                (unsigned)jobs->pair_running);
             /* In the Live log in every build (TORIRS_LOG is compiled out of
              * a release one). */
             snprintf(line, sizeof(line), "world pair: the session's server runs generation %u",
                 (unsigned)jobs->pair_running);
             live_line(maped, line, (uint32_t)strlen(line));
         }
+        jobs_attached_message(jobs);
         TORIRS_LOG("torirsmaped: live link attached to %s (%s, %u players)\n",
             jobs->address, name, players);
         if( jobs->sub_active )
@@ -1644,6 +1655,13 @@ live_fact(
                 snprintf(line, sizeof(line), "world pair: the game server switched to generation %u",
                     (unsigned)named);
                 live_line(maped, line, (uint32_t)strlen(line));
+                /* The status line follows the switch (it was set once, at
+                 * the attach, and said generation 1 after every reload). */
+                if( jobs->live_state == TORIRSMAPED_LIVE_ATTACHED )
+                {
+                    jobs_attached_message(jobs);
+                    jobs_live_broadcast_status(maped);
+                }
             }
             else if( named > 0 )
             {

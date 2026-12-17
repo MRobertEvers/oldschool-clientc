@@ -46,6 +46,11 @@ words and paths of their day):
   {client,server}` (docs/MAPED_SESSIONS.md, "Builds"). Where an older section
   names `<live>/pair/<n>`, `generations.ini` or the make targets
   `maped-world-pair` / `maped-run-build`, read a generation of the store.
+- **Shops are hand-kept.** tools/gen_shop_scripts.py first wrote the tree's
+  shops and now writes only new ones; the Shop panel opens and saves any
+  pair of the shop shape, whatever its first comment says
+  (`src/editor/editor_shop.h`). Where an older section says the panel
+  refuses the generator's pair, read that it saves over it.
 
 Commits: phase 0 `86bc224de` (design + brief), 0b `f2998b6af` (picker and New
 square in the brief), 1 `a0eeeb676`, 2 `ffdc6be36`, 3 `aa8798eae`, 4 `ceabbc9c2`,
@@ -55,6 +60,27 @@ brush footprint, spawn ghosts, History panel, slider skin).
 
 The plan for the editor as a game editor, measured against the editors
 people know, is docs/MAPED_ROADMAP.md.
+
+## Shops kept by hand; the live status follows the generation (2026-12-17)
+
+The owner's rule for generators: one writes a file up front (or for a new
+Jagex release), then the file is kept by hand. The 615 shop pairs
+tools/gen_shop_scripts.py wrote begin `// First written by
+tools/gen_shop_scripts.py (2026-08-13); kept by hand -- see
+docs/SHOPS_PLAN.md §4.` (content). The editor no longer knows a generator
+mark: `Editor_ShopParse` takes any `// ` first line, keeps it and writes it
+back (the `.inv`'s must be the same), and `Editor_ShopSaveRefusal` is gone.
+The Shop panel saves over the pair it read when that pair is in the
+session world's place; when it is another world's (torirs lists the osrs243
+shops), Save first asks the editor server to make the world's own pair
+(Make copy, which now takes an `.inv` and swaps its line in
+`inv.packsources`) and then saves there. tools/gen_shop_scripts.py skips
+every shop whose `.rs2` or `.inv` exists; tools/check_quest_combat_contract.py
+no longer reads it.
+
+The editor's live status ("attached to <server>, running generation N") was
+written once, at attach; a reload that switches generations now rewrites it
+(`jobs_attached_message`, src/torirsmaped/torirs_maped_live.c).
 
 ## Removed: the pair folders of a bare tree's editor server (2026-12-17)
 

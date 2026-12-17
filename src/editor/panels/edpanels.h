@@ -2585,9 +2585,12 @@ Editor_Encounter_Widgets(
     struct Editor_EncounterWidgets* out);
 /* ---- the Shop builder (edpanel_shop.c, workbench 6.7) -------------------------
  *
- * One coin shop as the tree writes it: the .rs2 and the .inv
- * tools/gen_shop_scripts.py would write (editor/editor_shop.h), under
- * scripts/shop/edited/<key>/<world>/. Hidden until View > Shop builder. */
+ * One coin shop as the tree writes it: the .rs2 and the .inv in the shape
+ * tools/gen_shop_scripts.py first wrote them (editor/editor_shop.h), saved
+ * over the pair it was read from (the world's own pair, made first, when
+ * that is in another world's place), or under
+ * scripts/shop/edited/<key>/<world>/ for a new one. Hidden until View >
+ * Shop builder. */
 
 struct Editor_Shop;
 

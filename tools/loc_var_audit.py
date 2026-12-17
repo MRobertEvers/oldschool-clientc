@@ -156,8 +156,8 @@ def load_squares(tree):
     return squares
 
 
-def load_varp_decls(tree):
-    """varp name -> {transmit, scope, protect} from every varp record osrs243's list names.
+def load_varp_decls(tree, world="osrs243"):
+    """varp name -> {transmit, scope, protect} from every varp record the world's list names.
 
     A carrier the content has not declared is invisible to the client: the
     server's varp send (`torirs_server_world.c`, `if( !def || !def->transmit )`) drops
@@ -167,7 +167,7 @@ def load_varp_decls(tree):
     """
     decls = {}
     cur = None
-    for rel in home_blocks.listed(tree, "osrs243", "varp"):
+    for rel in home_blocks.listed(tree, world, "varp"):
         p = os.path.join(tree, rel)
         with open(p, encoding="utf8", errors="replace") as f:
             for line in config_text.filter_lines(f):
@@ -394,7 +394,7 @@ def cmd_var(rows, args):
     return 0
 
 
-def cmd_check_carriers(rows):
+def cmd_check_carriers(rows, tree):
     """Exit non-zero for any loc-driving varbit the content writes whose carrier
     the client never sees.
 
@@ -404,10 +404,23 @@ def cmd_check_carriers(rows):
     value stops there and the multiloc never transforms. Nothing else in the
     build says so — sscompile only cares that the varbit resolves, and the
     runtime drops the packet silently in `ToriRSServer_WorldMarkVarp`.
+
+    The carrier is judged in each world whose lists name a script that names
+    the varbit (or, for a whole-varp write, its carrier), by that world's own
+    varp record: torirs's Halloween 2026 varp transmits what osrs243's record
+    of the same name (the cache's, written by no osrs243 script) does not.
     """
+    worlds = world_lists.worlds(tree)
+    decls = {w: load_varp_decls(tree, w) for w in worlds}
+    scripts = {w: set(world_lists.files(tree, w, (".rs2",))) for w in worlds}
+
+    def silent(r):
+        writers = set(r["files"]) | (set(r["carrier_files"]) if r["carrier_writes"] else set())
+        named_in = [w for w in worlds if scripts[w] & writers] or ["osrs243"]
+        return any(not decls[w].get(r["basevar"], {}).get("transmit", False) for w in named_in)
+
     bad = [r for r in rows
-           if r["kind"] == "varbit" and (r["writes"] or r["carrier_writes"])
-           and not r["carrier_transmit"]]
+           if r["kind"] == "varbit" and (r["writes"] or r["carrier_writes"]) and silent(r)]
     if not bad:
         print("carriers: every written loc-transform varbit reaches the client")
         return 0
@@ -494,7 +507,7 @@ def main():
     if args.write_queue:
         write_queue(rows, args.write_queue)
     if args.check_carriers:
-        return cmd_check_carriers(rows)
+        return cmd_check_carriers(rows, args.tree)
     if args.var:
         return cmd_var(rows, args)
     if args.bucket:

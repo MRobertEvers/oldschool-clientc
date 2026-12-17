@@ -1,8 +1,8 @@
 /*
  * The shop model, its two files and its prices (editor_shop.h). The emitter
  * is tools/gen_shop_scripts.py's render_rs2 / render_inv written again in C,
- * line for line, so a shop the panel saves is the file the generator would
- * have written for the same rows (test-editor-shop-quest compares the two).
+ * line for line, so a shop the panel saves is in the shape the tool first
+ * wrote the tree's shops in (test-editor-shop compares the two).
  */
 #include "editor_shop.h"
 
@@ -117,7 +117,7 @@ Editor_ShopInit(
     shop->sell = 1300;
     shop->buy = 400;
     shop->delta = 30;
-    shop->origin = EDITOR_SHOP_ORIGIN_EDITOR;
+    snprintf(shop->mark, sizeof(shop->mark), "%s", EDITOR_SHOP_MARK);
 }
 
 int
@@ -312,7 +312,6 @@ shop_name_compare(
 size_t
 Editor_ShopEmitRs2(
     const struct Editor_Shop* shop,
-    const char* mark,
     char* out,
     size_t out_capacity)
 {
@@ -322,10 +321,9 @@ Editor_ShopEmitRs2(
     int declared_count = 0;
 
     assert(shop);
-    assert(mark);
     assert(out || out_capacity == 0);
 
-    shop_put(&o, "%s\n", mark);
+    shop_put(&o, "%s\n", shop->mark);
     shop_put_citation(&o, shop);
     /* f"// {owner_note} {'Members. ' if members}{special}." */
     if( shop->owner_count > 0 )
@@ -378,17 +376,15 @@ Editor_ShopEmitRs2(
 size_t
 Editor_ShopEmitInv(
     const struct Editor_Shop* shop,
-    const char* mark,
     char* out,
     size_t out_capacity)
 {
     struct shop_out o = { out, out_capacity, 0 };
 
     assert(shop);
-    assert(mark);
     assert(out || out_capacity == 0);
 
-    shop_put(&o, "%s\n", mark);
+    shop_put(&o, "%s\n", shop->mark);
     shop_put_citation(&o, shop);
     shop_put(&o, "[%s]\nscope=shared\nrestock=yes\nstackall=yes\n", shop->inv);
     if( Editor_ShopIsGeneral(shop) )
@@ -396,15 +392,6 @@ Editor_ShopEmitInv(
     for( int i = 0; i < shop->stock_count; i++ )
         shop_put(&o, "stock%d=%s,%d,%d\n", i + 1, shop->stock[i].obj, shop->stock[i].count, shop->stock[i].rate);
     return shop_out_end(&o);
-}
-
-const char*
-Editor_ShopSaveRefusal(const struct Editor_Shop* shop)
-{
-    assert(shop);
-    if( shop->origin == EDITOR_SHOP_ORIGIN_GENERATOR )
-        return "it is tools/gen_shop_scripts.py's output: change the wiki catalogue and regenerate";
-    return NULL;
 }
 
 /* ---- parsing ----------------------------------------------------------------- */
@@ -493,8 +480,8 @@ shop_strip_suffix(
     return 1;
 }
 
-/** The mark, the name and the citation: shared by both files. Returns 1
- *  with the shop's fields set (or compared, when `compare`). */
+/** The first line, the name and the citation: shared by both files.
+ *  Returns 1 with the shop's fields set (or compared, when `compare`). */
 static int
 shop_parse_head(
     struct shop_lines* lines,
@@ -506,7 +493,7 @@ shop_parse_head(
 {
     char line[512];
     int too_long;
-    enum Editor_ShopOrigin origin;
+    char mark[EDITOR_SHOP_TEXT_MAX];
     char name[EDITOR_SHOP_TEXT_MAX];
     char page[EDITOR_SHOP_TEXT_MAX] = "";
     char revid[24] = "";
@@ -514,12 +501,12 @@ shop_parse_head(
 
     if( !shop_next_line(lines, line, sizeof(line), &too_long) )
         return shop_refuse(why, why_size, "%s: empty", file);
-    if( strcmp(line, EDITOR_SHOP_MARK) == 0 )
-        origin = EDITOR_SHOP_ORIGIN_EDITOR;
-    else if( strcmp(line, EDITOR_SHOP_GENERATOR_MARK) == 0 )
-        origin = EDITOR_SHOP_ORIGIN_GENERATOR;
-    else
-        return shop_refuse(why, why_size, "%s line 1: not the shop builder's or gen_shop_scripts.py's mark", file);
+    /* Any comment: who wrote the pair does not decide what it is (its
+     * shape does), and the line is kept as it is. */
+    if( !shop_starts(line, "// ") || strlen(line) >= sizeof(mark) )
+        return shop_refuse(why, why_size, "%s line 1: not a \"// \" comment of at most %d bytes", file,
+            (int)sizeof(mark) - 1);
+    snprintf(mark, sizeof(mark), "%s", line);
 
     if( !shop_next_line(lines, line, sizeof(line), &too_long) || !shop_starts(line, "// ")
         || strlen(line + 3) >= sizeof(name) )
@@ -554,12 +541,12 @@ shop_parse_head(
 
     if( compare )
     {
-        if( origin != shop->origin || strcmp(name, shop->name) != 0 || strcmp(page, shop->page_title) != 0
+        if( strcmp(mark, shop->mark) != 0 || strcmp(name, shop->name) != 0 || strcmp(page, shop->page_title) != 0
             || strcmp(revid, shop->revid) != 0 || strcmp(date, shop->fetch_date) != 0 )
             return shop_refuse(why, why_size, "%s: its header differs from the .rs2's", file);
         return 1;
     }
-    shop->origin = origin;
+    snprintf(shop->mark, sizeof(shop->mark), "%s", mark);
     snprintf(shop->name, sizeof(shop->name), "%s", name);
     snprintf(shop->page_title, sizeof(shop->page_title), "%s", page);
     snprintf(shop->revid, sizeof(shop->revid), "%s", revid);

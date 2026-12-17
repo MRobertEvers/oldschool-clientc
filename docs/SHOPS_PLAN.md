@@ -431,18 +431,21 @@ allocations × 593 shops. `owned_shop` and friends stay unallocated.
 
 ### 4.2 The header — required by this task
 
-Every generated `.rs2` and `.inv` opens with the citation:
+Every shop's `.rs2` and `.inv` opens with the line saying who first wrote it,
+then the citation:
 
 ```
+// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand — see docs/SHOPS_PLAN.md §4.
 // Lumbridge General Store
 // https://oldschool.runescape.wiki/w/Lumbridge_General_Store
-// Wiki revision 15231736, scraped 2026-08-13 by tools/wiki_shop_fetch.py.
-// Regenerate: tools/gen_shop_scripts.py --shop lumbridge_general_store
+// Wiki revision 15231736, scraped 2026-08-13.
 ```
 
-`revid` and `fetch_date` come from `shop_catalog.csv`, so the comment cannot
-drift from the data: a re-crawl that changes a price changes the header in the
-same commit.
+`revid` and `fetch_date` came from `shop_catalog.csv` when the shop was first
+written. The files are hand-maintained since (2026-12-17, the owner's rule for
+generators: a generator writes the first version, up front and for what Jagex
+releases; the files are kept by hand afterwards), so a re-crawl does not
+rewrite them: a price that changes is changed in the shop's files.
 
 ### 4.3 Worked example — real data, generated from the CSVs
 
@@ -524,15 +527,19 @@ generator never opened.
   an owner with no spawned gameval — none of those may produce a file. Print
   the count and the reason, per [[verify-blocker-and-failing-test]]'s sibling
   rule: silent truncation reads as coverage.
-* **Never overwrite hand-edited content.** Same contract as
-  [[exporter-owns-generated-configs]]: the generator owns the generated block;
-  hand edits live in a separate file or a marked section.
-* **The editor's Shop builder writes the same pair, elsewhere.** ToriRSEd's
-  Shop builder (src/editor/editor_shop.c, docs/MAPED_STATUS.md "Workbench
-  step 6.7, part 2") emits this generator's `.rs2` and `.inv` byte for byte
-  for the same rows (test-editor-shop runs `render_rs2` / `render_inv`
-  against it), under its own directory `shop/edited/<key>/` and its own
-  mark; it opens a generated pair read-only and never saves over one.
+* **Write only new shops.** A shop one of whose two files exists is kept by
+  hand: the generator leaves it alone (no rewrite, no refreshed open call) and
+  only keeps its inv claimed. It authors a shop the tree does not have yet
+  (a new Jagex release), dated in its first line.
+* **The editor's Shop builder writes the same pair.** ToriRSEd's Shop builder
+  (src/editor/editor_shop.c, docs/MAPED_STATUS.md "Workbench step 6.7, part
+  2") emits this generator's `.rs2` and `.inv` byte for byte for the same rows
+  (test-editor-shop runs `render_rs2` / `render_inv` against it). It
+  recognises a shop by its shape, not by its first line (which it keeps), and
+  saves over the pair it opened when that is in the edited world's place;
+  in another world's place it gives the world its own pair first (the save's
+  one path rule). A shop authored in it goes under `shop/edited/<key>/` with
+  its own first line.
 * **Emit the dialogue by shop type.** `Infobox Shop|special=` gives
   `General store` / `Weapon shop` / … and the greeting differs per family; the
   neutral variant (`khazard_shopkeeper`, `dwarven_shopkeeper`) is the exception

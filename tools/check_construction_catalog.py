@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the revision-239 cache data that drives Construction.
+"""Validate the osrs243 cache data that drives Construction.
 
 The server imports DBTABLE/DBROW records from the binary cache at boot. This
 check guards the source-side contract before RuneScript relies on it: counts,
@@ -62,6 +62,9 @@ EXPECTED_TABLE_SCHEMAS = {
         7: ("otherdata_magic", ("obj",)),
         8: ("otherdata_sailing", ("obj",)),
         9: ("otherdata_construction", ("obj",)),
+        # The 243 cache states this column; the 239 schema this check was
+        # first written against had none.
+        10: ("custom_ordering", ("int",)),
     },
 }
 
@@ -69,7 +72,10 @@ EXPECTED_COUNTS = {
     "furniture": 525,
     "poh_room": 30,
     "poh_hotspot": 123,
-    "construction_skill_features": 537,
+    # 243 adds one row to 239's 537: the Mahogany treasure chest (dbrow
+    # 16950, skill_feature_construction_cos_room_treasure_chest_mahogany,
+    # under Storage).
+    "construction_skill_features": 538,
 }
 
 EXPECTED_GUIDE_SECTIONS = {
@@ -77,7 +83,7 @@ EXPECTED_GUIDE_SECTIONS = {
     "Rooms": 25,
     "Skills": 35,
     "Surfaces": 38,
-    "Storage": 73,
+    "Storage": 74,
     "Decorative": 39,
     "Trophies": 60,
     "Games": 29,

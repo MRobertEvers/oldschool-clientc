@@ -10,11 +10,11 @@
  *             owners (SHOPS_PLAN 4.3), a members' specialty shop whose title
  *             holds '"' and two of whose owners are patched stubs, a
  *             quest-gated shop with no owner, a shop with no `special`
- *   parse     the generator's pair parses back (origin GENERATOR, Save
- *             refused with the reason) and re-emits identically; the
- *             builder's own pair (EDITOR_SHOP_MARK, the authored line)
- *             round-trips with origin EDITOR; damaged text is refused with
- *             its line
+ *   parse     the tool's pair parses back (its first line kept as the mark)
+ *             and re-emits identically; the builder's own pair
+ *             (EDITOR_SHOP_MARK, the authored line) round-trips; damaged
+ *             text is refused with its line, and a file whose first line is
+ *             no comment is not a shop
  *   prices    calc_shop_value by hand: a pot (cost 1) at Lumbridge sells
  *             for 1 and buys for 0 (SHOPS_PLAN 6's unit), bread (cost 12)
  *             at 1300 / 400 sells for 15 and buys for 4, the floor of 1,
@@ -36,6 +36,13 @@
 
 static int g_checks;
 static int g_failed;
+
+/** The first line editor_shop_oracle.py has the tool write (its date fixed):
+ *  the line the tree's 615 shops carry, kept by hand since. */
+#define GEN_MARK                                                                                   \
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand \xe2\x80\x94 see "      \
+    "docs/SHOPS_PLAN.md \xc2\xa7"                                                                  \
+    "4."
 
 #define CHECK(cond, ...)                                                                           \
     do                                                                                             \
@@ -143,7 +150,7 @@ load_samples(const char* path)
             snprintf(shop->inv, sizeof(shop->inv), "%s", cells[11]);
             /* gen_shop_scripts.py always binds op3. */
             shop->op = 3;
-            shop->origin = EDITOR_SHOP_ORIGIN_GENERATOR;
+            snprintf(shop->mark, sizeof(shop->mark), "%s", GEN_MARK);
         }
         else if( strcmp(cells[0], "owner") == 0 && n >= 3 )
         {
@@ -213,8 +220,8 @@ test_oracle(const char* oracle_dir)
             CHECK(want != NULL, "oracle: gen_shop_scripts.py wrote %s", path);
             if( !want )
                 continue;
-            length = which ? Editor_ShopEmitInv(shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text))
-                           : Editor_ShopEmitRs2(shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
+            length = which ? Editor_ShopEmitInv(shop, text, sizeof(text))
+                           : Editor_ShopEmitRs2(shop, text, sizeof(text));
             CHECK(length < sizeof(text), "oracle: %s fits", path);
             CHECK(length == want_length && memcmp(text, want, length) == 0,
                 "oracle: %s.%s is gen_shop_scripts.py's bytes (%zu vs %zu)", shop->key, which ? "inv" : "rs2",
@@ -222,8 +229,8 @@ test_oracle(const char* oracle_dir)
             if( length != want_length || memcmp(text, want, length) != 0 )
                 first_difference(path, text, length, want, want_length);
             /* snprintf's sizing: a NULL count is the same length. */
-            CHECK((which ? Editor_ShopEmitInv(shop, EDITOR_SHOP_GENERATOR_MARK, NULL, 0)
-                         : Editor_ShopEmitRs2(shop, EDITOR_SHOP_GENERATOR_MARK, NULL, 0))
+            CHECK((which ? Editor_ShopEmitInv(shop, NULL, 0)
+                         : Editor_ShopEmitRs2(shop, NULL, 0))
                       == length,
                 "oracle: the count call agrees for %s", path);
             free(want);
@@ -264,18 +271,18 @@ test_parse(const char* oracle_dir)
         }
         CHECK(Editor_ShopParse(&parsed, python_rs2, rs2_length, python_inv, inv_length, why, sizeof(why)),
             "parse: gen_shop_scripts.py's %s reads back (%s)", g_samples[s].key, why);
-        CHECK(parsed.origin == EDITOR_SHOP_ORIGIN_GENERATOR, "parse: %s is the generator's", g_samples[s].key);
-        CHECK(Editor_ShopSaveRefusal(&parsed) != NULL, "parse: Save refuses the generator's %s", g_samples[s].key);
+        CHECK(strcmp(parsed.mark, GEN_MARK) == 0, "parse: %s keeps its first line (%s)", g_samples[s].key,
+            parsed.mark);
         CHECK(strcmp(parsed.key, g_samples[s].key) == 0 && parsed.stock_count == g_samples[s].stock_count
                   && parsed.owner_count == g_samples[s].owner_count && parsed.sell == g_samples[s].sell
                   && parsed.buy == g_samples[s].buy && parsed.delta == g_samples[s].delta
                   && parsed.members == g_samples[s].members && strcmp(parsed.inv, g_samples[s].inv) == 0
                   && strcmp(parsed.name, g_samples[s].name) == 0,
             "parse: %s's fields come back", g_samples[s].key);
-        length = Editor_ShopEmitRs2(&parsed, EDITOR_SHOP_GENERATOR_MARK, again, sizeof(again));
+        length = Editor_ShopEmitRs2(&parsed, again, sizeof(again));
         CHECK(length == rs2_length && memcmp(again, python_rs2, length) == 0, "parse: %s.rs2 re-emits identically",
             g_samples[s].key);
-        length = Editor_ShopEmitInv(&parsed, EDITOR_SHOP_GENERATOR_MARK, again, sizeof(again));
+        length = Editor_ShopEmitInv(&parsed, again, sizeof(again));
         CHECK(length == inv_length && memcmp(again, python_inv, length) == 0, "parse: %s.inv re-emits identically",
             g_samples[s].key);
         free(python_rs2);
@@ -295,8 +302,8 @@ test_parse(const char* oracle_dir)
         shop.op = 1;
         Editor_ShopStockAdd(&shop, "pot", 5, 100);
         Editor_ShopStockAdd(&shop, "bread", 10, 50);
-        rs2_length = Editor_ShopEmitRs2(&shop, EDITOR_SHOP_MARK, rs2, sizeof(rs2));
-        inv_length = Editor_ShopEmitInv(&shop, EDITOR_SHOP_MARK, inv, sizeof(inv));
+        rs2_length = Editor_ShopEmitRs2(&shop, rs2, sizeof(rs2));
+        inv_length = Editor_ShopEmitInv(&shop, inv, sizeof(inv));
         CHECK(strstr(rs2, EDITOR_SHOP_AUTHORED_LINE "\n") != NULL, "parse: an authored shop cites no wiki page");
         CHECK(strstr(rs2, "[opnpc1,shop_keeper_lumbridge] @lumbridge_general_open;\n") != NULL,
             "parse: the op chosen is the trigger's");
@@ -308,12 +315,11 @@ test_parse(const char* oracle_dir)
             "parse: the .inv states the stock in order");
         CHECK(Editor_ShopParse(&parsed, rs2, rs2_length, inv, inv_length, why, sizeof(why)),
             "parse: the builder's pair reads back (%s)", why);
-        CHECK(parsed.origin == EDITOR_SHOP_ORIGIN_EDITOR && Editor_ShopSaveRefusal(&parsed) == NULL,
-            "parse: the builder may save over its own pair");
+        CHECK(strcmp(parsed.mark, EDITOR_SHOP_MARK) == 0, "parse: the builder's pair keeps the builder's mark");
         CHECK(parsed.op == 1 && parsed.stock_count == 2 && parsed.stock[1].count == 10 && parsed.stock[1].rate == 50
                   && Editor_ShopIsGeneral(&parsed) && !parsed.page_title[0],
             "parse: op, stock and special come back");
-        CHECK(Editor_ShopEmitRs2(&parsed, EDITOR_SHOP_MARK, again, sizeof(again)) == rs2_length
+        CHECK(Editor_ShopEmitRs2(&parsed, again, sizeof(again)) == rs2_length
                   && memcmp(again, rs2, rs2_length) == 0,
             "parse: and re-emit byte for byte");
 
@@ -337,10 +343,28 @@ test_parse(const char* oracle_dir)
                 "parse: a skipped stock number is refused (%s)", why);
             CHECK(!Editor_ShopParse(&parsed, rs2, rs2_length, inv, inv_length - 1, why, sizeof(why)),
                 "parse: an .inv without its final newline is not the emitter's");
-            snprintf(damaged, sizeof(damaged), "%s", "// hand-written\n[opnpc3,x] @y;\n");
+            snprintf(damaged, sizeof(damaged), "%s", "[opnpc3,x] @y;\n");
             CHECK(!Editor_ShopParse(&parsed, damaged, strlen(damaged), inv, inv_length, why, sizeof(why))
                       && strstr(why, "line 1") != NULL,
-                "parse: a file with neither mark is refused at line 1 (%s)", why);
+                "parse: a file whose first line is no comment is refused at line 1 (%s)", why);
+            /* Any comment is a first line (a shop is its shape, not a
+             * marker), kept as it is; the .inv must carry the same. */
+            {
+                static char relined[TEXT_MAX];
+                static char relined_inv[TEXT_MAX];
+                const char* const body = strchr(rs2, '\n');
+                const char* const inv_body = strchr(inv, '\n');
+                int const n = snprintf(relined, sizeof(relined), "// kept by hand%s", body);
+                int const m = snprintf(relined_inv, sizeof(relined_inv), "// kept by hand%s", inv_body);
+                CHECK(Editor_ShopParse(&parsed, relined, (size_t)n, relined_inv, (size_t)m, why, sizeof(why))
+                          && strcmp(parsed.mark, "// kept by hand") == 0,
+                    "parse: a pair with any first comment reads, the line kept (%s)", why);
+                CHECK(Editor_ShopEmitRs2(&parsed, again, sizeof(again)) == (size_t)n && memcmp(again, relined, (size_t)n) == 0,
+                    "parse: and re-emits with that line");
+                CHECK(!Editor_ShopParse(&parsed, relined, (size_t)n, inv, inv_length, why, sizeof(why))
+                          && strstr(why, "header differs") != NULL,
+                    "parse: an .inv whose first line is not the .rs2's is refused (%s)", why);
+            }
         }
     }
 }

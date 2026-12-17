@@ -1111,6 +1111,12 @@ world_pair_checks(
         "world: the RUN switched the server to its generation (4) and says so");
     if( !strstr(w.model.run_message, "generation 4") )
         fprintf(stderr, "  run: %s\n", w.model.run_message);
+    /* The live status follows the switch too (it was said once, at the
+     * attach, and kept naming that generation after every reload). */
+    check(strstr(w.model.message, "running generation 4") != NULL,
+        "world: the live status names the generation the reload switched to");
+    if( !strstr(w.model.message, "running generation 4") )
+        fprintf(stderr, "  status: %s\n", w.model.message);
     check(store_current(live) == 4, "world: the store's current is 4");
 
     /* ---- a failed build: the session keeps generation 4 ---- */

@@ -1560,8 +1560,20 @@ ToriRSMapEd_LinksOfficialChanged(
     return strcmp(now, arrow->hash) != 0;
 }
 
-/** Whether the world's script.packsources as saved on disk (not the
- *  session's) names `rel` on a line of its own. */
+/** The list a copyable file is named by: script.packsources for an .rs2,
+ *  inv.packsources for an .inv (a shop's stock, edpanel_shop.c), else NULL. */
+static const char*
+links_copy_list(const char* rel)
+{
+    if( links_ends_with(rel, ".rs2") )
+        return "script.packsources";
+    if( links_ends_with(rel, ".inv") )
+        return "inv.packsources";
+    return NULL;
+}
+
+/** Whether the world's `list` (script.packsources for an .rs2's) as saved
+ *  on disk (not the session's) names `rel` on a line of its own. */
 static int
 links_saved_list_names(
     const char* content_dir,
@@ -1571,8 +1583,11 @@ links_saved_list_names(
     char list[400];
     char* text;
     int named = 0;
+    const char* const name = links_copy_list(rel);
 
-    snprintf(list, sizeof(list), "pack/%s/script.packsources", world);
+    if( !name )
+        return 0;
+    snprintf(list, sizeof(list), "pack/%s/%s", world, name);
     text = links_read(content_dir, list, NULL);
     if( !text )
         return 0;
@@ -1618,13 +1633,16 @@ ToriRSMapEd_LinksPlanCopy(
             set->world);
         return out->status;
     }
-    if( !links_ends_with(official_rel, ".rs2") )
+    if( !links_copy_list(official_rel) )
     {
-        snprintf(out->why, sizeof(out->why), "only an .rs2 gets a world's own file made this way (%s is not one)",
-            official_rel);
+        snprintf(out->why, sizeof(out->why),
+            "only an .rs2 or an .inv gets a world's own file made this way (%s is neither)", official_rel);
         return out->status;
     }
-    if( !ToriRSMapEd_CompileSetHas(set, official_rel) )
+    /* An .rs2 the world compiles; an .inv its inv list names (a shop's
+     * stock beside its script, edpanel_shop.c). */
+    if( links_ends_with(official_rel, ".rs2") ? !ToriRSMapEd_CompileSetHas(set, official_rel)
+                                              : !links_saved_list_names(content_dir, set->world, official_rel) )
     {
         /* Its own file made already: one of the new file's paths
          * (editor_worldfile.h, the one place that says where a world's file
@@ -1633,7 +1651,9 @@ ToriRSMapEd_LinksPlanCopy(
         {
             if( !Editor_WorldFileNew(set->world, official_rel, &set->worlds, attempt, out->copy, sizeof(out->copy)) )
                 break;
-            if( strcmp(out->copy, official_rel) != 0 && ToriRSMapEd_CompileSetHas(set, out->copy) )
+            if( strcmp(out->copy, official_rel) != 0
+                && (links_ends_with(official_rel, ".rs2") ? ToriRSMapEd_CompileSetHas(set, out->copy)
+                                                          : links_saved_list_names(content_dir, set->world, out->copy)) )
             {
                 out->status = TORIRSMAPED_COPY_ALREADY;
                 snprintf(out->why, sizeof(out->why), "%s already compiles its own file %s", set->world, out->copy);
@@ -1641,7 +1661,8 @@ ToriRSMapEd_LinksPlanCopy(
             }
         }
         out->copy[0] = '\0';
-        snprintf(out->why, sizeof(out->why), "%s does not compile %s", set->world, official_rel);
+        snprintf(out->why, sizeof(out->why), "%s does not %s %s", set->world,
+            links_ends_with(official_rel, ".rs2") ? "compile" : "list", official_rel);
         return out->status;
     }
     /* Only a file in another world's place gets the world a file of its own

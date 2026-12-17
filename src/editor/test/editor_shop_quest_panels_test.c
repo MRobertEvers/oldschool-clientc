@@ -11,8 +11,9 @@
  *             catalog's obj costs, Check clean, Save as ONE undo step whose
  *             two files are the emitter's bytes, undo / redo followed by the
  *             panel; Check's catalog refusals (an inv too small, another
- *             file's op trigger, an obj the tree lacks); the generator's pair
- *             opened read-only and Save refused with the reason; From wiki
+ *             file's op trigger, an obj the tree lacks); a pair the tool
+ *             first wrote (kept by hand) opened, edited and saved over in
+ *             place, its first line kept, one undo step; From wiki
  *             catalogue; Test refused with no spawn, then RUN sent and its
  *             outcome said once it lands; the three buttons' keycaps
  *   quest     the board over the catalog: the dbrow's columns, the trigger
@@ -53,6 +54,12 @@
 
 static int g_checks;
 static int g_failed;
+
+/** The first line of a shop tools/gen_shop_scripts.py first wrote. */
+#define k_kept_mark                                                                                \
+    "// First written by tools/gen_shop_scripts.py (2026-08-13); kept by hand \xe2\x80\x94 see docs/SHOPS_PLAN.md " \
+    "\xc2\xa7"                                                                                         \
+    "4."
 
 #define CHECK(cond, ...)                                                                           \
     do                                                                                             \
@@ -161,8 +168,9 @@ write_fixture(void)
     write_at(g_content, "meta.ini", "[cache]\nrev_name = osrs243\n\n[worlds]\nlist = osrs243\n");
     write_at(g_content, "scripts/npc/osrs243/all.npc",
         "[shop_keeper_lumbridge]\nname=Shop keeper\nop1=Talk-to\nop3=Trade\n\n[other_keeper]\nname=Other\nop3=Trade\n\n"
-        "[cook]\nname=Cook\nop1=Talk-to\n");
-    write_at(g_content, "pack/osrs243/npc.pack", "2813=shop_keeper_lumbridge\n2814=other_keeper\n4626=cook\n");
+        "[cook]\nname=Cook\nop1=Talk-to\n\n[generalshopkeeper1]\nname=Shop keeper\nop1=Talk-to\nop3=Trade\n");
+    write_at(g_content, "pack/osrs243/npc.pack",
+        "2813=shop_keeper_lumbridge\n2814=other_keeper\n4626=cook\n506=generalshopkeeper1\n");
     write_at(g_content, "scripts/general/osrs243/all.obj",
         "[pot]\nname=Pot\ncost=1\n\n[bread]\nname=Bread\ncost=12\n\n[feather]\nname=Feather\ncost=2\n");
     write_at(g_content, "pack/osrs243/obj.pack", "1931=pot\n2309=bread\n314=feather\n");
@@ -178,8 +186,9 @@ write_fixture(void)
         "lumbridge_general,Skirt (blue),dwarf_skirt1,2,100,strip-qualifier,variant\n"
         "lumbridge_general,Feather,feather,1000,10,exact,\n");
 
-    /* The generator's own pair for a generated shop (editor_shop_test proves
-     * these are gen_shop_scripts.py's bytes for the same rows). */
+    /* A pair tools/gen_shop_scripts.py first wrote, kept by hand since
+     * (editor_shop_test proves the emitter writes the tool's bytes for the
+     * same rows). */
     Editor_ShopInit(&shop, "lumbridge_general_store");
     snprintf(shop.name, sizeof(shop.name), "%s", "Lumbridge General Store");
     snprintf(shop.page_title, sizeof(shop.page_title), "%s", "Lumbridge General Store");
@@ -189,9 +198,10 @@ write_fixture(void)
     snprintf(shop.inv, sizeof(shop.inv), "%s", "generalshop1");
     Editor_ShopOwnerAdd(&shop, "generalshopkeeper1");
     Editor_ShopStockAdd(&shop, "pot", 5, 10);
-    Editor_ShopEmitRs2(&shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
+    snprintf(shop.mark, sizeof(shop.mark), "%s", k_kept_mark);
+    Editor_ShopEmitRs2(&shop, text, sizeof(text));
     write_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.rs2", text);
-    Editor_ShopEmitInv(&shop, EDITOR_SHOP_GENERATOR_MARK, text, sizeof(text));
+    Editor_ShopEmitInv(&shop, text, sizeof(text));
     write_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.inv", text);
 
     /* A quest: the reader's own fixture, smaller. */
@@ -411,12 +421,12 @@ test_shop(void)
     CHECK(history_applied() == groups + 1, "shop: Save is ONE undo step (%d -> %d)", groups, history_applied());
     rs2 = read_at(g_content, "scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.rs2");
     inv = read_at(g_content, "scripts/shop/edited/lumbridge_general/osrs243/lumbridge_general.inv");
-    Editor_ShopEmitRs2(Editor_Shop_Model(&g_ui), EDITOR_SHOP_MARK, want, sizeof(want));
+    Editor_ShopEmitRs2(Editor_Shop_Model(&g_ui), want, sizeof(want));
     CHECK(rs2 && strcmp(rs2, want) == 0, "shop: the .rs2 on disk is the emitter's bytes");
     CHECK(rs2 && strstr(rs2, "[opnpc3,shop_keeper_lumbridge] @lumbridge_general_open;\n")
               && strstr(rs2, "~openshop(lumbridge_general, 400, 1300, 30, \"Lumbridge General\");\n"),
         "shop: the trigger and ~openshop");
-    Editor_ShopEmitInv(Editor_Shop_Model(&g_ui), EDITOR_SHOP_MARK, want, sizeof(want));
+    Editor_ShopEmitInv(Editor_Shop_Model(&g_ui), want, sizeof(want));
     CHECK(inv && strcmp(inv, want) == 0 && strstr(inv, "allstock=yes\nstock1=pot,5,100\nstock2=bread,10,50\n"),
         "shop: the .inv on disk is the emitter's bytes");
     free(rs2);
@@ -480,16 +490,30 @@ test_shop(void)
     type_into("shop", "Owner npc", "shop_keeper_lumbridge");
     frame();
 
-    /* The generator's pair: read-only, Save refused with the reason. */
-    CHECK(Editor_Shop_Open(&g_ui, "lumbridge_general_store"), "shop: the generator's shop opens");
+    /* A pair the tool first wrote, kept by hand: opened, edited, saved over
+     * in place (the world's own place), its first line kept. */
+    CHECK(Editor_Shop_Open(&g_ui, "lumbridge_general_store"), "shop: the tree's shop opens (%s)", status());
     CHECK(Editor_Problems_CountOf(&g_ui, "shop", -1) == 0, "shop: another shop takes the last one's rows back (%d)",
         Editor_Problems_CountOf(&g_ui, "shop", -1));
     shop = Editor_Shop_Model(&g_ui);
-    CHECK(shop && shop->origin == EDITOR_SHOP_ORIGIN_GENERATOR && strcmp(shop->inv, "generalshop1") == 0,
-        "shop: through the catalog's [label,lumbridge_general_store_open]");
+    CHECK(shop && strcmp(shop->inv, "generalshop1") == 0 && strcmp(shop->mark, k_kept_mark) == 0,
+        "shop: through the catalog's [label,lumbridge_general_store_open], its first line kept");
+    type_into("shop", "Sell \xe2\x80\xb0", "1250");
+    frame();
     groups = history_applied();
-    CHECK(!Editor_Shop_Save(&g_ui) && strstr(status(), "gen_shop_scripts.py") && history_applied() == groups,
-        "shop: Save refuses generated output and says why (%s)", status());
+    CHECK(Editor_Shop_Save(&g_ui) == 1 && history_applied() == groups + 1, "shop: Save writes over it (%s)",
+        status());
+    rs2 = read_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.rs2");
+    inv = read_at(g_content, "scripts/shop/misthalin/osrs243/lumbridge_general_store.inv");
+    CHECK(rs2 && strncmp(rs2, k_kept_mark "\n", strlen(k_kept_mark) + 1) == 0
+              && strstr(rs2, "~openshop(generalshop1, 400, 1250, 30, \"Lumbridge General Store\");\n"),
+        "shop: the .rs2 has the new sell multiplier under its own first line");
+    CHECK(inv && strncmp(inv, k_kept_mark "\n", strlen(k_kept_mark) + 1) == 0 && strstr(inv, "stock1=pot,5,10\n"),
+        "shop: the .inv keeps its first line and its stock");
+    CHECK(!read_at(g_content, "scripts/shop/edited/lumbridge_general_store/osrs243/lumbridge_general_store.rs2"),
+        "shop: no second pair is made beside it");
+    free(rs2);
+    free(inv);
 
     /* From wiki catalogue: the reviewed rows of the key. */
     Editor_Shop_SetPaths(&g_ui, g_content);

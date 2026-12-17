@@ -287,10 +287,10 @@ Editor_EncountersTextWithout(
 /* ---- the Drops tab: an npc's death drops as the server's script states them --
  *
  * The tree has no drop-table document: an npc's drops are RuneScript, its
- * `[ai_queue3,<npc>]` death queue (docs/NPC_DROPTABLES_TODO.md; written by
- * tools/wiki_droptable.py or by hand), either inline or through a `~proc` /
- * `@label` it calls. The reader recognises the shape that tool writes and
- * every hand-ported table shares -- unconditional `obj_add(npc_coord, <obj>,
+ * `[ai_queue3,<npc>]` death queue (docs/NPC_DROPTABLES_TODO.md; first
+ * written by tools/wiki_droptable.py or by hand, kept by hand), either inline
+ * or through a `~proc` / `@label` it calls. The reader recognises the shape
+ * that tool first wrote and every hand-ported table shares -- unconditional `obj_add(npc_coord, <obj>,
  * <count>, ^lootdrop_duration);` lines (Always), one `def_int $dropint =
  * random(<den>);` and a cumulative `if ($dropint < <k>) { obj_add(...) } else
  * if ...` walk, the guarded `npc_param(death_drop)` restatement -- and counts
@@ -418,9 +418,9 @@ Editor_NpcStatsBonusKey(int index);
  * The npc swing's max hit: ((level + 9) * (bonus + 64) + 320) / 640, the
  * effective level being the stat plus 9 (8 and the npc's +1 style) -- the
  * rule `~npc_melee_maxhit` (strength, strengthbonus) and `~npc_ranged_maxhit`
- * (ranged, rangebonus) apply, as the tree's own worked figures state it
- * (tools/generate_quest_combat_manifest.py: Sourhog 30 / 0 -> 4, the
- * Arzinian Avatar of Ranging 110 / 10 -> 14). Never below 0.
+ * (ranged, rangebonus) apply (skill_combat/<world>/combat_stats.rs2 and
+ * npc_combat_ranged.rs2): strength 30 with no bonus hits 4, ranged 110 with
+ * +10 hits 14. Never below 0.
  */
 int
 Editor_NpcMaxHit(

@@ -336,7 +336,6 @@ PLAYER_LOGIN = src("player/login.rs2")
 PLAYER_DROP = src("player/drop.rs2")
 CRUMBLE_UNDEAD = src("skill_combat/player/spells/crumble_undead.rs2")
 COMBAT_XP = src("skill_combat/combat.rs2")
-SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
 PIP_MYREQUE_WELL = src("quests/quest_inaidofthemyreque/myreque2_rod.rs2")
 PIP_WORLD_SPAWN = src("areas/world/m53_154.spawn")
 POWERED_STAFF = src("skill_combat/player/gear/powered_staff.rs2")
@@ -2779,11 +2778,7 @@ def check_tai_bwo_wannai_trio() -> None:
     tamayu_shop = TBWT_TAMAYU_SHOP.read_text()
     tiadeche_shop = TBWT_TIADECHE_SHOP.read_text()
     require("[opnpc3," not in tamayu_shop and "[opnpc3," not in tiadeche_shop,
-            "Tai Bwo Wannai Trio: generated shops must not bind pre-quest/cutscene owners")
-    require_text(SHOP_GENERATOR.read_text(),
-                 ('"tamayus_spear_stall__1": []', '"tiadeches_karambwan_stall": []',
-                  "QUEST_GATED_OWNER_OVERRIDES.get(shop_key, override.get(\"owners\", discovered_owners))"),
-                 "Tai Bwo Wannai Trio durable shop generation gate")
+            "Tai Bwo Wannai Trio: the quest-gated shops must not bind pre-quest/cutscene owners")
     require_text(_config(TBWT_TAMAYU_STOCK),
                  ("stock1=tbwt_bronze_spear_kp,10,10", "stock6=tbwt_rune_spear_kp,0,100",
                   "stock7=tbwt_cleaning_cloth,10,5"),
