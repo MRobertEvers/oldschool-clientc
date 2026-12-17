@@ -430,10 +430,44 @@ test_npc_entity_facts(void)
     FACTS_CHECK(facts.runanim_r == 209, "runanim_r");
 }
 
+/* The zbuffer_model param is read at the id the worlds pin for it
+ * (TORIRS_PARAM_ZBUFFER_MODEL; tools/check_engine_ids.py holds the two
+ * together). torirs_extras packs the QBD's npcs with 3096=1; the engine read
+ * 2730, so none of them was drawn per pixel. */
+static void
+test_dat2_zbuffer_model_param(void)
+{
+    struct RSCache_Dat2ConfigNpc src;
+    int value = 1;
+    int keys[1];
+    void* values[1] = { &value };
+    uint8_t kinds[1] = { RSCACHE_PARAM_INT };
+    struct ToriRS_Npctype* npctype;
+
+    memset(&src, 0, sizeof(src));
+    src.params.keys = keys;
+    src.params.values = values;
+    src.params.kinds = kinds;
+    src.params.count = 1;
+    src.params.capacity = 1;
+
+    keys[0] = 3096;
+    npctype = ToriRS_NpctypeFromRSCacheDat2(25000, &src);
+    TEST_ASSERT(TORIRS_PARAM_ZBUFFER_MODEL == 3096, "zbuffer_model is torirs_extras' 3096");
+    TEST_ASSERT(npctype->zbuffer_model == 1, "param 3096=1 sets zbuffer_model");
+    ToriRS_NpctypeFree(npctype);
+
+    keys[0] = 2730;
+    npctype = ToriRS_NpctypeFromRSCacheDat2(25000, &src);
+    TEST_ASSERT(npctype->zbuffer_model == 0, "param 2730 (param_2730 in every world) is not zbuffer_model");
+    ToriRS_NpctypeFree(npctype);
+}
+
 int
 main(void)
 {
     g_failures = 0;
+    test_dat2_zbuffer_model_param();
     test_dat2_carries_multinpc_fields();
     test_dat2_carries_the_movement_animation_set();
     test_dat2_carries_idle_anim_restart();
