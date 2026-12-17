@@ -1,214 +1,228 @@
-# The osrs239 world in a container, on the Windows box
+# The world in a container
 
-The container is **only the execution environment**. It holds no game binary, no
-cache, no content and no web client — all of that is bind-mounted in at run
-time. Shipping a new server build or a content change is a file copy and a
-`docker compose restart`; the image is rebuilt only when the *runtime* itself
-changes, which is almost never.
+The container runs **the deploy package the live host runs**, and nothing
+else. The live host (the NUC, see `.claude/skills/deploy-torirs/SKILL.md`)
+builds its world with
 
-Everything here was built and verified against the real box (Windows 11
-26200.9445, WSL 2.7.13, Ubuntu 26.04, 32 cores / 31 GB) alongside the live
-native deployment, which was never interrupted.
+    python3 tools/deploy/build_package.py --server-cache
 
-## What persists, and where
+and runs the staged `torirs-<world>/` with `bin/torirsd torirsd.ini`. Here the
+same command builds the same package, for Linux, inside a builder image
+(`build-package.sh`), and the container runs the same `bin/torirsd
+torirsd.ini` (`entrypoint.sh`). The world, its revision and its layout are the
+package's: `build_package.py` names the current revision's world by default
+(the cache `cache.<world>/`, the manifest `manifests/manifest_<world>.ini`)
+and `--server-cache` builds the live layout, `pack/torirs`, into the stamped
+client/server cache pair the world boots from (docs/PACK_REVCONFIG.md, "The
+live build command"). The one place this directory names the world is
+`TORIRS_WORLD` in `.env.example`: build_package.py's default, the current
+revision, so `build-package.sh` passing `--world` builds what the live host
+builds without it.
 
-Three things live on the real Windows disk and survive anything that happens to
-the container — an image rebuild, `docker compose down`, `docker system prune`,
-deleting the container outright:
+The image holds no binary, no cache, no content and no web client; the
+package is bind-mounted in read-only. Shipping a new build is
+`build-package.sh`, `sync-payload.sh`, `docker compose restart`; the image is
+rebuilt only when the *runtime* itself changes, which is almost never.
 
-| what | where | who writes it |
+What differs from the live host, on purpose:
+
+- **No Android game pack.** The live build script also passes `--android`,
+  which needs the NDK and the game pack's signing key, both only on the NUC;
+  the builder image has neither, so the container's site serves no
+  `/android/`.
+- **No deploy button.** The live package names `tools/deploy/autodeploy.sh`
+  with `--deploy-cmd`; that script deploys the NUC's own checkout, so a
+  container's website says deploys are not set up.
+- **Host-specific arguments are yours**: `--ws-host`, `--gate`, `--auth` in
+  `TORIRS_PACKAGE_ARGS`.
+
+## The servers
+
+`torirsd` starts the package's five servers in `torirsd.ini`'s order, each
+answering on its port before the next, and stops them in the reverse order
+(the package README, "The servers"):
+
+| server | listens (inside the container) |
+|---|---|
+| account | 127.0.0.1:8091 |
+| hiscores | 127.0.0.1:8093 |
+| game (`torirsserver`) | 0.0.0.0:43594, published |
+| io | 127.0.0.1:8089 |
+| website | 0.0.0.0:8088, published |
+
+Before any server, every start runs `bin/torirsserver --migrate-saves saves`
+(`[before.migrate_saves]`), which stops at once once `saves/save-format.txt`
+says it is done.
+
+When any server exits on its own torirsd stops the rest and exits 1, and
+`restart: unless-stopped` starts the set again, as the live unit's
+`Restart=always` does.
+
+## Where things live
+
+All on the Linux host's own disk (`.env`):
+
+| what | `.env` | who writes it |
 |---|---|---|
-| player saves | `C:\torirs\osrs239\saves\*.ini` | torirsserver, on logout |
-| player settings | inside those same save files | torirsserver |
-| account passwords | `C:\torirs\osrs239\saves\accounts\*.ini` (salted hashes) | torirsserver, on a name's first login |
-| server logs | `C:\torirs\osrs239\logs\` | the supervisor |
+| the world (`torirs-<world>/`, `cache.<world>/`) | `TORIRS_WORLD` | you: build_package.py's default, the current revision |
+| the checkout it is built from | `TORIRS_REPO` | you (`git pull`, `git submodule update`) |
+| the staged package | `TORIRS_STAGE` | build-package.sh |
+| the deployment the container runs | `TORIRS_DEPLOY_ROOT` | sync-payload.sh; mounted read-only |
+| everything that persists | `TORIRS_SAVES_DIR` | the servers |
+| logs | `TORIRS_LOGS_DIR` | torirsd (`torirsd.log`) and each server (`<name>.log`) |
 
-**Player settings are part of the player save** — `[chat]` filters, run toggle,
-client layout mode, appearance, stats and bank are sections of the same INI,
-which is hand-editable (the file says so in its own header).
+`saves/` is everything: characters (`saves/<name>.ini`, and
+`saves/worlds/<world>/` while one plays), player accounts
+(`saves/accounts/`), the website's web logins (`saves/website.sqlite`), the
+hiscores (`saves/hiscores.sqlite`), and `saves/service.key`, which signs every
+request between the servers. Back it up; a rebuilt image, `docker compose
+down` or `docker system prune` cannot touch it.
 
-### What is NOT persisted, and why it can't be
+**Not /mnt/c.** On the Windows box `/mnt/c` is a 9p mount. The world's boot
+reads a great many small files: measured there, same binaries, same content,
+a payload on `/mnt/c` had not finished booting after 8 minutes; on ext4 the
+whole set is up about 3 seconds after the start. And `saves/` holds two
+SQLite databases, which want a local filesystem's locking. Back the saves up
+to the Windows disk instead, by copying the directory with the world stopped.
 
 Plugin settings (`plugin_prefs.ini`, `plugin_assets/`) and client device
-settings (`preferences.ini` — volumes, resolution, HiDPI) are **device-local and
-never reach the server**. For a browser player they live in that browser's
-storage, on that player's machine.
+settings (`preferences.ini`) are **device-local and never reach the server**:
+`io_server` refuses `TORIRS_IOK_FILE_READ`/`_WRITE` by kind. Making them follow
+an account is a server feature, not a deployment change.
 
-This is not an oversight in the packaging, it is a deliberate boundary in the
-code: `io_server_main.c` refuses `TORIRS_IOK_FILE_READ` and
-`TORIRS_IOK_FILE_WRITE` by kind, with the comment that honouring one would let a
-remote client name a path this process would then write with its own
-privileges. Mounting a directory cannot change that. Making plugin settings
-follow an account across browsers is a **server feature** — an account-keyed
-store with its own path validation and size limits — not a deployment change.
+## Stopping is safe
 
-## Stopping is safe now, and it was not before
+The game writes a character's save when that character logs out. `docker
+stop` sends SIGTERM to torirsd (through compose's `init: true`), which stops
+the servers in the reverse of their start: the game first, whose logouts hand
+every save back to the account server while that is still up. Each server
+gets `stop_timeout_ms` (90 s, `torirsd.ini`) before it is killed, and
+`stop_grace_period: 120s` keeps Docker's SIGKILL behind that for the game.
 
-**torirsserver writes a player's save only when that player logs out.** There is
-no periodic autosave. Before this work every stop — a container restart, a
-supervisor swap, Ctrl-C — silently threw away everything every logged-in player
-had done since they arrived.
-
-`torirs_server_main.c` now handles SIGTERM and SIGINT: the handler only sets a
-flag, and `ToriRSServer_HostRun` logs every connection out at the top of its
-next pass, which is what writes the saves. The supervisor here forwards SIGTERM
-and then *waits*, and `stop_grace_period: 45s` gives it room. Shortening that
-below `TORIRS_STOP_TIMEOUT` (20s) would let Docker's SIGKILL land mid-save.
-
-Verified on the box: a client logged in over the LAN, teleported to Varrock,
-then `docker compose stop` — which took 1.8s and logged *"game server exited
-cleanly after 1s; saves written"*. The save on the Windows disk holds
-`x = 3218, z = 3424`, the teleported position, not the login position. The same
-scenario under SIGKILL leaves no save file at all.
-
-So `docker compose down|stop|restart` are safe. `docker kill` is not, and never
-was.
+So `docker compose down|stop|restart` are safe. `docker kill` is not.
 
 ## One-time setup
 
-All of it runs on the Windows box. The native deployment under
-`C:\torirs\osrs239` keeps running throughout; nothing here stops it.
+### 1. Docker Engine on the host
 
-### 1. `.wslconfig`
+On the Windows box, inside the WSL distro:
 
-Copy `wslconfig.torirs` to `C:\Users\mrobe\.wslconfig`, then `wsl --shutdown`.
+    wsl -d Ubuntu -u root -- bash /mnt/c/<path>/install-docker-wsl.sh
 
-It sets `vmIdleTimeout=-1` and, deliberately, does **not** set
-`networkingMode=mirrored`. Mirrored mode was tried first and does not work here:
-it came up correctly (the distro saw the host's own interfaces, including
-`eth1 10.0.0.5/24`, and host loopback reached WSL listeners), but inbound
-connections from the LAN to `10.0.0.5:<port>` were refused — with the Hyper-V
-firewall's `DefaultInboundAction` set to `Allow` and per-port allow rules
-present in both the persistent and active stores. `10.0.0.5` on this machine is
-a **WireGuard tunnel adapter**, not a physical NIC, and mirrored mode does not
-mirror inbound on it. So the world is reached the classic way: NAT plus
-`netsh interface portproxy`.
+Ubuntu's own `docker.io` + `docker-compose-v2`, not Docker's apt repo (it has
+no suite for 26.04) and not Docker Desktop (a server wants a daemon). systemd
+is PID 1 in the distro, so `systemctl enable` brings the daemon back whenever
+the distro starts. The scripts here run `docker` as whoever runs them: that
+user needs to be in the `docker` group (`usermod -aG docker <user>`, then a
+new login), or run them as root.
 
-### 2. Docker Engine in the distro
+Also, on the Windows box: copy `wslconfig.torirs` to
+`C:\Users\<you>\.wslconfig` and `wsl --shutdown`. It sets `vmIdleTimeout=-1`
+and deliberately does **not** set `networkingMode=mirrored`: mirrored mode
+came up, but inbound connections from the LAN to the WireGuard adapter
+(10.0.0.5) were refused with every firewall allow in place. The world is
+reached through NAT plus `netsh interface portproxy` (step 5).
 
-    wsl -d Ubuntu -- bash /mnt/c/<path>/install-docker-wsl.sh
+### 2. The checkout
 
-Ubuntu's own `docker.io` + `docker-compose-v2` (29.1.3 / 2.40.3 on this box),
-not Docker's apt repo — that repo is keyed by release codename and has no suite
-for 26.04. Not Docker Desktop either: its value is Windows-side integration, and
-a server wants a daemon. systemd is already PID 1 here, so `systemctl enable`
-means the daemon returns whenever the distro starts.
+A plain clone of its own on the host's disk, like the live host's:
+
+    git clone <origin> /var/lib/torirs/src
+    cd /var/lib/torirs/src && git checkout v3 && git submodule update --init OSRS-Content
+    cp -r <a copy of cache.<world>/> .      # the revision's cache; git does not carry it
+
+Not a worktree or a `--shared` clone (their `.git` points outside the one
+directory the builder mounts) and not a Windows checkout under `/mnt/c` (its
+`src/build*` hold MinGW objects, and 9p). `build-package.sh` refuses those.
 
 ### 3. Configure
 
     cp .env.example .env      # then edit
 
-`TORIRS_GAME_PORT` / `TORIRS_WEB_PORT` are the **published** ports only; inside
-the container the servers always bind 43594 and 8088. Setting the host port as
-the container's port is the obvious mistake and it is silent — the mapping then
-points at a port nothing listens on while the log says "listening on
-0.0.0.0:43694", and only the healthcheck notices.
+`TORIRS_GAME_PORT` / `TORIRS_WEB_PORT` are the **published** ports only. Setting
+a host port as the container's port is the obvious mistake and it is silent:
+the mapping then points at a port nothing listens on while the log says the
+world is up, and only the healthcheck notices.
 
-### 4. Build the Linux binaries
+### 4. Build, sync, up
 
-The deployment's `bin\` holds Windows `.exe`; the container needs ELF binaries,
-which go beside them in `bin-linux\`:
-
-    ./build-linux-binaries.sh /path/to/repo /mnt/c/torirs/osrs239
-
-A throwaway builder image does the compiling, so the distro needs no gcc, make
-or python. It builds into private objdirs (`src/build_linux*`) so it cannot mix
-object files with the MinGW build `make.ps1` puts in `src/build_opt`. It checks
-the results are ELF before installing them. **46 seconds** on this box.
-
-Keeping `bin\*.exe` in place is the rollback: stop the container, start
-`supervise.ps1`, and the world is back on Windows binaries against the same
-saves.
-
-### 5. Stage the payload onto the distro's own disk
-
-    ./sync-payload.sh
-
-This is not optional, and it is the single biggest thing that makes the
-deployment usable. `/mnt/c` is a 9p mount, and the world's boot reads a great
-many small files. Measured on this box, same binaries, same content:
-
-| payload on | boot to "listening" |
-|---|---|
-| `/mnt/c` (9p) | still not finished after 8 minutes |
-| ext4 (`/var/lib/torirs/osrs239`) | **10 seconds** |
-
-The Windows copy stays canonical — it is where a deploy lands, what the native
-lane runs and what gets backed up. This is a cache of it; the sync takes ~100s
-and deleting it costs nothing but a re-sync. Saves and logs are excluded and
-bind-mounted straight from the Windows disk, which is the whole point of them.
-
-### 6. Up, and forwarded
-
+    ./build-package.sh        # build_package.py --server-cache in the builder image
+    ./sync-payload.sh         # the stage -> TORIRS_DEPLOY_ROOT (saves/ and logs/ kept)
     docker compose up -d --build
+
+`build-package.sh` builds the builder image (Debian bookworm, gcc, python3,
+git and emscripten 3.1.64, the release `scripts/windows_emscripten_toolchain.ps1`
+pins) and runs `build_package.py --server-cache --world $TORIRS_WORLD --no-zip`
+in it as your uid,
+with `TORIRS_PACKAGE_ARGS` added. The build writes the checkout's objects
+(`src/build*`, `build/`) as the live host's does; emscripten's cache is
+`build/emcache`. Then it checks that `torirs-<world>/` was staged and that its
+`bin/torirsd` is ELF.
+
+The runtime image is pinned to the same Debian release as the builder, so the
+package's binaries find the glibc they were linked against.
+
+Accounts, from the host, while the world runs:
+
+    docker compose exec torirs ./torirsctl create-admin <name>
+    docker compose exec torirs ./torirsctl list
+
+### 5. Forwarded and kept up (the Windows box)
+
     .\start-torirs.ps1                 # elevated
+    .\install-wsl-keepalive.ps1        # elevated, once: start-torirs.ps1 at boot
 
 `start-torirs.ps1` starts the distro, waits for the ports to answer inside it,
 points Windows at them with `netsh interface portproxy`, opens the Windows
 firewall to `10.0.0.0/24`, and then holds a WSL session open forever.
-
-### 7. Autostart
-
-    .\install-wsl-keepalive.ps1        # elevated, once
-
-Registers `start-torirs.ps1` as a startup task, running as the interactive user
-rather than SYSTEM (WSL distros are per-user; SYSTEM has none).
-
-**Edit the task's ports before using it on the live ports** — it defaults to
-43594/8088, which the native deployment currently holds.
+`install-wsl-keepalive.ps1` registers it as a startup task running as the
+interactive user (WSL distros are per-user; SYSTEM has none).
 
 ## The thing that will bite you
 
 **WSL stops a distro when nothing is attached to it, and that stops dockerd,
-which stops the container.** It stops it *cleanly* — SIGTERM, everyone logged
-out and saved, exit code 0 — so there is no crash and nothing in any log except
-the world no longer being there.
-
-Seen repeatedly while building this: the container was stopped and restarted on
-every ssh session, and the world never once finished booting because each boot
-was cut off by the next teardown. `vmIdleTimeout=-1` stops the idle timer; the
-held session in `start-torirs.ps1` stops the "no sessions left" teardown. Both
-are needed. If `wsl -l -v` ever reads `Stopped` while the world is supposed to
-be up, this is why.
+which stops the container.** It stops it *cleanly* -- SIGTERM, everyone logged
+out and saved, exit code 0 -- so there is no crash and nothing in any log
+except the world no longer being there. `vmIdleTimeout=-1` stops the idle
+timer; the held session in `start-torirs.ps1` stops the "no sessions left"
+teardown. Both are needed. If `wsl -l -v` reads `Stopped` while the world is
+supposed to be up, this is why.
 
 ## Updating without rebuilding the image
 
-    # new server build
-    ./build-linux-binaries.sh /path/to/repo /mnt/c/torirs/osrs239
-    ./sync-payload.sh && docker compose restart
-
-    # new content or cache: copy it into C:\torirs\osrs239\, then
-    ./sync-payload.sh && docker compose restart
+    cd $TORIRS_REPO && git pull && git submodule update OSRS-Content
+    ./build-package.sh && ./sync-payload.sh && docker compose restart
 
 ## Sandboxing
 
 All capabilities dropped, read-only root filesystem (`/tmp` a 64 MB tmpfs),
 `no-new-privileges`, non-root user, 512-pid cap, 4 GB / 8 CPU limits, only the
-two ports published. Neither server needs privilege: both bind ports above 1024,
-read files and talk TCP.
-
-The payload is mounted read-only **except `cache.osrs239`**, which has to be
-writable because `RSCache_Dat2DiskNewFromDirectory` opens `main_file_cache.dat2`
-`"rb+"`. Nothing writes it; the mode is what the open demands. torirsserver does
-not fail loudly on a read-only cache — it logs "no cache at ..." and carries on
-with no equipment slots, no npc metadata and no varbit table, which presents as
-a broken world rather than a bad mount. A read-only open exists
-(`RSCache_Dat2DiskNewReadOnlyFromDirectory`); moving the ~15 metadata loaders
-onto it would let that line go back to `:ro`.
+two public ports published. No server needs privilege: they bind ports above
+1024, read files and talk TCP. The package is mounted read-only except
+`cache.<world>/`, the client cache, which has to be writable because
+io_server opens `main_file_cache.dat2` `"rb+"` (`RSCache_Dat2DiskNewFromDirectory`):
+on a read-only cache it exits with "no dat2 cache" and torirsd stops the whole
+set (the entrypoint checks for this first and says so). Nothing writes it. A
+read-only open exists (`RSCache_Dat2DiskNewReadOnlyFromDirectory`; the game
+server already boots through it), and moving io_server onto it would let that
+mount go. Every other server runs against the read-only package, the server
+cache included; only `saves/` and `logs/` are written.
 
 ## Troubleshooting
 
-- **`exec format error`** — `bin-linux/` has Windows binaries. Re-run
-  `build-linux-binaries.sh`; it checks for ELF and refuses otherwise.
-- **`GLIBC_2.xx not found`** — `Dockerfile` and `Dockerfile.builder` have drifted
-  to different Debian releases. They are pinned to the same one on purpose.
-- **Container exits immediately** — the entrypoint preflights every mount and
-  says which one is missing.
-- **`create mountpoint ...: read-only file system`** — the payload has no
-  `saves/` or `logs/` directory for the bind mounts to land on. `sync-payload.sh`
-  creates both; re-run it.
-- **Port unreachable from 10.0.0.1** — re-run `start-torirs.ps1`. WSL's address
-  changes every boot and a stale portproxy rule points at the old one. The
-  Windows firewall *drops* rather than refuses, so this presents as a hang.
-- **Container healthy but nobody can connect** — check `TORIRS_GAME_PORT` is not
-  also being passed as the container's internal port (see step 3).
+- **`exec format error`**, or the entrypoint says `bin/torirsd is not a Linux
+  binary` -- the package was built on Windows. Build it with
+  `build-package.sh`.
+- **`GLIBC_2.xx not found`** -- `Dockerfile` and `Dockerfile.builder` have
+  drifted to different Debian releases. They are pinned to the same one on
+  purpose.
+- **Container exits immediately** -- the entrypoint checks every mount and
+  `torirsd --check torirsd.ini`, and says which failed (`docker logs torirs`).
+- **`create mountpoint ...: read-only file system`** -- the deployment has no
+  `saves/` or `logs/` directory for the bind mounts to land on.
+  `sync-payload.sh` creates both; re-run it.
+- **A server will not start** -- torirsd names it and its log:
+  `logs/<name>.log` under `TORIRS_LOGS_DIR`.
+- **Port unreachable from 10.0.0.1** -- re-run `start-torirs.ps1`. WSL's
+  address changes every boot and a stale portproxy rule points at the old one.
+  The Windows firewall *drops* rather than refuses, so this presents as a hang.

@@ -1,57 +1,56 @@
 #!/usr/bin/env bash
 #
-# Copy the deployment payload from the Windows disk onto the distro's own
-# filesystem, which is what the container actually runs from.
+# Copy the staged package (build-package.sh) into the deployment the container
+# runs, the way the live host's deploy.sh copies its stage into its live
+# directory: everything but saves/ and logs/.
 #
 #   ./sync-payload.sh            # uses .env
 #
-# Run it after changing a binary or content, then `docker compose restart`.
+# Run it after build-package.sh, then `docker compose restart`.
 #
-# WHY this exists, and it is not premature optimisation. /mnt/c is a 9p mount,
-# and the world's boot reads a great many small files out of the content tree.
-# Measured on this box, same binaries, same content:
+# Why the container does not run the stage itself: build_package.py deletes
+# its stage and builds it again from nothing, for minutes, and a world running
+# from it would lose its files under it. The deployment is a separate copy
+# that changes only here, in one rsync, while the world is restarted right
+# after.
 #
-#     payload on /mnt/c (9p)   boot had not finished after 8 minutes
-#     payload on ext4          see README
-#
-# The saves and logs stay on the Windows disk regardless — those are small,
-# written rarely, and being directly visible and hand-editable from Windows is
-# the point of them. It is only the read-heavy payload that moves.
-#
-# The Windows copy stays the canonical one: it is where a deploy lands, what
-# the native supervise.ps1 lane runs, and what gets backed up. This is a cache
-# of it, and deleting it costs nothing but a re-sync.
+# Both are on the distro's own disk, never /mnt/c. /mnt/c is a 9p mount and the
+# world's boot reads a great many small files: measured on the Windows box,
+# same binaries, same content, a payload on /mnt/c had not finished booting
+# after 8 minutes; on ext4 it booted in seconds.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck disable=SC1091
 [ -f "$HERE/.env" ] && set -a && . "$HERE/.env" && set +a
 
-SRC=${TORIRS_PAYLOAD_SRC:-/mnt/c/torirs/osrs239}
-DST=${TORIRS_DEPLOY_ROOT:-/var/lib/torirs/osrs239}
-
 say() { printf 'sync-payload: %s\n' "$*"; }
 die() { printf 'sync-payload: %s\n' "$*" >&2; exit 1; }
 
-[ -d "$SRC" ] || die "no payload at $SRC"
-[ -d "$SRC/bin-linux" ] || die "$SRC/bin-linux is missing — run build-linux-binaries.sh first"
+WORLD=${TORIRS_WORLD:-}
+STAGE=${TORIRS_STAGE:-}
+DST=${TORIRS_DEPLOY_ROOT:-}
+[ -n "$WORLD" ] || die "no world: set TORIRS_WORLD in .env"
+[ -n "$STAGE" ] || die "no stage: set TORIRS_STAGE in .env"
+[ -n "$DST" ] || die "no deployment root: set TORIRS_DEPLOY_ROOT in .env"
+command -v rsync >/dev/null 2>&1 || die "rsync is not installed (apt-get install rsync)"
 
-command -v rsync >/dev/null 2>&1 || {
-    say "installing rsync"
-    DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rsync >/dev/null
-}
+SRC=$STAGE/torirs-$WORLD
+[ -f "$SRC/torirsd.ini" ] || die "$SRC has no torirsd.ini: not a finished package -- run build-package.sh"
+# compose.yaml mounts cache.$WORLD read-write by this name.
+[ -f "$SRC/cache.$WORLD/main_file_cache.dat2" ] || die "$SRC has no cache.$WORLD/"
+head -c 4 "$SRC/bin/torirsd" | grep -q $'\x7fELF' || die "$SRC/bin/torirsd is not a Linux binary"
 
 mkdir -p "$DST"
 
-# saves/ and logs/ are excluded deliberately: they are bind-mounted straight
-# from the Windows disk over the top of this tree, so copying them here would
-# only create a second, stale set that nothing reads and everyone mistakes for
-# the real one.
+# saves/ and logs/ are excluded deliberately: they are bind-mounted over the
+# top of this tree from TORIRS_SAVES_DIR and TORIRS_LOGS_DIR, so copying them
+# here would only create a second, stale set that nothing reads and everyone
+# mistakes for the real one.
 say "$SRC -> $DST"
 rsync -a --delete \
       --exclude '/saves/' \
       --exclude '/logs/' \
-      --exclude '/bin/' \
       "$SRC/" "$DST/"
 
 # The two bind mounts land INSIDE this tree, and the tree is mounted read-only,
@@ -61,6 +60,6 @@ rsync -a --delete \
 # permissions problem rather than a missing directory.
 mkdir -p "$DST/saves" "$DST/logs"
 
-say "payload is $(du -sh "$DST" | cut -f1); binaries:"
-ls -la "$DST/bin-linux"
-say "done — 'docker compose restart' to run it"
+say "payload is $(du -sh "$DST" | cut -f1):"
+sed 's/^/    /' "$DST/VERSION.txt"
+say "done -- 'docker compose restart' to run it"
