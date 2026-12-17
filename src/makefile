@@ -11213,8 +11213,11 @@ check-pack-revconfigs:
 # cache, the client packed from the tree alone and equal to cache.$(WORLD)
 # byte for byte; the stamp check; and `torirsserver
 # --check-world` (an engine name the world neither has nor states absent
-# fails the build, naming its feature). Boot it with
-#   TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=<content tree>
+# fails the build, naming its feature). The wire is the one the world's
+# server revconfig states (pack/$(WORLD)/server_revconfig_$(WORLD).ini), not
+# the world's name: torirs and torirs_extras speak osrs243. Boot it with
+#   TORIRSSERVER_SERVER_REVCONFIG=$(WORLD_PACK)/server_revconfig_$(WORLD).ini
+#   TORIRSSERVER_CONTENT=<content tree>
 #   TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client
 #   TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server
 WORLD ?= osrs1
@@ -11241,7 +11244,8 @@ torirsserver-servcache-world: $(SSC_BIN)
 	./$(OBJ_DIR)/torirspack$(PLATFORM_EXE_SUFFIX) stamp-check $(WORLD_SERVCACHE_OUT)/client \
 		$(WORLD_SERVCACHE_OUT)/server
 	@$(MAKE) --no-print-directory torirsserver
-	TORIRSSERVER_REV=$(WORLD) TORIRSSERVER_CONTENT=$(WORLD_TREE) \
+	TORIRSSERVER_SERVER_REVCONFIG=$(WORLD_PACK)/server_revconfig_$(WORLD).ini \
+		TORIRSSERVER_CONTENT=$(WORLD_TREE) \
 		TORIRSSERVER_CACHE=$(WORLD_SERVCACHE_OUT)/client \
 		TORIRSSERVER_SERVER_CACHE=$(WORLD_SERVCACHE_OUT)/server \
 		./$(OBJ_DIR)/torirsserver$(PLATFORM_EXE_SUFFIX) --check-world
