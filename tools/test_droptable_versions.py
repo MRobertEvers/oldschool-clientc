@@ -15,6 +15,11 @@ check could see (docs/NPC_WIKI_DROPTABLES_PLAN.md section 9):
      source for, demons left bones instead of ashes, and every variant family
      left its own remains *and* plain bones.
 
+The wiki_*.rs2 tables were first written by tools/wiki_droptable.py and are
+kept by hand: this reads them as they are and never compares them with the
+tool's output. The tool's own grouping (partition_by_table) is still tested,
+for the tables it writes for new npcs.
+
 Run: python3 tools/test_droptable_versions.py
 """
 
@@ -94,9 +99,9 @@ def test_partition_splits_differing_tables() -> None:
 def test_every_binding_resolves_to_a_label() -> None:
     """A binding pointing at a label the file does not define is a compile
     error; a binding pointing at the *wrong* label is silent. Both are caught
-    by reading them back out of the generated files."""
+    by reading them back out of the tables."""
     files = drop_tables()
-    check(len(files) > 0, "no generated wiki_*.rs2 tables found")
+    check(len(files) > 0, "no wiki_*.rs2 tables found")
     multi = 0
     for path in files:
         text = open(path, encoding="latin-1").read()

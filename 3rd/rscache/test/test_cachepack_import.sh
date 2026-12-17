@@ -12,7 +12,8 @@
 #     in the world's index pack file;
 #   - nothing anywhere else: no <tree>/<dest>/ folder;
 #   - a second run with the ledger changes nothing;
-#   - a dest that is not a world is refused.
+#   - a dest that is not a world is refused;
+#   - a manifest with no prefix is refused (no name is chosen for it).
 #
 # The source is cache.osrs1 (npc 0, hans, and its closure), into a tree that
 # holds one world.
@@ -122,6 +123,12 @@ sed 's/^dest=testw$/dest=nowhere/' "$TMP/import.ini" > "$TMP/nowhere.ini"
 nowhere=$?
 check "a dest that is not a world is refused" \
     '[ $nowhere -ne 0 ] && grep -q "is not a world" "$TMP/nowhere.log"'
+
+grep -v '^prefix=' "$TMP/import.ini" > "$TMP/noprefix.ini"
+(cd "$TMP" && "$CP" import --manifest noprefix.ini) > "$TMP/noprefix.log" 2>&1
+noprefix=$?
+check "a manifest with no prefix is refused" \
+    '[ $noprefix -ne 0 ] && grep -q "prefix" "$TMP/noprefix.log"'
 
 rm -rf "$TMP"
 if [ $fail -ne 0 ]; then

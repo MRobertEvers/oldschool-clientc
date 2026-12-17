@@ -128,9 +128,11 @@ def main() -> int:
 
     try:
         content_sections = parse_sections(content)
-        expect(values(content_sections.get("namespace:inv", []), "namespace:inv") ==
-               {"membership": "authored"},
-               "content.ini must declare cache-named inv membership as authored only")
+        # inv states nothing in content.ini: its names are the cache's (the
+        # register's default) and a record's client half is its pin in the
+        # world's inv.pack.
+        expect(values(content_sections.get("namespace:inv", []), "namespace:inv") == {},
+               "content.ini must state nothing for inv (names from the cache, membership from inv.pack)")
 
         # inv.size is the cache-native half; everything else is the server
         # band (a shop's definition), dropped from the client.

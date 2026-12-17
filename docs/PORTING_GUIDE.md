@@ -289,8 +289,9 @@ derive base on load; `::setlevel` writes the matching XP threshold.
   `loc_param(next_loc_stage)` answered the declared default.
 - ~~the bank booths, and with them the `oploc` row~~ — **evicted 2026-08-02**.
   78 loc records in this cache put "Bank" on a menu op and content bound one;
-  `tools/bank_import.py` generates the other 77 as `[oploc<n>,<name>] ~openbank;`
-  into `interface_bank/osrs243/bank_booths.rs2`, `--check`ed by `test-port`.
+  `tools/bank_import.py` first wrote the other 77 as `[oploc<n>,<name>] ~openbank;`
+  into `interface_bank/osrs243/bank_booths.rs2`, kept by hand since (docs/PACK_REVCONFIG.md,
+  "Generators").
   `ToriRSServer_BankOpen` is untouched and stays engine — what moved is which locs
   reach it. Names and not a category because the three cache categories the
   booths carry have 63/44/1 members of which 58/11/1 say "Bank" (one of the

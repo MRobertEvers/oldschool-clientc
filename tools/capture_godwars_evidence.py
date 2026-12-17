@@ -199,8 +199,6 @@ def main() -> None:
         args.scripts = args.content / world_lists.scripts_out(str(args.content), "osrs243")
 
     if not args.skip_contracts:
-        run_contract(["python3", "tools/generate_godwars_combat_manifest.py",
-                      "--content", str(args.content), "--check"])
         run_contract(["python3", "tools/check_godwars_contract.py"])
 
     output = repo_path(args.output)

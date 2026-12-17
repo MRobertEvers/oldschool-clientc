@@ -85,8 +85,8 @@ MANIFEST = ROOT / "OSRS-Content/osrs-content/wiki/godwars_combat_manifest.csv"
 
 
 def _load_var_names() -> dict[str, str]:
-    """Base name -> spelled name. Var names carry their kind and id
-    (`ca_tier_status_hard` is `varb<id>_ca_tier_status_hard`), so a needle
+    """Base name -> spelled name. Var names carry their kind
+    (`ca_tier_status_hard` is `varbit_ca_tier_status_hard`), so a needle
     built from a base name goes through this."""
     tree = ROOT / "OSRS-Content/osrs-content"
     sys.path.insert(0, str(ROOT / "tools"))
@@ -99,7 +99,7 @@ def _load_var_names() -> dict[str, str]:
     spelled += list(name_ids.id_map(str(tree), "varp"))
     names = {}
     for name in spelled:
-        m = re.match(r"^var[bpc]\d+_(.+)$", name)
+        m = re.match(r"^(?:varbit|varp|varc)_(.+)$", name)
         if m:
             names[m.group(1)] = name
     return names

@@ -27,19 +27,12 @@
  * A tree with no `content.ini` gets the built-in defaults, so this is additive:
  * nothing has to ship the file before the loaders can use the register.
  *
- * ## One key this register deliberately does not carry
+ * ## No membership axis
  *
- * `content.ini` may still state `membership = authored` on some namespaces —
- * who owned the old per-world `<ns>.client` / `<ns>.server` files. Nothing reads
- * the key now (cachepack's register dropped it with the files): whether a record of ours has a
- * client half is whether its name table pins it (`pack/<world>/<ns>.pack`,
- * rscache_nameids.h), and the register states no id floor either -- ids of ours
- * are numbered from the tables.
- *
- * Carrying an unread copy here would be the `ids` mistake again: a fact stated
- * in two places, acted on in one. The field lands in `struct ContentNamespace`
- * when the runtime gains a reader for it, which the plan's §3.4 is where that
- * happens — not before.
+ * The register states no membership: whether a record of ours has a client half
+ * is whether its world's name table pins it (`pack/<world>/<ns>.pack`,
+ * rscache_nameids.h), and it states no id floor either -- ids of ours are
+ * numbered from the tables. A fact stated in two places is acted on in one.
  */
 
 #include <stddef.h>

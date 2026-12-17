@@ -1822,9 +1822,9 @@ endif
 endif
 
 .PHONY: test-toridraw-mini test-toridraw-mini-16bpp test-toridraw-rscache test-toridraw-small toridraw-tables-gen test-toridraw-tables-precomputed toridraw-model-to-ppm
-.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-manifest check-godwars-contract check-quest-combat-manifest check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog test-poh-quest-status bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c
+.PHONY: test-hmap test-projection-kernel test-projected-bound test-font-markup test-seal-rig torirsserver-cache-check torirsserver-bank test-torirsserver-bank torirsserver-alt test-torirsserver-alt torirsserver-dev test-torirsserver-dev test-cache-trim all release web web-debug winxp winxp-debug win64 win64-debug clean-lane io-server servers test-io-wire test-ondemand-wire test-js5 test-js5-server js5-server mock-js5 clean run ToriRSServer test-sound test-ToriRSServer test-torirsserver-poh test-poh-servants check-crystal-set-contract check-godwars-contract check-quest-combat-contract check-quest-contract-sweeps check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-selftest-registration check-tob-pillar-contract test-construction-catalog bench-uitree test-blit-scaled test-blit-opaque test-varp test-npctype-multi test-varc test-loot-store test-inv test-world test-uitree test-uitree-builder test-uitree-builder-dat1 test-revconfig test-bootmanifest test-light-model test-animation-object-step test-scene-profiles test-mdns test-ws-frame test-world-builder test-cs1vm test-cs1 test-cmdbus test-net-login test-net-loopback test-net-exec test-ui-slots test-drive-event-ring test-walkmerge test-entity-decode check-no-drain check-pt-switch check-rscache-isolation check-revconfig-roles test-quests test-quest-conformance check-quest-verbs test-task-order test-task-join test-task-spawn test-task-deferred test-task-budget test-cs2-frame-settle test-db test-cs2-math test-cs2-long test-cs2-string test-cs2-component-param test-cs2-text-align test-cs2-triggerop test-cs2-highlight test-cs2-options test-cs2-dialect world-builder test-ss-meta test-ss-corpus test-ss-roundtrip test-ss-vm test-ss-verify test-ss-provider test-ssc sscompile torirsserver-scripts torirsserver-servpack torirsserver-cache torirsserver-pack test-social test-ground-items test-cs2-transmit-pump test-minimenu-world test-design-panel test-mouseover-entry test-logout-wait test-entity-info-shrink test-minimap-dots test-painters-occluders test-pick-level test-painters-ground-decor test-summoning-phase1 test-summoning-phase3 test-summoning-phase4 test-summoning-phase4c
 .PHONY: test-server-clean test-painters-terrain-levels test-wire-if-inbound test-wire-runclientscript test-osrs239-interface-setters test-osrs239-varp test-torirsserver-interface-state rsprot test-rsprot test-pktexec test-pktpackets test-pktsweep test-net-out-resume test-midi-packets test-cs2-target-verb test-cs2-world-click-responsiveness test-summoning-phase4d test-summoning-phase4e test-summoning-phase4f test-summoning-phase5b test-summoning-scroll-assets test-summoning-pet-guide-assets test-summoning-phase5b-runtime test-summoning-phase6 test-summoning-phase6-cache test-summoning-phase7d test-summoning-phase7f summoning-texture-review test-preview-state
-.PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance summoning-dialogue
+.PHONY: test-summoning-specials test-summoning-source-provenance test-summoning-interact test-summoning-leash test-summoning-instance
 .PHONY: check-dks-contract check-boss-contract check-stronghold-contract
 .PHONY: bench-trspk-bake test-trspk-color-simd test-trspk-swizzle-simd test-trspk-modelarena-index test-trspk-order-sort test-es3-index-pack
 .PHONY: check-gauntlet-contract test-poh-menagerie test-poh-league-hall test-poh-house-styles
@@ -8644,17 +8644,12 @@ check-wintertodt-rewards:
 .PHONY: check-content-audits
 check-content-audits: check-crystal-set-contract check-agility-xp check-wintertodt-rewards
 
-# Generated files checked against their generators: each fails only when a
-# checked-in enum or manifest is stale. These are the only checks
-# torirsserver-scripts (and so every launch) runs.
+# The one check torirsserver-scripts (and so every launch) runs: every world's
+# pack files and lists name files that exist. No file is checked against a
+# generator: a generator writes a file once and the file is kept by hand
+# (docs/PACK_REVCONFIG.md, "Generators").
 .PHONY: check-content-staleness
-check-content-staleness: check-pack-revconfigs check-clan-crystals check-konar-locations check-chompy-hats check-krystilia-tasks check-agility-shortcuts check-spellbooks check-corpbane check-godwars-manifest check-quest-combat-manifest check-settings-player-vars
-
-# The All Settings vars a player may write (ToriRSServer_SettingsVarWrite), and
-# their carrier varps saved and sent: in step with the cache's own rows and hubs.
-.PHONY: check-settings-player-vars
-check-settings-player-vars:
-	@cd $(REPO_ROOT) && python3 tools/settings/gen_settings_player_vars.py --content $(TORIRSSERVER_CONTENT_DIR) --check
+check-content-staleness: check-pack-revconfigs
 
 # The content contracts: wiki agreement, coverage and authoring-rule sweeps.
 # Tests, not staleness, so they no longer gate a script build; they run here
@@ -8664,9 +8659,6 @@ check-settings-player-vars:
 .PHONY: check-content-contracts
 check-content-contracts: check-design-colours check-selftest-registration check-stronghold-contract check-dks-contract check-boss-contract check-dbtable-rows check-agility-courses check-pickpocket check-stalls check-thieving-tables check-mining check-smelting check-smithing check-superior-coverage check-godwars-contract check-quest-combat-contract check-npc-script-player-suspend check-chatnpc-without-npc check-quest-journal-banner check-charter-contract check-tob-pillar-contract
 
-check-godwars-manifest:
-	@cd $(REPO_ROOT) && python3 tools/generate_godwars_combat_manifest.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
 check-godwars-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_godwars_contract.py
 
@@ -8674,11 +8666,11 @@ check-godwars-contract:
 # script build separate lets a God Wars evidence run diagnose itself even
 # when an unrelated content contract blocks the aggregate torirsserver-scripts gate.
 .PHONY: godwars-evidence check-godwars-evidence test-godwars-restart
-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
+godwars-evidence: torirsserver check-godwars-contract
 	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
-check-godwars-evidence: torirsserver check-godwars-manifest check-godwars-contract
+check-godwars-evidence: torirsserver check-godwars-contract
 	@cd $(REPO_ROOT) && python3 tools/capture_godwars_evidence.py --content $(TORIRSSERVER_CONTENT_DIR) --check --skip-contracts \
 		--server src/$(OBJ_DIR)/torirsserver
 
@@ -8686,9 +8678,6 @@ test-godwars-restart: torirsserver
 	@cd $(REPO_ROOT) && python3 tools/test_godwars_restart.py \
 		--server src/$(OBJ_DIR)/torirsserver \
 		--scripts $(TORIRSSERVER_SCRIPT_OUT)
-
-check-quest-combat-manifest:
-	@cd $(REPO_ROOT) && python3 tools/generate_quest_combat_manifest.py --check
 
 check-quest-combat-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_quest_combat_contract.py
@@ -8793,32 +8782,11 @@ check-stalls:
 check-pickpocket:
 	@cd $(REPO_ROOT) && python3 tools/check_pickpocket_contract.py
 
-check-corpbane:
-	@cd $(REPO_ROOT) && python3 tools/gen_corpbane_weapons.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
 check-agility-courses:
 	@cd $(REPO_ROOT) && python3 tools/check_agility_course_contract.py
 
-check-spellbooks:
-	@cd $(REPO_ROOT) && python3 tools/gen_spellbook_tables.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
 check-dbtable-rows:
 	@cd $(REPO_ROOT) && python3 tools/check_dbtable_rows.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-agility-shortcuts:
-	@cd $(REPO_ROOT) && python3 tools/gen_agility_shortcuts.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-krystilia-tasks:
-	@cd $(REPO_ROOT) && python3 tools/gen_krystilia_tasks.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-chompy-hats:
-	@cd $(REPO_ROOT) && python3 tools/gen_chompy_hats.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-konar-locations:
-	@cd $(REPO_ROOT) && python3 tools/gen_konar_locations.py --content $(TORIRSSERVER_CONTENT_DIR) --check
-
-check-clan-crystals:
-	@cd $(REPO_ROOT) && python3 tools/gen_clan_crystals.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 
 check-boss-contract:
 	@cd $(REPO_ROOT) && python3 tools/check_boss_contract.py
@@ -8836,12 +8804,6 @@ check-tob-pillar-contract:
 test-construction-catalog:
 	@cd $(REPO_ROOT) && python3 tools/check_construction_catalog.py --self-test \
 		--content $(TORIRSSERVER_CONTENT_DIR)
-	@cd $(REPO_ROOT) && python3 tools/generate_construction_crosswalk.py --check \
-		--content $(TORIRSSERVER_CONTENT_DIR)
-	@cd $(REPO_ROOT) && python3 tools/generate_poh_quest_status.py --check
-
-test-poh-quest-status:
-	@cd $(REPO_ROOT) && python3 tools/generate_poh_quest_status.py --check
 
 test-poh-menagerie:
 	@cd $(REPO_ROOT) && python3 tools/check_poh_menagerie.py
@@ -8889,10 +8851,9 @@ TORIRSSERVER_SCRIPT_OUT ?= $(call WORLD_SCRIPTS_DIR,$(OSRS_REV))
 # and its id is the name table's (pack/<rev>/<ns>.pack, numbered by
 # 3rd/rscache/src/rscache_nameids.c at load), so nothing runs before sscompile.
 #
-# It carries only the staleness checks (check-content-staleness): a generated
-# enum that no longer matches its generator. The content contracts are tests,
-# not freshness, and run from check-content-contracts / test-content instead,
-# so a launch that touches a script does not re-prove them all.
+# It carries only check-content-staleness (the world files check). The content
+# contracts are tests and run from check-content-contracts / test-content
+# instead, so a launch that touches a script does not re-prove them all.
 torirsserver-scripts: check-content-staleness sscompile
 	@mkdir -p $(TORIRSSERVER_SCRIPT_OUT)
 	./$(OBJ_DIR)/sscompile$(PLATFORM_EXE_SUFFIX) \
@@ -8937,8 +8898,8 @@ check-loc-var-carriers:
 # see: every osrs243 npc record must *state* `param=death_drop` rather than inherit the
 # tree-wide `[default] param=death_drop,bones`, and a page carrying several
 # `dropversion` tables must bind each npc to its own rather than to the first
-# one written. Reads the generated files, so it catches a bad regeneration as
-# well as a bad generator. Hermetic and sub-second; see
+# one written. Reads the hand-kept wiki_*.rs2 tables (first written by
+# tools/wiki_droptable.py), and tests that tool's grouping. Hermetic and sub-second; see
 # docs/NPC_WIKI_DROPTABLES_PLAN.md Â§9.
 test-droptable-versions:
 	@cd $(REPO_ROOT) && python3 tools/test_droptable_versions.py
@@ -9141,13 +9102,6 @@ test-summoning-leash: torirsserver-servcache-torirs_extras
 # make â and a pet had no tick to leash from at all. Two client runs.
 test-summoning-instance: torirsserver-servcache-torirs_extras
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_instance.py --pair $(SERVCACHE_EXTRAS_OUT)
-
-# Recompile summoning_dialogue.rs2 from the checked-in transcript corpus. The
-# corpus itself is a one-off wiki pull â `build_familiar_dialogue_corpus.py
-# --fetch` refreshes it, and its diff wants reading before it is committed. This
-# target never reaches the network.
-summoning-dialogue:
-	@cd $(REPO_ROOT) && python3 tools/generate_familiar_dialogue_script.py
 
 test-summoning-phase7f: torirsserver-pack
 	@cd $(REPO_ROOT) && python3 tools/test_summoning_phase7f.py
@@ -9842,11 +9796,8 @@ test-port: test-summoning-phase5b test-summoning-phase6 test-summoning-scroll-as
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check -v
 	@cd $(REPO_ROOT) && python3 tools/port_summoning_ids.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/gen_dbindex.py --content $(TORIRSSERVER_CONTENT_DIR) --check
 	@cd $(REPO_ROOT) && python3 tools/check_summoning_isolation.py \
 		--tree $(TORIRSSERVER_CONTENT_DIR) --check
-	@cd $(REPO_ROOT) && python3 tools/bank_import.py \
-		--content $(TORIRSSERVER_CONTENT_DIR) --check
 
 test-dbindex:
 	@cd $(REPO_ROOT) && python3 tools/test_gen_dbindex.py

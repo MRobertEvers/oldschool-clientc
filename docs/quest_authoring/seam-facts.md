@@ -1120,8 +1120,9 @@ and Fill on vegetable sacks (content-gaps, "Enlightened Journey: no willow branc
 the 70 Agility pipe or the 80 Agility spikes (gaps-world, "Taverley Dungeon deep area"). No content
 change; relay in `wip/bearyoursoul`.
 
-(d) A ground spawn a quest needs goes into `tools/gen_spawns.py`, not the generated `.spawn` file:
-`OBJ_SPAWN_ADDITIONS` / `OBJ_SPAWN_EXCLUSIONS` / `OBJ_SPAWN_RELOCATIONS`, each with its source.
+(d) (History: `tools/gen_spawns.py` is retired and the `.spawn` files are kept by hand; add a
+ground spawn to the square's `.spawn` file directly.) Then: a ground spawn a quest needed went into
+`tools/gen_spawns.py`: `OBJ_SPAWN_ADDITIONS` / `OBJ_SPAWN_EXCLUSIONS` / `OBJ_SPAWN_RELOCATIONS`.
 `m19_57.spawn` is generated from dennisdev/rs-map-viewer (recipe `docs/ITEM_AND_NPCS.md` s7);
 Getting Ahead's knife, bucket, dye exclusion and moved upstairs pot are now in those tables, and
 the regenerated file is `cmp`-identical to the committed one. Regenerate into a SCRATCH `--out` and
@@ -1531,17 +1532,14 @@ OPEN: the wiki (Swan_Song revid 15359363) has EIGHT level-79 trolls, the port th
 2 bits); the ambush `npc_add` duration is 50 ticks, so a slower fight softlocks stage 40. UNCHECKED,
 same bug class: `skill_hunter/osrs243/stymphike.rs2:111` `movecoord(%varp6583_..., 2, 2, 0)`.
 
-(b) **A quest drop added by hand to a generated `wiki_*.rs2` vanishes on regeneration.** A
-quest-owned Tertiary drop goes in `tools/wiki_droptable.py` `QUEST_TERTIARY_HOOKS` (obj gameval ->
-proc and call line, with a wiki oldid). The generator emits the call at the end of every label whose
-npc's OWN Tertiary block lists that obj, and stops with exit 2 when a rule's proc or obj no longer
-exists. Never hand-edit a generated `wiki_*.rs2`; regenerate it:
-`tools/wiki_droptable.py --regenerate <drop_tables/scripts/wiki_x.rs2> --write --out-dir <scratch>`,
-diff, install. Rag and Bone Man I's goblin skull is the one rule (OSRS Wiki 'Goblin' rev 15290833:
-Always, in Drop table 1 AND 2; 'Rag and Bone Man I' rev 15292348: "Each bone is a guaranteed drop");
-the old hand edit covered table 1 only. A regeneration of any wiki file written before 79d754bf0 also
-adds the `~gwd_death_was_npc_kill` early return to every label (115 of 128 lack it): expect that
-diff; it does nothing outside the God Wars Dungeon.
+(b) **A quest drop in a `wiki_*.rs2` table goes in every version of the table.** (Updated
+2026-12-17: the `wiki_*.rs2` tables are kept by hand, docs/PACK_REVCONFIG.md "Generators"; edit them
+directly.) A quest-owned Tertiary drop is a call at the end of every label whose npc's OWN Tertiary
+block lists that obj; `tools/wiki_droptable.py` `QUEST_TERTIARY_HOOKS` still writes it into a NEW
+table. Rag and Bone Man I's goblin skull is the one rule (OSRS Wiki 'Goblin' rev 15290833: Always,
+in Drop table 1 AND 2; 'Rag and Bone Man I' rev 15292348: "Each bone is a guaranteed drop"); the old
+hand edit covered table 1 only. The `~gwd_death_was_npc_kill` early return is only in the tables of
+npcs that occur in the God Wars Dungeon.
 
 (c) **A scroll title that looks like "Rag and Bone Man II" is "Rag and Bone Man I!".** In the p12
 scroll font a trailing "I!" draws like "II". Settle a scroll-title complaint from the
@@ -2141,8 +2139,8 @@ facts came with it. (1) An npc is one whole `[gameval]` block in one file, and a
 second block for it (`cachepack: ... is stated twice`). To change a field, edit that record in its
 home; never add a quest-local block beside it. (At the time a quest block silently shadowed the
 generated anims and `attackrate`; `[zogre_slash_bash]` had lost them.) (2)
-`docs/bosses/quest_combat_manifest.json` is GENERATED: fill a row through `AUDITED_OVERRIDES` in
-`tools/generate_quest_combat_manifest.py`, never by hand-editing the JSON, or `--check` goes stale.
+`docs/bosses/quest_combat_manifest.json` was generated then; since 2026-12-17 it is kept by hand
+(its generator is retired): fill a row by editing the JSON.
 When a seam raises an npc from 10 hp to its real hitpoints, check the test's `await_dead_engaged`
 budget: the real zombie takes about 64 ticks, against the 60 the old test allowed.
 
@@ -2670,7 +2668,7 @@ outside it. crest 165/0 and betweenarock 207/0 stay green.
 engine_default_stats_...) -- gaps-combat: A quest boss with no `hitpoints=` fights on the engine's 10.
 New `quest_rumdeal/osrs243/rumdeal.npc [deal_evil_spirit]` (wiki Evil_spirit oldid 15199641; cache
 all.npc:16097 agrees) and a `[solus]` block in `wanted.npc` (wiki Solus_Dellagar oldid 15204754;
-all.npc:140108). Both are AUDITED_OVERRIDES in `tools/generate_quest_combat_manifest.py` and checked
+all.npc:140108). Both were AUDITED_OVERRIDES in `tools/generate_quest_combat_manifest.py` (retired; the JSON is kept by hand) and checked
 by `tools/check_quest_combat_contract.py`. Proof: spirit 16 -> 56 ticks to kill (`hp no bar ->
 27/30, hitsplat 7`); wanted 204/0 green, Solus 8 -> 36 ticks.
 

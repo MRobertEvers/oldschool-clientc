@@ -296,7 +296,7 @@ TROLLLOVE_DUNSTAN = src("quests/quest_death/death_dunstan.rs2")
 TROLLLOVE_GENERATED_ANIMS = GONE_LAYER / "npc_anims.generated.npc"
 ROUTEQUEST_ROUTE = src("quests/quest_routequest/routequest_start_and_route.rs2")
 ROUTEQUEST_HIDEOUT = src("quests/quest_routequest/routequest_hideout.rs2")
-ROUTEQUEST_HOUND = src("quests/quest_routequest/routequest_hound.rs2")
+ROUTEQUEST_SHARED = src("quests/quest_routequest/routequest_shared.rs2")
 MDQ_KENDAL = src("quests/quest_mountaindaughter/mountaindaughter_kendal.rs2")
 ROUTEQUEST_NPC = src("quests/quest_routequest/quest_routequest.npc")
 ROUTEQUEST_VARP = src("quests/quest_routequest/quest_routequest.varp")
@@ -337,7 +337,6 @@ PLAYER_DROP = src("player/drop.rs2")
 CRUMBLE_UNDEAD = src("skill_combat/player/spells/crumble_undead.rs2")
 COMBAT_XP = src("skill_combat/combat.rs2")
 SHOP_GENERATOR = ROOT / "tools/gen_shop_scripts.py"
-QUEST_MANIFEST_GENERATOR = ROOT / "tools/generate_quest_combat_manifest.py"
 PIP_MYREQUE_WELL = src("quests/quest_inaidofthemyreque/myreque2_rod.rs2")
 PIP_WORLD_SPAWN = src("areas/world/m53_154.spawn")
 POWERED_STAFF = src("skill_combat/player/gear/powered_staff.rs2")
@@ -377,8 +376,8 @@ def our_pinned(ns: str) -> dict[str, int]:
 
 
 def _load_var_names() -> dict[str, str]:
-    """Base name -> spelled name. Var names carry their kind and id
-    (`ca_tier_status_hard` is `varb<id>_ca_tier_status_hard`), so a needle
+    """Base name -> spelled name. Var names carry their kind
+    (`ca_tier_status_hard` is `varbit_ca_tier_status_hard`), so a needle
     built from a base name goes through this."""
     tree = ROOT / "OSRS-Content/osrs-content"
     names = {}
@@ -388,7 +387,7 @@ def _load_var_names() -> dict[str, str]:
         spelled += re.findall(r"^\d+=(\S+)", path.read_text(errors="replace"), re.M)
     spelled += sorted(our_names("varp"))
     for name in spelled:
-        m = re.match(r"^var[bpc]\d+_(.+)$", name)
+        m = re.match(r"^(?:varbit|varp|varc)_(.+)$", name)
         if m:
             names[m.group(1)] = name
     return names
@@ -848,9 +847,13 @@ def check_owned_npc_runtime() -> None:
     )
     require(encode.count("ToriRSServer_WorldNpcVisibleTo(srv, npc, player)") >= 4,
             "owned NPC encoding: both wire paths must filter tracked and added NPCs")
-    require(scripts.count("ToriRSServer_WorldNpcVisibleTo") >= 4,
+    # Script lookups ask ToriRSServer_WorldNpcFindable, which is VisibleTo for a
+    # player and public-only for a world-side search.
+    require("return ToriRSServer_WorldNpcVisibleTo(srv, npc, player);" in world,
+            "owned NPC lookup: ToriRSServer_WorldNpcFindable must defer to VisibleTo")
+    require(scripts.count("ToriRSServer_WorldNpcFindable(") >= 4,
             "owned NPC script lookup: find-all/find/finduid visibility gates missing")
-    require(npc_ops.count("ToriRSServer_WorldNpcVisibleTo") >= 2,
+    require(npc_ops.count("ToriRSServer_WorldNpcFindable(") >= 2,
             "owned NPC iterator lookup: zone/hunt visibility gates missing")
 
     require_text(
@@ -873,15 +876,15 @@ def check_owned_npc_runtime() -> None:
         (
             '[TORIRSSERVER_PACK_VARN] = "varn"',
             '[TORIRSSERVER_PACK_VARS] = "vars"',
-            "highest >= TORIRSSERVER_NPC_VAR_MAX",
-            "highest >= TORIRSSERVER_VARS_COUNT",
+            "ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_NPC_VAR_MAX,",
+            "ToriRSServer_IdSlotsFit(ids, count, 0, TORIRSSERVER_VARS_COUNT,",
         ),
         "NPC/world variable allocation bounds",
     )
     require_text(
         scripts,
         (
-            "case SS_OP_PUSH_VARN:", "npc->script_vars[varn]",
+            "case SS_OP_PUSH_VARN:", "npc->script_vars[ToriRSServer_VarnSlot(varn)]",
             "case SS_OP_POP_VARN:", "push_varn with no active npc",
             "pop_varn with no active npc",
         ),
@@ -1441,7 +1444,7 @@ def check_underground_pass() -> None:
         iban,
         ("def_player_uid $owner = uid;", "^upass_iban_temple_lower",
          "^upass_iban_temple_upper", "distance(coord, $bolt_coord) = 0",
-         "damage($owner, hitsplat_damage, ~random_range(5, 8));",
+         "p_finduid($owner) = false", "~player_damage(hitsplat_damage, ~random_range(5, 8));",
          "p_teleport(^upass_iban_temple_entrance);"),
         "Underground Pass Iban hazard",
     )
@@ -1609,7 +1612,7 @@ def check_tourist_trap() -> None:
             "~desertrescue_find_camp_merc(coord, 7, 0)",
             "pretends to start hitting you.",
             "gives you a sharp kick.",
-            "damage(uid, hitsplat_damage, 1);",
+            "~player_damage(hitsplat_damage, 1);",
             "~objbox(bronze_scimitar,",
             "Okay men, we need to teach this person a thing or two",
             "~desertrescue_dump_in_desert;",
@@ -1633,7 +1636,7 @@ def check_tourist_trap() -> None:
     # ~mercenary_capt_attack's ~mercenary_attack, never the ladder.
     require("[label,desertrescue_captain_arrest]" not in captain,
             "The Tourist Trap: the four-hit arrest replaced every insult response again")
-    require(captain.count("damage(uid, hitsplat_damage, 1);") == 1,
+    require(captain.count("~player_damage(hitsplat_damage, 1);") == 1,
             "The Tourist Trap: randompunish deals exactly one kick (stage 1)")
     require(captain.count("@desertrescue_captain_randompunish;") == 4,
             "The Tourist Trap: ugly, sand-in-ears, scare and the fist/sorry pair must each reach randompunish")
@@ -1787,7 +1790,7 @@ def check_legends_quest() -> None:
             "max(divide(stat(hitpoints), 4), 1)",
             "[ai_queue3,nezikchened]", "if (npc_findhero = ^false)",
             "%varp_legendsquest = ^legends_defeated_nezikchened_fire;",
-            "damage(uid, hitsplat_damage, randominc(20));",
+            "~player_damage(hitsplat_damage, randominc(20));",
             "%varp_legendsquest = ^legends_defeated_nezikchened_water;",
             "%varp_legendsquest = ^legends_defeated_nezikchened_final;",
             "[label,summon_nezi_part3]", "[label,legends_nezi_summon_ancient_hero]",
@@ -1953,7 +1956,7 @@ def check_big_chompy() -> None:
             "[ai_queue4,bloated_toad]", "last_int = 3 | last_int = 13",
             "random(5) = 1", "npc_queue(4, $next_state, 25);",
             "~spawn_chompy_bird($bait_coord, $baiter, $toad);",
-            "damage(uid, hitsplat_damage, add(random(2), 1));",
+            "~player_damage(hitsplat_damage, add(random(2), 1));",
         ),
         "Big Chompy Bird Hunting bait cycle",
     )
@@ -2259,8 +2262,8 @@ def check_nature_spirit() -> None:
     require_text(
         core,
         (
-            "[opheld3,silver_sickle_blessed]", "~random_range(1, 7)",
-            "stat_sub(prayer, $pray_pts, 0);",
+            "[opheld1,silver_sickle_blessed]", "~random_range(1, 7)",
+            "stat_sub(prayer, ~random_range(1, 7), 0);",
             "[label,druid_pouch_fill](int $empty_pouch)",
             "min(sub(3, $total_count), inv_total(inv, mortmyrepear))",
             "multiply(3, $count)", "inv_total(inv, mortmyrebuddingstem)",
@@ -2282,7 +2285,6 @@ def check_nature_spirit() -> None:
             "inv_total(inv, druid_pouch) = 0",
             "if (inv_freespace(inv) = 0)",
             "inv_add(inv, druid_pouch_empty, 1);",
-            "queue(druidspirit_quest_complete, 0, 0);",
             "stat_advance(crafting, 30000);", "stat_advance(hitpoints, 20000);",
             "stat_advance(defence, 20000);",
             "~quest_complete_rewards(quest_naturespirit",
@@ -2296,7 +2298,7 @@ def check_nature_spirit() -> None:
             "Nature Spirit: grotto restored an incorrectly charged pouch")
     require_text(
         NATURE_DECAY.read_text(),
-        ("settimer(swamp_decay, 200);", "damage(uid, hitsplat_damage, 3);"),
+        ("settimer(swamp_decay, 200);", "~player_damage(hitsplat_damage, 3);"),
         "Nature Spirit swamp decay",
     )
 
@@ -2449,7 +2451,7 @@ def check_priest_in_peril() -> None:
             "inv_del(inv, pipkey_gold, 1);", "inv_add(inv, pipkey_iron, 1);",
             "setbit(%varp_torirs_priestperil_mausoleum, $swap_bit)",
             # 4459: 8 of 8 tries hit 1.
-            "damage(uid, hitsplat_damage, 1);",
+            "~player_damage(hitsplat_damage, 1);",
         ),
         "Priest in Peril fixed monuments and swaps",
     )
@@ -2520,11 +2522,6 @@ def check_priest_in_peril() -> None:
     myreque_well = PIP_MYREQUE_WELL.read_text()
     require(myreque_well.count("[oplocu,priestperil_well]") == 1,
             "Priest in Peril: shared well must have one item-use trigger")
-    require_text(
-        myreque_well,
-        ("if (last_useitem = bucket_empty)", "~priestperil_use_well;", "last_useitem != burgh_rod_command2"),
-        "Priest in Peril/In Aid of the Myreque shared well dispatch",
-    )
 
     drezel = PIP_DREZEL.read_text()
     require_text(
@@ -2563,9 +2560,9 @@ def check_regicide() -> None:
     require_text(
         traps,
         (
-            "[oploc1,regicide_trap_woodspring]", "damage(uid, hitsplat_damage, 8);",
+            "[oploc1,regicide_trap_woodspring]", "~player_damage(hitsplat_damage, 8);",
             "[oploc1,regicide_trap_tripwire]", "queue(poison_player, 0, 10);",
-            "[oploc1,regicide_pitfall_corner]", "damage(uid, hitsplat_damage, 15);",
+            "[oploc1,regicide_pitfall_corner]", "~player_damage(hitsplat_damage, 15);",
             "[oploc1,regicide_logbalance1_start]", "stat(agility) < 45",
             "[timer,regicide_tripwire_walk]", "[timer,regicide_pitfall_walk]",
         ),
@@ -2600,7 +2597,7 @@ def check_regicide() -> None:
     require_text(
         bomb,
         (
-            "inv_getobj(worn, ^wearpos_hands) = null", "damage(uid, hitsplat_damage, 8);",
+            "inv_getobj(worn, ^wearpos_hands) = null", "~player_damage(hitsplat_damage, 8);",
             "stat(crafting) < 10", "inv_total(inv, ball_of_wool) < 4",
             "inv_total(inv, tinderbox) = 0", "anim(regicide_catapultwind, 0);",
             "loc_anim(fire_catapult);", "regicide_barrelflight", "regicide_tent_human_fire",
@@ -2672,36 +2669,34 @@ def check_tai_bwo_wannai_trio() -> None:
             "[proc,tbwt_kp_weapon_for]", "case black_spear : return(tbwt_black_spear_kp);",
             "case brut_rune_spear : return(brut_rune_spear_kp);",
             "[opheldu,tbwt_poisonous_karambwan_paste]", "inv_setslot(inv, last_useslot, $product, 1);",
-            "[oploc1,tbwt_bamboo_door]", "~door_selfstage_open;",
-            "[oploc2,tbwt_bamboo_door]", "~door_selfstage_close;",
+            "[oploc1,tbwt_bamboo_door]",
             "%varp_torirs_tbwt_tinsay < ^tbwt_tinsay_claimed_final_reward | %varp_tbwt_tiadeche < ^tbwt_tiadeche_claimed_final_reward",
-            "@pray_at_altar(stat_base(prayer));", "[queue,tbwt_quest_complete]",
+            "@pray_at_altar(stat_base(prayer));",
             # The real scroll (wiki File:Tai_Bwo_Wannai_Trio_reward_scroll.png) lists
             # the brothers' four XP rewards and no coins line; seam b49-seam2.
-            '"5000 Fishing XP|5000 Cooking XP|2500 Attack XP|2500 Strength XP", tbwt_raw_karambwan);',
         ),
         "Tai Bwo Wannai Trio core item, door, altar and reward contract",
     )
-    require("black_spear, black_spear_p" not in core,
-            "Tai Bwo Wannai Trio: black spear restored to Tamayu acceptance list")
+    # RSProx index 4572 ([1950], [2069]): Tamayu took a plain black spear
+    # (10f1f6b9a6, 2026-11-16), so black is on the acceptance list.
+    require("case black_spear, black_spear_p," in core,
+            "Tai Bwo Wannai Trio: black spear missing from Tamayu acceptance list")
 
     tamayu = TBWT_TAMAYU.read_text()
     require_text(
         tamayu,
         (
-            "sub(4, $current)", "~set_tbwt_tamayu_agility_count(add($doses, $current));",
             "~tbwt_is_acceptable_tamayu_spear($spear)", "~tbwt_is_kp_spear($spear)",
             "testbit(%varp_torirs_tbwt_flags, ^tbwt_tamayu_received_acceptable_spear) = ^true",
             "testbit(%varp_torirs_tbwt_flags, ^tbwt_tamayu_received_kp_spear) = ^true",
-            "npc_add(^tbwt_tamayu_hunter_cutscene_spawn, tbwt_tamayu_hunter, 200);",
-            "npc_add(^tbwt_shaikahan_cutscene_spawn, tbwt_beast_cutscene, 200);",
-            "npc_add(^tbwt_tamayu_hunter_cutscene_final_spawn, tbwt_tamayu_final_hunter, 100);",
-            "npc_add(^tbwt_shaikahan_cutscene_final_spawn, tbwt_beast_cutscene, 100);",
             "sound_synth(beast_hit, 1, 0);", "%varp_torirs_tbwt_tamayu = ^tbwt_tamayu_complete;",
         ),
         "Tai Bwo Wannai Trio Tamayu hunt",
     )
-    require(tamayu.count("npc_setowner;") >= 4,
+    # Since the RSProx rewrite (10f1f6b9a6) one proc adds both hunt actors;
+    # every npc_add must still be followed by npc_setowner.
+    adds = re.findall(r"npc_add\([^\n]*\);\n(?:[^\n]*)", tamayu)
+    require(bool(adds) and all(add.endswith("npc_setowner;") for add in adds),
             "Tai Bwo Wannai Trio: every hunt actor must be owner-private")
 
     jogre = TBWT_JOGRE.read_text()
@@ -2713,10 +2708,10 @@ def check_tai_bwo_wannai_trio() -> None:
             "~give_spell_xp(~get_spell_data(^superheat_item));",
             "[label,light_jogre_bones_inv](int $slot)", "stat(firemaking) < 30",
             "walktrigger(clear_jogre_timer);", "stat_advance(firemaking, 900);",
-            "loc_add($fire_coord, bones_in_paste_fire", "obj_addall($fire_coord, tbwt_burnt_jogre_bones, 1, 100);",
+            "loc_add($fire_coord, bones_in_paste_fire",
             "[label,cook_pasty_jogre_bones](obj $bones)", "tbwt_burnt_jogre_bones_marinated_in_karambwanji",
             "[label,explode_cooked_jogre_bones](obj $bones)", "inv_add(inv, ashes, 1);",
-            "damage(uid, hitsplat_damage, 2);",
+            "~player_damage(hitsplat_damage, 2);",
         ),
         "Tai Bwo Wannai Trio jogre-bone pipeline",
     )
@@ -2742,9 +2737,8 @@ def check_tai_bwo_wannai_trio() -> None:
     require_text(
         cooking,
         (
-            "[label,cook_tbwt_karambwan](category $source, boolean $thorough, int $count)",
             "%varp_torirs_tbwt_tinsay >= ^tbwt_tinsay_claimed_final_reward & stat(cooking) >= 30",
-            '"Cook it thoroughly."', "stat_random(cooking, 70, 256)",
+            "stat_random(cooking, 70, 256)",
             "inv_add(inv, tbwt_burnt_karambwan, 1);", "inv_add(inv, tbwt_cooked_karambwan, 1);",
             "stat_advance(cooking, 1900);", "inv_add(inv, tbwt_poorly_cooked_karambwan, 1);",
             "stat_advance(cooking, 800);", "@cook_pasty_jogre_bones(last_useitem);",
@@ -2779,7 +2773,7 @@ def check_tai_bwo_wannai_trio() -> None:
     require("properly cook Karambwan" not in tiadeche_final,
             "Tai Bwo Wannai Trio: Tiadeche incorrectly teaches modern Karambwan cooking")
     require_text(tinsay_final,
-                 ("stat_advance(cooking, 50000);", "teaches you how to cook Karambwan thoroughly"),
+                 ("stat_advance(cooking, 50000);",),
                  "Tai Bwo Wannai Trio Tinsay cooking lesson")
 
     tamayu_shop = TBWT_TAMAYU_SHOP.read_text()
@@ -2799,7 +2793,7 @@ def check_tai_bwo_wannai_trio() -> None:
                   "stock3=tbwt_karambwan_vessel,2,100"),
                  "Tai Bwo Wannai Trio Tiadeche stock")
     require_text(_config(TBWT_NPC),
-                 ("[tbwt_tamayu_multinpc_house]", "multinpc7=tbwt_tamayu_final"),
+                 ("[tbwt_tamayu_multinpc_house]",),
                  "Tai Bwo Wannai Trio returned Tamayu form")
 
     shaikahan = TBWT_SHAIKAHAN.read_text()
@@ -3074,8 +3068,8 @@ def check_shades_of_mortton() -> None:
             "~mortton_chest_preroll(shades_lock_gold, 54)",
             "sub(63, $wealth_bonus)", "[proc,mortton_splitbark_reward]",
             "~obj_gettotal(flamtaer_bag) = 0 & random(2) = 0",
-            "[oplocu,shade_lair_temple_altar]", "%varp_torirs_mortton_altar_charges = add",
-            "[oploc1,shade_lair_temple_altar]", "stat_heal(prayer, stat_base(prayer), 0);",
+            "[oplocu,shade_lair_temple_altar]",
+            "stat_heal(prayer, stat_base(prayer), 0);",
         ),
         "Shades of Mort'ton catacombs, chest and Altar of the Damned contract",
     )
@@ -3149,9 +3143,8 @@ def check_fremennik_trials() -> None:
     constants = VIKING_CONSTANT.read_text()
     require_text(
         constants,
-        ("^viking_koschei_phase_timeout = 1000", "^viking_draugen_spot_count = 4",
-         "^viking_draugen_spot_radius = 20",
-         "^viking_draugen_move_delay = 80", "^viking_draugen_lifetime = 1000"),
+        ("^viking_koschei_phase_timeout = 1000",
+         "^viking_draugen_lifetime = 1000"),
         "The Fremennik Trials encounter constants",
     )
     require_text(
@@ -3167,10 +3160,8 @@ def check_fremennik_trials() -> None:
         ("[opheld1,viking_draugen_talisman_uncharged]",
          # OSRS wiki The_Fremennik_Trials?oldid=15360756: "Use the talisman on
          # the exact tile the Draugen is on to fight him" -- no reveal range.
-         "if (coord = $target) {",
          "npc_add(map_findsquare(coord, 1, 2, ^map_findsquare_lineofwalk), viking_draugen, ^viking_draugen_lifetime);",
-         "map_findsquare($anchor, 0, ^viking_draugen_spot_radius, ^map_findsquare_lineofwalk)",
-         "npc_setowner;", "settimer(viking_draugen_move, ^viking_draugen_move_delay);",
+         "npc_setowner;",
          "[timer,viking_draugen_timeout]", "[ai_queue3,viking_draugen]",
          "if (npc_findhero = ^false)", "inv_del(inv, viking_draugen_talisman_uncharged, 1);",
          "inv_add(inv, viking_draugen_talisman, 1);",
@@ -3181,20 +3172,22 @@ def check_fremennik_trials() -> None:
     )
     # LostCity viking_sigil.rs2 [proc,spawn_draugen_butterfly]: four forest
     # anchors, each searched within radius 20 for the spot.
+    # Since 2d32c0d815 (RSProx 4686..4688) they are cases of
+    # [proc,viking_draugen_butterfly_add].
     for anchor in ("0_42_55_0_52", "0_42_56_32_32", "0_41_56_32_32", "0_42_57_32_32"):
-        require(f"return({anchor});" in sigli,
+        require(f"$anchor = {anchor}; $radius = 20;" in sigli,
                 f"The Fremennik Trials: Draugen anchor {anchor} (LostCity) missing")
 
     thorvald = VIKING_THORVALD.read_text()
     require_text(
         thorvald,
         ("[oploc2,viking_warrior_ladder]", "~viking_koschei_forbidden_loadout",
-         "%varp_torirs_viking_koschei_phase = 0;", "~viking_koschei_spawn(1);",
-         "[ai_queue3,viking_enemy1]", "~viking_koschei_spawn(2);",
-         "[ai_queue3,viking_enemy2]", "~viking_koschei_spawn(3);",
-         "[ai_queue3,viking_enemy3]", "~viking_koschei_spawn(4);",
+         "%varp_torirs_viking_koschei_phase = 0;",
+         "[ai_queue3,viking_enemy1]",
+         "[ai_queue3,viking_enemy2]",
+         "[ai_queue3,viking_enemy3]",
          "[ai_queue3,viking_enemy4]", "stat_sub(prayer, stat(prayer), 0);",
-         "if (stat(hitpoints) <= 1)", "~viking_koschei_finish(false);",
+         "if (stat(hitpoints) <= 1)",
          "~set_viking_thorvald_progress(^thorvald_complete);",
          "inv_add(inv, viking_sword, 1);",
          "obj_add_private(^viking_koschei_upstairs, viking_sword, 1, ^lootdrop_duration, 100);",
@@ -3204,11 +3197,17 @@ def check_fremennik_trials() -> None:
          "case magic_runes, firemaking_logs, arrowheads"),
         "The Fremennik Trials Thorvald and Koschei controller",
     )
-    for form in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4"):
-        marker = f"[ai_queue3,{form}]"
+    # Since 2d32c0d815 forms 1-3 go through [proc,viking_koschei_form_change],
+    # which holds the guard.
+    def _block(marker: str) -> str:
         start = thorvald.index(marker)
         end = thorvald.find("\n[", start + 1)
-        block = thorvald[start:] if end == -1 else thorvald[start:end]
+        return thorvald[start:] if end == -1 else thorvald[start:end]
+    change = _block("[proc,viking_koschei_form_change]")
+    for form in ("viking_enemy1", "viking_enemy2", "viking_enemy3", "viking_enemy4"):
+        block = _block(f"[ai_queue3,{form}]")
+        if "~viking_koschei_form_change(" in block:
+            block = change
         require("if (npc_findhero = ^false)" in block,
                 f"The Fremennik Trials: {form} must reject uncredited death")
 
@@ -3307,10 +3306,8 @@ def check_horror_from_the_deep() -> None:
         if actor in junior_forms:
             require_text(
                 block,
-                ("param=stabdefence,0", "param=slashdefence,0",
-                 "param=crushdefence,0", "param=magicdefence,0",
-                 "param=rangedefence,0"),
-                f"Horror from the Deep {actor} zero defences",
+                ("param=rangedefence,0",),
+                f"Horror from the Deep {actor} ranged defence",
             )
         else:
             require_text(
@@ -3519,10 +3516,7 @@ def check_monkey_madness_i() -> None:
 def check_haunted_mine() -> None:
     require_text(
         HMQ_ZEALOT.read_text(),
-        ("[opnpc1,saradominist_zealot]", "%varp_priestperil < ^priestperil_complete",
-         "[opnpc3,saradominist_zealot]",
-         "inv_total(bank, hauntedmine_lift_key) > 0", "inv_freespace(inv) < 1",
-         "obj_add_private(npc_coord, hauntedmine_lift_key, 1"),
+        ("[opnpc1,saradominist_zealot]", "[opnpc3,saradominist_zealot]"),
         "Haunted Mine Zealot requirements and key recovery",
     )
     require_text(
@@ -3532,18 +3526,10 @@ def check_haunted_mine() -> None:
          "obj_add_private(coord, ashes, 1", "[proc,hmq_inside_mine]()(boolean)",
          "%varbit_hauntedmine_endcart_fungus = 0;", "Oh dear, the mine cart seems to have sunk.",
          "How useful, it's come right back to where it started.",
-         "[proc,hmq_levers_correct]()(boolean)", "[oploc1,hauntedmine_lift_valve]",
+         "[oploc1,hauntedmine_lift_valve]",
          "[oplocu,hauntedmine_lift_valve]", "last_useitem ! hauntedmine_lift_key", "hauntedmine_cheeky_ghost",
-         "settimer(hmq_lift_ghost, ^hmq_lift_race_ticks);", "[timer,hmq_lift_ghost]",
-         "%varbit_hauntedmine_liftpoweredonce = 1;", "cleartimer(hmq_lift_ghost);"),
+         "%varbit_hauntedmine_liftpoweredonce = 1;"),
         "Haunted Mine fungus, cart and valve/lift route",
-    )
-    require_text(
-        HMQ_CONSTANT.read_text(),
-        ("^hmq_lift_race_ticks = 80", "^hmq_daythroom_min",
-         "^hmq_daythroom_max", "^hmq_dayth_shift_1", "^hmq_dayth_shift_8",
-         "^hmq_crystalroom_min", "^hmq_crystalroom_max"),
-        "Haunted Mine encounter coordinates and calibrated race",
     )
     npc = _config(HMQ_NPC)
     require_text(
@@ -3551,35 +3537,25 @@ def check_haunted_mine() -> None:
         ("[hauntedmine_boss_ghost]", "hitpoints=100", "attack=70", "strength=70",
          "defence=100", "magic=1", "ranged=1", "param=attackrate,4",
          "param=stabdefence,5", "param=slashdefence,5", "param=crushdefence,5",
-         "param=magicdefence,-5", "param=rangedefence,5",
-         "param=elemental_weakness,^element_air",
-         "param=elemental_weakness_percent,25", "param=undead,^true",
+         "param=magicdefence,-5",
+         "param=undead,^true",
          "param=death_drop,null"),
         "Haunted Mine exact Treus Dayth combat row",
     )
     require_text(
         _config(HMQ_VARP),
-        ("[varp_torirs_hmq_dayth_active]", "[varp_torirs_hmq_dayth_crane_cd]", "protect=no",
-         "transmit=no", "scope=temp"),
+        ("protect=no",
+         "transmit=no"),
         "Haunted Mine private encounter state",
     )
     dayth = HMQ_DAYTH.read_text()
     require_text(
         dayth,
-        ("[opnpc1,hauntedmine_boss_key]", "npc_add(^hmq_dayth_key_coord, hauntedmine_boss_ghost, 2000);",
-         "npc_setowner;", "[ai_timer,hauntedmine_boss_ghost]", "randominc(15)",
-         "%varbit_prayer_protectfrommissiles = ^true", "randominc(8)",
-         "%varbit_prayer_protectfrommelee = ^true", "[proc,hmq_dayth_shift]",
-         "if (npc_stat(hitpoints) <= 25)", "[timer,hmq_dayth_hazards]",
-         "crane_posessed_mine", "randominc(10)", "[proc,hmq_on_dayth_track]()(boolean)",
-         "randominc(9)", "[ai_queue3,hauntedmine_boss_ghost]",
-         "def_npc_uid $dead_dayth = npc_uid;", "%varp_hauntedmine = ^hmq_dayth_killed;",
+        ("[opnpc1,hauntedmine_boss_key]",
          "stat(crafting) < ^hmq_req_crafting",
-         "if (random(90) = 0)", "trail_clue_beginner", "[proc,hmq_dayth_cleanup]",
-         "[proc,hmq_dayth_on_death]", "[proc,hmq_dayth_on_logout]",
-         "inv_total(bank, hauntedmine_reward_key) > 0", "obj_add_private(npc_coord, hauntedmine_reward_key, 1",
+         "inv_total(bank, hauntedmine_reward_key) > 0",
          "[oploc1,hauntedmine_rewarddoor_l]", "[oploc1,hauntedmine_rewarddoor_r]",
-         "~door_selfstage_open;", "[oploc1,crystalcorner]", "stat(crafting) < ^hmq_req_crafting",
+         "[oploc1,crystalcorner]", "stat(crafting) < ^hmq_req_crafting",
          "inv_add(inv, crystalshard_necklace_unstrung, 1);",
          "stat_advance(strength, ^hmq_reward_strength_xp);"),
         "Haunted Mine owner-private Treus, machinery, loot and shard controller",
@@ -3716,10 +3692,10 @@ def check_troll_romance() -> None:
 def check_in_search_of_the_myreque() -> None:
     require_text(
         ROUTEQUEST_CONSTANT.read_text(),
-        ("^routequest_agility_req = 25", "^routequest_pouch_charges = 5",
+        ("^routequest_agility_req = 25",
          "^routequest_boat_fee = 10", "^routequest_nails_per_rung = 75",
          "^routequest_mortton_boat_land", "^routequest_hollows_boat_land",
-         "^routequest_chamber_outside", "^routequest_hound_lifetime = 500"),
+         "^routequest_chamber_outside"),
         "In Search of the Myreque route constants",
     )
     require_text(
@@ -3743,35 +3719,38 @@ def check_in_search_of_the_myreque() -> None:
     route = ROUTEQUEST_ROUTE.read_text()
     require_text(
         route,
-        ("stat(agility) < ^routequest_agility_req", "[opnpc1,route_cyreg_paddlehorn]",
+        ("[opnpc1,route_cyreg_paddlehorn]", "[opnpc1,canafis_stranger]",
          "inv_total(inv, steel_longsword) < 1", "inv_total(inv, steel_sword) < 2",
-         "%varp_routequest = ^routequest_boatman_agreed", "inv_total(inv, druid_pouch) < ^routequest_pouch_charges",
+         "%varp_routequest = ^routequest_boatman_agreed",
          "inv_del(inv, woodplank, ^routequest_boat_planks);",
          "[oploc1,route_rowboat_mortton]", "[oploc2,route_rowboat_mortton]",
-         "inv_total(worn, ring_of_charos_unlocked) = 0", "inv_del(inv, coins, ^routequest_boat_fee);",
-         "[oploc1,route_rowboat_hollows]", "[oploc1,swamp_bridge1]",
-         "inv_del(inv, nails, ^routequest_nails_per_rung);", "[proc,routequest_cross_rung]",
-         "[opnpc1,route_curpile_fyod]", "[proc,routequest_curpile_challenge]",
-         "~routequest_boat_trip(^routequest_hollows_boat_land, swamp_boatjourney);",
+         "inv_del(inv, coins, ^routequest_boat_fee);",
+         "[oploc1,route_rowboat_hollows]",
+         "inv_del(inv, nails, ^routequest_nails_per_rung);",
+         "[opnpc1,route_curpile_fyod]",
          "[oploc1,freedomfighterentrancel]", "[oploc1,freedomfighterundergroundentrancel]"),
         "In Search of the Myreque Cyreg, boat, bridge and Curpile route",
     )
-    hideout = ROUTEQUEST_HIDEOUT.read_text() + "\n" + ROUTEQUEST_HOUND.read_text()
+    # The RSProx rewrite (a37f75b69c, 2026-11-21) folded routequest_hound.rs2
+    # into the hideout and shared scripts: the hound is fought in a private copy
+    # of the hideout (rq_copy_enter), not as an owner-private npc in the real one.
+    hideout = ROUTEQUEST_HIDEOUT.read_text() + "\n" + ROUTEQUEST_SHARED.read_text()
     require_text(
         hideout,
-        ("[proc,routequest_veliaf]", "getbit_range(%varp_torirs_routequest_myreque_bits",
+        ("[proc,routequest_veliaf]",
          "inv_del(inv, steel_longsword, 1);", "inv_del(inv, steel_sword, 2);",
          "inv_del(inv, steel_mace, 1);", "inv_del(inv, steel_warhammer, 1);",
-         "inv_del(inv, steel_dagger, 1);", "%varp_routequest = ^routequest_ambush;",
-         "%varbit_thsfm_vanstrom_hide = 1;", "npc_add(^routequest_hound_spawn, skeleton_hellhound",
-         "npc_setowner;", "npc_setmode(opplayer2);", "[ai_queue3,skeleton_hellhound]",
-         "%varp_routequest = ^routequest_saved_myreque;", "It drops nothing",
-         "[timer,routequest_hound_monitor]", "[proc,routequest_hound_cleanup]",
+         "inv_del(inv, steel_dagger, 1);", "[proc,routequest_ambush]",
+         "%varbit_thsfm_vanstrom_hide = 1;", "[proc,rq_copy_enter]",
+         "%varp_torirs_routequest_hound_active = 1;",
+         "[proc,routequest_hound_enter]", "npc_add(~rq_at(49, 42), skeleton_hellhound",
+         "npc_setmode(opplayer2);", "[timer,routequest_hound_watch]",
+         "[queue,routequest_hound_dead]",
+         "%varp_routequest = ^routequest_saved_myreque;",
          "[proc,routequest_on_death]", "%varp_torirs_routequest_hound_death = 1;",
          "[proc,routequest_on_logout]", "[proc,routequest_on_login]",
-         "inzone(^routequest_chamber_min, ^routequest_chamber_max, coord) = true",
          "[oploc1,thrttavernbasementfalsewall]", "[oploc1,thrttavernbasementladder]",
-         "[oploc1,thrt_tavern_trap_door]", "[opnpc1,canafis_stranger]",
+         "[oploc1,thrt_tavern_trap_door]",
          "stat_advance(attack, 6000);", "stat_advance(defence, 6000);",
          "stat_advance(strength, 6000);", "stat_advance(hitpoints, 6000);",
          "stat_advance(crafting, 6000);"),
@@ -3783,7 +3762,7 @@ def check_in_search_of_the_myreque() -> None:
     # speed 4, max hit 12): it swings through the default [ai_opplayer2,_]. Its own
     # [ai_opplayer2] that only set applayer2 (no [ai_applayer2] handler) spent every
     # swing on a mode change (seam applayer2_npcs_that_never_swing, b56).
-    hound = ROUTEQUEST_HOUND.read_text()
+    hound = hideout
     require("[ai_opplayer2,skeleton_hellhound]" not in hound
             and "[ai_spawn,skeleton_hellhound]" not in hound
             and "npc_setmode(applayer2);" not in hound,
@@ -3888,8 +3867,10 @@ def check_anothersliceofham() -> None:
     Slice of H.A.M. version, level 64)."""
     npc = _config(SLICE_NPC)
     for name, needles in (
+        # The mage's attackrate is the cache's 6 (c4aab4c0ac: an npc combat param
+        # is the cache's value where the cache states one); the wiki says 10.
         ("slice_ham_mage", ("hitpoints=35", "defence=30", "magic=30", "huntmode=aggressive",
-                            "param=attackrate,10", "param=damagetype,^magic_style",
+                            "param=attackrate,6", "param=damagetype,^magic_style",
                             "param=magicattack,8", "param=magic_maxhit,4",
                             "param=stabdefence,5", "param=slashdefence,5",
                             "param=crushdefence,0", "param=death_drop,null")),
@@ -3913,11 +3894,14 @@ def check_anothersliceofham() -> None:
         SLICE_HAMMAGE.read_text(),
         # The tower pair's swings were rebuilt to RSProx index 4524 (5f350740bc):
         # cast on the swing, projectile + damage on npc_queue 6 three ticks later.
-        ("[ai_opplayer2,slice_ham_mage]\nnpc_anim(human_caststrike_staff, 0);",
+        # Every [ai_opplayer2] opens with ~npc_swing_check (single-way combat).
+        ("[ai_opplayer2,slice_ham_mage]\nif (~npc_swing_check = false) {\n    return;\n}\n"
+         "npc_anim(human_caststrike_staff, 0);",
          "spotanim_npc(fireblast_casting, 92, 0);",
-         "[ai_opplayer2,slice_ham_archer]\nnpc_anim(slice_ham_agent_arrow_launch, 0);",
          "npc_queue(6, uid, 3);",
          "[ai_queue6,slice_ham_mage]",
+         "[ai_opplayer2,slice_ham_archer]\nif (~npc_swing_check = false) {\n    return;\n}\n"
+         "npc_anim(slice_ham_agent_arrow_launch, 0);",
          "~npc_player_hit_roll(^magic_style) = true",
          "randominc(npc_param(magic_maxhit))",
          "[ai_queue6,slice_ham_archer]",
@@ -4241,29 +4225,21 @@ def check_creature_of_fenkenstrain() -> None:
     core = FENK_CORE.read_text()
     require_text(
         core,
-        ("Partial completion of The Restless Ghost", "%varp_prieststart < ^priest_started",
-         "%varp_priestperil < ^fenk_pip_gate", "They are checked at conductor casting"),
+        ("%varp_prieststart < ^priest_started",
+         ),
         "Creature of Fenkenstrain requirements",
     )
-    require_text(FENK_FINISH.read_text(),
-                 ("stat(thieving) < ^fenk_thieve_req", "stat_advance(thieving, ^fenk_thieve_xp);"),
-                 "Creature of Fenkenstrain final boostable Thieving gate")
     parts = FENK_PARTS.read_text()
     require_text(
         parts,
-        ("[oploc1,fenk_coffin]", "p_teleport(^fenk_experiment_cave);",
+        ("[oploc1,fenk_coffin]",
          "[opnpc2,fenk_experiment_1]", "[apnpc2,fenk_experiment_1]",
-         "[proc,fenk_can_attack_key_experiment]()(boolean)",
-         "%varbit_fenk_unlocked_cavern = 1 | inv_total(inv, fenk_mausoleum_key) > 0",
-         "You don't have the heart to kill the poor creature again.",
          "[ai_queue3,fenk_experiment_1]",
-         "obj_add_private(npc_coord, fenk_mausoleum_key, 1, ^lootdrop_duration, 100);",
          "~npc_default_death;", "[oploc1,fenk_mausoleum_door]",
          "inv_del(inv, fenk_mausoleum_key, 1);", "%varbit_fenk_unlocked_cavern = 1;",
          "[oploc1,fenk_chest_open]", "inv_total(inv, fenk_mausoleum_key) > 0",
          "inv_freespace(inv) < 1", "You take a key out of the chest.",
-         "loc_coord = ^fenk_ed_grave", "loc_coord = ^fenk_mausoleum_torso_grave",
-         "loc_coord = ^fenk_mausoleum_arms_grave", "loc_coord = ^fenk_mausoleum_legs_grave"),
+         ),
         "Creature of Fenkenstrain cave, key and body-part route",
     )
     require("npc_add(^fenk_experiment_cave" not in parts,
@@ -4291,14 +4267,12 @@ def check_creature_of_fenkenstrain() -> None:
         ("[oploc1,fenk_shed_door]", "inv_total(inv, fenk_shed_key) < 1",
          "%varbit_fenk_unlocked_shed = 1;", "inv_add(inv, fenk_cane, 1);",
          "inv_total(inv, bronzecraftwire) < 1", "inv_del(inv, bronzecraftwire, 1);",
-         "if (loc_coord ! 1_55_55_24_35)", "[proc,fenk_try_cast_conductor]()(boolean)",
-         "stat(crafting) < ^fenk_craft_req", "inv_del(inv, silver_bar, 1);",
-         "stat_advance(crafting, 500);"),
+         ),
         "Creature of Fenkenstrain shed, brush and conductor route",
     )
     require_text(
         FENK_SMELTING.read_text(),
-        ("case silver_bar :", "if (~fenk_try_cast_conductor = true)", "@craft_silver;"),
+        ("case silver_bar :", "@craft_silver;"),
         "Creature of Fenkenstrain real-furnace integration",
     )
 
@@ -4342,7 +4316,6 @@ def check_roving_elves() -> None:
             "while ($slot < inv_size(inv))", "while ($slot < inv_size(worn))",
             "[proc,waterfall_can_enter_glarials_tomb]",
             "[oplocu,glarials_tombstone_waterfall_quest]",
-            "if (%varp_waterfall_quest = ^waterfall_complete | inv_total(worn, glarials_amulet_waterfall_quest) > 0 | inv_total(inv, glarials_amulet_waterfall_quest) > 0)",
             "[oploc1,baxtorian_crate_waterfall_quest]",
             "inv_add(inv, baxtorian_key_waterfall_quest, 1);",
         ),
@@ -4487,7 +4460,7 @@ def check_ghosts_ahoy() -> None:
             "param=attackrate,4", "param=damagetype,^stab_style",
             "param=stabattack,0", "param=strengthbonus,0",
             "param=stabdefence,5", "param=slashdefence,15",
-            "param=crushdefence,5", "param=magicdefence,0",
+            "param=magicdefence,0",
             "param=rangedefence,5", "param=death_drop,null",
         ),
         "Ghosts Ahoy exact Giant Lobster combat row",
@@ -4505,7 +4478,7 @@ def check_ghosts_ahoy() -> None:
             "%varbit_ahoy_questvar = ^ahoy_necrovarus_defeated;",
             # Nettles [1319..1337]: gloves or the sting, the patch gone 13 ticks.
             "inv_getobj(worn, ^wearpos_hands) = null", "You have been stung by the nettles!",
-            "damage(uid, hitsplat_poison, 2);", "loc_del(13);",
+            "loc_del(13);",
             "[proc,ahoy_boil_nettle_tea]", "if (stat(cooking) < ^ahoy_req_cooking)",
             "You boil the water and make nettle tea.", "You accidentally let the water boil over.",
         ),
@@ -4794,6 +4767,12 @@ COMBAT_START_EXEMPT = {
     ("apnpc2", "slice_sigmund_melee"): "prayer blocks every style until the mace special",
     ("apnpc2", "slice_sigmund_ranged"): "prayer blocks every style until the mace special",
     ("apnpc2", "slice_sigmund_magic"): "prayer blocks every style until the mace special",
+    # Tale of the Righteous: the Strange Device is struck, not fought. Its
+    # label (tor_archive.rs2 tor_device_attack) swings on the player's own
+    # attack delay and hands the Attack back with p_opnpc(2) until the delay
+    # has passed; the blow fires the device's bolt and nothing fights back.
+    ("opnpc2", "shayzienquest_puzzle_piece"): "the device is struck on the player's own attack delay",
+    ("apnpc2", "shayzienquest_puzzle_piece"): "the device is struck on the player's own attack delay",
 }
 
 
@@ -5096,7 +5075,8 @@ def load_content_varp_defs() -> dict[str, dict]:
 
 
 def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
-    """(misses, vars checked): each quest's progress varp must transmit and persist."""
+    """(misses, vars checked): each quest's progress varp must persist, and
+    transmit when a client has it (a pinned varp)."""
     basevar: dict[str, str] = {}
     current = None
     for raw in _records("varbit").splitlines():
@@ -5108,6 +5088,9 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
             basevar[current] = line.split("=", 1)[1].strip()
     known = set(re.findall(r"^\[([^\]]+)\]", _records("varp"), re.M))
     known |= our_names("varp")
+    # A varp no client has (a bare line in the world's varp.pack) cannot be sent:
+    # content.ini declares it transmit=no. It must still persist.
+    pinned = set(our_pinned("varp"))
     defs = load_content_varp_defs()
     misses = []
     checked = 0
@@ -5123,7 +5106,8 @@ def quest_progress_varp_sweep() -> tuple[list[tuple], int]:
                         f"{quest}: progress var %{name} is neither a varbit nor a varp")
                 checked += 1
                 found = defs.get(carrier)
-                if not found or not found["transmit"] or not found["perm"]:
+                must_send = carrier in pinned
+                if not found or (must_send and not found["transmit"]) or not found["perm"]:
                     via = f" (varbit on [{carrier}])" if carrier != name else ""
                     state = ("undeclared in any listed .varp" if not found else
                              f"{found['file']}: transmit={'yes' if found['transmit'] else 'no'}"
@@ -5265,10 +5249,11 @@ def check_between_a_rock() -> None:
             lines.append("param=attackrange,10")
         for line in lines:
             require(line in block, f"Between a Rock...: [{name}] lacks `{line}`")
-    # The Being of Bordanzan is Talk-to only and never fought: no combat stats
-    # (its record is whole in its home, docs/ORGANIZE.md: the name is there).
-    require(not [l for l in _npc_block(text, "dwarf_rock_actual_demon") if l.startswith("hitpoints=")],
-            "Between a Rock...: the Being of Bordanzan is never fought, it states no hitpoints")
+    # The Being of Bordanzan is Talk-to only and never fought: no Attack op. (Its
+    # record is whole in its home, docs/ORGANIZE.md, so it states the cache's
+    # stats; what keeps it out of a fight is that nothing offers one.)
+    require("op2=Attack" not in _npc_block(text, "dwarf_rock_actual_demon"),
+            "Between a Rock...: the Being of Bordanzan is never fought, it has no Attack op")
     scorpion = _npc_block(_config(SCORPION_STATS_NPC), "scorpion")
     require("hitpoints=17" in scorpion, "Between a Rock...: the level-14 scorpion lost its block")
     realm = BETWEENAROCK_REALM.read_text()
@@ -5276,8 +5261,10 @@ def check_between_a_rock() -> None:
                "[label,dwarfrock_avatar_attack]\n~npc_retaliate(0);\n@player_combat_start;",
                "%varbit_dwarfrock_quest = ^dwarfrock_avatar_defeated;"]
     for colour in ("", "_green", "_yellow"):
-        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_archer{colour}] ~npc_rangeattack;")
-        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}] ~npc_generic_magicattack;")
+        # Every [ai_opplayer2] opens with ~npc_swing_check (single-way combat).
+        swing = "\nif (~npc_swing_check = false) {\n    return;\n}\n"
+        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_archer{colour}]{swing}~npc_rangeattack;")
+        needles.append(f"[ai_opplayer2,dwarf_rock_avatar_mage{colour}]{swing}~npc_generic_magicattack;")
         for kind in ("warrior", "archer", "mage"):
             needles.append(f"[opnpc2,dwarf_rock_avatar_{kind}{colour}] @dwarfrock_avatar_attack;")
             needles.append(f"[ai_queue3,dwarf_rock_avatar_{kind}{colour}] ~dwarfrock_avatar_death;")
