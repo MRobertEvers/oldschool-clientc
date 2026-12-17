@@ -3760,7 +3760,7 @@
         "dwarf_rock_avatar_mage_yellow: Arzinian Avatar of Magic level 75 (npc 1235), 70 hitpoints, 10/50/75 attack/strength/defence, magic 75, magic_maxhit 8, defence 40/40/40, 15 magic, 10 ranged (wiki; cache 10/75/50/70/0/75 agrees)",
         "dwarf_rock_avatar_mage: Invincible version (npc 1233, never spawned), 200 hitpoints, magic 150, magic_maxhit 15, cache defences 120/120/120 and 20 magic",
         "dwarf_rock_actual_demon: Arzinian Being of Bordanzan (npc 1236), Infobox NPC, Talk-to only, never fought (wiki: inaccessible in the centre of the flames) -- no combat block",
-        "scorpion: the page-1 scorpion (level 14) fights on npc/configs/combat_stats.generated.npc's block (17 hitpoints)"
+        "scorpion: the page-1 scorpion (level 14) fights on npc/osrs243/scorpion.npc's block (17 hitpoints)"
       ],
       "item_gamevals": [
         "gold_ore: 6-14 held at the central flame spawns the level-125 (_green) Avatar, 15+ the level-75 (_yellow) one (^dwarfrock_gold_ore_needed / ^dwarfrock_gold_ore_reduced)",
@@ -3990,7 +3990,7 @@
       ],
       "npc_gamevals": [
         "deal_evil_spirit: Evil spirit (npc 625, level 150, size 2), 90 hitpoints, 170/146/100 attack/strength/defence, magic 1, ranged 1, every bonus and defence 0, crush, attack speed 4, aggressive, 30% Air weakness, drops Ashes always (wiki infobox; cache all.npc stat1-4 170/100/146/90 agrees) (quest_rumdeal/osrs243/rumdeal.npc); its swing rolls the page's max hit 28 (^deal_evil_spirit_melee_maxhit, rumdeal.constant) where ~npc_melee_maxhit would give 16; Protect from Melee negates it",
-        "deal_fever_spiders1: Fever spider (level 49), the basement mob, fights on npc/configs/combat_stats.generated.npc's block (40 hitpoints, death_drop null; the quest carcass is deal_combat.rs2's [ai_queue3] drop)"
+        "deal_fever_spiders1: Fever spider (level 49), the basement mob, fights on quest_rumdeal/osrs243/rumdeal.npc's block (40 hitpoints, death_drop null; the quest carcass is deal_combat.rs2's [ai_queue3] drop)"
       ],
       "item_gamevals": [
         "deal_wrench_blessed: Davey's blessing of deal_wrench (47 prayer points, none drained); used on the brewing control it summons the spirit",
@@ -4315,8 +4315,8 @@
         }
       ],
       "npc_gamevals": [
-        "swan_seatroll_queen: level-170 Sea Troll Queen (id 4315), 200 hitpoints, 100/70/100 attack/strength/defence, 150 magic, crush + Water Wave, max hit 16 melee / 37 magic, holds her spot in the water (wanderrange 0; configs/swansong.npc)",
-        "swan_troll_ambush: level-79 Sea troll (id 4308), 100 hitpoints, 60/60/60, crush, speed 3, max hit 7, Bones; the entrance ambush and the fishing-spot troll (configs/swansong.npc)"
+        "swan_seatroll_queen: level-170 Sea Troll Queen (id 4315), 200 hitpoints, 100/70/100 attack/strength/defence, 150 magic, crush + Water Wave, max hit 16 melee / 37 magic, holds her spot in the water (wanderrange 0; quest_swansong/osrs243/swansong.npc)",
+        "swan_troll_ambush: level-79 Sea troll (id 4308), 100 hitpoints, 60/60/60, crush, speed 3, max hit 7, Bones; the entrance ambush and the fishing-spot troll (quest_swansong/osrs243/swansong.npc)"
       ],
       "item_gamevals": [
         "bones: each level-79 sea troll drops Bones (wiki Sea_troll: Always)"
@@ -4446,7 +4446,7 @@
         }
       ],
       "npc_gamevals": [
-        "eyeglo_fluffie_1..6 (the multi-npc wrappers the quest spawns) and eyeglo_fluffie_evil_1..6 (their attackable leaves): Evil Creature, 1 hitpoint, 1/1/1/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, max hit 1 (strength=1 + strengthbonus 0 -> npc_melee_maxhit 1), not aggressive but fights back when attacked (wiki infobox max hit 1 + attack sound; cache seq eyeglo_fluffie_attack) (configs/eyeglo.npc)"
+        "eyeglo_fluffie_1..6 (the multi-npc wrappers the quest spawns) and eyeglo_fluffie_evil_1..6 (their attackable leaves): Evil Creature, 1 hitpoint, 1/1/1/1/1 attack/strength/defence/magic/ranged, every bonus and defence 0, crush, attack speed 4, max hit 1 (strength=1 + strengthbonus 0 -> npc_melee_maxhit 1), not aggressive but fights back when attacked (wiki infobox max hit 1 + attack sound; cache seq eyeglo_fluffie_attack) (quest_theeyesofglouphrie/osrs243/eyeglo.npc)"
       ],
       "item_gamevals": [
         "bones: the Evil Creature's only drop, always (npc_default_death's death_drop)"
@@ -4723,7 +4723,7 @@
         }
       ],
       "npc_gamevals": [
-        "contact_scarab_boss: owner-private level-191 Giant Scarab, 130 hitpoints, 169/190/169 attack/strength/defence, 190 ranged, stab + ranged, max hit 20, poison 9 (configs/contact.npc)",
+        "contact_scarab_boss: owner-private level-191 Giant Scarab, 130 hitpoints, 169/190/169 attack/strength/defence, 190 ranged, stab + ranged, max hit 20, poison 9 (quest_contact/osrs243/contact.npc)",
         "contact_insectoid_mage_b: level-66 Contact! Scarab Mage summon (wiki id 799)",
         "contact_locust_bow_b/contact_locust_lance_b: level-68 Contact! Locust rider summons (wiki ids 801/800)",
         "contact_osman_cave_instance: the post-kill Osman in the same instance"
@@ -4879,9 +4879,9 @@
         }
       ],
       "npc_gamevals": [
-        "slice_ham_mage: level-30 H.A.M. Mage (id 5158), 35 hitpoints, 0/30/0 attack/defence/strength, 30 magic, Magic, speed 10, max hit 4 (configs/slice.npc)",
-        "slice_ham_archer: level-30 H.A.M. Archer (id 5157), 35 hitpoints, 0/30/0 attack/defence/strength, 30 ranged, Ranged, speed 10, max hit 4 (configs/slice.npc)",
-        "slice_sigmund_showdown/_melee/_ranged/_magic/_noprayer: level-64 Sigmund (ids 5139, 5142-5146), 70 hitpoints, 55/44/55 attack/defence/strength, Crush, speed 4, max hit 6; only _noprayer dies (configs/slice.npc)"
+        "slice_ham_mage: level-30 H.A.M. Mage (id 5158), 35 hitpoints, 0/30/0 attack/defence/strength, 30 magic, Magic, speed 10, max hit 4 (quest_anothersliceofham/osrs243/slice.npc)",
+        "slice_ham_archer: level-30 H.A.M. Archer (id 5157), 35 hitpoints, 0/30/0 attack/defence/strength, 30 ranged, Ranged, speed 10, max hit 4 (quest_anothersliceofham/osrs243/slice.npc)",
+        "slice_sigmund_showdown/_melee/_ranged/_magic/_noprayer: level-64 Sigmund (ids 5139, 5142-5146), 70 hitpoints, 55/44/55 attack/defence/strength, Crush, speed 4, max hit 6; only _noprayer dies (quest_anothersliceofham/osrs243/slice.npc)"
       ],
       "item_gamevals": [
         "ancient_goblin_mace: whose special attack strips Sigmund's protection prayer (pvm_ancient_goblin_mace.rs2)"
@@ -4955,11 +4955,11 @@
         }
       ],
       "npc_gamevals": [
-        "dream_inadequacy: level-343 The Inadequacy, 180 hitpoints, 564/170/240 attack/strength/defence, 170 ranged, crush + ranged, speed 4, aggressive (npc/configs/combat_stats.generated.npc, agrees with the page and cache stat1..5)",
-        "dream_everlasting: level-223 The Everlasting, 230 hitpoints, 187/231/120, crush, speed 6, aggressive, max hit 24 (configs/dreammentor.npc)",
-        "dream_untouchable: level-274 The Untouchable, 90 hitpoints, 187/255/434, crush, speed 6, NOT aggressive, max hit 26 (configs/dreammentor.npc)",
-        "dream_illusive: level-108 The Illusive, 144 hitpoints, 72/71/105, crush, speed 6, aggressive, max hit 8 (configs/dreammentor.npc)",
-        "dream_razorbeast: level-78 A Doubt, 59 hitpoints, 72/58/85, attack bonus 18, strength bonus 16, crush, speed 6, bones (configs/dreammentor.npc)"
+        "dream_inadequacy: level-343 The Inadequacy, 180 hitpoints, 564/170/240 attack/strength/defence, 170 ranged, crush + ranged, speed 4, aggressive (quest_dreammentor/osrs243/dreammentor.npc, agrees with the page and cache stat1..5)",
+        "dream_everlasting: level-223 The Everlasting, 230 hitpoints, 187/231/120, crush, speed 6, aggressive, max hit 24 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_untouchable: level-274 The Untouchable, 90 hitpoints, 187/255/434, crush, speed 6, NOT aggressive, max hit 26 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_illusive: level-108 The Illusive, 144 hitpoints, 72/71/105, crush, speed 6, aggressive, max hit 8 (quest_dreammentor/osrs243/dreammentor.npc)",
+        "dream_razorbeast: level-78 A Doubt, 59 hitpoints, 72/58/85, attack bonus 18, strength bonus 16, crush, speed 6, bones (quest_dreammentor/osrs243/dreammentor.npc)"
       ],
       "item_gamevals": [
         "bones: A Doubt's only drop (wiki 100%); the four bosses drop nothing",
@@ -5390,7 +5390,7 @@
         }
       ],
       "npc_gamevals": [
-        "shayzienquest_lizardman_boss: level-46 Corrupt Lizardman (id 8000), 50 hitpoints, 38/38/38 attack/strength/defence, ranged 38, +22 attack, +20 strength, crush, attack speed 4, aggressive, max hit 6, poisons (configs/taleoftherighteous.npc); called by the magic gate in the player's own copy of m18_155",
+        "shayzienquest_lizardman_boss: level-46 Corrupt Lizardman (id 8000), 50 hitpoints, 38/38/38 attack/strength/defence, ranged 38, +22 attack, +20 strength, crush, attack speed 4, aggressive, max hit 6, poisons (quest_taleoftherighteous/osrs243/taleoftherighteous.npc); called by the magic gate in the player's own copy of m18_155",
         "shayzienquest_puzzle_piece: the Strange Device, a pushable prop (ops Push and Attack) in the player's own copy of the Tower of Magic prison, m24_159; it has no hitpoints and takes no damage"
       ],
       "item_gamevals": [
@@ -5508,8 +5508,8 @@
         }
       ],
       "npc_gamevals": [
-        "arcquest_ghost1/arcquest_ghost2: level-16 Tormented Soul (ids 8512/8513), 20 hitpoints, 16/12/10 attack/strength/defence, crush, attack speed 4, aggressive, max hit 2, no drops (configs/ascentofarceuus.npc); five stand in the player's own copy of the tower floor",
-        "arcquest_soul: level-30 Trapped Soul (id 8514), 30 hitpoints, 25/29/20 attack/strength/defence, crush, attack speed 4, aggressive, max hit 4, Bones (configs/ascentofarceuus.npc); raised owner-private by the last trail plant"
+        "arcquest_ghost1/arcquest_ghost2: level-16 Tormented Soul (ids 8512/8513), 20 hitpoints, 16/12/10 attack/strength/defence, crush, attack speed 4, aggressive, max hit 2, no drops (quest_ascentofarceuus/osrs243/ascentofarceuus.npc); five stand in the player's own copy of the tower floor",
+        "arcquest_soul: level-30 Trapped Soul (id 8514), 30 hitpoints, 25/29/20 attack/strength/defence, crush, attack speed 4, aggressive, max hit 4, Bones (quest_ascentofarceuus/osrs243/ascentofarceuus.npc); raised owner-private by the last trail plant"
       ],
       "item_gamevals": [
         "bones: the Trapped Soul's only drop (wiki 100%)"
@@ -5870,8 +5870,8 @@
         }
       ],
       "npc_gamevals": [
-        "vmq2_knight_6_combat: level-81 Knight of Varlamore (Mezan, id 12916), 100 hitpoints, 70/70/40 attack/strength/defence, 20 magic, no bonuses, slash, attack speed 5, aggressive, max hit 8, no drops (configs/twilightspromise.npc); fought in the player's own copy of m28_48",
-        "vmq2_cultist_m_1..3 / vmq2_cultist_f_1..3: level-34 Cultist (ids 12918..12923), 25 hitpoints, 30/35/30 attack/strength/defence, stab, attack speed 4, aggressive, max hit 4, drops nothing (configs/twilightspromise.npc); eight stand in the player's own copy of m22_49, one attacks, the rest retaliate",
+        "vmq2_knight_6_combat: level-81 Knight of Varlamore (Mezan, id 12916), 100 hitpoints, 70/70/40 attack/strength/defence, 20 magic, no bonuses, slash, attack speed 5, aggressive, max hit 8, no drops (quest_twilightspromise/osrs243/twilightspromise.npc); fought in the player's own copy of m28_48",
+        "vmq2_cultist_m_1..3 / vmq2_cultist_f_1..3: level-34 Cultist (ids 12918..12923), 25 hitpoints, 30/35/30 attack/strength/defence, stab, attack speed 4, aggressive, max hit 4, drops nothing (quest_twilightspromise/osrs243/twilightspromise.npc); eight stand in the player's own copy of m22_49, one attacks, the rest retaliate",
         "vmq2_guard_1..4: the Teomat guards beside the player in the battle (no ops, no fighting)"
       ],
       "item_gamevals": [
@@ -5972,9 +5972,9 @@
         }
       ],
       "npc_gamevals": [
-        "mag_direwolf: level-113 Dire Wolf Alpha (id 13812), 100 hitpoints, 120/110/80 attack/strength/defence, stab, attack speed 4, aggressive, max hit 12, Wolf bones always (configs/meatandgreet.npc); fought in the player's own copy of m23_148 plane 1",
-        "mag_direwolf_minion: level-72 Dire Wolf pup (id 13813), 10 hitpoints, 75/75/70, ranged 20 with a 500 ranged bonus, ranged, speed 4, max hit 3, no drops (configs/meatandgreet.npc); called by the alpha, flees when it dies",
-        "mag_minotaur: level-193 Minotaur (id 13815), 240 hitpoints, 140/110/100 attack/strength/defence, 100 magic, +60 attack, +10 strength, +300 magic attack, crush and magic, speed 5, aggressive, max hit 14 (configs/meatandgreet.npc); fought in the player's own copy of m28_48",
+        "mag_direwolf: level-113 Dire Wolf Alpha (id 13812), 100 hitpoints, 120/110/80 attack/strength/defence, stab, attack speed 4, aggressive, max hit 12, Wolf bones always (quest_meatandgreet/osrs243/meatandgreet.npc); fought in the player's own copy of m23_148 plane 1",
+        "mag_direwolf_minion: level-72 Dire Wolf pup (id 13813), 10 hitpoints, 75/75/70, ranged 20 with a 500 ranged bonus, ranged, speed 4, max hit 3, no drops (quest_meatandgreet/osrs243/meatandgreet.npc); called by the alpha, flees when it dies",
+        "mag_minotaur: level-193 Minotaur (id 13815), 240 hitpoints, 140/110/100 attack/strength/defence, 100 magic, +60 attack, +10 strength, +300 magic attack, crush and magic, speed 5, aggressive, max hit 14 (quest_meatandgreet/osrs243/meatandgreet.npc); fought in the player's own copy of m28_48",
         "mag_minotaur_cutscene: the intro form (id 13814), size 3, no Attack, deleted when the fight starts"
       ],
       "item_gamevals": [
@@ -6101,8 +6101,8 @@
         }
       ],
       "npc_gamevals": [
-        "tt_conch_gryphon: level-95 Gryphon (id 15009), 110 hitpoints, 65/75/50 attack/strength/defence, 50 magic, crush, speed 5, max hit 8, aggressive, no drops (configs/troubledtortugans.npc)",
-        "tt_pearl_gryphon: level-235 Shellbane gryphon (id 15010), 400 hitpoints, 160/210/120 attack/strength/defence, 150 ranged, 100 magic, +20 ranged attack, melee and ranged, speed 5, max hit 22, aggressive, no drops (configs/troubledtortugans.npc)"
+        "tt_conch_gryphon: level-95 Gryphon (id 15009), 110 hitpoints, 65/75/50 attack/strength/defence, 50 magic, crush, speed 5, max hit 8, aggressive, no drops (quest_troubledtortugans/osrs243/troubledtortugans.npc)",
+        "tt_pearl_gryphon: level-235 Shellbane gryphon (id 15010), 400 hitpoints, 160/210/120 attack/strength/defence, 150 ranged, 100 magic, +20 ranged attack, melee and ranged, speed 5, max hit 22, aggressive, no drops (quest_troubledtortugans/osrs243/troubledtortugans.npc)"
       ],
       "item_gamevals": [
         "tortugan_shield: Blunn's free shield (varbit_tt_free_shield); worn it keeps protection prayers working against the Shellbane gryphon, unworn its hits ignore them"
@@ -6178,8 +6178,8 @@
         }
       ],
       "npc_gamevals": [
-        "soc_quest_juvenile: level-93 Strange creature, 100 hitpoints, 95/55/45 attack/strength/defence, 25 magic, crush, attack speed 4, big bones (configs/shadowsofcustodia.npc); three are spawned owned by the player at Antos",
-        "soc_antos: Antos in the eastern chamber of the Stalker Den (configs/shadowsofcustodia.spawn)"
+        "soc_quest_juvenile: level-93 Strange creature, 100 hitpoints, 95/55/45 attack/strength/defence, 25 magic, crush, attack speed 4, big bones (quest_shadowsofcustodia/osrs243/shadowsofcustodia.npc); three are spawned owned by the player at Antos",
+        "soc_antos: Antos in the eastern chamber of the Stalker Den (quest_shadowsofcustodia/osrs243/shadowsofcustodia.spawn)"
       ],
       "item_gamevals": [
         "big_bones: the only drop (wiki: Strange creatures drop the juvenile custodian stalker table; quest leg needs none)"

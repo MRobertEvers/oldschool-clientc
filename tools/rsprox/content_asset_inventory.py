@@ -105,7 +105,7 @@ def scan_scripts(paths):
     tokens = collections.Counter()
     written = set()
     for path in paths:
-        if ".generated." in os.path.basename(path) or "_explicit" in path:
+        if ".generated." in os.path.basename(path):
             # generated blocks name every symbol; they are not content using it
             continue
         with open(path, encoding="utf-8", errors="replace") as handle:

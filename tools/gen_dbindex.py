@@ -69,7 +69,7 @@ def load_schemas(content: Path) -> tuple[dict[int, Schema], dict[str, int]]:
     column's id is its position, an ABSENT column a hole), keyed by its id."""
     table_ids = table_pins(content, "dbtable")
     tables = config_text.parse_dbtables(
-        config_text.revision_text(content, records(content).name, "dbtable"), unique=True)
+        config_text.revision_text(content, tree_rev(content), "dbtable"), unique=True)
     names = config_text.Names(content)
     schemas: dict[int, Schema] = {}
     for name, table_id in table_ids.items():
@@ -105,13 +105,12 @@ def typed_tuple(owner: str, column: config_text.DbColumn, fields, names) -> tupl
         raise ValueError(f"[{owner}] column {column.name}: {error}") from error
 
 
-def records(content: Path) -> Path:
-    """The tree revision's raw-tables folder, configs/<rev>/ (its meta.ini
-    rev_name; docs/PACK_REVCONFIG.md, "First seen"). Callers take its name,
-    the revision: the records are in their home files."""
+def tree_rev(content: Path) -> str:
+    """The tree's own revision (meta.ini rev_name): the world whose records
+    and indexes these are."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import name_ids  # noqa: E402
-    return content / "configs" / name_ids.tree_rev(str(content))
+    return name_ids.tree_rev(str(content))
 
 
 def table_pins(content: Path, ns: str) -> dict[str, int]:
@@ -152,7 +151,7 @@ def load_rows(
     # pinned in its table).
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import home_blocks  # noqa: E402
-    rev = records(content).name
+    rev = tree_rev(content)
     rev_paths = [content / rel for rel in home_blocks.listed(str(content), rev, "dbrow")]
     world_paths: list[Path] = []
     if world is not None and (content / "pack" / world / "dbrow.packsources").is_file():
@@ -446,7 +445,7 @@ def main() -> int:
         # again once it has none.
         pack_path = content / "pack" / world / "21_dbtableindex.pack"
         lines = pack_lines.read_files(str(pack_path)) if pack_path.is_file() else {}
-        rev = records(content).name
+        rev = tree_rev(content)
         want_lines = {path.stem: f"{world}/{path.stem}" for path in wanted}
         for name, (_ident, value) in lines.items():
             if name not in want_lines and value == f"{world}/{name}":

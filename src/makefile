@@ -9718,23 +9718,24 @@ test-content: check-content-audits check-content-contracts test-content-register
 # The separation property, pinned as a command: pure server work touches no
 # client-side file. After the full server pipeline (the compiler and the server
 # pack, run by this target's prerequisites), the client's sources must be
-# exactly as git left them: configs/ (the raw tables a revconfig names) and
-# pack/$(OSRS_REV)/*.pack (the world's id tables). The compiler writes the
-# world's script pack (TORIRSSERVER_SCRIPT_OUT), the server pack goes to
-# build/serverpack -- and nothing else moves.
+# exactly as git left them: configs/ (the raw tables a revconfig names),
+# pack/ (every world's id tables, lists and pack files) and clientscripts/.
+# The compiler writes the world's script pack (TORIRSSERVER_SCRIPT_OUT, under
+# build/scripts/), the server pack goes to build/serverpack -- and nothing
+# else moves.
 # This is the gate that turns "server content stays out of the client cache"
 # from a design intent into a failure you can see; it failed on the tree the
 # server/client split started from (ss_allocate appended to the compacks).
 test-server-clean: torirsserver-scripts torirsserver-servpack
 	@echo "--- server-clean: a server build must not touch client-side files ---"
 	@cd $(TORIRSSERVER_CONTENT_DIR) && \
-	DIRTY=$$(git status --porcelain -- configs 'pack/$(OSRS_REV)/*.pack' 'pack/$(OSRS_REV)/*.client' 2>/dev/null); \
+	DIRTY=$$(git status --porcelain -- configs pack clientscripts 2>/dev/null); \
 	if [ -n "$$DIRTY" ]; then \
 		echo "test-server-clean: the server pipeline modified client-side files:"; \
 		echo "$$DIRTY"; \
 		exit 1; \
 	fi
-	@echo "test-server-clean: configs/ and client packs untouched"
+	@echo "test-server-clean: configs/, pack/ and clientscripts/ untouched"
 
 # The entity split's agreement checks (docs/PACK_ENTITY_SPLIT_PLAN.md Â§3.3).
 #
