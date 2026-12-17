@@ -1301,9 +1301,9 @@ def write_taxonomy(tree, path, registry):
     lines.append("-- the npc folder already keeps per-family files (barbarian.npc, dark_wizard.npc,")
     lines.append("highwayman.npc, skeleton_mage.npc ...): one file per family, named for the family. Without")
     lines.append("real data they `stay`. A generic one that ALSO has a quest/area use keeps the specific home.")
-    lines.append("Generic objs (one item many features use: drop tables, shops) are proposed for")
-    lines.append("folder `general`, `<family>.obj`, generic scenery locs for folder `general`, `<family>.loc`:")
-    lines.append("not accepted yet, answer `stay` for those until they are.")
+    lines.append("Generic objs (one item many features use: drop tables, shops) go to folder `general`,")
+    lines.append("`<family>.obj`, generic scenery locs (placed in two or more areas) to folder `general`,")
+    lines.append("`<family>.loc` (accepted by the owner, 2026-12-14); with no name and no real data they `stay`.")
     lines.append("")
     lines.append("PROPOSED AND ACCEPTED (declared folders; also in answers/_folders.tsv): reuse these names.")
     for folder, (origin, note) in registry.items():
