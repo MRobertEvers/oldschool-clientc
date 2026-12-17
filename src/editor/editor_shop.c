@@ -1,8 +1,9 @@
 /*
  * The shop model, its two files and its prices (editor_shop.h). The emitter
  * is tools/gen_shop_scripts.py's render_rs2 / render_inv written again in C,
- * line for line, so a shop the panel saves is in the shape the tool first
- * wrote the tree's shops in (test-editor-shop compares the two).
+ * line for line, so a NEW shop is in the shape the tool first wrote the
+ * tree's shops in (test-editor-shop compares the two); a save over a pair
+ * changes only its changed lines (Editor_ShopSplice*).
  */
 #include "editor_shop.h"
 
@@ -46,7 +47,7 @@ Editor_ShopNameValid(const char* name)
         return 0;
     for( size_t i = 0; i < length; i++ )
     {
-        if( !isalnum((unsigned char)name[i]) && name[i] != '_' )
+        if( !isalnum((unsigned char)name[i]) && name[i] != '_' && name[i] != '+' )
             return 0;
     }
     return 1;
@@ -394,9 +395,26 @@ Editor_ShopEmitInv(
     return shop_out_end(&o);
 }
 
-/* ---- parsing ----------------------------------------------------------------- */
+/* ---- reading -------------------------------------------------------------------- */
 
-struct shop_lines
+/* The files are kept by hand: a pair is read by what it holds, not by the
+ * order the generator wrote its lines in. What the panel edits is found
+ * wherever it is (the open label and its ~openshop, each trigger that calls
+ * the label, the inv's block and its stock rows); every other line -- a
+ * comment, a blank, an inv's size= or param=, a trigger of something else --
+ * is the hand's, read past, and kept by a save (Editor_ShopSplice). */
+
+/** One line of a text: its bytes without the newline (or the "\r" before
+ *  it), and its length with them. */
+struct shop_line
+{
+    const char* at;
+    size_t length;
+    size_t full;
+    int number;
+};
+
+struct shop_cursor
 {
     const char* text;
     size_t length;
@@ -404,32 +422,46 @@ struct shop_lines
     int number;
 };
 
-/** The next line without its newline into `out`; 0 at the end of the text.
- *  A line that does not fit is 0 too, with `*out_long` set. */
 static int
-shop_next_line(
-    struct shop_lines* lines,
-    char* out,
-    size_t out_size,
-    int* out_long)
+shop_line_next(
+    struct shop_cursor* cursor,
+    struct shop_line* out)
 {
-    size_t start = lines->at;
-    size_t stop;
+    size_t const start = cursor->at;
+    size_t stop = start;
 
-    *out_long = 0;
-    if( lines->at >= lines->length )
+    if( start >= cursor->length )
         return 0;
-    stop = start;
-    while( stop < lines->length && lines->text[stop] != '\n' )
+    while( stop < cursor->length && cursor->text[stop] != '\n' )
         stop++;
-    lines->at = stop < lines->length ? stop + 1 : stop;
-    lines->number++;
+    out->at = cursor->text + start;
+    out->full = (stop < cursor->length ? stop + 1 : stop) - start;
+    out->length = stop - start;
+    if( out->length > 0 && out->at[out->length - 1] == '\r' )
+        out->length--;
+    out->number = ++cursor->number;
+    cursor->at = start + out->full;
+    return 1;
+}
+
+/** The line into `out` with its leading and trailing blanks dropped; 0
+ *  when it does not fit (such a line is none of the panel's). */
+static int
+shop_line_text(
+    const struct shop_line* line,
+    char* out,
+    size_t out_size)
+{
+    size_t start = 0;
+    size_t stop = line->length;
+
+    while( start < stop && (line->at[start] == ' ' || line->at[start] == '\t') )
+        start++;
+    while( stop > start && (line->at[stop - 1] == ' ' || line->at[stop - 1] == '\t') )
+        stop--;
     if( stop - start >= out_size )
-    {
-        *out_long = 1;
         return 0;
-    }
-    memcpy(out, lines->text + start, stop - start);
+    memcpy(out, line->at + start, stop - start);
     out[stop - start] = '\0';
     return 1;
 }
@@ -480,99 +512,25 @@ shop_strip_suffix(
     return 1;
 }
 
-/** The first line, the name and the citation: shared by both files.
- *  Returns 1 with the shop's fields set (or compared, when `compare`). */
 static int
-shop_parse_head(
-    struct shop_lines* lines,
-    struct Editor_Shop* shop,
-    int compare,
-    const char* file,
-    char* why,
-    size_t why_size)
+shop_parse_int(
+    const char* text,
+    int* out)
 {
-    char line[512];
-    int too_long;
-    char mark[EDITOR_SHOP_TEXT_MAX];
-    char name[EDITOR_SHOP_TEXT_MAX];
-    char page[EDITOR_SHOP_TEXT_MAX] = "";
-    char revid[24] = "";
-    char date[24] = "";
+    char* end;
+    long value;
 
-    if( !shop_next_line(lines, line, sizeof(line), &too_long) )
-        return shop_refuse(why, why_size, "%s: empty", file);
-    /* Any comment: who wrote the pair does not decide what it is (its
-     * shape does), and the line is kept as it is. */
-    if( !shop_starts(line, "// ") || strlen(line) >= sizeof(mark) )
-        return shop_refuse(why, why_size, "%s line 1: not a \"// \" comment of at most %d bytes", file,
-            (int)sizeof(mark) - 1);
-    snprintf(mark, sizeof(mark), "%s", line);
-
-    if( !shop_next_line(lines, line, sizeof(line), &too_long) || !shop_starts(line, "// ")
-        || strlen(line + 3) >= sizeof(name) )
-        return shop_refuse(why, why_size, "%s line 2: not \"// <shop name>\"", file);
-    snprintf(name, sizeof(name), "%s", line + 3);
-
-    if( !shop_next_line(lines, line, sizeof(line), &too_long) )
-        return shop_refuse(why, why_size, "%s line 3: no citation", file);
-    if( shop_starts(line, "// https://oldschool.runescape.wiki/w/") )
-    {
-        const char* title = line + strlen("// https://oldschool.runescape.wiki/w/");
-        char* comma;
-        if( strlen(title) >= sizeof(page) )
-            return shop_refuse(why, why_size, "%s line 3: the page title is too long", file);
-        /* The URL spells the title's spaces as '_'; the title is kept so. */
-        snprintf(page, sizeof(page), "%s", title);
-        if( !shop_next_line(lines, line, sizeof(line), &too_long) || !shop_starts(line, "// Wiki revision ") )
-            return shop_refuse(why, why_size, "%s line 4: not \"// Wiki revision <n>, scraped <date>.\"", file);
-        comma = strstr(line, ", scraped ");
-        if( !comma || line[strlen(line) - 1] != '.' )
-            return shop_refuse(why, why_size, "%s line 4: not \"// Wiki revision <n>, scraped <date>.\"", file);
-        *comma = '\0';
-        /* The date without its closing '.'. */
-        comma[10 + strlen(comma + 10) - 1] = '\0';
-        if( strlen(line + 17) >= sizeof(revid) || strlen(comma + 10) >= sizeof(date) )
-            return shop_refuse(why, why_size, "%s line 4: the revision or the date is too long", file);
-        snprintf(revid, sizeof(revid), "%s", line + 17);
-        snprintf(date, sizeof(date), "%s", comma + 10);
-    }
-    else if( strcmp(line, EDITOR_SHOP_AUTHORED_LINE) != 0 )
-        return shop_refuse(why, why_size, "%s line 3: neither a wiki citation nor the authored line", file);
-
-    if( compare )
-    {
-        if( strcmp(mark, shop->mark) != 0 || strcmp(name, shop->name) != 0 || strcmp(page, shop->page_title) != 0
-            || strcmp(revid, shop->revid) != 0 || strcmp(date, shop->fetch_date) != 0 )
-            return shop_refuse(why, why_size, "%s: its header differs from the .rs2's", file);
-        return 1;
-    }
-    snprintf(shop->mark, sizeof(shop->mark), "%s", mark);
-    snprintf(shop->name, sizeof(shop->name), "%s", name);
-    snprintf(shop->page_title, sizeof(shop->page_title), "%s", page);
-    snprintf(shop->revid, sizeof(shop->revid), "%s", revid);
-    snprintf(shop->fetch_date, sizeof(shop->fetch_date), "%s", date);
+    while( *text == ' ' )
+        text++;
+    if( !text[0] )
+        return 0;
+    value = strtol(text, &end, 10);
+    while( *end == ' ' )
+        end++;
+    if( *end != '\0' || value < -1000000000L || value > 1000000000L )
+        return 0;
+    *out = (int)value;
     return 1;
-}
-
-/** "a, b, c" into the owners (declared until a patched note says not). */
-static int
-shop_parse_owner_list(
-    struct Editor_Shop* shop,
-    char* list)
-{
-    char* at = list;
-
-    for( ;; )
-    {
-        char* comma = strstr(at, ", ");
-        if( comma )
-            *comma = '\0';
-        if( !Editor_ShopNameValid(at) || !Editor_ShopOwnerAdd(shop, at) )
-            return 0;
-        if( !comma )
-            return 1;
-        at = comma + 2;
-    }
 }
 
 static int
@@ -588,274 +546,426 @@ shop_owner_index(
     return -1;
 }
 
+/** `[label,<key>_open]`: the key into `out`. */
 static int
-shop_parse_int(
+shop_label_line(
     const char* text,
-    int* out)
+    char* out,
+    size_t out_size)
 {
-    char* end;
-    long value;
+    return shop_starts(text, "[label,") && shop_strip_suffix(text + 7, "_open]", out, out_size)
+           && Editor_ShopKeyValid(out);
+}
 
-    if( !text[0] )
+/** A trigger that opens the shop: `[opnpc<op>,<npc>] @<key>_open;`. 1 with
+ *  its op (any digit; the caller judges it) and npc; 0 when the line is
+ *  not one of `key`'s triggers. */
+static int
+shop_trigger_line(
+    const char* text,
+    const char* key,
+    int* out_op,
+    char* out_npc,
+    size_t npc_size)
+{
+    char want[EDITOR_SHOP_KEY_MAX + 16];
+    const char* close;
+    size_t npc_length;
+
+    if( !shop_starts(text, "[opnpc") || text[6] < '0' || text[6] > '9' || text[7] != ',' )
         return 0;
-    value = strtol(text, &end, 10);
-    if( *end != '\0' || value < -1000000000L || value > 1000000000L )
+    close = strstr(text, "] @");
+    if( !close )
         return 0;
-    *out = (int)value;
+    snprintf(want, sizeof(want), "%s_open;", key);
+    if( strcmp(close + 3, want) != 0 )
+        return 0;
+    npc_length = (size_t)(close - (text + 8));
+    if( npc_length == 0 || npc_length >= npc_size )
+        return 0;
+    memcpy(out_npc, text + 8, npc_length);
+    out_npc[npc_length] = '\0';
+    *out_op = text[6] - '0';
     return 1;
 }
 
+/** `~openshop(<inv>, <buy>, <sell>, <delta>, "<title>");` into the shop. */
 static int
-shop_parse_rs2(
+shop_open_line(
     struct Editor_Shop* shop,
-    const char* rs2,
-    size_t rs2_length,
+    const char* text,
+    int number,
     char* why,
     size_t why_size)
 {
-    struct shop_lines lines = { rs2, rs2_length, 0, 0 };
-    char line[1024];
-    char key[EDITOR_SHOP_KEY_MAX];
-    int too_long;
-    int declared = 0;
-    int op = 0;
+    char copy[1024];
+    char* fields[4];
+    char* at;
+    char* inv;
 
-    if( !shop_parse_head(&lines, shop, 0, ".rs2", why, why_size) )
-        return 0;
-
-    /* The owner line. */
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) )
-        return shop_refuse(why, why_size, ".rs2 line %d: no owner line", lines.number);
+    if( strlen(text) >= sizeof(copy) )
+        return shop_refuse(why, why_size, ".rs2 line %d: ~openshop is too long", number);
+    snprintf(copy, sizeof(copy), "%s", text + 10);
+    at = copy;
+    for( int f = 0; f < 4; f++ )
     {
-        static const char k_gated[] = "// Owner access: quest-gated by hand-authored dialogue. ";
-        char* rest;
-        if( shop_starts(line, k_gated) )
-            rest = line + sizeof(k_gated) - 1;
-        else if( shop_starts(line, "// Owner: ") )
-        {
-            char* stop = strstr(line + 10, ". ");
-            if( !stop )
-                return shop_refuse(why, why_size, ".rs2 line %d: the owner list does not end in \". \"",
-                    lines.number);
-            *stop = '\0';
-            if( !shop_parse_owner_list(shop, line + 10) )
-                return shop_refuse(why, why_size, ".rs2 line %d: an owner is not an npc name, or is listed twice",
-                    lines.number);
-            rest = stop + 2;
-        }
-        else
-            return shop_refuse(why, why_size, ".rs2 line %d: not \"// Owner: <npc>, ...\"", lines.number);
-        if( shop_starts(rest, "Members. ") )
-        {
-            shop->members = 1;
-            rest += 9;
-        }
-        if( !rest[0] || rest[strlen(rest) - 1] != '.' || strlen(rest) > sizeof(shop->special) )
-            return shop_refuse(why, why_size, ".rs2 line %d: the owner line does not end in \"<special>.\"",
-                lines.number);
-        rest[strlen(rest) - 1] = '\0';
-        snprintf(shop->special, sizeof(shop->special), "%s", rest);
+        char* comma = strchr(at, ',');
+        if( !comma )
+            return shop_refuse(why, why_size, ".rs2 line %d: ~openshop takes five arguments", number);
+        *comma = '\0';
+        fields[f] = at;
+        at = comma + 1;
+        while( *at == ' ' )
+            at++;
     }
+    inv = fields[0];
+    while( *inv == ' ' )
+        inv++;
+    for( char* end = inv + strlen(inv); end > inv && end[-1] == ' '; end-- )
+        end[-1] = '\0';
+    if( !Editor_ShopNameValid(inv) )
+        return shop_refuse(why, why_size, ".rs2 line %d: the inv is not a name", number);
+    snprintf(shop->inv, sizeof(shop->inv), "%s", inv);
+    if( !shop_parse_int(fields[1], &shop->buy) || !shop_parse_int(fields[2], &shop->sell)
+        || !shop_parse_int(fields[3], &shop->delta) )
+        return shop_refuse(why, why_size, ".rs2 line %d: a multiplier is not a number", number);
+    if( at[0] != '"' || !shop_strip_suffix(at + 1, "\");", shop->name, sizeof(shop->name))
+        || strchr(shop->name, '"') )
+        return shop_refuse(why, why_size, ".rs2 line %d: the title is not a \"string\"", number);
+    return 1;
+}
 
-    /* The patched note, or the blank line in its place. */
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) )
-        return shop_refuse(why, why_size, ".rs2 line %d: missing", lines.number);
-    if( line[0] )
+/** Where the panel's lines are in an `.rs2` (1-based; 0: none). */
+struct shop_rs2_lines
+{
+    /** The generator's owner line, "// Owner: <npc>, ... [Members. ]<special>."
+     *  (or the quest-gated one): rewritten when the owners change. */
+    int owner;
+    int label;
+    int open;
+    int last_trigger;
+};
+
+/** The generator's owner line into the shop; 0 when the line is not one
+ *  (it stays the hand's comment). */
+static int
+shop_owner_comment(
+    struct Editor_Shop* shop,
+    const char* text)
+{
+    static const char k_gated[] = "// Owner access: quest-gated by hand-authored dialogue. ";
+    char copy[1024];
+    char* rest;
+    struct Editor_Shop owners = *shop;
+
+    if( strlen(text) >= sizeof(copy) )
+        return 0;
+    snprintf(copy, sizeof(copy), "%s", text);
+    owners.owner_count = 0;
+    if( shop_starts(copy, k_gated) )
+        rest = copy + sizeof(k_gated) - 1;
+    else if( shop_starts(copy, "// Owner: ") || shop_starts(copy, "// Owners: ") )
     {
-        char* note = strstr(line, " already had an [opnpc3] trade stub");
-        char* at;
-        if( !shop_starts(line, "// ") || !note )
-            return shop_refuse(why, why_size, ".rs2 line %d: not the generator's patched-stub note", lines.number);
-        *note = '\0';
-        at = line + 3;
+        /* "Owners:" is a hand's spelling of the generator's line. */
+        char* at = copy + (copy[8] == 's' ? 11 : 10);
+        char* stop = strstr(at, ". ");
+        if( !stop )
+            return 0;
+        *stop = '\0';
         for( ;; )
         {
             char* comma = strstr(at, ", ");
-            int index;
             if( comma )
                 *comma = '\0';
-            index = shop_owner_index(shop, at);
-            if( index < 0 )
-                return shop_refuse(why, why_size, ".rs2 line %d: %s is patched but not an owner", lines.number, at);
-            shop->owners[index].declared = 0;
+            if( !Editor_ShopNameValid(at) || !Editor_ShopOwnerAdd(&owners, at) )
+                return 0;
+            owners.owners[owners.owner_count - 1].declared = 0;
             if( !comma )
                 break;
             at = comma + 2;
         }
+        rest = stop + 2;
     }
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) || line[0] )
-        return shop_refuse(why, why_size, ".rs2 line %d: not blank", lines.number);
-
-    /* The triggers until the blank before the label; a lone blank when none. */
-    for( int expected = 0; expected < shop->owner_count; expected++ )
+    else
+        return 0;
+    owners.members = 0;
+    owners.special[0] = '\0';
+    if( strcmp(rest, "Members.") == 0 )
     {
-        if( shop->owners[expected].declared )
-            declared++;
+        /* The early generator's members' shop with no special. */
+        owners.members = 1;
+        *shop = owners;
+        return 1;
     }
-    if( declared == 0 )
+    if( shop_starts(rest, "Members. ") )
     {
-        if( !shop_next_line(&lines, line, sizeof(line), &too_long) || line[0] )
-            return shop_refuse(why, why_size, ".rs2 line %d: not blank (no owner declares a trigger)", lines.number);
+        owners.members = 1;
+        rest += 9;
     }
-    for( int i = 0; i < shop->owner_count; i++ )
-    {
-        char npc[EDITOR_SHOP_NAME_MAX];
-        char label[EDITOR_SHOP_KEY_MAX];
-        int this_op;
-        char* comma;
-        char* close;
-
-        if( !shop->owners[i].declared )
-            continue;
-        if( !shop_next_line(&lines, line, sizeof(line), &too_long) || !shop_starts(line, "[opnpc") )
-            return shop_refuse(why, why_size, ".rs2 line %d: not a [opnpc<N>,<npc>] @<key>_open; trigger",
-                lines.number);
-        comma = strchr(line, ',');
-        close = strstr(line, "] @");
-        if( !comma || !close || close < comma || comma - line != 7 || line[6] < '1' || line[6] > '5' )
-            return shop_refuse(why, why_size, ".rs2 line %d: not a [opnpc<N>,<npc>] @<key>_open; trigger",
-                lines.number);
-        this_op = line[6] - '0';
-        if( (size_t)(close - comma - 1) >= sizeof(npc) )
-            return shop_refuse(why, why_size, ".rs2 line %d: the npc name is too long", lines.number);
-        memcpy(npc, comma + 1, (size_t)(close - comma - 1));
-        npc[close - comma - 1] = '\0';
-        if( strcmp(npc, shop->owners[i].npc) != 0 )
-            return shop_refuse(why, why_size, ".rs2 line %d: the trigger is %s's, the owner line's next is %s",
-                lines.number, npc, shop->owners[i].npc);
-        if( op && this_op != op )
-            return shop_refuse(why, why_size, ".rs2 line %d: the owners open the shop on different ops",
-                lines.number);
-        op = this_op;
-        if( !shop_strip_suffix(close + 3, "_open;", label, sizeof(label)) || !Editor_ShopKeyValid(label) )
-            return shop_refuse(why, why_size, ".rs2 line %d: the trigger does not call @<key>_open;", lines.number);
-        if( shop->key[0] == '\0' )
-            snprintf(shop->key, sizeof(shop->key), "%s", label);
-        else if( strcmp(label, shop->key) != 0 )
-            return shop_refuse(why, why_size, ".rs2 line %d: the owners call different labels", lines.number);
-    }
-    shop->op = op ? op : 3;
-
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) || line[0] )
-        return shop_refuse(why, why_size, ".rs2 line %d: not blank", lines.number);
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) || !shop_starts(line, "[label,")
-        || !shop_strip_suffix(line + 7, "_open]", key, sizeof(key)) || !Editor_ShopKeyValid(key) )
-        return shop_refuse(why, why_size, ".rs2 line %d: not [label,<key>_open]", lines.number);
-    if( shop->key[0] && strcmp(key, shop->key) != 0 )
-        return shop_refuse(why, why_size, ".rs2 line %d: the label is not the one the triggers call", lines.number);
-    snprintf(shop->key, sizeof(shop->key), "%s", key);
-
-    /* ~openshop(<inv>, <buy>, <sell>, <delta>, "<title>"); */
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) || !shop_starts(line, "~openshop(") )
-        return shop_refuse(why, why_size, ".rs2 line %d: not ~openshop(...)", lines.number);
-    {
-        char* fields[4];
-        char* at = line + 10;
-        char title[EDITOR_SHOP_TEXT_MAX];
-        char want[EDITOR_SHOP_TEXT_MAX];
-
-        for( int f = 0; f < 4; f++ )
-        {
-            char* comma = strstr(at, ", ");
-            if( !comma )
-                return shop_refuse(why, why_size, ".rs2 line %d: ~openshop takes five arguments", lines.number);
-            *comma = '\0';
-            fields[f] = at;
-            at = comma + 2;
-        }
-        if( !Editor_ShopNameValid(fields[0]) || strlen(fields[0]) >= sizeof(shop->inv) )
-            return shop_refuse(why, why_size, ".rs2 line %d: the inv is not a name", lines.number);
-        snprintf(shop->inv, sizeof(shop->inv), "%s", fields[0]);
-        if( !shop_parse_int(fields[1], &shop->buy) || !shop_parse_int(fields[2], &shop->sell)
-            || !shop_parse_int(fields[3], &shop->delta) )
-            return shop_refuse(why, why_size, ".rs2 line %d: a multiplier is not a number", lines.number);
-        if( at[0] != '"' || !shop_strip_suffix(at + 1, "\");", title, sizeof(title)) )
-            return shop_refuse(why, why_size, ".rs2 line %d: the title is not a \"string\"", lines.number);
-        snprintf(want, sizeof(want), "%s", shop->name);
-        for( char* p = want; *p; p++ )
-        {
-            if( *p == '"' )
-                *p = '\'';
-        }
-        if( strcmp(title, want) != 0 )
-            return shop_refuse(why, why_size, ".rs2 line %d: the title is not the header's name", lines.number);
-    }
-    if( lines.at != lines.length )
-        return shop_refuse(why, why_size, ".rs2 line %d: text after ~openshop", lines.number + 1);
+    if( !rest[0] || rest[strlen(rest) - 1] != '.' || strlen(rest) > sizeof(shop->special) )
+        return 0;
+    rest[strlen(rest) - 1] = '\0';
+    snprintf(owners.special, sizeof(owners.special), "%s", rest);
+    *shop = owners;
     return 1;
 }
 
 static int
-shop_parse_inv(
+shop_read_rs2(
     struct Editor_Shop* shop,
-    const char* inv,
-    size_t inv_length,
+    const char* rs2,
+    size_t rs2_length,
+    struct shop_rs2_lines* where,
     char* why,
     size_t why_size)
 {
-    struct shop_lines lines = { inv, inv_length, 0, 0 };
-    char line[512];
-    char want[EDITOR_SHOP_NAME_MAX + 4];
-    int too_long;
-    int allstock = 0;
-    static const char* const k_fixed[] = { "scope=shared", "restock=yes", "stackall=yes" };
+    struct shop_cursor cursor = { rs2, rs2_length, 0, 0 };
+    struct shop_line line;
+    char text[1024];
+    char header_name[EDITOR_SHOP_TEXT_MAX] = "";
+    int in_head = 1;
+    int in_open_label = 0;
+    int op = 0;
 
-    if( !shop_parse_head(&lines, shop, 1, ".inv", why, why_size) )
-        return 0;
-    snprintf(want, sizeof(want), "[%s]", shop->inv);
-    if( !shop_next_line(&lines, line, sizeof(line), &too_long) || strcmp(line, want) != 0 )
-        return shop_refuse(why, why_size, ".inv line %d: not %s, the inv ~openshop names", lines.number, want);
-    for( int i = 0; i < 3; i++ )
+    memset(where, 0, sizeof(*where));
+    if( rs2_length == 0 )
+        return shop_refuse(why, why_size, ".rs2: empty");
+
+    /* The head: the comments before the first other line. Line 1 is kept
+     * as the shop's first line; the citation the generator wrote is read
+     * when it is there; the owner line when it has the generator's shape. */
+    while( shop_line_next(&cursor, &line) )
     {
-        if( !shop_next_line(&lines, line, sizeof(line), &too_long) || strcmp(line, k_fixed[i]) != 0 )
-            return shop_refuse(why, why_size, ".inv line %d: not %s", lines.number, k_fixed[i]);
+        if( !shop_line_text(&line, text, sizeof(text)) )
+        {
+            in_head = 0;
+            continue;
+        }
+        if( in_head && !shop_starts(text, "//") )
+            in_head = 0;
+        if( in_head )
+        {
+            if( line.number == 1 )
+            {
+                if( strlen(text) < sizeof(shop->mark) )
+                    snprintf(shop->mark, sizeof(shop->mark), "%s", text);
+            }
+            else if( line.number == 2 && shop_starts(text, "// ") && strlen(text + 3) < sizeof(header_name) )
+                snprintf(header_name, sizeof(header_name), "%s", text + 3);
+            else if( shop_starts(text, "// https://oldschool.runescape.wiki/w/") )
+            {
+                const char* title = text + strlen("// https://oldschool.runescape.wiki/w/");
+                if( strlen(title) < sizeof(shop->page_title) )
+                    snprintf(shop->page_title, sizeof(shop->page_title), "%s", title);
+            }
+            else if( shop_starts(text, "// Wiki revision ") )
+            {
+                char* comma = strstr(text, ", scraped ");
+                size_t const length = strlen(text);
+                if( comma && text[length - 1] == '.' )
+                {
+                    text[length - 1] = '\0';
+                    *comma = '\0';
+                    if( strlen(text + 17) < sizeof(shop->revid) && strlen(comma + 10) < sizeof(shop->fetch_date) )
+                    {
+                        snprintf(shop->revid, sizeof(shop->revid), "%s", text + 17);
+                        snprintf(shop->fetch_date, sizeof(shop->fetch_date), "%s", comma + 10);
+                    }
+                }
+            }
+            else if( !where->owner && shop_owner_comment(shop, text) )
+                where->owner = line.number;
+            continue;
+        }
+
+        if( text[0] == '[' )
+            in_open_label = 0;
+        else if( in_open_label && shop_starts(text, "~openshop") )
+            return shop_refuse(why, why_size,
+                ".rs2 line %d: a second ~openshop in [label,%s_open] (it opens another inv on a condition); the "
+                "builder edits a label with one", line.number, shop->key);
+        if( shop_starts(text, "[label,") )
+        {
+            char key[EDITOR_SHOP_KEY_MAX];
+            if( !shop_label_line(text, key, sizeof(key)) )
+                continue;
+            if( where->label )
+                return shop_refuse(why, why_size, ".rs2 line %d: a second open label; one file is one shop",
+                    line.number);
+            where->label = line.number;
+            snprintf(shop->key, sizeof(shop->key), "%s", key);
+            /* Its ~openshop: the label's first, after whatever the hand
+             * put before it (a quest gate, a comment). */
+            while( shop_line_next(&cursor, &line) )
+            {
+                if( !shop_line_text(&line, text, sizeof(text)) )
+                    continue;
+                if( text[0] == '[' || shop_starts(text, "~openshop") )
+                    break;
+            }
+            if( shop_starts(text, "~openshop_currency(") )
+                return shop_refuse(why, why_size,
+                    ".rs2 line %d: ~openshop_currency: a shop paid in another currency, which the builder does "
+                    "not edit", line.number);
+            if( !shop_starts(text, "~openshop(") || line.number == where->label )
+                return shop_refuse(why, why_size, ".rs2: [label,%s_open] calls no ~openshop(...)", key);
+            if( !shop_open_line(shop, text, line.number, why, why_size) )
+                return 0;
+            where->open = line.number;
+            in_open_label = 1;
+        }
     }
-    while( shop_next_line(&lines, line, sizeof(line), &too_long) )
+    if( !where->label )
+        return shop_refuse(why, why_size, ".rs2: no [label,<key>_open] with its ~openshop(...)");
+    /* A name with '"' is written with '\'' in the title. */
+    if( header_name[0] )
+    {
+        char mapped[EDITOR_SHOP_TEXT_MAX];
+        snprintf(mapped, sizeof(mapped), "%s", header_name);
+        for( char* p = mapped; *p; p++ )
+        {
+            if( *p == '"' )
+                *p = '\'';
+        }
+        if( strcmp(mapped, shop->name) == 0 )
+            snprintf(shop->name, sizeof(shop->name), "%s", header_name);
+    }
+
+    /* The triggers that call the label, wherever they are. */
+    cursor.at = 0;
+    cursor.number = 0;
+    while( shop_line_next(&cursor, &line) )
+    {
+        char npc[EDITOR_SHOP_NAME_MAX];
+        int this_op;
+        int index;
+
+        if( !shop_line_text(&line, text, sizeof(text)) || !shop_trigger_line(text, shop->key, &this_op, npc, sizeof(npc)) )
+            continue;
+        if( this_op < 1 || this_op > 5 )
+            return shop_refuse(why, why_size, ".rs2 line %d: op%d: an npc has ops 1-5", line.number, this_op);
+        if( op && this_op != op )
+            return shop_refuse(why, why_size, ".rs2 line %d: the owners open the shop on different ops",
+                line.number);
+        if( !Editor_ShopNameValid(npc) )
+            return shop_refuse(why, why_size, ".rs2 line %d: the npc is not a name", line.number);
+        op = this_op;
+        index = shop_owner_index(shop, npc);
+        if( index >= 0 && shop->owners[index].declared )
+            return shop_refuse(why, why_size, ".rs2 line %d: a second trigger of %s", line.number, npc);
+        if( index < 0 )
+        {
+            if( !Editor_ShopOwnerAdd(shop, npc) )
+                return shop_refuse(why, why_size, ".rs2 line %d: more than %d owners", line.number,
+                    EDITOR_SHOP_OWNERS_MAX);
+            index = shop->owner_count - 1;
+        }
+        shop->owners[index].declared = 1;
+        where->last_trigger = line.number;
+    }
+    shop->op = op ? op : 3;
+    return 1;
+}
+
+/** Where the panel's lines are in an `.inv`: the block of the shop's inv. */
+struct shop_inv_lines
+{
+    int header;
+    /** The block's last line that is not blank. */
+    int last;
+    int allstock;
+    int first_stock;
+};
+
+static int
+shop_read_inv(
+    struct Editor_Shop* shop,
+    const char* inv,
+    size_t inv_length,
+    struct shop_inv_lines* where,
+    char* why,
+    size_t why_size)
+{
+    struct shop_cursor cursor = { inv, inv_length, 0, 0 };
+    struct shop_line line;
+    char text[512];
+    char want[EDITOR_SHOP_NAME_MAX + 4];
+    int general = 0;
+
+    memset(where, 0, sizeof(*where));
+    shop->stock_count = 0;
+    snprintf(want, sizeof(want), "[%s]", shop->inv);
+    while( shop_line_next(&cursor, &line) )
     {
         char* equals;
         char* first;
         char* second;
         int n = 0;
 
-        if( !allstock && shop->stock_count == 0 && strcmp(line, "allstock=yes") == 0 )
+        if( !shop_line_text(&line, text, sizeof(text)) )
         {
-            allstock = 1;
+            if( where->header )
+                where->last = line.number;
             continue;
         }
-        equals = strchr(line, '=');
-        if( !shop_starts(line, "stock") || !equals )
-            return shop_refuse(why, why_size, ".inv line %d: not stock<N>=<obj>,<count>,<rate>", lines.number);
+        if( !where->header )
+        {
+            if( strcmp(text, want) == 0 )
+                where->header = where->last = line.number;
+            continue;
+        }
+        if( text[0] == '[' )
+            break;
+        if( !text[0] || shop_starts(text, "//") )
+        {
+            if( text[0] )
+                where->last = line.number;
+            continue;
+        }
+        where->last = line.number;
+        if( shop_starts(text, "allstock=") )
+        {
+            if( where->allstock )
+                return shop_refuse(why, why_size, ".inv line %d: a second allstock=", line.number);
+            where->allstock = line.number;
+            general = strcmp(text, "allstock=yes") == 0;
+            continue;
+        }
+        equals = strchr(text, '=');
+        if( !shop_starts(text, "stock") || !equals || !isdigit((unsigned char)text[5]) )
+            continue;
         *equals = '\0';
-        if( !shop_parse_int(line + 5, &n) || n != shop->stock_count + 1 )
-            return shop_refuse(why, why_size, ".inv line %d: stock%d where stock%d comes next", lines.number,
+        if( !shop_parse_int(text + 5, &n) || n != shop->stock_count + 1 )
+            return shop_refuse(why, why_size, ".inv line %d: stock%d where stock%d comes next", line.number,
                 n, shop->stock_count + 1);
+        if( !where->first_stock )
+            where->first_stock = line.number;
         first = strchr(equals + 1, ',');
         second = first ? strchr(first + 1, ',') : NULL;
         if( !second )
-            return shop_refuse(why, why_size, ".inv line %d: not <obj>,<count>,<rate>", lines.number);
+            return shop_refuse(why, why_size, ".inv line %d: not <obj>,<count>,<rate>", line.number);
         *first = '\0';
         *second = '\0';
         if( !Editor_ShopNameValid(equals + 1) )
-            return shop_refuse(why, why_size, ".inv line %d: the obj is not a name", lines.number);
+            return shop_refuse(why, why_size, ".inv line %d: the obj is not a name", line.number);
         if( shop->stock_count >= EDITOR_SHOP_STOCK_MAX )
-            return shop_refuse(why, why_size, ".inv line %d: more than %d stock rows", lines.number,
+            return shop_refuse(why, why_size, ".inv line %d: more than %d stock rows", line.number,
                 EDITOR_SHOP_STOCK_MAX);
         {
             struct Editor_ShopStock* row = &shop->stock[shop->stock_count];
             snprintf(row->obj, sizeof(row->obj), "%s", equals + 1);
             if( !shop_parse_int(first + 1, &row->count) || !shop_parse_int(second + 1, &row->rate) )
                 return shop_refuse(why, why_size, ".inv line %d: the count or the rate is not a number",
-                    lines.number);
+                    line.number);
         }
         shop->stock_count++;
     }
-    if( too_long )
-        return shop_refuse(why, why_size, ".inv line %d: too long", lines.number);
-    if( allstock != Editor_ShopIsGeneral(shop) )
-        return shop_refuse(why, why_size, ".inv: allstock=yes is %s but the shop is %sa general store",
-            allstock ? "there" : "missing", allstock ? "not " : "");
-    if( inv_length == 0 || inv[inv_length - 1] != '\n' )
-        return shop_refuse(why, why_size, ".inv: no final newline");
+    if( !where->header )
+        return shop_refuse(why, why_size, ".inv: no %s block, the inv ~openshop names", want);
+    /* The inv says whether it takes every obj; the owner line's word follows
+     * it, so the general-store box shows what the server does. */
+    if( general != Editor_ShopIsGeneral(shop) )
+        snprintf(shop->special, sizeof(shop->special), "%s", general ? "General store" : "");
     return 1;
 }
 
@@ -869,6 +979,9 @@ Editor_ShopParse(
     char* why,
     size_t why_size)
 {
+    struct shop_rs2_lines rs2_lines;
+    struct shop_inv_lines inv_lines;
+
     assert(shop);
     assert(rs2 || rs2_length == 0);
     assert(inv || inv_length == 0);
@@ -877,11 +990,284 @@ Editor_ShopParse(
 
     memset(shop, 0, sizeof(*shop));
     why[0] = '\0';
-    if( !shop_parse_rs2(shop, rs2 ? rs2 : "", rs2_length, why, why_size) )
+    if( !shop_read_rs2(shop, rs2 ? rs2 : "", rs2_length, &rs2_lines, why, why_size) )
         return 0;
-    if( !shop_parse_inv(shop, inv ? inv : "", inv_length, why, why_size) )
+    if( !shop_read_inv(shop, inv ? inv : "", inv_length, &inv_lines, why, why_size) )
         return 0;
     return 1;
+}
+
+/* ---- saving over a pair ---------------------------------------------------------- */
+
+static void
+shop_put_owner_line(
+    struct shop_out* o,
+    const struct Editor_Shop* shop)
+{
+    if( shop->owner_count > 0 )
+    {
+        shop_put(o, "// Owner: ");
+        for( int i = 0; i < shop->owner_count; i++ )
+            shop_put(o, "%s%s", i ? ", " : "", shop->owners[i].npc);
+        shop_put(o, ".");
+    }
+    else
+        shop_put(o, "// Owner access: quest-gated by hand-authored dialogue.");
+    if( shop->members && !shop->special[0] )
+        shop_put(o, " Members.\n");
+    else
+        shop_put(o, " %s%s.\n", shop->members ? "Members. " : "", shop->special);
+}
+
+static void
+shop_put_open_line(
+    struct shop_out* o,
+    const struct Editor_Shop* shop,
+    const struct shop_line* was)
+{
+    size_t indent = 0;
+
+    while( indent < was->length && (was->at[indent] == ' ' || was->at[indent] == '\t') )
+        indent++;
+    shop_put(o, "%.*s~openshop(%s, %d, %d, %d, \"", (int)indent, was->at, shop->inv, shop->buy, shop->sell,
+        shop->delta);
+    for( const char* at = shop->name; *at; at++ )
+        shop_put(o, "%c", *at == '"' ? '\'' : *at);
+    shop_put(o, "\");\n");
+}
+
+static int
+shop_owners_differ(
+    const struct Editor_Shop* a,
+    const struct Editor_Shop* b)
+{
+    if( a->owner_count != b->owner_count || a->members != b->members || strcmp(a->special, b->special) != 0 )
+        return 1;
+    for( int i = 0; i < a->owner_count; i++ )
+    {
+        if( strcmp(a->owners[i].npc, b->owners[i].npc) != 0 )
+            return 1;
+    }
+    return 0;
+}
+
+static int
+shop_stock_differs(
+    const struct Editor_Shop* a,
+    const struct Editor_Shop* b)
+{
+    if( a->stock_count != b->stock_count )
+        return 1;
+    for( int i = 0; i < a->stock_count; i++ )
+    {
+        if( strcmp(a->stock[i].obj, b->stock[i].obj) != 0 || a->stock[i].count != b->stock[i].count
+            || a->stock[i].rate != b->stock[i].rate )
+            return 1;
+    }
+    return 0;
+}
+
+static void
+shop_put_line(
+    struct shop_out* o,
+    const struct shop_line* line)
+{
+    shop_put(o, "%.*s", (int)line->full, line->at);
+    /* The last line had no newline: a line put after it starts its own. */
+    if( line->full == line->length )
+        shop_put(o, "\n");
+}
+
+size_t
+Editor_ShopSpliceRs2(
+    const struct Editor_Shop* shop,
+    const char* old,
+    size_t old_length,
+    const char* old_inv,
+    size_t old_inv_length,
+    char* out,
+    size_t out_capacity,
+    char* why,
+    size_t why_size)
+{
+    struct shop_out o = { out, out_capacity, 0 };
+    static struct Editor_Shop was;
+    struct shop_rs2_lines where;
+    struct shop_inv_lines inv_where;
+    struct shop_cursor cursor;
+    struct shop_line line;
+    char text[1024];
+    int put[EDITOR_SHOP_OWNERS_MAX] = { 0 };
+
+    assert(shop);
+    assert(old || old_length == 0);
+    assert(old_inv || old_inv_length == 0);
+    assert(out || out_capacity == 0);
+    assert(why);
+
+    if( old_length == 0 )
+        return Editor_ShopEmitRs2(shop, out, out_capacity);
+    /* The pair as it is, read as the panel read it (the inv's allstock=
+     * says what the owner line's special reads as). */
+    memset(&was, 0, sizeof(was));
+    if( !shop_read_rs2(&was, old, old_length, &where, why, why_size)
+        || !shop_read_inv(&was, old_inv ? old_inv : "", old_inv_length, &inv_where, why, why_size) )
+        return 0;
+    cursor = (struct shop_cursor){ old, old_length, 0, 0 };
+    while( shop_line_next(&cursor, &line) )
+    {
+        char npc[EDITOR_SHOP_NAME_MAX];
+        int op;
+
+        if( line.number == where.label )
+        {
+            /* With no trigger in the file, a declared owner's goes above
+             * the label. */
+            int any = 0;
+            for( int i = 0; i < shop->owner_count && !where.last_trigger; i++ )
+            {
+                if( shop->owners[i].declared )
+                {
+                    shop_put(&o, "[opnpc%d,%s] @%s_open;\n", shop->op, shop->owners[i].npc, shop->key);
+                    any = 1;
+                }
+            }
+            if( any )
+                shop_put(&o, "\n");
+            if( strcmp(shop->key, was.key) != 0 )
+                shop_put(&o, "[label,%s_open]\n", shop->key);
+            else
+                shop_put_line(&o, &line);
+            continue;
+        }
+        if( line.number == where.owner && shop_owners_differ(shop, &was) )
+        {
+            shop_put_owner_line(&o, shop);
+            continue;
+        }
+        if( line.number == where.open )
+        {
+            if( strcmp(shop->inv, was.inv) != 0 || shop->buy != was.buy || shop->sell != was.sell
+                || shop->delta != was.delta || strcmp(shop->name, was.name) != 0 )
+                shop_put_open_line(&o, shop, &line);
+            else
+                shop_put_line(&o, &line);
+            continue;
+        }
+        if( shop_line_text(&line, text, sizeof(text)) && shop_trigger_line(text, was.key, &op, npc, sizeof(npc)) )
+        {
+            int const index = shop_owner_index(shop, npc);
+            if( index >= 0 && shop->owners[index].declared )
+            {
+                put[index] = 1;
+                if( op != shop->op || strcmp(shop->key, was.key) != 0 )
+                    shop_put(&o, "[opnpc%d,%s] @%s_open;\n", shop->op, npc, shop->key);
+                else
+                    shop_put_line(&o, &line);
+            }
+            /* An owner taken off: its trigger goes. */
+        }
+        else
+            shop_put_line(&o, &line);
+        /* A declared owner with no trigger yet: after the last one. */
+        if( line.number == where.last_trigger )
+        {
+            for( int i = 0; i < shop->owner_count; i++ )
+            {
+                if( shop->owners[i].declared && !put[i] )
+                    shop_put(&o, "[opnpc%d,%s] @%s_open;\n", shop->op, shop->owners[i].npc, shop->key);
+            }
+        }
+    }
+    return shop_out_end(&o);
+}
+
+size_t
+Editor_ShopSpliceInv(
+    const struct Editor_Shop* shop,
+    const char* old_rs2,
+    size_t old_rs2_length,
+    const char* old,
+    size_t old_length,
+    char* out,
+    size_t out_capacity,
+    char* why,
+    size_t why_size)
+{
+    struct shop_out o = { out, out_capacity, 0 };
+    static struct Editor_Shop was;
+    struct shop_rs2_lines rs2_where;
+    struct shop_inv_lines where;
+    struct shop_cursor cursor;
+    struct shop_line line;
+    int stock_changed;
+    int general_changed;
+    int put_general = 0;
+
+    assert(shop);
+    assert(old_rs2 || old_rs2_length == 0);
+    assert(old || old_length == 0);
+    assert(out || out_capacity == 0);
+    assert(why);
+
+    if( old_length == 0 || old_rs2_length == 0 )
+        return Editor_ShopEmitInv(shop, out, out_capacity);
+    memset(&was, 0, sizeof(was));
+    if( !shop_read_rs2(&was, old_rs2, old_rs2_length, &rs2_where, why, why_size)
+        || !shop_read_inv(&was, old, old_length, &where, why, why_size) )
+        return 0;
+    stock_changed = shop_stock_differs(shop, &was);
+    general_changed = Editor_ShopIsGeneral(shop) != Editor_ShopIsGeneral(&was);
+    cursor = (struct shop_cursor){ old, old_length, 0, 0 };
+    while( shop_line_next(&cursor, &line) )
+    {
+        char text[512];
+        int const in_block = where.header && line.number > where.header && line.number <= where.last;
+
+        if( line.number == where.header && strcmp(shop->inv, was.inv) != 0 )
+        {
+            shop_put(&o, "[%s]\n", shop->inv);
+            continue;
+        }
+        if( in_block && line.number == where.allstock && general_changed )
+        {
+            shop_put(&o, "allstock=%s\n", Editor_ShopIsGeneral(shop) ? "yes" : "no");
+            continue;
+        }
+        if( in_block && !where.allstock && general_changed && Editor_ShopIsGeneral(shop) && !put_general
+            && line.number == where.first_stock )
+        {
+            shop_put(&o, "allstock=yes\n");
+            put_general = 1;
+        }
+        if( in_block && stock_changed && shop_line_text(&line, text, sizeof(text)) && shop_starts(text, "stock")
+            && isdigit((unsigned char)text[5]) && strchr(text, '=') )
+        {
+            if( line.number == where.first_stock )
+            {
+                for( int i = 0; i < shop->stock_count; i++ )
+                    shop_put(&o, "stock%d=%s,%d,%d\n", i + 1, shop->stock[i].obj, shop->stock[i].count,
+                        shop->stock[i].rate);
+            }
+            continue;
+        }
+        shop_put_line(&o, &line);
+        if( line.number == where.last )
+        {
+            if( !where.allstock && general_changed && Editor_ShopIsGeneral(shop) && !put_general )
+            {
+                shop_put(&o, "allstock=yes\n");
+                put_general = 1;
+            }
+            if( stock_changed && !where.first_stock )
+            {
+                for( int i = 0; i < shop->stock_count; i++ )
+                    shop_put(&o, "stock%d=%s,%d,%d\n", i + 1, shop->stock[i].obj, shop->stock[i].count,
+                        shop->stock[i].rate);
+            }
+        }
+    }
+    return shop_out_end(&o);
 }
 
 /* ---- checking ---------------------------------------------------------------- */

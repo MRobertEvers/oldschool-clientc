@@ -64,17 +64,43 @@ people know, is docs/MAPED_ROADMAP.md.
 ## Shops kept by hand; the live status follows the generation (2026-12-17)
 
 The owner's rule for generators: one writes a file up front (or for a new
-Jagex release), then the file is kept by hand. The 615 shop pairs
+Jagex release), then the file is kept by hand. The 615 shop files
 tools/gen_shop_scripts.py wrote begin `// First written by
 tools/gen_shop_scripts.py (2026-08-13); kept by hand -- see
 docs/SHOPS_PLAN.md §4.` (content). The editor no longer knows a generator
-mark: `Editor_ShopParse` takes any `// ` first line, keeps it and writes it
-back (the `.inv`'s must be the same), and `Editor_ShopSaveRefusal` is gone.
+mark, and `Editor_ShopSaveRefusal` is gone.
+
+The parser had read only the generator's exact output, so it opened none of
+the tree's 303 tool-written pairs (on v3 too): the `.inv` records carry
+`size=` and `param=` since records became whole, 62 had the ASCII `--`
+mark, others had one blank line where the generator wrote two, a quest gate
+before `~openshop`, or a trigger moved. `Editor_ShopParse` now reads a pair by
+what it holds (the open label and its `~openshop`, the triggers that call
+the label wherever they are, the inv's block and its `stock<N>=` rows and
+`allstock=`; the generator's citation and owner line when they are there),
+and a save is a splice (`Editor_ShopSpliceRs2` / `_SpliceInv`): only the
+lines whose value changed are rewritten, so the hand's lines stay, and an
+unchanged save is byte for byte the file. 302 of the 303 open (the other is
+`~openshop_currency`); an unchanged splice of each gives the file back and an
+edit reads back with one `.rs2` line changed. Refused with the line: a label
+that opens two invs on a condition (the skillcape shops), more than 8
+owners, a shop whose inv is in another file.
+
 The Shop panel saves over the pair it read when that pair is in the
 session world's place; when it is another world's (torirs lists the osrs243
 shops), Save first asks the editor server to make the world's own pair
 (Make copy, which now takes an `.inv` and swaps its line in
-`inv.packsources`) and then saves there. tools/gen_shop_scripts.py skips
+`inv.packsources`) and then saves there; the new pair is the splice of the
+one it is a version of, so it differs from it only in the lines edited.
+Driven on Windows 2026-12-17 (torirs session): lumbridge_general_store, Sell
+1500 and the knife row's count 10, Save made
+`shop/lumbridge/torirs/lumbridge_general_store.{rs2,inv}` with the two list
+lines swapped, and the copy differs from osrs243's in the `~openshop` line
+and `stock5=` only; a second Save in place changed the one line again; the
+inv change made Submit ask for Restart world (`config inv generalshop1
+changed`), after which the status read "generation 2 runs"; a price-only
+Save and Submit swapped one script, "running generation 3", and the play
+client reloaded without a relog. tools/gen_shop_scripts.py skips
 every shop whose `.rs2` or `.inv` exists; tools/check_quest_combat_contract.py
 no longer reads it.
 

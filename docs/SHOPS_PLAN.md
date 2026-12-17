@@ -533,13 +533,18 @@ generator never opened.
   (a new Jagex release), dated in its first line.
 * **The editor's Shop builder writes the same pair.** ToriRSEd's Shop builder
   (src/editor/editor_shop.c, docs/MAPED_STATUS.md "Workbench step 6.7, part
-  2") emits this generator's `.rs2` and `.inv` byte for byte for the same rows
-  (test-editor-shop runs `render_rs2` / `render_inv` against it). It
-  recognises a shop by its shape, not by its first line (which it keeps), and
-  saves over the pair it opened when that is in the edited world's place;
-  in another world's place it gives the world its own pair first (the save's
-  one path rule). A shop authored in it goes under `shop/edited/<key>/` with
-  its own first line.
+  2") emits this generator's `.rs2` and `.inv` byte for byte for a NEW shop
+  (test-editor-shop runs `render_rs2` / `render_inv` against it), under
+  `shop/edited/<key>/` with its own first line. It reads a pair by what it
+  holds (the open label and its `~openshop`, the triggers that call it, the
+  inv's block and stock rows), not by a marker or the generator's line order,
+  and a save over the pair changes only the lines whose value changed: the
+  hand's comments, blank lines, quest gates, `size=` / `param=` stay. It
+  saves over the pair it opened when that is in the edited world's place; in
+  another world's place it gives the world its own pair first (the save's
+  one path rule). A label that opens two invs on a condition (the skillcape
+  shops), `~openshop_currency`, more than 8 owners, or a shop whose inv is in
+  another file are refused with the line.
 * **Emit the dialogue by shop type.** `Infobox Shop|special=` gives
   `General store` / `Weapon shop` / … and the greeting differs per family; the
   neutral variant (`khazard_shopkeeper`, `dwarven_shopkeeper`) is the exception

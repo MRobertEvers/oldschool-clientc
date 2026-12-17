@@ -3,13 +3,17 @@
 
 /**
  * A SHOP (workbench 6.7, design section 11 "Shop builder"): one npc-opened
- * coin shop as the tree writes it -- one `.rs2` and one `.inv`, in the shape
- * tools/gen_shop_scripts.py first wrote them (docs/SHOPS_PLAN.md section 4;
- * those files are kept by hand now). No new format: the pair IS the model,
- * and a shop is recognised by its content -- the parser reads back what the
- * emitter writes (and refuses everything else, so a hand-damaged file is
- * reported rather than half-read). No marker decides it: line 1 is a
- * comment kept as it is.
+ * coin shop as the tree writes it -- one `.rs2` and one `.inv`. No new
+ * format: the pair IS the model. tools/gen_shop_scripts.py first wrote the
+ * tree's shops in the shape below (docs/SHOPS_PLAN.md section 4), and the
+ * emitter writes a NEW shop in it; the files are kept by hand since, so a
+ * pair is READ by what it holds (Editor_ShopParse: the open label and its
+ * ~openshop, the triggers that call the label wherever they are, the inv's
+ * block and its stock rows; the generator's citation and owner line when
+ * they are there) and SAVED by changing only the lines whose value changed
+ * (Editor_ShopSpliceRs2 / _SpliceInv): a comment, a blank line, an inv's
+ * size= or param=, anything else the hand wrote is kept. No marker decides
+ * what a shop is.
  *
  *   rs2   // <first line>                                       (kept)
  *         // <shop name>
@@ -136,9 +140,9 @@ struct Editor_Shop
     int delta;
     struct Editor_ShopStock stock[EDITOR_SHOP_STOCK_MAX];
     int stock_count;
-    /** Line 1 of both files, a `// ` comment: EDITOR_SHOP_MARK for a shop
-     *  authored here, else the line the pair was read with, kept as it is
-     *  (tools/gen_shop_scripts.py's "First written by ...; kept by hand"). */
+    /** Line 1 of a new shop's files: EDITOR_SHOP_MARK. A pair read from the
+     *  tree holds its own line 1 here when it is a comment ("" else); a save
+     *  over the pair keeps the file's own lines whatever this says. */
     char mark[EDITOR_SHOP_TEXT_MAX];
 };
 
@@ -149,7 +153,7 @@ int
 Editor_ShopKeyValid(const char* key);
 
 /** A gameval as the triggers and the .inv spell it: 1..95 bytes of
- *  [A-Za-z0-9_]. */
+ *  [A-Za-z0-9_+] (premade_cheese+tom_batta is an obj). */
 int
 Editor_ShopNameValid(const char* name);
 
@@ -227,15 +231,16 @@ Editor_ShopBuysAt(
 
 /* ---- the files ---------------------------------------------------------- */
 
-/** The `.rs2`, its first line the shop's `mark`. snprintf's contract;
- *  returns the length. */
+/** A new shop's `.rs2`, its first line the shop's `mark`. snprintf's
+ *  contract; returns the length. */
 size_t
 Editor_ShopEmitRs2(
     const struct Editor_Shop* shop,
     char* out,
     size_t out_capacity);
 
-/** The `.inv`, its first line the shop's `mark`. snprintf's contract. */
+/** A new shop's `.inv`, its first line the shop's `mark`. snprintf's
+ *  contract. */
 size_t
 Editor_ShopEmitInv(
     const struct Editor_Shop* shop,
@@ -243,10 +248,16 @@ Editor_ShopEmitInv(
     size_t out_capacity);
 
 /**
- * Read a pair in the emitter's shape (whoever wrote it) into `shop`, its key
- * from the open label and its first line into `mark`. Returns 1, or 0 with a sentence in `why`
- * ("line 7: not a [opnpc<N>,<npc>] @<key>_open; trigger") -- text that is
- * data, not a contract violation.
+ * Read a pair into `shop` by what it holds: the one `[label,<key>_open]`
+ * and the `~openshop(<inv>, <buy>, <sell>, <delta>, "<title>");` after it
+ * (the key, the inv, the multipliers, the name), every
+ * `[opnpc<op>,<npc>] @<key>_open;` (a declared owner each, one op), the
+ * `[<inv>]` block's `stock<N>=` rows (1, 2, ... in order) and `allstock=`
+ * (a general store), and -- when the generator's lines are there -- line 1
+ * as `mark`, the wiki citation and the owner line (owners it names with no
+ * trigger here are undeclared: their trigger is elsewhere). Any other line
+ * is read past. Returns 1, or 0 with a sentence in `why` (".rs2 line 9: op9:
+ * an npc has ops 1-5") -- text that is data, not a contract violation.
  */
 int
 Editor_ShopParse(
@@ -255,6 +266,48 @@ Editor_ShopParse(
     size_t rs2_length,
     const char* inv,
     size_t inv_length,
+    char* why,
+    size_t why_size);
+
+/**
+ * The `.rs2` that saves `shop` over `old` (the file as it is): `old` with
+ * the lines whose value changed rewritten -- the ~openshop line, the label,
+ * each trigger (a trigger of an owner taken off goes; a declared owner's new
+ * trigger follows the last trigger, or goes above the label), the
+ * generator's owner line when the owners, members or the special changed --
+ * and every other line as it was. Unchanged: `old` byte for byte. `old_inv`
+ * is the pair's `.inv` as it is (what was is read as the panel read it). An
+ * empty `old` is a new shop: Editor_ShopEmitRs2. snprintf's contract; 0
+ * with a sentence in `why` when the pair is not a shop (Editor_ShopParse's).
+ */
+size_t
+Editor_ShopSpliceRs2(
+    const struct Editor_Shop* shop,
+    const char* old,
+    size_t old_length,
+    const char* old_inv,
+    size_t old_inv_length,
+    char* out,
+    size_t out_capacity,
+    char* why,
+    size_t why_size);
+
+/**
+ * The `.inv` that saves `shop` over `old`, as Editor_ShopSpliceRs2: in the
+ * block of the inv `old_rs2` names, the header when the inv changed, the
+ * stock rows when any changed (written where the first was), `allstock=`
+ * when the general store box changed; every other line kept. Empty `old` or
+ * `old_rs2`: Editor_ShopEmitInv.
+ */
+size_t
+Editor_ShopSpliceInv(
+    const struct Editor_Shop* shop,
+    const char* old_rs2,
+    size_t old_rs2_length,
+    const char* old,
+    size_t old_length,
+    char* out,
+    size_t out_capacity,
     char* why,
     size_t why_size);
 

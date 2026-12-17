@@ -38,7 +38,9 @@
  *               pair in its place first (the server's Make copy of each
  *               file, whose save puts the new files' list lines in place of
  *               the others', the version note above; the save's one path
- *               rule, editor_worldfile.h Editor_WorldFileInPlace)
+ *               rule, editor_worldfile.h Editor_WorldFileInPlace). A save
+ *               over a pair changes only the lines whose value changed and
+ *               keeps the hand's (Editor_ShopSpliceRs2 / _SpliceInv)
  *
  * Every refusal says why (Editor_UiStatus). The panel reads its files only
  * on Open and after the documents change (an undo puts the old pair back and
@@ -1121,10 +1123,13 @@ Editor_Shop_Save(struct EditorUi* ui)
 {
     struct ShopPanel* self;
     struct Builder_Submit submit;
-    char* text;
+    char* rs2_text;
+    char* inv_text;
     enum Builder_SyncResult rs2_result;
     enum Builder_SyncResult inv_result = BUILDER_SYNC_UNCHANGED;
-    size_t length;
+    size_t rs2_length;
+    size_t inv_length;
+    char why[256];
     int saved = 0;
     int checked;
     int applied_before;
@@ -1178,6 +1183,10 @@ Editor_Shop_Save(struct EditorUi* ui)
         uint32_t unused_revision;
         (void)shop_doc_text(ui, self->rs2_key, &unused_length, &unused_revision, &coming);
         (void)shop_doc_text(ui, self->inv_key, &unused_length, &unused_revision, &coming);
+        if( self->from_rs2[0] )
+            (void)shop_doc_text(ui, self->from_rs2, &unused_length, &unused_revision, &coming);
+        if( self->from_inv[0] )
+            (void)shop_doc_text(ui, self->from_inv, &unused_length, &unused_revision, &coming);
         if( coming )
             return 0; /* Save runs again when they are in */
     }
@@ -1186,29 +1195,58 @@ Editor_Shop_Save(struct EditorUi* ui)
     submit.apply = shop_submit_apply;
     submit.stroke = shop_submit_stroke;
     submit.current = shop_submit_current;
-    text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
-    assert(text);
     /* Both files in ONE stroke: one History row, one undo. Planned against
      * the mirror once the edits still on their way have landed (Save runs
      * again then; nothing waits). */
     if( !edp_ensure_settled(ui) )
+        return 0;
+    rs2_text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
+    assert(rs2_text);
+    inv_text = ToriMem_Alloc(ToriMem_Editor(), SHOP_TEXT_MAX);
+    assert(inv_text);
     {
-        ToriMem_Free(ToriMem_Editor(), text);
+        /* The files are kept by hand: the save changes the lines whose
+         * value changed and keeps every other (Editor_ShopSplice*); a pair
+         * never written is emitted whole. Both planned from the files as
+         * they are, before either changes. The world's own pair that Make
+         * copy has just named is empty until this save writes it: then the
+         * pair it is a version of is the text kept. */
+        size_t old_rs2_length;
+        size_t old_inv_length;
+        uint32_t unused_revision;
+        const char* old_rs2 = shop_doc_text(ui, self->rs2_key, &old_rs2_length, &unused_revision, NULL);
+        const char* old_inv = shop_doc_text(ui, self->inv_key, &old_inv_length, &unused_revision, NULL);
+        if( old_rs2_length == 0 && old_inv_length == 0 && self->from_rs2[0] && self->from_inv[0] )
+        {
+            old_rs2 = shop_doc_text(ui, self->from_rs2, &old_rs2_length, &unused_revision, NULL);
+            old_inv = shop_doc_text(ui, self->from_inv, &old_inv_length, &unused_revision, NULL);
+        }
+        why[0] = '\0';
+        rs2_length = Editor_ShopSpliceRs2(&self->shop, old_rs2_length ? old_rs2 : NULL, old_rs2_length,
+            old_inv_length ? old_inv : NULL, old_inv_length, rs2_text, SHOP_TEXT_MAX, why, sizeof(why));
+        inv_length = rs2_length ? Editor_ShopSpliceInv(&self->shop, old_rs2_length ? old_rs2 : NULL, old_rs2_length,
+                                      old_inv_length ? old_inv : NULL, old_inv_length, inv_text, SHOP_TEXT_MAX, why,
+                                      sizeof(why))
+                                : 0;
+    }
+    if( rs2_length == 0 || inv_length == 0 )
+    {
+        ToriMem_Free(ToriMem_Editor(), rs2_text);
+        ToriMem_Free(ToriMem_Editor(), inv_text);
+        shop_say(ui, self, "Save refused: %s no longer reads as a shop (%s); Open it again", self->rs2_key + 4,
+            why);
         return 0;
     }
+    assert(rs2_length < SHOP_TEXT_MAX);
+    assert(inv_length < SHOP_TEXT_MAX);
     applied_before = Editor_HistoryAppliedCommands(Editor_GetHistory(ui->editor));
     submit.stroke(ui, 1);
-    length = Editor_ShopEmitRs2(&self->shop, text, SHOP_TEXT_MAX);
-    assert(length < SHOP_TEXT_MAX);
-    rs2_result = Builder_TextSync(&submit, self->rs2_key, text, length, 1);
+    rs2_result = Builder_TextSync(&submit, self->rs2_key, rs2_text, rs2_length, 1);
     if( rs2_result != BUILDER_SYNC_REFUSED )
-    {
-        length = Editor_ShopEmitInv(&self->shop, text, SHOP_TEXT_MAX);
-        assert(length < SHOP_TEXT_MAX);
-        inv_result = Builder_TextSync(&submit, self->inv_key, text, length, 1);
-    }
+        inv_result = Builder_TextSync(&submit, self->inv_key, inv_text, inv_length, 1);
     submit.stroke(ui, 0);
-    ToriMem_Free(ToriMem_Editor(), text);
+    ToriMem_Free(ToriMem_Editor(), rs2_text);
+    ToriMem_Free(ToriMem_Editor(), inv_text);
     if( rs2_result == BUILDER_SYNC_REFUSED || inv_result == BUILDER_SYNC_REFUSED )
     {
         /* Half a splice plan is not a shop (Save all would write it, and
