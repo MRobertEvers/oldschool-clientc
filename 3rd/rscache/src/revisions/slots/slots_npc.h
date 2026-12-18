@@ -31,6 +31,14 @@
 #define RSCACHE_NPC_SLOTS_OSRS184_KRONOS { .npc = &npc_osrs_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS184 { .npc = &npc_osrs_v1, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS230 { .npc = &npc_osrs_v2, .npc_jag = NULL }
+#define RSCACHE_NPC_SLOTS_OSRS222 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS223 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS224 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS225 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS226 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS227 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS228 RSCACHE_NPC_SLOTS_OSRS230
+#define RSCACHE_NPC_SLOTS_OSRS229 RSCACHE_NPC_SLOTS_OSRS230
 #define RSCACHE_NPC_SLOTS_OSRS231 { .npc = &npc_osrs_v3, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS232 { .npc = &npc_osrs_v3, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS233 { .npc = &npc_osrs_v4, .npc_jag = NULL }
@@ -40,6 +48,7 @@
 #define RSCACHE_NPC_SLOTS_OSRS237 { .npc = &npc_osrs_v8, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS238 { .npc = &npc_osrs_v8, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS239 { .npc = &npc_osrs_v8, .npc_jag = NULL }
+#define RSCACHE_NPC_SLOTS_OSRS240 RSCACHE_NPC_SLOTS_OSRS239
 #define RSCACHE_NPC_SLOTS_OSRS241 { .npc = &npc_osrs_v9, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS242 { .npc = &npc_osrs_v9, .npc_jag = NULL }
 #define RSCACHE_NPC_SLOTS_OSRS243 { .npc = &npc_osrs_v9, .npc_jag = NULL }

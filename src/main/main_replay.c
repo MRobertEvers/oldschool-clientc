@@ -1,4 +1,5 @@
 #include "main/main_internal.h"
+#include "rscache_rev.h"
 
 
 /*
@@ -346,6 +347,18 @@ MainReplay_Open(struct MainHost* host)
             fclose(probe);
         }
 #endif
+        /* Every decoder reads its layouts from that revision's rscache table:
+         * without one the boot reads through a NULL table (a 227 recording ran
+         * off the registry's end in PlatformX_IO_InitCacheId, 2026-12-18), so
+         * it is refused here, by name, as a missing cache is. */
+        if( !RSCache_RevForIdentity(host->cfg.cache_game, host->cfg.cache_epoch, host->rsprox_replay.rec.revision,
+                                    host->cfg.cache_quirks) )
+        {
+            TORIRS_ERR("replay: %s is a revision %d recording and rscache has no table for it "
+                       "(3rd/rscache/README.md, \"Adding a revision\")\n",
+                       host->rsprox_replay.path, host->rsprox_replay.rec.revision);
+            return 0;
+        }
         TORIRS_REPORT("replay: the recording is %s; it boots its own cache, %s\n", rev_name,
                       replay_cache_dir);
         host->cfg.cache_dir = replay_cache_dir;

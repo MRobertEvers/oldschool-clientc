@@ -212,7 +212,7 @@ app_world_frame(
     /* The scripted camera walks once a 20 ms cycle, as client.java's doCycle
      * (method2548) walks it, so its pace is the game's and not the frame
      * rate's: `cycles` steps here, none on a frame that ran no cycle. The
-     * shake's sine advances on the same clock (`field1288[i]++`). */
+     * shake's sine advances on the same clock (`field1013[i]++`). */
     for( int c = 0; c < cycles; c++ )
         CamScript_ShakeAdvance(&app->cam_script);
     CamScript_GlideFrameBegin(&app->cam_script);

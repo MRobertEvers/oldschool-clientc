@@ -576,9 +576,11 @@ CamScript_ShakeOn(
     int axis);
 
 /**
- * One 20 ms client cycle of every shake axis's sine (deob client.java
- * method2548's `field1288[i]++`, every cycle, shaking or not). The sine's
- * pace is the cycle's, never the frame rate's.
+ * One 20 ms client cycle of every shaking axis's sine (deob client.java's
+ * `field1013[i]++`, osrs239 client.java:9610). The deob counts idle axes too; nothing reads
+ * an idle axis's count and a shake's start zeroes it, so here only a shaking
+ * axis counts, which keeps a checkpoint's count independent of how many idle
+ * cycles ran. The sine's pace is the cycle's, never the frame rate's.
  */
 void
 CamScript_ShakeAdvance(struct CamScript* cam);

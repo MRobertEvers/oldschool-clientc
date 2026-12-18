@@ -33,6 +33,14 @@ static const char* CACHE_DIRS[] = {
     "cache.osrs1",
     "cache.kronos",
     "cache.osrs184",
+    "cache.osrs222",
+    "cache.osrs223",
+    "cache.osrs224",
+    "cache.osrs225",
+    "cache.osrs226",
+    "cache.osrs227",
+    "cache.osrs228",
+    "cache.osrs229",
     "cache.osrs230",
     "cache.osrs231",
     "cache.osrs232",
@@ -43,6 +51,7 @@ static const char* CACHE_DIRS[] = {
     "cache.osrs237",
     "cache.osrs238",
     "cache.osrs239",
+    "cache.osrs240",
     "cache.osrs241",
     "cache.osrs242",
     "cache.osrs243",
@@ -67,6 +76,14 @@ static const struct cache_profile_entry CACHE_PROFILES[] = {
      * after 78/79 (EXCEPTIONS.md D9 found that on this shape first), which
      * the stock osrs184 table now names. */
     { "cache.osrs184", "osrs184" },
+    { "cache.osrs222", "osrs222" },
+    { "cache.osrs223", "osrs223" },
+    { "cache.osrs224", "osrs224" },
+    { "cache.osrs225", "osrs225" },
+    { "cache.osrs226", "osrs226" },
+    { "cache.osrs227", "osrs227" },
+    { "cache.osrs228", "osrs228" },
+    { "cache.osrs229", "osrs229" },
     { "cache.osrs230", "osrs230" },
     { "cache.osrs239", "osrs239" },
     { "cache.osrs231", "osrs231" },
@@ -77,6 +94,7 @@ static const struct cache_profile_entry CACHE_PROFILES[] = {
     { "cache.osrs236", "osrs236" },
     { "cache.osrs237", "osrs237" },
     { "cache.osrs238", "osrs238" },
+    { "cache.osrs240", "osrs240" },
     { "cache.osrs241", "osrs241" },
     { "cache.osrs242", "osrs242" },
     { "cache.osrs243", "osrs243" },
@@ -212,6 +230,14 @@ static const struct consumption_allowance CONSUMPTION_ALLOWANCES[] = {
      * One record in 8523. */
     { "sequence", "cache.kronos", 1, "seq 8127: unknown opcode after a 291-frame block" },
     { "sequence", "cache.osrs184", 1, "seq 8127: unknown opcode after a 291-frame block" },
+    /* The same record in 222..225, read by seq_osrs_v2 (before 226's weight
+     * byte): 1933 of 3213 bytes. seq_osrs_v3 reads 8127 whole from 226 on, and
+     * misreads 1,176 other records of cache.osrs222 (tools/formcensus), so the
+     * form is right and this one record is the 184 gap again. */
+    { "sequence", "cache.osrs222", 1, "seq 8127: unknown opcode after a 291-frame block" },
+    { "sequence", "cache.osrs223", 1, "seq 8127: unknown opcode after a 291-frame block" },
+    { "sequence", "cache.osrs224", 1, "seq 8127: unknown opcode after a 291-frame block" },
+    { "sequence", "cache.osrs225", 1, "seq 8127: unknown opcode after a 291-frame block" },
 };
 
 static int

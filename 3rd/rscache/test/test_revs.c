@@ -23,6 +23,14 @@ static const struct table_case TABLES[] = {
     { "rs377", &RSCACHE_REV_RS377 },
     { "osrs184", &RSCACHE_REV_OSRS184 },
     { "osrs184_kronos", &RSCACHE_REV_OSRS184_KRONOS },
+    { "osrs222", &RSCACHE_REV_OSRS222 },
+    { "osrs223", &RSCACHE_REV_OSRS223 },
+    { "osrs224", &RSCACHE_REV_OSRS224 },
+    { "osrs225", &RSCACHE_REV_OSRS225 },
+    { "osrs226", &RSCACHE_REV_OSRS226 },
+    { "osrs227", &RSCACHE_REV_OSRS227 },
+    { "osrs228", &RSCACHE_REV_OSRS228 },
+    { "osrs229", &RSCACHE_REV_OSRS229 },
     { "osrs230", &RSCACHE_REV_OSRS230 },
     { "osrs231", &RSCACHE_REV_OSRS231 },
     { "osrs232", &RSCACHE_REV_OSRS232 },
@@ -33,6 +41,7 @@ static const struct table_case TABLES[] = {
     { "osrs237", &RSCACHE_REV_OSRS237 },
     { "osrs238", &RSCACHE_REV_OSRS238 },
     { "osrs239", &RSCACHE_REV_OSRS239 },
+    { "osrs240", &RSCACHE_REV_OSRS240 },
     { "osrs241", &RSCACHE_REV_OSRS241 },
     { "osrs242", &RSCACHE_REV_OSRS242 },
     { "osrs243", &RSCACHE_REV_OSRS243 },
@@ -101,8 +110,8 @@ test_by_name(void)
     /* Every name ProfileByName accepts has a table, and it is the profile's. */
     static const char* const profile_names[] = {
         "lc225", "lc254", "lc245_2", "lc289", "rs377", "osrs184", "osrs184_kronos",
-        "kronos", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235",
-        "osrs236", "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+        "kronos", "osrs222", "osrs223", "osrs224", "osrs225", "osrs226", "osrs227", "osrs228", "osrs229", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235",
+        "osrs236", "osrs237", "osrs238", "osrs239", "osrs240", "osrs241", "osrs242", "osrs243",
         "530", "rs530", "558", "rs558", "634", "rs634", "void634", "643", "rs643",
         "rs643_void", "727", "rs727", "osrs1",
     };
@@ -141,7 +150,7 @@ test_by_identity(void)
         RSCache_RevFor(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 634) == &RSCACHE_REV_RS634);
 
     /* Misses: unlisted revision, wrong lineage, wrong container, unknown. */
-    RSCACHE_CHECK(RSCache_RevFor(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 240) == NULL);
+    RSCACHE_CHECK(RSCache_RevFor(RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 244) == NULL);
     RSCACHE_CHECK(RSCache_RevFor(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 239) == NULL);
     RSCACHE_CHECK(RSCache_RevFor(RSCACHE_GAME_RS2, RSCACHE_EPOCH_DAT2, 254) == NULL);
     RSCACHE_CHECK(
@@ -184,7 +193,7 @@ test_profiles_point_at_tables(void)
 
     /* Unlisted identities: NULL -- a profile that cannot decode. */
     struct RSCache unlisted = RSCache_ProfileForIdentity(
-        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 240, RSCACHE_QUIRK_NONE);
+        RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, 244, RSCACHE_QUIRK_NONE);
     RSCACHE_CHECK(unlisted.rev == NULL);
     struct RSCache unknown = RSCache_ProfileForIdentity(
         RSCACHE_GAME_OLDSCHOOL, RSCACHE_EPOCH_DAT2, RSCACHE_REVISION_UNKNOWN, RSCACHE_QUIRK_NONE);

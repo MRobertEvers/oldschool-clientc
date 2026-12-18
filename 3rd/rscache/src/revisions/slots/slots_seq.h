@@ -33,6 +33,15 @@
 #define RSCACHE_SEQ_SLOTS_OSRS184_KRONOS { .seq = &seq_osrs_v1, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS184 { .seq = &seq_osrs_v1, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS230 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+/* 222..225: the frame-sound records split (220), no weight byte yet (226). */
+#define RSCACHE_SEQ_SLOTS_OSRS222 { .seq = &seq_osrs_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS223 { .seq = &seq_osrs_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS224 { .seq = &seq_osrs_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS225 { .seq = &seq_osrs_v2, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS226 RSCACHE_SEQ_SLOTS_OSRS230
+#define RSCACHE_SEQ_SLOTS_OSRS227 RSCACHE_SEQ_SLOTS_OSRS230
+#define RSCACHE_SEQ_SLOTS_OSRS228 RSCACHE_SEQ_SLOTS_OSRS230
+#define RSCACHE_SEQ_SLOTS_OSRS229 RSCACHE_SEQ_SLOTS_OSRS230
 #define RSCACHE_SEQ_SLOTS_OSRS231 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS232 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS233 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
@@ -42,6 +51,7 @@
 #define RSCACHE_SEQ_SLOTS_OSRS237 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS238 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS239 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
+#define RSCACHE_SEQ_SLOTS_OSRS240 RSCACHE_SEQ_SLOTS_OSRS239
 #define RSCACHE_SEQ_SLOTS_OSRS241 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS242 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }
 #define RSCACHE_SEQ_SLOTS_OSRS243 { .seq = &seq_osrs_v3, .seq_jag = NULL, .bas = &bas_rs2_v1 }

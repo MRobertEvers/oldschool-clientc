@@ -39,7 +39,7 @@ RSCache_ProfileDat1Lc254(void);
 
 /**
  * Profile by name: every canonical table name ("lc254", "lc245_2",
- * "osrs1", "osrs184", "osrs184_kronos", "osrs230".."osrs243", "rs377", "rs530",
+ * "osrs1", "osrs184", "osrs184_kronos", "osrs222".."osrs243", "rs377", "rs530",
  * "rs634", "rs634_void", "rs643", "rs643_void", "rs727", ...) and the
  * manifest/CLI aliases ("kronos", "530", "558", "634", "void634", "643",
  * "727").

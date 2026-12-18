@@ -292,7 +292,11 @@ test_the_shake_roll_is_shared_per_frame(void)
     CamScript_ShakeAdvance(&g_cam);
     CamScript_ShakeAdvance(&g_cam);
     TEST_ASSERT(g_cam.shake_cycle[1] == 2, "the sine advances a step a client cycle");
-    TEST_ASSERT(g_cam.shake_cycle[0] == 2, "on every axis, shaking or not (client.java field1288)");
+    /* The deob counts idle axes too (client.java field1013), but a shake's
+     * start zeroes the count and nothing reads an idle one: here an idle axis
+     * stays where it is, so a checkpoint's count does not depend on how many
+     * idle cycles ran (cam_script.c CamScript_ShakeAdvance). */
+    TEST_ASSERT(g_cam.shake_cycle[0] == 0, "an idle axis does not count");
     TEST_ASSERT(!CamScript_ShakeJitter(&g_cam, 0, &jitter), "a still axis has no jitter");
     TEST_ASSERT(jitter == 12345, "and leaves the output alone");
     TEST_ASSERT(CamScript_ShakeJitter(&g_cam, 1, &jitter) && jitter == 0, "spread 0, amplitude 0");

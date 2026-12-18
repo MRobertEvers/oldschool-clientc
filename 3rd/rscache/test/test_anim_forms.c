@@ -201,10 +201,10 @@ struct anim_pin
 static const struct anim_pin ANIM_PINS[] = {
     { "lc225", 1, 1 },          { "lc245_2", 1, 1 },        { "lc254", 1, 1 },
     { "lc289", 1, 1 },          { "rs377", 1, 1 },          { "osrs184", 1, 1 },
-    { "osrs184_kronos", 1, 1 }, { "osrs230", 1, 1 },        { "osrs231", 1, 1 },
+    { "osrs184_kronos", 1, 1 }, { "osrs222", 1, 1 }, { "osrs223", 1, 1 }, { "osrs224", 1, 1 }, { "osrs225", 1, 1 }, { "osrs226", 1, 1 }, { "osrs227", 1, 1 }, { "osrs228", 1, 1 }, { "osrs229", 1, 1 }, { "osrs230", 1, 1 },        { "osrs231", 1, 1 },
     { "osrs232", 1, 1 },        { "osrs233", 1, 1 },        { "osrs234", 1, 1 },
     { "osrs235", 1, 1 },        { "osrs236", 1, 1 },        { "osrs237", 1, 1 },
-    { "osrs238", 1, 1 },        { "osrs239", 1, 1 },        { "osrs241", 1, 1 },
+    { "osrs238", 1, 1 },        { "osrs239", 1, 1 }, { "osrs240", 1, 1 },        { "osrs241", 1, 1 },
     { "osrs242", 1, 1 },        { "osrs243", 1, 1 },        { "rs530", 1, 3 },
     { "rs558", 1, 3 },          { "rs634", 2, 3 },          { "rs634_void", 2, 3 },
     { "rs643", 2, 3 },          { "rs643_void", 2, 3 },     { "rs727", 2, 3 },
@@ -1490,8 +1490,8 @@ test_corpus(const char* root)
     /* Every OldSchool layout the tables name, where the corpus has a cache
      * (tools/fetch_cache_osrs*.sh; cache.osrs184 is the real Jagex 184). */
     static const char* const names[] = {
-        "osrs184", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
-        "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+        "osrs184", "osrs222", "osrs223", "osrs224", "osrs225", "osrs226", "osrs227", "osrs228", "osrs229", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
+        "osrs237", "osrs238", "osrs239", "osrs240", "osrs241", "osrs242", "osrs243",
     };
     for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {

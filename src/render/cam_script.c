@@ -842,8 +842,17 @@ void
 CamScript_ShakeAdvance(struct CamScript* cam)
 {
     assert(cam);
+    /* Only a shaking axis counts. The deob counts every axis every cycle
+     * (client.java:9610 `field1013[i]++`), but its CAM_SHAKE is the only thing
+     * that turns an axis on and zeroes the count as it does (3137-3140, as
+     * CamScript_Shake does), and only a shaking axis's count is read (4049),
+     * so an idle axis's count was never seen --
+     * and it differed between a chase and a linear play of the same ticks
+     * (they run different world cycles at one client clock), which failed
+     * the replay checkpoint check on cam_script.shake_cycle (2026-12-18). */
     for( int axis = 0; axis < CAM_SCRIPT_SHAKE_AXES; axis++ )
-        cam->shake_cycle[axis]++;
+        if( cam->shake[axis] )
+            cam->shake_cycle[axis]++;
 }
 
 int

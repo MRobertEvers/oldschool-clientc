@@ -37,6 +37,14 @@
 #define RSCACHE_OBJ_SLOTS_OSRS184_KRONOS { .obj = &obj_osrs_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS184 { .obj = &obj_osrs_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS230 { .obj = &obj_osrs_v1, .obj_jag = NULL }
+#define RSCACHE_OBJ_SLOTS_OSRS222 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS223 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS224 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS225 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS226 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS227 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS228 RSCACHE_OBJ_SLOTS_OSRS230
+#define RSCACHE_OBJ_SLOTS_OSRS229 RSCACHE_OBJ_SLOTS_OSRS230
 #define RSCACHE_OBJ_SLOTS_OSRS231 { .obj = &obj_osrs_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS232 { .obj = &obj_osrs_v1, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS233 { .obj = &obj_osrs_v1, .obj_jag = NULL }
@@ -46,6 +54,7 @@
 #define RSCACHE_OBJ_SLOTS_OSRS237 { .obj = &obj_osrs_v2, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS238 { .obj = &obj_osrs_v3, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS239 { .obj = &obj_osrs_v4, .obj_jag = NULL }
+#define RSCACHE_OBJ_SLOTS_OSRS240 RSCACHE_OBJ_SLOTS_OSRS239
 #define RSCACHE_OBJ_SLOTS_OSRS241 { .obj = &obj_osrs_v5, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS242 { .obj = &obj_osrs_v5, .obj_jag = NULL }
 #define RSCACHE_OBJ_SLOTS_OSRS243 { .obj = &obj_osrs_v5, .obj_jag = NULL }

@@ -648,7 +648,7 @@ Every table in `src/revisions/tables/` by its name:
 | `osrs1` | oldschool | dat2 | 1 (the February 2013 launch build) |
 | `osrs184` | oldschool | dat2 | 184 (stock) |
 | `osrs184_kronos`, `kronos` | oldschool | dat2 | 184 + Kronos quirk |
-| `osrs230` … `osrs239`, `osrs241`, `osrs242`, `osrs243` | oldschool | dat2 | 230–243 |
+| `osrs222` … `osrs243` | oldschool | dat2 | 222–243 (222–229 and 240 since 2026-12-18: RSProx recordings of them replay against their own caches) |
 | `rs530`, `rs558`, `rs634`, `rs643`, `rs727` (and `530`, `558`, `634`, `643`, `727`) | rs2 | dat2 | 530 / 558 / 634 / 643 / 727 |
 | `rs634_void` (`void634`), `rs643_void` | rs2 | dat2 | 634 / 643 + Void quirk |
 

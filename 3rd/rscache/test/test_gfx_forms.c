@@ -187,6 +187,14 @@ static const struct gfx_pin GFX_PINS[] = {
     { "rs377", 1, 0x0, false, false, 1 },
     { "osrs184", 1, 0x0, false, false, 1 },
     { "osrs184_kronos", 1, 0x0, false, false, 1 },
+    { "osrs222", 1, 0x0, false, false, 1 },
+    { "osrs223", 1, 0x0, false, false, 1 },
+    { "osrs224", 1, 0x0, false, false, 1 },
+    { "osrs225", 1, 0x0, false, false, 1 },
+    { "osrs226", 1, 0x0, false, false, 1 },
+    { "osrs227", 1, 0x0, false, false, 1 },
+    { "osrs228", 1, 0x0, false, false, 1 },
+    { "osrs229", 1, 0x0, false, false, 1 },
     { "osrs230", 1, 0x0, false, false, 1 },
     { "osrs231", 1, 0x0, false, false, 1 },
     { "osrs232", 1, 0x0, false, true, 1 },
@@ -197,6 +205,7 @@ static const struct gfx_pin GFX_PINS[] = {
     { "osrs237", 2, 0x0, false, true, 1 },
     { "osrs238", 2, 0x0, false, true, 1 },
     { "osrs239", 2, 0x0, false, true, 1 },
+    { "osrs240", 2, 0x0, false, true, 1 },
     { "osrs241", 2, 0x0, false, true, 1 },
     { "osrs242", 2, 0x0, false, true, 1 },
     { "osrs243", 2, 0x0, false, true, 1 },
@@ -1700,8 +1709,8 @@ test_corpus(const char* root)
     /* Every OldSchool layout the tables name, where the corpus has a cache
      * (tools/fetch_cache_osrs*.sh; cache.osrs184 is the real Jagex 184). */
     static const char* const names[] = {
-        "osrs184", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
-        "osrs237", "osrs238", "osrs239", "osrs241", "osrs242", "osrs243",
+        "osrs184", "osrs222", "osrs223", "osrs224", "osrs225", "osrs226", "osrs227", "osrs228", "osrs229", "osrs230", "osrs231", "osrs232", "osrs233", "osrs234", "osrs235", "osrs236",
+        "osrs237", "osrs238", "osrs239", "osrs240", "osrs241", "osrs242", "osrs243",
     };
     for( int i = 0; i < (int)(sizeof(names) / sizeof(names[0])); i++ )
     {
