@@ -290,7 +290,14 @@ endif
 # one sentence instead of a linker error about a file format.
 OBJ_DIR_STAMP = $(OBJ_DIR)/.built_for
 ifneq ($(wildcard $(OBJ_DIR_STAMP)),)
+# $(file <...) reads only on GNU Make 4.2+; the Mac's 3.81 expands it to
+# nothing, and the second build in every folder was refused as "built for
+# PLATFORM=" (2026-12-18). There the stamp is read through the shell.
+ifeq ($(firstword $(sort 4.2 $(MAKE_VERSION))),4.2)
 OBJ_DIR_BUILT_FOR := $(strip $(file <$(OBJ_DIR_STAMP)))
+else
+OBJ_DIR_BUILT_FOR := $(strip $(shell cat $(OBJ_DIR_STAMP)))
+endif
 ifneq ($(OBJ_DIR_BUILT_FOR),$(PLATFORM))
 ifeq ($(filter clean%,$(MAKECMDGOALS)),)
 $(error src/$(OBJ_DIR)/ holds objects built for PLATFORM=$(OBJ_DIR_BUILT_FOR) and this build is PLATFORM=$(PLATFORM): give it another PLATFORM_OBJ_BASE, or delete the folder)
@@ -1930,9 +1937,19 @@ WEB_WORKER_ARCHIVE = $(OBJ_DIR)/torirs_worker_objs.a
 # The object list goes in a response file: on Windows emar is a .bat, and
 # cmd.exe cuts a command line at 8191 characters -- mid-name ("llvm-ar:
 # <obj>/net_transp: no such file", 2026-12-13) once the list outgrew it.
+# $(file ...) is GNU Make 4.0+: the Mac's 3.81 expands it to nothing, writes
+# no response file, and `make web` died on "@...torirs_worker_objs.a.rsp: No
+# such file or directory" (2026-12-18). There the objects go on the command
+# line, as LINK_OBJS_ARG does below; its ARG_MAX is a megabyte.
+WEB_WORKER_ARCHIVE_OBJS = $(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN))
+ifeq ($(firstword $(sort 4.0 $(MAKE_VERSION))),4.0)
 $(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
-	$(file >$@.rsp,$(filter-out $(addprefix $(OBJ_DIR)/,$(notdir $(WEB_WORKER_SRCS:.c=.o))) $(WEB_WORKER_OBJS),$(OBJS_NO_MAIN)))
+	$(file >$@.rsp,$(WEB_WORKER_ARCHIVE_OBJS))
 	rm -f $@ && emar rcs $@ @$@.rsp
+else
+$(WEB_WORKER_ARCHIVE): $(OBJS_NO_MAIN)
+	rm -f $@ && emar rcs $@ $(WEB_WORKER_ARCHIVE_OBJS)
+endif
 WEB_WORKER_JS_LIBRARY = $(SRC_DIR)/platform/platform_web_worker_io.js
 WEB_WORKER_LDFLAGS = -lm -sMODULARIZE=1 -sEXPORT_NAME=TorirsWorkerModule -sENVIRONMENT=worker \
 	-sMALLOC=dlmalloc -sINITIAL_MEMORY=8388608 -sALLOW_MEMORY_GROWTH=1 -sMAXIMUM_MEMORY=134217728 \

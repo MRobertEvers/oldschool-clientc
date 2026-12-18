@@ -52,6 +52,18 @@
 #define REPLAY_SEEK_STALL_POLL_MS 250
 /* Polls a chase holds at a checkpoint boundary once the client is there. */
 #define REPLAY_CHASE_HOLD_POLLS 2
+/* How long past those polls a chase keeps holding at a boundary the store
+ * still wants a checkpoint at, for the client to come quiet. In a browser the
+ * chase's animations and models arrive over JS5, and two polls never saw the
+ * asset runner empty: a forward jump left no checkpoint behind it, so the next
+ * backward seek restored the login's and chased from tick 2 (RSProx 4635,
+ * 2026-12-18: 41 -> 400 refused 128, 192, 256, 320, 384). */
+#define REPLAY_CHASE_HOLD_WANTED_MS 250
+/* And in all, over one chase, at most REPLAY_CHASE_HOLD_WANTED_MS plus this
+ * share of the chase's own time: a load that stays slow (4635's 192..832, a
+ * sequence pending past every hold) costs a chase a third more, not a quarter
+ * second at each of a recording's hundred boundaries. */
+#define REPLAY_CHASE_HOLD_WANTED_SHARE 3
 /* The answers to a chatbox prompt. The recorder's client closed the prompt as
  * it sent one (rs_gameproto_exec.c, exec_control_replay_dialog), and no server
  * packet says so, so the replay passes each one on where it was sent, as a
@@ -151,6 +163,10 @@ struct ReplayScrub
      *  the polls it has been held there once the client reached it. */
     int chase_hold_tick;
     int chase_hold_polls;
+    /** When the client reached the held boundary (scrub->wall_ms), and the
+     *  time this chase has held at boundaries before it. */
+    uint64_t chase_hold_since_ms;
+    uint64_t chase_hold_total_ms;
     /** The local player's name, for the chase's first tile ("" once sent). */
     char chase_name[32];
     /** The ledger's entity fold kept level with the chase's cursor, for the
@@ -600,6 +616,7 @@ plan_build(
         scrub->chat_at = 0;
         scrub->chase_ticks = 0;
         scrub->chase_wall_start = 0;
+        scrub->chase_hold_total_ms = 0;
         scrub->chase_wall_end = 0;
         return;
     }
@@ -1212,6 +1229,7 @@ ReplayScrub_Restored(
     scrub->chat_at = 0;
     scrub->chase_ticks = 0;
     scrub->chase_wall_start = 0;
+    scrub->chase_hold_total_ms = 0;
     scrub->chase_wall_end = 0;
     TORIRS_REPORT("replay: restored the checkpoint at tick %d in %.2f ms; the cursor is back there\n", tick,
                   cost_ms);
@@ -1829,8 +1847,16 @@ ReplayScrub_Next(
              * last, so it never offered one: a backward seek restarted from
              * the login, and a stalled restore had none to stall on. The hold
              * runs client cycles, so it is made at every boundary and for a
-             * fixed count whether a checkpoint is wanted or not: what a seek
-             * leaves does not depend on what the store held. */
+             * fixed count whether a checkpoint is wanted or not.
+             *
+             * Past that count it goes on, for at most
+             * REPLAY_CHASE_HOLD_WANTED_MS, while the store still wants this
+             * boundary: the client was not quiet (an asset load in flight),
+             * and the checkpoint is taken the frame it is. That part depends
+             * on what the store held and on when assets land, so a seek over
+             * ground already checkpointed holds less; what differs is only
+             * client-clock state, which the chase already leaves differing
+             * from a linear play. */
             if( f->tick > scrub->chase_tick && f->tick == staged_frontier(scrub) &&
                 f->tick % REPLAY_CKPT_STORE_SPACING == 0 )
             {
@@ -1841,8 +1867,24 @@ ReplayScrub_Next(
                 }
                 if( ReplayScrub_Reached(scrub) < f->tick )
                     return REPLAY_NEXT_WAIT;
+                if( scrub->chase_hold_polls == 0 )
+                    scrub->chase_hold_since_ms = scrub->wall_ms;
                 if( scrub->chase_hold_polls++ < REPLAY_CHASE_HOLD_POLLS )
                     return REPLAY_NEXT_WAIT;
+                {
+                    uint64_t const held = scrub->wall_ms - scrub->chase_hold_since_ms;
+                    uint64_t const chased =
+                        scrub->chase_ticks > 0 && scrub->wall_ms > scrub->chase_wall_start
+                            ? scrub->wall_ms - scrub->chase_wall_start
+                            : 0;
+                    uint64_t const allowed =
+                        REPLAY_CHASE_HOLD_WANTED_MS + chased / REPLAY_CHASE_HOLD_WANTED_SHARE;
+
+                    if( ReplayCheckpointStore_Wants(scrub->checkpoints, f->tick) &&
+                        held < REPLAY_CHASE_HOLD_WANTED_MS && scrub->chase_hold_total_ms + held < allowed )
+                        return REPLAY_NEXT_WAIT;
+                    scrub->chase_hold_total_ms += held;
+                }
             }
             if( f->tick > scrub->chase_tick )
             {
