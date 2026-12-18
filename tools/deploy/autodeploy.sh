@@ -190,7 +190,11 @@ HEAD_BRANCH=$(git symbolic-ref --short -q HEAD || echo "(detached)")
 [ "$HEAD_BRANCH" = "$BRANCH" ] || finish failed "The checkout is on $HEAD_BRANCH, not $BRANCH. Fix it by hand."
 DIRTY=$(git status --porcelain --untracked-files=no --ignore-submodules=all)
 [ -z "$DIRTY" ] || finish failed "The checkout has uncommitted changes to tracked files: $(echo "$DIRTY" | head -5 | tr '\n' ' ')"
-timeout 300 git fetch origin "$BRANCH" || finish failed "git fetch origin $BRANCH failed."
+# --no-recurse-submodules: a plain fetch also fetches every OSRS-Content commit
+# any new v3 commit ever pinned, and fails on one that was never pushed (12-15's
+# a9ef76d7b and 97be3dac9 pin 64aa176c8f, which no remote has). The content
+# step below fetches the one commit v3 names now.
+timeout 300 git fetch --no-recurse-submodules origin "$BRANCH" || finish failed "git fetch origin $BRANCH failed."
 git merge --ff-only "origin/$BRANCH" || finish failed "The checkout's $BRANCH does not fast-forward to origin/$BRANCH."
 TARGET=$(git rev-parse --short=10 HEAD)
 S_TARGET=$TARGET
