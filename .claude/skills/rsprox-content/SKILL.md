@@ -459,6 +459,8 @@ fight, cutscene, interaction), before reporting it finished:
      `--bas` none of the kits. Misthalin Mystery passed its audit with the killer's knife on
      the plain `human_*` stance (index 4336 [1924]); every Keldagrim and Tourist Trap mine
      cart shipped without its cart, which is feet kit 82 (index 4494 [2820]).
+   - **Every number: values, delays, durations, counts, cooldowns, and each constant's
+     session** (§13c, `constant_provenance.py`). A tells match is not a numbers match.
    - **Damage, every attack** (§13): the splats on the player per cause, prayed and not --
      zero rate, max, the prayed distribution -- against ours, and the npc's levels against
      the cache.
@@ -1065,7 +1067,9 @@ server picks the viewer's variant (`torirs_server_combat.c`).
 `--summary` groups by cause x prayer (n, zeros, max, mean); `--ours <ticklog.tsv>` gives the
 same view of our tick log. Attribution, in order:
 - `proj`: a projectile aimed at the player, landing on throw + `(endtime + 15) // 30` (Akkha:
-  30 -> +1, 48/54/60 -> +2; 14, 6, 7 of them), the splat's tick or one either side;
+  30 -> +1, 48/54/60 -> +2; 14, 6, 7 of them), the splat's tick or one either side. This
+  window ATTRIBUTES a splat. The hit tick to implement is measured per attack (§13c.2), and
+  Olm's is `max(1, (endtime - 1) // 30)`;
 - `swing`: an npc attack sequence (an `attack` name) on the splat's tick or the one before, by
   an npc whose last face was the player;
 - `tile`: a map spotanim on the player's tile; else `none` (poison, recoil, typeless, unseen).
@@ -1159,6 +1163,61 @@ Our tick log for this: `hit_npc` rows carry the trigger>script that dealt them
 the room's); `npc_hitmark` splats are rows too (`hitmark ..`); `npc_heal` labels are
 trigger>script (a cheat is `[debugproc,..]`); `heal_player` rows are heal splats on
 a raider. A cheat that sets health is not a heal; content a cheat starts still counts.
+
+## 13c. Every number in the content: its value, its tick, its session (REQUIRED per fight)
+
+The Great Olm (2026-12-18, `docs/rsprox-analysis/cox/olm.md` "Why the RSProx port missed
+these") was ported, "fitted on RSProx", and given a parity pass on a normal-world kill, and
+still shipped eight wrong numbers and rules that the same recordings disproved. Its tells
+matched: the right seqs, sounds, locs and projectiles on the right ticks. A tells inventory
+(`rsprox_tells.py`, `--ours`) compares WHAT was sent, never HOW MUCH or HOW LONG. Do all of
+this before calling a fight done:
+
+1. **Run `python3 tools/rsprox/constant_provenance.py <content>.constant`.** It reads each
+   constant's comment, looks up every session it cites and prints `normal`, `SEASONAL`
+   (cited only from Leagues or Grid Master) or `NO-REC` (no recording cited). A damage value,
+   a max hit or a heal that is SEASONAL is wrong until a normal-world session confirms it: the
+   Grid Master recorder takes about x0.86, so Olm's teleport fitted at 4.3 a tile (5 x 0.86),
+   its bombs at 13 a ring (15) and its crystals low. A NO-REC number is the wiki's or
+   Near-Reality's: label it *unverified* in its comment, or measure it. "RECORDED" in a comment
+   is a claim, and this tool checks it.
+2. **Measure the numbers, not just the events.** For every attack and effect, from every
+   session, with counts:
+   - **damage**: §13, per attack, normal-world sessions for absolute values;
+   - **every delay from cause to effect**: a projectile's launch to its hit, a pulse to its
+     splat, a cast to its pool, a seedling to its burst. Measure each per distance and do not
+     derive it from the projectile's `endtime`. The SERVER picks the hit tick, and the
+     projectile is cosmetic. Olm's autos land at `max(1, (end - 1) // 30)` (+1 at 1-2 tiles,
+     +2 at 3-7, 4392), while Akkha's 48-cycle shot lands at +2. §13's `(endtime + 15) // 30`
+     only attributes a splat; it is not a rule to implement;
+   - **every duration**: a loc's add to its del (Olm's pools: 15 for a drip, 14 for a spray,
+     not the wiki's 16), a stun to its release anim (the clench: 44, not 45), a prayer
+     lockout to the first re-enable (lightning: 8, not 5), a drain's stats (deep burn drains
+     Prayer too);
+   - **every count and cooldown**: per cast (bombs: 1 a cast in phases 1-2, 2 from the
+     penultimate) and between casts. For a rule that picks attacks, print the gaps between two
+     casts of the same attack and of any two attacks, and read the minimum. Olm's "not one
+     already used this phase" let a drip return after 3 head attacks, but no recording shows
+     one sooner than 14.
+3. **Test every trigger rule against every recorded instance, its counterexamples first.** A
+   rule from the wiki's prose ("one heavy hit clenches it", "between the null and the
+   special") is a hypothesis. List every recorded firing, with what the rule says should
+   cause it, and every place the rule says it should fire and it did not. Olm's 4392 had
+   three clenches with no single hit of 30 (17 + 24, 23 + 29, 16 + 18) and two on null steps.
+   Both disproved the rule we shipped, and both sat in the transcript.
+4. **A variant timing applies to every delayed effect.** When one effect shows two timings in
+   one session (Olm's "scuffed" stretches: walls, bombs and bursts a tick late), check every
+   other delayed effect in the same stretches. Do not fix only the one you were looking at;
+   Olm's burst ignored it for two months.
+5. **Never move a hit tick to fix a visual.** A splat that shows before its projectile is a
+   client-delay matter (memory `projectile-hitsplat-client-delay`). Olm's crops review moved
+   every auto a tick late and broke 59 of 62 recorded landings.
+6. **One normal-world sample that disagrees decides it.** If a fitted constant disagrees with a
+   normal-world sample, the constant is wrong until shown otherwise. Do not mark the ledger row
+   "fixed (one sample)" for the presentation while the number it disproves stays. A
+   discrepancy written in an analysis doc's prose is not a finding until it has a ledger row
+   (memory `found-is-not-fixed-write-the-row`): Olm's 44-vs-45 clench sat in `olm.md` prose
+   for two months.
 
 ## 14. Tile hazards, random placements and the player's own reactions
 
@@ -1344,4 +1403,8 @@ gate checks the stage machine, not the words, the scenes or the sounds. Romeo & 
   a photograph say so (the Corsair Curse's sick crew, 2026-10-25).
 - **"Matched" on counts per window is not matched per life:** a value the recording varies per
   copy (models, stances, drop variants) needs the per-life table.
+- **Matching tells is not matching numbers** (§13c). The Great Olm passed a tells parity pass
+  on a normal-world kill with its clench rule, eight timings and four damage values wrong,
+  each disproved by that same kill (2026-12-18). Run `constant_provenance.py` and measure
+  every value, delay, duration and count.
 - **Never mutate shared source to test** (CLAUDE.md). Build private (`PLATFORM_OBJ_BASE=build_<x>`). If another session broke the shared pack, use the private packs recipe from memory.

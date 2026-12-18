@@ -245,3 +245,66 @@ step the head turns away from a raider in its old view (5/36 casts in 4392; 45/2
 - The scuffed flip's trigger. The solver's `olm_step` check: 2/390 mismatches on ol1 after the steer change (its
   orphan-hitsplat launch is dated a tick before the splat, wrong for a trident cast).
 - Rate rows (the recorder's kit and position): head attack variants per view, acid spit sound delays 10/12.
+
+## 2026-12-18: the numbers (Scim.GG's facts checked, index 4392 re-measured)
+
+Scim.GG (github.com/scimgg/scimgg, `docs/encounters/great-olm-facts-spec.md`) publishes an Olm built from rsprox.net
+820/843/3282/3285/3389 (the same five sessions as ours, all Grid Master), 33 private recordings and 228 RuneLogs kills,
+with counts per fact. Each of its claims that disagreed with ours was measured on index 4392 (the only normal-world kill
+we hold), and on the five others where they could decide. 4392 decided every row below that cites it; a row citing only
+Scim.GG has no 4392 instance (the recorder took no hit, or the event never happened).
+
+| Rule | Ours before | Recorded | Now |
+|---|---|---|---|
+| clench measure | heaviest single hit, judged only at the special after a null | 4392 [4534] 17 + 24, [4756] 23 + 29, [5044] 16 + 18: clenched with no hit of 30; [4446] and [4988] clenched on a null | damage summed since the last even step, judged at every even step (OLM12) |
+| clench length | 45 | 44 (8 of 8) | 44 (OLM11) |
+| auto hit tick | `(end + 15) // 30` (the 10-13 crops review) | `max(1, (end - 1) // 30)`: +1 at 1-2 tiles 59 of 62, +2 at 3-7 | as recorded (OLM13) |
+| auto prayer | read at the landing, 80% off | read at the launch, that tick's switch included ([4454]; [4832] and [5794] hit 12 and 16 with the prayer on only by the landing); protected hits reach 6 and 7: 75% off | as recorded (OLM20) |
+| teleport | 1 + floor(4.3 d) (fitted on Grid Master: 4.3 = 5 x 0.86) | d = 2 -> 10 twice ([4828], [5140]); Scim.GG 207 warps: 5 d, 5.4 d in the penultimate | 5 d / 5.4 d (OLM14) |
+| life siphon | 1-18 at random, silent heal | hp 78 -> 16 hit, 70 -> 15 ([6058], [6226]): floor(hp / 5) + 1; heal splats 80, 75 | as recorded (OLM15) |
+| lightning | 15-25, prayers blocked 5 | 14 [5123], 13 [5168]; re-enabled at +10 (4392), never before +8 in 10 cases (all sessions) | 5-15 (5-16 penultimate), blocked 8, bound 4 (6 penultimate, Scim.GG) (OLM16) |
+| acid pools | 16 ticks | drip 15 (192 of 192), spray 14 (90 of 94; 4 cleared early) | as recorded (OLM17) |
+| crystal burst | +3 always | +4 in scuffed stretches 12 of 16, +3 outside | scuffed-aware (OLM18) |
+| bombs, shower, crystal power | 13 a ring; 15-22 / 9-14; 15-22 (all Grid Master fits) | Scim.GG normal kills: 15 a ring; 15-25 / 10-16; 10-20 on its tile only | Scim.GG's, unverified by ours (OLM19) |
+| bombs a cast | 2 (3 at 8+) | 1 in phases 1-2 (3282 [7147], 3285 [16553] [16617]); 2 in the penultimate and final stand (4392 6 of 6) | as recorded, +1 at 8+ (OLM21) |
+| deep burn | 5 hit and a 5-stat drain on the pulse; first pulse at `(end + 15) // 30` | the drain includes Prayer, the 5 lands the tick after ([4237] / [4238], 3282, 3285, 3389 the same); pulses 8 apart (43 of 43); first at `max(1, (end - 1) // 30)` (8 of 8) | as recorded (OLM22) |
+| acid spray | 7-12 spits, pool at `(end + 15) // 30` | 7-10 (4392 10 casts, all solo sessions); pool at `max(1, (end - 1) // 30)`, +1 scuffed | as recorded (OLM23) |
+| acid drip | pools to +22 | last pool +19..+21 in phase 2, +22..+24 in the penultimate and final stand | to +20 / +24 (OLM24) |
+| head attack choice | phase attack 1/3 (1/2 final) unless one was cast this cycle, never repeating an attack used this phase, 2 plain autos after; sphere 1/20 never twice running; siphon 1/16 rolled first; style switch only after a plain auto | same attack again no sooner than 14 (drip), 12 (burn), 10 (wall), 6 (spray, bombs) head attacks; any two elementals 3 or more apart (18 at exactly 3) | Scim.GG's cooldown model: 10 / 6 / shared 3 head attacks, none in a phase's first 3, 1/3 (1/2 from the penultimate); siphon 1/10 off a 10-attack cooldown; sphere 1/12 off 16 ticks; style switch 1/5 on every head attack (OLM25) |
+| head heal | every 5 ticks | (no head hit before the final stand in 4392) Scim.GG: every 10 ticks, the whole deficit | 10, unverified by ours (OLM26) |
+| P3 hand regain | 50 ticks (the wiki's "roughly 30 seconds") | (no regain in any session) Scim.GG 4/4: 33 | 33, unverified by ours (OLM27) |
+| falling crystals | first throw at +1 or +2 at random | Scim.GG: +1, +2 scuffed (20 casts) | as Scim.GG (OLM28) |
+
+Checked and kept: the fire wall's view check (Scim.GG's 7 of 7 blank casts are the head's view, which ours already
+requires); the head's turn (ours fits 155 of 155 in 4392); the scuffed Olm (Scim.GG's "two delayed-action timings").
+
+### Why the RSProx port missed these
+
+Every row above was decidable from recordings we already held. Five habits let them through:
+
+1. **Tells were audited, numbers were not.** The 10-26 parity pass on 4392 ran `rsprox_tells.py --ours`: seqs,
+   spotanims, projectiles, sounds, locs. Each matched. It compares *what* was sent, never a hit's value, a hit's tick,
+   a stat drain, a loc's lifetime or what triggered a rule. 4392 held 2 lightning hits, 2 teleport hits, 2 siphon hits
+   and 11 clenches that disproved our constants. OLM07 was closed "fixed (one sample)" for the lightning's
+   *presentation* while its damage stayed 15-25 against the 13 and 14 beside it.
+2. **Seasonal sessions were fitted as if normal.** The 10-18 refit took the teleport (4.3 d), the bombs (13 a ring) and
+   the crystals (15-22) from Grid Master sessions and labelled them RECORDED. On 10-21 a note recorded that Grid Master
+   takes x0.86, but no ledger row was written and nothing was refitted. The crystal power was also fitted on the
+   *shower's* graphics (1357/1358), not its own (1352/1353).
+3. **Rules came from wiki prose and were never tested against their instances.** "One heavy hit clenches it", "the
+   window between the null and the special", "roughly 30 seconds", "not one already used this phase" were all written
+   as rules. None was checked against every recorded firing and every counterexample. 4392's sums-of-two clenches and
+   null-step clenches sat in the transcript.
+4. **A visual fix moved a game tick.** The 10-13 crops review put the auto's hit under its projectile by moving the hit
+   a tick later. That broke 59 of 62 recorded landings, and the prayer read moved with it.
+5. **Prose is not a ledger.** `olm.md` said the clench was 44 ticks while the constant said 45, for two months. A
+   variant timing (the scuffed Olm, OLM02) was applied to the walls and bombs, the effects being looked at, and not to
+   the burst beside them.
+
+What changed so this does not recur: `tools/rsprox/constant_provenance.py` reads a `.constant` file's citations and
+flags every number cited only from seasonal sessions (`SEASONAL`) or from no recording (`NO-REC`). Olm's file now reads
+51 normal, 14 SEASONAL, 110 NO-REC; the SEASONAL rows are durations and counts, not damage. The `rsprox-content` skill
+gains §13c (measure every value, delay, duration, count and cooldown; test each trigger rule against its
+counterexamples; apply a variant timing to every delayed effect; never move a hit tick for a visual; one normal-world
+sample that disagrees decides it; prose becomes a ledger row), and the `rsprox` skill's seasonal trap and audit step
+point at both.

@@ -84,13 +84,16 @@ local function run(t)
     -- reward crystal beyond it is the Ancient chest
     -- (the exit tile is the chest's less (1, 2): chamber-local (16,45) and
     -- (17,47); other rooms' copies of the crystal stand within range)
+    -- (the crystal turns into the chest 5 ticks after the killing hit:
+    -- cox_olm_exit_clear; loc_near answers a reason string when there is none)
     local cr0, chest = nil, nil
-    for _ = 1, 4 do
+    for _ = 1, 10 do
         cr0, chest = t.world.loc_near("raids_reward_chest", 40)
-        if chest ~= nil then break end
+        if cr0 == "ok" and type(chest) == "table" then break end
+        chest = nil
         t.ticks(1)
     end
-    t.check("olm.chest", cr0 == "ok" and chest ~= nil, tostring(cr0))
+    t.check("olm.chest", chest ~= nil, tostring(cr0))
     local gone = false
     local where = ""
     for _ = 1, 12 do

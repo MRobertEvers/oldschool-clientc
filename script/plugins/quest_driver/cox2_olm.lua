@@ -51,12 +51,12 @@ CO.V = {
     -- (P1's first action: rise + 6, RECORDED -- ^cox_olm_first_act_p1 since
     -- OSRS-Content ff130e6540; it was 9)
     FIRST_P1 = 6, FIRST_LATER = 8, ACT = 4, RISE_DONE = 5,
-    -- THE CLENCH (cox_olm_clench_check): one hit on the melee hand of 1/20
-    -- of the solo hand's 600, in the window a null opens and the special
-    -- after it judges (wiki Strategies: "the eight ticks between null and
-    -- special"); 45 ticks (cox_olm.constant). The P3
-    -- healing hand: 16 ticks (^cox_olm_protect_ticks), to the next special.
-    HAND_HP = 600, CLENCH_HIT = 30, CLENCH_TICKS = 45, PROTECT_TICKS = 16,
+    -- THE CLENCH (cox_olm_clench_check): the melee hand's damage SUMMED since
+    -- the last even step, judged at every even step (null or special), at
+    -- 1/20 of the solo hand's 600; 44 ticks (cox_olm.constant, RECORDED
+    -- index 4392 8 of 8; it was one hit, judged only null-to-special, 45).
+    -- The P3 healing hand: 16 ticks (^cox_olm_protect_ticks), to the next special.
+    HAND_HP = 600, CLENCH_HIT = 30, CLENCH_TICKS = 44, PROTECT_TICKS = 16,
     -- THE FIRE WALL: the row between burns this many ticks after the flames
     -- land (^cox_olm_wall_ticks)
     WALL_TICKS = 8,
@@ -340,6 +340,17 @@ function CO.hit_in(list, t0, t1, no_kill)
     return best
 end
 
+-- The damage a hand's resolved launches over ticks [t0, t1] summed (the
+-- clench's measure: cox_olm_prepare_hit adds each non-killing hit).
+function CO.hit_sum(list, t0, t1, no_kill)
+    assert(list, "cox_olm: hit_sum without a launch list")
+    local sum = 0
+    for _, h in ipairs(list) do
+        if h.t >= t0 and h.t <= t1 and h.dmg and not (no_kill and h.kill) then sum = sum + h.dmg end
+    end
+    return sum
+end
+
 function CO.hit_open(list, t0, t1)
     assert(list, "cox_olm: hit_open without a launch list")
     for _, h in ipairs(list) do
@@ -348,10 +359,12 @@ function CO.hit_open(list, t0, t1)
     return false
 end
 
--- The solo teleport's hit for a move of d tiles (cox_olm_portal_damage).
-function CO.portal_damage(d)
+-- The solo teleport's hit for a move of d tiles (cox_olm_portal_damage): 5 d,
+-- 5.4 d in the penultimate phase.
+function CO.portal_damage(d, glowing)
     if d <= 0 then return 0 end
-    return 1 + (43 * d) // 10
+    if glowing then return (27 * d) // 5 end
+    return 5 * d
 end
 
 -- Does a hand steer step A? An attack of mine on it that WENT OUT in the STEER
@@ -371,14 +384,14 @@ function CO.steers(list, A)
     return CO.launched_in(list, A - V.STEER, A - 1) or CO.hit_open(list, A - V.STEER, A - 1)
 end
 
--- Will the next even step clench (cox_olm_clench_check)? Only a special
--- judges, and only the window the null before it opened (window_from, nil
--- when no window is open). (P1/P2, the mage hand up.)
+-- Will the next even step clench (cox_olm_clench_check)? Every even step
+-- judges the melee hand's damage summed since the even step before
+-- (window_from). (P1/P2, the mage hand up.)
 function CO.clench_due(o, t_now)
     if o.glowing or not o.right_alive or not o.left_alive then return false end
     if t_now < (o.clench_until or -1) then return false end
-    if o.window_from == nil or CO.even_kind(o.list % CO.list_len(o)) < 2 then return false end
-    return CO.hit_in(o.lhits, o.window_from, t_now, true) >= (o.clench_hit or CO.V.CLENCH_HIT)
+    if o.window_from == nil then return false end
+    return CO.hit_sum(o.lhits, o.window_from, t_now, true) >= (o.clench_hit or CO.V.CLENCH_HIT)
 end
 
 -- One step: state { dir, skipped }, the step's kind, my bin (an index into
@@ -540,12 +553,17 @@ function CO.find_body(S, F)
         if o.seed_first[key] == nil then o.seed_first[key] = { x = l.x, z = l.z, first = F.tick } end
     end
     for key, sd in pairs(o.seed_first) do
-        if F.tick == sd.first + 3 then
-            -- THE CONTENT CHECK: the burst at first sight + 3 (OLM_SPEC 4)
+        -- THE CONTENT CHECK: the burst at first sight + 3, + 4 when Olm is
+        -- scuffed (cox_olm_cluster_add; RECORDED index 4392, 12 of 16 at + 4
+        -- in its scuffed stretches)
+        if F.tick == sd.first + 3 and o.bursts[key] then
+            CO.mech(S, F, "burst", true, "")
+            o.seed_first[key] = nil
+        elseif F.tick >= sd.first + 4 then
             CO.mech(S, F, "burst", o.bursts[key] == true,
-                string.format("seedling %s seen %d: no burst loc at %d", key, sd.first, F.tick))
+                string.format("seedling %s seen %d: no burst loc at + 3 or + 4", key, sd.first))
+            o.seed_first[key] = nil
         end
-        if F.tick >= sd.first + 3 then o.seed_first[key] = nil end
     end
     -- a bomb's first sight lives while its loc stands
     local here = {}
@@ -643,7 +661,7 @@ function CO.observe(S, F)
     -- (and my swings' landing rate on each, for the search: solo, every
     -- hitsplat on a claw is mine)
     -- MY ATTACKS ON THE HANDS, by their LAUNCH (cox_olm_prepare_hit runs as
-    -- the attack goes out: the steer and the clench's heaviest hit count
+    -- the attack goes out: the steer and the clench's damage sum count
     -- from the launch tick, in the player phase after the head acted -- so
     -- toward the first step AFTER it; the trident's hitsplat lands 3-4 ticks
     -- later, the tentacle's one): the swing the monitor saw this tick, on
@@ -752,10 +770,11 @@ function CO.observe(S, F)
                         o.power = pw
                     end
                 end
-                -- the acid drip: for 21 ticks (+2) a pool on the tile I
-                -- ended the previous tick on (cox_olm_acid_tick), 16 ticks a pool
+                -- the acid drip: to the cast's +20 (+24 from the penultimate)
+                -- a pool on the tile I ended the previous tick on
+                -- (cox_olm_acid_tick), 15 ticks a pool
                 if string.find(m.text or "", "smothered you in acid", 1, true) then
-                    o.drip_until = F.tick + 23
+                    o.drip_until = F.tick + ((o.glowing or o.final) and 25 or 21)
                 end
                 -- THE PAIR (a duo's teleport: "You have been paired with <name>!
                 -- The magical power will enact soon..."; the swap at +10)
@@ -788,7 +807,7 @@ function CO.observe(S, F)
             -- an acid spray's spit, at a tile (the drip's goes at a player):
             -- its pool lands with it (cox_olm_acid_spray)
             if p.spotanim_id == ids.acid_spit and (p.target or -1) <= 0 and (p.cycles_left or 0) > 0 then
-                o.spits[#o.spits + 1] = { x = p.dst_x, z = p.dst_z, land = F.tick + (p.cycles_left + 15) // 30 }
+                o.spits[#o.spits + 1] = { x = p.dst_x, z = p.dst_z, land = F.tick + math.max(1, (p.cycles_left - 1) // 30) }
             end
             if p.spotanim_id == ids.proj_magic or p.spotanim_id == ids.proj_ranged then
                 o.auto_inflight = o.auto_inflight or (p.cycles_left or 0) > 0
@@ -902,8 +921,8 @@ function CO.head_event(S, F, what)
         o.next_k = 0
         o.dir, o.skipped = 1, false
         -- (cox_olm_rise_done: parity, list, the clench, the ghost, all reset;
-        -- no clench window until the first null)
-        o.parity, o.list, o.window_from = 0, 0, nil
+        -- the clench's sum starts at the swap)
+        o.parity, o.list, o.window_from = 0, 0, F.tick
         o.ghost, o.clench_at, o.protect_signed = nil, nil, false
         o.lhits, o.rhits = {}, {}
         o.final = false
@@ -1037,39 +1056,38 @@ function CO.advance(S, F)
         if A > F.tick then break end
         o.undo = { k = o.next_k, A = A, dir = o.dir, skipped = o.skipped, parity = o.parity, list = o.list,
                    window_from = o.window_from, autos = o.autos_at_me, specials = o.specials_at_me }
-        -- THE STEP'S KIND: an auto on the odd steps; on an even one a special
-        -- first judges the clench window its null opened (the heaviest hit on
-        -- the melee hand since that null), then a clenched null leaves the
-        -- list where it is, and a null that plays opens the next window
+        -- THE STEP'S KIND: an auto on the odd steps; an even one first judges
+        -- the clench on the melee hand's damage summed since the even step
+        -- before, then a clenched null leaves the list where it is; every
+        -- even step opens the next window
         local kind, clenched = 0, false
         if o.parity == 1 then
             local seen_clench = (o.clench_at == A)
             local was = (not seen_clench) and A < (o.clench_until or -1)
             local able = (not o.glowing) and o.right_alive and o.left_alive and not was
             local t0 = o.window_from
-            if t0 ~= nil and CO.even_kind(o.list % len) >= 2 then
-                -- THE CONTENT CHECK: a clench exactly when a hit of 1/20 went
+            if t0 ~= nil then
+                -- THE CONTENT CHECK: a clench exactly when 1/20 of damage went
                 -- out in the window (judged once every launch in it has shown
                 -- its damage)
                 local function judge(F2)
-                    local hit = CO.hit_in(o.lhits, t0, A - 1, true)
+                    local hit = CO.hit_sum(o.lhits, t0, A - 1, true)
                     CO.mech(S, F2, "clench", (able and hit >= (o.clench_hit or V.CLENCH_HIT)) == seen_clench, string.format(
-                        "special step %d: heaviest hit %d since the null at %d, clench %s", A, hit, t0,
+                        "even step %d: %d damage since %d, clench %s", A, hit, t0,
                         tostring(seen_clench)))
                 end
                 if CO.hit_open(o.lhits, t0, A - 1) then o.defer[#o.defer + 1] = { due = A + 6, run = judge }
                 else judge(F) end
             else
                 CO.mech(S, F, "clench", not seen_clench, string.format(
-                    "even step %d is no null-to-special window, clench %s", A, tostring(seen_clench)))
+                    "even step %d has no window open, clench %s", A, tostring(seen_clench)))
             end
-            o.window_from = nil
+            o.window_from = A
             if CO.clenched_at(o, A) then
                 kind, clenched = 1, true
             else
                 kind = CO.even_kind(o.list % len)
                 o.list = (o.list + 1) % len
-                if kind == 1 then o.window_from = A end
             end
         end
         o.parity = 1 - o.parity
@@ -1352,14 +1370,14 @@ function CO.check(S, F)
             o.clench_at, tostring(o.unclench_at)))
     end
     -- the solo portal: the move at first sight + 6 reads my tile at the end
-    -- of + 5; off it, a teleport onto it and 1 + 4.3 a tile the tick after
+    -- of + 5; off it, a teleport onto it and 5 a tile (5.4 glowing) the tick after
     -- (cox_olm_portal_damage; I may run up to 2 tiles in the tick after it)
     if o.portal_first and F.tick == o.portal_first + CO.V.PORTAL_MOVE + 1 and o.portal_tile then
         local at = QD.T2.tile_at(S, o.portal_first + CO.V.PORTAL_MOVE - 1)
         if at then
             local px, pz = o.portal_tile.x, o.portal_tile.z
             local d = math.max(math.abs(at.x - px), math.abs(at.z - pz))
-            local want = CO.portal_damage(d)
+            local want = CO.portal_damage(d, o.glowing)
             local lost = (o.prev_hp or F.hp) - F.hp
             local near = math.max(math.abs(F.me.x - px), math.abs(F.me.z - pz)) <= 2
             -- (a heal of mine landing this tick hides the damage: ol17 t759 sipped
@@ -1443,11 +1461,12 @@ function CO.predict(S, F, B)
     for _, p in ipairs(o.pools) do
         B.hit({ name = "pool", x = p.x, z = p.z, t0 = now + 1, t1 = now + h, dmg_exp = 5, dmg_max = 6, forbid = true })
     end
-    -- seedlings: the burst reads the end of first-sight + 2
+    -- seedlings: the burst reads the end of first-sight + 2 (+ 3 when Olm
+    -- is scuffed, which the solver cannot see: both are forbidden)
     for _, sd in pairs(o.seed_first) do
-        local t = sd.first + 2
-        if t >= now + 1 then
-            B.hit({ name = "burst", x = sd.x, z = sd.z, t0 = t, t1 = t, dmg_exp = 25, dmg_max = 40, forbid = true })
+        local t0, t1 = math.max(now + 1, sd.first + 2), sd.first + 3
+        if t1 >= t0 then
+            B.hit({ name = "burst", x = sd.x, z = sd.z, t0 = t0, t1 = t1, dmg_exp = 30, dmg_max = 40, forbid = true })
         end
     end
     -- lightning: each bolt walks one tile a tick away from its end; the tile
@@ -1490,7 +1509,7 @@ function CO.predict(S, F, B)
             -- (every ring to the chamber's far corner: no cap -- RSProx 3282
             -- dealt 56 for 13 tiles)
             for d = 1, 20 do
-                local c = CO.portal_damage(d)
+                local c = CO.portal_damage(d, o.glowing)
                 B.hit({ name = "portal", x0 = px - d, z0 = pz - d, x1 = px + d, z1 = pz - d, t0 = t, t1 = t, dmg_exp = c, dmg_max = c })
                 B.hit({ name = "portal", x0 = px - d, z0 = pz + d, x1 = px + d, z1 = pz + d, t0 = t, t1 = t, dmg_exp = c, dmg_max = c })
                 B.hit({ name = "portal", x0 = px - d, z0 = pz - d + 1, x1 = px - d, z1 = pz + d - 1, t0 = t, t1 = t, dmg_exp = c, dmg_max = c })

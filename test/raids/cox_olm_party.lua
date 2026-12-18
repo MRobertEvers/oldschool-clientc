@@ -11,7 +11,7 @@
 --   2. LIGHTNING: 4 + party / 2 = 5 bolts, each down a column of its own.
 --   3. THE CRYSTAL BURST: a seedling under every raider.
 --   4. THE TELEPORT: one pair, its colour on both, the odd raider unpicked; the
---      pair swap tiles 10 ticks on and each is hit 1 + floor(4.3 d) the tick
+--      pair swap tiles 10 ticks on and each is hit 5 d the tick
 --      after; then the three on one tile: no swap and no hit.
 --   5. BURN WITH ME: the burn passes to the raider beside its target, never
 --      to the one four tiles off.
@@ -238,47 +238,53 @@ local function run(t)
                 return r.tick >= t0 and r.tick <= t0 + 1 and r.spotanim >= SWAP0 and r.spotanim <= SWAP3 end })
             t.ticks(1)
             local paired, colour = {}, {}
-            for _, s in ipairs(sp or {}) do paired[s.pid] = true colour[s.pid] = s.spotanim end
+            -- (the cast's own tick: the cheat lands on t0 or t0 + 1, and every
+            -- beat below counts from the pairing graphics' tick)
+            local tc = nil
+            for _, s in ipairs(sp or {}) do paired[s.pid] = true colour[s.pid] = s.spotanim tc = tc or s.tick end
+            tc = tc or t0
             local pids = {}
             for pid in pairs(paired) do pids[#pids + 1] = pid end
             table.sort(pids)
             t.check("op.tele" .. round .. ".one_pair", #pids == 2 and colour[pids[1]] == colour[pids[2]],
                 "paired pids " .. table.concat(pids, ",") .. " (want two of three, one colour)")
             if #pids == 2 then
-                local _, tiles = t.ticklog.rows({ kind = "player_tile", where = function(r) return r.tick >= t0 and r.tick <= t0 + 12 end })
+                local _, tiles = t.ticklog.rows({ kind = "player_tile", where = function(r) return r.tick >= tc and r.tick <= tc + 12 end })
                 t.ticks(1)
                 local at_t = {}
                 for _, r in ipairs(tiles or {}) do
                     at_t[r.pid] = at_t[r.pid] or {}
                     at_t[r.pid][r.tick] = r
                 end
-                local a0, b0 = at_t[pids[1]][t0], at_t[pids[2]][t0]
+                local a0, b0 = at_t[pids[1]][tc], at_t[pids[2]][tc]
                 local moved = nil
-                for tick = t0 + 1, t0 + 12 do
+                for tick = tc + 1, tc + 12 do
                     local a = at_t[pids[1]][tick]
                     if a and a0 and (a.x ~= a0.x or a.z ~= a0.z) then moved = tick break end
                 end
-                local _, hits = t.ticklog.rows({ kind = "hit_player", where = function(r) return r.tick > t0 and r.tick <= t0 + 13 end })
+                local _, hits = t.ticklog.rows({ kind = "hit_player", where = function(r) return r.tick > tc and r.tick <= tc + 13 end })
                 local got = {}
                 for _, h in ipairs(hits or {}) do
-                    if h.pid == pids[1] or h.pid == pids[2] then got[#got + 1] = string.format("p%d %d@+%d", h.pid, h.raw or h.damage, h.tick - t0) end
+                    if h.pid == pids[1] or h.pid == pids[2] then got[#got + 1] = string.format("p%d %d@+%d", h.pid, h.raw or h.damage, h.tick - tc) end
                 end
                 local d = (a0 and b0) and math.max(math.abs(a0.x - b0.x), math.abs(a0.z - b0.z)) or -1
                 if round == 1 then
-                    local want = 1 + (43 * d) // 10
+                    -- 5 a tile (cox_olm_portal_damage; RECORDED index 4392 d = 2 -> 10
+                    -- twice -- it was 1 + 4.3 d, a Grid Master fit)
+                    local want = 5 * d
                     local a1, b1 = moved and at_t[pids[1]][moved], moved and at_t[pids[2]][moved]
                     local swapped = a1 and b1 and a1.x == b0.x and a1.z == b0.z and b1.x == a0.x and b1.z == a0.z
                     local hit_ok = 0
                     for _, h in ipairs(hits or {}) do
                         if (h.pid == pids[1] or h.pid == pids[2]) and moved and h.tick == moved + 1 and (h.raw or h.damage) == want then hit_ok = hit_ok + 1 end
                     end
-                    t.check("op.tele1.swap", swapped and moved == t0 + 10, string.format(
-                        "the pair %d apart moved at +%s, swapped %s (want +10)", d, tostring(moved and moved - t0), tostring(swapped)))
+                    t.check("op.tele1.swap", swapped and moved == tc + 10, string.format(
+                        "the pair %d apart moved at +%s, swapped %s (want +10)", d, tostring(moved and moved - tc), tostring(swapped)))
                     t.check("op.tele1.hit", hit_ok == 2, string.format("hits %s (want %d on each at +11)", table.concat(got, " "), want))
                 else
                     local tele_hit = false
                     for _, h in ipairs(hits or {}) do
-                        if (h.pid == pids[1] or h.pid == pids[2]) and h.tick == t0 + 11 and (h.raw or h.damage) >= 5 then tele_hit = true end
+                        if (h.pid == pids[1] or h.pid == pids[2]) and h.tick == tc + 11 and (h.raw or h.damage) >= 5 then tele_hit = true end
                     end
                     t.check("op.tele2.no_effect", moved == nil and not tele_hit and d == 0, string.format(
                         "one tile: moved %s, hits %s (none at +11 is the teleport's)", tostring(moved), table.concat(got, " ")))

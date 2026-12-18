@@ -71,22 +71,22 @@ rock (1357); its acid projectile is Vespula's (1364).
 
 | attack | rule |
 |---|---|
-| auto | at everyone in view; projectile (65,15), 30 + 18 + 5/tile cycles; lands at floor(cycles/30) ticks; max 27 P1-P2, 28 P3, 29 final [W]; accuracy (250+9)(60+64) vs the player's defence roll; the matching protect prayer READ AT LANDING takes 80% [W 75-80%, NR 0.2]; 1/5 style switch after attacking [M] |
-| sphere | 1 in 20 autos, never twice running [NR]; each colour with a chance of 1/2 (at least one), each at a different player in view [RSProx 820]; any protect overhead on at launch is turned off and prayer halved [W]; lands +4 [NR]: half current hp unless its prayer is on then [W] |
-| phase attack | replaces an auto 1/3 (1/2 final) [M], not twice in one 4-step cycle [NR], then two plain autos first [G]; picks among the attacks not used this phase [M]: the power's two in P1-P2, all six in P3 and the final stand |
-| acid spray | 7-12 pools in view, each where its spit lands; pool 16 ticks; 3-6 + poison each tick stood on [W] |
-| acid drip | one player in view; for 21 ticks a pool on every tile they walk over (a running tick pools the tile stepped through too) [TG, SQ]; standing on a pool hurts; pools poison from 2 [W] |
-| deep burn | one player in view; 6 hits of 5 every 8 ticks [SQ], all combat stats -2 each, `olm_burnwithme_pl_spot` on each [W, P]; spreads to adjacent players [W] (not implemented: party size 1) |
+| auto | at everyone in view; projectile (65,15), 30 + 18 + 5/tile cycles; lands max(1, (cycles - 1) // 30) ticks on [RSProx 4392: +1 at 1-2 tiles, +2 at 3-7]; max 27 P1-P2, 28 P3, 29 final [W]; accuracy (250+9)(60+64) vs the player's defence roll; the matching protect prayer READ AT LAUNCH takes 75% [RSProx 4392]; 1/5 style switch on every head attack [M, Scim.GG] |
+| sphere | 1 in 12 head attacks that cast nothing else, at least 16 ticks apart [Scim.GG]; each colour with a chance of 1/2 (at least one), each at a different player in view [RSProx 820]; any protect overhead on at launch is turned off and prayer halved [W]; lands +4 [NR]: half current hp unless its prayer is on then [W] |
+| phase attack | every head attack rolls 1/3 (1/2 from P3) [M] when one is eligible: off its own cooldown (10 head attacks; 6 for the spray and the bombs), off the shared 3, and not among a phase's first 3 head attacks [RSProx solo sessions' gaps, Scim.GG]; then one evenly among the eligible: the power's two in P1-P2, all six in P3 and the final stand. A fire wall with no row to wall starts no cooldown |
+| acid spray | 7-10 pools in view (+ up to one a raider beyond the first), each where its spit lands, max(1, (end - 1) // 30) ticks on (+1 scuffed); pool 14 ticks [RSProx 4392]; 3-6 + poison each tick stood on [W] |
+| acid drip | one player in view; to the cast's +20 (+24 from P3) [RSProx 4392] a pool (15 ticks) on every tile they walk over (a running tick pools the tile stepped through too) [TG, SQ]; standing on a pool hurts; pools poison from 2 [W] |
+| deep burn | one player in view; 6 pulses 8 ticks apart [SQ, RSProx 43/43], the first as the shot lands (max(1, (end - 1) // 30)); each drains Attack, Strength, Defence, Ranged, Prayer and Magic by 2 and hits 5 the tick after [RSProx 4392], `olm_burnwithme_pl_spot` on each [W, P]; spreads to adjacent players [W] |
 | fire wall | rows z±1 of one player in view, 10 tiles from the far wall; lands +1 (judged on the cast tick); a player on a wall row leaps (8-10) outward or into the gap at random [W]; the row between burns 50-65 8 ticks after the walls land ("in 5 seconds") [W]; fails without both rows open [W]; doused by water/ice spells, Humidify beside a flame, a watering can or a gourd vial [W, SQ] |
-| falling crystals | one player in view, 11 crystals, one a tick (from the tick after the cry) on the tile they ended the previous tick on, each landing 2 ticks after its aim (60-cycle projectile) on whoever ended the tick before there, 15-20 [W; cadence and flight: Zenyte FallingCrystal] |
-| crystal bombs | 2 (3 at 8+) at tiles ≥3 apart, placed +3, blow +9; 7x7: 60 on it, 45 at 1, 30 at 2, 15 at 3 [owner, SQ] |
-| crystal burst | a seedling under every player, none on an acid pool [RSProx 820]; the burst and its shatter graphic 3 ticks later (reads end of +2) [AY, P] shoves and hits 10-40 [NR] |
-| lightning | 4 + party/2 bolts, +1 in the penultimate phase [RSProx: 4/5 solo, 6/7 four-man], distinct columns x 12..21 [RSProx], each from either end at random ("they can spawn all in one side" [SQ]); the first shows on the cast tick [P], then one tile a tick, 17 tiles; on your tile: 15-25, protect prayers off and blocked 5 ticks, bound 8 [NR, W] |
-| teleport (solo) | any chamber tile [W, RSProx]; on the raider +0,+2,+4,+6,+8, on the tile +2..+8; moved at +8 (reads end of +7), hit +9 for 1 + floor(4.3 d) [RSProx 3282/3285] |
+| falling crystals | one player in view, 11 crystals, one a tick (from the tick after the cry) on the tile they ended the previous tick on, each landing 2 ticks after its aim (60-cycle projectile) on whoever ended the tick before there, 10-20 on its tile only [Scim.GG; cadence and flight: Zenyte FallingCrystal]; the first throw +1 (+2 scuffed) |
+| crystal bombs | 1 a cast in P1-P2, 2 from P3, one more at 8+ [RSProx 3282/3285, 4392] at tiles ≥3 apart; 7x7: 60 on it, 45 at 1, 30 at 2, 15 at 3 [owner, SQ, Scim.GG] |
+| crystal burst | a seedling under every player, none on an acid pool [RSProx 820]; the burst and its shatter graphic 3 ticks later, 4 when scuffed (reads end of +2) [AY, P, RSProx 4392] shoves and hits 20-40 [RSProx low end, Scim.GG] |
+| lightning | 4 + party/2 bolts, +1 in the penultimate phase [RSProx: 4/5 solo, 6/7 four-man], distinct columns x 12..21 [RSProx], each from either end at random ("they can spawn all in one side" [SQ]); the first shows on the cast tick [P], then one tile a tick, 17 tiles; on your tile: 5-15 (5-16 in P3), protect prayers off and blocked 8 ticks, bound 4 (6 in P3) [RSProx 4392, Scim.GG] |
+| teleport (solo) | any chamber tile [W, RSProx]; on the raider +0,+2,+4,+6,+8, on the tile +2..+8; moved at +8 (reads end of +7), hit +9 for 5 d (5.4 d in P3) [RSProx 4392, Scim.GG; 4.3 d was a Grid Master fit] |
 | teleport (party) | random pairs of the raiders in the chamber, a colour a pair (olm_playerswap_0..3), an odd one unpicked; colour on both +0..+8; the pair swap at +10, each hit +11 for the distance between them; on one tile no effect [RSProx 820] |
 | protection (P3) | the left claw heals from damage for 16 ticks, "until the next special" [TG, NR; W "two of Olm's attacks" = the two autos] |
-| life siphon (final) | 1 in 16 autos, 10-attack cooldown [NR, W patch]; two tiles in view, shine +3, at +8 everyone off them takes 1-18 and Olm heals 5x [W] |
-| transition / final crystals | a 4-tick beat: a volley, (party+1)/2 a view in each view, then +2 one at a random raider; head death +6..+34, the final stand from its start [RSProx]; shadow `gargboss_debris_shadow_120` [P], lands +4 (reads end of +3): 16-25 under, 10-16 beside [W] |
+| life siphon (final) | 1 in 10 head attacks that cast no phase attack, 10-attack cooldown [Scim.GG, W patch]; two tiles in view, shine +3, at +8 everyone off them takes floor(hp / 5) + 1 and Olm heals 5x with a heal splat [RSProx 4392] |
+| transition / final crystals | a 4-tick beat: a volley, (party+1)/2 a view in each view, then +2 one at a random raider; head death +6..+34, the final stand from its start [RSProx]; shadow `gargboss_debris_shadow_120` [P], lands +4 (reads end of +3): 15-25 under, 10-16 beside [Scim.GG] |
 
 ## 5. Hands, phases
 
@@ -94,27 +94,30 @@ rock (1357); its acid projectile is Vespula's (1364).
   phases + the final stand on the last one's wall [W]; one more per 8 players.
 - Damage: off-style keeps 34% (66% mitigation) [W]; no melee on the head or the
   mage hand ("I can't reach that!") [NR].
-- Clench (P1-P2, mage hand up): one hit >= 1/20 of base on the left claw, not
-  a killing blow [M], in "the eight ticks between null and special" [W]: a null
-  that plays opens the window, the special after it judges the heaviest hit
-  launched since, and nothing else can clench (no window after a special, in a
-  clenched or ghosted null, or from the rise to the first null). The special
-  becomes a clenched null (the even list does not advance) and the claw is
-  invulnerable for 45 ticks [P]; generic specials stop while clenched, the
+- Clench (P1-P2, mage hand up): 1/20 of base on the left claw [M] in damage
+  summed since the last even step, killing blows left out, judged at EVERY even
+  step, null or special [RSProx 4392: 17 + 24, 23 + 29, 16 + 18; two on nulls].
+  The step becomes a clenched null (the even list does not advance) and the
+  claw is invulnerable for 44 ticks [RSProx 4392, 8/8]; generic specials stop while clenched, the
   power's phase attacks do not [W]. The mage hand's death: on Olm's next 2-tick poll
   the claw unclenches and that tick counts as clenched (the ghost clench: an
   even step on it is a clenched null) [MG].
-- The head heals to full every 5th tick until the final stand [NR].
-- P3: the first hand down regenerates at full after 50 ticks ("roughly 30
-  seconds" [W]; NR 34) unless the other falls first; both down → final stand.
+- The head heals to full every 10th tick from the risen swap until the final stand, in one heal splat [Scim.GG; no recording of ours].
+- P3: the first hand down regenerates at full after 33 ticks [Scim.GG 4/4; the
+  wiki's "roughly 30 seconds" was ours] unless the other falls first; both down
+  → final stand.
 - Side switch: crystals fall 33 ticks from the last hand's death, the head sinks,
   rises on the other wall 24 ticks later with a new power, never the last [NR].
 
 ## 6. Rulings and open points
 
-- Prayer on autos is read at landing (NR, the shape of Verzik's), not at the
-  release: no source settles it for Olm; flights are 1-3 ticks. PROBE.
-- P3 regeneration 50 ticks (wiki) over NR's 34.
+- Prayer on autos is read at the launch, that tick's switch included (RSProx
+  4392 [4454], [4832], [5794]; 2026-12-18).
+- P3 regeneration 33 ticks (Scim.GG) over NR's 34 and the wiki's 50: no
+  recording of ours shows one.
+- Every number's source: `python3 tools/rsprox/constant_provenance.py
+  OSRS-Content/osrs-content/scripts/minigames/minigame_cox/osrs243/cox_olm.constant`;
+  the 2026-12-18 pass: docs/rsprox-analysis/cox/olm.md.
 - The fire wall's flames block movement (`blockwalk=all`).
 - Dousing: water/ice spells (`cox_olm_douse`), the watering can and the gourd
   vial (`cox_olm_douse.rs2`), Humidify beside a flame (one tile; the reach is not
