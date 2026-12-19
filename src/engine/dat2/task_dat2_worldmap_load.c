@@ -48,9 +48,11 @@
  *   host that did not boot: the editor's own load, a test) has them loaded
  *   first, by the areas task, awaited.
  *
- * Nobody waits for the composite on the main queue: a client script that
- * reads the map answers what the reference answers while it is not loaded,
- * and the World Map continuation (app/app_tasks_scripts.c) asks for it
+ * The client's boot awaits the composite right after the areas (app_boot.c,
+ * the reference's "Loading world map" step), so a booted client has it before
+ * any script shows the map. No client script waits for it: one that reads the
+ * map before it is loaded answers what the reference answers then, and the
+ * World Map continuation (app/app_tasks_scripts.c) asks for it
  * (test-worldmap-load).
  */
 
