@@ -3108,8 +3108,23 @@ exec_worldmap(
         RS_WorldMap_SetZoom(map, arg0);
         return CS2VM_EXECNO_OK;
 
+    /*
+     * The reference's loader (deob osrs239 class600, read by class597
+     * method12717) answers whether the CURRENT AREA's compositemap and
+     * compositetexture files are on hand. It is made at boot, with the areas
+     * ("Loading world map", Statics.java:32256-32277), and pointed at the main
+     * area there, so on a cache that holds the files it is at 100 before any
+     * script asks. The decode is a separate step the map draws when it first
+     * needs it. Our composite is the whole world decoded (about 20 MB), loaded
+     * on the first map op rather than at boot, and the element draws its own
+     * loading bar until it is applied (RS_WorldMap_IsLoaded). Answering this op
+     * from that decode made it 0 on the first open of a session, and the
+     * quest overview's Show on Map (script 3331, sent in the same tick as the
+     * map's IF_OPENSUB) gave up without panning. Every op 3331/3332 goes on to
+     * use reads the areas, which are here.
+     */
     case CS2_OP_WORLDMAP_ISLOADED:
-        return CS2VM2_PushInt(thread, RS_WorldMap_IsLoaded(map) ? 1 : 0);
+        return CS2VM2_PushInt(thread, RS_WorldMap_CurrentArea(map) ? 1 : 0);
 
     case CS2_OP_WORLDMAP_JUMPTODISPLAYCOORD:
         RS_WorldMap_JumpToDisplayCoord(map, arg0, false);

@@ -11529,12 +11529,31 @@ script_command(
         return 1;
     }
 
+    /*
+     * A nameless type is a multinpc shell, and the name the player would read
+     * for it is its child's, resolved through the active player's varps -- the
+     * `npc_name` rule above, for a type rather than a spawned npc. Without it a
+     * quest row whose start npc is a shell (`lost_tribe_sigmund`) put
+     * "speaking to Someone." in the quest overview. A named type is answered
+     * as before, and a child that is hidden or nameless still gets the
+     * placeholder.
+     */
     case SS_OP_NC_NAME:
     {
         int32_t npc_type;
+        int child;
 
         if( !SSVM_PopInt(state, &npc_type) )
             return 1;
+        if( player && !ToriRSServer_NpcInfoKnown(npc_type) )
+        {
+            child = ToriRSServer_NpcResolveTransform(player, npc_type);
+            if( child >= 0 && child != npc_type && ToriRSServer_NpcInfoKnown(child) )
+            {
+                SSVM_PushStr(state, ToriRSServer_NpcInfo(child)->name);
+                return 1;
+            }
+        }
         SSVM_PushStr(state, ToriRSServer_NpcInfo(npc_type)->name);
         return 1;
     }

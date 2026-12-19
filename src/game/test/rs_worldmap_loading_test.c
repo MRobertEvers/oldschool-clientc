@@ -6,7 +6,10 @@
  * The reference (deob osrs242, class652 / class655) parses its areas at boot
  * and loads each area's composite while the scripts run; until its loader is
  * at 100:
- *   - WORLDMAP_ISLOADED (6605) pushes 0 (Statics.java:57759-57775);
+ *   - WORLDMAP_ISLOADED (6605) asks the loader (Statics.java:57759-57775),
+ *     which is about the current area's files, not the decode: it is made at
+ *     boot and is at 100 once they are on hand, so it pushes 1 with the areas
+ *     in and 0 with none;
  *   - WORLDMAP_FINDNEARESTELEMENT (6638) pushes -1 (class652.java:1408-1470);
  *   - WORLDMAP_LISTELEMENT_START (6639) pushes -1,-1 (Statics.java:38009-38030),
  *     and leaves no iterator, so _NEXT (6640) pushes -1,-1;
@@ -15,8 +18,8 @@
  *   - the map component draws "Loading..." in a red bar (class652.method13775).
  *
  * Checked here:
- *   - areas in, composite not: the area ops answer the truth, the three
- *     loaded-state ops answer "not loaded", the script runs to its end (no
+ *   - areas in, composite not: the area ops answer the truth, ISLOADED 1,
+ *     the two element ops answer "not loaded", the script runs to its end (no
  *     yield), and the host asks for the map (worldmap_continuation);
  *   - no areas at all: the ops answer "no map" and still do not yield;
  *   - the composite filled in place: the next op applies it on the spot
@@ -294,11 +297,15 @@ test_areas_in_composite_not(void)
     int coord = ToriRS_WorldMapPackCoord(0, 3222, 3218);
     int args[2];
 
-    printf("TEST: areas in, composite not: area ops answer the truth, loaded-state ops 'not loaded', nothing waits\n");
+    printf("TEST: areas in, composite not: area ops answer the truth, ISLOADED 1, element ops 'not loaded', nothing waits\n");
     fixture_init(&fx, true);
     areas = publish_areas(&fx);
 
-    CHECK(op_int0(fx.host, CS2_OP_WORLDMAP_ISLOADED) == 0, "ISLOADED is not 0 while the map loads");
+    /* The reference's loader is at 100 once the area's files are on hand,
+     * whatever the decode is doing (rs_cs2_host.c, WORLDMAP_ISLOADED): a
+     * script that waits on it (3331, the quest overview's Show on Map) goes on
+     * to pan, while the element still draws its loading bar. */
+    CHECK(op_int0(fx.host, CS2_OP_WORLDMAP_ISLOADED) == 1, "ISLOADED is not 1 with the areas in");
     CHECK(g_asked > 0, "the op did not ask for the map");
     op_mapname(fx.host, 7, name, sizeof(name));
     CHECK(strcmp(name, "Ancient Cavern") == 0, "GETMAPNAME(7) answered \"%s\" while loading", name);
