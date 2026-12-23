@@ -14859,15 +14859,15 @@ script_command(
             if( srv->players[i].active )
                 hero = &srv->players[i];
         }
-        /* An npc that records no fighter at all: the player this script is
-         * already running for, as before. The reference answers false here;
-         * this engine keeps the bound player because a death it is asked to
-         * run with nobody's damage on the npc is a caller naming its player
-         * directly (the selftest's `ToriRSServer_WorldNpcDied` stanzas, a
-         * content debugproc), and every live kill records its killer at the
-         * blow (`death_credit`), so that is the only path this
-         * reaches from a fight. */
-        if( !hero && player && player->active )
+        /* A death no player had a part in has no hero, as the reference
+         * answers (`death_unowned`). The bound player is only the npc phase's
+         * leftover then: one gnome killing another gave its bones, its clue
+         * and its slayer credit to the last pid in the pool.
+         *
+         * What is left is an npc that did not die at a blow: the caller named
+         * its player directly (the selftest's `ToriRSServer_WorldNpcDied`
+         * stanzas, a content debugproc), and that is who it is. */
+        if( !hero && !npc->death_unowned && player && player->active )
             hero = player;
         if( !hero )
         {

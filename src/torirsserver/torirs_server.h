@@ -3744,6 +3744,14 @@ struct ToriRSServerNpc
     struct ToriRSServerPidSet death_credit;
     struct ToriRSServerPidSet death_credit_hitter;
     /**
+     * This death is nobody's: no player landed the blow, was fighting it, or had
+     * ever damaged it (an npc killed by an npc). Set at the blow; read by
+     * `npc_findhero`, which must answer false rather than name whatever player
+     * the npc phase left bound -- the last pid in the pool, wherever they are.
+     * Drops, clues, slayer and kill counts all ask that one question.
+     */
+    int death_unowned;
+    /**
      * Who has damaged this npc AT ALL since it spawned, by pool slot.
      *
      * `death_credit_players` beside it is a different fact and cannot serve:

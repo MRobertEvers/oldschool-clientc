@@ -1710,6 +1710,8 @@ npc_death_begin(
             ToriRSServer_CombatStopPlayerAt(&srv->players[i]);
         }
     }
+    npc->death_unowned = ToriRSServer_PidSetNext(&npc->death_credit, 0) < 0 &&
+                         ToriRSServer_PidSetNext(&npc->damaged_by, 0) < 0;
     /* The drop table does *not* run here. `[proc,npc_default_death]` calls
      * `gosub(npc_death)` first and only reaches its `obj_add` once that has
      * returned — which is after `npc_del`. So the loot lands on the tick the
@@ -4495,6 +4497,7 @@ ToriRSServer_CombatRespawnTick(struct ToriRSServer* srv)
          * one. Left alone at death on purpose -- a corpse another player damaged
          * is still a corpse they damaged, and the drop table reads it. */
         ToriRSServer_PidSetClear(&npc->damaged_by);
+        npc->death_unowned = 0;
         ToriRSServer_PidSetClear(&npc->noloot_warned);
         ToriRSServer_PidSetClear(&npc->noloot_iconned);
         /*
